@@ -31,6 +31,7 @@
 //! // The source level from the total and the background.
 //! let source = db_difference(total, 90.0).unwrap();
 //! assert!((source - 90.0).abs() < 1e-11);
+//! ```
 //!
 //! One function of each function module, through the root path:
 //!
