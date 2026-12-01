@@ -33,7 +33,10 @@ fn table(name: &str) -> common::Table {
 }
 
 fn replay<T: Float>(name: &str) {
-    let t = table(name);
+    replay_rows::<T>(&table(name));
+}
+
+fn replay_rows<T: Float>(t: &common::Table) {
     let (cf, ca, ce, co, cs, ck, cx) = (
         t.col("function"),
         t.col("args"),
@@ -45,7 +48,16 @@ fn replay<T: Float>(name: &str) {
     );
     let mut counts = [0_usize; 4];
     for row in &t.rows {
-        let f = row[cf].as_str();
+        replay_row::<T>(row, (cf, ca, ce, co, cs, ck, cx), &mut counts);
+    }
+    assert_eq!(counts[0], 128, "unexpected row count: {counts:?}");
+    assert_eq!(counts[1], 8, "unexpected error count: {counts:?}");
+    assert_eq!(counts[2], 120, "unexpected route X count: {counts:?}");
+}
+
+fn replay_row<T: Float>(row: &[String], cols: (usize, usize, usize, usize, usize, usize, usize), counts: &mut [usize; 4]) {
+    let (cf, ca, ce, co, cs, ck, cx) = cols;
+    let f = row[cf].as_str();
         let mut a = common::args::<T>(&row[ca]);
         if a.is_empty() && f == "molar_mass_humid_air" {
             a.push(T::from_f64(-0.01));
@@ -72,7 +84,24 @@ fn replay<T: Float>(name: &str) {
         };
         counts[0] += 1;
         let error = row[ce].as_str();
-        if error != "-" {
+        if error == "-" {
+            let y = result.unwrap().to_f64();
+            let o = common::num(&row[co]);
+            let scale = common::num(&row[cs]);
+            let k = common::num(&row[ck]);
+            assert!(
+                common::within((y - o).abs(), k * common::eps::<T>() * scale),
+                "{f} {row:?}: {y} vs {o}"
+            );
+            if row[cx] != "-" {
+                counts[2] += 1;
+                let x = common::num(&row[cx]);
+                assert!(common::within(
+                    (y - x).abs(),
+                    k * common::eps::<T>() * scale + (x - o).abs()
+                ));
+            }
+        else {
             counts[1] += 1;
             assert!(
                 matches!(
@@ -100,36 +129,9 @@ fn replay<T: Float>(name: &str) {
                             "InvalidInput:pressure"
                         )
                 ),
-                "{} {:?}",
-                f,
-                row
+                "{f} {row:?}"
             );
-        } else {
-            let y = result.unwrap().to_f64();
-            let o = common::num(&row[co]);
-            let scale = common::num(&row[cs]);
-            let k = common::num(&row[ck]);
-            assert!(
-                common::within((y - o).abs(), k * common::eps::<T>() * scale),
-                "{} {:?}: {y} vs {o}",
-                f,
-                row
-            );
-            if row[cx] != "-" {
-                counts[2] += 1;
-                let x = common::num(&row[cx]);
-                assert!(common::within(
-                    (y - x).abs(),
-                    k * common::eps::<T>() * scale + (x - o).abs()
-                ));
-            }
         }
-    }
-    assert_eq!(counts[0], 128, "unexpected row count: {counts:?}");
-    assert_eq!(counts[1], 8, "unexpected error count: {counts:?}");
-    assert_eq!(counts[2], 120, "unexpected route X count: {counts:?}");
-    assert!(counts[1] >= 8, "expected error cases: {counts:?}");
-    assert!(counts[2] > 0, "expected route X rows");
 }
 
 #[test]
