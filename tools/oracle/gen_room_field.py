@@ -4,10 +4,15 @@ import argparse
 import math
 import pathlib
 import platform
+import types
+from collections.abc import Iterator
 
 import mpmath as mp
 import numpy as np
 import scipy
+
+Scalar = np.float32 | np.float64
+FloatType = type[np.float32] | type[np.float64]
 
 NAMES = {
     "room_constant": ["absorption_area", "mean_coefficient"],
@@ -18,7 +23,7 @@ NAMES = {
 BASE = [[40, 0.5], [2, 80], [90, 2, 2, 80], [1, 100, 343]]
 
 
-def textbook(name, a, lib):
+def textbook(name: str, a: list[mp.mpf] | np.ndarray, lib: types.ModuleType) -> mp.mpf | np.float64:
     """Evaluate the defining equations using the chosen independent backend."""
     if name == "room_constant":
         return a[0] / (1 - a[1])
@@ -29,7 +34,7 @@ def textbook(name, a, lib):
     return lib.sqrt(a[2] ** 3 * a[0] / (4 * lib.log(10) * a[1]))
 
 
-def mirror(name, a, t):
+def mirror(name: str, a: list[Scalar], t: FloatType) -> Scalar:
     """Mirror the specified finite-precision method, without calling Rust."""
     one, two, four, ten, pi = (t(v) for v in [1, 2, 4, 10, np.pi])
     if name == "room_constant":
@@ -43,10 +48,12 @@ def mirror(name, a, t):
     result = a[2] * np.sqrt(a[2]) * np.sqrt(a[0]) / np.sqrt(a[1]) / (two * np.sqrt(np.log(ten)))
     if np.isfinite(result) and result > 0:
         return result
-    return np.exp((t(3) * np.log(a[2]) + np.log(a[0]) - np.log(a[1]) - np.log(four * np.log(ten))) / two)
+    return np.exp(
+        (t(3) * np.log(a[2]) + np.log(a[0]) - np.log(a[1]) - np.log(four * np.log(ten))) / two
+    )
 
 
-def cases(name, base, t):
+def cases(name: str, base: list[float], t: FloatType) -> Iterator[list[float]]:
     """Cover room scales, every invalid argument, precedence, and result overflow."""
     for i in range(30):
         u = i / 29
@@ -74,11 +81,17 @@ def cases(name, base, t):
     }[name]
 
 
-def row(name, values, t):
+def row(name: str, values: list[float], t: FloatType) -> list[str]:
     """Compute route O, its sensitivity scale, mirror bound and route X."""
     a = [t(v) for v in values]
-    error = next((f"InvalidInput:{n}" for n, v in zip(NAMES[name], a, strict=True)
-                  if not np.isfinite(v) or (not 0 <= v < 1 if n == "mean_coefficient" else v <= 0)), "-")
+    error = next(
+        (
+            f"InvalidInput:{n}"
+            for n, v in zip(NAMES[name], a, strict=True)
+            if not np.isfinite(v) or (not 0 <= v < 1 if n == "mean_coefficient" else v <= 0)
+        ),
+        "-",
+    )
     fields = [name, "default", ";".join(repr(float(v)) for v in a), error]
     if error != "-":
         return fields + ["-"] * 5
@@ -87,8 +100,10 @@ def row(name, values, t):
     if o > float(np.finfo(t).max):
         fields[3] = "NoValue"
         return fields + ["-"] * 5
-    scale = abs(o) + sum(abs(v * mp.diff(lambda x, j=j: textbook(name, exact[:j] + [x] + exact[j+1:], mp), v))
-                         for j, v in enumerate(exact))
+    scale = abs(o) + sum(
+        abs(v * mp.diff(lambda x, j=j: textbook(name, [*exact[:j], x, *exact[j + 1 :]], mp), v))
+        for j, v in enumerate(exact)
+    )
     y = float(mirror(name, a, t))
     assert math.isfinite(y)
     ratio = abs(mp.mpf(y) - o) / (mp.mpf(float(np.finfo(t).eps)) * scale)
@@ -96,10 +111,10 @@ def row(name, values, t):
     x = float(textbook(name, np.array(a, dtype=np.float64), np))
     # Textbook overflow is not an independent finite check.
     x_field = repr(x) if math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale else "-"
-    return fields + [repr(float(o)), mp.nstr(o, 60), repr(float(scale)), str(k), x_field]
+    return [*fields, repr(float(o)), mp.nstr(o, 60), repr(float(scale)), str(k), x_field]
 
 
-def main():
+def main() -> None:
     """Write both type-specific tables; generation does not load crate code."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -108,10 +123,16 @@ def main():
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(exist_ok=True)
     for t, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-        lines = [f"# gen_room_field.py 1.0; Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {args.date}; dps 60",
-                 "# bound: |y-o| <= k eps scale; scale = |o| + sum |a do/da|; inputs rounded to target type",
-                 "# k is a power of two >=16 and >=4 times numpy mirror error/(eps scale); X is numpy float64 textbook form",
-                 "function\tvariant\targs\terror\to\to_dec\tscale\tk\tx"]
+        lines = [
+            (f"# gen_room_field.py 1.0; Python {platform.python_version()}; "
+            f"mpmath {mp.__version__}; numpy {np.__version__}; "
+            f"scipy {scipy.__version__}; date {args.date}; dps 60"),
+            ("# bound: |y-o| <= k eps scale; scale = |o| + sum |a do/da|; "
+            "inputs rounded to target type"),
+            ("# k is a power of two >=16 and >=4 times numpy mirror error/(eps scale); "
+            "X is numpy float64 textbook form"),
+            "function\tvariant\targs\terror\to\to_dec\tscale\tk\tx",
+        ]
         with np.errstate(all="ignore"):
             for name, base in zip(NAMES, BASE, strict=True):
                 lines.extend("\t".join(row(name, a, t)) for a in cases(name, base, t))

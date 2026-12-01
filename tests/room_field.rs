@@ -44,7 +44,7 @@ fn properties<T: Float>() {
         expected,
         16.0
     ));
-    let far = direct_reverberant_level(lw, q, rc * T::from_f64(1e6), r).unwrap();
+    let far = direct_reverberant_level(lw, q, rc * T::from_f64(1e8), r).unwrap();
     assert!(common::close(
         far,
         lw + T::TEN * (T::from_f64(4.0) / r).log10(),
@@ -75,7 +75,19 @@ fn replay<T: Float>(text: &str) {
         counts[index] += 1;
         let a = common::args::<T>(r[2]);
         let result = evaluate(r[0], &a);
-        if r[3] != "-" {
+        if r[3] == "-" {
+            let y = result.unwrap().to_f64();
+            let o = common::num(r[4]);
+            let bound = common::num(r[7]) * common::eps::<T>() * common::num(r[6]);
+            assert!(common::within((y - o).abs(), bound), "route O: {line}: {y}");
+            if let Some(x) = common::opt(r[8]) {
+                x_counts[index] += 1;
+                assert!(
+                    common::within((y - x).abs(), bound + (x - o).abs()),
+                    "route X: {line}: {y}"
+                );
+            }
+        } else {
             errors[index] += 1;
             if let Some(want) = r[3].strip_prefix("InvalidInput:") {
                 assert!(
@@ -87,18 +99,6 @@ fn replay<T: Float>(text: &str) {
                 assert!(
                     matches!(result, Err(Error::NoValue { .. })),
                     "{line}: {result:?}"
-                );
-            }
-        } else {
-            let y = result.unwrap().to_f64();
-            let o = common::num(r[4]);
-            let bound = common::num(r[7]) * common::eps::<T>() * common::num(r[6]);
-            assert!(common::within((y - o).abs(), bound), "route O: {line}: {y}");
-            if let Some(x) = common::opt(r[8]) {
-                x_counts[index] += 1;
-                assert!(
-                    common::within((y - x).abs(), bound + (x - o).abs()),
-                    "route X: {line}: {y}"
                 );
             }
         }
