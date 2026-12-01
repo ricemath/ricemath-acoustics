@@ -42,9 +42,8 @@ def records(dtype):
     for fn in FUNCTIONS:
         args_set=[]
         for h in [0, .01, .2, .5, .9, 1]:
-            for temp in [200, 293.15, 400]:
-                if fn in FUNCTIONS[:2] and temp != 200: continue
-                for pressure in [50000, 101325, 200000]:
+            for temp in ([200] if fn in FUNCTIONS[:2] else [200, 293.15, 400]):
+                for pressure in ([50000] if fn in FUNCTIONS[:2] else [50000, 101325, 200000]):
                     if fn in FUNCTIONS[:2]: args_set.append([mp.mpf(str(h))])
                     elif fn == FUNCTIONS[2]: args_set.append([mp.mpf(str(temp)), mp.mpf(str(h))])
                     else: args_set.append([mp.mpf(str(temp)), mp.mpf(str(pressure)), mp.mpf(str(h))])
