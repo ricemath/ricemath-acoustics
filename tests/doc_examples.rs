@@ -115,3 +115,85 @@ fn package_and_repository_metadata_limits() {
     }
     assert!((10..=20).contains(&strings(value(metadata, "search_phrases")).len()));
 }
+
+#[test]
+fn combine_decibel_levels_block_1() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::{Error, db_difference, db_mean, db_sum};
+    let levels = [90.0_f64, 84.0]; // dB, same reference
+    let total = db_sum(&levels)?;
+    let mean = db_mean(&levels)?;
+    let source = db_difference(total, levels[1])?; // levels[1] is the background
+    println!("total {total:.2} dB, mean {mean:.2} dB, source {source:.2} dB");
+    assert!((source - levels[0]).abs() < 1e-11);
+    assert!(matches!(db_difference(80.0_f64, 80.0), Err(Error::NoValue { .. })));
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn sound_speed_in_dry_air_block_1() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::{Error, air_density, characteristic_impedance_air};
+    use ricemath_acoustics::{speed_of_sound_air, wavelength};
+    let temperature = 20.0_f64 + 273.15; // K
+    let pressure = 101_325.0; // Pa, absolute
+    let speed = speed_of_sound_air(temperature)?; // m/s
+    let density = air_density(temperature, pressure)?; // kg/m^3
+    let impedance = characteristic_impedance_air(temperature, pressure)?; // rayl
+    let lambda = wavelength(speed, 1000.0)?; // m, at 1000 Hz
+    println!("c {speed:.1} m/s, rho {density:.3} kg/m^3");
+    println!("Z {impedance:.1} rayl, wavelength {lambda:.4} m");
+    assert!((impedance - density * speed).abs() < 1e-9);
+    assert!(speed_of_sound_air(0.0_f64).is_err());
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn fractional_octave_band_frequencies_block_1() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::{Error, band_edges, band_index, exact_centre_frequency};
+    let fraction = 3; // third octave; 1 is octave
+    let index = band_index(fraction, 500.0_f64)?;
+    let band = band_edges::<f64>(fraction, index)?;
+    let (lower, centre, upper) = (band.lower, band.centre, band.upper);
+    println!("band {index}: {lower:.2} / {centre:.2} / {upper:.2} Hz");
+    let exact = exact_centre_frequency::<f64>(fraction, index)?;
+    assert!((exact - centre).abs() < 1e-9);
+    assert!(lower <= 500.0 && 500.0 < upper);
+    assert!(band_edges::<f64>(0, index).is_err());
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn a_c_z_frequency_weightings_block_1() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::{Error, Weighting, a_weighting, c_weighting, frequency_weighting};
+    let frequency = 100.0_f64; // Hz
+    let level = 70.0; // dB, unweighted band level
+    let a = a_weighting(frequency)?;
+    let c = c_weighting(frequency)?;
+    let z = frequency_weighting(Weighting::Z, frequency)?;
+    println!("A {a:.2} dB, C {c:.2} dB, Z {z:.2} dB");
+    println!("A-weighted level {:.2} dB", level + a);
+    assert!(a < c);
+    assert!(a_weighting(0.0_f64).is_err());
+    Ok::<(), Error>(())
+}
+
+/// Given the guide pages, when a Rust block changes, then its test body must still match it.
+#[test]
+fn guide_rust_blocks_match_executable_tests() {
+    fn trimmed(text: &str) -> String {
+        text.lines().map(str::trim).collect::<Vec<_>>().join("\n")
+    }
+    let tests = trimmed(include_str!("doc_examples.rs"));
+    for page in [
+        include_str!("../docs/guide/combine-decibel-levels.md"),
+        include_str!("../docs/guide/sound-speed-in-dry-air.md"),
+        include_str!("../docs/guide/fractional-octave-band-frequencies.md"),
+        include_str!("../docs/guide/a-c-z-frequency-weightings.md"),
+    ] {
+        assert_eq!(page.matches("```rust\n").count(), 1);
+        let body = page.split_once("```rust\n").and_then(|(_, r)| r.split_once("```"));
+        let Some((body, _)) = body else {
+            panic!("unclosed Rust block");
+        };
+        assert!(tests.contains(&trimmed(body)), "no test for block: {body}");
+    }
+}
