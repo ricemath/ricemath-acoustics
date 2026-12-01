@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: decay
 module: decay
-status: planned
+status: implemented
 row: SCHROEDER-DECAY-AND-REVERBERATION-TIMES
 functions: [schroeder_decay, decay_time, decay_time_between]
 signatures: |
