@@ -1,4 +1,0 @@
-- Added tools/lint/check_fn_docs.py (checks Usage, Examples, See also, Errors on plain `pub fn`) and a gate step.
-- Split the `&&` line of the lint step in tools/gate.sh into two lines. cargo doc -D warnings was already a gate step.
-- The new check found 11 public functions without Usage or See also (air.rs, levels.rs, room.rs); I added the sections.
-- Next: run tools/gate.sh, then the temporary-fault proof.
