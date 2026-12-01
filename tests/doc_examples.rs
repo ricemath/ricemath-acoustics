@@ -125,7 +125,10 @@ fn combine_decibel_levels_block_1() -> Result<(), ricemath_acoustics::Error> {
     let source = db_difference(total, levels[1])?; // levels[1] is the background
     println!("total {total:.2} dB, mean {mean:.2} dB, source {source:.2} dB");
     assert!((source - levels[0]).abs() < 1e-11);
-    assert!(matches!(db_difference(80.0_f64, 80.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        db_difference(80.0_f64, 80.0),
+        Err(Error::NoValue { .. })
+    ));
     Ok::<(), Error>(())
 }
 
@@ -190,7 +193,9 @@ fn guide_rust_blocks_match_executable_tests() {
         include_str!("../docs/guide/a-c-z-frequency-weightings.md"),
     ] {
         assert_eq!(page.matches("```rust\n").count(), 1);
-        let body = page.split_once("```rust\n").and_then(|(_, r)| r.split_once("```"));
+        let body = page
+            .split_once("```rust\n")
+            .and_then(|(_, r)| r.split_once("```"));
         let Some((body, _)) = body else {
             panic!("unclosed Rust block");
         };

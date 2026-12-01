@@ -21,6 +21,13 @@ assert!(speed_of_sound_air(0.0_f64).is_err());
 Ok::<(), Error>(())
 ```
 
+Prints:
+
+```text
+c 343.2 m/s, rho 1.204 kg/m^3
+Z 413.3 rayl, wavelength 0.3432 m
+```
+
 ## Inputs, units and valid ranges
 
 | Input | Unit | Valid range | Outside the range |

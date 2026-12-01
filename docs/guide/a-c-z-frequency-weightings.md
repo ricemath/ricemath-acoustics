@@ -20,6 +20,13 @@ assert!(a_weighting(0.0_f64).is_err());
 Ok::<(), Error>(())
 ```
 
+Prints:
+
+```text
+A -19.14 dB, C -0.30 dB, Z 0.00 dB
+A-weighted level 50.86 dB
+```
+
 ## Inputs, units and valid ranges
 
 | Input | Unit | Valid range | Outside the range |

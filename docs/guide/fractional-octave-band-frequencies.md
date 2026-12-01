@@ -19,6 +19,12 @@ assert!(band_edges::<f64>(0, index).is_err());
 Ok::<(), Error>(())
 ```
 
+Prints:
+
+```text
+band -3: 446.68 / 501.19 / 562.34 Hz
+```
+
 ## Inputs, units and valid ranges
 
 | Input | Unit | Valid range | Outside the range |
