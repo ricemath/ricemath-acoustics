@@ -18,7 +18,8 @@ let area = absorption_area(&areas, &coefficients)?;
 let mean = mean_absorption_coefficient(&areas, &coefficients)?;
 let sabine = sabine_reverberation_time(volume, area, speed, attenuation)?;
 let eyring = eyring_reverberation_time(volume, 200.0, mean, speed, attenuation)?;
-let millington = millington_reverberation_time(volume, &areas, &coefficients, speed, attenuation)?;
+let millington =
+    millington_reverberation_time(volume, &areas, &coefficients, speed, attenuation)?;
 assert!(eyring < sabine);
 assert!((eyring - millington).abs() < 1e-10);
 assert!(absorption_area(&areas, &[20.0, 20.0]).is_err());
