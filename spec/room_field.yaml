@@ -25,6 +25,6 @@ validation:
     what: "numpy float64 textbook forms, checked in replay_f64 and replay_f32 through common::within."
     test: tests/room_field.rs
   - route: P
-    what: "properties_f64 and properties_f32: at rc the level is Lw + 10 log10(8/R); far field tends to Lw + 10 log10(4/R); alpha=0 gives R=A; fs scales as sqrt(T60)."
+    what: "replay_f64 and replay_f32: at rc the level is Lw + 10 log10(8/R); far field tends to Lw + 10 log10(4/R); alpha=0 gives R=A; fs scales as sqrt(T60)."
     test: tests/room_field.rs
 types: [f32, f64]
