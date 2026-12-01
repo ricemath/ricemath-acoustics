@@ -94,8 +94,10 @@ pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
 /// ```
 pub fn molar_mass_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error> {
     check_fraction(vapour_fraction)?;
-    value(T::from_f64(MOLAR_MASS_AIR)
-        + vapour_fraction * T::from_f64(MOLAR_MASS_WATER - MOLAR_MASS_AIR))
+    value(
+        T::from_f64(MOLAR_MASS_AIR)
+            + vapour_fraction * T::from_f64(MOLAR_MASS_WATER - MOLAR_MASS_AIR),
+    )
 }
 
 /// Heat capacity ratio of the ideal humid air mixture.
@@ -151,7 +153,11 @@ pub fn speed_of_sound_humid_air<T: Float>(temperature: T, vapour_fraction: T) ->
 /// use ricemath_acoustics::air::humid_air_density;
 /// assert!(humid_air_density(293.15_f64, 101_325.0, 0.01).is_ok());
 /// ```
-pub fn humid_air_density<T: Float>(temperature: T, pressure: T, vapour_fraction: T) -> Result<T, Error> {
+pub fn humid_air_density<T: Float>(
+    temperature: T,
+    pressure: T,
+    vapour_fraction: T,
+) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_positive("pressure", pressure)?;
     check_fraction(vapour_fraction)?;
@@ -164,7 +170,10 @@ fn check_fraction<T: Float>(vapour_fraction: T) -> Result<(), Error> {
     if vapour_fraction.is_finite() && vapour_fraction >= T::ZERO && vapour_fraction <= T::ONE {
         Ok(())
     } else {
-        Err(Error::InvalidInput { name: "vapour_fraction", reason: "must be finite and in [0, 1]" })
+        Err(Error::InvalidInput {
+            name: "vapour_fraction",
+            reason: "must be finite and in [0, 1]",
+        })
     }
 }
 
