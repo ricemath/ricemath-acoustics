@@ -45,7 +45,12 @@ are checks for the owner, not claims that publication commands ran during prepar
 
 - `nice -n 10 cargo test --offline --locked -j 2 --lib version_is_set`: passed, 1 test.
   The strengthened test first failed with version 0.0.0, then passed with 0.1.0.
-- `cargo package --list --allow-dirty --offline`: verification pending.
+- `cargo package --list --allow-dirty --offline`: exit 0; 73 paths listed.
+  Last stdout line: `tools/oracle/mirror.py`. All 10 files currently under
+  `tools/oracle/`, `docs/` and `tests/fixtures/` are included. Missing required files: none.
+  `tests/common/mod.rs`, the Rust integration tests and the validation-report example are also listed.
+  Oracle sources and fixture MANIFEST are present for the fixture-integrity gate; both TSV files
+  are present for replay tests. Package review found no missing test input.
 - `nice -n 10 tools/gate.sh`: verification pending.
 
 ## Reproduce the release documentation checks
