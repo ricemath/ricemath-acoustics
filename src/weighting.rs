@@ -78,17 +78,36 @@ fn l_term<T: Float>(x: T) -> T {
 /// negation of the stated normalization `A1000 = -2.000` dB, so the value at 1000 Hz is
 /// `0.000_344` dB. `frequency` is finite and greater than 0.
 ///
+/// # Usage
+///
+/// Use this to obtain the A correction to add to a level at one frequency.
+/// Use [`c_weighting`] for C weighting or [`frequency_weighting`] to select A, C or Z.
+/// `frequency` must be finite and greater than 0, in Hz, not radians per second.
+/// The fixtures cover 1e-30 Hz to 1e30 Hz for both `f32` and `f64`.
+/// Do not assume exactly 0 dB at 1000 Hz: the normalization is rounded.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"frequency"` when the frequency is not finite and greater than 0.
-/// [`Error::NoValue`] when the result is not a finite value of the type.
+/// [`Error::InvalidInput`] with name `"frequency"` if `frequency` is zero, negative,
+/// NaN or infinite. [`Error::NoValue`] if the computed result is not finite in `T`,
+/// for example when a pole divided by an extremely small positive frequency overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let a = ricemath_acoustics::weighting::a_weighting(1000.0_f64).unwrap();
-/// assert!((a - 0.000_344).abs() < 1e-6);
+/// use ricemath_acoustics::a_weighting;
+///
+/// fn main() -> Result<(), ricemath_acoustics::Error> {
+///     let a = a_weighting(1000.0_f64)?;
+///     assert!((a - 0.000_344).abs() < 1e-6);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`c_weighting`]: the C correction at one frequency.
+/// - [`frequency_weighting`]: select A, C or flat Z weighting.
 pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     check_positive("frequency", frequency)?;
     let two = T::from_f64(2.0);
@@ -110,17 +129,36 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// negation of the stated normalization `C1000 = -0.062` dB, so the value at 1000 Hz is
 /// `0.000_098` dB. `frequency` is finite and greater than 0.
 ///
+/// # Usage
+///
+/// Use this to obtain the C correction to add to a level at one frequency.
+/// Use [`a_weighting`] for A weighting or [`frequency_weighting`] to select A, C or Z.
+/// `frequency` must be finite and greater than 0, in Hz, not radians per second.
+/// The fixtures cover 1e-30 Hz to 1e30 Hz for both `f32` and `f64`.
+/// Do not assume exactly 0 dB at 1000 Hz: the normalization is rounded.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"frequency"` when the frequency is not finite and greater than 0.
-/// [`Error::NoValue`] when the result is not a finite value of the type.
+/// [`Error::InvalidInput`] with name `"frequency"` if `frequency` is zero, negative,
+/// NaN or infinite. [`Error::NoValue`] if the computed result is not finite in `T`,
+/// for example when a pole divided by an extremely small positive frequency overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let c = ricemath_acoustics::weighting::c_weighting(1000.0_f64).unwrap();
-/// assert!((c - 0.000_098).abs() < 1e-6);
+/// use ricemath_acoustics::c_weighting;
+///
+/// fn main() -> Result<(), ricemath_acoustics::Error> {
+///     let c = c_weighting(1000.0_f64)?;
+///     assert!((c - 0.000_098).abs() < 1e-6);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`a_weighting`]: the A correction at one frequency.
+/// - [`frequency_weighting`]: select A, C or flat Z weighting.
 pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     check_positive("frequency", frequency)?;
     let two = T::from_f64(2.0);
@@ -134,21 +172,38 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// [`Weighting::A`] is [`a_weighting`], [`Weighting::C`] is [`c_weighting`], and
 /// [`Weighting::Z`] is exactly 0. `frequency` is finite and greater than 0.
 ///
+/// # Usage
+///
+/// Use this when the caller selects [`Weighting::A`], [`Weighting::C`] or [`Weighting::Z`].
+/// Use [`a_weighting`] or [`c_weighting`] when the curve is fixed.
+/// `frequency` must be finite and greater than 0 Hz, even for Z weighting.
+/// Supply Hz, not radians per second; the result is a correction in dB to add to a level.
+/// The fixtures cover 1e-30 Hz to 1e30 Hz for both `f32` and `f64`.
+/// A and C use rounded normalization; only Z is exactly 0 dB at every valid frequency.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"frequency"` when the frequency is not finite and greater than 0.
-/// [`Error::NoValue`] when the result is not a finite value of the type.
+/// [`Error::InvalidInput`] with name `"frequency"` if `frequency` is zero, negative,
+/// NaN or infinite, including for Z. For A or C, [`Error::NoValue`] if the computed
+/// result is not finite in `T`, for example when a pole divided by an extremely
+/// small positive frequency overflows. Z cannot return `Error::NoValue`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let z = ricemath_acoustics::weighting::frequency_weighting(
-///     ricemath_acoustics::Weighting::Z,
-///     1000.0_f64,
-/// )
-/// .unwrap();
-/// assert_eq!(z.to_bits(), 0.0_f64.to_bits());
+/// use ricemath_acoustics::{frequency_weighting, Weighting};
+///
+/// fn main() -> Result<(), ricemath_acoustics::Error> {
+///     let z = frequency_weighting(Weighting::Z, 1000.0_f64)?;
+///     assert_eq!(z.to_bits(), 0.0_f64.to_bits());
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`a_weighting`]: use the A curve directly.
+/// - [`c_weighting`]: use the C curve directly.
 pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Result<T, Error> {
     match weighting {
         Weighting::A => a_weighting(frequency),
