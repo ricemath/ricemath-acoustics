@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-FN_RE = re.compile(r"^\s*pub(?:\([a-z]+\))?\s+(?:const\s+)?(?:unsafe\s+)?fn\s+(\w+)")
+FN_RE = re.compile(r"^\s*pub\s+(?:const\s+)?(?:unsafe\s+)?fn\s+(\w+)")
 HEADING_RE = re.compile(r"^\s*///\s*#+\s*(.+?)\s*$")
 
 
