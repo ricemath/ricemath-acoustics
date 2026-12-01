@@ -35,10 +35,12 @@
 //! A result that is not finite or is below `T::MIN_POSITIVE` gives `Error::NoValue` (for
 //! `band_edges`: any of the three fields). `band_index`: `t = ((10 bf) / 3) log10(frequency /
 //! 1000)`; `x0 = floor(t + 1/2)` for an odd `b`, `x0 = floor(t)` for an even `b`, with
-//! `Float::floor_to_i32` (`None` gives `Error::NoValue`); then the edges of band `x0` by the
-//! method above: `frequency < lower` gives `x0 - 1`, `frequency >= upper` gives `x0 + 1`, else
-//! `x0` (an overflow of the `i32` gives `Error::NoValue`). A band holds its lower edge and not
-//! its upper edge.
+//! `Float::floor_to_i32` (`None` gives `Error::NoValue`); then the edges of bands `x0` and
+//! `x0 + 1` by the method above: `frequency < lower(x0)` gives `x0 - 1`,
+//! `frequency >= lower(x0 + 1)` gives `x0 + 1`, else `x0` (an overflow of the `i32`, or no
+//! value for the edges of either band, gives `Error::NoValue`). A band holds its own lower
+//! edge; the upper edge is not used, because the rounded upper edge of a band and the rounded
+//! lower edge of the next band can overlap or leave a gap.
 
 use crate::error::{Error, check_positive, invalid, value};
 use crate::{Band, Float};
@@ -129,16 +131,19 @@ pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error>
 
 /// The index of the `1/fraction`-octave band holding `frequency` in hertz.
 ///
-/// A band includes its lower edge and excludes its upper edge. The estimate from
-/// `t = (10 fraction / 3) log10(frequency / 1000)` is `floor(t + 1/2)` for odd fractions
-/// and `floor(t)` for even fractions, corrected once against [`band_edges`].
+/// Band `x` holds `lower(x) <= frequency < lower(x + 1)`, with `lower` the lower edge from
+/// [`band_edges`]. The estimate `x0` from `t = (10 fraction / 3) log10(frequency / 1000)`
+/// is `floor(t + 1/2)` for odd fractions and `floor(t)` for even fractions. It is corrected
+/// once: to `x0 - 1` below `lower(x0)`, or to `x0 + 1` at or above `lower(x0 + 1)`.
+/// The rounded upper edge is not used.
 /// `fraction` must be at least 1 and `frequency` must be finite and greater than zero.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid argument, in argument order.
 /// [`Error::NoValue`] means the estimate or corrected index does not fit in `i32`, or
-/// an edge or centre of the estimated band is not finite or below the smallest normal value.
+/// an edge or centre of the estimated band or of the band above it is not finite or is below
+/// the smallest normal value.
 ///
 /// # Example
 ///
@@ -156,11 +161,13 @@ pub fn band_index<T: Float>(fraction: u32, frequency: T) -> Result<i32, Error> {
         reason: "the band index is outside the range of i32",
     };
     let index = estimate.floor_to_i32().ok_or(out_of_range)?;
-    let band = band_edges(fraction, index)?;
-    if frequency < band.lower {
+    let above = index.checked_add(1).ok_or(out_of_range)?;
+    let lower = band_edges::<T>(fraction, index)?.lower;
+    let next_lower = band_edges::<T>(fraction, above)?.lower;
+    if frequency < lower {
         index.checked_sub(1).ok_or(out_of_range)
-    } else if frequency >= band.upper {
-        index.checked_add(1).ok_or(out_of_range)
+    } else if frequency >= next_lower {
+        Ok(above)
     } else {
         Ok(index)
     }
