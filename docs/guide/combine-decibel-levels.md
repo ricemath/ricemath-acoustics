@@ -14,8 +14,17 @@ let mean = db_mean(&levels)?;
 let source = db_difference(total, levels[1])?; // levels[1] is the background
 println!("total {total:.2} dB, mean {mean:.2} dB, source {source:.2} dB");
 assert!((source - levels[0]).abs() < 1e-11);
-assert!(matches!(db_difference(80.0_f64, 80.0), Err(Error::NoValue { .. })));
+assert!(matches!(
+    db_difference(80.0_f64, 80.0),
+    Err(Error::NoValue { .. })
+));
 Ok::<(), Error>(())
+```
+
+Prints:
+
+```text
+total 90.97 dB, mean 87.96 dB, source 90.00 dB
 ```
 
 ## Inputs, units and valid ranges
