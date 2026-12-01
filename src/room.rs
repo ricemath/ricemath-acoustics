@@ -309,6 +309,11 @@ pub fn millington_reverberation_time<T: Float>(
 
 /// Room constant `A / (1 - alpha)` in square metres for SI inputs.
 ///
+/// # Usage
+///
+/// Use this to get `R` for the critical distance and the direct plus reverberant level.
+/// `absorption_area` is in m² and `mean_coefficient` is the mean absorption in `[0, 1)`.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for nonpositive or nonfinite area, or a
 /// coefficient outside `[0, 1)`. Returns [`Error::NoValue`] for overflow.
@@ -318,6 +323,11 @@ pub fn millington_reverberation_time<T: Float>(
 /// use ricemath_acoustics::room::room_constant;
 /// assert!((room_constant(40.0_f64, 0.5).unwrap() - 80.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`critical_distance`]: uses the room constant.
+/// - [`direct_reverberant_level`]: uses the room constant.
 pub fn room_constant<T: Float>(absorption_area: T, mean_coefficient: T) -> Result<T, Error> {
     check_positive("absorption_area", absorption_area)?;
     check_coefficient("mean_coefficient", mean_coefficient)?;
@@ -330,6 +340,11 @@ pub fn room_constant<T: Float>(absorption_area: T, mean_coefficient: T) -> Resul
 /// Distance where direct and diffuse reverberant energies are equal:
 /// `sqrt(Q R / (16 pi))`, in metres for SI inputs.
 ///
+/// # Usage
+///
+/// Use this to find how far from a source the reverberant field equals the direct field.
+/// `directivity` is the factor `Q` and `room_constant` is `R` in m².
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for the first nonfinite or nonpositive input;
 /// [`Error::NoValue`] if the result is not finite.
@@ -339,6 +354,11 @@ pub fn room_constant<T: Float>(absorption_area: T, mean_coefficient: T) -> Resul
 /// use ricemath_acoustics::room::critical_distance;
 /// assert!(critical_distance(2.0_f64, 80.0).unwrap() > 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`room_constant`]: computes the `R` input.
+/// - [`direct_reverberant_level`]: the level at a given distance.
 pub fn critical_distance<T: Float>(directivity: T, room_constant: T) -> Result<T, Error> {
     check_positive("directivity", directivity)?;
     check_positive("room_constant", room_constant)?;
@@ -347,6 +367,11 @@ pub fn critical_distance<T: Float>(directivity: T, room_constant: T) -> Result<T
 
 /// Hopkins-Stryker level `Lw + 10 log10(Q / (4 pi r²) + 4 / R)` in dB.
 /// The two energy terms are added in logarithmic form to avoid overflow.
+///
+/// # Usage
+///
+/// Use this for the sound pressure level at `distance` metres from a source of sound power
+/// level `power_level` in a room. `directivity` is `Q` and `room_constant` is `R` in m².
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for the first nonfinite or nonpositive input
@@ -357,6 +382,11 @@ pub fn critical_distance<T: Float>(directivity: T, room_constant: T) -> Result<T
 /// use ricemath_acoustics::room::direct_reverberant_level;
 /// assert!(direct_reverberant_level(90.0_f64, 2.0, 2.0, 80.0).unwrap().is_finite());
 /// ```
+///
+/// # See also
+///
+/// - [`room_constant`]: computes the `R` input.
+/// - [`critical_distance`]: where the two terms are equal.
 pub fn direct_reverberant_level<T: Float>(
     power_level: T,
     directivity: T,
@@ -379,6 +409,11 @@ pub fn direct_reverberant_level<T: Float>(
 /// Square root factors avoid cubing the speed. A logarithmic fallback handles
 /// intermediate overflow or underflow.
 ///
+/// # Usage
+///
+/// Use this to find the frequency above which a room acts as a diffuse field.
+/// `reverberation_time` is in s, `volume` in m³ and `speed` in m/s.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for the first nonfinite or nonpositive input;
 /// [`Error::NoValue`] if the result is not finite.
@@ -388,6 +423,11 @@ pub fn direct_reverberant_level<T: Float>(
 /// use ricemath_acoustics::room::schroeder_frequency;
 /// assert!(schroeder_frequency(1.0_f64, 100.0, 343.0).unwrap() > 200.0);
 /// ```
+///
+/// # See also
+///
+/// - [`critical_distance`]: another room-acoustics boundary.
+/// - [`room_constant`]: the room constant of the same room.
 pub fn schroeder_frequency<T: Float>(
     reverberation_time: T,
     volume: T,
