@@ -179,26 +179,65 @@ fn a_c_z_frequency_weightings_block_1() -> Result<(), ricemath_acoustics::Error>
     Ok::<(), Error>(())
 }
 
-/// Given the guide pages, when a Rust block changes, then its test body must still match it.
+/// Given every guide, when its Rust blocks change, then each body matches its named test.
 #[test]
 fn guide_rust_blocks_match_executable_tests() {
     fn trimmed(text: &str) -> String {
         text.lines().map(str::trim).collect::<Vec<_>>().join("\n")
     }
     let tests = trimmed(include_str!("doc_examples.rs"));
-    for page in [
-        include_str!("../docs/guide/combine-decibel-levels.md"),
-        include_str!("../docs/guide/sound-speed-in-dry-air.md"),
-        include_str!("../docs/guide/fractional-octave-band-frequencies.md"),
-        include_str!("../docs/guide/a-c-z-frequency-weightings.md"),
-    ] {
-        assert_eq!(page.matches("```rust\n").count(), 1);
-        let body = page
-            .split_once("```rust\n")
-            .and_then(|(_, r)| r.split_once("```"));
-        let Some((body, _)) = body else {
-            panic!("unclosed Rust block");
-        };
-        assert!(tests.contains(&trimmed(body)), "no test for block: {body}");
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    for entry in std::fs::read_dir(directory).unwrap() {
+        let path = entry.unwrap().path();
+        let page = std::fs::read_to_string(&path).unwrap();
+        let stem = path.file_stem().unwrap().to_str().unwrap().replace('-', "_");
+        for (index, block) in page.split("```rust\n").skip(1).enumerate() {
+            let (body, _) = block.split_once("```").unwrap();
+            let signature = format!("fn {stem}_block_{}()", index + 1);
+            let (_, test) = tests.split_once(&signature).unwrap();
+            let (test, _) = test.split_once("\n}").unwrap();
+            assert!(test.contains(&trimmed(body)), "no matching test: {signature}");
+        }
+    }
+}
+
+/// Given README task groups, when opening the index, then each has a page and a question map.
+#[test]
+fn guide_index_covers_readme_task_groups() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    let (_, questions) = index.split_once("## Which function do I need?").unwrap();
+    let readme = include_str!("../README.md");
+    let (_, groups) = readme.split_once("## What you can compute").unwrap();
+    let (groups, _) = groups.split_once("## Install").unwrap();
+    for link in groups.split("](docs/guide/").skip(1) {
+        let (page, _) = link.split_once(')').unwrap();
+        if page == "index.md" {
+            continue;
+        }
+        assert!(root.join("docs/guide").join(page).is_file(), "missing {page}");
+        let target = format!("]({page})");
+        assert!(index.contains(&target), "page absent from index: {page}");
+        assert!(questions.contains(&target), "page absent from question map: {page}");
+    }
+}
+
+/// Given README and all guides, when following each Markdown link, then its repository target exists.
+#[test]
+fn readme_and_guide_links_resolve() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        pages.push(entry.unwrap().path());
+    }
+    for path in pages {
+        let page = std::fs::read_to_string(&path).unwrap();
+        for link in page.split("](").skip(1) {
+            let (target, _) = link.split_once(')').unwrap();
+            assert!(!target.contains("://"), "external link in {}: {target}", path.display());
+            let target = target.split('#').next().unwrap();
+            let resolved = path.parent().unwrap().join(target).canonicalize().unwrap();
+            assert!(resolved.starts_with(root), "link outside repository: {target}");
+        }
     }
 }
