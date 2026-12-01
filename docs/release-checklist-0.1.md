@@ -1,0 +1,114 @@
+# Release 0.1.0 checklist
+
+The checkout is ready for the owner's publication review. `publish = false` remains set.
+The preparation run did not publish, tag, push, or contact a registry. Expected outputs below
+are checks for the owner, not claims that publication commands ran during preparation.
+
+## Owner steps
+
+1. Review licences and provenance: `cat LICENSE-MIT LICENSE-APACHE NOTICE PROVENANCE.md`.
+   Expected: MIT and Apache-2.0 texts, copyright Kevin J. Rice, and the recorded third-party
+   notices and permitted sources. Confirm `libm` is the only dependency in `Cargo.lock`.
+2. Review package contents: `cargo package --list --allow-dirty --offline`.
+   Expected: exit 0; source, specs, tests, fixtures, oracle tools and documentation listed.
+   Inspect every path for unwanted material, including worker notes, before publication.
+3. Remove `publish = false` from `Cargo.toml` in the owner's release change, for example with
+   `sed -i '/^publish = false$/d' Cargo.toml`. Expected: no stdout; the publish guard is absent.
+   Review that change and commit the final release files before packaging without `--allow-dirty`.
+4. Run `nice -n 10 tools/gate.sh`. Expected: exit 0, last line `GATE GREEN`.
+5. With registry access available, run `CARGO_BUILD_JOBS=2 cargo publish --dry-run`.
+   Expected: successful package verification and a warning that upload is aborted for the dry run;
+   no upload. Resolve every failure before proceeding. This command was not run during preparation.
+6. When ready to publish, run `CARGO_BUILD_JOBS=2 cargo publish`.
+   Expected: a successful `Published ricemath-acoustics v0.1.0` registry response.
+   This command belongs to the owner and was not run during preparation.
+7. Tag the reviewed release commit: `git tag -a v0.1.0 -m "Release 0.1.0"`.
+   Expected: exit 0, no stdout; `git show v0.1.0` identifies the reviewed release commit.
+8. Push through the owner's approved remote workflow: `git push origin HEAD` and
+   `git push origin v0.1.0`. Expected: the approved release head and new tag reach the remote.
+   Neither command was run during preparation.
+
+## Decisions retained for the owner
+
+- Weighting normalization: retain rounded `A1000 = -2.000` dB and `C1000 = -0.062` dB,
+  or choose exact normalization in a later change. Current A weighting at 1000 Hz is about
+  0.000344 dB. This release does not change the convention.
+- The later list in `PLAN.md` remains outside 0.1: band and A/C weighting filters for sampled
+  signals; Fast/Slow time weighting, Lmax and Lpeak; nominal band frequencies; STC and Rw contours
+  after reading the standards; impulse-response start detection and noise compensation;
+  humidity in air; double walls and orthotropic plates; unit types; a Python package in its own
+  repository; calculator pages; a C ABI and other languages; and the owner's platform matrix.
+- CI workflow, explicit MSRV 1.85 toolchain testing and speed measurements remain later work.
+  Current validation is not a comparison against standards tables. See `PLAN.md` for route limits.
+
+## Preparation evidence
+
+- `nice -n 10 cargo test --offline --locked -j 2 --lib version_is_set`: passed, 1 test.
+  The strengthened test first failed with version 0.0.0, then passed with 0.1.0.
+- `cargo package --list --allow-dirty --offline`: verification pending.
+- `nice -n 10 tools/gate.sh`: verification pending.
+
+## Reproduce the release documentation checks
+
+These standalone Rust tests prove the three Given / When / Then release criteria without adding
+crate dependencies or changing the protected test files. Run from the repository root:
+
+```sh
+python3 -c 'from pathlib import Path; print(Path("docs/release-checklist-0.1.md").read_text().split("```rust\n", 1)[1].split("```", 1)[0])' | rustc --edition=2024 --test - -o target/release-doc-checks
+target/release-doc-checks
+```
+
+```rust
+use std::fs;
+fn read(path: &str) -> String { fs::read_to_string(path).unwrap() }
+#[test]
+fn given_report_when_readme_read_then_all_35_measurements_match() {
+    let report = read("docs/validation-report.json");
+    let readme = read("README.md");
+    let rows: Vec<_> = readme.lines().filter(|s| s.starts_with("| `")).collect();
+    assert_eq!(rows.len(), 35);
+    let mut precision = "";
+    let mut checked = 0;
+    for line in report.lines() {
+        if line.contains("\"f32\": {") { precision = "f32"; }
+        if line.contains("\"f64\": {") { precision = "f64"; }
+        if !line.contains("\"worst_error\"") { continue; }
+        let name = line.split('"').nth(1).unwrap();
+        let matches: Vec<_> = rows.iter().filter(|r| r.starts_with(&format!("| `{name}` |"))).collect();
+        assert_eq!(matches.len(), 1, "{name}");
+        let cells: Vec<_> = matches[0].split('|').map(str::trim).collect();
+        let number = |key| line.split(&format!("\"{key}\": ")).nth(1).unwrap()
+            .split([',', '}']).next().unwrap().trim().parse::<f64>().unwrap();
+        let expected = format!("{:.3} / {:.3}", number("worst_error"), number("bound_k"));
+        assert_eq!(cells[if precision == "f64" { 4 } else { 5 }], expected, "{name}");
+        let spec = cells[3].split("](spec/").nth(1).unwrap().trim_end_matches(')');
+        let spec_text = read(&format!("spec/{spec}"));
+        assert!(spec_text.lines().any(|l| l.starts_with("functions:") && l.contains(name)));
+        assert!(spec_text.contains("range_note:"));
+        checked += 1;
+    }
+    assert_eq!(checked, 70);
+}
+#[test]
+fn given_metadata_when_read_then_version_and_publish_guard_match() {
+    let manifest = read("Cargo.toml");
+    assert!(manifest.contains("\nversion = \"0.1.0\"\n"));
+    assert!(manifest.contains("\npublish = false\n"));
+    assert!(read("Cargo.lock").contains("name = \"ricemath-acoustics\"\nversion = \"0.1.0\""));
+    assert!(read("CITATION.cff").contains("\nversion: 0.1.0\n"));
+}
+#[test]
+fn given_checklist_when_read_then_owner_steps_and_package_result_present() {
+    let checklist = read("docs/release-checklist-0.1.md");
+    for command in ["cat LICENSE-MIT", "cargo package --list", "sed -i",
+        "cargo publish --dry-run", "git tag -a", "git push origin"] {
+        assert!(checklist.contains(command), "{command}");
+    }
+    let evidence = checklist.split("## Preparation evidence").nth(1).unwrap()
+        .split("## Reproduce").next().unwrap();
+    assert!(evidence.contains("exit 0"));
+    assert!(evidence.contains("Missing required files: none"));
+    assert!(evidence.contains("GATE GREEN"));
+    assert!(!evidence.contains("pending"));
+}
+```
