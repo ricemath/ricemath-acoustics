@@ -38,9 +38,9 @@ fn replay_f32() {
 /// Forty frequencies from 10 Hz to 20 kHz, endpoints included, spaced evenly in log frequency.
 fn frequencies_10_hz_to_20_khz() -> [f64; 40] {
     let mut out = [0.0_f64; 40];
-    for i in 0..40_u32 {
-        let t = f64::from(i) / 39.0;
-        out[usize::from(i)] = 10.0 * 2000.0_f64.powf(t);
+    for (i, slot) in out.iter_mut().enumerate() {
+        let t = f64::from(u32::try_from(i).unwrap()) / 39.0;
+        *slot = 10.0 * 2000.0_f64.powf(t);
     }
     out[0] = 10.0;
     out[39] = 20_000.0;
