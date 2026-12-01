@@ -242,3 +242,107 @@ pub fn millington_reverberation_time<T: Float>(
     }
     time(volume, area, speed, attenuation)
 }
+
+/// Room constant `A / (1 - alpha)` in square metres for SI inputs.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for nonpositive or nonfinite area, or a
+/// coefficient outside `[0, 1)`. Returns [`Error::NoValue`] for overflow.
+///
+/// # Examples
+/// ```
+/// use ricemath_acoustics::room::room_constant;
+/// assert!((room_constant(40.0_f64, 0.5).unwrap() - 80.0).abs() < 1e-12);
+/// ```
+pub fn room_constant<T: Float>(absorption_area: T, mean_coefficient: T) -> Result<T, Error> {
+    check_positive("absorption_area", absorption_area)?;
+    check_coefficient("mean_coefficient", mean_coefficient)?;
+    if mean_coefficient >= T::ONE {
+        return Err(invalid("mean_coefficient", "must be less than 1"));
+    }
+    value(absorption_area / (T::ONE - mean_coefficient))
+}
+
+/// Distance where direct and diffuse reverberant energies are equal:
+/// `sqrt(Q R / (16 pi))`, in metres for SI inputs.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for the first nonfinite or nonpositive input;
+/// [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+/// ```
+/// use ricemath_acoustics::room::critical_distance;
+/// assert!(critical_distance(2.0_f64, 80.0).unwrap() > 1.0);
+/// ```
+pub fn critical_distance<T: Float>(directivity: T, room_constant: T) -> Result<T, Error> {
+    check_positive("directivity", directivity)?;
+    check_positive("room_constant", room_constant)?;
+    value((directivity.sqrt() / (T::from_f64(4.0) * T::PI.sqrt())) * room_constant.sqrt())
+}
+
+/// Hopkins-Stryker level `Lw + 10 log10(Q / (4 pi r²) + 4 / R)` in dB.
+/// The two energy terms are added in logarithmic form to avoid overflow.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for the first nonfinite or nonpositive input
+/// (including `power_level`); [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+/// ```
+/// use ricemath_acoustics::room::direct_reverberant_level;
+/// assert!(direct_reverberant_level(90.0_f64, 2.0, 2.0, 80.0).unwrap().is_finite());
+/// ```
+pub fn direct_reverberant_level<T: Float>(
+    power_level: T,
+    directivity: T,
+    distance: T,
+    room_constant: T,
+) -> Result<T, Error> {
+    check_positive("power_level", power_level)?;
+    check_positive("directivity", directivity)?;
+    check_positive("distance", distance)?;
+    check_positive("room_constant", room_constant)?;
+    let four = T::from_f64(4.0);
+    let direct = directivity.ln() - four.ln() - T::PI.ln() - T::TWO * distance.ln();
+    let diffuse = four.ln() - room_constant.ln();
+    let high = direct.max(diffuse);
+    let energy_log = high + (direct.min(diffuse) - high).exp().ln_1p();
+    value(power_level + (T::TEN / T::LN_10) * energy_log)
+}
+
+/// Schroeder frequency `sqrt(c³ T60 / (4 ln(10) V))` in hertz for SI inputs.
+/// Square root factors avoid cubing the speed. A logarithmic fallback handles
+/// intermediate overflow or underflow.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for the first nonfinite or nonpositive input;
+/// [`Error::NoValue`] if the result is not finite.
+///
+/// # Examples
+/// ```
+/// use ricemath_acoustics::room::schroeder_frequency;
+/// assert!(schroeder_frequency(1.0_f64, 100.0, 343.0).unwrap() > 200.0);
+/// ```
+pub fn schroeder_frequency<T: Float>(
+    reverberation_time: T,
+    volume: T,
+    speed: T,
+) -> Result<T, Error> {
+    check_positive("reverberation_time", reverberation_time)?;
+    check_positive("volume", volume)?;
+    check_positive("speed", speed)?;
+    let result = speed * speed.sqrt() * reverberation_time.sqrt()
+        / volume.sqrt()
+        / (T::TWO * T::LN_10.sqrt());
+    if result.is_finite() && result > T::ZERO {
+        return Ok(result);
+    }
+    value(
+        ((T::from_f64(3.0) * speed.ln() + reverberation_time.ln()
+            - volume.ln()
+            - (T::from_f64(4.0) * T::LN_10).ln())
+            * T::HALF)
+            .exp(),
+    )
+}
