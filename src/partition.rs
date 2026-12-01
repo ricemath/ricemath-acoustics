@@ -50,23 +50,34 @@ use crate::float::Float;
 
 /// Normal-incidence transmission loss of a limp wall, in decibels.
 ///
-/// With surface mass `m` in kg/m², frequency `f` in Hz and fluid impedance `Z` in
-/// rayl, returns `10 log10(1 + a²)`, where `a = pi f m / Z`, using stable `ln_1p`
-/// forms. All three inputs must be finite and greater than zero.
+/// # Usage
+///
+/// Use for the normal-incidence mass-law loss of a limp wall; use
+/// [`mass_law_diffuse`] for an angular average instead. `surface_mass` (kg/m²),
+/// `frequency` (Hz) and fluid `impedance` (rayl) must all be finite and positive.
+/// Use mass per area, not total wall mass. This model omits plate coincidence;
+/// [`critical_frequency`] estimates where coincidence occurs.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first invalid argument, or
-/// [`Error::NoValue`] if `a` or the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `surface_mass`,
+/// `frequency` or `impedance`, checked in that order. [`Error::NoValue`] if
+/// `a = pi * frequency * surface_mass / impedance` or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let loss = ricemath_acoustics::partition::mass_law_normal(
-///     1.0_f64, 1.0, core::f64::consts::PI,
-/// ).unwrap();
-/// assert!((loss - 3.010_299_956_639_812).abs() < 1e-12);
+/// use ricemath_acoustics::mass_law_normal;
+/// let loss = mass_law_normal(10.0_f64, 1000.0, 413.0).unwrap();
+/// let a = core::f64::consts::PI * 1000.0 * 10.0 / 413.0;
+/// let expected = 10.0 * (1.0 + a * a).log10();
+/// assert!((loss - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// [`mass_law_diffuse`] averages incidence angles; [`critical_frequency`] estimates plate coincidence;
+/// [`crate::characteristic_impedance_air`] supplies dry-air impedance.
 pub fn mass_law_normal<T: Float>(surface_mass: T, frequency: T, impedance: T) -> Result<T, Error> {
     check_positive("surface_mass", surface_mass)?;
     check_positive("frequency", frequency)?;
@@ -84,27 +95,36 @@ pub fn mass_law_normal<T: Float>(surface_mass: T, frequency: T, impedance: T) ->
 
 /// Diffuse-field transmission loss of a limp wall, in decibels.
 ///
-/// With `a = pi f m / Z`, returns `-10 log10(tau)` for
-/// `tau = ln((1 + a²) / (1 + a² cos²(theta))) / (a² sin²(theta))`.
-/// The angular average has weight `sin(theta) cos(theta)`; stable `ln_1p` forms
-/// evaluate it, with zero loss when `a² sin²(theta)` is below the smallest normal
-/// value. Surface mass (kg/m²), frequency (Hz) and impedance (rayl) must be finite
-/// and positive. The limit angle in radians must be finite and in `(0, pi/2]`,
-/// with the upper bound rounded to the input type.
+/// # Usage
+///
+/// Use for the mass-law loss of a limp wall in a diffuse field up to `limit_angle`;
+/// use [`mass_law_normal`] for normal incidence. `surface_mass` (kg/m²), `frequency`
+/// (Hz) and fluid `impedance` (rayl) must be finite and positive. `limit_angle` is
+/// finite in `(0, pi/2]`, with the upper bound rounded to `T`; pass radians, not degrees.
+/// Use mass per area, not total mass. If `a² sin²(limit_angle)` is below the smallest
+/// normal value of `T`, the returned loss is zero.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first invalid argument, or
-/// [`Error::NoValue`] if `a`, `a² sin²(theta)` or the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `surface_mass`,
+/// `frequency`, `impedance` or `limit_angle`, or an angle above `pi/2`.
+/// [`Error::NoValue`] if `a = pi * frequency * surface_mass / impedance`,
+/// `a² sin²(limit_angle)` or the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let loss = ricemath_acoustics::partition::mass_law_diffuse(
-///     1.0_f64, 1.0, core::f64::consts::PI, core::f64::consts::FRAC_PI_2,
-/// ).unwrap();
-/// assert!((loss - 1.591_745_389_548_616).abs() < 1e-12);
+/// use ricemath_acoustics::mass_law_diffuse;
+/// let loss = mass_law_diffuse(10.0_f64, 1000.0, 413.0, core::f64::consts::FRAC_PI_2).unwrap();
+/// let a = core::f64::consts::PI * 1000.0 * 10.0 / 413.0;
+/// let expected = -10.0 * ((1.0 + a * a).ln() / (a * a)).log10();
+/// assert!((loss - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// [`mass_law_normal`] uses normal incidence; [`critical_frequency`] estimates plate coincidence;
+/// [`crate::characteristic_impedance_air`] supplies dry-air impedance.
 pub fn mass_law_diffuse<T: Float>(
     surface_mass: T,
     frequency: T,
@@ -132,24 +152,35 @@ pub fn mass_law_diffuse<T: Float>(
 
 /// Critical (coincidence) frequency of a plate, in Hz for SI inputs.
 ///
-/// Returns `(c² / (2 pi h)) sqrt(12 rho (1 - nu²) / E)` for sound speed `c`
-/// (m/s), thickness `h` (m), Young's modulus `E` (Pa), density `rho` (kg/m³)
-/// and Poisson's ratio `nu`. The first four inputs must be finite and positive;
-/// Poisson's ratio must be finite and in `[0, 1)`.
+/// # Usage
+///
+/// Use to estimate the coincidence frequency of a plate; use [`mass_law_normal`]
+/// or [`mass_law_diffuse`] for limp-wall transmission loss instead.
+/// `speed` (m/s), `thickness` (m), `young_modulus` (Pa) and `density` (kg/m³)
+/// must be finite and positive; dimensionless `poisson_ratio` must be finite in `[0, 1)`.
+/// Convert thickness to metres, not millimetres; density is volume density,
+/// not surface mass.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first invalid argument, or
-/// [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] for nonfinite or nonpositive `speed`, `thickness`,
+/// `young_modulus` or `density`, or nonfinite `poisson_ratio` or one outside `[0, 1)`.
+/// [`Error::NoValue`] if the computed frequency is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let fc = ricemath_acoustics::partition::critical_frequency(
-///     1.0_f64, 1.0, 12.0, 1.0, 0.0,
-/// ).unwrap();
-/// assert!((fc - core::f64::consts::FRAC_1_PI * 0.5).abs() < 1e-15);
+/// use ricemath_acoustics::critical_frequency;
+/// let fc = critical_frequency(343.0_f64, 0.01, 2.0e11, 7800.0, 0.3).unwrap();
+/// let expected = 343.0_f64.powi(2) / (2.0 * core::f64::consts::PI * 0.01)
+///     * (12.0_f64 * 7800.0 * (1.0 - 0.3 * 0.3) / 2.0e11).sqrt();
+/// assert!((fc - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// [`mass_law_normal`] and [`mass_law_diffuse`] estimate limp-wall loss;
+/// [`crate::speed_of_sound_air`] supplies dry-air sound speed.
 pub fn critical_frequency<T: Float>(
     speed: T,
     thickness: T,
