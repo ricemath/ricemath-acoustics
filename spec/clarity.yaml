@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: clarity
 module: clarity
-status: planned
+status: implemented
 row: CLARITY-DEFINITION-CENTRE-TIME
 functions: [clarity, definition, centre_time]
 signatures: |
