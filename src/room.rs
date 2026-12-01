@@ -332,11 +332,17 @@ pub fn schroeder_frequency<T: Float>(
     check_positive("reverberation_time", reverberation_time)?;
     check_positive("volume", volume)?;
     check_positive("speed", speed)?;
-    let result = speed * speed.sqrt() * reverberation_time.sqrt() / volume.sqrt()
+    let result = speed * speed.sqrt() * reverberation_time.sqrt()
+        / volume.sqrt()
         / (T::TWO * T::LN_10.sqrt());
     if result.is_finite() && result > T::ZERO {
         return Ok(result);
     }
-    value(((T::from_f64(3.0) * speed.ln() + reverberation_time.ln() - volume.ln()
-        - (T::from_f64(4.0) * T::LN_10).ln()) * T::HALF).exp())
+    value(
+        ((T::from_f64(3.0) * speed.ln() + reverberation_time.ln()
+            - volume.ln()
+            - (T::from_f64(4.0) * T::LN_10).ln())
+            * T::HALF)
+            .exp(),
+    )
 }
