@@ -9,8 +9,8 @@ use ricemath_acoustics::levels::{
 };
 use ricemath_acoustics::{Error, Float};
 
-/// Replays one data file; returns (rows, error rows) of each function.
-fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
+/// Replays one data file and checks the (rows, error rows) of each function.
+fn replay<T: Float>(text: &str) {
     let mut counts = [(0, 0); 3];
     let mut failures = Vec::new();
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
@@ -70,15 +70,13 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
         }
     }
     common::finish("time_weighting", &failures);
-    counts
+    assert_eq!(counts, [(73, 13), (56, 16), (68, 8)]);
 }
 
 #[test]
 fn replay_f64_and_f32() {
-    // (rows, error rows) of the three functions, as `gen_time_weighting.py` lists them.
-    let counts = [(73, 13), (56, 16), (68, 8)];
-    assert_eq!(replay::<f64>(include_str!("data/time_weighting.tsv")), counts);
-    assert_eq!(replay::<f32>(include_str!("data/time_weighting_f32.tsv")), counts);
+    replay::<f64>(include_str!("data/time_weighting.tsv"));
+    replay::<f32>(include_str!("data/time_weighting_f32.tsv"));
 }
 
 fn constant_pressure<T: Float>() {
