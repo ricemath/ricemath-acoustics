@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: partition
 module: partition
-status: planned
+status: implemented
 row: MASS-LAW-AND-CRITICAL-FREQUENCY
 functions: [mass_law_normal, mass_law_diffuse, critical_frequency]
 signatures: |
