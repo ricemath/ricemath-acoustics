@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: bands
 module: bands
-status: planned
+status: implemented
 row: FRACTIONAL-OCTAVE-BANDS
 functions: [exact_centre_frequency, band_edges, band_index]
 signatures: |
@@ -10,7 +10,7 @@ signatures: |
   pub fn band_index<T: Float>(fraction: u32, frequency: T) -> Result<i32, Error>
 summary: "exact mid-band frequencies and band edges of 1/b-octave bands (base-10 octave ratio, reference 1000 Hz), and the band that holds a frequency"
 fixture: values.tsv exact_centre_frequency
-formula: "G = 10^(3/10); odd b: fm = 1000 G^(x/b); even b: fm = 1000 G^((2x + 1)/(2b)); edges fm G^(-+1/(2b)); band_index: lower <= f < upper"
+formula: "G = 10^(3/10); odd b: fm = 1000 G^(x/b); even b: fm = 1000 G^((2x + 1)/(2b)); edges fm G^(-+1/(2b)); band_index: lower(x) <= f < lower(x + 1)"
 range_note: "fraction >= 1 (else InvalidInput fraction); frequency finite and > 0 (else InvalidInput frequency); NoValue for a result that is not finite or below the smallest normal value; band_index rows within 1024 eps of a band edge are not in the fixtures"
 citations:
   - source: "IEC 61260-1, Electroacoustics - Octave-band and fractional-octave-band filters - Part 1: Specifications (the equations of the exact mid-band frequencies; the standard was not read in the seed session)"
