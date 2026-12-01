@@ -90,16 +90,24 @@ fn time_of<T: Float>(impulse: &[T], range: DecayRange) -> Result<T, Error> {
 fn exponential_t20_and_t30_are_near_one_second() {
     for (t20, t30) in [
         (
-            time_of::<f64>(&exponential(2500.0), DecayRange::T20).unwrap(),
-            time_of::<f64>(&exponential(2500.0), DecayRange::T30).unwrap(),
+            time_of::<f64>(&exponential(2500.0), DecayRange::T20)
+                .unwrap()
+                .to_f64(),
+            time_of::<f64>(&exponential(2500.0), DecayRange::T30)
+                .unwrap()
+                .to_f64(),
         ),
         (
-            time_of::<f32>(&exponential(2500.0), DecayRange::T20).unwrap(),
-            time_of::<f32>(&exponential(2500.0), DecayRange::T30).unwrap(),
+            time_of::<f32>(&exponential(2500.0), DecayRange::T20)
+                .unwrap()
+                .to_f64(),
+            time_of::<f32>(&exponential(2500.0), DecayRange::T30)
+                .unwrap()
+                .to_f64(),
         ),
     ] {
-        assert!((t20.to_f64() - 1.0).abs() <= 1e-3 * 1.0);
-        assert!((t30.to_f64() - 1.0).abs() <= 1e-3 * 1.0);
+        assert!((t20 - 1.0).abs() <= 1e-3);
+        assert!((t30 - 1.0).abs() <= 1e-3);
     }
 }
 
@@ -125,24 +133,28 @@ fn early_decay_is_shorter_than_t30_for_two_slopes() {
                 &common::signal(&[1500.0, 300.0, 9.0, 3000.0]),
                 DecayRange::EarlyDecay,
             )
-            .unwrap(),
+            .unwrap()
+            .to_f64(),
             time_of::<f64>(
                 &common::signal(&[1500.0, 300.0, 9.0, 3000.0]),
                 DecayRange::T30,
             )
-            .unwrap(),
+            .unwrap()
+            .to_f64(),
         ),
         (
             time_of::<f32>(
                 &common::signal(&[1500.0, 300.0, 9.0, 3000.0]),
                 DecayRange::EarlyDecay,
             )
-            .unwrap(),
+            .unwrap()
+            .to_f64(),
             time_of::<f32>(
                 &common::signal(&[1500.0, 300.0, 9.0, 3000.0]),
                 DecayRange::T30,
             )
-            .unwrap(),
+            .unwrap()
+            .to_f64(),
         ),
     ] {
         assert!(edt < t30);
