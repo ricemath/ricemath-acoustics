@@ -82,21 +82,33 @@ fn time<T: Float>(volume: T, area: T, speed: T, attenuation: T) -> Result<T, Err
 
 /// The absorption area `sum S_i alpha_i`, summed in slice order.
 ///
-/// Areas must be finite and nonnegative; coefficients must be finite in `[0, 1]`.
-/// Both slices must be nonempty and have equal lengths.
+/// # Usage
+///
+/// Use to combine surface areas and absorption coefficients into an equivalent
+/// absorption area for [`sabine_reverberation_time`]; use
+/// [`mean_absorption_coefficient`] for a dimensionless average instead.
+/// `areas` must be finite and nonnegative (m² for an output in m²); `coefficients`
+/// must be finite in `[0, 1]`. Both slices must be nonempty with equal lengths.
+/// Pair each area with its own coefficient; do not pass percentages as coefficients.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
-/// indicates a nonfinite result.
+/// [`Error::InvalidInput`] for empty or nonfinite slices, negative `areas`,
+/// unequal slice lengths, or `coefficients` outside `[0, 1]`. [`Error::NoValue`]
+/// if the summed absorption area is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::room::absorption_area;
-/// let a = absorption_area(&[8.0_f64, 4.0], &[0.5, 0.25]).unwrap();
-/// assert!((a - 5.0).abs() < 1e-14);
+/// use ricemath_acoustics::absorption_area;
+/// let area = absorption_area(&[8.0_f64, 4.0], &[0.5, 0.25]).unwrap();
+/// assert_eq!(area.to_bits(), 5.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`mean_absorption_coefficient`] divides by total surface area;
+/// [`sabine_reverberation_time`] uses this absorption area to predict decay time.
 pub fn absorption_area<T: Float>(areas: &[T], coefficients: &[T]) -> Result<T, Error> {
     check_surfaces(areas, coefficients)?;
     let mut area = T::ZERO;
@@ -108,21 +120,33 @@ pub fn absorption_area<T: Float>(areas: &[T], coefficients: &[T]) -> Result<T, E
 
 /// The mean absorption coefficient `(sum S_i alpha_i) / (sum S_i)`.
 ///
-/// Areas must be finite and nonnegative; coefficients must be finite in `[0, 1]`.
-/// Both slices must be nonempty and have equal lengths. Sums follow slice order.
+/// # Usage
+///
+/// Use for the area-weighted, dimensionless coefficient needed by
+/// [`eyring_reverberation_time`]; use [`absorption_area`] for an area instead.
+/// `areas` must be finite, nonnegative and in one area unit (for example m²);
+/// `coefficients` must be finite in `[0, 1]`. Both slices must be nonempty with equal
+/// lengths, and total area must be positive. Do not average coefficients without
+/// area weights or pass percentages as coefficients.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
-/// indicates zero total area or a nonfinite result.
+/// [`Error::InvalidInput`] for empty or nonfinite slices, negative `areas`,
+/// unequal slice lengths, or `coefficients` outside `[0, 1]`.
+/// [`Error::NoValue`] if total area is zero or the mean is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::room::mean_absorption_coefficient;
-/// let a = mean_absorption_coefficient(&[8.0_f64], &[0.5]).unwrap();
-/// assert!((a - 0.5).abs() < 1e-14);
+/// use ricemath_acoustics::mean_absorption_coefficient;
+/// let mean = mean_absorption_coefficient(&[8.0_f64, 8.0], &[0.5, 0.25]).unwrap();
+/// assert_eq!(mean.to_bits(), 0.375_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`absorption_area`] returns an area; [`eyring_reverberation_time`] uses the mean;
+/// [`millington_reverberation_time`] treats the individual coefficients separately.
 pub fn mean_absorption_coefficient<T: Float>(areas: &[T], coefficients: &[T]) -> Result<T, Error> {
     check_surfaces(areas, coefficients)?;
     let (mut absorption, mut total) = (T::ZERO, T::ZERO);
@@ -140,21 +164,34 @@ pub fn mean_absorption_coefficient<T: Float>(areas: &[T], coefficients: &[T]) ->
 
 /// Sabine time `(24 ln 10 V) / (c (A + (4 m) V))` in consistent units.
 ///
-/// Volume and speed must be finite and positive; absorption area and air attenuation
-/// must be finite and nonnegative.
+/// # Usage
+///
+/// Use for a diffuse-room time in seconds from equivalent `absorption_area` (m²);
+/// use [`eyring_reverberation_time`] for the logarithmic mean-coefficient model.
+/// `volume` (m³) and `speed` (m/s) must be finite and positive; `absorption_area`
+/// and air power `attenuation` (1/m) must be finite and nonnegative.
+/// Use [`absorption_area`] to combine surfaces: total surface area is not absorption
+/// area. Set attenuation to zero to omit air absorption, not to omit surface absorption.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
-/// indicates no absorption or a nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive `volume` or `speed`,
+/// or negative `absorption_area` or `attenuation`. [`Error::NoValue`] if the
+/// denominator is zero (no absorption) or the time is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::room::sabine_reverberation_time;
+/// use ricemath_acoustics::sabine_reverberation_time;
 /// let t = sabine_reverberation_time(100.0_f64, 20.0, 343.0, 0.0).unwrap();
-/// assert!((t - 0.806).abs() < 0.001);
+/// let expected = 55.262_042_231_857_095 * 100.0 / (343.0 * 20.0);
+/// assert!((t - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// [`absorption_area`] combines surfaces; [`eyring_reverberation_time`] uses a mean coefficient;
+/// [`millington_reverberation_time`] applies the logarithmic model per surface.
 pub fn sabine_reverberation_time<T: Float>(
     volume: T,
     absorption_area: T,
@@ -170,22 +207,36 @@ pub fn sabine_reverberation_time<T: Float>(
 
 /// Eyring time `(24 ln 10 V) / (c (-S ln_1p(-alpha) + (4 m) V))`.
 ///
-/// Volume, surface area and speed must be finite and positive; the mean coefficient
-/// must be finite in `[0, 1]` and attenuation finite and nonnegative.
-/// A coefficient of one gives zero time.
+/// # Usage
+///
+/// Use for a diffuse-room time in seconds from total `surface_area` (m²) and
+/// `mean_coefficient`; use [`millington_reverberation_time`] for individual surfaces.
+/// `volume` (m³), `surface_area` and `speed` (m/s) must be finite and positive;
+/// `mean_coefficient` must be finite in `[0, 1]`. Air power `attenuation` (1/m)
+/// must be finite and nonnegative (zero omits air absorption).
+/// Use total surface area, not absorption area. A coefficient of one gives zero time;
+/// zero surface and air absorption has no finite time.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
-/// indicates no absorption or a nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive `volume`,
+/// `surface_area` or `speed`, a `mean_coefficient` outside `[0, 1]`, or negative
+/// `attenuation`. [`Error::NoValue`] for no absorption or a nonfinite time.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::room::eyring_reverberation_time;
+/// use ricemath_acoustics::eyring_reverberation_time;
 /// let t = eyring_reverberation_time(100.0_f64, 100.0, 0.2, 343.0, 0.0).unwrap();
-/// assert!((t - 0.722).abs() < 0.001);
+/// let expected = 55.262_042_231_857_095 * 100.0 / (343.0 * -100.0 * (-0.2_f64).ln_1p());
+/// assert!((t - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// [`mean_absorption_coefficient`] weights coefficients by area;
+/// [`sabine_reverberation_time`] uses absorption area without a logarithmic correction;
+/// [`millington_reverberation_time`] applies the correction per surface.
 pub fn eyring_reverberation_time<T: Float>(
     volume: T,
     surface_area: T,
@@ -208,23 +259,36 @@ pub fn eyring_reverberation_time<T: Float>(
 
 /// Millington time `(24 ln 10 V) / (c (sum -S_i ln_1p(-alpha_i) + (4 m) V))`.
 ///
-/// Volume and speed must be finite and positive, attenuation finite and nonnegative.
-/// Areas must be finite and nonnegative, coefficients finite in `[0, 1]`, and the
-/// slices nonempty with equal lengths. The equivalent areas are summed in slice order.
-/// A positive area with coefficient one gives infinite equivalent area and zero time.
+/// # Usage
+///
+/// Use for a diffuse-room time in seconds with separate logarithmic absorption
+/// terms for each surface; use [`eyring_reverberation_time`] for one mean coefficient.
+/// `volume` (m³) and `speed` (m/s) must be finite and positive; air power `attenuation`
+/// (1/m) must be finite and nonnegative (zero omits air absorption). `areas` (m²)
+/// must be finite and nonnegative; `coefficients` must be finite in `[0, 1]`.
+/// Both slices must be nonempty with equal lengths. A positive area with coefficient
+/// one gives zero time; a zero area paired with coefficient one yields a nonfinite term.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`]
-/// indicates no absorption or a nonfinite result.
+/// [`Error::InvalidInput`] for nonfinite inputs, nonpositive `volume` or `speed`,
+/// negative `areas` or `attenuation`, empty or unequal slices, or `coefficients`
+/// outside `[0, 1]`. [`Error::NoValue`] for no absorption or a nonfinite time,
+/// including a zero area paired with coefficient one.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::room::millington_reverberation_time;
+/// use ricemath_acoustics::millington_reverberation_time;
 /// let t = millington_reverberation_time(100.0_f64, &[100.0], &[0.2], 343.0, 0.0).unwrap();
-/// assert!((t - 0.722).abs() < 0.001);
+/// let expected = 55.262_042_231_857_095 * 100.0 / (343.0 * -100.0 * (-0.2_f64).ln_1p());
+/// assert!((t - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// [`eyring_reverberation_time`] uses one mean coefficient;
+/// [`sabine_reverberation_time`] uses linear absorption areas.
 pub fn millington_reverberation_time<T: Float>(
     volume: T,
     areas: &[T],

@@ -43,6 +43,29 @@ pub enum DecayRange {
 impl DecayRange {
     /// The start and the end level of the range in decibels (for example `(-5.0, -35.0)` for
     /// [`DecayRange::T30`]).
+    ///
+    /// # Usage
+    ///
+    /// Use to inspect the inclusive fit bounds of a standard decay range in dB:
+    /// EDT is `(0, -10)`, T20 `(-5, -25)` and T30 `(-5, -35)`.
+    /// The returned pair is `(start, end)`, with `end < start <= 0`, as `f64` values.
+    /// Use [`crate::decay_time`] to fit a standard range directly, or
+    /// [`crate::decay_time_between`] for custom bounds. Do not reverse the endpoints;
+    /// T20 and T30 are extrapolated to a 60 dB decay, not returned as 20 or 30 dB times.
+    ///
+    /// # Examples
+    ///
+    /// ```
+    /// use ricemath_acoustics::DecayRange;
+    /// let (start, end) = DecayRange::T30.levels_db();
+    /// assert_eq!(start.to_bits(), (-5.0_f64).to_bits());
+    /// assert_eq!(end.to_bits(), (-35.0_f64).to_bits());
+    /// ```
+    ///
+    /// # See also
+    ///
+    /// [`crate::decay_time`] fits a standard range;
+    /// [`crate::decay_time_between`] accepts arbitrary valid dB bounds.
     #[must_use]
     pub fn levels_db(self) -> (f64, f64) {
         match self {
