@@ -1,15 +1,15 @@
 """Generate room field references independently of the crate (mpmath, 60 digits)."""
 
 import argparse
+import importlib
 import math
 import pathlib
 import platform
 import types
 from collections.abc import Iterator
+from importlib.metadata import version
 
-import mpmath as mp
 import numpy as np
-import scipy
 
 Scalar = np.float32 | np.float64
 FloatType = type[np.float32] | type[np.float64]
@@ -20,10 +20,11 @@ NAMES = {
     "direct_reverberant_level": ["power_level", "directivity", "distance", "room_constant"],
     "schroeder_frequency": ["reverberation_time", "volume", "speed"],
 }
+PACKED_HEADER = "function\tcases: variant|args|error|o|o_dec|scale|k|x (one case per cell)"
 BASE = [[40, 0.5], [2, 80], [90, 2, 2, 80], [1, 100, 343]]
 
 
-def textbook(name: str, a: list[mp.mpf] | np.ndarray, lib: types.ModuleType) -> mp.mpf | np.float64:
+def textbook(name: str, a: list[Scalar] | np.ndarray, lib: types.ModuleType) -> Scalar:
     """Evaluate the defining equations using the chosen independent backend."""
     if name == "room_constant":
         return a[0] / (1 - a[1])
@@ -36,7 +37,7 @@ def textbook(name: str, a: list[mp.mpf] | np.ndarray, lib: types.ModuleType) -> 
 
 def mirror(name: str, a: list[Scalar], t: FloatType) -> Scalar:
     """Mirror the specified finite-precision method, without calling Rust."""
-    one, two, four, ten, pi = (t(v) for v in [1, 2, 4, 10, np.pi])
+    one, two, four, ten, pi = (t(v) for v in (1, 2, 4, 10, np.pi))
     if name == "room_constant":
         return a[0] / (one - a[1])
     if name == "critical_distance":
@@ -72,11 +73,11 @@ def cases(name: str, base: list[float], t: FloatType) -> Iterator[list[float]]:
             a[j] = bad
             yield a
     yield [-1] * len(base)
-    maximum = float(np.finfo(t).max)
+    maximum = float(np.finfo("f4" if t is np.float32 else "f8").max)
     yield {
         "room_constant": [maximum, 0.5],
         "critical_distance": [maximum, maximum],
-        "direct_reverberant_level": [90, 1, float(np.finfo(t).tiny), maximum],
+        "direct_reverberant_level": [90, 1, float(np.finfo("f4" if t is np.float32 else "f8").tiny), maximum],
         "schroeder_frequency": [maximum, 1, maximum],
     }[name]
 
@@ -84,7 +85,7 @@ def cases(name: str, base: list[float], t: FloatType) -> Iterator[list[float]]:
         yield [1, maximum**0.75, maximum**0.75]
 
 
-def row(name: str, values: list[float], t: FloatType) -> list[str]:
+def row(name: str, values: list[float], t: FloatType, mp: types.ModuleType) -> list[str]:
     """Compute route O, its sensitivity scale, mirror bound and route X."""
     a = [t(v) for v in values]
     error = next(
@@ -100,7 +101,7 @@ def row(name: str, values: list[float], t: FloatType) -> list[str]:
         return fields + ["-"] * 5
     exact = [mp.mpf(float(v)) for v in a]
     o = textbook(name, exact, mp)
-    if o > float(np.finfo(t).max):
+    if o > float(np.finfo("f4" if t is np.float32 else "f8").max):
         fields[3] = "NoValue"
         return fields + ["-"] * 5
     scale = abs(o) + sum(
@@ -109,7 +110,7 @@ def row(name: str, values: list[float], t: FloatType) -> list[str]:
     )
     y = float(mirror(name, a, t))
     assert math.isfinite(y)
-    ratio = abs(mp.mpf(y) - o) / (mp.mpf(float(np.finfo(t).eps)) * scale)
+    ratio = abs(mp.mpf(y) - o) / (mp.mpf(float(np.finfo("f4" if t is np.float32 else "f8").eps)) * scale)
     k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * ratio)))))
     x = float(textbook(name, np.array(a, dtype=np.float64), np))
     # Textbook overflow is not an independent finite check.
@@ -120,25 +121,38 @@ def row(name: str, values: list[float], t: FloatType) -> list[str]:
 def main() -> None:
     """Write both type-specific tables; generation does not load crate code."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
+    parser.add_argument("--date")
+    parser.add_argument("--repack", action="store_true", help="Repack existing generated cases unchanged")
     args = parser.parse_args()
-    mp.mp.dps = 60
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(exist_ok=True)
-    for t, suffix in [(np.float64, ""), (np.float32, "_f32")]:
+    if args.repack:
+        for path in target.glob("room_field*.tsv"):
+            lines = path.read_text(encoding="utf-8").splitlines()
+            header = [line for line in lines if line.startswith("#")]
+            records = [line.split("\t") for line in lines if not line.startswith("#")][1:]
+            packed = ["\t".join([name, *("|".join(r[1:]) for r in records if r[0] == name)])
+                      for name in NAMES]
+            path.write_text("\n".join([*header, PACKED_HEADER, *packed]) + "\n", encoding="utf-8")
+        return
+    if not args.date:
+        parser.error("--date is required when generating values")
+    mp = importlib.import_module("mpmath")
+    for t, suffix in ((np.float64, ""), (np.float32, "_f32")):
         lines = [
             (f"# gen_room_field.py 1.0; Python {platform.python_version()}; "
             f"mpmath {mp.__version__}; numpy {np.__version__}; "
-            f"scipy {scipy.__version__}; date {args.date}; dps 60"),
+            f"scipy {version('scipy')}; date {args.date}; dps 60"),
             ("# bound: |y-o| <= k eps scale; scale = |o| + sum |a do/da|; "
             "inputs rounded to target type"),
             ("# k is a power of two >=16 and >=4 times numpy mirror error/(eps scale); "
             "X is numpy float64 textbook form"),
-            "function\tvariant\targs\terror\to\to_dec\tscale\tk\tx",
+            PACKED_HEADER,
         ]
-        with np.errstate(all="ignore"):
+        with mp.workdps(60), np.errstate(all="ignore"):
             for name, base in zip(NAMES, BASE, strict=True):
-                lines.extend("\t".join(row(name, a, t)) for a in cases(name, base, t))
+                lines.append("\t".join([name, *("|".join(row(name, a, t, mp)[1:])
+                                               for a in cases(name, base, t))]))
         (target / f"room_field{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
