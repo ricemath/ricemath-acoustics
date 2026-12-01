@@ -16,8 +16,8 @@ All 35 functions are implemented and re-exported at the crate root. Nothing is p
 
 Every function is checked against an mpmath oracle at 60 digits (two independent calculations that must
 agree), against the Python package acoustics or numpy in float64 where available, and by properties.
-Decay, clarity and diffuse mass law use the independent mpmath route S in place of a package route. Each tolerance is
-measured for the stated method and is tight enough that the textbook forms fail where they overflow or
+Decay, clarity and diffuse mass law use the independent mpmath route S in place of a package route.
+Each tolerance is measured for the stated method and is tight enough that the textbook forms fail where they overflow or
 cancel (levels of thousands of decibels, a mean near 0 dB, a small absorption coefficient, a small
 mass-law parameter).
 
@@ -72,15 +72,15 @@ Band-index fixtures omit frequencies within 1024 eps of an edge.
 | `equivalent_level` | Equivalent continuous level Leq | [Nonempty finite pressures; finite reference > 0](spec/levels.yaml) | 0.343 / 16.000 | 0.492 / 16.000 |
 | `exposure_level` | Sound exposure level SEL | [Nonempty finite pressures; finite sample rate, reference > 0](spec/levels.yaml) | 0.448 / 16.000 | 0.911 / 16.000 |
 | `exposure_level_from_leq` | SEL from Leq and duration | [Finite Leq; finite duration > 0](spec/levels.yaml) | 0.000 / 16.000 | 0.060 / 16.000 |
-| `exceedance_level` | Nearest-rank exceedance level Ln | [Nonempty finite levels; finite percent in [0, 100]](spec/levels.yaml) | 0.000 / 16.000 | 0.000 / 16.000 |
+| `exceedance_level` | Nearest-rank exceedance level Ln | [Nonempty finite levels; finite percent in \[0, 100\]](spec/levels.yaml) | 0.000 / 16.000 | 0.000 / 16.000 |
 | `mass_law_normal` | Normal-incidence transmission loss (dB) | [Finite surface mass, frequency, impedance > 0](spec/partition.yaml) | 0.503 / 16.000 | 0.301 / 16.000 |
-| `mass_law_diffuse` | Diffuse-field transmission loss (dB) | [As mass_law_normal; limit angle in (0, π/2]](spec/partition.yaml) | 0.753 / 16.000 | 0.443 / 16.000 |
-| `critical_frequency` | Plate critical frequency | [Finite speed, thickness, Young modulus, density > 0; Poisson ratio in [0, 1)](spec/partition.yaml) | 0.153 / 16.000 | 0.140 / 16.000 |
-| `absorption_area` | Equivalent absorption area | [Areas ≥ 0; matching coefficients in [0, 1]](spec/room.yaml) | 0.000 / 16.000 | 0.065 / 16.000 |
-| `mean_absorption_coefficient` | Area-weighted absorption coefficient | [Areas ≥ 0 with positive sum; matching coefficients in [0, 1]](spec/room.yaml) | 0.274 / 16.000 | 0.098 / 16.000 |
+| `mass_law_diffuse` | Diffuse-field transmission loss (dB) | [As mass_law_normal; limit angle in (0, π/2\]](spec/partition.yaml) | 0.753 / 16.000 | 0.443 / 16.000 |
+| `critical_frequency` | Plate critical frequency | [Finite speed, thickness, Young modulus, density > 0; Poisson ratio in \[0, 1)](spec/partition.yaml) | 0.153 / 16.000 | 0.140 / 16.000 |
+| `absorption_area` | Equivalent absorption area | [Areas ≥ 0; matching coefficients in \[0, 1\]](spec/room.yaml) | 0.000 / 16.000 | 0.065 / 16.000 |
+| `mean_absorption_coefficient` | Area-weighted absorption coefficient | [Areas ≥ 0 with positive sum; matching coefficients in \[0, 1\]](spec/room.yaml) | 0.274 / 16.000 | 0.098 / 16.000 |
 | `sabine_reverberation_time` | Sabine reverberation time | [Volume, speed > 0; absorption area, attenuation ≥ 0](spec/room.yaml) | 0.217 / 16.000 | 0.244 / 16.000 |
-| `eyring_reverberation_time` | Eyring reverberation time | [Volume, surface area, speed > 0; coefficient in [0, 1]; attenuation ≥ 0](spec/room.yaml) | 0.265 / 16.000 | 0.216 / 16.000 |
-| `millington_reverberation_time` | Millington reverberation time | [Volume, speed > 0; areas ≥ 0; matching coefficients in [0, 1]; attenuation ≥ 0](spec/room.yaml) | 0.171 / 16.000 | 0.176 / 16.000 |
+| `eyring_reverberation_time` | Eyring reverberation time | [Volume, surface area, speed > 0; coefficient in \[0, 1\]; attenuation ≥ 0](spec/room.yaml) | 0.265 / 16.000 | 0.216 / 16.000 |
+| `millington_reverberation_time` | Millington reverberation time | [Volume, speed > 0; areas ≥ 0; matching coefficients in \[0, 1\]; attenuation ≥ 0](spec/room.yaml) | 0.171 / 16.000 | 0.176 / 16.000 |
 | `a_weighting` | A weighting (dB) | [Finite frequency > 0; fixtures 1e-30–1e30 Hz](spec/weighting.yaml) | 0.848 / 16.000 | 0.585 / 16.000 |
 | `c_weighting` | C weighting (dB) | [Finite frequency > 0; fixtures 1e-30–1e30 Hz](spec/weighting.yaml) | 0.948 / 16.000 | 0.613 / 16.000 |
 | `frequency_weighting` | A, C or Z weighting (dB) | [Finite frequency > 0; fixtures 1e-30–1e30 Hz](spec/weighting.yaml) | 0.744 / 16.000 | 0.613 / 16.000 |
