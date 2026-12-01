@@ -68,8 +68,12 @@ fn replay<T: Float>(text: &str) {
         "direct_reverberant_level",
         "schroeder_frequency",
     ];
-    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
-        let r: Vec<_> = line.split('\t').collect();
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1).flat_map(|l| {
+        let mut cells = l.split('\t');
+        let name = cells.next().unwrap();
+        cells.map(move |case| format!("{name}|{case}"))
+    }) {
+        let r: Vec<_> = line.split('|').collect();
         assert_eq!(r.len(), 9);
         let index = names.iter().position(|n| *n == r[0]).unwrap();
         counts[index] += 1;
