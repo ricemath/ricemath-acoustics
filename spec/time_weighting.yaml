@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: time_weighting
+module: levels
+status: implemented
+row: TIME-WEIGHTING-LMAX-LPEAK
+functions: [exponential_mean_squares, max_time_weighted_level, peak_level]
+signatures: |
+  pub fn exponential_mean_squares<T: Float>(pressures: &[T], sample_rate: T, time_constant: T, out: &mut [T]) -> Result<(), Error>
+  pub fn max_time_weighted_level<T: Float>(pressures: &[T], sample_rate: T, time_constant: T, reference: T) -> Result<T, Error>
+  pub fn peak_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Error>
+summary: "the exponentially time-weighted mean squares (Fast, Slow) of sampled pressures, the maximum time-weighted level Lmax and the peak level Lpeak"
+fixture: ../data/time_weighting.tsv peak_level
+formula: "g = 1 - exp(-1 / (fs tau)); y_n = y_(n-1) + g (p_n^2 - y_(n-1)), y_-1 = 0; Lmax = 10 log10(max y / pref^2); Lpeak = 20 log10(max |p| / pref); tau = 0.125 s (Fast), 1 s (Slow)"
+range_note: "pressures not empty and finite; sample_rate, time_constant, reference finite and > 0; out at least as long as pressures; NoValue for a largest mean square or pressure of 0 (levels) and for a result that is not finite"
+citations:
+  - source: "The definitions of exponential time weighting, the maximum time-weighted level and the peak level as the acoustics texts give them; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause)"
+    locator: "route O of tools/oracle/gen_time_weighting.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits, tests/data/time_weighting.tsv and its _f32 twin; the bound and the scale of the file header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/time_weighting.rs
+  - route: X
+    what: "scipy.signal.lfilter([g], [1, g - 1], p^2) in float64 and the textbook level forms (coarse)"
+    test: tests/time_weighting.rs
+  - route: P
+    what: "a constant pressure p gives y_n = p^2 (1 - (1 - g)^(n+1)); 2 p adds 20 log10 2 dB; Lpeak >= Lmax"
+    test: tests/time_weighting.rs
+types: [f32, f64]
