@@ -91,15 +91,21 @@ fn route_p_c_and_a_from_10_hz_to_20_khz() {
     }
 }
 
-/// Route P: far below `f1`, A rises by 80 dB per decade and C by 40 dB per decade.
+/// Route P: far below `f1`, A rises by 80 dB per decade and C by 40; far above `f4`, both fall by 40.
 #[test]
-fn route_p_low_frequency_slope() {
+fn route_p_slope_per_decade() {
     let a_lo = a_weighting(1e-3_f64).unwrap();
     let a_hi = a_weighting(1e-2_f64).unwrap();
     assert!(common::within((a_hi - a_lo - 80.0).abs(), 0.01));
     let c_lo = c_weighting(1e-3_f64).unwrap();
     let c_hi = c_weighting(1e-2_f64).unwrap();
     assert!(common::within((c_hi - c_lo - 40.0).abs(), 0.01));
+    let a_below = a_weighting(1e6_f64).unwrap();
+    let a_above = a_weighting(1e7_f64).unwrap();
+    assert!(common::within((a_below - a_above - 40.0).abs(), 0.01));
+    let c_below = c_weighting(1e6_f64).unwrap();
+    let c_above = c_weighting(1e7_f64).unwrap();
+    assert!(common::within((c_below - c_above - 40.0).abs(), 0.01));
 }
 
 /// Route P: Z is exactly 0 dB, by bits, at every valid frequency.
