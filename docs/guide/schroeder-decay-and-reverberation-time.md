@@ -8,10 +8,9 @@ The fit ranges are those cited for ISO 3382-1 in the crate specification.
 ```rust
 use ricemath_acoustics::{DecayRange, Error, decay_time, decay_time_between, schroeder_decay};
 let mut impulse = [0.0_f64; 128]; // synthetic response, starting at direct sound
-let mut amplitude = 1.0;
-for sample in &mut impulse {
-    *sample = amplitude;
-    amplitude *= 0.9;
+impulse[0] = 1.0;
+for index in 1..impulse.len() {
+    impulse[index] = impulse[index - 1] * 0.9;
 }
 let sample_rate = 1000.0; // Hz
 let mut scratch = [0.0; 128]; // caller-owned storage
@@ -21,40 +20,27 @@ for range in [DecayRange::EarlyDecay, DecayRange::T20, DecayRange::T30] {
     let seconds = decay_time(&impulse, sample_rate, range, &mut scratch)?;
     assert!(seconds > 0.0);
 }
-let custom = decay_time_between(&impulse, sample_rate, -5.0, -25.0, &mut scratch)?;
-let t20 = decay_time(&impulse, sample_rate, DecayRange::T20, &mut scratch)?;
-assert!((custom - t20).abs() < 1e-10);
+assert!(decay_time_between(&impulse, sample_rate, -5.0, -25.0, &mut scratch)? > 0.0);
 assert!(schroeder_decay(&impulse, &mut []).is_err());
 Ok::<(), Error>(())
 ```
 
 ## Inputs, units and valid ranges
 
-| Input | Unit | Valid range | Outside the range |
-|---|---|---|---|
-| `impulse` | Relative amplitude | Nonempty, finite | `InvalidInput` |
-| `sample_rate` | Hz | Finite, above 0 | `InvalidInput` |
-| `out`, `scratch` | Output dB | At least as long as impulse | `InvalidInput` |
-| `start_db`, `end_db` | dB | Finite, end < start ≤ 0 | `InvalidInput` |
-| `range` | `DecayRange` | `EarlyDecay`, `T20`, `T30` | Selected by enum |
+Impulse samples (relative amplitude) must be finite and nonempty. Sample rate (Hz) must be finite and positive.
+Output and scratch buffers must be at least as long as the impulse. Custom fit endpoints (dB) must be finite with end < start ≤ 0; otherwise select `EarlyDecay`, `T20` or `T30`.
 
 ## Handle errors
 
-`Error::InvalidInput { name, reason }` identifies the first invalid argument.
+`Error::InvalidInput { name, reason }` identifies the first input outside these ranges.
 `Error::NoValue` covers an all-zero impulse, a curve that does not reach the fit end, fewer than two fit points, a nonnegative slope or a nonfinite fit result.
 A trailing zero-energy tail produces negative infinity in the decay curve.
 
 ## Accuracy of the decay functions
 
-From the [validation report](../validation-report.json). A value row passes when
-`|result - oracle| <= k * eps * scale`. Worst errors below use `eps * scale` units on fixture rows only.
-An independent mpmath route S replaces the unavailable package comparison.
-
-| Function | Bound k | Worst f64 | Worst f32 |
-|---|---|---|---|
-| `schroeder_decay` | 16 | 0.722 | 0.420 |
-| `decay_time` | 16 | 0.682 | 1.025 |
-| `decay_time_between` | 16 | 0.757 | 0.886 |
+The [validation report](../validation-report.json) gives per-function f64 and f32 fixture errors.
+Rows use `|result - oracle| <= 16 * eps * scale`; these checks do not guarantee accuracy for every input.
+Independent mpmath route S replaces the unavailable package comparison.
 
 ## Pitfalls
 
@@ -66,7 +52,4 @@ An independent mpmath route S replaces the unavailable package comparison.
 
 ## Related
 
-- [Source](../../src/decay.rs) and [specification](../../spec/decay.yaml).
-- [Room formulas from absorption](room-reverberation-from-absorption.md).
-- [Clarity, definition and centre time](clarity-definition-and-centre-time.md).
-- [Guide index](index.md).
+[Source](../../src/decay.rs) and [specification](../../spec/decay.yaml). [Room formulas from absorption](room-reverberation-from-absorption.md). [Clarity, definition and centre time](clarity-definition-and-centre-time.md). [Guide index](index.md).

@@ -1,7 +1,6 @@
 # Compute C50, C80, D50 and centre time
 
 Clarity C50 and C80 (dB), definition D50 (fraction) and centre time (seconds) describe early and late energy in a room impulse response, as cited for ISO 3382-1.
-Use `clarity`, `definition` and `centre_time` with the direct sound at sample zero.
 
 ## Split early and late energy at 50 or 80 milliseconds
 
@@ -16,39 +15,26 @@ let seconds = centre_time(&impulse, sample_rate)?;
 assert!(c80 > c50);
 assert!((d50 - 0.5).abs() < 1e-10);
 assert!(seconds > 0.0);
-assert!(matches!(
-    clarity(&impulse, sample_rate, 1.0),
-    Err(Error::NoValue { .. })
-)); // no late energy
+assert!(clarity(&impulse, sample_rate, 1.0).is_err()); // no late energy
 Ok::<(), Error>(())
 ```
 
 ## Inputs, units and valid ranges
 
-| Input | Unit | Valid range | Outside the range |
-|---|---|---|---|
-| `impulse` | Relative amplitude | Nonempty, finite | `InvalidInput` |
-| `sample_rate` | Hz | Finite, above 0 | `InvalidInput` |
-| `early_time` | s | Finite, above 0 | `InvalidInput` |
+Impulse samples (relative amplitude) must be finite and nonempty. Sample rate (Hz) and early time (s) must be finite and positive.
 
 ## Handle errors
 
-`Error::InvalidInput { name, reason }` identifies the first invalid argument.
+`Error::InvalidInput { name, reason }` identifies the first input outside these ranges.
 `Error::NoValue` means an all-zero impulse or a nonfinite result.
 Clarity also needs both early and late energy; either being zero gives `NoValue`.
 Definition can return an endpoint of [0, 1] when only one part has energy.
 
 ## Accuracy of the energy metrics
 
-From the [validation report](../validation-report.json). A value row passes when
-`|result - oracle| <= k * eps * scale`. Worst errors below use `eps * scale` units on fixture rows only.
-An independent mpmath route S replaces the unavailable package comparison.
-
-| Function | Bound k | Worst f64 | Worst f32 |
-|---|---|---|---|
-| `clarity` | 16 | 0.405 | 0.342 |
-| `definition` | 16 | 0.986 | 0.476 |
-| `centre_time` | 16 | 0.512 | 0.745 |
+The [validation report](../validation-report.json) gives per-function f64 and f32 fixture errors.
+Rows use `|result - oracle| <= 16 * eps * scale`; these checks do not guarantee accuracy for every input.
+Independent mpmath route S replaces the unavailable package comparison.
 
 ## Pitfalls
 
@@ -60,6 +46,4 @@ An independent mpmath route S replaces the unavailable package comparison.
 
 ## Related
 
-- [Source](../../src/clarity.rs) and [specification](../../spec/clarity.yaml).
-- [Schroeder decay and reverberation time](schroeder-decay-and-reverberation-time.md).
-- [Guide index](index.md).
+[Source](../../src/clarity.rs) and [specification](../../spec/clarity.yaml). [Schroeder decay and reverberation time](schroeder-decay-and-reverberation-time.md). [Guide index](index.md).

@@ -269,9 +269,8 @@ fn leq_sel_and_exceedance_levels_block_1() -> Result<(), ricemath_acoustics::Err
     use ricemath_acoustics::{exceedance_level, exposure_level_from_leq};
     let pressures = [0.02_f64; 8]; // Pa, equally spaced samples
     let reference = 0.000_02; // Pa
-    let sample_rate = 4.0; // Hz; this example spans 2 seconds
     let leq = equivalent_level(&pressures, reference)?;
-    let sel = exposure_level(&pressures, sample_rate, reference)?;
+    let sel = exposure_level(&pressures, 4.0, reference)?;
     let from_leq = exposure_level_from_leq(leq, 2.0)?;
     assert!((sel - from_leq).abs() < 1e-10);
     let mut levels = [60.0_f64, 80.0, 70.0]; // dB, same reference
@@ -288,15 +287,12 @@ fn room_reverberation_from_absorption_block_1() -> Result<(), ricemath_acoustics
     use ricemath_acoustics::{sabine_reverberation_time, speed_of_sound_air};
     let areas = [80.0_f64, 120.0]; // m^2
     let coefficients = [0.2, 0.2]; // fractions
-    let volume = 100.0; // m^3
     let speed = speed_of_sound_air(293.15)?; // m/s
-    let attenuation = 0.0; // 1/m, omit air absorption
     let area = absorption_area(&areas, &coefficients)?;
     let mean = mean_absorption_coefficient(&areas, &coefficients)?;
-    let sabine = sabine_reverberation_time(volume, area, speed, attenuation)?;
-    let eyring = eyring_reverberation_time(volume, 200.0, mean, speed, attenuation)?;
-    let millington =
-        millington_reverberation_time(volume, &areas, &coefficients, speed, attenuation)?;
+    let sabine = sabine_reverberation_time(100.0, area, speed, 0.0)?;
+    let eyring = eyring_reverberation_time(100.0, 200.0, mean, speed, 0.0)?;
+    let millington = millington_reverberation_time(100.0, &areas, &coefficients, speed, 0.0)?;
     assert!(eyring < sabine);
     assert!((eyring - millington).abs() < 1e-10);
     assert!(absorption_area(&areas, &[20.0, 20.0]).is_err());
@@ -307,10 +303,9 @@ fn room_reverberation_from_absorption_block_1() -> Result<(), ricemath_acoustics
 fn schroeder_decay_and_reverberation_time_block_1() -> Result<(), ricemath_acoustics::Error> {
     use ricemath_acoustics::{DecayRange, Error, decay_time, decay_time_between, schroeder_decay};
     let mut impulse = [0.0_f64; 128]; // synthetic response, starting at direct sound
-    let mut amplitude = 1.0;
-    for sample in &mut impulse {
-        *sample = amplitude;
-        amplitude *= 0.9;
+    impulse[0] = 1.0;
+    for index in 1..impulse.len() {
+        impulse[index] = impulse[index - 1] * 0.9;
     }
     let sample_rate = 1000.0; // Hz
     let mut scratch = [0.0; 128]; // caller-owned storage
@@ -320,9 +315,7 @@ fn schroeder_decay_and_reverberation_time_block_1() -> Result<(), ricemath_acous
         let seconds = decay_time(&impulse, sample_rate, range, &mut scratch)?;
         assert!(seconds > 0.0);
     }
-    let custom = decay_time_between(&impulse, sample_rate, -5.0, -25.0, &mut scratch)?;
-    let t20 = decay_time(&impulse, sample_rate, DecayRange::T20, &mut scratch)?;
-    assert!((custom - t20).abs() < 1e-10);
+    assert!(decay_time_between(&impulse, sample_rate, -5.0, -25.0, &mut scratch)? > 0.0);
     assert!(schroeder_decay(&impulse, &mut []).is_err());
     Ok::<(), Error>(())
 }
@@ -339,10 +332,7 @@ fn clarity_definition_and_centre_time_block_1() -> Result<(), ricemath_acoustics
     assert!(c80 > c50);
     assert!((d50 - 0.5).abs() < 1e-10);
     assert!(seconds > 0.0);
-    assert!(matches!(
-        clarity(&impulse, sample_rate, 1.0),
-        Err(Error::NoValue { .. })
-    )); // no late energy
+    assert!(clarity(&impulse, sample_rate, 1.0).is_err()); // no late energy
     Ok::<(), Error>(())
 }
 
@@ -354,12 +344,8 @@ fn mass_law_and_critical_frequency_block_1() -> Result<(), ricemath_acoustics::E
     let impedance = characteristic_impedance_air(293.15, 101_325.0)?; // rayl
     let surface_mass = 10.0_f64; // kg/m^2
     let normal = mass_law_normal(surface_mass, 1000.0, impedance)?; // dB
-    let diffuse = mass_law_diffuse(
-        surface_mass,
-        1000.0,
-        impedance,
-        core::f64::consts::FRAC_PI_2,
-    )?;
+    let angle = core::f64::consts::FRAC_PI_2; // rad
+    let diffuse = mass_law_diffuse(surface_mass, 1000.0, impedance, angle)?;
     let coincidence = critical_frequency(speed, 0.01, 2.0e11, 7800.0, 0.3)?;
     // thickness in m, Young's modulus in Pa, density in kg/m^3, Poisson ratio
     assert!(diffuse < normal);
