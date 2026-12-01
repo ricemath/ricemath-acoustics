@@ -1,0 +1,30 @@
+# Spec of humid air mixture functions.
+name: humid_air
+module: air
+status: implemented
+row: HUMID-AIR-SPEED-DENSITY
+functions: [molar_mass_humid_air, heat_capacity_ratio_humid_air, speed_of_sound_humid_air, humid_air_density]
+signatures: |
+  pub fn molar_mass_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error>
+  pub fn heat_capacity_ratio_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error>
+  pub fn speed_of_sound_humid_air<T: Float>(temperature: T, vapour_fraction: T) -> Result<T, Error>
+  pub fn humid_air_density<T: Float>(temperature: T, pressure: T, vapour_fraction: T) -> Result<T, Error>
+summary: "molar mass, heat capacity ratio, speed of sound and density of humid air as an ideal-gas mixture"
+fixture: ../data/humid_air.tsv speed_of_sound_humid_air
+formula: "M = M_air + h (M_water - M_air); gamma = 1 + 2/(5+h); c = sqrt(gamma R T/M); rho = p M/(R T)"
+range_note: "vapour mole fraction h finite in [0, 1]; temperature and pressure finite and > 0; invalid inputs return InvalidInput with argument name"
+citations:
+  - source: "Ideal-gas mixture definitions from task specification; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; humid_air.tsv and humid_air_f32.tsv; bound |y-o| <= k eps scale and invalid fraction errors"
+    test: tests/humid_air.rs
+  - route: X
+    what: "numpy float64 mirror of the mixture formulas"
+    test: tests/humid_air.rs
+  - route: P
+    what: "h=0 agrees with dry air; speed rises and density falls with increasing h at fixed temperature and pressure"
+    test: tests/humid_air.rs
+types: [f32, f64]
