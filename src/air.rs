@@ -22,6 +22,9 @@
 use crate::error::{Error, check_positive, value};
 use crate::float::Float;
 
+/// The molar mass of water vapour in kg/mol.
+pub const MOLAR_MASS_WATER: f64 = 0.018_015_28;
+
 /// The ratio of specific heats of dry air in this model.
 pub const HEAT_CAPACITY_RATIO_AIR: f64 = 1.4;
 /// The molar gas constant in J/(mol K) (exact in the SI).
@@ -74,6 +77,95 @@ pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_positive("pressure", pressure)?;
     value(pressure * T::from_f64(K_RHO) / temperature)
+}
+
+/// Molar mass of humid air for water vapour mole fraction `vapour_fraction`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"vapour_fraction"` when the fraction is not finite or outside
+/// `[0, 1]`; [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::air::molar_mass_humid_air;
+/// assert!(molar_mass_humid_air(0.0_f64).is_ok());
+/// ```
+pub fn molar_mass_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error> {
+    check_fraction(vapour_fraction)?;
+    value(T::from_f64(MOLAR_MASS_AIR)
+        + vapour_fraction * T::from_f64(MOLAR_MASS_WATER - MOLAR_MASS_AIR))
+}
+
+/// Heat capacity ratio of the ideal humid air mixture.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"vapour_fraction"` when the fraction is not finite or outside
+/// `[0, 1]`; [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::air::heat_capacity_ratio_humid_air;
+/// assert!(heat_capacity_ratio_humid_air(0.0_f64).is_ok());
+/// ```
+pub fn heat_capacity_ratio_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error> {
+    check_fraction(vapour_fraction)?;
+    value(T::ONE + T::TWO / (T::from_f64(5.0) + vapour_fraction))
+}
+
+/// Speed of sound in humid air at `temperature` kelvin and vapour mole fraction.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid temperature or vapour fraction; [`Error::NoValue`]
+/// when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::air::speed_of_sound_humid_air;
+/// assert!(speed_of_sound_humid_air(293.15_f64, 0.01).is_ok());
+/// ```
+pub fn speed_of_sound_humid_air<T: Float>(temperature: T, vapour_fraction: T) -> Result<T, Error> {
+    check_positive("temperature", temperature)?;
+    check_fraction(vapour_fraction)?;
+    let gamma = T::ONE + T::TWO / (T::from_f64(5.0) + vapour_fraction);
+    let mass = T::from_f64(MOLAR_MASS_AIR)
+        + vapour_fraction * T::from_f64(MOLAR_MASS_WATER - MOLAR_MASS_AIR);
+    value((gamma * T::from_f64(MOLAR_GAS_CONSTANT) * temperature / mass).sqrt())
+}
+
+/// Density of humid air at `temperature` kelvin, `pressure` pascal and vapour mole fraction.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for an invalid temperature, pressure or vapour fraction;
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::air::humid_air_density;
+/// assert!(humid_air_density(293.15_f64, 101_325.0, 0.01).is_ok());
+/// ```
+pub fn humid_air_density<T: Float>(temperature: T, pressure: T, vapour_fraction: T) -> Result<T, Error> {
+    check_positive("temperature", temperature)?;
+    check_positive("pressure", pressure)?;
+    check_fraction(vapour_fraction)?;
+    let mass = T::from_f64(MOLAR_MASS_AIR)
+        + vapour_fraction * T::from_f64(MOLAR_MASS_WATER - MOLAR_MASS_AIR);
+    value(pressure * mass / (T::from_f64(MOLAR_GAS_CONSTANT) * temperature))
+}
+
+fn check_fraction<T: Float>(vapour_fraction: T) -> Result<(), Error> {
+    if vapour_fraction.is_finite() && vapour_fraction >= T::ZERO && vapour_fraction <= T::ONE {
+        Ok(())
+    } else {
+        Err(Error::InvalidInput { name: "vapour_fraction", reason: "must be finite and in [0, 1]" })
+    }
 }
 
 /// The characteristic impedance `rho c` of dry air in rayl (Pa s/m) at the temperature
