@@ -80,6 +80,9 @@ def cases(name: str, base: list[float], t: FloatType) -> Iterator[list[float]]:
         "schroeder_frequency": [maximum, 1, maximum],
     }[name]
 
+    if name == "schroeder_frequency":
+        yield [1, maximum**0.75, maximum**0.75]
+
 
 def row(name: str, values: list[float], t: FloatType) -> list[str]:
     """Compute route O, its sensitivity scale, mirror bound and route X."""

@@ -103,7 +103,7 @@ fn replay<T: Float>(text: &str) {
             }
         }
     }
-    assert_eq!(counts, [42, 42, 52, 47]);
+    assert_eq!(counts, [42, 42, 52, 48]);
     assert_eq!(errors, [12, 11, 21, 17]);
     assert!(x_counts.iter().all(|n| *n >= 30));
 }
