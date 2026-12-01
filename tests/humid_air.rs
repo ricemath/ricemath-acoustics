@@ -101,7 +101,7 @@ fn replay_row<T: Float>(row: &[String], cols: (usize, usize, usize, usize, usize
                     k * common::eps::<T>() * scale + (x - o).abs()
                 ));
             }
-        else {
+        } else {
             counts[1] += 1;
             assert!(
                 matches!(
@@ -132,6 +132,7 @@ fn replay_row<T: Float>(row: &[String], cols: (usize, usize, usize, usize, usize
                 "{f} {row:?}"
             );
         }
+    }
 }
 
 #[test]
