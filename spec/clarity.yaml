@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: clarity
+module: clarity
+status: planned
+row: CLARITY-DEFINITION-CENTRE-TIME
+functions: [clarity, definition, centre_time]
+signatures: |
+  pub fn clarity<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Result<T, Error>
+  pub fn definition<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Result<T, Error>
+  pub fn centre_time<T: Float>(impulse: &[T], sample_rate: T) -> Result<T, Error>
+summary: "the clarity (C50, C80), the definition (D50) and the centre time of an impulse response"
+fixture: values.tsv clarity
+formula: "sample i early when i + 1/2 < te fs; C = 10 log10(Ee / El); D = Ee / (Ee + El); Ts = sum (i / fs) h_i^2 / sum h_i^2"
+range_note: "impulse not empty and finite; sample_rate, early_time finite and > 0; NoValue for zeros, and for Ee = 0 or El = 0 (clarity)"
+citations:
+  - source: "ISO 3382-1, Acoustics - Measurement of room acoustic parameters - Part 1: Performance spaces (definitions of C50, C80, D50 and the centre time; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/clarity.rs
+  - route: X
+    what: "no independent package route (the acoustics package reads files); route S is the direct mpmath sum of the samples; check as in the fixture header"
+    test: tests/clarity.rs
+  - route: P
+    what: "C = 10 log10(D / (1 - D)); D in [0, 1]; a scaled impulse gives the same results; C rises with early_time; Ts rises when the decay is slower"
+    test: tests/clarity.rs
+types: [f32, f64]

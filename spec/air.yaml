@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: air
+module: air
+status: implemented
+row: seed
+functions: [speed_of_sound_air, air_density, characteristic_impedance_air, wavelength]
+signatures: |
+  pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error>
+  pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error>
+  pub fn characteristic_impedance_air<T: Float>(temperature: T, pressure: T) -> Result<T, Error>
+  pub fn wavelength<T: Float>(speed: T, frequency: T) -> Result<T, Error>
+summary: "the speed of sound, the density and the characteristic impedance of dry air as an ideal gas, and the wavelength of a frequency"
+fixture: values.tsv speed_of_sound_air
+formula: "c = sqrt(gamma R T / M); rho = p M / (R T); Z = p sqrt(gamma M / (R T)); gamma = 1.4, R = 8.314462618 J/(mol K), M = 0.0289645 kg/mol; wavelength = c / f"
+range_note: "temperature (K), pressure (Pa), speed, frequency finite and > 0 (else InvalidInput with the name); NoValue for a result that is not finite"
+citations:
+  - source: "The ideal-gas relations of a perfect gas (speed of sound, equation of state); no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "The SI value of the molar gas constant (exact since 2019)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/air.rs
+  - route: X
+    what: "numpy 2.5.5 (BSD-3-Clause): the textbook forms; check as in the fixture header"
+    test: tests/air.rs
+  - route: P
+    what: "c goes with sqrt(T) and not with p; rho goes with p / T; Z = rho c; wavelength of c(293.15 K) at that frequency is 1"
+    test: tests/air.rs
+types: [f32, f64]

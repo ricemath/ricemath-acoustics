@@ -1,0 +1,171 @@
+//! Air as an ideal gas: the speed of sound, the density and the characteristic impedance from
+//! the temperature and the pressure, and the wavelength of a frequency.
+//!
+//! Row: seed. Spec: `spec/air.yaml`. Fixture rows: `tests/fixtures/values.tsv` (and the `_f32`
+//! twin), the functions of this module.
+//!
+//! This module uses SI units: kelvin, pascal, kilogram per cubic metre, metre per second,
+//! rayl (pascal second per metre). Dry air is an ideal gas with the ratio of specific heats
+//! `gamma = 1.4`, the molar gas constant `R = 8.314462618 J/(mol K)` and the molar mass
+//! `M = 0.0289645 kg/mol`:
+//!
+//! ```text
+//! c   = sqrt(gamma R T / M)      computed as sqrt(K_C T),          K_C = gamma R / M
+//! rho = p M / (R T)              computed as p K_RHO / T,          K_RHO = M / R
+//! Z   = rho c = p sqrt(gamma M / (R T))   computed as p sqrt(K_Z / T),  K_Z = gamma M / R
+//! ```
+//!
+//! The three constants `K_C`, `K_RHO` and `K_Z` are the `f64` values nearest to the exact
+//! quotients; the `f32` functions round them to `f32`. The model has no humidity term and no
+//! dispersion: at 293.15 K it gives 343.2 m/s.
+
+use crate::error::{Error, check_positive, value};
+use crate::float::Float;
+
+/// The ratio of specific heats of dry air in this model.
+pub const HEAT_CAPACITY_RATIO_AIR: f64 = 1.4;
+/// The molar gas constant in J/(mol K) (exact in the SI).
+pub const MOLAR_GAS_CONSTANT: f64 = 8.314_462_618;
+/// The molar mass of dry air in kg/mol in this model.
+pub const MOLAR_MASS_AIR: f64 = 0.028_964_5;
+
+/// `gamma R / M` in m^2 / (s^2 K).
+const K_C: f64 = 401.879_806_839_406_85;
+/// `M / R` in kg K / J.
+const K_RHO: f64 = 0.003_483_628_627_699_243_6;
+/// `gamma M / R` in kg K / J.
+const K_Z: f64 = 0.004_877_080_078_778_941;
+
+/// The speed of sound in dry air at the temperature `temperature` in kelvin, in m/s.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"temperature"` when the temperature is not finite and greater
+/// than 0; [`Error::NoValue`] when the result is above the largest value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_acoustics::air::speed_of_sound_air;
+/// let c = speed_of_sound_air(293.15_f64).unwrap();
+/// assert!((c - 343.236).abs() < 1e-3);
+/// ```
+pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error> {
+    check_positive("temperature", temperature)?;
+    value((T::from_f64(K_C) * temperature).sqrt())
+}
+
+/// The density of dry air in kg/m^3 at the temperature `temperature` in kelvin and the
+/// pressure `pressure` in pascal.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"temperature"` or `"pressure"` when the input is not finite and
+/// greater than 0; [`Error::NoValue`] when the result is above the largest value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_acoustics::air::air_density;
+/// let rho = air_density(293.15_f64, 101_325.0).unwrap();
+/// assert!((rho - 1.204_1).abs() < 1e-3);
+/// ```
+pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
+    check_positive("temperature", temperature)?;
+    check_positive("pressure", pressure)?;
+    value(pressure * T::from_f64(K_RHO) / temperature)
+}
+
+/// The characteristic impedance `rho c` of dry air in rayl (Pa s/m) at the temperature
+/// `temperature` in kelvin and the pressure `pressure` in pascal.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"temperature"` or `"pressure"` when the input is not finite and
+/// greater than 0; [`Error::NoValue`] when the result is above the largest value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_acoustics::air::characteristic_impedance_air;
+/// let z = characteristic_impedance_air(293.15_f64, 101_325.0).unwrap();
+/// assert!((z - 413.3).abs() < 0.1);
+/// ```
+pub fn characteristic_impedance_air<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
+    check_positive("temperature", temperature)?;
+    check_positive("pressure", pressure)?;
+    value(pressure * (T::from_f64(K_Z) / temperature).sqrt())
+}
+
+/// The wavelength `speed / frequency` of a frequency at a speed of sound (any consistent
+/// units, for example m/s and Hz give metres).
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"speed"` or `"frequency"` when the input is not finite and greater
+/// than 0; [`Error::NoValue`] when the result is above the largest value of the type.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_acoustics::air::wavelength;
+/// assert_eq!(wavelength(340.0_f64, 1000.0).unwrap(), 0.34);
+/// ```
+pub fn wavelength<T: Float>(speed: T, frequency: T) -> Result<T, Error> {
+    check_positive("speed", speed)?;
+    check_positive("frequency", frequency)?;
+    value(speed / frequency)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{
+        HEAT_CAPACITY_RATIO_AIR, K_C, K_RHO, K_Z, MOLAR_GAS_CONSTANT, MOLAR_MASS_AIR, air_density,
+        characteristic_impedance_air, speed_of_sound_air, wavelength,
+    };
+    use crate::error::Error;
+    use crate::float::Float;
+
+    fn close(a: f64, b: f64) -> bool {
+        Float::abs(a - b) <= 4.0 * f64::EPSILON * Float::abs(b)
+    }
+
+    #[test]
+    fn constants_follow_from_the_model() {
+        let (g, r, m) = (HEAT_CAPACITY_RATIO_AIR, MOLAR_GAS_CONSTANT, MOLAR_MASS_AIR);
+        assert!(close(K_C, g * r / m));
+        assert!(close(K_RHO, m / r));
+        assert!(close(K_Z, g * m / r));
+    }
+
+    #[test]
+    fn impedance_is_density_times_speed() {
+        for t in [200.0_f64, 293.15, 400.0] {
+            let z = characteristic_impedance_air(t, 101_325.0).unwrap();
+            let rc = air_density(t, 101_325.0).unwrap() * speed_of_sound_air(t).unwrap();
+            assert!(Float::abs(z - rc) <= 8.0 * f64::EPSILON * z);
+        }
+    }
+
+    #[test]
+    fn errors() {
+        assert!(matches!(
+            speed_of_sound_air(0.0_f64),
+            Err(Error::InvalidInput {
+                name: "temperature",
+                ..
+            })
+        ));
+        assert!(matches!(
+            air_density(300.0_f32, f32::NAN),
+            Err(Error::InvalidInput {
+                name: "pressure",
+                ..
+            })
+        ));
+        assert!(matches!(
+            wavelength(f64::MAX, 1e-300),
+            Err(Error::NoValue { .. })
+        ));
+    }
+}
