@@ -16,7 +16,8 @@ use ricemath_acoustics::{
     definition, equivalent_level, exact_centre_frequency, exceedance_level, exposure_level,
     exposure_level_from_leq, eyring_reverberation_time, frequency_weighting, mass_law_diffuse,
     mass_law_normal, mean_absorption_coefficient, millington_reverberation_time,
-    power_ratio_from_db, sabine_reverberation_time, schroeder_decay, speed_of_sound_air, wavelength,
+    power_ratio_from_db, sabine_reverberation_time, schroeder_decay, speed_of_sound_air,
+    wavelength,
 };
 
 /// The number of public functions that the report must list.
@@ -240,9 +241,7 @@ fn replay<T: Float>(path: &str, failures: &mut Vec<String>) -> BTreeMap<String, 
         };
         let st = stats.entry(name.to_string()).or_default();
         for f in check(&row, got, st) {
-            failures.push(format!(
-                "{path}: {name} variant={variant} args={list}: {f}"
-            ));
+            failures.push(format!("{path}: {name} variant={variant} args={list}: {f}"));
         }
     }
     if stats.len() != FUNCTIONS {
