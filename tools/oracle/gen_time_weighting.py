@@ -1,11 +1,7 @@
 """Write tests/data/time_weighting.tsv and its _f32 twin (row TIME-WEIGHTING-LMAX-LPEAK).
 
-Run from the repository root with the oracle Python (mpmath, numpy, scipy):
-
-    nice -n 10 <python> -I tools/oracle/gen_time_weighting.py --date YYYY-MM-DD
-
-Route O is mpmath at 60 digits, route X is scipy.signal.lfilter in float64, and k comes from
-a numpy mirror of the method of the crate in the type of the file.
+Run: nice -n 10 <oracle python> -I tools/oracle/gen_time_weighting.py --date YYYY-MM-DD
+Route O: mpmath, 60 digits; route X: scipy lfilter; k: a numpy mirror of the crate method.
 """
 
 import argparse
@@ -127,17 +123,12 @@ def write(name: str, kind: type, date: str) -> None:
         variant = str(at) if fn == EMS else "-"
         lines.append("\t".join([fn, variant, ";".join(args), *tail]))
     (DATA / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
-    for fn in (EMS, LMAX, PEAK):
-        mine = [line.split("\t") for line in lines if line.startswith(fn + "\t")]
-        print(name, fn, len(mine), sum(f[3] != "-" for f in mine),
-              max(int(f[6]) for f in mine if f[3] == "-"))
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Write the time weighting data.")
     parser.add_argument("--date", required=True)
     DATE = parser.parse_args().date
-    DATA.mkdir(exist_ok=True)
     with mp.workdps(60):
         write("time_weighting.tsv", np.float64, DATE)
         write("time_weighting_f32.tsv", np.float32, DATE)

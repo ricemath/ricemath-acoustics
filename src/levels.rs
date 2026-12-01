@@ -1,8 +1,7 @@
 //! Levels of a sampled sound pressure and of a set of levels: the equivalent continuous level
 //! (Leq), the sound exposure level (SEL), and the exceedance level (Ln).
 //!
-//! Row `TIME-WEIGHTING-LMAX-LPEAK` adds the exponential time weighting, Lmax and Lpeak
-//! (spec `spec/time_weighting.yaml`, tests `tests/time_weighting.rs`).
+//! Time weighting, Lmax and Lpeak: `spec/time_weighting.yaml`, `tests/time_weighting.rs`.
 //!
 //! Row `EQUIVALENT-AND-EXCEEDANCE-LEVELS`. Spec: `spec/levels.yaml`.
 //! Replay and property tests: `tests/levels.rs`.
@@ -160,26 +159,21 @@ pub fn exceedance_level<T: Float>(levels: &mut [T], percent: T) -> Result<T, Err
     value(selected)
 }
 
-/// The Fast time constant in seconds, for [`exponential_mean_squares`] and
-/// [`max_time_weighted_level`].
+/// The Fast time constant in seconds.
 pub const TIME_CONSTANT_FAST: f64 = 0.125;
-
 /// The Slow time constant in seconds.
 pub const TIME_CONSTANT_SLOW: f64 = 1.0;
 
 /// Writes the exponentially time-weighted mean square of each sample to `out`:
-/// `y_n = y_(n-1) + g (p_n² - y_(n-1))`, `y_-1 = 0`,
-/// `g = 1 - exp(-1 / (sample_rate time_constant))`.
+/// `y_n = y_(n-1) + g (p_n² - y_(n-1))`, `y_-1 = 0`, `g = 1 - exp(-1 / (sample_rate time_constant))`.
 ///
-/// Pressures must be nonempty and finite; `sample_rate` (hertz) and
-/// `time_constant` (seconds) must be finite and positive. `out` must be at least
-/// as long as `pressures`; values after that length do not change.
+/// Pressures must be nonempty and finite; `sample_rate` (hertz) and `time_constant` (seconds)
+/// finite and positive; `out` not shorter than `pressures` (the rest of it does not change).
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument (`"out"` when it is
-/// too short); `out` is then unchanged. [`Error::NoValue`] means a mean square is
-/// not finite in `T`; `out` is then written only up to that sample.
+/// [`Error::InvalidInput`] names the first invalid argument; `out` is then unchanged.
+/// [`Error::NoValue`]: a mean square is not finite in `T`; `out` is written up to that sample.
 ///
 /// # Examples
 ///
@@ -213,8 +207,7 @@ pub fn exponential_mean_squares<T: Float>(
 /// Returns the maximum time-weighted level `10 log10(max y_n / reference²)` in
 /// decibels, with `y_n` as in [`exponential_mean_squares`] (Lmax).
 ///
-/// Pressures must be nonempty and finite; the other arguments finite and
-/// positive. Samples are scaled by their largest magnitude before squaring.
+/// Inputs as there, `reference` finite and positive. Samples are scaled before squaring.
 ///
 /// # Errors
 ///
