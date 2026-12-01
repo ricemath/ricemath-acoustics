@@ -60,7 +60,11 @@ fn properties<T: Float>() {
         let te = eyring_reverberation_time(v, s, alpha, c, T::ZERO).unwrap();
         let tm = millington_reverberation_time(v, &[s], &[alpha], c, T::ZERO).unwrap();
         assert!(te <= ts);
-        let relative_bound = if T::MANTISSA_DIGITS == 53 { 1e-14 } else { 1e-6 };
+        let relative_bound = if T::MANTISSA_DIGITS == 53 {
+            1e-14
+        } else {
+            1e-6
+        };
         assert!((tm / te - T::ONE).abs() <= T::from_f64(relative_bound));
         let m = T::from_f64(1e-3);
         assert!(sabine_reverberation_time(v, s * alpha, c, m).unwrap() < ts);
@@ -86,7 +90,13 @@ fn properties<T: Float>() {
         mean_absorption_coefficient(&[s, s], &[small]),
         millington_reverberation_time(v, &[s, s], &[small], c, T::ZERO),
     ] {
-        assert!(matches!(result, Err(Error::InvalidInput { name: "coefficients", .. })));
+        assert!(matches!(
+            result,
+            Err(Error::InvalidInput {
+                name: "coefficients",
+                ..
+            })
+        ));
     }
     assert!(matches!(
         millington_reverberation_time(T::ZERO, &[], &[], T::ZERO, -T::ONE),
