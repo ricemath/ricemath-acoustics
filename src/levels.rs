@@ -43,3 +43,136 @@
 //!
 //! Scaling by `m` keeps every square finite: a pressure of 1e20 in `f32` has a square above
 //! the largest `f32`. Each result goes through `crate::error::value`.
+
+use crate::error::{Error, check_finite, check_positive, check_slice, invalid, value};
+use crate::float::Float;
+
+/// Returns `10 log10(mean(p²) / reference²)` in decibels.
+///
+/// Pressures must be nonempty and finite; `reference` must be finite and positive.
+/// Samples are scaled by their largest magnitude before squaring.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument. [`Error::NoValue`]
+/// means all pressures are zero or the result is not finite in `T`.
+///
+/// # Example
+///
+/// ```
+/// let l = ricemath_acoustics::levels::equivalent_level(&[1.0_f64; 8], 1.0).unwrap();
+/// assert!(l.abs() < 1e-12); // Zero decibels within rounding error.
+/// ```
+pub fn equivalent_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Error> {
+    check_slice("pressures", pressures)?;
+    check_positive("reference", reference)?;
+    let (maximum, sum, count) = scaled_squares(pressures)?;
+    value(T::from_f64(20.0) * (maximum / reference).log10() + T::TEN * (sum / count).log10())
+}
+
+/// Returns `10 log10(sum(p²) / sample_rate / reference²)` in decibels,
+/// with a reference duration of one second and `sample_rate` in hertz.
+///
+/// Pressures must be nonempty and finite. `sample_rate` and `reference` must be
+/// finite and positive. Samples are scaled before squaring.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument, checked in signature
+/// order. [`Error::NoValue`] means all pressures are zero or the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// let l = ricemath_acoustics::levels::exposure_level(&[1.0_f64; 8], 8.0, 1.0).unwrap();
+/// assert!(l.abs() < 1e-12); // Unit pressure for one second gives zero decibels.
+/// ```
+pub fn exposure_level<T: Float>(pressures: &[T], sample_rate: T, reference: T) -> Result<T, Error> {
+    check_slice("pressures", pressures)?;
+    check_positive("sample_rate", sample_rate)?;
+    check_positive("reference", reference)?;
+    let (maximum, sum, _) = scaled_squares(pressures)?;
+    value(T::from_f64(20.0) * (maximum / reference).log10() + T::TEN * (sum / sample_rate).log10())
+}
+
+/// Returns the sound exposure level `leq + 10 log10(duration / T0)`,
+/// where `T0 = 1` second and `duration` is in seconds.
+///
+/// `leq` must be finite; `duration` must be finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument. [`Error::NoValue`]
+/// means the result is not finite in `T`.
+///
+/// # Example
+///
+/// ```
+/// let l = ricemath_acoustics::levels::exposure_level_from_leq(60.0_f64, 10.0).unwrap();
+/// assert!((l - 70.0).abs() < 1e-12);
+/// ```
+pub fn exposure_level_from_leq<T: Float>(leq: T, duration: T) -> Result<T, Error> {
+    check_finite("leq", leq)?;
+    check_positive("duration", duration)?;
+    value(leq + T::TEN * duration.log10())
+}
+
+/// Returns the level at rank `max(1, ceil(percent * count / 100))` after
+/// sorting `levels` largest first in place, without allocation.
+///
+/// Levels must be nonempty and finite; `percent` must be finite in `[0, 100]`.
+/// Thus L0 is the largest level and L100 the smallest. Invalid inputs leave
+/// the slice unchanged.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument. Each selected
+/// result is checked for finiteness through [`Error::NoValue`].
+///
+/// # Example
+///
+/// ```
+/// let mut levels = [20.0_f64, 80.0, 40.0];
+/// let l = ricemath_acoustics::levels::exceedance_level(&mut levels, 50.0).unwrap();
+/// assert_eq!(l.to_bits(), 40.0_f64.to_bits());
+/// ```
+pub fn exceedance_level<T: Float>(levels: &mut [T], percent: T) -> Result<T, Error> {
+    check_slice("levels", levels)?;
+    check_finite("percent", percent)?;
+    let hundred = T::from_f64(100.0);
+    if percent < T::ZERO || percent > hundred {
+        return Err(invalid("percent", "must be between 0 and 100"));
+    }
+    levels.sort_unstable_by(|a, b| b.to_f64().total_cmp(&a.to_f64()));
+    let count = levels.iter().fold(T::ZERO, |n, _| n + T::ONE);
+    let target = percent * count;
+    let mut rank = T::ZERO;
+    let mut selected = T::ZERO;
+    for &level in levels.iter() {
+        rank = rank + T::ONE;
+        selected = level;
+        if hundred * rank >= target {
+            break;
+        }
+    }
+    value(selected)
+}
+
+/// Largest magnitude, scaled sum of squares, and count in slice order.
+/// Call only after validating all public arguments.
+fn scaled_squares<T: Float>(pressures: &[T]) -> Result<(T, T, T), Error> {
+    let maximum = pressures.iter().fold(T::ZERO, |m, p| m.max(p.abs()));
+    if maximum <= T::ZERO {
+        return Err(Error::NoValue {
+            reason: "all pressures are zero",
+        });
+    }
+    let mut sum = T::ZERO;
+    let mut count = T::ZERO;
+    for &pressure in pressures {
+        let scaled = pressure / maximum;
+        sum = sum + scaled * scaled;
+        count = count + T::ONE;
+    }
+    Ok((maximum, sum, count))
+}
