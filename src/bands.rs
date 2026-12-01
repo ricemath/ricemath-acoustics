@@ -1,9 +1,7 @@
 //! Fractional-octave bands with the base-10 octave ratio: exact mid-band frequencies, band
 //! edges, and the band that holds a frequency.
 //!
-//! Status: planned. Row `FRACTIONAL-OCTAVE-BANDS` writes this module and its test file
-//! `tests/bands.rs`, and sets `status: implemented` in `spec/bands.yaml`. Nothing else is in
-//! this file yet.
+//! Row `FRACTIONAL-OCTAVE-BANDS`; spec `spec/bands.yaml`; tests `tests/bands.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -41,3 +39,130 @@
 //! method above: `frequency < lower` gives `x0 - 1`, `frequency >= upper` gives `x0 + 1`, else
 //! `x0` (an overflow of the `i32` gives `Error::NoValue`). A band holds its lower edge and not
 //! its upper edge.
+
+
+use crate::error::{Error, check_positive, invalid, value};
+use crate::{Band, Float};
+
+fn check_fraction(fraction: u32) -> Result<(), Error> {
+    if fraction == 0 {
+        Err(invalid("fraction", "must be at least 1"))
+    } else {
+        Ok(())
+    }
+}
+
+fn exponent<T: Float>(fraction: u32, index: i32) -> T {
+    let bf = T::from_u32(fraction);
+    let xf = T::from_i32(index);
+    let three = T::from_u32(3);
+    if fraction % 2 == 1 {
+        (three * xf) / (T::TEN * bf)
+    } else {
+        (three * (T::TWO * xf + T::ONE)) / (T::from_u32(20) * bf)
+    }
+}
+
+fn normal_frequency<T: Float>(frequency: T) -> Result<T, Error> {
+    let frequency = value(frequency)?;
+    if frequency < T::MIN_POSITIVE {
+        Err(Error::NoValue {
+            reason: "the frequency is below the smallest normal value of the type",
+        })
+    } else {
+        Ok(frequency)
+    }
+}
+
+/// The exact mid-band frequency in hertz of band `index` of a `1/fraction` octave.
+///
+/// With `G = 10^(3/10)`, this is `1000 G^(index/fraction)` for odd fractions and
+/// `1000 G^((2 index + 1)/(2 fraction))` for even fractions. `fraction` must be at least 1;
+/// every `i32` index is accepted as input.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"fraction"` for zero; [`Error::NoValue`] when the
+/// frequency is not finite or is below the smallest normal value of `T`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_acoustics::bands::exact_centre_frequency;
+/// let f = exact_centre_frequency::<f64>(3, 0).unwrap();
+/// assert_eq!(f.to_bits(), 1000.0_f64.to_bits());
+/// ```
+pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, Error> {
+    check_fraction(fraction)?;
+    normal_frequency(T::from_u32(1000) * exponent::<T>(fraction, index).exp10())
+}
+
+/// The lower edge, centre and upper edge in hertz of a `1/fraction`-octave band.
+///
+/// For the centre exponent `p` of [`exact_centre_frequency`] and `h = 3/(20 fraction)`,
+/// the fields are `1000 exp10(p - h)`, `1000 exp10(p)` and `1000 exp10(p + h)`.
+/// `fraction` must be at least 1; every `i32` index is accepted as input.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] with name `"fraction"` for zero; [`Error::NoValue`] when any
+/// field is not finite or is below the smallest normal value of `T`.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_acoustics::bands::band_edges;
+/// let band = band_edges::<f64>(3, 0).unwrap();
+/// assert!((band.lower - 891.250_938_133_745_6).abs() < 1e-10);
+/// assert_eq!(band.centre.to_bits(), 1000.0_f64.to_bits());
+/// ```
+pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error> {
+    check_fraction(fraction)?;
+    let p = exponent::<T>(fraction, index);
+    let h = T::from_u32(3) / (T::from_u32(20) * T::from_u32(fraction));
+    let reference = T::from_u32(1000);
+    Ok(Band {
+        lower: normal_frequency(reference * (p - h).exp10())?,
+        centre: normal_frequency(reference * p.exp10())?,
+        upper: normal_frequency(reference * (p + h).exp10())?,
+    })
+}
+
+/// The index of the `1/fraction`-octave band holding `frequency` in hertz.
+///
+/// A band includes its lower edge and excludes its upper edge. The estimate from
+/// `t = (10 fraction / 3) log10(frequency / 1000)` is `floor(t + 1/2)` for odd fractions
+/// and `floor(t)` for even fractions, corrected once against [`band_edges`].
+/// `fraction` must be at least 1 and `frequency` must be finite and greater than zero.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument, in argument order.
+/// [`Error::NoValue`] means the estimate or corrected index does not fit in `i32`, or
+/// an edge or centre of the estimated band is not finite or below the smallest normal value.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_acoustics::bands::band_index;
+/// assert_eq!(band_index(3, 1000.0_f64), Ok(0));
+/// ```
+pub fn band_index<T: Float>(fraction: u32, frequency: T) -> Result<i32, Error> {
+    check_fraction(fraction)?;
+    check_positive("frequency", frequency)?;
+    let t = ((T::TEN * T::from_u32(fraction)) / T::from_u32(3))
+        * (frequency / T::from_u32(1000)).log10();
+    let estimate = if fraction % 2 == 1 { t + T::HALF } else { t };
+    let out_of_range = Error::NoValue {
+        reason: "the band index is outside the range of i32",
+    };
+    let index = estimate.floor_to_i32().ok_or(out_of_range)?;
+    let band = band_edges(fraction, index)?;
+    if frequency < band.lower {
+        index.checked_sub(1).ok_or(out_of_range)
+    } else if frequency >= band.upper {
+        index.checked_add(1).ok_or(out_of_range)
+    } else {
+        Ok(index)
+    }
+}

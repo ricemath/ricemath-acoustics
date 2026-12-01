@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: bands
 module: bands
-status: planned
+status: implemented
 row: FRACTIONAL-OCTAVE-BANDS
 functions: [exact_centre_frequency, band_edges, band_index]
 signatures: |
