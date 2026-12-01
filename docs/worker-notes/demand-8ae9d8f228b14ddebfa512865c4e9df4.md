@@ -9,3 +9,4 @@ Focused integration tests passed (5 tests, 0.03 s), including API index coverage
 The gate found two clippy assertions that should use assert_ne; corrected those assertions without lint exceptions and restarted the gate.
 Clippy also rejected its suggested empty-array cast under the repository's trivial-casts lint; replaced it with a typed empty array. Narrowed the README's consistent-unit statement to the applicable formulas.
 Formatting, clippy, lint standard self-tests, fixture integrity, and spec coverage now pass. The full test suite is running; next are report reproducibility, no_std tests, and rustdoc.
+Completed: tools/gate.sh ended GATE GREEN, including all tests, unchanged validation report, no_std host tests, rustdoc, and the installed microcontroller target build. git diff --check passed; README and metadata work is ready for review.
