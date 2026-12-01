@@ -6,3 +6,4 @@ Existing guides cover four groups; five pages and the index remain. CodeGraph ha
 Added acceptance checks; the index coverage test fails because index.md is absent. Drafted level and room guides from specs and validation report; drafting impulse and partition guides next.
 Drafted all five remaining task guides and the index question map; copied each new example into its named Rust integration test. Running focused examples and link checks next.
 Focused run: all executable examples, README coverage and local link checks pass; text matching caught rustfmt wrapping. Synchronized guide bodies and corrected extraction around nested braces.
+All 17 focused tests pass and the full gate ends GATE GREEN, including no_std target build. Final numerical-table audit found transcription errors; synchronized all new accuracy rows directly from the unchanged report.

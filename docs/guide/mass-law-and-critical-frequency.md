@@ -51,8 +51,8 @@ These are formula checks, not measured transmission-loss errors for a real wall.
 
 | Function | Bound k | Worst f64 | Worst f32 |
 |---|---|---|---|
-| `mass_law_normal` | 16 | 0.403 | 0.301 |
-| `mass_law_diffuse` | 16 | 0.489 | 0.443 |
+| `mass_law_normal` | 16 | 0.503 | 0.301 |
+| `mass_law_diffuse` | 16 | 0.753 | 0.443 |
 | `critical_frequency` | 16 | 0.153 | 0.140 |
 
 ## Pitfalls
