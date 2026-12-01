@@ -98,7 +98,8 @@ fn package_and_repository_metadata_limits() {
     let keywords = strings(value(cargo, "keywords"));
     assert!(!keywords.is_empty() && keywords.len() <= 5);
     let categories = strings(value(cargo, "categories"));
-    assert_ne!(categories, [] as [&str; 0]);
+    let empty_categories: [&str; 0] = [];
+    assert_ne!(categories, empty_categories);
     assert!(
         categories
             .iter()

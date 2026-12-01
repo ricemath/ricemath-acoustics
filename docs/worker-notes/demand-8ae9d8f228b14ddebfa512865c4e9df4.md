@@ -7,3 +7,5 @@ Read the public exports, specs, provenance, and gate; confirmed 35 functions and
 The initial test failed because docs/metadata.toml was absent. Wrote the README, complete function index, reserved guide links, and repository/package descriptions; now checking examples and the full gate.
 Focused integration tests passed (5 tests, 0.03 s), including API index coverage, Rust block/test equality, and metadata limits. Both metadata files parse as TOML; the full gate is in progress.
 The gate found two clippy assertions that should use assert_ne; corrected those assertions without lint exceptions and restarted the gate.
+Clippy also rejected its suggested empty-array cast under the repository's trivial-casts lint; replaced it with a typed empty array. Narrowed the README's consistent-unit statement to the applicable formulas.
+Formatting, clippy, lint standard self-tests, fixture integrity, and spec coverage now pass. The full test suite is running; next are report reproducibility, no_std tests, and rustdoc.
