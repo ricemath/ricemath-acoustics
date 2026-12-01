@@ -270,7 +270,8 @@ fn reverberation_time<T: Float>(
         x = x + T::ONE;
     }
     let slope = cross.sum / square.sum;
-    if !(slope < T::ZERO) {
+    // NaN is not a negative slope; `partial_cmp` rejects it together with zero and above.
+    if slope.partial_cmp(&T::ZERO) != Some(core::cmp::Ordering::Less) {
         return Err(Error::NoValue {
             reason: "the slope is not negative",
         });
