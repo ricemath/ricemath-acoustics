@@ -9,35 +9,29 @@ a numpy mirror of the method of the crate in the type of the file.
 """
 
 import argparse
+import itertools
 import math
 import pathlib
 import platform
+import runpy
 
 import mpmath as mp
 import numpy as np
 import scipy
 from scipy.signal import lfilter
 
-mp.mp.dps = 60
-DATA = pathlib.Path(__file__).resolve().parent.parent.parent / "tests" / "data"
+HERE = pathlib.Path(__file__).resolve().parent
+DATA = HERE.parent.parent / "tests" / "data"
+DB = runpy.run_path(str(HERE / "formulas.py"))["db_from_ratio_o"]
 EMS, LMAX, PEAK = "exponential_mean_squares", "max_time_weighted_level", "peak_level"
 NAN, INF = float("nan"), float("inf")
 RATES, TAUS, REF = (8000.0, 48000.0), (0.125, 1.0), 2e-5
-
-
-def tone(period: int, amplitude: float) -> list[float]:
-    """Return one period of a sine."""
-    return [amplitude * math.sin(2 * math.pi * i / period) for i in range(period)]
-
-
 # (n, start, end, block): p_i = block[i % len(block)] for start <= i < end, else 0.
 SIGNALS = [
-    (400, 0, 400, tone(8, 1.0)),  # tones
-    (2000, 0, 2000, tone(16, 0.02)),
-    (1200, 200, 700, tone(10, 3.0)),  # burst
-    (1000, 100, 1000, [0.5]),  # step
-    (600, 30, 31, [2.0]),  # impulse
-]
+    (n, start, end, [a * math.sin(2 * math.pi * i / m) for i in range(m)])
+    for n, start, end, m, a in ((400, 0, 400, 8, 1.0), (2000, 0, 2000, 16, 0.02),
+                                (1200, 200, 700, 10, 3.0))  # tones and a burst
+] + [(1000, 100, 1000, [0.5]), (600, 30, 31, [2.0])]  # step, impulse
 
 
 def pressures(sig: tuple, kind: type) -> list:
@@ -47,89 +41,61 @@ def pressures(sig: tuple, kind: type) -> list:
     return [b[i % len(b)] if start <= i < end else kind(0) for i in range(n)]
 
 
-def recursion(p: list, g: object, zero: object) -> list:
-    """Return y_n = y_(n-1) + g (p_n^2 - y_(n-1)) in the number type of the inputs."""
-    y, out = zero, []
-    for v in p:
-        y = y + g * (v * v - y)
-        out.append(y)
-    return out
-
-
 def routes(fn: str, at: int, inputs: tuple, kind: type) -> tuple:
     """Return (o, scale, x, mirror) of one row; inputs are (fs, tau, ref, signal)."""
-    fs, tau, ref, sig = inputs
-    p = pressures(sig, kind)
-    fs, tau, ref = kind(fs), kind(tau), kind(ref)
+    p = pressures(inputs[3], kind)
+    fs, tau, ref = (kind(v) for v in inputs[:3])
     exact = [mp.mpf(float(v)) for v in p]
-    wide = np.array([float(v) for v in p])
-    peak = max(abs(v) for v in exact)
+    wide = np.array(p, dtype=np.float64)
     mpeak = max(abs(v) for v in p)
-    mref, twenty, ten = mp.mpf(float(ref)), kind(20), kind(10)
+    mref = mp.mpf(float(ref))
     if fn == PEAK:
-        o = 20 * mp.log10(peak / mref)
+        o = DB(max(abs(v) for v in exact) / mref, 20)
         x = 20 * np.log10(np.max(np.abs(wide)) / float(ref))
-        mirror = twenty * np.log10(mpeak / ref)
-        return o, abs(o) + 20 / mp.log(10), x, mirror
+        return o, abs(o) + 20 / mp.log(10), x, kind(20) * np.log10(mpeak / ref)
     g = -mp.expm1(-1 / (mp.mpf(float(fs)) * mp.mpf(float(tau))))
     gx = -math.expm1(-1 / (float(fs) * float(tau)))
     gm = -np.expm1(-kind(1) / (fs * tau))
-    y = recursion(exact, g, mp.mpf(0))
+    # Lmax mirrors the crate: the samples are scaled by the peak before squaring.
+    mirrored = p[: at + 1] if fn == EMS else [v / mpeak for v in p]
+    y, ym = (
+        list(itertools.accumulate(s, lambda a, v, h=h: a + h * (v * v - a), initial=z))[1:]
+        for s, h, z in ((exact, g, mp.mpf(0)), (mirrored, gm, kind(0)))
+    )
     yx = lfilter([gx], [1, gx - 1], wide * wide)
     if fn == EMS:
-        mirror = recursion(p[: at + 1], gm, kind(0))[at]
-        return y[at], max(v * v for v in exact[: at + 1]), yx[at], mirror
-    o = 10 * mp.log10(max(y) / mref**2)
+        return y[at], max(v * v for v in exact[: at + 1]), yx[at], ym[at]
+    o = DB(max(y) / mref**2, 10)
     x = 10 * np.log10(np.max(yx) / float(ref) ** 2)
-    scaled = recursion([v / mpeak for v in p], gm, kind(0))
-    mirror = twenty * np.log10(mpeak / ref) + ten * np.log10(max(scaled))
+    mirror = kind(20) * np.log10(mpeak / ref) + kind(10) * np.log10(max(ym))
     return o, abs(o) + 20 / mp.log(10), x, mirror
 
 
-def cases() -> list[tuple]:
-    """Return the value rows as (function, at, fs, tau, ref, signal)."""
+def table() -> list[tuple]:
+    """Return all rows as (function, at, (fs, tau, ref, signal), error or "-")."""
     rows = []
-    for sig in SIGNALS:
-        n, start = sig[0], sig[1]
-        for fs in RATES:
-            for tau in TAUS:
-                rows += [(EMS, at, fs, tau, REF, sig) for at in (start + 1, n // 2, n - 1)]
-                rows += [(LMAX, 0, fs, tau, ref, sig) for ref in (REF, 1.0)]
-        rows += [(PEAK, 0, 8000.0, 0.125, ref * m, sig)
-                 for ref in (REF, 1.0, 1e-3) for m in (1.0, 2.0, 7.0, 0.3)]
-    return rows
-
-
-def errors() -> list[tuple]:
-    """Return the error rows as (function, variant, fs, tau, ref, signal, error)."""
+    for sig, fs, tau in itertools.product(SIGNALS, RATES, TAUS):
+        rows += [(EMS, at, (fs, tau, REF, sig), "-")
+                 for at in (sig[1] + 1, sig[0] // 2, sig[0] - 1)]
+        rows += [(LMAX, 0, (fs, tau, ref, sig), "-") for ref in (REF, 1.0)]
+    rows += [(PEAK, 0, (8000.0, 0.125, ref * m, sig), "-") for sig, ref, m in
+             itertools.product(SIGNALS, (REF, 1.0, 1e-3), (1.0, 2.0, 7.0, 0.3))]
+    # Error rows.
     ok, zero = (4, 0, 4, [1.0]), (4, 0, 4, [0.0])
     empty, nan, inf = (0, 0, 0, [1.0]), (4, 0, 4, [1.0, NAN]), (4, 0, 4, [INF])
-    rows = []
-    for fn in (EMS, LMAX, PEAK):
-        rows += [(fn, 0, 8.0, 1.0, 1.0, s, "InvalidInput:pressures") for s in (empty, nan, inf)]
-    for fn in (EMS, LMAX):
-        for bad in (0.0, -1.0, NAN, INF):
-            rows.append((fn, 0, bad, 1.0, 1.0, ok, "InvalidInput:sample_rate"))
-            rows.append((fn, 0, 8.0, bad, 1.0, ok, "InvalidInput:time_constant"))
-    rows += [(EMS, size, 8.0, 1.0, 1.0, ok, "InvalidInput:out") for size in (0, 3)]
+    rows += [(fn, 0, (8.0, 1.0, 1.0, s), "InvalidInput:pressures")
+             for fn in (EMS, LMAX, PEAK) for s in (empty, nan, inf)]
+    for fn, bad in itertools.product((EMS, LMAX), (0.0, -1.0, NAN, INF)):
+        rows.extend((
+            (fn, 0, (bad, 1.0, 1.0, ok), "InvalidInput:sample_rate"),
+            (fn, 0, (8.0, bad, 1.0, ok), "InvalidInput:time_constant"),
+        ))
+    rows += [(EMS, size, (8.0, 1.0, 1.0, ok), "InvalidInput:out") for size in (0, 3)]
     for fn in (LMAX, PEAK):
-        rows += [(fn, 0, 8.0, 1.0, bad, ok, "InvalidInput:reference")
+        rows += [(fn, 0, (8.0, 1.0, bad, ok), "InvalidInput:reference")
                  for bad in (0.0, -1.0, NAN, INF)]
-        rows.append((fn, 0, 8.0, 1.0, 1.0, zero, "NoValue"))
+        rows.append((fn, 0, (8.0, 1.0, 1.0, zero), "NoValue"))
     return rows
-
-
-def text(v: float) -> str:
-    """Return the shortest round-trip text of a float."""
-    return repr(float(v))
-
-
-def row(fn: str, variant: int, inputs: tuple, kind: type, tail: list[str]) -> str:
-    """Return one line; inputs are (fs, tau, ref, signal), rounded to the type."""
-    fs, tau, ref, (n, start, end, block) = inputs
-    args = [text(kind(v)) for v in (fs, tau, ref)] + [str(n), str(start), str(end)]
-    args += [text(kind(v)) for v in block]
-    return "\t".join([fn, str(variant) if fn == EMS else "-", ";".join(args), *tail])
 
 
 def write(name: str, kind: type, date: str) -> None:
@@ -147,16 +113,19 @@ def write(name: str, kind: type, date: str) -> None:
         "# variant: the index n of y_n (in an InvalidInput:out row, the length of out)",
         "function\tvariant\targs\terror\to\tscale\tk\tx",
     ]
-    for fn, at, fs, tau, ref, sig in cases():
-        o, scale, x, mirror = routes(fn, at, (fs, tau, ref, sig), kind)
-        scale = float(scale)
-        err = float(abs(mp.mpf(float(mirror)) - o))
-        units = err / (eps * scale) if scale else 0.0
-        k = max(16, 2 ** math.ceil(math.log2(max(4 * units, 1))))
-        tail = ["-", text(o), text(scale), str(k), text(x)]
-        lines.append(row(fn, at, (fs, tau, ref, sig), kind, tail))
-    for fn, at, fs, tau, ref, sig, error in errors():
-        lines.append(row(fn, at, (fs, tau, ref, sig), kind, [error, "-", "-", "-", "-"]))
+    for fn, at, inputs, error in table():
+        n, start, end, block = inputs[3]
+        args = [repr(float(kind(v))) for v in inputs[:3]] + [str(n), str(start), str(end)]
+        args += [repr(float(kind(v))) for v in block]
+        tail = [error, "-", "-", "-", "-"]
+        if error == "-":
+            o, scale, x, mirror = routes(fn, at, inputs, kind)
+            err = float(abs(mp.mpf(float(mirror)) - o))
+            units = err / (eps * float(scale)) if scale else 0.0
+            k = max(16, 2 ** math.ceil(math.log2(max(4 * units, 1))))
+            tail = ["-", repr(float(o)), repr(float(scale)), str(k), repr(float(x))]
+        variant = str(at) if fn == EMS else "-"
+        lines.append("\t".join([fn, variant, ";".join(args), *tail]))
     (DATA / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     for fn in (EMS, LMAX, PEAK):
         mine = [line.split("\t") for line in lines if line.startswith(fn + "\t")]
@@ -164,15 +133,11 @@ def write(name: str, kind: type, date: str) -> None:
               max(int(f[6]) for f in mine if f[3] == "-"))
 
 
-def main() -> None:
-    """Write both data files."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Write the time weighting data.")
     parser.add_argument("--date", required=True)
-    date = parser.parse_args().date
+    DATE = parser.parse_args().date
     DATA.mkdir(exist_ok=True)
-    write("time_weighting.tsv", np.float64, date)
-    write("time_weighting_f32.tsv", np.float32, date)
-
-
-if __name__ == "__main__":
-    main()
+    with mp.workdps(60):
+        write("time_weighting.tsv", np.float64, DATE)
+        write("time_weighting_f32.tsv", np.float32, DATE)
