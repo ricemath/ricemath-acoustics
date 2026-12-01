@@ -14,8 +14,8 @@ Compute sound levels in decibels, IEC 61260-1 fractional-octave frequencies, IEC
 - [Compute C50, C80, D50 and centre time](docs/guide/clarity-definition-and-centre-time.md): early and late impulse-response energy.
 - [Estimate partition transmission loss and critical frequency](docs/guide/mass-law-and-critical-frequency.md): normal and diffuse mass law, plate coincidence frequency.
 
-These guide paths are reserved for the companion documentation rows; the pages are not present yet.
-Use the specifications linked in the function index for current input rules and formulas.
+Use the [guide index and question map](docs/guide/index.md) to choose a function.
+The specifications linked in the function index give the input rules and formulas.
 
 ## Install and combine sound levels
 
@@ -126,7 +126,7 @@ These checks describe the fixtures, not an accuracy guarantee over every input; 
 
 ## Citations
 
-The [specifications](spec/) record these citations as `read: none`, with locator `missing` unless stated otherwise:
+The specifications, including [decibel arithmetic](spec/db.yaml), record these citations as `read: none`, with locator `missing` unless stated otherwise:
 
 - IEC 61260-1, *Electroacoustics — Octave-band and fractional-octave-band filters — Part 1: Specifications*: exact band-frequency equations.
 - IEC 61672-1, *Electroacoustics — Sound level meters — Part 1: Specifications*: A/C/Z weighting equations.

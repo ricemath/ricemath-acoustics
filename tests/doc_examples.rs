@@ -179,26 +179,153 @@ fn a_c_z_frequency_weightings_block_1() -> Result<(), ricemath_acoustics::Error>
     Ok::<(), Error>(())
 }
 
-/// Given the guide pages, when a Rust block changes, then its test body must still match it.
+/// Given every guide, when its Rust blocks change, then each body matches its named test.
 #[test]
 fn guide_rust_blocks_match_executable_tests() {
     fn trimmed(text: &str) -> String {
         text.lines().map(str::trim).collect::<Vec<_>>().join("\n")
     }
-    let tests = trimmed(include_str!("doc_examples.rs"));
-    for page in [
-        include_str!("../docs/guide/combine-decibel-levels.md"),
-        include_str!("../docs/guide/sound-speed-in-dry-air.md"),
-        include_str!("../docs/guide/fractional-octave-band-frequencies.md"),
-        include_str!("../docs/guide/a-c-z-frequency-weightings.md"),
-    ] {
-        assert_eq!(page.matches("```rust\n").count(), 1);
-        let body = page
-            .split_once("```rust\n")
-            .and_then(|(_, r)| r.split_once("```"));
-        let Some((body, _)) = body else {
-            panic!("unclosed Rust block");
-        };
-        assert!(tests.contains(&trimmed(body)), "no test for block: {body}");
+    let tests = include_str!("doc_examples.rs");
+    let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
+    for entry in std::fs::read_dir(directory).unwrap() {
+        let path = entry.unwrap().path();
+        let page = std::fs::read_to_string(&path).unwrap();
+        let stem = path
+            .file_stem()
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .replace('-', "_");
+        for (index, block) in page.split("```rust\n").skip(1).enumerate() {
+            let (body, _) = block.split_once("```").unwrap();
+            let signature = format!("fn {stem}_block_{}()", index + 1);
+            let (_, test) = tests.split_once(&signature).unwrap();
+            let (test, _) = test.split_once("\n}").unwrap();
+            assert!(trimmed(test).contains(&trimmed(body)), "{signature}");
+        }
     }
+}
+
+/// Given README task groups, when opening the index, then each has a page and a question map.
+#[test]
+fn guide_index_covers_readme_task_groups() {
+    let index = include_str!("../docs/guide/index.md");
+    let (_, questions) = index.split_once("## Which function do I need?").unwrap();
+    let readme = include_str!("../README.md");
+    let (_, groups) = readme.split_once("## What you can compute").unwrap();
+    let (groups, _) = groups.split_once("## Install").unwrap();
+    for line in groups.lines().filter(|line| line.starts_with("- [")) {
+        let (_, link) = line.split_once("](docs/guide/").unwrap();
+        let (page, _) = link.split_once(')').unwrap();
+        let target = format!("]({page})");
+        assert!(questions.contains(&target), "missing question: {page}");
+    }
+}
+
+/// Given README and all guides, when following each Markdown link, then its repository target exists.
+#[test]
+fn readme_and_guide_links_resolve() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).unwrap() {
+        pages.push(entry.unwrap().path());
+    }
+    for path in pages {
+        let page = std::fs::read_to_string(&path).unwrap();
+        for link in page.split("](").skip(1) {
+            let (target, _) = link.split_once(')').unwrap();
+            assert!(!target.contains("://"), "external link: {target}");
+            let target = target.split('#').next().unwrap();
+            let resolved = path.parent().unwrap().join(target).canonicalize().unwrap();
+            assert!(resolved.starts_with(root), "outside repository: {target}");
+        }
+    }
+}
+
+#[test]
+fn leq_sel_and_exceedance_levels_block_1() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::{Error, equivalent_level, exposure_level};
+    use ricemath_acoustics::{exceedance_level, exposure_level_from_leq};
+    let pressures = [0.02_f64; 8]; // Pa, equally spaced samples
+    let reference = 0.000_02; // Pa
+    let leq = equivalent_level(&pressures, reference)?;
+    let sel = exposure_level(&pressures, 4.0, reference)?;
+    assert!((sel - exposure_level_from_leq(leq, 2.0)?).abs() < 1e-10);
+    let mut levels = [60.0_f64, 80.0, 70.0]; // dB, same reference
+    let l10 = exceedance_level(&mut levels, 10.0)?;
+    assert!((l10 - 80.0).abs() < 1e-10);
+    assert!(equivalent_level(&[0.0_f64; 8], reference).is_err());
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn room_reverberation_from_absorption_block_1() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::{Error, absorption_area, mean_absorption_coefficient};
+    use ricemath_acoustics::{eyring_reverberation_time, millington_reverberation_time};
+    use ricemath_acoustics::{sabine_reverberation_time, speed_of_sound_air};
+    let areas = [80.0_f64, 120.0]; // m^2
+    let coefficients = [0.2, 0.2]; // fractions
+    let speed = speed_of_sound_air(293.15)?; // m/s
+    let area = absorption_area(&areas, &coefficients)?;
+    let mean = mean_absorption_coefficient(&areas, &coefficients)?;
+    let sabine = sabine_reverberation_time(100.0, area, speed, 0.0)?;
+    let eyring = eyring_reverberation_time(100.0, 200.0, mean, speed, 0.0)?;
+    let millington = millington_reverberation_time(100.0, &areas, &coefficients, speed, 0.0)?;
+    assert!(eyring < sabine);
+    assert!((eyring - millington).abs() < 1e-10);
+    assert!(absorption_area(&areas, &[20.0, 20.0]).is_err());
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn schroeder_decay_and_reverberation_time_block_1() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::{DecayRange, Error, decay_time, decay_time_between, schroeder_decay};
+    let mut impulse = [0.0_f64; 128]; // synthetic response, starting at direct sound
+    impulse[0] = 1.0;
+    for index in 1..impulse.len() {
+        impulse[index] = impulse[index - 1] * 0.9;
+    }
+    let sample_rate = 1000.0; // Hz
+    let mut scratch = [0.0; 128]; // caller-owned storage
+    schroeder_decay(&impulse, &mut scratch)?;
+    assert!(scratch.windows(2).all(|pair| pair[1] <= pair[0]));
+    for range in [DecayRange::EarlyDecay, DecayRange::T20, DecayRange::T30] {
+        let seconds = decay_time(&impulse, sample_rate, range, &mut scratch)?;
+        assert!(seconds > 0.0);
+    }
+    assert!(decay_time_between(&impulse, sample_rate, -5.0, -25.0, &mut scratch)? > 0.0);
+    assert!(schroeder_decay(&impulse, &mut []).is_err());
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn clarity_definition_and_centre_time_block_1() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::{Error, centre_time, clarity, definition};
+    let impulse = [1.0_f64; 100]; // synthetic response starting at direct sound
+    let sample_rate = 1000.0; // Hz
+    let c50 = clarity(&impulse, sample_rate, 0.05)?; // dB
+    let d50 = definition(&impulse, sample_rate, 0.05)?; // fraction
+    assert!(clarity(&impulse, sample_rate, 0.08)? > c50);
+    assert!((d50 - 0.5).abs() < 1e-10);
+    assert!(centre_time(&impulse, sample_rate)? > 0.0);
+    assert!(clarity(&impulse, sample_rate, 1.0).is_err()); // no late energy
+    Ok::<(), Error>(())
+}
+
+#[test]
+fn mass_law_and_critical_frequency_block_1() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::{Error, characteristic_impedance_air, critical_frequency};
+    use ricemath_acoustics::{mass_law_diffuse, mass_law_normal, speed_of_sound_air};
+    let speed = speed_of_sound_air(293.15)?; // m/s
+    let impedance = characteristic_impedance_air(293.15, 101_325.0)?; // rayl
+    let surface_mass = 10.0_f64; // kg/m^2
+    let normal = mass_law_normal(surface_mass, 1000.0, impedance)?; // dB
+    let angle = core::f64::consts::FRAC_PI_2; // rad
+    let diffuse = mass_law_diffuse(surface_mass, 1000.0, impedance, angle)?;
+    let coincidence = critical_frequency(speed, 0.01, 2.0e11, 7800.0, 0.3)?;
+    // thickness in m, Young's modulus in Pa, density in kg/m^3, Poisson ratio
+    assert!(diffuse < normal);
+    assert!(coincidence > 0.0);
+    assert!(mass_law_diffuse(surface_mass, 1000.0, impedance, 0.0).is_err());
+    Ok::<(), Error>(())
 }
