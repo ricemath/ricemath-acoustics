@@ -130,5 +130,5 @@ if __name__ == "__main__":
     parser.add_argument("--date", required=True)
     DATE = parser.parse_args().date
     with mp.workdps(60):
-        for suffix, KIND in (("", np.float64), ("_f32", np.float32)):
-            write(f"time_weighting{suffix}.tsv", KIND, DATE)
+        write("time_weighting.tsv", np.float64, DATE)
+        write("time_weighting_f32.tsv", np.float32, DATE)

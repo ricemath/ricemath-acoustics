@@ -1,9 +1,8 @@
 //! Levels of a sampled sound pressure and of a set of levels: the equivalent continuous level
 //! (Leq), the sound exposure level (SEL), and the exceedance level (Ln).
 //!
-//! Time weighting, Lmax and Lpeak: `spec/time_weighting.yaml`, `tests/time_weighting.rs`.
 //! Row `EQUIVALENT-AND-EXCEEDANCE-LEVELS`. Spec: `spec/levels.yaml`.
-//! Replay and property tests: `tests/levels.rs`.
+//! Replay and property tests: `tests/levels.rs` (time weighting: `tests/time_weighting.rs`).
 //!
 //! Public functions (the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -232,8 +231,7 @@ pub fn max_time_weighted_level<T: Float>(
     check_positive("reference", reference)?;
     let (maximum, _, _) = scaled_squares(pressures)?;
     let g = gain(sample_rate, time_constant);
-    let mut y = T::ZERO;
-    let mut largest = T::ZERO;
+    let (mut y, mut largest) = (T::ZERO, T::ZERO);
     for &pressure in pressures {
         let scaled = pressure / maximum;
         y = y + g * (scaled * scaled - y);
