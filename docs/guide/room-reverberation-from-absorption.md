@@ -50,10 +50,10 @@ These measure arithmetic against the formulas, not agreement with a measured roo
 | Function | Bound k | Worst f64 | Worst f32 |
 |---|---|---|---|
 | `absorption_area` | 16 | 0.000 | 0.065 |
-| `mean_absorption_coefficient` | 16 | 0.000 | 0.098 |
+| `mean_absorption_coefficient` | 16 | 0.274 | 0.098 |
 | `sabine_reverberation_time` | 16 | 0.217 | 0.244 |
 | `eyring_reverberation_time` | 16 | 0.265 | 0.216 |
-| `millington_reverberation_time` | 16 | 0.102 | 0.176 |
+| `millington_reverberation_time` | 16 | 0.171 | 0.176 |
 
 ## Pitfalls
 
