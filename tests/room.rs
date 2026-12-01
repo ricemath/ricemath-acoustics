@@ -73,6 +73,11 @@ fn properties<T: Float>() {
         let scaled = sabine_reverberation_time(v * T::TWO, s * alpha, c, T::ZERO).unwrap();
         assert!(common::close(scaled, T::TWO * ts, 4.0));
     }
+}
+
+fn domain_properties<T: Float>() {
+    let (v, s, c) = (T::from_f64(100.0), T::from_f64(150.0), T::from_f64(343.0));
+    let small = T::from_f64(1e-6);
     let zero = eyring_reverberation_time(v, s, T::ONE, c, T::ZERO).unwrap();
     assert_eq!(zero.to_f64().to_bits(), 0.0_f64.to_bits());
     let zero = millington_reverberation_time(v, &[s], &[T::ONE], c, T::ZERO).unwrap();
@@ -111,9 +116,11 @@ fn properties<T: Float>() {
 #[test]
 fn properties_f64() {
     properties::<f64>();
+    domain_properties::<f64>();
 }
 
 #[test]
 fn properties_f32() {
     properties::<f32>();
+    domain_properties::<f32>();
 }
