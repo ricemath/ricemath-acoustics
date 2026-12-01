@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: decay
+module: decay
+status: planned
+row: SCHROEDER-DECAY-AND-REVERBERATION-TIMES
+functions: [schroeder_decay, decay_time, decay_time_between]
+signatures: |
+  pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Error>
+  pub fn decay_time<T: Float>(impulse: &[T], sample_rate: T, range: DecayRange, scratch: &mut [T]) -> Result<T, Error>
+  pub fn decay_time_between<T: Float>(impulse: &[T], sample_rate: T, start_db: T, end_db: T, scratch: &mut [T]) -> Result<T, Error>
+summary: "the Schroeder decay curve of an impulse response, and the reverberation time (EDT, T20, T30, any range) from its least-squares slope"
+fixture: values.tsv schroeder_decay
+formula: "EDC_i = 10 log10(sum_{j >= i} h_j^2 / sum_j h_j^2); T = -60 / slope, slope by least squares (dB per second) over end_db <= EDC_i <= start_db; EDT 0 to -10 dB, T20 -5 to -25 dB, T30 -5 to -35 dB"
+range_note: "impulse not empty and finite; out and scratch at least as long; sample_rate > 0; start_db <= 0; end_db < start_db; NoValue for zeros, a curve that does not reach end_db, fewer than 2 points, a slope that is not negative"
+citations:
+  - source: "Schroeder, M. R., New method of measuring reverberation time, J. Acoust. Soc. Am. (1965); not read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "ISO 3382-1, Acoustics - Measurement of room acoustic parameters - Part 1: Performance spaces (the evaluation ranges of EDT, T20, T30; not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/decay.rs
+  - route: X
+    what: "no independent package route: the acoustics package reads impulse responses from files (t60_impulse); route S is the direct mpmath backward sum and the raw normal equations; check as in the fixture header"
+    test: tests/decay.rs
+  - route: P
+    what: "EDC starts at 0 dB and does not rise; one exponential decay with T60 gives T20 and T30 near T60; a scaled impulse gives the same results; EDT < T30 for the two-slope signal"
+    test: tests/decay.rs
+types: [f32, f64]

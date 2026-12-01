@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: db
+module: db
+status: implemented
+row: seed
+functions: [db_from_power_ratio, db_from_amplitude_ratio, power_ratio_from_db, amplitude_ratio_from_db, db_sum, db_mean, db_difference]
+signatures: |
+  pub fn db_from_power_ratio<T: Float>(ratio: T) -> Result<T, Error>
+  pub fn db_from_amplitude_ratio<T: Float>(ratio: T) -> Result<T, Error>
+  pub fn power_ratio_from_db<T: Float>(level: T) -> Result<T, Error>
+  pub fn amplitude_ratio_from_db<T: Float>(level: T) -> Result<T, Error>
+  pub fn db_sum<T: Float>(levels: &[T]) -> Result<T, Error>
+  pub fn db_mean<T: Float>(levels: &[T]) -> Result<T, Error>
+  pub fn db_difference<T: Float>(total: T, background: T) -> Result<T, Error>
+summary: "levels in decibels from power and amplitude ratios and back; the energy sum, mean and difference of levels"
+fixture: values.tsv db_from_power_ratio
+formula: "L = 10 log10(r) or 20 log10(r); r = 10^(L/10) or 10^(L/20); sum: m + 10 log10(sum 10^((L_i - m)/10)), m = max; mean: m + (10/ln 10) ln_1p((sum exp_m1((L_i - m) ln 10 / 10)) / n); difference: total + 10 log10(-exp_m1(-(total - background) ln 10 / 10))"
+range_note: "ratio finite and >= 0 (0: NoValue); level, total, background finite; levels not empty and finite; total > background (else NoValue); NoValue for a result above the largest value of the type"
+citations:
+  - source: "The definitions of the decibel (power and field quantities); no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/db.rs
+  - route: X
+    what: "python package acoustics 0.2.6 (BSD-3-Clause, archived): acoustics.decibel dbsum, dbmean, dbsub; numpy 2.5.5 (BSD-3-Clause): textbook forms of the ratio functions; check as in the fixture header"
+    test: tests/db.rs
+  - route: P
+    what: "round trips of a level and its ratio; the sum does not depend on the order; n equal levels give 10 log10(n) more; the mean of equal levels is that level; the difference undoes the sum; mean <= sum"
+    test: tests/db.rs
+types: [f32, f64]

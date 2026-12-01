@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-acoustics"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Acoustics for f32 and f64: decibel arithmetic, fractional-octave bands, A, C and Z frequency weighting, equivalent and exceedance levels, room reverberation formulas, Schroeder decay and ISO 3382 room metrics, air and the mass law."

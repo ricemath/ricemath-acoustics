@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: bands
+module: bands
+status: planned
+row: FRACTIONAL-OCTAVE-BANDS
+functions: [exact_centre_frequency, band_edges, band_index]
+signatures: |
+  pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, Error>
+  pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error>
+  pub fn band_index<T: Float>(fraction: u32, frequency: T) -> Result<i32, Error>
+summary: "exact mid-band frequencies and band edges of 1/b-octave bands (base-10 octave ratio, reference 1000 Hz), and the band that holds a frequency"
+fixture: values.tsv exact_centre_frequency
+formula: "G = 10^(3/10); odd b: fm = 1000 G^(x/b); even b: fm = 1000 G^((2x + 1)/(2b)); edges fm G^(-+1/(2b)); band_index: lower <= f < upper"
+range_note: "fraction >= 1 (else InvalidInput fraction); frequency finite and > 0 (else InvalidInput frequency); NoValue for a result that is not finite or below the smallest normal value; band_index rows within 1024 eps of a band edge are not in the fixtures"
+citations:
+  - source: "IEC 61260-1, Electroacoustics - Octave-band and fractional-octave-band filters - Part 1: Specifications (the equations of the exact mid-band frequencies; the standard was not read in the seed session)"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/bands.rs
+  - route: X
+    what: "python package acoustics 0.2.6 (BSD-3-Clause, archived): acoustics.standards.iec_61260_1_2014 exact_center_frequency, lower_frequency, upper_frequency, index_of_frequency (values only, source not read); check as in the fixture header"
+    test: tests/bands.rs
+  - route: P
+    what: "upper of band x is lower of band x + 1; centre is the geometric mean of the edges; band_index of a centre is its index; b bands of 1/b octave span one octave; f32 agrees with f64"
+    test: tests/bands.rs
+types: [f32, f64]

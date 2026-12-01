@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: levels
+module: levels
+status: planned
+row: EQUIVALENT-AND-EXCEEDANCE-LEVELS
+functions: [equivalent_level, exposure_level, exposure_level_from_leq, exceedance_level]
+signatures: |
+  pub fn equivalent_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Error>
+  pub fn exposure_level<T: Float>(pressures: &[T], sample_rate: T, reference: T) -> Result<T, Error>
+  pub fn exposure_level_from_leq<T: Float>(leq: T, duration: T) -> Result<T, Error>
+  pub fn exceedance_level<T: Float>(levels: &mut [T], percent: T) -> Result<T, Error>
+summary: "the equivalent continuous level and the sound exposure level of sampled pressures, the exposure level from Leq and a duration, and the exceedance level Ln of a set of levels"
+fixture: values.tsv equivalent_level
+formula: "Leq = 10 log10(mean p^2 / pref^2); SEL = 10 log10(sum p^2 / fs / (pref^2 T0)), T0 = 1 s; SEL = Leq + 10 log10(duration / T0); Ln: the level at the nearest rank r = max(1, ceil(percent n / 100)) of the levels sorted largest first"
+range_note: "pressures and levels not empty and finite; reference, sample_rate, duration finite and > 0; leq finite; percent finite in [0, 100]; NoValue for pressures that are all 0"
+citations:
+  - source: "The definitions of the equivalent continuous sound level, the sound exposure level and the percentile (exceedance) level as the acoustics texts give them; no source text was read in the seed session"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/levels.rs
+  - route: X
+    what: "numpy 2.5.5 (BSD-3-Clause): the textbook forms (no route X for the exceedance level: numpy percentiles interpolate); check as in the fixture header"
+    test: tests/levels.rs
+  - route: P
+    what: "a constant pressure p gives 20 log10(|p| / pref); Leq does not change when the samples repeat; SEL = Leq + 10 log10(n / fs); L0 is the largest, L100 the smallest level; Ln does not rise with n"
+    test: tests/levels.rs
+types: [f32, f64]

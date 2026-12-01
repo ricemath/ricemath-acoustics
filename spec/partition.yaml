@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: partition
+module: partition
+status: planned
+row: MASS-LAW-AND-CRITICAL-FREQUENCY
+functions: [mass_law_normal, mass_law_diffuse, critical_frequency]
+signatures: |
+  pub fn mass_law_normal<T: Float>(surface_mass: T, frequency: T, impedance: T) -> Result<T, Error>
+  pub fn mass_law_diffuse<T: Float>(surface_mass: T, frequency: T, impedance: T, limit_angle: T) -> Result<T, Error>
+  pub fn critical_frequency<T: Float>(speed: T, thickness: T, young_modulus: T, density: T, poisson_ratio: T) -> Result<T, Error>
+summary: "the mass-law transmission loss of a limp wall at normal incidence and in a diffuse field up to a limit angle, and the critical frequency of a plate"
+fixture: values.tsv mass_law_normal
+formula: "a = pi f m / Z; TL0 = 10 log10(1 + a^2); diffuse: tau = ln((1 + a^2)/(1 + a^2 cos^2 t)) / (a^2 sin^2 t), TL = -10 log10(tau); fc = (c^2 / (2 pi h)) sqrt(12 rho (1 - nu^2) / E)"
+range_note: "surface_mass, frequency, impedance, speed, thickness, young_modulus, density finite and > 0; limit_angle in (0, pi/2]; poisson_ratio in [0, 1); NoValue for a value that is not finite"
+citations:
+  - source: "The mass law of a limp wall and the coincidence frequency of a thin plate, derived in the seed session from the transmission coefficient 1 / (1 + (a cos theta)^2) and the bending wave speed; no source text was read"
+    locator: "missing"
+    read: none
+  - source: "mpmath 1.4.1 (BSD-3-Clause)"
+    locator: "routes O and S of the generator; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/partition.rs
+  - route: X
+    what: "numpy 2.5.5 (BSD-3-Clause): the textbook forms of the normal-incidence law and of the critical frequency (no route X for the diffuse law); check as in the fixture header"
+    test: tests/partition.rs
+  - route: P
+    what: "TL0 rises 6 dB per doubling of m or f for a >> 1; diffuse TL < TL0; the limit angle pi/2 gives ln(1 + a^2) / a^2; fc goes with 1 / h"
+    test: tests/partition.rs
+types: [f32, f64]
