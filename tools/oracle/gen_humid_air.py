@@ -43,6 +43,7 @@ def records(dtype):
         args_set=[]
         for h in [0, .01, .2, .5, .9, 1]:
             for temp in [200, 293.15, 400]:
+                if fn in FUNCTIONS[:2] and temp != 200: continue
                 for pressure in [50000, 101325, 200000]:
                     if fn in FUNCTIONS[:2]: args_set.append([mp.mpf(str(h))])
                     elif fn == FUNCTIONS[2]: args_set.append([mp.mpf(str(temp)), mp.mpf(str(h))])
@@ -54,7 +55,7 @@ def records(dtype):
         else:
             args_set += [[mp.mpf("200"), mp.mpf("50000"), mp.mpf("-0.01")], [mp.mpf("200"), mp.mpf("50000"), mp.mpf("1.01")]]
         for a in args_set:
-            fnargs=a if fn in FUNCTIONS[:2] else a
+            fnargs=a
             err="InvalidInput:vapour_fraction" if a[-1]<0 or a[-1]>1 else "-"
             o=mp.mpf("nan") if err!="-" else oracle(fn,fnargs)
             if err!="-":
