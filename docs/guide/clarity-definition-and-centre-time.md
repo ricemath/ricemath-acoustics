@@ -9,12 +9,10 @@ use ricemath_acoustics::{Error, centre_time, clarity, definition};
 let impulse = [1.0_f64; 100]; // synthetic response starting at direct sound
 let sample_rate = 1000.0; // Hz
 let c50 = clarity(&impulse, sample_rate, 0.05)?; // dB
-let c80 = clarity(&impulse, sample_rate, 0.08)?; // dB
 let d50 = definition(&impulse, sample_rate, 0.05)?; // fraction
-let seconds = centre_time(&impulse, sample_rate)?;
-assert!(c80 > c50);
+assert!(clarity(&impulse, sample_rate, 0.08)? > c50);
 assert!((d50 - 0.5).abs() < 1e-10);
-assert!(seconds > 0.0);
+assert!(centre_time(&impulse, sample_rate)? > 0.0);
 assert!(clarity(&impulse, sample_rate, 1.0).is_err()); // no late energy
 Ok::<(), Error>(())
 ```
@@ -32,8 +30,7 @@ Definition can return an endpoint of [0, 1] when only one part has energy.
 
 ## Accuracy of the energy metrics
 
-The [validation report](../validation-report.json) gives per-function f64 and f32 fixture errors.
-Rows use `|result - oracle| <= 16 * eps * scale`; these checks do not guarantee accuracy for every input.
+The [validation report](../validation-report.json) gives per-function f64 and f32 fixture errors; [README](../../README.md#accuracy-and-validation) explains their bounds and limits.
 Independent mpmath route S replaces the unavailable package comparison.
 
 ## Pitfalls
@@ -46,4 +43,4 @@ Independent mpmath route S replaces the unavailable package comparison.
 
 ## Related
 
-[Source](../../src/clarity.rs) and [specification](../../spec/clarity.yaml). [Schroeder decay and reverberation time](schroeder-decay-and-reverberation-time.md). [Guide index](index.md).
+[Specification](../../spec/clarity.yaml). [Schroeder decay and reverberation time](schroeder-decay-and-reverberation-time.md). [Guide index](index.md).

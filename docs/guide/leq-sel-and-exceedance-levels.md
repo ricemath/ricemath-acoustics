@@ -11,8 +11,7 @@ let pressures = [0.02_f64; 8]; // Pa, equally spaced samples
 let reference = 0.000_02; // Pa
 let leq = equivalent_level(&pressures, reference)?;
 let sel = exposure_level(&pressures, 4.0, reference)?;
-let from_leq = exposure_level_from_leq(leq, 2.0)?;
-assert!((sel - from_leq).abs() < 1e-10);
+assert!((sel - exposure_level_from_leq(leq, 2.0)?).abs() < 1e-10);
 let mut levels = [60.0_f64, 80.0, 70.0]; // dB, same reference
 let l10 = exceedance_level(&mut levels, 10.0)?;
 assert!((l10 - 80.0).abs() < 1e-10);
@@ -32,8 +31,7 @@ Sample rate (Hz) and duration (s) must be finite and positive. Leq and levels (d
 
 ## Accuracy of the level functions
 
-The [validation report](../validation-report.json) gives per-function f64 and f32 fixture errors.
-Rows use `|result - oracle| <= 16 * eps * scale`; these checks do not guarantee accuracy for every input.
+The [validation report](../validation-report.json) gives per-function f64 and f32 fixture errors; [README](../../README.md#accuracy-and-validation) explains their bounds and limits.
 
 ## Pitfalls
 
@@ -45,4 +43,4 @@ Rows use `|result - oracle| <= 16 * eps * scale`; these checks do not guarantee 
 
 ## Related
 
-[Source](../../src/levels.rs) and [specification](../../spec/levels.yaml). [Combine decibel levels](combine-decibel-levels.md): energy mean of levels already in dB. [A, C and Z corrections](a-c-z-frequency-weightings.md): frequency-domain corrections. [Guide index](index.md).
+[Specification](../../spec/levels.yaml). [Combine decibel levels](combine-decibel-levels.md): energy mean of levels already in dB. [A, C and Z corrections](a-c-z-frequency-weightings.md): frequency-domain corrections. [Guide index](index.md).

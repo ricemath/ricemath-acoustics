@@ -1,6 +1,6 @@
 # Estimate room reverberation from absorption
 
-Sabine, Eyring and Millington reverberation times estimate a room's 60 dB decay time in seconds from 100.0, surface absorption and air attenuation.
+Sabine, Eyring and Millington reverberation times estimate a room's 60 dB decay time in seconds from volume, surface absorption and air attenuation.
 
 ## Compare Sabine, Eyring and Millington for the same room
 
@@ -37,8 +37,7 @@ Complete absorption gives zero time in Eyring and Millington, rather than an err
 
 ## Accuracy of the room formulas
 
-The [validation report](../validation-report.json) gives per-function f64 and f32 fixture errors.
-Rows use `|result - oracle| <= 16 * eps * scale`; these checks do not guarantee accuracy for every input.
+The [validation report](../validation-report.json) gives per-function f64 and f32 fixture errors; [README](../../README.md#accuracy-and-validation) explains their bounds and limits.
 These are formula checks, not errors against measurements.
 
 ## Pitfalls
@@ -51,4 +50,4 @@ These are formula checks, not errors against measurements.
 
 ## Related
 
-[Source](../../src/room.rs) and [specification](../../spec/room.yaml). [Dry-air sound speed](sound-speed-in-dry-air.md). [Schroeder decay and measured reverberation](schroeder-decay-and-reverberation-time.md). [Guide index](index.md).
+[Specification](../../spec/room.yaml). [Dry-air sound speed](sound-speed-in-dry-air.md). [Schroeder decay and measured reverberation](schroeder-decay-and-reverberation-time.md). [Guide index](index.md).

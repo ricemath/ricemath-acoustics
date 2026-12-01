@@ -38,8 +38,7 @@ A trailing zero-energy tail produces negative infinity in the decay curve.
 
 ## Accuracy of the decay functions
 
-The [validation report](../validation-report.json) gives per-function f64 and f32 fixture errors.
-Rows use `|result - oracle| <= 16 * eps * scale`; these checks do not guarantee accuracy for every input.
+The [validation report](../validation-report.json) gives per-function f64 and f32 fixture errors; [README](../../README.md#accuracy-and-validation) explains their bounds and limits.
 Independent mpmath route S replaces the unavailable package comparison.
 
 ## Pitfalls
@@ -52,4 +51,4 @@ Independent mpmath route S replaces the unavailable package comparison.
 
 ## Related
 
-[Source](../../src/decay.rs) and [specification](../../spec/decay.yaml). [Room formulas from absorption](room-reverberation-from-absorption.md). [Clarity, definition and centre time](clarity-definition-and-centre-time.md). [Guide index](index.md).
+[Specification](../../spec/decay.yaml). [Room formulas from absorption](room-reverberation-from-absorption.md). [Clarity, definition and centre time](clarity-definition-and-centre-time.md). [Guide index](index.md).

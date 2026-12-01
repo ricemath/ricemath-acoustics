@@ -1,11 +1,8 @@
 # Acoustics how-to guides
 
 Compute sound levels (dB), band frequencies (Hz), room reverberation times (s) and sound insulation with the Rust functions in `ricemath-acoustics`.
-Choose a task below; each guide gives a runnable example, input units and ranges, errors, validation results and pitfalls.
 
 ## What you can compute
-
-These task groups follow the [README](../../README.md) order.
 
 - [Combine decibel levels and remove background noise](combine-decibel-levels.md): Convert power and amplitude ratios, then compute energy sums, means and differences.
 - [Compute sound speed, density and wavelength in dry air](sound-speed-in-dry-air.md): Compute ideal-gas sound speed, density, characteristic impedance and wavelength in SI units.
@@ -32,4 +29,3 @@ These task groups follow the [README](../../README.md) order.
 | How much sound does a wall transmit? Mass law, transmission loss, sound reduction, diffuse incidence, critical or coincidence frequency | `mass_law_normal`, `mass_law_diffuse`, `critical_frequency` | [Partition estimates](mass-law-and-critical-frequency.md) |
 
 All README task groups have pages. For the API inventory, see the [README function index](../../README.md#function-index).
-For release limits and excluded methods, see [PLAN.md](../../PLAN.md).
