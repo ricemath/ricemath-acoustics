@@ -1,11 +1,10 @@
 //! Levels of a sampled sound pressure and of a set of levels: the equivalent continuous level
 //! (Leq), the sound exposure level (SEL), and the exceedance level (Ln).
 //!
-//! Status: planned. Row `EQUIVALENT-AND-EXCEEDANCE-LEVELS` writes this module and its test
-//! file `tests/levels.rs`, and sets `status: implemented` in `spec/levels.yaml`. Nothing else
-//! is in this file yet.
+//! Row `EQUIVALENT-AND-EXCEEDANCE-LEVELS`. Spec: `spec/levels.yaml`.
+//! Replay and property tests: `tests/levels.rs`.
 //!
-//! Functions to write (keep each signature exactly; the spec file holds the formula, the
+//! Public functions (the spec file holds the formula, the
 //! input rules, the citations and the routes):
 //!
 //! ```text
@@ -36,7 +35,7 @@
 //! Leq = 20 log10(m / reference) + 10 log10(s / n)
 //! SEL = 20 log10(m / reference) + 10 log10(s / sample_rate)
 //! exposure_level_from_leq = leq + 10 log10(duration)
-//! Ln: sort the levels largest first (sort_unstable_by with partial_cmp, Equal for none);
+//! Ln: sort the levels largest first (sort_unstable_by with total_cmp);
 //!     r = the smallest integer r >= 1 with 100 r >= percent n (count r up from 1, in T);
 //!     the level at rank r (1-based)
 //! ```
