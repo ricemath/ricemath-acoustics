@@ -41,18 +41,32 @@ const K_Z: f64 = 0.004_877_080_078_778_941;
 
 /// The speed of sound in dry air at the temperature `temperature` in kelvin, in m/s.
 ///
+/// # Usage
+///
+/// Use this dry ideal-gas model to get sound speed in m/s from a finite temperature
+/// strictly above 0 K. Convert Celsius to kelvin before calling; humidity is not modeled.
+/// Use [`wavelength`] to turn a speed and frequency into a spatial wavelength.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"temperature"` when the temperature is not finite and greater
-/// than 0; [`Error::NoValue`] when the result is above the largest value of the type.
+/// [`Error::InvalidInput`] for `temperature` that is nonfinite or at most zero.
+/// [`Error::NoValue`] if the calculation produces a nonfinite result, including overflow.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::air::speed_of_sound_air;
+/// use ricemath_acoustics::{speed_of_sound_air, air::{HEAT_CAPACITY_RATIO_AIR,
+///     MOLAR_GAS_CONSTANT, MOLAR_MASS_AIR}};
 /// let c = speed_of_sound_air(293.15_f64).unwrap();
-/// assert!((c - 343.236).abs() < 1e-3);
+/// let expected = (HEAT_CAPACITY_RATIO_AIR * MOLAR_GAS_CONSTANT * 293.15 / MOLAR_MASS_AIR).sqrt();
+/// assert!((c - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// - [`wavelength`]: wavelength from sound speed and frequency.
+/// - [`air_density`]: density at a temperature and pressure.
+/// - [`characteristic_impedance_air`]: impedance rather than speed.
 pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     value((T::from_f64(K_C) * temperature).sqrt())
@@ -61,18 +75,31 @@ pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error> {
 /// The density of dry air in kg/m^3 at the temperature `temperature` in kelvin and the
 /// pressure `pressure` in pascal.
 ///
+/// # Usage
+///
+/// Use this dry ideal-gas model for density in kg/m³. `temperature` is in kelvin and
+/// `pressure` is in pascal; both must be finite and strictly positive.
+/// Use absolute pressure, not gauge pressure, and convert Celsius to kelvin.
+/// Use [`characteristic_impedance_air`] when you need the product of density and sound speed.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"temperature"` or `"pressure"` when the input is not finite and
-/// greater than 0; [`Error::NoValue`] when the result is above the largest value of the type.
+/// [`Error::InvalidInput`] for `temperature` or `pressure` that is nonfinite or at most zero.
+/// [`Error::NoValue`] if the calculation produces a nonfinite result, including overflow.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::air::air_density;
+/// use ricemath_acoustics::{air_density, air::{MOLAR_GAS_CONSTANT, MOLAR_MASS_AIR}};
 /// let rho = air_density(293.15_f64, 101_325.0).unwrap();
-/// assert!((rho - 1.204_1).abs() < 1e-3);
+/// let expected = 101_325.0 * MOLAR_MASS_AIR / (MOLAR_GAS_CONSTANT * 293.15);
+/// assert!((rho - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// - [`speed_of_sound_air`]: sound speed from temperature alone.
+/// - [`characteristic_impedance_air`]: the product of density and sound speed.
 pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_positive("pressure", pressure)?;
@@ -180,18 +207,32 @@ fn check_fraction<T: Float>(vapour_fraction: T) -> Result<(), Error> {
 /// The characteristic impedance `rho c` of dry air in rayl (Pa s/m) at the temperature
 /// `temperature` in kelvin and the pressure `pressure` in pascal.
 ///
+/// # Usage
+///
+/// Use this dry ideal-gas model for impedance in rayl (Pa s/m), rather than density alone.
+/// `temperature` in kelvin and absolute `pressure` in pascal must be finite and strictly positive.
+/// Convert Celsius to kelvin; gauge pressure is not the required absolute pressure.
+/// Use [`air_density`] when you need mass per unit volume instead.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"temperature"` or `"pressure"` when the input is not finite and
-/// greater than 0; [`Error::NoValue`] when the result is above the largest value of the type.
+/// [`Error::InvalidInput`] for `temperature` or `pressure` that is nonfinite or at most zero.
+/// [`Error::NoValue`] if the calculation produces a nonfinite result, including overflow.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::air::characteristic_impedance_air;
+/// use ricemath_acoustics::{characteristic_impedance_air, air_density, speed_of_sound_air};
 /// let z = characteristic_impedance_air(293.15_f64, 101_325.0).unwrap();
-/// assert!((z - 413.3).abs() < 0.1);
+/// let expected = air_density(293.15_f64, 101_325.0).unwrap()
+///     * speed_of_sound_air(293.15_f64).unwrap();
+/// assert!((z - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// - [`air_density`]: the density factor in impedance.
+/// - [`speed_of_sound_air`]: the sound-speed factor in impedance.
 pub fn characteristic_impedance_air<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_positive("pressure", pressure)?;
@@ -201,17 +242,29 @@ pub fn characteristic_impedance_air<T: Float>(temperature: T, pressure: T) -> Re
 /// The wavelength `speed / frequency` of a frequency at a speed of sound (any consistent
 /// units, for example m/s and Hz give metres).
 ///
+/// # Usage
+///
+/// Use this to convert sound speed and frequency to wavelength: m/s and Hz give metres.
+/// Both `speed` and `frequency` must be finite and strictly positive.
+/// Use frequency in cycles per second, not angular frequency; zero frequency is invalid.
+/// Use [`speed_of_sound_air`] first when you have air temperature rather than sound speed.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"speed"` or `"frequency"` when the input is not finite and greater
-/// than 0; [`Error::NoValue`] when the result is above the largest value of the type.
+/// [`Error::InvalidInput`] for `speed` or `frequency` that is nonfinite or at most zero.
+/// [`Error::NoValue`] if the quotient is nonfinite, including overflow.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::air::wavelength;
-/// assert_eq!(wavelength(340.0_f64, 1000.0).unwrap(), 0.34);
+/// use ricemath_acoustics::wavelength;
+/// let lambda = wavelength(340.0_f64, 1000.0).unwrap();
+/// assert_eq!(lambda.to_bits(), 0.34_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`speed_of_sound_air`]: sound speed for the dry-air model.
 pub fn wavelength<T: Float>(speed: T, frequency: T) -> Result<T, Error> {
     check_positive("speed", speed)?;
     check_positive("frequency", frequency)?;
