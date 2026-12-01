@@ -1,6 +1,9 @@
 //! Levels of a sampled sound pressure and of a set of levels: the equivalent continuous level
 //! (Leq), the sound exposure level (SEL), and the exceedance level (Ln).
 //!
+//! Row `TIME-WEIGHTING-LMAX-LPEAK` adds the exponential time weighting, Lmax and Lpeak
+//! (spec `spec/time_weighting.yaml`, tests `tests/time_weighting.rs`).
+//!
 //! Row `EQUIVALENT-AND-EXCEEDANCE-LEVELS`. Spec: `spec/levels.yaml`.
 //! Replay and property tests: `tests/levels.rs`.
 //!
@@ -155,6 +158,128 @@ pub fn exceedance_level<T: Float>(levels: &mut [T], percent: T) -> Result<T, Err
         }
     }
     value(selected)
+}
+
+/// The Fast time constant in seconds, for [`exponential_mean_squares`] and
+/// [`max_time_weighted_level`].
+pub const TIME_CONSTANT_FAST: f64 = 0.125;
+
+/// The Slow time constant in seconds.
+pub const TIME_CONSTANT_SLOW: f64 = 1.0;
+
+/// Writes the exponentially time-weighted mean square of each sample to `out`:
+/// `y_n = y_(n-1) + g (p_n² - y_(n-1))`, `y_-1 = 0`,
+/// `g = 1 - exp(-1 / (sample_rate time_constant))`.
+///
+/// Pressures must be nonempty and finite; `sample_rate` (hertz) and
+/// `time_constant` (seconds) must be finite and positive. `out` must be at least
+/// as long as `pressures`; values after that length do not change.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument (`"out"` when it is
+/// too short); `out` is then unchanged. [`Error::NoValue`] means a mean square is
+/// not finite in `T`; `out` is then written only up to that sample.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::levels::{TIME_CONSTANT_FAST, exponential_mean_squares};
+/// let mut out = [0.0_f64; 4];
+/// exponential_mean_squares(&[1.0; 4], 8000.0, TIME_CONSTANT_FAST, &mut out).unwrap();
+/// assert!(out[0] > 0.0 && out[3] > out[0] && out[3] < 1.0);
+/// ```
+pub fn exponential_mean_squares<T: Float>(
+    pressures: &[T],
+    sample_rate: T,
+    time_constant: T,
+    out: &mut [T],
+) -> Result<(), Error> {
+    check_slice("pressures", pressures)?;
+    check_positive("sample_rate", sample_rate)?;
+    check_positive("time_constant", time_constant)?;
+    if out.len() < pressures.len() {
+        return Err(invalid("out", "must not be shorter than pressures"));
+    }
+    let g = gain(sample_rate, time_constant);
+    let mut y = T::ZERO;
+    for (slot, &p) in out.iter_mut().zip(pressures) {
+        y = value(y + g * (p * p - y))?;
+        *slot = y;
+    }
+    Ok(())
+}
+
+/// Returns the maximum time-weighted level `10 log10(max y_n / reference²)` in
+/// decibels, with `y_n` as in [`exponential_mean_squares`] (Lmax).
+///
+/// Pressures must be nonempty and finite; the other arguments finite and
+/// positive. Samples are scaled by their largest magnitude before squaring.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument. [`Error::NoValue`]
+/// means the largest mean square is zero or the result is not finite in `T`.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::levels::{TIME_CONSTANT_SLOW, max_time_weighted_level};
+/// let l = max_time_weighted_level(&[1.0_f64; 8], 8.0, TIME_CONSTANT_SLOW, 1.0).unwrap();
+/// assert!(l < 0.0); // One second of unit pressure does not reach the final level.
+/// ```
+pub fn max_time_weighted_level<T: Float>(
+    pressures: &[T],
+    sample_rate: T,
+    time_constant: T,
+    reference: T,
+) -> Result<T, Error> {
+    check_slice("pressures", pressures)?;
+    check_positive("sample_rate", sample_rate)?;
+    check_positive("time_constant", time_constant)?;
+    check_positive("reference", reference)?;
+    let (maximum, _, _) = scaled_squares(pressures)?;
+    let g = gain(sample_rate, time_constant);
+    let mut y = T::ZERO;
+    let mut largest = T::ZERO;
+    for &pressure in pressures {
+        let scaled = pressure / maximum;
+        y = y + g * (scaled * scaled - y);
+        largest = largest.max(y);
+    }
+    if largest <= T::ZERO {
+        return Err(Error::NoValue {
+            reason: "the largest mean square is zero",
+        });
+    }
+    value(T::from_f64(20.0) * (maximum / reference).log10() + T::TEN * largest.log10())
+}
+
+/// Returns the peak level `20 log10(max |p| / reference)` in decibels (Lpeak).
+///
+/// Pressures must be nonempty and finite; `reference` finite and positive.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument. [`Error::NoValue`]
+/// means all pressures are zero or the result is not finite in `T`.
+///
+/// # Examples
+///
+/// ```
+/// let l = ricemath_acoustics::levels::peak_level(&[0.5_f64, -10.0], 1.0).unwrap();
+/// assert!((l - 20.0).abs() < 1e-12);
+/// ```
+pub fn peak_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Error> {
+    check_slice("pressures", pressures)?;
+    check_positive("reference", reference)?;
+    let (maximum, _, _) = scaled_squares(pressures)?;
+    value(T::from_f64(20.0) * (maximum / reference).log10())
+}
+
+/// The step factor `1 - exp(-1 / (sample_rate time_constant))`.
+fn gain<T: Float>(sample_rate: T, time_constant: T) -> T {
+    -(-T::ONE / (sample_rate * time_constant)).exp_m1()
 }
 
 /// Largest magnitude, scaled sum of squares, and count in slice order.
