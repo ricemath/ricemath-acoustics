@@ -1,0 +1,30 @@
+# Room diffuse-field helpers; validation uses independent generated data.
+name: room_field
+module: room
+status: implemented
+row: ROOM-CONSTANT-CRITICAL-DISTANCE
+functions: [room_constant, critical_distance, direct_reverberant_level, schroeder_frequency]
+signatures: |
+  pub fn room_constant<T: Float>(absorption_area: T, mean_coefficient: T) -> Result<T, Error>
+  pub fn critical_distance<T: Float>(directivity: T, room_constant: T) -> Result<T, Error>
+  pub fn direct_reverberant_level<T: Float>(power_level: T, directivity: T, distance: T, room_constant: T) -> Result<T, Error>
+  pub fn schroeder_frequency<T: Float>(reverberation_time: T, volume: T, speed: T) -> Result<T, Error>
+summary: "Room constant, critical distance, direct plus reverberant level, and Schroeder frequency; SI units, levels in dB."
+fixture: ../data/room_field.tsv critical_distance
+formula: "R = A/(1-alpha); rc = sqrt(Q R/(16 pi)); Lp = Lw + 10 log10(Q/(4 pi r^2) + 4/R); fs = sqrt(c^3 T60/(4 ln(10) V)). Square root factors and logarithmic energy addition avoid intermediate overflow."
+range_note: "All inputs finite and positive, except mean_coefficient in [0,1); InvalidInput names the first invalid argument in signature order; NoValue for a nonfinite result."
+citations:
+  - source: "Hopkins-Stryker direct plus reverberant relation and Schroeder frequency as named in the task; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "gen_room_field.py: mpmath at 60 digits, both types; k eps scale with scale = |o| + sum |a do/da| and k a power of two >=16 and >=4 times the numpy type mirror error; replay_f64 and replay_f32 cover errors and counts."
+    test: tests/room_field.rs
+  - route: X
+    what: "numpy float64 textbook forms, checked in replay_f64 and replay_f32 through common::within."
+    test: tests/room_field.rs
+  - route: P
+    what: "properties_f64 and properties_f32: at rc the level is Lw + 10 log10(8/R); far field tends to Lw + 10 log10(4/R); alpha=0 gives R=A; fs scales as sqrt(T60)."
+    test: tests/room_field.rs
+types: [f32, f64]
