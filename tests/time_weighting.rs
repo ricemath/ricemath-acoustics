@@ -11,19 +11,6 @@ use ricemath_acoustics::levels::{
 };
 use ricemath_acoustics::{Error, Float};
 
-/// `p_i = block[i % len]` for `start <= i < end`, else 0, for `i < n`.
-fn signal<T: Float>(n: usize, start: usize, end: usize, block: &[T]) -> Vec<T> {
-    (0..n)
-        .map(|i| {
-            if i >= start && i < end {
-                block[i % block.len()]
-            } else {
-                T::ZERO
-            }
-        })
-        .collect()
-}
-
 /// Replays one data file; returns (rows, error rows) of each function.
 fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
     let mut counts = [(0, 0); 3];
@@ -40,7 +27,11 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
         let (fs, tau, reference) = (number(a[0]), number(a[1]), number(a[2]));
         let block: Vec<T> = a[6..].iter().map(|s| number(s)).collect();
         let [n, start, end] = [a[3], a[4], a[5]].map(|s| s.parse::<usize>().unwrap());
-        let p = signal(n, start, end, &block);
+        // p_i = block[i % len] for start <= i < end, else 0.
+        let mut p = vec![T::ZERO; n];
+        for (i, v) in p.iter_mut().enumerate().take(end).skip(start) {
+            *v = block[i % block.len()];
+        }
         let (which, got) = match f[0] {
             "exponential_mean_squares" => {
                 // The variant is the index to read; in the "out" row, the length of `out`.
@@ -89,10 +80,10 @@ const COUNTS: [(usize, usize); 3] = [(73, 13), (56, 16), (68, 8)];
 
 #[test]
 fn replay_f64_and_f32() {
-    let counts = replay::<f64>(include_str!("data/time_weighting.tsv"));
-    assert_eq!(counts, COUNTS);
-    let counts = replay::<f32>(include_str!("data/time_weighting_f32.tsv"));
-    assert_eq!(counts, COUNTS);
+    let f64_text = include_str!("data/time_weighting.tsv");
+    assert_eq!(replay::<f64>(f64_text), COUNTS);
+    let f32_text = include_str!("data/time_weighting_f32.tsv");
+    assert_eq!(replay::<f32>(f32_text), COUNTS);
 }
 
 fn constant_pressure<T: Float>() {
