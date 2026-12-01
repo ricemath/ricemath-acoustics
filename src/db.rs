@@ -27,19 +27,30 @@ use crate::float::Float;
 
 /// The level in decibels of a power ratio: `10 log10(ratio)`.
 ///
-/// `ratio` is finite and at least 0. A ratio of 0 has no level.
+/// # Usage
+///
+/// Use this for a dimensionless power ratio to a chosen reference; use
+/// [`db_from_amplitude_ratio`] for a pressure or voltage amplitude ratio.
+/// `ratio` must be finite and nonnegative, but zero has no finite level.
+/// Divide power by reference power first; do not pass a power with units or square the ratio.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"ratio"` for a negative, infinite or NaN ratio;
-/// [`Error::NoValue`] for a ratio of 0.
+/// [`Error::InvalidInput`] for a negative or nonfinite `ratio`.
+/// [`Error::NoValue`] for zero `ratio`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::db::db_from_power_ratio;
-/// assert_eq!(db_from_power_ratio(1000.0_f64).unwrap(), 30.0);
+/// use ricemath_acoustics::db_from_power_ratio;
+/// let level = db_from_power_ratio(1000.0_f64).unwrap();
+/// assert_eq!(level.to_bits(), 30.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`power_ratio_from_db`]: the inverse conversion.
+/// - [`db_from_amplitude_ratio`]: uses an amplitude ratio rather than power.
 pub fn db_from_power_ratio<T: Float>(ratio: T) -> Result<T, Error> {
     check_non_negative("ratio", ratio)?;
     value(T::TEN * ratio.log10())
@@ -47,21 +58,30 @@ pub fn db_from_power_ratio<T: Float>(ratio: T) -> Result<T, Error> {
 
 /// The level in decibels of an amplitude ratio (a sound pressure, a voltage): `20 log10(ratio)`.
 ///
-/// `ratio` is finite and at least 0. A ratio of 0 has no level.
+/// # Usage
+///
+/// Use this for a dimensionless amplitude ratio, such as sound pressure divided by reference
+/// pressure; use [`db_from_power_ratio`] if the ratio already represents power.
+/// `ratio` must be finite and nonnegative, but zero has no finite level.
+/// Use matching units for amplitude and reference; do not square the ratio before calling.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"ratio"` for a negative, infinite or NaN ratio;
-/// [`Error::NoValue`] for a ratio of 0.
+/// [`Error::InvalidInput`] for a negative or nonfinite `ratio`.
+/// [`Error::NoValue`] for zero `ratio`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::db::db_from_amplitude_ratio;
-/// // 1 pascal to 20 micropascal: 93.98 dB.
-/// let l = db_from_amplitude_ratio(1.0_f64 / 2e-5).unwrap();
-/// assert!((l - 93.979_400_086_720_37).abs() < 1e-12);
+/// use ricemath_acoustics::db_from_amplitude_ratio;
+/// let level = db_from_amplitude_ratio(10.0_f64).unwrap();
+/// assert_eq!(level.to_bits(), 20.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`amplitude_ratio_from_db`]: the inverse conversion.
+/// - [`db_from_power_ratio`]: converts a power ratio instead.
 pub fn db_from_amplitude_ratio<T: Float>(ratio: T) -> Result<T, Error> {
     check_non_negative("ratio", ratio)?;
     value(T::TEN * T::TWO * ratio.log10())
@@ -69,17 +89,32 @@ pub fn db_from_amplitude_ratio<T: Float>(ratio: T) -> Result<T, Error> {
 
 /// The power ratio of a level in decibels: `10^(level / 10)`.
 ///
+/// # Usage
+///
+/// Use this to recover a dimensionless power ratio from a finite `level` in dB.
+/// Multiply by the chosen reference power to get a power with units; negative levels are valid.
+/// Use [`amplitude_ratio_from_db`] for pressure or voltage ratios instead.
+/// Large levels can overflow the ratio, especially in `f32`; very negative levels can round
+/// it to zero. Use [`db_sum`] or [`db_mean`] to combine levels without forming large ratios.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"level"` for an infinite or NaN level; [`Error::NoValue`] when the
-/// ratio is above the largest value of the type.
+/// [`Error::InvalidInput`] for a nonfinite `level`.
+/// [`Error::NoValue`] if the ratio overflows to a nonfinite value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::db::power_ratio_from_db;
-/// assert_eq!(power_ratio_from_db(20.0_f64).unwrap(), 100.0);
+/// use ricemath_acoustics::power_ratio_from_db;
+/// let ratio = power_ratio_from_db(20.0_f64).unwrap();
+/// assert_eq!(ratio.to_bits(), 100.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`db_from_power_ratio`]: the inverse conversion for positive ratios.
+/// - [`amplitude_ratio_from_db`]: amplitude rather than power ratio.
+/// - [`db_sum`]: sum levels without overflowing intermediate power ratios.
 pub fn power_ratio_from_db<T: Float>(level: T) -> Result<T, Error> {
     check_finite("level", level)?;
     value((level / T::TEN).exp10())
@@ -87,17 +122,30 @@ pub fn power_ratio_from_db<T: Float>(level: T) -> Result<T, Error> {
 
 /// The amplitude ratio of a level in decibels: `10^(level / 20)`.
 ///
+/// # Usage
+///
+/// Use this to recover a dimensionless amplitude ratio from a finite `level` in dB.
+/// Multiply by the reference amplitude to get pressure or voltage; negative levels are valid.
+/// Use [`power_ratio_from_db`] when you need a power ratio instead; do not interchange them.
+/// Very large levels can overflow, and very negative levels can round the ratio to zero.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"level"` for an infinite or NaN level; [`Error::NoValue`] when the
-/// ratio is above the largest value of the type.
+/// [`Error::InvalidInput`] for a nonfinite `level`.
+/// [`Error::NoValue`] if the ratio overflows to a nonfinite value.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::db::amplitude_ratio_from_db;
-/// assert_eq!(amplitude_ratio_from_db(40.0_f64).unwrap(), 100.0);
+/// use ricemath_acoustics::amplitude_ratio_from_db;
+/// let ratio = amplitude_ratio_from_db(40.0_f64).unwrap();
+/// assert_eq!(ratio.to_bits(), 100.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`db_from_amplitude_ratio`]: the inverse conversion for positive ratios.
+/// - [`power_ratio_from_db`]: power rather than amplitude ratio.
 pub fn amplitude_ratio_from_db<T: Float>(level: T) -> Result<T, Error> {
     check_finite("level", level)?;
     value((level / (T::TEN * T::TWO)).exp10())
@@ -110,22 +158,33 @@ fn largest<T: Float>(levels: &[T]) -> T {
 
 /// The energy sum of levels in decibels: `10 log10(sum of 10^(L_i / 10))`.
 ///
-/// The levels of incoherent sources add to this total level. The method takes the largest
-/// level out first (module doc), so no power ratio overflows.
+/// # Usage
+///
+/// Use this to combine incoherent sources expressed in dB relative to the same reference.
+/// `levels` must be nonempty and contain only finite values; negative levels are valid.
+/// Do not add dB values arithmetically or use this for coherent pressure amplitudes.
+/// Use [`db_mean`] for the energy mean of equal-duration levels, rather than their total.
+/// The largest level is taken out first, avoiding overflow of intermediate power ratios
+/// for large levels in either `f32` or `f64`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"levels"` for an empty slice or a level that is infinite or NaN;
-/// [`Error::NoValue`] when the sum is above the largest value of the type.
+/// [`Error::InvalidInput`] for empty `levels` or any nonfinite level.
+/// [`Error::NoValue`] if the calculation produces a nonfinite result, including overflow.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::db::db_sum;
-/// // Two equal sources: 3.01 dB more.
-/// let l = db_sum(&[90.0_f64, 90.0]).unwrap();
-/// assert!((l - 93.010_299_956_639_81).abs() < 1e-12);
+/// use ricemath_acoustics::db_sum;
+/// let total = db_sum(&[90.0_f64, 90.0]).unwrap();
+/// let expected = 93.010_299_956_639_81;
+/// assert!((total - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// - [`db_mean`]: energy mean rather than total.
+/// - [`db_difference`]: remove a background contribution from a total.
 pub fn db_sum<T: Float>(levels: &[T]) -> Result<T, Error> {
     check_slice("levels", levels)?;
     let m = largest(levels);
@@ -137,20 +196,31 @@ pub fn db_sum<T: Float>(levels: &[T]) -> Result<T, Error> {
 
 /// The energy mean of levels in decibels: `10 log10((1 / n) sum of 10^(L_i / 10))`.
 ///
-/// This is the equivalent continuous level of `n` levels of equal duration.
+/// # Usage
+///
+/// Use this for the energy mean of equal-duration levels in dB with the same reference.
+/// `levels` must be nonempty and finite; negative levels are valid.
+/// This is not an arithmetic mean of dB values; do not give unequal durations equal weight.
+/// Use [`db_sum`] for simultaneous incoherent sources instead.
+/// The stable form avoids large intermediate power ratios and preserves accuracy near 0 dB.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"levels"` for an empty slice or a level that is infinite or NaN;
-/// [`Error::NoValue`] when the mean is above the largest value of the type.
+/// [`Error::InvalidInput`] for empty `levels` or any nonfinite level.
+/// [`Error::NoValue`] if the calculation produces a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::db::db_mean;
-/// let l = db_mean(&[80.0_f64, 80.0, 80.0]).unwrap();
-/// assert!((l - 80.0).abs() < 1e-13);
+/// use ricemath_acoustics::db_mean;
+/// let mean = db_mean(&[80.0_f64, 80.0, 80.0]).unwrap();
+/// assert_eq!(mean.to_bits(), 80.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`db_sum`]: total level rather than energy mean.
+/// - [`crate::equivalent_level`]: equivalent level directly from sampled pressures.
 pub fn db_mean<T: Float>(levels: &[T]) -> Result<T, Error> {
     check_slice("levels", levels)?;
     let m = largest(levels);
@@ -163,19 +233,32 @@ pub fn db_mean<T: Float>(levels: &[T]) -> Result<T, Error> {
 /// The energy difference of two levels: the level of a source from the total level and the
 /// level of the background, `10 log10(10^(total / 10) - 10^(background / 10))`.
 ///
+/// # Usage
+///
+/// Use this to recover a source level by removing incoherent background energy from a total.
+/// `total` and `background` are finite levels in dB with the same reference; negative levels
+/// are valid, but `total` must exceed `background`.
+/// Do not subtract the dB numbers directly. The stable form handles a total close to background,
+/// though a difference rounded away in `f32` cannot be recovered; use `f64` for finer inputs.
+/// Use [`db_sum`] to combine contributions instead.
+///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"total"` or `"background"` for an infinite or NaN level;
-/// [`Error::NoValue`] when `total` is not greater than `background` (no source energy).
+/// [`Error::InvalidInput`] for nonfinite `total` or `background`.
+/// [`Error::NoValue`] if `total <= background` or the calculation produces a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::db::db_difference;
-/// // A total 3.01 dB above the background: the source is as loud as the background.
-/// let l = db_difference(93.010_299_956_639_81_f64, 90.0).unwrap();
-/// assert!((l - 90.0).abs() < 1e-11);
+/// use ricemath_acoustics::db_difference;
+/// let source = db_difference(93.010_299_956_639_81_f64, 90.0).unwrap();
+/// assert!((source - 90.0).abs() <= 16.0 * f64::EPSILON * 90.0);
 /// ```
+///
+/// # See also
+///
+/// - [`db_sum`]: combine source and background levels.
+/// - [`db_mean`]: average equal-duration levels by energy.
 pub fn db_difference<T: Float>(total: T, background: T) -> Result<T, Error> {
     check_finite("total", total)?;
     check_finite("background", background)?;
