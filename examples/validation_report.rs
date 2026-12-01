@@ -3,8 +3,9 @@
 //! the example print the row and exit with code 1. The optional argument is a folder with
 //! `values.tsv` and `values_f32.tsv` (default: `tests/fixtures`).
 
+use core::fmt::Write as _;
 use std::collections::BTreeMap;
-use std::fmt::Write as _;
+use std::io::Write as _;
 use std::process::ExitCode;
 
 use ricemath_acoustics::{
@@ -18,21 +19,30 @@ use ricemath_acoustics::{
     power_ratio_from_db, sabine_reverberation_time, schroeder_decay, speed_of_sound_air, wavelength,
 };
 
+/// The number of public functions that the report must list.
+const FUNCTIONS: usize = 35;
+
 fn uint<T: Float>(v: T) -> u32 {
-    format!("{}", v.to_f64()).parse().expect("a u32")
+    format!("{}", v.to_f64()).parse().unwrap_or(0)
 }
 
 fn int<T: Float>(v: T) -> i32 {
-    format!("{}", v.to_f64()).parse().expect("an i32")
+    format!("{}", v.to_f64()).parse().unwrap_or(0)
 }
 
-fn signal<T: Float>(p: &[T]) -> Vec<T> {
-    let p: Vec<f64> = p.iter().map(|v| v.to_f64()).collect();
-    let n: u32 = format!("{}", p[3]).parse().expect("a u32");
-    (0..n)
+fn arg<T: Float>(a: &[T], i: usize) -> T {
+    a.get(i).copied().unwrap_or(T::ZERO)
+}
+
+/// The test impulse response from `[ma, mb, w, n]`, the first four arguments of a row.
+fn signal<T: Float>(a: &[T]) -> Vec<T> {
+    let ma = arg(a, 0).to_f64();
+    let mb = arg(a, 1).to_f64();
+    let w = arg(a, 2).to_f64();
+    (0..uint(arg(a, 3)))
         .map(|i| {
             let x = f64::from(i);
-            let g = 10f64.powf(-6.0 * x / p[0]) + p[2] * 10f64.powf(-6.0 * x / p[1]);
+            let g = 10f64.powf(-6.0 * x / ma) + w * 10f64.powf(-6.0 * x / mb);
             T::from_f64(g.sqrt())
         })
         .collect()
@@ -50,37 +60,58 @@ fn field<T: Float>(variant: &str, b: Band<T>) -> T {
     }
 }
 
-fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
-    let n = a.len();
+fn weighting(variant: &str) -> Weighting {
+    match variant {
+        "A" => Weighting::A,
+        "C" => Weighting::C,
+        _ => Weighting::Z,
+    }
+}
+
+fn range(variant: &str) -> DecayRange {
+    match variant {
+        "EarlyDecay" => DecayRange::EarlyDecay,
+        "T20" => DecayRange::T20,
+        _ => DecayRange::T30,
+    }
+}
+
+/// The functions of `db`, `air`, `bands`, `weighting` and `levels`.
+fn call_levels<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
+    let x = |i: usize| arg(a, i);
+    let last = |d: usize| arg(a, a.len().saturating_sub(d));
+    let head = |d: usize| a.get(..a.len().saturating_sub(d)).unwrap_or_default();
     Some(match name {
-        "db_from_power_ratio" => db_from_power_ratio(a[0]),
-        "db_from_amplitude_ratio" => db_from_amplitude_ratio(a[0]),
-        "power_ratio_from_db" => power_ratio_from_db(a[0]),
-        "amplitude_ratio_from_db" => amplitude_ratio_from_db(a[0]),
+        "db_from_power_ratio" => db_from_power_ratio(x(0)),
+        "db_from_amplitude_ratio" => db_from_amplitude_ratio(x(0)),
+        "power_ratio_from_db" => power_ratio_from_db(x(0)),
+        "amplitude_ratio_from_db" => amplitude_ratio_from_db(x(0)),
         "db_sum" => db_sum(a),
         "db_mean" => db_mean(a),
-        "db_difference" => db_difference(a[0], a[1]),
-        "speed_of_sound_air" => speed_of_sound_air(a[0]),
-        "air_density" => air_density(a[0], a[1]),
-        "characteristic_impedance_air" => characteristic_impedance_air(a[0], a[1]),
-        "wavelength" => wavelength(a[0], a[1]),
-        "exact_centre_frequency" => exact_centre_frequency(uint(a[0]), int(a[1])),
-        "band_edges" => band_edges(uint(a[0]), int(a[1])).map(|b| field(v, b)),
-        "band_index" => band_index(uint(a[0]), a[1]).map(T::from_i32),
-        "a_weighting" => a_weighting(a[0]),
-        "c_weighting" => c_weighting(a[0]),
-        "frequency_weighting" => {
-            let w = match v {
-                "A" => Weighting::A,
-                "C" => Weighting::C,
-                _ => Weighting::Z,
-            };
-            frequency_weighting(w, a[0])
-        }
-        "equivalent_level" => equivalent_level(&a[..n - 1], a[n - 1]),
-        "exposure_level" => exposure_level(&a[..n - 2], a[n - 2], a[n - 1]),
-        "exposure_level_from_leq" => exposure_level_from_leq(a[0], a[1]),
-        "exceedance_level" => exceedance_level(&mut a[..n - 1].to_vec(), a[n - 1]),
+        "db_difference" => db_difference(x(0), x(1)),
+        "speed_of_sound_air" => speed_of_sound_air(x(0)),
+        "air_density" => air_density(x(0), x(1)),
+        "characteristic_impedance_air" => characteristic_impedance_air(x(0), x(1)),
+        "wavelength" => wavelength(x(0), x(1)),
+        "exact_centre_frequency" => exact_centre_frequency(uint(x(0)), int(x(1))),
+        "band_edges" => band_edges(uint(x(0)), int(x(1))).map(|b| field(v, b)),
+        "band_index" => band_index(uint(x(0)), x(1)).map(T::from_i32),
+        "a_weighting" => a_weighting(x(0)),
+        "c_weighting" => c_weighting(x(0)),
+        "frequency_weighting" => frequency_weighting(weighting(v), x(0)),
+        "equivalent_level" => equivalent_level(head(1), last(1)),
+        "exposure_level" => exposure_level(head(2), last(2), last(1)),
+        "exposure_level_from_leq" => exposure_level_from_leq(x(0), x(1)),
+        "exceedance_level" => exceedance_level(&mut head(1).to_vec(), last(1)),
+        _ => return None,
+    })
+}
+
+/// The functions of `room`, `decay`, `clarity` and `partition`.
+fn call_rooms<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
+    let x = |i: usize| arg(a, i);
+    let last = |d: usize| arg(a, a.len().saturating_sub(d));
+    Some(match name {
         "absorption_area" => {
             let (s, c) = halves(a);
             absorption_area(s, c)
@@ -89,38 +120,35 @@ fn call<T: Float>(name: &str, v: &str, a: &[T]) -> Option<Result<T, Error>> {
             let (s, c) = halves(a);
             mean_absorption_coefficient(s, c)
         }
-        "sabine_reverberation_time" => sabine_reverberation_time(a[0], a[1], a[2], a[3]),
-        "eyring_reverberation_time" => eyring_reverberation_time(a[0], a[1], a[2], a[3], a[4]),
+        "sabine_reverberation_time" => sabine_reverberation_time(x(0), x(1), x(2), x(3)),
+        "eyring_reverberation_time" => eyring_reverberation_time(x(0), x(1), x(2), x(3), x(4)),
         "millington_reverberation_time" => {
-            let (s, c) = halves(&a[1..n - 2]);
-            millington_reverberation_time(a[0], s, c, a[n - 2], a[n - 1])
+            let middle = a.get(1..a.len().saturating_sub(2)).unwrap_or_default();
+            let (s, c) = halves(middle);
+            millington_reverberation_time(x(0), s, c, last(2), last(1))
         }
         "schroeder_decay" => {
-            let h = signal(&a[..4]);
+            let h = signal(a);
             let mut s = vec![T::ZERO; h.len()];
-            schroeder_decay(&h, &mut s).map(|()| s[uint(a[4]) as usize])
+            let i = usize::try_from(uint(x(4))).unwrap_or(0);
+            schroeder_decay(&h, &mut s).map(|()| arg(&s, i))
         }
         "decay_time" => {
-            let h = signal(&a[..4]);
+            let h = signal(a);
             let mut s = vec![T::ZERO; h.len()];
-            let r = match v {
-                "EarlyDecay" => DecayRange::EarlyDecay,
-                "T20" => DecayRange::T20,
-                _ => DecayRange::T30,
-            };
-            decay_time(&h, a[4], r, &mut s)
+            decay_time(&h, x(4), range(v), &mut s)
         }
         "decay_time_between" => {
-            let h = signal(&a[..4]);
+            let h = signal(a);
             let mut s = vec![T::ZERO; h.len()];
-            decay_time_between(&h, a[4], a[5], a[6], &mut s)
+            decay_time_between(&h, x(4), x(5), x(6), &mut s)
         }
-        "clarity" => clarity(&signal(&a[..4]), a[4], a[5]),
-        "definition" => definition(&signal(&a[..4]), a[4], a[5]),
-        "centre_time" => centre_time(&signal(&a[..4]), a[4]),
-        "mass_law_normal" => mass_law_normal(a[0], a[1], a[2]),
-        "mass_law_diffuse" => mass_law_diffuse(a[0], a[1], a[2], a[3]),
-        "critical_frequency" => critical_frequency(a[0], a[1], a[2], a[3], a[4]),
+        "clarity" => clarity(&signal(a), x(4), x(5)),
+        "definition" => definition(&signal(a), x(4), x(5)),
+        "centre_time" => centre_time(&signal(a), x(4)),
+        "mass_law_normal" => mass_law_normal(x(0), x(1), x(2)),
+        "mass_law_diffuse" => mass_law_diffuse(x(0), x(1), x(2), x(3)),
+        "critical_frequency" => critical_frequency(x(0), x(1), x(2), x(3), x(4)),
         _ => return None,
     })
 }
@@ -134,99 +162,127 @@ struct Stat {
     k: f64,
 }
 
+/// A number field; a bad field is NaN, which fails every bound check.
 fn num(s: &str) -> f64 {
-    s.parse().unwrap_or_else(|e| panic!("bad number {s:?}: {e}"))
+    s.parse().unwrap_or(f64::NAN)
 }
 
-/// Replays one fixture file; returns the statistics by function and the failed rows.
-fn replay<T: Float>(path: &str) -> (BTreeMap<String, Stat>, Vec<String>) {
-    let text = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{path}: {e}"));
-    let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-    let cols: Vec<&str> = lines.next().expect("column line").split('\t').collect();
-    let at = |c: &str| cols.iter().position(|x| *x == c).expect("column");
-    let (cf, cv, ca, ce) = (at("function"), at("variant"), at("args"), at("error"));
-    let (co, cs, ck, cx) = (at("o"), at("scale"), at("k"), at("x"));
-    let eps = T::EPSILON.to_f64();
-    let mut stats: BTreeMap<String, Stat> = BTreeMap::new();
+/// Checks one fixture row against its result and counts it; returns the failed checks.
+fn check<T: Float>(
+    row: &BTreeMap<&str, &str>,
+    got: Result<T, Error>,
+    st: &mut Stat,
+) -> Vec<String> {
+    let text = |c: &str| row.get(c).copied().unwrap_or("");
+    let error = text("error");
+    st.rows += 1;
+    if error != "-" {
+        st.error_rows += 1;
+        let ok = match error.strip_prefix("InvalidInput:") {
+            Some(w) => matches!(got, Err(Error::InvalidInput { name, .. }) if name == w),
+            None => matches!(got, Err(Error::NoValue { .. })),
+        };
+        let failed = (!ok).then(|| format!("expected {error}, got {got:?}"));
+        return failed.into_iter().collect();
+    }
+    let o = num(text("o"));
+    let y = match got {
+        Ok(y) => y.to_f64(),
+        Err(e) => return vec![format!("expected {o:e}, got the error {e:?}")],
+    };
+    let k = num(text("k"));
+    let unit = T::EPSILON.to_f64() * num(text("scale"));
+    let bound = k * unit;
+    let err = (y - o).abs();
+    st.k = st.k.max(k);
+    if unit > 0.0 {
+        st.worst = st.worst.max(err / unit);
+    }
     let mut failures = Vec::new();
+    if err.is_nan() || bound.is_nan() || err > bound {
+        failures.push(format!("route O: got {y:e}, oracle {o:e}, bound {bound:e}"));
+    }
+    if text("x") != "-" {
+        st.x_rows += 1;
+        let x = num(text("x"));
+        let off = (y - x).abs();
+        if off.is_nan() || off > bound + (x - o).abs() {
+            failures.push(format!("route X: got {y:e}, x {x:e}"));
+        }
+    }
+    failures
+}
+
+/// Replays one fixture file: the statistics by function; adds the failed rows to `failures`.
+fn replay<T: Float>(path: &str, failures: &mut Vec<String>) -> BTreeMap<String, Stat> {
+    let mut stats: BTreeMap<String, Stat> = BTreeMap::new();
+    let text = match std::fs::read_to_string(path) {
+        Ok(text) => text,
+        Err(e) => {
+            failures.push(format!("{path}: {e}"));
+            return stats;
+        }
+    };
+    let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+    let columns: Vec<&str> = lines.next().unwrap_or("").split('\t').collect();
     for line in lines {
-        let r: Vec<&str> = line.split('\t').collect();
-        let args: Vec<T> = if r[ca] == "-" {
+        let row: BTreeMap<&str, &str> = columns.iter().copied().zip(line.split('\t')).collect();
+        let cell = |c: &str| row.get(c).copied().unwrap_or("");
+        let (name, variant, list) = (cell("function"), cell("variant"), cell("args"));
+        let args: Vec<T> = if list == "-" {
             Vec::new()
         } else {
-            r[ca].split(';').map(|v| T::from_f64(num(v))).collect()
+            list.split(';').map(|v| T::from_f64(num(v))).collect()
         };
-        let Some(got) = call::<T>(r[cf], r[cv], &args) else {
+        let first = call_levels(name, variant, &args);
+        let Some(got) = first.or_else(|| call_rooms(name, variant, &args)) else {
             continue;
         };
-        let st = stats.entry(r[cf].to_string()).or_default();
-        st.rows += 1;
-        let place = format!("{} variant={} args={}", r[cf], r[cv], r[ca]);
-        if r[ce] != "-" {
-            st.error_rows += 1;
-            let ok = match r[ce].strip_prefix("InvalidInput:") {
-                Some(w) => matches!(got, Err(Error::InvalidInput { name, .. }) if name == w),
-                None => matches!(got, Err(Error::NoValue { .. })),
-            };
-            if !ok {
-                failures.push(format!("{place}: expected {}, got {got:?}", r[ce]));
-            }
-            continue;
-        }
-        let o = num(r[co]);
-        let Ok(y) = got else {
-            failures.push(format!("{place}: expected {o:e}, got an error"));
-            continue;
-        };
-        let y = y.to_f64();
-        let unit = eps * num(r[cs]);
-        let bound = num(r[ck]) * unit;
-        st.k = st.k.max(num(r[ck]));
-        if unit > 0.0 {
-            st.worst = st.worst.max((y - o).abs() / unit);
-        }
-        if (y - o).is_nan() || (y - o).abs() > bound {
+        let st = stats.entry(name.to_string()).or_default();
+        for f in check(&row, got, st) {
             failures.push(format!(
-                "{place}: route O: got {y:e}, oracle {o:e}, bound {bound:e}"
+                "{path}: {name} variant={variant} args={list}: {f}"
             ));
         }
-        if r[cx] != "-" {
-            st.x_rows += 1;
-            let x = num(r[cx]);
-            if (y - x).is_nan() || (y - x).abs() > bound + (x - o).abs() {
-                failures.push(format!("{place}: route X: got {y:e}, x {x:e}"));
-            }
-        }
     }
-    (stats, failures)
+    if stats.len() != FUNCTIONS {
+        failures.push(format!("{path}: {} of {FUNCTIONS} functions", stats.len()));
+    }
+    stats
 }
 
-fn main() -> ExitCode {
-    let dir = std::env::args()
-        .nth(1)
-        .unwrap_or_else(|| format!("{}/tests/fixtures", env!("CARGO_MANIFEST_DIR")));
-    let (s64, mut failures) = replay::<f64>(&format!("{dir}/values.tsv"));
-    let (s32, f32_failures) = replay::<f32>(&format!("{dir}/values_f32.tsv"));
-    failures.extend(f32_failures);
-    for f in &failures {
-        eprintln!("FAILED {f}");
-    }
+fn json(types: [(&str, &BTreeMap<String, Stat>); 2]) -> String {
     let mut out = String::from("{\n");
-    for (i, (ty, stats)) in [("f32", &s32), ("f64", &s64)].into_iter().enumerate() {
+    for (i, (ty, stats)) in types.into_iter().enumerate() {
         let _ = writeln!(out, "  \"{ty}\": {{");
         for (j, (name, s)) in stats.iter().enumerate() {
             let comma = if j + 1 < stats.len() { "," } else { "" };
             let _ = writeln!(
                 out,
-                "    \"{name}\": {{\"bound_k\": {:.3}, \"error_rows\": {}, \"rows\": {}, \"worst_error\": {:.3}, \"x_rows\": {}}}{comma}",
+                "    \"{name}\": {{\"bound_k\": {:.3}, \"error_rows\": {}, \"rows\": {}, \
+                 \"worst_error\": {:.3}, \"x_rows\": {}}}{comma}",
                 s.k, s.error_rows, s.rows, s.worst, s.x_rows
             );
         }
         out.push_str(if i == 0 { "  },\n" } else { "  }\n" });
     }
     out.push_str("}\n");
-    print!("{out}");
-    if failures.is_empty() {
+    out
+}
+
+fn main() -> ExitCode {
+    let dir = std::env::args()
+        .nth(1)
+        .unwrap_or_else(|| format!("{}/tests/fixtures", env!("CARGO_MANIFEST_DIR")));
+    let mut failures = Vec::new();
+    let double = replay::<f64>(&format!("{dir}/values.tsv"), &mut failures);
+    let single = replay::<f32>(&format!("{dir}/values_f32.tsv"), &mut failures);
+    for f in &failures {
+        let _ = writeln!(std::io::stderr(), "FAILED {f}");
+    }
+    let report = json([("f32", &single), ("f64", &double)]);
+    let written = std::io::stdout().write_all(report.as_bytes());
+    if failures.is_empty() && written.is_ok() {
         ExitCode::SUCCESS
     } else {
         ExitCode::from(1)
