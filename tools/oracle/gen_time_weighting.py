@@ -137,13 +137,13 @@ def write(name: str, kind: type, date: str) -> None:
     eps = float(np.finfo(kind).eps)
     lines = [
         "# generator: tools/oracle/gen_time_weighting.py",
-        f"# python {platform.python_version()}, mpmath {mp.__version__},"
-        f" numpy {np.__version__}, scipy {scipy.__version__}; date {date}",
+        (f"# python {platform.python_version()}, mpmath {mp.__version__},"
+         f" numpy {np.__version__}, scipy {scipy.__version__}; date {date}"),
         "# route o: mpmath at 60 digits; route x: scipy.signal.lfilter in float64",
         "# bound: |y - o| <= k eps scale; scale: max p^2 up to n (y_n), |o| + 20 / ln 10 (levels);",
         "# k: the power of two >= 4 x the error of the numpy mirror in the type, at least 16",
-        "# args: fs;time_constant;reference;n;start;end;block...;"
-        " p_i = block[i % len] for start <= i < end, else 0",
+        ("# args: fs;time_constant;reference;n;start;end;block...;"
+         " p_i = block[i % len] for start <= i < end, else 0"),
         "# variant: the index n of y_n (in an InvalidInput:out row, the length of out)",
         "function\tvariant\targs\terror\to\tscale\tk\tx",
     ]
