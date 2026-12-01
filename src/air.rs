@@ -108,6 +108,11 @@ pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
 
 /// Molar mass of humid air for water vapour mole fraction `vapour_fraction`.
 ///
+/// # Usage
+///
+/// Use this to get the mixture molar mass in kg/mol. `vapour_fraction` is a mole fraction in
+/// `[0, 1]`: 0 is dry air and 1 is pure water vapour.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"vapour_fraction"` when the fraction is not finite or outside
@@ -119,6 +124,11 @@ pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
 /// use ricemath_acoustics::air::molar_mass_humid_air;
 /// assert!(molar_mass_humid_air(0.0_f64).is_ok());
 /// ```
+///
+/// # See also
+///
+/// - [`heat_capacity_ratio_humid_air`]: the other mixture property used for sound speed.
+/// - [`speed_of_sound_humid_air`]: sound speed that uses this molar mass.
 pub fn molar_mass_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error> {
     check_fraction(vapour_fraction)?;
     value(
@@ -128,6 +138,11 @@ pub fn molar_mass_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error> {
 }
 
 /// Heat capacity ratio of the ideal humid air mixture.
+///
+/// # Usage
+///
+/// Use this to get the dimensionless ratio of specific heats for humid air.
+/// `vapour_fraction` is a mole fraction in `[0, 1]`.
 ///
 /// # Errors
 ///
@@ -140,12 +155,22 @@ pub fn molar_mass_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error> {
 /// use ricemath_acoustics::air::heat_capacity_ratio_humid_air;
 /// assert!(heat_capacity_ratio_humid_air(0.0_f64).is_ok());
 /// ```
+///
+/// # See also
+///
+/// - [`molar_mass_humid_air`]: the mixture molar mass.
+/// - [`speed_of_sound_humid_air`]: sound speed that uses this ratio.
 pub fn heat_capacity_ratio_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error> {
     check_fraction(vapour_fraction)?;
     value(T::ONE + T::TWO / (T::from_f64(5.0) + vapour_fraction))
 }
 
 /// Speed of sound in humid air at `temperature` kelvin and vapour mole fraction.
+///
+/// # Usage
+///
+/// Use this for sound speed in m/s when humidity matters. `temperature` is in kelvin and
+/// must be positive; `vapour_fraction` is a mole fraction in `[0, 1]`.
 ///
 /// # Errors
 ///
@@ -158,6 +183,11 @@ pub fn heat_capacity_ratio_humid_air<T: Float>(vapour_fraction: T) -> Result<T, 
 /// use ricemath_acoustics::air::speed_of_sound_humid_air;
 /// assert!(speed_of_sound_humid_air(293.15_f64, 0.01).is_ok());
 /// ```
+///
+/// # See also
+///
+/// - [`speed_of_sound_air`]: the dry-air speed from temperature alone.
+/// - [`humid_air_density`]: humid air density.
 pub fn speed_of_sound_humid_air<T: Float>(temperature: T, vapour_fraction: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_fraction(vapour_fraction)?;
@@ -168,6 +198,11 @@ pub fn speed_of_sound_humid_air<T: Float>(temperature: T, vapour_fraction: T) ->
 }
 
 /// Density of humid air at `temperature` kelvin, `pressure` pascal and vapour mole fraction.
+///
+/// # Usage
+///
+/// Use this for density in kg/m³ when humidity matters. `temperature` is in kelvin,
+/// `pressure` is absolute pressure in pascal, and `vapour_fraction` is in `[0, 1]`.
 ///
 /// # Errors
 ///
@@ -180,6 +215,11 @@ pub fn speed_of_sound_humid_air<T: Float>(temperature: T, vapour_fraction: T) ->
 /// use ricemath_acoustics::air::humid_air_density;
 /// assert!(humid_air_density(293.15_f64, 101_325.0, 0.01).is_ok());
 /// ```
+///
+/// # See also
+///
+/// - [`air_density`]: the dry-air density.
+/// - [`speed_of_sound_humid_air`]: humid air sound speed.
 pub fn humid_air_density<T: Float>(
     temperature: T,
     pressure: T,
