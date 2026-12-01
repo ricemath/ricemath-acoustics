@@ -58,8 +58,8 @@ impl<T: Float> Acc<T> {
 struct Energies<T> {
     early: T,
     late: T,
-    sum_g: T,
-    sum_xg: T,
+    energy: T,
+    moment: T,
 }
 
 /// Scales by the largest `|h|` and sums in sample order. `limit` is `b`.
@@ -74,8 +74,8 @@ fn energies<T: Float>(impulse: &[T], limit: T) -> Result<Energies<T>, Error> {
     }
     let mut early = Acc::new();
     let mut late = Acc::new();
-    let mut sum_g = Acc::new();
-    let mut sum_xg = Acc::new();
+    let mut energy = Acc::new();
+    let mut moment = Acc::new();
     let mut index = T::ZERO;
     for sample in impulse {
         let scaled = *sample / peak;
@@ -85,15 +85,15 @@ fn energies<T: Float>(impulse: &[T], limit: T) -> Result<Energies<T>, Error> {
         } else {
             late.add(g);
         }
-        sum_g.add(g);
-        sum_xg.add(index * g);
+        energy.add(g);
+        moment.add(index * g);
         index = index + T::ONE;
     }
     Ok(Energies {
         early: early.sum,
         late: late.sum,
-        sum_g: sum_g.sum,
-        sum_xg: sum_xg.sum,
+        energy: energy.sum,
+        moment: moment.sum,
     })
 }
 
@@ -190,5 +190,5 @@ pub fn centre_time<T: Float>(impulse: &[T], sample_rate: T) -> Result<T, Error> 
     // The early split is not used. A limit of `sample_rate` is `early_time = 1`, which does
     // not change `s0` or `s1`.
     let sums = energies(impulse, sample_rate)?;
-    value(sums.sum_xg / (sums.sum_g * sample_rate))
+    value(sums.moment / (sums.energy * sample_rate))
 }
