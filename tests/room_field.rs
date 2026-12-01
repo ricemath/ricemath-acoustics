@@ -7,17 +7,7 @@ use ricemath_acoustics::room::{
 };
 use ricemath_acoustics::{Error, Float};
 
-fn evaluate<T: Float>(function: &str, a: &[T]) -> Result<T, Error> {
-    match function {
-        "room_constant" => room_constant(a[0], a[1]),
-        "critical_distance" => critical_distance(a[0], a[1]),
-        "direct_reverberant_level" => direct_reverberant_level(a[0], a[1], a[2], a[3]),
-        "schroeder_frequency" => schroeder_frequency(a[0], a[1], a[2]),
-        _ => panic!("unknown fixture function {function}"),
-    }
-}
-
-fn properties<T: Float>() {
+fn replay<T: Float>(text: &str) {
     let check = |a, b, k| assert!(common::close::<T>(a, b, k));
     let (area, q, lw) = (T::from_f64(40.0), T::TWO, T::from_f64(90.0));
     check(room_constant(area, T::ZERO).unwrap(), area, 0.0);
@@ -33,9 +23,6 @@ fn properties<T: Float>() {
         T::TWO * frequency(T::ONE),
         16.0,
     );
-}
-
-fn replay<T: Float>(text: &str) {
     let mut counts = [0; 4];
     let mut errors = [0; 4];
     let mut x_counts = [0; 4];
@@ -48,7 +35,13 @@ fn replay<T: Float>(text: &str) {
             assert_eq!(r.len(), 8);
             counts[index] += 1;
             let a = common::args::<T>(r[1]);
-            let result = evaluate(function, &a);
+            let result = match function {
+                "room_constant" => room_constant(a[0], a[1]),
+                "critical_distance" => critical_distance(a[0], a[1]),
+                "direct_reverberant_level" => direct_reverberant_level(a[0], a[1], a[2], a[3]),
+                "schroeder_frequency" => schroeder_frequency(a[0], a[1], a[2]),
+                _ => panic!("unknown fixture function {function}"),
+            };
             if r[2] == "-" {
                 let y = result.unwrap().to_f64();
                 let o = common::num(r[3]);
@@ -79,13 +72,7 @@ fn replay<T: Float>(text: &str) {
 }
 
 #[test]
-fn replay_f64() {
-    properties::<f64>();
+fn replay_both_types() {
     replay::<f64>(include_str!("data/room_field.tsv"));
-}
-
-#[test]
-fn replay_f32() {
-    properties::<f32>();
     replay::<f32>(include_str!("data/room_field_f32.tsv"));
 }
