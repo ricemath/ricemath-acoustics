@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: levels
 module: levels
-status: planned
+status: implemented
 row: EQUIVALENT-AND-EXCEEDANCE-LEVELS
 functions: [equivalent_level, exposure_level, exposure_level_from_leq, exceedance_level]
 signatures: |
