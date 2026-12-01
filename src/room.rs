@@ -309,6 +309,11 @@ pub fn millington_reverberation_time<T: Float>(
 
 /// Room constant `A / (1 - alpha)` in square metres for SI inputs.
 ///
+/// # Usage
+///
+/// Use this to get `R` for the critical distance and the direct plus reverberant level.
+/// `absorption_area` is in m² and `mean_coefficient` is the mean absorption in `[0, 1)`.
+///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for nonpositive or nonfinite area, or a
 /// coefficient outside `[0, 1)`. Returns [`Error::NoValue`] for overflow.
@@ -318,6 +323,11 @@ pub fn millington_reverberation_time<T: Float>(
 /// use ricemath_acoustics::room::room_constant;
 /// assert!((room_constant(40.0_f64, 0.5).unwrap() - 80.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`critical_distance`]: uses the room constant.
+/// - [`direct_reverberant_level`]: uses the room constant.
 pub fn room_constant<T: Float>(absorption_area: T, mean_coefficient: T) -> Result<T, Error> {
     check_positive("absorption_area", absorption_area)?;
     check_coefficient("mean_coefficient", mean_coefficient)?;
@@ -329,6 +339,11 @@ pub fn room_constant<T: Float>(absorption_area: T, mean_coefficient: T) -> Resul
 
 /// Distance where direct and diffuse reverberant energies are equal:
 /// `sqrt(Q R / (16 pi))`, in metres for SI inputs.
+///
+/// # Usage
+///
+/// Use this to find how far from a source the reverberant field equals the direct field.
+/// `directivity` is the factor `Q` and `room_constant` is `R` in m².
 ///
 /// # Errors
 /// Returns [`Error::InvalidInput`] for the first nonfinite or nonpositive input;

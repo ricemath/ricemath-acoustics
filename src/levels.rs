@@ -216,6 +216,12 @@ pub const TIME_CONSTANT_SLOW: f64 = 1.0;
 /// Pressures must be nonempty and finite; `sample_rate` (hertz) and `time_constant` (seconds)
 /// finite and positive; `out` not shorter than `pressures` (the rest of it does not change).
 ///
+/// # Usage
+///
+/// Use this to get the Fast or Slow time-weighted mean square of a pressure signal in Pa².
+/// Pass [`TIME_CONSTANT_FAST`] or [`TIME_CONSTANT_SLOW`] as `time_constant`. Take 10 log10 of
+/// a value divided by the reference squared to get a level.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid argument; `out` is then unchanged.
@@ -229,6 +235,11 @@ pub const TIME_CONSTANT_SLOW: f64 = 1.0;
 /// exponential_mean_squares(&[1.0; 4], 8000.0, TIME_CONSTANT_FAST, &mut out).unwrap();
 /// assert!(out[0] > 0.0 && out[3] > out[0] && out[3] < 1.0);
 /// ```
+///
+/// # See also
+///
+/// - [`max_time_weighted_level`]: the maximum of this series as a level (Lmax).
+/// - [`peak_level`]: the peak level without time weighting.
 pub fn exponential_mean_squares<T: Float>(
     pressures: &[T],
     sample_rate: T,
@@ -255,6 +266,11 @@ pub fn exponential_mean_squares<T: Float>(
 ///
 /// Inputs as there, `reference` finite and positive. Samples are scaled before squaring.
 ///
+/// # Usage
+///
+/// Use this for the Lmax of a recorded pressure signal in Pa. `reference` is the reference
+/// pressure, usually 20 µPa. Pass a time constant of Fast or Slow as for the series function.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid argument. [`Error::NoValue`]
@@ -267,6 +283,11 @@ pub fn exponential_mean_squares<T: Float>(
 /// let l = max_time_weighted_level(&[1.0_f64; 8], 8.0, TIME_CONSTANT_SLOW, 1.0).unwrap();
 /// assert!(l < 0.0); // One second of unit pressure does not reach the final level.
 /// ```
+///
+/// # See also
+///
+/// - [`exponential_mean_squares`]: the full time-weighted series.
+/// - [`peak_level`]: the peak level (Lpeak).
 pub fn max_time_weighted_level<T: Float>(
     pressures: &[T],
     sample_rate: T,
@@ -293,6 +314,11 @@ pub fn max_time_weighted_level<T: Float>(
 ///
 /// Pressures must be nonempty and finite; `reference` finite and positive.
 ///
+/// # Usage
+///
+/// Use this for the highest instantaneous pressure of a signal, in decibels. `pressures` are
+/// in Pa and `reference` is usually 20 µPa. No frequency or time weighting is applied.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid argument. [`Error::NoValue`]
@@ -304,6 +330,11 @@ pub fn max_time_weighted_level<T: Float>(
 /// let l = ricemath_acoustics::levels::peak_level(&[0.5_f64, -10.0], 1.0).unwrap();
 /// assert!((l - 20.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// - [`max_time_weighted_level`]: the maximum time-weighted level (Lmax).
+/// - [`exponential_mean_squares`]: the time-weighted mean square series.
 pub fn peak_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Error> {
     check_slice("pressures", pressures)?;
     check_positive("reference", reference)?;
