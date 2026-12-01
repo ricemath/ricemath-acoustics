@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that every public function in src/**/*.rs keeps its rustdoc sections.
 
 Required: `# Usage`, `# Examples`, `# See also`, and `# Errors` when the
@@ -14,8 +13,8 @@ FN_RE = re.compile(r"^\s*pub(?:\([a-z]+\))?\s+(?:const\s+)?(?:unsafe\s+)?fn\s+(\
 HEADING_RE = re.compile(r"^\s*///\s*#+\s*(.+?)\s*$")
 
 
-def signature(lines, start):
-    """Text of the signature from the `fn` line up to the body or semicolon."""
+def signature(lines: list[str], start: int) -> str:
+    """Return the text of the signature from the `fn` line up to the body or semicolon."""
     parts = []
     for line in lines[start:start + 40]:
         parts.append(line)
@@ -25,8 +24,8 @@ def signature(lines, start):
     return text.split("{")[0]
 
 
-def doc_block(lines, start):
-    """The `///` lines directly above the item, skipping attributes."""
+def doc_block(lines: list[str], start: int) -> list[str]:
+    """Return the `///` lines directly above the item, skipping attributes."""
     i = start - 1
     while i >= 0 and lines[i].strip().startswith("#["):
         i -= 1
@@ -37,7 +36,8 @@ def doc_block(lines, start):
     return block
 
 
-def check_file(path):
+def check_file(path: Path) -> list[tuple[int, str, list[str]]]:
+    """Return (line, name, missing sections) for each faulty public function."""
     lines = path.read_text(encoding="utf-8").splitlines()
     faults = []
     in_tests = False
@@ -64,7 +64,8 @@ def check_file(path):
     return faults
 
 
-def main():
+def main() -> int:
+    """Run the check over src and return the exit code."""
     bad = 0
     for path in sorted((ROOT / "src").rglob("*.rs")):
         for lineno, name, missing in check_file(path):
