@@ -8,14 +8,14 @@ use std::fmt::Write as _;
 use std::process::ExitCode;
 
 use ricemath_acoustics::{
-    a_weighting, absorption_area, air_density, amplitude_ratio_from_db, band_edges, band_index,
-    c_weighting, centre_time, characteristic_impedance_air, clarity, critical_frequency,
-    db_difference, db_from_amplitude_ratio, db_from_power_ratio, db_mean, db_sum, decay_time,
-    decay_time_between, definition, equivalent_level, exact_centre_frequency, exceedance_level,
-    exposure_level, exposure_level_from_leq, eyring_reverberation_time, frequency_weighting,
-    mass_law_diffuse, mass_law_normal, mean_absorption_coefficient,
-    millington_reverberation_time, power_ratio_from_db, sabine_reverberation_time,
-    schroeder_decay, speed_of_sound_air, wavelength, Band, DecayRange, Error, Float, Weighting,
+    Band, DecayRange, Error, Float, Weighting, a_weighting, absorption_area, air_density,
+    amplitude_ratio_from_db, band_edges, band_index, c_weighting, centre_time,
+    characteristic_impedance_air, clarity, critical_frequency, db_difference,
+    db_from_amplitude_ratio, db_from_power_ratio, db_mean, db_sum, decay_time, decay_time_between,
+    definition, equivalent_level, exact_centre_frequency, exceedance_level, exposure_level,
+    exposure_level_from_leq, eyring_reverberation_time, frequency_weighting, mass_law_diffuse,
+    mass_law_normal, mean_absorption_coefficient, millington_reverberation_time,
+    power_ratio_from_db, sabine_reverberation_time, schroeder_decay, speed_of_sound_air, wavelength,
 };
 
 fn uint<T: Float>(v: T) -> u32 {
