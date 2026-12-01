@@ -87,7 +87,8 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
     counts
 }
 
-const COUNTS: [(usize, usize); 3] = [(0, 0), (0, 0), (0, 0)];
+/// (rows, error rows) of the three functions, as `gen_time_weighting.py` lists them.
+const COUNTS: [(usize, usize); 3] = [(73, 13), (56, 16), (68, 8)];
 
 #[test]
 fn replay_f64() {
