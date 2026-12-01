@@ -185,3 +185,4 @@ schroeder_frequency	default	1.0;100.0;-inf	InvalidInput:speed	-	-	-	-	-
 schroeder_frequency	default	1.0;100.0;0.0	InvalidInput:speed	-	-	-	-	-
 schroeder_frequency	default	-1.0;-1.0;-1.0	InvalidInput:reverberation_time	-	-	-	-	-
 schroeder_frequency	default	3.4028234663852886e+38;1.0;3.4028234663852886e+38	NoValue	-	-	-	-	-
+schroeder_frequency	default	1.0;7.9228157791897855e+28;7.9228157791897855e+28	-	2.6106083204140646e+28	26106083204140648180377605254.8773749284076895473934757792437	9.137129121449226e+28	32	2.6106083204140646e+28
