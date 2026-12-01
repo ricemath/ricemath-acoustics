@@ -137,16 +137,16 @@ pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Err
 /// # Example
 ///
 /// ```
-/// let mut scratch = [0.0; 2];
+/// let mut scratch = [0.0; 3];
 /// let t = ricemath_acoustics::decay::decay_time(
-///     &[1.0_f64, 1.0],
+///     &[4.0_f64, 2.0, 1.0],
 ///     1.0,
 ///     ricemath_acoustics::DecayRange::EarlyDecay,
 ///     &mut scratch,
 /// )
 /// .unwrap();
-/// // The slope is 10 log10(1/2) dB per sample, so the time is 6 / log10(2) seconds.
-/// assert!((t - 19.931_568_569_324).abs() < 1e-9);
+/// // Squares 16, 4, 1. EDT uses the first two levels; the time is 6 / log10(21/5) seconds.
+/// assert!((t - 9.626_966_436_126).abs() < 1e-9);
 /// ```
 pub fn decay_time<T: Float>(
     impulse: &[T],
@@ -181,11 +181,17 @@ pub fn decay_time<T: Float>(
 /// # Example
 ///
 /// ```
-/// let mut scratch = [0.0; 2];
-/// let t = ricemath_acoustics::decay::decay_time_between(&[1.0_f64, 1.0], 1.0, 0.0, -10.0, &mut scratch)
-///     .unwrap();
-/// // The same two samples as EDT: the time is 6 / log10(2) seconds.
-/// assert!((t - 19.931_568_569_324).abs() < 1e-9);
+/// let mut scratch = [0.0; 3];
+/// let t = ricemath_acoustics::decay::decay_time_between(
+///     &[4.0_f64, 2.0, 1.0],
+///     1.0,
+///     0.0,
+///     -10.0,
+///     &mut scratch,
+/// )
+/// .unwrap();
+/// // Same impulse as EDT: the time is 6 / log10(21/5) seconds.
+/// assert!((t - 9.626_966_436_126).abs() < 1e-9);
 /// ```
 pub fn decay_time_between<T: Float>(
     impulse: &[T],
