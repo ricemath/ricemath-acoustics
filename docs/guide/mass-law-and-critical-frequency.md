@@ -35,8 +35,7 @@ The limit angle (rad) must be finite and in (0, π/2]; Poisson ratio must be fin
 
 ## Accuracy of the partition functions
 
-The [validation report](../validation-report.json) gives per-function f64 and f32 fixture errors.
-Rows use `|result - oracle| <= 16 * eps * scale`; these checks do not guarantee accuracy for every input.
+The [validation report](../validation-report.json) gives per-function f64 and f32 fixture errors; [README](../../README.md#accuracy-and-validation) explains their bounds and limits.
 These are formula checks, not errors against measurements.
 
 ## Pitfalls
@@ -48,4 +47,4 @@ These are formula checks, not errors against measurements.
 
 ## Related
 
-[Source](../../src/partition.rs) and [specification](../../spec/partition.yaml). [Dry-air speed and impedance](sound-speed-in-dry-air.md). [Release scope](../../PLAN.md). [Guide index](index.md).
+[Specification](../../spec/partition.yaml). [Dry-air speed and impedance](sound-speed-in-dry-air.md). [Release scope](../../PLAN.md). [Guide index](index.md).

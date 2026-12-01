@@ -201,10 +201,7 @@ fn guide_rust_blocks_match_executable_tests() {
             let signature = format!("fn {stem}_block_{}()", index + 1);
             let (_, test) = tests.split_once(&signature).unwrap();
             let (test, _) = test.split_once("\n}").unwrap();
-            assert!(
-                trimmed(test).contains(&trimmed(body)),
-                "no matching test: {signature}"
-            );
+            assert!(trimmed(test).contains(&trimmed(body)), "{signature}");
         }
     }
 }
@@ -223,16 +220,10 @@ fn guide_index_covers_readme_task_groups() {
         if page == "index.md" {
             continue;
         }
-        assert!(
-            root.join("docs/guide").join(page).is_file(),
-            "missing {page}"
-        );
+        assert!(root.join("docs/guide").join(page).is_file(), "{page}");
         let target = format!("]({page})");
         assert!(index.contains(&target), "page absent from index: {page}");
-        assert!(
-            questions.contains(&target),
-            "page absent from question map: {page}"
-        );
+        assert!(questions.contains(&target), "missing question: {page}");
     }
 }
 
@@ -248,17 +239,10 @@ fn readme_and_guide_links_resolve() {
         let page = std::fs::read_to_string(&path).unwrap();
         for link in page.split("](").skip(1) {
             let (target, _) = link.split_once(')').unwrap();
-            assert!(
-                !target.contains("://"),
-                "external link in {}: {target}",
-                path.display()
-            );
+            assert!(!target.contains("://"), "external link: {target}");
             let target = target.split('#').next().unwrap();
             let resolved = path.parent().unwrap().join(target).canonicalize().unwrap();
-            assert!(
-                resolved.starts_with(root),
-                "link outside repository: {target}"
-            );
+            assert!(resolved.starts_with(root), "outside repository: {target}");
         }
     }
 }
@@ -271,8 +255,7 @@ fn leq_sel_and_exceedance_levels_block_1() -> Result<(), ricemath_acoustics::Err
     let reference = 0.000_02; // Pa
     let leq = equivalent_level(&pressures, reference)?;
     let sel = exposure_level(&pressures, 4.0, reference)?;
-    let from_leq = exposure_level_from_leq(leq, 2.0)?;
-    assert!((sel - from_leq).abs() < 1e-10);
+    assert!((sel - exposure_level_from_leq(leq, 2.0)?).abs() < 1e-10);
     let mut levels = [60.0_f64, 80.0, 70.0]; // dB, same reference
     let l10 = exceedance_level(&mut levels, 10.0)?;
     assert!((l10 - 80.0).abs() < 1e-10);
@@ -326,12 +309,10 @@ fn clarity_definition_and_centre_time_block_1() -> Result<(), ricemath_acoustics
     let impulse = [1.0_f64; 100]; // synthetic response starting at direct sound
     let sample_rate = 1000.0; // Hz
     let c50 = clarity(&impulse, sample_rate, 0.05)?; // dB
-    let c80 = clarity(&impulse, sample_rate, 0.08)?; // dB
     let d50 = definition(&impulse, sample_rate, 0.05)?; // fraction
-    let seconds = centre_time(&impulse, sample_rate)?;
-    assert!(c80 > c50);
+    assert!(clarity(&impulse, sample_rate, 0.08)? > c50);
     assert!((d50 - 0.5).abs() < 1e-10);
-    assert!(seconds > 0.0);
+    assert!(centre_time(&impulse, sample_rate)? > 0.0);
     assert!(clarity(&impulse, sample_rate, 1.0).is_err()); // no late energy
     Ok::<(), Error>(())
 }
