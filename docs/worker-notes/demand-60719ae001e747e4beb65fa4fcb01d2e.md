@@ -8,3 +8,4 @@ Drafted all five remaining task guides and the index question map; copied each n
 Focused run: all executable examples, README coverage and local link checks pass; text matching caught rustfmt wrapping. Synchronized guide bodies and corrected extraction around nested braces.
 All 17 focused tests pass and the full gate ends GATE GREEN, including no_std target build. Final numerical-table audit found transcription errors; synchronized all new accuracy rows directly from the unchanged report.
 Final link audit found one pre-existing README link to a directory rather than a file. Replaced it with a concrete specification link and strengthened the link test to require files; rerunning the final gate.
+Complete: all nine README task groups have guides and question-map entries; 120 links resolve to files and 18 new accuracy rows match the report. All 17 documentation tests pass; final tools/gate.sh ends GATE GREEN.
