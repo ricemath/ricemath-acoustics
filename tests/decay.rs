@@ -121,16 +121,28 @@ fn scaled_impulse_keeps_the_decay_time() {
 fn early_decay_is_shorter_than_t30_for_two_slopes() {
     for (edt, t30) in [
         (
-            time_of::<f64>(&common::signal(&[1500.0, 300.0, 9.0, 3000.0]), DecayRange::EarlyDecay)
-                .unwrap(),
-            time_of::<f64>(&common::signal(&[1500.0, 300.0, 9.0, 3000.0]), DecayRange::T30)
-                .unwrap(),
+            time_of::<f64>(
+                &common::signal(&[1500.0, 300.0, 9.0, 3000.0]),
+                DecayRange::EarlyDecay,
+            )
+            .unwrap(),
+            time_of::<f64>(
+                &common::signal(&[1500.0, 300.0, 9.0, 3000.0]),
+                DecayRange::T30,
+            )
+            .unwrap(),
         ),
         (
-            time_of::<f32>(&common::signal(&[1500.0, 300.0, 9.0, 3000.0]), DecayRange::EarlyDecay)
-                .unwrap(),
-            time_of::<f32>(&common::signal(&[1500.0, 300.0, 9.0, 3000.0]), DecayRange::T30)
-                .unwrap(),
+            time_of::<f32>(
+                &common::signal(&[1500.0, 300.0, 9.0, 3000.0]),
+                DecayRange::EarlyDecay,
+            )
+            .unwrap(),
+            time_of::<f32>(
+                &common::signal(&[1500.0, 300.0, 9.0, 3000.0]),
+                DecayRange::T30,
+            )
+            .unwrap(),
         ),
     ] {
         assert!(edt < t30);
@@ -166,11 +178,17 @@ fn short_out_is_invalid_input() {
     ));
     assert!(matches!(
         decay_time(&impulse, 1000.0, DecayRange::T20, &mut [0.0; 3]),
-        Err(Error::InvalidInput { name: "scratch", .. })
+        Err(Error::InvalidInput {
+            name: "scratch",
+            ..
+        })
     ));
     assert!(matches!(
         decay_time_between(&impulse, 0.0, 1.0, 1.0, &mut []),
-        Err(Error::InvalidInput { name: "sample_rate", .. })
+        Err(Error::InvalidInput {
+            name: "sample_rate",
+            ..
+        })
     ));
     assert!(matches!(
         schroeder_decay(&[0.0_f64, -0.0], &mut [0.0; 2]),
