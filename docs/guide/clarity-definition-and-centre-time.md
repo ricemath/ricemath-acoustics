@@ -23,10 +23,7 @@ Impulse samples (relative amplitude) must be finite and nonempty. Sample rate (H
 
 ## Handle errors
 
-`Error::InvalidInput { name, reason }` identifies the first input outside these ranges.
-`Error::NoValue` means an all-zero impulse or a nonfinite result.
-Clarity also needs both early and late energy; either being zero gives `NoValue`.
-Definition can return an endpoint of [0, 1] when only one part has energy.
+`Error::InvalidInput { name, reason }` identifies the first input outside these ranges. `Error::NoValue` means an all-zero impulse or a nonfinite result. Clarity also needs both early and late energy; either being zero gives `NoValue`. Definition can return an endpoint of [0, 1] when only one part has energy.
 
 ## Accuracy of the energy metrics
 
@@ -35,7 +32,6 @@ Independent mpmath route S replaces the unavailable package comparison.
 
 ## Pitfalls
 
-- Pass 0.05 s for C50 or D50 and 0.08 s for C80, not 50 or 80 seconds.
 - A sample is early when `index + 0.5 < early_time * sample_rate`. Centre time instead uses `index / sample_rate`.
 - D50 is a fraction, not a percentage. Clarity is `10 log10(D / (1 - D))` for the same split.
 - Remove the pre-delay before direct sound. Scaling the whole impulse does not change these metrics.

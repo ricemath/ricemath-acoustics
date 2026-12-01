@@ -32,9 +32,7 @@ Output and scratch buffers must be at least as long as the impulse. Custom fit e
 
 ## Handle errors
 
-`Error::InvalidInput { name, reason }` identifies the first input outside these ranges.
-`Error::NoValue` covers an all-zero impulse, a curve that does not reach the fit end, fewer than two fit points, a nonnegative slope or a nonfinite fit result.
-A trailing zero-energy tail produces negative infinity in the decay curve.
+`Error::InvalidInput { name, reason }` identifies the first input outside these ranges. `Error::NoValue` covers an all-zero impulse, a curve that does not reach the fit end, fewer than two fit points, a nonnegative slope or a nonfinite fit result. A trailing zero-energy tail produces negative infinity in the decay curve.
 
 ## Accuracy of the decay functions
 
@@ -43,7 +41,6 @@ Independent mpmath route S replaces the unavailable package comparison.
 
 ## Pitfalls
 
-- Remove samples before direct sound. Sample zero defines time zero.
 - EDT fits 0 to −10 dB; T20 fits −5 to −25 dB; T30 fits −5 to −35 dB. Each extrapolates to a 60 dB decay.
 - Buffers are overwritten; slots beyond the impulse length stay unchanged.
 - There is no noise compensation (Lundeby) or truncation correction. Inspect the decay curve before choosing a fit range.
