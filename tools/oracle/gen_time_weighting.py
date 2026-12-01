@@ -1,10 +1,10 @@
 """Write tests/data/time_weighting.tsv and its _f32 twin (row TIME-WEIGHTING-LMAX-LPEAK).
 
 Run: nice -n 10 <oracle python> -I tools/oracle/gen_time_weighting.py --date YYYY-MM-DD
-Route O: mpmath, 60 digits; route X: scipy lfilter; k: a numpy mirror of the crate method.
 """
 
 import argparse
+import importlib
 import itertools
 import math
 import pathlib
@@ -13,9 +13,10 @@ import runpy
 
 import mpmath as mp
 import numpy as np
-import scipy
-from scipy.signal import lfilter
 
+# Loaded by name, as formulas.py does: only the oracle Python has scipy.
+scipy = importlib.import_module("scipy")
+lfilter = importlib.import_module("scipy.signal").lfilter
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE.parent.parent / "tests" / "data"
 DB = runpy.run_path(str(HERE / "formulas.py"))["db_from_ratio_o"]
@@ -130,5 +131,5 @@ if __name__ == "__main__":
     parser.add_argument("--date", required=True)
     DATE = parser.parse_args().date
     with mp.workdps(60):
-        write("time_weighting.tsv", np.float64, DATE)
-        write("time_weighting_f32.tsv", np.float32, DATE)
+        for suffix, KIND in (("", np.float64), ("_f32", np.float32)):
+            write(f"time_weighting{suffix}.tsv", KIND, DATE)
