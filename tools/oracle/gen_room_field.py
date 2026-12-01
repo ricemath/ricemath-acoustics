@@ -73,11 +73,12 @@ def cases(name: str, base: list[float], t: FloatType) -> Iterator[list[float]]:
             a[j] = bad
             yield a
     yield [-1] * len(base)
-    maximum = float(np.finfo("f4" if t is np.float32 else "f8").max)
+    limits = np.finfo("f4" if t is np.float32 else "f8")
+    maximum = float(limits.max)
     yield {
         "room_constant": [maximum, 0.5],
         "critical_distance": [maximum, maximum],
-        "direct_reverberant_level": [90, 1, float(np.finfo("f4" if t is np.float32 else "f8").tiny), maximum],
+        "direct_reverberant_level": [90, 1, float(limits.tiny), maximum],
         "schroeder_frequency": [maximum, 1, maximum],
     }[name]
 
@@ -87,6 +88,7 @@ def cases(name: str, base: list[float], t: FloatType) -> Iterator[list[float]]:
 
 def row(name: str, values: list[float], t: FloatType, mp: types.ModuleType) -> list[str]:
     """Compute route O, its sensitivity scale, mirror bound and route X."""
+    limits = np.finfo("f4" if t is np.float32 else "f8")
     a = [t(v) for v in values]
     error = next(
         (
@@ -101,7 +103,7 @@ def row(name: str, values: list[float], t: FloatType, mp: types.ModuleType) -> l
         return fields + ["-"] * 5
     exact = [mp.mpf(float(v)) for v in a]
     o = textbook(name, exact, mp)
-    if o > float(np.finfo("f4" if t is np.float32 else "f8").max):
+    if o > float(limits.max):
         fields[3] = "NoValue"
         return fields + ["-"] * 5
     scale = abs(o) + sum(
@@ -110,7 +112,7 @@ def row(name: str, values: list[float], t: FloatType, mp: types.ModuleType) -> l
     )
     y = float(mirror(name, a, t))
     assert math.isfinite(y)
-    ratio = abs(mp.mpf(y) - o) / (mp.mpf(float(np.finfo("f4" if t is np.float32 else "f8").eps)) * scale)
+    ratio = abs(mp.mpf(y) - o) / (mp.mpf(float(limits.eps)) * scale)
     k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * ratio)))))
     x = float(textbook(name, np.array(a, dtype=np.float64), np))
     # Textbook overflow is not an independent finite check.
@@ -122,7 +124,7 @@ def main() -> None:
     """Write both type-specific tables; generation does not load crate code."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date")
-    parser.add_argument("--repack", action="store_true", help="Repack existing generated cases unchanged")
+    parser.add_argument("--repack", action="store_true", help="Repack generated cases unchanged")
     args = parser.parse_args()
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(exist_ok=True)
