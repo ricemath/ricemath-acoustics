@@ -1,0 +1,11 @@
+ACOUSTICS-FN-DOCS-LINT-CHECK: check_fn_docs.py and a stricter gate
+
+- tools/lint/check_fn_docs.py: every plain `pub fn` in src/**/*.rs keeps `# Usage`,
+  `# Examples`, `# See also` (and `# Errors` when it returns Result).
+- tools/gate.sh: split the `&&` lint line into two lines, so a lint fault stops the gate;
+  new step runs check_fn_docs.py. cargo doc with -D warnings was already a gate step.
+- Added Usage and See also to 11 public functions in air.rs, levels.rs and room.rs.
+- Proof: with `# noqa` added to tools/lint/check_fn_docs.py, tools/gate.sh exited 1 at
+  "lint standard v1". After removing it, tools/gate.sh ended with GATE GREEN.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
