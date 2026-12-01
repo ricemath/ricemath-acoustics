@@ -75,23 +75,33 @@ impl<T: Float> Kahan<T> {
 
 /// The Schroeder decay curve `EDC_i = 10 log10(sum_{j >= i} h_j^2 / sum_j h_j^2)`.
 ///
-/// `impulse` is not empty and every sample is finite. `out` is at least as long as
-/// `impulse`: `out[i]` receives `EDC_i` and any later slot is left unchanged. The curve
-/// starts at 0 dB and does not rise. A tail of zeros is [`Float::NEG_INFINITY`].
+/// # Usage
+///
+/// Use to inspect the backward-integrated energy decay in dB; use [`decay_time`]
+/// for a fitted reverberation time instead. `impulse` must be nonempty and finite,
+/// with at least one nonzero sample; its amplitude unit cancels in normalization.
+/// Remove samples before the direct sound first. `out` must be at least as long
+/// as `impulse`; later slots are unchanged. The curve starts at 0 dB and does not
+/// rise; a tail of zeros gives [`Float::NEG_INFINITY`], not a finite level.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"impulse"` when the slice is empty or a sample is not finite,
-/// and `"out"` when `out` is shorter than `impulse`. [`Error::NoValue`] when every sample
-/// is zero.
+/// [`Error::InvalidInput`] for an empty or nonfinite `impulse`, or `out` shorter
+/// than `impulse`. [`Error::NoValue`] if all impulse samples are zero.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let mut out = [1.0];
-/// ricemath_acoustics::decay::schroeder_decay(&[4.0_f64], &mut out).unwrap();
-/// assert_eq!(out[0], 0.0);
+/// use ricemath_acoustics::schroeder_decay;
+/// let mut out = [0.0; 4];
+/// schroeder_decay(&[1.0_f64, 0.5, 0.25, 0.0], &mut out).unwrap();
+/// assert_eq!(out[0].to_bits(), 0.0_f64.to_bits());
+/// assert_eq!(out[3], f64::NEG_INFINITY);
 /// ```
+///
+/// # See also
+///
+/// [`decay_time`] fits EDT, T20 or T30; [`decay_time_between`] fits custom dB bounds.
 pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Error> {
     check_slice("impulse", impulse)?;
     if out.len() < impulse.len() {
@@ -122,32 +132,40 @@ pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Err
 
 /// The reverberation time `-60 / slope` over one [`DecayRange`], in seconds.
 ///
-/// `slope` is the least-squares slope, in decibels per second, of the Schroeder curve on
-/// the samples inside the range. EDT is 0 dB to -10 dB, T20 is -5 dB to -25 dB and T30 is
-/// -5 dB to -35 dB. `sample_rate` is in hertz. `scratch` must be at least as long as
-/// `impulse` and holds the decay curve.
+/// # Usage
+///
+/// Use to estimate a reverberation time in seconds from an impulse response.
+/// `impulse` must be nonempty and finite, starting at the direct sound; its
+/// amplitude unit cancels. `sample_rate` must be finite and positive, in Hz.
+/// `scratch` must be at least as long as `impulse` and receives the decay curve.
+/// EDT uses 0 to -10 dB, T20 -5 to -25 dB, and T30 -5 to -35 dB; use
+/// [`decay_time_between`] for other bounds. A short response may not reach the
+/// range end. Do not pass seconds per sample as `sample_rate`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first bad argument: `"impulse"`, `"sample_rate"` or
-/// `"scratch"`. [`Error::NoValue`] when the impulse is zero, the curve does not reach the
-/// end of the range, fewer than two samples lie in the range, the slope is not negative,
-/// or the time is not finite.
+/// [`Error::InvalidInput`] for an empty or nonfinite `impulse`, a nonfinite or
+/// nonpositive `sample_rate`, or `scratch` shorter than `impulse`.
+/// [`Error::NoValue`] for an all-zero impulse, a curve that does not reach the
+/// range end, fewer than two samples in range, a nonnegative or undefined slope,
+/// or a nonfinite time.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_acoustics::{decay_time, DecayRange};
+/// // A short illustrative response sampled at 48 kHz.
 /// let mut scratch = [0.0; 3];
-/// let t = ricemath_acoustics::decay::decay_time(
-///     &[4.0_f64, 2.0, 1.0],
-///     1.0,
-///     ricemath_acoustics::DecayRange::EarlyDecay,
-///     &mut scratch,
-/// )
-/// .unwrap();
-/// // Squares 16, 4, 1. EDT uses the first two levels; the time is 6 / log10(21/5) seconds.
-/// assert!((t - 9.626_966_436_126).abs() < 1e-9);
+/// let t = decay_time(&[4.0_f64, 2.0, 1.0], 48_000.0, DecayRange::EarlyDecay, &mut scratch).unwrap();
+/// // The first two integrated energies are 21 and 5.
+/// let expected = 6.0 / ((21.0_f64 / 5.0).log10() * 48_000.0);
+/// assert!((t - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// [`decay_time_between`] accepts custom bounds; [`schroeder_decay`] returns the curve;
+/// [`DecayRange::levels_db`] gives each standard range's endpoints.
 pub fn decay_time<T: Float>(
     impulse: &[T],
     sample_rate: T,
@@ -166,33 +184,40 @@ pub fn decay_time<T: Float>(
 
 /// The reverberation time `-60 / slope` from `start_db` to `end_db`, in seconds.
 ///
-/// `slope` is the least-squares slope, in decibels per second, of the Schroeder curve on
-/// the samples with `end_db <= EDC_i <= start_db`. Sample `i` is at time `i / sample_rate`
-/// (`sample_rate` in hertz). `start_db` is finite and at most 0; `end_db` is finite and
-/// less than `start_db`. `scratch` must be at least as long as `impulse`.
+/// # Usage
+///
+/// Use to estimate a reverberation time in seconds from an impulse response.
+/// `impulse` must be nonempty and finite, starting at the direct sound; its
+/// amplitude unit cancels. `sample_rate` must be finite and positive, in Hz.
+/// `scratch` must be at least as long as `impulse` and receives the decay curve.
+/// Use finite dB bounds `end_db < start_db <= 0`; use [`decay_time`] for EDT,
+/// T20 or T30 instead. The fit needs two samples in range and must reach `end_db`.
+/// Do not pass seconds per sample as `sample_rate`.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first bad argument, in signature order (`"impulse"`,
-/// `"sample_rate"`, `"start_db"`, `"end_db"`, `"scratch"`). [`Error::NoValue`] when the
-/// impulse is zero, the curve does not reach `end_db`, fewer than two samples lie in the
-/// range, the slope is not negative, or the time is not finite.
+/// [`Error::InvalidInput`] for an empty or nonfinite `impulse`, a nonfinite or
+/// nonpositive `sample_rate`, or `scratch` shorter than `impulse`. Also returned
+/// for nonfinite `start_db` or `end_db`, `start_db > 0`, or `end_db >= start_db`.
+/// [`Error::NoValue`] for an all-zero impulse, a curve that does not reach the
+/// range end, fewer than two samples in range, a nonnegative or undefined slope,
+/// or a nonfinite time.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
+/// use ricemath_acoustics::decay_time_between;
+/// // A short illustrative response sampled at 48 kHz.
 /// let mut scratch = [0.0; 3];
-/// let t = ricemath_acoustics::decay::decay_time_between(
-///     &[4.0_f64, 2.0, 1.0],
-///     1.0,
-///     0.0,
-///     -10.0,
-///     &mut scratch,
-/// )
-/// .unwrap();
-/// // Same impulse as EDT: the time is 6 / log10(21/5) seconds.
-/// assert!((t - 9.626_966_436_126).abs() < 1e-9);
+/// let t = decay_time_between(&[4.0_f64, 2.0, 1.0], 48_000.0, 0.0, -10.0, &mut scratch).unwrap();
+/// // The first two integrated energies are 21 and 5.
+/// let expected = 6.0 / ((21.0_f64 / 5.0).log10() * 48_000.0);
+/// assert!((t - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # See also
+///
+/// [`crate::decay_time`] selects a standard range; [`schroeder_decay`] returns the curve.
 pub fn decay_time_between<T: Float>(
     impulse: &[T],
     sample_rate: T,
