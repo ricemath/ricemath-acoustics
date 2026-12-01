@@ -126,7 +126,7 @@ These checks describe the fixtures, not an accuracy guarantee over every input; 
 
 ## Citations
 
-The [specifications](spec/) record these citations as `read: none`, with locator `missing` unless stated otherwise:
+The specifications, including [decibel arithmetic](spec/db.yaml), record these citations as `read: none`, with locator `missing` unless stated otherwise:
 
 - IEC 61260-1, *Electroacoustics — Octave-band and fractional-octave-band filters — Part 1: Specifications*: exact band-frequency equations.
 - IEC 61672-1, *Electroacoustics — Sound level meters — Part 1: Specifications*: A/C/Z weighting equations.
