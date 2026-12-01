@@ -31,6 +31,20 @@
 //! // The source level from the total and the background.
 //! let source = db_difference(total, 90.0).unwrap();
 //! assert!((source - 90.0).abs() < 1e-11);
+//!
+//! One function of each function module, through the root path:
+//!
+//! ```
+//! use ricemath_acoustics as a;
+//! assert!(a::exact_centre_frequency::<f64>(3, 0).is_ok()); // bands
+//! assert!(a::a_weighting(1000.0_f64).is_ok()); // weighting
+//! assert!(a::equivalent_level(&[1.0_f64, 1.0], 1.0).is_ok()); // levels
+//! assert!(a::absorption_area(&[10.0_f64], &[0.5]).is_ok()); // room
+//! let h = [1.0_f64, 0.5, 0.25, 0.125];
+//! let mut s = [0.0_f64; 4];
+//! assert!(a::schroeder_decay(&h, &mut s).is_ok()); // decay
+//! assert!(a::centre_time(&h, 1000.0).is_ok()); // clarity
+//! assert!(a::mass_law_normal(10.0_f64, 1000.0, 413.0).is_ok()); // partition
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
@@ -53,8 +67,17 @@ pub use error::Error;
 pub use float::Float;
 pub use types::{Band, DecayRange, Weighting};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the functions of every function module.
+pub use bands::{band_edges, band_index, exact_centre_frequency};
+pub use clarity::{centre_time, clarity, definition};
+pub use decay::{decay_time, decay_time_between, schroeder_decay};
+pub use levels::{equivalent_level, exceedance_level, exposure_level, exposure_level_from_leq};
+pub use partition::{critical_frequency, mass_law_diffuse, mass_law_normal};
+pub use room::{
+    absorption_area, eyring_reverberation_time, mean_absorption_coefficient,
+    millington_reverberation_time, sabine_reverberation_time,
+};
+pub use weighting::{a_weighting, c_weighting, frequency_weighting};
 pub use air::{air_density, characteristic_impedance_air, speed_of_sound_air, wavelength};
 pub use db::{
     amplitude_ratio_from_db, db_difference, db_from_amplitude_ratio, db_from_power_ratio, db_mean,
