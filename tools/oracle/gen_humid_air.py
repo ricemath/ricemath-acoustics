@@ -47,9 +47,14 @@ def records(dtype):
                     if fn in FUNCTIONS[:2]: args_set.append([mp.mpf(str(h))])
                     elif fn == FUNCTIONS[2]: args_set.append([mp.mpf(str(temp)), mp.mpf(str(h))])
                     else: args_set.append([mp.mpf(str(temp)), mp.mpf(str(pressure)), mp.mpf(str(h))])
-        args_set += [[mp.mpf("-0.01")], [mp.mpf("1.01")]]
+        if fn in FUNCTIONS[:2]:
+            args_set += [[mp.mpf("-0.01")], [mp.mpf("1.01")]]
+        elif fn == FUNCTIONS[2]:
+            args_set += [[mp.mpf("200"), mp.mpf("-0.01")], [mp.mpf("200"), mp.mpf("1.01")]]
+        else:
+            args_set += [[mp.mpf("200"), mp.mpf("50000"), mp.mpf("-0.01")], [mp.mpf("200"), mp.mpf("50000"), mp.mpf("1.01")]]
         for a in args_set:
-            fnargs=a if len(a)>1 else a+[mp.mpf(0)]
+            fnargs=a if fn in FUNCTIONS[:2] else a
             err="InvalidInput:vapour_fraction" if a[-1]<0 or a[-1]>1 else "-"
             o=mp.mpf("nan") if err!="-" else oracle(fn,fnargs)
             if err!="-":
@@ -68,10 +73,10 @@ def write(path, dtype, date):
     mp.mp.dps=60
     header=[f"# generator gen_humid_air.py v1; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}; precision 60 digits",
             "# bound: |y-o| <= k eps scale; scale includes |o| and first-order input rounding sensitivity; X is numpy float64",
-            "function\targs\terror\to\tscale\tk\tx\tvariant"]
+            "function\tvariant\targs\terror\to\tscale\tk\tx"]
     lines=[]
-    for fn,args,err,o,scale,k,x,var in records(dtype):
-        lines.append("\t".join((fn,args,err,o,scale,k,x,var)))
+    for fn,var,args,err,o,scale,k,x in records(dtype):
+        lines.append("\t".join((fn,var,args,err,o,scale,k,x)))
     path.write_text("\n".join(header+lines)+"\n",encoding="utf-8")
 
 def main():
