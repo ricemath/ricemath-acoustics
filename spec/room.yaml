@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: room
 module: room
-status: planned
+status: implemented
 row: ROOM-REVERBERATION-FORMULAS
 functions: [absorption_area, mean_absorption_coefficient, sabine_reverberation_time, eyring_reverberation_time, millington_reverberation_time]
 signatures: |
