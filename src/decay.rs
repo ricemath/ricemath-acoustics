@@ -247,9 +247,9 @@ fn reverberation_time<T: Float>(
         if in_window(level, start_db, end_db) {
             sum_x.add(x);
             sum_level.add(level);
-            count += T::ONE;
+            count = count + T::ONE;
         }
-        x += T::ONE;
+        x = x + T::ONE;
     }
     if count < T::TWO {
         return Err(Error::NoValue {
@@ -267,7 +267,7 @@ fn reverberation_time<T: Float>(
             cross.add(dx * (level - level_mean));
             square.add(dx * dx);
         }
-        x += T::ONE;
+        x = x + T::ONE;
     }
     let slope = cross.sum / square.sum;
     if !(slope < T::ZERO) {
