@@ -23,7 +23,9 @@ PACKED_HEADER = "function\tcases: variant|args|error|o|o_dec|scale|k|x (one case
 BASE = [[40, 0.5], [2, 80], [90, 2, 2, 80], [1, 100, 343]]
 
 
-def textbook(name: str, a: list[Scalar] | np.ndarray, lib: types.ModuleType, t: FloatType | None = None) -> Scalar:
+def textbook(
+    name: str, a: list[Scalar] | np.ndarray, lib: types.ModuleType, t: FloatType | None = None
+) -> Scalar:
     """Evaluate the defining equations using the chosen independent backend."""
     if t is not None:
         one, two, four, ten, pi = (t(v) for v in (1, 2, 4, 10, np.pi))
@@ -34,7 +36,9 @@ def textbook(name: str, a: list[Scalar] | np.ndarray, lib: types.ModuleType, t: 
         if name == "direct_reverberant_level":
             d = np.log(a[1]) - np.log(four) - np.log(pi) - two * np.log(a[2])
             r = np.log(four) - np.log(a[3])
-            return a[0] + (ten / np.log(ten)) * (max(d, r) + np.log1p(np.exp(min(d, r) - max(d, r))))
+            return a[0] + (ten / np.log(ten)) * (
+                max(d, r) + np.log1p(np.exp(min(d, r) - max(d, r)))
+            )
         result = a[2] * np.sqrt(a[2]) * np.sqrt(a[0]) / np.sqrt(a[1]) / (two * np.sqrt(np.log(ten)))
         if np.isfinite(result) and result > 0:
             return result
@@ -42,12 +46,14 @@ def textbook(name: str, a: list[Scalar] | np.ndarray, lib: types.ModuleType, t: 
             (t(3) * np.log(a[2]) + np.log(a[0]) - np.log(a[1]) - np.log(four * np.log(ten))) / two
         )
     if name == "room_constant":
-        return a[0] / (1 - a[1])
-    if name == "critical_distance":
-        return lib.sqrt(a[0] * a[1] / (16 * lib.pi))
-    if name == "direct_reverberant_level":
-        return a[0] + 10 * lib.log10(a[1] / (4 * lib.pi * a[2] ** 2) + 4 / a[3])
-    return lib.sqrt(a[2] ** 3 * a[0] / (4 * lib.log(10) * a[1]))
+        result = a[0] / (1 - a[1])
+    elif name == "critical_distance":
+        result = lib.sqrt(a[0] * a[1] / (16 * lib.pi))
+    elif name == "direct_reverberant_level":
+        result = a[0] + 10 * lib.log10(a[1] / (4 * lib.pi * a[2] ** 2) + 4 / a[3])
+    else:
+        result = lib.sqrt(a[2] ** 3 * a[0] / (4 * lib.log(10) * a[1]))
+    return result
 
 
 def main() -> None:
@@ -60,13 +66,19 @@ def main() -> None:
     mp = importlib.import_module("mpmath")
     for t, suffix in ((np.float64, ""), (np.float32, "_f32")):
         lines = [
-            (f"# gen_room_field.py 1.0; Python {platform.python_version()}; "
-            f"mpmath {mp.__version__}; numpy {np.__version__}; "
-            f"scipy {version('scipy')}; date {args.date}; dps 60"),
-            ("# bound: |y-o| <= k eps scale; scale = |o| + sum |a do/da|; "
-            "inputs rounded to target type"),
-            ("# k is a power of two >=16 and >=4 times numpy mirror error/(eps scale); "
-            "X is numpy float64 textbook form"),
+            (
+                f"# gen_room_field.py 1.0; Python {platform.python_version()}; "
+                f"mpmath {mp.__version__}; numpy {np.__version__}; "
+                f"scipy {version('scipy')}; date {args.date}; dps 60"
+            ),
+            (
+                "# bound: |y-o| <= k eps scale; scale = |o| + sum |a do/da|; "
+                "inputs rounded to target type"
+            ),
+            (
+                "# k is a power of two >=16 and >=4 times numpy mirror error/(eps scale); "
+                "X is numpy float64 textbook form"
+            ),
             PACKED_HEADER,
         ]
         with mp.workdps(60), np.errstate(all="ignore"):
@@ -74,16 +86,22 @@ def main() -> None:
                 values = []
                 for i in range(30):
                     u = i / 29
-                    values.append({
-                        "room_constant": [10 ** (3 * u), 0.95 * u],
-                        "critical_distance": [1 + 7 * u, 10 ** (4 * u)],
-                        "direct_reverberant_level": [30 + 90 * u, 1 + 7 * u, 10 ** (-1 + 3 * u), 10 ** (4 * u)],
-                        "schroeder_frequency": [0.1 + 4.9 * u, 10 ** (1 + 4 * u), 300 + 60 * u],
-                    }[name]))
+                    values.append(
+                        {
+                            "room_constant": [10 ** (3 * u), 0.95 * u],
+                            "critical_distance": [1 + 7 * u, 10 ** (4 * u)],
+                            "direct_reverberant_level": [
+                                30 + 90 * u,
+                                1 + 7 * u,
+                                10 ** (-1 + 3 * u),
+                                10 ** (4 * u),
+                            ],
+                            "schroeder_frequency": [0.1 + 4.9 * u, 10 ** (1 + 4 * u), 300 + 60 * u],
+                        }[name]
+                    )
                 for j in range(len(base)):
-                    bad_values = [-1, float("nan"), float("inf"), -float("inf"), 0]
-                    if name == "room_constant" and j == 1:
-                        bad_values[-1] = 1
+                    endpoint = int(name == "room_constant" and j == 1)
+                    bad_values = [-1, float("nan"), float("inf"), -float("inf"), endpoint]
                     for bad in bad_values:
                         a = base.copy()
                         a[j] = bad
@@ -91,24 +109,26 @@ def main() -> None:
                 values.append([-1] * len(base))
                 limits = np.finfo("f4" if t is np.float32 else "f8")
                 maximum = float(limits.max)
-                values.append({
-                    "room_constant": [maximum, 0.5],
-                    "critical_distance": [maximum, maximum],
-                    "direct_reverberant_level": [90, 1, float(limits.tiny), maximum],
-                    "schroeder_frequency": [maximum, 1, maximum],
-                }[name])
+                values.append(
+                    {
+                        "room_constant": [maximum, 0.5],
+                        "critical_distance": [maximum, maximum],
+                        "direct_reverberant_level": [90, 1, float(limits.tiny), maximum],
+                        "schroeder_frequency": [maximum, 1, maximum],
+                    }[name]
+                )
 
                 if name == "schroeder_frequency":
                     values.append([1, maximum**0.75, maximum**0.75])
                 packed = []
                 for case in values:
-                    limits = np.finfo("f4" if t is np.float32 else "f8")
                     a = [t(v) for v in case]
                     error = next(
                         (
                             f"InvalidInput:{n}"
                             for n, v in zip(NAMES[name], a, strict=True)
-                            if not np.isfinite(v) or (not 0 <= v < 1 if n == "mean_coefficient" else v <= 0)
+                            if not np.isfinite(v)
+                            or (not 0 <= v < 1 if n == "mean_coefficient" else v <= 0)
                         ),
                         "-",
                     )
@@ -123,7 +143,15 @@ def main() -> None:
                         packed.append("|".join(fields[1:] + ["-"] * 5))
                         continue
                     scale = abs(o) + sum(
-                        abs(v * mp.diff(lambda x, j=j: textbook(name, [*exact[:j], x, *exact[j + 1 :]], mp), v))
+                        abs(
+                            v
+                            * mp.diff(
+                                lambda x, j=j, name=name, exact=exact: textbook(
+                                    name, [*exact[:j], x, *exact[j + 1 :]], mp
+                                ),
+                                v,
+                            )
+                        )
                         for j, v in enumerate(exact)
                     )
                     y = float(textbook(name, a, np, t))
@@ -132,9 +160,23 @@ def main() -> None:
                     k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * ratio)))))
                     x = float(textbook(name, np.array(a, dtype=np.float64), np))
                     # Textbook overflow is not an independent finite check.
-                    x_field = repr(x) if math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale else "-"
-                    packed.append("|".join([*fields[1:], repr(float(o)), mp.nstr(o, 60),
-                                            repr(float(scale)), str(k), x_field]))
+                    x_field = (
+                        repr(x)
+                        if math.isfinite(x) and abs(mp.mpf(x) - o) <= mp.mpf("1e-6") * scale
+                        else "-"
+                    )
+                    packed.append(
+                        "|".join(
+                            [
+                                *fields[1:],
+                                repr(float(o)),
+                                mp.nstr(o, 60),
+                                repr(float(scale)),
+                                str(k),
+                                x_field,
+                            ]
+                        )
+                    )
                 lines.append("\t".join([name, *packed]))
         (target / f"room_field{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
