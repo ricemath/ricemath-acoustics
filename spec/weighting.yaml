@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: weighting
 module: weighting
-status: planned
+status: implemented
 row: FREQUENCY-WEIGHTING
 functions: [a_weighting, c_weighting, frequency_weighting]
 signatures: |
