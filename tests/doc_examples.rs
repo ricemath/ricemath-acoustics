@@ -99,11 +99,18 @@ fn package_and_repository_metadata_limits() {
     assert!(!keywords.is_empty() && keywords.len() <= 5);
     let categories = strings(value(cargo, "categories"));
     assert!(!categories.is_empty());
-    assert!(categories.iter().all(|c| ["science", "mathematics", "no-std"].contains(c)));
+    assert!(
+        categories
+            .iter()
+            .all(|c| ["science", "mathematics", "no-std"].contains(c))
+    );
     let topics = strings(value(metadata, "topics"));
     assert!(!topics.is_empty() && topics.len() <= 20);
     for term in keywords.iter().chain(&topics) {
-        assert!(term.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-'));
+        assert!(
+            term.chars()
+                .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '-')
+        );
     }
     assert!((10..=20).contains(&strings(value(metadata, "search_phrases")).len()));
 }
