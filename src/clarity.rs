@@ -99,28 +99,38 @@ fn energies<T: Float>(impulse: &[T], limit: T) -> Result<Energies<T>, Error> {
 
 /// The clarity `C = 10 log10(Ee / El)` of an impulse response, in decibels.
 ///
-/// `Ee` is the energy of the early samples and `El` the energy of the late samples. Sample
-/// `i` is early when `i + 1/2 < early_time * sample_rate`. C50 is this function with
-/// `early_time = 0.05` and C80 with `early_time = 0.08`. The impulse is scaled by its largest
-/// absolute sample before the sums, so a gain on the whole impulse does not change `C`.
+/// # Usage
 ///
-/// `impulse` is not empty and every sample is finite. `sample_rate` and `early_time` are
-/// finite and greater than 0. The checks run in that order, and nothing is summed before they
-/// pass.
+/// Use this for an early-to-late energy ratio in dB; use [`definition`] for an early fraction.
+/// `impulse` must be nonempty and finite, with its first sample at the direct sound.
+/// `sample_rate` in Hz and `early_time` in seconds must be finite and strictly positive.
+/// Use `early_time = 0.05` for C50 or `0.08` for C80; do not supply milliseconds.
+/// Sample `i` is early when `i + 1/2 < early_time * sample_rate`.
+/// Scaling the whole impulse leaves the ratio unchanged; a split with no early or late
+/// energy has no finite clarity. Remove samples before the direct sound first.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"impulse"`, `"sample_rate"` or `"early_time"` when that argument
-/// fails its check. [`Error::NoValue`] when the impulse is zero, when `Ee` is zero or `El` is
-/// zero, or when the result is not finite.
+/// [`Error::InvalidInput`] for an empty or nonfinite `impulse`, or nonfinite or nonpositive
+/// `sample_rate` or `early_time`. [`Error::NoValue`] for an all-zero impulse, zero early
+/// or late energy, or a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Sample 0 is early and sample 1 is late. The energies are equal, so C is exactly 0 dB.
-/// let c = ricemath_acoustics::clarity::clarity(&[1.0_f64, 1.0], 1.0, 1.0).unwrap();
-/// assert_eq!(c, 0.0);
+/// use ricemath_acoustics::clarity;
+/// // Equal arrivals at 0 and 0.1 s: equal early and late energy for C50.
+/// let mut impulse = [0.0_f64; 101];
+/// impulse[0] = 1.0;
+/// impulse[100] = 1.0;
+/// let c50 = clarity(&impulse, 1000.0, 0.05).unwrap();
+/// assert_eq!(c50.to_bits(), 0.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`definition`]: early energy as a fraction of total energy.
+/// - [`centre_time`]: mean arrival time weighted by energy.
 pub fn clarity<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Result<T, Error> {
     check_slice("impulse", impulse)?;
     check_positive("sample_rate", sample_rate)?;
@@ -136,25 +146,37 @@ pub fn clarity<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Result
 
 /// The definition `D = Ee / (Ee + El)` of an impulse response, as a fraction in `[0, 1]`.
 ///
-/// D50 is this function with `early_time = 0.05`. The value is a fraction, not a percentage.
-/// The early and late samples are the same split as [`clarity`], and the same scaling by the
-/// largest absolute sample leaves `D` unchanged.
+/// # Usage
 ///
-/// `impulse` is not empty and every sample is finite. `sample_rate` and `early_time` are
-/// finite and greater than 0. The checks run in that order.
+/// Use this for the early fraction of total energy; use [`clarity`] for a dB ratio instead.
+/// `impulse` must be nonempty and finite, starting at the direct sound.
+/// `sample_rate` in Hz and `early_time` in seconds must be finite and strictly positive.
+/// Use `early_time = 0.05` for D50; the result is in `[0, 1]`, not a percentage.
+/// Sample `i` is early when `i + 1/2 < early_time * sample_rate`.
+/// Scaling the whole impulse leaves the fraction unchanged. Unlike clarity, a split with
+/// no early or no late energy is valid, provided the impulse is not all zero.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"impulse"`, `"sample_rate"` or `"early_time"` when that argument
-/// fails its check. [`Error::NoValue`] when the impulse is zero or the result is not finite.
+/// [`Error::InvalidInput`] for an empty or nonfinite `impulse`, or nonfinite or nonpositive
+/// `sample_rate` or `early_time`. [`Error::NoValue`] for an all-zero impulse or nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Equal early and late energy: the definition is exactly 1/2.
-/// let d = ricemath_acoustics::clarity::definition(&[1.0_f64, 1.0], 1.0, 1.0).unwrap();
-/// assert_eq!(d, 0.5);
+/// use ricemath_acoustics::definition;
+/// // Equal arrivals at 0 and 0.1 s: half the energy arrives before 0.05 s.
+/// let mut impulse = [0.0_f64; 101];
+/// impulse[0] = 1.0;
+/// impulse[100] = 1.0;
+/// let d50 = definition(&impulse, 1000.0, 0.05).unwrap();
+/// assert_eq!(d50.to_bits(), 0.5_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// - [`clarity`]: early-to-late energy ratio in decibels.
+/// - [`centre_time`]: energy-weighted arrival time without an early split.
 pub fn definition<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Result<T, Error> {
     check_slice("impulse", impulse)?;
     check_positive("sample_rate", sample_rate)?;
@@ -165,25 +187,35 @@ pub fn definition<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Res
 
 /// The centre time `Ts = sum (i h_i^2) / (sample_rate * sum h_i^2)`, in seconds.
 ///
-/// The index `i` starts at 0 for the direct sound. The sums are the Kahan sums `s1` and `s0`
-/// of the module method, and `Ts = s1 / (s0 * sample_rate)`. A gain on the whole impulse does
-/// not change `Ts`.
+/// # Usage
 ///
-/// `impulse` is not empty and every sample is finite. `sample_rate` is finite and greater
-/// than 0. The checks run in that order.
+/// Use this for the energy-weighted mean arrival time in seconds, without choosing an early split.
+/// `impulse` must be nonempty and finite; `sample_rate` in Hz must be finite and strictly positive.
+/// Index 0 must be the direct sound: remove preceding samples to avoid shifting the result.
+/// Scaling the whole impulse leaves the time unchanged; an all-zero response has no centre time.
+/// Use [`clarity`] or [`definition`] when you need energy before a chosen time instead.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"impulse"` or `"sample_rate"` when that argument fails its check.
-/// [`Error::NoValue`] when the impulse is zero or the result is not finite.
+/// [`Error::InvalidInput`] for an empty or nonfinite `impulse`, or nonfinite or nonpositive
+/// `sample_rate`. [`Error::NoValue`] for an all-zero impulse or nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Equal samples at index 0 and 1, at 1 Hz: the centre of energy is exactly 0.5 s.
-/// let ts = ricemath_acoustics::clarity::centre_time(&[1.0_f64, 1.0], 1.0).unwrap();
-/// assert_eq!(ts, 0.5);
+/// use ricemath_acoustics::centre_time;
+/// // Equal arrivals at 0 and 0.1 s have their energy centre at 0.05 s.
+/// let mut impulse = [0.0_f64; 101];
+/// impulse[0] = 1.0;
+/// impulse[100] = 1.0;
+/// let ts = centre_time(&impulse, 1000.0).unwrap();
+/// assert!((ts - 0.05).abs() <= 16.0 * f64::EPSILON * 0.05);
 /// ```
+///
+/// # See also
+///
+/// - [`clarity`]: early-to-late energy ratio for a chosen split.
+/// - [`definition`]: early energy as a fraction of total energy.
 pub fn centre_time<T: Float>(impulse: &[T], sample_rate: T) -> Result<T, Error> {
     check_slice("impulse", impulse)?;
     check_positive("sample_rate", sample_rate)?;
