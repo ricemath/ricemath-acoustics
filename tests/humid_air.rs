@@ -10,7 +10,13 @@ use ricemath_acoustics::air::{
 };
 
 fn table(name: &str) -> common::Table {
-    common::Table::read_file(name)
+    use std::fs;
+    let path = [env!("CARGO_MANIFEST_DIR"), "tests", "data", name].iter().collect::<std::path::PathBuf>();
+    let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let mut lines = text.lines().filter(|line| !line.starts_with('#'));
+    let columns = lines.next().unwrap().split('\t').map(str::to_string).collect();
+    let rows = lines.map(|line| line.split('\t').map(str::to_string).collect()).collect();
+    common::Table { name: name.to_string(), columns, rows }
 }
 
 fn replay<T: Float>(name: &str) {
