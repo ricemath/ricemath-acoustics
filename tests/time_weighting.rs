@@ -1,6 +1,4 @@
-//! Replay (routes O and X) and route P checks for time weighting, Lmax and Lpeak.
-//!
-//! The row format is in the header of `tests/data/time_weighting.tsv`.
+//! Replay (routes O, X) and route P checks. Row format: header of `tests/data/time_weighting.tsv`.
 
 #[cfg(test)]
 mod common;
@@ -75,15 +73,14 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
     counts
 }
 
-/// (rows, error rows) of the three functions, as `gen_time_weighting.py` lists them.
-const COUNTS: [(usize, usize); 3] = [(73, 13), (56, 16), (68, 8)];
-
 #[test]
 fn replay_f64_and_f32() {
+    // (rows, error rows) of the three functions, as `gen_time_weighting.py` lists them.
+    let counts = [(73, 13), (56, 16), (68, 8)];
     let f64_text = include_str!("data/time_weighting.tsv");
-    assert_eq!(replay::<f64>(f64_text), COUNTS);
+    assert_eq!(replay::<f64>(f64_text), counts);
     let f32_text = include_str!("data/time_weighting_f32.tsv");
-    assert_eq!(replay::<f32>(f32_text), COUNTS);
+    assert_eq!(replay::<f32>(f32_text), counts);
 }
 
 fn constant_pressure<T: Float>() {

@@ -2,7 +2,6 @@
 //! (Leq), the sound exposure level (SEL), and the exceedance level (Ln).
 //!
 //! Time weighting, Lmax and Lpeak: `spec/time_weighting.yaml`, `tests/time_weighting.rs`.
-//!
 //! Row `EQUIVALENT-AND-EXCEEDANCE-LEVELS`. Spec: `spec/levels.yaml`.
 //! Replay and property tests: `tests/levels.rs`.
 //!
@@ -240,11 +239,7 @@ pub fn max_time_weighted_level<T: Float>(
         y = y + g * (scaled * scaled - y);
         largest = largest.max(y);
     }
-    if largest <= T::ZERO {
-        return Err(Error::NoValue {
-            reason: "the largest mean square is zero",
-        });
-    }
+    // A largest mean square of 0 gives -inf, which `value` reports as NoValue.
     value(T::from_f64(20.0) * (maximum / reference).log10() + T::TEN * largest.log10())
 }
 
