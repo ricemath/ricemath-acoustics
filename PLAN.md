@@ -1,11 +1,9 @@
 # PLAN: ricemath-acoustics
 
-Status 2026-12-01: repository seeded (shared API, `db` and `air` with tests, oracle and fixtures of every
-planned function, stubs and specs, lint standard v1, gate). The rows below are drafted for the SkyBuild
-project of this repository; a row key is written here by its tail (the service adds the project prefix
-`ACOUSTICS-`). Nothing is published. Plan source: the owner's `ricemathplan` directory
+Status 2026-12-01: 0.1.0 ready for the owner's publish. All release rows below are done.
+Nothing is published. Plan source: the owner's `ricemathplan` directory
 (domains/wave-acoustics-optics.md row WAVE-1; 08-owner-decisions.md; 14-citations-and-validation.md;
-29-lint-standard-and-refactory.md).
+29-lint-standard-and-refactory.md). Row keys use their tail; the service adds `ACOUSTICS-`.
 
 ## Scope of release 0.1
 
@@ -109,18 +107,18 @@ fixture bound, and the method used. The owner then decides on a new generator ru
 
 ## Rows
 
-| Row (key tail) | Content | Depends on |
-|---|---|---|
-| seed | Shared API, `db`, `air`, oracle, fixtures, stubs, specs, lint standard v1, gate | - |
-| FRACTIONAL-OCTAVE-BANDS | `bands`: 3 functions | - |
-| FREQUENCY-WEIGHTING | `weighting`: 3 functions | - |
-| EQUIVALENT-AND-EXCEEDANCE-LEVELS | `levels`: 4 functions | - |
-| ROOM-REVERBERATION-FORMULAS | `room`: 5 functions | - |
-| SCHROEDER-DECAY-AND-REVERBERATION-TIMES | `decay`: 3 functions | - |
-| CLARITY-DEFINITION-CENTRE-TIME | `clarity`: 3 functions | - |
-| MASS-LAW-AND-CRITICAL-FREQUENCY | `partition`: 3 functions | - |
-| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above |
-| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| Row (key tail) | Content | Depends on | Status |
+|---|---|---|---|
+| seed | Shared API, `db`, `air`, oracle, fixtures, stubs, specs, lint standard v1, gate | - | done |
+| FRACTIONAL-OCTAVE-BANDS | `bands`: 3 functions | - | done |
+| FREQUENCY-WEIGHTING | `weighting`: 3 functions | - | done |
+| EQUIVALENT-AND-EXCEEDANCE-LEVELS | `levels`: 4 functions | - | done |
+| ROOM-REVERBERATION-FORMULAS | `room`: 5 functions | - | done |
+| SCHROEDER-DECAY-AND-REVERBERATION-TIMES | `decay`: 3 functions | - | done |
+| CLARITY-DEFINITION-CENTRE-TIME | `clarity`: 3 functions | - | done |
+| MASS-LAW-AND-CRITICAL-FREQUENCY | `partition`: 3 functions | - | done |
+| ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
+| RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 seven rows without a dependency run in parallel without conflicts.
