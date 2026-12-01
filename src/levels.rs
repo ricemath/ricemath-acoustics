@@ -48,20 +48,33 @@ use crate::float::Float;
 
 /// Returns `10 log10(mean(p²) / reference²)` in decibels.
 ///
-/// Pressures must be nonempty and finite; `reference` must be finite and positive.
-/// Samples are scaled by their largest magnitude before squaring.
+/// # Usage
+///
+/// Use for the average energy level (Leq) of equally spaced pressure samples;
+/// use [`exposure_level`] when the total exposure over time matters.
+/// `pressures` must be nonempty and finite; `reference` must be finite and positive,
+/// in the same pressure unit (for example Pa). Negative samples are valid.
+/// Samples are scaled before squaring, including large `f32` pressures.
+/// Do not supply dB values as pressures; an all-zero signal has no finite level.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument. [`Error::NoValue`]
-/// means all pressures are zero or the result is not finite in `T`.
+/// [`Error::InvalidInput`] for an empty or nonfinite `pressures` slice, or a
+/// nonfinite or nonpositive `reference`. [`Error::NoValue`] for all-zero pressures
+/// or a result that is not finite in `T`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let l = ricemath_acoustics::levels::equivalent_level(&[1.0_f64; 8], 1.0).unwrap();
-/// assert!(l.abs() < 1e-12); // Zero decibels within rounding error.
+/// use ricemath_acoustics::equivalent_level;
+/// let leq = equivalent_level(&[0.02_f64; 8], 0.000_02).unwrap();
+/// assert!((leq - 60.0).abs() <= 16.0 * f64::EPSILON * 60.0);
 /// ```
+///
+/// # See also
+///
+/// [`exposure_level`] includes duration; [`exposure_level_from_leq`] uses an existing Leq;
+/// [`crate::db_mean`] averages levels already expressed in dB.
 pub fn equivalent_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Error> {
     check_slice("pressures", pressures)?;
     check_positive("reference", reference)?;
@@ -72,20 +85,33 @@ pub fn equivalent_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Er
 /// Returns `10 log10(sum(p²) / sample_rate / reference²)` in decibels,
 /// with a reference duration of one second and `sample_rate` in hertz.
 ///
-/// Pressures must be nonempty and finite. `sample_rate` and `reference` must be
-/// finite and positive. Samples are scaled before squaring.
+/// # Usage
+///
+/// Use for sound exposure level (SEL), referenced to one second; use
+/// [`equivalent_level`] for a duration-independent average energy level.
+/// `pressures` must be nonempty and finite; `reference` must be finite and positive
+/// in the same pressure unit (for example Pa). `sample_rate` is finite and positive
+/// in Hz, not seconds per sample. Samples are scaled before squaring.
+/// Do not supply dB values as pressures; all-zero pressures have no finite SEL.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument, checked in signature
-/// order. [`Error::NoValue`] means all pressures are zero or the result is not finite.
+/// [`Error::InvalidInput`] for an empty or nonfinite `pressures` slice, or
+/// nonfinite or nonpositive `sample_rate` or `reference`. [`Error::NoValue`] for
+/// all-zero pressures or a nonfinite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let l = ricemath_acoustics::levels::exposure_level(&[1.0_f64; 8], 8.0, 1.0).unwrap();
-/// assert!(l.abs() < 1e-12); // Unit pressure for one second gives zero decibels.
+/// use ricemath_acoustics::exposure_level;
+/// // One second at constant pressure, sampled at 48 kHz.
+/// let sel = exposure_level(&[0.02_f64; 48_000], 48_000.0, 0.000_02).unwrap();
+/// assert!((sel - 60.0).abs() <= 16.0 * f64::EPSILON * 60.0);
 /// ```
+///
+/// # See also
+///
+/// [`equivalent_level`] returns Leq; [`exposure_level_from_leq`] uses Leq and duration.
 pub fn exposure_level<T: Float>(pressures: &[T], sample_rate: T, reference: T) -> Result<T, Error> {
     check_slice("pressures", pressures)?;
     check_positive("sample_rate", sample_rate)?;
@@ -97,19 +123,30 @@ pub fn exposure_level<T: Float>(pressures: &[T], sample_rate: T, reference: T) -
 /// Returns the sound exposure level `leq + 10 log10(duration / T0)`,
 /// where `T0 = 1` second and `duration` is in seconds.
 ///
-/// `leq` must be finite; `duration` must be finite and positive.
+/// # Usage
+///
+/// Use to convert an existing Leq in dB to SEL without retaining pressure samples;
+/// use [`exposure_level`] if the samples and sample rate are available instead.
+/// `leq` must be finite; `duration` must be finite and positive, in seconds.
+/// The reference duration is one second. Do not pass milliseconds or a sample
+/// count as `duration`; a zero duration has no finite exposure level.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument. [`Error::NoValue`]
-/// means the result is not finite in `T`.
+/// [`Error::InvalidInput`] for nonfinite `leq`, or nonfinite or nonpositive
+/// `duration`. [`Error::NoValue`] if the result is not finite in `T`.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let l = ricemath_acoustics::levels::exposure_level_from_leq(60.0_f64, 10.0).unwrap();
-/// assert!((l - 70.0).abs() < 1e-12);
+/// use ricemath_acoustics::exposure_level_from_leq;
+/// let sel = exposure_level_from_leq(60.0_f64, 10.0).unwrap();
+/// assert!((sel - 70.0).abs() <= 16.0 * f64::EPSILON * 70.0);
 /// ```
+///
+/// # See also
+///
+/// [`equivalent_level`] computes Leq from pressures; [`exposure_level`] computes SEL directly.
 pub fn exposure_level_from_leq<T: Float>(leq: T, duration: T) -> Result<T, Error> {
     check_finite("leq", leq)?;
     check_positive("duration", duration)?;
@@ -119,22 +156,33 @@ pub fn exposure_level_from_leq<T: Float>(leq: T, duration: T) -> Result<T, Error
 /// Returns the level at rank `max(1, ceil(percent * count / 100))` after
 /// sorting `levels` largest first in place, without allocation.
 ///
-/// Levels must be nonempty and finite; `percent` must be finite in `[0, 100]`.
-/// Thus L0 is the largest level and L100 the smallest. Invalid inputs leave
-/// the slice unchanged.
+/// # Usage
+///
+/// Use for the nearest-rank exceedance level Ln of finite dB levels, rather than
+/// [`equivalent_level`], which averages pressure energy. `levels` must be nonempty;
+/// `percent` must be finite in `[0, 100]`. L0 is the largest level, L100 the smallest.
+/// Pass a percentage, not a fraction. This is not an interpolated percentile.
+/// The slice is sorted largest first in place; invalid inputs leave it unchanged.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first invalid argument. Each selected
-/// result is checked for finiteness through [`Error::NoValue`].
+/// [`Error::InvalidInput`] for an empty or nonfinite `levels` slice, or a
+/// nonfinite `percent` or one outside `[0, 100]`. The selected level is checked
+/// for finiteness; valid inputs always select a finite level.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// let mut levels = [20.0_f64, 80.0, 40.0];
-/// let l = ricemath_acoustics::levels::exceedance_level(&mut levels, 50.0).unwrap();
-/// assert_eq!(l.to_bits(), 40.0_f64.to_bits());
+/// use ricemath_acoustics::exceedance_level;
+/// let mut levels = [60.0_f64, 80.0, 70.0];
+/// let l50 = exceedance_level(&mut levels, 50.0).unwrap();
+/// assert_eq!(l50.to_bits(), 70.0_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`equivalent_level`] averages sampled pressure energy; [`crate::db_mean`] averages dB levels
+/// by energy rather than selecting a rank.
 pub fn exceedance_level<T: Float>(levels: &mut [T], percent: T) -> Result<T, Error> {
     check_slice("levels", levels)?;
     check_finite("percent", percent)?;
