@@ -39,8 +39,18 @@ fn joined_edges_and_round_trips<T: Float>() {
             assert!(common::close(band.upper, next.lower, 64.0));
             let centre = exact_centre_frequency::<T>(b, x).unwrap();
             assert_eq!(band_index(b, centre), Ok(x));
-            assert_eq!(band_index(b, band.lower), Ok(x));
-            assert_eq!(band_index(b, band.upper), Ok(x + 1));
+            assert_eq!(
+                band_index(b, band.lower),
+                Ok(x),
+                "lower edge b={b} x={x} lower={:?} previous upper={:?}",
+                band.lower,
+                band_edges::<T>(b, x - 1).unwrap().upper
+            );
+            assert_eq!(
+                band_index(b, band.upper),
+                Ok(x + 1),
+                "upper edge b={b} x={x}"
+            );
         }
     }
 }
@@ -84,16 +94,25 @@ fn geometric_mean_and_octave_span() {
 fn input_order_and_unrepresentable_results() {
     assert!(matches!(
         band_edges::<f64>(0, 0),
-        Err(Error::InvalidInput { name: "fraction", .. })
+        Err(Error::InvalidInput {
+            name: "fraction",
+            ..
+        })
     ));
     assert!(matches!(
         band_index(0, f64::NAN),
-        Err(Error::InvalidInput { name: "fraction", .. })
+        Err(Error::InvalidInput {
+            name: "fraction",
+            ..
+        })
     ));
     for f in [0.0, -1.0, f64::NAN, f64::INFINITY] {
         assert!(matches!(
             band_index(1, f),
-            Err(Error::InvalidInput { name: "frequency", .. })
+            Err(Error::InvalidInput {
+                name: "frequency",
+                ..
+            })
         ));
     }
     assert!(matches!(
@@ -105,6 +124,9 @@ fn input_order_and_unrepresentable_results() {
         Err(Error::NoValue { .. })
     ));
     for x in [i32::MIN, i32::MAX] {
-        assert!(matches!(band_edges::<f64>(1, x), Err(Error::NoValue { .. })));
+        assert!(matches!(
+            band_edges::<f64>(1, x),
+            Err(Error::NoValue { .. })
+        ));
     }
 }
