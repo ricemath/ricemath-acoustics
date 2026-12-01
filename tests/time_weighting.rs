@@ -77,17 +77,14 @@ fn replay<T: Float>(text: &str) -> [(usize, usize); 3] {
 fn replay_f64_and_f32() {
     // (rows, error rows) of the three functions, as `gen_time_weighting.py` lists them.
     let counts = [(73, 13), (56, 16), (68, 8)];
-    let f64_text = include_str!("data/time_weighting.tsv");
-    assert_eq!(replay::<f64>(f64_text), counts);
-    let f32_text = include_str!("data/time_weighting_f32.tsv");
-    assert_eq!(replay::<f32>(f32_text), counts);
+    assert_eq!(replay::<f64>(include_str!("data/time_weighting.tsv")), counts);
+    assert_eq!(replay::<f32>(include_str!("data/time_weighting_f32.tsv")), counts);
 }
 
 fn constant_pressure<T: Float>() {
     for tau in [TIME_CONSTANT_FAST, TIME_CONSTANT_SLOW] {
         let tau = T::from_f64(tau);
-        let fs = T::from_f64(8000.0);
-        let p = T::from_f64(0.5);
+        let (fs, p) = (T::from_f64(8000.0), T::from_f64(0.5));
         let mut out = [T::ZERO; 64];
         exponential_mean_squares(&[p; 64], fs, tau, &mut out).unwrap();
         let g = -Float::exp_m1(-1.0 / (8000.0 * tau.to_f64()));
@@ -112,8 +109,7 @@ fn constant_pressure_follows_the_closed_form() {
 fn doubling_adds_and_peak_is_not_below_max() {
     let p = [0.1_f64, -0.3, 0.2, -0.5, 0.0, 0.4];
     let double: Vec<f64> = p.iter().map(|v| 2.0 * v).collect();
-    let step = 20.0 * Float::log10(2.0_f64);
-    let reference = 2e-5;
+    let (step, reference) = (20.0 * Float::log10(2.0_f64), 2e-5);
     for tau in [TIME_CONSTANT_FAST, TIME_CONSTANT_SLOW] {
         let max = max_time_weighted_level(&p, 48_000.0, tau, reference).unwrap();
         let max2 = max_time_weighted_level(&double, 48_000.0, tau, reference).unwrap();

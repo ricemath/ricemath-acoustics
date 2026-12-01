@@ -14,7 +14,6 @@ import runpy
 import mpmath as mp
 import numpy as np
 
-# Loaded by name, as formulas.py does: only the oracle Python has scipy.
 scipy = importlib.import_module("scipy")
 lfilter = importlib.import_module("scipy.signal").lfilter
 HERE = pathlib.Path(__file__).resolve().parent
