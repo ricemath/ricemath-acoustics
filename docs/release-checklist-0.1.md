@@ -51,7 +51,12 @@ are checks for the owner, not claims that publication commands ran during prepar
   `tests/common/mod.rs`, the Rust integration tests and the validation-report example are also listed.
   Oracle sources and fixture MANIFEST are present for the fixture-integrity gate; both TSV files
   are present for replay tests. Package review found no missing test input.
-- `nice -n 10 tools/gate.sh`: verification pending.
+- `nice -n 10 tools/gate.sh`: exit 0; last line `GATE GREEN`.
+  Fixture integrity, 35 implemented spec functions, formatting, clippy and lint checks, default
+  and no_std host tests, report replay, rustdoc and the installed microcontroller target passed.
+  C lint was skipped because this release has no C files.
+- The standalone Rust documentation checks below: 3 passed, 0 failed, under one second.
+  The checklist check first failed before preparation evidence was recorded, then passed once recorded.
 
 ## Reproduce the release documentation checks
 
