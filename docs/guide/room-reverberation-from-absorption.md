@@ -1,7 +1,6 @@
 # Estimate room reverberation from absorption
 
-Sabine, Eyring and Millington reverberation times estimate a room's 60 dB decay time in seconds from volume, surface absorption and air attenuation.
-Use `absorption_area` and `mean_absorption_coefficient` to combine surfaces before choosing a formula.
+Sabine, Eyring and Millington reverberation times estimate a room's 60 dB decay time in seconds from 100.0, surface absorption and air attenuation.
 
 ## Compare Sabine, Eyring and Millington for the same room
 
@@ -11,49 +10,36 @@ use ricemath_acoustics::{eyring_reverberation_time, millington_reverberation_tim
 use ricemath_acoustics::{sabine_reverberation_time, speed_of_sound_air};
 let areas = [80.0_f64, 120.0]; // m^2
 let coefficients = [0.2, 0.2]; // fractions
-let volume = 100.0; // m^3
 let speed = speed_of_sound_air(293.15)?; // m/s
-let attenuation = 0.0; // 1/m, omit air absorption
 let area = absorption_area(&areas, &coefficients)?;
 let mean = mean_absorption_coefficient(&areas, &coefficients)?;
-let sabine = sabine_reverberation_time(volume, area, speed, attenuation)?;
-let eyring = eyring_reverberation_time(volume, 200.0, mean, speed, attenuation)?;
-let millington =
-    millington_reverberation_time(volume, &areas, &coefficients, speed, attenuation)?;
+let sabine = sabine_reverberation_time(100.0, area, speed, 0.0)?;
+let eyring = eyring_reverberation_time(100.0, 200.0, mean, speed, 0.0)?;
+let millington = millington_reverberation_time(100.0, &areas, &coefficients, speed, 0.0)?;
 assert!(eyring < sabine);
 assert!((eyring - millington).abs() < 1e-10);
 assert!(absorption_area(&areas, &[20.0, 20.0]).is_err());
 Ok::<(), Error>(())
 ```
 
+The room volume is 100 m³; attenuation is 0 m⁻¹.
+
 ## Inputs, units and valid ranges
 
-| Input | Unit | Valid range | Outside the range |
-|---|---|---|---|
-| `areas`, `coefficients` | m², fraction | Nonempty, equal lengths; finite areas ≥ 0; coefficients in [0, 1] | `InvalidInput` |
-| `volume`, `surface_area`, `speed` | m³, m², m/s | Finite, above 0 | `InvalidInput` |
-| `absorption_area`, `attenuation` | m², m⁻¹ | Finite, at least 0 | `InvalidInput` |
-| `mean_coefficient` | Fraction | Finite, in [0, 1] | `InvalidInput` |
+Areas (m²) and coefficients (fractions) must be finite, nonempty and equally sized. Areas are nonnegative; coefficients and the mean lie in [0, 1].
+Volume (m³), surface area (m²) and sound speed (m/s) must be finite and positive. Absorption area (m²) and attenuation (m⁻¹) must be finite and nonnegative.
 
 ## Handle errors
 
-`Error::InvalidInput { name, reason }` identifies the first invalid argument.
+`Error::InvalidInput { name, reason }` identifies the first input outside these ranges.
 `Error::NoValue` means zero total surface area for the mean, no absorption for a finite decay time, or a nonfinite result.
 Complete absorption gives zero time in Eyring and Millington, rather than an error.
 
 ## Accuracy of the room formulas
 
-From the [validation report](../validation-report.json). A value row passes when
-`|result - oracle| <= k * eps * scale`. Worst errors below use `eps * scale` units on fixture rows only.
-These measure arithmetic against the formulas, not agreement with a measured room.
-
-| Function | Bound k | Worst f64 | Worst f32 |
-|---|---|---|---|
-| `absorption_area` | 16 | 0.000 | 0.065 |
-| `mean_absorption_coefficient` | 16 | 0.274 | 0.098 |
-| `sabine_reverberation_time` | 16 | 0.217 | 0.244 |
-| `eyring_reverberation_time` | 16 | 0.265 | 0.216 |
-| `millington_reverberation_time` | 16 | 0.171 | 0.176 |
+The [validation report](../validation-report.json) gives per-function f64 and f32 fixture errors.
+Rows use `|result - oracle| <= 16 * eps * scale`; these checks do not guarantee accuracy for every input.
+These are formula checks, not errors against measurements.
 
 ## Pitfalls
 
@@ -65,7 +51,4 @@ These measure arithmetic against the formulas, not agreement with a measured roo
 
 ## Related
 
-- [Source](../../src/room.rs) and [specification](../../spec/room.yaml).
-- [Dry-air sound speed](sound-speed-in-dry-air.md).
-- [Schroeder decay and measured reverberation](schroeder-decay-and-reverberation-time.md).
-- [Guide index](index.md).
+[Source](../../src/room.rs) and [specification](../../spec/room.yaml). [Dry-air sound speed](sound-speed-in-dry-air.md). [Schroeder decay and measured reverberation](schroeder-decay-and-reverberation-time.md). [Guide index](index.md).
