@@ -31,14 +31,11 @@ Volume (m³), surface area (m²) and sound speed (m/s) must be finite and positi
 
 ## Handle errors
 
-`Error::InvalidInput { name, reason }` identifies the first input outside these ranges.
-`Error::NoValue` means zero total surface area for the mean, no absorption for a finite decay time, or a nonfinite result.
-Complete absorption gives zero time in Eyring and Millington, rather than an error.
+`Error::InvalidInput { name, reason }` identifies the first input outside these ranges. `Error::NoValue` means zero total surface area for the mean, no absorption for a finite decay time, or a nonfinite result. Complete absorption gives zero time in Eyring and Millington, rather than an error.
 
 ## Accuracy of the room formulas
 
 The [validation report](../validation-report.json) gives per-function f64 and f32 fixture errors; [README](../../README.md#accuracy-and-validation) explains their bounds and limits.
-These are formula checks, not errors against measurements.
 
 ## Pitfalls
 
@@ -46,7 +43,6 @@ These are formula checks, not errors against measurements.
 - Sabine uses `sum(area * coefficient)`; Eyring uses `-surface_area * ln(1 - mean)`; Millington sums the individual logarithmic areas.
 - Eyring and Millington approach Sabine for small coefficients. They need not agree for unequal coefficients.
 - Air attenuation is a power attenuation coefficient in m⁻¹, not dB/m. The denominator contains `4 * attenuation * volume`.
-- Keep units consistent. A measured impulse response needs a decay fit instead.
 
 ## Related
 

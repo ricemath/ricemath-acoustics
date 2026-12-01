@@ -26,8 +26,7 @@ Sample rate (Hz) and duration (s) must be finite and positive. Leq and levels (d
 
 ## Handle errors
 
-`Error::InvalidInput { name, reason }` identifies the first input outside these ranges.
-`Error::NoValue` means all pressure samples are zero or a result is not finite.
+`Error::InvalidInput { name, reason }` identifies the first input outside these ranges. `Error::NoValue` means all pressure samples are zero or a result is not finite.
 
 ## Accuracy of the level functions
 
@@ -35,7 +34,6 @@ The [validation report](../validation-report.json) gives per-function f64 and f3
 
 ## Pitfalls
 
-- Pass linear pressure samples to Leq and SEL, not decibels. The reference sets the reported level.
 - SEL uses a one-second reference duration. `SEL = Leq + 10 log10(duration / 1 s)`.
 - `exceedance_level` sorts the caller's slice largest first. Copy it first if order matters.
 - Ln uses rank `max(1, ceil(percent * count / 100))`, not interpolated percentiles. L0 is the maximum; L100 is the minimum.

@@ -30,17 +30,14 @@ The limit angle (rad) must be finite and in (0, π/2]; Poisson ratio must be fin
 
 ## Handle errors
 
-`Error::InvalidInput { name, reason }` identifies the first input outside these ranges.
-`Error::NoValue` means a required intermediate or the result is not finite in the selected float type.
+`Error::InvalidInput { name, reason }` identifies the first input outside these ranges. `Error::NoValue` means a required intermediate or the result is not finite in the selected float type.
 
 ## Accuracy of the partition functions
 
 The [validation report](../validation-report.json) gives per-function f64 and f32 fixture errors; [README](../../README.md#accuracy-and-validation) explains their bounds and limits.
-These are formula checks, not errors against measurements.
 
 ## Pitfalls
 
-- Surface mass is mass per area, not the total wall mass. Fluid impedance is not density alone.
 - The diffuse law averages transmission over angles up to the limit angle; pass radians, not degrees.
 - The mass-law formulas omit plate coincidence. `critical_frequency` estimates its frequency; it does not correct the loss curve.
 - This is a single-partition model. STC, Rw contours, double walls and orthotropic plates are outside the release scope in PLAN.md.

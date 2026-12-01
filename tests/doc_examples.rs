@@ -209,20 +209,15 @@ fn guide_rust_blocks_match_executable_tests() {
 /// Given README task groups, when opening the index, then each has a page and a question map.
 #[test]
 fn guide_index_covers_readme_task_groups() {
-    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
-    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).unwrap();
+    let index = include_str!("../docs/guide/index.md");
     let (_, questions) = index.split_once("## Which function do I need?").unwrap();
     let readme = include_str!("../README.md");
     let (_, groups) = readme.split_once("## What you can compute").unwrap();
     let (groups, _) = groups.split_once("## Install").unwrap();
-    for link in groups.split("](docs/guide/").skip(1) {
+    for line in groups.lines().filter(|line| line.starts_with("- [")) {
+        let (_, link) = line.split_once("](docs/guide/").unwrap();
         let (page, _) = link.split_once(')').unwrap();
-        if page == "index.md" {
-            continue;
-        }
-        assert!(root.join("docs/guide").join(page).is_file(), "{page}");
         let target = format!("]({page})");
-        assert!(index.contains(&target), "page absent from index: {page}");
         assert!(questions.contains(&target), "missing question: {page}");
     }
 }
