@@ -1,0 +1,8 @@
+# ACOUSTICS-CLARITY-DEFINITION-CENTRE-TIME
+
+Implement `clarity`, `definition` and `centre_time` in `src/clarity.rs` as the module doc states: scale by the largest `|h|`, early when `i + 1/2 < early_time * sample_rate`, Kahan sums, `C = 10 log10(Ee / El)`, `D = Ee / (Ee + El)`, `Ts = s1 / (s0 * sample_rate)`. Prove it in `tests/clarity.rs` (fixture replay plus route P). Set `status: implemented` in `spec/clarity.yaml` only. No other project files.
+
+- Read AGENTS.md, PLAN.md, the clarity stub, spec, error helpers, the replay helper and `tools/oracle/mirror.py` `energies`. The mirror uses `10 * log10(Ee / El)`, the same form as the module doc, so that is the form the fixture bounds were measured for.
+- Wrote `tests/clarity.rs`, `src/clarity.rs` and set `spec/clarity.yaml` to `implemented`. Next: `cargo fmt` and `cargo test --offline --test clarity`.
+- `cargo test --offline --test clarity`: 7 passed in 0.10 s, including f64 and f32 replay counts. Next: clippy, then no-default-features and the gate.
+- Clippy `similar_names` rejected `sum_g` / `sum_xg`. Renamed those accumulators to `energy` and `moment`. Clippy `--all-targets -D warnings` is clean. Next: `tools/gate.sh`.
