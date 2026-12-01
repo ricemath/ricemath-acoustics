@@ -24,16 +24,9 @@ fn properties<T: Float>() {
     let r = room_constant(area, T::HALF).unwrap();
     let rc = critical_distance(q, r).unwrap();
     let level = |distance| direct_reverberant_level(lw, q, distance, r).unwrap();
-    check(
-        level(rc),
-        lw + T::TEN * (T::from_f64(8.0) / r).log10(),
-        16.0,
-    );
-    check(
-        level(rc * T::from_f64(1e8)),
-        lw + T::TEN * (T::from_f64(4.0) / r).log10(),
-        128.0,
-    );
+    let diffuse = |factor| lw + T::TEN * (T::from_f64(factor) / r).log10();
+    check(level(rc), diffuse(8.0), 16.0);
+    check(level(rc * T::from_f64(1e8)), diffuse(4.0), 128.0);
     let frequency = |time| schroeder_frequency(time, area, T::from_f64(343.0)).unwrap();
     check(
         frequency(T::from_f64(4.0)),
@@ -46,53 +39,37 @@ fn replay<T: Float>(text: &str) {
     let mut counts = [0; 4];
     let mut errors = [0; 4];
     let mut x_counts = [0; 4];
-    let names = [
-        "room_constant",
-        "critical_distance",
-        "direct_reverberant_level",
-        "schroeder_frequency",
-    ];
-    for line in text
-        .lines()
-        .filter(|l| !l.starts_with('#'))
-        .skip(1)
-        .flat_map(|l| {
-            let mut cells = l.split('\t');
-            let name = cells.next().unwrap();
-            cells.map(move |case| format!("{name}|{case}"))
-        })
-    {
-        let r: Vec<_> = line.split('|').collect();
-        assert_eq!(r.len(), 9);
-        let index = names.iter().position(|n| *n == r[0]).unwrap();
-        counts[index] += 1;
-        let a = common::args::<T>(r[2]);
-        let result = evaluate(r[0], &a);
-        if r[3] == "-" {
-            let y = result.unwrap().to_f64();
-            let o = common::num(r[4]);
-            let bound = common::num(r[7]) * common::eps::<T>() * common::num(r[6]);
-            assert!(common::within((y - o).abs(), bound), "route O: {line}: {y}");
-            if let Some(x) = common::opt(r[8]) {
-                x_counts[index] += 1;
-                assert!(
-                    common::within((y - x).abs(), bound + (x - o).abs()),
-                    "route X: {line}: {y}"
-                );
-            }
-        } else {
-            errors[index] += 1;
-            if let Some(want) = r[3].strip_prefix("InvalidInput:") {
-                assert!(
-                    matches!(result, Err(Error::InvalidInput { name, .. }) if name == want),
-                    "{line}: {result:?}"
-                );
+    let lines = text.lines().filter(|l| !l.starts_with('#')).skip(1);
+    for (index, line) in lines.enumerate() {
+        let mut cells = line.split('\t');
+        let function = cells.next().unwrap();
+        for case in cells {
+            let r: Vec<_> = case.split('|').collect();
+            assert_eq!(r.len(), 8);
+            counts[index] += 1;
+            let a = common::args::<T>(r[1]);
+            let result = evaluate(function, &a);
+            if r[2] == "-" {
+                let y = result.unwrap().to_f64();
+                let o = common::num(r[3]);
+                let bound = common::num(r[6]) * common::eps::<T>() * common::num(r[5]);
+                assert!(common::within((y - o).abs(), bound), "route O: {line}: {y}");
+                if let Some(x) = common::opt(r[7]) {
+                    x_counts[index] += 1;
+                    assert!(
+                        common::within((y - x).abs(), bound + (x - o).abs()),
+                        "route X: {line}: {y}"
+                    );
+                }
             } else {
-                assert_eq!(r[3], "NoValue");
-                assert!(
-                    matches!(result, Err(Error::NoValue { .. })),
-                    "{line}: {result:?}"
-                );
+                errors[index] += 1;
+                let valid = match r[2].strip_prefix("InvalidInput:") {
+                    Some(want) => {
+                        matches!(result, Err(Error::InvalidInput { name, .. }) if name == want)
+                    }
+                    None => r[2] == "NoValue" && matches!(result, Err(Error::NoValue { .. })),
+                };
+                assert!(valid, "{function}: {case}: {result:?}");
             }
         }
     }

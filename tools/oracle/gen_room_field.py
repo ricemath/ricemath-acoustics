@@ -123,22 +123,10 @@ def row(name: str, values: list[float], t: FloatType, mp: types.ModuleType) -> l
 def main() -> None:
     """Write both type-specific tables; generation does not load crate code."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date")
-    parser.add_argument("--repack", action="store_true", help="Repack generated cases unchanged")
+    parser.add_argument("--date", required=True)
     args = parser.parse_args()
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(exist_ok=True)
-    if args.repack:
-        for path in target.glob("room_field*.tsv"):
-            lines = path.read_text(encoding="utf-8").splitlines()
-            header = [line for line in lines if line.startswith("#")]
-            records = [line.split("\t") for line in lines if not line.startswith("#")][1:]
-            packed = ["\t".join([name, *("|".join(r[1:]) for r in records if r[0] == name)])
-                      for name in NAMES]
-            path.write_text("\n".join([*header, PACKED_HEADER, *packed]) + "\n", encoding="utf-8")
-        return
-    if not args.date:
-        parser.error("--date is required when generating values")
     mp = importlib.import_module("mpmath")
     for t, suffix in ((np.float64, ""), (np.float32, "_f32")):
         lines = [
