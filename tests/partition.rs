@@ -7,9 +7,7 @@ use ricemath_acoustics::partition::{critical_frequency, mass_law_diffuse, mass_l
 use ricemath_acoustics::{Error, Float};
 
 fn replay_all<T: Float>() {
-    let r = common::replay::<T, _>("mass_law_normal", |_, a| {
-        mass_law_normal(a[0], a[1], a[2])
-    });
+    let r = common::replay::<T, _>("mass_law_normal", |_, a| mass_law_normal(a[0], a[1], a[2]));
     assert_eq!((r.rows, r.error_rows), (29, 12));
     let r = common::replay::<T, _>("mass_law_diffuse", |_, a| {
         mass_law_diffuse(a[0], a[1], a[2], a[3])
@@ -76,11 +74,17 @@ fn critical_frequency_halves_with_double_thickness() {
 fn angle_and_poisson_ratio_domains() {
     assert!(matches!(
         mass_law_diffuse(10.0_f64, 500.0, 400.0, 2.0),
-        Err(Error::InvalidInput { name: "limit_angle", .. })
+        Err(Error::InvalidInput {
+            name: "limit_angle",
+            ..
+        })
     ));
     assert!(matches!(
         critical_frequency(343.0_f64, 0.01, 2e11, 7800.0, 1.0),
-        Err(Error::InvalidInput { name: "poisson_ratio", .. })
+        Err(Error::InvalidInput {
+            name: "poisson_ratio",
+            ..
+        })
     ));
     assert!(critical_frequency(343.0_f32, 0.01, 2e11, 7800.0, 0.0).is_ok());
 }
@@ -89,15 +93,24 @@ fn angle_and_poisson_ratio_domains() {
 fn validates_arguments_before_computing() {
     assert!(matches!(
         mass_law_normal(f64::MAX, 2.0, 0.0),
-        Err(Error::InvalidInput { name: "impedance", .. })
+        Err(Error::InvalidInput {
+            name: "impedance",
+            ..
+        })
     ));
     assert!(matches!(
         mass_law_diffuse(f64::MAX, 2.0, 400.0, 2.0),
-        Err(Error::InvalidInput { name: "limit_angle", .. })
+        Err(Error::InvalidInput {
+            name: "limit_angle",
+            ..
+        })
     ));
     assert!(matches!(
         critical_frequency(f64::MAX, 0.01, 2e11, 7800.0, 1.0),
-        Err(Error::InvalidInput { name: "poisson_ratio", .. })
+        Err(Error::InvalidInput {
+            name: "poisson_ratio",
+            ..
+        })
     ));
 }
 
