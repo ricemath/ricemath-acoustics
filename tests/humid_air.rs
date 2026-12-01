@@ -60,7 +60,7 @@ fn replay<T: Float>(name: &str) {
             }
         }
     }
-    assert!(counts[0] >= 150, "unexpected row count: {counts:?}");
+    assert_eq!(counts[0], 182, "unexpected row count: {counts:?}");
     assert!(counts[1] >= 8, "expected error cases: {counts:?}");
     assert!(counts[2] > 0, "expected route X rows");
 }
