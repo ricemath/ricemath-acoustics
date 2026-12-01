@@ -48,7 +48,7 @@ Ok::<(), Error>(())
 ## Function index
 
 Every function below is exported at the crate root and returns `Result<_, Error>`.
-Units below use SI; functions other than the dry-air model also accept consistent unit systems.
+Units below use SI. Wavelength, room and partition formulas also accept consistent unit systems.
 Ratios, coefficients, band fractions and indices are dimensionless. Pressure levels use a caller-chosen reference in the same units as the pressures.
 
 | Function | Returns (units) | Main inputs (units) | Note / specification |

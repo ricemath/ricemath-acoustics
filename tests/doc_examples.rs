@@ -92,13 +92,13 @@ fn package_and_repository_metadata_limits() {
     let metadata = include_str!("../docs/metadata.toml");
     for (doc, limit) in [(cargo, 200), (metadata, 350)] {
         let description = value(doc, "description").trim_matches('"');
-        assert!(!description.is_empty());
+        assert_ne!(description, "");
         assert!(description.chars().count() <= limit);
     }
     let keywords = strings(value(cargo, "keywords"));
     assert!(!keywords.is_empty() && keywords.len() <= 5);
     let categories = strings(value(cargo, "categories"));
-    assert!(!categories.is_empty());
+    assert_ne!(categories, [] as [&str; 0]);
     assert!(
         categories
             .iter()
