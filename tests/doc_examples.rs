@@ -185,7 +185,7 @@ fn guide_rust_blocks_match_executable_tests() {
     fn trimmed(text: &str) -> String {
         text.lines().map(str::trim).collect::<Vec<_>>().join("\n")
     }
-    let tests = trimmed(include_str!("doc_examples.rs"));
+    let tests = include_str!("doc_examples.rs");
     let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
     for entry in std::fs::read_dir(directory).unwrap() {
         let path = entry.unwrap().path();
@@ -202,7 +202,7 @@ fn guide_rust_blocks_match_executable_tests() {
             let (_, test) = tests.split_once(&signature).unwrap();
             let (test, _) = test.split_once("\n}").unwrap();
             assert!(
-                test.contains(&trimmed(body)),
+                trimmed(test).contains(&trimmed(body)),
                 "no matching test: {signature}"
             );
         }

@@ -12,7 +12,12 @@ let speed = speed_of_sound_air(293.15)?; // m/s
 let impedance = characteristic_impedance_air(293.15, 101_325.0)?; // rayl
 let surface_mass = 10.0_f64; // kg/m^2
 let normal = mass_law_normal(surface_mass, 1000.0, impedance)?; // dB
-let diffuse = mass_law_diffuse(surface_mass, 1000.0, impedance, core::f64::consts::FRAC_PI_2)?;
+let diffuse = mass_law_diffuse(
+    surface_mass,
+    1000.0,
+    impedance,
+    core::f64::consts::FRAC_PI_2,
+)?;
 let coincidence = critical_frequency(speed, 0.01, 2.0e11, 7800.0, 0.3)?;
 // thickness in m, Young's modulus in Pa, density in kg/m^3, Poisson ratio
 assert!(diffuse < normal);
