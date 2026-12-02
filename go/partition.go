@@ -1,0 +1,59 @@
+package acoustics
+
+import (
+	"cmp"
+	"math"
+)
+
+func massLawParameter[T Float](surfaceMass, frequency, impedance T, extra ...error) (T, error) {
+	if err := cmp.Or(checkPositive("surface_mass", surfaceMass), checkPositive("frequency", frequency), checkPositive("impedance", impedance), cmp.Or(extra...)); err != nil {
+		return 0, err
+	}
+	return out(T(T(T(math.Pi)*frequency)*surfaceMass) / impedance)
+}
+
+// MassLawNormal returns 10 log10(1+(pi*frequency*surfaceMass/impedance)²) in dB, using kg/m², Hz and rayl.
+// InvalidInputError rejects nonpositive/nonfinite surface_mass, frequency or impedance in order; NoValueError rejects a nonfinite parameter or result.
+func MassLawNormal[T Float](surfaceMass T, frequency T, impedance T) (T, error) {
+	a, err := massLawParameter(surfaceMass, frequency, impedance)
+	if err != nil {
+		return 0, err
+	}
+	k := T(10) / ln10[T]()
+	if a <= 1 {
+		return out(k * ln1p(a*a))
+	}
+	y := 1 / a
+	return out(T(20*log10(a)) + T(k*ln1p(y*y)))
+}
+
+// MassLawDiffuse returns -10 log10(log1p(q/(1+y²))/q) in dB, with a=pi*f*m/Z, q=(a*sin(angle))² and y=a*cos(angle).
+// Units are kg/m², Hz, rayl and radians. InvalidInputError rejects nonpositive/nonfinite inputs or limit_angle above pi/2; NoValueError rejects nonfinite a, q or result. Subnormal q returns zero.
+func MassLawDiffuse[T Float](surfaceMass T, frequency T, impedance T, limitAngle T) (T, error) {
+	a, err := massLawParameter(surfaceMass, frequency, impedance, checkPositive("limit_angle", limitAngle), check(limitAngle <= T(math.Pi)*0.5, "limit_angle", "must be at most pi / 2"))
+	if err != nil {
+		return 0, err
+	}
+	x, y := a*sin(limitAngle), a*cos(limitAngle)
+	q, err := out(x * x)
+	if err != nil {
+		return 0, err
+	}
+	minimum := fromF64[T](pick(is32[T](), 0x1p-126, 0x1p-1022))
+	if q < minimum {
+		return 0, nil
+	}
+	u := q / (1 + T(y*y))
+	tau := ln1p(u) / q
+	return out(-10 * log10(tau))
+}
+
+// CriticalFrequency returns speed²/(2*pi*thickness)*sqrt(12*density*(1-poissonRatio²)/youngModulus) in Hz for SI inputs.
+// InvalidInputError rejects nonpositive/nonfinite speed, thickness, young_modulus or density, then poisson_ratio outside [0,1); NoValueError rejects nonfinite results.
+func CriticalFrequency[T Float](speed T, thickness T, youngModulus T, density T, poissonRatio T) (T, error) {
+	if err := cmp.Or(checkPositive("speed", speed), checkPositive("thickness", thickness), checkPositive("young_modulus", youngModulus), checkPositive("density", density), checkNonNegative("poisson_ratio", poissonRatio), check(poissonRatio < 1, "poisson_ratio", "must be less than 1")); err != nil {
+		return 0, err
+	}
+	w := T(T(12*density)*T((1-poissonRatio)*(1+poissonRatio))) / youngModulus
+	return out(T(T(speed*speed)/T(T(2)*T(math.Pi)*thickness)) * sqrt(w))
+}
