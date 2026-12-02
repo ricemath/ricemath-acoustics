@@ -96,7 +96,7 @@ type reporter interface{ Errorf(string, ...any) }
 
 // replay checks O: |y-o| <= k eps scale and X: |y-x| <= k eps scale + |x-o|.
 // Zero scale requires exact equality. Error rows match the kind and input name.
-// All failures are collected. A missing function is a failure, never a vacuous pass.
+// Failures are collected, including a missing function.
 func replay[T Float](t reporter, table *fixture.Table, name string, f evaluation[T]) report {
 	r := report{}
 	failures := &captureReplay{}

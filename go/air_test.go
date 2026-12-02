@@ -44,6 +44,10 @@ func TestAirDensityIdealGasScaling(t *testing.T) {
 		}
 	}
 	require(t, near(kC, 1.4*gasConstant/massAir, 4) && near(kRho, massAir/gasConstant, 4) && near(kZ, 1.4*massAir/gasConstant, 4), "model constants")
+	for _, bad := range []float64{0, -1, math.NaN(), math.Inf(1)} {
+		require(t, matchesError(fault(AirDensity(bad, bad)), "InvalidInput:temperature") && matchesError(fault(SpeedOfSoundHumidAir(bad, -1)), "InvalidInput:temperature") && matchesError(fault(HumidAirDensity(300, bad, -1)), "InvalidInput:pressure") && matchesError(fault(Wavelength(bad, bad)), "InvalidInput:speed"), "error priority %g", bad)
+	}
+	require(t, matchesError(fault(Wavelength(math.MaxFloat64, 1e-300)), "NoValue"), "overflow")
 }
 
 type captureReplay struct{ messages []string }
@@ -67,10 +71,3 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 }
 
 func fault[T Float](_ T, err error) error { return err }
-
-func TestSpeedOfSoundAirErrors(t *testing.T) {
-	for _, bad := range []float64{0, -1, math.NaN(), math.Inf(1)} {
-		require(t, matchesError(fault(AirDensity(bad, bad)), "InvalidInput:temperature") && matchesError(fault(SpeedOfSoundHumidAir(bad, -1)), "InvalidInput:temperature") && matchesError(fault(HumidAirDensity(300, bad, -1)), "InvalidInput:pressure") && matchesError(fault(Wavelength(bad, bad)), "InvalidInput:speed"), "error priority %g", bad)
-	}
-	require(t, matchesError(fault(Wavelength(math.MaxFloat64, 1e-300)), "NoValue"), "overflow")
-}
