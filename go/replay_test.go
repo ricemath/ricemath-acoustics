@@ -120,7 +120,7 @@ func decayRange(v string) DecayRange {
 	}
 }
 
-func close[T Float](a, b T, k float64) bool {
+func near[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
 
@@ -163,16 +163,7 @@ func replay[T Float](t reporter, table *fixture.Table, name string, f func(strin
 			continue
 		}
 		r.Rows++
-		a := args[T](field("args"))
-		if len(a) == 0 && field("error") != "-" {
-			a = []T{200, 50000, fromF64[T](-0.01)}
-			switch name {
-			case "molar_mass_humid_air", "heat_capacity_ratio_humid_air":
-				a = a[2:]
-			case "speed_of_sound_humid_air":
-				a = []T{200, fromF64[T](-0.01)}
-			}
-		}
+		a := replayArgs[T](name,field("args"))
 		y, err := f(field("variant"), a)
 		at := fmt.Sprintf("%s variant=%s args=%s", name, field("variant"), field("args"))
 		if field("error") != "-" {
@@ -217,4 +208,15 @@ func matchesError(err error, want string) bool {
 		return errors.As(err, &invalid) && invalid.Name == strings.TrimPrefix(want, "InvalidInput:")
 	}
 	return want == "NoValue" && errors.Is(err, ErrNoValue)
+}
+
+// Humid error rows omit arguments; use the same invalid fraction as the Rust replay.
+func replayArgs[T Float](name,s string) []T {
+ a:=args[T](s)
+ if s=="-" {switch name {
+ case "molar_mass_humid_air","heat_capacity_ratio_humid_air": return []T{fromF64[T](-0.01)}
+ case "speed_of_sound_humid_air": return []T{200,fromF64[T](-0.01)}
+ case "humid_air_density": return []T{200,50000,fromF64[T](-0.01)}
+ }}
+ return a
 }

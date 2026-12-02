@@ -21,7 +21,7 @@ func TestBandDecayRange(t *testing.T) {
 		}
 	}
 	b := Band[float32]{1, 2, 3}
-	if !(b.Lower < b.Centre && b.Centre < b.Upper) || !close(bandField("centre", b), float32(2), 0) {
+	if !(b.Lower < b.Centre && b.Centre < b.Upper) || !near(bandField("centre", b), float32(2), 0) {
 		t.Error("band")
 	}
 }
