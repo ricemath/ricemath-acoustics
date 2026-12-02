@@ -1,0 +1,30 @@
+# Caller-supplied criterion values; no regulatory tables.
+name: noise_dose
+module: levels
+status: implemented
+row: NOISE-DOSE-DAILY-EXPOSURE
+functions: [daily_exposure_level, noise_dose, allowed_duration, dose_to_twa]
+signatures: |
+  pub fn daily_exposure_level<T: Float>(levels: &[T], durations: &[T], reference_duration: T) -> Result<T, Error>
+  pub fn noise_dose<T: Float>(levels: &[T], durations: &[T], criterion_level: T, criterion_duration: T, exchange_rate: T, threshold: T) -> Result<T, Error>
+  pub fn allowed_duration<T: Float>(level: T, criterion_level: T, criterion_duration: T, exchange_rate: T) -> Result<T, Error>
+  pub fn dose_to_twa<T: Float>(dose: T, criterion_level: T, exchange_rate: T) -> Result<T, Error>
+summary: "daily exposure level, percent noise dose, allowed duration and dose-derived TWA"
+fixture: ../data/noise_dose.tsv noise_dose
+formula: "LEX = 10 log10(sum t_i 10^(L_i/10) / T0); Ti = Tc 2^(-(Li-Lc)/q); D = 100 sum ti/Ti for Li >= threshold; TWA = Lc + q log2(D/100)"
+range_note: "finite levels/criteria/threshold; nonempty equal slices (otherwise InvalidInput durations); nonnegative finite durations and dose; positive finite T0, Tc and q. NoValue for all-zero durations, empty threshold selection, zero dose, nonfinite output or an allowed duration underflowing to zero. Inputs checked in argument order. Logarithmic durations and the largest contributing exponent scale the sums, excluding zero durations."
+citations:
+  - source: "Definitions of energy exposure and exchange-rate dose; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits; generated f64/f32 data, k eps scale bounds and named errors; tests/noise_dose.rs replay_f64_and_f32"
+    test: tests/noise_dose.rs
+  - route: X
+    what: "numpy float64 textbook forms, dropped when nonfinite or outside 1e-6 scale; tests/noise_dose.rs replay_f64_and_f32"
+    test: tests/noise_dose.rs
+  - route: P
+    what: "8 hours at Lc with Tc=8 hours gives D=100 and TWA=Lc; q=10 log10(2) gives daily energy exposure; allowed duration halves per q dB; tests/noise_dose.rs occupational_properties_both_types"
+    test: tests/noise_dose.rs
+types: [f32, f64]
