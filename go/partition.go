@@ -2,23 +2,23 @@ package acoustics
 
 import "math"
 
-func partitionParameter[T Float](surfaceMass, frequency, impedance T) (T, error) {
+func checkPartitionInputs[T Float](surfaceMass, frequency, impedance T) error {
 	if err := checkPositive("surface_mass", surfaceMass); err != nil {
-		return 0, err
+		return err
 	}
 	if err := checkPositive("frequency", frequency); err != nil {
-		return 0, err
+		return err
 	}
 	if err := checkPositive("impedance", impedance); err != nil {
-		return 0, err
+		return err
 	}
-	return 0, nil
+	return nil
 }
 
 // MassLawNormal returns 10 log10(1+(pi*frequency*surfaceMass/impedance)²) in dB, using kg/m², Hz and rayl.
 // InvalidInputError rejects nonpositive/nonfinite surface_mass, frequency or impedance in order; NoValueError rejects a nonfinite parameter or result.
 func MassLawNormal[T Float](surfaceMass T, frequency T, impedance T) (T, error) {
-	if _, err := partitionParameter(surfaceMass, frequency, impedance); err != nil {
+	if err := checkPartitionInputs(surfaceMass, frequency, impedance); err != nil {
 		return 0, err
 	}
 	a, err := out(T(T(T(math.Pi)*frequency)*surfaceMass) / impedance)
@@ -36,7 +36,7 @@ func MassLawNormal[T Float](surfaceMass T, frequency T, impedance T) (T, error) 
 // MassLawDiffuse returns -10 log10(log1p(q/(1+y²))/q) in dB, with a=pi*f*m/Z, q=(a*sin(angle))² and y=a*cos(angle).
 // Units are kg/m², Hz, rayl and radians. InvalidInputError rejects nonpositive/nonfinite inputs or limit_angle above pi/2; NoValueError rejects nonfinite a, q or result. Subnormal q returns zero.
 func MassLawDiffuse[T Float](surfaceMass T, frequency T, impedance T, limitAngle T) (T, error) {
-	if _, err := partitionParameter(surfaceMass, frequency, impedance); err != nil {
+	if err := checkPartitionInputs(surfaceMass, frequency, impedance); err != nil {
 		return 0, err
 	}
 	if err := checkPositive("limit_angle", limitAngle); err != nil {
