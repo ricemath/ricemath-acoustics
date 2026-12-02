@@ -92,7 +92,6 @@ type report struct {
 }
 type reporter interface {
 	Errorf(string, ...any)
-	Logf(string, ...any)
 }
 
 // replay checks O: |y-o| <= k eps scale and X: |y-x| <= k eps scale + |x-o|.
@@ -114,13 +113,9 @@ func replay[T Float](t reporter, table *fixture.Table, name string, f evaluation
 		}
 		y, err := f(field("variant"), a)
 		at := fmt.Sprintf("%s variant=%s args=%s", name, field("variant"), field("args"))
-		if field("error") != "-" {
-			r.ErrorRows++
-			require(failures, matchesError(err, field("error")), "%s: expected %s, got %v", at, field("error"), err)
-			continue
-		}
-		if err != nil {
-			failures.Errorf("%s: unexpected %v", at, err)
+		if want := field("error"); want != "-" || err != nil {
+			r.ErrorRows += pick(want != "-", 1, 0)
+			require(failures, matchesError(err, want), "%s: expected %s, got %v", at, want, err)
 			continue
 		}
 		o := num(field("o"))
@@ -138,14 +133,11 @@ func replay[T Float](t reporter, table *fixture.Table, name string, f evaluation
 	if len(failures.messages) > 0 {
 		t.Errorf("failed rows: %s", strings.Join(failures.messages, "\n"))
 	}
-	t.Logf("%s: %+v", name, r)
 	return r
 }
 
 func matchesError(err error, want string) bool {
 	var invalid *InvalidInputError
-	if strings.HasPrefix(want, "InvalidInput:") {
-		return errors.As(err, &invalid) && invalid.Name == strings.TrimPrefix(want, "InvalidInput:")
-	}
-	return want == "NoValue" && errors.Is(err, ErrNoValue)
+	kind, name, _ := strings.Cut(want, ":")
+	return kind == "InvalidInput" && errors.As(err, &invalid) && invalid.Name == name || kind == "NoValue" && errors.Is(err, ErrNoValue)
 }

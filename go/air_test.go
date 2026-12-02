@@ -15,6 +15,7 @@ func replayAir[T Float](t *testing.T) {
 	dry, humid := readTable[T]("values"), readTable[T]("humid_air")
 	check := func(table *fixture.Table, name string, f evaluation[T], rows, errors int) {
 		r := replay(t, table, name, f)
+		t.Logf("%s: %+v", name, r)
 		require(t, r.Rows == rows && r.ErrorRows == errors && r.XRows == rows-errors, "%s: %+v", name, r)
 	}
 	check(dry, "speed_of_sound_air", unary(SpeedOfSoundAir[T]), 12, 4)
@@ -51,7 +52,7 @@ type captureReplay struct{ messages []string }
 func (c *captureReplay) Errorf(f string, a ...any) {
 	c.messages = append(c.messages, fmt.Sprintf(f, a...))
 }
-func (*captureReplay) Logf(string, ...any) {}
+
 func TestReplayRejectsWrongResults(t *testing.T) {
 	table := readTable[float64]("values")
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {

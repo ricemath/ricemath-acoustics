@@ -60,15 +60,12 @@ func checkPositive[T Float](name string, v T) error {
 }
 
 func checkSlice[T Float](name string, values []T) error {
-	if len(values) == 0 {
-		return &InvalidInputError{Name: name, Reason: "must not be empty"}
-	}
+	ok := len(values) > 0
+	reason := pick(ok, "each value must be finite", "must not be empty")
 	for _, v := range values {
-		if !isFinite(v) {
-			return &InvalidInputError{Name: name, Reason: "each value must be finite"}
-		}
+		ok = ok && isFinite(v)
 	}
-	return nil
+	return check(ok, name, reason)
 }
 
 func value[T Float](v T) (T, error) {
