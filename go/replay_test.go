@@ -133,3 +133,80 @@ func matchesError(err error, want string) bool {
 	kind, name, _ := strings.Cut(want, ":")
 	return kind == "InvalidInput" && errors.As(err, &invalid) && invalid.Name == name || kind == "NoValue" && errors.Is(err, ErrNoValue)
 }
+
+// Scalar adapters preserve the fixture argument order.
+func quaternary[T Float](f func(T, T, T, T) (T, error)) func(string, []T) (T, error) {
+	return func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2], a[3]) }
+}
+
+func quinary[T Float](f func(T, T, T, T, T) (T, error)) func(string, []T) (T, error) {
+	return func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2], a[3], a[4]) }
+}
+
+// Slice adapters keep the leading slice spread out and take scalars from its tail.
+func sliceOnly[T Float](f func([]T) (T, error)) func(string, []T) (T, error) {
+	return func(_ string, a []T) (T, error) { return f(a) }
+}
+
+func sliceUnary[T Float](f func([]T, T) (T, error)) func(string, []T) (T, error) {
+	return func(_ string, a []T) (T, error) { n := len(a) - 1; return f(a[:n], a[n]) }
+}
+
+func sliceBinary[T Float](f func([]T, T, T) (T, error)) func(string, []T) (T, error) {
+	return func(_ string, a []T) (T, error) { n := len(a) - 2; return f(a[:n], a[n], a[n+1]) }
+}
+
+func pairedSlices[T Float](f func([]T, []T) (T, error)) func(string, []T) (T, error) {
+	return func(_ string, a []T) (T, error) { x, y := halves(a); return f(x, y) }
+}
+
+// Band adapters validate integer arguments before selecting the requested field.
+func indexed[T Float](f func(uint32, int32) (T, error)) func(string, []T) (T, error) {
+	return func(_ string, a []T) (T, error) { return f(uintArg(a[0]), intArg(a[1])) }
+}
+
+func bandEdges[T Float](f func(uint32, int32) (Band[T], error)) func(string, []T) (T, error) {
+	return func(v string, a []T) (T, error) {
+		b, err := f(uintArg(a[0]), intArg(a[1]))
+		if err != nil {
+			return 0, err
+		}
+		return bandField(v, b), nil
+	}
+}
+
+func bandIndex[T Float](f func(uint32, T) (int32, error)) func(string, []T) (T, error) {
+	return func(_ string, a []T) (T, error) { i, err := f(uintArg(a[0]), a[1]); return fromI32[T](i), err }
+}
+
+func weighted[T Float](f func(Weighting, T) (T, error)) func(string, []T) (T, error) {
+	return func(v string, a []T) (T, error) { return f(weighting(v), a[0]) }
+}
+
+// Signal adapters construct h in f64 before rounding each sample to T.
+func signalUnary[T Float](f func([]T, T) (T, error)) func(string, []T) (T, error) {
+	return func(_ string, a []T) (T, error) { return f(signal(a[:4]), a[4]) }
+}
+
+func signalBinary[T Float](f func([]T, T, T) (T, error)) func(string, []T) (T, error) {
+	return func(_ string, a []T) (T, error) { return f(signal(a[:4]), a[4], a[5]) }
+}
+
+func signalTernary[T Float](f func([]T, T, T, T) (T, error)) func(string, []T) (T, error) {
+	return func(_ string, a []T) (T, error) { return f(signal(a[:4]), a[4], a[5], a[6]) }
+}
+
+func signalRange[T Float](f func([]T, T, DecayRange) (T, error)) func(string, []T) (T, error) {
+	return func(v string, a []T) (T, error) { return f(signal(a[:4]), a[4], decayRange(v)) }
+}
+
+func signalOut[T Float](f func([]T, []T) error) func(string, []T) (T, error) {
+	return func(_ string, a []T) (T, error) {
+		h := signal(a[:4])
+		out := make([]T, len(h))
+		if err := f(h, out); err != nil {
+			return 0, err
+		}
+		return out[uintArg(a[4])], nil
+	}
+}
