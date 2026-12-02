@@ -362,3 +362,83 @@ pub fn sos_filter<T: Float>(
     }
     Ok(())
 }
+
+/// Add the selected frequency weighting to each fractional-octave band level.
+///
+/// `out` receives `band_levels[i] + frequency_weighting(weighting, exact_centre_frequency(...))`.
+///
+/// # Errors
+/// Checks `fraction`, `band_levels`, then the length of `out`; unrepresentable centres or
+/// results return `Error::NoValue`.
+///
+/// # Examples
+/// ```
+/// use ricemath_acoustics::{weighting::weighted_band_levels, Weighting};
+/// let mut out = [0.0_f64; 1];
+/// weighted_band_levels(Weighting::Z, 1, 0, &[42.0], &mut out).unwrap();
+/// assert_eq!(out[0], 42.0);
+/// ```
+pub fn weighted_band_levels<T: Float>(
+    weighting: Weighting,
+    fraction: u32,
+    first_index: i32,
+    band_levels: &[T],
+    out: &mut [T],
+) -> Result<(), Error> {
+    if fraction == 0 {
+        return Err(crate::error::invalid("fraction", "must be at least 1"));
+    }
+    crate::error::check_slice("band_levels", band_levels)?;
+    if out.len() < band_levels.len() {
+        return Err(crate::error::invalid("out", "must be at least as long as band_levels"));
+    }
+    for (i, level) in band_levels.iter().enumerate() {
+        let offset = i32::try_from(i).map_err(|_| Error::NoValue { reason: "band index overflow" })?;
+        let index = first_index.checked_add(offset).ok_or(Error::NoValue { reason: "band index overflow" })?;
+        let frequency = crate::bands::exact_centre_frequency(fraction, index)?;
+        out[i] = crate::error::value(*level + frequency_weighting(weighting, frequency)?)?;
+    }
+    Ok(())
+}
+
+/// Energy sum of a frequency-weighted fractional-octave spectrum, in decibels.
+///
+/// Uses the maximum weighted band level as the reference in a two-pass sum.
+///
+/// # Errors
+/// Checks `fraction` then `band_levels`; returns `Error::NoValue` for an unrepresentable
+/// centre frequency or nonfinite result.
+///
+/// # Examples
+/// ```
+/// use ricemath_acoustics::{weighting::weighted_total_level, Weighting};
+/// let level = weighted_total_level(Weighting::Z, 1, 0, &[42.0_f64]).unwrap();
+/// assert_eq!(level, 42.0);
+/// ```
+pub fn weighted_total_level<T: Float>(
+    weighting: Weighting,
+    fraction: u32,
+    first_index: i32,
+    band_levels: &[T],
+) -> Result<T, Error> {
+    if fraction == 0 {
+        return Err(crate::error::invalid("fraction", "must be at least 1"));
+    }
+    crate::error::check_slice("band_levels", band_levels)?;
+    let mut maximum = T::NEG_INFINITY;
+    for (i, level) in band_levels.iter().enumerate() {
+        let offset = i32::try_from(i).map_err(|_| Error::NoValue { reason: "band index overflow" })?;
+        let index = first_index.checked_add(offset).ok_or(Error::NoValue { reason: "band index overflow" })?;
+        let frequency = crate::bands::exact_centre_frequency(fraction, index)?;
+        maximum = maximum.max(*level + frequency_weighting(weighting, frequency)?);
+    }
+    let mut sum = T::ZERO;
+    for (i, level) in band_levels.iter().enumerate() {
+        let offset = i32::try_from(i).map_err(|_| Error::NoValue { reason: "band index overflow" })?;
+        let index = first_index.checked_add(offset).ok_or(Error::NoValue { reason: "band index overflow" })?;
+        let frequency = crate::bands::exact_centre_frequency(fraction, index)?;
+        let value = *level + frequency_weighting(weighting, frequency)?;
+        sum = sum + ((value - maximum) / T::TEN).exp10();
+    }
+    crate::error::value(maximum + T::TEN * sum.log10())
+}

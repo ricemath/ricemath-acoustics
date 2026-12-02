@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: weighted_bands
+module: weighting
+status: implemented
+row: ACOUSTICS-WEIGHTED-BAND-SPECTRUM-TOTAL
+functions: [weighted_band_levels, weighted_total_level]
+signatures: |
+  pub fn weighted_band_levels<T: Float>(weighting: Weighting, fraction: u32, first_index: i32, band_levels: &[T], out: &mut [T]) -> Result<(), Error>
+  pub fn weighted_total_level<T: Float>(weighting: Weighting, fraction: u32, first_index: i32, band_levels: &[T]) -> Result<T, Error>
+summary: "apply A, C, or Z weighting to fractional-octave bands and sum their energy"
+fixture: ../data/weighted_bands.tsv weighted_total_level
+formula: "f_i = exact_centre_frequency(fraction, first_index+i); v_i = band_levels[i] + frequency_weighting(weighting,f_i); total = m + 10 log10(sum exp10((v_i-m)/10)), m=max(v_i)"
+range_note: "fraction at least 1; finite nonempty levels; output at least the input length; checked band-index addition"
+citations:
+  - source: "Weighting equations in the module documentation of a_weighting/c_weighting; source text not read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits, generated weighted totals and band levels; tolerance is k eps scale; error rows"
+    test: tests/weighted_bands.rs
+  - route: X
+    what: "numpy float64 textbook weighting form, coarse 2e-3 dB check"
+    test: tests/weighted_bands.rs
+  - route: P
+    what: "Z agrees with db_sum; common level shifts preserve the total; total is no lower than its largest weighted band; one band returns its weighted value"
+    test: tests/weighted_bands.rs
+ types: [f32, f64]
