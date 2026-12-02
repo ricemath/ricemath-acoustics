@@ -70,13 +70,21 @@ func roomReplays[T Float](t *testing.T) {
 		table, name string
 		rows, errs  int
 	}{
-		{"values", "absorption_area", 10, 5}, {"values", "mean_absorption_coefficient", 10, 5},
-		{"values", "sabine_reverberation_time", 20, 15}, {"values", "eyring_reverberation_time", 25, 19},
-		{"values", "millington_reverberation_time", 18, 13}, {"room_field", "room_constant", 42, 12},
-		{"room_field", "critical_distance", 42, 11}, {"room_field", "direct_reverberant_level", 52, 21},
-		{"room_field", "schroeder_frequency", 48, 17}, {"room_inverse", "sabine_absorption_area", 0, 0},
-		{"room_inverse", "eyring_mean_coefficient", 0, 0}, {"room_modes", "rectangular_mode_frequency", 0, 0},
-		{"room_modes", "mode_count", 0, 0}, {"room_modes", "modal_density", 0, 0}, {"room_modes", "mean_free_path", 0, 0},
+		{"values", "absorption_area", 10, 5},
+		{"values", "mean_absorption_coefficient", 10, 5},
+		{"values", "sabine_reverberation_time", 20, 15},
+		{"values", "eyring_reverberation_time", 25, 19},
+		{"values", "millington_reverberation_time", 18, 13},
+		{"room_field", "room_constant", 42, 12},
+		{"room_field", "critical_distance", 42, 11},
+		{"room_field", "direct_reverberant_level", 52, 21},
+		{"room_field", "schroeder_frequency", 48, 17},
+		{"room_inverse", "sabine_absorption_area", 0, 0},
+		{"room_inverse", "eyring_mean_coefficient", 0, 0},
+		{"room_modes", "rectangular_mode_frequency", 0, 0},
+		{"room_modes", "mode_count", 0, 0},
+		{"room_modes", "modal_density", 0, 0},
+		{"room_modes", "mean_free_path", 0, 0},
 		{"room_modes", "fitzroy_reverberation_time", 0, 0},
 	} {
 		table := values
