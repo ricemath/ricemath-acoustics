@@ -92,13 +92,14 @@ type report struct {
 	Rows, ErrorRows, XRows int
 	Worst                  float64
 }
-type reporter interface{ Errorf(string, ...any) }
 
 // replay checks O: |y-o| <= k eps scale and X: |y-x| <= k eps scale + |x-o|.
 // Zero scale requires exact equality. Error rows match the kind and input name.
 // Failures are collected, including a missing function.
-func replay[T Float](t reporter, table *fixture.Table, name string, f evaluation[T]) report {
+func replay[T Float](t interface{ Errorf(string, ...any) }, table *fixture.Table, name string, f evaluation[T]) report {
 	r := report{}
+	// Humid error rows omit arguments; use the Rust replay's invalid fraction.
+	defaults := map[string]string{"molar_mass_humid_air": "-0.01", "heat_capacity_ratio_humid_air": "-0.01", "speed_of_sound_humid_air": "200;-0.01", "humid_air_density": "200;50000;-0.01"}
 	failures := &captureReplay{}
 	for _, row := range table.Rows {
 		field := func(key string) string { return row[table.Col(key)] }
@@ -106,11 +107,7 @@ func replay[T Float](t reporter, table *fixture.Table, name string, f evaluation
 			continue
 		}
 		r.Rows++
-		a := args[T](field("args"))
-		// Humid error rows omit arguments; use the Rust replay's invalid fraction.
-		if field("args") == "-" {
-			a = args[T](map[string]string{"molar_mass_humid_air": "-0.01", "heat_capacity_ratio_humid_air": "-0.01", "speed_of_sound_humid_air": "200;-0.01", "humid_air_density": "200;50000;-0.01"}[name])
-		}
+		a := args[T](pick(field("args") == "-", defaults[name], field("args")))
 		y, err := f(field("variant"), a)
 		at := fmt.Sprintf("%s variant=%s args=%s", name, field("variant"), field("args"))
 		if want := field("error"); want != "-" || err != nil {
@@ -130,9 +127,7 @@ func replay[T Float](t reporter, table *fixture.Table, name string, f evaluation
 		}
 	}
 	require(failures, r.Rows > 0, "no rows of %s", name)
-	if len(failures.messages) > 0 {
-		t.Errorf("failed rows: %s", strings.Join(failures.messages, "\n"))
-	}
+	require(t, len(failures.messages) == 0, "failed rows: %s", strings.Join(failures.messages, "\n"))
 	return r
 }
 

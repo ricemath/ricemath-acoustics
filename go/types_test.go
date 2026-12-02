@@ -22,7 +22,7 @@ func TestBandDecayRange(t *testing.T) {
 	require(t, isNaN(fmin(1.0, n)) && isNaN(fmax(1.0, n)) && near(fmin(n, 1.0)+fmax(n, 1.0), 2.0, 0), "NaN selection")
 }
 
-func require(t reporter, ok bool, format string, args ...any) {
+func require(t interface{ Errorf(string, ...any) }, ok bool, format string, args ...any) {
 	if !ok {
 		t.Errorf(format, args...)
 	}
