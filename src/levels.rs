@@ -368,8 +368,8 @@ fn scaled_squares<T: Float>(pressures: &[T]) -> Result<(T, T, T), Error> {
 
 /// Returns daily exposure `10 log10(sum(t_i 10^(L_i/10)) / reference_duration)`.
 /// # Errors
-/// [`Error::InvalidInput`] names a nonfinite input or invalid reference duration;
-/// invalid durations name `durations`. [`Error::NoValue`]: zero exposure or nonfinite result.
+/// [`Error::InvalidInput`] names invalid inputs (`durations` for empty/unequal slices).
+/// [`Error::NoValue`]: zero exposure or nonfinite result.
 /// # Examples
 /// ```
 /// assert!((ricemath_acoustics::levels::daily_exposure_level(&[85.0_f64], &[8.0], 8.0).unwrap() - 85.0).abs() < 1e-12);
@@ -468,16 +468,13 @@ pub fn dose_to_twa<T: Float>(dose: T, criterion_level: T, exchange_rate: T) -> R
 }
 
 fn check_intervals<T: Float>(levels: &[T], durations: &[T]) -> Result<(), Error> {
-    for &level in levels {
-        check_finite("levels", level)?;
-    }
+    levels.iter().try_for_each(|&l| check_finite("levels", l))?;
     if durations.is_empty() || durations.len() != levels.len() {
         return Err(invalid("durations", "must be nonempty and match levels"));
     }
-    for &duration in durations {
-        crate::error::check_non_negative("durations", duration)?;
-    }
-    Ok(())
+    durations
+        .iter()
+        .try_for_each(|&t| crate::error::check_non_negative("durations", t))
 }
 
 // Logarithmic durations prevent intermediate overflow/underflow in t_i times energy.

@@ -31,25 +31,19 @@ for kind in (np.float64, np.float32):
         levels = [max(0, top - j * q) for j in range(n)]
         times = [0.125 * (1 + j % 7) for j in range(n)]
         lc = top - (i % 5) * q
-        rows += [
-            (LEX, [levels, times, 8], "-"),
-            (DOSE, [levels, times, lc, 8, q, top - 2 * q], "-"),
-            (TIME, [top, lc, 8, q], "-"),
-            (TWA, [10 ** ((i - 20) / 4), lc, q], "-"),
-        ]
+        rows += [(LEX, [levels, times, 8], "-"),
+                 (DOSE, [levels, times, lc, 8, q, top - 2 * q], "-"),
+                 (TIME, [top, lc, 8, q], "-"), (TWA, [10 ** ((i - 20) / 4), lc, q], "-")]
     # Textbook powers overflow here, while the final exposure level is finite.
-    rows += [
-        (LEX, [[high, 85], [0, 8], 8], "-"),
-        (LEX, [[high, 0], [1, 1], 8], "-"),
-        (DOSE, [[high, 85], [0, 8], 85, 8, 3, 80], "-"),
-        (DOSE, [[85], [8], 85, 8, 3, 85], "-"),
-        (DOSE, [[85], [8], 85, 8, 3, 86], "NoValue"),
-        (DOSE, [[high], [8], 0, 8, 3, 0], "NoValue"),
-        (TIME, [high, 0, 8, 3], "-"),
-    ]
+    rows += [(LEX, [[high, 85], [0, 8], 8], "-"), (LEX, [[high, 0], [1, 1], 8], "-"),
+             (DOSE, [[high, 85], [0, 8], 85, 8, 3, 80], "-"),
+             (DOSE, [[85], [8], 85, 8, 3, 85], "-"),
+             (DOSE, [[85], [8], 85, 8, 3, 86], "NoValue"),
+             (DOSE, [[high], [8], 0, 8, 3, 0], "NoValue"), (TIME, [high, 0, 8, 3], "-")]
     inputs = {
         LEX: (["levels", "durations", "reference_duration"], [[85], [8], 8]),
-        DOSE: (["levels", "durations", "criterion_level", "criterion_duration", "exchange_rate", "threshold"], [[85], [8], 85, 8, 3, 80]),
+        DOSE: (["levels", "durations", "criterion_level", "criterion_duration",
+                "exchange_rate", "threshold"], [[85], [8], 85, 8, 3, 80]),
         TIME: (["level", "criterion_level", "criterion_duration", "exchange_rate"], [85, 85, 8, 3]),
         TWA: (["dose", "criterion_level", "exchange_rate"], [100, 85, 3]),
     }
@@ -151,11 +145,9 @@ function\tvariant\targs\terror\to\tscale\tk\tx""".splitlines()
                            for x in convert(a, float)]
                 tail = [error, "-", "-", "-", "-"]
                 if error == "-":
-                    exact = convert(convert(a, float), mp.mpf)
-                    o, scale = oracle(fn, exact)
-                    if abs(o) > float(np.finfo(kind).max) or (
-                        fn in (TIME, DOSE) and kind(float(o)) == 0
-                    ):
+                    o, scale = oracle(fn, convert(convert(a, float), mp.mpf))
+                    underflow = fn in (TIME, DOSE) and kind(float(o)) == 0
+                    if abs(o) > float(np.finfo(kind).max) or underflow:
                         tail[0] = "NoValue"
                     else:
                         err = abs(mp.mpf(float(floating(fn, a, kind))) - o)
@@ -163,7 +155,7 @@ function\tvariant\targs\terror\to\tscale\tk\tx""".splitlines()
                         bound = max(16, 2 ** math.ceil(math.log2(max(1, 4 * units))))
                         x = floating(fn, convert(a, float), np.float64, textbook=True)
                         valid_x = np.isfinite(x) and abs(float(x) - float(o)) <= 1e-6 * float(scale)
-                        tail = ["-", repr(float(o)), repr(float(scale)), str(bound),
+                        tail = ["-", *map(repr, (float(o), float(scale))), str(bound),
                                 repr(float(x)) if valid_x else "-"]
                 lines.append("\t".join([fn, str(i), ";".join(encoded), *tail]))
             suffix = "_f32" if kind == np.float32 else ""

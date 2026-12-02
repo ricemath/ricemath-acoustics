@@ -1,8 +1,6 @@
-# Caller-supplied criterion values; no regulatory tables.
 name: noise_dose
 module: levels
 status: implemented
-row: NOISE-DOSE-DAILY-EXPOSURE
 functions: [daily_exposure_level, noise_dose, allowed_duration, dose_to_twa]
 summary: "daily exposure level, percent noise dose, allowed duration and dose-derived TWA"
 fixture: ../data/noise_dose.tsv noise_dose
