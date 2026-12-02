@@ -11,13 +11,7 @@ citations:
     locator: missing
     read: none
 validation:
-  - route: O
-    what: "mpmath at 50 digits; generated f64/f32 data, k eps scale bounds and named errors; tests/noise_dose.rs replay_f64_and_f32"
-    test: tests/noise_dose.rs
-  - route: X
-    what: "numpy float64 textbook forms, dropped when nonfinite or outside 1e-6 scale; tests/noise_dose.rs replay_f64_and_f32"
-    test: tests/noise_dose.rs
-  - route: P
-    what: "8 hours at Lc with Tc=8 hours gives D=100 and TWA=Lc; q=10 log10(2) gives daily energy exposure; allowed duration halves per q dB; tests/noise_dose.rs occupational_properties_both_types"
-    test: tests/noise_dose.rs
+  - {route: O, what: "mpmath 50 digits; k eps scale and named errors", test: tests/noise_dose.rs}
+  - {route: X, what: "numpy float64 textbook forms; nonfinite or inaccurate X dropped", test: tests/noise_dose.rs}
+  - {route: P, what: "D=100 and TWA=Lc at criterion; energy equivalence; duration halves per q dB", test: tests/noise_dose.rs}
 types: [f32, f64]
