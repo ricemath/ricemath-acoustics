@@ -13,16 +13,18 @@ func checkSurfaces[T Float](areas, coefficients []T) error {
 	if err := checkSlice("areas", areas); err != nil {
 		return err
 	}
-	for _, s := range areas {
-		if err := checkNonNegative("areas", s); err != nil {
-			return err
-		}
+	if err := checkEach("areas", areas, checkNonNegative[T]); err != nil {
+		return err
 	}
 	if err := firstError(checkSlice("coefficients", coefficients), check(len(coefficients) == len(areas), "coefficients", "must have the length of areas")); err != nil {
 		return err
 	}
-	for _, a := range coefficients {
-		if err := checkCoefficient("coefficients", a); err != nil {
+	return checkEach("coefficients", coefficients, checkCoefficient[T])
+}
+
+func checkEach[T Float](name string, values []T, fn func(string, T) error) error {
+	for _, v := range values {
+		if err := fn(name, v); err != nil {
 			return err
 		}
 	}
@@ -133,10 +135,7 @@ func EyringMeanCoefficient[T Float](volume T, surfaceArea T, reverberationTime T
 // MillingtonReverberationTime returns K V/(c (sum -S_i ln(1-alpha_i) + 4 m V)) in seconds.
 // It returns InvalidInputError for volume, areas, coefficients, speed, attenuation; NoValueError for no absorption.
 func MillingtonReverberationTime[T Float](volume T, areas []T, coefficients []T, speed T, attenuation T) (T, error) {
-	if err := checkPositive("volume", volume); err != nil {
-		return 0, err
-	}
-	if err := firstError(checkSurfaces(areas, coefficients), checkPositive("speed", speed), checkNonNegative("attenuation", attenuation)); err != nil {
+	if err := firstError(checkPositive("volume", volume), checkSurfaces(areas, coefficients), checkPositive("speed", speed), checkNonNegative("attenuation", attenuation)); err != nil {
 		return 0, err
 	}
 	var area T
@@ -207,12 +206,7 @@ func modeComponent[T Float](speed, length T, order uint32) T {
 // RectangularModeFrequency returns (c/2) sqrt(sum (n_i/L_i)^2) in Hz.
 // It returns InvalidInputError for lengths, speed; NoValueError for the zero order or overflow.
 func RectangularModeFrequency[T Float](lengths [3]T, orders [3]uint32, speed T) (T, error) {
-	for _, l := range lengths {
-		if err := checkPositive("lengths", l); err != nil {
-			return 0, err
-		}
-	}
-	if err := checkPositive("speed", speed); err != nil {
+	if err := firstError(checkEach("lengths", lengths[:], checkPositive[T]), checkPositive("speed", speed)); err != nil {
 		return 0, err
 	}
 	if orders == [3]uint32{} {
@@ -275,20 +269,9 @@ func MeanFreePath[T Float](volume T, area T) (T, error) {
 // FitzroyReverberationTime returns (24 ln 10/c)(V/S) sum (S_i/S)/(-ln(1-alpha_i)) in seconds.
 // It returns InvalidInputError for volume, areas, coefficients (each above 0), speed; NoValueError for overflow.
 func FitzroyReverberationTime[T Float](volume T, areas [3]T, coefficients [3]T, speed T) (T, error) {
-	if err := checkPositive("volume", volume); err != nil {
-		return 0, err
-	}
-	for _, s := range areas {
-		if err := checkPositive("areas", s); err != nil {
-			return 0, err
-		}
-	}
-	for _, a := range coefficients {
-		if err := firstError(checkCoefficient("coefficients", a), checkPositive("coefficients", a)); err != nil {
-			return 0, err
-		}
-	}
-	if err := checkPositive("speed", speed); err != nil {
+	if err := firstError(checkPositive("volume", volume), checkEach("areas", areas[:], checkPositive[T]),
+		checkEach("coefficients", coefficients[:], checkCoefficient[T]), checkEach("coefficients", coefficients[:], checkPositive[T]),
+		checkPositive("speed", speed)); err != nil {
 		return 0, err
 	}
 	total, err := out(areas[0] + areas[1] + areas[2])
