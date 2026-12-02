@@ -602,15 +602,11 @@ pub fn fitzroy_reverberation_time<T: Float>(
     }
     check_positive("speed", speed)?;
     let total = value(areas.iter().fold(T::ZERO, |a, &b| a + b))?;
-    let sum = areas
-        .iter()
-        .zip(coefficients)
-        .fold(T::ZERO, |sum, (&area, alpha)| {
-            if alpha >= T::ONE {
-                sum
-            } else {
-                sum + (area / total) / -(-alpha).ln_1p()
-            }
-        });
+    let mut sum = T::ZERO;
+    for (area, alpha) in areas.into_iter().zip(coefficients) {
+        if alpha < T::ONE {
+            sum = sum + (area / total) / -(-alpha).ln_1p();
+        }
+    }
     value((T::from_f64(24.0) * T::LN_10 / speed) * (volume / total) * sum)
 }
