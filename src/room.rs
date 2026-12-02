@@ -259,6 +259,11 @@ pub fn eyring_reverberation_time<T: Float>(
 
 /// Absorption area required for a target Sabine reverberation time.
 ///
+/// # Usage
+///
+/// Use with positive volume, target time and sound speed in consistent units. Set attenuation
+/// to zero to omit air absorption.
+///
 /// # Errors
 /// [`Error::InvalidInput`] for nonpositive or nonfinite volume, reverberation time, or speed,
 /// or negative/nonfinite attenuation. [`Error::NoValue`] if air absorption alone exceeds the
@@ -270,6 +275,10 @@ pub fn eyring_reverberation_time<T: Float>(
 /// let area = sabine_absorption_area(100.0_f64, 1.0, 343.0, 0.0).unwrap();
 /// assert!(area > 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`sabine_reverberation_time`] computes time from this area.
 pub fn sabine_absorption_area<T: Float>(
     volume: T,
     reverberation_time: T,
@@ -292,6 +301,11 @@ pub fn sabine_absorption_area<T: Float>(
 
 /// Mean Eyring absorption coefficient required for a target reverberation time.
 ///
+/// # Usage
+///
+/// Use positive volume, total surface area, target time and sound speed in consistent units.
+/// Set attenuation to zero to omit air absorption.
+///
 /// # Errors
 /// [`Error::InvalidInput`] for nonpositive or nonfinite volume, surface area, reverberation
 /// time, or speed, or negative/nonfinite attenuation. [`Error::NoValue`] if air absorption
@@ -303,6 +317,10 @@ pub fn sabine_absorption_area<T: Float>(
 /// let coefficient = eyring_mean_coefficient(100.0_f64, 300.0, 1.0, 343.0, 0.0).unwrap();
 /// assert!(coefficient > 0.0 && coefficient < 1.0);
 /// ```
+///
+/// # See also
+///
+/// [`eyring_reverberation_time`] computes time from this coefficient.
 pub fn eyring_mean_coefficient<T: Float>(
     volume: T,
     surface_area: T,
