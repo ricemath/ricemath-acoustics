@@ -7,14 +7,8 @@ type (
 	Weighting int
 )
 
-// WeightingA selects the A curve in dB.
-const (
-	WeightingA Weighting = 0
-	// WeightingC selects the C curve in dB.
-	WeightingC Weighting = 1
-	// WeightingZ gives zero dB at every frequency.
-	WeightingZ Weighting = 2
-)
+// WeightingA, WeightingC and WeightingZ select the A, C and zero curves in dB; no errors.
+const WeightingA, WeightingC, WeightingZ Weighting = 0, 1, 2
 
 // String returns A, C, or Z. An unknown weighting panics.
 func (w Weighting) String() string { return [...]string{"A", "C", "Z"}[w] }
@@ -22,14 +16,8 @@ func (w Weighting) String() string { return [...]string{"A", "C", "Z"}[w] }
 // DecayRange selects the fit bounds in dB; declaration cannot fail.
 type DecayRange int
 
-// DecayRangeEarlyDecay fits 0 to -10 dB.
-const (
-	DecayRangeEarlyDecay DecayRange = 0
-	// DecayRangeT20 fits -5 to -25 dB.
-	DecayRangeT20 DecayRange = 1
-	// DecayRangeT30 fits -5 to -35 dB.
-	DecayRangeT30 DecayRange = 2
-)
+// DecayRangeEarlyDecay, DecayRangeT20 and DecayRangeT30 fit [0,-10], [-5,-25] and [-5,-35] dB; no errors.
+const DecayRangeEarlyDecay, DecayRangeT20, DecayRangeT30 DecayRange = 0, 1, 2
 
 // String returns the range name. An unknown range panics.
 func (d DecayRange) String() string { return [...]string{"EarlyDecay", "T20", "T30"}[d] }

@@ -56,7 +56,6 @@ func signal[T Float](p []T) []T {
 }
 func halves[T Float](a []T) ([]T, []T) { return a[:len(a)/2], a[len(a)/2:] }
 
-// variantIndex rejects unknown fixture variants rather than silently using zero.
 func variantIndex(v string, names ...string) int {
 	i := slices.Index(names, v)
 	if i < 0 {
@@ -93,9 +92,7 @@ type report struct {
 	Rows, ErrorRows, XRows int
 	Worst                  float64
 }
-type reporter interface {
-	Errorf(string, ...any)
-}
+type reporter interface{ Errorf(string, ...any) }
 
 // replay checks O: |y-o| <= k eps scale and X: |y-x| <= k eps scale + |x-o|.
 // Zero scale requires exact equality. Error rows match the kind and input name.

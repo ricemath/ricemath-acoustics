@@ -1,9 +1,6 @@
 package acoustics
 
-var (
-	kC, kRho, kZ                    float64 = 401.87980683940685, 0.0034836286276992436, 0.004877080078778941
-	massAir, massWater, gasConstant float64 = 0.0289645, 0.01801528, 8.314462618
-)
+var kC, kRho, kZ, massAir, massWater, gasConstant float64 = 401.87980683940685, 0.0034836286276992436, 0.004877080078778941, 0.0289645, 0.01801528, 8.314462618
 
 // SpeedOfSoundAir returns sqrt(gamma R t/M) in m/s for kelvin. InvalidInputError rejects nonpositive/nonfinite t; NoValueError rejects overflow.
 func SpeedOfSoundAir[T Float](t T) (T, error) {
@@ -49,7 +46,6 @@ func checkFraction[T Float](v T) error {
 }
 func mixtureMass[T Float](v T) T { return T(massAir) + T(v*fromF64[T](massWater-massAir)) }
 
-// out preserves input-error priority before checking the computed result.
 func out[T Float](v T, checks ...error) (T, error) {
 	for _, err := range checks {
 		if err != nil {
