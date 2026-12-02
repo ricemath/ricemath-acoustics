@@ -3,3 +3,4 @@ Read the repository plan and existing C boundary before editing; keep error code
 Add failing Rust coverage first, then implement Fault, detail serialization, and finish.
 Run the focused C crate tests, the required no-default-features build, and the project gate.
 - 2026-12-02T08:57:03Z launcher: no commit for 60 s; 1616 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
+- 2026-12-02T08:58:06Z launcher: no commit for 60 s; 1679 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
