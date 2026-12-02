@@ -2,3 +2,4 @@ I will inspect the repository plan, rules, and existing C API changes before edi
 I will implement the authorized C boundary and unit tests within the named files.
 I will check exact core-result bits, error positions, and no_std compilation.
 I will run the declared project gate and record any limits or failures here.
+Tests were written first and failed on missing exports; implemented the 14 paired wrappers and stateless boundary helpers next.

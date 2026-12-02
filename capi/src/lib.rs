@@ -1,6 +1,203 @@
 //! Stateless C bindings for decibel arithmetic, dry air, and single partitions.
 #![cfg_attr(not(feature = "std"), no_std)]
 
+use core::ffi::c_char;
+use ricemath_acoustics::{Error, air, db, partition};
+
+#[cfg(all(not(feature = "std"), target_os = "none"))]
+#[panic_handler]
+fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
+    // Core functions return errors. A static library is the last Rust artifact
+    // of a firmware image and must hold the panic handler.
+    loop {
+        core::hint::spin_loop();
+    }
+}
+
+/// The computation succeeded.
+pub const RM_ACOUSTICS_OK: i32 = 0;
+/// A core Error::InvalidInput.
+pub const RM_ACOUSTICS_INVALID_INPUT: i32 = 1;
+/// A core Error::NoValue.
+pub const RM_ACOUSTICS_NO_VALUE: i32 = 2;
+/// A required pointer is null.
+pub const RM_ACOUSTICS_NULL_POINTER: i32 = 3;
+/// A panic was caught.
+pub const RM_ACOUSTICS_PANIC: i32 = 4;
+/// An error variant unknown to this version.
+pub const RM_ACOUSTICS_UNKNOWN_ERROR: i32 = 5;
+
+fn at(kind: i32, position: Option<usize>) -> i32 {
+    position.and_then(|p| i32::try_from(p).ok())
+        .and_then(|p| p.checked_add(1))
+        .and_then(|p| p.checked_mul(256))
+        .and_then(|p| p.checked_add(kind))
+        .unwrap_or(kind)
+}
+
+/// Encode an error kind and the first C parameter whose names contain its name.
+/// Unmapped names and errors without a name have no parameter position.
+#[must_use]
+pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
+    match e {
+        Error::InvalidInput { name, .. } => at(
+            RM_ACOUSTICS_INVALID_INPUT,
+            params.iter().position(|names| names.contains(name)),
+        ),
+        Error::NoValue { .. } => RM_ACOUSTICS_NO_VALUE,
+        _ => RM_ACOUSTICS_UNKNOWN_ERROR,
+    }
+}
+
+fn guard(f: impl FnOnce() -> Result<(), Error>) -> i32 {
+    #[cfg(feature = "std")]
+    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
+        Ok(result) => result,
+        Err(_) => return RM_ACOUSTICS_PANIC,
+    };
+    #[cfg(not(feature = "std"))]
+    let result = f();
+    match result {
+        Ok(()) => RM_ACOUSTICS_OK,
+        Err(e) => error_code(&e, &[]),
+    }
+}
+
+fn run(nulls: &[bool], params: &[&[&str]], f: impl FnOnce() -> Result<(), Error>) -> i32 {
+    if let Some(position) = nulls.iter().position(|is_null| *is_null) {
+        return at(RM_ACOUSTICS_NULL_POINTER, Some(position));
+    }
+    let mut code = RM_ACOUSTICS_OK;
+    let guarded = guard(|| {
+        if let Err(e) = f() {
+            code = error_code(&e, params);
+        }
+        Ok(())
+    });
+    if guarded == RM_ACOUSTICS_OK { code } else { guarded }
+}
+
+unsafe fn put<V: Into<O>, O>(out: *mut O, result: Result<V, Error>) -> Result<(), Error> {
+    let value = result?.into();
+    // SAFETY: The caller supplies an aligned writable output pointer.
+    unsafe { out.write(value) };
+    Ok(())
+}
+
+unsafe fn slice<'a, T>(p: *const T, n: usize) -> &'a [T] {
+    if n == 0 {
+        &[]
+    } else {
+        // SAFETY: The caller guarantees n initialized contiguous elements and a valid lifetime.
+        unsafe { core::slice::from_raw_parts(p, n) }
+    }
+}
+
+#[rustfmt::skip]
+macro_rules! abi {
+    (val, $t:ty) => { $t };
+    (len, $t:ty) => { usize };
+    (arr, $t:ty) => { *const $t };
+    (out, $t:ty) => { *mut $t };
+}
+#[rustfmt::skip]
+macro_rules! null {
+    ($a:ident, val) => { false };
+    ($a:ident, len) => { false };
+    ($a:ident, arr) => { $a.is_null() };
+    ($a:ident, out) => { $a.is_null() };
+}
+#[rustfmt::skip]
+macro_rules! names {
+    ($a:ident, $kind:ident) => { &[stringify!($a)] };
+}
+macro_rules! export {
+    ($doc:literal, $name:ident, $name_f32:ident, ($($a:ident: $kind:ident),*), $body:expr) => {
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for their parameter lengths.
+        /// Inputs must remain readable during the call; the scalar output must be writable.
+        /// Output storage must not overlap an input array.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($a: abi!($kind, f64)),*) -> i32 {
+            run(&[ $(null!($a, $kind)),* ], &[ $(names!($a, $kind)),* ], || {
+                // SAFETY: Nulls were checked and the caller guarantees valid storage.
+                unsafe { $body }
+            })
+        }
+        #[doc = $doc]
+        ///
+        /// # Safety
+        /// Non-null pointers must be aligned and valid for their parameter lengths.
+        /// Inputs must remain readable during the call; the scalar output must be writable.
+        /// Output storage must not overlap an input array.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name_f32($($a: abi!($kind, f32)),*) -> i32 {
+            run(&[ $(null!($a, $kind)),* ], &[ $(names!($a, $kind)),* ], || {
+                // SAFETY: Nulls were checked and the caller guarantees valid storage.
+                unsafe { $body }
+            })
+        }
+    };
+}
+
+export!("Power-ratio level, in dB.", rm_acoustics_db_from_power_ratio, rm_acoustics_db_from_power_ratio_f32, (ratio: val, out: out), put(out, db::db_from_power_ratio(ratio)));
+export!("Amplitude-ratio level, in dB.", rm_acoustics_db_from_amplitude_ratio, rm_acoustics_db_from_amplitude_ratio_f32, (ratio: val, out: out), put(out, db::db_from_amplitude_ratio(ratio)));
+export!("Power ratio from a level in dB, dimensionless.", rm_acoustics_power_ratio_from_db, rm_acoustics_power_ratio_from_db_f32, (level: val, out: out), put(out, db::power_ratio_from_db(level)));
+export!("Amplitude ratio from a level in dB, dimensionless.", rm_acoustics_amplitude_ratio_from_db, rm_acoustics_amplitude_ratio_from_db_f32, (level: val, out: out), put(out, db::amplitude_ratio_from_db(level)));
+export!("The energy sum of levels, in dB.", rm_acoustics_db_sum, rm_acoustics_db_sum_f32, (levels: arr, levels_len: len, out: out), put(out, db::db_sum(slice(levels, levels_len))));
+export!("The energy mean of levels, in dB.", rm_acoustics_db_mean, rm_acoustics_db_mean_f32, (levels: arr, levels_len: len, out: out), put(out, db::db_mean(slice(levels, levels_len))));
+export!("The energy difference of levels, in dB.", rm_acoustics_db_difference, rm_acoustics_db_difference_f32, (total: val, background: val, out: out), put(out, db::db_difference(total, background)));
+export!("Dry-air sound speed at temperature in K, in m/s.", rm_acoustics_speed_of_sound_air, rm_acoustics_speed_of_sound_air_f32, (temperature: val, out: out), put(out, air::speed_of_sound_air(temperature)));
+export!("Dry-air density at temperature in K and pressure in Pa, in kg/m^3.", rm_acoustics_air_density, rm_acoustics_air_density_f32, (temperature: val, pressure: val, out: out), put(out, air::air_density(temperature, pressure)));
+export!("Dry-air impedance at temperature in K and pressure in Pa, in rayl.", rm_acoustics_characteristic_impedance_air, rm_acoustics_characteristic_impedance_air_f32, (temperature: val, pressure: val, out: out), put(out, air::characteristic_impedance_air(temperature, pressure)));
+export!("Wavelength at speed in m/s and frequency in Hz, in m.", rm_acoustics_wavelength, rm_acoustics_wavelength_f32, (speed: val, frequency: val, out: out), put(out, air::wavelength(speed, frequency)));
+export!("Normal mass-law loss for kg/m^2, Hz and rayl inputs, in dB.", rm_acoustics_mass_law_normal, rm_acoustics_mass_law_normal_f32, (surface_mass: val, frequency: val, impedance: val, out: out), put(out, partition::mass_law_normal(surface_mass, frequency, impedance)));
+export!("Diffuse mass-law loss for kg/m^2, Hz, rayl and radian inputs, in dB.", rm_acoustics_mass_law_diffuse, rm_acoustics_mass_law_diffuse_f32, (surface_mass: val, frequency: val, impedance: val, limit_angle: val, out: out), put(out, partition::mass_law_diffuse(surface_mass, frequency, impedance, limit_angle)));
+export!("Plate critical frequency for m/s, m, Pa, kg/m^3 and dimensionless inputs, in Hz.", rm_acoustics_critical_frequency, rm_acoustics_critical_frequency_f32, (speed: val, thickness: val, young_modulus: val, density: val, poisson_ratio: val, out: out), put(out, partition::critical_frequency(speed, thickness, young_modulus, density, poisson_ratio)));
+
+/// Extract the kind from a full error code.
+#[must_use]
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_acoustics_error_kind(code: i32) -> i32 {
+    code & 255
+}
+
+/// Return a static nul-terminated kind name for a full error code.
+#[must_use]
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_acoustics_error_kind_name(code: i32) -> *const c_char {
+    match rm_acoustics_error_kind(code) {
+        RM_ACOUSTICS_OK => c"ok".as_ptr(),
+        RM_ACOUSTICS_INVALID_INPUT => c"invalid_input".as_ptr(),
+        RM_ACOUSTICS_NO_VALUE => c"no_value".as_ptr(),
+        RM_ACOUSTICS_NULL_POINTER => c"null_pointer".as_ptr(),
+        RM_ACOUSTICS_PANIC => c"panic".as_ptr(),
+        RM_ACOUSTICS_UNKNOWN_ERROR => c"unknown_error".as_ptr(),
+        _ => c"unknown".as_ptr(),
+    }
+}
+
+/// Return the core version as static nul-terminated text.
+#[must_use]
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_acoustics_version() -> *const c_char {
+    static VERSION: [u8; ricemath_acoustics::VERSION.len() + 1] = const {
+        let mut buffer = [0; ricemath_acoustics::VERSION.len() + 1];
+        let mut destination = buffer.as_mut_slice();
+        let mut source = ricemath_acoustics::VERSION.as_bytes();
+        while let (Some((out, rest_out)), Some((byte, rest_in))) =
+            (destination.split_first_mut(), source.split_first()) {
+            *out = *byte;
+            destination = rest_out;
+            source = rest_in;
+        }
+        buffer
+    };
+    VERSION.as_ptr().cast()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
