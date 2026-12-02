@@ -13,8 +13,8 @@ import (
 
 func readTable[T Float](t *testing.T, name string) *fixture.Table {
 	t.Helper()
-	suffix := map[bool]string{true: "_f32"}[is32[T]()]
-	dir := map[bool]string{true: "data", false: "fixtures"}[name == "humid_air"]
+	suffix := pick(is32[T](), "_f32", "")
+	dir := pick(name == "humid_air", "data", "fixtures")
 	return must(fixture.Read("../tests/" + dir + "/" + name + suffix + ".tsv"))
 }
 
@@ -30,14 +30,12 @@ func opt(s string) (float64, bool) {
 	return num(pick(s == "-", "0", s)), s != "-"
 }
 
+// args rounds each parsed fixture argument to the tested precision.
 func args[T Float](s string) []T {
-	if s == "-" {
-		return nil
-	}
-	fields := strings.Split(s, ";")
+	fields := must(fixture.Floats(s, ";"))
 	a := make([]T, len(fields))
-	for i, s := range fields {
-		a[i] = T(num(s))
+	for i, v := range fields {
+		a[i] = T(v)
 	}
 	return a
 }

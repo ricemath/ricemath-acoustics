@@ -9,8 +9,14 @@ type (
 	Weighting int
 )
 
-// WeightingA, WeightingC and WeightingZ select the A, C and zero dB curves.
-const WeightingA, WeightingC, WeightingZ Weighting = 0, 1, 2
+// WeightingA selects the A curve in dB.
+const (
+	WeightingA Weighting = 0
+	// WeightingC selects the C curve in dB.
+	WeightingC Weighting = 1
+	// WeightingZ gives zero dB at every frequency.
+	WeightingZ Weighting = 2
+)
 
 // String returns A, C, or Z, or the numeric value for an unknown weighting.
 func (w Weighting) String() string { return enumName(int(w), "Weighting", "A", "C", "Z") }
@@ -18,8 +24,14 @@ func (w Weighting) String() string { return enumName(int(w), "Weighting", "A", "
 // DecayRange selects the fit bounds in dB; declaration cannot fail.
 type DecayRange int
 
-// DecayRangeEarlyDecay, DecayRangeT20 and DecayRangeT30 fit 0:-10, -5:-25 and -5:-35 dB.
-const DecayRangeEarlyDecay, DecayRangeT20, DecayRangeT30 DecayRange = 0, 1, 2
+// DecayRangeEarlyDecay fits 0 to -10 dB.
+const (
+	DecayRangeEarlyDecay DecayRange = 0
+	// DecayRangeT20 fits -5 to -25 dB.
+	DecayRangeT20 DecayRange = 1
+	// DecayRangeT30 fits -5 to -35 dB.
+	DecayRangeT30 DecayRange = 2
+)
 
 // String returns the range name, or its numeric value for an unknown range.
 func (d DecayRange) String() string {
