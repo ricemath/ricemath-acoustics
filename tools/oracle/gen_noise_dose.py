@@ -17,6 +17,11 @@ LEX, DOSE, TIME, TWA = "daily_exposure_level", "noise_dose", "allowed_duration",
 DATA = HERE.parents[1] / "tests" / "data"
 
 
+def convert(values: list, cast: type) -> list:
+    """Convert arguments, including interval slices, to the requested numeric type."""
+    return [[cast(v) for v in x] if isinstance(x, list) else cast(x) for x in values]
+
+
 CASES = {}
 for kind in (np.float64, np.float32):
     rows = []
@@ -43,27 +48,15 @@ for kind in (np.float64, np.float32):
         (DOSE, [[high], [8], 0, 8, 3, 0], "NoValue"),
         (TIME, [high, 0, 8, 3], "-"),
     ]
-    bases = {
-        LEX: [[85], [8], 8],
-        DOSE: [[85], [8], 85, 8, 3, 80],
-        TIME: [85, 85, 8, 3],
-        TWA: [100, 85, 3],
+    inputs = {
+        LEX: (["levels", "durations", "reference_duration"], [[85], [8], 8]),
+        DOSE: (["levels", "durations", "criterion_level", "criterion_duration", "exchange_rate",
+                "threshold"], [[85], [8], 85, 8, 3, 80]),
+        TIME: (["level", "criterion_level", "criterion_duration", "exchange_rate"], [85, 85, 8, 3]),
+        TWA: (["dose", "criterion_level", "exchange_rate"], [100, 85, 3]),
     }
-    names = {
-        LEX: ["levels", "durations", "reference_duration"],
-        DOSE: [
-            "levels",
-            "durations",
-            "criterion_level",
-            "criterion_duration",
-            "exchange_rate",
-            "threshold",
-        ],
-        TIME: ["level", "criterion_level", "criterion_duration", "exchange_rate"],
-        TWA: ["dose", "criterion_level", "exchange_rate"],
-    }
-    for fn, base in bases.items():
-        for at, name in enumerate(names[fn]):
+    for fn, (names, base) in inputs.items():
+        for at, name in enumerate(names):
             bads = [float("nan"), float("inf"), -float("inf")]
             if name in ("durations", "dose"):
                 bads += [-1]
@@ -120,6 +113,41 @@ def floating(fn: str, a: list, k: type, *, textbook: bool = False) -> np.floatin
     )
 
 
+def oracle(fn: str, a: list) -> tuple:
+    """Evaluate independent closed forms and input-conditioning bounds at 50 digits."""
+    if fn in (LEX, DOSE):
+        levels, times = a[:2]
+        if fn == LEX:
+            energy = sum(
+                t * mp.power(10, level / 10)
+                for level, t in zip(levels, times, strict=True)
+            )
+            o = DB(energy / a[2], 10)
+            scale = abs(o) + sum(abs(level) for level in levels) + 20 / mp.log(10)
+        else:
+            lc, tc, q, threshold = a[2:]
+            o = 100 * sum(
+                t / tc * mp.power(2, (level - lc) / q)
+                for level, t in zip(levels, times, strict=True)
+                if level >= threshold
+            )
+            spread = max(abs(level - lc) for level in levels)
+            condition = sum(abs(level) for level in levels) + abs(lc) + spread
+            scale = abs(o) * (3 + condition * mp.log(2) / q)
+    elif fn == TIME:
+        level, lc, tc, q = a
+        o = tc * mp.power(2, -(level - lc) / q)
+        scale = abs(o) * (
+            2 + (abs(level) + abs(lc) + abs(level - lc)) * mp.log(2) / q
+        )
+    else:
+        d, lc, q = a
+        shift = q * mp.log(d / 100, 2)
+        o = lc + shift
+        scale = abs(lc + shift) + abs(lc) + abs(shift) + q / mp.log(2)
+    return o, scale
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -141,7 +169,7 @@ if __name__ == "__main__":
                 "function\tvariant\targs\terror\to\tscale\tk\tx",
             ]
             for i, (fn, args, error) in enumerate(CASES[kind]):
-                a = [[kind(v) for v in x] if isinstance(x, list) else kind(x) for x in args]
+                a = convert(args, kind)
                 encoded = [
                     (",".join(repr(float(v)) for v in x) or "_")
                     if isinstance(x, list)
@@ -150,40 +178,8 @@ if __name__ == "__main__":
                 ]
                 tail = [error, "-", "-", "-", "-"]
                 if error == "-":
-                    exact: list = [
-                        [mp.mpf(float(v)) for v in x] if isinstance(x, list) else mp.mpf(float(x))
-                        for x in a
-                    ]
-                    if fn in (LEX, DOSE):
-                        levels, times = exact[:2]
-                        if fn == LEX:
-                            energy = sum(
-                                t * mp.power(10, level / 10)
-                                for level, t in zip(levels, times, strict=True)
-                            )
-                            o = DB(energy / exact[2], 10)
-                            scale = abs(o) + sum(abs(level) for level in levels) + 20 / mp.log(10)
-                        else:
-                            lc, tc, q, threshold = exact[2:]
-                            o = 100 * sum(
-                                t / tc * mp.power(2, (level - lc) / q)
-                                for level, t in zip(levels, times, strict=True)
-                                if level >= threshold
-                            )
-                            spread = max(abs(level - lc) for level in levels)
-                            condition = sum(abs(level) for level in levels) + abs(lc) + spread
-                            scale = abs(o) * (3 + condition * mp.log(2) / q)
-                    elif fn == TIME:
-                        level, lc, tc, q = exact
-                        o = tc * mp.power(2, -(level - lc) / q)
-                        scale = abs(o) * (
-                            2 + (abs(level) + abs(lc) + abs(level - lc)) * mp.log(2) / q
-                        )
-                    else:
-                        d, lc, q = exact
-                        shift = q * mp.log(d / 100, 2)
-                        o = lc + shift
-                        scale = abs(lc + shift) + abs(lc) + abs(shift) + q / mp.log(2)
+                    exact = convert(convert(a, float), mp.mpf)
+                    o, scale = oracle(fn, exact)
                     if abs(o) > float(np.finfo(kind).max) or (
                         fn in (TIME, DOSE) and kind(float(o)) == 0
                     ):
@@ -194,10 +190,7 @@ if __name__ == "__main__":
                             abs(mp.mpf(float(mirror)) - o) / (float(np.finfo(kind).eps) * scale)
                         )
                         bound = max(16, 2 ** math.ceil(math.log2(max(1, 4 * units))))
-                        wide = [
-                            [float(v) for v in x] if isinstance(x, list) else float(x) for x in a
-                        ]
-                        x = floating(fn, wide, np.float64, textbook=True)
+                        x = floating(fn, convert(a, float), np.float64, textbook=True)
                         valid_x = (
                             np.isfinite(x) and abs(mp.mpf(float(x)) - o) <= mp.mpf("1e-6") * scale
                         )

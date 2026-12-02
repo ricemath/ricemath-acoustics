@@ -45,44 +45,29 @@ fn occupational_properties_both_types() {
 
 fn replay<T: Float>(text: &str) {
     let mut counts = [(0, 0, 0); 4];
-    let mut failures = Vec::new();
-    let mut lines = text.lines().filter(|l| !l.starts_with('#'));
-    assert_eq!(
-        lines.next(),
-        Some("function\tvariant\targs\terror\to\tscale\tk\tx")
-    );
-    for line in lines {
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
-        let a: Vec<_> = f[2].split(';').collect();
-        let number = |s: &str| T::from_f64(common::num(s));
-        let slice = |s: &str| -> Vec<T> {
-            if s == "_" {
-                Vec::new()
-            } else {
-                s.split(',').map(number).collect()
-            }
-        };
+        let a: Vec<Vec<T>> = f[2]
+            .split(';')
+            .map(|s| {
+                s.split(',')
+                    .filter(|v| *v != "_")
+                    .map(|v| T::from_f64(common::num(v)))
+                    .collect()
+            })
+            .collect();
+        let scalar = |i: usize| a[i][0];
         let (which, got) = match f[0] {
-            "daily_exposure_level" => (
-                0,
-                daily_exposure_level(&slice(a[0]), &slice(a[1]), number(a[2])),
-            ),
+            "daily_exposure_level" => (0, daily_exposure_level(&a[0], &a[1], scalar(2))),
             "noise_dose" => (
                 1,
-                noise_dose(
-                    &slice(a[0]),
-                    &slice(a[1]),
-                    number(a[2]),
-                    number(a[3]),
-                    number(a[4]),
-                    number(a[5]),
-                ),
+                noise_dose(&a[0], &a[1], scalar(2), scalar(3), scalar(4), scalar(5)),
             ),
             "allowed_duration" => (
                 2,
-                allowed_duration(number(a[0]), number(a[1]), number(a[2]), number(a[3])),
+                allowed_duration(scalar(0), scalar(1), scalar(2), scalar(3)),
             ),
-            "dose_to_twa" => (3, dose_to_twa(number(a[0]), number(a[1]), number(a[2]))),
+            "dose_to_twa" => (3, dose_to_twa(scalar(0), scalar(1), scalar(2))),
             other => panic!("unknown function {other}"),
         };
         counts[which].0 += 1;
@@ -92,32 +77,24 @@ fn replay<T: Float>(text: &str) {
                 Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
                 None => matches!(got, Err(Error::NoValue { .. })),
             };
-            if !ok {
-                failures.push(format!("{line}: got {got:?}"));
-            }
-            continue;
-        }
-        {
+            assert!(ok, "{line}: got {got:?}");
+        } else {
             let (o, scale, k) = (common::num(f[4]), common::num(f[5]), common::num(f[6]));
             let bound = k * common::eps::<T>() * scale;
-            match got.map(Float::to_f64) {
-                Ok(y) => {
-                    if !common::within((y - o).abs(), bound) {
-                        failures.push(format!("route O: {line}: got {y:e}, bound {bound:e}"));
-                    }
-                    if f[7] != "-" {
-                        counts[which].2 += 1;
-                        let x = common::num(f[7]);
-                        if !common::within((y - x).abs(), bound + 1e-6 * scale) {
-                            failures.push(format!("route X: {line}: got {y:e}"));
-                        }
-                    }
-                }
-                Err(e) => failures.push(format!("{line}: got {e:?}")),
+            let y = got.unwrap_or_else(|e| panic!("{line}: {e:?}")).to_f64();
+            assert!(
+                common::within((y - o).abs(), bound),
+                "route O: {line}: got {y:e}"
+            );
+            if let Some(x) = common::opt(f[7]) {
+                counts[which].2 += 1;
+                assert!(
+                    common::within((y - x).abs(), bound + 1e-6 * scale),
+                    "route X: {line}: got {y:e}"
+                );
             }
         }
     }
-    common::finish("noise_dose", &failures);
     for (rows, errors, x) in counts {
         assert!(rows >= 40 && errors >= 10 && x >= 35);
     }
