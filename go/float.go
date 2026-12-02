@@ -67,10 +67,3 @@ func checkSlice[T Float](name string, values []T) error {
 	}
 	return check(ok, name, reason)
 }
-
-func value[T Float](v T) (T, error) {
-	if !isFinite(v) {
-		return 0, &NoValueError{Reason: "the result is not a finite value of the type"}
-	}
-	return v, nil
-}
