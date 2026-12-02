@@ -215,6 +215,10 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
     }
 }
 
+/// Apply frequency weighting to a fractional-octave spectrum and calculate its energy total.
+///
+/// The spectrum functions are `weighted_band_levels` and `weighted_total_level`.
+///
 /// Bilinear A/C sections `[b0,b1,b2,1,a1,a2]` without prewarping; Z returns zero rows.
 /// # Usage
 /// Supply three rows (A) or two (C), rate >2000 Hz. Only returned prefix is written.

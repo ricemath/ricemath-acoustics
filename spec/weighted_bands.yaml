@@ -25,4 +25,4 @@ validation:
   - route: P
     what: "Z agrees with db_sum; common level shifts preserve the total; total is no lower than its largest weighted band; one band returns its weighted value"
     test: tests/weighted_bands.rs
- types: [f32, f64]
+types: [f32, f64]
