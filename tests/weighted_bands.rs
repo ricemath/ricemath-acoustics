@@ -6,10 +6,6 @@ mod common;
 use ricemath_acoustics::weighting::{weighted_band_levels, weighted_total_level};
 use ricemath_acoustics::{Error, Float, Weighting};
 
-#[expect(
-    clippy::too_many_lines,
-    reason = "fixture replay checks two function row shapes"
-)]
 fn replay<T: Float>(name: &str) -> usize {
     let path = format!(
         "weighted_bands{suffix}.tsv",
@@ -55,50 +51,82 @@ fn replay<T: Float>(name: &str) -> usize {
         let first = common::int(a[1]);
         let n = common::uint(a[2]) as usize;
         let levels = &a[3..3 + n];
-        if name == "weighted_total_level" {
-            let got = weighted_total_level(weighting, frac, first, levels);
-            if row[ei] == "-" {
-                let y = got.unwrap();
-                let bound = common::num(&row[ki]) * common::eps::<T>() * common::num(&row[si]);
-                assert!(
-                    common::within((y.to_f64() - common::num(&row[oi])).abs(), bound),
-                    "{row:?}: {y}"
-                );
-                if row[xi] != "-" {
-                    assert!((y.to_f64() - common::num(&row[xi])).abs() <= 2e-3);
-                }
-            } else {
-                assert!(matches!(
-                    got,
-                    Err(Error::InvalidInput { .. } | Error::NoValue { .. })
-                ));
-            }
-        } else {
-            let mut out = vec![T::ZERO; n];
-            weighted_band_levels(weighting, frac, first, levels, &mut out).unwrap();
-            for (i, y) in out.iter().enumerate() {
-                let value_row = table
-                    .rows
-                    .iter()
-                    .find(|candidate| {
-                        candidate[fi] == name
-                            && candidate[vi] == row[vi]
-                            && candidate[ai] == row[ai]
-                            && candidate[4] == row[4]
-                    })
-                    .unwrap();
-                let expected = common::num(&value_row[oi]);
-                let bound =
-                    common::num(&value_row[ki]) * common::eps::<T>() * common::num(&value_row[si]);
-                assert!(
-                    common::within((y.to_f64() - expected).abs(), bound),
-                    "band {i}: {value_row:?} got {y}"
-                );
-            }
-        }
+        replay_row::<T>(name, row, &table.rows, &a, weighting, frac, first, n);
         count += 1;
     }
     count
+}
+
+fn replay_row<T: Float>(
+    name: &str,
+    row: &[String],
+    rows: &[Vec<String>],
+    args: &[T],
+    weighting: Weighting,
+    fraction: u32,
+    first_index: i32,
+    count: usize,
+) {
+    let levels = &args[3..3 + count];
+    if name == "weighted_total_level" {
+        check_total_row::<T>(row, weighting, fraction, first_index, levels);
+    } else {
+        check_band_row::<T>(row, rows, weighting, fraction, first_index, levels);
+    }
+}
+
+fn check_total_row<T: Float>(
+    row: &[String],
+    weighting: Weighting,
+    fraction: u32,
+    first_index: i32,
+    levels: &[T],
+) {
+    let got = weighted_total_level(weighting, fraction, first_index, levels);
+    if row[3] == "-" {
+        let y = got.unwrap();
+        let bound = common::num(&row[6]) * common::eps::<T>() * common::num(&row[5]);
+        assert!(common::within(
+            (y.to_f64() - common::num(&row[4])).abs(),
+            bound
+        ));
+        if row[7] != "-" {
+            assert!((y.to_f64() - common::num(&row[7])).abs() <= 2e-3);
+        }
+    } else {
+        assert!(matches!(
+            got,
+            Err(Error::InvalidInput { .. } | Error::NoValue { .. })
+        ));
+    }
+}
+
+fn check_band_row<T: Float>(
+    row: &[String],
+    rows: &[Vec<String>],
+    weighting: Weighting,
+    fraction: u32,
+    first_index: i32,
+    levels: &[T],
+) {
+    let mut out = vec![T::ZERO; levels.len()];
+    weighted_band_levels(weighting, fraction, first_index, levels, &mut out).unwrap();
+    for (i, y) in out.iter().enumerate() {
+        let target = first_index + i32::try_from(i).unwrap();
+        let expected = rows
+            .iter()
+            .find(|r| {
+                r[0] == "weighted_band_levels"
+                    && r[1] == row[1]
+                    && r[2].split(';').nth(1) == Some(&target.to_string())
+            })
+            .unwrap();
+        let bound = common::num(&expected[6]) * common::eps::<T>() * common::num(&expected[5]);
+        assert!(common::within(
+            (y.to_f64() - common::num(&expected[4])).abs(),
+            bound
+        ));
+    }
 }
 
 #[test]
