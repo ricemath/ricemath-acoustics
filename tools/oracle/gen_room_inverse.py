@@ -98,9 +98,15 @@ def main():
                     k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * ratio)))))
                     x_args = [np.float64(v) for v in a]
                     if i == 0:
-                        x = brentq(lambda z: forward(i, x_args, z) - x_args[1], 1e-15, max(y * 2, 1e-14))
+                        def residual(z):
+                            return forward(0, x_args, z) - x_args[1]
+
+                        x = brentq(residual, 1e-15, max(y * 2, 1e-14))
                     else:
-                        x = brentq(lambda z: forward(i, x_args, z) - x_args[2], 1e-15, 1 - 1e-15)
+                        def residual(z):
+                            return forward(1, x_args, z) - x_args[2]
+
+                        x = brentq(residual, 1e-15, 1 - 1e-15)
                     packed.append("|".join([*fields, repr(float(o)), mp.nstr(o, 50), repr(float(abs(o))), str(k), repr(float(x))]))
                 lines.append("\t".join([name, *packed]))
         target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"

@@ -1,0 +1,25 @@
+name: room_inverse
+module: room
+status: implemented
+row: ROOM-ABSORPTION-FROM-REVERB-TIME
+functions: [sabine_absorption_area, eyring_mean_coefficient]
+signatures: "pub fn sabine_absorption_area<T: Float>(volume: T, reverberation_time: T, speed: T, attenuation: T) -> Result<T, Error> pub fn eyring_mean_coefficient<T: Float>(volume: T, surface_area: T, reverberation_time: T, speed: T, attenuation: T) -> Result<T, Error>"
+summary: "Inverse Sabine absorption area and Eyring mean coefficient for a target reverberation time."
+fixture: ../data/room_inverse.tsv sabine_absorption_area
+formula: "q=(24 ln(10) V)/(c T)-(4m)V; Sabine A=q; Eyring alpha=-expm1(-q/S)."
+range_note: "Check positive arguments in signature order and nonnegative attenuation last. NoValue if q<0 or result is not finite."
+citations:
+  - source: "Supplied formula; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Independent mpmath 50 digit closed forms; k eps scale with power-of-two k >=16 and >=4 times numpy mirror error; named input errors and NoValue."
+    test: tests/room_inverse.rs
+  - route: X
+    what: "scipy brentq on independent forward Sabine and Eyring equations, coarse 1e-9 relative."
+    test: tests/room_inverse.rs
+  - route: P
+    what: "Round trips recover target within 64 eps; inverses decrease as target time rises; zero-air Eyring coefficient below Sabine A/S."
+    test: tests/room_inverse.rs
+types: [f32, f64]
