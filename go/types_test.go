@@ -14,7 +14,6 @@ func TestBandDecayRange(t *testing.T) {
 	require(t, weighting(WeightingA.String()) == WeightingA && weighting(WeightingC.String()) == WeightingC && weighting(WeightingZ.String()) == WeightingZ, "weighting strings")
 	b := Band[float32]{1, 2, 3}
 	require(t, b.Lower < b.Centre && b.Centre < b.Upper && near(bandField("centre", b), float32(2), 0), "band")
-	// Type-check helpers reserved for later rows.
 	_ = []any{fromI32[float32], fromU32[float64], toF64[float32], abs[float32], floor[float64], exp[float32], expM1[float64], ln[float32], ln1p[float64], log10[float32], exp10[float64], powf[float32], sin[float64], cos[float32], floorToI32[float64], checkFinite[float32], checkNonNegative[float64], checkSlice[float32], signal[float64], halves[float32], intArg[float64]}
 	n := math.NaN()
 	require(t, isNaN(fmin(1.0, n)) && isNaN(fmax(1.0, n)) && near(fmin(n, 1.0)+fmax(n, 1.0), 2.0, 0), "NaN selection")
