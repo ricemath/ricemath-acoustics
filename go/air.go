@@ -38,11 +38,11 @@ func Wavelength[T Float](c, f T) (T, error) {
 	return out(c/f, checkPositive("speed", c), checkPositive("frequency", f))
 }
 
-const bound = "must be finite and in [0, 1]"
-
-func checkFraction[T Float](v T) error { return check(v >= 0 && v <= 1, "vapour_fraction", bound) }
-func gamma[T Float](v T) T             { return 1 + 2/(fromF64[T](5)+v) }
-func mixtureMass[T Float](v T) T       { return T(massAir) + T(v*fromF64[T](massWater-massAir)) }
+func checkFraction[T Float](v T) error {
+	return check(v >= 0 && v <= 1, "vapour_fraction", "must be finite and in [0, 1]")
+}
+func gamma[T Float](v T) T       { return 1 + 2/(fromF64[T](5)+v) }
+func mixtureMass[T Float](v T) T { return T(massAir) + T(v*fromF64[T](massWater-massAir)) }
 
 func out[T Float](v T, checks ...error) (T, error) {
 	for _, err := range checks {
