@@ -12,17 +12,9 @@ fixture: ../data/weighting_filters.tsv sos_response_db
 formula: "p=(1-pi f/fs)/(1+pi f/fs); zeros at +1 (A four, C two) and -1 (two); normalize at 1000 Hz to the analog weighting; transposed direct form II"
 range_note: "finite positive sample_rate; A/C design requires fs>2000 Hz; 0<frequency<fs/2; finite normalized SOS; state and out sufficiently long; NoValue for zero/nonfinite response or arithmetic overflow"
 citations:
-  - source: "Bilinear transform of the pole equations of the weighting module; no source text read"
-    locator: missing
-    read: none
+  - {source: "Bilinear transform of weighting poles; no source text read", locator: missing, read: none}
 validation:
-  - route: O
-    what: "mpmath 50-digit coefficients and complex transfer response, measured numpy mirror bounds and error rows in both types"
-    test: tests/weighting_filters.rs
-  - route: X
-    what: "scipy.signal.bilinear_zpk and freqz_zpk, coarse independent response comparison"
-    test: tests/weighting_filters.rs
-  - route: P
-    what: "1 kHz normalization, low-frequency analog agreement, settled sine amplitude, chunk equivalence, empty/Z identity, buffer tails"
-    test: tests/weighting_filters.rs
+  - {route: O, what: "mpmath 50 digits, measured numpy bounds, both types and errors", test: tests/weighting_filters.rs}
+  - {route: X, what: "scipy.signal.bilinear_zpk and freqz_zpk, coarse response", test: tests/weighting_filters.rs}
+  - {route: P, what: "normalization, analog agreement, settled sine, chunking, Z and tails", test: tests/weighting_filters.rs}
 types: [f32, f64]

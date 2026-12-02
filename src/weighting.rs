@@ -219,10 +219,7 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
 fn check_sos<T: Float>(sos: &[[T; 6]]) -> Result<(), Error> {
     for r in sos {
         if r.iter().any(|v| !v.is_finite()) || (r[3] - T::ONE).abs() > T::ZERO {
-            return Err(crate::error::invalid(
-                "sos",
-                "finite rows with a0 = 1 required",
-            ));
+            return Err(crate::error::invalid("sos", "finite a0=1 rows required"));
         }
     }
     Ok(())
@@ -255,10 +252,7 @@ pub fn weighting_filter<T: Float>(
         Weighting::Z => return Ok(0),
     };
     if sample_rate <= T::from_f64(2000.0) {
-        return Err(crate::error::invalid(
-            "sample_rate",
-            "normalization must be below Nyquist",
-        ));
+        return Err(crate::error::invalid("sample_rate", "must exceed 2000 Hz"));
     }
     if sos.len() < n {
         return Err(crate::error::invalid("sos", "too short"));
@@ -278,7 +272,9 @@ pub fn weighting_filter<T: Float>(
         rows[1] = section(p2, p3, -T::TWO);
     }
     let reference = T::from_f64(1000.0);
-    let active = &rows[..n];
+    let active = rows
+        .get(..n)
+        .ok_or_else(|| crate::error::invalid("sos", "invalid count"))?;
     let db = frequency_weighting(weighting, reference)?
         - sos_response_db(active, reference, sample_rate)?;
     let gain = value((db / T::from_f64(20.0)).exp10())?;
