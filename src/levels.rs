@@ -367,7 +367,6 @@ fn scaled_squares<T: Float>(pressures: &[T]) -> Result<(T, T, T), Error> {
 }
 
 /// Returns daily exposure `10 log10(sum(t_i 10^(L_i/10)) / reference_duration)`.
-/// # Usage
 /// Pass finite dB levels and nonnegative durations in the same unit as the positive
 /// reference duration. Zero-duration intervals contribute nothing; no regulation is assumed.
 /// # Errors
@@ -379,8 +378,10 @@ fn scaled_squares<T: Float>(pressures: &[T]) -> Result<(T, T, T), Error> {
 /// use ricemath_acoustics::levels::daily_exposure_level;
 /// assert!((daily_exposure_level(&[85.0_f64], &[8.0], 8.0).unwrap() - 85.0).abs() < 1e-12);
 /// ```
+/// # Usage
+/// Finite dB levels; durations use the reference duration unit.
 /// # See also
-/// [`noise_dose`] uses a caller-selected exchange rate.
+/// [`noise_dose`].
 pub fn daily_exposure_level<T: Float>(
     levels: &[T],
     durations: &[T],
@@ -396,7 +397,6 @@ pub fn daily_exposure_level<T: Float>(
 }
 
 /// Returns noise dose in percent: `100 sum(t_i / T_i)` for `L_i >= threshold`.
-/// # Usage
 /// `T_i = criterion_duration 2^(-(L_i - criterion_level) / exchange_rate)`.
 /// Levels and threshold are finite dB; durations share one unit. Criterion duration
 /// and exchange rate are finite and positive. The caller supplies all criterion values.
@@ -409,8 +409,10 @@ pub fn daily_exposure_level<T: Float>(
 /// use ricemath_acoustics::levels::noise_dose;
 /// assert!((noise_dose(&[85.0_f64], &[8.0], 85.0, 8.0, 3.0, 80.0).unwrap() - 100.0).abs() < 1e-10);
 /// ```
+/// # Usage
+/// Supply criterion values and durations in one unit.
 /// # See also
-/// [`dose_to_twa`] converts percent dose to a time-weighted average level.
+/// [`dose_to_twa`].
 pub fn noise_dose<T: Float>(
     levels: &[T],
     durations: &[T],
@@ -435,7 +437,6 @@ pub fn noise_dose<T: Float>(
 }
 
 /// Returns the allowed duration at a finite dB `level` for a supplied criterion.
-/// # Usage
 /// Duration is `criterion_duration 2^(-(level - criterion_level) / exchange_rate)`;
 /// increasing the level by the positive exchange rate halves the allowed time.
 /// # Errors
@@ -446,8 +447,10 @@ pub fn noise_dose<T: Float>(
 /// use ricemath_acoustics::levels::allowed_duration;
 /// assert!((allowed_duration(88.0_f64, 85.0, 8.0, 3.0).unwrap() - 4.0).abs() < 1e-12);
 /// ```
+/// # Usage
+/// Supply criterion values; increasing level by the exchange rate halves time.
 /// # See also
-/// [`noise_dose`] sums fractions of allowed durations.
+/// [`noise_dose`].
 pub fn allowed_duration<T: Float>(
     level: T,
     criterion_level: T,
@@ -465,7 +468,6 @@ pub fn allowed_duration<T: Float>(
 }
 
 /// Returns `criterion_level + exchange_rate log2(dose / 100)` in dB.
-/// # Usage
 /// Pass dose in percent, a finite criterion level and a finite positive exchange rate.
 /// A dose of 100 percent gives the criterion level; no legal criterion is built in.
 /// # Errors
@@ -477,8 +479,10 @@ pub fn allowed_duration<T: Float>(
 /// use ricemath_acoustics::levels::dose_to_twa;
 /// assert!((dose_to_twa(100.0_f64, 85.0, 3.0).unwrap() - 85.0).abs() < 1e-12);
 /// ```
+/// # Usage
+/// Supply percent dose and criterion values.
 /// # See also
-/// [`noise_dose`] computes percent dose from intervals.
+/// [`noise_dose`].
 pub fn dose_to_twa<T: Float>(dose: T, criterion_level: T, exchange_rate: T) -> Result<T, Error> {
     crate::error::check_non_negative("dose", dose)?;
     check_finite("criterion_level", criterion_level)?;
