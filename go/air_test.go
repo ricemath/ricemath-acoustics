@@ -20,8 +20,8 @@ func replayAir[T Float](t *testing.T) {
 		{"wavelength", binary(Wavelength[T]), 13, 8},
 		{"molar_mass_humid_air", unary(MolarMassHumidAir[T]), 8, 2},
 		{"heat_capacity_ratio_humid_air", unary(HeatCapacityRatioHumidAir[T]), 8, 2},
-		{"speed_of_sound_humid_air", binary(SpeedOfSoundHumidAir[T]), 32, 2},
-		{"humid_air_density", ternary(HumidAirDensity[T]), 80, 2},
+		{"speed_of_sound_humid_air", binary(SpeedOfSoundHumidAir[T]), 56, 2},
+		{"humid_air_density", ternary(HumidAirDensity[T]), 56, 2},
 	} {
 		table := dry
 		if tc.name == "molar_mass_humid_air" || tc.name == "heat_capacity_ratio_humid_air" || tc.name == "speed_of_sound_humid_air" || tc.name == "humid_air_density" {
@@ -44,14 +44,14 @@ func TestAirDensityIdealGasScaling(t *testing.T) {
 	r2, _ := AirDensity(300.0, 2e5)
 	c, _ := SpeedOfSoundAir(293.15)
 	w, _ := Wavelength(c, c/4)
-	if !close(c4, 2*c1, 4) || !close(r2/r1, 2.0, 4) || math.Abs(c-343.236) >= 1e-3 || !close(w, 4.0, 2) {
+	if !near(c4, 2*c1, 4) || !near(r2/r1, 2.0, 4) || math.Abs(c-343.236) >= 1e-3 || !near(w, 4.0, 2) {
 		t.Error("ideal gas scaling")
 	}
 	for _, temp := range []float32{180, 293.15, 500} {
 		z, _ := CharacteristicImpedanceAir(temp, 101325)
 		rho, _ := AirDensity(temp, 101325)
 		speed, _ := SpeedOfSoundAir(temp)
-		if !close(z, rho*speed, 8) {
+		if !near(z, rho*speed, 8) {
 			t.Error("impedance")
 		}
 	}
@@ -62,7 +62,7 @@ func TestSpeedOfSoundAirModelAndHumidDryLimit(t *testing.T) {
 		c, _ := SpeedOfSoundAir(temp)
 		h, _ := SpeedOfSoundHumidAir(temp, 0)
 		wet, _ := SpeedOfSoundHumidAir(temp, 1)
-		if !close(c, math.Sqrt(1.4*8.314462618*temp/0.0289645), 4) || !close(h, c, 8) || !(wet > h) {
+		if !near(c, math.Sqrt(1.4*8.314462618*temp/0.0289645), 4) || !near(h, c, 8) || !(wet > h) {
 			t.Error("speed model")
 		}
 		for _, p := range []float64{50000, 101325, 200000} {
@@ -70,7 +70,7 @@ func TestSpeedOfSoundAirModelAndHumidDryLimit(t *testing.T) {
 			dry, _ := HumidAirDensity(temp, p, 0)
 			wet, _ := HumidAirDensity(temp, p, 1)
 			z, _ := CharacteristicImpedanceAir(temp, p)
-			if !close(rho, p*0.0289645/(8.314462618*temp), 4) || !close(dry, rho, 8) || !(wet < dry) || !close(z, rho*c, 8) {
+			if !near(rho, p*0.0289645/(8.314462618*temp), 4) || !near(dry, rho, 8) || !(wet < dry) || !near(z, rho*c, 8) {
 				t.Error("density model")
 			}
 		}
