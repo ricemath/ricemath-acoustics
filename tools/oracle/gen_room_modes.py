@@ -87,8 +87,8 @@ def main() -> None:
                   f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy_version}; "
                   f"acoustics {acoustics_version}; date {args.date}; dps 50"),
                  "# bound: |y-o| <= k eps scale; scale = |o|; inputs rounded to target type",
-                 "# k: power of two >=16 and >=4 times numpy mirror error/(eps scale); "
-                 "X: numpy float64 defining forms",
+                 ("# k: power of two >=16 and >=4 times numpy mirror error/(eps scale); "
+                  "X: numpy float64 defining forms"),
                  "function\tcases: variant|args|error|o|o_dec|scale|k|x (one case per cell)"]
         with mp.workdps(50), np.errstate(all="ignore"):
             for i, name in enumerate(NAMES):
