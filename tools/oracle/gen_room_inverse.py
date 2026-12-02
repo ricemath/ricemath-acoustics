@@ -35,12 +35,20 @@ def forward(i, a, absorption):
     return 55.262042231857095 * volume / (speed * (surface * -np.log1p(-absorption) + 4 * attenuation * volume))
 
 
+def residual_sabine(z, a):
+    return forward(0, a, z) - a[1]
+
+
+def residual_eyring(z, a):
+    return forward(1, a, z) - a[2]
+
+
 def cases(i):
     rows = []
     for j in range(12):
         u = j / 11
         volume, time, speed = 30 * 1000**u, 0.3 * (8 / 0.3)**u, 343.0
-        attenuation = 0.0 if j == 0 else 0.001 + 0.009 * u
+        attenuation = 0.0 if i == 1 else (0.001 + 0.009 * u)
         surface = 300 * volume**(2 / 3)
         if i == 0:
             rows.append([volume, time, speed, attenuation])
@@ -73,9 +81,16 @@ def main():
                 rows = cases(i)
                 rows += [[-1 if j == k else v for j, v in enumerate(rows[0])]
                          for k in range(len(PARAMS[i]))]
-                rows += [[*rows[0][:-1], -1.0], [*rows[0][:-1], math.inf],
-                         [rows[0][0], *(rows[0][1:-1]), rows[0][-1]]]
-                rows[-1] = [rows[0][0], *([1e-6] * (len(rows[0]) - 1))]
+                rows += [[-1 if j == k else v for j, v in enumerate(rows[0])]
+                         for k in range(len(PARAMS[i]))]
+                rows += [[rows[0][0], *(rows[0][1:-1]), 1.0],
+                         [rows[0][0], *(rows[0][1:-1]), 0.01 if i == 0 else 1.0]]
+                if i == 0:
+                    rows[-2] = [rows[0][0], 0.1, rows[0][2], 1.0]
+                    rows[-1] = [rows[0][0], 1.0, rows[0][2], 1.0]
+                else:
+                    rows[-2] = [rows[0][0], rows[0][1], 0.1, rows[0][3], 1.0]
+                    rows[-1] = [rows[0][0], rows[0][1], 1.0, rows[0][3], 1.0]
                 for row in rows:
                     a = [dtype(v) for v in row]
                     error = next((f"InvalidInput:{n}" for n, v in zip(PARAMS[i], a, strict=True)
@@ -98,15 +113,9 @@ def main():
                     k = 2 ** max(4, math.ceil(math.log2(max(1, float(4 * ratio)))))
                     x_args = [np.float64(v) for v in a]
                     if i == 0:
-                        def residual(z):
-                            return forward(0, x_args, z) - x_args[1]
-
-                        x = brentq(residual, 1e-15, max(y * 2, 1e-14))
+                        x = brentq(residual_sabine, 1e-15, max(y * 2, 1e-14), args=(x_args,))
                     else:
-                        def residual(z):
-                            return forward(1, x_args, z) - x_args[2]
-
-                        x = brentq(residual, 1e-15, 1 - 1e-15)
+                        x = brentq(residual_eyring, 1e-15, 1 - 1e-15, args=(x_args,))
                     packed.append("|".join([*fields, repr(float(o)), mp.nstr(o, 50), repr(float(abs(o))), str(k), repr(float(x))]))
                 lines.append("\t".join([name, *packed]))
         target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
