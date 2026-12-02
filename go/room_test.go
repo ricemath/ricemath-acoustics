@@ -2,6 +2,7 @@ package acoustics
 
 import (
 	"errors"
+	"io/fs"
 	"os"
 	"strings"
 	"testing"
@@ -44,7 +45,7 @@ func roomCalls[T Float]() map[string]func(string, []T) (T, error) {
 
 // roomCases reads a cell-per-case table of tests/data into one row per case.
 func roomCases[T Float](name string) *fixture.Table {
-	data := must(os.ReadFile("../tests/data/" + name + pick(is32[T](), "_f32", "") + ".tsv"))
+	data := must(fs.ReadFile(os.DirFS("../tests/data"), name+pick(is32[T](), "_f32", "")+".tsv"))
 	table := &fixture.Table{Columns: []string{"function", "variant", "args", "error", "o", "o_dec", "scale", "k", "x"}}
 	skip := true // the first line that is no comment names the columns
 	for _, line := range strings.Split(string(data), "\n") {

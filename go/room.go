@@ -63,8 +63,8 @@ func AbsorptionArea[T Float](areas []T, coefficients []T) (T, error) {
 
 func surfaceSums[T Float](areas, coefficients []T) (absorption, total T) {
 	for i, s := range areas {
-		absorption = absorption + T(s*coefficients[i])
-		total = total + s
+		absorption += T(s * coefficients[i])
+		total += s
 	}
 	return absorption, total
 }
@@ -130,7 +130,7 @@ func MillingtonReverberationTime[T Float](volume T, areas []T, coefficients []T,
 	}
 	var area T
 	for i, s := range areas {
-		area = area + T(-s*ln1p(-coefficients[i]))
+		area += T(-s * ln1p(-coefficients[i]))
 	}
 	return roomTime(volume, area, speed, attenuation)
 }
@@ -213,7 +213,7 @@ func RectangularModeFrequency[T Float](lengths [3]T, orders [3]uint32, speed T) 
 	}
 	var sum T
 	for _, b := range parts {
-		sum = sum + T((b/scale)*(b/scale))
+		sum += T((b / scale) * (b / scale))
 	}
 	return out(scale * sqrt(sum))
 }
@@ -269,7 +269,7 @@ func FitzroyReverberationTime[T Float](volume T, areas [3]T, coefficients [3]T, 
 	var sum T
 	for i, s := range areas {
 		if coefficients[i] < 1 {
-			sum = sum + (s/total)/-ln1p(-coefficients[i])
+			sum += (s / total) / -ln1p(-coefficients[i])
 		}
 	}
 	return out((fromF64[T](24) * fromF64[T](math.Ln10) / speed) * (volume / total) * sum)
