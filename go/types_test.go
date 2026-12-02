@@ -46,3 +46,48 @@ func floatHelpers[T Float](t *testing.T) {
 	}
 	require(t, checkNonNegative("x", negZero) == nil && checkSlice("x", []T{1, -2}) == nil, "valid checks")
 }
+
+func TestReplayArgumentAdapters(t *testing.T) {
+	f := func(a ...float64) (float64, error) {
+		var sum float64
+		for _, v := range a {
+			sum += v
+		}
+		return sum, nil
+	}
+	a := []float64{1, 2, 3, 4, 5}
+	for _, call := range []func(string, []float64) (float64, error){
+		quaternary(func(a, b, c, d float64) (float64, error) { return f(a, b, c, d) }),
+		quinary(func(a, b, c, d, e float64) (float64, error) { return f(a, b, c, d, e) }),
+		sliceOnly(func(a []float64) (float64, error) { return f(a...) }),
+		sliceUnary(func(a []float64, b float64) (float64, error) { return f(append(a, b)...) }),
+		sliceBinary(func(a []float64, b, c float64) (float64, error) { return f(append(a, b, c)...) }),
+		pairedSlices(func(a, b []float64) (float64, error) { return f(append(a, b...)...) }),
+	} {
+		y, err := call("-", append([]float64(nil), a...))
+		require(t, err == nil && (near(y, 10.0, 0) || near(y, 15.0, 0)), "adapter: %g %v", y, err)
+	}
+	i := indexed(func(b uint32, x int32) (float64, error) { return float64(b) + float64(x), nil })
+	j := bandIndex(func(b uint32, x float64) (int32, error) { return int32(b) + int32(x), nil })
+	b := bandEdges(func(_ uint32, _ int32) (Band[float64], error) { return Band[float64]{1, 2, 3}, nil })
+	w := weighted(func(w Weighting, x float64) (float64, error) { return x + float64(w), nil })
+	require(t, near(must(i("-", a)), 3.0, 0) && near(must(j("-", a)), 3.0, 0) && near(must(b("upper", a)), 3.0, 0) && near(must(w("Z", a)), 3.0, 0), "variant adapters")
+	signalAdapters(t)
+}
+
+func signalAdapters(t *testing.T) {
+	a := []float64{1000, 1000, 0, 3, 1, 2, 3}
+	for _, call := range []func(string, []float64) (float64, error){
+		signalUnary(func(h []float64, fs float64) (float64, error) { return h[0] + fs, nil }),
+		signalBinary(func(h []float64, fs, cut float64) (float64, error) { return h[0] + fs + cut, nil }),
+		signalTernary(func(h []float64, fs, start, end float64) (float64, error) { return h[0] + fs + start + end, nil }),
+		signalRange(func(h []float64, fs float64, d DecayRange) (float64, error) { return h[0] + fs + float64(d), nil }),
+		signalOut(func(h, out []float64) error { copy(out, h); return nil }),
+	} {
+		y, err := call("T20", a)
+		require(t, err == nil && isFinite(y), "signal adapter: %g %v", y, err)
+	}
+	for i, v := range signal(a[:4]) {
+		require(t, near(v, math.Sqrt(math.Pow(10, -6*float64(i)/1000)), 0), "signal sample %d", i)
+	}
+}
