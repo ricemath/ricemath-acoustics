@@ -219,8 +219,7 @@ func RectangularModeFrequency[T Float](lengths [3]T, orders [3]uint32, speed T) 
 }
 
 func checkModal[T Float](volume, area, edge, frequency, speed T) error {
-	return firstError(checkPositive("volume", volume), checkPositive("area", area), checkPositive("edge_length", edge),
-		checkNonNegative("frequency", frequency), checkPositive("speed", speed))
+	return firstError(checkPositive("volume", volume), checkPositive("area", area), checkPositive("edge_length", edge), checkNonNegative("frequency", frequency), checkPositive("speed", speed))
 }
 
 // ModeCount returns the Weyl count of modes below f, dimensionless.
@@ -259,9 +258,8 @@ func MeanFreePath[T Float](volume T, area T) (T, error) {
 // FitzroyReverberationTime returns (24 ln 10/c)(V/S) sum (S_i/S)/(-ln(1-alpha_i)) in seconds.
 // It returns InvalidInputError for volume, areas, coefficients (each above 0), speed; NoValueError for overflow.
 func FitzroyReverberationTime[T Float](volume T, areas [3]T, coefficients [3]T, speed T) (T, error) {
-	if err := firstError(checkPositive("volume", volume), checkEach("areas", areas[:], checkPositive[T]),
-		checkEach("coefficients", coefficients[:], checkCoefficient[T]), checkEach("coefficients", coefficients[:], checkPositive[T]),
-		checkPositive("speed", speed)); err != nil {
+	if err := firstError(checkPositive("volume", volume), checkEach("areas", areas[:], checkPositive[T]), checkEach("coefficients", coefficients[:], checkCoefficient[T]),
+		checkEach("coefficients", coefficients[:], checkPositive[T]), checkPositive("speed", speed)); err != nil {
 		return 0, err
 	}
 	total, err := out(areas[0] + areas[1] + areas[2])

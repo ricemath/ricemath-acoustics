@@ -2,7 +2,6 @@ package acoustics
 
 import (
 	"errors"
-	"math"
 	"os"
 	"strings"
 	"testing"
@@ -64,15 +63,13 @@ func roomCases[T Float](name string) *fixture.Table {
 	return table
 }
 
-// roomSet names a replayed function with its expected rows and error rows; rows 0 means any positive count.
-type roomSet struct {
-	table, name string
-	rows, errs  int
-}
-
 func roomReplays[T Float](t *testing.T) {
 	values, total := readTable[T]("values"), 0
-	for _, c := range []roomSet{
+	// rows 0 means any positive count
+	for _, c := range []struct {
+		table, name string
+		rows, errs  int
+	}{
 		{"values", "absorption_area", 10, 5}, {"values", "mean_absorption_coefficient", 10, 5},
 		{"values", "sabine_reverberation_time", 20, 15}, {"values", "eyring_reverberation_time", 25, 19},
 		{"values", "millington_reverberation_time", 18, 13}, {"room_field", "room_constant", 42, 12},
@@ -107,9 +104,8 @@ func roomProperties[T Float](t *testing.T) {
 	f := fromF64[T]
 	v, s, c, m, area := f(300), f(420), f(343), f(0.002), f(40)
 	r := must(RoomConstant(area, f(0.5)))
-	rc := must(CriticalDistance(f(2), r))
 	require(t, near(must(RoomConstant(area, 0)), area, 0), "room constant of alpha 0")
-	require(t, near(must(DirectReverberantLevel(90, 2, rc*f(1e8), r)), T(T(10)*log10(f(4)/r))+90, 128), "level far away")
+	require(t, near(must(DirectReverberantLevel(90, 2, must(CriticalDistance(f(2), r))*f(1e8), r)), T(T(10)*log10(f(4)/r))+90, 128), "level far away")
 	freq := func(time T) T { return must(SchroederFrequency(time, area, c)) }
 	require(t, near(freq(4), 2*freq(1), 16), "Schroeder scaling")
 	for _, target := range []float64{0.3, 0.7, 1.5, 3, 8} {
