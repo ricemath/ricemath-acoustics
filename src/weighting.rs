@@ -375,6 +375,14 @@ pub fn sos_filter<T: Float>(
 /// Checks `fraction`, `band_levels`, then the length of `out`; unrepresentable centres or
 /// results return `Error::NoValue`.
 ///
+/// # Usage
+///
+/// Supply levels in ascending band-index order and provide an output slice with enough space.
+///
+/// # See also
+///
+/// Use [`weighted_total_level`] to combine the weighted bands into one level.
+///
 /// # Examples
 /// ```
 /// use ricemath_acoustics::{weighting::weighted_band_levels, Weighting};
