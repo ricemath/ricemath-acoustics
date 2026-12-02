@@ -68,22 +68,21 @@ func TestExactCentreFrequencyInputOrderAndUnrepresentableResults(t *testing.T) {
 		err  error
 		want string
 	}{
-		{fault(BandIndex(0, math.NaN())), "InvalidInput:fraction"},
-		{fault(BandEdges[float64](0, 0)), "InvalidInput:fraction"},
+		{bandFault(BandIndex(0, math.NaN())), "InvalidInput:fraction"},
+		{bandFault(BandEdges[float64](0, 0)), "InvalidInput:fraction"},
 		{fault(ExactCentreFrequency[float32](1, 1000)), "NoValue"},
 		{fault(ExactCentreFrequency[float32](1, -140)), "NoValue"},
-		{fault(BandEdges[float64](1, math.MinInt32)), "NoValue"},
-		{fault(BandEdges[float64](1, math.MaxInt32)), "NoValue"},
+		{bandFault(BandEdges[float64](1, math.MinInt32)), "NoValue"},
+		{bandFault(BandEdges[float64](1, math.MaxInt32)), "NoValue"},
 	} {
 		require(t, matchesError(c.err, c.want), "input error: %v want %s", c.err, c.want)
 	}
 	for _, f := range []float64{0, -1, math.NaN(), math.Inf(1)} {
-		require(t, matchesError(fault(BandIndex(1, f)), "InvalidInput:frequency"), "frequency")
+		require(t, matchesError(bandFault(BandIndex(1, f)), "InvalidInput:frequency"), "frequency")
 	}
 }
 
-// Numeric band-filter oracle replays also require the SOS response API and are
-// deferred to its port. Keep fixture error validation independent of that API.
+// Numeric filter oracles await the SOS response API port; replay its error rows here.
 func TestBandFilterFixtureErrors(t *testing.T) {
 	bandFilterErrors[float64](t)
 	bandFilterErrors[float32](t)
@@ -105,3 +104,5 @@ func bandFilterErrors[T Float](t *testing.T) {
 	t.Logf("BandFilter float32=%v: %d error rows", is32[T](), rows)
 	require(t, rows == 5, "filter error count %d", rows)
 }
+
+func bandFault[V any](_ V, err error) error { return err }

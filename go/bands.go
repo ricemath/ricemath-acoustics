@@ -21,8 +21,8 @@ func normalFrequency[T Float](f T) (T, error) {
 	return f, nil
 }
 
-// ExactCentreFrequency returns 1000*10^p in Hz, where p=3*index/(10*fraction)
-// for odd fractions and 3*(2*index+1)/(20*fraction) for even fractions.
+// ExactCentreFrequency returns 1000*10^p Hz: p=3*index/(10*fraction) for odd
+// fractions, 3*(2*index+1)/(20*fraction) for even fractions.
 // InvalidInputError rejects zero fraction; NoValueError rejects nonfinite or subnormal results.
 func ExactCentreFrequency[T Float](fraction uint32, index int32) (T, error) {
 	if err := check(fraction > 0, "fraction", "must be at least 1"); err != nil {
@@ -31,8 +31,7 @@ func ExactCentreFrequency[T Float](fraction uint32, index int32) (T, error) {
 	return normalFrequency(1000 * exp10(bandExponent[T](fraction, index)))
 }
 
-// BandEdges returns 1000*10^(p-h), 1000*10^p, 1000*10^(p+h) in Hz,
-// with p as in ExactCentreFrequency and h=3/(20*fraction).
+// BandEdges returns 1000*10^(p-h,p,p+h) Hz: p as in ExactCentreFrequency, h=3/(20*fraction).
 // InvalidInputError rejects zero fraction; NoValueError rejects nonfinite or subnormal fields.
 func BandEdges[T Float](fraction uint32, index int32) (Band[T], error) {
 	if err := check(fraction > 0, "fraction", "must be at least 1"); err != nil {
@@ -48,10 +47,9 @@ func BandEdges[T Float](fraction uint32, index int32) (Band[T], error) {
 	return band, nil
 }
 
-// BandIndex returns the band containing frequency in Hz, correcting the logarithmic
-// estimate ((10*fraction)/3)*log10(frequency/1000) against adjacent lower edges.
-// InvalidInputError checks fraction then positive finite frequency; NoValueError
-// rejects indices outside int32 or edges outside the normal finite range.
+// BandIndex locates frequency (Hz), correcting ((10*fraction)/3)*log10(frequency/1000)
+// against lower edges. InvalidInputError checks fraction then positive finite frequency;
+// NoValueError rejects indices outside int32 or edges outside the normal finite range.
 func BandIndex[T Float](fraction uint32, frequency T) (int32, error) {
 	if err := check(fraction > 0, "fraction", "must be at least 1"); err != nil {
 		return 0, err

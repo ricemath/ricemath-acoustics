@@ -5,8 +5,7 @@ type claritySum[T Float] struct{ sum, compensation T }
 func (a *claritySum[T]) add(term T) {
 	y := term - a.compensation
 	total := a.sum + y
-	a.compensation = (total - a.sum) - y
-	a.sum = total
+	a.compensation, a.sum = (total-a.sum)-y, total
 }
 
 func sumImpulse[T Float](impulse []T, limit T) ([4]T, error) {
