@@ -71,7 +71,7 @@ func BandIndex[T Float](fraction uint32, frequency T) (int32, error) {
 	}
 	t := ((10 * T(fraction)) / 3) * log10(frequency/1000)
 	if fraction%2 == 1 {
-		t = t + 0.5
+		t += 0.5
 	}
 	index, ok := floorToI32(t)
 	rangeError := &NoValueError{Reason: "the band index is outside the range of i32"}
@@ -169,12 +169,19 @@ func BandFilter[T Float](fraction uint32, index int32, order uint32, sampleRate 
 		sos[k-1] = [6]T{1, 0, -1, 1, a1, a2}
 	}
 	sos[0][0], sos[0][2] = gain, -gain
-	for _, row := range sos[:n] {
+	if err = checkBandSOS(sos[:n]); err != nil {
+		return 0, err
+	}
+	return n, nil
+}
+
+func checkBandSOS[T Float](sos [][6]T) error {
+	for _, row := range sos {
 		for _, v := range row {
-			if _, err = out(v); err != nil {
-				return 0, err
+			if _, err := out(v); err != nil {
+				return err
 			}
 		}
 	}
-	return n, nil
+	return nil
 }

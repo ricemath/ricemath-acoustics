@@ -52,7 +52,7 @@ func TestBandEdgesGeometricMeanAndOctaveSpan(t *testing.T) {
 		for x := int32(-20); x <= 20; x++ {
 			band := must(BandEdges[float64](b, x))
 			mean := math.Sqrt(band.Lower * band.Upper)
-			require(t, math.Abs(band.Centre-mean) <= 1e-14*mean && near(must(ExactCentreFrequency[float64](b, x+int32(b)))/band.Centre, math.Pow(10, 0.3), 64), "geometry")
+			require(t, math.Abs(band.Centre-mean) <= 1e-14*mean && near(must(ExactCentreFrequency[float64](b, x+intArg(float64(b))))/band.Centre, math.Pow(10, 0.3), 64), "geometry")
 			single := must(BandEdges[float32](b, x))
 			for _, p := range [][2]float64{{float64(single.Lower), band.Lower}, {float64(single.Centre), band.Centre}, {float64(single.Upper), band.Upper}} {
 				require(t, math.Abs(p[0]-p[1]) <= 64*eps[float32]()*p[1], "precision")
@@ -93,7 +93,7 @@ func filterResponse[T Float](sos [][6]T, f, fs T) float64 {
 	}
 	db := T(0)
 	for _, r := range sos {
-		db = db + 10*(log10(norm(r[0], r[1], r[2]))-log10(norm(r[3], r[4], r[5])))
+		db += 10 * (log10(norm(r[0], r[1], r[2])) - log10(norm(r[3], r[4], r[5])))
 	}
 	return float64(db)
 }
@@ -128,19 +128,24 @@ func TestBandFilterEdgesPeakAndStopband(t *testing.T) {
 }
 
 func filterProperties[T Float](t *testing.T, tolerance float64) {
-	for _, c := range [][4]int{{1, -5, 1, 44100}, {1, 3, 4, 48000}, {3, -15, 3, 44100}, {3, 9, 2, 44100}} {
-		fs := T(c[3])
+	for _, c := range []struct {
+		fraction uint32
+		index    int32
+		order    uint32
+		rate     float64
+	}{{1, -5, 1, 44100}, {1, 3, 4, 48000}, {3, -15, 3, 44100}, {3, 9, 2, 44100}} {
+		fs := T(c.rate)
 		sos := [5][6]T{}
 		sos[4] = [6]T{7, 7, 7, 7, 7, 7}
-		n := must(BandFilter(uint32(c[0]), int32(c[1]), uint32(c[2]), fs, sos[:]))
-		require(t, n == c[2], "output length")
+		n := must(BandFilter(c.fraction, c.index, c.order, fs, sos[:]))
+		require(t, n == int(c.order), "output length")
 		for _, v := range sos[4] {
 			require(t, math.Float64bits(float64(v)) == math.Float64bits(7), "unchanged tail")
 		}
 		for _, r := range sos[:n] {
 			require(t, r[5] < 1, "stable poles")
 		}
-		band := must(BandEdges[T](uint32(c[0]), int32(c[1])))
+		band := must(BandEdges[T](c.fraction, c.index))
 		for _, edge := range []T{band.Lower, band.Upper} {
 			db := filterResponse(sos[:n], edge, fs)
 			require(t, math.Abs(db+10*math.Log10(2)) < tolerance, "edge response %g", db)
