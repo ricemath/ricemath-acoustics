@@ -11,10 +11,13 @@ mp = importlib.import_module("mpmath")
 DATA = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
 
 
-def weighting(w, f):
+def weighting(w: str, f: mp.mpf) -> mp.mpf:
     """Route O: documented pole form at the active mpmath precision."""
-    f1, f2, f3, f4 = map(mp.mpf, (20.598997057568145, 107.65264864304628, 737.8622307362899, 12194.21714799801))
-    term = lambda x: 10 * mp.log10(1 + x * x)
+    poles = (20.598997057568145, 107.65264864304628, 737.8622307362899, 12194.21714799801)
+    f1, f2, f3, f4 = map(mp.mpf, poles)
+
+    def term(x: mp.mpf) -> mp.mpf:
+        return 10 * mp.log10(1 + x * x)
     if w == "A":
         return (((2 - 2 * term(f1 / f)) - term(f2 / f)) - term(f3 / f)) - 2 * term(f / f4)
     if w == "C":
@@ -22,15 +25,17 @@ def weighting(w, f):
     return mp.mpf(0)
 
 
-def centre(b, i):
+def centre(b: int, i: int) -> mp.mpf:
+    """Return the exact fractional-octave centre."""
     p = mp.mpf(3 * i) / (10 * b) if b % 2 else mp.mpf(3 * (2 * i + 1)) / (20 * b)
     return 1000 * mp.power(10, p)
 
 
-def mirror_weight(w, f):
+def mirror_weight(w: str, f: float) -> np.float64:
+    """Return the independent numpy textbook weighting mirror."""
     f1, f2, f3, f4 = map(np.float64, (20.598997057568145, 107.65264864304628, 737.8622307362899, 12194.21714799801))
     f = np.float64(f)
-    def term(x):
+    def term(x: np.float64) -> np.float64:
         return np.float64(20) * np.log10(np.sqrt(np.float64(1) + x * x))
     if w == "A":
         return ((2 - 2 * term(f1 / f) - term(f2 / f) - term(f3 / f)) - 2 * term(f / f4))
@@ -39,7 +44,8 @@ def mirror_weight(w, f):
     return np.float64(0)
 
 
-def generate(bits, date):
+def generate(bits: int, date: str) -> None:
+    """Write one type-specific generated table."""
     typ = np.float32 if bits == 32 else np.float64
     eps = np.finfo(typ).eps
     rows = []
@@ -66,7 +72,8 @@ def generate(bits, date):
     (DATA / ("weighted_bands_f32.tsv" if bits == 32 else "weighted_bands.tsv")).write_text("\n".join(head + ["\t".join(r) for r in rows]) + "\n")
 
 
-def main():
+def main() -> None:
+    """Parse generator options and write both tables."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
