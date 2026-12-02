@@ -4,3 +4,4 @@ Write the tests first, verify the replay mutation is detected, then run the conf
 Only the six authorized Go files and these required worker notes will be changed.
 The six files already exist; found replay empty-argument parsing and nonfinite-report differences, and calculation before input validation. Added regression tests before fixes.
 Regression tests are compiling with the installed Go toolchain. The replay tolerance formulas match Rust; fixes will preserve those bounds and all fixture files.
+Both new replay regressions failed as expected: empty arguments panicked and NaN results poisoned Worst. Fixed both without changing tolerances; air functions now validate before calculation.
