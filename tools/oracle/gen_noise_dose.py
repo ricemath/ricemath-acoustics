@@ -48,10 +48,10 @@ for kind in (np.float64, np.float32):
         (TIME, [high, 0, 8, 3], "-"),
     ]
     inputs = {
-        LEX: ("levels durations reference_duration".split(), [[85], [8], 8]),
-        DOSE: ("levels durations criterion_level criterion_duration exchange_rate threshold".split(), [[85], [8], 85, 8, 3, 80]),
-        TIME: ("level criterion_level criterion_duration exchange_rate".split(), [85, 85, 8, 3]),
-        TWA: ("dose criterion_level exchange_rate".split(), [100, 85, 3]),
+        LEX: (["levels", "durations", "reference_duration"], [[85], [8], 8]),
+        DOSE: (["levels", "durations", "criterion_level", "criterion_duration", "exchange_rate", "threshold"], [[85], [8], 85, 8, 3, 80]),
+        TIME: (["level", "criterion_level", "criterion_duration", "exchange_rate"], [85, 85, 8, 3]),
+        TWA: (["dose", "criterion_level", "exchange_rate"], [100, 85, 3]),
     }
     for fn, (names, base) in inputs.items():
         for at, name in enumerate(names):
