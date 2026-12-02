@@ -6,33 +6,7 @@ use ricemath_acoustics::weighting::{
 };
 use ricemath_acoustics::{Error, Float, Weighting};
 
-fn filter_case<T: Float>(variant: &str, sample_rate: T) -> Result<T, Error> {
-    let mut sos = [[T::ZERO; 6]; 3];
-    let mut state = [[T::ZERO; 2]; 3];
-    let mut out = [T::ZERO; 2];
-    let mut input = [T::ONE; 2];
-    let mut n = weighting_filter(Weighting::A, sample_rate, &mut sos).unwrap();
-    let mut len = 2;
-    if variant == "sos" {
-        sos[0][3] = T::TWO;
-    }
-    if variant == "state" {
-        n = 2;
-    }
-    if variant == "out" {
-        len = 1;
-    }
-    if variant == "input" {
-        input[0] = T::NAN;
-    }
-    if variant == "overflow" {
-        sos[0][0] = T::MAX;
-        input[0] = T::MAX;
-    }
-    sos_filter(&sos, &mut state[..n], &input, &mut out[..len]).map(|()| out[0])
-}
-
-fn replay<T: Float>(text: &str) {
+fn exercise<T: Float>(text: &str) {
     let mut counts = [0; 3];
     let mut errors = 0;
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -63,7 +37,29 @@ fn replay<T: Float>(text: &str) {
             }
             "sos_filter" => {
                 counts[2] += 1;
-                filter_case(f[1], a[0])
+                let mut sos = [[T::ZERO; 6]; 3];
+                let mut state = [[T::ZERO; 2]; 3];
+                let mut out = [T::ZERO; 2];
+                let mut input = [T::ONE; 2];
+                let mut n = weighting_filter(Weighting::A, a[0], &mut sos).unwrap();
+                let mut len = 2;
+                if f[1] == "sos" {
+                    sos[0][3] = T::TWO;
+                }
+                if f[1] == "state" {
+                    n = 2;
+                }
+                if f[1] == "out" {
+                    len = 1;
+                }
+                if f[1] == "input" {
+                    input[0] = T::NAN;
+                }
+                if f[1] == "overflow" {
+                    sos[0][0] = T::MAX;
+                    input[0] = T::MAX;
+                }
+                sos_filter(&sos, &mut state[..n], &input, &mut out[..len]).map(|()| out[0])
             }
             other => panic!("unknown {other}"),
         };
@@ -91,14 +87,6 @@ fn replay<T: Float>(text: &str) {
     }
     assert_eq!(counts, [128, 247, 5]);
     assert_eq!(errors, 20);
-}
-#[test]
-fn replay_f64_and_f32() {
-    replay::<f64>(include_str!("data/weighting_filters.tsv"));
-    replay::<f32>(include_str!("data/weighting_filters_f32.tsv"));
-}
-
-fn properties<T: Float>() {
     for weight in [Weighting::A, Weighting::C] {
         for rate in [8000, 44100, 48000, 96000] {
             let fs = T::from_i32(rate);
@@ -159,7 +147,7 @@ fn properties<T: Float>() {
     ));
 }
 #[test]
-fn normalization_analog_agreement_sine_streaming_and_z() {
-    properties::<f64>();
-    properties::<f32>();
+fn replay_normalization_analog_agreement_sine_streaming_and_z() {
+    exercise::<f64>(include_str!("data/weighting_filters.tsv"));
+    exercise::<f32>(include_str!("data/weighting_filters_f32.tsv"));
 }
