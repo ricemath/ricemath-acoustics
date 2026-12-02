@@ -66,3 +66,21 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 }
 
 func fault[T Float](_ T, err error) error { return err }
+
+func TestReplayEmptyArguments(t *testing.T) {
+	table := &fixture.Table{Columns: []string{"function", "variant", "args", "error", "o", "scale", "k", "x"}, Rows: [][]string{{"empty", "-", "-", "InvalidInput:levels", "-", "-", "-", "-"}}}
+	c := &captureReplay{}
+	r := replay(c, table, "empty", func(_ string, a []float64) (float64, error) {
+		return 0, checkSlice("levels", a)
+	})
+	require(t, r.Rows == 1 && r.ErrorRows == 1 && len(c.messages) == 0, "empty replay: %+v %v", r, c.messages)
+}
+
+func TestReplayNonfiniteWorst(t *testing.T) {
+	c := &captureReplay{}
+	r := replay(c, readTable[float64]("values"), "speed_of_sound_air", unary(func(x float64) (float64, error) {
+		_, err := SpeedOfSoundAir(x)
+		return math.NaN(), err
+	}))
+	require(t, len(c.messages) == 1 && !math.IsNaN(r.Worst), "nonfinite replay: %+v %v", r, c.messages)
+}

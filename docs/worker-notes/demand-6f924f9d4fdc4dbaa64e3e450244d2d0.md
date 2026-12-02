@@ -2,3 +2,4 @@ Implement the Go float helpers, replay support, shared types, and eight air func
 Read the Rust definitions and fixture rules first; preserve operation and error-check order.
 Write the tests first, verify the replay mutation is detected, then run the configured gate.
 Only the six authorized Go files and these required worker notes will be changed.
+The six files already exist; found replay empty-argument parsing and nonfinite-report differences, and calculation before input validation. Added regression tests before fixes.
