@@ -1,0 +1,159 @@
+"""Generate independent noise-dose rows; run with oracle Python -I and --date YYYY-MM-DD."""
+
+import argparse
+import importlib
+import math
+import pathlib
+import platform
+import runpy
+
+import numpy as np
+
+mp = importlib.import_module("mpmath")
+HERE = pathlib.Path(__file__).resolve().parent
+DB = runpy.run_path(str(HERE / "formulas.py"))["db_from_ratio_o"]
+LEX, DOSE, TIME, TWA = "daily_exposure_level", "noise_dose", "allowed_duration", "dose_to_twa"
+DATA = HERE.parents[1] / "tests" / "data"
+
+
+def convert(values: list, cast: type) -> list:
+    """Convert arguments, including interval slices, to the requested numeric type."""
+    return [[cast(v) for v in x] if isinstance(x, list) else cast(x) for x in values]
+
+
+CASES = {}
+for kind in (np.float64, np.float32):
+    rows = []
+    high = 380 if kind == np.float32 else 3500
+    for i in range(40):
+        q, n = 3 + i % 3, 1 + i % 20
+        top = high if i % 9 == 0 else 20 + i * 2
+        levels = [max(0, top - j * q) for j in range(n)]
+        times = [0.125 * (1 + j % 7) for j in range(n)]
+        lc = top - (i % 5) * q
+        rows += [(LEX, [levels, times, 8], "-"),
+                 (DOSE, [levels, times, lc, 8, q, top - 2 * q], "-"),
+                 (TIME, [top, lc, 8, q], "-"), (TWA, [10 ** ((i - 20) / 4), lc, q], "-")]
+    # Textbook powers overflow here, while the final exposure level is finite.
+    rows += [(LEX, [[high, 85], [0, 8], 8], "-"), (LEX, [[high, 0], [1, 1], 8], "-"),
+             (DOSE, [[high, 85], [0, 8], 85, 8, 3, 80], "-"),
+             (DOSE, [[85], [8], 85, 8, 3, 85], "-"),
+             (DOSE, [[85], [8], 85, 8, 3, 86], "NoValue"),
+             (DOSE, [[high], [8], 0, 8, 3, 0], "NoValue"), (TIME, [high, 0, 8, 3], "-")]
+    inputs = {
+        LEX: (["levels", "durations", "reference_duration"], [[85], [8], 8]),
+        DOSE: (["levels", "durations", "criterion_level", "criterion_duration",
+                "exchange_rate", "threshold"], [[85], [8], 85, 8, 3, 80]),
+        TIME: (["level", "criterion_level", "criterion_duration", "exchange_rate"], [85, 85, 8, 3]),
+        TWA: (["dose", "criterion_level", "exchange_rate"], [100, 85, 3]),
+    }
+    for fn, (names, base) in inputs.items():
+        for at, name in enumerate(names):
+            bads = [float("nan"), float("inf"), -float("inf")]
+            if name in ("durations", "dose"):
+                bads += [-1]
+            if name.endswith("duration") or name == "exchange_rate":
+                bads += [0, -1]
+            for bad in bads:
+                args = base.copy()
+                args[at] = [bad] if isinstance(base[at], list) else bad
+                rows.append((fn, args, f"InvalidInput:{name}"))
+        if fn in (LEX, DOSE):
+            for levels, times in (([], []), ([85], []), ([], [8]), ([85, 80], [8])):
+                rows.append((fn, [levels, times, *base[2:]], "InvalidInput:durations"))
+            rows.append((fn, [[85], [0], *base[2:]], "NoValue"))
+    rows.append((TWA, [0, 85, 3], "NoValue"))
+    CASES[kind] = rows
+
+
+def floating(fn: str, a: list, k: type, *, textbook: bool = False) -> np.floating:
+    """Numpy float mirror; route X instead uses unscaled textbook float64 forms."""
+    two, ten = k(2), k(10)
+    if fn in (LEX, DOSE):
+        levels, times = (np.array(v, dtype=k) for v in a[:2])
+        if textbook:
+            if fn == LEX:
+                return ten * np.log10(np.sum(times * np.power(ten, levels / ten)) / a[2])
+            lc, tc, q, threshold = a[2:]
+            mask = levels >= threshold
+            return k(100) * np.sum(times[mask] / (tc * np.power(two, -(levels[mask] - lc) / q)))
+        mask = times > 0
+        origin, step, tc = k(0), ten, k(1)
+        if fn == DOSE:
+            origin, tc, q, threshold = a[2:]
+            step = q / np.log10(two)
+            mask &= levels >= threshold
+        e = (levels[mask] - origin) / step + np.log10(times[mask])
+        largest = max(e)
+        total = np.add.accumulate(np.power(ten, e - largest))[-1]
+        log = largest + np.log10(total)
+        return ten * (log - np.log10(a[2])) if fn == LEX else ten ** (two + log - np.log10(tc))
+    if fn == TIME:
+        level, lc, tc, q = a
+        shift = -(level - lc) / q
+        return tc * two**shift if textbook else ten ** (np.log10(tc) + shift * np.log10(two))
+    d, lc, q = a
+    log = np.log2(d / k(100)) if textbook else (np.log10(d) - two) / np.log10(two)
+    return lc + q * log
+
+
+def oracle(fn: str, a: list) -> tuple:
+    """Evaluate independent closed forms and input-conditioning bounds at 50 digits."""
+    if fn == LEX:
+        levels, times = a[:2]
+        energy = sum(t * mp.power(10, level / 10) for level, t in zip(levels, times, strict=True))
+        o = DB(energy / a[2], 10)
+        return o, abs(o) + sum(abs(level) for level in levels) + 20 / mp.log(10)
+    if fn == DOSE:
+        levels, times, lc, tc, q, threshold = a
+        o = 100 * sum(t / tc * mp.power(2, (level - lc) / q)
+                      for level, t in zip(levels, times, strict=True) if level >= threshold)
+        spread = max(abs(level - lc) for level in levels)
+        condition = sum(abs(level) for level in levels) + abs(lc) + spread
+        return o, abs(o) * (3 + condition * mp.log(2) / q)
+    if fn == TIME:
+        level, lc, tc, q = a
+        o = tc * mp.power(2, -(level - lc) / q)
+        scale = abs(o) * (2 + (abs(level) + abs(lc) + abs(level - lc)) * mp.log(2) / q)
+        return o, scale
+    d, lc, q = a
+    shift = q * mp.log(d / 100, 2)
+    o = lc + shift
+    return o, abs(o) + abs(lc) + abs(shift) + q / mp.log(2)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    with mp.workdps(50), np.errstate(all="ignore"):
+        for kind in (np.float64, np.float32):
+            lines = f"""# generator: tools/oracle/gen_noise_dose.py version 1
+# python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; date {date}
+# O: mpmath 50 digits; X: numpy float64 textbook forms; invalid X dropped
+# bound: |y-o| <= k eps scale; scale: |o| plus an upper bound on sum |a do/da|
+# threshold is a selector, excluded from derivatives; durations: same units as Tc/T0
+# k: power of two >= 4 times numpy mirror error / (eps scale), at least 16
+# args: semicolon-separated arguments; slices comma-separated, empty slice _
+function\tvariant\targs\terror\to\tscale\tk\tx""".splitlines()
+            for i, (fn, args, error) in enumerate(CASES[kind]):
+                a = convert(args, kind)
+                encoded = [(",".join(map(repr, x)) or "_") if isinstance(x, list) else repr(x)
+                           for x in convert(a, float)]
+                tail = [error, "-", "-", "-", "-"]
+                if error == "-":
+                    o, scale = oracle(fn, convert(convert(a, float), mp.mpf))
+                    underflow = fn in (TIME, DOSE) and kind(float(o)) == 0
+                    if abs(o) > float(np.finfo(kind).max) or underflow:
+                        tail[0] = "NoValue"
+                    else:
+                        err = abs(mp.mpf(float(floating(fn, a, kind))) - o)
+                        units = float(err / (float(np.finfo(kind).eps) * scale))
+                        bound = max(16, 2 ** math.ceil(math.log2(max(1, 4 * units))))
+                        x = floating(fn, convert(a, float), np.float64, textbook=True)
+                        valid_x = np.isfinite(x) and abs(float(x) - float(o)) <= 1e-6 * float(scale)
+                        tail = ["-", *map(repr, (float(o), float(scale))), str(bound),
+                                repr(float(x)) if valid_x else "-"]
+                lines.append("\t".join([fn, str(i), ";".join(encoded), *tail]))
+            suffix = "_f32" if kind == np.float32 else ""
+            (DATA / f"noise_dose{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")

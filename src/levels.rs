@@ -365,3 +365,136 @@ fn scaled_squares<T: Float>(pressures: &[T]) -> Result<(T, T, T), Error> {
     }
     Ok((maximum, sum, count))
 }
+
+/// Returns daily exposure `10 log10(sum(t_i 10^(L_i/10)) / reference_duration)`.
+/// # Errors
+/// [`Error::InvalidInput`] names invalid inputs (`durations` for empty/unequal slices).
+/// [`Error::NoValue`]: zero exposure or nonfinite result.
+/// # Examples
+/// ```
+/// assert!((ricemath_acoustics::levels::daily_exposure_level(&[85.0_f64], &[8.0], 8.0).unwrap() - 85.0).abs() < 1e-12);
+/// ```
+/// # Usage
+/// Finite dB levels, nonnegative durations, positive reference duration; same time unit.
+/// # See also
+/// [`noise_dose`].
+pub fn daily_exposure_level<T: Float>(
+    levels: &[T],
+    durations: &[T],
+    reference_duration: T,
+) -> Result<T, Error> {
+    check_intervals(levels, durations)?;
+    check_positive("reference_duration", reference_duration)?;
+    let log = log_sum(levels, durations, T::ZERO, T::TEN, T::NEG_INFINITY);
+    value(T::TEN * (log - reference_duration.log10()))
+}
+
+/// Returns noise dose in percent: `100 sum(t_i / T_i)` for `L_i >= threshold`.
+/// `T_i = criterion_duration 2^(-(L_i - criterion_level) / exchange_rate)`.
+/// # Errors
+/// [`Error::InvalidInput`] names invalid inputs; empty/unequal slices name `durations`.
+/// [`Error::NoValue`]: no selected exposure, zero dose or nonfinite result.
+/// # Examples
+/// ```
+/// assert!((ricemath_acoustics::levels::noise_dose(&[85.0_f64], &[8.0], 85.0, 8.0, 3.0, 80.0).unwrap() - 100.0).abs() < 1e-10);
+/// ```
+/// # Usage
+/// Finite dB levels/threshold, nonnegative durations, positive criterion duration and exchange rate.
+/// # See also
+/// [`dose_to_twa`].
+pub fn noise_dose<T: Float>(
+    levels: &[T],
+    durations: &[T],
+    criterion_level: T,
+    criterion_duration: T,
+    exchange_rate: T,
+    threshold: T,
+) -> Result<T, Error> {
+    check_intervals(levels, durations)?;
+    check_finite("criterion_level", criterion_level)?;
+    check_positive("criterion_duration", criterion_duration)?;
+    check_positive("exchange_rate", exchange_rate)?;
+    check_finite("threshold", threshold)?;
+    let step = exchange_rate / T::TWO.log10();
+    let log = log_sum(levels, durations, criterion_level, step, threshold);
+    positive_result((T::TWO + log - criterion_duration.log10()).exp10())
+}
+
+/// Returns the allowed duration at a finite dB `level` for a supplied criterion.
+/// Duration is `criterion_duration 2^(-(level - criterion_level) / exchange_rate)`.
+/// # Errors
+/// [`Error::InvalidInput`] names a nonfinite level or nonpositive/nonfinite criterion
+/// duration or exchange rate. [`Error::NoValue`] means the result is zero or nonfinite.
+/// # Examples
+/// ```
+/// assert!((ricemath_acoustics::levels::allowed_duration(88.0_f64, 85.0, 8.0, 3.0).unwrap() - 4.0).abs() < 1e-12);
+/// ```
+/// # Usage
+/// Supply criterion values; increasing level by the exchange rate halves time.
+/// # See also
+/// [`noise_dose`].
+pub fn allowed_duration<T: Float>(
+    level: T,
+    criterion_level: T,
+    criterion_duration: T,
+    exchange_rate: T,
+) -> Result<T, Error> {
+    check_finite("level", level)?;
+    check_finite("criterion_level", criterion_level)?;
+    check_positive("criterion_duration", criterion_duration)?;
+    check_positive("exchange_rate", exchange_rate)?;
+    positive_result(
+        (criterion_duration.log10() - (level - criterion_level) / exchange_rate * T::TWO.log10())
+            .exp10(),
+    )
+}
+
+/// Returns `criterion_level + exchange_rate log2(dose / 100)` in dB.
+/// # Errors
+/// [`Error::InvalidInput`] names invalid inputs; [`Error::NoValue`]: zero dose or nonfinite result.
+/// # Examples
+/// ```
+/// assert!((ricemath_acoustics::levels::dose_to_twa(100.0_f64, 85.0, 3.0).unwrap() - 85.0).abs() < 1e-12);
+/// ```
+/// # Usage
+/// Nonnegative percent dose, finite criterion level, positive finite exchange rate.
+/// # See also
+/// [`noise_dose`].
+pub fn dose_to_twa<T: Float>(dose: T, criterion_level: T, exchange_rate: T) -> Result<T, Error> {
+    crate::error::check_non_negative("dose", dose)?;
+    check_finite("criterion_level", criterion_level)?;
+    check_positive("exchange_rate", exchange_rate)?;
+    value(criterion_level + exchange_rate * (dose.log10() - T::TWO) / T::TWO.log10())
+}
+
+fn check_intervals<T: Float>(levels: &[T], durations: &[T]) -> Result<(), Error> {
+    levels.iter().try_for_each(|&l| check_finite("levels", l))?;
+    if durations.is_empty() || durations.len() != levels.len() {
+        return Err(invalid("durations", "must be nonempty and match levels"));
+    }
+    durations
+        .iter()
+        .try_for_each(|&t| crate::error::check_non_negative("durations", t))
+}
+
+// Logarithmic times prevent intermediate overflow/underflow in t_i times energy.
+// Shift by the largest contributing exponent, excluding zero-duration intervals.
+fn log_sum<T: Float>(levels: &[T], times: &[T], origin: T, step: T, threshold: T) -> T {
+    let terms = || {
+        levels
+            .iter()
+            .zip(times)
+            .filter(|&(&l, &t)| t > T::ZERO && l >= threshold)
+            .map(|(&l, &t)| (l - origin) / step + t.log10())
+    };
+    let largest = terms().fold(T::NEG_INFINITY, Float::max);
+    let sum = terms().fold(T::ZERO, |s, e| s + (e - largest).exp10());
+    largest + sum.log10()
+}
+
+fn positive_result<T: Float>(result: T) -> Result<T, Error> {
+    check_positive("result", result).map_err(|_| Error::NoValue {
+        reason: "the positive result is not representable",
+    })?;
+    Ok(result)
+}
