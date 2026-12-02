@@ -1,0 +1,22 @@
+name: band_filters
+module: bands
+status: implemented
+row: ACOUSTICS-BAND-PASS-FILTERS-BUTTERWORTH-SOS
+functions: [band_filter]
+signatures: "pub fn band_filter<T: Float>(fraction: u32, index: i32, order: u32, sample_rate: T, sos: &mut [[T; 6]]) -> Result<usize, Error>"
+summary: "Butterworth band-pass filter of a fractional-octave band as second-order sections (prewarped bilinear transform), 0 dB at the image of the geometric centre"
+fixture: ../data/band_filters.tsv band_filter
+formula: "w=2 fs tan(pi f/fs); w0=sqrt(w1 w2); bw=w2-w1; p_k=exp(j pi (2k+n-1)/(2n)); s=p bw/2 +- sqrt((p bw/2)^2-w0^2), keep Im>0; z=(2fs+s)/(2fs-s); b=g[1,0,-1], a1=-2 Re z, a2=|z|^2"
+range_note: "fraction >= 1; order 1 to 4; finite positive sample_rate above twice the upper band edge; sos holds order sections (else InvalidInput fraction, order, sample_rate, sos in that order); NoValue for a result that is not finite"
+citations:
+  - source: "Butterworth band-pass by the bilinear transform; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O # mpmath 50 digits, measured numpy bounds, both types and errors
+    test: tests/band_filters.rs
+  - route: X # scipy.signal.butter band-pass sos and sosfreqz
+    test: tests/band_filters.rs
+  - route: P # half-power edges, 0 dB at the centre image, stopband below 0 dB, a2 < 1
+    test: tests/band_filters.rs
+types: [f32, f64]
