@@ -11,9 +11,7 @@ import (
 )
 
 func readTable[T Float](name string) *fixture.Table {
-	suffix := pick(is32[T](), "_f32", "")
-	dir := pick(name == "humid_air", "data", "fixtures")
-	return must(fixture.Read("../tests/" + dir + "/" + name + suffix + ".tsv"))
+	return must(fixture.Read("../tests/" + pick(name == "humid_air", "data", "fixtures") + "/" + name + pick(is32[T](), "_f32", "") + ".tsv"))
 }
 
 func must[V any](v V, err error) V {
@@ -23,7 +21,6 @@ func must[V any](v V, err error) V {
 	return v
 }
 func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
-
 func opt(s string) (float64, bool) {
 	return num(pick(s == "-", "0", s)), s != "-"
 }
@@ -72,7 +69,7 @@ func variantIndex(v string, names ...string) int {
 func bandField[T Float](v string, b Band[T]) T {
 	return [...]T{b.Lower, b.Centre, b.Upper}[variantIndex(v, "lower", "centre", "upper")]
 }
-func weighting(v string) Weighting   { return Weighting(variantIndex(v, "A", "C", "Z")) }
+func weighting(v string) Weighting { return Weighting(variantIndex(v, "A", "C", "Z")) }
 func decayRange(v string) DecayRange { return DecayRange(variantIndex(v, "EarlyDecay", "T20", "T30")) }
 
 func near[T Float](a, b T, k float64) bool {
@@ -112,7 +109,11 @@ func replay[T Float](t reporter, table *fixture.Table, name string, f func(strin
 			continue
 		}
 		r.Rows++
-		a := replayArgs[T](name, field("args"))
+		a := args[T](field("args"))
+		// Humid error rows omit arguments; use the Rust replay's invalid fraction.
+		if field("args") == "-" {
+			a = args[T](map[string]string{"molar_mass_humid_air": "-0.01", "heat_capacity_ratio_humid_air": "-0.01", "speed_of_sound_humid_air": "200;-0.01", "humid_air_density": "200;50000;-0.01"}[name])
+		}
 		y, err := f(field("variant"), a)
 		at := fmt.Sprintf("%s variant=%s args=%s", name, field("variant"), field("args"))
 		if field("error") != "-" {
@@ -149,16 +150,4 @@ func matchesError(err error, want string) bool {
 		return errors.As(err, &invalid) && invalid.Name == strings.TrimPrefix(want, "InvalidInput:")
 	}
 	return want == "NoValue" && errors.Is(err, ErrNoValue)
-}
-
-// Humid error rows omit arguments; use the same invalid fraction as the Rust replay.
-func replayArgs[T Float](name, s string) []T {
-	if s != "-" {
-		return args[T](s)
-	}
-	v := fromF64[T](-0.01)
-	return map[string][]T{
-		"molar_mass_humid_air": {v}, "heat_capacity_ratio_humid_air": {v},
-		"speed_of_sound_humid_air": {200, v}, "humid_air_density": {200, 50000, v},
-	}[name]
 }
