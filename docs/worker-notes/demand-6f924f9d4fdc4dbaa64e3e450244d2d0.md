@@ -9,3 +9,4 @@ Added shared scalar, slice, band, weighting, and impulse-response adapters with 
 All 434 air fixture rows passed under the race detector. Expanded adapter tests to verify argument order and exact signal samples; added zero-scale and error-name replay guards.
 Lint found an unchecked integer conversion in an adapter test; replaced it with explicit argument checks. Using a temporary lint cache because the default cache is read-only.
 Mutation experiment: multiplying SpeedOfSoundAir by 1 + 2^-40 made TestReplayAirF64 fail with failed rows (route O and X). Restored the original source; include this result in the launcher commit message.
+The requested source mutation was rejected by all eight successful speed rows and undone. The project gate is running; fixture provenance and specs checks passed, with no fixture edits.
