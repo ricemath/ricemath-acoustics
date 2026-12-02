@@ -214,3 +214,121 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
         }
     }
 }
+
+// Normalized, finite SOS rows; empty cascades represent the identity.
+fn check_sos<T: Float>(sos: &[[T; 6]]) -> Result<(), Error> {
+    if sos.iter().any(|r| r.iter().any(|v| !v.is_finite()) || (r[3] - T::ONE).abs() > T::ZERO) {
+        return Err(crate::error::invalid("sos", "rows must be finite with a0 = 1"));
+    }
+    Ok(())
+}
+
+/// Designs bilinear A/C weighting sections without prewarping; Z returns zero sections.
+/// Rows are `[b0, b1, b2, 1, a1, a2]`; only the returned prefix is written.
+/// # Usage
+/// Supply space for three sections (A) or two (C). Rates must exceed 2000 Hz,
+/// so the 1000 Hz normalization point lies below Nyquist. Initialize filter state to zero.
+/// # Errors
+/// `InvalidInput` names `sample_rate` for a nonfinite rate or one at most 2000 Hz,
+/// or `sos` for insufficient space. `NoValue` means the design is not representable.
+/// # Examples
+/// ```
+/// use ricemath_acoustics::{weighting::weighting_filter, Weighting};
+/// let mut sos = [[0.0_f64; 6]; 3];
+/// assert_eq!(weighting_filter(Weighting::A, 48000.0, &mut sos)?, 3);
+/// # Ok::<(), ricemath_acoustics::Error>(())
+/// ```
+/// # See also
+/// [`sos_response_db`], [`sos_filter`].
+pub fn weighting_filter<T: Float>(weighting: Weighting, sample_rate: T, sos: &mut [[T; 6]]) -> Result<usize, Error> {
+    check_positive("sample_rate", sample_rate)?;
+    let n = match weighting { Weighting::A => 3, Weighting::C => 2, Weighting::Z => 0 };
+    if n > 0 && sample_rate <= T::from_f64(2000.0) {
+        return Err(crate::error::invalid("sample_rate", "normalization must be below Nyquist"));
+    }
+    if sos.len() < n { return Err(crate::error::invalid("sos", "too short")); }
+    if n == 0 { return Ok(0); }
+    let pole = |f| { let q = T::PI * T::from_f64(f) / sample_rate; (T::ONE - q) / (T::ONE + q) };
+    let (p1, p2, p3, p4) = (pole(F1), pole(F2), pole(F3), pole(F4));
+    let section = |p, q, z| [T::ONE, z, T::ONE, T::ONE, -(p + q), p * q];
+    let mut rows = [section(p1, p1, -T::TWO), section(p4, p4, T::TWO), section(p4, p4, T::TWO)];
+    if n == 3 { rows[1] = section(p2, p3, -T::TWO); }
+    let reference = T::from_f64(1000.0);
+    let db = frequency_weighting(weighting, reference)? - sos_response_db(&rows[..n], reference, sample_rate)?;
+    let gain = value((db / T::from_f64(20.0)).exp10())?;
+    for b in &mut rows[0][..3] { *b = value(*b * gain)?; }
+    sos[..n].copy_from_slice(&rows[..n]);
+    Ok(n)
+}
+
+/// Magnitude response of a normalized SOS cascade in decibels.
+/// # Usage
+/// Frequency and sample rate are in Hz; an empty cascade gives 0 dB.
+/// # Errors
+/// `InvalidInput` names `sos` for nonfinite or unnormalized rows, `frequency` for
+/// a nonpositive/nonfinite frequency or one at/above Nyquist, or `sample_rate`
+/// for a nonpositive/nonfinite rate. `NoValue` means a zero or nonfinite response.
+/// # Examples
+/// ```
+/// use ricemath_acoustics::weighting::sos_response_db;
+/// assert!(sos_response_db::<f64>(&[], 1000.0, 48000.0)?.abs() < 1e-12);
+/// # Ok::<(), ricemath_acoustics::Error>(())
+/// ```
+/// # See also
+/// [`weighting_filter`], [`sos_filter`].
+pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -> Result<T, Error> {
+    check_sos(sos)?;
+    check_positive("frequency", frequency)?;
+    check_positive("sample_rate", sample_rate)?;
+    if frequency >= sample_rate * T::HALF { return Err(crate::error::invalid("frequency", "must be below Nyquist")); }
+    let w = T::TWO * T::PI * (frequency / sample_rate);
+    let (c, s) = (w.cos(), w.sin());
+    let norm = |b0: T, b1: T, b2: T| {
+        let re = (b0 + b2) * c + b1;
+        let im = (b0 - b2) * s;
+        re * re + im * im
+    };
+    let mut db = T::ZERO;
+    for r in sos {
+        db = db + T::TEN * (norm(r[0], r[1], r[2]).log10() - norm(r[3], r[4], r[5]).log10());
+    }
+    value(db)
+}
+
+/// Filters a block with transposed direct form II sections, retaining state across calls.
+/// # Usage
+/// Provide two state values per section, initially zero, and at least `input.len()`
+/// output slots. Extra state and output slots are untouched; an empty cascade copies input.
+/// # Errors
+/// `InvalidInput` names `sos` for invalid rows, `state` for insufficient/nonfinite state,
+/// `input` for nonfinite samples, or `out` for insufficient space. `NoValue` means
+/// arithmetic overflow; earlier output and state may already have been written.
+/// # Examples
+/// ```
+/// use ricemath_acoustics::weighting::sos_filter;
+/// let mut out = [0.0_f32; 2];
+/// sos_filter(&[], &mut [], &[1.0, -1.0], &mut out)?;
+/// # Ok::<(), ricemath_acoustics::Error>(())
+/// ```
+/// # See also
+/// [`weighting_filter`], [`sos_response_db`].
+pub fn sos_filter<T: Float>(sos: &[[T; 6]], state: &mut [[T; 2]], input: &[T], out: &mut [T]) -> Result<(), Error> {
+    check_sos(sos)?;
+    if state.len() < sos.len() || state.iter().take(sos.len()).flatten().any(|v| !v.is_finite()) {
+        return Err(crate::error::invalid("state", "too short or nonfinite"));
+    }
+    for &v in input { crate::error::check_finite("input", v)?; }
+    if out.len() < input.len() { return Err(crate::error::invalid("out", "too short")); }
+    for (&v, dest) in input.iter().zip(out) {
+        let mut x = v;
+        for (r, st) in sos.iter().zip(state.iter_mut()) {
+            let y = value(r[0] * x + st[0])?;
+            let s0 = value(r[1] * x - r[4] * y + st[1])?;
+            let s1 = value(r[2] * x - r[5] * y)?;
+            *st = [s0, s1];
+            x = y;
+        }
+        *dest = x;
+    }
+    Ok(())
+}
