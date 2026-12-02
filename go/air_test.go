@@ -1,6 +1,7 @@
 package acoustics
 
 import (
+	"errors"
 	"fmt"
 	"math"
 	"strings"
@@ -125,7 +126,8 @@ func humidProperties[T Float](t *testing.T) {
 	}
 	for _, bad := range []T{-0.01, 1.01, T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1))} {
 		for _, err := range []error{fault(MolarMassHumidAir(bad)), fault(HeatCapacityRatioHumidAir(bad)), fault(SpeedOfSoundHumidAir(T(300), bad)), fault(HumidAirDensity(T(300), T(101325), bad))} {
-			invalid, ok := err.(*InvalidInputError)
+			var invalid *InvalidInputError
+			ok := errors.As(err, &invalid)
 			require(t, ok && invalid.Name == "vapour_fraction" && invalid.Reason == "must be finite and in [0, 1]", "fraction error: %v", err)
 		}
 	}
