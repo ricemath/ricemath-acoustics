@@ -198,6 +198,7 @@ func checkIntervals[T Float](levels, durations []T) error {
 	}
 	return nil
 }
+
 func intervalLogSum[T Float](levels, times []T, origin, step, threshold T) T {
 	largest := T(math.Inf(-1))
 	for i, l := range levels {
@@ -214,6 +215,7 @@ func intervalLogSum[T Float](levels, times []T, origin, step, threshold T) T {
 	}
 	return largest + log10(sum)
 }
+
 func positiveLevelResult[T Float](v T) (T, error) {
 	if !isFinite(v) || v <= 0 {
 		return 0, &NoValueError{Reason: "the positive result is not representable"}
