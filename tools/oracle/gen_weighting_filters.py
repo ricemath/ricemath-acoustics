@@ -58,11 +58,8 @@ def write(t: type, date: str) -> None:
                 one, two, ten = kind(1), kind(2), kind(10)
                 pi = mp.pi if kind is mp.mpf else kind(np.pi)
                 log = mp.log10 if kind is mp.mpf else np.log10
-                p1, p2, p3, p4 = [
-                    (one - pi * kind(float(f)) / kind(rate))
-                    / (one + pi * kind(float(f)) / kind(rate))
-                    for f in poles
-                ]
+                p1, p2, p3, p4 = [(one - q) / (one + q)
+                                  for q in (pi * kind(float(f)) / kind(rate) for f in poles)]
                 pairs = [(p1, p1, -two), (p4, p4, two)]
                 if weight == "A":
                     pairs.insert(1, (p2, p3, -two))
@@ -83,19 +80,15 @@ def write(t: type, date: str) -> None:
                 rows[0][:3] = [b * gain for b in rows[0][:3]]
                 designs.append(rows)
             exact, mirror = designs
-            records.extend(
-                ("weighting_filter", weight, [rate, i, j, 3], "-", o, mirror[i][j], "-")
-                for i, row in enumerate(exact)
-                for j, o in enumerate(row)
-            )
+            records.extend(("weighting_filter", weight, [rate, i, j, 3], "-", o, mirror[i][j], "-")
+                           for i, row in enumerate(exact) for j, o in enumerate(row))
             frequencies = [float(poles[0])] * 2 + [float(poles[3])] * 2
             if weight == "A":
                 frequencies[2:2] = map(float, poles[1:3])
             z, p, gain = signal.bilinear_zpk(
                 np.zeros(4 if weight == "A" else 2), -2 * np.pi * np.array(frequencies), 1, fs=rate)
             _, at_ref = signal.freqz_zpk(z, p, gain, worN=[1000], fs=rate)
-            target = response(exact, 1000, rate)
-            gain *= np.float64(10 ** (target / 20)) / abs(at_ref[0])
+            gain *= np.float64(10 ** (response(exact, 1000, rate) / 20)) / abs(at_ref[0])
             for frequency in np.geomspace(10, 0.45 * rate, 30):
                 f = t(frequency)
                 o = response(exact, float(f), rate)
@@ -120,8 +113,8 @@ def write(t: type, date: str) -> None:
     records.extend((*case, 0, 0, "-") for case in errors)
     for fn, variant, args, error, o, mirrored, x in records:
         scale = max(1, float(abs(o)))
-        mirrored = mirrored.item() if isinstance(mirrored, np.floating) else mirrored
-        units = abs(mp.mpf(mirrored) - o) / (np.finfo(t).eps * scale)
+        numeric = mirrored.item() if isinstance(mirrored, np.floating) else mirrored
+        units = abs(mp.mpf(numeric) - o) / (np.finfo(t).eps * scale)
         k = max(16, 2 ** math.ceil(math.log2(max(1, 4 * units))))
         fields = [fn, variant, ";".join(map(str, args)), error, o, scale, k, x]
         lines.append("\t".join(map(str, fields)))

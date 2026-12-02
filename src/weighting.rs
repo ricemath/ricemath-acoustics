@@ -217,25 +217,23 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
 
 // Normalized, finite SOS rows; empty cascades represent the identity.
 fn check_sos<T: Float>(sos: &[[T; 6]]) -> Result<(), Error> {
-    if sos
-        .iter()
-        .any(|r| r.iter().any(|v| !v.is_finite()) || (r[3] - T::ONE).abs() > T::ZERO)
-    {
-        return Err(crate::error::invalid(
-            "sos",
-            "finite rows with a0 = 1 required",
-        ));
+    for r in sos {
+        if r.iter().any(|v| !v.is_finite()) || (r[3] - T::ONE).abs() > T::ZERO {
+            return Err(crate::error::invalid(
+                "sos",
+                "finite rows with a0 = 1 required",
+            ));
+        }
     }
     Ok(())
 }
 
-/// Designs bilinear A/C weighting sections without prewarping; Z returns zero sections.
-/// Rows are `[b0, b1, b2, 1, a1, a2]`; only the returned prefix is written.
+/// Bilinear A/C sections `[b0,b1,b2,1,a1,a2]` without prewarping; Z returns zero rows.
 /// # Usage
-/// Supply three rows (A) or two (C), and a rate above 2000 Hz for 1000 Hz normalization.
+/// Supply three rows (A) or two (C), rate >2000 Hz. Only returned prefix is written.
 /// # Errors
-/// `InvalidInput`: invalid `sample_rate` or short `sos`. `NoValue`: unrepresentable design.
-/// Z accepts any finite positive sample rate.
+/// `InvalidInput`: invalid `sample_rate` or short `sos`. Z accepts any positive finite rate.
+/// `NoValue`: unrepresentable design.
 /// # Examples
 /// ```
 /// use ricemath_acoustics::{weighting::weighting_filter, Weighting};
@@ -254,9 +252,9 @@ pub fn weighting_filter<T: Float>(
     let n = match weighting {
         Weighting::A => 3,
         Weighting::C => 2,
-        Weighting::Z => 0,
+        Weighting::Z => return Ok(0),
     };
-    if n > 0 && sample_rate <= T::from_f64(2000.0) {
+    if sample_rate <= T::from_f64(2000.0) {
         return Err(crate::error::invalid(
             "sample_rate",
             "normalization must be below Nyquist",
@@ -264,9 +262,6 @@ pub fn weighting_filter<T: Float>(
     }
     if sos.len() < n {
         return Err(crate::error::invalid("sos", "too short"));
-    }
-    if n == 0 {
-        return Ok(0);
     }
     let pole = |f| {
         let q = T::PI * T::from_f64(f) / sample_rate;
@@ -336,9 +331,8 @@ pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -
 /// Initialize two state values per section to zero; provide `input.len()` output slots.
 /// Extra slots are untouched; an empty cascade copies input.
 /// # Errors
-/// `InvalidInput` names `sos` for invalid rows, `state` for insufficient/nonfinite state,
-/// `input` for nonfinite samples, or `out` for insufficient space. `NoValue` means
-/// arithmetic overflow; earlier output and state may already have been written.
+/// `InvalidInput`: invalid `sos`, short/nonfinite `state`, nonfinite `input`, short `out`.
+/// `NoValue`: overflow; earlier output and state may already have been written.
 /// # Examples
 /// ```
 /// use ricemath_acoustics::weighting::sos_filter;
@@ -355,13 +349,8 @@ pub fn sos_filter<T: Float>(
     out: &mut [T],
 ) -> Result<(), Error> {
     check_sos(sos)?;
-    if state.len() < sos.len()
-        || state
-            .iter()
-            .take(sos.len())
-            .flatten()
-            .any(|v| !v.is_finite())
-    {
+    let active = state.get(..sos.len());
+    if active.is_none_or(|st| st.iter().flatten().any(|v| !v.is_finite())) {
         return Err(crate::error::invalid("state", "too short or nonfinite"));
     }
     for &v in input {
