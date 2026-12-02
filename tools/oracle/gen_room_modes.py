@@ -14,8 +14,6 @@ Scalar = np.float32 | np.float64
 FloatType = type[np.float32] | type[np.float64]
 NAMES = ["rectangular_mode_frequency", "mode_count", "modal_density", "mean_free_path",
          "fitzroy_reverberation_time"]
-BASE = [[7, 5, 3, 1, 2, 3, 343], [105, 142, 60, 500, 343],
-        [105, 142, 60, 500, 343], [105, 142], [105, 30, 42, 70, .2, .3, .4, 343]]
 PARAMS = [["lengths"] * 3 + ["orders"] * 3 + ["speed"],
           ["volume", "area", "edge_length", "frequency", "speed"],
           ["volume", "area", "edge_length", "frequency", "speed"], ["volume", "area"],
@@ -68,7 +66,7 @@ def cases(i: int) -> list[list[float]]:
         if name != "orders":
             bad_values = [-1, 0, math.nan, math.inf, -math.inf]
             for bad in bad_values + ([1.1] if name == "coefficients" else []):
-                a = BASE[i].copy()
+                a = rows[13].copy()
                 a[j] = bad
                 rows.append(a)
     rows.append([-1 if n != "orders" else 1 for n in PARAMS[i]])
@@ -106,12 +104,10 @@ def main() -> None:
                     if i == 0 and not any(a[3:6]) and error == "-":
                         error = "NoValue"
                     fields = ["default", ";".join(repr(float(v)) for v in a), error]
-                    if error != "-":
-                        packed.append("|".join(fields + ["-"]*5))
-                        continue
-                    o = formula(i, [mp.mpf(float(v)) for v in a], mp)
+                    o = formula(i, [mp.mpf(float(v)) for v in a], mp) if error == "-" else mp.inf
                     if o > maximum:
-                        packed.append("|".join([*fields[:2], "NoValue", *["-"]*5]))
+                        fields[2] = "NoValue" if error == "-" else error
+                        packed.append("|".join([*fields, *["-"]*5]))
                         continue
                     y = float(formula(i, a, np, t))
                     assert math.isfinite(y)
