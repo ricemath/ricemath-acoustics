@@ -59,7 +59,8 @@ def generate(bits, date):
             rows.append(("weighted_total_level", w, args, "-", mp.nstr(total, 17), f"{scale:.17g}", str(k), f"{float(xtotal):.17g}"))
             for i, (v, xv) in enumerate(zip(vals, xvals)):
                 scale1 = max(1.0, abs(float(v)), abs(float(levels[i])))
-                rows.append(("weighted_band_levels", w, args, "-", mp.nstr(v, 17), f"{scale1:.17g}", "16", f"{float(xv):.17g}"))
+                band_args = f"{b};{-20+i};1;{float(levels[i])}"
+                rows.append(("weighted_band_levels", w, band_args, "-", mp.nstr(v, 17), f"{scale1:.17g}", "16", f"{float(xv):.17g}"))
     head = ["# generator: tools/oracle/gen_weighted_bands.py version 1", f"# python {platform.python_version()}, mpmath {mp.__version__}, numpy {np.__version__}; date {date}", "# O: mpmath 50 digits; X: numpy float64 textbook weighting equations", "# bound: |y-o|<=k eps scale; k=2^j>=4x mirror error, >=16", "# args: fraction;first_index;count;band levels; variant: A/C/Z", "function\tvariant\targs\terror\to\tscale\tk\tx"]
     DATA.mkdir(parents=True, exist_ok=True)
     (DATA / ("weighted_bands_f32.tsv" if bits == 32 else "weighted_bands.tsv")).write_text("\n".join(head + ["\t".join(r) for r in rows]) + "\n")

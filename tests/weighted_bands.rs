@@ -46,8 +46,10 @@ fn replay<T: Float>(name: &str) -> usize {
             let mut out = vec![T::ZERO; n];
             weighted_band_levels(weighting, frac, first, levels, &mut out).unwrap();
             for (i, y) in out.iter().enumerate() {
-                let bound = common::num(&row[ki]) * common::eps::<T>() * common::num(&row[si]);
-                assert!(common::within((y.to_f64() - common::num(&row[oi]) - i as f64 * 0.0).abs(), bound));
+                let value_row = table.rows.iter().find(|candidate| candidate[fi] == name && candidate[vi] == row[vi] && candidate[ai] == row[ai] && candidate[4] == row[4]).unwrap();
+                let expected = common::num(&value_row[oi]);
+                let bound = common::num(&value_row[ki]) * common::eps::<T>() * common::num(&value_row[si]);
+                assert!(common::within((y.to_f64() - expected).abs(), bound), "band {i}: {value_row:?} got {y}");
             }
         }
         count += 1;
