@@ -8,7 +8,11 @@ use ricemath_acoustics::{Error, Float, Weighting};
 
 fn replay<T: Float>(name: &str) -> usize {
     let path = format!("weighted_bands{suffix}.tsv", suffix = if T::MANTISSA_DIGITS == 24 { "_f32" } else { "" });
-    let table = common::Table::read_file(&path);
+    let text = std::fs::read_to_string([env!("CARGO_MANIFEST_DIR"), "tests", "data", &path].iter().collect::<std::path::PathBuf>()).unwrap();
+    let mut lines = text.lines().filter(|l| !l.starts_with('#'));
+    let columns: Vec<String> = lines.next().unwrap().split('\t').map(str::to_string).collect();
+    let rows: Vec<Vec<String>> = lines.map(|l| l.split('\t').map(str::to_string).collect()).collect();
+    let table = common::Table { name: path, columns, rows };
     let fi = table.col("function");
     let vi = table.col("variant");
     let ai = table.col("args");
@@ -71,8 +75,9 @@ fn aggregation_properties_and_errors() {
     let shifted = [5.0, 20.0, 25.0];
     assert!((weighted_total_level(Weighting::Z, 3, -1, &shifted).unwrap() - total - 17.0).abs() < 1e-12);
     assert!(weighted_total_level(Weighting::Z, 3, -1, &levels).unwrap() >= 8.0);
-    assert!(matches!(weighted_band_levels(Weighting::Z, 0, 0, &levels, &[]), Err(Error::InvalidInput { name: "fraction", .. })));
-    assert!(matches!(weighted_total_level(Weighting::Z, 3, 0, &[]), Err(Error::InvalidInput { name: "band_levels", .. })));
-    assert!(matches!(weighted_band_levels(Weighting::Z, 3, 0, &levels, &[]), Err(Error::InvalidInput { name: "out", .. })));
+    let mut short = [];
+    assert!(matches!(weighted_band_levels(Weighting::Z, 0, 0, &levels, &mut short), Err(Error::InvalidInput { name: "fraction", .. })));
+    assert!(matches!(weighted_total_level::<f64>(Weighting::Z, 3, 0, &[]), Err(Error::InvalidInput { name: "band_levels", .. })));
+    assert!(matches!(weighted_band_levels(Weighting::Z, 3, 0, &levels, &mut short), Err(Error::InvalidInput { name: "out", .. })));
     assert!((weighted_total_level(Weighting::Z, 3, 0, &[4.0]).unwrap() - 4.0).abs() < 1e-12);
 }

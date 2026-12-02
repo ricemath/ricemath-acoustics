@@ -396,7 +396,7 @@ pub fn weighted_band_levels<T: Float>(
         let offset = i32::try_from(i).map_err(|_| Error::NoValue { reason: "band index overflow" })?;
         let index = first_index.checked_add(offset).ok_or(Error::NoValue { reason: "band index overflow" })?;
         let frequency = crate::bands::exact_centre_frequency(fraction, index)?;
-        out[i] = crate::error::value(*level + frequency_weighting(weighting, frequency)?)?;
+        out[i] = value(*level + frequency_weighting(weighting, frequency)?)?;
     }
     Ok(())
 }
@@ -440,5 +440,5 @@ pub fn weighted_total_level<T: Float>(
         let value = *level + frequency_weighting(weighting, frequency)?;
         sum = sum + ((value - maximum) / T::TEN).exp10();
     }
-    crate::error::value(maximum + T::TEN * sum.log10())
+    value(maximum + T::TEN * sum.log10())
 }
