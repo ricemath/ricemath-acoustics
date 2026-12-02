@@ -454,10 +454,8 @@ pub fn schroeder_frequency<T: Float>(
 /// Rectangular mode frequency `(c/2) sqrt(sum (n_i/L_i)^2)`.
 /// # Usage
 /// Pass positive lengths in metres, unsigned orders and speed in m/s for hertz.
-/// A scaled Euclidean norm avoids squaring large components.
 /// # Errors
-/// Invalid lengths or speed give [`Error::InvalidInput`]; zero orders or
-/// a nonfinite result give [`Error::NoValue`]. Inputs are checked first.
+/// [`Error::InvalidInput`] for lengths/speed; [`Error::NoValue`] for zero orders/nonfinite output.
 /// # Examples
 /// ```
 /// use ricemath_acoustics::room::rectangular_mode_frequency;
@@ -498,28 +496,18 @@ pub fn rectangular_mode_frequency<T: Float>(
         .fold(T::ZERO, |a, &b| a + (b / scale) * (b / scale));
     value(scale * sum.sqrt())
 }
-
-fn check_modal<T: Float>(
-    volume: T,
-    area: T,
-    edge_length: T,
-    frequency: T,
-    speed: T,
-) -> Result<(), Error> {
-    check_positive("volume", volume)?;
-    check_positive("area", area)?;
-    check_positive("edge_length", edge_length)?;
-    check_non_negative("frequency", frequency)?;
-    check_positive("speed", speed)
+fn check_modal<T: Float>(v: T, s: T, edge: T, f: T, c: T) -> Result<(), Error> {
+    check_positive("volume", v)?;
+    check_positive("area", s)?;
+    check_positive("edge_length", edge)?;
+    check_non_negative("frequency", f)?;
+    check_positive("speed", c)
 }
-
 /// Weyl mode count `4 pi V (f/c)^3/3 + pi S (f/c)^2/4 + L f/(8c)`.
 /// # Usage
 /// Use volume in m³, surface area in m², total edge length in m and frequency in Hz.
-/// This smooth estimate includes axial, tangential and oblique modes.
 /// # Errors
-/// [`Error::InvalidInput`] names the first nonfinite or nonpositive geometry/speed
-/// or negative frequency; [`Error::NoValue`] reports a nonfinite result.
+/// [`Error::InvalidInput`] for inputs outside the domain; [`Error::NoValue`] for nonfinite output.
 /// # Examples
 /// ```
 /// use ricemath_acoustics::room::mode_count;
@@ -541,13 +529,11 @@ pub fn mode_count<T: Float>(
             + edge_length / T::from_f64(8.0)),
     )
 }
-
 /// Weyl modal density `4 pi V f²/c³ + pi S f/(2c²) + L/(8c)`.
 /// # Usage
 /// Use the same geometry as [`mode_count`]; the result is modes per hertz.
 /// # Errors
-/// [`Error::InvalidInput`] for invalid geometry, frequency or speed, checked in
-/// argument order; [`Error::NoValue`] for a nonfinite result.
+/// [`Error::InvalidInput`] for inputs outside the domain; [`Error::NoValue`] for nonfinite output.
 /// # Examples
 /// ```
 /// use ricemath_acoustics::room::modal_density;
@@ -570,13 +556,11 @@ pub fn modal_density<T: Float>(
             / speed,
     )
 }
-
 /// Mean free path `4 V/S` between wall reflections.
 /// # Usage
 /// Pass positive volume in m³ and total area in m² for a path in metres.
 /// # Errors
-/// [`Error::InvalidInput`] for nonfinite or nonpositive inputs, checked in order;
-/// [`Error::NoValue`] for a nonfinite result.
+/// [`Error::InvalidInput`] for nonpositive/nonfinite inputs; [`Error::NoValue`] for nonfinite output.
 /// # Examples
 /// ```
 /// use ricemath_acoustics::room::mean_free_path;
@@ -589,14 +573,12 @@ pub fn mean_free_path<T: Float>(volume: T, area: T) -> Result<T, Error> {
     check_positive("area", area)?;
     value((volume / area) * T::from_f64(4.0))
 }
-
 /// Fitzroy time `(24 ln 10 V/(c S²)) sum S_i/(-ln(1-a_i))`.
 /// # Usage
 /// Each positive `areas` entry is the pair of walls normal to one axis, in m².
 /// Coefficients lie in `(0,1]`; one contributes zero. Volume is m³, speed m/s.
 /// # Errors
-/// [`Error::InvalidInput`] names invalid volume, areas, coefficients or speed
-/// in that order; [`Error::NoValue`] reports nonfinite sums or results.
+/// [`Error::InvalidInput`] names the first invalid input; [`Error::NoValue`] for nonfinite output.
 /// # Examples
 /// ```
 /// use ricemath_acoustics::room::fitzroy_reverberation_time;

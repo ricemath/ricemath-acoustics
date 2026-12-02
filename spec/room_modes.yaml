@@ -25,6 +25,6 @@ validation:
     what: "replay_both_types: independent numpy float64 forms through common::within."
     test: tests/room_modes.rs
   - route: P
-    what: "properties_both_types: equal absorption gives Eyring; exact lattice count within 5 percent at 500 Hz; density is the count slope; path identity and extreme scaled norm."
+    what: "replay_both_types: equal absorption gives Eyring; exact lattice count within 5 percent at 500 Hz; density is the count slope; path identity and extreme scaled norm."
     test: tests/room_modes.rs
 types: [f32, f64]
