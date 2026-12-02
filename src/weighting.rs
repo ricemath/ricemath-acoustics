@@ -217,8 +217,14 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
 
 // Normalized, finite SOS rows; empty cascades represent the identity.
 fn check_sos<T: Float>(sos: &[[T; 6]]) -> Result<(), Error> {
-    if sos.iter().any(|r| r.iter().any(|v| !v.is_finite()) || (r[3] - T::ONE).abs() > T::ZERO) {
-        return Err(crate::error::invalid("sos", "rows must be finite with a0 = 1"));
+    if sos
+        .iter()
+        .any(|r| r.iter().any(|v| !v.is_finite()) || (r[3] - T::ONE).abs() > T::ZERO)
+    {
+        return Err(crate::error::invalid(
+            "sos",
+            "rows must be finite with a0 = 1",
+        ));
     }
     Ok(())
 }
@@ -240,23 +246,50 @@ fn check_sos<T: Float>(sos: &[[T; 6]]) -> Result<(), Error> {
 /// ```
 /// # See also
 /// [`sos_response_db`], [`sos_filter`].
-pub fn weighting_filter<T: Float>(weighting: Weighting, sample_rate: T, sos: &mut [[T; 6]]) -> Result<usize, Error> {
+pub fn weighting_filter<T: Float>(
+    weighting: Weighting,
+    sample_rate: T,
+    sos: &mut [[T; 6]],
+) -> Result<usize, Error> {
     check_positive("sample_rate", sample_rate)?;
-    let n = match weighting { Weighting::A => 3, Weighting::C => 2, Weighting::Z => 0 };
+    let n = match weighting {
+        Weighting::A => 3,
+        Weighting::C => 2,
+        Weighting::Z => 0,
+    };
     if n > 0 && sample_rate <= T::from_f64(2000.0) {
-        return Err(crate::error::invalid("sample_rate", "normalization must be below Nyquist"));
+        return Err(crate::error::invalid(
+            "sample_rate",
+            "normalization must be below Nyquist",
+        ));
     }
-    if sos.len() < n { return Err(crate::error::invalid("sos", "too short")); }
-    if n == 0 { return Ok(0); }
-    let pole = |f| { let q = T::PI * T::from_f64(f) / sample_rate; (T::ONE - q) / (T::ONE + q) };
+    if sos.len() < n {
+        return Err(crate::error::invalid("sos", "too short"));
+    }
+    if n == 0 {
+        return Ok(0);
+    }
+    let pole = |f| {
+        let q = T::PI * T::from_f64(f) / sample_rate;
+        (T::ONE - q) / (T::ONE + q)
+    };
     let (p1, p2, p3, p4) = (pole(F1), pole(F2), pole(F3), pole(F4));
     let section = |p, q, z| [T::ONE, z, T::ONE, T::ONE, -(p + q), p * q];
-    let mut rows = [section(p1, p1, -T::TWO), section(p4, p4, T::TWO), section(p4, p4, T::TWO)];
-    if n == 3 { rows[1] = section(p2, p3, -T::TWO); }
+    let mut rows = [
+        section(p1, p1, -T::TWO),
+        section(p4, p4, T::TWO),
+        section(p4, p4, T::TWO),
+    ];
+    if n == 3 {
+        rows[1] = section(p2, p3, -T::TWO);
+    }
     let reference = T::from_f64(1000.0);
-    let db = frequency_weighting(weighting, reference)? - sos_response_db(&rows[..n], reference, sample_rate)?;
+    let db = frequency_weighting(weighting, reference)?
+        - sos_response_db(&rows[..n], reference, sample_rate)?;
     let gain = value((db / T::from_f64(20.0)).exp10())?;
-    for b in &mut rows[0][..3] { *b = value(*b * gain)?; }
+    for b in &mut rows[0][..3] {
+        *b = value(*b * gain)?;
+    }
     sos[..n].copy_from_slice(&rows[..n]);
     Ok(n)
 }
@@ -280,7 +313,9 @@ pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -
     check_sos(sos)?;
     check_positive("frequency", frequency)?;
     check_positive("sample_rate", sample_rate)?;
-    if frequency >= sample_rate * T::HALF { return Err(crate::error::invalid("frequency", "must be below Nyquist")); }
+    if frequency >= sample_rate * T::HALF {
+        return Err(crate::error::invalid("frequency", "must be below Nyquist"));
+    }
     let w = T::TWO * T::PI * (frequency / sample_rate);
     let (c, s) = (w.cos(), w.sin());
     let norm = |b0: T, b1: T, b2: T| {
@@ -312,13 +347,28 @@ pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -
 /// ```
 /// # See also
 /// [`weighting_filter`], [`sos_response_db`].
-pub fn sos_filter<T: Float>(sos: &[[T; 6]], state: &mut [[T; 2]], input: &[T], out: &mut [T]) -> Result<(), Error> {
+pub fn sos_filter<T: Float>(
+    sos: &[[T; 6]],
+    state: &mut [[T; 2]],
+    input: &[T],
+    out: &mut [T],
+) -> Result<(), Error> {
     check_sos(sos)?;
-    if state.len() < sos.len() || state.iter().take(sos.len()).flatten().any(|v| !v.is_finite()) {
+    if state.len() < sos.len()
+        || state
+            .iter()
+            .take(sos.len())
+            .flatten()
+            .any(|v| !v.is_finite())
+    {
         return Err(crate::error::invalid("state", "too short or nonfinite"));
     }
-    for &v in input { crate::error::check_finite("input", v)?; }
-    if out.len() < input.len() { return Err(crate::error::invalid("out", "too short")); }
+    for &v in input {
+        crate::error::check_finite("input", v)?;
+    }
+    if out.len() < input.len() {
+        return Err(crate::error::invalid("out", "too short"));
+    }
     for (&v, dest) in input.iter().zip(out) {
         let mut x = v;
         for (r, st) in sos.iter().zip(state.iter_mut()) {

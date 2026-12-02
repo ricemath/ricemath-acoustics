@@ -1,0 +1,28 @@
+name: weighting_filters
+module: weighting
+status: implemented
+row: WEIGHTING-FILTERS-A-C-SOS
+functions: [weighting_filter, sos_response_db, sos_filter]
+signatures: |
+  pub fn weighting_filter<T: Float>(weighting: Weighting, sample_rate: T, sos: &mut [[T; 6]]) -> Result<usize, Error>
+  pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -> Result<T, Error>
+  pub fn sos_filter<T: Float>(sos: &[[T; 6]], state: &mut [[T; 2]], input: &[T], out: &mut [T]) -> Result<(), Error>
+summary: "Bilinear digital A/C weighting SOS design, magnitude response and streaming filtering; Z is the identity"
+fixture: ../data/weighting_filters.tsv sos_response_db
+formula: "p=(1-pi f/fs)/(1+pi f/fs); zeros at +1 (A four, C two) and -1 (two); normalize at 1000 Hz to the analog weighting; transposed direct form II"
+range_note: "finite positive sample_rate; A/C design requires fs>2000 Hz; 0<frequency<fs/2; finite normalized SOS; state and out sufficiently long; NoValue for zero/nonfinite response or arithmetic overflow"
+citations:
+  - source: "Bilinear transform of the pole equations of the weighting module; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath 50-digit coefficients and complex transfer response, measured numpy mirror bounds and error rows in both types"
+    test: tests/weighting_filters.rs
+  - route: X
+    what: "scipy.signal.bilinear_zpk and freqz_zpk, coarse independent response comparison"
+    test: tests/weighting_filters.rs
+  - route: P
+    what: "1 kHz normalization, low-frequency analog agreement, settled sine amplitude, chunk equivalence, empty/Z identity, buffer tails"
+    test: tests/weighting_filters.rs
+types: [f32, f64]
