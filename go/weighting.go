@@ -126,21 +126,16 @@ func checkWeightingSOS[T Float](sos [][6]T) error {
 	return nil
 }
 
-// weightingCos evaluates the small-angle Taylor series from its mathematical
-// coefficients. Subtracting the complete correction from one avoids the extra
-// rounding in the standard library cosine that SOS cancellation can amplify.
+// weightingCos uses a small-angle Taylor series to limit SOS cancellation error.
 func weightingCos[T Float](x T) T {
 	if is32[T]() || abs(x) >= 0.5 {
 		return cos(x)
 	}
 	y := x * x
 	p := T(1.0 / 20922789888000.0)
-	p = T(1.0/87178291200.0) - y*p
-	p = T(1.0/479001600.0) - y*p
-	p = T(1.0/3628800.0) - y*p
-	p = T(1.0/40320.0) - y*p
-	p = T(1.0/720.0) - y*p
-	p = T(1.0/24.0) - y*p
+	for _, denominator := range [...]float64{87178291200, 479001600, 3628800, 40320, 720, 24} {
+		p = T(1/denominator) - y*p
+	}
 	return 1 - y*(0.5-y*p)
 }
 
@@ -197,16 +192,11 @@ func SosFilter[T Float](sos [][6]T, state [][2]T, input []T, output []T) error {
 	for i, v := range input {
 		x := v
 		for j, r := range sos {
-			y, err := out(T(r[0]*x) + state[j][0])
-			if err != nil {
-				return err
-			}
-			s0, err := out((T(r[1]*x) - T(r[4]*y)) + state[j][1])
-			if err != nil {
-				return err
-			}
-			s1, err := out(T(r[2]*x) - T(r[5]*y))
-			if err != nil {
+			y := T(r[0]*x) + state[j][0]
+			s0 := (T(r[1]*x) - T(r[4]*y)) + state[j][1]
+			s1 := T(r[2]*x) - T(r[5]*y)
+			if !isFinite(y) || !isFinite(s0) || !isFinite(s1) {
+				_, err := out(T(math.NaN()))
 				return err
 			}
 			state[j], x = [2]T{s0, s1}, y
@@ -228,9 +218,6 @@ func weightedBand[T Float](weighting Weighting, fraction uint32, firstIndex int3
 		return 0, &NoValueError{Reason: "band index overflow"}
 	}
 	index := int64(firstIndex) + int64(offset)
-	if index < math.MinInt32 || index > math.MaxInt32 {
-		return 0, &NoValueError{Reason: "band index overflow"}
-	}
 	frequency, err := ExactCentreFrequency[T](fraction, int32(index))
 	if err != nil {
 		return 0, err
@@ -291,8 +278,6 @@ func WeightedTotalLevel[T Float](weighting Weighting, fraction uint32, firstInde
 	return out(maximum + T(10*log10(sum)))
 }
 
-// Base-two log and exponential evaluation keep the normalization error small
-// without changing the SOS operation order: log10(x)=log2(x)*log10(2),
-// and 10^x=2^(x*log2(10)).
+// Base-two log/exp reduce normalization error: log10(x)=log2(x)*log10(2), 10^x=2^(x*log2(10)).
 func weightingLog10[T Float](x T) T { return T(math.Log2(float64(x)) * math.Log10(2)) }
 func weightingExp10[T Float](x T) T { return T(math.Exp2(float64(x) * math.Log2(10))) }
