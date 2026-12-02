@@ -274,7 +274,10 @@ pub fn band_filter<T: Float>(
     check_positive("sample_rate", sample_rate)?;
     let band = band_edges::<T>(fraction, index)?;
     if band.upper >= sample_rate * T::HALF {
-        return Err(invalid("sample_rate", "must exceed twice the upper band edge"));
+        return Err(invalid(
+            "sample_rate",
+            "must exceed twice the upper band edge",
+        ));
     }
     let n = order as usize;
     if sos.len() < n {
@@ -291,12 +294,18 @@ pub fn band_filter<T: Float>(
     let nf = T::from_u32(order);
     // Image of w0 on the unit circle: tan(omega/2) = w0 / (2 fs).
     let t = w0 / two_fs;
-    let (c, s) = ((T::ONE - t * t) / (T::ONE + t * t), T::TWO * t / (T::ONE + t * t));
+    let (c, s) = (
+        (T::ONE - t * t) / (T::ONE + t * t),
+        T::TWO * t / (T::ONE + t * t),
+    );
     let mut gain = T::ONE;
     for (k, row) in (1..=order).zip(sos.iter_mut()) {
         let angle = T::PI * T::from_u32(2 * k + order - 1) / (T::TWO * nf);
         let q = (angle.cos() * half_bw, angle.sin() * half_bw);
-        let r = csqrt::<T>({ let d = cmul(q, q); (d.0 - w0 * w0, d.1) });
+        let r = csqrt::<T>({
+            let d = cmul(q, q);
+            (d.0 - w0 * w0, d.1)
+        });
         let (s1, s2) = ((q.0 + r.0, q.1 + r.1), (q.0 - r.0, q.1 - r.1));
         let pole = if s1.1 > s2.1 { s1 } else { s2 };
         let z = cdiv((two_fs + pole.0, pole.1), (two_fs - pole.0, -pole.1));
