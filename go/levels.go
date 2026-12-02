@@ -5,6 +5,16 @@ import (
 	"slices"
 )
 
+// firstInputError preserves argument order when combining side-effect-free checks.
+func firstInputError(checks ...error) error {
+	for _, err := range checks {
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 func scaledSquares[T Float](pressures []T) (T, T, T, error) {
 	maximum := T(0)
 	for _, p := range pressures {
@@ -25,10 +35,7 @@ func scaledSquares[T Float](pressures []T) (T, T, T, error) {
 // EquivalentLevel returns 10 log10(mean(p²)/reference²) in dB for pressures and reference in the same unit.
 // InvalidInputError rejects empty/nonfinite pressures or a nonpositive/nonfinite reference; NoValueError rejects zero energy or nonfinite results.
 func EquivalentLevel[T Float](pressures []T, reference T) (T, error) {
-	if err := checkSlice("pressures", pressures); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("reference", reference); err != nil {
+	if err := firstInputError(checkSlice("pressures", pressures), checkPositive("reference", reference)); err != nil {
 		return 0, err
 	}
 	m, s, n, err := scaledSquares(pressures)
@@ -41,13 +48,7 @@ func EquivalentLevel[T Float](pressures []T, reference T) (T, error) {
 // ExposureLevel returns 10 log10(sum(p²)/sampleRate/reference²) in dB referenced to one second; sampleRate is in Hz.
 // InvalidInputError rejects empty/nonfinite pressures and nonpositive/nonfinite sample_rate or reference; NoValueError rejects zero energy or nonfinite results.
 func ExposureLevel[T Float](pressures []T, sampleRate T, reference T) (T, error) {
-	if err := checkSlice("pressures", pressures); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("sample_rate", sampleRate); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("reference", reference); err != nil {
+	if err := firstInputError(checkSlice("pressures", pressures), checkPositive("sample_rate", sampleRate), checkPositive("reference", reference)); err != nil {
 		return 0, err
 	}
 	m, s, _, err := scaledSquares(pressures)
@@ -60,10 +61,7 @@ func ExposureLevel[T Float](pressures []T, sampleRate T, reference T) (T, error)
 // ExposureLevelFromLeq returns leq+10 log10(duration) in dB for duration in seconds.
 // InvalidInputError rejects nonfinite leq or nonpositive/nonfinite duration; NoValueError rejects a nonfinite result.
 func ExposureLevelFromLeq[T Float](leq T, duration T) (T, error) {
-	if err := checkFinite("leq", leq); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("duration", duration); err != nil {
+	if err := firstInputError(checkFinite("leq", leq), checkPositive("duration", duration)); err != nil {
 		return 0, err
 	}
 	return out(T(10*log10(duration)) + leq)
@@ -72,13 +70,7 @@ func ExposureLevelFromLeq[T Float](leq T, duration T) (T, error) {
 // ExceedanceLevel returns the dB level at rank max(1,ceil(percent*n/100)), sorting levels largest first in place.
 // InvalidInputError rejects empty/nonfinite levels or percent outside [0,100]; invalid inputs leave levels unchanged.
 func ExceedanceLevel[T Float](levels []T, percent T) (T, error) {
-	if err := checkSlice("levels", levels); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("percent", percent); err != nil {
-		return 0, err
-	}
-	if err := check(percent >= 0 && percent <= 100, "percent", "must be between 0 and 100"); err != nil {
+	if err := firstInputError(checkSlice("levels", levels), checkFinite("percent", percent), check(percent >= 0 && percent <= 100, "percent", "must be between 0 and 100")); err != nil {
 		return 0, err
 	}
 	slices.SortFunc(levels, func(a, b T) int {
@@ -113,16 +105,7 @@ func timeGain[T Float](sampleRate, timeConstant T) T { return -expM1(-1 / T(samp
 // ExponentialMeanSquares writes y[n]=y[n-1]+g*(p[n]²-y[n-1]), starting at zero, with g=1-exp(-1/(sampleRate*timeConstant)).
 // Output has squared pressure units; sampleRate is Hz and timeConstant seconds. InvalidInputError rejects invalid pressures, nonpositive/nonfinite rate or constant, or short out before writing. NoValueError stops before writing a nonfinite sample; the unused tail stays unchanged.
 func ExponentialMeanSquares[T Float](pressures []T, sampleRate T, timeConstant T, out []T) error {
-	if err := checkSlice("pressures", pressures); err != nil {
-		return err
-	}
-	if err := checkPositive("sample_rate", sampleRate); err != nil {
-		return err
-	}
-	if err := checkPositive("time_constant", timeConstant); err != nil {
-		return err
-	}
-	if err := check(len(out) >= len(pressures), "out", "must not be shorter than pressures"); err != nil {
+	if err := firstInputError(checkSlice("pressures", pressures), checkPositive("sample_rate", sampleRate), checkPositive("time_constant", timeConstant), check(len(out) >= len(pressures), "out", "must not be shorter than pressures")); err != nil {
 		return err
 	}
 	g, y := timeGain(sampleRate, timeConstant), T(0)
@@ -141,16 +124,7 @@ func finiteMeanSquare[T Float](y, g, p T) (T, error) { return out(T(g*(T(p*p)-y)
 // MaxTimeWeightedLevel returns 10 log10(max(y)/reference²) in dB, using exponential mean squares and scaled pressures.
 // sampleRate is Hz, timeConstant seconds, reference in pressure units. InvalidInputError rejects invalid pressures or nonpositive/nonfinite scalars in argument order; NoValueError rejects zero energy or nonfinite results.
 func MaxTimeWeightedLevel[T Float](pressures []T, sampleRate T, timeConstant T, reference T) (T, error) {
-	if err := checkSlice("pressures", pressures); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("sample_rate", sampleRate); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("time_constant", timeConstant); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("reference", reference); err != nil {
+	if err := firstInputError(checkSlice("pressures", pressures), checkPositive("sample_rate", sampleRate), checkPositive("time_constant", timeConstant), checkPositive("reference", reference)); err != nil {
 		return 0, err
 	}
 	m, _, _, err := scaledSquares(pressures)
@@ -169,10 +143,7 @@ func MaxTimeWeightedLevel[T Float](pressures []T, sampleRate T, timeConstant T, 
 // PeakLevel returns 20 log10(max|p|/reference) in dB for matching pressure units.
 // InvalidInputError rejects empty/nonfinite pressures or nonpositive/nonfinite reference; NoValueError rejects zero energy or nonfinite results.
 func PeakLevel[T Float](pressures []T, reference T) (T, error) {
-	if err := checkSlice("pressures", pressures); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("reference", reference); err != nil {
+	if err := firstInputError(checkSlice("pressures", pressures), checkPositive("reference", reference)); err != nil {
 		return 0, err
 	}
 	m, _, _, err := scaledSquares(pressures)
@@ -226,10 +197,7 @@ func positiveLevelResult[T Float](v T) (T, error) {
 // DailyExposureLevel returns 10 log10(sum(duration*10^(level/10))/referenceDuration) in dB; times share a unit.
 // InvalidInputError rejects nonfinite levels, empty/mismatched/negative/nonfinite durations, or nonpositive/nonfinite reference_duration. NoValueError rejects zero energy or nonfinite results.
 func DailyExposureLevel[T Float](levels []T, durations []T, referenceDuration T) (T, error) {
-	if err := checkIntervals(levels, durations); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("reference_duration", referenceDuration); err != nil {
+	if err := firstInputError(checkIntervals(levels, durations), checkPositive("reference_duration", referenceDuration)); err != nil {
 		return 0, err
 	}
 	l := intervalLogSum(levels, durations, T(0), T(10), T(math.Inf(-1)))
@@ -239,19 +207,7 @@ func DailyExposureLevel[T Float](levels []T, durations []T, referenceDuration T)
 // NoiseDose returns 100 sum(t/Tallowed) percent for levels >= threshold, where Tallowed=criterionDuration*2^(-(level-criterionLevel)/exchangeRate).
 // Levels are dB and durations share a unit. InvalidInputError rejects invalid intervals, nonfinite criterion_level/threshold, or nonpositive/nonfinite criterion_duration/exchange_rate, in that order. NoValueError rejects unrepresentable positive dose.
 func NoiseDose[T Float](levels []T, durations []T, criterionLevel T, criterionDuration T, exchangeRate T, threshold T) (T, error) {
-	if err := checkIntervals(levels, durations); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("criterion_level", criterionLevel); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("criterion_duration", criterionDuration); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("exchange_rate", exchangeRate); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("threshold", threshold); err != nil {
+	if err := firstInputError(checkIntervals(levels, durations), checkFinite("criterion_level", criterionLevel), checkPositive("criterion_duration", criterionDuration), checkPositive("exchange_rate", exchangeRate), checkFinite("threshold", threshold)); err != nil {
 		return 0, err
 	}
 	step := exchangeRate / log10(T(2))
@@ -262,16 +218,7 @@ func NoiseDose[T Float](levels []T, durations []T, criterionLevel T, criterionDu
 // AllowedDuration returns criterionDuration*2^(-(level-criterionLevel)/exchangeRate) in the criterion duration's unit, with levels in dB.
 // InvalidInputError rejects nonfinite level/criterion_level or nonpositive/nonfinite criterion_duration/exchange_rate; NoValueError rejects unrepresentable positive duration.
 func AllowedDuration[T Float](level T, criterionLevel T, criterionDuration T, exchangeRate T) (T, error) {
-	if err := checkFinite("level", level); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("criterion_level", criterionLevel); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("criterion_duration", criterionDuration); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("exchange_rate", exchangeRate); err != nil {
+	if err := firstInputError(checkFinite("level", level), checkFinite("criterion_level", criterionLevel), checkPositive("criterion_duration", criterionDuration), checkPositive("exchange_rate", exchangeRate)); err != nil {
 		return 0, err
 	}
 	return positiveLevelResult(exp10(log10(criterionDuration) - T((level-criterionLevel)/exchangeRate*log10(T(2)))))
@@ -280,13 +227,7 @@ func AllowedDuration[T Float](level T, criterionLevel T, criterionDuration T, ex
 // DoseToTwa returns criterionLevel+exchangeRate*log2(dose/100) in dB for percent dose.
 // InvalidInputError rejects negative/nonfinite dose, nonfinite criterion_level or nonpositive/nonfinite exchange_rate; NoValueError rejects zero dose or nonfinite results.
 func DoseToTwa[T Float](dose T, criterionLevel T, exchangeRate T) (T, error) {
-	if err := checkNonNegative("dose", dose); err != nil {
-		return 0, err
-	}
-	if err := checkFinite("criterion_level", criterionLevel); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("exchange_rate", exchangeRate); err != nil {
+	if err := firstInputError(checkNonNegative("dose", dose), checkFinite("criterion_level", criterionLevel), checkPositive("exchange_rate", exchangeRate)); err != nil {
 		return 0, err
 	}
 	return out(T(T(exchangeRate*(log10(dose)-2))/log10(T(2))) + criterionLevel)
