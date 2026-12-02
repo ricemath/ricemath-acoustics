@@ -450,3 +450,158 @@ pub fn schroeder_frequency<T: Float>(
             .exp(),
     )
 }
+
+/// Rectangular mode frequency `(c/2) sqrt(sum (n_i/L_i)^2)`.
+/// # Usage
+/// Pass positive lengths in metres, unsigned orders and speed in m/s for hertz.
+/// # Errors
+/// [`Error::InvalidInput`] for lengths/speed; [`Error::NoValue`] for zero orders/nonfinite output.
+/// # Examples
+/// ```
+/// assert!((ricemath_acoustics::room::rectangular_mode_frequency([5.0_f64; 3], [1,0,0], 340.0).unwrap()-34.0).abs()<1e-12);
+/// ```
+/// # See also
+/// [`mode_count`] estimates the cumulative number of modes.
+pub fn rectangular_mode_frequency<T: Float>(
+    lengths: [T; 3],
+    orders: [u32; 3],
+    speed: T,
+) -> Result<T, Error> {
+    for length in lengths {
+        check_positive("lengths", length)?;
+    }
+    check_positive("speed", speed)?;
+    if orders == [0; 3] {
+        return Err(Error::NoValue {
+            reason: "the zero order is not a mode",
+        });
+    }
+    let mut components = [T::ZERO; 3];
+    for ((component, length), order) in components.iter_mut().zip(lengths).zip(orders) {
+        if order > 0 {
+            *component = (speed / length) * (T::from_u32(order) * T::HALF);
+            if !component.is_finite() || *component <= T::ZERO {
+                *component =
+                    (speed.ln() - length.ln() + T::from_u32(order).ln() - T::TWO.ln()).exp();
+            }
+        }
+    }
+    let scale = components.iter().fold(T::ZERO, |a, &b| a.max(b));
+    if scale <= T::ZERO {
+        return Ok(T::ZERO);
+    }
+    let sum = components
+        .iter()
+        .fold(T::ZERO, |a, &b| a + (b / scale) * (b / scale));
+    value(scale * sum.sqrt())
+}
+fn check_modal<T: Float>(v: T, s: T, edge: T, f: T, c: T) -> Result<(), Error> {
+    check_positive("volume", v)?;
+    check_positive("area", s)?;
+    check_positive("edge_length", edge)?;
+    check_non_negative("frequency", f)?;
+    check_positive("speed", c)
+}
+/// Weyl mode count `4 pi V (f/c)^3/3 + pi S (f/c)^2/4 + L f/(8c)`.
+/// # Usage
+/// Use volume in m³, surface area in m², total edge length in m and frequency in Hz.
+/// # Errors
+/// [`Error::InvalidInput`] for inputs outside the domain; [`Error::NoValue`] for nonfinite output.
+/// # Examples
+/// ```
+/// assert!(ricemath_acoustics::room::mode_count(105.0_f64, 142.0, 60.0, 500.0, 343.0).unwrap()>1000.0);
+/// ```
+/// # See also
+/// [`modal_density`] is its frequency derivative.
+pub fn mode_count<T: Float>(
+    volume: T,
+    area: T,
+    edge_length: T,
+    frequency: T,
+    speed: T,
+) -> Result<T, Error> {
+    check_modal(volume, area, edge_length, frequency, speed)?;
+    let q = frequency / speed;
+    value(
+        q * ((T::from_f64(4.0 / 3.0) * T::PI * volume * q + T::PI * area / T::from_f64(4.0)) * q
+            + edge_length / T::from_f64(8.0)),
+    )
+}
+/// Weyl modal density `4 pi V f²/c³ + pi S f/(2c²) + L/(8c)`.
+/// # Usage
+/// Use the same geometry as [`mode_count`]; the result is modes per hertz.
+/// # Errors
+/// [`Error::InvalidInput`] for inputs outside the domain; [`Error::NoValue`] for nonfinite output.
+/// # Examples
+/// ```
+/// assert!(ricemath_acoustics::room::modal_density(105.0_f64, 142.0, 60.0, 500.0, 343.0).unwrap()>0.0);
+/// ```
+/// # See also
+/// [`mode_count`] integrates this density.
+pub fn modal_density<T: Float>(
+    volume: T,
+    area: T,
+    edge_length: T,
+    frequency: T,
+    speed: T,
+) -> Result<T, Error> {
+    check_modal(volume, area, edge_length, frequency, speed)?;
+    let q = frequency / speed;
+    value(
+        ((T::from_f64(4.0) * T::PI * volume * q + T::PI * area * T::HALF) * q
+            + edge_length / T::from_f64(8.0))
+            / speed,
+    )
+}
+/// Mean free path `4 V/S` between wall reflections.
+/// # Usage
+/// Pass positive volume in m³ and total area in m² for a path in metres.
+/// # Errors
+/// [`Error::InvalidInput`] for nonpositive/nonfinite inputs; [`Error::NoValue`] for nonfinite output.
+/// # Examples
+/// ```
+/// assert!((ricemath_acoustics::room::mean_free_path(100.0_f64, 80.0).unwrap()-5.0).abs()<1e-12);
+/// ```
+/// # See also
+/// [`fitzroy_reverberation_time`] predicts decay with directional absorption.
+pub fn mean_free_path<T: Float>(volume: T, area: T) -> Result<T, Error> {
+    check_positive("volume", volume)?;
+    check_positive("area", area)?;
+    value((volume / area) * T::from_f64(4.0))
+}
+/// Fitzroy time `(24 ln 10 V/(c S²)) sum S_i/(-ln(1-a_i))`.
+/// # Usage
+/// Each positive `areas` entry is the pair of walls normal to one axis, in m².
+/// Coefficients lie in `(0,1]`; one contributes zero. Volume is m³, speed m/s.
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid input; [`Error::NoValue`] for nonfinite output.
+/// # Examples
+/// ```
+/// assert!(ricemath_acoustics::room::fitzroy_reverberation_time(100.0_f64, [40.0;3], [0.2;3], 343.0).unwrap()>0.0);
+/// ```
+/// # See also
+/// [`eyring_reverberation_time`] agrees when all coefficients are equal.
+pub fn fitzroy_reverberation_time<T: Float>(
+    volume: T,
+    areas: [T; 3],
+    coefficients: [T; 3],
+    speed: T,
+) -> Result<T, Error> {
+    check_positive("volume", volume)?;
+    for area in areas {
+        check_positive("areas", area)?;
+    }
+    for coefficient in coefficients {
+        check_coefficient("coefficients", coefficient)?;
+        check_positive("coefficients", coefficient)?;
+    }
+    check_positive("speed", speed)?;
+    let total = value(areas.iter().fold(T::ZERO, |a, &b| a + b))?;
+    let mut sum = T::ZERO;
+    for (area, alpha) in areas.into_iter().zip(coefficients) {
+        if alpha < T::ONE {
+            sum = sum + (area / total) / -(-alpha).ln_1p();
+        }
+    }
+    value((T::from_f64(24.0) * T::LN_10 / speed) * (volume / total) * sum)
+}
