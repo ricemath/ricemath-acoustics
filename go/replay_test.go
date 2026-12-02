@@ -65,22 +65,24 @@ func variantIndex(v string, names ...string) int {
 func bandField[T Float](v string, b Band[T]) T {
 	return [...]T{b.Lower, b.Centre, b.Upper}[variantIndex(v, "lower", "centre", "upper")]
 }
-func weighting(v string) Weighting { return Weighting(variantIndex(v, "A", "C", "Z")) }
+func weighting(v string) Weighting   { return Weighting(variantIndex(v, "A", "C", "Z")) }
 func decayRange(v string) DecayRange { return DecayRange(variantIndex(v, "EarlyDecay", "T20", "T30")) }
 
 func near[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
 
-func unary[T Float](f func(T) (T, error)) func(string, []T) (T, error) {
+type evaluation[T Float] func(string, []T) (T, error)
+
+func unary[T Float](f func(T) (T, error)) evaluation[T] {
 	return func(_ string, a []T) (T, error) { return f(a[0]) }
 }
 
-func binary[T Float](f func(T, T) (T, error)) func(string, []T) (T, error) {
+func binary[T Float](f func(T, T) (T, error)) evaluation[T] {
 	return func(_ string, a []T) (T, error) { return f(a[0], a[1]) }
 }
 
-func ternary[T Float](f func(T, T, T) (T, error)) func(string, []T) (T, error) {
+func ternary[T Float](f func(T, T, T) (T, error)) evaluation[T] {
 	return func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2]) }
 }
 
@@ -96,7 +98,7 @@ type reporter interface {
 // replay checks O: |y-o| <= k eps scale and X: |y-x| <= k eps scale + |x-o|.
 // Zero scale requires exact equality. Error rows match the kind and input name.
 // All failures are collected. A missing function is a failure, never a vacuous pass.
-func replay[T Float](t reporter, table *fixture.Table, name string, f func(string, []T) (T, error)) report {
+func replay[T Float](t reporter, table *fixture.Table, name string, f evaluation[T]) report {
 	r := report{}
 	failures := &captureReplay{}
 	for _, row := range table.Rows {

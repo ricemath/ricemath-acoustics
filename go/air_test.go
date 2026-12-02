@@ -13,7 +13,7 @@ func TestReplayAirF64(t *testing.T) { replayAir[float64](t) }
 func TestReplayAirF32(t *testing.T) { replayAir[float32](t) }
 func replayAir[T Float](t *testing.T) {
 	dry, humid := readTable[T]("values"), readTable[T]("humid_air")
-	check := func(table *fixture.Table, name string, f func(string, []T) (T, error), rows, errors int) {
+	check := func(table *fixture.Table, name string, f evaluation[T], rows, errors int) {
 		r := replay(t, table, name, f)
 		require(t, r.Rows == rows && r.ErrorRows == errors && r.XRows == rows-errors, "%s: %+v", name, r)
 	}
