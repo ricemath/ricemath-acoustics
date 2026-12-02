@@ -641,8 +641,8 @@ mod tests {
             let a = scope.spawn(|| {
                 let mut d = dirty();
                 let mut out = -123.0;
-                // SAFETY: Outputs are live, disjoint, and owned by this thread.
                 assert_eq!(
+                    // SAFETY: Outputs are live, disjoint, and owned by this thread.
                     unsafe { rm_acoustics_db_from_power_ratio(-1.0, &raw mut out, &raw mut d) },
                     257
                 );
@@ -651,8 +651,8 @@ mod tests {
             let b = scope.spawn(|| {
                 let mut d = dirty();
                 let mut out = -123.0_f32;
-                // SAFETY: Outputs are live, disjoint, and owned by this thread.
                 assert_eq!(
+                    // SAFETY: Outputs are live, disjoint, and owned by this thread.
                     unsafe {
                         rm_acoustics_air_density_f32(300.0, f32::NAN, &raw mut out, &raw mut d)
                     },
@@ -663,8 +663,8 @@ mod tests {
             let c = scope.spawn(|| {
                 let mut d = dirty();
                 let mut out = -123.0;
-                // SAFETY: Outputs are live, disjoint, and owned by this thread.
                 assert_eq!(
+                    // SAFETY: Outputs are live, disjoint, and owned by this thread.
                     unsafe { rm_acoustics_db_difference(90.0, 90.0, &raw mut out, &raw mut d) },
                     2
                 );
@@ -673,8 +673,8 @@ mod tests {
             let d = scope.spawn(|| {
                 let mut d = dirty();
                 let mut out = -123.0_f32;
-                // SAFETY: Null input is checked; outputs are live and disjoint.
                 assert_eq!(
+                    // SAFETY: Null input is checked; outputs are live and disjoint.
                     unsafe { rm_acoustics_db_sum_f32(ptr::null(), 2, &raw mut out, &raw mut d) },
                     259
                 );
