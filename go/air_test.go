@@ -57,13 +57,13 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := &captureReplay{}
 		replay(c, table, "speed_of_sound_air", unary(func(x float64) (float64, error) { y, e := SpeedOfSoundAir(x); return y * factor, e }))
-		require(t, !(len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows")), "perturbation %g accepted: %v", factor, c.messages)
+		require(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows"), "perturbation %g accepted: %v", factor, c.messages)
 		t.Logf("perturbation %g rejected: %s", factor, c.messages[0])
 	}
 	c := &captureReplay{}
 	replay(c, table, "missing", unary(SpeedOfSoundAir[float64]))
-	require(t, !(len(c.messages) != 1), "missing rows accepted")
-	require(t, !(matchesError(&InvalidInputError{Name: "pressure"}, "InvalidInput:temperature") || matchesError(&NoValueError{}, "InvalidInput:temperature") || matchesError(nil, "NoValue")), "error matching")
+	require(t, len(c.messages) == 1, "missing rows accepted")
+	require(t, !matchesError(&InvalidInputError{Name: "pressure"}, "InvalidInput:temperature") && !matchesError(&NoValueError{}, "InvalidInput:temperature") && !matchesError(nil, "NoValue"), "error matching")
 }
 
 func TestSpeedOfSoundAirErrors(t *testing.T) {
@@ -82,14 +82,14 @@ func TestSpeedOfSoundAirErrors(t *testing.T) {
 			{"frequency", func() (float64, error) { return Wavelength(340, bad) }},
 		} {
 			_, err := tc.run()
-			require(t, !(!matchesError(err, "InvalidInput:"+tc.name)), "%s: %v", tc.name, err)
+			require(t, matchesError(err, "InvalidInput:"+tc.name), "%s: %v", tc.name, err)
 		}
 	}
 	for _, x := range []float64{-0.01, 1.01, math.NaN(), math.Inf(1)} {
 		_, e := MolarMassHumidAir(x)
 		_, g := HeatCapacityRatioHumidAir(x)
-		require(t, !(!matchesError(e, "InvalidInput:vapour_fraction") || !matchesError(g, "InvalidInput:vapour_fraction")), "fraction")
+		require(t, matchesError(e, "InvalidInput:vapour_fraction") && matchesError(g, "InvalidInput:vapour_fraction"), "fraction")
 	}
 	_, err := Wavelength(math.MaxFloat64, 1e-300)
-	require(t, !(!matchesError(err, "NoValue")), "overflow")
+	require(t, matchesError(err, "NoValue"), "overflow")
 }

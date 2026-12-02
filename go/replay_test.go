@@ -49,10 +49,20 @@ func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
 // Integer fixture arguments must be integral and in the destination range.
 func uintArg[T Float](v T) uint32 {
-	return uint32(must(strconv.ParseUint(fmt.Sprint(float64(v)), 10, 32)))
+	n, err := strconv.ParseUint(fmt.Sprint(float64(v)), 10, 32)
+	if err != nil {
+		panic(err)
+	}
+	return uint32(n)
 }
 
-func intArg[T Float](v T) int32 { return int32(must(strconv.ParseInt(fmt.Sprint(float64(v)), 10, 32))) }
+func intArg[T Float](v T) int32 {
+	n, err := strconv.ParseInt(fmt.Sprint(float64(v)), 10, 32)
+	if err != nil {
+		panic(err)
+	}
+	return int32(n)
+}
 
 func signal[T Float](p []T) []T {
 	out := make([]T, uintArg(p[3]))
