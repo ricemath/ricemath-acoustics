@@ -69,7 +69,10 @@ func TestReplayArgumentAdapters(t *testing.T) {
 		require(t, err == nil && near(y, []float64{4321, 54321, 54321, 54321, 54321, 54321}[i], 0), "adapter: %g %v", y, err)
 	}
 	i := indexed(func(b uint32, x int32) (float64, error) { return float64(b) + float64(x), nil })
-	j := bandIndex(func(b uint32, x float64) (int32, error) { return int32(b) + int32(x), nil })
+	j := bandIndex(func(b uint32, x float64) (int32, error) {
+		require(t, b == 1 && near(x, 2.0, 0), "band index arguments")
+		return 3, nil
+	})
 	b := bandEdges(func(_ uint32, _ int32) (Band[float64], error) { return Band[float64]{1, 2, 3}, nil })
 	w := weighted(func(w Weighting, x float64) (float64, error) { return x + float64(w), nil })
 	require(t, near(must(i("-", a)), 3.0, 0) && near(must(j("-", a)), 3.0, 0) && near(must(b("upper", a)), 3.0, 0) && near(must(w("Z", a)), 3.0, 0), "variant adapters")

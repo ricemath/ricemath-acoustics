@@ -7,3 +7,4 @@ Regression tests are compiling with the installed Go toolchain. The replay toler
 Both new replay regressions failed as expected: empty arguments panicked and NaN results poisoned Worst. Fixed both without changing tolerances; air functions now validate before calculation.
 Added shared scalar, slice, band, weighting, and impulse-response adapters with tests. Both precisions are checked for signed zero, NaN selection, conversions, and input helper domains.
 All 434 air fixture rows passed under the race detector. Expanded adapter tests to verify argument order and exact signal samples; added zero-scale and error-name replay guards.
+Lint found an unchecked integer conversion in an adapter test; replaced it with explicit argument checks. Using a temporary lint cache because the default cache is read-only.

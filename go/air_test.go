@@ -107,3 +107,27 @@ func TestCharacteristicImpedanceAirF32(t *testing.T) {
 		require(t, near(z, rc, 8), "float32 impedance: %g vs %g", z, rc)
 	}
 }
+
+func TestHumidAirDensityValidationAndProperties(t *testing.T) {
+	humidProperties[float32](t)
+	humidProperties[float64](t)
+}
+
+func humidProperties[T Float](t *testing.T) {
+	for _, v := range []T{0, 0.01, 0.5, 1} {
+		mass, ratio := must(MolarMassHumidAir(v)), must(HeatCapacityRatioHumidAir(v))
+		require(t, near(mass, T(massAir+float64(v)*(massWater-massAir)), 4) && near(ratio, T(1+2/(5+float64(v))), 4), "mixture properties at %g", v)
+		for _, temp := range []T{200, 293.15, 400} {
+			c := must(SpeedOfSoundHumidAir(temp, v))
+			rho := must(HumidAirDensity(temp, T(101325), v))
+			require(t, near(c, T(math.Sqrt(float64(ratio)*gasConstant*float64(temp)/float64(mass))), 8) && near(rho, T(101325*float64(mass)/(gasConstant*float64(temp))), 8), "humid gas model")
+		}
+	}
+	for _, bad := range []T{-0.01, 1.01, T(math.NaN()), T(math.Inf(1)), T(math.Inf(-1))} {
+		for _, err := range []error{fault(MolarMassHumidAir(bad)), fault(HeatCapacityRatioHumidAir(bad)), fault(SpeedOfSoundHumidAir(T(300), bad)), fault(HumidAirDensity(T(300), T(101325), bad))} {
+			invalid, ok := err.(*InvalidInputError)
+			require(t, ok && invalid.Name == "vapour_fraction" && invalid.Reason == "must be finite and in [0, 1]", "fraction error: %v", err)
+		}
+	}
+	require(t, matchesError(fault(HumidAirDensity(T(0), T(0), T(-1))), "InvalidInput:temperature") && matchesError(fault(HumidAirDensity(T(300), T(0), T(-1))), "InvalidInput:pressure"), "humid check order")
+}
