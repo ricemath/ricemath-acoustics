@@ -43,16 +43,6 @@ func doseReplay[T Float](t *testing.T) {
 	for _, row := range table.Rows {
 		row[table.Col("args")] = strings.ReplaceAll(row[table.Col("args")], "_", "-")
 	}
-	calls := map[string]func(string, []T) (T, error){
-		"daily_exposure_level": func(_ string, a []T) (T, error) {
-			return DailyExposureLevel(a[:len(a)/2], a[len(a)/2:len(a)-1], a[len(a)-1])
-		},
-		"noise_dose": func(_ string, a []T) (T, error) {
-			n := (len(a) - 4) / 2
-			return NoiseDose(a[:n], a[n:2*n], a[2*n], a[2*n+1], a[2*n+2], a[2*n+3])
-		},
-		"allowed_duration": quaternary(AllowedDuration[T]), "dose_to_twa": ternary(DoseToTwa[T]),
-	}
 	// Replay each grouped row separately so empty and unequal slices retain their boundaries.
 	counts := map[string]report{}
 	for _, row := range table.Rows {
@@ -62,7 +52,13 @@ func doseReplay[T Float](t *testing.T) {
 		for i, g := range groups {
 			a[i] = args[T](strings.ReplaceAll(g, ",", ";"))
 		}
-		call := calls[name]
+		var call func(string, []T) (T, error)
+		switch name {
+		case "allowed_duration":
+			call = quaternary(AllowedDuration[T])
+		case "dose_to_twa":
+			call = ternary(DoseToTwa[T])
+		}
 		if name == "daily_exposure_level" {
 			call = func(_ string, _ []T) (T, error) { return DailyExposureLevel(a[0], a[1], a[2][0]) }
 		}
@@ -98,6 +94,11 @@ func TestExponentialMeanSquaresMaxTimeWeightedLevelPeakLevelReplay(t *testing.T)
 }
 func timeReplay[T Float](t *testing.T) {
 	table := must(fixture.Read("../tests/data/time_weighting" + pick(is32[T](), "_f32", "") + ".tsv"))
+	for _, row := range table.Rows {
+		if row[table.Col("error")] == "InvalidInput:out" {
+			row[table.Col("variant")] = "short:" + row[table.Col("variant")]
+		}
+	}
 	cases := []struct {
 		name      string
 		rows, bad int
@@ -116,9 +117,10 @@ func timeReplay[T Float](t *testing.T) {
 			case "max_time_weighted_level":
 				return MaxTimeWeightedLevel(p, a[0], a[1], a[2])
 			default:
-				at := must(strconv.Atoi(v))
+				index, short := strings.CutPrefix(v, "short:")
+				at := must(strconv.Atoi(index))
 				n := len(p)
-				if at >= n {
+				if short {
 					n = at
 				}
 				out := make([]T, n)
@@ -212,9 +214,10 @@ func TestMaxTimeWeightedLevelDoublingAndLargePressures(t *testing.T) {
 		d[i] = 2 * v
 	}
 	for _, tau := range []float64{0.125, 1} {
-		base := must(MaxTimeWeightedLevel(p, 8, tau, 2e-5))
-		rise := must(MaxTimeWeightedLevel(d, 8, tau, 2e-5))
+		base := must(MaxTimeWeightedLevel(p, 48000, tau, 2e-5))
+		rise := must(MaxTimeWeightedLevel(d, 48000, tau, 2e-5))
 		require(t, math.Abs(rise-base-20*math.Log10(2)) <= 1e-12, "doubling")
+		require(t, math.Abs(must(PeakLevel(d, 2e-5))-must(PeakLevel(p, 2e-5))-20*math.Log10(2)) <= 1e-12, "peak doubling")
 		require(t, must(PeakLevel(p, 2e-5)) >= base, "peak")
 	}
 	large := []float32{1e20, 1e20, 1e20, 1e20}
