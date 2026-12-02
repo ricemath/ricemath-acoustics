@@ -3,10 +3,7 @@ package acoustics
 import "math"
 
 func checkPartitionInputs[T Float](surfaceMass, frequency, impedance T) error {
-	if err := firstInputError(checkPositive("surface_mass", surfaceMass), checkPositive("frequency", frequency), checkPositive("impedance", impedance)); err != nil {
-		return err
-	}
-	return nil
+	return firstInputError(checkPositive("surface_mass", surfaceMass), checkPositive("frequency", frequency), checkPositive("impedance", impedance))
 }
 
 // MassLawNormal returns 10 log10(1+(pi*frequency*surfaceMass/impedance)²) in dB, using kg/m², Hz and rayl.

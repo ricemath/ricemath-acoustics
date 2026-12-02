@@ -1,6 +1,7 @@
 package acoustics
 
 import (
+	"cmp"
 	"math"
 	"slices"
 )
@@ -74,11 +75,8 @@ func ExceedanceLevel[T Float](levels []T, percent T) (T, error) {
 		return 0, err
 	}
 	slices.SortFunc(levels, func(a, b T) int {
-		if a > b {
-			return -1
-		}
-		if a < b {
-			return 1
+		if order := cmp.Compare(b, a); order != 0 {
+			return order
 		}
 		if math.Signbit(float64(a)) != math.Signbit(float64(b)) {
 			return pick(math.Signbit(float64(a)), 1, -1)

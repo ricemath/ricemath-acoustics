@@ -19,7 +19,7 @@ func levelsReplay[T Float](t *testing.T) {
 	for _, set := range []struct {
 		file string
 		rows int
-	}{{"values", 102}, {"noise_dose", 241}, {"time_weighting", 197}} {
+	}{{"values", 223}, {"noise_dose", 241}, {"time_weighting", 197}} {
 		table := readTable[T]("values")
 		if set.file != "values" {
 			table = must(fixture.Read("../tests/data/" + set.file + pick(is32[T](), "_f32", "") + ".tsv"))
@@ -32,6 +32,9 @@ func levelsReplay[T Float](t *testing.T) {
 				"exposure_level_from_leq": binary(ExposureLevelFromLeq[T]), "exceedance_level": sliceUnary(ExceedanceLevel[T]),
 				"allowed_duration": quaternary(AllowedDuration[T]), "dose_to_twa": ternary(DoseToTwa[T]),
 			}[name]
+			if !ok {
+				call, ok = partitionFixture[T](name)
+			}
 			if set.file == "values" && !ok {
 				continue
 			}
@@ -99,19 +102,12 @@ func timeFixture[T Float](name, v string, a []T) (T, error) {
 }
 
 func TestEquivalentLevelErrorsAndArgumentOrder(t *testing.T) {
-	for _, c := range []struct {
-		p    []float64
-		ref  float64
-		want string
-	}{
-		{nil, 0, "InvalidInput:pressures"}, {[]float64{math.Inf(1)}, 0, "InvalidInput:pressures"},
-		{[]float64{0}, 0, "InvalidInput:reference"}, {[]float64{0}, 1, "NoValue"},
-	} {
-		_, err := EquivalentLevel(c.p, c.ref)
-		require(t, matchesError(err, c.want), "%s: %v", c.want, err)
+	for _, p := range [][]float64{nil, {math.Inf(1)}, {math.NaN()}, {0}} {
+		_, err := EquivalentLevel(p, 0)
 		var invalid *InvalidInputError
-		if strings.HasPrefix(c.want, "InvalidInput:") {
-			require(t, errors.As(err, &invalid) && invalid.Name == strings.TrimPrefix(c.want, "InvalidInput:"), "typed error: %v", err)
-		}
+		want := pick(len(p) == 1 && p[0] == 0, "reference", "pressures")
+		require(t, errors.As(err, &invalid) && invalid.Name == want, "typed error: %v", err)
 	}
+	_, err := EquivalentLevel([]float64{0}, 1)
+	require(t, errors.Is(err, ErrNoValue), "zero energy: %v", err)
 }
