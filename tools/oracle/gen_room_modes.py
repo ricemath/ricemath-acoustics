@@ -4,11 +4,14 @@ import argparse
 import math
 import pathlib
 import platform
+import types
 from importlib.metadata import version
 
 import mpmath as mp
 import numpy as np
 
+Scalar = np.float32 | np.float64
+FloatType = type[np.float32] | type[np.float64]
 NAMES = ["rectangular_mode_frequency", "mode_count", "modal_density", "mean_free_path",
          "fitzroy_reverberation_time"]
 BASE = [[7, 5, 3, 1, 2, 3, 343], [105, 142, 60, 500, 343],
@@ -19,7 +22,7 @@ PARAMS = [["lengths"] * 3 + ["orders"] * 3 + ["speed"],
           ["volume"] + ["areas"] * 3 + ["coefficients"] * 3 + ["speed"]]
 
 
-def formula(i, a, lib, t=None):
+def formula(i: int, a: list, lib: types.ModuleType, t: FloatType | None = None) -> Scalar:
     """Independent defining forms; the typed numpy path mirrors stable arithmetic."""
     c = (lambda x: x) if t is None else t
     pi, four = lib.pi if t is None else t(np.pi), c(4)
@@ -43,7 +46,7 @@ def formula(i, a, lib, t=None):
     return (c(24) * lib.log(c(10)) / a[7]) * (a[0] / total) * terms
 
 
-def cases(i):
+def cases(i: int) -> list[list[float]]:
     """Cover geometry scales, integer orders, endpoint absorption and named input errors."""
     rows = []
     for j in range(40):
@@ -57,13 +60,14 @@ def cases(i):
              10**(-9+9*u), 10**(-9+8*u), 1 if j % 4 == 0 else .5, 300+60*u],
         ][i])
     if i == 0:
-        rows.extend([[7, 5, 3, 0, 0, 0, 343], [1e-30]*3 + [1, 1, 1, 1e-30],
+        rows.extend([[7, 5, 3, 0, 0, 0, 343], [1e-30]*3 + [50, 50, 50, 343],
                      [1e30]*3 + [50, 50, 50, 343]])
     if i == 4:
         rows.append([105, 30, 42, 70, 1, 1, 1, 343])
     for j, name in enumerate(PARAMS[i]):
         if name != "orders":
-            for bad in [-1, 0, math.nan, math.inf, -math.inf] + ([1.1] if name == "coefficients" else []):
+            bad_values = [-1, 0, math.nan, math.inf, -math.inf]
+            for bad in bad_values + ([1.1] if name == "coefficients" else []):
                 a = BASE[i].copy()
                 a[j] = bad
                 rows.append(a)
@@ -71,7 +75,7 @@ def cases(i):
     return rows
 
 
-def main():
+def main() -> None:
     """Write type-rounded oracle, float mirror bounds, and independent float64 values."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -79,14 +83,21 @@ def main():
     for t, suffix in [(np.float64, ""), (np.float32, "_f32")]:
         limits = np.finfo(t)
         scipy_version, acoustics_version = version("scipy"), version("acoustics")
-        lines = [f"# gen_room_modes.py 1.0; Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy_version}; acoustics {acoustics_version}; date {args.date}; dps 50",
+        lines = [(f"# gen_room_modes.py 1.0; Python {platform.python_version()}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy_version}; "
+                  f"acoustics {acoustics_version}; date {args.date}; dps 50"),
                  "# bound: |y-o| <= k eps scale; scale = |o|; inputs rounded to target type",
-                 "# k: power of two >=16 and >=4 times numpy mirror error/(eps scale); X: numpy float64 defining forms",
+                 "# k: power of two >=16 and >=4 times numpy mirror error/(eps scale); "
+                 "X: numpy float64 defining forms",
                  "function\tcases: variant|args|error|o|o_dec|scale|k|x (one case per cell)"]
         with mp.workdps(50), np.errstate(all="ignore"):
             for i, name in enumerate(NAMES):
                 packed = []
-                for row in cases(i):
+                maximum = float(limits.max)
+                overflow = [[1e-30]*3 + [50, 50, 50, maximum],
+                            [maximum, 1, 1, 343, 343], [maximum, 1, 1, 343, 1],
+                            [maximum, 1], [maximum, 1, 1, 1, 1e-9, 1e-9, 1e-9, 343]][i]
+                for row in [*cases(i), overflow]:
                     a = [t(v) for v in row]
                     error = next((f"InvalidInput:{n}" for n, v in zip(PARAMS[i], a, strict=True)
                                   if n != "orders" and (not np.isfinite(v) or
@@ -99,12 +110,15 @@ def main():
                         packed.append("|".join(fields + ["-"]*5))
                         continue
                     o = formula(i, [mp.mpf(float(v)) for v in a], mp)
+                    if o > maximum:
+                        packed.append("|".join([*fields[:2], "NoValue", *["-"]*5]))
+                        continue
                     y = float(formula(i, a, np, t))
                     assert math.isfinite(y)
                     ratio = abs(mp.mpf(y)-o)/(float(limits.eps)*abs(o)) if o else 0
                     k = 2**max(4, math.ceil(math.log2(max(1, float(4*ratio)))))
                     x = float(formula(i, [np.float64(v) for v in a], np))
-                    packed.append("|".join(fields + [repr(float(o)), mp.nstr(o, 50),
+                    packed.append("|".join([*fields, repr(float(o)), mp.nstr(o, 50),
                                                    repr(float(abs(o))), str(k), repr(x)]))
                 lines.append("\t".join([name, *packed]))
         target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
