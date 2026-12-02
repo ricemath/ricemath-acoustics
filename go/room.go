@@ -48,7 +48,7 @@ func airTarget[T Float](volume, reverberationTime, speed, attenuation T) (T, err
 	if q < 0 {
 		return 0, &NoValueError{Reason: "air absorption alone gives a shorter reverberation time than the target"}
 	}
-	return q, nil
+	return out(q)
 }
 
 // AbsorptionArea returns the sum of S_i alpha_i in the unit of the areas.
@@ -106,11 +106,7 @@ func SabineAbsorptionArea[T Float](volume T, reverberationTime T, speed T, atten
 	if err := firstError(checkPositive("volume", volume), checkPositive("reverberation_time", reverberationTime), checkPositive("speed", speed), checkNonNegative("attenuation", attenuation)); err != nil {
 		return 0, err
 	}
-	q, err := airTarget(volume, reverberationTime, speed, attenuation)
-	if err != nil {
-		return 0, err
-	}
-	return out(q)
+	return airTarget(volume, reverberationTime, speed, attenuation)
 }
 
 // EyringMeanCoefficient returns 1 - exp(-(K V/(c T) - 4 m V)/S), dimensionless.
