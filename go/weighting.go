@@ -58,7 +58,8 @@ func FrequencyWeighting[T Float](weighting Weighting, frequency T) (T, error) {
 }
 
 // WeightingFilter writes bilinear sections [b0,b1,b2,1,a1,a2] without prewarping,
-// normalized to FrequencyWeighting at 1000 Hz; it returns three rows (A), two (C), zero (Z).
+// using poles p=(1-q)/(1+q), q=pi*f/sampleRate, normalized at 1000 Hz.
+// It returns three rows (A), two (C), zero (Z).
 // InvalidInputError checks positive finite sample_rate (Hz), >2000 for A/C, then sos capacity;
 // invalid weighting is rejected. NoValueError rejects unrepresentable coefficients.
 func WeightingFilter[T Float](weighting Weighting, sampleRate T, sos [][6]T) (int, error) {
@@ -290,5 +291,8 @@ func WeightedTotalLevel[T Float](weighting Weighting, fraction uint32, firstInde
 	return out(maximum + T(10*log10(sum)))
 }
 
+// Base-two log and exponential evaluation keep the normalization error small
+// without changing the SOS operation order: log10(x)=log2(x)*log10(2),
+// and 10^x=2^(x*log2(10)).
 func weightingLog10[T Float](x T) T { return T(math.Log2(float64(x)) * math.Log10(2)) }
 func weightingExp10[T Float](x T) T { return T(math.Exp2(float64(x) * math.Log2(10))) }
