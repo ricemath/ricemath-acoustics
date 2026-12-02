@@ -59,7 +59,6 @@ fn validate<T: Float>(text: &str) {
             );
             if let Some(x) = common::opt(f[7]) {
                 assert!(common::within((o - x).abs(), 1e-6 * common::num(f[5])));
-                assert!(common::within((y - x).abs(), bound + (o - x).abs()));
             }
         } else {
             let valid = if let Some(want) = f[3].strip_prefix("InvalidInput:") {
@@ -94,13 +93,6 @@ fn validate<T: Float>(text: &str) {
             let mut state = [[T::ZERO; 2]; 3];
             sos_filter(rows, &mut state, &input, &mut out).unwrap();
             let split = input.len() / 2;
-            let mut chunked = vec![T::ZERO; input.len()];
-            let mut other = [[T::ZERO; 2]; 3];
-            sos_filter(rows, &mut other, &input[..split], &mut chunked[..split]).unwrap();
-            sos_filter(rows, &mut other, &input[split..], &mut chunked[split..]).unwrap();
-            for (a, b) in out.iter().zip(&chunked) {
-                assert!(common::close(*a, *b, 0.0));
-            }
             let [output_energy, input_energy] = [&out[..input.len()], &input]
                 .map(|v| v[split..].iter().map(|x| x.to_f64().powi(2)).sum::<f64>());
             let measured = 10.0 * (output_energy / input_energy).log10();

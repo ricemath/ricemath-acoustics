@@ -21,9 +21,8 @@ def response(rows: list, f: float, fs: int, t: type | None = None) -> float:
     """Evaluate route O in complex arithmetic or mirror real arithmetic in the type."""
     if t is None:
         z = mp.exp(-2j * mp.pi * mp.mpf(f) / fs)
-        h = mp.mpf(1)
-        for b0, b1, b2, a0, a1, a2 in rows:
-            h *= (b0 + b1 * z + b2 * z**2) / (a0 + a1 * z + a2 * z**2)
+        h = mp.fprod((b0 + b1 * z + b2 * z**2) / (a0 + a1 * z + a2 * z**2)
+                     for b0, b1, b2, a0, a1, a2 in rows)
         return 20 * mp.log10(abs(h))
     w = t(2) * t(np.pi) * (t(f) / t(fs))
     c, s = np.cos(w), np.sin(w)
