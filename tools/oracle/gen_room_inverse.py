@@ -15,7 +15,7 @@ PARAMS = [["volume", "reverberation_time", "speed", "attenuation"],
           ["volume", "surface_area", "reverberation_time", "speed", "attenuation"]]
 
 
-def formula(i, a, lib):
+def formula(i: int, a: list, lib: object) -> object:
     """Independent closed inverse formulas."""
     volume = a[0]
     if i == 0:
@@ -26,7 +26,7 @@ def formula(i, a, lib):
     return -lib.expm1(-q / surface)
 
 
-def forward(i, a, absorption):
+def forward(i: int, a: list, absorption: float) -> float:
     volume = a[0]
     if i == 0:
         _, speed, attenuation = a[1:]
@@ -35,15 +35,18 @@ def forward(i, a, absorption):
     return 55.262042231857095 * volume / (speed * (surface * -np.log1p(-absorption) + 4 * attenuation * volume))
 
 
-def residual_sabine(z, a):
+def residual_sabine(z: float, a: list) -> float:
+    """Residual of independent forward Sabine equation."""
     return forward(0, a, z) - a[1]
 
 
-def residual_eyring(z, a):
+def residual_eyring(z: float, a: list) -> float:
+    """Residual of independent forward Eyring equation."""
     return forward(1, a, z) - a[2]
 
 
-def cases(i):
+def cases(i: int) -> list[list[float]]:
+    """Build nominal and named error inputs."""
     rows = []
     for j in range(12):
         u = j / 11
@@ -61,7 +64,7 @@ def cases(i):
     return rows
 
 
-def main():
+def main() -> None:
     """Write both typed reference tables and route X values."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
@@ -69,10 +72,13 @@ def main():
     mp = importlib.import_module("mpmath")
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         limits = np.finfo(dtype)
-        versions = {"Python": platform.python_version(), "mpmath": mp.__version__, "numpy": np.__version__,
-                    "scipy": version("scipy"), "acoustics": version("acoustics")}
-        lines = ["# gen_room_inverse.py 1.0; " + "; ".join(f"{k} {v}" for k, v in versions.items())
-                 + f"; date {args.date}; dps 50", "# bound: |y-o| <= k eps |o|; rounded inputs",
+        versions = {
+            "Python": platform.python_version(), "mpmath": mp.__version__, "numpy": np.__version__,
+            "scipy": version("scipy"), "acoustics": version("acoustics"),
+        }
+        lines = [
+            "# gen_room_inverse.py 1.0; " + "; ".join(f"{k} {v}" for k, v in versions.items())
+            + f"; date {args.date}; dps 50", "# bound: |y-o| <= k eps |o|; rounded inputs",
                  "# k: power of two >=16, >=4 times numpy mirror error/(eps |o|); X: numpy float64",
                  "function\tcases: variant|args|error|o|o_dec|scale|k|x (one case per cell)"]
         with mp.workdps(50), np.errstate(all="ignore"):
@@ -93,8 +99,9 @@ def main():
                     rows[-1] = [rows[0][0], rows[0][1], 1.0, rows[0][3], 1.0]
                 for row in rows:
                     a = [dtype(v) for v in row]
-                    error = next((f"InvalidInput:{n}" for n, v in zip(PARAMS[i], a, strict=True)
-                                  if not np.isfinite(v) or (v < 0 if n == "attenuation" else v <= 0)), "-")
+                    error = next(
+                        (f"InvalidInput:{n}" for n, v in zip(PARAMS[i], a, strict=True)
+                         if not np.isfinite(v) or (v < 0 if n == "attenuation" else v <= 0)), "-")
                     if error == "-":
                         oracle_args = [mp.mpf(float(v)) for v in a]
                         o = formula(i, oracle_args, mp)
@@ -116,7 +123,9 @@ def main():
                         x = brentq(residual_sabine, 1e-15, max(y * 2, 1e-14), args=(x_args,))
                     else:
                         x = brentq(residual_eyring, 1e-15, 1 - 1e-15, args=(x_args,))
-                    packed.append("|".join([*fields, repr(float(o)), mp.nstr(o, 50), repr(float(abs(o))), str(k), repr(float(x))]))
+                    packed.append("|".join([
+                        *fields, repr(float(o)), mp.nstr(o, 50), repr(float(abs(o))), str(k), repr(float(x))
+                    ]))
                 lines.append("\t".join([name, *packed]))
         target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
         (target / f"room_inverse{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
