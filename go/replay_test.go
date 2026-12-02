@@ -100,7 +100,11 @@ func replay[T Float](t interface{ Errorf(string, ...any) }, table *fixture.Table
 			continue
 		}
 		r.Rows++
-		a := args[T](pick(field("args") == "-", defaults[name], field("args")))
+		list := field("args")
+		if fallback, ok := defaults[name]; list == "-" && ok {
+			list = fallback
+		}
+		a := args[T](list)
 		y, err := f(field("variant"), a)
 		at := fmt.Sprintf("%s variant=%s args=%s", name, field("variant"), field("args"))
 		if want := field("error"); want != "-" || err != nil {
@@ -110,7 +114,9 @@ func replay[T Float](t interface{ Errorf(string, ...any) }, table *fixture.Table
 		}
 		o, unit := num(field("o")), eps[T]()*num(field("scale"))
 		bound, delta := num(field("k"))*unit, math.Abs(float64(y)-o)
-		r.Worst = math.Max(r.Worst, pick(unit > 0, delta/unit, 0.0))
+		if unit > 0 && delta/unit > r.Worst {
+			r.Worst = delta / unit
+		}
 		require(failures, within(delta, bound), "%s: route O error %g bound %g", at, delta, bound)
 		if x, ok := opt(field("x")); ok {
 			r.XRows++
