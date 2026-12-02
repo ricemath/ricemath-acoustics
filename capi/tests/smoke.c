@@ -23,8 +23,14 @@ static void check(int ok, const char *name, int line)
 }
 
 #define CHECK(c) check((c) != 0, #c, __LINE__)
+static void good(int32_t code, double value, const char *name, int line)
+{
+    check(code == 0, name, line);
+    check(isfinite(value) != 0, name, line);
+}
+
 /* A call with code 0 and a finite value in o. */
-#define GOOD(call) do { o = 0; CHECK((call) == 0 && isfinite((double)o)); } while (0)
+#define GOOD(call) (void)(o = 0, code = (call), good(code, (double)o, #call, __LINE__))
 /* Names of the two types: rm_acoustics_<name><S>. */
 #define FN(n, S) rm_acoustics_##n##S
 
@@ -33,28 +39,28 @@ static int32_t at(int32_t kind, int32_t position)
     return kind + 256 * (position + 1);
 }
 
-/* One macro writes the checks of both types: T is the C type, S the symbol suffix. */
-#define TYPED(TN, S, T) \
-static void run##TN(void) \
+/* A decaying impulse of N samples. */
+#define FILL(T) \
+    for (i = 0; i < N; i++) { \
+        imp[i] = (T)exp(-0.1 * (double)i); \
+        scr[i] = 0; \
+    }
+
+/* The macros write the checks of both types: T is the C type, S the symbol suffix. */
+#define CALLS(TN, S, T) \
+static void calls##TN(void) \
 { \
     T o = 0; \
-    T ob = 0; \
     T imp[N]; \
     T scr[N]; \
     T lv[3] = {(T)20, (T)80, (T)40}; \
     T pr[3] = {(T)1, (T)2, (T)3}; \
     T ar[2] = {(T)10, (T)20}; \
     T co[2] = {(T)0.1, (T)0.2}; \
-    T one[2] = {(T)1, (T)1}; \
-    T four[1] = {(T)4}; \
-    int32_t idx = 7; \
     int32_t code; \
     rm_acoustics_band##S band; \
     size_t i; \
-    for (i = 0; i < N; i++) { \
-        imp[i] = (T)exp(-0.1 * (double)i); \
-        scr[i] = 0; \
-    } \
+    FILL(T) \
     GOOD(FN(db_from_power_ratio, S)((T)100, &o, NULL)); \
     GOOD(FN(db_from_amplitude_ratio, S)((T)100, &o, NULL)); \
     GOOD(FN(power_ratio_from_db, S)((T)20, &o, NULL)); \
@@ -85,42 +91,70 @@ static void run##TN(void) \
     GOOD(FN(decay_time, S)(imp, N, (T)1000, RM_ACOUSTICS_DECAY_RANGE_EARLY_DECAY, scr, N, &o, NULL)); \
     GOOD(FN(decay_time_between, S)(imp, N, (T)1000, (T)-5, (T)-15, scr, N, &o, NULL)); \
     GOOD(FN(band_edges, S)(3, 0, &band, NULL)); \
-    CHECK(band.lower < band.centre && band.centre < band.upper); \
     GOOD(FN(exact_centre_frequency, S)(3, 4, &o, NULL)); \
-    o = 0; \
-    CHECK(FN(exact_centre_frequency, S)(3, 0, &o, NULL) == 0 && o == (T)1000); \
-    CHECK(FN(band_index, S)(3, (T)1000, &idx, NULL) == 0 && idx == 0); \
-    o = 1; \
-    CHECK(FN(frequency_weighting, S)(RM_ACOUSTICS_WEIGHTING_Z, (T)1000, &o, NULL) == 0 && o == 0); \
-    o = 9; \
-    CHECK(FN(clarity, S)(one, 2, (T)1, (T)1, &o, NULL) == 0 && o == 0); \
-    o = 0; \
-    CHECK(FN(definition, S)(one, 2, (T)1, (T)1, &o, NULL) == 0 && o == (T)0.5); \
-    o = 0; \
-    CHECK(FN(centre_time, S)(one, 2, (T)1, &o, NULL) == 0 && o == (T)0.5); \
-    ob = 9; \
-    CHECK(FN(schroeder_decay, S)(four, 1, &ob, 1, NULL) == 0 && ob == 0); \
     GOOD(FN(schroeder_decay, S)(imp, N, scr, N, NULL)); \
-    o = 0; \
-    CHECK(FN(exceedance_level, S)(lv, 3, (T)50, &o, NULL) == 0 && o == (T)40); \
-    CHECK(lv[0] == (T)80 && lv[1] == (T)40 && lv[2] == (T)20); \
-    o = (T)MARK; \
-    code = FN(db_from_power_ratio, S)((T)-1, &o, NULL); \
-    CHECK(code == 257 && code == at(1, 0) && o == (T)MARK); \
-    code = FN(frequency_weighting, S)(3, (T)1000, &o, NULL); \
-    CHECK(code == 257 && o == (T)MARK); \
-    code = FN(decay_time_between, S)(imp, 3, (T)1000, (T)-5, (T)-15, scr, 2, &o, NULL); \
-    CHECK(code == 1537 && code == at(1, 5) && o == (T)MARK); \
-    code = FN(db_sum, S)(NULL, 3, &o, NULL); \
-    CHECK(code == 259 && code == at(3, 0) && o == (T)MARK); \
-    code = FN(db_sum, S)(lv, 3, NULL, NULL); \
-    CHECK(code == 771 && code == at(3, 2)); \
-    code = FN(db_difference, S)((T)90, (T)90, &o, NULL); \
-    CHECK(code == 2 && o == (T)MARK); \
+    check(band.lower < band.centre, "band order", __LINE__); \
+    check(band.centre < band.upper, "band order", __LINE__); \
 }
 
-TYPED(_f64, , double)
-TYPED(_f32, _f32, float)
+#define VALUES(TN, S, T) \
+static void values##TN(void) \
+{ \
+    T o = 1; \
+    T lv[3] = {(T)20, (T)80, (T)40}; \
+    T one[2] = {(T)1, (T)1}; \
+    T four[1] = {(T)4}; \
+    int32_t idx = 7; \
+    CHECK(FN(exact_centre_frequency, S)(3, 0, &o, NULL) == 0); \
+    CHECK(o == (T)1000); \
+    CHECK(FN(band_index, S)(3, (T)1000, &idx, NULL) == 0); \
+    CHECK(idx == 0); \
+    CHECK(FN(frequency_weighting, S)(RM_ACOUSTICS_WEIGHTING_Z, (T)1000, &o, NULL) == 0); \
+    CHECK(o == 0); \
+    o = 9; \
+    CHECK(FN(clarity, S)(one, 2, (T)1, (T)1, &o, NULL) == 0); \
+    CHECK(o == 0); \
+    CHECK(FN(definition, S)(one, 2, (T)1, (T)1, &o, NULL) == 0); \
+    CHECK(o == (T)0.5); \
+    CHECK(FN(centre_time, S)(one, 2, (T)1, &o, NULL) == 0); \
+    CHECK(o == (T)0.5); \
+    o = 9; \
+    CHECK(FN(schroeder_decay, S)(four, 1, &o, 1, NULL) == 0); \
+    CHECK(o == 0); \
+    CHECK(FN(exceedance_level, S)(lv, 3, (T)50, &o, NULL) == 0); \
+    CHECK(o == (T)40); \
+    CHECK(lv[0] == (T)80); \
+    CHECK(lv[1] == (T)40); \
+    CHECK(lv[2] == (T)20); \
+}
+
+#define ERRORS(TN, S, T) \
+static void errors##TN(void) \
+{ \
+    T o = (T)MARK; \
+    T imp[N]; \
+    T scr[N]; \
+    T lv[3] = {(T)20, (T)80, (T)40}; \
+    size_t i; \
+    FILL(T) \
+    CHECK(FN(db_from_power_ratio, S)((T)-1, &o, NULL) == at(1, 0)); \
+    CHECK(FN(db_from_power_ratio, S)((T)-1, &o, NULL) == 257); \
+    CHECK(FN(frequency_weighting, S)(3, (T)1000, &o, NULL) == 257); \
+    CHECK(FN(decay_time_between, S)(imp, 3, (T)1000, (T)-5, (T)-15, scr, 2, &o, NULL) == 1537); \
+    CHECK(FN(db_sum, S)(NULL, 3, &o, NULL) == 259); \
+    CHECK(FN(db_sum, S)(NULL, 3, &o, NULL) == at(3, 0)); \
+    CHECK(FN(db_sum, S)(lv, 3, NULL, NULL) == 771); \
+    CHECK(FN(db_sum, S)(lv, 3, NULL, NULL) == at(3, 2)); \
+    CHECK(FN(db_difference, S)((T)90, (T)90, &o, NULL) == 2); \
+    CHECK(o == (T)MARK); \
+}
+
+CALLS(_f64, , double)
+CALLS(_f32, _f32, float)
+VALUES(_f64, , double)
+VALUES(_f32, _f32, float)
+ERRORS(_f64, , double)
+ERRORS(_f32, _f32, float)
 
 static void layouts(void)
 {
@@ -136,8 +170,10 @@ static void layouts(void)
 
 static void details(void)
 {
-    static const rm_acoustics_error_detail zero;
     rm_acoustics_error_detail d;
+    const unsigned char *bytes = (const unsigned char *)&d;
+    size_t n;
+    int zero = 1;
     double out = 0;
     double levels[1] = {1};
 
@@ -158,7 +194,10 @@ static void details(void)
     CHECK(strcmp(d.field, "ratio") == 0);
     CHECK(strcmp(d.reason, "must be finite and at least 0") == 0);
     CHECK(rm_acoustics_db_from_power_ratio(1000, &out, &d) == 0);
-    CHECK(memcmp(&d, &zero, sizeof d) == 0);
+    for (n = 0; n < sizeof d; n++) {
+        zero &= bytes[n] == 0;
+    }
+    CHECK(zero == 1);
     CHECK(rm_acoustics_db_sum(NULL, 1, &out, &d) == 259);
     CHECK(strcmp(d.field, "levels") == 0);
     CHECK(rm_acoustics_db_sum(levels, 1, &out, &d) == 0);
@@ -187,8 +226,12 @@ static void kinds(void)
 int main(void)
 {
     layouts();
-    run_f64();
-    run_f32();
+    calls_f64();
+    calls_f32();
+    values_f64();
+    values_f32();
+    errors_f64();
+    errors_f32();
     details();
     kinds();
     printf("checks: %d, failed: %d\n", checks, failures);
