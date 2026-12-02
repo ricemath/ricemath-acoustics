@@ -20,7 +20,7 @@ CASES = [(1, -5, 1, 44100), (1, 0, 2, 48000), (1, 3, 3, 44100), (1, -2, 4, 48000
 
 
 def design(t: type, fraction: int, index: int, order: int, fs: int) -> list:
-    """The same design in mpmath (t = mp.mpf) or in the float mirror (numpy scalar type)."""
+    """Design the filter in mpmath (t = mp.mpf) or in the float mirror (numpy scalar type)."""
     exact = t is mp.mpf
     sqrt, sin, cos = (mp.sqrt, mp.sin, mp.cos) if exact else (np.sqrt, np.sin, np.cos)
     pi, one, two, ten, fsv = (mp.pi if exact else t(np.pi)), t(1), t(2), t(10), t(fs)
@@ -40,10 +40,10 @@ def design(t: type, fraction: int, index: int, order: int, fs: int) -> list:
         m = sqrt(dr * dr + di * di)
         if dr >= 0:
             rr = sqrt((m + dr) / two)
-            rr, ri = rr, di / (two * rr)
+            ri = di / (two * rr)
         else:
             ri = sqrt((m - dr) / two)
-            rr, ri = di / (two * ri), ri
+            rr = di / (two * ri)
         cand = [(qr + rr, qi + ri), (qr - rr, qi - ri)]
         sr, si = cand[0] if cand[0][1] > cand[1][1] else cand[1]
         nr, ni, dn, dd = two * fsv + sr, si, two * fsv - sr, -si
@@ -80,8 +80,8 @@ def main(date: str) -> None:
             scale = max(1, float(abs(o)))
             ks = []
             for t, mirror in mirrors.items():
-                mirror = [[t(v) for v in r] for r in mirror]
-                units = abs(mp.mpf(float(RESPONSE(mirror, f, fs, t))) - o)
+                typed = [[t(v) for v in r] for r in mirror]
+                units = abs(mp.mpf(float(RESPONSE(typed, f, fs, t))) - o)
                 units /= np.finfo(t).eps * scale
                 ks.append(max(16, 2 ** math.ceil(math.log2(max(1, 4 * float(units))))))
             fields = ["band_filter", "-", f"{fraction};{index};{order};{fs};{f!r};{order}", "-",
