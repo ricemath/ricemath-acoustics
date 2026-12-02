@@ -1,7 +1,5 @@
 package acoustics
 
-import "fmt"
-
 // Band holds lower, centre, and upper frequencies in Hz; it performs no validation.
 type (
 	Band[T Float] struct{ Lower, Centre, Upper T }
@@ -18,8 +16,8 @@ const (
 	WeightingZ Weighting = 2
 )
 
-// String returns A, C, or Z, or the numeric value for an unknown weighting.
-func (w Weighting) String() string { return enumName(int(w), "Weighting", "A", "C", "Z") }
+// String returns A, C, or Z. An unknown weighting panics.
+func (w Weighting) String() string { return [...]string{"A", "C", "Z"}[w] }
 
 // DecayRange selects the fit bounds in dB; declaration cannot fail.
 type DecayRange int
@@ -33,17 +31,8 @@ const (
 	DecayRangeT30 DecayRange = 2
 )
 
-// String returns the range name, or its numeric value for an unknown range.
-func (d DecayRange) String() string {
-	return enumName(int(d), "DecayRange", "EarlyDecay", "T20", "T30")
-}
-
-func enumName(v int, kind string, names ...string) string {
-	if v >= 0 && v < len(names) {
-		return names[v]
-	}
-	return fmt.Sprintf("%s(%d)", kind, v)
-}
+// String returns the range name. An unknown range panics.
+func (d DecayRange) String() string { return [...]string{"EarlyDecay", "T20", "T30"}[d] }
 
 // LevelsDB returns (start, end) in dB. An unknown range panics.
 func (d DecayRange) LevelsDB() (float64, float64) {

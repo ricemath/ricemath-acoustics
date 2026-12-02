@@ -6,7 +6,9 @@ const (
 )
 
 // SpeedOfSoundAir returns sqrt(gamma R t/M) in m/s for kelvin. InvalidInputError rejects nonpositive/nonfinite t; NoValueError rejects overflow.
-func SpeedOfSoundAir[T Float](t T) (T, error) { return out(sqrt(fromF64[T](kC)*t), checkPositive("temperature", t)) }
+func SpeedOfSoundAir[T Float](t T) (T, error) {
+	return out(sqrt(fromF64[T](kC)*t), checkPositive("temperature", t))
+}
 
 // AirDensity returns p M/(R t) in kg/m³ for kelvin and pascal. InvalidInputError checks positive finite t then p; NoValueError rejects overflow.
 func AirDensity[T Float](t, p T) (T, error) { return out(p*fromF64[T](kRho)/t, checkAir(t, p)) }
