@@ -33,7 +33,7 @@ func replayAir[T Float](t *testing.T) {
 		if tc.name == "wavelength" && is32[T]() {
 			tc.errors++
 		}
-		if r.Rows != tc.rows || r.ErrorRows != tc.errors {
+		if r.Rows != tc.rows || r.ErrorRows != tc.errors || r.XRows != tc.rows-tc.errors {
 			t.Errorf("%s: %+v", tc.name, r)
 		}
 	}

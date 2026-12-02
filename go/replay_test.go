@@ -76,7 +76,7 @@ func signal[T Float](p []T) []T {
 	out := make([]T, uintArg(p[3]))
 	for i := range out {
 		x := float64(i)
-		out[i] = T(math.Sqrt(math.Pow(10, -6*x/float64(p[0])) + float64(p[2])*math.Pow(10, -6*x/float64(p[1]))))
+		out[i] = T(math.Sqrt(math.Pow(10, -6*x/float64(p[0])) + float64(float64(p[2])*math.Pow(10, -6*x/float64(p[1])))))
 	}
 	return out
 }

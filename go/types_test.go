@@ -38,6 +38,10 @@ func floatHelpers[T Float](t *testing.T) {
 			t.Error("float wrapper")
 		}
 	}
+	floatEdges[T](t)
+}
+
+func floatEdges[T Float](t *testing.T) {
 	nan := fromF64[T](math.NaN())
 	negativeZero := fromF64[T](math.Copysign(0, -1))
 	if !isNaN(fmin(T(1), nan)) || !isNaN(fmax(T(1), nan)) || !near(fmin(nan, T(1)), T(1), 0) || !near(fmax(nan, T(1)), T(1), 0) || !math.Signbit(float64(fmin(T(0), negativeZero))) {
@@ -54,6 +58,12 @@ func floatHelpers[T Float](t *testing.T) {
 			t.Error("invalid integer floor")
 		}
 	}
+	fixtureHelpers[T](t)
+}
+
+func fixtureHelpers[T Float](t *testing.T) {
+	nan := fromF64[T](math.NaN())
+	negativeZero := fromF64[T](math.Copysign(0, -1))
 	if checkFinite("x", nan) == nil || checkNonNegative("x", T(-1)) == nil || checkSlice[T]("x", nil) == nil || checkSlice("x", []T{nan}) == nil || checkNonNegative("x", negativeZero) != nil || checkSlice("x", []T{1, -2}) != nil {
 		t.Error("checks")
 	}
