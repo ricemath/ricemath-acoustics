@@ -6,6 +6,32 @@ use ricemath_acoustics::weighting::{
 };
 use ricemath_acoustics::{Error, Float, Weighting};
 
+fn filter_case<T: Float>(variant: &str, sample_rate: T) -> Result<T, Error> {
+    let mut sos = [[T::ZERO; 6]; 3];
+    let mut state = [[T::ZERO; 2]; 3];
+    let mut out = [T::ZERO; 2];
+    let mut input = [T::ONE; 2];
+    let mut n = weighting_filter(Weighting::A, sample_rate, &mut sos).unwrap();
+    let mut len = 2;
+    if variant == "sos" {
+        sos[0][3] = T::TWO;
+    }
+    if variant == "state" {
+        n = 2;
+    }
+    if variant == "out" {
+        len = 1;
+    }
+    if variant == "input" {
+        input[0] = T::NAN;
+    }
+    if variant == "overflow" {
+        sos[0][0] = T::MAX;
+        input[0] = T::MAX;
+    }
+    sos_filter(&sos, &mut state[..n], &input, &mut out[..len]).map(|()| out[0])
+}
+
 fn replay<T: Float>(text: &str) {
     let mut counts = [0; 3];
     let mut errors = 0;
@@ -37,28 +63,7 @@ fn replay<T: Float>(text: &str) {
             }
             "sos_filter" => {
                 counts[2] += 1;
-                let mut state = [[T::ZERO; 2]; 3];
-                let mut out = [T::ZERO; 2];
-                let mut input = [T::ONE; 2];
-                let mut n = weighting_filter(Weighting::A, a[0], &mut sos).unwrap();
-                let mut len = 2;
-                if f[1] == "sos" {
-                    sos[0][3] = T::TWO;
-                }
-                if f[1] == "state" {
-                    n = 2;
-                }
-                if f[1] == "out" {
-                    len = 1;
-                }
-                if f[1] == "input" {
-                    input[0] = T::NAN;
-                }
-                if f[1] == "overflow" {
-                    sos[0][0] = T::MAX;
-                    input[0] = T::MAX;
-                }
-                sos_filter(&sos, &mut state[..n], &input, &mut out[..len]).map(|()| out[0])
+                filter_case(f[1], a[0])
             }
             other => panic!("unknown {other}"),
         };
