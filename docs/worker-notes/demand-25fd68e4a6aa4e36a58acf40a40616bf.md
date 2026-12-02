@@ -1,3 +1,4 @@
-# Worker notes: demand-25fd68e4a6aa4e36a58acf40a40616bf
-
-- 2026-12-02T08:14:17Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+I will inspect the repository plan, rules, and existing C API changes before editing.
+I will implement the authorized C boundary and unit tests within the named files.
+I will check exact core-result bits, error positions, and no_std compilation.
+I will run the declared project gate and record any limits or failures here.
