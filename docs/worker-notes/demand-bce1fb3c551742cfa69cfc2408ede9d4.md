@@ -1,27 +1,5 @@
-# Worker notes: demand-bce1fb3c551742cfa69cfc2408ede9d4
-
-- 2026-12-02T08:31:37Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-02T08:32:37Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:33:38Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:34:38Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:35:38Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:36:38Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:37:39Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:38:39Z launcher: no commit for 60 s; 513 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:39:40Z launcher: no commit for 60 s; 573 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:40:40Z launcher: no commit for 60 s; 633 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:41:43Z launcher: no commit for 62 s; 697 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:42:45Z launcher: no commit for 61 s; 758 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:43:45Z launcher: no commit for 60 s; 819 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:44:46Z launcher: no commit for 60 s; 879 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:45:47Z launcher: no commit for 60 s; 940 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:46:47Z launcher: no commit for 60 s; 1000 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:47:48Z launcher: no commit for 60 s; 1061 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:48:48Z launcher: no commit for 60 s; 1121 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:49:48Z launcher: no commit for 60 s; 1181 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:50:51Z launcher: no commit for 61 s; 1244 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:51:52Z launcher: no commit for 60 s; 1305 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:52:54Z launcher: no commit for 60 s; 1368 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:53:55Z launcher: no commit for 60 s; 1428 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:55:00Z launcher: no commit for 64 s; 1493 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
-- 2026-12-02T08:56:01Z launcher: no commit for 60 s; 1554 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
+Implement caller-owned C error details in capi/src/lib.rs and append the boundary rules to AGENTS.md.
+Read the repository plan and existing C boundary before editing; keep error codes and outputs intact.
+Add failing Rust coverage first, then implement Fault, detail serialization, and finish.
+Run the focused C crate tests, the required no-default-features build, and the project gate.
+- 2026-12-02T08:57:03Z launcher: no commit for 60 s; 1616 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
