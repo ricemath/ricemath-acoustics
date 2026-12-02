@@ -277,3 +277,74 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		require(t, found[name], "extra Go function %s", name)
 	}
 }
+
+func TestSosFilterSosResponseDbValidationAndMutation(t *testing.T) {
+	identity := [][6]float64{{1, 0, 0, 1, 0, 0}}
+	for _, tc := range []struct {
+		rows  [][6]float64
+		state [][2]float64
+		input []float64
+		size  int
+		want  string
+	}{
+		{[][6]float64{{1, 0, 0, 2, 0, 0}}, nil, []float64{math.NaN()}, 0, "sos"},
+		{[][6]float64{{1, 0, 0, 1, math.Inf(1), 0}}, nil, nil, 0, "sos"},
+		{identity, nil, []float64{math.NaN()}, 0, "state"},
+		{identity, [][2]float64{{math.NaN(), 0}}, nil, 0, "state"},
+		{identity, [][2]float64{{0, 0}}, []float64{math.NaN()}, 0, "input"},
+		{identity, [][2]float64{{0, 0}}, []float64{1}, 0, "out"},
+	} {
+		output := make([]float64, tc.size)
+		require(t, matchesError(SosFilter(tc.rows, tc.state, tc.input, output), "InvalidInput:"+tc.want), "validation order %s", tc.want)
+	}
+	for _, tc := range []struct {
+		rows   [][6]float64
+		hz, fs float64
+		want   string
+	}{
+		{[][6]float64{{1, 0, 0, 2, 0, 0}}, 0, 0, "sos"},
+		{identity, 0, 0, "frequency"},
+		{identity, 1, 0, "sample_rate"},
+		{identity, 24000, 48000, "frequency"},
+	} {
+		_, err := SosResponseDb(tc.rows, tc.hz, tc.fs)
+		require(t, matchesError(err, "InvalidInput:"+tc.want), "response validation %s", tc.want)
+	}
+	state := [][2]float64{{0, 0}, {math.NaN(), math.NaN()}}
+	input := []float64{1, -2, 3}
+	require(t, SosFilter(identity, state, input, input) == nil && reflect.DeepEqual(input, []float64{1, -2, 3}), "in-place and inactive state")
+	// Overflow in the second state calculation must not commit the first update.
+	state[0] = [2]float64{2, 3}
+	rows := [][6]float64{{1, 1, math.MaxFloat64, 1, 0, 0}}
+	output := []float64{9}
+	require(t, errors.Is(SosFilter(rows, state, []float64{2}, output), ErrNoValue) && state[0] == [2]float64{2, 3} && output[0] == 9, "section updates are atomic")
+}
+
+func TestWeightedBandLevelsWeightedTotalLevelEdges(t *testing.T) {
+	levels := []float64{1, 2}
+	output := []float64{0, 0, 9}
+	require(t, WeightedBandLevels(WeightingZ, 3, -1, levels, output) == nil && reflect.DeepEqual(output, []float64{1, 2, 9}), "band suffix")
+	for _, tc := range []struct {
+		fraction uint32
+		index    int32
+		levels   []float64
+		want     string
+	}{
+		{0, 0, nil, "InvalidInput:fraction"},
+		{3, 0, nil, "InvalidInput:band_levels"},
+		{3, 0, []float64{math.NaN()}, "InvalidInput:band_levels"},
+		{math.MaxUint32, math.MaxInt32, levels, "NoValue"},
+		{1, math.MinInt32, levels, "NoValue"},
+	} {
+		err := WeightedBandLevels(WeightingZ, tc.fraction, tc.index, tc.levels, output)
+		require(t, matchesError(err, tc.want), "bands: %v", err)
+		_, err = WeightedTotalLevel(WeightingZ, tc.fraction, tc.index, tc.levels)
+		require(t, matchesError(err, tc.want), "total: %v", err)
+	}
+	for _, w := range []Weighting{WeightingA, WeightingC, WeightingZ} {
+		_, err := FrequencyWeighting(w, math.NaN())
+		require(t, matchesError(err, "InvalidInput:frequency"), "all weightings validate frequency")
+	}
+	_, err := AWeighting(math.SmallestNonzeroFloat64)
+	require(t, errors.Is(err, ErrNoValue), "unrepresentable pole ratio")
+}
