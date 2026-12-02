@@ -8,3 +8,4 @@ Both new replay regressions failed as expected: empty arguments panicked and NaN
 Added shared scalar, slice, band, weighting, and impulse-response adapters with tests. Both precisions are checked for signed zero, NaN selection, conversions, and input helper domains.
 All 434 air fixture rows passed under the race detector. Expanded adapter tests to verify argument order and exact signal samples; added zero-scale and error-name replay guards.
 Lint found an unchecked integer conversion in an adapter test; replaced it with explicit argument checks. Using a temporary lint cache because the default cache is read-only.
+Mutation experiment: multiplying SpeedOfSoundAir by 1 + 2^-40 made TestReplayAirF64 fail with failed rows (route O and X). Restored the original source; include this result in the launcher commit message.
