@@ -11,8 +11,10 @@ import numpy as np
 from scipy.optimize import brentq
 
 NAMES = ["sabine_absorption_area", "eyring_mean_coefficient"]
-PARAMS = [["volume", "reverberation_time", "speed", "attenuation"],
-          ["volume", "surface_area", "reverberation_time", "speed", "attenuation"]]
+PARAMS = [
+    ["volume", "reverberation_time", "speed", "attenuation"],
+    ["volume", "surface_area", "reverberation_time", "speed", "attenuation"],
+]
 
 
 def formula(i: int, a: list, lib: object) -> object:
@@ -27,12 +29,17 @@ def formula(i: int, a: list, lib: object) -> object:
 
 
 def forward(i: int, a: list, absorption: float) -> float:
+    """Independent forward room equation used by route X."""
     volume = a[0]
     if i == 0:
         _, speed, attenuation = a[1:]
-        return 55.262042231857095 * volume / (speed * (absorption + 4 * attenuation * volume))
+        return 55.262042231857095 * volume / (
+            speed * (absorption + 4 * attenuation * volume)
+        )
     surface, _, speed, attenuation = a[1:]
-    return 55.262042231857095 * volume / (speed * (surface * -np.log1p(-absorption) + 4 * attenuation * volume))
+    return 55.262042231857095 * volume / (
+        speed * (surface * -np.log1p(-absorption) + 4 * attenuation * volume)
+    )
 
 
 def residual_sabine(z: float, a: list) -> float:
@@ -79,14 +86,13 @@ def main() -> None:
         lines = [
             "# gen_room_inverse.py 1.0; " + "; ".join(f"{k} {v}" for k, v in versions.items())
             + f"; date {args.date}; dps 50", "# bound: |y-o| <= k eps |o|; rounded inputs",
-                 "# k: power of two >=16, >=4 times numpy mirror error/(eps |o|); X: numpy float64",
-                 "function\tcases: variant|args|error|o|o_dec|scale|k|x (one case per cell)"]
+            "# k: power of two >=16, >=4 times numpy mirror error/(eps |o|); X: numpy float64",
+            "function\tcases: variant|args|error|o|o_dec|scale|k|x (one case per cell)",
+        ]
         with mp.workdps(50), np.errstate(all="ignore"):
             for i, name in enumerate(NAMES):
                 packed = []
                 rows = cases(i)
-                rows += [[-1 if j == k else v for j, v in enumerate(rows[0])]
-                         for k in range(len(PARAMS[i]))]
                 rows += [[-1 if j == k else v for j, v in enumerate(rows[0])]
                          for k in range(len(PARAMS[i]))]
                 rows += [[rows[0][0], *(rows[0][1:-1]), 1.0],
@@ -124,7 +130,12 @@ def main() -> None:
                     else:
                         x = brentq(residual_eyring, 1e-15, 1 - 1e-15, args=(x_args,))
                     packed.append("|".join([
-                        *fields, repr(float(o)), mp.nstr(o, 50), repr(float(abs(o))), str(k), repr(float(x))
+                        *fields,
+                        repr(float(o)),
+                        mp.nstr(o, 50),
+                        repr(float(abs(o))),
+                        str(k),
+                        repr(float(x)),
                     ]))
                 lines.append("\t".join([name, *packed]))
         target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
