@@ -18,10 +18,7 @@ func checkSurfaces[T Float](areas, coefficients []T) error {
 			return err
 		}
 	}
-	if err := checkSlice("coefficients", coefficients); err != nil {
-		return err
-	}
-	if err := check(len(coefficients) == len(areas), "coefficients", "must have the length of areas"); err != nil {
+	if err := firstError(checkSlice("coefficients", coefficients), check(len(coefficients) == len(areas), "coefficients", "must have the length of areas")); err != nil {
 		return err
 	}
 	for _, a := range coefficients {
@@ -92,8 +89,7 @@ func MeanAbsorptionCoefficient[T Float](areas []T, coefficients []T) (T, error) 
 // SabineReverberationTime returns K V/(c (A + 4 m V)) in seconds, K = 24 ln 10.
 // It returns InvalidInputError for volume, absorption_area, speed, attenuation; NoValueError for no absorption.
 func SabineReverberationTime[T Float](volume T, absorptionArea T, speed T, attenuation T) (T, error) {
-	if err := firstError(checkPositive("volume", volume), checkNonNegative("absorption_area", absorptionArea),
-		checkPositive("speed", speed), checkNonNegative("attenuation", attenuation)); err != nil {
+	if err := firstError(checkPositive("volume", volume), checkNonNegative("absorption_area", absorptionArea), checkPositive("speed", speed), checkNonNegative("attenuation", attenuation)); err != nil {
 		return 0, err
 	}
 	return roomTime(volume, absorptionArea, speed, attenuation)
@@ -102,9 +98,7 @@ func SabineReverberationTime[T Float](volume T, absorptionArea T, speed T, atten
 // EyringReverberationTime returns K V/(c (-S ln(1-alpha) + 4 m V)) in seconds.
 // It returns InvalidInputError for volume, surface_area, mean_coefficient, speed, attenuation; NoValueError for no absorption.
 func EyringReverberationTime[T Float](volume T, surfaceArea T, meanCoefficient T, speed T, attenuation T) (T, error) {
-	if err := firstError(checkPositive("volume", volume), checkPositive("surface_area", surfaceArea),
-		checkCoefficient("mean_coefficient", meanCoefficient), checkPositive("speed", speed),
-		checkNonNegative("attenuation", attenuation)); err != nil {
+	if err := firstError(checkPositive("volume", volume), checkPositive("surface_area", surfaceArea), checkCoefficient("mean_coefficient", meanCoefficient), checkPositive("speed", speed), checkNonNegative("attenuation", attenuation)); err != nil {
 		return 0, err
 	}
 	return roomTime(volume, -surfaceArea*ln1p(-meanCoefficient), speed, attenuation)
@@ -113,8 +107,7 @@ func EyringReverberationTime[T Float](volume T, surfaceArea T, meanCoefficient T
 // SabineAbsorptionArea returns K V/(c T) - 4 m V, the absorption area for a target time.
 // It returns InvalidInputError for volume, reverberation_time, speed, attenuation; NoValueError for a negative area.
 func SabineAbsorptionArea[T Float](volume T, reverberationTime T, speed T, attenuation T) (T, error) {
-	if err := firstError(checkPositive("volume", volume), checkPositive("reverberation_time", reverberationTime),
-		checkPositive("speed", speed), checkNonNegative("attenuation", attenuation)); err != nil {
+	if err := firstError(checkPositive("volume", volume), checkPositive("reverberation_time", reverberationTime), checkPositive("speed", speed), checkNonNegative("attenuation", attenuation)); err != nil {
 		return 0, err
 	}
 	q, err := airTarget(volume, reverberationTime, speed, attenuation)
@@ -127,9 +120,7 @@ func SabineAbsorptionArea[T Float](volume T, reverberationTime T, speed T, atten
 // EyringMeanCoefficient returns 1 - exp(-(K V/(c T) - 4 m V)/S), dimensionless.
 // It returns InvalidInputError for volume, surface_area, reverberation_time, speed, attenuation; NoValueError for a negative exponent.
 func EyringMeanCoefficient[T Float](volume T, surfaceArea T, reverberationTime T, speed T, attenuation T) (T, error) {
-	if err := firstError(checkPositive("volume", volume), checkPositive("surface_area", surfaceArea),
-		checkPositive("reverberation_time", reverberationTime), checkPositive("speed", speed),
-		checkNonNegative("attenuation", attenuation)); err != nil {
+	if err := firstError(checkPositive("volume", volume), checkPositive("surface_area", surfaceArea), checkPositive("reverberation_time", reverberationTime), checkPositive("speed", speed), checkNonNegative("attenuation", attenuation)); err != nil {
 		return 0, err
 	}
 	q, err := airTarget(volume, reverberationTime, speed, attenuation)
@@ -145,8 +136,7 @@ func MillingtonReverberationTime[T Float](volume T, areas []T, coefficients []T,
 	if err := checkPositive("volume", volume); err != nil {
 		return 0, err
 	}
-	if err := firstError(checkSurfaces(areas, coefficients), checkPositive("speed", speed),
-		checkNonNegative("attenuation", attenuation)); err != nil {
+	if err := firstError(checkSurfaces(areas, coefficients), checkPositive("speed", speed), checkNonNegative("attenuation", attenuation)); err != nil {
 		return 0, err
 	}
 	var area T
@@ -159,8 +149,7 @@ func MillingtonReverberationTime[T Float](volume T, areas []T, coefficients []T,
 // RoomConstant returns A/(1 - alpha), the room constant in the unit of A.
 // It returns InvalidInputError for absorption_area, mean_coefficient (also when 1); NoValueError for overflow.
 func RoomConstant[T Float](absorptionArea T, meanCoefficient T) (T, error) {
-	if err := firstError(checkPositive("absorption_area", absorptionArea), checkCoefficient("mean_coefficient", meanCoefficient),
-		check(meanCoefficient < 1, "mean_coefficient", "must be less than 1")); err != nil {
+	if err := firstError(checkPositive("absorption_area", absorptionArea), checkCoefficient("mean_coefficient", meanCoefficient), check(meanCoefficient < 1, "mean_coefficient", "must be less than 1")); err != nil {
 		return 0, err
 	}
 	return out(absorptionArea / (1 - meanCoefficient))
@@ -178,8 +167,7 @@ func CriticalDistance[T Float](directivity T, roomConstant T) (T, error) {
 // DirectReverberantLevel returns Lw + 10 log10(Q/(4 pi r^2) + 4/R) in dB, by a log-sum.
 // It returns InvalidInputError for power_level, directivity, distance, room_constant; NoValueError for overflow.
 func DirectReverberantLevel[T Float](powerLevel T, directivity T, distance T, roomConstant T) (T, error) {
-	if err := firstError(checkPositive("power_level", powerLevel), checkPositive("directivity", directivity),
-		checkPositive("distance", distance), checkPositive("room_constant", roomConstant)); err != nil {
+	if err := firstError(checkPositive("power_level", powerLevel), checkPositive("directivity", directivity), checkPositive("distance", distance), checkPositive("room_constant", roomConstant)); err != nil {
 		return 0, err
 	}
 	four, ln10 := fromF64[T](4), fromF64[T](math.Ln10)
@@ -193,8 +181,7 @@ func DirectReverberantLevel[T Float](powerLevel T, directivity T, distance T, ro
 // SchroederFrequency returns c^(3/2) sqrt(T/V)/(2 sqrt(ln 10)) in Hz, with a log-domain fallback.
 // It returns InvalidInputError for reverberation_time, volume, speed; NoValueError for overflow.
 func SchroederFrequency[T Float](reverberationTime T, volume T, speed T) (T, error) {
-	if err := firstError(checkPositive("reverberation_time", reverberationTime), checkPositive("volume", volume),
-		checkPositive("speed", speed)); err != nil {
+	if err := firstError(checkPositive("reverberation_time", reverberationTime), checkPositive("volume", volume), checkPositive("speed", speed)); err != nil {
 		return 0, err
 	}
 	ln10 := fromF64[T](math.Ln10)
