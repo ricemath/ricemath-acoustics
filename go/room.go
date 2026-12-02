@@ -43,7 +43,7 @@ func firstError(errs ...error) error {
 }
 
 func roomTime[T Float](volume, area, speed, attenuation T) (T, error) {
-	denominator := speed * (area + (fromF64[T](4)*attenuation)*volume)
+	denominator := speed * (area + T(T(fromF64[T](4)*attenuation)*volume))
 	if denominator <= 0 {
 		return 0, &NoValueError{Reason: "no absorption gives an infinite reverberation time"}
 	}
@@ -52,7 +52,7 @@ func roomTime[T Float](volume, area, speed, attenuation T) (T, error) {
 
 // airTarget returns K V/(c T) - 4 m V, the absorption area that gives a target time.
 func airTarget[T Float](volume, reverberationTime, speed, attenuation T) (T, error) {
-	q := fromF64[T](roomK)*volume/(speed*reverberationTime) - (fromF64[T](4)*attenuation)*volume
+	q := fromF64[T](roomK)*volume/(speed*reverberationTime) - T(T(fromF64[T](4)*attenuation)*volume)
 	if q < 0 {
 		return 0, &NoValueError{Reason: "air absorption alone gives a shorter reverberation time than the target"}
 	}
@@ -67,7 +67,7 @@ func AbsorptionArea[T Float](areas []T, coefficients []T) (T, error) {
 	}
 	var area T
 	for i, s := range areas {
-		area = area + s*coefficients[i]
+		area = area + T(s*coefficients[i])
 	}
 	return out(area)
 }
@@ -80,7 +80,7 @@ func MeanAbsorptionCoefficient[T Float](areas []T, coefficients []T) (T, error) 
 	}
 	var absorption, total T
 	for i, s := range areas {
-		absorption = absorption + s*coefficients[i]
+		absorption = absorption + T(s*coefficients[i])
 		total = total + s
 	}
 	if total <= 0 {
