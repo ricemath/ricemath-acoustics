@@ -67,4 +67,33 @@ else
   echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host"
 fi
 
+step "C library: header is generated"
+python3 -I tools/gen_capi.py --check
+step "C library: release build"
+cargo build --offline --locked $J --release -p ricemath-acoustics-capi
+mkdir -p target/capi
+step "C library: header names equal the exported symbols"
+if command -v nm >/dev/null 2>&1; then
+  nm -D --defined-only target/release/libricemath_acoustics_capi.so | awk '$3 ~ /^rm_acoustics_/ {print $3}' | sort > target/capi/exported
+  sed -n -E '/^(int32_t |const char \*)/s/^[^(]*(rm_acoustics_[^(]+)\(.*/\1/p' capi/include/ricemath_acoustics.h | sort > target/capi/declared
+  test -s target/capi/exported && test -s target/capi/declared
+  diff -u target/capi/exported target/capi/declared
+else
+  echo "SKIPPED: nm is not installed; C library symbol check"
+fi
+step "C library: header is valid C99 and C++11"
+if command -v cc >/dev/null 2>&1 && command -v c++ >/dev/null 2>&1; then
+  echo '#include "ricemath_acoustics.h"' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
+  echo '#include "ricemath_acoustics.h"' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
+else
+  echo "SKIPPED: cc or c++ is not installed; C library header check"
+fi
+step "C library: no_std static library for thumbv7em-none-eabihf"
+if rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; then
+  cargo rustc --offline --locked $J --release -p ricemath-acoustics-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
+  test -s target/thumbv7em-none-eabihf/release/libricemath_acoustics_capi.a
+else
+  echo "SKIPPED: rust target thumbv7em-none-eabihf is not installed on this host; C library static check"
+fi
+
 printf '\nGATE GREEN\n'

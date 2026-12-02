@@ -3,6 +3,7 @@
 import pathlib
 import re
 import sys
+from typing import Never
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_acoustics.h"
@@ -43,11 +44,16 @@ extern "C" {
 """
 
 
+def fail(message: str) -> Never:
+    """Stop generation with a diagnostic before writing the header."""
+    raise ValueError(message)
+
+
 def read_form(pattern: str, text: str, item: str) -> re.Match[str]:
     """Read a complete supported form or report the item that cannot be represented."""
     match = re.fullmatch(pattern, text.strip(), re.DOTALL)
     if match is None:
-        raise ValueError(f"{item}: unsupported form: {text.strip()}")
+        fail(f"{item}: unsupported form: {text.strip()}")
     return match
 
 
@@ -68,10 +74,10 @@ def c_type(rust: str, scalar: str, structs: set[str]) -> str:
     if rust in types:
         return types[rust]
     name = re.sub(r"<(?:\$t|T|f64|f32)>", "", rust)
-    if name in structs and (rust == name or rust != name and "<" in rust):
+    if name in structs:
         suffix = "_f32" if rust != name and (scalar == "float" or "<f32>" in rust) else ""
         return snake(name) + suffix
-    raise ValueError(f"unknown C type: {rust}")
+    fail(f"unknown C type: {rust}")
 
 
 def typed(name: str, rust: str, scalar: str, structs: set[str]) -> str:
@@ -90,7 +96,7 @@ def structures(source: str, names: set[str]) -> list[str]:
         item = block.split("{", 1)[0].strip()
         match = re.match(r"\s*(?:#\[[^\]]+\]\s*)*pub struct (\w+)(<T>)? \{([^}]+)\}", block)
         if match is None:
-            raise ValueError(f"repr(C) {item}: unsupported struct")
+            fail(f"repr(C) {item}: unsupported struct")
         name, generic, body = match.groups()
         names.add(name)
         body = re.sub(r"///[^\n]*", "", body)
@@ -108,9 +114,9 @@ def declarations(source: str, structs: set[str]) -> list[str]:
     abi, exports = source.split("macro_rules! abi {", 1)[1].split("macro_rules! export {", 1)
     kinds = dict(re.findall(r"\((\w+), \$t:ty\) => \{ ([^}]+) \};", abi))
     macro, manual = exports.split('\nexport!("', 1)
-    tails = re.findall(r'fn \$(\w+)\(\$\(\$a: abi!\(\$kind, (f64|f32)\),\)\*([^\n]+)', macro)
+    tails = re.findall(r"fn \$(\w+)\(\$\(\$a: abi!\(\$kind, (f64|f32)\),\)\*([^\n]+)", macro)
     if len(tails) != 2:
-        raise ValueError("export: cannot read both function signatures or last parameter detail")
+        fail("export: cannot read both function signatures or last parameter detail")
     details = {}
     for name, precision, tail in tails:
         match = read_form(r"\s*(detail): (.+)\) -> i32 \{", tail, f"export ${name}")
@@ -121,7 +127,7 @@ def declarations(source: str, structs: set[str]) -> list[str]:
             continue
         match = re.match(r'export!\("([^"\n]*)", (\w+), (\w+), \(([^)]*)\), .+\);$', line)
         if match is None:
-            raise ValueError(f"export: unsupported declaration: {line}")
+            fail(f"export: unsupported declaration: {line}")
         doc, name, twin, params = match.groups()
         result.append(f"/* {doc} */")
         for function, precision, scalar in [(name, "f64", "double"), (twin, "f32", "float")]:
@@ -129,10 +135,16 @@ def declarations(source: str, structs: set[str]) -> list[str]:
             for param in params.split(",") if params else []:
                 arg, kind = read_form(r"(\w+): (\w+)", param, function).groups()
                 if kind not in kinds:
-                    raise ValueError(f"{function}: unknown parameter kind {kind}")
+                    fail(f"{function}: unknown parameter kind {kind}")
                 args.append(typed(arg, kinds[kind], scalar, structs))
             args.append(typed(*details[precision], scalar, structs))
             result.append(f"int32_t {function}({', '.join(args)});")
+    return result + hand_written(manual, structs)
+
+
+def hand_written(manual: str, structs: set[str]) -> list[str]:
+    """Render each hand-written unmangled function without silently omitting any."""
+    result = []
     for block in manual.split("#[unsafe(no_mangle)]")[1:]:
         signature = block.split("{", 1)[0]
         match = read_form(r'pub (?:unsafe )?extern "C" fn (\w+)\((.*?)\) -> (.+)',
@@ -141,7 +153,7 @@ def declarations(source: str, structs: set[str]) -> list[str]:
         pairs = [read_form(r"(\w+): (.+)", p, name).groups()
                  for p in params.strip().rstrip(",").split(",") if p.strip()]
         if name not in FIXED and (not pairs or pairs[-1][0] != "detail"):
-            raise ValueError(f"{name}: missing last parameter detail")
+            fail(f"{name}: missing last parameter detail")
         args = ", ".join(typed(n, t, "double", structs) for n, t in pairs) or "void"
         result.append(typed(name, returns, "double", structs) + f"({args});")
     return result
@@ -158,10 +170,10 @@ def generate(source: str) -> str:
             constants.append(f"#define {match[1]} {match[2].replace('_', '')}")
     structs: set[str] = set()
     lines = structures(source, structs) + declarations(source, structs)
-    names = [re.search(r"(\w+)(?:\(|;)$", line)[1] for line in lines
+    names = [re.search(r"(\w+)(?:\(.*\))?;$", line)[1] for line in lines
              if not line.startswith("/*")]
     if len(names) != len(set(names)):
-        raise ValueError(f"duplicate names: {[n for n in names if names.count(n) > 1]}")
+        fail(f"duplicate names: {[n for n in names if names.count(n) > 1]}")
     return "\n".join([PREAMBLE, *constants, "", *lines,
                       "", "#ifdef __cplusplus", "}", "#endif", "#endif", ""])
 
