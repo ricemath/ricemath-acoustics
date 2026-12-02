@@ -416,7 +416,7 @@ pub fn noise_dose<T: Float>(
     check_positive("exchange_rate", exchange_rate)?;
     check_finite("threshold", threshold)?;
     let log = log_exposure(levels, durations, criterion_level,
-        exchange_rate * T::TWO.log10(), threshold)?;
+        exchange_rate / T::TWO.log10(), threshold)?;
     positive_result((T::TWO + log - criterion_duration.log10()).exp10())
 }
 
