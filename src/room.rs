@@ -257,6 +257,92 @@ pub fn eyring_reverberation_time<T: Float>(
     )
 }
 
+/// Absorption area required for a target Sabine reverberation time.
+///
+/// # Usage
+///
+/// Use with positive volume, target time and sound speed in consistent units. Set attenuation
+/// to zero to omit air absorption.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for nonpositive or nonfinite volume, reverberation time, or speed,
+/// or negative/nonfinite attenuation. [`Error::NoValue`] if air absorption alone exceeds the
+/// target decay, or the result is not finite.
+///
+/// # Examples
+/// ```
+/// use ricemath_acoustics::room::sabine_absorption_area;
+/// let area = sabine_absorption_area(100.0_f64, 1.0, 343.0, 0.0).unwrap();
+/// assert!(area > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`sabine_reverberation_time`] computes time from this area.
+pub fn sabine_absorption_area<T: Float>(
+    volume: T,
+    reverberation_time: T,
+    speed: T,
+    attenuation: T,
+) -> Result<T, Error> {
+    check_positive("volume", volume)?;
+    check_positive("reverberation_time", reverberation_time)?;
+    check_positive("speed", speed)?;
+    check_non_negative("attenuation", attenuation)?;
+    let q = (T::from_f64(55.262_042_231_857_095) * volume) / (speed * reverberation_time)
+        - (T::from_f64(4.0) * attenuation) * volume;
+    if q < T::ZERO {
+        return Err(Error::NoValue {
+            reason: "air absorption alone gives a shorter reverberation time than the target",
+        });
+    }
+    value(q)
+}
+
+/// Mean Eyring absorption coefficient required for a target reverberation time.
+///
+/// # Usage
+///
+/// Use positive volume, total surface area, target time and sound speed in consistent units.
+/// Set attenuation to zero to omit air absorption.
+///
+/// # Errors
+/// [`Error::InvalidInput`] for nonpositive or nonfinite volume, surface area, reverberation
+/// time, or speed, or negative/nonfinite attenuation. [`Error::NoValue`] if air absorption
+/// alone exceeds the target decay, or the result is not finite.
+///
+/// # Examples
+/// ```
+/// use ricemath_acoustics::room::eyring_mean_coefficient;
+/// let coefficient = eyring_mean_coefficient(100.0_f64, 300.0, 1.0, 343.0, 0.0).unwrap();
+/// assert!(coefficient > 0.0 && coefficient < 1.0);
+/// ```
+///
+/// # See also
+///
+/// [`eyring_reverberation_time`] computes time from this coefficient.
+pub fn eyring_mean_coefficient<T: Float>(
+    volume: T,
+    surface_area: T,
+    reverberation_time: T,
+    speed: T,
+    attenuation: T,
+) -> Result<T, Error> {
+    check_positive("volume", volume)?;
+    check_positive("surface_area", surface_area)?;
+    check_positive("reverberation_time", reverberation_time)?;
+    check_positive("speed", speed)?;
+    check_non_negative("attenuation", attenuation)?;
+    let q = (T::from_f64(55.262_042_231_857_095) * volume) / (speed * reverberation_time)
+        - (T::from_f64(4.0) * attenuation) * volume;
+    if q < T::ZERO {
+        return Err(Error::NoValue {
+            reason: "air absorption alone gives a shorter reverberation time than the target",
+        });
+    }
+    value(-(-q / surface_area).exp_m1())
+}
+
 /// Millington time `(24 ln 10 V) / (c (sum -S_i ln_1p(-alpha_i) + (4 m) V))`.
 ///
 /// # Usage
