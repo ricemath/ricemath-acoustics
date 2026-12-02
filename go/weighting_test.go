@@ -1,6 +1,7 @@
 package acoustics
 
 import (
+	"io/fs"
 	"math"
 	"os"
 	"reflect"
@@ -91,7 +92,7 @@ func TestFrequencyWeightingReplays(t *testing.T) {
 	weightingReplays[float32](t)
 }
 
-func rustFunctionPorts() map[string]any {
+func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{}
 	boundary := regexp.MustCompile(`([a-z0-9])([A-Z])`)
 	for _, call := range []any{
@@ -117,15 +118,10 @@ func rustFunctionPorts() map[string]any {
 	for name, call := range weightingCalls[float64]() {
 		ports[name] = call
 	}
-	return ports
-}
-
-func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	ports := rustFunctionPorts()
 	found := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"air", "bands", "clarity", "db", "decay", "levels", "partition", "room", "weighting"} {
-		source := string(must(os.ReadFile("../src/" + module + ".rs")))
+		source := string(must(fs.ReadFile(os.DirFS("../src"), module+".rs")))
 		source, _, _ = strings.Cut(source, "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			found[match[1]] = true
