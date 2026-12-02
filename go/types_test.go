@@ -17,7 +17,6 @@ func TestBandDecayRange(t *testing.T) {
 	b := Band[float32]{1, 2, 3}
 	require(t, !(!(b.Lower < b.Centre && b.Centre < b.Upper) || !near(bandField("centre", b), float32(2), 0)), "band")
 }
-
 func TestFloatHelpers(t *testing.T) { floatHelpers[float32](t); floatHelpers[float64](t) }
 func floatHelpers[T Float](t *testing.T) {
 	for _, tc := range []struct {

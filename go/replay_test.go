@@ -91,10 +91,11 @@ func variantIndex(v string, names ...string) int {
 	}
 	panic("unknown variant: " + v)
 }
+
 func bandField[T Float](v string, b Band[T]) T {
 	return [...]T{b.Lower, b.Centre, b.Upper}[variantIndex(v, "lower", "centre", "upper")]
 }
-func weighting(v string) Weighting   { return Weighting(variantIndex(v, "A", "C", "Z")) }
+func weighting(v string) Weighting { return Weighting(variantIndex(v, "A", "C", "Z")) }
 func decayRange(v string) DecayRange { return DecayRange(variantIndex(v, "EarlyDecay", "T20", "T30")) }
 
 func near[T Float](a, b T, k float64) bool {
