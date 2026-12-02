@@ -423,6 +423,14 @@ pub fn weighted_band_levels<T: Float>(
 /// Checks `fraction` then `band_levels`; returns `Error::NoValue` for an unrepresentable
 /// centre frequency or nonfinite result.
 ///
+/// # Usage
+///
+/// Use this to combine a spectrum into one weighted level in decibels.
+///
+/// # See also
+///
+/// Use [`weighted_band_levels`] when the weighted level of each band is needed.
+///
 /// # Examples
 /// ```
 /// use ricemath_acoustics::{weighting::weighted_total_level, Weighting};
