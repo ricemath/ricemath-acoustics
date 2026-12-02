@@ -79,10 +79,10 @@ fn properties<T: Float>(tolerance: f64) {
         }
         let (lo, hi) = (band.lower.to_f64(), band.upper.to_f64());
         let warp =
-            |f: f64| 2.0 * f64::from(rate) * (std::f64::consts::PI * f / f64::from(rate)).tan();
+            |f: f64| 2.0 * f64::from(rate) * (core::f64::consts::PI * f / f64::from(rate)).tan();
         let w0 = (warp(lo) * warp(hi)).sqrt();
         let peak = 2.0 * f64::from(rate) * (w0 / (2.0 * f64::from(rate))).atan()
-            / (2.0 * std::f64::consts::PI);
+            / (2.0 * core::f64::consts::PI);
         let at_peak = sos_response_db(&sos[..n], T::from_f64(peak), fs).unwrap();
         assert!(at_peak.to_f64().abs() < tolerance, "{at_peak}");
         for i in 1..60 {

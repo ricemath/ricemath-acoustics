@@ -279,10 +279,10 @@ pub fn band_filter<T: Float>(
             "must exceed twice the upper band edge",
         ));
     }
-    let n = order as usize;
-    if sos.len() < n {
-        return Err(invalid("sos", "must hold order sections"));
-    }
+    let n = usize::try_from(order).map_err(|_| invalid("order", "must be 1 to 4"))?;
+    let rows = sos
+        .get_mut(..n)
+        .ok_or_else(|| invalid("sos", "must hold order sections"))?;
     let two_fs = T::TWO * sample_rate;
     let warp = |f: T| {
         let x = T::PI * (f / sample_rate);
@@ -299,7 +299,7 @@ pub fn band_filter<T: Float>(
         T::TWO * t / (T::ONE + t * t),
     );
     let mut gain = T::ONE;
-    for (k, row) in (1..=order).zip(sos.iter_mut()) {
+    for (k, row) in (1..=order).zip(rows.iter_mut()) {
         let angle = T::PI * T::from_u32(2 * k + order - 1) / (T::TWO * nf);
         let q = (angle.cos() * half_bw, angle.sin() * half_bw);
         let r = csqrt::<T>({
@@ -314,9 +314,11 @@ pub fn band_filter<T: Float>(
         gain = gain * (re * re + im * im).sqrt() / (T::TWO * s);
         *row = [T::ONE, T::ZERO, -T::ONE, T::ONE, a1, a2];
     }
-    sos[0][0] = gain;
-    sos[0][2] = -gain;
-    for row in &sos[..n] {
+    if let Some(first) = rows.first_mut() {
+        first[0] = gain;
+        first[2] = -gain;
+    }
+    for row in rows.iter() {
         for &v in row {
             value(v)?;
         }
