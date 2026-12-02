@@ -215,16 +215,6 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
     }
 }
 
-// Normalized, finite SOS rows; empty cascades represent the identity.
-fn check_sos<T: Float>(sos: &[[T; 6]]) -> Result<(), Error> {
-    for r in sos {
-        if r.iter().any(|v| !v.is_finite()) || (r[3] - T::ONE).abs() > T::ZERO {
-            return Err(crate::error::invalid("sos", "finite a0=1 rows required"));
-        }
-    }
-    Ok(())
-}
-
 /// Bilinear A/C sections `[b0,b1,b2,1,a1,a2]` without prewarping; Z returns zero rows.
 /// # Usage
 /// Supply three rows (A) or two (C), rate >2000 Hz. Only returned prefix is written.
@@ -300,7 +290,14 @@ pub fn weighting_filter<T: Float>(
 /// # See also
 /// [`weighting_filter`], [`sos_filter`].
 pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -> Result<T, Error> {
-    check_sos(sos)?;
+    for r in sos {
+        for &v in r {
+            crate::error::check_finite("sos", v)?;
+        }
+        if (r[3] - T::ONE).abs() > T::ZERO {
+            return Err(crate::error::invalid("sos", "a0 must be 1"));
+        }
+    }
     check_positive("frequency", frequency)?;
     check_positive("sample_rate", sample_rate)?;
     if frequency >= sample_rate * T::HALF {
@@ -342,7 +339,14 @@ pub fn sos_filter<T: Float>(
     input: &[T],
     out: &mut [T],
 ) -> Result<(), Error> {
-    check_sos(sos)?;
+    for r in sos {
+        for &v in r {
+            crate::error::check_finite("sos", v)?;
+        }
+        if (r[3] - T::ONE).abs() > T::ZERO {
+            return Err(crate::error::invalid("sos", "a0 must be 1"));
+        }
+    }
     let active = state.get(..sos.len());
     if active.is_none_or(|st| st.iter().flatten().any(|v| !v.is_finite())) {
         return Err(crate::error::invalid("state", "too short or nonfinite"));

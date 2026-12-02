@@ -6,7 +6,7 @@ use ricemath_acoustics::weighting::{
 };
 use ricemath_acoustics::{Error, Float, Weighting};
 
-fn validate<T: Float>(text: &str) {
+fn replay<T: Float>(text: &str) {
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
         let a = common::args::<T>(f[2]);
@@ -65,6 +65,9 @@ fn validate<T: Float>(text: &str) {
             assert!(valid, "{line}: {got:?}");
         }
     }
+}
+
+fn properties<T: Float>() {
     for weight in [Weighting::A, Weighting::C] {
         for rate in [8000, 44100, 48000, 96000] {
             let fs = T::from_i32(rate);
@@ -103,6 +106,8 @@ fn validate<T: Float>(text: &str) {
 }
 #[test]
 fn oracle_normalization_sine_streaming_and_z() {
-    validate::<f64>(include_str!("data/weighting_filters.tsv"));
-    validate::<f32>(include_str!("data/weighting_filters_f32.tsv"));
+    replay::<f64>(include_str!("data/weighting_filters.tsv"));
+    replay::<f32>(include_str!("data/weighting_filters_f32.tsv"));
+    properties::<f64>();
+    properties::<f32>();
 }
