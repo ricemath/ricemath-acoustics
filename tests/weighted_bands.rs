@@ -35,11 +35,6 @@ fn replay<T: Float>(name: &str) -> usize {
     let fi = table.col("function");
     let vi = table.col("variant");
     let ai = table.col("args");
-    let ei = table.col("error");
-    let oi = table.col("o");
-    let si = table.col("scale");
-    let ki = table.col("k");
-    let xi = table.col("x");
     let mut count = 0;
     for row in &table.rows {
         if row[fi] != name {
@@ -50,7 +45,6 @@ fn replay<T: Float>(name: &str) -> usize {
         let frac = common::uint(a[0]);
         let first = common::int(a[1]);
         let n = common::uint(a[2]) as usize;
-        let levels = &a[3..3 + n];
         replay_row::<T>(name, row, &table.rows, &a, weighting, frac, first, n);
         count += 1;
     }
@@ -86,10 +80,10 @@ fn check_total_row<T: Float>(
     if row[3] == "-" {
         let y = got.unwrap();
         let bound = common::num(&row[6]) * common::eps::<T>() * common::num(&row[5]);
-        assert!(common::within(
-            (y.to_f64() - common::num(&row[4])).abs(),
-            bound
-        ));
+        assert!(
+            common::within((y.to_f64() - common::num(&row[4])).abs(), bound),
+            "{expected:?} got {y}"
+        );
         if row[7] != "-" {
             assert!((y.to_f64() - common::num(&row[7])).abs() <= 2e-3);
         }
@@ -118,14 +112,16 @@ fn check_band_row<T: Float>(
             .find(|r| {
                 r[0] == "weighted_band_levels"
                     && r[1] == row[1]
-                    && r[2].split(';').nth(1) == Some(&target.to_string())
+                    && r[2].split(';').nth(1).and_then(|v| v.parse::<i32>().ok()) == Some(target)
+                    && r[2].split(';').nth(3).and_then(|v| v.parse::<f64>().ok())
+                        == levels.get(i).map(|v| v.to_f64())
             })
             .unwrap();
         let bound = common::num(&expected[6]) * common::eps::<T>() * common::num(&expected[5]);
-        assert!(common::within(
-            (y.to_f64() - common::num(&expected[4])).abs(),
-            bound
-        ));
+        assert!(
+            common::within((y.to_f64() - common::num(&expected[4])).abs(), bound),
+            "{expected:?} got {y}"
+        );
     }
 }
 
