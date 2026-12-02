@@ -10,16 +10,9 @@ func checkCoefficient[T Float](name string, v T) error {
 }
 
 func checkSurfaces[T Float](areas, coefficients []T) error {
-	if err := checkSlice("areas", areas); err != nil {
-		return err
-	}
-	if err := checkEach("areas", areas, checkNonNegative[T]); err != nil {
-		return err
-	}
-	if err := firstError(checkSlice("coefficients", coefficients), check(len(coefficients) == len(areas), "coefficients", "must have the length of areas")); err != nil {
-		return err
-	}
-	return checkEach("coefficients", coefficients, checkCoefficient[T])
+	return firstError(checkSlice("areas", areas), checkEach("areas", areas, checkNonNegative[T]),
+		checkSlice("coefficients", coefficients), check(len(coefficients) == len(areas), "coefficients", "must have the length of areas"),
+		checkEach("coefficients", coefficients, checkCoefficient[T]))
 }
 
 func checkEach[T Float](name string, values []T, fn func(string, T) error) error {
@@ -64,11 +57,16 @@ func AbsorptionArea[T Float](areas []T, coefficients []T) (T, error) {
 	if err := checkSurfaces(areas, coefficients); err != nil {
 		return 0, err
 	}
-	var area T
+	absorption, _ := surfaceSums(areas, coefficients)
+	return out(absorption)
+}
+
+func surfaceSums[T Float](areas, coefficients []T) (absorption, total T) {
 	for i, s := range areas {
-		area = area + T(s*coefficients[i])
+		absorption = absorption + T(s*coefficients[i])
+		total = total + s
 	}
-	return out(area)
+	return absorption, total
 }
 
 // MeanAbsorptionCoefficient returns sum(S_i alpha_i)/sum(S_i), dimensionless.
@@ -77,11 +75,7 @@ func MeanAbsorptionCoefficient[T Float](areas []T, coefficients []T) (T, error) 
 	if err := checkSurfaces(areas, coefficients); err != nil {
 		return 0, err
 	}
-	var absorption, total T
-	for i, s := range areas {
-		absorption = absorption + T(s*coefficients[i])
-		total = total + s
-	}
+	absorption, total := surfaceSums(areas, coefficients)
 	if total <= 0 {
 		return 0, &NoValueError{Reason: "the total surface area is zero"}
 	}
