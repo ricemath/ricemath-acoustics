@@ -3,12 +3,7 @@ module: room
 status: implemented
 row: ROOM-MODES-FITZROY
 functions: [rectangular_mode_frequency, mode_count, modal_density, mean_free_path, fitzroy_reverberation_time]
-signatures: |
-  pub fn rectangular_mode_frequency<T: Float>(lengths: [T; 3], orders: [u32; 3], speed: T) -> Result<T, Error>
-  pub fn mode_count<T: Float>(volume: T, area: T, edge_length: T, frequency: T, speed: T) -> Result<T, Error>
-  pub fn modal_density<T: Float>(volume: T, area: T, edge_length: T, frequency: T, speed: T) -> Result<T, Error>
-  pub fn mean_free_path<T: Float>(volume: T, area: T) -> Result<T, Error>
-  pub fn fitzroy_reverberation_time<T: Float>(volume: T, areas: [T; 3], coefficients: [T; 3], speed: T) -> Result<T, Error>
+signatures: "pub fn rectangular_mode_frequency<T: Float>(lengths: [T; 3], orders: [u32; 3], speed: T) -> Result<T, Error> pub fn mode_count<T: Float>(volume: T, area: T, edge_length: T, frequency: T, speed: T) -> Result<T, Error> pub fn modal_density<T: Float>(volume: T, area: T, edge_length: T, frequency: T, speed: T) -> Result<T, Error> pub fn mean_free_path<T: Float>(volume: T, area: T) -> Result<T, Error> pub fn fitzroy_reverberation_time<T: Float>(volume: T, areas: [T; 3], coefficients: [T; 3], speed: T) -> Result<T, Error>"
 summary: "Rectangular modes, Weyl count and density, mean free path and Fitzroy time."
 fixture: ../data/room_modes.tsv mode_count
 formula: "f=(c/2)sqrt(sum(n_i/L_i)^2); N=4pi V(f/c)^3/3+pi S(f/c)^2/4+L f/(8c); density=dN/df; path=4V/S; Fitzroy=(24 ln(10) V/(c S^2))sum(S_i/-ln(1-a_i)). Scaled norm and log1p avoid overflow and cancellation."
