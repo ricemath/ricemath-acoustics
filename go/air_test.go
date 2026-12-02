@@ -36,6 +36,7 @@ func replayAir[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestAirDensityIdealGasScaling(t *testing.T) {
 	c1, _ := SpeedOfSoundAir(250.0)
 	c4, _ := SpeedOfSoundAir(1000.0)
@@ -55,6 +56,7 @@ func TestAirDensityIdealGasScaling(t *testing.T) {
 		}
 	}
 }
+
 func TestSpeedOfSoundAirModelAndHumidDryLimit(t *testing.T) {
 	for _, temp := range []float64{200, 293.15, 400} {
 		c, _ := SpeedOfSoundAir(temp)

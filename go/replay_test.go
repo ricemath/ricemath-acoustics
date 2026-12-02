@@ -27,6 +27,7 @@ func readTable[T Float](t *testing.T, name string) *fixture.Table {
 	}
 	return table
 }
+
 func num(s string) float64 {
 	v, err := strconv.ParseFloat(s, 64)
 	if err != nil {
@@ -34,12 +35,14 @@ func num(s string) float64 {
 	}
 	return v
 }
+
 func opt(s string) (float64, bool) {
 	if s == "-" {
 		return 0, false
 	}
 	return num(s), true
 }
+
 func args[T Float](s string) []T {
 	if s == "-" {
 		return nil
@@ -60,6 +63,7 @@ func uintArg[T Float](v T) uint32 {
 	}
 	return uint32(n)
 }
+
 func intArg[T Float](v T) int32 {
 	n, err := strconv.ParseInt(strconv.FormatFloat(float64(v), 'f', -1, 64), 10, 32)
 	if err != nil {
@@ -67,6 +71,7 @@ func intArg[T Float](v T) int32 {
 	}
 	return int32(n)
 }
+
 func signal[T Float](p []T) []T {
 	out := make([]T, uintArg(p[3]))
 	for i := range out {
@@ -88,6 +93,7 @@ func bandField[T Float](v string, b Band[T]) T {
 		panic("not a band field: " + v)
 	}
 }
+
 func weighting(v string) Weighting {
 	switch v {
 	case "A":
@@ -100,6 +106,7 @@ func weighting(v string) Weighting {
 		panic("not a weighting: " + v)
 	}
 }
+
 func decayRange(v string) DecayRange {
 	switch v {
 	case "EarlyDecay":
@@ -112,15 +119,19 @@ func decayRange(v string) DecayRange {
 		panic("not a decay range: " + v)
 	}
 }
+
 func close[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
+
 func unary[T Float](f func(T) (T, error)) func(string, []T) (T, error) {
 	return func(_ string, a []T) (T, error) { return f(a[0]) }
 }
+
 func binary[T Float](f func(T, T) (T, error)) func(string, []T) (T, error) {
 	return func(_ string, a []T) (T, error) { return f(a[0], a[1]) }
 }
+
 func ternary[T Float](f func(T, T, T) (T, error)) func(string, []T) (T, error) {
 	return func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2]) }
 }
@@ -199,6 +210,7 @@ func replay[T Float](t reporter, table *fixture.Table, name string, f func(strin
 	t.Logf("%s: %+v", name, r)
 	return r
 }
+
 func matchesError(err error, want string) bool {
 	var invalid *InvalidInputError
 	if strings.HasPrefix(want, "InvalidInput:") {

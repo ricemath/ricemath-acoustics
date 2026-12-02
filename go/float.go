@@ -6,6 +6,7 @@ import "math"
 // Other transcendental wrappers use Go algorithms rather than Rust libm;
 // float32 inputs are evaluated in float64 then rounded within fixture tolerances.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
+
 func epsilon[T Float]() T {
 	if is32[T]() {
 		return 0x1p-23
@@ -36,12 +37,14 @@ func fmin[T Float](x, y T) T {
 	}
 	return y
 }
+
 func fmax[T Float](x, y T) T {
 	if x > y {
 		return x
 	}
 	return y
 }
+
 func floorToI32[T Float](x T) (int32, bool) {
 	v := math.Floor(float64(x))
 	if !(v >= -0x1p31 && v < 0x1p31) {
@@ -49,19 +52,24 @@ func floorToI32[T Float](x T) (int32, bool) {
 	}
 	return int32(v), true
 }
+
 func check(ok bool, name, reason string) error {
 	if !ok {
 		return &InvalidInputError{Name: name, Reason: reason}
 	}
 	return nil
 }
+
 func checkFinite[T Float](name string, v T) error { return check(isFinite(v), name, "must be finite") }
+
 func checkNonNegative[T Float](name string, v T) error {
 	return check(isFinite(v) && v >= 0, name, "must be finite and at least 0")
 }
+
 func checkPositive[T Float](name string, v T) error {
 	return check(isFinite(v) && v > 0, name, "must be finite and greater than 0")
 }
+
 func checkSlice[T Float](name string, values []T) error {
 	if len(values) == 0 {
 		return &InvalidInputError{Name: name, Reason: "must not be empty"}
@@ -73,6 +81,7 @@ func checkSlice[T Float](name string, values []T) error {
 	}
 	return nil
 }
+
 func value[T Float](v T) (T, error) {
 	if !isFinite(v) {
 		return 0, &NoValueError{Reason: "the result is not a finite value of the type"}
