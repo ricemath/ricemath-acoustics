@@ -104,7 +104,8 @@ func rustFunctionPorts() map[string]any {
 		MassLawNormal[float64], MassLawDiffuse[float64], CriticalFrequency[float64],
 	} {
 		name := runtime.FuncForPC(reflect.ValueOf(call).Pointer()).Name()
-		name, _, _ = strings.Cut(name[strings.LastIndex(name, ".")+1:], "[")
+		name, _, _ = strings.Cut(name, "[")
+		name = name[strings.LastIndex(name, ".")+1:]
 		ports[strings.ToLower(boundary.ReplaceAllString(name, "${1}_${2}"))] = call
 	}
 	for name, call := range roomCalls[float64]() {
