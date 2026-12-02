@@ -187,7 +187,7 @@ func TestEquivalentLevelErrorsAndArgumentOrder(t *testing.T) {
 	}
 	levels := []float64{1, 3, 2}
 	_, err := ExceedanceLevel(levels, math.NaN())
-	require(t, matchesError(err, "InvalidInput:percent") && levels[0] == 1 && levels[1] == 3 && levels[2] == 2, "unchanged")
+	require(t, matchesError(err, "InvalidInput:percent") && math.Float64bits(levels[0]) == math.Float64bits(1) && math.Float64bits(levels[1]) == math.Float64bits(3) && math.Float64bits(levels[2]) == math.Float64bits(2), "unchanged")
 	var invalid *InvalidInputError
 	_, err = EquivalentLevel([]float64{math.Inf(1)}, 0)
 	require(t, errors.As(err, &invalid) && invalid.Name == "pressures", "typed error: %v", err)
