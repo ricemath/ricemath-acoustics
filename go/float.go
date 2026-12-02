@@ -21,16 +21,20 @@ func abs[T Float](x T) T           { return T(math.Abs(float64(x))) }
 func floor[T Float](x T) T         { return T(math.Floor(float64(x))) }
 func sqrt[T Float](x T) T          { return T(math.Sqrt(float64(x))) }
 func exp[T Float](x T) T           { return T(math.Exp(float64(x))) }
-func expM1[T Float](x T) T         { return T(math.Expm1(float64(x))) }
-func ln[T Float](x T) T            { return T(math.Log(float64(x))) }
-func ln1p[T Float](x T) T          { return T(math.Log1p(float64(x))) }
-func log10[T Float](x T) T         { return T(math.Log10(float64(x))) }
-func exp10[T Float](x T) T         { return T(math.Pow(10, float64(x))) }
-func powf[T Float](x, y T) T       { return T(math.Pow(float64(x), float64(y))) }
-func sin[T Float](x T) T           { return T(math.Sin(float64(x))) }
-func cos[T Float](x T) T           { return T(math.Cos(float64(x))) }
-func isNaN[T Float](x T) bool      { return math.IsNaN(float64(x)) }
-func isFinite[T Float](x T) bool   { return !isNaN(x) && !math.IsInf(float64(x), 0) }
+
+//nolint:revive // Preserves the corresponding Rust Float method spelling.
+func exp_m1[T Float](x T) T { return T(math.Expm1(float64(x))) }
+func ln[T Float](x T) T     { return T(math.Log(float64(x))) }
+
+//nolint:revive // Preserves the corresponding Rust Float method spelling.
+func ln_1p[T Float](x T) T       { return T(math.Log1p(float64(x))) }
+func log10[T Float](x T) T       { return T(math.Log10(float64(x))) }
+func exp10[T Float](x T) T       { return T(math.Pow(10, float64(x))) }
+func powf[T Float](x, y T) T     { return T(math.Pow(float64(x), float64(y))) }
+func sin[T Float](x T) T         { return T(math.Sin(float64(x))) }
+func cos[T Float](x T) T         { return T(math.Cos(float64(x))) }
+func isNaN[T Float](x T) bool    { return math.IsNaN(float64(x)) }
+func isFinite[T Float](x T) bool { return !isNaN(x) && !math.IsInf(float64(x), 0) }
 func fmin[T Float](x, y T) T {
 	if x < y {
 		return x
