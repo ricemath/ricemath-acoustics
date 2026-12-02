@@ -16,3 +16,4 @@ Waiting for the no_std build in the full gate. Focused race tests already passed
 - 2026-12-02T18:42:57Z launcher: no commit for 60 s; 564 s elapsed. Files changed so far: docs/worker-notes/demand-6f924f9d4fdc4dbaa64e3e450244d2d0.md, go/air.go, go/air_test.go, go/replay_test.go, go/types.go, go/types_test.go.
 no_std tests, Rust documentation, microcontroller build, C release build, symbol comparison, and C/C++ header validation passed. Gate continues to Go steps.
 Gate stopped at Staticcheck because its default cache directory is read-only. Rerunning unchanged gate with temporary Staticcheck and lint caches; all earlier checks passed.
+Gate rerun passed every Rust/C check and Go build, vet, and formatting. Go lint is running with writable caches; source mutation remains restored.
