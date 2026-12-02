@@ -90,12 +90,14 @@ func Wavelength[T Float](speed, frequency T) (T, error) {
 	}
 	return value(speed / frequency)
 }
+
 func checkAir[T Float](temperature, pressure T) error {
 	if err := checkPositive("temperature", temperature); err != nil {
 		return err
 	}
 	return checkPositive("pressure", pressure)
 }
+
 func checkFraction[T Float](v T) error {
 	return check(isFinite(v) && v >= 0 && v <= 1, "vapour_fraction", "must be finite and in [0, 1]")
 }
