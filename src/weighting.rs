@@ -221,7 +221,10 @@ fn check_sos<T: Float>(sos: &[[T; 6]]) -> Result<(), Error> {
         .iter()
         .any(|r| r.iter().any(|v| !v.is_finite()) || (r[3] - T::ONE).abs() > T::ZERO)
     {
-        return Err(crate::error::invalid("sos", "finite rows with a0 = 1 required"));
+        return Err(crate::error::invalid(
+            "sos",
+            "finite rows with a0 = 1 required",
+        ));
     }
     Ok(())
 }
@@ -352,7 +355,13 @@ pub fn sos_filter<T: Float>(
     out: &mut [T],
 ) -> Result<(), Error> {
     check_sos(sos)?;
-    if state.len() < sos.len() || state.iter().take(sos.len()).flatten().any(|v| !v.is_finite()) {
+    if state.len() < sos.len()
+        || state
+            .iter()
+            .take(sos.len())
+            .flatten()
+            .any(|v| !v.is_finite())
+    {
         return Err(crate::error::invalid("state", "too short or nonfinite"));
     }
     for &v in input {
