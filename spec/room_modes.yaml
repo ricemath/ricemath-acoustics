@@ -1,0 +1,25 @@
+name: room_modes
+module: room
+status: implemented
+row: ROOM-MODES-FITZROY
+functions: [rectangular_mode_frequency, mode_count, modal_density, mean_free_path, fitzroy_reverberation_time]
+signatures: "pub fn rectangular_mode_frequency<T: Float>(lengths: [T; 3], orders: [u32; 3], speed: T) -> Result<T, Error> pub fn mode_count<T: Float>(volume: T, area: T, edge_length: T, frequency: T, speed: T) -> Result<T, Error> pub fn modal_density<T: Float>(volume: T, area: T, edge_length: T, frequency: T, speed: T) -> Result<T, Error> pub fn mean_free_path<T: Float>(volume: T, area: T) -> Result<T, Error> pub fn fitzroy_reverberation_time<T: Float>(volume: T, areas: [T; 3], coefficients: [T; 3], speed: T) -> Result<T, Error>"
+summary: "Rectangular modes, Weyl count and density, mean free path and Fitzroy time."
+fixture: ../data/room_modes.tsv mode_count
+formula: "f=(c/2)sqrt(sum(n_i/L_i)^2); N=4pi V(f/c)^3/3+pi S(f/c)^2/4+L f/(8c); density=dN/df; path=4V/S; Fitzroy=(24 ln(10) V/(c S^2))sum(S_i/-ln(1-a_i)). Scaled norm and log1p avoid overflow and cancellation."
+range_note: "Geometry and speed finite and positive; frequency nonnegative; coefficients in (0,1]. Check inputs in argument order. InvalidInput names the first invalid argument. NoValue for zero mode orders or nonfinite results. Coefficient 1 contributes zero."
+citations:
+  - source: "Weyl and Fitzroy relations as supplied in the task; no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "replay_both_types: mpmath 50 digits; k eps |o|, power-of-two k >=16 and >=4 times numpy mirror error. Named input errors and zero orders."
+    test: tests/room_modes.rs
+  - route: X
+    what: "replay_both_types: independent numpy float64 forms through common::within."
+    test: tests/room_modes.rs
+  - route: P
+    what: "replay_both_types: equal absorption gives Eyring; exact lattice count within 5 percent at 500 Hz; density is the count slope; path identity and extreme scaled norm."
+    test: tests/room_modes.rs
+types: [f32, f64]
