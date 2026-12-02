@@ -5,52 +5,48 @@ const (
 	massAir, massWater, gasConstant = 0.0289645, 0.01801528, 8.314462618
 )
 
-// SpeedOfSoundAir returns sqrt(gamma R temperature/M) in m/s for kelvin. InvalidInputError rejects nonpositive/nonfinite temperature; NoValueError rejects overflow.
-func SpeedOfSoundAir[T Float](temperature T) (T, error) {
-	return checked(sqrt(fromF64[T](kC)*temperature), checkPositive("temperature", temperature))
+// SpeedOfSoundAir returns sqrt(gamma R t/M) in m/s for kelvin. InvalidInputError rejects nonpositive/nonfinite t; NoValueError rejects overflow.
+func SpeedOfSoundAir[T Float](t T) (T, error) {
+	return out(sqrt(fromF64[T](kC)*t), checkPositive("temperature", t))
 }
 
-// AirDensity returns pressure M/(R temperature) in kg/m³ for kelvin and pascal. InvalidInputError checks positive finite temperature then pressure; NoValueError rejects overflow.
-func AirDensity[T Float](temperature, pressure T) (T, error) {
-	return checked(pressure*fromF64[T](kRho)/temperature, checkAir(temperature, pressure))
-}
+// AirDensity returns p M/(R t) in kg/m³ for kelvin and pascal. InvalidInputError checks positive finite t then p; NoValueError rejects overflow.
+func AirDensity[T Float](t, p T) (T, error) { return out(p*fromF64[T](kRho)/t, checkAir(t, p)) }
 
 // MolarMassHumidAir returns Mair + fraction (Mwater-Mair) in kg/mol. InvalidInputError rejects nonfinite fractions outside [0,1]; NoValueError rejects nonfinite results.
-func MolarMassHumidAir[T Float](vapourFraction T) (T, error) {
-	return checked(mixtureMass(vapourFraction), checkFraction(vapourFraction))
-}
+func MolarMassHumidAir[T Float](v T) (T, error) { return out(mixtureMass(v), checkFraction(v)) }
 
 // HeatCapacityRatioHumidAir returns dimensionless 1+2/(5+fraction). InvalidInputError rejects nonfinite fractions outside [0,1]; NoValueError rejects nonfinite results.
-func HeatCapacityRatioHumidAir[T Float](vapourFraction T) (T, error) {
-	return checked(1+2/(fromF64[T](5)+vapourFraction), checkFraction(vapourFraction))
+func HeatCapacityRatioHumidAir[T Float](v T) (T, error) {
+	return out(1+2/(fromF64[T](5)+v), checkFraction(v))
 }
 
-// SpeedOfSoundHumidAir returns sqrt(gamma R temperature/M) in m/s for kelvin. InvalidInputError checks positive finite temperature then fraction in [0,1]; NoValueError rejects overflow.
-func SpeedOfSoundHumidAir[T Float](temperature, vapourFraction T) (T, error) {
-	gamma := 1 + 2/(fromF64[T](5)+vapourFraction)
-	return checked(sqrt(gamma*fromF64[T](gasConstant)*temperature/mixtureMass(vapourFraction)), checkPositive("temperature", temperature), checkFraction(vapourFraction))
+// SpeedOfSoundHumidAir returns sqrt(gamma R t/M) in m/s for kelvin. InvalidInputError checks positive finite t then fraction in [0,1]; NoValueError rejects overflow.
+func SpeedOfSoundHumidAir[T Float](t, v T) (T, error) {
+	gamma := 1 + 2/(fromF64[T](5)+v)
+	return out(sqrt(gamma*fromF64[T](gasConstant)*t/mixtureMass(v)), checkPositive("temperature", t), checkFraction(v))
 }
 
-// HumidAirDensity returns pressure M/(R temperature) in kg/m³ for kelvin and pascal. InvalidInputError checks temperature, pressure, then fraction; NoValueError rejects overflow.
-func HumidAirDensity[T Float](temperature, pressure, vapourFraction T) (T, error) {
-	return checked(pressure*mixtureMass(vapourFraction)/(fromF64[T](gasConstant)*temperature), checkAir(temperature, pressure), checkFraction(vapourFraction))
+// HumidAirDensity returns p M/(R t) in kg/m³ for kelvin and pascal. InvalidInputError checks t, p, then fraction; NoValueError rejects overflow.
+func HumidAirDensity[T Float](t, p, v T) (T, error) {
+	return out(p*mixtureMass(v)/(fromF64[T](gasConstant)*t), checkAir(t, p), checkFraction(v))
 }
 
-// CharacteristicImpedanceAir returns pressure sqrt(gamma M/(R temperature)) in rayl. InvalidInputError checks positive finite kelvin then pascal; NoValueError rejects overflow.
-func CharacteristicImpedanceAir[T Float](temperature, pressure T) (T, error) {
-	return checked(pressure*sqrt(fromF64[T](kZ)/temperature), checkAir(temperature, pressure))
+// CharacteristicImpedanceAir returns p sqrt(gamma M/(R t)) in rayl. InvalidInputError checks positive finite kelvin then pascal; NoValueError rejects overflow.
+func CharacteristicImpedanceAir[T Float](t, p T) (T, error) {
+	return out(p*sqrt(fromF64[T](kZ)/t), checkAir(t, p))
 }
 
-// Wavelength returns speed/frequency in metres for m/s and Hz. InvalidInputError checks positive finite speed then frequency; NoValueError rejects overflow.
-func Wavelength[T Float](speed, frequency T) (T, error) {
-	return checked(speed/frequency, checkPositive("speed", speed), checkPositive("frequency", frequency))
+// Wavelength returns c/f in metres for m/s and Hz. InvalidInputError checks positive finite c then f; NoValueError rejects overflow.
+func Wavelength[T Float](c, f T) (T, error) {
+	return out(c/f, checkPositive("speed", c), checkPositive("frequency", f))
 }
 
-func checkAir[T Float](temperature, pressure T) error {
-	if err := checkPositive("temperature", temperature); err != nil {
+func checkAir[T Float](t, p T) error {
+	if err := checkPositive("temperature", t); err != nil {
 		return err
 	}
-	return checkPositive("pressure", pressure)
+	return checkPositive("pressure", p)
 }
 
 func checkFraction[T Float](v T) error {
@@ -58,12 +54,12 @@ func checkFraction[T Float](v T) error {
 }
 func mixtureMass[T Float](v T) T { return fromF64[T](massAir) + T(v*fromF64[T](massWater-massAir)) }
 
-// checked preserves input-error priority before checking the computed result.
-func checked[T Float](v T, checks ...error) (T, error) {
+// out preserves input-error priority before checking the computed result.
+func out[T Float](v T, checks ...error) (T, error) {
 	for _, err := range checks {
 		if err != nil {
 			return 0, err
 		}
 	}
-	return v, resultError(isFinite(v))
+	return value(v)
 }

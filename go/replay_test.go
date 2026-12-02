@@ -172,16 +172,12 @@ func matchesError(err error, want string) bool {
 
 // Humid error rows omit arguments; use the same invalid fraction as the Rust replay.
 func replayArgs[T Float](name, s string) []T {
-	a := args[T](s)
-	if s == "-" {
-		switch name {
-		case "molar_mass_humid_air", "heat_capacity_ratio_humid_air":
-			return []T{fromF64[T](-0.01)}
-		case "speed_of_sound_humid_air":
-			return []T{200, fromF64[T](-0.01)}
-		case "humid_air_density":
-			return []T{200, 50000, fromF64[T](-0.01)}
-		}
+	if s != "-" {
+		return args[T](s)
 	}
-	return a
+	v := fromF64[T](-0.01)
+	return map[string][]T{
+		"molar_mass_humid_air": {v}, "heat_capacity_ratio_humid_air": {v},
+		"speed_of_sound_humid_air": {200, v}, "humid_air_density": {200, 50000, v},
+	}[name]
 }
