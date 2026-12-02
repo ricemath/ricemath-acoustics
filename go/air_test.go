@@ -36,8 +36,7 @@ func TestAirDensityIdealGasScaling(t *testing.T) {
 		c, h, wet := must(SpeedOfSoundAir(temp)), must(SpeedOfSoundHumidAir(temp, 0)), must(SpeedOfSoundHumidAir(temp, 1))
 		require(t, near(c, math.Sqrt(1.4*gasConstant*temp/massAir), 4) && near(h, c, 8) && wet > h, "speed model")
 		for _, p := range []float64{50000, 101325, 200000} {
-			rho, dry := must(AirDensity(temp, p)), must(HumidAirDensity(temp, p, 0))
-			wet, z := must(HumidAirDensity(temp, p, 1)), must(CharacteristicImpedanceAir(temp, p))
+			rho, dry, wet, z := must(AirDensity(temp, p)), must(HumidAirDensity(temp, p, 0)), must(HumidAirDensity(temp, p, 1)), must(CharacteristicImpedanceAir(temp, p))
 			require(t, near(rho, p*massAir/(gasConstant*temp), 4) && near(dry, rho, 8) && wet < dry && near(z, rho*c, 8), "density model")
 		}
 	}
@@ -63,8 +62,7 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 	}
 	c := &captureReplay{}
 	replay(c, table, "missing", unary(SpeedOfSoundAir[float64]))
-	require(t, len(c.messages) == 1, "missing rows accepted")
-	require(t, !matchesError(&InvalidInputError{Name: "pressure"}, "InvalidInput:temperature") && !matchesError(&NoValueError{}, "InvalidInput:temperature") && !matchesError(nil, "NoValue"), "error matching")
+	require(t, len(c.messages) == 1 && !matchesError(&InvalidInputError{Name: "pressure"}, "InvalidInput:temperature") && !matchesError(&NoValueError{}, "InvalidInput:temperature") && !matchesError(nil, "NoValue"), "missing rows or error matching")
 }
 
 func fault[T Float](_ T, err error) error { return err }

@@ -2,9 +2,8 @@ package acoustics
 
 import "math"
 
-// Abs and floor are exact, and sqrt is correctly rounded, also for float32.
-// Other transcendental wrappers use Go algorithms rather than Rust libm;
-// float32 inputs are evaluated in float64 then rounded within fixture tolerances.
+// Abs/floor are exact and sqrt correctly rounded for both types, agreeing with Rust libm.
+// Other transcendentals use Go algorithms in float64, then round to T within fixture tolerances.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
 func pick[T any](ok bool, yes, no T) T {
@@ -58,8 +57,7 @@ func checkPositive[T Float](name string, v T) error {
 }
 
 func checkSlice[T Float](name string, values []T) error {
-	ok := len(values) > 0
-	reason := pick(ok, "each value must be finite", "must not be empty")
+	ok, reason := len(values) > 0, pick(len(values) > 0, "each value must be finite", "must not be empty")
 	for _, v := range values {
 		ok = ok && isFinite(v)
 	}
