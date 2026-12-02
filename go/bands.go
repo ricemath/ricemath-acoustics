@@ -43,15 +43,15 @@ func BandEdges[T Float](fraction uint32, index int32) (Band[T], error) {
 		return Band[T]{}, err
 	}
 	p, h := bandExponent[T](fraction, index), T(3)/(20*T(fraction))
-    var fields [3]T
-    for i, exponent := range [...]T{p-h, p, p+h} {
-        f, err := normalFrequency(1000 * exp10(exponent))
-        if err != nil {
-            return Band[T]{}, err
-        }
-        fields[i] = f
-    }
-    return Band[T]{Lower: fields[0], Centre: fields[1], Upper: fields[2]}, nil
+	var fields [3]T
+	for i, exponent := range [...]T{p - h, p, p + h} {
+		f, err := normalFrequency(1000 * exp10(exponent))
+		if err != nil {
+			return Band[T]{}, err
+		}
+		fields[i] = f
+	}
+	return Band[T]{Lower: fields[0], Centre: fields[1], Upper: fields[2]}, nil
 }
 
 // BandIndex returns the band containing frequency in Hz, correcting the logarithmic

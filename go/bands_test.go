@@ -8,7 +8,11 @@ import (
 	"github.com/ricemath/ricemath-acoustics-rust/go/internal/fixture"
 )
 
-func TestBandEdgesClarityDefinitionCentreTimeReplay(t *testing.T) { bandsReplay[float64](t); bandsReplay[float32](t) }
+func TestBandEdgesClarityDefinitionCentreTimeReplay(t *testing.T) {
+	bandsReplay[float64](t)
+	bandsReplay[float32](t)
+}
+
 func bandsReplay[T Float](t *testing.T) {
 	table := readTable[T]("values")
 	cases := []struct {
@@ -19,7 +23,9 @@ func bandsReplay[T Float](t *testing.T) {
 		{"exact_centre_frequency", indexed(ExactCentreFrequency[T]), 56, pick(is32[T](), 7, 4)},
 		{"band_edges", bandEdges(BandEdges[T]), 168, pick(is32[T](), 21, 12)},
 		{"band_index", bandIndex(BandIndex[T]), pick(is32[T](), 78, 82), 5},
-        {"clarity", signalBinary(Clarity[T]), 39, 23}, {"definition", signalBinary(Definition[T]), 39, 9}, {"centre_time", signalUnary(CentreTime[T]), 11, 5},
+		{"clarity", signalBinary(Clarity[T]), 39, 23},
+		{"definition", signalBinary(Definition[T]), 39, 9},
+		{"centre_time", signalUnary(CentreTime[T]), 11, 5},
 	}
 	for _, c := range cases {
 		r := replay(t, table, c.name, c.call)
@@ -38,12 +44,12 @@ func joinedBands[T Float](t *testing.T) {
 		for x := int32(-20); x <= 20; x++ {
 			band, next := must(BandEdges[T](b, x)), must(BandEdges[T](b, x+1))
 			require(t, near(band.Upper, next.Lower, 64), "joined b=%d x=%d", b, x)
-            require(t, near(sqrt(band.Lower*band.Upper), band.Centre, 64), "geometric mean")
-            require(t, near(must(ExactCentreFrequency[T](b, x+int32(b)))/band.Centre, exp10(T(0.3)), 64), "octave span")
-            double := must(BandEdges[float64](b, x))
-            for _, pair := range [][2]T{{band.Lower, T(double.Lower)}, {band.Centre, T(double.Centre)}, {band.Upper, T(double.Upper)}} {
-                require(t, near(pair[0], pair[1], 64), "precision agreement")
-            }
+			require(t, near(sqrt(band.Lower*band.Upper), band.Centre, 64), "geometric mean")
+			require(t, near(must(ExactCentreFrequency[T](b, x+int32(b)))/band.Centre, exp10(T(0.3)), 64), "octave span")
+			double := must(BandEdges[float64](b, x))
+			for _, pair := range [][2]T{{band.Lower, T(double.Lower)}, {band.Centre, T(double.Centre)}, {band.Upper, T(double.Upper)}} {
+				require(t, near(pair[0], pair[1], 64), "precision agreement")
+			}
 			for _, c := range []struct {
 				f    T
 				want int32
