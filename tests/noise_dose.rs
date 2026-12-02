@@ -22,12 +22,6 @@ fn properties<T: Float>() {
     assert!(common::close(dose_to_twa(dose, lc, q).unwrap(), lex, 128.0));
 }
 
-#[test]
-fn occupational_properties_both_types() {
-    properties::<f64>();
-    properties::<f32>();
-}
-
 fn replay<T: Float>(text: &str) {
     let mut counts = [(0, 0, 0); 4];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -73,6 +67,8 @@ fn replay<T: Float>(text: &str) {
 
 #[test]
 fn replay_f64_and_f32() {
+    properties::<f64>();
+    properties::<f32>();
     replay::<f64>(include_str!("data/noise_dose.tsv"));
     replay::<f32>(include_str!("data/noise_dose_f32.tsv"));
 }
