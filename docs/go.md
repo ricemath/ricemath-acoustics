@@ -244,7 +244,7 @@ into an FMA (fused multiply-add).
 
 The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv` and the
 additional tables under `tests/data/`: `humid_air`, `time_weighting`,
-`noise_exposure`, `room_inverse`, `room_acoustics`, `room_modes`, `room_advanced`,
+`noise_dose`, `room_inverse`, `room_extra`, `room_modes`,
 `weighting_filters` and `weighted_bands`, each with `.tsv` and `_f32.tsv` files,
 and `band_filters.tsv`. They check oracle bounds, independent comparisons where
 present, error categories and fields, and properties of the public functions.
@@ -261,7 +261,7 @@ go vet ./...
 gofumpt -l .
 goimports -l .
 staticcheck ./...
-golangci-lint run ./... # reads go/.golangci.yml when run from the repository root's go/ directory
+golangci-lint run ./... # reads .golangci.yml (go/.golangci.yml in the repository)
 CGO_ENABLED=1 go test -race -count=1 ./...
 CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
 ```

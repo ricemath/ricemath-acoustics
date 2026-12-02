@@ -3,8 +3,6 @@ package acoustics_test
 import (
 	"errors"
 	"fmt"
-
-	"github.com/ricemath/ricemath-acoustics-rust/go"
 )
 
 func ExampleSpeedOfSoundAir() {
