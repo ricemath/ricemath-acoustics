@@ -40,15 +40,11 @@ def write(t: type, date: str) -> None:
     """Write one type-specific table, with measured power-of-two bounds."""
     lines = [
         "# generator: tools/oracle/gen_weighting_filters.py version 1",
-        (
-            f"# python {platform.python_version()}, mpmath {mp.__version__},"
-            f" numpy {np.__version__}, scipy {scipy.__version__}; date {date}"
-        ),
+        (f"# python {platform.python_version()}, mpmath {mp.__version__},"
+         f" numpy {np.__version__}, scipy {scipy.__version__}; date {date}"),
         "# O: mpmath 50 digits; X: scipy.signal.bilinear_zpk and freqz_zpk, normalized at 1000 Hz",
-        (
-            "# bound: |y-o| <= k eps scale; scale=max(1,|o|);"
-            " k=2^j >=4x numpy mirror error in eps scale, >=16"
-        ),
+        ("# bound: |y-o| <= k eps scale; scale=max(1,|o|);"
+         " k=2^j >=4x numpy mirror error in eps scale, >=16"),
         "# args: fs;frequency or section;coefficient;capacity; variant: weighting/error case",
         "function\tvariant\targs\terror\to\tscale\tk\tx",
     ]
@@ -82,12 +78,8 @@ def write(t: type, date: str) -> None:
                     ]
                     analog = kind(0.062) - two * terms[0] - two * terms[3]
                     if weight == "A":
-                        analog = (
-                            two - two * terms[0] - terms[1] - terms[2] - two * terms[3]
-                        )
-                gain = ten ** (
-                    (analog - response(rows, 1000, rate, backend)) / kind(20)
-                )
+                        analog = two - two * terms[0] - terms[1] - terms[2] - two * terms[3]
+                gain = ten ** ((analog - response(rows, 1000, rate, backend)) / kind(20))
                 rows[0][:3] = [b * gain for b in rows[0][:3]]
                 designs.append(rows)
             exact, mirror = designs
@@ -96,69 +88,40 @@ def write(t: type, date: str) -> None:
                 for i, row in enumerate(exact)
                 for j, o in enumerate(row)
             )
-            analog_poles = (
-                -2
-                * np.pi
-                * np.array(
-                    [float(poles[0])] * 2
-                    + ([float(f) for f in poles[1:3]] if weight == "A" else [])
-                    + [float(poles[3])] * 2
-                )
-            )
+            frequencies = [float(poles[0])] * 2 + [float(poles[3])] * 2
+            if weight == "A":
+                frequencies[2:2] = map(float, poles[1:3])
             z, p, gain = signal.bilinear_zpk(
-                np.zeros(4 if weight == "A" else 2), analog_poles, 1, fs=rate
-            )
+                np.zeros(4 if weight == "A" else 2), -2 * np.pi * np.array(frequencies), 1, fs=rate)
             _, at_ref = signal.freqz_zpk(z, p, gain, worN=[1000], fs=rate)
             target = response(exact, 1000, rate)
-            gain *= 10 ** (target / 20) / abs(at_ref[0])
+            gain *= np.float64(10 ** (target / 20)) / abs(at_ref[0])
             for frequency in np.geomspace(10, 0.45 * rate, 30):
                 f = t(frequency)
                 o = response(exact, float(f), rate)
                 _, x = signal.freqz_zpk(z, p, gain, worN=[float(f)], fs=rate)
-                records.append(
-                    (
-                        "sos_response_db",
-                        weight,
-                        [rate, float(f), 0, 3],
-                        "-",
-                        o,
-                        response(mirror, float(f), rate, t),
-                        20 * np.log10(abs(x[0])),
-                    )
-                )
-    records.extend(
-        (fn, "A", args, error, 0, 0, "-")
-        for bad in (0, -1, float("nan"), float("inf"))
-        for fn, args, error in (
-            ("weighting_filter", [bad, 0, 0, 3], "InvalidInput:sample_rate"),
-            ("sos_response_db", [48000, bad, 0, 3], "InvalidInput:frequency"),
-        )
-    )
-    records.extend(
-        ("weighting_filter", "A", [rate, 0, 0, 3], "InvalidInput:sample_rate", 0, 0, "-")
-        for rate in (1, 2000)
-    )
-    records.extend(
-        ("weighting_filter", w, [48000, 0, 0, cap], "InvalidInput:sos", 0, 0, "-")
-        for w, cap in (("A", 2), ("C", 1))
-    )
-    records.extend(
-        ("sos_response_db", "A", [48000, f, 0, 3], "InvalidInput:frequency", 0, 0, "-")
-        for f in (24000, 48000)
-    )
-    records.extend(
-        ("sos_filter", variant, [48000, 0, 0, 3], f"InvalidInput:{variant}", 0, 0, "-")
-        for variant in ("sos", "state", "out", "input")
-    )
-    records.extend(
-        (fn, variant, [48000, 1000, 0, 3], "NoValue", 0, 0, "-")
-        for fn, variant in (("sos_filter", "overflow"), ("sos_response_db", "zero"))
-    )
+                records.append(("sos_response_db", weight, [rate, float(f), 0, 3], "-", o,
+                                response(mirror, float(f), rate, t), 20 * np.log10(abs(x[0]))))
+    # Error cases use the same table format as numerical rows.
+    errors = [(fn, "A", args, f"InvalidInput:{name}")
+              for bad in (0, -1, float("nan"), float("inf")) for fn, args, name in (
+                  ("weighting_filter", [bad, 0, 0, 3], "sample_rate"),
+                  ("sos_response_db", [48000, bad, 0, 3], "frequency"))]
+    errors += [("weighting_filter", "A", [fs, 0, 0, 3], "InvalidInput:sample_rate")
+               for fs in (1, 2000)]
+    errors += [("weighting_filter", w, [48000, 0, 0, cap], "InvalidInput:sos")
+               for w, cap in (("A", 2), ("C", 1))]
+    errors += [("sos_response_db", "A", [48000, f, 0, 3], "InvalidInput:frequency")
+               for f in (24000, 48000)]
+    errors += [("sos_filter", v, [48000, 0, 0, 3], f"InvalidInput:{v}")
+               for v in ("sos", "state", "out", "input")]
+    errors += [(fn, v, [48000, 1000, 0, 3], "NoValue")
+               for fn, v in (("sos_filter", "overflow"), ("sos_response_db", "zero"))]
+    records.extend((*case, 0, 0, "-") for case in errors)
     for fn, variant, args, error, o, mirrored, x in records:
         scale = max(1, float(abs(o)))
-        units = float(abs(mp.mpf(mirrored.item() if isinstance(mirrored, np.floating) else mirrored) - o)) / (
-            float(np.finfo(t).eps) * scale
-        )
+        mirrored = mirrored.item() if isinstance(mirrored, np.floating) else mirrored
+        units = abs(mp.mpf(mirrored) - o) / (np.finfo(t).eps * scale)
         k = max(16, 2 ** math.ceil(math.log2(max(1, 4 * units))))
         fields = [fn, variant, ";".join(map(str, args)), error, o, scale, k, x]
         lines.append("\t".join(map(str, fields)))
