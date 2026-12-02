@@ -82,16 +82,20 @@ func TestExactCentreFrequencyInputOrderAndUnrepresentableResults(t *testing.T) {
 	}
 }
 
-// filterResponse evaluates the SOS transfer polynomial independently in float64.
-// The Go response API is outside this row; these tests exercise only BandFilter.
+// filterResponse evaluates the centred SOS polynomial in the tested precision.
+// Its stable real/imaginary form avoids cancellation in the direct z polynomial.
 func filterResponse[T Float](sos [][6]T, f, fs T) float64 {
-	w := 2 * math.Pi * float64(f) / float64(fs)
-	z := complex(math.Cos(w), -math.Sin(w))
-	h := complex(1.0, 0)
-	for _, row := range sos {
-		h *= (complex(float64(row[0]), 0) + complex(float64(row[1]), 0)*z + complex(float64(row[2]), 0)*z*z) / (complex(float64(row[3]), 0) + complex(float64(row[4]), 0)*z + complex(float64(row[5]), 0)*z*z)
+	w := 2 * T(math.Pi) * (f / fs)
+	c, s := cos(w), sin(w)
+	norm := func(b0, b1, b2 T) T {
+		re, im := T((b0+b2)*c)+b1, (b0-b2)*s
+		return T(re*re) + T(im*im)
 	}
-	return 10 * math.Log10(real(h)*real(h)+imag(h)*imag(h))
+	db := T(0)
+	for _, r := range sos {
+		db = db + 10*(log10(norm(r[0], r[1], r[2]))-log10(norm(r[3], r[4], r[5])))
+	}
+	return float64(db)
 }
 
 func TestBandFilterOracleRows(t *testing.T) { filterReplay[float64](t); filterReplay[float32](t) }
