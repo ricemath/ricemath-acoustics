@@ -6,7 +6,6 @@ use ricemath_acoustics::room::{
     mode_count, rectangular_mode_frequency,
 };
 use ricemath_acoustics::{Error, Float};
-
 fn properties<T: Float>() {
     let t = T::from_f64;
     let (v, s, edge, c) = (t(105.0), t(142.0), t(60.0), t(343.0));

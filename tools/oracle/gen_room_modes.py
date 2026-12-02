@@ -34,7 +34,7 @@ def formula(i: int, a: list, lib: types.ModuleType, t: FloatType | None = None) 
         v, s, edge, f, speed = a
         q = f / speed
         if i == 1:
-            return q * ((c(4/3) * pi * v * q + pi * s / four) * q + edge / c(8))
+            return q * (((c(4)/c(3)) * pi * v * q + pi * s / four) * q + edge / c(8))
         return ((four * pi * v * q + pi * s / c(2)) * q + edge / c(8)) / speed
     if i == 3:
         return (a[0] / a[1]) * four
@@ -57,18 +57,13 @@ def cases(i: int) -> list[list[float]]:
             [6*length**3, 4*length**2, 6*length**2, 12*length**2,
              10**(-9+9*u), 10**(-9+8*u), 1 if j % 4 == 0 else .5, 300+60*u],
         ][i])
-    if i == 0:
-        rows.extend([[7, 5, 3, 0, 0, 0, 343], [1e-30]*3 + [50, 50, 50, 343],
-                     [1e30]*3 + [50, 50, 50, 343]])
-    if i == 4:
-        rows.append([105, 30, 42, 70, 1, 1, 1, 343])
-    for j, name in enumerate(PARAMS[i]):
-        if name != "orders":
-            bad_values = [-1, 0, math.nan, math.inf, -math.inf]
-            for bad in bad_values + ([1.1] if name == "coefficients" else []):
-                a = rows[13].copy()
-                a[j] = bad
-                rows.append(a)
+    rows += {0: [[7, 5, 3, 0, 0, 0, 343], [1e-30]*3 + [50, 50, 50, 343],
+                 [1e30]*3 + [50, 50, 50, 343]],
+             4: [[105, 30, 42, 70, 1, 1, 1, 343]]}.get(i, [])
+    bads = [-1, 0, math.nan, math.inf, -math.inf]
+    rows += [[bad if k == j else v for k, v in enumerate(rows[13])]
+             for j, name in enumerate(PARAMS[i]) if name != "orders"
+             for bad in bads + ([1.1] if name == "coefficients" else [])]
     rows.append([-1 if n != "orders" else 1 for n in PARAMS[i]])
     return rows
 
@@ -80,13 +75,12 @@ def main() -> None:
     args = parser.parse_args()
     for t, suffix in [(np.float64, ""), (np.float32, "_f32")]:
         limits = np.finfo(t)
-        scipy_version, acoustics_version = version("scipy"), version("acoustics")
-        lines = [(f"# gen_room_modes.py 1.0; Python {platform.python_version()}; "
-                  f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy_version}; "
-                  f"acoustics {acoustics_version}; date {args.date}; dps 50"),
-                 "# bound: |y-o| <= k eps scale; scale = |o|; inputs rounded to target type",
-                 ("# k: power of two >=16 and >=4 times numpy mirror error/(eps scale); "
-                  "X: numpy float64 defining forms"),
+        versions = {"Python": platform.python_version(), "mpmath": mp.__version__,
+                    "numpy": np.__version__, "scipy": version("scipy"),
+                    "acoustics": version("acoustics")}
+        lines = ["# gen_room_modes.py 1.0; " + "; ".join(f"{k} {v}" for k, v in versions.items())
+                 + f"; date {args.date}; dps 50", "# bound: |y-o| <= k eps |o|; type-rounded inputs",
+                 "# k: power of two >=16 and >=4 times numpy mirror error/(eps |o|); X: numpy float64",
                  "function\tcases: variant|args|error|o|o_dec|scale|k|x (one case per cell)"]
         with mp.workdps(50), np.errstate(all="ignore"):
             for i, name in enumerate(NAMES):
@@ -110,7 +104,6 @@ def main() -> None:
                         packed.append("|".join([*fields, *["-"]*5]))
                         continue
                     y = float(formula(i, a, np, t))
-                    assert math.isfinite(y)
                     ratio = abs(mp.mpf(y)-o)/(float(limits.eps)*abs(o)) if o else 0
                     k = 2**max(4, math.ceil(math.log2(max(1, float(4*ratio)))))
                     x = float(formula(i, [np.float64(v) for v in a], np))

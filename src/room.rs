@@ -458,8 +458,7 @@ pub fn schroeder_frequency<T: Float>(
 /// [`Error::InvalidInput`] for lengths/speed; [`Error::NoValue`] for zero orders/nonfinite output.
 /// # Examples
 /// ```
-/// use ricemath_acoustics::room::rectangular_mode_frequency;
-/// assert!((rectangular_mode_frequency([5.0_f64; 3], [1,0,0], 340.0).unwrap()-34.0).abs()<1e-12);
+/// assert!((ricemath_acoustics::room::rectangular_mode_frequency([5.0_f64; 3], [1,0,0], 340.0).unwrap()-34.0).abs()<1e-12);
 /// ```
 /// # See also
 /// [`mode_count`] estimates the cumulative number of modes.
@@ -510,8 +509,7 @@ fn check_modal<T: Float>(v: T, s: T, edge: T, f: T, c: T) -> Result<(), Error> {
 /// [`Error::InvalidInput`] for inputs outside the domain; [`Error::NoValue`] for nonfinite output.
 /// # Examples
 /// ```
-/// use ricemath_acoustics::room::mode_count;
-/// assert!(mode_count(105.0_f64, 142.0, 60.0, 500.0, 343.0).unwrap()>1000.0);
+/// assert!(ricemath_acoustics::room::mode_count(105.0_f64, 142.0, 60.0, 500.0, 343.0).unwrap()>1000.0);
 /// ```
 /// # See also
 /// [`modal_density`] is its frequency derivative.
@@ -536,8 +534,7 @@ pub fn mode_count<T: Float>(
 /// [`Error::InvalidInput`] for inputs outside the domain; [`Error::NoValue`] for nonfinite output.
 /// # Examples
 /// ```
-/// use ricemath_acoustics::room::modal_density;
-/// assert!(modal_density(105.0_f64, 142.0, 60.0, 500.0, 343.0).unwrap()>0.0);
+/// assert!(ricemath_acoustics::room::modal_density(105.0_f64, 142.0, 60.0, 500.0, 343.0).unwrap()>0.0);
 /// ```
 /// # See also
 /// [`mode_count`] integrates this density.
@@ -563,8 +560,7 @@ pub fn modal_density<T: Float>(
 /// [`Error::InvalidInput`] for nonpositive/nonfinite inputs; [`Error::NoValue`] for nonfinite output.
 /// # Examples
 /// ```
-/// use ricemath_acoustics::room::mean_free_path;
-/// assert!((mean_free_path(100.0_f64, 80.0).unwrap()-5.0).abs()<1e-12);
+/// assert!((ricemath_acoustics::room::mean_free_path(100.0_f64, 80.0).unwrap()-5.0).abs()<1e-12);
 /// ```
 /// # See also
 /// [`fitzroy_reverberation_time`] predicts decay with directional absorption.
@@ -581,8 +577,7 @@ pub fn mean_free_path<T: Float>(volume: T, area: T) -> Result<T, Error> {
 /// [`Error::InvalidInput`] names the first invalid input; [`Error::NoValue`] for nonfinite output.
 /// # Examples
 /// ```
-/// use ricemath_acoustics::room::fitzroy_reverberation_time;
-/// assert!(fitzroy_reverberation_time(100.0_f64, [40.0;3], [0.2;3], 343.0).unwrap()>0.0);
+/// assert!(ricemath_acoustics::room::fitzroy_reverberation_time(100.0_f64, [40.0;3], [0.2;3], 343.0).unwrap()>0.0);
 /// ```
 /// # See also
 /// [`eyring_reverberation_time`] agrees when all coefficients are equal.
