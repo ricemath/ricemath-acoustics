@@ -11,3 +11,4 @@ Lint found an unchecked integer conversion in an adapter test; replaced it with 
 Mutation experiment: multiplying SpeedOfSoundAir by 1 + 2^-40 made TestReplayAirF64 fail with failed rows (route O and X). Restored the original source; include this result in the launcher commit message.
 The requested source mutation was rejected by all eight successful speed rows and undone. The project gate is running; fixture provenance and specs checks passed, with no fixture edits.
 Final scope check: six Go files total 651 lines; only the required worker notes are outside that file set. Full gate is still compiling the Rust test targets.
+Full Rust workspace tests and validation-report comparison passed. The gate is now building/running no_std tests; no code changes are pending.
