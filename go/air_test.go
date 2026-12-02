@@ -1,7 +1,9 @@
 package acoustics
 
 import (
+	"fmt"
 	"math"
+	"strings"
 	"testing"
 )
 
@@ -74,5 +76,69 @@ func TestSpeedOfSoundAirModelAndHumidDryLimit(t *testing.T) {
 				t.Error("density model")
 			}
 		}
+	}
+}
+
+// captureReplay lets rejection tests inspect every failure without failing their parent.
+type captureReplay struct{ messages []string }
+
+func (c *captureReplay) Errorf(f string, a ...any) {
+	c.messages = append(c.messages, fmt.Sprintf(f, a...))
+}
+func (*captureReplay) Logf(string, ...any) {}
+func TestReplayRejectsWrongResults(t *testing.T) {
+	table := readTable[float64](t, "values")
+	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
+		c := &captureReplay{}
+		replay(c, table, "speed_of_sound_air", unary(func(x float64) (float64, error) { y, e := SpeedOfSoundAir(x); return y * factor, e }))
+		if len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") {
+			t.Fatalf("perturbation %g accepted: %v", factor, c.messages)
+		}
+		t.Logf("perturbation %g rejected: %s", factor, c.messages[0])
+	}
+	c := &captureReplay{}
+	replay(c, table, "missing", unary(SpeedOfSoundAir[float64]))
+	if len(c.messages) != 1 {
+		t.Error("missing rows accepted")
+	}
+	if matchesError(&InvalidInputError{Name: "pressure"}, "InvalidInput:temperature") || matchesError(&NoValueError{}, "InvalidInput:temperature") || matchesError(nil, "NoValue") {
+		t.Error("error matching")
+	}
+}
+
+func TestSpeedOfSoundAirErrors(t *testing.T) {
+	for _, bad := range []float64{0, -1, math.NaN(), math.Inf(1)} {
+		for _, tc := range []struct {
+			name string
+			run  func() (float64, error)
+		}{
+			{"temperature", func() (float64, error) { return SpeedOfSoundAir(bad) }},
+			{"temperature", func() (float64, error) { return AirDensity(bad, bad) }},
+			{"pressure", func() (float64, error) { return AirDensity(300, bad) }},
+			{"temperature", func() (float64, error) { return SpeedOfSoundHumidAir(bad, -1) }},
+			{"pressure", func() (float64, error) { return HumidAirDensity(300, bad, -1) }},
+			{"temperature", func() (float64, error) { return CharacteristicImpedanceAir(bad, bad) }},
+			{"speed", func() (float64, error) { return Wavelength(bad, bad) }},
+			{"frequency", func() (float64, error) { return Wavelength(340, bad) }},
+		} {
+			_, err := tc.run()
+			if !matchesError(err, "InvalidInput:"+tc.name) {
+				t.Errorf("%s: %v", tc.name, err)
+			}
+		}
+	}
+	for _, x := range []float64{-0.01, 1.01, math.NaN(), math.Inf(1)} {
+		_, e := MolarMassHumidAir(x)
+		_, g := HeatCapacityRatioHumidAir(x)
+		if !matchesError(e, "InvalidInput:vapour_fraction") || !matchesError(g, "InvalidInput:vapour_fraction") {
+			t.Error("fraction")
+		}
+	}
+	_, err := Wavelength(math.MaxFloat64, 1e-300)
+	if !matchesError(err, "NoValue") {
+		t.Error("overflow")
+	}
+	if !near(kC, 1.4*gasConstant/massAir, 4) || !near(kRho, massAir/gasConstant, 4) || !near(kZ, 1.4*massAir/gasConstant, 4) {
+		t.Error("model constants")
 	}
 }
