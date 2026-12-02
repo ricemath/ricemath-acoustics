@@ -78,8 +78,10 @@ def write(t: type, date: str) -> None:
             f" numpy {np.__version__}, scipy {scipy.__version__}; date {date}"
         ),
         "# O: mpmath 50 digits; X: scipy.signal.bilinear_zpk and freqz_zpk, normalized at 1000 Hz",
-        "# bound: |y-o| <= k eps scale; scale=max(1,|o|);"
-        " k=2^j >=4x numpy mirror error in eps scale, >=16",
+        (
+            "# bound: |y-o| <= k eps scale; scale=max(1,|o|);"
+            " k=2^j >=4x numpy mirror error in eps scale, >=16"
+        ),
         "# args: fs;frequency or section;coefficient;capacity; variant: weighting/error case",
         "function\tvariant\targs\terror\to\tscale\tk\tx",
     ]
@@ -139,6 +141,13 @@ def write(t: type, date: str) -> None:
                     [rate, float(f), 0, 3],
                     (o, mirror_response(mirror, f, t(rate), t), 20 * np.log10(abs(x[0]))),
                 )
+    error_rows(add)
+    name = "weighting_filters" + ("_f32" if t == np.float32 else "") + ".tsv"
+    (DATA / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def error_rows(add: object) -> None:
+    """Emit domain and buffer failures."""
     for bad in (0, -1, float("nan"), float("inf")):
         add("weighting_filter", "A", [bad, 0, 0, 3], error="InvalidInput:sample_rate")
         add("sos_response_db", "A", [48000, bad, 0, 3], error="InvalidInput:frequency")
@@ -150,8 +159,6 @@ def write(t: type, date: str) -> None:
         add("sos_response_db", "A", [48000, frequency, 0, 3], error="InvalidInput:frequency")
     for variant, error in (("sos", "sos"), ("state", "state"), ("out", "out"), ("input", "input")):
         add("sos_filter", variant, [48000, 0, 0, 3], error=f"InvalidInput:{error}")
-    name = "weighting_filters" + ("_f32" if t == np.float32 else "") + ".tsv"
-    (DATA / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
