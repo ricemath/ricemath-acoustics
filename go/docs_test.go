@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
 	"strings"
 	"testing"
@@ -11,7 +12,7 @@ import (
 
 func docsRead(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := fs.ReadFile(os.DirFS(".."), path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -19,8 +20,8 @@ func docsRead(t *testing.T, path string) string {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := docsRead(t, "../docs/go.md")
-	source := docsRead(t, "example_test.go")
+	doc := docsRead(t, "docs/go.md")
+	source := docsRead(t, "go/example_test.go")
 	parts := strings.Split(source, "// docs:start\n")
 	if len(parts) != 3 {
 		t.Fatalf("want two marked examples, got %d", len(parts)-1)
@@ -65,16 +66,21 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := docsRead(t, "../docs/go.md")
+	doc := docsRead(t, "docs/go.md")
 	// The existing Rust/Go parity test checks this same set of 63 free functions.
-	files, err := parser.ParseDir(token.NewFileSet(), ".", func(info os.FileInfo) bool {
-		return !strings.HasSuffix(info.Name(), "_test.go")
-	}, 0)
+	files, err := os.ReadDir(".")
 	if err != nil {
 		t.Fatal(err)
 	}
 	count := 0
-	for _, file := range files["acoustics"].Files {
+	for _, entry := range files {
+		if !strings.HasSuffix(entry.Name(), ".go") || strings.HasSuffix(entry.Name(), "_test.go") {
+			continue
+		}
+		file, err := parser.ParseFile(token.NewFileSet(), entry.Name(), docsRead(t, "go/"+entry.Name()), 0)
+		if err != nil {
+			t.Fatal(err)
+		}
 		for _, decl := range file.Decls {
 			fn, ok := decl.(*ast.FuncDecl)
 			if ok && fn.Recv == nil && fn.Name.IsExported() {
