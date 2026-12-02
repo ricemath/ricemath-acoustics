@@ -3,10 +3,11 @@ package acoustics
 import "strconv"
 
 // Band holds lower, centre, and upper frequencies in Hz; it performs no validation.
-type Band[T Float] struct{ Lower, Centre, Upper T }
-
-// Weighting selects a dimensionless frequency weighting; declaration cannot fail.
-type Weighting int
+type (
+	Band[T Float] struct{ Lower, Centre, Upper T }
+	// Weighting selects a dimensionless frequency weighting; declaration cannot fail.
+	Weighting int
+)
 
 const (
 	// WeightingA selects the A curve in dB.
