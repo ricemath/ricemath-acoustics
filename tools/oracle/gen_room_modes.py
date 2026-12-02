@@ -1,13 +1,13 @@
 """Generate room modes references from mpmath (50 digits) and numpy, never crate code."""
 
 import argparse
+import importlib
 import math
 import pathlib
 import platform
 import types
 from importlib.metadata import version
 
-import mpmath as mp
 import numpy as np
 
 Scalar = np.float32 | np.float64
@@ -73,7 +73,8 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    for t, suffix in [(np.float64, ""), (np.float32, "_f32")]:
+    mp = importlib.import_module("mpmath")
+    for t, suffix in ((np.float64, ""), (np.float32, "_f32")):
         limits = np.finfo(t)
         versions = {"Python": platform.python_version(), "mpmath": mp.__version__,
                     "numpy": np.__version__, "scipy": version("scipy"),
@@ -89,7 +90,7 @@ def main() -> None:
                 overflow = [[1e-30]*3 + [50, 50, 50, maximum],
                             [maximum, 1, 1, 343, 343], [maximum, 1, 1, 343, 1],
                             [maximum, 1], [maximum, 1, 1, 1, 1e-9, 1e-9, 1e-9, 343]][i]
-                for row in [*cases(i), overflow]:
+                for row in (*cases(i), overflow):
                     a = [t(v) for v in row]
                     error = next((f"InvalidInput:{n}" for n, v in zip(PARAMS[i], a, strict=True)
                                   if n != "orders" and (not np.isfinite(v) or
