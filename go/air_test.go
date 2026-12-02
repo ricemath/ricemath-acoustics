@@ -30,7 +30,8 @@ func replayAir[T Float](t *testing.T) {
 func TestAirDensityIdealGasScaling(t *testing.T) {
 	c1, c4 := must(SpeedOfSoundAir(250.0)), must(SpeedOfSoundAir(1000.0))
 	r1, r2 := must(AirDensity(300.0, 1e5)), must(AirDensity(300.0, 2e5))
-	c, w := must(SpeedOfSoundAir(293.15)), must(Wavelength(c, c/4))
+	c := must(SpeedOfSoundAir(293.15))
+	w := must(Wavelength(c, c/4))
 	require(t, near(c4, 2*c1, 4) && near(r2/r1, 2.0, 4) && math.Abs(c-343.236) < 1e-3 && near(w, 4.0, 2), "ideal gas scaling")
 	for _, temp := range []float64{200, 293.15, 400} {
 		c, h, wet := must(SpeedOfSoundAir(temp)), must(SpeedOfSoundHumidAir(temp, 0)), must(SpeedOfSoundHumidAir(temp, 1))
