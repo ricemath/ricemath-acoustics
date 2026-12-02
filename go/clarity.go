@@ -31,7 +31,7 @@ func sumImpulse[T Float](impulse []T, limit T) (impulseEnergies[T], error) {
 		}
 		energy.add(g)
 		moment.add(index * g)
-		index = index + 1
+		index++
 	}
 	return impulseEnergies[T]{early.sum, late.sum, energy.sum, moment.sum}, nil
 }
@@ -53,7 +53,7 @@ func splitImpulse[T Float](impulse []T, sampleRate, earlyTime T) (impulseEnergie
 	return sumImpulse(impulse, earlyTime*sampleRate)
 }
 
-// Clarity returns 10*log10(Eearly/Elate) in dB, with sample i early when
+// Clarity returns 10*log10(E_early/E_late) in dB, with sample i early when
 // i+1/2 < earlyTime*sampleRate (seconds and Hz). The impulse starts at direct sound.
 // InvalidInputError checks a nonempty finite impulse, positive finite sample_rate,
 // then early_time. NoValueError rejects zero early/late energy or a nonfinite result.
@@ -68,7 +68,7 @@ func Clarity[T Float](impulse []T, sampleRate T, earlyTime T) (T, error) {
 	return out(10 * log10(sums.early/sums.late))
 }
 
-// Definition returns Eearly/(Eearly+Elate), a dimensionless fraction, using
+// Definition returns E_early/(E_early+E_late), a dimensionless fraction, using
 // i+1/2 < earlyTime*sampleRate (seconds and Hz) for early samples.
 // InvalidInputError checks a nonempty finite impulse, positive finite sample_rate,
 // then early_time. NoValueError rejects an all-zero impulse or a nonfinite result.
