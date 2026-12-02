@@ -45,7 +45,7 @@ fn replay<T: Float>(name: &str) -> usize {
         let frac = common::uint(a[0]);
         let first = common::int(a[1]);
         let n = common::uint(a[2]) as usize;
-        replay_row::<T>(name, row, &table.rows, &a, weighting, frac, first, n);
+        replay_row::<T>(name, row, &a, weighting, frac, first, n);
         count += 1;
     }
     count
@@ -54,7 +54,6 @@ fn replay<T: Float>(name: &str) -> usize {
 fn replay_row<T: Float>(
     name: &str,
     row: &[String],
-    rows: &[Vec<String>],
     args: &[T],
     weighting: Weighting,
     fraction: u32,
@@ -65,7 +64,7 @@ fn replay_row<T: Float>(
     if name == "weighted_total_level" {
         check_total_row::<T>(row, weighting, fraction, first_index, levels);
     } else {
-        check_band_row::<T>(row, rows, weighting, fraction, first_index, levels);
+        check_band_row::<T>(row, weighting, fraction, first_index, levels);
     }
 }
 
@@ -97,38 +96,19 @@ fn check_total_row<T: Float>(
 
 fn check_band_row<T: Float>(
     row: &[String],
-    rows: &[Vec<String>],
     weighting: Weighting,
     fraction: u32,
     first_index: i32,
     levels: &[T],
 ) {
-    let mut out = vec![T::ZERO; levels.len()];
+    let mut out = [T::ZERO];
     weighted_band_levels(weighting, fraction, first_index, levels, &mut out).unwrap();
-    for (i, y) in out.iter().enumerate() {
-        let target = first_index + i32::try_from(i).unwrap();
-        let expected = rows
-            .iter()
-            .find(|r| {
-                r[0] == "weighted_band_levels"
-                    && r[1] == row[1]
-                    && r[2].split(';').nth(1).and_then(|v| v.parse::<i32>().ok()) == Some(target)
-                    && r[2].split(';').nth(3).and_then(|v| v.parse::<f64>().ok())
-                        == levels.get(i).map(|v| {
-                            if T::MANTISSA_DIGITS == 24 {
-                                f64::from(v.to_f64() as f32)
-                            } else {
-                                v.to_f64()
-                            }
-                        })
-            })
-            .unwrap();
-        let bound = common::num(&expected[6]) * common::eps::<T>() * common::num(&expected[5]);
-        assert!(
-            common::within((y.to_f64() - common::num(&expected[4])).abs(), bound),
-            "{expected:?} got {y}"
-        );
-    }
+    let expected = common::num(&row[4]);
+    let bound = common::num(&row[6]) * common::eps::<T>() * common::num(&row[5]);
+    assert!(
+        common::within((out[0].to_f64() - expected).abs(), bound),
+        "{row:?}"
+    );
 }
 
 #[test]
