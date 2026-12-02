@@ -23,24 +23,24 @@ func roomCalls[T Float]() map[string]func(string, []T) (T, error) {
 	fitzroy := func(_ string, a []T) (T, error) {
 		return FitzroyReverberationTime(a[0], triple(a[1:4]), triple(a[4:7]), a[7])
 	}
-	return map[string]func(string, []T) (T, error){
-		"absorption_area":               pairedSlices(AbsorptionArea[T]),
-		"mean_absorption_coefficient":   pairedSlices(MeanAbsorptionCoefficient[T]),
-		"sabine_reverberation_time":     quaternary(SabineReverberationTime[T]),
-		"eyring_reverberation_time":     quinary(EyringReverberationTime[T]),
-		"sabine_absorption_area":        quaternary(SabineAbsorptionArea[T]),
-		"eyring_mean_coefficient":       quinary(EyringMeanCoefficient[T]),
-		"room_constant":                 binary(RoomConstant[T]),
-		"critical_distance":             binary(CriticalDistance[T]),
-		"direct_reverberant_level":      quaternary(DirectReverberantLevel[T]),
-		"schroeder_frequency":           ternary(SchroederFrequency[T]),
-		"mode_count":                    quinary(ModeCount[T]),
-		"modal_density":                 quinary(ModalDensity[T]),
-		"mean_free_path":                binary(MeanFreePath[T]),
-		"millington_reverberation_time": millington,
-		"rectangular_mode_frequency":    modes,
-		"fitzroy_reverberation_time":    fitzroy,
-	}
+	m := map[string]func(string, []T) (T, error){}
+	m["absorption_area"] = pairedSlices(AbsorptionArea[T])
+	m["mean_absorption_coefficient"] = pairedSlices(MeanAbsorptionCoefficient[T])
+	m["sabine_reverberation_time"] = quaternary(SabineReverberationTime[T])
+	m["eyring_reverberation_time"] = quinary(EyringReverberationTime[T])
+	m["sabine_absorption_area"] = quaternary(SabineAbsorptionArea[T])
+	m["eyring_mean_coefficient"] = quinary(EyringMeanCoefficient[T])
+	m["room_constant"] = binary(RoomConstant[T])
+	m["critical_distance"] = binary(CriticalDistance[T])
+	m["direct_reverberant_level"] = quaternary(DirectReverberantLevel[T])
+	m["schroeder_frequency"] = ternary(SchroederFrequency[T])
+	m["mode_count"] = quinary(ModeCount[T])
+	m["modal_density"] = quinary(ModalDensity[T])
+	m["mean_free_path"] = binary(MeanFreePath[T])
+	m["millington_reverberation_time"] = millington
+	m["rectangular_mode_frequency"] = modes
+	m["fitzroy_reverberation_time"] = fitzroy
+	return m
 }
 
 // roomCases reads a cell-per-case table of tests/data into one row per case.
@@ -72,14 +72,16 @@ type roomSet struct {
 
 func roomReplays[T Float](t *testing.T) {
 	values, total := readTable[T]("values"), 0
-	for _, c := range []roomSet{{"values", "absorption_area", 10, 5}, {"values", "mean_absorption_coefficient", 10, 5},
+	for _, c := range []roomSet{
+		{"values", "absorption_area", 10, 5}, {"values", "mean_absorption_coefficient", 10, 5},
 		{"values", "sabine_reverberation_time", 20, 15}, {"values", "eyring_reverberation_time", 25, 19},
 		{"values", "millington_reverberation_time", 18, 13}, {"room_field", "room_constant", 42, 12},
 		{"room_field", "critical_distance", 42, 11}, {"room_field", "direct_reverberant_level", 52, 21},
 		{"room_field", "schroeder_frequency", 48, 17}, {"room_inverse", "sabine_absorption_area", 0, 0},
 		{"room_inverse", "eyring_mean_coefficient", 0, 0}, {"room_modes", "rectangular_mode_frequency", 0, 0},
 		{"room_modes", "mode_count", 0, 0}, {"room_modes", "modal_density", 0, 0}, {"room_modes", "mean_free_path", 0, 0},
-		{"room_modes", "fitzroy_reverberation_time", 0, 0}} {
+		{"room_modes", "fitzroy_reverberation_time", 0, 0},
+	} {
 		table := values
 		if c.table != "values" {
 			table = roomCases[T](c.table)
