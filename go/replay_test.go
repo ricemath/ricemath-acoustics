@@ -49,8 +49,7 @@ func intArg[T Float](v T) int32   { return integer[T, int32](v) }
 func signal[T Float](p []T) []T {
 	out := make([]T, uintArg(p[3]))
 	for i := range out {
-		x := float64(i)
-		out[i] = T(math.Sqrt(math.Pow(10, -6*x/float64(p[0])) + float64(float64(p[2])*math.Pow(10, -6*x/float64(p[1])))))
+		out[i] = T(math.Sqrt(math.Pow(10, -6*float64(i)/float64(p[0])) + float64(float64(p[2])*math.Pow(10, -6*float64(i)/float64(p[1])))))
 	}
 	return out
 }
@@ -91,11 +90,9 @@ type report struct {
 	Worst                  float64
 }
 
-// replay checks O: |y-o| <= k eps scale and X: |y-x| <= k eps scale + |x-o|.
-// Zero scale requires equality; errors match kind/name; failures include missing functions.
+// replay checks O: |y-o| <= k eps scale; X: |y-x| <= k eps scale + |x-o|; zero scale is exact; errors match kind/name; failures include missing functions. Humid defaults match Rust's invalid fraction.
 func replay[T Float](t interface{ Errorf(string, ...any) }, table *fixture.Table, name string, f func(string, []T) (T, error)) report {
 	r, failures := report{}, &captureReplay{}
-	// Humid error rows omit arguments; use the Rust replay's invalid fraction.
 	defaults := map[string]string{"molar_mass_humid_air": "-0.01", "heat_capacity_ratio_humid_air": "-0.01", "speed_of_sound_humid_air": "200;-0.01", "humid_air_density": "200;50000;-0.01"}
 	for _, row := range table.Rows {
 		field := func(key string) string { return row[table.Col(key)] }
