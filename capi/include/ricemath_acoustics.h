@@ -6,12 +6,10 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-
 /* Error code: kind + 256 * (position + 1); position is zero-based in the C
  * parameter list, including lengths and outputs. Without a parameter: kind alone.
- * Null pointers are checked first; the first null pointer wins.
- * Kinds: 0 ok, 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic,
- * 5 unknown_error. Core error names map to C parameters: each name is unchanged.
+ * Null checks come first; first null wins. Kinds: 0 ok, 1 invalid_input, 2 no_value,
+ * 3 null_pointer, 4 panic, 5 unknown_error. Core names map unchanged to C parameters.
  * detail is optional: null is allowed and is not a null pointer error.
  * When nonnull it is written once on every outcome, all zero on success, never read.
  * set bits mark valid expected, found, index, expected_value and found_value fields
@@ -27,9 +25,9 @@ extern "C" {
  * Units follow src/: dB, Hz, seconds and SI; angles in radians; ratios dimensionless.
  * Pressure samples and reference use the same unit; impulse amplitude units cancel.
  * A single output is written once, only on success.
- * Pointers must be aligned and valid for their lengths; outputs and writable arrays
- * must not overlap other arrays. The library has no state; concurrent calls are safe
- * with separate output arrays and detail storage. Returned texts are static: do not free.
+ * Pointers must be aligned and valid; outputs/buffers must not overlap other arrays.
+ * Calls are stateless and thread safe with separate outputs/detail. Returned texts
+ * are static: do not free. Array pointers must be valid for their lengths.
  */
 
 #define RM_ACOUSTICS_OK 0
