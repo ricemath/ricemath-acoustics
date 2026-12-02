@@ -109,7 +109,7 @@ def write(t: type, date: str) -> None:
                 np.zeros(4 if weight == "A" else 2), analog_poles, 1, fs=rate
             )
             _, at_ref = signal.freqz_zpk(z, p, gain, worN=[1000], fs=rate)
-            target = float(response(exact, 1000, rate))
+            target = response(exact, 1000, rate)
             gain *= 10 ** (target / 20) / abs(at_ref[0])
             for frequency in np.geomspace(10, 0.45 * rate, 30):
                 f = t(frequency)
@@ -135,28 +135,12 @@ def write(t: type, date: str) -> None:
         )
     )
     records.extend(
-        (
-            "weighting_filter",
-            "A",
-            [rate, 0, 0, 3],
-            "InvalidInput:sample_rate",
-            0,
-            0,
-            "-",
-        )
+        ("weighting_filter", "A", [rate, 0, 0, 3], "InvalidInput:sample_rate", 0, 0, "-")
         for rate in (1, 2000)
     )
     records.extend(
-        (
-            "weighting_filter",
-            weight,
-            [48000, 0, 0, capacity],
-            "InvalidInput:sos",
-            0,
-            0,
-            "-",
-        )
-        for weight, capacity in (("A", 2), ("C", 1))
+        ("weighting_filter", w, [48000, 0, 0, cap], "InvalidInput:sos", 0, 0, "-")
+        for w, cap in (("A", 2), ("C", 1))
     )
     records.extend(
         ("sos_response_db", "A", [48000, f, 0, 3], "InvalidInput:frequency", 0, 0, "-")
@@ -172,27 +156,12 @@ def write(t: type, date: str) -> None:
     )
     for fn, variant, args, error, o, mirrored, x in records:
         scale = max(1, float(abs(o)))
-        units = float(abs(mp.mpf(float(mirrored)) - o)) / (
+        units = float(abs(mp.mpf(mirrored.item() if isinstance(mirrored, np.floating) else mirrored) - o)) / (
             float(np.finfo(t).eps) * scale
         )
         k = max(16, 2 ** math.ceil(math.log2(max(1, 4 * units))))
-        lines.append(
-            "\t".join(
-                map(
-                    str,
-                    [
-                        fn,
-                        variant,
-                        ";".join(map(str, args)),
-                        error,
-                        float(o),
-                        scale,
-                        k,
-                        x,
-                    ],
-                )
-            )
-        )
+        fields = [fn, variant, ";".join(map(str, args)), error, o, scale, k, x]
+        lines.append("\t".join(map(str, fields)))
     name = "weighting_filters" + ("_f32" if t == np.float32 else "") + ".tsv"
     (DATA / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
 
