@@ -100,7 +100,6 @@ fn validate<T: Float>(text: &str) {
     let mut sos = [[T::ONE; 6]; 3];
     assert_eq!(weighting_filter(Weighting::Z, T::ONE, &mut sos).unwrap(), 0);
     assert!(common::close(sos[0][0], T::ONE, 0.0));
-
 }
 #[test]
 fn oracle_normalization_sine_streaming_and_z() {
