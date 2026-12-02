@@ -28,7 +28,8 @@ pub const RM_ACOUSTICS_PANIC: i32 = 4;
 pub const RM_ACOUSTICS_UNKNOWN_ERROR: i32 = 5;
 
 fn at(kind: i32, position: Option<usize>) -> i32 {
-    position.and_then(|p| i32::try_from(p).ok())
+    position
+        .and_then(|p| i32::try_from(p).ok())
         .and_then(|p| p.checked_add(1))
         .and_then(|p| p.checked_mul(256))
         .and_then(|p| p.checked_add(kind))
@@ -74,7 +75,11 @@ fn run(nulls: &[bool], params: &[&[&str]], f: impl FnOnce() -> Result<(), Error>
         }
         Ok(())
     });
-    if guarded == RM_ACOUSTICS_OK { code } else { guarded }
+    if guarded == RM_ACOUSTICS_OK {
+        code
+    } else {
+        guarded
+    }
 }
 
 unsafe fn put<V: Into<O>, O>(out: *mut O, result: Result<V, Error>) -> Result<(), Error> {
@@ -188,7 +193,8 @@ pub extern "C" fn rm_acoustics_version() -> *const c_char {
         let mut destination = buffer.as_mut_slice();
         let mut source = ricemath_acoustics::VERSION.as_bytes();
         while let (Some((out, rest_out)), Some((byte, rest_in))) =
-            (destination.split_first_mut(), source.split_first()) {
+            (destination.split_first_mut(), source.split_first())
+        {
             *out = *byte;
             destination = rest_out;
             source = rest_in;
@@ -236,20 +242,73 @@ mod tests {
                     }
                     for level in [20.0, -3.0] {
                         same!($t, $from_power, db::power_ratio_from_db(level), level);
-                        same!($t, $from_amplitude, db::amplitude_ratio_from_db(level), level);
+                        same!(
+                            $t,
+                            $from_amplitude,
+                            db::amplitude_ratio_from_db(level),
+                            level
+                        );
                     }
                     for levels in [&[90.0, 90.0, 93.0][..], &[42.5][..]] {
                         same!($t, $sum, db::db_sum(levels), levels.as_ptr(), levels.len());
-                        same!($t, $mean, db::db_mean(levels), levels.as_ptr(), levels.len());
+                        same!(
+                            $t,
+                            $mean,
+                            db::db_mean(levels),
+                            levels.as_ptr(),
+                            levels.len()
+                        );
                     }
                     same!($t, $difference, db::db_difference(93.0, 90.0), 93.0, 90.0);
                     same!($t, $speed, air::speed_of_sound_air(293.15), 293.15);
-                    same!($t, $density, air::air_density(293.15, 101_325.0), 293.15, 101_325.0);
-                    same!($t, $impedance, air::characteristic_impedance_air(293.15, 101_325.0), 293.15, 101_325.0);
-                    same!($t, $wavelength, air::wavelength(340.0, 1000.0), 340.0, 1000.0);
-                    same!($t, $normal, partition::mass_law_normal(10.0, 1000.0, 413.0), 10.0, 1000.0, 413.0);
-                    same!($t, $diffuse, partition::mass_law_diffuse(10.0, 1000.0, 413.0, 1.4), 10.0, 1000.0, 413.0, 1.4);
-                    same!($t, $critical, partition::critical_frequency(343.0, 0.01, 7e10, 2700.0, 0.33), 343.0, 0.01, 7e10, 2700.0, 0.33);
+                    same!(
+                        $t,
+                        $density,
+                        air::air_density(293.15, 101_325.0),
+                        293.15,
+                        101_325.0
+                    );
+                    same!(
+                        $t,
+                        $impedance,
+                        air::characteristic_impedance_air(293.15, 101_325.0),
+                        293.15,
+                        101_325.0
+                    );
+                    same!(
+                        $t,
+                        $wavelength,
+                        air::wavelength(340.0, 1000.0),
+                        340.0,
+                        1000.0
+                    );
+                    same!(
+                        $t,
+                        $normal,
+                        partition::mass_law_normal(10.0, 1000.0, 413.0),
+                        10.0,
+                        1000.0,
+                        413.0
+                    );
+                    same!(
+                        $t,
+                        $diffuse,
+                        partition::mass_law_diffuse(10.0, 1000.0, 413.0, 1.4),
+                        10.0,
+                        1000.0,
+                        413.0,
+                        1.4
+                    );
+                    same!(
+                        $t,
+                        $critical,
+                        partition::critical_frequency(343.0, 0.01, 7e10, 2700.0, 0.33),
+                        343.0,
+                        0.01,
+                        7e10,
+                        2700.0,
+                        0.33
+                    );
                 }
                 #[test]
                 fn errors_preserve_output_and_name_first_null() {
@@ -273,39 +332,91 @@ mod tests {
             }
         };
     }
-    cases!(double, f64, rm_acoustics_db_from_power_ratio, rm_acoustics_db_from_amplitude_ratio,
-        rm_acoustics_power_ratio_from_db, rm_acoustics_amplitude_ratio_from_db,
-        rm_acoustics_db_sum, rm_acoustics_db_mean, rm_acoustics_db_difference,
-        rm_acoustics_speed_of_sound_air, rm_acoustics_air_density,
-        rm_acoustics_characteristic_impedance_air, rm_acoustics_wavelength,
-        rm_acoustics_mass_law_normal, rm_acoustics_mass_law_diffuse, rm_acoustics_critical_frequency);
-    cases!(single, f32, rm_acoustics_db_from_power_ratio_f32, rm_acoustics_db_from_amplitude_ratio_f32,
-        rm_acoustics_power_ratio_from_db_f32, rm_acoustics_amplitude_ratio_from_db_f32,
-        rm_acoustics_db_sum_f32, rm_acoustics_db_mean_f32, rm_acoustics_db_difference_f32,
-        rm_acoustics_speed_of_sound_air_f32, rm_acoustics_air_density_f32,
-        rm_acoustics_characteristic_impedance_air_f32, rm_acoustics_wavelength_f32,
-        rm_acoustics_mass_law_normal_f32, rm_acoustics_mass_law_diffuse_f32, rm_acoustics_critical_frequency_f32);
+    cases!(
+        double,
+        f64,
+        rm_acoustics_db_from_power_ratio,
+        rm_acoustics_db_from_amplitude_ratio,
+        rm_acoustics_power_ratio_from_db,
+        rm_acoustics_amplitude_ratio_from_db,
+        rm_acoustics_db_sum,
+        rm_acoustics_db_mean,
+        rm_acoustics_db_difference,
+        rm_acoustics_speed_of_sound_air,
+        rm_acoustics_air_density,
+        rm_acoustics_characteristic_impedance_air,
+        rm_acoustics_wavelength,
+        rm_acoustics_mass_law_normal,
+        rm_acoustics_mass_law_diffuse,
+        rm_acoustics_critical_frequency
+    );
+    cases!(
+        single,
+        f32,
+        rm_acoustics_db_from_power_ratio_f32,
+        rm_acoustics_db_from_amplitude_ratio_f32,
+        rm_acoustics_power_ratio_from_db_f32,
+        rm_acoustics_amplitude_ratio_from_db_f32,
+        rm_acoustics_db_sum_f32,
+        rm_acoustics_db_mean_f32,
+        rm_acoustics_db_difference_f32,
+        rm_acoustics_speed_of_sound_air_f32,
+        rm_acoustics_air_density_f32,
+        rm_acoustics_characteristic_impedance_air_f32,
+        rm_acoustics_wavelength_f32,
+        rm_acoustics_mass_law_normal_f32,
+        rm_acoustics_mass_law_diffuse_f32,
+        rm_acoustics_critical_frequency_f32
+    );
 
     #[test]
     fn stateless_error_codes_and_static_text() {
-        let error = Error::InvalidInput { name: "missing", reason: "not exported" };
-        assert_eq!(error_code(&error, &[&["ratio"]]), RM_ACOUSTICS_INVALID_INPUT);
-        let duplicate = Error::InvalidInput { name: "ratio", reason: "test" };
+        let error = Error::InvalidInput {
+            name: "missing",
+            reason: "not exported",
+        };
+        assert_eq!(
+            error_code(&error, &[&["ratio"]]),
+            RM_ACOUSTICS_INVALID_INPUT
+        );
+        let duplicate = Error::InvalidInput {
+            name: "ratio",
+            reason: "test",
+        };
         assert_eq!(error_code(&duplicate, &[&["ratio"], &["ratio"]]), 257);
         assert_eq!(rm_acoustics_error_kind(769), 1);
-        for (code, name) in [(0, c"ok"), (769, c"invalid_input"), (2, c"no_value"),
-            (3, c"null_pointer"), (4, c"panic"), (5, c"unknown_error"), (99, c"unknown")] {
+        for (code, name) in [
+            (0, c"ok"),
+            (769, c"invalid_input"),
+            (2, c"no_value"),
+            (3, c"null_pointer"),
+            (4, c"panic"),
+            (5, c"unknown_error"),
+            (99, c"unknown"),
+        ] {
             // SAFETY: The function returns a static nul-terminated string.
-            assert_eq!(unsafe { CStr::from_ptr(rm_acoustics_error_kind_name(code)) }, name);
+            assert_eq!(
+                unsafe { CStr::from_ptr(rm_acoustics_error_kind_name(code)) },
+                name
+            );
         }
         // SAFETY: The version function returns a static nul-terminated string.
-        assert_eq!(unsafe { CStr::from_ptr(rm_acoustics_version()) }.to_bytes(), ricemath_acoustics::VERSION.as_bytes());
+        assert_eq!(
+            unsafe { CStr::from_ptr(rm_acoustics_version()) }.to_bytes(),
+            ricemath_acoustics::VERSION.as_bytes()
+        );
     }
 
     #[cfg(feature = "std")]
     #[test]
     fn panic_is_a_stateless_code() {
-        assert_eq!(run(&[], &[], || std::panic::resume_unwind(std::boxed::Box::new(()))), RM_ACOUSTICS_PANIC);
-        assert_eq!(run(&[true], &[], || std::panic::resume_unwind(std::boxed::Box::new(()))), 259);
+        assert_eq!(
+            run(&[], &[], || std::panic::resume_unwind(Box::new(()))),
+            RM_ACOUSTICS_PANIC
+        );
+        assert_eq!(
+            run(&[true], &[], || std::panic::resume_unwind(Box::new(()))),
+            259
+        );
     }
 }
