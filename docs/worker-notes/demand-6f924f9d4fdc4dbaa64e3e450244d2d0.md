@@ -17,3 +17,5 @@ Waiting for the no_std build in the full gate. Focused race tests already passed
 no_std tests, Rust documentation, microcontroller build, C release build, symbol comparison, and C/C++ header validation passed. Gate continues to Go steps.
 Gate stopped at Staticcheck because its default cache directory is read-only. Rerunning unchanged gate with temporary Staticcheck and lint caches; all earlier checks passed.
 Gate rerun passed every Rust/C check and Go build, vet, and formatting. Go lint is running with writable caches; source mutation remains restored.
+Go lint completed with zero issues, and all race tests passed in the full gate. Waiting for the configured cross builds, including big-endian vet.
+Completed: tools/gate.sh exited 0 with final line GATE GREEN, including Go lint, race tests, cross builds, and big-endian vet. All 434 fixture rows pass; the 1 + 2^-40 mutation was rejected and restored. No git writes, push, or publish performed.
