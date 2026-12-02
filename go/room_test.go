@@ -12,32 +12,34 @@ import (
 
 func roomCalls[T Float]() map[string]func(string, []T) (T, error) {
 	triple := func(a []T) [3]T { return [3]T{a[0], a[1], a[2]} }
+	millington := func(_ string, a []T) (T, error) {
+		n := len(a)
+		s, c := halves(a[1 : n-2])
+		return MillingtonReverberationTime(a[0], s, c, a[n-2], a[n-1])
+	}
+	modes := func(_ string, a []T) (T, error) {
+		return RectangularModeFrequency(triple(a[0:3]), [3]uint32{uintArg(a[3]), uintArg(a[4]), uintArg(a[5])}, a[6])
+	}
+	fitzroy := func(_ string, a []T) (T, error) {
+		return FitzroyReverberationTime(a[0], triple(a[1:4]), triple(a[4:7]), a[7])
+	}
 	return map[string]func(string, []T) (T, error){
-		"absorption_area":              pairedSlices(AbsorptionArea[T]),
-		"mean_absorption_coefficient":  pairedSlices(MeanAbsorptionCoefficient[T]),
-		"sabine_reverberation_time":    quaternary(SabineReverberationTime[T]),
-		"eyring_reverberation_time":    quinary(EyringReverberationTime[T]),
-		"sabine_absorption_area":       quaternary(SabineAbsorptionArea[T]),
-		"eyring_mean_coefficient":      quinary(EyringMeanCoefficient[T]),
-		"room_constant":                binary(RoomConstant[T]),
-		"critical_distance":            binary(CriticalDistance[T]),
-		"direct_reverberant_level":     quaternary(DirectReverberantLevel[T]),
-		"schroeder_frequency":          ternary(SchroederFrequency[T]),
-		"mode_count":                   quinary(ModeCount[T]),
-		"modal_density":                quinary(ModalDensity[T]),
-		"mean_free_path":               binary(MeanFreePath[T]),
-		"millington_reverberation_time": func(_ string, a []T) (T, error) {
-			n := len(a)
-			s, c := halves(a[1 : n-2])
-			return MillingtonReverberationTime(a[0], s, c, a[n-2], a[n-1])
-		},
-		"rectangular_mode_frequency": func(_ string, a []T) (T, error) {
-			orders := [3]uint32{uintArg(a[3]), uintArg(a[4]), uintArg(a[5])}
-			return RectangularModeFrequency(triple(a[0:3]), orders, a[6])
-		},
-		"fitzroy_reverberation_time": func(_ string, a []T) (T, error) {
-			return FitzroyReverberationTime(a[0], triple(a[1:4]), triple(a[4:7]), a[7])
-		},
+		"absorption_area":               pairedSlices(AbsorptionArea[T]),
+		"mean_absorption_coefficient":   pairedSlices(MeanAbsorptionCoefficient[T]),
+		"sabine_reverberation_time":     quaternary(SabineReverberationTime[T]),
+		"eyring_reverberation_time":     quinary(EyringReverberationTime[T]),
+		"sabine_absorption_area":        quaternary(SabineAbsorptionArea[T]),
+		"eyring_mean_coefficient":       quinary(EyringMeanCoefficient[T]),
+		"room_constant":                 binary(RoomConstant[T]),
+		"critical_distance":             binary(CriticalDistance[T]),
+		"direct_reverberant_level":      quaternary(DirectReverberantLevel[T]),
+		"schroeder_frequency":           ternary(SchroederFrequency[T]),
+		"mode_count":                    quinary(ModeCount[T]),
+		"modal_density":                 quinary(ModalDensity[T]),
+		"mean_free_path":                binary(MeanFreePath[T]),
+		"millington_reverberation_time": millington,
+		"rectangular_mode_frequency":    modes,
+		"fitzroy_reverberation_time":    fitzroy,
 	}
 }
 
