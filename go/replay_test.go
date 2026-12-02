@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"math"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -35,13 +36,16 @@ func args[T Float](s string) []T {
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
-// Integer fixture arguments must be integral and in the destination range.
-func uintArg[T Float](v T) uint32 {
-	return uint32(must(strconv.ParseUint(fmt.Sprint(float64(v)), 10, 32)))
+// Integer fixture arguments must round-trip exactly in the destination range.
+func integer[T Float, I int32 | uint32](v T) I {
+	n := I(v)
+	if float64(n) != float64(v) {
+		panic("not an integer in range")
+	}
+	return n
 }
-
-func intArg[T Float](v T) int32 { return int32(must(strconv.ParseInt(fmt.Sprint(float64(v)), 10, 32))) }
-
+func uintArg[T Float](v T) uint32 { return integer[T, uint32](v) }
+func intArg[T Float](v T) int32   { return integer[T, int32](v) }
 func signal[T Float](p []T) []T {
 	out := make([]T, uintArg(p[3]))
 	for i := range out {
@@ -54,12 +58,11 @@ func halves[T Float](a []T) ([]T, []T) { return a[:len(a)/2], a[len(a)/2:] }
 
 // variantIndex rejects unknown fixture variants rather than silently using zero.
 func variantIndex(v string, names ...string) int {
-	for i, name := range names {
-		if v == name {
-			return i
-		}
+	i := slices.Index(names, v)
+	if i < 0 {
+		panic("unknown variant: " + v)
 	}
-	panic("unknown variant: " + v)
+	return i
 }
 
 func bandField[T Float](v string, b Band[T]) T {
