@@ -15,6 +15,7 @@ func ExampleSpeedOfSoundAir() {
 	}
 	fmt.Printf("Sound speed: %.10g m/s\n", speed)
 	// docs:end
+
 	// Output:
 	// Sound speed: 0.6339399079 m/s
 }
@@ -59,6 +60,7 @@ func Example_errors() {
 	}
 	fmt.Printf("Error: %v\n", err)
 	// docs:end
+
 	// Output:
 	// No value: true
 	// Reason: the result is not a finite value of the type
