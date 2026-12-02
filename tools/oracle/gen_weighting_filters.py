@@ -14,6 +14,7 @@ scipy = importlib.import_module("scipy")
 signal = importlib.import_module("scipy.signal")
 DATA = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
 FORMULAS = runpy.run_path(str(pathlib.Path(__file__).with_name("formulas.py")))
+MIRROR = runpy.run_path(str(pathlib.Path(__file__).with_name("mirror.py")))
 
 
 def response(rows: list, f: float, fs: int, t: type | None = None) -> float:
@@ -57,25 +58,15 @@ def write(t: type, date: str) -> None:
             for kind in (mp.mpf, t):
                 one, two, ten = kind(1), kind(2), kind(10)
                 pi = mp.pi if kind is mp.mpf else kind(np.pi)
-                log = mp.log10 if kind is mp.mpf else np.log10
                 p1, p2, p3, p4 = [(one - q) / (one + q)
                                   for q in (pi * kind(float(f)) / kind(rate) for f in poles)]
                 pairs = [(p1, p1, -two), (p4, p4, two)]
                 if weight == "A":
                     pairs.insert(1, (p2, p3, -two))
                 rows = [[one, z, one, one, -(p + q), p * q] for p, q, z in pairs]
-                analog = FORMULAS["weighting_o"](weight, mp.mpf(1000))
                 backend = None if kind is mp.mpf else kind
-                if backend is not None:
-                    # Mirror the rounded analog normalization and operation order.
-                    terms = [
-                        ten * log(one + v * v)
-                        for v in [kind(float(f)) / kind(1000) for f in poles[:3]]
-                        + [kind(1000) / kind(float(poles[3]))]
-                    ]
-                    analog = kind(0.062) - two * terms[0] - two * terms[3]
-                    if weight == "A":
-                        analog = two - two * terms[0] - terms[1] - terms[2] - two * terms[3]
+                analog = (FORMULAS["weighting_o"](weight, mp.mpf(1000)) if backend is None
+                          else MIRROR["weighting"](kind, weight, kind(1000)))
                 gain = ten ** ((analog - response(rows, 1000, rate, backend)) / kind(20))
                 rows[0][:3] = [b * gain for b in rows[0][:3]]
                 designs.append(rows)
