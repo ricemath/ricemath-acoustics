@@ -159,6 +159,9 @@ def error_rows(add: object) -> None:
         add("sos_response_db", "A", [48000, frequency, 0, 3], error="InvalidInput:frequency")
     for variant, error in (("sos", "sos"), ("state", "state"), ("out", "out"), ("input", "input")):
         add("sos_filter", variant, [48000, 0, 0, 3], error=f"InvalidInput:{error}")
+    for variant in ("overflow", "zero"):
+        fn = "sos_filter" if variant == "overflow" else "sos_response_db"
+        add(fn, variant, [48000, 1000, 0, 3], error="NoValue")
 
 
 if __name__ == "__main__":
