@@ -8,7 +8,7 @@ import (
 	"github.com/ricemath/ricemath-acoustics-rust/go/internal/fixture"
 )
 
-func TestBandEdgesReplay(t *testing.T) { bandsReplay[float64](t); bandsReplay[float32](t) }
+func TestBandEdgesClarityDefinitionCentreTimeReplay(t *testing.T) { bandsReplay[float64](t); bandsReplay[float32](t) }
 func bandsReplay[T Float](t *testing.T) {
 	table := readTable[T]("values")
 	cases := []struct {
@@ -19,6 +19,7 @@ func bandsReplay[T Float](t *testing.T) {
 		{"exact_centre_frequency", indexed(ExactCentreFrequency[T]), 56, pick(is32[T](), 7, 4)},
 		{"band_edges", bandEdges(BandEdges[T]), 168, pick(is32[T](), 21, 12)},
 		{"band_index", bandIndex(BandIndex[T]), pick(is32[T](), 78, 82), 5},
+        {"clarity", signalBinary(Clarity[T]), 39, 23}, {"definition", signalBinary(Definition[T]), 39, 9}, {"centre_time", signalUnary(CentreTime[T]), 11, 5},
 	}
 	for _, c := range cases {
 		r := replay(t, table, c.name, c.call)
@@ -37,25 +38,17 @@ func joinedBands[T Float](t *testing.T) {
 		for x := int32(-20); x <= 20; x++ {
 			band, next := must(BandEdges[T](b, x)), must(BandEdges[T](b, x+1))
 			require(t, near(band.Upper, next.Lower, 64), "joined b=%d x=%d", b, x)
+            require(t, near(sqrt(band.Lower*band.Upper), band.Centre, 64), "geometric mean")
+            require(t, near(must(ExactCentreFrequency[T](b, x+int32(b)))/band.Centre, exp10(T(0.3)), 64), "octave span")
+            double := must(BandEdges[float64](b, x))
+            for _, pair := range [][2]T{{band.Lower, T(double.Lower)}, {band.Centre, T(double.Centre)}, {band.Upper, T(double.Upper)}} {
+                require(t, near(pair[0], pair[1], 64), "precision agreement")
+            }
 			for _, c := range []struct {
 				f    T
 				want int32
 			}{{must(ExactCentreFrequency[T](b, x)), x}, {band.Lower, x}, {next.Lower, x + 1}, {band.Upper, pick(band.Upper >= next.Lower, x+1, x)}} {
 				require(t, must(BandIndex(b, c.f)) == c.want, "membership b=%d x=%d f=%g", b, x, c.f)
-			}
-		}
-	}
-}
-
-func TestBandEdgesGeometricMeanAndOctaveSpan(t *testing.T) {
-	for _, b := range []uint32{1, 3, 6, 12} {
-		for x := int32(-20); x <= 20; x++ {
-			band := must(BandEdges[float64](b, x))
-			mean := math.Sqrt(band.Lower * band.Upper)
-			require(t, math.Abs(band.Centre-mean) <= 1e-14*mean && near(must(ExactCentreFrequency[float64](b, x+intArg(float64(b))))/band.Centre, math.Pow(10, 0.3), 64), "geometry")
-			single := must(BandEdges[float32](b, x))
-			for _, p := range [][2]float64{{float64(single.Lower), band.Lower}, {float64(single.Centre), band.Centre}, {float64(single.Upper), band.Upper}} {
-				require(t, math.Abs(p[0]-p[1]) <= 64*eps[float32]()*p[1], "precision")
 			}
 		}
 	}
