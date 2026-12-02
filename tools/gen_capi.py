@@ -115,7 +115,7 @@ def declarations(source: str, structs: set[str]) -> list[str]:
     details = {}
     for name, precision, tail in tails:
         match = read_form(r"\s*(detail): (.+)\) -> i32 \{", tail, f"export ${name}")
-        details[precision] = match.groups()
+        details[precision] = (match[1], match[2])
     result = []
     for line in map(str.strip, manual.splitlines()):
         if not line.startswith('export!("'):
@@ -125,14 +125,15 @@ def declarations(source: str, structs: set[str]) -> list[str]:
             fail(f"export: unsupported declaration: {line}")
         doc, name, twin, params = match.groups()
         result.append(f"/* {doc} */")
-        for function, precision, scalar in [(name, "f64", "double"), (twin, "f32", "float")]:
+        for function, precision, scalar in ((name, "f64", "double"), (twin, "f32", "float")):
             args = []
             for param in params.split(",") if params else []:
                 arg, kind = read_form(r"(\w+): (\w+)", param, function).groups()
                 if kind not in kinds:
                     fail(f"{function}: unknown parameter kind {kind}")
                 args.append(typed(arg, kinds[kind], scalar, structs))
-            args.append(typed(*details[precision], scalar, structs))
+            arg, rust = details[precision]
+            args.append(typed(arg, rust, scalar, structs))
             result.append(f"int32_t {function}({', '.join(args)});")
     return result + hand_written(source.split("macro_rules! export {", 1)[0] + manual, structs)
 
@@ -165,7 +166,7 @@ def generate(source: str) -> str:
             constants.append(f"#define {match[1]} {match[2].replace('_', '')}")
     structs: set[str] = set()
     lines = structures(source, structs) + declarations(source, structs)
-    names = [re.search(r"(\w+)(?:\(.*\))?;$", line)[1] for line in lines
+    names = [read_form(r".*?\b(\w+)(?:\(.*\))?;", line, line)[1] for line in lines
              if not line.startswith("/*")]
     if len(names) != len(set(names)):
         fail(f"duplicate names: {[n for n in names if names.count(n) > 1]}")
