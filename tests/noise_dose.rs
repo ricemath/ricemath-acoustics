@@ -34,25 +34,14 @@ fn replay<T: Float>(text: &str) {
         let f: Vec<_> = line.split('\t').collect();
         let a: Vec<Vec<T>> = f[2]
             .split(';')
-            .map(|s| {
-                s.split(',')
-                    .filter(|v| *v != "_")
-                    .map(|v| T::from_f64(common::num(v)))
-                    .collect()
-            })
+            .map(|s| common::args(&s.replace(',', ";").replace('_', "-")))
             .collect();
-        let scalar = |i: usize| a[i][0];
+        let n = |i: usize| a[i][0];
         let (which, got) = match f[0] {
-            "daily_exposure_level" => (0, daily_exposure_level(&a[0], &a[1], scalar(2))),
-            "noise_dose" => (
-                1,
-                noise_dose(&a[0], &a[1], scalar(2), scalar(3), scalar(4), scalar(5)),
-            ),
-            "allowed_duration" => (
-                2,
-                allowed_duration(scalar(0), scalar(1), scalar(2), scalar(3)),
-            ),
-            "dose_to_twa" => (3, dose_to_twa(scalar(0), scalar(1), scalar(2))),
+            "daily_exposure_level" => (0, daily_exposure_level(&a[0], &a[1], n(2))),
+            "noise_dose" => (1, noise_dose(&a[0], &a[1], n(2), n(3), n(4), n(5))),
+            "allowed_duration" => (2, allowed_duration(n(0), n(1), n(2), n(3))),
+            "dose_to_twa" => (3, dose_to_twa(n(0), n(1), n(2))),
             other => panic!("unknown function {other}"),
         };
         counts[which].0 += 1;
@@ -67,15 +56,12 @@ fn replay<T: Float>(text: &str) {
             let (o, scale, k) = (common::num(f[4]), common::num(f[5]), common::num(f[6]));
             let bound = k * common::eps::<T>() * scale;
             let y = got.unwrap_or_else(|e| panic!("{line}: {e:?}")).to_f64();
-            assert!(
-                common::within((y - o).abs(), bound),
-                "route O: {line}: got {y:e}"
-            );
+            assert!(common::within((y - o).abs(), bound), "O: {line}: {y}");
             if let Some(x) = common::opt(f[7]) {
                 counts[which].2 += 1;
                 assert!(
                     common::within((y - x).abs(), bound + 1e-6 * scale),
-                    "route X: {line}: got {y:e}"
+                    "X: {line}: {y}"
                 );
             }
         }
