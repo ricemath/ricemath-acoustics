@@ -2,10 +2,6 @@ package acoustics
 
 import "math"
 
-func checkBandFraction(fraction uint32) error {
-	return check(fraction > 0, "fraction", "must be at least 1")
-}
-
 func bandExponent[T Float](fraction uint32, index int32) T {
 	bf, xf := T(fraction), T(index)
 	if fraction%2 == 1 {
@@ -29,7 +25,7 @@ func normalFrequency[T Float](f T) (T, error) {
 // for odd fractions and 3*(2*index+1)/(20*fraction) for even fractions.
 // InvalidInputError rejects zero fraction; NoValueError rejects nonfinite or subnormal results.
 func ExactCentreFrequency[T Float](fraction uint32, index int32) (T, error) {
-	if err := checkBandFraction(fraction); err != nil {
+	if err := check(fraction > 0, "fraction", "must be at least 1"); err != nil {
 		return 0, err
 	}
 	return normalFrequency(1000 * exp10(bandExponent[T](fraction, index)))
@@ -39,7 +35,7 @@ func ExactCentreFrequency[T Float](fraction uint32, index int32) (T, error) {
 // with p as in ExactCentreFrequency and h=3/(20*fraction).
 // InvalidInputError rejects zero fraction; NoValueError rejects nonfinite or subnormal fields.
 func BandEdges[T Float](fraction uint32, index int32) (Band[T], error) {
-	if err := checkBandFraction(fraction); err != nil {
+	if err := check(fraction > 0, "fraction", "must be at least 1"); err != nil {
 		return Band[T]{}, err
 	}
 	p, h := bandExponent[T](fraction, index), T(3)/(20*T(fraction))
@@ -57,7 +53,7 @@ func BandEdges[T Float](fraction uint32, index int32) (Band[T], error) {
 // InvalidInputError checks fraction then positive finite frequency; NoValueError
 // rejects indices outside int32 or edges outside the normal finite range.
 func BandIndex[T Float](fraction uint32, frequency T) (int32, error) {
-	if err := checkBandFraction(fraction); err != nil {
+	if err := check(fraction > 0, "fraction", "must be at least 1"); err != nil {
 		return 0, err
 	}
 	if err := checkPositive("frequency", frequency); err != nil {
@@ -116,13 +112,12 @@ func bandSqrt[T Float](a bandComplex[T]) bandComplex[T] {
 	return bandComplex[T]{a.im / (2 * i), i}
 }
 
-// BandFilter designs order Butterworth band-pass SOS rows [b0,b1,b2,1,a1,a2]
-// using prewarped BandEdges in Hz and a bilinear transform, normalized at the centre.
-// InvalidInputError checks fraction, order (1..4), positive finite sample_rate,
-// Nyquist upper edge, then sos capacity. NoValueError rejects unrepresentable
-// edges or coefficients. Returns order; later output rows remain untouched.
+// BandFilter returns order Butterworth SOS rows [b0,b1,b2,1,a1,a2] via prewarped
+// BandEdges (Hz), bilinear poles and centre normalization; later rows remain untouched.
+// InvalidInputError checks fraction, order (1..4), sample_rate, Nyquist, sos capacity;
+// NoValueError rejects unrepresentable edges or coefficients.
 func BandFilter[T Float](fraction uint32, index int32, order uint32, sampleRate T, sos [][6]T) (int, error) {
-	for _, err := range [...]error{checkBandFraction(fraction), check(order >= 1 && order <= 4, "order", "must be 1 to 4"), checkPositive("sample_rate", sampleRate)} {
+	for _, err := range [...]error{check(fraction > 0, "fraction", "must be at least 1"), check(order >= 1 && order <= 4, "order", "must be 1 to 4"), checkPositive("sample_rate", sampleRate)} {
 		if err != nil {
 			return 0, err
 		}
