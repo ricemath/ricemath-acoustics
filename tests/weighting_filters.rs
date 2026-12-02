@@ -48,15 +48,7 @@ fn replay<T: Float>(text: &str) {
             }
             other => panic!("unknown {other}"),
         };
-        if f[3] != "-" {
-            errors += 1;
-            let valid = if let Some(want) = f[3].strip_prefix("InvalidInput:") {
-                matches!(got, Err(Error::InvalidInput { name, .. }) if name == want)
-            } else {
-                matches!(got, Err(Error::NoValue { .. }))
-            };
-            assert!(valid, "{line}: {got:?}");
-        } else {
+        if f[3] == "-" {
             let y = got.unwrap().to_f64();
             let o = common::num(f[4]);
             let bound = common::num(f[6]) * common::eps::<T>() * common::num(f[5]);
@@ -68,6 +60,14 @@ fn replay<T: Float>(text: &str) {
                 assert!(common::within((o - x).abs(), 1e-6 * common::num(f[5])));
                 assert!(common::within((y - x).abs(), bound + (o - x).abs()));
             }
+        } else {
+            errors += 1;
+            let valid = if let Some(want) = f[3].strip_prefix("InvalidInput:") {
+                matches!(got, Err(Error::InvalidInput { name, .. }) if name == want)
+            } else {
+                matches!(got, Err(Error::NoValue { .. }))
+            };
+            assert!(valid, "{line}: {got:?}");
         }
     }
     assert_eq!(counts, [128, 246, 4]);

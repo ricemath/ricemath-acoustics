@@ -2,7 +2,7 @@
 # python 3.14.4, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1; date 2026-12-01
 # O: mpmath 50 digits; X: scipy.signal.bilinear_zpk and freqz_zpk, normalized at 1000 Hz
 # bound: |y-o| <= k eps scale; scale=max(1,|o|); k=2^j >=4x numpy mirror error in eps scale, >=16
-# args: fs;frequency or section;coefficient;capacity; variant selects weighting or error case
+# args: fs;frequency or section;coefficient;capacity; variant: weighting/error case
 function	variant	args	error	o	scale	k	x
 weighting_filter	A	8000;0;0;3	-	0.619373299245546	1	16	-
 weighting_filter	A	8000;0;1;3	-	-1.238746598491092	1.238746598491092	16	-
