@@ -79,8 +79,8 @@ def main() -> None:
                     "numpy": np.__version__, "scipy": version("scipy"),
                     "acoustics": version("acoustics")}
         lines = ["# gen_room_modes.py 1.0; " + "; ".join(f"{k} {v}" for k, v in versions.items())
-                 + f"; date {args.date}; dps 50", "# bound: |y-o| <= k eps |o|; type-rounded inputs",
-                 "# k: power of two >=16 and >=4 times numpy mirror error/(eps |o|); X: numpy float64",
+                 + f"; date {args.date}; dps 50", "# bound: |y-o| <= k eps |o|; rounded inputs",
+                 "# k: power of two >=16, >=4 times numpy mirror error/(eps |o|); X: numpy float64",
                  "function\tcases: variant|args|error|o|o_dec|scale|k|x (one case per cell)"]
         with mp.workdps(50), np.errstate(all="ignore"):
             for i, name in enumerate(NAMES):
