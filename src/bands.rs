@@ -202,3 +202,115 @@ pub fn band_index<T: Float>(fraction: u32, frequency: T) -> Result<i32, Error> {
         Ok(index)
     }
 }
+
+type Cx<T> = (T, T);
+
+fn cmul<T: Float>(a: Cx<T>, b: Cx<T>) -> Cx<T> {
+    (a.0 * b.0 - a.1 * b.1, a.0 * b.1 + a.1 * b.0)
+}
+
+fn cdiv<T: Float>(a: Cx<T>, b: Cx<T>) -> Cx<T> {
+    let d = b.0 * b.0 + b.1 * b.1;
+    ((a.0 * b.0 + a.1 * b.1) / d, (a.1 * b.0 - a.0 * b.1) / d)
+}
+
+/// One square root of `a`; the other root is its negative.
+fn csqrt<T: Float>(a: Cx<T>) -> Cx<T> {
+    let m = (a.0 * a.0 + a.1 * a.1).sqrt();
+    if m <= T::ZERO {
+        (T::ZERO, T::ZERO)
+    } else if a.0 >= T::ZERO {
+        let r = ((m + a.0) * T::HALF).sqrt();
+        (r, a.1 / (T::TWO * r))
+    } else {
+        let i = ((m - a.0) * T::HALF).sqrt();
+        (a.1 / (T::TWO * i), i)
+    }
+}
+
+/// Designs a Butterworth band-pass filter of a fractional-octave band as second-order sections.
+///
+/// # Usage
+///
+/// Use this to filter a sampled signal in one `1/fraction`-octave band; the band is given
+/// as for [`band_edges`]. The filter is a bilinear transform of a Butterworth low-pass of
+/// `order` (1 to 4) with prewarped band edges, so the response is -10 log10(2) dB at both
+/// edges and 0 dB at the bilinear image of the geometric centre. The result has `order`
+/// sections `[b0, b1, b2, 1, a1, a2]` with `b = g[1, 0, -1]`; `g` is in section 0 only. The
+/// rows go to [`crate::weighting::sos_response_db`] and [`crate::weighting::sos_filter`].
+/// Output slots after the first `order` rows stay as they are.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] in this order: `"fraction"` (zero), `"order"` (not in 1 to 4),
+/// `"sample_rate"` (not finite and positive, or at most twice the upper band edge), `"sos"`
+/// (shorter than `order`). [`Error::NoValue`] if a band edge or a coefficient is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::bands::band_filter;
+/// let mut sos = [[0.0_f64; 6]; 2];
+/// let n = band_filter(3, 0, 2, 48000.0, &mut sos).unwrap();
+/// assert_eq!(n, 2);
+/// assert!(sos[0][5] < 1.0);
+/// ```
+///
+/// # See also
+///
+/// - [`band_edges`]: the edges of the band.
+/// - [`crate::weighting::sos_response_db`]: the magnitude response of the rows.
+pub fn band_filter<T: Float>(
+    fraction: u32,
+    index: i32,
+    order: u32,
+    sample_rate: T,
+    sos: &mut [[T; 6]],
+) -> Result<usize, Error> {
+    check_fraction(fraction)?;
+    if !(1..=4).contains(&order) {
+        return Err(invalid("order", "must be 1 to 4"));
+    }
+    check_positive("sample_rate", sample_rate)?;
+    let band = band_edges::<T>(fraction, index)?;
+    if band.upper >= sample_rate * T::HALF {
+        return Err(invalid("sample_rate", "must exceed twice the upper band edge"));
+    }
+    let n = order as usize;
+    if sos.len() < n {
+        return Err(invalid("sos", "must hold order sections"));
+    }
+    let two_fs = T::TWO * sample_rate;
+    let warp = |f: T| {
+        let x = T::PI * (f / sample_rate);
+        two_fs * x.sin() / x.cos()
+    };
+    let (w1, w2) = (warp(band.lower), warp(band.upper));
+    let w0 = (w1 * w2).sqrt();
+    let half_bw = (w2 - w1) * T::HALF;
+    let nf = T::from_u32(order);
+    // Image of w0 on the unit circle: tan(omega/2) = w0 / (2 fs).
+    let t = w0 / two_fs;
+    let (c, s) = ((T::ONE - t * t) / (T::ONE + t * t), T::TWO * t / (T::ONE + t * t));
+    let mut gain = T::ONE;
+    for (k, row) in (1..=order).zip(sos.iter_mut()) {
+        let angle = T::PI * T::from_u32(2 * k + order - 1) / (T::TWO * nf);
+        let q = (angle.cos() * half_bw, angle.sin() * half_bw);
+        let r = csqrt::<T>({ let d = cmul(q, q); (d.0 - w0 * w0, d.1) });
+        let (s1, s2) = ((q.0 + r.0, q.1 + r.1), (q.0 - r.0, q.1 - r.1));
+        let pole = if s1.1 > s2.1 { s1 } else { s2 };
+        let z = cdiv((two_fs + pole.0, pole.1), (two_fs - pole.0, -pole.1));
+        let (a1, a2) = (-T::TWO * z.0, z.0 * z.0 + z.1 * z.1);
+        let (re, im) = ((T::ONE + a2) * c + a1, (T::ONE - a2) * s);
+        gain = gain * (re * re + im * im).sqrt() / (T::TWO * s);
+        *row = [T::ONE, T::ZERO, -T::ONE, T::ONE, a1, a2];
+    }
+    sos[0][0] = gain;
+    sos[0][2] = -gain;
+    for row in &sos[..n] {
+        for &v in row {
+            value(v)?;
+        }
+    }
+    Ok(n)
+}
