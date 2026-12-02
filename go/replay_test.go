@@ -6,13 +6,11 @@ import (
 	"math"
 	"strconv"
 	"strings"
-	"testing"
 
 	"github.com/ricemath/ricemath-acoustics-rust/go/internal/fixture"
 )
 
-func readTable[T Float](t *testing.T, name string) *fixture.Table {
-	t.Helper()
+func readTable[T Float](name string) *fixture.Table {
 	suffix := pick(is32[T](), "_f32", "")
 	dir := pick(name == "humid_air", "data", "fixtures")
 	return must(fixture.Read("../tests/" + dir + "/" + name + suffix + ".tsv"))
@@ -44,19 +42,11 @@ func eps[T Float]() float64          { return float64(epsilon[T]()) }
 
 // Integer fixture arguments must be integral and in the destination range.
 func uintArg[T Float](v T) uint32 {
-	n, err := strconv.ParseUint(fmt.Sprint(float64(v)), 10, 32)
-	if err != nil {
-		panic(err)
-	}
-	return uint32(n)
+	return uint32(must(strconv.ParseUint(fmt.Sprint(float64(v)), 10, 32)))
 }
 
 func intArg[T Float](v T) int32 {
-	n, err := strconv.ParseInt(fmt.Sprint(float64(v)), 10, 32)
-	if err != nil {
-		panic(err)
-	}
-	return int32(n)
+	return int32(must(strconv.ParseInt(fmt.Sprint(float64(v)), 10, 32)))
 }
 
 func signal[T Float](p []T) []T {
@@ -110,12 +100,6 @@ type reporter interface {
 	Logf(string, ...any)
 }
 
-func finish(t reporter, failures []string) {
-	if len(failures) > 0 {
-		t.Errorf("failed rows: %s", strings.Join(failures, "\n"))
-	}
-}
-
 // replay checks O: |y-o| <= k eps scale and X: |y-x| <= k eps scale + |x-o|.
 // Zero scale requires exact equality. Error rows match the kind and input name.
 // All failures are collected. A missing function is a failure, never a vacuous pass.
@@ -152,7 +136,9 @@ func replay[T Float](t reporter, table *fixture.Table, name string, f func(strin
 		}
 	}
 	require(failures, r.Rows > 0, "no rows of %s", name)
-	finish(t, failures.messages)
+	if len(failures.messages) > 0 {
+		t.Errorf("failed rows: %s", strings.Join(failures.messages, "\n"))
+	}
 	t.Logf("%s: %+v", name, r)
 	return r
 }

@@ -12,7 +12,7 @@ import (
 func TestReplayAirF64(t *testing.T) { replayAir[float64](t) }
 func TestReplayAirF32(t *testing.T) { replayAir[float32](t) }
 func replayAir[T Float](t *testing.T) {
-	dry, humid := readTable[T](t, "values"), readTable[T](t, "humid_air")
+	dry, humid := readTable[T]("values"), readTable[T]("humid_air")
 	check := func(table *fixture.Table, name string, f func(string, []T) (T, error), rows, errors int) {
 		r := replay(t, table, name, f)
 		require(t, r.Rows == rows && r.ErrorRows == errors && r.XRows == rows-errors, "%s: %+v", name, r)
@@ -53,7 +53,7 @@ func (c *captureReplay) Errorf(f string, a ...any) {
 }
 func (*captureReplay) Logf(string, ...any) {}
 func TestReplayRejectsWrongResults(t *testing.T) {
-	table := readTable[float64](t, "values")
+	table := readTable[float64]("values")
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := &captureReplay{}
 		replay(c, table, "speed_of_sound_air", unary(func(x float64) (float64, error) { y, e := SpeedOfSoundAir(x); return y * factor, e }))
