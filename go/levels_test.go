@@ -20,10 +20,7 @@ func levelsReplay[T Float](t *testing.T) {
 		file string
 		rows int
 	}{{"values", 223}, {"noise_dose", 241}, {"time_weighting", 197}} {
-		table := readTable[T]("values")
-		if set.file != "values" {
-			table = must(fixture.Read("../tests/data/" + set.file + pick(is32[T](), "_f32", "") + ".tsv"))
-		}
+		table := must(fixture.Read("../tests/" + pick(set.file == "values", "fixtures", "data") + "/" + set.file + pick(is32[T](), "_f32", "") + ".tsv"))
 		counts := map[string]report{}
 		for _, row := range table.Rows {
 			name, variant, list := row[0], row[1], row[2]
@@ -65,11 +62,7 @@ func levelsReplay[T Float](t *testing.T) {
 			copyRow[1], copyRow[2] = variant, list
 			r := replay(t, &fixture.Table{Columns: table.Columns, Rows: [][]string{copyRow}}, name, call)
 			c := counts[name]
-			c.Rows += r.Rows
-			c.ErrorRows += r.ErrorRows
-			c.XRows += r.XRows
-			c.Worst = math.Max(c.Worst, r.Worst)
-			counts[name] = c
+			counts[name] = report{c.Rows + r.Rows, c.ErrorRows + r.ErrorRows, c.XRows + r.XRows, math.Max(c.Worst, r.Worst)}
 		}
 		total := 0
 		for name, r := range counts {
