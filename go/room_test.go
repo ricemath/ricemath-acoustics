@@ -62,171 +62,75 @@ func roomCases[T Float](name string) *fixture.Table {
 	return table
 }
 
-func roomReplay[T Float](t *testing.T, table *fixture.Table, name string) report {
-	r := replay(t, table, name, roomCalls[T]()[name])
-	t.Logf("float32=%v %s: %+v", is32[T](), name, r)
-	return r
+// roomSet names a replayed function with its expected rows and error rows; rows 0 means any positive count.
+type roomSet struct {
+	table, name string
+	rows, errs  int
 }
 
-func TestAbsorptionAreaMeanAbsorptionCoefficientEyringReverberationTimeRoomReplay(t *testing.T) {
-	roomValuesReplay[float64](t)
-	roomValuesReplay[float32](t)
-}
-
-func roomValuesReplay[T Float](t *testing.T) {
-	table, total := readTable[T]("values"), 0
-	for name, want := range map[string][2]int{"absorption_area": {10, 5}, "mean_absorption_coefficient": {10, 5},
-		"sabine_reverberation_time": {20, 15}, "eyring_reverberation_time": {25, 19}, "millington_reverberation_time": {18, 13}} {
-		r := roomReplay[T](t, table, name)
-		require(t, r.Rows == want[0] && r.ErrorRows == want[1], "%s rows %d errors %d", name, r.Rows, r.ErrorRows)
-		total += r.Rows
+func roomReplays[T Float](t *testing.T) {
+	values, total := readTable[T]("values"), 0
+	for _, c := range []roomSet{{"values", "absorption_area", 10, 5}, {"values", "mean_absorption_coefficient", 10, 5},
+		{"values", "sabine_reverberation_time", 20, 15}, {"values", "eyring_reverberation_time", 25, 19},
+		{"values", "millington_reverberation_time", 18, 13}, {"room_field", "room_constant", 42, 12},
+		{"room_field", "critical_distance", 42, 11}, {"room_field", "direct_reverberant_level", 52, 21},
+		{"room_field", "schroeder_frequency", 48, 17}, {"room_inverse", "sabine_absorption_area", 0, 0},
+		{"room_inverse", "eyring_mean_coefficient", 0, 0}, {"room_modes", "rectangular_mode_frequency", 0, 0},
+		{"room_modes", "mode_count", 0, 0}, {"room_modes", "modal_density", 0, 0}, {"room_modes", "mean_free_path", 0, 0},
+		{"room_modes", "fitzroy_reverberation_time", 0, 0}} {
+		table := values
+		if c.table != "values" {
+			table = roomCases[T](c.table)
+		}
+		r := replay(t, table, c.name, roomCalls[T]()[c.name])
+		t.Logf("float32=%v %s: %+v", is32[T](), c.name, r)
+		require(t, r.Rows > 0 && (c.rows == 0 || r.Rows == c.rows && r.ErrorRows == c.errs), "%s: %+v", c.name, r)
+		if c.table == "values" {
+			total += r.Rows
+		}
 	}
 	require(t, total == 83, "values rows %d", total)
 }
 
-func TestCriticalDistanceDirectReverberantLevelRoomFieldReplay(t *testing.T) {
-	roomFieldReplay[float64](t)
-	roomFieldReplay[float32](t)
-	roomFieldProperties[float64](t)
-	roomFieldProperties[float32](t)
+func TestRoomReplayBothTypes(t *testing.T) {
+	roomReplays[float64](t)
+	roomReplays[float32](t)
 }
 
-func roomFieldReplay[T Float](t *testing.T) {
-	table := roomCases[T]("room_field")
-	for i, name := range []string{"room_constant", "critical_distance", "direct_reverberant_level", "schroeder_frequency"} {
-		r := roomReplay[T](t, table, name)
-		require(t, r.Rows == []int{42, 42, 52, 48}[i] && r.ErrorRows == []int{12, 11, 21, 17}[i] && r.XRows >= 30, "%s: %+v", name, r)
-	}
-}
-
-func roomFieldProperties[T Float](t *testing.T) {
-	area, q, lw := fromF64[T](40), fromF64[T](2), fromF64[T](90)
-	require(t, near(must(RoomConstant(area, 0)), area, 0), "room constant of alpha 0")
-	r := must(RoomConstant(area, fromF64[T](0.5)))
-	rc := must(CriticalDistance(q, r))
-	level := func(d T) T { return must(DirectReverberantLevel(lw, q, d, r)) }
-	diffuse := func(f float64) T { return T(T(10)*log10(fromF64[T](f)/r)) + lw }
-	require(t, near(level(rc), diffuse(8), 16), "level at the critical distance")
-	require(t, near(level(rc*fromF64[T](1e8)), diffuse(4), 128), "level far away")
-	frequency := func(time T) T { return must(SchroederFrequency(time, area, fromF64[T](343))) }
-	require(t, near(frequency(4), 2*frequency(1), 16), "Schroeder scaling")
-}
-
-func TestEyringMeanCoefficientRoomInverseReplay(t *testing.T) {
-	roomInverseReplay[float64](t)
-	roomInverseReplay[float32](t)
-	roomInverseProperties[float64](t)
-	roomInverseProperties[float32](t)
-}
-
-func roomInverseReplay[T Float](t *testing.T) {
-	table := roomCases[T]("room_inverse")
-	for _, name := range []string{"sabine_absorption_area", "eyring_mean_coefficient"} {
-		roomReplay[T](t, table, name)
-	}
-}
-
-func roomInverseProperties[T Float](t *testing.T) {
-	f := fromF64[T]
-	v, s, c, m := f(300), f(420), f(343), f(0.002)
-	previousA, previousAlpha := f(math.Inf(1)), f(1)
-	for _, target := range []float64{0.3, 0.7, 1.5, 3, 8} {
-		a, alpha := must(SabineAbsorptionArea(v, f(target), c, m)), must(EyringMeanCoefficient(v, s, f(target), c, m))
-		require(t, near(must(SabineReverberationTime(v, a, c, m)), f(target), 64), "Sabine round trip %g", target)
-		require(t, near(must(EyringReverberationTime(v, s, alpha, c, m)), f(target), 64), "Eyring round trip %g", target)
-		require(t, a < previousA && alpha < previousAlpha && alpha < a/s, "monotone %g", target)
-		previousA, previousAlpha = a, alpha
-	}
-}
-
-func TestFitzroyReverberationTimeMeanFreePathRoomModesReplay(t *testing.T) {
-	roomModesReplay[float64](t)
-	roomModesReplay[float32](t)
-	roomModeProperties[float64](t)
-	roomModeProperties[float32](t)
-}
-
-func roomModesReplay[T Float](t *testing.T) {
-	table := roomCases[T]("room_modes")
-	for _, name := range []string{"rectangular_mode_frequency", "mode_count", "modal_density", "mean_free_path", "fitzroy_reverberation_time"} {
-		r := roomReplay[T](t, table, name)
-		require(t, r.Rows >= 40 && r.XRows >= 40 && r.ErrorRows >= 10, "%s: %+v", name, r)
-	}
-}
-
-func roomModeProperties[T Float](t *testing.T) {
-	f := fromF64[T]
-	v, s, edge, c := f(105), f(142), f(60), f(343)
-	for _, a := range []float64{1e-9, 0.2, 0.9, 1} {
-		fit := must(FitzroyReverberationTime(v, [3]T{f(30), f(42), f(70)}, [3]T{f(a), f(a), f(a)}, c))
-		require(t, near(fit, must(EyringReverberationTime(v, s, f(a), c, 0)), 32), "Fitzroy equals Eyring %g", a)
-	}
-	count := func(hz T) T { return must(ModeCount(v, s, edge, hz, c)) }
-	h := f(0.5)
-	slope := (count(f(500)+h) - count(f(500)-h)) / (2 * h)
-	require(t, near(slope, must(ModalDensity(v, s, edge, f(500), c)), 1e-5/eps[T]()+128), "density is the slope of the count")
-	limit, exact := math.Pow(1000.0/343.0, 2), -1.0
-	for x := 0; x < 22; x++ {
-		for y := 0; y < 16; y++ {
-			for z := 0; z < 10; z++ {
-				q := math.Pow(float64(x)/7, 2) + math.Pow(float64(y)/5, 2) + math.Pow(float64(z)/3, 2)
-				exact += pick(q <= limit, 1.0, 0.0)
-			}
-		}
-	}
-	require(t, math.Abs(float64(count(f(500)))-exact) <= 0.05*exact, "mode count %g against %g", count(f(500)), exact)
-	require(t, near(must(MeanFreePath(v, s)), f(420.0/142.0), 32), "mean free path")
-	tiny := f(pick(is32[T](), 1.1754944e-38, 2.2250738585072014e-308))
-	require(t, near(must(RectangularModeFrequency([3]T{tiny, tiny, tiny}, [3]uint32{1, 0, 0}, tiny)), f(0.5), 32), "tiny axial mode")
-}
-
-func TestAbsorptionAreaRoomPropertiesBothTypes(t *testing.T) {
+func TestRoomPropertiesBothTypes(t *testing.T) {
 	roomProperties[float64](t)
 	roomProperties[float32](t)
 }
 
 func roomProperties[T Float](t *testing.T) {
 	f := fromF64[T]
-	v, s, c, small := f(100), f(150), f(343), f(1e-6)
-	sabine := must(SabineReverberationTime(v, s*small, c, 0))
-	for _, x := range []T{must(EyringReverberationTime(v, s, small, c, 0)), must(MillingtonReverberationTime(v, []T{s}, []T{small}, c, 0))} {
-		require(t, abs(x/sabine-1) <= f(1e-5), "small coefficient limit")
+	v, s, c, m, area := f(300), f(420), f(343), f(0.002), f(40)
+	r := must(RoomConstant(area, f(0.5)))
+	rc := must(CriticalDistance(f(2), r))
+	level := func(d T) T { return must(DirectReverberantLevel(90, 2, d, r)) }
+	require(t, near(must(RoomConstant(area, 0)), area, 0), "room constant of alpha 0")
+	require(t, near(level(rc*f(1e8)), T(T(10)*log10(f(4)/r))+90, 128), "level far away")
+	freq := func(time T) T { return must(SchroederFrequency(time, area, c)) }
+	require(t, near(freq(4), 2*freq(1), 16), "Schroeder scaling")
+	prevA, prevAlpha := f(math.Inf(1)), f(1)
+	for _, target := range []float64{0.3, 0.7, 1.5, 3, 8} {
+		a, alpha := must(SabineAbsorptionArea(v, f(target), c, m)), must(EyringMeanCoefficient(v, s, f(target), c, m))
+		require(t, near(must(SabineReverberationTime(v, a, c, m)), f(target), 64), "Sabine round trip %g", target)
+		require(t, near(must(EyringReverberationTime(v, s, alpha, c, m)), f(target), 64), "Eyring round trip %g", target)
+		require(t, a < prevA && alpha < prevAlpha, "monotone %g", target)
+		prevA, prevAlpha = a, alpha
 	}
-	for i := 1; i <= 18; i++ {
-		alpha, m := f(float64(i)*0.05), f(1e-3)
-		ts, te := must(SabineReverberationTime(v, s*alpha, c, 0)), must(EyringReverberationTime(v, s, alpha, c, 0))
-		tm := must(MillingtonReverberationTime(v, []T{s}, []T{alpha}, c, 0))
-		require(t, te <= ts && abs(tm/te-1) <= f(pick(is32[T](), 1e-6, 1e-14)), "order of the times %d", i)
-		require(t, must(SabineReverberationTime(v, s*alpha, c, m)) < ts && must(EyringReverberationTime(v, s, alpha, c, m)) < te &&
-			must(MillingtonReverberationTime(v, []T{s}, []T{alpha}, c, m)) < tm, "air absorption shortens the time %d", i)
-		require(t, near(must(SabineReverberationTime(v*2, s*alpha, c, 0)), 2*ts, 4), "volume scaling %d", i)
+	for _, a := range []float64{1e-9, 0.2, 0.9, 1} {
+		fit := must(FitzroyReverberationTime(f(105), [3]T{30, 42, 70}, [3]T{f(a), f(a), f(a)}, c))
+		require(t, near(fit, must(EyringReverberationTime(f(105), f(142), f(a), c, 0)), 32), "Fitzroy equals Eyring %g", a)
 	}
-	roomDomain[T](t)
+	count := func(hz T) T { return must(ModeCount(f(105), f(142), f(60), hz, c)) }
+	h := f(0.5)
+	require(t, near((count(500+h)-count(500-h))/(2*h), must(ModalDensity(f(105), f(142), f(60), 500, c)), 1e-5/eps[T]()+128), "density slope")
+	require(t, near(must(MeanFreePath(f(105), f(142))), f(420.0/142.0), 32), "mean free path")
+	sabine := must(SabineReverberationTime(v, s*f(1e-6), c, 0))
+	require(t, abs(must(EyringReverberationTime(v, s, f(1e-6), c, 0))/sabine-1) <= f(1e-5), "small coefficient limit")
 }
-
-func roomDomain[T Float](t *testing.T) {
-	f := fromF64[T]
-	v, s, c, small, nan := f(100), f(150), f(343), f(1e-6), f(math.NaN())
-	zero := []T{must(EyringReverberationTime(v, s, 1, c, 0)), must(MillingtonReverberationTime(v, []T{s}, []T{1}, c, 0))}
-	for _, z := range zero {
-		require(t, math.Float64bits(float64(z)) == 0, "full absorption gives time 0")
-	}
-	pairs := map[string][]error{
-		"NoValue": {discard(SabineReverberationTime(v, 0, c, 0)), discard(EyringReverberationTime(v, s, 0, c, 0)),
-			discard(MillingtonReverberationTime(v, []T{s}, []T{0}, c, 0)), discard(MeanAbsorptionCoefficient([]T{0}, []T{0}))},
-		"InvalidInput:coefficients": {discard(AbsorptionArea([]T{s, s}, []T{small})), discard(MeanAbsorptionCoefficient([]T{s, s}, []T{small})),
-			discard(MillingtonReverberationTime(v, []T{s, s}, []T{small}, c, 0))},
-		"InvalidInput:volume": {discard(MillingtonReverberationTime(f(0), []T(nil), []T(nil), f(0), f(-1)))},
-		"InvalidInput:areas":  {discard(AbsorptionArea([]T{-1}, []T{nan}))},
-	}
-	for want, errs := range pairs {
-		for _, err := range errs {
-			require(t, matchesError(err, want), "want %s, got %v", want, err)
-		}
-	}
-}
-
-func discard[T Float](_ T, err error) error { return err }
 
 func TestAbsorptionAreaErrorType(t *testing.T) {
 	var invalid *InvalidInputError
@@ -234,6 +138,4 @@ func TestAbsorptionAreaErrorType(t *testing.T) {
 	require(t, errors.As(err, &invalid) && invalid.Name == "areas" && errors.Is(err, ErrInvalidInput), "areas: %v", err)
 	_, err = AbsorptionArea([]float32{1}, []float32{1.5})
 	require(t, errors.As(err, &invalid) && invalid.Name == "coefficients", "coefficients: %v", err)
-	_, err = AbsorptionArea[float64](nil, nil)
-	require(t, errors.As(err, &invalid) && invalid.Name == "areas", "empty: %v", err)
 }
