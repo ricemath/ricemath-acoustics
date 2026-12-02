@@ -465,26 +465,47 @@ pub fn schroeder_frequency<T: Float>(
 /// ```
 /// # See also
 /// [`mode_count`] estimates the cumulative number of modes.
-pub fn rectangular_mode_frequency<T: Float>(lengths: [T; 3], orders: [u32; 3], speed: T) -> Result<T, Error> {
-    for length in lengths { check_positive("lengths", length)?; }
+pub fn rectangular_mode_frequency<T: Float>(
+    lengths: [T; 3],
+    orders: [u32; 3],
+    speed: T,
+) -> Result<T, Error> {
+    for length in lengths {
+        check_positive("lengths", length)?;
+    }
     check_positive("speed", speed)?;
-    if orders == [0; 3] { return Err(Error::NoValue { reason: "the zero order is not a mode" }); }
+    if orders == [0; 3] {
+        return Err(Error::NoValue {
+            reason: "the zero order is not a mode",
+        });
+    }
     let mut components = [T::ZERO; 3];
     for ((component, length), order) in components.iter_mut().zip(lengths).zip(orders) {
         if order > 0 {
             *component = (speed / length) * (T::from_u32(order) * T::HALF);
             if !component.is_finite() || *component <= T::ZERO {
-                *component = (speed.ln() - length.ln() + T::from_u32(order).ln() - T::TWO.ln()).exp();
+                *component =
+                    (speed.ln() - length.ln() + T::from_u32(order).ln() - T::TWO.ln()).exp();
             }
         }
     }
     let scale = components.iter().fold(T::ZERO, |a, &b| a.max(b));
-    if scale <= T::ZERO { return Ok(T::ZERO); }
-    let sum = components.iter().fold(T::ZERO, |a, &b| a + (b / scale) * (b / scale));
+    if scale <= T::ZERO {
+        return Ok(T::ZERO);
+    }
+    let sum = components
+        .iter()
+        .fold(T::ZERO, |a, &b| a + (b / scale) * (b / scale));
     value(scale * sum.sqrt())
 }
 
-fn check_modal<T: Float>(volume: T, area: T, edge_length: T, frequency: T, speed: T) -> Result<(), Error> {
+fn check_modal<T: Float>(
+    volume: T,
+    area: T,
+    edge_length: T,
+    frequency: T,
+    speed: T,
+) -> Result<(), Error> {
     check_positive("volume", volume)?;
     check_positive("area", area)?;
     check_positive("edge_length", edge_length)?;
@@ -506,10 +527,19 @@ fn check_modal<T: Float>(volume: T, area: T, edge_length: T, frequency: T, speed
 /// ```
 /// # See also
 /// [`modal_density`] is its frequency derivative.
-pub fn mode_count<T: Float>(volume: T, area: T, edge_length: T, frequency: T, speed: T) -> Result<T, Error> {
+pub fn mode_count<T: Float>(
+    volume: T,
+    area: T,
+    edge_length: T,
+    frequency: T,
+    speed: T,
+) -> Result<T, Error> {
     check_modal(volume, area, edge_length, frequency, speed)?;
     let q = frequency / speed;
-    value(q * ((T::from_f64(4.0 / 3.0) * T::PI * volume * q + T::PI * area / T::from_f64(4.0)) * q + edge_length / T::from_f64(8.0)))
+    value(
+        q * ((T::from_f64(4.0 / 3.0) * T::PI * volume * q + T::PI * area / T::from_f64(4.0)) * q
+            + edge_length / T::from_f64(8.0)),
+    )
 }
 
 /// Weyl modal density `4 pi V f²/c³ + pi S f/(2c²) + L/(8c)`.
@@ -525,10 +555,20 @@ pub fn mode_count<T: Float>(volume: T, area: T, edge_length: T, frequency: T, sp
 /// ```
 /// # See also
 /// [`mode_count`] integrates this density.
-pub fn modal_density<T: Float>(volume: T, area: T, edge_length: T, frequency: T, speed: T) -> Result<T, Error> {
+pub fn modal_density<T: Float>(
+    volume: T,
+    area: T,
+    edge_length: T,
+    frequency: T,
+    speed: T,
+) -> Result<T, Error> {
     check_modal(volume, area, edge_length, frequency, speed)?;
     let q = frequency / speed;
-    value(((T::from_f64(4.0) * T::PI * volume * q + T::PI * area * T::HALF) * q + edge_length / T::from_f64(8.0)) / speed)
+    value(
+        ((T::from_f64(4.0) * T::PI * volume * q + T::PI * area * T::HALF) * q
+            + edge_length / T::from_f64(8.0))
+            / speed,
+    )
 }
 
 /// Mean free path `4 V/S` between wall reflections.
@@ -564,17 +604,31 @@ pub fn mean_free_path<T: Float>(volume: T, area: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`eyring_reverberation_time`] agrees when all coefficients are equal.
-pub fn fitzroy_reverberation_time<T: Float>(volume: T, areas: [T; 3], coefficients: [T; 3], speed: T) -> Result<T, Error> {
+pub fn fitzroy_reverberation_time<T: Float>(
+    volume: T,
+    areas: [T; 3],
+    coefficients: [T; 3],
+    speed: T,
+) -> Result<T, Error> {
     check_positive("volume", volume)?;
-    for area in areas { check_positive("areas", area)?; }
+    for area in areas {
+        check_positive("areas", area)?;
+    }
     for coefficient in coefficients {
         check_coefficient("coefficients", coefficient)?;
         check_positive("coefficients", coefficient)?;
     }
     check_positive("speed", speed)?;
     let total = value(areas.iter().fold(T::ZERO, |a, &b| a + b))?;
-    let sum = areas.iter().zip(coefficients).fold(T::ZERO, |sum, (&area, alpha)| {
-        if alpha >= T::ONE { sum } else { sum + (area / total) / -(-alpha).ln_1p() }
-    });
+    let sum = areas
+        .iter()
+        .zip(coefficients)
+        .fold(T::ZERO, |sum, (&area, alpha)| {
+            if alpha >= T::ONE {
+                sum
+            } else {
+                sum + (area / total) / -(-alpha).ln_1p()
+            }
+        });
     value((T::from_f64(24.0) * T::LN_10 / speed) * (volume / total) * sum)
 }
