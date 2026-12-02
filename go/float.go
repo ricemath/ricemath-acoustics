@@ -1,0 +1,65 @@
+package acoustics
+
+import "math"
+
+// Abs/floor are exact and sqrt correctly rounded for both types, agreeing with Rust libm.
+// Other transcendentals use Go algorithms in float64, then round to T within fixture tolerances.
+func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
+
+func pick[T any](ok bool, yes, no T) T {
+	if ok {
+		return yes
+	}
+	return no
+}
+func epsilon[T Float]() T          { return pick(is32[T](), T(0x1p-23), T(0x1p-52)) }
+func fromF64[T Float](v float64) T { return T(v) }
+func fromI32[T Float](v int32) T   { return T(v) }
+func fromU32[T Float](v uint32) T  { return T(v) }
+func toF64[T Float](v T) float64   { return float64(v) }
+func abs[T Float](x T) T           { return T(math.Abs(float64(x))) }
+func floor[T Float](x T) T         { return T(math.Floor(float64(x))) }
+func sqrt[T Float](x T) T          { return T(math.Sqrt(float64(x))) }
+func exp[T Float](x T) T           { return T(math.Exp(float64(x))) }
+func expM1[T Float](x T) T         { return T(math.Expm1(float64(x))) }
+func ln[T Float](x T) T            { return T(math.Log(float64(x))) }
+func ln1p[T Float](x T) T          { return T(math.Log1p(float64(x))) }
+func log10[T Float](x T) T         { return T(math.Log10(float64(x))) }
+func exp10[T Float](x T) T         { return T(math.Pow(10, float64(x))) }
+func powf[T Float](x, y T) T       { return T(math.Pow(float64(x), float64(y))) }
+func sin[T Float](x T) T           { return T(math.Sin(float64(x))) }
+func cos[T Float](x T) T           { return T(math.Cos(float64(x))) }
+func isNaN[T Float](x T) bool      { return math.IsNaN(float64(x)) }
+func isFinite[T Float](x T) bool   { return !isNaN(x) && !math.IsInf(float64(x), 0) }
+func fmin[T Float](x, y T) T       { return pick(x < y, x, y) }
+func fmax[T Float](x, y T) T       { return pick(x > y, x, y) }
+func floorToI32[T Float](x T) (int32, bool) {
+	v := math.Floor(float64(x))
+	ok := v >= -0x1p31 && v < 0x1p31
+	return pick(ok, int32(v), 0), ok
+}
+
+func check(ok bool, name, reason string) error {
+	if !ok {
+		return &InvalidInputError{Name: name, Reason: reason}
+	}
+	return nil
+}
+
+func checkFinite[T Float](name string, v T) error { return check(isFinite(v), name, "must be finite") }
+
+func checkNonNegative[T Float](name string, v T) error {
+	return check(isFinite(v) && v >= 0, name, "must be finite and at least 0")
+}
+
+func checkPositive[T Float](name string, v T) error {
+	return check(isFinite(v) && v > 0, name, "must be finite and greater than 0")
+}
+
+func checkSlice[T Float](name string, values []T) error {
+	ok, reason := len(values) > 0, pick(len(values) > 0, "each value must be finite", "must not be empty")
+	for _, v := range values {
+		ok = ok && isFinite(v)
+	}
+	return check(ok, name, reason)
+}
