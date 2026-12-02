@@ -13,28 +13,18 @@ import (
 
 func readTable[T Float](t *testing.T, name string) *fixture.Table {
 	t.Helper()
-	suffix := ""
-	if is32[T]() {
-		suffix = "_f32"
-	}
-	dir := "fixtures"
-	if name == "humid_air" {
-		dir = "data"
-	}
-	table, err := fixture.Read("../tests/" + dir + "/" + name + suffix + ".tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
-	return table
+	suffix := map[bool]string{true: "_f32"}[is32[T]()]
+	dir := map[bool]string{true: "data", false: "fixtures"}[name == "humid_air"]
+	return must(fixture.Read("../tests/" + dir + "/" + name + suffix + ".tsv"))
 }
 
-func num(s string) float64 {
-	v, err := strconv.ParseFloat(s, 64)
+func must[V any](v V, err error) V {
 	if err != nil {
 		panic(err)
 	}
 	return v
 }
+func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
 
 func opt(s string) (float64, bool) {
 	if s == "-" {
@@ -56,21 +46,13 @@ func args[T Float](s string) []T {
 }
 func within(err, bound float64) bool { return err <= bound }
 func eps[T Float]() float64          { return float64(epsilon[T]()) }
+
+// Integer fixture arguments must be integral and in the destination range.
 func uintArg[T Float](v T) uint32 {
-	n, err := strconv.ParseUint(strconv.FormatFloat(float64(v), 'f', -1, 64), 10, 32)
-	if err != nil {
-		panic(err)
-	}
-	return uint32(n)
+	return uint32(must(strconv.ParseUint(fmt.Sprint(float64(v)), 10, 32)))
 }
 
-func intArg[T Float](v T) int32 {
-	n, err := strconv.ParseInt(strconv.FormatFloat(float64(v), 'f', -1, 64), 10, 32)
-	if err != nil {
-		panic(err)
-	}
-	return int32(n)
-}
+func intArg[T Float](v T) int32 { return int32(must(strconv.ParseInt(fmt.Sprint(float64(v)), 10, 32))) }
 
 func signal[T Float](p []T) []T {
 	out := make([]T, uintArg(p[3]))
@@ -95,7 +77,7 @@ func variantIndex(v string, names ...string) int {
 func bandField[T Float](v string, b Band[T]) T {
 	return [...]T{b.Lower, b.Centre, b.Upper}[variantIndex(v, "lower", "centre", "upper")]
 }
-func weighting(v string) Weighting { return Weighting(variantIndex(v, "A", "C", "Z")) }
+func weighting(v string) Weighting   { return Weighting(variantIndex(v, "A", "C", "Z")) }
 func decayRange(v string) DecayRange { return DecayRange(variantIndex(v, "EarlyDecay", "T20", "T30")) }
 
 func near[T Float](a, b T, k float64) bool {
