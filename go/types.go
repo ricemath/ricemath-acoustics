@@ -1,6 +1,6 @@
 package acoustics
 
-import "strconv"
+import "fmt"
 
 // Band holds lower, centre, and upper frequencies in Hz; it performs no validation.
 type (
@@ -19,12 +19,7 @@ const (
 )
 
 // String returns A, C, or Z, or the numeric value for an unknown weighting.
-func (w Weighting) String() string {
-	if w >= WeightingA && w <= WeightingZ {
-		return []string{"A", "C", "Z"}[w]
-	}
-	return "Weighting(" + strconv.Itoa(int(w)) + ")"
-}
+func (w Weighting) String() string { return enumName(int(w), "Weighting", "A", "C", "Z") }
 
 // DecayRange selects the fit bounds in dB; declaration cannot fail.
 type DecayRange int
@@ -39,18 +34,14 @@ const (
 )
 
 // String returns the range name, or its numeric value for an unknown range.
-func (d DecayRange) String() string {
-	if d >= DecayRangeEarlyDecay && d <= DecayRangeT30 {
-		return []string{"EarlyDecay", "T20", "T30"}[d]
-	}
-	return "DecayRange(" + strconv.Itoa(int(d)) + ")"
+func (d DecayRange) String() string { return enumName(int(d), "DecayRange", "EarlyDecay", "T20", "T30") }
+func enumName(v int, kind string, names ...string) string {
+ if v >= 0 && v < len(names) { return names[v] }
+ return fmt.Sprintf("%s(%d)", kind, v)
 }
 
 // LevelsDB returns (start, end) in dB. An unknown range panics.
 func (d DecayRange) LevelsDB() (float64, float64) {
-	if d < DecayRangeEarlyDecay || d > DecayRangeT30 {
-		panic("invalid decay range")
-	}
 	bounds := [...][2]float64{{0, -10}, {-5, -25}, {-5, -35}}[d]
 	return bounds[0], bounds[1]
 }
