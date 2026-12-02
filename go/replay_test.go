@@ -81,44 +81,21 @@ func signal[T Float](p []T) []T {
 	return out
 }
 func halves[T Float](a []T) ([]T, []T) { return a[:len(a)/2], a[len(a)/2:] }
+
+// variantIndex rejects unknown fixture variants rather than silently using zero.
+func variantIndex(v string, names ...string) int {
+	for i, name := range names {
+		if v == name {
+			return i
+		}
+	}
+	panic("unknown variant: " + v)
+}
 func bandField[T Float](v string, b Band[T]) T {
-	switch v {
-	case "lower":
-		return b.Lower
-	case "centre":
-		return b.Centre
-	case "upper":
-		return b.Upper
-	default:
-		panic("not a band field: " + v)
-	}
+	return [...]T{b.Lower, b.Centre, b.Upper}[variantIndex(v, "lower", "centre", "upper")]
 }
-
-func weighting(v string) Weighting {
-	switch v {
-	case "A":
-		return WeightingA
-	case "C":
-		return WeightingC
-	case "Z":
-		return WeightingZ
-	default:
-		panic("not a weighting: " + v)
-	}
-}
-
-func decayRange(v string) DecayRange {
-	switch v {
-	case "EarlyDecay":
-		return DecayRangeEarlyDecay
-	case "T20":
-		return DecayRangeT20
-	case "T30":
-		return DecayRangeT30
-	default:
-		panic("not a decay range: " + v)
-	}
-}
+func weighting(v string) Weighting   { return Weighting(variantIndex(v, "A", "C", "Z")) }
+func decayRange(v string) DecayRange { return DecayRange(variantIndex(v, "EarlyDecay", "T20", "T30")) }
 
 func near[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))

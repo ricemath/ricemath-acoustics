@@ -33,9 +33,7 @@ func replayAir[T Float](t *testing.T) {
 		if tc.name == "wavelength" && is32[T]() {
 			tc.errors++
 		}
-		if r.Rows != tc.rows || r.ErrorRows != tc.errors || r.XRows != tc.rows-tc.errors {
-			t.Errorf("%s: %+v", tc.name, r)
-		}
+		require(t, !(r.Rows != tc.rows || r.ErrorRows != tc.errors || r.XRows != tc.rows-tc.errors), "%s: %+v", tc.name, r)
 	}
 }
 
@@ -46,16 +44,12 @@ func TestAirDensityIdealGasScaling(t *testing.T) {
 	r2, _ := AirDensity(300.0, 2e5)
 	c, _ := SpeedOfSoundAir(293.15)
 	w, _ := Wavelength(c, c/4)
-	if !near(c4, 2*c1, 4) || !near(r2/r1, 2.0, 4) || math.Abs(c-343.236) >= 1e-3 || !near(w, 4.0, 2) {
-		t.Error("ideal gas scaling")
-	}
+	require(t, !(!near(c4, 2*c1, 4) || !near(r2/r1, 2.0, 4) || math.Abs(c-343.236) >= 1e-3 || !near(w, 4.0, 2)), "ideal gas scaling")
 	for _, temp := range []float32{180, 293.15, 500} {
 		z, _ := CharacteristicImpedanceAir(temp, 101325)
 		rho, _ := AirDensity(temp, 101325)
 		speed, _ := SpeedOfSoundAir(temp)
-		if !near(z, rho*speed, 8) {
-			t.Error("impedance")
-		}
+		require(t, !(!near(z, rho*speed, 8)), "impedance")
 	}
 }
 
@@ -64,17 +58,13 @@ func TestSpeedOfSoundAirModelAndHumidDryLimit(t *testing.T) {
 		c, _ := SpeedOfSoundAir(temp)
 		h, _ := SpeedOfSoundHumidAir(temp, 0)
 		wet, _ := SpeedOfSoundHumidAir(temp, 1)
-		if !near(c, math.Sqrt(1.4*8.314462618*temp/0.0289645), 4) || !near(h, c, 8) || !(wet > h) {
-			t.Error("speed model")
-		}
+		require(t, !(!near(c, math.Sqrt(1.4*8.314462618*temp/0.0289645), 4) || !near(h, c, 8) || !(wet > h)), "speed model")
 		for _, p := range []float64{50000, 101325, 200000} {
 			rho, _ := AirDensity(temp, p)
 			dry, _ := HumidAirDensity(temp, p, 0)
 			wet, _ := HumidAirDensity(temp, p, 1)
 			z, _ := CharacteristicImpedanceAir(temp, p)
-			if !near(rho, p*0.0289645/(8.314462618*temp), 4) || !near(dry, rho, 8) || !(wet < dry) || !near(z, rho*c, 8) {
-				t.Error("density model")
-			}
+			require(t, !(!near(rho, p*0.0289645/(8.314462618*temp), 4) || !near(dry, rho, 8) || !(wet < dry) || !near(z, rho*c, 8)), "density model")
 		}
 	}
 }
@@ -91,19 +81,13 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		c := &captureReplay{}
 		replay(c, table, "speed_of_sound_air", unary(func(x float64) (float64, error) { y, e := SpeedOfSoundAir(x); return y * factor, e }))
-		if len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows") {
-			t.Fatalf("perturbation %g accepted: %v", factor, c.messages)
-		}
+		require(t, !(len(c.messages) != 1 || !strings.HasPrefix(c.messages[0], "failed rows")), "perturbation %g accepted: %v", factor, c.messages)
 		t.Logf("perturbation %g rejected: %s", factor, c.messages[0])
 	}
 	c := &captureReplay{}
 	replay(c, table, "missing", unary(SpeedOfSoundAir[float64]))
-	if len(c.messages) != 1 {
-		t.Error("missing rows accepted")
-	}
-	if matchesError(&InvalidInputError{Name: "pressure"}, "InvalidInput:temperature") || matchesError(&NoValueError{}, "InvalidInput:temperature") || matchesError(nil, "NoValue") {
-		t.Error("error matching")
-	}
+	require(t, !(len(c.messages) != 1), "missing rows accepted")
+	require(t, !(matchesError(&InvalidInputError{Name: "pressure"}, "InvalidInput:temperature") || matchesError(&NoValueError{}, "InvalidInput:temperature") || matchesError(nil, "NoValue")), "error matching")
 }
 
 func TestSpeedOfSoundAirErrors(t *testing.T) {
@@ -122,23 +106,15 @@ func TestSpeedOfSoundAirErrors(t *testing.T) {
 			{"frequency", func() (float64, error) { return Wavelength(340, bad) }},
 		} {
 			_, err := tc.run()
-			if !matchesError(err, "InvalidInput:"+tc.name) {
-				t.Errorf("%s: %v", tc.name, err)
-			}
+			require(t, !(!matchesError(err, "InvalidInput:"+tc.name)), "%s: %v", tc.name, err)
 		}
 	}
 	for _, x := range []float64{-0.01, 1.01, math.NaN(), math.Inf(1)} {
 		_, e := MolarMassHumidAir(x)
 		_, g := HeatCapacityRatioHumidAir(x)
-		if !matchesError(e, "InvalidInput:vapour_fraction") || !matchesError(g, "InvalidInput:vapour_fraction") {
-			t.Error("fraction")
-		}
+		require(t, !(!matchesError(e, "InvalidInput:vapour_fraction") || !matchesError(g, "InvalidInput:vapour_fraction")), "fraction")
 	}
 	_, err := Wavelength(math.MaxFloat64, 1e-300)
-	if !matchesError(err, "NoValue") {
-		t.Error("overflow")
-	}
-	if !near(kC, 1.4*gasConstant/massAir, 4) || !near(kRho, massAir/gasConstant, 4) || !near(kZ, 1.4*massAir/gasConstant, 4) {
-		t.Error("model constants")
-	}
+	require(t, !(!matchesError(err, "NoValue")), "overflow")
+	require(t, !(!near(kC, 1.4*gasConstant/massAir, 4) || !near(kRho, massAir/gasConstant, 4) || !near(kZ, 1.4*massAir/gasConstant, 4)), "model constants")
 }
