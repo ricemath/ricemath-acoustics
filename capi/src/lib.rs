@@ -16,9 +16,9 @@ fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
 
 /// The computation succeeded.
 pub const RM_ACOUSTICS_OK: i32 = 0;
-/// A core Error::InvalidInput.
+/// A core `Error::InvalidInput`.
 pub const RM_ACOUSTICS_INVALID_INPUT: i32 = 1;
-/// A core Error::NoValue.
+/// A core `Error::NoValue`.
 pub const RM_ACOUSTICS_NO_VALUE: i32 = 2;
 /// A required pointer is null.
 pub const RM_ACOUSTICS_NULL_POINTER: i32 = 3;
@@ -50,36 +50,23 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
     }
 }
 
-fn guard(f: impl FnOnce() -> Result<(), Error>) -> i32 {
+fn guard(f: impl FnOnce() -> i32) -> i32 {
     #[cfg(feature = "std")]
-    let result = match std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)) {
-        Ok(result) => result,
-        Err(_) => return RM_ACOUSTICS_PANIC,
-    };
-    #[cfg(not(feature = "std"))]
-    let result = f();
-    match result {
-        Ok(()) => RM_ACOUSTICS_OK,
-        Err(e) => error_code(&e, &[]),
+    {
+        std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).unwrap_or(RM_ACOUSTICS_PANIC)
     }
+    #[cfg(not(feature = "std"))]
+    f()
 }
 
 fn run(nulls: &[bool], params: &[&[&str]], f: impl FnOnce() -> Result<(), Error>) -> i32 {
     if let Some(position) = nulls.iter().position(|is_null| *is_null) {
         return at(RM_ACOUSTICS_NULL_POINTER, Some(position));
     }
-    let mut code = RM_ACOUSTICS_OK;
-    let guarded = guard(|| {
-        if let Err(e) = f() {
-            code = error_code(&e, params);
-        }
-        Ok(())
-    });
-    if guarded == RM_ACOUSTICS_OK {
-        code
-    } else {
-        guarded
-    }
+    guard(|| match f() {
+        Ok(()) => RM_ACOUSTICS_OK,
+        Err(e) => error_code(&e, params),
+    })
 }
 
 unsafe fn put<V: Into<O>, O>(out: *mut O, result: Result<V, Error>) -> Result<(), Error> {
@@ -190,7 +177,7 @@ pub extern "C" fn rm_acoustics_error_kind_name(code: i32) -> *const c_char {
 pub extern "C" fn rm_acoustics_version() -> *const c_char {
     static VERSION: [u8; ricemath_acoustics::VERSION.len() + 1] = const {
         let mut buffer = [0; ricemath_acoustics::VERSION.len() + 1];
-        let mut destination = buffer.as_mut_slice();
+        let mut destination: &mut [u8] = &mut buffer;
         let mut source = ricemath_acoustics::VERSION.as_bytes();
         while let (Some((out, rest_out)), Some((byte, rest_in))) =
             (destination.split_first_mut(), source.split_first())
@@ -227,6 +214,7 @@ mod tests {
             assert_eq!(out.to_bits(), { let sentinel: $t = -123.0; sentinel.to_bits() });
         }};
     }
+    #[rustfmt::skip]
     macro_rules! cases {
         ($module:ident, $t:ident, $power:ident, $amplitude:ident, $from_power:ident,
          $from_amplitude:ident, $sum:ident, $mean:ident, $difference:ident,
@@ -242,73 +230,20 @@ mod tests {
                     }
                     for level in [20.0, -3.0] {
                         same!($t, $from_power, db::power_ratio_from_db(level), level);
-                        same!(
-                            $t,
-                            $from_amplitude,
-                            db::amplitude_ratio_from_db(level),
-                            level
-                        );
+                        same!( $t, $from_amplitude, db::amplitude_ratio_from_db(level), level );
                     }
                     for levels in [&[90.0, 90.0, 93.0][..], &[42.5][..]] {
                         same!($t, $sum, db::db_sum(levels), levels.as_ptr(), levels.len());
-                        same!(
-                            $t,
-                            $mean,
-                            db::db_mean(levels),
-                            levels.as_ptr(),
-                            levels.len()
-                        );
+                        same!( $t, $mean, db::db_mean(levels), levels.as_ptr(), levels.len() );
                     }
                     same!($t, $difference, db::db_difference(93.0, 90.0), 93.0, 90.0);
                     same!($t, $speed, air::speed_of_sound_air(293.15), 293.15);
-                    same!(
-                        $t,
-                        $density,
-                        air::air_density(293.15, 101_325.0),
-                        293.15,
-                        101_325.0
-                    );
-                    same!(
-                        $t,
-                        $impedance,
-                        air::characteristic_impedance_air(293.15, 101_325.0),
-                        293.15,
-                        101_325.0
-                    );
-                    same!(
-                        $t,
-                        $wavelength,
-                        air::wavelength(340.0, 1000.0),
-                        340.0,
-                        1000.0
-                    );
-                    same!(
-                        $t,
-                        $normal,
-                        partition::mass_law_normal(10.0, 1000.0, 413.0),
-                        10.0,
-                        1000.0,
-                        413.0
-                    );
-                    same!(
-                        $t,
-                        $diffuse,
-                        partition::mass_law_diffuse(10.0, 1000.0, 413.0, 1.4),
-                        10.0,
-                        1000.0,
-                        413.0,
-                        1.4
-                    );
-                    same!(
-                        $t,
-                        $critical,
-                        partition::critical_frequency(343.0, 0.01, 7e10, 2700.0, 0.33),
-                        343.0,
-                        0.01,
-                        7e10,
-                        2700.0,
-                        0.33
-                    );
+                    same!( $t, $density, air::air_density(293.15, 101_325.0), 293.15, 101_325.0 );
+                    same!( $t, $impedance, air::characteristic_impedance_air(293.15, 101_325.0), 293.15, 101_325.0 );
+                    same!( $t, $wavelength, air::wavelength(340.0, 1000.0), 340.0, 1000.0 );
+                    same!( $t, $normal, partition::mass_law_normal(10.0, 1000.0, 413.0), 10.0, 1000.0, 413.0 );
+                    same!( $t, $diffuse, partition::mass_law_diffuse(10.0, 1000.0, 413.0, 1.4), 10.0, 1000.0, 413.0, 1.4 );
+                    same!( $t, $critical, partition::critical_frequency(343.0, 0.01, 7e10, 2700.0, 0.33), 343.0, 0.01, 7e10, 2700.0, 0.33 );
                 }
                 #[test]
                 fn errors_preserve_output_and_name_first_null() {
@@ -395,16 +330,12 @@ mod tests {
             (99, c"unknown"),
         ] {
             // SAFETY: The function returns a static nul-terminated string.
-            assert_eq!(
-                unsafe { CStr::from_ptr(rm_acoustics_error_kind_name(code)) },
-                name
-            );
+            let actual = unsafe { CStr::from_ptr(rm_acoustics_error_kind_name(code)) };
+            assert_eq!(actual, name);
         }
         // SAFETY: The version function returns a static nul-terminated string.
-        assert_eq!(
-            unsafe { CStr::from_ptr(rm_acoustics_version()) }.to_bytes(),
-            ricemath_acoustics::VERSION.as_bytes()
-        );
+        let version = unsafe { CStr::from_ptr(rm_acoustics_version()) };
+        assert_eq!(version.to_bytes(), ricemath_acoustics::VERSION.as_bytes());
     }
 
     #[cfg(feature = "std")]
