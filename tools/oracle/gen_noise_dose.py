@@ -9,7 +9,6 @@ import runpy
 
 import numpy as np
 
-# The oracle dependency is loaded at runtime, like the other optional oracle packages.
 mp = importlib.import_module("mpmath")
 HERE = pathlib.Path(__file__).resolve().parent
 DB = runpy.run_path(str(HERE / "formulas.py"))["db_from_ratio_o"]
@@ -49,11 +48,10 @@ for kind in (np.float64, np.float32):
         (TIME, [high, 0, 8, 3], "-"),
     ]
     inputs = {
-        LEX: (["levels", "durations", "reference_duration"], [[85], [8], 8]),
-        DOSE: (["levels", "durations", "criterion_level", "criterion_duration", "exchange_rate",
-                "threshold"], [[85], [8], 85, 8, 3, 80]),
-        TIME: (["level", "criterion_level", "criterion_duration", "exchange_rate"], [85, 85, 8, 3]),
-        TWA: (["dose", "criterion_level", "exchange_rate"], [100, 85, 3]),
+        LEX: ("levels durations reference_duration".split(), [[85], [8], 8]),
+        DOSE: ("levels durations criterion_level criterion_duration exchange_rate threshold".split(), [[85], [8], 85, 8, 3, 80]),
+        TIME: ("level criterion_level criterion_duration exchange_rate".split(), [85, 85, 8, 3]),
+        TWA: ("dose criterion_level exchange_rate".split(), [100, 85, 3]),
     }
     for fn, (names, base) in inputs.items():
         for at, name in enumerate(names):
@@ -97,9 +95,7 @@ def floating(fn: str, a: list, k: type, *, textbook: bool = False) -> np.floatin
         for v in e:
             total += np.power(ten, v - largest)
         log = largest + np.log10(total)
-        return (
-            ten * (log - np.log10(a[2])) if fn == LEX else np.power(ten, two + log - np.log10(tc))
-        )
+        return ten * (log - np.log10(a[2])) if fn == LEX else ten ** (two + log - np.log10(tc))
     if fn == TIME:
         level, lc, tc, q = a
         return (
@@ -108,9 +104,7 @@ def floating(fn: str, a: list, k: type, *, textbook: bool = False) -> np.floatin
             else np.power(ten, np.log10(tc) - (level - lc) / q * np.log10(two))
         )
     d, lc, q = a
-    return (
-        lc + q * np.log2(d / k(100)) if textbook else lc + q * (np.log10(d) - two) / np.log10(two)
-    )
+    return lc + q * np.log2(d / k(100)) if textbook else lc + q * (np.log10(d) - two) / np.log10(two)
 
 
 def oracle(fn: str, a: list) -> tuple:
@@ -118,28 +112,20 @@ def oracle(fn: str, a: list) -> tuple:
     if fn in (LEX, DOSE):
         levels, times = a[:2]
         if fn == LEX:
-            energy = sum(
-                t * mp.power(10, level / 10)
-                for level, t in zip(levels, times, strict=True)
-            )
+            energy = sum(t * mp.power(10, l / 10) for l, t in zip(levels, times, strict=True))
             o = DB(energy / a[2], 10)
             scale = abs(o) + sum(abs(level) for level in levels) + 20 / mp.log(10)
         else:
             lc, tc, q, threshold = a[2:]
-            o = 100 * sum(
-                t / tc * mp.power(2, (level - lc) / q)
-                for level, t in zip(levels, times, strict=True)
-                if level >= threshold
-            )
+            o = 100 * sum(t / tc * mp.power(2, (l - lc) / q)
+                          for l, t in zip(levels, times, strict=True) if l >= threshold)
             spread = max(abs(level - lc) for level in levels)
             condition = sum(abs(level) for level in levels) + abs(lc) + spread
             scale = abs(o) * (3 + condition * mp.log(2) / q)
     elif fn == TIME:
         level, lc, tc, q = a
         o = tc * mp.power(2, -(level - lc) / q)
-        scale = abs(o) * (
-            2 + (abs(level) + abs(lc) + abs(level - lc)) * mp.log(2) / q
-        )
+        scale = abs(o) * (2 + (abs(level) + abs(lc) + abs(level - lc)) * mp.log(2) / q)
     else:
         d, lc, q = a
         shift = q * mp.log(d / 100, 2)
@@ -170,12 +156,8 @@ if __name__ == "__main__":
             ]
             for i, (fn, args, error) in enumerate(CASES[kind]):
                 a = convert(args, kind)
-                encoded = [
-                    (",".join(repr(float(v)) for v in x) or "_")
-                    if isinstance(x, list)
-                    else repr(float(x))
-                    for x in a
-                ]
+                encoded = [(",".join(map(repr, x)) or "_") if isinstance(x, list) else repr(x)
+                           for x in convert(a, float)]
                 tail = [error, "-", "-", "-", "-"]
                 if error == "-":
                     exact = convert(convert(a, float), mp.mpf)
@@ -185,22 +167,13 @@ if __name__ == "__main__":
                     ):
                         tail[0] = "NoValue"
                     else:
-                        mirror = floating(fn, a, kind)
-                        units = float(
-                            abs(mp.mpf(float(mirror)) - o) / (float(np.finfo(kind).eps) * scale)
-                        )
+                        err = abs(mp.mpf(float(floating(fn, a, kind))) - o)
+                        units = float(err / (float(np.finfo(kind).eps) * scale))
                         bound = max(16, 2 ** math.ceil(math.log2(max(1, 4 * units))))
                         x = floating(fn, convert(a, float), np.float64, textbook=True)
-                        valid_x = (
-                            np.isfinite(x) and abs(mp.mpf(float(x)) - o) <= mp.mpf("1e-6") * scale
-                        )
-                        tail = [
-                            "-",
-                            repr(float(o)),
-                            repr(float(scale)),
-                            str(bound),
-                            repr(float(x)) if valid_x else "-",
-                        ]
+                        valid_x = np.isfinite(x) and abs(mp.mpf(float(x)) - o) <= mp.mpf("1e-6") * scale
+                        tail = ["-", repr(float(o)), repr(float(scale)), str(bound),
+                                repr(float(x)) if valid_x else "-"]
                 lines.append("\t".join([fn, str(i), ";".join(encoded), *tail]))
             suffix = "_f32" if kind == np.float32 else ""
             (DATA / f"noise_dose{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")

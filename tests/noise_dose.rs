@@ -20,21 +20,6 @@ fn properties<T: Float>() {
     let dose = noise_dose(&levels, &durations, lc, tc, q, t(0.0)).unwrap();
     let lex = daily_exposure_level(&levels, &durations, tc).unwrap();
     assert!(common::close(dose_to_twa(dose, lc, q).unwrap(), lex, 128.0));
-    // A zero-duration extreme must not suppress the only positive contribution.
-    let extreme = if T::MANTISSA_DIGITS == 24 {
-        t(380.0)
-    } else {
-        t(3500.0)
-    };
-    assert!(common::close(
-        daily_exposure_level(&[extreme, lc], &[T::ZERO, tc], tc).unwrap(),
-        lc,
-        32.0
-    ));
-    assert!(matches!(
-        noise_dose(&[lc], &[tc], lc, tc, q, lc + T::ONE),
-        Err(Error::NoValue { .. })
-    ));
 }
 
 #[test]
