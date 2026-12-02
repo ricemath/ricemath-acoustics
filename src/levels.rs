@@ -367,19 +367,16 @@ fn scaled_squares<T: Float>(pressures: &[T]) -> Result<(T, T, T), Error> {
 }
 
 /// Returns daily exposure `10 log10(sum(t_i 10^(L_i/10)) / reference_duration)`.
-/// Pass finite dB levels and nonnegative durations in the same unit as the positive
-/// reference duration. Zero-duration intervals contribute nothing; no regulation is assumed.
 /// # Errors
 /// [`Error::InvalidInput`] names a nonfinite input or invalid reference duration;
-/// empty, unequal or invalid durations name `durations`. [`Error::NoValue`] means
-/// all durations are zero or the result is not finite.
+/// invalid durations name `durations`. [`Error::NoValue`]: zero exposure or nonfinite result.
 /// # Examples
 /// ```
 /// use ricemath_acoustics::levels::daily_exposure_level;
 /// assert!((daily_exposure_level(&[85.0_f64], &[8.0], 8.0).unwrap() - 85.0).abs() < 1e-12);
 /// ```
 /// # Usage
-/// Finite dB levels; durations use the reference duration unit.
+/// Finite dB levels, nonnegative durations, positive reference duration; same time unit.
 /// # See also
 /// [`noise_dose`].
 pub fn daily_exposure_level<T: Float>(
@@ -398,19 +395,16 @@ pub fn daily_exposure_level<T: Float>(
 
 /// Returns noise dose in percent: `100 sum(t_i / T_i)` for `L_i >= threshold`.
 /// `T_i = criterion_duration 2^(-(L_i - criterion_level) / exchange_rate)`.
-/// Levels and threshold are finite dB; durations share one unit. Criterion duration
-/// and exchange rate are finite and positive. The caller supplies all criterion values.
 /// # Errors
-/// [`Error::InvalidInput`] names the first invalid argument; empty or unequal slices
-/// and negative/nonfinite durations name `durations`. [`Error::NoValue`] means
-/// no positive exposure meets the threshold, or dose is zero or nonfinite in `T`.
+/// [`Error::InvalidInput`] names invalid inputs; empty/unequal slices name `durations`.
+/// [`Error::NoValue`]: no selected exposure, zero dose or nonfinite result.
 /// # Examples
 /// ```
 /// use ricemath_acoustics::levels::noise_dose;
 /// assert!((noise_dose(&[85.0_f64], &[8.0], 85.0, 8.0, 3.0, 80.0).unwrap() - 100.0).abs() < 1e-10);
 /// ```
 /// # Usage
-/// Supply criterion values and durations in one unit.
+/// Finite dB levels/threshold, nonnegative durations, positive criterion duration and exchange rate.
 /// # See also
 /// [`dose_to_twa`].
 pub fn noise_dose<T: Float>(
@@ -438,7 +432,6 @@ pub fn noise_dose<T: Float>(
 
 /// Returns the allowed duration at a finite dB `level` for a supplied criterion.
 /// Duration is `criterion_duration 2^(-(level - criterion_level) / exchange_rate)`;
-/// increasing the level by the positive exchange rate halves the allowed time.
 /// # Errors
 /// [`Error::InvalidInput`] names a nonfinite level or nonpositive/nonfinite criterion
 /// duration or exchange rate. [`Error::NoValue`] means the result is zero or nonfinite.
@@ -468,19 +461,15 @@ pub fn allowed_duration<T: Float>(
 }
 
 /// Returns `criterion_level + exchange_rate log2(dose / 100)` in dB.
-/// Pass dose in percent, a finite criterion level and a finite positive exchange rate.
-/// A dose of 100 percent gives the criterion level; no legal criterion is built in.
 /// # Errors
-/// [`Error::InvalidInput`] names negative/nonfinite dose, nonfinite criterion level,
-/// or nonpositive/nonfinite exchange rate. [`Error::NoValue`] means zero dose or
-/// a nonfinite result.
+/// [`Error::InvalidInput`] names invalid inputs; [`Error::NoValue`]: zero dose or nonfinite result.
 /// # Examples
 /// ```
 /// use ricemath_acoustics::levels::dose_to_twa;
 /// assert!((dose_to_twa(100.0_f64, 85.0, 3.0).unwrap() - 85.0).abs() < 1e-12);
 /// ```
 /// # Usage
-/// Supply percent dose and criterion values.
+/// Nonnegative percent dose, finite criterion level, positive finite exchange rate.
 /// # See also
 /// [`noise_dose`].
 pub fn dose_to_twa<T: Float>(dose: T, criterion_level: T, exchange_rate: T) -> Result<T, Error> {
