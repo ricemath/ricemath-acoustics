@@ -8,6 +8,7 @@ import platform
 import runpy
 
 import numpy as np
+
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
 signal = importlib.import_module("scipy.signal")
@@ -42,8 +43,7 @@ def write(t: type, date: str) -> None:
         (f"# python {platform.python_version()}, mpmath {mp.__version__},"
          f" numpy {np.__version__}, scipy {scipy.__version__}; date {date}"),
         "# O: mpmath 50 digits; X: scipy.signal.bilinear_zpk and freqz_zpk, normalized at 1000 Hz",
-        ("# bound: |y-o| <= k eps scale; scale=max(1,|o|);"
-         " k=2^j >=4x numpy mirror error in eps scale, >=16"),
+        "# bound: |y-o|<=k eps scale; scale=max(1,|o|); k=2^j>=4x mirror error in eps scale, >=16",
         "# args: fs;frequency or section;coefficient;capacity; variant: weighting/error case",
         "function\tvariant\targs\terror\to\tscale\tk\tx",
     ]
@@ -55,8 +55,9 @@ def write(t: type, date: str) -> None:
             for kind in (mp.mpf, t):
                 one, two, ten = kind(1), kind(2), kind(10)
                 pi = mp.pi if kind is mp.mpf else kind(np.pi)
+                rounded = poles if kind is mp.mpf else map(float, poles)
                 p1, p2, p3, p4 = [(one - q) / (one + q)
-                                  for q in (pi * kind(float(f)) / kind(rate) for f in poles)]
+                                  for q in (pi * kind(f) / kind(rate) for f in rounded)]
                 pairs = [(p1, p1, -two), (p4, p4, two)]
                 if weight == "A":
                     pairs.insert(1, (p2, p3, -two))
@@ -70,9 +71,8 @@ def write(t: type, date: str) -> None:
             exact, mirror = designs
             records.extend(("weighting_filter", weight, [rate, i, j, 3], "-", o, mirror[i][j], "-")
                            for i, row in enumerate(exact) for j, o in enumerate(row))
-            frequencies = [float(poles[0])] * 2 + [float(poles[3])] * 2
-            if weight == "A":
-                frequencies[2:2] = map(float, poles[1:3])
+            indices = [0, 0, 1, 2, 3, 3] if weight == "A" else [0, 0, 3, 3]
+            frequencies = [float(poles[i]) for i in indices]
             z, p, gain = signal.bilinear_zpk(
                 np.zeros(4 if weight == "A" else 2), -2 * np.pi * np.array(frequencies), 1, fs=rate)
             _, at_ref = signal.freqz_zpk(z, p, gain, worN=[1000], fs=rate)
