@@ -29,18 +29,13 @@ require github.com/ricemath/ricemath-acoustics-rust/go v0.0.0
 replace github.com/ricemath/ricemath-acoustics-rust/go => /path/to/clone/go
 ```
 
-Import the package with:
-
-```go
-import acoustics "github.com/ricemath/ricemath-acoustics-rust/go"
-```
+Import as `acoustics "github.com/ricemath/ricemath-acoustics-rust/go"`.
 
 ## API
 
-Generic functions support `float32` and `float64`, including defined types with those underlying types, through the type set `Float`
-(`~float32 | ~float64`). Type inference normally selects the precision from an argument; functions such as `ExactCentreFrequency[float64](1,
--30)` need an explicit type argument. Fallible functions return an `error` alongside a result, or just an `error` when writing a
-caller-owned output. Check the error before using the result.
+`Float` supports `float32`, `float64` and defined types with those underlying types (`~float32 | ~float64`).
+Precision is inferred from arguments; otherwise specify it, as in `ExactCentreFrequency[float64](1, -30)`.
+Fallible functions return an error with the result, or only an error for output buffers. Check it before using results.
 
 | Rust type, variant or method | Go name | Meaning |
 |---|---|---|
@@ -62,9 +57,7 @@ caller-owned output. Check the error before using the result.
 `Weighting.String` and `DecayRange.String` return their selector names; these methods and `DecayRange.LevelsDB` panic on unknown selectors.
 `Version` identifies the corresponding Rust crate version.
 
-The function names below map one-to-one. Units assume SI: temperature K, pressure Pa, speed m/s, density kg/m³, impedance rayl (Pa s/m),
-length m, area m², volume m³, time s and frequency Hz. Ratios and coefficients are dimensionless. Other consistent unit systems work where
-the function comments permit them.
+The function names map one-to-one; units are listed by group. Other consistent units work where function comments permit them.
 
 - **Air:** K, Pa, vapour mole fraction → m/s, kg/m³, kg/mol, dimensionless heat-capacity ratio, rayl or wavelength m; see each function comment.
 - **Bands:** Hz; fraction uint32, index int32; filters use sample rate Hz and dimensionless SOS coefficients.
@@ -78,102 +71,94 @@ the function comments permit them.
 
 | Group | Rust function | Go function |
 |---|---|---|
-| Air  `speed_of_sound_air` | `SpeedOfSoundAir` |
-| Air  `air_density` | `AirDensity` |
-| Air  `molar_mass_humid_air` | `MolarMassHumidAir` |
-| Air  `heat_capacity_ratio_humid_air` | `HeatCapacityRatioHumidAir` |
-| Air  `speed_of_sound_humid_air` | `SpeedOfSoundHumidAir` |
-| Air  `humid_air_density` | `HumidAirDensity` |
-| Air  `characteristic_impedance_air` | `CharacteristicImpedanceAir` |
-| Air  `wavelength` | `Wavelength` |
-| Bands  `exact_centre_frequency` | `ExactCentreFrequency` |
-| Bands  `band_edges` | `BandEdges` |
-| Bands  `band_index` | `BandIndex` |
-| Bands  `band_filter` | `BandFilter` |
-| Db  `db_from_power_ratio` | `DbFromPowerRatio` |
-| Db  `db_from_amplitude_ratio` | `DbFromAmplitudeRatio` |
-| Db  `power_ratio_from_db` | `PowerRatioFromDb` |
-| Db  `amplitude_ratio_from_db` | `AmplitudeRatioFromDb` |
-| Db  `db_sum` | `DbSum` |
-| Db  `db_mean` | `DbMean` |
-| Db  `db_difference` | `DbDifference` |
-| Levels  `equivalent_level` | `EquivalentLevel` |
-| Levels  `exposure_level` | `ExposureLevel` |
-| Levels  `exposure_level_from_leq` | `ExposureLevelFromLeq` |
-| Levels  `exceedance_level` | `ExceedanceLevel` |
-| Levels  `exponential_mean_squares` | `ExponentialMeanSquares` |
-| Levels  `max_time_weighted_level` | `MaxTimeWeightedLevel` |
-| Levels  `peak_level` | `PeakLevel` |
-| Levels  `daily_exposure_level` | `DailyExposureLevel` |
-| Levels  `noise_dose` | `NoiseDose` |
-| Levels  `allowed_duration` | `AllowedDuration` |
-| Levels  `dose_to_twa` | `DoseToTwa` |
-| Room  `absorption_area` | `AbsorptionArea` |
-| Room  `mean_absorption_coefficient` | `MeanAbsorptionCoefficient` |
-| Room  `sabine_reverberation_time` | `SabineReverberationTime` |
-| Room  `eyring_reverberation_time` | `EyringReverberationTime` |
-| Room  `sabine_absorption_area` | `SabineAbsorptionArea` |
-| Room  `eyring_mean_coefficient` | `EyringMeanCoefficient` |
-| Room  `millington_reverberation_time` | `MillingtonReverberationTime` |
-| Room  `room_constant` | `RoomConstant` |
-| Room  `critical_distance` | `CriticalDistance` |
-| Room  `direct_reverberant_level` | `DirectReverberantLevel` |
-| Room  `schroeder_frequency` | `SchroederFrequency` |
-| Room  `rectangular_mode_frequency` | `RectangularModeFrequency` |
-| Room  `mode_count` | `ModeCount` |
-| Room  `modal_density` | `ModalDensity` |
-| Room  `mean_free_path` | `MeanFreePath` |
-| Room  `fitzroy_reverberation_time` | `FitzroyReverberationTime` |
-| Decay  `schroeder_decay` | `SchroederDecay` |
-| Decay  `decay_time` | `DecayTime` |
-| Decay  `decay_time_between` | `DecayTimeBetween` |
-| Clarity  `clarity` | `Clarity` |
-| Clarity  `definition` | `Definition` |
-| Clarity  `centre_time` | `CentreTime` |
-| Partition  `mass_law_normal` | `MassLawNormal` |
-| Partition  `mass_law_diffuse` | `MassLawDiffuse` |
-| Partition  `critical_frequency` | `CriticalFrequency` |
-| Weighting  `aweighting` | `AWeighting` |
-| Weighting  `cweighting` | `CWeighting` |
-| Weighting  `frequency_weighting` | `FrequencyWeighting` |
-| Weighting  `weighting_filter` | `WeightingFilter` |
-| Weighting  `sos_response_db` | `SosResponseDb` |
-| Weighting  `sos_filter` | `SosFilter` |
-| Weighting  `weighted_band_levels` | `WeightedBandLevels` |
-| Weighting  `weighted_total_level` | `WeightedTotalLevel` |
+| Air | `speed_of_sound_air` | `SpeedOfSoundAir` |
+| Air | `air_density` | `AirDensity` |
+| Air | `molar_mass_humid_air` | `MolarMassHumidAir` |
+| Air | `heat_capacity_ratio_humid_air` | `HeatCapacityRatioHumidAir` |
+| Air | `speed_of_sound_humid_air` | `SpeedOfSoundHumidAir` |
+| Air | `humid_air_density` | `HumidAirDensity` |
+| Air | `characteristic_impedance_air` | `CharacteristicImpedanceAir` |
+| Air | `wavelength` | `Wavelength` |
+| Bands | `exact_centre_frequency` | `ExactCentreFrequency` |
+| Bands | `band_edges` | `BandEdges` |
+| Bands | `band_index` | `BandIndex` |
+| Bands | `band_filter` | `BandFilter` |
+| Db | `db_from_power_ratio` | `DbFromPowerRatio` |
+| Db | `db_from_amplitude_ratio` | `DbFromAmplitudeRatio` |
+| Db | `power_ratio_from_db` | `PowerRatioFromDb` |
+| Db | `amplitude_ratio_from_db` | `AmplitudeRatioFromDb` |
+| Db | `db_sum` | `DbSum` |
+| Db | `db_mean` | `DbMean` |
+| Db | `db_difference` | `DbDifference` |
+| Levels | `equivalent_level` | `EquivalentLevel` |
+| Levels | `exposure_level` | `ExposureLevel` |
+| Levels | `exposure_level_from_leq` | `ExposureLevelFromLeq` |
+| Levels | `exceedance_level` | `ExceedanceLevel` |
+| Levels | `exponential_mean_squares` | `ExponentialMeanSquares` |
+| Levels | `max_time_weighted_level` | `MaxTimeWeightedLevel` |
+| Levels | `peak_level` | `PeakLevel` |
+| Levels | `daily_exposure_level` | `DailyExposureLevel` |
+| Levels | `noise_dose` | `NoiseDose` |
+| Levels | `allowed_duration` | `AllowedDuration` |
+| Levels | `dose_to_twa` | `DoseToTwa` |
+| Room | `absorption_area` | `AbsorptionArea` |
+| Room | `mean_absorption_coefficient` | `MeanAbsorptionCoefficient` |
+| Room | `sabine_reverberation_time` | `SabineReverberationTime` |
+| Room | `eyring_reverberation_time` | `EyringReverberationTime` |
+| Room | `sabine_absorption_area` | `SabineAbsorptionArea` |
+| Room | `eyring_mean_coefficient` | `EyringMeanCoefficient` |
+| Room | `millington_reverberation_time` | `MillingtonReverberationTime` |
+| Room | `room_constant` | `RoomConstant` |
+| Room | `critical_distance` | `CriticalDistance` |
+| Room | `direct_reverberant_level` | `DirectReverberantLevel` |
+| Room | `schroeder_frequency` | `SchroederFrequency` |
+| Room | `rectangular_mode_frequency` | `RectangularModeFrequency` |
+| Room | `mode_count` | `ModeCount` |
+| Room | `modal_density` | `ModalDensity` |
+| Room | `mean_free_path` | `MeanFreePath` |
+| Room | `fitzroy_reverberation_time` | `FitzroyReverberationTime` |
+| Decay | `schroeder_decay` | `SchroederDecay` |
+| Decay | `decay_time` | `DecayTime` |
+| Decay | `decay_time_between` | `DecayTimeBetween` |
+| Clarity | `clarity` | `Clarity` |
+| Clarity | `definition` | `Definition` |
+| Clarity | `centre_time` | `CentreTime` |
+| Partition | `mass_law_normal` | `MassLawNormal` |
+| Partition | `mass_law_diffuse` | `MassLawDiffuse` |
+| Partition | `critical_frequency` | `CriticalFrequency` |
+| Weighting | `aweighting` | `AWeighting` |
+| Weighting | `cweighting` | `CWeighting` |
+| Weighting | `frequency_weighting` | `FrequencyWeighting` |
+| Weighting | `weighting_filter` | `WeightingFilter` |
+| Weighting | `sos_response_db` | `SosResponseDb` |
+| Weighting | `sos_filter` | `SosFilter` |
+| Weighting | `weighted_band_levels` | `WeightedBandLevels` |
+| Weighting | `weighted_total_level` | `WeightedTotalLevel` |
 
-Callers supply output, scratch and SOS state slices. `ExceedanceLevel` sorts its input slice in place. `SchroederDecay` can write negative
-infinity for a trailing zero-energy tail. Impulse responses start at the direct sound. Read the function comments for validation order,
-buffer sizes and updates retained after an error.
+Callers supply output, scratch and SOS state slices. `ExceedanceLevel` sorts its input in place.
+`SchroederDecay` can write negative infinity for a zero-energy tail. Impulses start at the direct sound.
+Function comments specify validation order, buffer sizes and updates retained after errors.
 
 ## Errors
 
-The two sentinels are `ErrInvalidInput` and `ErrNoValue`. `errors.Is` identifies the category, including through wrapped errors. `errors.As`
-retrieves the detail as `*InvalidInputError` (fields `Name`, `Reason`) or `*NoValueError` (`Reason`). The `Name` field preserves the Rust
-parameter name, including underscores.
-
-`ErrInvalidInput` means an argument is nonfinite or outside its domain. `ErrNoValue` means valid inputs cannot give the requested finite
-result, for example a zero power ratio, a silent impulse, insufficient decay or overflow. The sentinel texts are `invalid input` and `no
-value`; the detail types preserve the Rust `Display` formats exactly:
+Use `errors.Is` with `ErrInvalidInput` for nonfinite or out-of-domain inputs, or `ErrNoValue` for valid inputs without a finite result.
+`errors.As` retrieves `*InvalidInputError` (`Name`, `Reason`) or `*NoValueError` (`Reason`), including through wrapped errors.
+`Name` preserves Rust parameter names, including underscores. Sentinel texts are `invalid input` and `no value`.
+The detail types preserve Rust's `Display` formats:
 
 ```text
 invalid input {name}: {reason}
 no value: {reason}
 ```
 
-The error example below shows the zero-ratio case. Do not compare error strings to select a category: use `errors.Is`, and use `errors.As`
-to inspect the reason.
-
 ## Results and bits
 
-Go functions follow the arithmetic steps of the Rust implementation. Go's `math` transcendental functions use different algorithms from
-Rust's `libm`, and the Go port computes these functions for `float32` by evaluating in `float64` and then rounding to the selected type. Go
-results can therefore differ in the last bits; they are not guaranteed to be bit-identical to Rust results.
-
-Go tests hold every fixture result within the tolerance of its row, using the same bounds as the Rust tests: `|result − oracle| ≤ k × eps ×
-scale`, where `eps` is 2⁻²³ for float32 or 2⁻⁵² for float64. The fixture headers define `k` and `scale`. This describes the tested rows,
-rather than an accuracy guarantee for all inputs. Products that feed a sum are written `T(x*y) + z`, with an explicit conversion that forces
-rounding before addition so an architecture cannot fuse the steps into an FMA (fused multiply-add).
+Go follows Rust's arithmetic steps, but Go's `math` transcendental functions differ from Rust's `libm` algorithms.
+Go evaluates these functions for `float32` in `float64`, then rounds. Results can differ in the last bits and need not be bit-identical.
+Go tests keep every fixture result within its row's tolerance, using the same bounds as Rust:
+`|result − oracle| ≤ k × eps × scale`, with `eps` of 2⁻²³ for float32 or 2⁻⁵² for float64; headers define `k` and `scale`.
+These bounds describe tested rows, not all inputs. Products feeding sums use `T(x*y) + z` to force rounding before addition,
+preventing architecture-dependent FMA (fused multiply-add).
 
 ## Tests
 
@@ -200,14 +185,8 @@ The gate skips optional lint tools when absent. Without a C compiler, it runs or
 of race tests. It also cross-builds with `CGO_ENABLED=0 go build ./...` for each `GOOS/GOARCH` pair: `linux/arm64`, `darwin/arm64`,
 `windows/amd64`, `js/wasm` and big-endian `linux/s390x`; the last pair also runs `go vet ./...`.
 
-The document checks and five executable examples can be run separately:
-
-```sh
-go test -race -run 'Example|Docs' -v ./...
-```
-
-`TestDocsGoHoldsTheExample` keeps the following marked code and output equal to `go/example_test.go`; `TestDocsGoNamesEveryFunction` checks
-the function index.
+Run the five examples and document checks with `go test -race -run 'Example|Docs' -v ./...` from `go/`.
+`TestDocsGoHoldsTheExample` checks the marked code and output; `TestDocsGoNamesEveryFunction` checks the function index.
 
 ## Example
 
