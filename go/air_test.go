@@ -84,3 +84,26 @@ func TestReplayNonfiniteWorst(t *testing.T) {
 	}))
 	require(t, len(c.messages) == 1 && !math.IsNaN(r.Worst), "nonfinite replay: %+v %v", r, c.messages)
 }
+
+func TestReplayExactBoundsAndErrorNames(t *testing.T) {
+	table := &fixture.Table{Columns: []string{"function", "variant", "args", "error", "o", "scale", "k", "x"}, Rows: [][]string{
+		{"exact", "-", "1", "-", "1", "0", "16", "1"},
+		{"exact", "-", "nan", "InvalidInput:value", "-", "-", "-", "-"},
+	}}
+	c := &captureReplay{}
+	replay(c, table, "exact", unary(func(x float64) (float64, error) {
+		if isNaN(x) {
+			return 0, &InvalidInputError{Name: "wrong"}
+		}
+		return math.Nextafter(x, math.Inf(1)), nil
+	}))
+	require(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows") && strings.Contains(c.messages[0], "route O") && strings.Contains(c.messages[0], "route X") && strings.Contains(c.messages[0], "InvalidInput:value"), "exact/error checks: %v", c.messages)
+}
+
+func TestCharacteristicImpedanceAirF32(t *testing.T) {
+	for _, temp := range []float32{180, 293.15, 500} {
+		z := must(CharacteristicImpedanceAir(temp, 101325))
+		rc := must(AirDensity(temp, 101325)) * must(SpeedOfSoundAir(temp))
+		require(t, near(z, rc, 8), "float32 impedance: %g vs %g", z, rc)
+	}
+}

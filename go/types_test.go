@@ -13,7 +13,6 @@ func TestBandDecayRange(t *testing.T) {
 	require(t, weighting(WeightingA.String()) == WeightingA && weighting(WeightingC.String()) == WeightingC && weighting(WeightingZ.String()) == WeightingZ, "weighting strings")
 	b, n := Band[float32]{1, 2, 3}, math.NaN()
 	require(t, b.Lower < b.Centre && b.Centre < b.Upper && near(bandField("centre", b), float32(2), 0), "band")
-	_ = []any{fromI32[float32], fromU32[float64], toF64[float32], abs[float32], floor[float64], exp[float32], expM1[float64], ln[float32], ln1p[float64], log10[float32], exp10[float64], powf[float32], sin[float64], cos[float32], floorToI32[float64], checkFinite[float32], checkNonNegative[float64], checkSlice[float32], signal[float64], halves[float32], intArg[float64]}
 	require(t, isNaN(fmin(1.0, n)) && isNaN(fmax(1.0, n)) && near(fmin(n, 1.0)+fmax(n, 1.0), 2.0, 0), "NaN selection")
 }
 
@@ -39,6 +38,7 @@ func floatHelpers[T Float](t *testing.T) {
 		_, ok := floorToI32(v)
 		require(t, !ok, "floor accepted %g", v)
 	}
+	require(t, near(fromI32[T](-7), T(-7), 0) && near(fromU32[T](7), T(7), 0) && math.Float64bits(toF64(T(0.5))) == math.Float64bits(0.5), "integer conversions")
 	v, ok := floorToI32(T(-2.5))
 	require(t, ok && v == -3 && near(fromF64[T](0.1), T(0.1), 0), "conversions")
 	for _, err := range []error{checkFinite("x", n), checkNonNegative("x", T(-1)), checkPositive("x", negZero), checkSlice[T]("x", nil), checkSlice("x", []T{1, n})} {
@@ -49,14 +49,15 @@ func floatHelpers[T Float](t *testing.T) {
 
 func TestReplayArgumentAdapters(t *testing.T) {
 	f := func(a ...float64) (float64, error) {
-		var sum float64
+		sum, place := 0.0, 1.0
 		for _, v := range a {
-			sum += v
+			sum += v * place
+			place *= 10
 		}
 		return sum, nil
 	}
 	a := []float64{1, 2, 3, 4, 5}
-	for _, call := range []func(string, []float64) (float64, error){
+	for i, call := range []func(string, []float64) (float64, error){
 		quaternary(func(a, b, c, d float64) (float64, error) { return f(a, b, c, d) }),
 		quinary(func(a, b, c, d, e float64) (float64, error) { return f(a, b, c, d, e) }),
 		sliceOnly(func(a []float64) (float64, error) { return f(a...) }),
@@ -65,7 +66,7 @@ func TestReplayArgumentAdapters(t *testing.T) {
 		pairedSlices(func(a, b []float64) (float64, error) { return f(append(a, b...)...) }),
 	} {
 		y, err := call("-", append([]float64(nil), a...))
-		require(t, err == nil && (near(y, 10.0, 0) || near(y, 15.0, 0)), "adapter: %g %v", y, err)
+		require(t, err == nil && near(y, []float64{4321, 54321, 54321, 54321, 54321, 54321}[i], 0), "adapter: %g %v", y, err)
 	}
 	i := indexed(func(b uint32, x int32) (float64, error) { return float64(b) + float64(x), nil })
 	j := bandIndex(func(b uint32, x float64) (int32, error) { return int32(b) + int32(x), nil })
@@ -77,7 +78,7 @@ func TestReplayArgumentAdapters(t *testing.T) {
 
 func signalAdapters(t *testing.T) {
 	a := []float64{1000, 1000, 0, 3, 1, 2, 3}
-	for _, call := range []func(string, []float64) (float64, error){
+	for i, call := range []func(string, []float64) (float64, error){
 		signalUnary(func(h []float64, fs float64) (float64, error) { return h[0] + fs, nil }),
 		signalBinary(func(h []float64, fs, cut float64) (float64, error) { return h[0] + fs + cut, nil }),
 		signalTernary(func(h []float64, fs, start, end float64) (float64, error) { return h[0] + fs + start + end, nil }),
@@ -85,7 +86,7 @@ func signalAdapters(t *testing.T) {
 		signalOut(func(h, out []float64) error { copy(out, h); return nil }),
 	} {
 		y, err := call("T20", a)
-		require(t, err == nil && isFinite(y), "signal adapter: %g %v", y, err)
+		require(t, err == nil && near(y, []float64{2, 4, 7, 3, math.Sqrt(math.Pow(10, -0.006))}[i], 0), "signal adapter: %g %v", y, err)
 	}
 	for i, v := range signal(a[:4]) {
 		require(t, near(v, math.Sqrt(math.Pow(10, -6*float64(i)/1000)), 0), "signal sample %d", i)
