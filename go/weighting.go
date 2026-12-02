@@ -290,5 +290,5 @@ func WeightedTotalLevel[T Float](weighting Weighting, fraction uint32, firstInde
 	return out(maximum + T(10*log10(sum)))
 }
 
-func weightingLog10[T Float](x T) T { return T(math.Log2(float64(x))*math.Log10(2)) }
-func weightingExp10[T Float](x T) T { return T(math.Exp2(float64(x)*math.Log2(10))) }
+func weightingLog10[T Float](x T) T { return T(math.Log2(float64(x)) * math.Log10(2)) }
+func weightingExp10[T Float](x T) T { return T(math.Exp2(float64(x) * math.Log2(10))) }
