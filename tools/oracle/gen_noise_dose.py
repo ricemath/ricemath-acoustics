@@ -60,27 +60,30 @@ def cases(kind: type) -> list:
 
 
 def oracle(fn: str, a: list) -> tuple:
-    """Closed forms in mpmath; scale bounds the input condition sum plus |o|."""
+    """Evaluate closed forms and bound the input condition sum plus |o|."""
     if fn in (LEX, DOSE):
         levels, times = a[:2]
         if fn == LEX:
-            o = 10 * mp.log10(sum(t * mp.power(10, l / 10) for l, t in zip(levels, times)) / a[2])
-            return o, abs(o) + sum(abs(l) for l in levels) + 20 / mp.log(10)
+            energy = sum(t * mp.power(10, level / 10)
+                         for level, t in zip(levels, times, strict=True))
+            o = 10 * mp.log10(energy / a[2])
+            return o, abs(o) + sum(abs(level) for level in levels) + 20 / mp.log(10)
         lc, tc, q, threshold = a[2:]
-        o = 100 * sum(t / tc * mp.power(2, (l - lc) / q)
-                      for l, t in zip(levels, times) if l >= threshold)
-        spread = max(abs(l - lc) for l in levels)
-        return o, abs(o) * (3 + (sum(abs(l) for l in levels) + abs(lc) + spread) * mp.log(2) / q)
+        o = 100 * sum(t / tc * mp.power(2, (level - lc) / q)
+                      for level, t in zip(levels, times, strict=True) if level >= threshold)
+        spread = max(abs(level - lc) for level in levels)
+        condition = sum(abs(level) for level in levels) + abs(lc) + spread
+        return o, abs(o) * (3 + condition * mp.log(2) / q)
     if fn == TIME:
-        l, lc, tc, q = a
-        o = tc * mp.power(2, -(l - lc) / q)
-        return o, abs(o) * (2 + (abs(l) + abs(lc) + abs(l - lc)) * mp.log(2) / q)
+        level, lc, tc, q = a
+        o = tc * mp.power(2, -(level - lc) / q)
+        return o, abs(o) * (2 + (abs(level) + abs(lc) + abs(level - lc)) * mp.log(2) / q)
     d, lc, q = a
     shift = q * mp.log(d / 100, 2)
     return lc + shift, abs(lc + shift) + abs(lc) + abs(shift) + q / mp.log(2)
 
 
-def floating(fn: str, a: list, k: type, textbook: bool = False):
+def floating(fn: str, a: list, k: type, *, textbook: bool = False) -> float:
     """Numpy float mirror; route X instead uses unscaled textbook float64 forms."""
     two, ten = k(2), k(10)
     if fn in (LEX, DOSE):
@@ -106,24 +109,27 @@ def floating(fn: str, a: list, k: type, textbook: bool = False):
         return (ten * (log - np.log10(a[2])) if fn == LEX else
                 np.power(ten, two + log - np.log10(tc)))
     if fn == TIME:
-        l, lc, tc, q = a
-        return (tc * np.power(two, -(l - lc) / q) if textbook else
-                np.power(ten, np.log10(tc) - (l - lc) / q * np.log10(two)))
+        level, lc, tc, q = a
+        return (tc * np.power(two, -(level - lc) / q) if textbook else
+                np.power(ten, np.log10(tc) - (level - lc) / q * np.log10(two)))
     d, lc, q = a
-    return lc + q * (np.log10(d) - two) / np.log10(two)
+    return (lc + q * np.log2(d / k(100)) if textbook else
+            lc + q * (np.log10(d) - two) / np.log10(two))
 
 
 def write(kind: type, date: str) -> None:
     """Round inputs before O/X/mirror evaluation and derive each k without Rust."""
     lines = ["# generator: tools/oracle/gen_noise_dose.py version 1",
-             f"# python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; date {date}",
-             "# O: mpmath 50 digits; X: numpy float64 textbook forms; overflow/inaccurate X dropped",
+             (f"# python {platform.python_version()}; mpmath {mp.__version__};"
+              f" numpy {np.__version__}; date {date}"),
+             "# O: mpmath 50 digits; X: numpy float64 textbook forms; invalid X dropped",
              "# bound: |y-o| <= k eps scale; scale: |o| plus an upper bound on sum |a do/da|",
              "# threshold is a selector, excluded from derivatives; durations: same units as Tc/T0",
              "# k: power of two >= 4 times numpy mirror error / (eps scale), at least 16",
              "# args: semicolon-separated arguments; slices comma-separated, empty slice _",
              "function\tvariant\targs\terror\to\tscale\tk\tx"]
-    convert = lambda a, f: [[f(v) for v in x] if isinstance(x, list) else f(x) for x in a]
+    def convert(a: list, f: type) -> list:
+        return [[f(v) for v in x] if isinstance(x, list) else f(x) for x in a]
     for i, (fn, args, error) in enumerate(cases(kind)):
         a = convert(args, kind)
         encoded = [(",".join(repr(float(v)) for v in x) or "_") if isinstance(x, list)
@@ -131,14 +137,15 @@ def write(kind: type, date: str) -> None:
         tail = [error, "-", "-", "-", "-"]
         if error == "-":
             o, scale = oracle(fn, convert(a, lambda v: mp.mpf(float(v))))
-            if abs(o) > float(np.finfo(kind).max) or kind(float(o)) == 0:
+            if abs(o) > float(np.finfo(kind).max) or (fn in (TIME, DOSE) and kind(float(o)) == 0):
                 tail[0] = "NoValue"
             else:
                 mirror = floating(fn, a, kind)
                 units = float(abs(mp.mpf(float(mirror)) - o) / (float(np.finfo(kind).eps) * scale))
                 bound = max(16, 2 ** math.ceil(math.log2(max(1, 4 * units))))
                 x = floating(fn, convert(a, float), np.float64, textbook=True)
-                x = repr(float(x)) if np.isfinite(x) and abs(mp.mpf(float(x)) - o) <= mp.mpf("1e-6") * scale else "-"
+                valid_x = np.isfinite(x) and abs(mp.mpf(float(x)) - o) <= mp.mpf("1e-6") * scale
+                x = repr(float(x)) if valid_x else "-"
                 tail = ["-", repr(float(o)), repr(float(scale)), str(bound), x]
         lines.append("\t".join([fn, str(i), ";".join(encoded), *tail]))
     suffix = "_f32" if kind == np.float32 else ""
