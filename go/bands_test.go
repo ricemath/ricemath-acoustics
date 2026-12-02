@@ -65,11 +65,13 @@ func TestExactCentreFrequencyInputOrderAndUnrepresentableResults(t *testing.T) {
 	var invalid *InvalidInputError
 	err := fault(ExactCentreFrequency[float64](0, 0))
 	require(t, errors.As(err, &invalid) && invalid.Name == "fraction" && invalid.Reason == "must be at least 1", "typed error: %v", err)
-	require(t, matchesError(fault(BandIndex(0, math.NaN())), "InvalidInput:fraction"), "fraction first")
+	_, err = BandIndex(0, math.NaN())
+	require(t, matchesError(err, "InvalidInput:fraction"), "fraction first")
 	_, err = BandEdges[float64](0, 0)
 	require(t, matchesError(err, "InvalidInput:fraction"), "edges fraction")
 	for _, f := range []float64{0, -1, math.NaN(), math.Inf(1)} {
-		require(t, matchesError(fault(BandIndex(1, f)), "InvalidInput:frequency"), "frequency")
+		_, err = BandIndex(1, f)
+		require(t, matchesError(err, "InvalidInput:frequency"), "frequency")
 	}
 	for _, x := range []int32{1000, -140} {
 		require(t, matchesError(fault(ExactCentreFrequency[float32](1, x)), "NoValue"), "normal frequency")
@@ -130,7 +132,10 @@ func filterProperties[T Float](t *testing.T, tolerance float64) {
 		sos := [5][6]T{}
 		sos[4] = [6]T{7, 7, 7, 7, 7, 7}
 		n := must(BandFilter(uint32(c[0]), int32(c[1]), uint32(c[2]), fs, sos[:]))
-		require(t, n == c[2] && sos[4] == [6]T{7, 7, 7, 7, 7, 7}, "output length and tail")
+		require(t, n == c[2], "output length")
+		for _, v := range sos[4] {
+			require(t, math.Float64bits(float64(v)) == math.Float64bits(7), "unchanged tail")
+		}
 		for _, r := range sos[:n] {
 			require(t, r[5] < 1, "stable poles")
 		}
