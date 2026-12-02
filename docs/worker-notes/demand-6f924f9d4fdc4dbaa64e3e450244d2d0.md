@@ -12,3 +12,4 @@ Mutation experiment: multiplying SpeedOfSoundAir by 1 + 2^-40 made TestReplayAir
 The requested source mutation was rejected by all eight successful speed rows and undone. The project gate is running; fixture provenance and specs checks passed, with no fixture edits.
 Final scope check: six Go files total 651 lines; only the required worker notes are outside that file set. Full gate is still compiling the Rust test targets.
 Full Rust workspace tests and validation-report comparison passed. The gate is now building/running no_std tests; no code changes are pending.
+Waiting for the no_std build in the full gate. Focused race tests already passed; remaining gate steps include documentation, C checks, Go lint/race tests, and cross builds.
