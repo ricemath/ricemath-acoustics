@@ -151,7 +151,7 @@ func MillingtonReverberationTime[T Float](volume T, areas []T, coefficients []T,
 	}
 	var area T
 	for i, s := range areas {
-		area = area + -s*ln1p(-coefficients[i])
+		area = area + T(-s*ln1p(-coefficients[i]))
 	}
 	return roomTime(volume, area, speed, attenuation)
 }
@@ -183,11 +183,11 @@ func DirectReverberantLevel[T Float](powerLevel T, directivity T, distance T, ro
 		return 0, err
 	}
 	four, ln10 := fromF64[T](4), fromF64[T](math.Ln10)
-	direct := ln(directivity) - ln(four) - ln(fromF64[T](math.Pi)) - 2*ln(distance)
+	direct := ln(directivity) - ln(four) - ln(fromF64[T](math.Pi)) - T(2*ln(distance))
 	diffuse := ln(four) - ln(roomConstant)
 	high := fmax(direct, diffuse)
 	energy := high + ln1p(exp(fmin(direct, diffuse)-high))
-	return out(powerLevel + (10/ln10)*energy)
+	return out(powerLevel + T((10/ln10)*energy))
 }
 
 // SchroederFrequency returns c^(3/2) sqrt(T/V)/(2 sqrt(ln 10)) in Hz, with a log-domain fallback.
@@ -202,7 +202,7 @@ func SchroederFrequency[T Float](reverberationTime T, volume T, speed T) (T, err
 	if isFinite(r) && r > 0 {
 		return r, nil
 	}
-	return out(exp((3*ln(speed) + ln(reverberationTime) - ln(volume) - ln(fromF64[T](4)*ln10)) * fromF64[T](0.5)))
+	return out(exp((T(3*ln(speed)) + ln(reverberationTime) - ln(volume) - ln(fromF64[T](4)*ln10)) * fromF64[T](0.5)))
 }
 
 func modeComponent[T Float](speed, length T, order uint32) T {
@@ -242,7 +242,7 @@ func RectangularModeFrequency[T Float](lengths [3]T, orders [3]uint32, speed T) 
 	}
 	var sum T
 	for _, b := range parts {
-		sum = sum + (b/scale)*(b/scale)
+		sum = sum + T((b/scale)*(b/scale))
 	}
 	return out(scale * sqrt(sum))
 }
@@ -259,7 +259,9 @@ func ModeCount[T Float](volume T, area T, edgeLength T, frequency T, speed T) (T
 		return 0, err
 	}
 	pi, q := fromF64[T](math.Pi), frequency/speed
-	return out(q * ((fromF64[T](4.0/3.0)*pi*volume*q+pi*area/fromF64[T](4))*q + edgeLength/fromF64[T](8)))
+	cubic := T(T(T(fromF64[T](4.0/3.0)*pi)*volume) * q)
+	inner := T((cubic + T(pi*area)/fromF64[T](4)) * q)
+	return out(q * (inner + edgeLength/fromF64[T](8)))
 }
 
 // ModalDensity returns the derivative of ModeCount in modes per Hz.
@@ -269,7 +271,9 @@ func ModalDensity[T Float](volume T, area T, edgeLength T, frequency T, speed T)
 		return 0, err
 	}
 	pi, q := fromF64[T](math.Pi), frequency/speed
-	return out(((fromF64[T](4)*pi*volume*q+pi*area*fromF64[T](0.5))*q + edgeLength/fromF64[T](8)) / speed)
+	cubic := T(T(T(fromF64[T](4)*pi)*volume) * q)
+	inner := T((cubic + T(T(pi*area)*fromF64[T](0.5))) * q)
+	return out((inner + edgeLength/fromF64[T](8)) / speed)
 }
 
 // MeanFreePath returns 4 V/S in metres.
