@@ -284,13 +284,18 @@ pub fn weighting_filter<T: Float>(
         rows[1] = section(p2, p3, -T::TWO);
     }
     let reference = T::from_f64(1000.0);
+    let active = rows
+        .get(..n)
+        .ok_or_else(|| crate::error::invalid("sos", "invalid count"))?;
     let db = frequency_weighting(weighting, reference)?
-        - sos_response_db(&rows[..n], reference, sample_rate)?;
+        - sos_response_db(active, reference, sample_rate)?;
     let gain = value((db / T::from_f64(20.0)).exp10())?;
     for b in &mut rows[0][..3] {
         *b = value(*b * gain)?;
     }
-    sos[..n].copy_from_slice(&rows[..n]);
+    for (dest, row) in sos.iter_mut().zip(rows).take(n) {
+        *dest = row;
+    }
     Ok(n)
 }
 
