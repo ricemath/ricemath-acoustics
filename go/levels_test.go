@@ -14,6 +14,7 @@ func TestEquivalentLevelExposureLevelExceedanceLevelReplay(t *testing.T) {
 	levelsReplay[float64](t)
 	levelsReplay[float32](t)
 }
+
 func levelsReplay[T Float](t *testing.T) {
 	table := readTable[T]("values")
 	cases := []struct {
@@ -37,6 +38,7 @@ func TestDailyExposureLevelNoiseDoseAllowedDurationDoseToTwaReplay(t *testing.T)
 	doseReplay[float64](t)
 	doseReplay[float32](t)
 }
+
 func doseReplay[T Float](t *testing.T) {
 	table := must(fixture.Read("../tests/data/noise_dose" + pick(is32[T](), "_f32", "") + ".tsv"))
 	// Adapt the grouped interval syntax to the shared replay helper without changing values.
@@ -92,6 +94,7 @@ func TestExponentialMeanSquaresMaxTimeWeightedLevelPeakLevelReplay(t *testing.T)
 	timeReplay[float64](t)
 	timeReplay[float32](t)
 }
+
 func timeReplay[T Float](t *testing.T) {
 	table := must(fixture.Read("../tests/data/time_weighting" + pick(is32[T](), "_f32", "") + ".tsv"))
 	for _, row := range table.Rows {
@@ -148,6 +151,7 @@ func TestEquivalentLevelConstantPressureAndExposureLevelDuration(t *testing.T) {
 		require(t, math.Abs(must(ExposureLevel(p, fs, 2e-5))-must(ExposureLevelFromLeq(must(EquivalentLevel(p, 2e-5)), 4/fs))) <= 1e-12, "duration")
 	}
 }
+
 func TestExceedanceLevelExtremaAndMonotonicity(t *testing.T) {
 	levels := []float64{20, -10, 80, 40, 40}
 	for _, c := range []struct{ p, w float64 }{{0, 80}, {100, -10}, {20, 80}, {20.01, 40}} {
@@ -163,6 +167,7 @@ func TestExceedanceLevelExtremaAndMonotonicity(t *testing.T) {
 		require(t, levels[i-1] >= levels[i], "sorted")
 	}
 }
+
 func TestEquivalentLevelErrorsAndArgumentOrder(t *testing.T) {
 	cases := []struct {
 		call func() (float64, error)
@@ -187,10 +192,12 @@ func TestEquivalentLevelErrorsAndArgumentOrder(t *testing.T) {
 	_, err = EquivalentLevel([]float64{math.Inf(1)}, 0)
 	require(t, errors.As(err, &invalid) && invalid.Name == "pressures", "typed error: %v", err)
 }
+
 func TestExponentialMeanSquaresProperties(t *testing.T) {
 	timeProperties[float64](t)
 	timeProperties[float32](t)
 }
+
 func timeProperties[T Float](t *testing.T) {
 	for _, tau := range []T{0.125, 1} {
 		p := make([]T, 64)
@@ -207,6 +214,7 @@ func timeProperties[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestMaxTimeWeightedLevelDoublingAndLargePressures(t *testing.T) {
 	p := []float64{0.1, -0.3, 0.2, -0.5, 0, 0.4}
 	d := make([]float64, len(p))
@@ -230,10 +238,12 @@ func TestMaxTimeWeightedLevelDoublingAndLargePressures(t *testing.T) {
 		require(t, math.Float32bits(v) == math.Float32bits(pick(i == 4, float32(7), float32(0))), "tail")
 	}
 }
+
 func TestAllowedDurationDailyExposureLevelDoseToTwaProperties(t *testing.T) {
 	doseProperties[float64](t)
 	doseProperties[float32](t)
 }
+
 func doseProperties[T Float](t *testing.T) {
 	for _, q := range []T{3, 4, 5} {
 		dose := must(NoiseDose([]T{85}, []T{8}, 85, 8, q, 85))

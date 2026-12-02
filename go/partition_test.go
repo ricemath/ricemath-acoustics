@@ -9,6 +9,7 @@ func TestCriticalFrequencyMassLawReplay(t *testing.T) {
 	partitionReplay[float64](t)
 	partitionReplay[float32](t)
 }
+
 func partitionReplay[T Float](t *testing.T) {
 	table := readTable[T]("values")
 	cases := []struct {
@@ -26,16 +27,19 @@ func partitionReplay[T Float](t *testing.T) {
 		require(t, r.Rows == c.rows && r.ErrorRows == c.bad, "counts: %+v", r)
 	}
 }
+
 func TestMassLawNormalDoubling(t *testing.T) {
 	base := must(MassLawNormal(1e6, 1000, 400))
 	for _, loss := range []float64{must(MassLawNormal(2e6, 1000, 400)), must(MassLawNormal(1e6, 2000, 400))} {
 		require(t, math.Abs(loss-base-20*math.Log10(2)) < 1e-6, "doubling")
 	}
 }
+
 func TestMassLawDiffuseHemisphere(t *testing.T) {
 	diffuseProperties[float64](t)
 	diffuseProperties[float32](t)
 }
+
 func diffuseProperties[T Float](t *testing.T) {
 	normal := must(MassLawNormal(T(10), 500, 400))
 	for _, angle := range []T{0.5, 1, T(math.Pi) * 0.5} {
@@ -45,6 +49,7 @@ func diffuseProperties[T Float](t *testing.T) {
 	q := a * a
 	require(t, near(must(MassLawDiffuse(T(10), 500, 400, T(math.Pi)*0.5)), -10*log10(ln1p(q)/q), 8), "hemisphere")
 }
+
 func TestCriticalFrequencyThicknessAndDomains(t *testing.T) {
 	base := must(CriticalFrequency(343.0, 0.01, 2e11, 7800, 0.3))
 	doubled := must(CriticalFrequency(343.0, 0.02, 2e11, 7800, 0.3))
