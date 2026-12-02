@@ -382,12 +382,17 @@ fn scaled_squares<T: Float>(pressures: &[T]) -> Result<(T, T, T), Error> {
 /// # See also
 /// [`noise_dose`] uses a caller-selected exchange rate.
 pub fn daily_exposure_level<T: Float>(
-    levels: &[T], durations: &[T], reference_duration: T,
+    levels: &[T],
+    durations: &[T],
+    reference_duration: T,
 ) -> Result<T, Error> {
     check_intervals(levels, durations)?;
     check_positive("reference_duration", reference_duration)?;
-    value(T::TEN * (log_exposure(levels, durations, T::ZERO, T::TEN, T::NEG_INFINITY)?
-        - reference_duration.log10()))
+    value(
+        T::TEN
+            * (log_exposure(levels, durations, T::ZERO, T::TEN, T::NEG_INFINITY)?
+                - reference_duration.log10()),
+    )
 }
 
 /// Returns noise dose in percent: `100 sum(t_i / T_i)` for `L_i >= threshold`.
@@ -407,16 +412,25 @@ pub fn daily_exposure_level<T: Float>(
 /// # See also
 /// [`dose_to_twa`] converts percent dose to a time-weighted average level.
 pub fn noise_dose<T: Float>(
-    levels: &[T], durations: &[T], criterion_level: T, criterion_duration: T,
-    exchange_rate: T, threshold: T,
+    levels: &[T],
+    durations: &[T],
+    criterion_level: T,
+    criterion_duration: T,
+    exchange_rate: T,
+    threshold: T,
 ) -> Result<T, Error> {
     check_intervals(levels, durations)?;
     check_finite("criterion_level", criterion_level)?;
     check_positive("criterion_duration", criterion_duration)?;
     check_positive("exchange_rate", exchange_rate)?;
     check_finite("threshold", threshold)?;
-    let log = log_exposure(levels, durations, criterion_level,
-        exchange_rate / T::TWO.log10(), threshold)?;
+    let log = log_exposure(
+        levels,
+        durations,
+        criterion_level,
+        exchange_rate / T::TWO.log10(),
+        threshold,
+    )?;
     positive_result((T::TWO + log - criterion_duration.log10()).exp10())
 }
 
@@ -435,14 +449,19 @@ pub fn noise_dose<T: Float>(
 /// # See also
 /// [`noise_dose`] sums fractions of allowed durations.
 pub fn allowed_duration<T: Float>(
-    level: T, criterion_level: T, criterion_duration: T, exchange_rate: T,
+    level: T,
+    criterion_level: T,
+    criterion_duration: T,
+    exchange_rate: T,
 ) -> Result<T, Error> {
     check_finite("level", level)?;
     check_finite("criterion_level", criterion_level)?;
     check_positive("criterion_duration", criterion_duration)?;
     check_positive("exchange_rate", exchange_rate)?;
-    positive_result((criterion_duration.log10()
-        - (level - criterion_level) / exchange_rate * T::TWO.log10()).exp10())
+    positive_result(
+        (criterion_duration.log10() - (level - criterion_level) / exchange_rate * T::TWO.log10())
+            .exp10(),
+    )
 }
 
 /// Returns `criterion_level + exchange_rate log2(dose / 100)` in dB.
@@ -483,11 +502,17 @@ fn check_intervals<T: Float>(levels: &[T], durations: &[T]) -> Result<(), Error>
 // Logarithmic durations prevent intermediate overflow/underflow in t_i times energy.
 // Shift by the largest contributing exponent, excluding zero-duration intervals.
 fn log_exposure<T: Float>(
-    levels: &[T], durations: &[T], origin: T, step: T, threshold: T,
+    levels: &[T],
+    durations: &[T],
+    origin: T,
+    step: T,
+    threshold: T,
 ) -> Result<T, Error> {
-    let terms = || levels.iter().zip(durations).filter_map(|(&l, &t)| {
-        (t > T::ZERO && l >= threshold).then(|| (l - origin) / step + t.log10())
-    });
+    let terms = || {
+        levels.iter().zip(durations).filter_map(|(&l, &t)| {
+            (t > T::ZERO && l >= threshold).then(|| (l - origin) / step + t.log10())
+        })
+    };
     let largest = terms().fold(T::NEG_INFINITY, Float::max);
     let sum = terms().fold(T::ZERO, |s, e| s + (e - largest).exp10());
     value(largest + sum.log10())
@@ -497,6 +522,8 @@ fn positive_result<T: Float>(result: T) -> Result<T, Error> {
     if result > T::ZERO {
         value(result)
     } else {
-        Err(Error::NoValue { reason: "the positive result is not representable" })
+        Err(Error::NoValue {
+            reason: "the positive result is not representable",
+        })
     }
 }
