@@ -97,7 +97,7 @@ func WeightingFilter[T Float](weighting Weighting, sampleRate T, sos [][6]T) (in
 	if err != nil {
 		return 0, err
 	}
-	gain, err := out(exp10((reference - response) / 20))
+	gain, err := out(weightingExp10((reference - response) / 20))
 	if err != nil {
 		return 0, err
 	}
@@ -164,7 +164,7 @@ func SosResponseDb[T Float](sos [][6]T, frequency T, sampleRate T) (T, error) {
 	norm := func(b0, b1, b2 T) T { re, im := T((b0+b2)*c)+b1, (b0-b2)*s; return T(re*re) + T(im*im) }
 	db := T(0)
 	for _, r := range sos {
-		db += T(10 * (log10(norm(r[0], r[1], r[2])) - log10(norm(r[3], r[4], r[5]))))
+		db += T(10 * (weightingLog10(norm(r[0], r[1], r[2])) - weightingLog10(norm(r[3], r[4], r[5]))))
 	}
 	return out(db)
 }
@@ -289,3 +289,6 @@ func WeightedTotalLevel[T Float](weighting Weighting, fraction uint32, firstInde
 	}
 	return out(maximum + T(10*log10(sum)))
 }
+
+func weightingLog10[T Float](x T) T { return T(math.Log2(float64(x))*math.Log10(2)) }
+func weightingExp10[T Float](x T) T { return T(math.Exp2(float64(x)*math.Log2(10))) }
