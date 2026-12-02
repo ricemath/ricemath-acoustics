@@ -125,6 +125,24 @@ func checkWeightingSOS[T Float](sos [][6]T) error {
 	return nil
 }
 
+// weightingCos evaluates the small-angle Taylor series from its mathematical
+// coefficients. Subtracting the complete correction from one avoids the extra
+// rounding in the standard library cosine that SOS cancellation can amplify.
+func weightingCos[T Float](x T) T {
+	if is32[T]() || abs(x) >= 0.5 {
+		return cos(x)
+	}
+	y := x * x
+	p := T(1.0 / 20922789888000.0)
+	p = T(1.0/87178291200.0) - y*p
+	p = T(1.0/479001600.0) - y*p
+	p = T(1.0/3628800.0) - y*p
+	p = T(1.0/40320.0) - y*p
+	p = T(1.0/720.0) - y*p
+	p = T(1.0/24.0) - y*p
+	return 1 - y*(0.5-y*p)
+}
+
 // SosResponseDb returns 10 sum log10(|B|²/|A|²) dB for normalized SOS rows.
 // InvalidInputError checks finite sos with a0=1, positive finite frequency and sample_rate
 // in Hz, then frequency below Nyquist. NoValueError rejects zero or nonfinite response.
@@ -142,8 +160,7 @@ func SosResponseDb[T Float](sos [][6]T, frequency T, sampleRate T) (T, error) {
 		return 0, err
 	}
 	w := T(2*T(math.Pi)) * (frequency / sampleRate)
-	sf, cf := math.Sincos(float64(w))
-	c, s := T(cf), T(sf)
+	c, s := weightingCos(w), sin(w)
 	norm := func(b0, b1, b2 T) T { re, im := T((b0+b2)*c)+b1, (b0-b2)*s; return T(re*re) + T(im*im) }
 	db := T(0)
 	for _, r := range sos {
