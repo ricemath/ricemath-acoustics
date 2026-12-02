@@ -499,11 +499,8 @@ fn log_exposure<T: Float>(
 }
 
 fn positive_result<T: Float>(result: T) -> Result<T, Error> {
-    if result > T::ZERO {
-        value(result)
-    } else {
-        Err(Error::NoValue {
-            reason: "the positive result is not representable",
-        })
-    }
+    check_positive("result", result).map_err(|_| Error::NoValue {
+        reason: "the positive result is not representable",
+    })?;
+    Ok(result)
 }

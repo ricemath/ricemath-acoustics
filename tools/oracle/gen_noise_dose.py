@@ -85,9 +85,7 @@ def floating(fn: str, a: list, k: type, *, textbook: bool = False) -> np.floatin
             mask &= levels >= threshold
         e = (levels[mask] - origin) / step + np.log10(times[mask])
         largest = max(e)
-        total = k(0)
-        for v in e:
-            total += np.power(ten, v - largest)
+        total = np.add.accumulate(np.power(ten, e - largest))[-1]
         log = largest + np.log10(total)
         return ten * (log - np.log10(a[2])) if fn == LEX else ten ** (two + log - np.log10(tc))
     if fn == TIME:
