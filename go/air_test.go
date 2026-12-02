@@ -46,7 +46,6 @@ func TestAirDensityIdealGasScaling(t *testing.T) {
 	require(t, near(kC, 1.4*gasConstant/massAir, 4) && near(kRho, massAir/gasConstant, 4) && near(kZ, 1.4*massAir/gasConstant, 4), "model constants")
 }
 
-// captureReplay lets rejection tests inspect every failure without failing their parent.
 type captureReplay struct{ messages []string }
 
 func (c *captureReplay) Errorf(f string, a ...any) {
@@ -67,7 +66,6 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 	require(t, !matchesError(&InvalidInputError{Name: "pressure"}, "InvalidInput:temperature") && !matchesError(&NoValueError{}, "InvalidInput:temperature") && !matchesError(nil, "NoValue"), "error matching")
 }
 
-// Error fixtures cover each domain; these simultaneous faults verify priority.
 func fault[T Float](_ T, err error) error { return err }
 
 func TestSpeedOfSoundAirErrors(t *testing.T) {
