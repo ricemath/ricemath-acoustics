@@ -102,8 +102,8 @@ static void values##TN(void) \
 { \
     T o = 1; \
     T lv[3] = {(T)20, (T)80, (T)40}; \
-    T one[2] = {(T)1, (T)1}; \
-    T four[1] = {(T)4}; \
+    const T one[2] = {(T)1, (T)1}; \
+    const T four[1] = {(T)4}; \
     int32_t idx = 7; \
     CHECK(FN(exact_centre_frequency, S)(3, 0, &o, NULL) == 0); \
     CHECK(o == (T)1000); \
@@ -175,7 +175,7 @@ static void details(void)
     size_t n;
     int zero = 1;
     double out = 0;
-    double levels[1] = {1};
+    const double levels[1] = {1};
 
     CHECK(sizeof(rm_acoustics_error_detail) == 208);
     CHECK(offsetof(rm_acoustics_error_detail, code) == 0);
