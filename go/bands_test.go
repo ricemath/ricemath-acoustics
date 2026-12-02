@@ -64,20 +64,21 @@ func TestExactCentreFrequencyInputOrderAndUnrepresentableResults(t *testing.T) {
 	var invalid *InvalidInputError
 	err := fault(ExactCentreFrequency[float64](0, 0))
 	require(t, errors.As(err, &invalid) && invalid.Name == "fraction" && invalid.Reason == "must be at least 1", "typed error: %v", err)
-	_, err = BandIndex(0, math.NaN())
-	require(t, matchesError(err, "InvalidInput:fraction"), "fraction first")
-	_, err = BandEdges[float64](0, 0)
-	require(t, matchesError(err, "InvalidInput:fraction"), "edges fraction")
+	for _, c := range []struct {
+		err  error
+		want string
+	}{
+		{fault(BandIndex(0, math.NaN())), "InvalidInput:fraction"},
+		{fault(BandEdges[float64](0, 0)), "InvalidInput:fraction"},
+		{fault(ExactCentreFrequency[float32](1, 1000)), "NoValue"},
+		{fault(ExactCentreFrequency[float32](1, -140)), "NoValue"},
+		{fault(BandEdges[float64](1, math.MinInt32)), "NoValue"},
+		{fault(BandEdges[float64](1, math.MaxInt32)), "NoValue"},
+	} {
+		require(t, matchesError(c.err, c.want), "input error: %v want %s", c.err, c.want)
+	}
 	for _, f := range []float64{0, -1, math.NaN(), math.Inf(1)} {
-		_, err = BandIndex(1, f)
-		require(t, matchesError(err, "InvalidInput:frequency"), "frequency")
-	}
-	for _, x := range []int32{1000, -140} {
-		require(t, matchesError(fault(ExactCentreFrequency[float32](1, x)), "NoValue"), "normal frequency")
-	}
-	for _, x := range []int32{math.MinInt32, math.MaxInt32} {
-		_, err = BandEdges[float64](1, x)
-		require(t, matchesError(err, "NoValue"), "extreme index")
+		require(t, matchesError(fault(BandIndex(1, f)), "InvalidInput:frequency"), "frequency")
 	}
 }
 
