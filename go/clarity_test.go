@@ -1,0 +1,40 @@
+package acoustics
+
+import (
+	"math"
+	"testing"
+)
+
+func TestClarityMatchesDefinitionAndRises(t *testing.T) {
+	h := signal([]float64{1000, 1000, 0, 2500})
+	previous := math.Inf(-1)
+	for _, early := range []float64{0.002, 0.05, 0.08} {
+		c, d := must(Clarity(h, 1000, early)), must(Definition(h, 1000, early))
+		require(t, d >= 0 && d <= 1 && math.Abs(c-10*math.Log10(d/(1-d))) <= 1e-10 && c > previous, "clarity relation and rise")
+		previous = c
+	}
+}
+
+func TestCentreTimeRisesWhenTheDecayIsSlower(t *testing.T) {
+	previous := 0.0
+	for _, ma := range []float64{500, 1000, 2000} {
+		ts := must(CentreTime(signal([]float64{ma, ma, 0, 8000}), 48000))
+		require(t, ts > previous, "slower decay")
+		previous = ts
+	}
+}
+
+func TestClarityDefinitionCentreTimeZerosAndInvalidEarlyTime(t *testing.T) {
+	for _, err := range []error{fault(Clarity(make([]float64, 4), 1000, 0.05)), fault(Definition(make([]float64, 4), 1000, 0.05)), fault(CentreTime(make([]float64, 4), 1000)), fault(Clarity(make([]float32, 2), 1000, 0.08))} {
+		require(t, matchesError(err, "NoValue"), "zero impulse: %v", err)
+	}
+	h := []float64{1, 1}
+	for _, c := range []struct {
+		err  error
+		want string
+	}{
+		{fault(Clarity(h, 1000, 0)), "early_time"}, {fault(Definition(h, 48000, 0)), "early_time"}, {fault(Clarity([]float64{math.NaN()}, 0, 0)), "impulse"}, {fault(Clarity(h, 0, 0)), "sample_rate"}, {fault(CentreTime(h, math.Inf(1))), "sample_rate"},
+	} {
+		require(t, matchesError(c.err, "InvalidInput:"+c.want), "validation order: %v", c.err)
+	}
+}
