@@ -82,7 +82,7 @@ fn check_total_row<T: Float>(
         let bound = common::num(&row[6]) * common::eps::<T>() * common::num(&row[5]);
         assert!(
             common::within((y.to_f64() - common::num(&row[4])).abs(), bound),
-            "{expected:?} got {y}"
+            "{row:?} got {y}"
         );
         if row[7] != "-" {
             assert!((y.to_f64() - common::num(&row[7])).abs() <= 2e-3);
@@ -114,7 +114,13 @@ fn check_band_row<T: Float>(
                     && r[1] == row[1]
                     && r[2].split(';').nth(1).and_then(|v| v.parse::<i32>().ok()) == Some(target)
                     && r[2].split(';').nth(3).and_then(|v| v.parse::<f64>().ok())
-                        == levels.get(i).map(|v| v.to_f64())
+                        == levels.get(i).map(|v| {
+                            if T::MANTISSA_DIGITS == 24 {
+                                f64::from(v.to_f64() as f32)
+                            } else {
+                                v.to_f64()
+                            }
+                        })
             })
             .unwrap();
         let bound = common::num(&expected[6]) * common::eps::<T>() * common::num(&expected[5]);
