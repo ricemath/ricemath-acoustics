@@ -1,7 +1,13 @@
 name: noise_dose
 module: levels
 status: implemented
+row: NOISE-DOSE-DAILY-EXPOSURE
 functions: [daily_exposure_level, noise_dose, allowed_duration, dose_to_twa]
+signatures: |
+  pub fn daily_exposure_level<T: Float>(levels: &[T], durations: &[T], reference_duration: T) -> Result<T, Error>
+  pub fn noise_dose<T: Float>(levels: &[T], durations: &[T], criterion_level: T, criterion_duration: T, exchange_rate: T, threshold: T) -> Result<T, Error>
+  pub fn allowed_duration<T: Float>(level: T, criterion_level: T, criterion_duration: T, exchange_rate: T) -> Result<T, Error>
+  pub fn dose_to_twa<T: Float>(dose: T, criterion_level: T, exchange_rate: T) -> Result<T, Error>
 summary: "daily exposure level, percent noise dose, allowed duration and dose-derived TWA"
 fixture: ../data/noise_dose.tsv noise_dose
 formula: "LEX = 10 log10(sum t_i 10^(L_i/10) / T0); Ti = Tc 2^(-(Li-Lc)/q); D = 100 sum ti/Ti for Li >= threshold; TWA = Lc + q log2(D/100)"
@@ -11,7 +17,10 @@ citations:
     locator: missing
     read: none
 validation:
-  - {route: O, what: "mpmath 50 digits; k eps scale and named errors", test: tests/noise_dose.rs}
-  - {route: X, what: "numpy float64 textbook forms; nonfinite or inaccurate X dropped", test: tests/noise_dose.rs}
-  - {route: P, what: "D=100 and TWA=Lc at criterion; energy equivalence; duration halves per q dB", test: tests/noise_dose.rs}
+  - route: O # mpmath 50 digits; k eps scale and named errors
+    test: tests/noise_dose.rs
+  - route: X # numpy float64 textbook forms; nonfinite or inaccurate X dropped
+    test: tests/noise_dose.rs
+  - route: P # criterion dose/TWA, energy equivalence, duration halves per q dB
+    test: tests/noise_dose.rs
 types: [f32, f64]
