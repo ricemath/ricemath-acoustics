@@ -509,9 +509,11 @@ fn log_exposure<T: Float>(
     threshold: T,
 ) -> Result<T, Error> {
     let terms = || {
-        levels.iter().zip(durations).filter_map(|(&l, &t)| {
-            (t > T::ZERO && l >= threshold).then(|| (l - origin) / step + t.log10())
-        })
+        levels
+            .iter()
+            .zip(durations)
+            .filter(|&(&l, &t)| t > T::ZERO && l >= threshold)
+            .map(|(&l, &t)| (l - origin) / step + t.log10())
     };
     let largest = terms().fold(T::NEG_INFINITY, Float::max);
     let sum = terms().fold(T::ZERO, |s, e| s + (e - largest).exp10());

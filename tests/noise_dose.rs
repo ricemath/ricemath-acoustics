@@ -46,20 +46,20 @@ fn occupational_properties_both_types() {
 fn replay<T: Float>(text: &str) {
     let mut counts = [(0, 0, 0); 4];
     let mut failures = Vec::new();
-    let mut lines = text.lines().filter(|l| !l.starts_with("#"));
+    let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     assert_eq!(
         lines.next(),
         Some("function\tvariant\targs\terror\to\tscale\tk\tx")
     );
     for line in lines {
-        let f: Vec<_> = line.split("\t").collect();
-        let a: Vec<_> = f[2].split(";").collect();
+        let f: Vec<_> = line.split('\t').collect();
+        let a: Vec<_> = f[2].split(';').collect();
         let number = |s: &str| T::from_f64(common::num(s));
         let slice = |s: &str| -> Vec<T> {
             if s == "_" {
                 Vec::new()
             } else {
-                s.split(",").map(number).collect()
+                s.split(',').map(number).collect()
             }
         };
         let (which, got) = match f[0] {
@@ -95,7 +95,9 @@ fn replay<T: Float>(text: &str) {
             if !ok {
                 failures.push(format!("{line}: got {got:?}"));
             }
-        } else {
+            continue;
+        }
+        {
             let (o, scale, k) = (common::num(f[4]), common::num(f[5]), common::num(f[6]));
             let bound = k * common::eps::<T>() * scale;
             match got.map(Float::to_f64) {
