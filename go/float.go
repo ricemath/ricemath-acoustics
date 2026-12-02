@@ -7,12 +7,13 @@ import "math"
 // float32 inputs are evaluated in float64 then rounded within fixture tolerances.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
-func epsilon[T Float]() T {
-	if is32[T]() {
-		return 0x1p-23
+func pick[T any](ok bool, yes, no T) T {
+	if ok {
+		return yes
 	}
-	return 0x1p-52
+	return no
 }
+func epsilon[T Float]() T          { return pick(is32[T](), T(0x1p-23), T(0x1p-52)) }
 func fromF64[T Float](v float64) T { return T(v) }
 func fromI32[T Float](v int32) T   { return T(v) }
 func fromU32[T Float](v uint32) T  { return T(v) }
@@ -31,19 +32,8 @@ func sin[T Float](x T) T           { return T(math.Sin(float64(x))) }
 func cos[T Float](x T) T           { return T(math.Cos(float64(x))) }
 func isNaN[T Float](x T) bool      { return math.IsNaN(float64(x)) }
 func isFinite[T Float](x T) bool   { return !isNaN(x) && !math.IsInf(float64(x), 0) }
-func fmin[T Float](x, y T) T {
-	if x < y {
-		return x
-	}
-	return y
-}
-
-func fmax[T Float](x, y T) T {
-	if x > y {
-		return x
-	}
-	return y
-}
+func fmin[T Float](x, y T) T       { return pick(x < y, x, y) }
+func fmax[T Float](x, y T) T       { return pick(x > y, x, y) }
 
 func floorToI32[T Float](x T) (int32, bool) {
 	v := math.Floor(float64(x))

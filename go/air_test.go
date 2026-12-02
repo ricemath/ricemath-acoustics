@@ -5,56 +5,40 @@ import (
 	"math"
 	"strings"
 	"testing"
+
+	"github.com/ricemath/ricemath-acoustics-rust/go/internal/fixture"
 )
 
 func TestReplayAirF64(t *testing.T) { replayAir[float64](t) }
 func TestReplayAirF32(t *testing.T) { replayAir[float32](t) }
 func replayAir[T Float](t *testing.T) {
 	dry, humid := readTable[T](t, "values"), readTable[T](t, "humid_air")
-	for _, tc := range []struct {
-		name         string
-		f            func(string, []T) (T, error)
-		rows, errors int
-	}{
-		{"speed_of_sound_air", unary(SpeedOfSoundAir[T]), 12, 4},
-		{"air_density", binary(AirDensity[T]), 32, 8},
-		{"characteristic_impedance_air", binary(CharacteristicImpedanceAir[T]), 32, 8},
-		{"wavelength", binary(Wavelength[T]), 13, 8},
-		{"molar_mass_humid_air", unary(MolarMassHumidAir[T]), 8, 2},
-		{"heat_capacity_ratio_humid_air", unary(HeatCapacityRatioHumidAir[T]), 8, 2},
-		{"speed_of_sound_humid_air", binary(SpeedOfSoundHumidAir[T]), 56, 2},
-		{"humid_air_density", ternary(HumidAirDensity[T]), 56, 2},
-	} {
-		table := dry
-		if tc.name == "molar_mass_humid_air" || tc.name == "heat_capacity_ratio_humid_air" || tc.name == "speed_of_sound_humid_air" || tc.name == "humid_air_density" {
-			table = humid
-		}
-		r := replay(t, table, tc.name, tc.f)
-		if tc.name == "wavelength" && is32[T]() {
-			tc.errors++
-		}
-		require(t, !(r.Rows != tc.rows || r.ErrorRows != tc.errors || r.XRows != tc.rows-tc.errors), "%s: %+v", tc.name, r)
+	check := func(table *fixture.Table, name string, f func(string, []T) (T, error), rows, errors int) {
+		r := replay(t, table, name, f)
+		require(t, r.Rows == rows && r.ErrorRows == errors && r.XRows == rows-errors, "%s: %+v", name, r)
 	}
+	check(dry, "speed_of_sound_air", unary(SpeedOfSoundAir[T]), 12, 4)
+	check(dry, "air_density", binary(AirDensity[T]), 32, 8)
+	check(dry, "characteristic_impedance_air", binary(CharacteristicImpedanceAir[T]), 32, 8)
+	check(dry, "wavelength", binary(Wavelength[T]), 13, pick(is32[T](), 9, 8))
+	check(humid, "molar_mass_humid_air", unary(MolarMassHumidAir[T]), 8, 2)
+	check(humid, "heat_capacity_ratio_humid_air", unary(HeatCapacityRatioHumidAir[T]), 8, 2)
+	check(humid, "speed_of_sound_humid_air", binary(SpeedOfSoundHumidAir[T]), 56, 2)
+	check(humid, "humid_air_density", ternary(HumidAirDensity[T]), 56, 2)
 }
 
 func TestAirDensityIdealGasScaling(t *testing.T) {
-	c1, _ := SpeedOfSoundAir(250.0)
-	c4, _ := SpeedOfSoundAir(1000.0)
-	r1, _ := AirDensity(300.0, 1e5)
-	r2, _ := AirDensity(300.0, 2e5)
-	c, _ := SpeedOfSoundAir(293.15)
-	w, _ := Wavelength(c, c/4)
+	c1, c4 := must(SpeedOfSoundAir(250.0)), must(SpeedOfSoundAir(1000.0))
+	r1, r2 := must(AirDensity(300.0, 1e5)), must(AirDensity(300.0, 2e5))
+	c, w := must(SpeedOfSoundAir(293.15)), must(Wavelength(c, c/4))
 	require(t, near(c4, 2*c1, 4) && near(r2/r1, 2.0, 4) && math.Abs(c-343.236) < 1e-3 && near(w, 4.0, 2), "ideal gas scaling")
 	for _, temp := range []float64{200, 293.15, 400} {
-		c, _ := SpeedOfSoundAir(temp)
-		h, _ := SpeedOfSoundHumidAir(temp, 0)
-		wet, _ := SpeedOfSoundHumidAir(temp, 1)
+		c, h := must(SpeedOfSoundAir(temp)), must(SpeedOfSoundHumidAir(temp, 0))
+		wet := must(SpeedOfSoundHumidAir(temp, 1))
 		require(t, near(c, math.Sqrt(1.4*gasConstant*temp/massAir), 4) && near(h, c, 8) && wet > h, "speed model")
 		for _, p := range []float64{50000, 101325, 200000} {
-			rho, _ := AirDensity(temp, p)
-			dry, _ := HumidAirDensity(temp, p, 0)
-			wet, _ := HumidAirDensity(temp, p, 1)
-			z, _ := CharacteristicImpedanceAir(temp, p)
+			rho, dry := must(AirDensity(temp, p)), must(HumidAirDensity(temp, p, 0))
+			wet, z := must(HumidAirDensity(temp, p, 1)), must(CharacteristicImpedanceAir(temp, p))
 			require(t, near(rho, p*massAir/(gasConstant*temp), 4) && near(dry, rho, 8) && wet < dry && near(z, rho*c, 8), "density model")
 		}
 	}
