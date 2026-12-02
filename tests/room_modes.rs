@@ -19,7 +19,8 @@ fn properties<T: Float>() {
     let count = |f| mode_count(t(105.0), t(142.0), t(60.0), f, t(343.0)).unwrap();
     let h = t(0.5);
     let slope = (count(t(500.0) + h) - count(t(500.0) - h)) / (T::TWO * h);
-    assert!(common::close(slope, modal_density(t(105.0), t(142.0), t(60.0), t(500.0), t(343.0)).unwrap(), 4096.0));
+    let density = modal_density(t(105.0), t(142.0), t(60.0), t(500.0), t(343.0)).unwrap().to_f64();
+    assert!(common::within((slope.to_f64()-density).abs(), (1e-5 + 128.0*common::eps::<T>())*density));
     let mut exact = 0_u32;
     for x in 0..22 {
         for y in 0..16 {
