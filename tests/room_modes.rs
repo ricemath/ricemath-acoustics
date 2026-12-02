@@ -21,11 +21,8 @@ fn properties<T: Float>() {
     let slope = (count(t(500.0) + h) - count(t(500.0) - h)) / (T::TWO * h);
     let density = modal_density(v, s, edge, t(500.0), c).unwrap();
     // The symmetric difference of a cubic has an O(h²) truncation term.
-    assert!(common::close(
-        slope,
-        density,
-        1e-5 / common::eps::<T>() + 128.0
-    ));
+    let bound = 1e-5 / common::eps::<T>() + 128.0;
+    assert!(common::close(slope, density, bound));
     let mut exact = 0_u32;
     for x in 0..22 {
         for y in 0..16 {
@@ -38,39 +35,34 @@ fn properties<T: Float>() {
         }
     }
     let exact = f64::from(exact - 1);
-    assert!(common::within(
-        (count(t(500.0)).to_f64() - exact).abs(),
-        0.05 * exact
-    ));
+    let error = (count(t(500.0)).to_f64() - exact).abs();
+    assert!(common::within(error, 0.05 * exact));
     check(mean_free_path(v, s).unwrap(), t(420.0 / 142.0));
     let tiny = T::MIN_POSITIVE;
-    check(
-        rectangular_mode_frequency([tiny; 3], [1, 0, 0], tiny).unwrap(),
-        T::HALF,
-    );
+    let axial = rectangular_mode_frequency([tiny; 3], [1, 0, 0], tiny).unwrap();
+    check(axial, T::HALF);
 }
 fn replay<T: Float>(text: &str) {
-    let mut counts = [[0; 3]; 5];
     let lines = text.lines().filter(|l| !l.starts_with('#')).skip(1);
-    for (index, line) in lines.enumerate() {
+    for line in lines {
+        let mut counts = [0; 3];
         let mut cells = line.split('\t');
         let function = cells.next().unwrap();
         for case in cells {
             let r: Vec<_> = case.split('|').collect();
             assert_eq!(r.len(), 8);
-            counts[index][0] += 1;
+            counts[0] += 1;
             let a = common::args::<T>(r[1]);
+            let triple = |i| [a[i], a[i + 1], a[i + 2]];
             let result = match function {
-                "rectangular_mode_frequency" => rectangular_mode_frequency(
-                    [a[0], a[1], a[2]],
-                    [common::uint(a[3]), common::uint(a[4]), common::uint(a[5])],
-                    a[6],
-                ),
+                "rectangular_mode_frequency" => {
+                    rectangular_mode_frequency(triple(0), triple(3).map(common::uint), a[6])
+                }
                 "mode_count" => mode_count(a[0], a[1], a[2], a[3], a[4]),
                 "modal_density" => modal_density(a[0], a[1], a[2], a[3], a[4]),
                 "mean_free_path" => mean_free_path(a[0], a[1]),
                 "fitzroy_reverberation_time" => {
-                    fitzroy_reverberation_time(a[0], [a[1], a[2], a[3]], [a[4], a[5], a[6]], a[7])
+                    fitzroy_reverberation_time(a[0], triple(1), triple(4), a[7])
                 }
                 _ => panic!("unknown fixture function {function}"),
             };
@@ -79,7 +71,7 @@ fn replay<T: Float>(text: &str) {
                 let o = common::num(r[3]);
                 let bound = common::num(r[6]) * common::eps::<T>() * common::num(r[5]);
                 let x = common::opt(r[7]);
-                counts[index][1] += usize::from(x.is_some());
+                counts[1] += usize::from(x.is_some());
                 for target in [Some(o), x].into_iter().flatten() {
                     assert!(
                         common::within((y - target).abs(), bound + (target - o).abs()),
@@ -87,24 +79,17 @@ fn replay<T: Float>(text: &str) {
                     );
                 }
             } else {
-                counts[index][2] += 1;
-                assert!(
-                    match result {
-                        Err(Error::InvalidInput { name, .. }) =>
-                            r[2] == format!("InvalidInput:{name}"),
-                        Err(Error::NoValue { .. }) => r[2] == "NoValue",
-                        _ => false,
-                    },
-                    "{case}: {result:?}"
-                );
+                counts[2] += 1;
+                let expected = match result.unwrap_err() {
+                    Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
+                    Error::NoValue { .. } => "NoValue".to_owned(),
+                    _ => panic!("unknown error"),
+                };
+                assert_eq!(r[2], expected, "{case}");
             }
         }
+        assert!(counts[0] >= 40 && counts[1] >= 40 && counts[2] >= 10);
     }
-    assert!(
-        counts
-            .iter()
-            .all(|n| n[0] >= 40 && n[1] >= 40 && n[2] >= 10)
-    );
 }
 #[test]
 fn replay_both_types() {
