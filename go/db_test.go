@@ -50,10 +50,14 @@ func TestDbSumMeanAndDifference(t *testing.T) {
 }
 
 func TestDbExactValues(t *testing.T) {
-	for _, c := range []struct{ got, want float64 }{
-		{must(DbFromPowerRatio(1.0)), 0}, {float64(must(DbFromPowerRatio(float32(100)))), 20},
-		{must(DbFromAmplitudeRatio(10.0)), 20}, {must(PowerRatioFromDb(0.0)), 1},
-		{float64(must(AmplitudeRatioFromDb(float32(0)))), 1}, {must(DbSum([]float64{42.5})), 42.5},
+	type exact struct{ got, want float64 }
+	for _, c := range []exact{
+		{must(DbFromPowerRatio(1.0)), 0},
+		{float64(must(DbFromPowerRatio(float32(100)))), 20},
+		{must(DbFromAmplitudeRatio(10.0)), 20},
+		{must(PowerRatioFromDb(0.0)), 1},
+		{float64(must(AmplitudeRatioFromDb(float32(0)))), 1},
+		{must(DbSum([]float64{42.5})), 42.5},
 		{float64(must(DbMean([]float32{42.5, 42.5}))), 42.5},
 	} {
 		require(t, c.got == c.want, "exact %g want %g", c.got, c.want)

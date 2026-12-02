@@ -102,7 +102,7 @@ func reverberationTime[T Float](curve []T, sampleRate, startDb, endDb T) (T, err
 		x++
 	}
 	slope := cross.sum / square.sum
-	if !(slope < 0) {
+	if slope >= 0 || isNaN(slope) {
 		return 0, &NoValueError{Reason: "the slope is not negative"}
 	}
 	return out(-fromF64[T](60) / (slope * sampleRate))
