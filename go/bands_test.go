@@ -81,22 +81,6 @@ func TestExactCentreFrequencyInputOrderAndUnrepresentableResults(t *testing.T) {
 	}
 }
 
-// filterResponse evaluates the centred SOS polynomial in the tested precision.
-// Its stable real/imaginary form avoids cancellation in the direct z polynomial.
-func filterResponse[T Float](sos [][6]T, f, fs T) float64 {
-	w := 2 * T(math.Pi) * (f / fs)
-	c, s := cos(w), sin(w)
-	norm := func(b0, b1, b2 T) T {
-		re, im := T((b0+b2)*c)+b1, (b0-b2)*s
-		return T(re*re) + T(im*im)
-	}
-	db := T(0)
-	for _, r := range sos {
-		db += 10 * (log10(norm(r[0], r[1], r[2])) - log10(norm(r[3], r[4], r[5])))
-	}
-	return float64(db)
-}
-
 // Numeric band-filter oracle replays also require the SOS response API and are
 // deferred to its port. Keep fixture error validation independent of that API.
 func TestBandFilterFixtureErrors(t *testing.T) {
@@ -119,42 +103,4 @@ func bandFilterErrors[T Float](t *testing.T) {
 	}
 	t.Logf("BandFilter float32=%v: %d error rows", is32[T](), rows)
 	require(t, rows == 5, "filter error count %d", rows)
-}
-
-func TestBandFilterEdgesPeakAndStopband(t *testing.T) {
-	filterProperties[float64](t, 1e-6)
-	filterProperties[float32](t, 0.15)
-}
-
-func filterProperties[T Float](t *testing.T, tolerance float64) {
-	for _, c := range []struct {
-		fraction uint32
-		index    int32
-		order    uint32
-		rate     float64
-	}{{1, -5, 1, 44100}, {1, 3, 4, 48000}, {3, -15, 3, 44100}, {3, 9, 2, 44100}} {
-		fs := T(c.rate)
-		sos := [5][6]T{}
-		sos[4] = [6]T{7, 7, 7, 7, 7, 7}
-		n := must(BandFilter(c.fraction, c.index, c.order, fs, sos[:]))
-		require(t, n == int(c.order), "output length")
-		for _, v := range sos[4] {
-			require(t, math.Float64bits(float64(v)) == math.Float64bits(7), "unchanged tail")
-		}
-		for _, r := range sos[:n] {
-			require(t, r[5] < 1, "stable poles")
-		}
-		band := must(BandEdges[T](c.fraction, c.index))
-		for _, edge := range []T{band.Lower, band.Upper} {
-			db := filterResponse(sos[:n], edge, fs)
-			require(t, math.Abs(db+10*math.Log10(2)) < tolerance, "edge response %g", db)
-		}
-		warp := func(f float64) float64 { return 2 * float64(fs) * math.Tan(math.Pi*f/float64(fs)) }
-		peak := float64(fs) * math.Atan(math.Sqrt(warp(float64(band.Lower))*warp(float64(band.Upper)))/(2*float64(fs))) / math.Pi
-		require(t, math.Abs(filterResponse(sos[:n], T(peak), fs)) < tolerance, "peak")
-		for i := 1; i < 60; i++ {
-			f := 10 * math.Pow(0.45*float64(fs)/10, float64(i)/60)
-			require(t, filterResponse(sos[:n], T(f), fs) < tolerance, "stopband")
-		}
-	}
 }

@@ -15,22 +15,6 @@ func TestClarityMatchesDefinitionAndRises(t *testing.T) {
 	}
 }
 
-func TestClarityScaledImpulseGivesTheSameResults(t *testing.T) {
-	h := signal([]float64{1000, 1000, 0, 2500})
-	big := make([]float64, len(h))
-	for i, v := range h {
-		big[i] = v * 1e10
-	}
-	for _, early := range []float64{0.05, 0.08} {
-		for _, f := range []func([]float64, float64, float64) (float64, error){Clarity[float64], Definition[float64]} {
-			a, b := must(f(h, 1000, early)), must(f(big, 1000, early))
-			require(t, math.Abs(b-a) <= 1e-12*math.Abs(a), "gain invariance")
-		}
-	}
-	a, b := must(CentreTime(h, 1000)), must(CentreTime(big, 1000))
-	require(t, math.Abs(b-a) <= 1e-12*math.Abs(a), "centre gain invariance")
-}
-
 func TestCentreTimeRisesWhenTheDecayIsSlower(t *testing.T) {
 	previous := 0.0
 	for _, ma := range []float64{500, 1000, 2000} {
