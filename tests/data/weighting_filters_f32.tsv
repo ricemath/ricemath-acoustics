@@ -382,3 +382,5 @@ sos_filter	sos	48000;0;0;3	InvalidInput:sos	0.0	1	16	-
 sos_filter	state	48000;0;0;3	InvalidInput:state	0.0	1	16	-
 sos_filter	out	48000;0;0;3	InvalidInput:out	0.0	1	16	-
 sos_filter	input	48000;0;0;3	InvalidInput:input	0.0	1	16	-
+sos_filter	overflow	48000;1000;0;3	NoValue	0.0	1	16	-
+sos_response_db	zero	48000;1000;0;3	NoValue	0.0	1	16	-

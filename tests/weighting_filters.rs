@@ -22,7 +22,17 @@ fn replay<T: Float>(text: &str) {
             }
             "sos_response_db" => {
                 counts[1] += 1;
-                let n = weighting_filter(common::weighting(f[1]), a[0], &mut sos).unwrap();
+                let weight = if f[1] == "zero" {
+                    Weighting::A
+                } else {
+                    common::weighting(f[1])
+                };
+                let n = weighting_filter(weight, a[0], &mut sos).unwrap();
+                if f[1] == "zero" {
+                    sos[0][0] = T::ZERO;
+                    sos[0][1] = T::ZERO;
+                    sos[0][2] = T::ZERO;
+                }
                 sos_response_db(&sos[..n], a[1], a[0])
             }
             "sos_filter" => {
@@ -43,6 +53,10 @@ fn replay<T: Float>(text: &str) {
                 }
                 if f[1] == "input" {
                     input[0] = T::NAN;
+                }
+                if f[1] == "overflow" {
+                    sos[0][0] = T::MAX;
+                    input[0] = T::MAX;
                 }
                 sos_filter(&sos, &mut state[..n], &input, &mut out[..len]).map(|()| out[0])
             }
@@ -70,8 +84,8 @@ fn replay<T: Float>(text: &str) {
             assert!(valid, "{line}: {got:?}");
         }
     }
-    assert_eq!(counts, [128, 246, 4]);
-    assert_eq!(errors, 18);
+    assert_eq!(counts, [128, 247, 5]);
+    assert_eq!(errors, 20);
 }
 #[test]
 fn replay_f64_and_f32() {
