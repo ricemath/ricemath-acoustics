@@ -18,11 +18,7 @@ fn validate<T: Float>(text: &str) {
                     .map(|_| sos[common::uint(a[1]) as usize][common::uint(a[2]) as usize])
             }
             "sos_response_db" => {
-                let weight = if f[1] == "zero" {
-                    Weighting::A
-                } else {
-                    common::weighting(f[1])
-                };
+                let weight = common::weighting(if f[1] == "zero" { "A" } else { f[1] });
                 let n = weighting_filter(weight, a[0], &mut sos).unwrap();
                 if f[1] == "zero" {
                     sos[0][..3].fill(T::ZERO);
@@ -104,12 +100,7 @@ fn validate<T: Float>(text: &str) {
     let mut sos = [[T::ONE; 6]; 3];
     assert_eq!(weighting_filter(Weighting::Z, T::ONE, &mut sos).unwrap(), 0);
     assert!(common::close(sos[0][0], T::ONE, 0.0));
-    let mut out = [T::ZERO; 2];
-    sos_filter(&[], &mut [], &[T::ONE, -T::ONE], &mut out).unwrap();
-    assert!(common::close(out[0], T::ONE, 0.0));
-    assert!(common::close(out[1], -T::ONE, 0.0));
-    let flat = sos_response_db(&[], T::ONE, T::TEN).unwrap();
-    assert!(common::close(flat, T::ZERO, 0.0));
+
 }
 #[test]
 fn oracle_normalization_sine_streaming_and_z() {

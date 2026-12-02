@@ -357,10 +357,9 @@ pub fn sos_filter<T: Float>(
         let mut x = v;
         for (r, st) in sos.iter().zip(state.iter_mut()) {
             let y = value(r[0] * x + st[0])?;
-            *st = [
-                value(r[1] * x - r[4] * y + st[1])?,
-                value(r[2] * x - r[5] * y)?,
-            ];
+            let s0 = value(r[1] * x - r[4] * y + st[1])?;
+            let s1 = value(r[2] * x - r[5] * y)?;
+            *st = [s0, s1];
             x = y;
         }
         *dest = x;

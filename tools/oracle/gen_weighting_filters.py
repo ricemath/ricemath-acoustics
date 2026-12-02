@@ -8,7 +8,6 @@ import platform
 import runpy
 
 import numpy as np
-
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
 signal = importlib.import_module("scipy.signal")
@@ -48,7 +47,6 @@ def write(t: type, date: str) -> None:
         "# args: fs;frequency or section;coefficient;capacity; variant: weighting/error case",
         "function\tvariant\targs\terror\to\tscale\tk\tx",
     ]
-
     records = []
     poles = FORMULAS["weighting_poles"]()
     for weight in ("A", "C"):
