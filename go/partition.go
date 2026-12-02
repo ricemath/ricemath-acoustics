@@ -5,17 +5,17 @@ import (
 	"math"
 )
 
-func checkPartitionInputs[T Float](surfaceMass, frequency, impedance T) error {
-	return cmp.Or(checkPositive("surface_mass", surfaceMass), checkPositive("frequency", frequency), checkPositive("impedance", impedance))
+func massLawParameter[T Float](surfaceMass, frequency, impedance T, extra ...error) (T, error) {
+	if err := cmp.Or(checkPositive("surface_mass", surfaceMass), checkPositive("frequency", frequency), checkPositive("impedance", impedance), cmp.Or(extra...)); err != nil {
+		return 0, err
+	}
+	return out(T(T(T(math.Pi)*frequency)*surfaceMass) / impedance)
 }
 
 // MassLawNormal returns 10 log10(1+(pi*frequency*surfaceMass/impedance)²) in dB, using kg/m², Hz and rayl.
 // InvalidInputError rejects nonpositive/nonfinite surface_mass, frequency or impedance in order; NoValueError rejects a nonfinite parameter or result.
 func MassLawNormal[T Float](surfaceMass T, frequency T, impedance T) (T, error) {
-	if err := checkPartitionInputs(surfaceMass, frequency, impedance); err != nil {
-		return 0, err
-	}
-	a, err := out(T(T(T(math.Pi)*frequency)*surfaceMass) / impedance)
+	a, err := massLawParameter(surfaceMass, frequency, impedance)
 	if err != nil {
 		return 0, err
 	}
@@ -30,10 +30,7 @@ func MassLawNormal[T Float](surfaceMass T, frequency T, impedance T) (T, error) 
 // MassLawDiffuse returns -10 log10(log1p(q/(1+y²))/q) in dB, with a=pi*f*m/Z, q=(a*sin(angle))² and y=a*cos(angle).
 // Units are kg/m², Hz, rayl and radians. InvalidInputError rejects nonpositive/nonfinite inputs or limit_angle above pi/2; NoValueError rejects nonfinite a, q or result. Subnormal q returns zero.
 func MassLawDiffuse[T Float](surfaceMass T, frequency T, impedance T, limitAngle T) (T, error) {
-	if err := cmp.Or(checkPartitionInputs(surfaceMass, frequency, impedance), checkPositive("limit_angle", limitAngle), check(limitAngle <= T(math.Pi)*0.5, "limit_angle", "must be at most pi / 2")); err != nil {
-		return 0, err
-	}
-	a, err := out(T(T(T(math.Pi)*frequency)*surfaceMass) / impedance)
+	a, err := massLawParameter(surfaceMass, frequency, impedance, checkPositive("limit_angle", limitAngle), check(limitAngle <= T(math.Pi)*0.5, "limit_angle", "must be at most pi / 2"))
 	if err != nil {
 		return 0, err
 	}
