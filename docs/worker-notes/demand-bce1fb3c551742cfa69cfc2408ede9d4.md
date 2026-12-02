@@ -7,3 +7,4 @@ Run the focused C crate tests, the required no-default-features build, and the p
 The new tests fail on the base for the missing detail type and signatures; implemented Fault, serialization, finish, and the export argument next.
 All 12 focused tests pass, including f32/f64 errors, layout, UTF-8 boundaries, reset, panic, and concurrency; checking lints and no_std before the gate.
 The no-default-features build passes; Clippy required safety comments immediately inside four test assertions, now corrected; rerunning the gate.
+Workspace tests and validation-report comparison pass; the gate is now checking the core no_std tests and documentation.
