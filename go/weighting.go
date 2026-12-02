@@ -193,10 +193,13 @@ func checkWeightedBands[T Float](fraction uint32, bandLevels []T) error {
 }
 
 func weightedBand[T Float](weighting Weighting, fraction uint32, firstIndex int32, offset int, level T) (T, error) {
-	if offset > math.MaxInt32 || int64(firstIndex)+int64(offset) > math.MaxInt32 {
+	if offset > math.MaxInt32 {
 		return 0, &NoValueError{Reason: "band index overflow"}
 	}
 	index := int64(firstIndex) + int64(offset)
+	if index < math.MinInt32 || index > math.MaxInt32 {
+		return 0, &NoValueError{Reason: "band index overflow"}
+	}
 	frequency, err := ExactCentreFrequency[T](fraction, int32(index))
 	if err != nil {
 		return 0, err
