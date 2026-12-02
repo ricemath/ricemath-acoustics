@@ -6,28 +6,25 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
-/* Error code: kind + 256 * (position + 1); position is zero-based in the C
- * parameter list, including lengths and outputs. Without a parameter: kind alone.
- * Null checks come first; first null wins. Kinds: 0 ok, 1 invalid_input, 2 no_value,
- * 3 null_pointer, 4 panic, 5 unknown_error. Core names map unchanged to C parameters.
+/* Error code: kind + 256 * (position + 1); zero-based C parameter position counts
+ * lengths/outputs; kind alone without a parameter. First null wins, before core checks.
+ * Kinds: 0 ok, 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
+ * Core error names map unchanged to C parameters.
  * detail is optional: null is allowed and is not a null pointer error.
  * When nonnull it is written once on every outcome, all zero on success, never read.
  * set bits mark valid expected, found, index, expected_value and found_value fields
  * using RM_ACOUSTICS_DETAIL_*; unset numeric fields are zero.
  * field is the core name; code identifies the C parameter. Use one struct per call
  * in progress; detail must not overlap another argument.
- * Weighting codes: A=0, C=1, Z=2; decay ranges: EarlyDecay=0, T20=1, T30=2.
- * Unknown codes give invalid_input with the code parameter's position.
- * exceedance_level sorts valid levels in place, largest first.
+ * Codes: weighting A=0/C=1/Z=2; range EarlyDecay=0/T20=1/T30=2; unknown codes give
+ * invalid_input at their position. exceedance_level sorts valid levels largest first.
  * schroeder_decay needs out_len >= impulse_len, writes impulse_len slots only.
  * Decay times need scratch_len >= impulse_len; scratch may change even on error.
  * Null array pointers are errors even when their length is zero.
- * Units follow src/: dB, Hz, seconds and SI; angles in radians; ratios dimensionless.
- * Pressure samples and reference use the same unit; impulse amplitude units cancel.
- * A single output is written once, only on success.
- * Pointers must be aligned and valid; outputs/buffers must not overlap other arrays.
- * Calls are stateless and thread safe with separate outputs/detail. Returned texts
- * are static: do not free. Array pointers must be valid for their lengths.
+ * Units follow src/: SI, dB, Hz, seconds, radians; ratios are dimensionless.
+ * Pressure/reference share units; impulse units cancel; scalar outputs: once on success.
+ * Aligned pointers must be valid for their lengths; outputs/buffers cannot overlap arrays.
+ * Stateless calls are thread safe with separate outputs/detail; static texts must not be freed.
  */
 
 #define RM_ACOUSTICS_OK 0
@@ -47,7 +44,6 @@ extern "C" {
 #define RM_ACOUSTICS_DECAY_RANGE_EARLY_DECAY 0
 #define RM_ACOUSTICS_DECAY_RANGE_T20 1
 #define RM_ACOUSTICS_DECAY_RANGE_T30 2
-
 typedef struct { double lower; double centre; double upper; } rm_acoustics_band;
 typedef struct { float lower; float centre; float upper; } rm_acoustics_band_f32;
 typedef struct { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_acoustics_error_detail;
