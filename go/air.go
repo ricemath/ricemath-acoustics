@@ -16,14 +16,11 @@ func AirDensity[T Float](t, p T) (T, error) {
 func MolarMassHumidAir[T Float](v T) (T, error) { return out(mixtureMass(v), checkFraction(v)) }
 
 // HeatCapacityRatioHumidAir returns dimensionless 1+2/(5+fraction). InvalidInputError rejects nonfinite fractions outside [0,1]; NoValueError rejects nonfinite results.
-func HeatCapacityRatioHumidAir[T Float](v T) (T, error) {
-	return out(1+2/(fromF64[T](5)+v), checkFraction(v))
-}
+func HeatCapacityRatioHumidAir[T Float](v T) (T, error) { return out(gamma(v), checkFraction(v)) }
 
 // SpeedOfSoundHumidAir returns sqrt(gamma R t/M) in m/s for kelvin. InvalidInputError checks positive finite t then fraction in [0,1]; NoValueError rejects overflow.
 func SpeedOfSoundHumidAir[T Float](t, v T) (T, error) {
-	gamma := 1 + 2/(fromF64[T](5)+v)
-	return out(sqrt(gamma*T(gasConstant)*t/mixtureMass(v)), checkPositive("temperature", t), checkFraction(v))
+	return out(sqrt(gamma(v)*T(gasConstant)*t/mixtureMass(v)), checkPositive("temperature", t), checkFraction(v))
 }
 
 // HumidAirDensity returns p M/(R t) in kg/m³ for kelvin and pascal. InvalidInputError checks t, p, then fraction; NoValueError rejects overflow.
@@ -41,9 +38,12 @@ func Wavelength[T Float](c, f T) (T, error) {
 	return out(c/f, checkPositive("speed", c), checkPositive("frequency", f))
 }
 
+const fractionReason = "must be finite and in [0, 1]"
+
 func checkFraction[T Float](v T) error {
-	return check(isFinite(v) && v >= 0 && v <= 1, "vapour_fraction", "must be finite and in [0, 1]")
+	return check(v >= 0 && v <= 1, "vapour_fraction", fractionReason)
 }
+func gamma[T Float](v T) T       { return 1 + 2/(fromF64[T](5)+v) }
 func mixtureMass[T Float](v T) T { return T(massAir) + T(v*fromF64[T](massWater-massAir)) }
 
 func out[T Float](v T, checks ...error) (T, error) {

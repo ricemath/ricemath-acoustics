@@ -36,10 +36,8 @@ func fmin[T Float](x, y T) T       { return pick(x < y, x, y) }
 func fmax[T Float](x, y T) T       { return pick(x > y, x, y) }
 func floorToI32[T Float](x T) (int32, bool) {
 	v := math.Floor(float64(x))
-	if !(v >= -0x1p31 && v < 0x1p31) {
-		return 0, false
-	}
-	return int32(v), true
+	ok := v >= -0x1p31 && v < 0x1p31
+	return pick(ok, int32(v), 0), ok
 }
 
 func check(ok bool, name, reason string) error {
