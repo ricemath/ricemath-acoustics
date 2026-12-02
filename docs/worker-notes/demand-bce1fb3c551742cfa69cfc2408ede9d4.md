@@ -5,3 +5,4 @@ Run the focused C crate tests, the required no-default-features build, and the p
 - 2026-12-02T08:57:03Z launcher: no commit for 60 s; 1616 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
 - 2026-12-02T08:58:06Z launcher: no commit for 60 s; 1679 s elapsed. Files changed so far: docs/worker-notes/demand-bce1fb3c551742cfa69cfc2408ede9d4.md.
 The new tests fail on the base for the missing detail type and signatures; implemented Fault, serialization, finish, and the export argument next.
+All 12 focused tests pass, including f32/f64 errors, layout, UTF-8 boundaries, reset, panic, and concurrency; checking lints and no_std before the gate.

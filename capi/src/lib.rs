@@ -142,7 +142,7 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
 
 fn run(
     nulls: &[bool],
-    params: &[&[&str]],
+    params: &[&[&'static str]],
     f: impl FnOnce() -> Result<(), Error>,
 ) -> Result<(), Fault> {
     if let Some(position) = nulls.iter().position(|is_null| *is_null) {
