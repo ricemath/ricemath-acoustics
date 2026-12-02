@@ -16,5 +16,5 @@ citations:
 validation:
   - {route: O, what: "mpmath 50 digits, measured numpy bounds, both types and errors", test: tests/weighting_filters.rs}
   - {route: X, what: "scipy.signal.bilinear_zpk and freqz_zpk, coarse response", test: tests/weighting_filters.rs}
-  - {route: P, what: "normalization, analog agreement, settled sine, chunking, Z and tails", test: tests/weighting_filters.rs}
+  - {route: P, what: "normalization, analog agreement, settled sine, Z and tails", test: tests/weighting_filters.rs}
 types: [f32, f64]
