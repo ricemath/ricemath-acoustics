@@ -34,7 +34,7 @@ replace github.com/ricemath/ricemath-acoustics-rust/go => /path/to/clone/go
 Import the package with:
 
 ```go
-import "github.com/ricemath/ricemath-acoustics-rust/go"
+import acoustics "github.com/ricemath/ricemath-acoustics-rust/go"
 ```
 
 ## API
@@ -244,7 +244,7 @@ into an FMA (fused multiply-add).
 
 The Go tests replay `tests/fixtures/values.tsv` and `values_f32.tsv` and the
 additional tables under `tests/data/`: `humid_air`, `time_weighting`,
-`noise_dose`, `room_inverse`, `room_extra`, `room_modes`,
+`noise_dose`, `room_inverse`, `room_field`, `room_modes`,
 `weighting_filters` and `weighted_bands`, each with `.tsv` and `_f32.tsv` files,
 and `band_filters.tsv`. They check oracle bounds, independent comparisons where
 present, error categories and fields, and properties of the public functions.
