@@ -225,8 +225,7 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
 /// ```
 /// use ricemath_acoustics::{weighting::weighting_filter, Weighting};
 /// let mut sos = [[0.0_f64; 6]; 3];
-/// assert_eq!(weighting_filter(Weighting::A, 48000.0, &mut sos)?, 3);
-/// # Ok::<(), ricemath_acoustics::Error>(())
+/// assert_eq!(weighting_filter(Weighting::A, 48000.0, &mut sos).unwrap(), 3);
 /// ```
 /// # See also
 /// [`sos_response_db`], [`sos_filter`].
@@ -253,11 +252,8 @@ pub fn weighting_filter<T: Float>(
     };
     let (p1, p2, p3, p4) = (pole(F1), pole(F2), pole(F3), pole(F4));
     let section = |p: T, q: T, z: T| [T::ONE, z, T::ONE, T::ONE, -(p + q), p * q];
-    let mut rows = [
-        section(p1, p1, -T::TWO),
-        section(p4, p4, T::TWO),
-        section(p4, p4, T::TWO),
-    ];
+    let mut rows = [section(p4, p4, T::TWO); 3];
+    rows[0] = section(p1, p1, -T::TWO);
     if n == 3 {
         rows[1] = section(p2, p3, -T::TWO);
     }
@@ -284,8 +280,7 @@ pub fn weighting_filter<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_acoustics::weighting::sos_response_db;
-/// assert!(sos_response_db::<f64>(&[], 1000.0, 48000.0)?.abs() < 1e-12);
-/// # Ok::<(), ricemath_acoustics::Error>(())
+/// assert!(sos_response_db::<f64>(&[], 1000.0, 48000.0).unwrap().abs() < 1e-12);
 /// ```
 /// # See also
 /// [`weighting_filter`], [`sos_filter`].
@@ -306,8 +301,7 @@ pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -
     let w = T::TWO * T::PI * (frequency / sample_rate);
     let (c, s) = (w.cos(), w.sin());
     let norm = |b0: T, b1: T, b2: T| {
-        let re = (b0 + b2) * c + b1;
-        let im = (b0 - b2) * s;
+        let (re, im) = ((b0 + b2) * c + b1, (b0 - b2) * s);
         re * re + im * im
     };
     let mut db = T::ZERO;
@@ -328,8 +322,7 @@ pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -
 /// ```
 /// use ricemath_acoustics::weighting::sos_filter;
 /// let mut out = [0.0_f32; 2];
-/// sos_filter(&[], &mut [], &[1.0, -1.0], &mut out)?;
-/// # Ok::<(), ricemath_acoustics::Error>(())
+/// sos_filter(&[], &mut [], &[1.0, -1.0], &mut out).unwrap();
 /// ```
 /// # See also
 /// [`weighting_filter`], [`sos_response_db`].
@@ -351,9 +344,9 @@ pub fn sos_filter<T: Float>(
     if active.is_none_or(|st| st.iter().flatten().any(|v| !v.is_finite())) {
         return Err(crate::error::invalid("state", "too short or nonfinite"));
     }
-    for &v in input {
-        crate::error::check_finite("input", v)?;
-    }
+    input
+        .iter()
+        .try_for_each(|&v| crate::error::check_finite("input", v))?;
     if out.len() < input.len() {
         return Err(crate::error::invalid("out", "too short"));
     }
