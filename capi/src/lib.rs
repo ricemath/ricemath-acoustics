@@ -27,6 +27,96 @@ pub const RM_ACOUSTICS_PANIC: i32 = 4;
 /// An error variant unknown to this version.
 pub const RM_ACOUSTICS_UNKNOWN_ERROR: i32 = 5;
 
+/// `expected` contains a valid integer.
+pub const RM_ACOUSTICS_DETAIL_EXPECTED: u32 = 1;
+/// `found` contains a valid integer.
+pub const RM_ACOUSTICS_DETAIL_FOUND: u32 = 2;
+/// `index` contains a valid integer.
+pub const RM_ACOUSTICS_DETAIL_INDEX: u32 = 4;
+/// `expected_value` contains a valid number.
+pub const RM_ACOUSTICS_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// `found_value` contains a valid number.
+pub const RM_ACOUSTICS_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// Caller-owned error information shared by both float precisions.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmAcousticsErrorDetail {
+    /// The full error code, or zero on success.
+    pub code: i32,
+    /// Valid-number bits; currently always zero.
+    pub set: u32,
+    /// Expected integer, valid only with `RM_ACOUSTICS_DETAIL_EXPECTED`.
+    pub expected: u64,
+    /// Found integer, valid only with `RM_ACOUSTICS_DETAIL_FOUND`.
+    pub found: u64,
+    /// Element index, valid only with `RM_ACOUSTICS_DETAIL_INDEX`.
+    pub index: u64,
+    /// Expected number, valid only with `RM_ACOUSTICS_DETAIL_EXPECTED_VALUE`.
+    pub expected_value: f64,
+    /// Found number, valid only with `RM_ACOUSTICS_DETAIL_FOUND_VALUE`.
+    pub found_value: f64,
+    /// Core argument name, or the C parameter name for a null pointer; UTF-8, nul-terminated.
+    pub field: [c_char; 32],
+    /// Explanation in UTF-8, nul-terminated.
+    pub reason: [c_char; 128],
+}
+
+/// Compact error used until the C boundary writes the caller's detail.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+fn copy_text(destination: &mut [c_char], source: &str) {
+    let capacity = destination.len().saturating_sub(1);
+    let mut end = source.len().min(capacity);
+    while !source.is_char_boundary(end) {
+        end = end.saturating_sub(1);
+    }
+    for (out, byte) in destination.iter_mut().zip(source.bytes().take(end)) {
+        *out = c_char::from_ne_bytes([byte]);
+    }
+}
+
+impl Fault {
+    /// Return zeroed numeric fields and bounded, nul-terminated UTF-8 text.
+    #[must_use]
+    pub fn detail(&self) -> RmAcousticsErrorDetail {
+        let mut detail = RmAcousticsErrorDetail {
+            code: self.code,
+            set: 0,
+            expected: 0,
+            found: 0,
+            index: 0,
+            expected_value: 0.0,
+            found_value: 0.0,
+            field: [0; 32],
+            reason: [0; 128],
+        };
+        copy_text(&mut detail.field, self.field);
+        copy_text(&mut detail.reason, self.reason);
+        detail
+    }
+}
+
+/// Preserve the core field and reason while encoding the C parameter position.
+#[must_use]
+pub fn fault_of(e: &Error, params: &[&[&str]]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, params),
+        field,
+        reason,
+    }
+}
+
 fn at(kind: i32, position: Option<usize>) -> i32 {
     position
         .and_then(|p| i32::try_from(p).ok())
@@ -50,23 +140,44 @@ pub fn error_code(e: &Error, params: &[&[&str]]) -> i32 {
     }
 }
 
-fn guard(f: impl FnOnce() -> i32) -> i32 {
-    #[cfg(feature = "std")]
-    {
-        std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).unwrap_or(RM_ACOUSTICS_PANIC)
+fn run(
+    nulls: &[bool],
+    params: &[&[&'static str]],
+    f: impl FnOnce() -> Result<(), Error>,
+) -> Result<(), Fault> {
+    if let Some(position) = nulls.iter().position(|is_null| *is_null) {
+        return Err(Fault {
+            code: at(RM_ACOUSTICS_NULL_POINTER, Some(position)),
+            field: params
+                .get(position)
+                .and_then(|names| names.first())
+                .copied()
+                .unwrap_or(""),
+            reason: "the pointer is null",
+        });
     }
+    #[cfg(feature = "std")]
+    let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f)).map_err(|_| Fault {
+        code: RM_ACOUSTICS_PANIC,
+        field: "",
+        reason: "the library had an internal error",
+    })?;
     #[cfg(not(feature = "std"))]
-    f()
+    let result = f();
+    result.map_err(|e| fault_of(&e, params))
 }
 
-fn run(nulls: &[bool], params: &[&[&str]], f: impl FnOnce() -> Result<(), Error>) -> i32 {
-    if let Some(position) = nulls.iter().position(|is_null| *is_null) {
-        return at(RM_ACOUSTICS_NULL_POINTER, Some(position));
+fn finish(result: Result<(), Fault>, detail: *mut RmAcousticsErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault {
+        code: 0,
+        field: "",
+        reason: "",
+    });
+    if !detail.is_null() {
+        // SAFETY: The C caller guarantees aligned, writable, disjoint detail storage.
+        unsafe { detail.write(fault.detail()) };
     }
-    guard(|| match f() {
-        Ok(()) => RM_ACOUSTICS_OK,
-        Err(e) => error_code(&e, params),
-    })
+    fault.code
 }
 
 unsafe fn put<V: Into<O>, O>(out: *mut O, result: Result<V, Error>) -> Result<(), Error> {
@@ -111,12 +222,15 @@ macro_rules! export {
         /// Non-null pointers must be aligned and valid for their parameter lengths.
         /// Inputs must remain readable during the call; the scalar output must be writable.
         /// Output storage must not overlap an input array.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it
+        /// does not overlap another argument. The library does not check overlap.
+        /// A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($a: abi!($kind, f64)),*) -> i32 {
-            run(&[ $(null!($a, $kind)),* ], &[ $(names!($a, $kind)),* ], || {
+        pub unsafe extern "C" fn $name($($a: abi!($kind, f64),)* detail: *mut RmAcousticsErrorDetail) -> i32 {
+            finish(run(&[ $(null!($a, $kind)),* ], &[ $(names!($a, $kind)),* ], || {
                 // SAFETY: Nulls were checked and the caller guarantees valid storage.
                 unsafe { $body }
-            })
+            }), detail)
         }
         #[doc = $doc]
         ///
@@ -124,12 +238,15 @@ macro_rules! export {
         /// Non-null pointers must be aligned and valid for their parameter lengths.
         /// Inputs must remain readable during the call; the scalar output must be writable.
         /// Output storage must not overlap an input array.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it
+        /// does not overlap another argument. The library does not check overlap.
+        /// A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name_f32($($a: abi!($kind, f32)),*) -> i32 {
-            run(&[ $(null!($a, $kind)),* ], &[ $(names!($a, $kind)),* ], || {
+        pub unsafe extern "C" fn $name_f32($($a: abi!($kind, f32),)* detail: *mut RmAcousticsErrorDetail) -> i32 {
+            finish(run(&[ $(null!($a, $kind)),* ], &[ $(names!($a, $kind)),* ], || {
                 // SAFETY: Nulls were checked and the caller guarantees valid storage.
                 unsafe { $body }
-            })
+            }), detail)
         }
     };
 }
@@ -200,7 +317,7 @@ mod tests {
         ($t:ty, $ffi:ident, $core:expr, $($arg:expr),+) => {{
             let mut out: $t = -123.0;
             // SAFETY: Inputs are live arrays or values and out is a writable scalar.
-            let code = unsafe { $ffi($($arg,)+ &raw mut out) };
+            let code = unsafe { $ffi($($arg,)+ &raw mut out, ptr::null_mut()) };
             assert_eq!(code, RM_ACOUSTICS_OK);
             assert_eq!($core.map(<$t>::to_bits), Ok(out.to_bits()));
         }};
@@ -209,11 +326,60 @@ mod tests {
         ($t:ty, $ffi:ident, $code:expr, $($arg:expr),+) => {{
             let mut out: $t = -123.0;
             // SAFETY: Inputs are live arrays or null, which is checked before access.
-            let code = unsafe { $ffi($($arg,)+ &raw mut out) };
+            let code = unsafe { $ffi($($arg,)+ &raw mut out, ptr::null_mut()) };
             assert_eq!(code, $code);
             assert_eq!(out.to_bits(), { let sentinel: $t = -123.0; sentinel.to_bits() });
         }};
     }
+    fn dirty() -> RmAcousticsErrorDetail {
+        RmAcousticsErrorDetail {
+            code: -1,
+            set: u32::MAX,
+            expected: 1,
+            found: 2,
+            index: 3,
+            expected_value: 4.0,
+            found_value: 5.0,
+            field: [1; 32],
+            reason: [1; 128],
+        }
+    }
+
+    fn text<const N: usize>(actual: &[c_char; N], expected: &str) {
+        let mut bytes = actual.iter().map(|c| {
+            let [byte] = c.to_ne_bytes();
+            byte
+        });
+        for byte in expected.bytes() {
+            assert_eq!(bytes.next(), Some(byte));
+        }
+        assert!(bytes.all(|b| b == 0));
+    }
+
+    fn check_detail(d: &RmAcousticsErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(
+            (d.code, d.set, d.expected, d.found, d.index),
+            (code, 0, 0, 0, 0)
+        );
+        assert_eq!(d.expected_value.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(d.found_value.to_bits(), 0.0_f64.to_bits());
+        text(&d.field, field);
+        text(&d.reason, reason);
+    }
+
+    macro_rules! detailed_failure {
+        ($t:ty, $ffi:ident, $code:expr, $field:expr, $reason:expr, $($arg:expr),+) => {{
+            let mut d = dirty();
+            let mut out: $t = -123.0;
+            // SAFETY: All non-null pointers refer to live, disjoint storage.
+            let code = unsafe { $ffi($($arg,)+ &raw mut out, &raw mut d) };
+            assert_eq!(code, $code);
+            assert_eq!(out.to_bits(), { let marker: $t = -123.0; marker.to_bits() });
+            check_detail(&d, $code, $field, $reason);
+            fails!($t, $ffi, $code, $($arg),+);
+        }};
+    }
+
     #[rustfmt::skip]
     macro_rules! cases {
         ($module:ident, $t:ident, $power:ident, $amplitude:ident, $from_power:ident,
@@ -246,6 +412,24 @@ mod tests {
                     same!( $t, $critical, partition::critical_frequency(343.0, 0.01, 7e10, 2700.0, 0.33), 343.0, 0.01, 7e10, 2700.0, 0.33 );
                 }
                 #[test]
+                fn error_details_and_success_reset() {
+                    detailed_failure!($t, $power, 257, "ratio", "must be finite and at least 0", -1.0);
+                    detailed_failure!($t, $density, 513, "pressure", "must be finite and greater than 0", 300.0, $t::NAN);
+                    detailed_failure!($t, $diffuse, 1025, "limit_angle", "must be at most pi / 2", 1.0, 1.0, core::$t::consts::PI, 2.0);
+                    detailed_failure!($t, $difference, 2, "", "the total level must be greater than the background level", 90.0, 90.0);
+                    detailed_failure!($t, $sum, 259, "levels", "the pointer is null", ptr::null(), 2);
+                    let levels: [$t; 2] = [1.0, 2.0];
+                    let mut d = dirty();
+                    // SAFETY: The null output is checked; detail is live and disjoint.
+                    assert_eq!(unsafe { $sum(levels.as_ptr(), 2, ptr::null_mut(), &raw mut d) }, 771);
+                    check_detail(&d, 771, "out", "the pointer is null");
+                    let mut out: $t = -123.0;
+                    // SAFETY: Both outputs are live and disjoint.
+                    assert_eq!(unsafe { $power(1.0, &raw mut out, &raw mut d) }, 0);
+                    assert_eq!(out.to_bits(), <$t>::to_bits(0.0));
+                    check_detail(&d, 0, "", "");
+                }
+                #[test]
                 fn errors_preserve_output_and_name_first_null() {
                     fails!($t, $power, 257, -1.0);
                     fails!($t, $density, 513, 300.0, $t::NAN);
@@ -259,10 +443,10 @@ mod tests {
                     for len in [2, 0] {
                         fails!($t, $sum, 259, ptr::null(), len);
                         // SAFETY: Both null pointers are rejected before access.
-                        assert_eq!(unsafe { $sum(ptr::null(), len, ptr::null_mut()) }, 259);
+                        assert_eq!(unsafe { $sum(ptr::null(), len, ptr::null_mut(), ptr::null_mut()) }, 259);
                     }
                     // SAFETY: The null output is rejected before reading the live input.
-                    assert_eq!(unsafe { $sum(levels.as_ptr(), 2, ptr::null_mut()) }, 771);
+                    assert_eq!(unsafe { $sum(levels.as_ptr(), 2, ptr::null_mut(), ptr::null_mut()) }, 771);
                 }
             }
         };
@@ -338,16 +522,182 @@ mod tests {
         assert_eq!(version.to_bytes(), ricemath_acoustics::VERSION.as_bytes());
     }
 
+    #[test]
+    fn detail_layout_and_bits() {
+        use core::mem::{offset_of, size_of};
+        assert_eq!(size_of::<RmAcousticsErrorDetail>(), 208);
+        assert_eq!(
+            [
+                offset_of!(RmAcousticsErrorDetail, code),
+                offset_of!(RmAcousticsErrorDetail, set),
+                offset_of!(RmAcousticsErrorDetail, expected),
+                offset_of!(RmAcousticsErrorDetail, found),
+                offset_of!(RmAcousticsErrorDetail, index),
+                offset_of!(RmAcousticsErrorDetail, expected_value),
+                offset_of!(RmAcousticsErrorDetail, found_value),
+                offset_of!(RmAcousticsErrorDetail, field),
+                offset_of!(RmAcousticsErrorDetail, reason),
+            ],
+            [0, 4, 8, 16, 24, 32, 40, 48, 80]
+        );
+        assert_eq!(
+            [
+                RM_ACOUSTICS_DETAIL_EXPECTED,
+                RM_ACOUSTICS_DETAIL_FOUND,
+                RM_ACOUSTICS_DETAIL_INDEX,
+                RM_ACOUSTICS_DETAIL_EXPECTED_VALUE,
+                RM_ACOUSTICS_DETAIL_FOUND_VALUE
+            ],
+            [1, 2, 4, 8, 16]
+        );
+    }
+
+    #[test]
+    fn faults_keep_core_names_and_reasons() {
+        for (error, code, field, reason) in [
+            (
+                Error::InvalidInput {
+                    name: "levels",
+                    reason: "invalid",
+                },
+                257,
+                "levels",
+                "invalid",
+            ),
+            (
+                Error::NoValue {
+                    reason: "no result",
+                },
+                2,
+                "",
+                "no result",
+            ),
+            (
+                Error::InvalidInput {
+                    name: "unknown",
+                    reason: "invalid",
+                },
+                1,
+                "unknown",
+                "invalid",
+            ),
+        ] {
+            check_detail(
+                &fault_of(&error, &[&["levels"], &[], &["out"]]).detail(),
+                code,
+                field,
+                reason,
+            );
+        }
+    }
+
+    #[test]
+    fn text_truncates_at_utf8_boundaries() {
+        for input in [
+            "a".repeat(31),
+            "a".repeat(32),
+            "a".repeat(40),
+            "a".repeat(30) + "é",
+        ] {
+            let mut field = [0; 32];
+            copy_text(&mut field, &input);
+            let expected = if input.ends_with('é') {
+                "a".repeat(30)
+            } else {
+                "a".repeat(31)
+            };
+            text(&field, &expected);
+        }
+        for input in ["a".repeat(127), "a".repeat(128), "a".repeat(126) + "é"] {
+            let mut reason = [0; 128];
+            copy_text(&mut reason, &input);
+            let expected = if input.ends_with('é') {
+                "a".repeat(126)
+            } else {
+                "a".repeat(127)
+            };
+            text(&reason, &expected);
+        }
+    }
+
     #[cfg(feature = "std")]
     #[test]
     fn panic_is_a_stateless_code() {
-        assert_eq!(
-            run(&[], &[], || std::panic::resume_unwind(Box::new(()))),
-            RM_ACOUSTICS_PANIC
-        );
-        assert_eq!(
-            run(&[true], &[], || std::panic::resume_unwind(Box::new(()))),
-            259
-        );
+        let mut d = dirty();
+        let result = run(&[], &[], || std::panic::resume_unwind(Box::new(())));
+        assert_eq!(finish(result, &raw mut d), 4);
+        check_detail(&d, 4, "", "the library had an internal error");
+        let result = run(&[true], &[&["levels"]], || {
+            std::panic::resume_unwind(Box::new(()))
+        });
+        assert_eq!(finish(result, &raw mut d), 259);
+        check_detail(&d, 259, "levels", "the pointer is null");
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn concurrent_calls_own_their_details() {
+        std::thread::scope(|scope| {
+            let a = scope.spawn(|| {
+                let mut d = dirty();
+                let mut out = -123.0;
+                assert_eq!(
+                    // SAFETY: Outputs are live, disjoint, and owned by this thread.
+                    unsafe { rm_acoustics_db_from_power_ratio(-1.0, &raw mut out, &raw mut d) },
+                    257
+                );
+                d
+            });
+            let b = scope.spawn(|| {
+                let mut d = dirty();
+                let mut out = -123.0_f32;
+                assert_eq!(
+                    // SAFETY: Outputs are live, disjoint, and owned by this thread.
+                    unsafe {
+                        rm_acoustics_air_density_f32(300.0, f32::NAN, &raw mut out, &raw mut d)
+                    },
+                    513
+                );
+                d
+            });
+            let c = scope.spawn(|| {
+                let mut d = dirty();
+                let mut out = -123.0;
+                assert_eq!(
+                    // SAFETY: Outputs are live, disjoint, and owned by this thread.
+                    unsafe { rm_acoustics_db_difference(90.0, 90.0, &raw mut out, &raw mut d) },
+                    2
+                );
+                d
+            });
+            let d = scope.spawn(|| {
+                let mut d = dirty();
+                let mut out = -123.0_f32;
+                assert_eq!(
+                    // SAFETY: Null input is checked; outputs are live and disjoint.
+                    unsafe { rm_acoustics_db_sum_f32(ptr::null(), 2, &raw mut out, &raw mut d) },
+                    259
+                );
+                d
+            });
+            for (handle, code, field, reason) in [
+                (a, 257, "ratio", "must be finite and at least 0"),
+                (b, 513, "pressure", "must be finite and greater than 0"),
+                (
+                    c,
+                    2,
+                    "",
+                    "the total level must be greater than the background level",
+                ),
+                (d, 259, "levels", "the pointer is null"),
+            ] {
+                assert!(
+                    handle
+                        .join()
+                        .map(|detail| check_detail(&detail, code, field, reason))
+                        .is_ok()
+                );
+            }
+        });
     }
 }

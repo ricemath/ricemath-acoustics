@@ -101,3 +101,12 @@
 | `tools/lint/` | Lint standard v1: configuration, `check_lints.py`, the baselines |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+Fallible C functions take a last `detail` argument; null is allowed.
+`rm_acoustics_error_kind`, `rm_acoustics_error_kind_name`, and `rm_acoustics_version` omit it.
+Use compact `Fault` errors and `finish` to write the whole detail once, after panic handling.
+Order: null checks, conversions, core call, outputs on success, detail, return.
+The code identifies the C parameter; `field` preserves the core name (the C name for null pointers).
+Each call uses caller-owned storage; the library stores no error state.
