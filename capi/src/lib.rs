@@ -3,8 +3,8 @@
 
 use core::ffi::c_char;
 use ricemath_acoustics::{
-    Band, DecayRange, Error, Weighting, air, bands, clarity, db, decay, levels, partition, room,
-    weighting,
+    Band, DecayRange, Error, Float, Weighting, air, bands, clarity, db, decay, levels, partition,
+    room, weighting,
 };
 
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -258,6 +258,11 @@ unsafe fn slice<'a, T>(p: *const T, n: usize) -> &'a [T] {
     }
 }
 
+unsafe fn put_centre<T: Float>(out: *mut T, fraction: u32, index: i32) -> Result<(), Error> {
+    // SAFETY: The caller supplies an aligned writable output pointer.
+    unsafe { put(out, bands::exact_centre_frequency::<T>(fraction, index)) }
+}
+
 unsafe fn slice_mut<'a, T>(p: *mut T, n: usize) -> &'a mut [T] {
     if n == 0 {
         &mut []
@@ -349,7 +354,7 @@ export!("Normal mass-law loss for kg/m^2, Hz and rayl inputs, in dB.", rm_acoust
 export!("Diffuse mass-law loss for kg/m^2, Hz, rayl and radian inputs, in dB.", rm_acoustics_mass_law_diffuse, rm_acoustics_mass_law_diffuse_f32, (surface_mass: val, frequency: val, impedance: val, limit_angle: val, out: out), put(out, partition::mass_law_diffuse(surface_mass, frequency, impedance, limit_angle)));
 export!("Plate critical frequency for m/s, m, Pa, kg/m^3 and dimensionless inputs, in Hz.", rm_acoustics_critical_frequency, rm_acoustics_critical_frequency_f32, (speed: val, thickness: val, young_modulus: val, density: val, poisson_ratio: val, out: out), put(out, partition::critical_frequency(speed, thickness, young_modulus, density, poisson_ratio)));
 
-export!("Exact band centre in Hz.", rm_acoustics_exact_centre_frequency, rm_acoustics_exact_centre_frequency_f32, (fraction: uint, index: int, out: out), put(out, bands::exact_centre_frequency(fraction, index)));
+export!("Exact band centre in Hz.", rm_acoustics_exact_centre_frequency, rm_acoustics_exact_centre_frequency_f32, (fraction: uint, index: int, out: out), put_centre(out, fraction, index));
 export!("Band edges and centre in Hz.", rm_acoustics_band_edges, rm_acoustics_band_edges_f32, (fraction: uint, index: int, out: out_band), put(out, bands::band_edges(fraction, index)));
 export!("Band index at frequency in Hz.", rm_acoustics_band_index, rm_acoustics_band_index_f32, (fraction: uint, frequency: val, out: out_int), put(out, bands::band_index(fraction, frequency)));
 export!("A frequency weighting in dB.", rm_acoustics_a_weighting, rm_acoustics_a_weighting_f32, (frequency: val, out: out), put(out, weighting::a_weighting(frequency)));
@@ -367,7 +372,7 @@ export!("Millington reverberation time in seconds for SI inputs.", rm_acoustics_
 export!("Decay curve in dB; writes impulse_len slots and preserves later slots.", rm_acoustics_schroeder_decay, rm_acoustics_schroeder_decay_f32, (impulse: arr, impulse_len: len, out: buf, out_len: len), decay::schroeder_decay(slice(impulse, impulse_len), slice_mut(out, out_len)));
 export!("Standard decay time in seconds; overwrites scratch.", rm_acoustics_decay_time, rm_acoustics_decay_time_f32, (impulse: arr, impulse_len: len, sample_rate: val, range: code, scratch: buf, scratch_len: len, out: out), put(out, decay::decay_time(slice(impulse, impulse_len), sample_rate, decay_range_of(range)?, slice_mut(scratch, scratch_len))));
 export!("Custom decay time in seconds; overwrites scratch.", rm_acoustics_decay_time_between, rm_acoustics_decay_time_between_f32, (impulse: arr, impulse_len: len, sample_rate: val, start_db: val, end_db: val, scratch: buf, scratch_len: len, out: out), put(out, decay::decay_time_between(slice(impulse, impulse_len), sample_rate, start_db, end_db, slice_mut(scratch, scratch_len))));
-export!("Clarity in dB at sample rate in Hz and early time in seconds.", rm_acoustics_clarity, rm_acoustics_clarity_f32, (impulse: arr, impulse_len: len, sample_rate: val, early_time: val, out: out), put(out, clarity::clarity(slice(impulse, impulse_len), sample_rate, early_time)));
+export!("Clarity in dB at sample rate in Hz and early time in seconds.", rm_acoustics_clarity, rm_acoustics_clarity_f32, (impulse: arr, impulse_len: len, sample_rate: val, early_time: val, out: out), put(out, clarity(slice(impulse, impulse_len), sample_rate, early_time)));
 export!("Early energy fraction at sample rate in Hz and early time in seconds.", rm_acoustics_definition, rm_acoustics_definition_f32, (impulse: arr, impulse_len: len, sample_rate: val, early_time: val, out: out), put(out, clarity::definition(slice(impulse, impulse_len), sample_rate, early_time)));
 export!("Energy-weighted centre time in seconds at sample rate in Hz.", rm_acoustics_centre_time, rm_acoustics_centre_time_f32, (impulse: arr, impulse_len: len, sample_rate: val, out: out), put(out, clarity::centre_time(slice(impulse, impulse_len), sample_rate)));
 
@@ -508,7 +513,7 @@ mod tests {
                     let mut index = -123;
                     // SAFETY: index is live writable storage.
                     assert_eq!(unsafe { $index(3, 1000.0, &raw mut index, ptr::null_mut()) }, 0);
-                    assert_eq!(Ok(index), bands::band_index(3, 1000.0 as $t));
+                    assert_eq!(Ok(index), bands::band_index::<$t>(3, 1000.0));
                     for frequency in [10.0, 1000.0, 10_000.0] {
                         same!($t, $a, weighting::a_weighting(frequency), frequency);
                         same!($t, $c, weighting::c_weighting(frequency), frequency);
@@ -528,7 +533,7 @@ mod tests {
                     same!($t, $eyring, room::eyring_reverberation_time(100.0, 100.0, 0.2, 343.0, 0.0), 100.0, 100.0, 0.2, 343.0, 0.0);
                     same!($t, $millington, room::millington_reverberation_time(100.0, &[100.0], &[0.2], 343.0, 0.0), 100.0, [100.0].as_ptr(), 1, [0.2].as_ptr(), 1, 343.0, 0.0);
                     let impulse: [$t; 2] = [1.0, 1.0];
-                    same!($t, $clarity, clarity::clarity(&impulse, 1.0, 1.0), impulse.as_ptr(), 2, 1.0, 1.0);
+                    same!($t, $clarity, clarity(&impulse, 1.0, 1.0), impulse.as_ptr(), 2, 1.0, 1.0);
                     same!($t, $definition, clarity::definition(&impulse, 1.0, 1.0), impulse.as_ptr(), 2, 1.0, 1.0);
                     same!($t, $centre_time, clarity::centre_time(&impulse, 1.0), impulse.as_ptr(), 2, 1.0);
                 }
@@ -556,7 +561,7 @@ mod tests {
                     assert_eq!(actual.map($t::to_bits), expected.map($t::to_bits));
                     let mut levels: [$t; 3] = [20.0, 80.0, 40.0];
                     same!($t, $exceed, Ok::<$t, Error>(40.0), levels.as_mut_ptr(), 3, 50.0);
-                    assert_eq!(levels.map($t::to_bits), [80.0 as $t, 40.0, 20.0].map($t::to_bits));
+                    assert_eq!(levels.map($t::to_bits), [80.0, 40.0, 20.0].map($t::to_bits));
                 }
                 #[test]
                 fn full_codes_and_error_details() {
@@ -564,7 +569,7 @@ mod tests {
                     let mut scratch = [-123.0; 3];
                     let mut levels: [$t; 3] = [20.0, 80.0, 40.0];
                     detailed_failure!($t, $exceed, 769, "percent", "must be between 0 and 100", levels.as_mut_ptr(), 3, 101.0);
-                    assert_eq!(levels.map($t::to_bits), [20.0 as $t, 80.0, 40.0].map($t::to_bits));
+                    assert_eq!(levels.map($t::to_bits), [20.0, 80.0, 40.0].map($t::to_bits));
                     detailed_failure!($t, $weight, 257, "weighting", "the code is not 0, 1 or 2", 3, 1000.0);
                     detailed_failure!($t, $between, 1025, "start_db", "must be finite and at most 0", impulse.as_ptr(), 3, 1.0, 1.0, -10.0, scratch.as_mut_ptr(), 3);
                     detailed_failure!($t, $between, 1539, "scratch", "the pointer is null", impulse.as_ptr(), 3, 1.0, 0.0, -10.0, ptr::null_mut(), 3);
@@ -582,7 +587,7 @@ mod tests {
                     assert_eq!(unsafe { $time(ptr::null(), 3, 1.0, 7, scratch.as_mut_ptr(), 3, ptr::null_mut(), ptr::null_mut()) }, 259);
                     // SAFETY: Output is disjoint and valid for its stated length.
                     assert_eq!(unsafe { $curve(impulse.as_ptr(), 3, scratch.as_mut_ptr(), 2, ptr::null_mut()) }, 769);
-                    assert_eq!(scratch.map($t::to_bits), [-123.0 as $t; 3].map($t::to_bits));
+                    assert_eq!(scratch.map($t::to_bits), [-123.0; 3].map($t::to_bits));
                     // SAFETY: Null output is checked before access.
                     assert_eq!(unsafe { $curve(impulse.as_ptr(), 3, ptr::null_mut(), 3, ptr::null_mut()) }, 771);
                     let mut band = RmAcousticsBand { lower: 0.0, centre: 0.0, upper: 0.0 };
