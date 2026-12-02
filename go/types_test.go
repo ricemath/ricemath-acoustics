@@ -32,7 +32,7 @@ func floatHelpers[T Float](t *testing.T) {
 		f       func(T) T
 		x, want T
 	}{
-		{abs[T], -2, 2}, {floor[T], -1.5, -2}, {sqrt[T], 4, 2}, {exp[T], 0, 1}, {exp_m1[T], 0, 0}, {ln[T], 1, 0}, {ln_1p[T], 0, 0}, {log10[T], 1000, 3}, {exp10[T], 2, 100}, {sin[T], 0, 0}, {cos[T], 0, 1},
+		{abs[T], -2, 2}, {floor[T], -1.5, -2}, {sqrt[T], 4, 2}, {exp[T], 0, 1}, {expM1[T], 0, 0}, {ln[T], 1, 0}, {ln1p[T], 0, 0}, {log10[T], 1000, 3}, {exp10[T], 2, 100}, {sin[T], 0, 0}, {cos[T], 0, 1},
 	} {
 		if !near(tc.f(tc.x), tc.want, 2) {
 			t.Error("float wrapper")
