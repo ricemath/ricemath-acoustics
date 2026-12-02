@@ -385,7 +385,7 @@ pub fn daily_exposure_level<T: Float>(
 ) -> Result<T, Error> {
     check_intervals(levels, durations)?;
     check_positive("reference_duration", reference_duration)?;
-    let log = log_exposure(levels, durations, T::ZERO, T::TEN, T::NEG_INFINITY)?;
+    let log = log_sum(levels, durations, T::ZERO, T::TEN, T::NEG_INFINITY);
     value(T::TEN * (log - reference_duration.log10()))
 }
 
@@ -416,7 +416,7 @@ pub fn noise_dose<T: Float>(
     check_positive("exchange_rate", exchange_rate)?;
     check_finite("threshold", threshold)?;
     let step = exchange_rate / T::TWO.log10();
-    let log = log_exposure(levels, durations, criterion_level, step, threshold)?;
+    let log = log_sum(levels, durations, criterion_level, step, threshold);
     positive_result((T::TWO + log - criterion_duration.log10()).exp10())
 }
 
@@ -477,25 +477,19 @@ fn check_intervals<T: Float>(levels: &[T], durations: &[T]) -> Result<(), Error>
         .try_for_each(|&t| crate::error::check_non_negative("durations", t))
 }
 
-// Logarithmic durations prevent intermediate overflow/underflow in t_i times energy.
+// Logarithmic times prevent intermediate overflow/underflow in t_i times energy.
 // Shift by the largest contributing exponent, excluding zero-duration intervals.
-fn log_exposure<T: Float>(
-    levels: &[T],
-    durations: &[T],
-    origin: T,
-    step: T,
-    threshold: T,
-) -> Result<T, Error> {
+fn log_sum<T: Float>(levels: &[T], times: &[T], origin: T, step: T, threshold: T) -> T {
     let terms = || {
         levels
             .iter()
-            .zip(durations)
+            .zip(times)
             .filter(|&(&l, &t)| t > T::ZERO && l >= threshold)
             .map(|(&l, &t)| (l - origin) / step + t.log10())
     };
     let largest = terms().fold(T::NEG_INFINITY, Float::max);
     let sum = terms().fold(T::ZERO, |s, e| s + (e - largest).exp10());
-    value(largest + sum.log10())
+    largest + sum.log10()
 }
 
 fn positive_result<T: Float>(result: T) -> Result<T, Error> {

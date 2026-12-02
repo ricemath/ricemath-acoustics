@@ -39,14 +39,7 @@ fn replay<T: Float>(text: &str) {
             other => panic!("unknown function {other}"),
         };
         counts[which].0 += 1;
-        if f[3] != "-" {
-            counts[which].1 += 1;
-            let ok = match f[3].strip_prefix("InvalidInput:") {
-                Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
-                None => matches!(got, Err(Error::NoValue { .. })),
-            };
-            assert!(ok, "{line}: got {got:?}");
-        } else {
+        if f[3] == "-" {
             let (o, scale, k) = (common::num(f[4]), common::num(f[5]), common::num(f[6]));
             let bound = k * common::eps::<T>() * scale;
             let y = got.unwrap_or_else(|e| panic!("{line}: {e:?}")).to_f64();
@@ -58,6 +51,13 @@ fn replay<T: Float>(text: &str) {
                     "X: {line}: {y}"
                 );
             }
+        } else {
+            counts[which].1 += 1;
+            let ok = match f[3].strip_prefix("InvalidInput:") {
+                Some(want) => matches!(got, Err(Error::InvalidInput { name, .. }) if name == want),
+                None => matches!(got, Err(Error::NoValue { .. })),
+            };
+            assert!(ok, "{line}: got {got:?}");
         }
     }
     for (rows, errors, x) in counts {
