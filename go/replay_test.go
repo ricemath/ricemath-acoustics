@@ -20,10 +20,8 @@ func must[V any](v V, err error) V {
 	}
 	return v
 }
-func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
-func opt(s string) (float64, bool) {
-	return num(pick(s == "-", "0", s)), s != "-"
-}
+func num(s string) float64         { return must(strconv.ParseFloat(s, 64)) }
+func opt(s string) (float64, bool) { return num(pick(s == "-", "0", s)), s != "-" }
 
 // args rounds each parsed fixture argument to the tested precision.
 func args[T Float](s string) []T {
@@ -42,9 +40,7 @@ func uintArg[T Float](v T) uint32 {
 	return uint32(must(strconv.ParseUint(fmt.Sprint(float64(v)), 10, 32)))
 }
 
-func intArg[T Float](v T) int32 {
-	return int32(must(strconv.ParseInt(fmt.Sprint(float64(v)), 10, 32)))
-}
+func intArg[T Float](v T) int32 { return int32(must(strconv.ParseInt(fmt.Sprint(float64(v)), 10, 32))) }
 
 func signal[T Float](p []T) []T {
 	out := make([]T, uintArg(p[3]))
