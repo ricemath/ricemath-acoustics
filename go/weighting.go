@@ -2,14 +2,8 @@ package acoustics
 
 import "math"
 
-const (
-	weightingF1 = 20.598997057568145
-	weightingF2 = 107.65264864304628
-	weightingF3 = 737.8622307362899
-	weightingF4 = 12194.21714799801
-)
+const weightingF1, weightingF2, weightingF3, weightingF4 = 20.598997057568145, 107.65264864304628, 737.8622307362899, 12194.21714799801
 
-// weightingTerm computes 10 log10(1+x*x) without squaring a large x.
 func weightingTerm[T Float](x T) T {
 	k := T(10) / ln10[T]()
 	if x <= 1 {
@@ -19,8 +13,7 @@ func weightingTerm[T Float](x T) T {
 	return T(20*log10(x)) + T(k*ln1p(y*y))
 }
 
-// AWeighting returns (((2-2L(f1/f))-L(f2/f))-L(f3/f))-2L(f/f4) dB for Hz, L(x)=10 log10(1+x*x).
-// InvalidInputError rejects nonpositive/nonfinite frequency; NoValueError rejects overflow.
+// AWeighting returns (((2-2L(f1/f))-L(f2/f))-L(f3/f))-2L(f/f4) dB for Hz, L(x)=10 log10(1+x*x). InvalidInputError rejects nonpositive/nonfinite frequency; NoValueError rejects overflow.
 func AWeighting[T Float](frequency T) (T, error) {
 	if err := checkPositive("frequency", frequency); err != nil {
 		return 0, err
@@ -30,8 +23,7 @@ func AWeighting[T Float](frequency T) (T, error) {
 	return out((((2 - T(2*l1)) - l2) - l3) - T(2*l4))
 }
 
-// CWeighting returns (0.062-2L(f1/f))-2L(f/f4) dB for Hz, with L as in AWeighting.
-// InvalidInputError rejects nonpositive/nonfinite frequency; NoValueError rejects overflow.
+// CWeighting returns (0.062-2L(f1/f))-2L(f/f4) dB for Hz, with L as in AWeighting. InvalidInputError rejects nonpositive/nonfinite frequency; NoValueError rejects overflow.
 func CWeighting[T Float](frequency T) (T, error) {
 	if err := checkPositive("frequency", frequency); err != nil {
 		return 0, err
@@ -40,8 +32,7 @@ func CWeighting[T Float](frequency T) (T, error) {
 	return out((T(0.062) - T(2*l1)) - T(2*l4))
 }
 
-// FrequencyWeighting returns AWeighting, CWeighting, or exactly zero dB (Z) at frequency Hz.
-// InvalidInputError rejects invalid frequency or weighting; NoValueError rejects A/C overflow.
+// FrequencyWeighting returns AWeighting, CWeighting, or exactly zero dB (Z) at frequency Hz. InvalidInputError rejects invalid frequency or weighting; NoValueError rejects A/C overflow.
 func FrequencyWeighting[T Float](weighting Weighting, frequency T) (T, error) {
 	switch weighting {
 	case WeightingA:
@@ -55,9 +46,7 @@ func FrequencyWeighting[T Float](weighting Weighting, frequency T) (T, error) {
 	}
 }
 
-// WeightingFilter writes bilinear [b0,b1,b2,1,a1,a2] rows with p=(1-q)/(1+q), q=pi*f/sampleRate, normalized at 1000 Hz.
-// Returns 3/2/0 rows for A/C/Z. InvalidInputError checks sample_rate (positive finite Hz, >2000 for A/C), then sos capacity.
-// Invalid weighting returns InvalidInputError; unrepresentable coefficients return NoValueError.
+// WeightingFilter writes bilinear [b0,b1,b2,1,a1,a2] rows with p=(1-q)/(1+q), q=pi*f/sampleRate, normalized at 1000 Hz. Returns 3/2/0 rows for A/C/Z. InvalidInputError checks sample_rate (positive finite Hz, >2000 for A/C), then sos capacity. Invalid weighting returns InvalidInputError; unrepresentable coefficients return NoValueError.
 func WeightingFilter[T Float](weighting Weighting, sampleRate T, sos [][6]T) (int, error) {
 	if err := checkPositive("sample_rate", sampleRate); err != nil {
 		return 0, err
@@ -135,8 +124,7 @@ func weightingCos[T Float](x T) T {
 	return 1 - y*(0.5-y*p)
 }
 
-// SosResponseDb returns 10 sum log10(|B|²/|A|²) dB. InvalidInputError checks finite sos with a0=1,
-// positive finite frequency and sample_rate (Hz), then Nyquist. NoValueError rejects zero/nonfinite response.
+// SosResponseDb returns 10 sum log10(|B|²/|A|²) dB. InvalidInputError checks finite sos with a0=1, positive finite frequency and sample_rate (Hz), then Nyquist. NoValueError rejects zero/nonfinite response.
 func SosResponseDb[T Float](sos [][6]T, frequency T, sampleRate T) (T, error) {
 	if err := checkWeightingSOS(sos); err != nil {
 		return 0, err
@@ -160,9 +148,7 @@ func SosResponseDb[T Float](sos [][6]T, frequency T, sampleRate T) (T, error) {
 	return out(db)
 }
 
-// SosFilter applies y=b0*x+s0, s0=b1*x-a1*y+s1, s1=b2*x-a2*y, retaining amplitude units.
-// InvalidInputError checks normalized finite sos, active state, finite input, then out length.
-// NoValueError rejects nonfinite arithmetic; completed samples/sections retain their updates.
+// SosFilter applies y=b0*x+s0, s0=b1*x-a1*y+s1, s1=b2*x-a2*y, retaining amplitude units. InvalidInputError checks normalized finite sos, active state, finite input, then out length. NoValueError rejects nonfinite arithmetic; completed samples/sections retain their updates.
 func SosFilter[T Float](sos [][6]T, state [][2]T, input []T, output []T) error {
 	if err := checkWeightingSOS(sos); err != nil {
 		return err
@@ -222,8 +208,7 @@ func weightedBand[T Float](weighting Weighting, fraction uint32, firstIndex int3
 	return level + correction, nil
 }
 
-// WeightedBandLevels writes bandLevels[i]+FrequencyWeighting at successive exact band centres, in dB.
-// InvalidInputError checks fraction, finite nonempty band_levels, then out capacity; NoValueError rejects index/centre/result overflow.
+// WeightedBandLevels writes bandLevels[i]+FrequencyWeighting at successive exact band centres, in dB. InvalidInputError checks fraction, finite nonempty band_levels, then out capacity; NoValueError rejects index/centre/result overflow.
 func WeightedBandLevels[T Float](weighting Weighting, fraction uint32, firstIndex int32, bandLevels []T, output []T) error {
 	if err := checkWeightedBands(fraction, bandLevels); err != nil {
 		return err
@@ -244,8 +229,7 @@ func WeightedBandLevels[T Float](weighting Weighting, fraction uint32, firstInde
 	return nil
 }
 
-// WeightedTotalLevel returns m+10 log10(sum 10^((weightedLevel-m)/10)) dB, m the maximum weighted level.
-// InvalidInputError checks fraction then finite nonempty band_levels; NoValueError rejects index/centre/result overflow.
+// WeightedTotalLevel returns m+10 log10(sum 10^((weightedLevel-m)/10)) dB, m the maximum weighted level. InvalidInputError checks fraction then finite nonempty band_levels; NoValueError rejects index/centre/result overflow.
 func WeightedTotalLevel[T Float](weighting Weighting, fraction uint32, firstIndex int32, bandLevels []T) (T, error) {
 	if err := checkWeightedBands(fraction, bandLevels); err != nil {
 		return 0, err

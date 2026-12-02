@@ -1,7 +1,6 @@
 package acoustics
 
 import (
-	"io/fs"
 	"math"
 	"os"
 	"reflect"
@@ -81,6 +80,10 @@ func weightingReplays[T Float](t *testing.T) {
 		}
 		require(t, total == pick(group.rows > 0, group.rows, len(table.Rows)), "%s missing rows: %d", group.file, total)
 	}
+	input, output := []T{1, -2, 3}, make([]T, 3)
+	state := [][2]T{{0, 0}}
+	require(t, SosFilter([][6]T{{1, 0, 0, 1, 0, 0}}, state, input, output) == nil && reflect.DeepEqual(input, output), "identity SOS")
+	require(t, SosFilter[T](nil, nil, input, input) == nil && reflect.DeepEqual(input, output), "Z in-place bypass")
 }
 
 func TestFrequencyWeightingReplays(t *testing.T) {
@@ -122,7 +125,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	found := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"air", "bands", "clarity", "db", "decay", "levels", "partition", "room", "weighting"} {
-		source := string(must(fs.ReadFile(os.DirFS("../src"), module+".rs")))
+		source := string(must(os.ReadFile("../src/" + module + ".rs")))
 		source, _, _ = strings.Cut(source, "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			found[match[1]] = true
@@ -131,8 +134,5 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	require(t, len(found) == 63 && len(ports) == len(found), "Rust=%d Go=%d", len(found), len(ports))
 	for name := range found {
 		require(t, ports[name] != nil && reflect.TypeOf(ports[name]).Kind() == reflect.Func, "missing Go function %s", name)
-	}
-	for name := range ports {
-		require(t, found[name], "extra Go function %s", name)
 	}
 }
