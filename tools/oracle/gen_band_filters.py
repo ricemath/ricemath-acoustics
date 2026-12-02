@@ -19,7 +19,7 @@ CASES = [(1, -5, 1, 44100), (1, 0, 2, 48000), (1, 3, 3, 44100), (1, -2, 4, 48000
          (3, -15, 4, 44100), (3, 0, 3, 48000), (3, 9, 2, 44100), (3, -6, 1, 48000)]
 
 
-def design(t: type, fraction: int, index: int, order: int, fs: int) -> list:
+def design(t: type, fraction: int, index: int, order: int, fs: int) -> tuple[list, list[float]]:
     """Design the filter in mpmath (t = mp.mpf) or in the float mirror (numpy scalar type)."""
     exact = t is mp.mpf
     sqrt, sin, cos = (mp.sqrt, mp.sin, mp.cos) if exact else (np.sqrt, np.sin, np.cos)
