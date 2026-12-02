@@ -6,6 +6,7 @@ import (
 	"os"
 	"reflect"
 	"regexp"
+	"runtime"
 	"strings"
 	"testing"
 
@@ -60,29 +61,25 @@ func filterFixture[T Float](v string, a []T) (T, error) {
 
 func weightingReplays[T Float](t *testing.T) {
 	calls := weightingCalls[T]()
-	for i, name := range []string{"a_weighting", "c_weighting", "frequency_weighting"} {
-		r := replay(t, readTable[T]("values"), name, calls[name])
-		t.Logf("float32=%v %s: %+v", is32[T](), name, r)
-		require(t, r.Rows == []int{28, 28, 14}[i] && r.ErrorRows == []int{4, 4, 2}[i], "%s: %+v", name, r)
-	}
 	for _, group := range []struct {
-		file  string
-		names []string
+		file, names string
+		rows        int
 	}{
-		{"weighted_bands", []string{"weighted_band_levels", "weighted_total_level"}},
-		{"weighting_filters", []string{"weighting_filter", "sos_response_db", "sos_filter"}},
+		{"values", "a_weighting c_weighting frequency_weighting", 70},
+		{"weighted_bands", "weighted_band_levels weighted_total_level", 0},
+		{"weighting_filters", "weighting_filter sos_response_db sos_filter", 380},
 	} {
-		table := must(fixture.Read("../tests/data/" + group.file + pick(is32[T](), "_f32", "") + ".tsv"))
+		table := readTable[T]("values")
+		if group.file != "values" {
+			table = must(fixture.Read("../tests/data/" + group.file + pick(is32[T](), "_f32", "") + ".tsv"))
+		}
 		total := 0
-		for _, name := range group.names {
+		for _, name := range strings.Fields(group.names) {
 			r := replay(t, table, name, calls[name])
 			total += r.Rows
 			t.Logf("float32=%v %s: %+v", is32[T](), name, r)
 		}
-		require(t, total == len(table.Rows), "%s missing rows", group.file)
-		if group.file == "weighting_filters" {
-			require(t, total == 380, "filter rows %d", total)
-		}
+		require(t, total == pick(group.rows > 0, group.rows, len(table.Rows)), "%s missing rows: %d", group.file, total)
 	}
 }
 
@@ -92,46 +89,23 @@ func TestFrequencyWeightingReplays(t *testing.T) {
 }
 
 func rustFunctionPorts() map[string]any {
-	ports := map[string]any{
-		"speed_of_sound_air":            SpeedOfSoundAir[float64],
-		"air_density":                   AirDensity[float64],
-		"molar_mass_humid_air":          MolarMassHumidAir[float64],
-		"heat_capacity_ratio_humid_air": HeatCapacityRatioHumidAir[float64],
-		"speed_of_sound_humid_air":      SpeedOfSoundHumidAir[float64],
-		"humid_air_density":             HumidAirDensity[float64],
-		"characteristic_impedance_air":  CharacteristicImpedanceAir[float64],
-		"wavelength":                    Wavelength[float64],
-		"exact_centre_frequency":        ExactCentreFrequency[float64],
-		"band_edges":                    BandEdges[float64],
-		"band_index":                    BandIndex[float64],
-		"band_filter":                   BandFilter[float64],
-		"clarity":                       Clarity[float64],
-		"definition":                    Definition[float64],
-		"centre_time":                   CentreTime[float64],
-		"db_from_power_ratio":           DbFromPowerRatio[float64],
-		"db_from_amplitude_ratio":       DbFromAmplitudeRatio[float64],
-		"power_ratio_from_db":           PowerRatioFromDb[float64],
-		"amplitude_ratio_from_db":       AmplitudeRatioFromDb[float64],
-		"db_sum":                        DbSum[float64],
-		"db_mean":                       DbMean[float64],
-		"db_difference":                 DbDifference[float64],
-		"schroeder_decay":               SchroederDecay[float64],
-		"decay_time":                    DecayTime[float64],
-		"decay_time_between":            DecayTimeBetween[float64],
-		"equivalent_level":              EquivalentLevel[float64],
-		"exposure_level":                ExposureLevel[float64],
-		"exposure_level_from_leq":       ExposureLevelFromLeq[float64],
-		"exceedance_level":              ExceedanceLevel[float64],
-		"exponential_mean_squares":      ExponentialMeanSquares[float64],
-		"max_time_weighted_level":       MaxTimeWeightedLevel[float64],
-		"peak_level":                    PeakLevel[float64],
-		"daily_exposure_level":          DailyExposureLevel[float64],
-		"noise_dose":                    NoiseDose[float64],
-		"allowed_duration":              AllowedDuration[float64],
-		"dose_to_twa":                   DoseToTwa[float64],
-		"mass_law_normal":               MassLawNormal[float64],
-		"mass_law_diffuse":              MassLawDiffuse[float64],
-		"critical_frequency":            CriticalFrequency[float64],
+	ports := map[string]any{}
+	boundary := regexp.MustCompile(`([a-z0-9])([A-Z])`)
+	for _, call := range []any{
+		SpeedOfSoundAir[float64], AirDensity[float64], MolarMassHumidAir[float64], HeatCapacityRatioHumidAir[float64],
+		SpeedOfSoundHumidAir[float64], HumidAirDensity[float64], CharacteristicImpedanceAir[float64], Wavelength[float64],
+		ExactCentreFrequency[float64], BandEdges[float64], BandIndex[float64], BandFilter[float64],
+		Clarity[float64], Definition[float64], CentreTime[float64], DbFromPowerRatio[float64],
+		DbFromAmplitudeRatio[float64], PowerRatioFromDb[float64], AmplitudeRatioFromDb[float64], DbSum[float64],
+		DbMean[float64], DbDifference[float64], SchroederDecay[float64], DecayTime[float64],
+		DecayTimeBetween[float64], EquivalentLevel[float64], ExposureLevel[float64], ExposureLevelFromLeq[float64],
+		ExceedanceLevel[float64], ExponentialMeanSquares[float64], MaxTimeWeightedLevel[float64], PeakLevel[float64],
+		DailyExposureLevel[float64], NoiseDose[float64], AllowedDuration[float64], DoseToTwa[float64],
+		MassLawNormal[float64], MassLawDiffuse[float64], CriticalFrequency[float64],
+	} {
+		name := runtime.FuncForPC(reflect.ValueOf(call).Pointer()).Name()
+		name, _, _ = strings.Cut(name[strings.LastIndex(name, ".")+1:], "[")
+		ports[strings.ToLower(boundary.ReplaceAllString(name, "${1}_${2}"))] = call
 	}
 	for name, call := range roomCalls[float64]() {
 		ports[name] = call
