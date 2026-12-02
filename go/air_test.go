@@ -33,8 +33,7 @@ func TestAirDensityIdealGasScaling(t *testing.T) {
 	c, w := must(SpeedOfSoundAir(293.15)), must(Wavelength(c, c/4))
 	require(t, near(c4, 2*c1, 4) && near(r2/r1, 2.0, 4) && math.Abs(c-343.236) < 1e-3 && near(w, 4.0, 2), "ideal gas scaling")
 	for _, temp := range []float64{200, 293.15, 400} {
-		c, h := must(SpeedOfSoundAir(temp)), must(SpeedOfSoundHumidAir(temp, 0))
-		wet := must(SpeedOfSoundHumidAir(temp, 1))
+		c, h, wet := must(SpeedOfSoundAir(temp)), must(SpeedOfSoundHumidAir(temp, 0)), must(SpeedOfSoundHumidAir(temp, 1))
 		require(t, near(c, math.Sqrt(1.4*gasConstant*temp/massAir), 4) && near(h, c, 8) && wet > h, "speed model")
 		for _, p := range []float64{50000, 101325, 200000} {
 			rho, dry := must(AirDensity(temp, p)), must(HumidAirDensity(temp, p, 0))
@@ -66,29 +65,14 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 	require(t, !matchesError(&InvalidInputError{Name: "pressure"}, "InvalidInput:temperature") && !matchesError(&NoValueError{}, "InvalidInput:temperature") && !matchesError(nil, "NoValue"), "error matching")
 }
 
+// Error fixtures cover each domain; these simultaneous faults verify priority.
 func TestSpeedOfSoundAirErrors(t *testing.T) {
 	for _, bad := range []float64{0, -1, math.NaN(), math.Inf(1)} {
-		for _, tc := range []struct {
-			name string
-			run  func() (float64, error)
-		}{
-			{"temperature", func() (float64, error) { return SpeedOfSoundAir(bad) }},
-			{"temperature", func() (float64, error) { return AirDensity(bad, bad) }},
-			{"pressure", func() (float64, error) { return AirDensity(300, bad) }},
-			{"temperature", func() (float64, error) { return SpeedOfSoundHumidAir(bad, -1) }},
-			{"pressure", func() (float64, error) { return HumidAirDensity(300, bad, -1) }},
-			{"temperature", func() (float64, error) { return CharacteristicImpedanceAir(bad, bad) }},
-			{"speed", func() (float64, error) { return Wavelength(bad, bad) }},
-			{"frequency", func() (float64, error) { return Wavelength(340, bad) }},
-		} {
-			_, err := tc.run()
-			require(t, matchesError(err, "InvalidInput:"+tc.name), "%s: %v", tc.name, err)
-		}
-	}
-	for _, x := range []float64{-0.01, 1.01, math.NaN(), math.Inf(1)} {
-		_, e := MolarMassHumidAir(x)
-		_, g := HeatCapacityRatioHumidAir(x)
-		require(t, matchesError(e, "InvalidInput:vapour_fraction") && matchesError(g, "InvalidInput:vapour_fraction"), "fraction")
+		_, e := AirDensity(bad, bad)
+		_, g := SpeedOfSoundHumidAir(bad, -1)
+		_, h := HumidAirDensity(300, bad, -1)
+		_, w := Wavelength(bad, bad)
+		require(t, matchesError(e, "InvalidInput:temperature") && matchesError(g, "InvalidInput:temperature") && matchesError(h, "InvalidInput:pressure") && matchesError(w, "InvalidInput:speed"), "error priority %g", bad)
 	}
 	_, err := Wavelength(math.MaxFloat64, 1e-300)
 	require(t, matchesError(err, "NoValue"), "overflow")

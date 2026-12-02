@@ -27,10 +27,7 @@ func must[V any](v V, err error) V {
 func num(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
 
 func opt(s string) (float64, bool) {
-	if s == "-" {
-		return 0, false
-	}
-	return num(s), true
+	return num(pick(s == "-", "0", s)), s != "-"
 }
 
 func args[T Float](s string) []T {
@@ -126,7 +123,7 @@ func finish(t reporter, failures []string) {
 // All failures are collected. A missing function is a failure, never a vacuous pass.
 func replay[T Float](t reporter, table *fixture.Table, name string, f func(string, []T) (T, error)) report {
 	r := report{}
-	failures := make([]string, 0)
+	failures := &captureReplay{}
 	for _, row := range table.Rows {
 		field := func(key string) string { return row[table.Col(key)] }
 		if field("function") != name {
@@ -138,36 +135,26 @@ func replay[T Float](t reporter, table *fixture.Table, name string, f func(strin
 		at := fmt.Sprintf("%s variant=%s args=%s", name, field("variant"), field("args"))
 		if field("error") != "-" {
 			r.ErrorRows++
-			if !matchesError(err, field("error")) {
-				failures = append(failures, fmt.Sprintf("%s: expected %s, got %v", at, field("error"), err))
-			}
+			require(failures, matchesError(err, field("error")), "%s: expected %s, got %v", at, field("error"), err)
 			continue
 		}
 		if err != nil {
-			failures = append(failures, fmt.Sprintf("%s: unexpected %v", at, err))
+			failures.Errorf("%s: unexpected %v", at, err)
 			continue
 		}
 		o := num(field("o"))
 		unit := eps[T]() * num(field("scale"))
 		bound := num(field("k")) * unit
 		delta := math.Abs(float64(y) - o)
-		if unit > 0 {
-			r.Worst = math.Max(r.Worst, delta/unit)
-		}
-		if !within(delta, bound) {
-			failures = append(failures, fmt.Sprintf("%s: route O error %g bound %g", at, delta, bound))
-		}
+		r.Worst = math.Max(r.Worst, pick(unit > 0, delta/unit, 0.0))
+		require(failures, within(delta, bound), "%s: route O error %g bound %g", at, delta, bound)
 		if x, ok := opt(field("x")); ok {
 			r.XRows++
-			if !within(math.Abs(float64(y)-x), bound+math.Abs(x-o)) {
-				failures = append(failures, at+": route X")
-			}
+			require(failures, within(math.Abs(float64(y)-x), bound+math.Abs(x-o)), "%s: route X", at)
 		}
 	}
-	if r.Rows == 0 {
-		failures = append(failures, "no rows of "+name)
-	}
-	finish(t, failures)
+	require(failures, r.Rows > 0, "no rows of %s", name)
+	finish(t, failures.messages)
 	t.Logf("%s: %+v", name, r)
 	return r
 }
