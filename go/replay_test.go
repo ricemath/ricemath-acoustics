@@ -94,8 +94,7 @@ type report struct {
 }
 
 // replay checks O: |y-o| <= k eps scale and X: |y-x| <= k eps scale + |x-o|.
-// Zero scale requires exact equality. Error rows match the kind and input name.
-// Failures are collected, including a missing function.
+// Zero scale requires equality; errors match kind/name; failures include missing functions.
 func replay[T Float](t interface{ Errorf(string, ...any) }, table *fixture.Table, name string, f evaluation[T]) report {
 	r := report{}
 	// Humid error rows omit arguments; use the Rust replay's invalid fraction.
