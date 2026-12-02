@@ -313,8 +313,7 @@ pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -
 
 /// Filters a block with transposed direct form II sections, retaining state across calls.
 /// # Usage
-/// Initialize two state values per section to zero; provide `input.len()` output slots.
-/// Extra slots are untouched; an empty cascade copies input.
+/// Zero-initialize state; provide `input.len()` output slots. Extra slots stay; empty SOS copies input.
 /// # Errors
 /// `InvalidInput`: invalid `sos`, short/nonfinite `state`, nonfinite `input`, short `out`.
 /// `NoValue`: overflow; earlier output and state may already have been written.
