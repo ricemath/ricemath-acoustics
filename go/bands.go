@@ -43,15 +43,13 @@ func BandEdges[T Float](fraction uint32, index int32) (Band[T], error) {
 		return Band[T]{}, err
 	}
 	p, h := bandExponent[T](fraction, index), T(3)/(20*T(fraction))
-	var fields [3]T
-	for i, exponent := range [...]T{p - h, p, p + h} {
-		f, err := normalFrequency(1000 * exp10(exponent))
-		if err != nil {
+	band := Band[T]{Lower: 1000 * exp10(p-h), Centre: 1000 * exp10(p), Upper: 1000 * exp10(p+h)}
+	for _, f := range [...]T{band.Lower, band.Centre, band.Upper} {
+		if _, err := normalFrequency(f); err != nil {
 			return Band[T]{}, err
 		}
-		fields[i] = f
 	}
-	return Band[T]{Lower: fields[0], Centre: fields[1], Upper: fields[2]}, nil
+	return band, nil
 }
 
 // BandIndex returns the band containing frequency in Hz, correcting the logarithmic
@@ -124,14 +122,10 @@ func bandSqrt[T Float](a bandComplex[T]) bandComplex[T] {
 // Nyquist upper edge, then sos capacity. NoValueError rejects unrepresentable
 // edges or coefficients. Returns order; later output rows remain untouched.
 func BandFilter[T Float](fraction uint32, index int32, order uint32, sampleRate T, sos [][6]T) (int, error) {
-	if err := checkBandFraction(fraction); err != nil {
-		return 0, err
-	}
-	if err := check(order >= 1 && order <= 4, "order", "must be 1 to 4"); err != nil {
-		return 0, err
-	}
-	if err := checkPositive("sample_rate", sampleRate); err != nil {
-		return 0, err
+	for _, err := range [...]error{checkBandFraction(fraction), check(order >= 1 && order <= 4, "order", "must be 1 to 4"), checkPositive("sample_rate", sampleRate)} {
+		if err != nil {
+			return 0, err
+		}
 	}
 	band, err := BandEdges[T](fraction, index)
 	if err != nil {
