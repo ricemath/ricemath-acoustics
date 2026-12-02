@@ -34,10 +34,15 @@ const (
 )
 
 // String returns the range name, or its numeric value for an unknown range.
-func (d DecayRange) String() string { return enumName(int(d), "DecayRange", "EarlyDecay", "T20", "T30") }
+func (d DecayRange) String() string {
+	return enumName(int(d), "DecayRange", "EarlyDecay", "T20", "T30")
+}
+
 func enumName(v int, kind string, names ...string) string {
- if v >= 0 && v < len(names) { return names[v] }
- return fmt.Sprintf("%s(%d)", kind, v)
+	if v >= 0 && v < len(names) {
+		return names[v]
+	}
+	return fmt.Sprintf("%s(%d)", kind, v)
 }
 
 // LevelsDB returns (start, end) in dB. An unknown range panics.

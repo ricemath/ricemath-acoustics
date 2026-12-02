@@ -44,29 +44,21 @@ func TestAirDensityIdealGasScaling(t *testing.T) {
 	r2, _ := AirDensity(300.0, 2e5)
 	c, _ := SpeedOfSoundAir(293.15)
 	w, _ := Wavelength(c, c/4)
-	require(t, !(!near(c4, 2*c1, 4) || !near(r2/r1, 2.0, 4) || math.Abs(c-343.236) >= 1e-3 || !near(w, 4.0, 2)), "ideal gas scaling")
-	for _, temp := range []float32{180, 293.15, 500} {
-		z, _ := CharacteristicImpedanceAir(temp, 101325)
-		rho, _ := AirDensity(temp, 101325)
-		speed, _ := SpeedOfSoundAir(temp)
-		require(t, !(!near(z, rho*speed, 8)), "impedance")
-	}
-}
-
-func TestSpeedOfSoundAirModelAndHumidDryLimit(t *testing.T) {
+	require(t, near(c4, 2*c1, 4) && near(r2/r1, 2.0, 4) && math.Abs(c-343.236) < 1e-3 && near(w, 4.0, 2), "ideal gas scaling")
 	for _, temp := range []float64{200, 293.15, 400} {
 		c, _ := SpeedOfSoundAir(temp)
 		h, _ := SpeedOfSoundHumidAir(temp, 0)
 		wet, _ := SpeedOfSoundHumidAir(temp, 1)
-		require(t, !(!near(c, math.Sqrt(1.4*8.314462618*temp/0.0289645), 4) || !near(h, c, 8) || !(wet > h)), "speed model")
+		require(t, near(c, math.Sqrt(1.4*gasConstant*temp/massAir), 4) && near(h, c, 8) && wet > h, "speed model")
 		for _, p := range []float64{50000, 101325, 200000} {
 			rho, _ := AirDensity(temp, p)
 			dry, _ := HumidAirDensity(temp, p, 0)
 			wet, _ := HumidAirDensity(temp, p, 1)
 			z, _ := CharacteristicImpedanceAir(temp, p)
-			require(t, !(!near(rho, p*0.0289645/(8.314462618*temp), 4) || !near(dry, rho, 8) || !(wet < dry) || !near(z, rho*c, 8)), "density model")
+			require(t, near(rho, p*massAir/(gasConstant*temp), 4) && near(dry, rho, 8) && wet < dry && near(z, rho*c, 8), "density model")
 		}
 	}
+	require(t, near(kC, 1.4*gasConstant/massAir, 4) && near(kRho, massAir/gasConstant, 4) && near(kZ, 1.4*massAir/gasConstant, 4), "model constants")
 }
 
 // captureReplay lets rejection tests inspect every failure without failing their parent.
@@ -116,5 +108,4 @@ func TestSpeedOfSoundAirErrors(t *testing.T) {
 	}
 	_, err := Wavelength(math.MaxFloat64, 1e-300)
 	require(t, !(!matchesError(err, "NoValue")), "overflow")
-	require(t, !(!near(kC, 1.4*gasConstant/massAir, 4) || !near(kRho, massAir/gasConstant, 4) || !near(kZ, 1.4*massAir/gasConstant, 4)), "model constants")
 }
