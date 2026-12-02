@@ -274,7 +274,7 @@ pub fn weighting_filter<T: Float>(
         (T::ONE - q) / (T::ONE + q)
     };
     let (p1, p2, p3, p4) = (pole(F1), pole(F2), pole(F3), pole(F4));
-    let section = |p, q, z| [T::ONE, z, T::ONE, T::ONE, -(p + q), p * q];
+    let section = |p: T, q: T, z: T| [T::ONE, z, T::ONE, T::ONE, -(p + q), p * q];
     let mut rows = [
         section(p1, p1, -T::TWO),
         section(p4, p4, T::TWO),
