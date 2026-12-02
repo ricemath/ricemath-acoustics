@@ -9,14 +9,8 @@ type (
 	Weighting int
 )
 
-const (
-	// WeightingA selects the A curve in dB.
-	WeightingA Weighting = iota
-	// WeightingC selects the C curve in dB.
-	WeightingC
-	// WeightingZ gives zero dB at every frequency.
-	WeightingZ
-)
+// WeightingA, WeightingC and WeightingZ select the A, C and zero dB curves.
+const WeightingA, WeightingC, WeightingZ Weighting = 0, 1, 2
 
 // String returns A, C, or Z, or the numeric value for an unknown weighting.
 func (w Weighting) String() string { return enumName(int(w), "Weighting", "A", "C", "Z") }
@@ -24,14 +18,8 @@ func (w Weighting) String() string { return enumName(int(w), "Weighting", "A", "
 // DecayRange selects the fit bounds in dB; declaration cannot fail.
 type DecayRange int
 
-const (
-	// DecayRangeEarlyDecay fits 0 to -10 dB.
-	DecayRangeEarlyDecay DecayRange = iota
-	// DecayRangeT20 fits -5 to -25 dB.
-	DecayRangeT20
-	// DecayRangeT30 fits -5 to -35 dB.
-	DecayRangeT30
-)
+// DecayRangeEarlyDecay, DecayRangeT20 and DecayRangeT30 fit 0:-10, -5:-25 and -5:-35 dB.
+const DecayRangeEarlyDecay, DecayRangeT20, DecayRangeT30 DecayRange = 0, 1, 2
 
 // String returns the range name, or its numeric value for an unknown range.
 func (d DecayRange) String() string {
@@ -47,6 +35,5 @@ func enumName(v int, kind string, names ...string) string {
 
 // LevelsDB returns (start, end) in dB. An unknown range panics.
 func (d DecayRange) LevelsDB() (float64, float64) {
-	bounds := [...][2]float64{{0, -10}, {-5, -25}, {-5, -35}}[d]
-	return bounds[0], bounds[1]
+	return [...]float64{0, -5, -5}[d], [...]float64{-10, -25, -35}[d]
 }
