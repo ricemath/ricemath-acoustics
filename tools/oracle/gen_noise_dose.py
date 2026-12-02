@@ -115,12 +115,11 @@ def oracle(fn: str, a: list) -> tuple:
         level, lc, tc, q = a
         o = tc * mp.power(2, -(level - lc) / q)
         scale = abs(o) * (2 + (abs(level) + abs(lc) + abs(level - lc)) * mp.log(2) / q)
-    else:
-        d, lc, q = a
-        shift = q * mp.log(d / 100, 2)
-        o = lc + shift
-        scale = abs(lc + shift) + abs(lc) + abs(shift) + q / mp.log(2)
-    return o, scale
+        return o, scale
+    d, lc, q = a
+    shift = q * mp.log(d / 100, 2)
+    o = lc + shift
+    return o, abs(o) + abs(lc) + abs(shift) + q / mp.log(2)
 
 
 if __name__ == "__main__":
