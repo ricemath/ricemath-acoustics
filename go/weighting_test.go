@@ -2,6 +2,7 @@ package acoustics
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"reflect"
@@ -189,8 +190,8 @@ func TestWeightingFilterSosResponseDbSosFilterProperties(t *testing.T) {
 	weightingFilterProperties[float32](t)
 }
 
-func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	ports := map[string]any{
+func rustFunctionPorts() map[string]any {
+	return map[string]any{
 		"speed_of_sound_air":            SpeedOfSoundAir[float64],
 		"air_density":                   AirDensity[float64],
 		"molar_mass_humid_air":          MolarMassHumidAir[float64],
@@ -255,10 +256,14 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"weighted_band_levels":          WeightedBandLevels[float64],
 		"weighted_total_level":          WeightedTotalLevel[float64],
 	}
+}
+
+func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
+	ports := rustFunctionPorts()
 	found := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"air", "bands", "clarity", "db", "decay", "levels", "partition", "room", "weighting"} {
-		source := string(must(os.ReadFile("../src/" + module + ".rs")))
+		source := string(must(fs.ReadFile(os.DirFS("../src"), module+".rs")))
 		source, _, _ = strings.Cut(source, "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			found[match[1]] = true

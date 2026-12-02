@@ -142,7 +142,8 @@ func SosResponseDb[T Float](sos [][6]T, frequency T, sampleRate T) (T, error) {
 		return 0, err
 	}
 	w := T(2*T(math.Pi)) * (frequency / sampleRate)
-	c, s := cos(w), sin(w)
+	sf, cf := math.Sincos(float64(w))
+	c, s := T(cf), T(sf)
 	norm := func(b0, b1, b2 T) T { re, im := T((b0+b2)*c)+b1, (b0-b2)*s; return T(re*re) + T(im*im) }
 	db := T(0)
 	for _, r := range sos {
@@ -208,7 +209,11 @@ func weightedBand[T Float](weighting Weighting, fraction uint32, firstIndex int3
 	if offset > math.MaxInt32 || int64(firstIndex)+int64(offset) > math.MaxInt32 {
 		return 0, &NoValueError{Reason: "band index overflow"}
 	}
-	frequency, err := ExactCentreFrequency[T](fraction, firstIndex+int32(offset))
+	index := int64(firstIndex) + int64(offset)
+	if index < math.MinInt32 || index > math.MaxInt32 {
+		return 0, &NoValueError{Reason: "band index overflow"}
+	}
+	frequency, err := ExactCentreFrequency[T](fraction, int32(index))
 	if err != nil {
 		return 0, err
 	}
