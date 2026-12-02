@@ -13,7 +13,7 @@ func TestReplayAirF64(t *testing.T) { replayAir[float64](t) }
 func TestReplayAirF32(t *testing.T) { replayAir[float32](t) }
 func replayAir[T Float](t *testing.T) {
 	dry, humid := readTable[T]("values"), readTable[T]("humid_air")
-	check := func(table *fixture.Table, name string, f evaluation[T], rows, errors int) {
+	check := func(table *fixture.Table, name string, f func(string, []T) (T, error), rows, errors int) {
 		r := replay(t, table, name, f)
 		t.Logf("%s: %+v", name, r)
 		require(t, r.Rows == rows && r.ErrorRows == errors && r.XRows == rows-errors, "%s: %+v", name, r)
@@ -29,11 +29,9 @@ func replayAir[T Float](t *testing.T) {
 }
 
 func TestAirDensityIdealGasScaling(t *testing.T) {
-	c1, c4 := must(SpeedOfSoundAir(250.0)), must(SpeedOfSoundAir(1000.0))
-	r1, r2 := must(AirDensity(300.0, 1e5)), must(AirDensity(300.0, 2e5))
+	c1, c4, r1, r2 := must(SpeedOfSoundAir(250.0)), must(SpeedOfSoundAir(1000.0)), must(AirDensity(300.0, 1e5)), must(AirDensity(300.0, 2e5))
 	c := must(SpeedOfSoundAir(293.15))
-	w := must(Wavelength(c, c/4))
-	require(t, near(c4, 2*c1, 4) && near(r2/r1, 2.0, 4) && math.Abs(c-343.236) < 1e-3 && near(w, 4.0, 2), "ideal gas scaling")
+	require(t, near(c4, 2*c1, 4) && near(r2/r1, 2.0, 4) && math.Abs(c-343.236) < 1e-3 && near(must(Wavelength(c, c/4)), 4.0, 2), "ideal gas scaling")
 	for _, temp := range []float64{200, 293.15, 400} {
 		c, h, wet := must(SpeedOfSoundAir(temp)), must(SpeedOfSoundHumidAir(temp, 0)), must(SpeedOfSoundHumidAir(temp, 1))
 		require(t, near(c, math.Sqrt(1.4*gasConstant*temp/massAir), 4) && near(h, c, 8) && wet > h, "speed model")
@@ -62,7 +60,6 @@ func TestReplayRejectsWrongResults(t *testing.T) {
 		c := &captureReplay{}
 		replay(c, table, "speed_of_sound_air", unary(func(x float64) (float64, error) { y, e := SpeedOfSoundAir(x); return y * factor, e }))
 		require(t, len(c.messages) == 1 && strings.HasPrefix(c.messages[0], "failed rows"), "perturbation %g accepted: %v", factor, c.messages)
-		t.Logf("perturbation %g rejected: %s", factor, c.messages[0])
 	}
 	c := &captureReplay{}
 	replay(c, table, "missing", unary(SpeedOfSoundAir[float64]))

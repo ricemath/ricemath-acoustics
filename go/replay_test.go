@@ -39,7 +39,7 @@ func eps[T Float]() float64          { return float64(epsilon[T]()) }
 // Integer fixture arguments must round-trip exactly in the destination range.
 func integer[T Float, I int32 | uint32](v T) I {
 	n := I(v)
-	if float64(n) != float64(v) {
+	if float64(n) != float64(v) || ^I(0) > 0 && v == 0 && math.Signbit(float64(v)) {
 		panic("not an integer in range")
 	}
 	return n
@@ -74,17 +74,15 @@ func near[T Float](a, b T, k float64) bool {
 	return within(math.Abs(float64(a)-float64(b)), k*eps[T]()*math.Abs(float64(b)))
 }
 
-type evaluation[T Float] func(string, []T) (T, error)
-
-func unary[T Float](f func(T) (T, error)) evaluation[T] {
+func unary[T Float](f func(T) (T, error)) func(string, []T) (T, error) {
 	return func(_ string, a []T) (T, error) { return f(a[0]) }
 }
 
-func binary[T Float](f func(T, T) (T, error)) evaluation[T] {
+func binary[T Float](f func(T, T) (T, error)) func(string, []T) (T, error) {
 	return func(_ string, a []T) (T, error) { return f(a[0], a[1]) }
 }
 
-func ternary[T Float](f func(T, T, T) (T, error)) evaluation[T] {
+func ternary[T Float](f func(T, T, T) (T, error)) func(string, []T) (T, error) {
 	return func(_ string, a []T) (T, error) { return f(a[0], a[1], a[2]) }
 }
 
@@ -95,11 +93,10 @@ type report struct {
 
 // replay checks O: |y-o| <= k eps scale and X: |y-x| <= k eps scale + |x-o|.
 // Zero scale requires equality; errors match kind/name; failures include missing functions.
-func replay[T Float](t interface{ Errorf(string, ...any) }, table *fixture.Table, name string, f evaluation[T]) report {
-	r := report{}
+func replay[T Float](t interface{ Errorf(string, ...any) }, table *fixture.Table, name string, f func(string, []T) (T, error)) report {
+	r, failures := report{}, &captureReplay{}
 	// Humid error rows omit arguments; use the Rust replay's invalid fraction.
 	defaults := map[string]string{"molar_mass_humid_air": "-0.01", "heat_capacity_ratio_humid_air": "-0.01", "speed_of_sound_humid_air": "200;-0.01", "humid_air_density": "200;50000;-0.01"}
-	failures := &captureReplay{}
 	for _, row := range table.Rows {
 		field := func(key string) string { return row[table.Col(key)] }
 		if field("function") != name {
@@ -114,10 +111,8 @@ func replay[T Float](t interface{ Errorf(string, ...any) }, table *fixture.Table
 			require(failures, matchesError(err, want), "%s: expected %s, got %v", at, want, err)
 			continue
 		}
-		o := num(field("o"))
-		unit := eps[T]() * num(field("scale"))
-		bound := num(field("k")) * unit
-		delta := math.Abs(float64(y) - o)
+		o, unit := num(field("o")), eps[T]()*num(field("scale"))
+		bound, delta := num(field("k"))*unit, math.Abs(float64(y)-o)
 		r.Worst = math.Max(r.Worst, pick(unit > 0, delta/unit, 0.0))
 		require(failures, within(delta, bound), "%s: route O error %g bound %g", at, delta, bound)
 		if x, ok := opt(field("x")); ok {
