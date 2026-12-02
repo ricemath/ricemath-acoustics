@@ -394,13 +394,23 @@ pub fn weighted_band_levels<T: Float>(
     }
     crate::error::check_slice("band_levels", band_levels)?;
     if out.len() < band_levels.len() {
-        return Err(crate::error::invalid("out", "must be at least as long as band_levels"));
+        return Err(crate::error::invalid(
+            "out",
+            "must be at least as long as band_levels",
+        ));
     }
     for (i, level) in band_levels.iter().enumerate() {
-        let offset = i32::try_from(i).map_err(|_| Error::NoValue { reason: "band index overflow" })?;
-        let index = first_index.checked_add(offset).ok_or(Error::NoValue { reason: "band index overflow" })?;
+        let slot = out.get_mut(i).ok_or_else(|| {
+            crate::error::invalid("out", "must be at least as long as band_levels")
+        })?;
+        let offset = i32::try_from(i).map_err(|_| Error::NoValue {
+            reason: "band index overflow",
+        })?;
+        let index = first_index.checked_add(offset).ok_or(Error::NoValue {
+            reason: "band index overflow",
+        })?;
         let frequency = crate::bands::exact_centre_frequency(fraction, index)?;
-        out[i] = value(*level + frequency_weighting(weighting, frequency)?)?;
+        *slot = value(*level + frequency_weighting(weighting, frequency)?)?;
     }
     Ok(())
 }
@@ -431,15 +441,23 @@ pub fn weighted_total_level<T: Float>(
     crate::error::check_slice("band_levels", band_levels)?;
     let mut maximum = T::NEG_INFINITY;
     for (i, level) in band_levels.iter().enumerate() {
-        let offset = i32::try_from(i).map_err(|_| Error::NoValue { reason: "band index overflow" })?;
-        let index = first_index.checked_add(offset).ok_or(Error::NoValue { reason: "band index overflow" })?;
+        let offset = i32::try_from(i).map_err(|_| Error::NoValue {
+            reason: "band index overflow",
+        })?;
+        let index = first_index.checked_add(offset).ok_or(Error::NoValue {
+            reason: "band index overflow",
+        })?;
         let frequency = crate::bands::exact_centre_frequency(fraction, index)?;
         maximum = maximum.max(*level + frequency_weighting(weighting, frequency)?);
     }
     let mut sum = T::ZERO;
     for (i, level) in band_levels.iter().enumerate() {
-        let offset = i32::try_from(i).map_err(|_| Error::NoValue { reason: "band index overflow" })?;
-        let index = first_index.checked_add(offset).ok_or(Error::NoValue { reason: "band index overflow" })?;
+        let offset = i32::try_from(i).map_err(|_| Error::NoValue {
+            reason: "band index overflow",
+        })?;
+        let index = first_index.checked_add(offset).ok_or(Error::NoValue {
+            reason: "band index overflow",
+        })?;
         let frequency = crate::bands::exact_centre_frequency(fraction, index)?;
         let value = *level + frequency_weighting(weighting, frequency)?;
         sum = sum + ((value - maximum) / T::TEN).exp10();
