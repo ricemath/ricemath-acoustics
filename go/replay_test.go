@@ -163,7 +163,7 @@ func replay[T Float](t reporter, table *fixture.Table, name string, f func(strin
 			continue
 		}
 		r.Rows++
-		a := replayArgs[T](name,field("args"))
+		a := replayArgs[T](name, field("args"))
 		y, err := f(field("variant"), a)
 		at := fmt.Sprintf("%s variant=%s args=%s", name, field("variant"), field("args"))
 		if field("error") != "-" {
@@ -211,12 +211,17 @@ func matchesError(err error, want string) bool {
 }
 
 // Humid error rows omit arguments; use the same invalid fraction as the Rust replay.
-func replayArgs[T Float](name,s string) []T {
- a:=args[T](s)
- if s=="-" {switch name {
- case "molar_mass_humid_air","heat_capacity_ratio_humid_air": return []T{fromF64[T](-0.01)}
- case "speed_of_sound_humid_air": return []T{200,fromF64[T](-0.01)}
- case "humid_air_density": return []T{200,50000,fromF64[T](-0.01)}
- }}
- return a
+func replayArgs[T Float](name, s string) []T {
+	a := args[T](s)
+	if s == "-" {
+		switch name {
+		case "molar_mass_humid_air", "heat_capacity_ratio_humid_air":
+			return []T{fromF64[T](-0.01)}
+		case "speed_of_sound_humid_air":
+			return []T{200, fromF64[T](-0.01)}
+		case "humid_air_density":
+			return []T{200, 50000, fromF64[T](-0.01)}
+		}
+	}
+	return a
 }
