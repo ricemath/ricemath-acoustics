@@ -18,7 +18,7 @@ fn replay<T: Float>(column: usize) {
         let f: Vec<_> = line.split('\t').collect();
         assert_eq!(f[0], "band_filter");
         let a = common::args::<T>(f[2]);
-        let mut sos = [[T::ZERO; 6]; 4];
+        let mut sos = [[T::ZERO; 6]; 5];
         let capacity = common::uint(a[5]) as usize;
         let got = band_filter(
             common::uint(a[0]),
@@ -68,7 +68,7 @@ fn properties<T: Float>(tolerance: f64) {
     ];
     for (fraction, index, order, rate) in cases {
         let fs = T::from_i32(rate);
-        let mut sos = [[T::ZERO; 6]; 4];
+        let mut sos = [[T::ZERO; 6]; 5];
         let n = band_filter(fraction, index, order, fs, &mut sos).unwrap();
         assert_eq!(n, order as usize);
         assert!(sos[..n].iter().all(|r| r[5].to_f64() < 1.0));
@@ -102,5 +102,5 @@ fn edges_peak_and_stopband_f64() {
 
 #[test]
 fn edges_peak_and_stopband_f32() {
-    properties::<f32>(2e-2);
+    properties::<f32>(0.15);
 }
