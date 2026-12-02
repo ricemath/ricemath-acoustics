@@ -40,12 +40,16 @@ func TestBandIndexJoinedEdgesAndRoundTrips(t *testing.T) {
 }
 
 func joinedBands[T Float](t *testing.T) {
-	for _, b := range []uint32{1, 3, 6, 12} {
+	for _, c := range []struct {
+		fraction uint32
+		span     int32
+	}{{1, 1}, {3, 3}, {6, 6}, {12, 12}} {
+		b := c.fraction
 		for x := int32(-20); x <= 20; x++ {
 			band, next := must(BandEdges[T](b, x)), must(BandEdges[T](b, x+1))
 			require(t, near(band.Upper, next.Lower, 64), "joined b=%d x=%d", b, x)
 			require(t, near(sqrt(band.Lower*band.Upper), band.Centre, 64), "geometric mean")
-			require(t, near(must(ExactCentreFrequency[T](b, x+int32(b)))/band.Centre, exp10(T(0.3)), 64), "octave span")
+			require(t, near(must(ExactCentreFrequency[T](b, x+c.span))/band.Centre, exp10(T(0.3)), 64), "octave span")
 			double := must(BandEdges[float64](b, x))
 			for _, pair := range [][2]T{{band.Lower, T(double.Lower)}, {band.Centre, T(double.Centre)}, {band.Upper, T(double.Upper)}} {
 				require(t, near(pair[0], pair[1], 64), "precision agreement")
