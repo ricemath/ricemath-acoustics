@@ -47,14 +47,9 @@ func (d DecayRange) String() string {
 
 // LevelsDB returns (start, end) in dB. An unknown range panics.
 func (d DecayRange) LevelsDB() (float64, float64) {
-	switch d {
-	case DecayRangeEarlyDecay:
-		return 0, -10
-	case DecayRangeT20:
-		return -5, -25
-	case DecayRangeT30:
-		return -5, -35
-	default:
+	if d < DecayRangeEarlyDecay || d > DecayRangeT30 {
 		panic("invalid decay range")
 	}
+	bounds := [...][2]float64{{0, -10}, {-5, -25}, {-5, -35}}[d]
+	return bounds[0], bounds[1]
 }
