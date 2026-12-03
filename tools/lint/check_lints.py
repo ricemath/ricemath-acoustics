@@ -19,10 +19,10 @@ Prints one line `check_lints: <path>: <fault>` per fault and exits 1, else print
 """
 
 import json
+import os
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 
@@ -235,22 +235,32 @@ def read_baseline(root: pathlib.Path, faults: list[str]) -> dict[str, int]:
     return out
 
 
+def run_to_text(cmd: list[str]) -> str:
+    """Run cmd (argument list, no shell) and return its standard output as text."""
+    with tempfile.TemporaryFile() as out:
+        actions = [(os.POSIX_SPAWN_DUP2, out.fileno(), 1)]
+        pid = os.posix_spawn(cmd[0], cmd, os.environ, file_actions=actions)
+        os.waitpid(pid, 0)
+        out.seek(0)
+        return out.read().decode("utf-8", errors="replace")
+
+
 def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | None:
     """Return the (file, code) pairs of ruff over tools/ and tests/, or None without ruff."""
     ruff = shutil.which("ruff")
     if ruff is None:
         return None
-    targets = [str(p.relative_to(root)) for p in files(root, {".py"})
+    targets = [str(p) for p in files(root, {".py"})
                if p.relative_to(root).parts[0] in {"tools", "tests"}]
     if not targets:
         return set()
-    cmd = [ruff, "check", "--config", "tools/lint/ruff.toml", "--output-format", "json",
-           *targets]
-    done = subprocess.run(cmd, cwd=root, capture_output=True, text=True, check=False)
+    cmd = [ruff, "check", "--config", str(root / "tools" / "lint" / "ruff.toml"),
+           "--output-format", "json", *targets]
+    stdout = run_to_text(cmd)
     try:
-        found = json.loads(done.stdout or "[]")
+        found = json.loads(stdout or "[]")
     except ValueError:
-        faults.append(f"ruff: no JSON output: {done.stderr.strip()[:200]}")
+        faults.append(f"ruff: no JSON output: {stdout.strip()[:200]}")
         return set()
     return {(str(pathlib.Path(f["filename"]).resolve().relative_to(root.resolve())), f["code"])
             for f in found}
