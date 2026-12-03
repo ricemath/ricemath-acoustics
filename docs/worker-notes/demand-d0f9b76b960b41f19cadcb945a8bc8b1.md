@@ -7,3 +7,4 @@ Agreement tests written first; confirmed expected compile failure without wrappe
 All wrappers are now written; running race-enabled fixture agreement and concurrency tests before the full gate.
 - 2026-12-03T00:00:25Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-d0f9b76b960b41f19cadcb945a8bc8b1.md, go/cgo/acousticscgo.go, go/cgo/acousticscgo_test.go, go/cgo/doc.go.
 Compressed agreement adapters into a table-driven reflection adapter; focused race test now checks both fixture precisions.
+Race tests passed: float64 634/794 and float32 730/764 successful fixture rows have equal bits; all oracle and agreement bounds passed. Fixing the sole lint finding, then measuring benchmarks and running the gate.
