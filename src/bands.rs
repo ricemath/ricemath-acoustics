@@ -325,3 +325,16 @@ pub fn band_filter<T: Float>(
     }
     Ok(n)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::normal_frequency;
+
+    #[test]
+    fn smallest_normal_value_is_accepted_and_the_value_below_it_is_not() {
+        let at = normal_frequency(f64::MIN_POSITIVE).unwrap();
+        assert_eq!(at.to_bits(), f64::MIN_POSITIVE.to_bits());
+        let below = f64::from_bits(f64::MIN_POSITIVE.to_bits() - 1);
+        assert!(normal_frequency(below).is_err());
+    }
+}
