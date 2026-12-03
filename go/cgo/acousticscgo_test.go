@@ -96,10 +96,10 @@ func fixtureCall[T acoustics.Float](fn any, name, v string, a []T) (T, error) {
 		return input[1].([]T)[int(a[4])], nil
 	}
 	y := out[0]
-	switch y.Kind() {
-	case reflect.Struct:
+	switch {
+	case y.Kind() == reflect.Struct:
 		return T(y.Field(variant(v, "lower", "centre", "upper")).Float()), nil
-	case reflect.Int32:
+	case y.Kind() == reflect.Int32:
 		return T(y.Int()), nil
 	default:
 		return T(y.Float()), nil
