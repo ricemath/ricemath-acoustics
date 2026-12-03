@@ -78,7 +78,7 @@ fn energies<T: Float>(impulse: &[T], limit: T) -> Result<Energies<T>, Error> {
     let mut moment = Acc::new();
     let mut index = T::ZERO;
     for sample in impulse {
-        let scaled = *sample * peak;
+        let scaled = *sample / peak;
         let g = scaled * scaled;
         if index + T::HALF < limit {
             early.add(g);

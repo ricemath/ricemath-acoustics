@@ -1,7 +1,7 @@
 //! Tests that kill mutants of clarity, db, decay and partition code. See
 //! `docs/mutants/1-clarity-decay.md`.
 
-use ricemath_acoustics::{clarity, db_difference, mass_law_diffuse, schroeder_decay, Error};
+use ricemath_acoustics::{Error, clarity, db_difference, mass_law_diffuse, schroeder_decay};
 
 fn reason(result: Result<f64, Error>) -> &'static str {
     match result {
