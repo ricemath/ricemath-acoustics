@@ -1,0 +1,3 @@
+ACOUSTICS-REFACTORY-4: clear Go misspell and gocritic findings
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
