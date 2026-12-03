@@ -5,8 +5,8 @@
 //
 // Functions use float64, with F32 counterparts for float32. Bands, weighting
 // selectors, decay ranges, and errors use the types of package acoustics.
-// Slice outputs and scratch storage belong to the caller; ExceedanceLevel sorts
-// its input. Each call owns its C error detail record; calls share no error state.
+// Output and scratch slices must not overlap inputs or each other, as in the C ABI.
+// ExceedanceLevel sorts its input. Each call owns its C error detail record.
 //
 // Functions without a C entry point remain available only in pure Go:
 // AllowedDuration, BandFilter, CriticalDistance, DailyExposureLevel, DirectReverberantLevel,

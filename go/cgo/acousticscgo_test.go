@@ -122,14 +122,13 @@ func signalInputs[T acoustics.Float](name, v string, a []T) []any {
 	}
 }
 func variant(v string, names ...string) int { return slices.Index(names, v) }
-func number(s string) float64 {
-	v, err := strconv.ParseFloat(s, 64)
+func must[V any](v V, err error) V {
 	if err != nil {
 		panic(err)
 	}
 	return v
 }
-
+func number(s string) float64 { return must(strconv.ParseFloat(s, 64)) }
 func signal[T acoustics.Float](a []T) []T {
 	h := make([]T, int(a[3]))
 	for i := range h {
@@ -139,10 +138,7 @@ func signal[T acoustics.Float](a []T) []T {
 }
 
 func arguments[T acoustics.Float](s string) []T {
-	a, err := fixture.Floats(s, ";")
-	if err != nil {
-		panic(err)
-	}
+	a := must(fixture.Floats(s, ";"))
 	out := make([]T, len(a))
 	for i, v := range a {
 		out[i] = T(v)
@@ -151,26 +147,23 @@ func arguments[T acoustics.Float](s string) []T {
 }
 
 func errorKey(err error) string {
-	if err == nil {
-		return "-"
-	}
 	var invalid *acoustics.InvalidInputError
-	if errors.As(err, &invalid) {
-		return "InvalidInput:" + invalid.Name
-	}
 	var noValue *acoustics.NoValueError
-	if errors.As(err, &noValue) {
+	switch {
+	case err == nil:
+		return "-"
+	case errors.As(err, &invalid):
+		return "InvalidInput:" + invalid.Name
+	case errors.As(err, &noValue):
 		return "NoValue"
+	default:
+		return err.Error()
 	}
-	return err.Error()
 }
 
 func agreement[T acoustics.Float](t *testing.T, suffix string, epsilon float64, cases []pair) {
 	t.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values" + suffix + ".tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	table := must(fixture.Read("../../tests/fixtures/values" + suffix + ".tsv"))
 	equal, total := 0, 0
 	for _, c := range cases {
 		count := 0
@@ -246,10 +239,7 @@ var benchmarkResult float64
 
 func bench(b *testing.B, name string, f func(float64) (float64, error)) {
 	b.Helper()
-	table, err := fixture.Read("../../tests/fixtures/values.tsv")
-	if err != nil {
-		b.Fatal(err)
-	}
+	table := must(fixture.Read("../../tests/fixtures/values.tsv"))
 	for _, row := range table.Rows {
 		if row[table.Col("function")] != name || row[table.Col("error")] != "-" {
 			continue
