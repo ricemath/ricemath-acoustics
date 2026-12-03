@@ -64,7 +64,7 @@ func CharacteristicImpedanceAir[T Float](t, p T) (T, error) {
 	return out(p * sqrt(fromF64[T](kZ)/t))
 }
 
-// Wavelength returns c/f in metres for m/s and Hz. InvalidInputError checks positive finite c then f; NoValueError rejects overflow.
+// Wavelength returns c/f in meters for m/s and Hz. InvalidInputError checks positive finite c then f; NoValueError rejects overflow.
 func Wavelength[T Float](c, f T) (T, error) {
 	if err := checkPositive("speed", c); err != nil {
 		return 0, err

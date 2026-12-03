@@ -12,7 +12,7 @@ func TestBandDecayRange(t *testing.T) {
 	}
 	require(t, weighting(WeightingA.String()) == WeightingA && weighting(WeightingC.String()) == WeightingC && weighting(WeightingZ.String()) == WeightingZ, "weighting strings")
 	b, n := Band[float32]{1, 2, 3}, math.NaN()
-	require(t, b.Lower < b.Centre && b.Centre < b.Upper && near(bandField("centre", b), float32(2), 0), "band")
+	require(t, b.Lower < b.Centre && b.Centre < b.Upper && near(bandField(centreVariant, b), float32(2), 0), "band")
 	require(t, isNaN(fmin(1.0, n)) && isNaN(fmax(1.0, n)) && near(fmin(n, 1.0)+fmax(n, 1.0), 2.0, 0), "NaN selection")
 }
 
