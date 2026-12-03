@@ -46,7 +46,7 @@ func DecayTime[T Float](impulse []T, sampleRate T, decayRange DecayRange, scratc
 // DecayTimeBetween returns -60/slope in seconds, with slope the least-squares dB per sample of the Schroeder curve
 // between startDb and endDb, and sampleRate in Hz. InvalidInputError checks impulse, sample_rate, start_db, end_db, scratch;
 // NoValueError rejects a zero impulse, a curve that stays above endDb, fewer than 2 points, a slope that is not negative, or a nonfinite result.
-func DecayTimeBetween[T Float](impulse []T, sampleRate T, startDb T, endDb T, scratch []T) (T, error) {
+func DecayTimeBetween[T Float](impulse []T, sampleRate, startDb, endDb T, scratch []T) (T, error) {
 	if err := checkSlice("impulse", impulse); err != nil {
 		return 0, err
 	}
