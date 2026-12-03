@@ -11,3 +11,4 @@ Race tests passed: float64 634/794 and float32 730/764 successful fixture rows h
 Focused cgo lint passes with no exceptions. Four required one-shot benchmarks passed; collecting a 100 ms benchmark run for the documentation while the project gate runs.
 Documented static-library build, optional cgo API, buffer contract and measured benchmarks (139.1/340.4 ns A weighting; 8.206/248.1 ns sound speed, Go/cgo). Gate has passed Rust tests and is moving through C and Go checks.
 Full gate stopped at staticcheck because its default cache is read-only. Rerunning unchanged gate with writable temporary cache environment variables.
+Gate rerun passed staticcheck, golangci-lint, all race tests and all four benchmarks; cross builds are running. Only the requested code/docs and required worker notes were edited; no tests or properties were omitted.
