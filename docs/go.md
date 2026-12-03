@@ -14,7 +14,7 @@ The pure Go port covers all 63 public Rust functions. It is not published.
 | 6 | Done |
 | 7 | Done |
 | 8 (document and examples) | Done |
-| 9 (cgo package) | Planned |
+| 9 (cgo package) | Done |
 
 ## Use
 
@@ -220,3 +220,33 @@ No value: true
 Reason: the result is not a finite value of the type
 Error: no value: the result is not a finite value of the type
 ```
+
+## cgo package
+
+Import `acousticscgo "github.com/ricemath/ricemath-acoustics-rust/go/cgo"` to get Rust results through the C library.
+Build the static library from the repository root before building or testing the Go package:
+
+```sh
+cargo build --release -p ricemath-acoustics-capi
+```
+
+This optional package needs cgo and a C compiler. It wraps all 35 numeric C entry points with float64 functions and
+float32 functions suffixed `F32`. It shares `acoustics.Band[T]`, `Weighting`, `DecayRange`, and error types with pure Go.
+The package comment lists the 28 functions available only in pure Go. Error names and reasons come from a caller-owned
+C error record on each call. Output and scratch slices must not overlap inputs or each other, as required by the C ABI.
+With `CGO_ENABLED=0`, only the package documentation builds; use pure Go for computation.
+
+One run of `GOMAXPROCS=2 go test -run '^$' -bench . -benchtime 100ms ./cgo/`, using the first successful fixture inputs,
+gave the results below. CPU model: Intel(R) Xeon(R) CPU @ 2.80GHz. These measurements include the Go-to-C call cost
+and are specific to these inputs; they are not performance guarantees.
+
+| Benchmark | ns/op |
+|---|---:|
+| AWeightingGo | 139.1 |
+| AWeightingCgo | 340.4 |
+| SpeedOfSoundAirGo | 8.206 |
+| SpeedOfSoundAirCgo | 248.1 |
+
+Choose pure Go by default for portability, the full API, and lower overhead for small scalar calls.
+Choose cgo when the exact Rust computation is required. Agreement tests replay both fixture precisions, check each
+package against the oracle and each other, and log equal-bit counts. An eight-goroutine test checks independent values and errors.
