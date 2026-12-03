@@ -125,7 +125,7 @@ func weightingCos[T Float](x T) T {
 }
 
 // SosResponseDb returns 10 sum log10(|B|²/|A|²) dB. InvalidInputError checks finite sos with a0=1, positive finite frequency and sample_rate (Hz), then Nyquist. NoValueError rejects zero/nonfinite response.
-func SosResponseDb[T Float](sos [][6]T, frequency T, sampleRate T) (T, error) {
+func SosResponseDb[T Float](sos [][6]T, frequency, sampleRate T) (T, error) {
 	if err := checkWeightingSOS(sos); err != nil {
 		return 0, err
 	}
