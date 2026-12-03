@@ -300,6 +300,9 @@ def self_test() -> list[str]:
         lib, cargo = copy / "src" / "lib.rs", copy / "Cargo.toml"
         changes = [
             (lib, lambda t: t + "\n#[allow(dead_code)]\nconst _X: u8 = 0;\n", "an allow"),
+            (lib, lambda t: t + '\n#[cfg_attr(test, expect(dead_code, reason = "x"), '
+             'allow(unused_variables))]\nconst _X: u8 = 0;\n',
+             "an allow after an expect in cfg_attr"),
             (cargo, lambda t: t.replace('pedantic = { level = "deny"',
                                         'pedantic = { level = "warn"'), "pedantic set to warn"),
             (lib, lambda t: t + '\n#[expect(clippy::unwrap_used, reason = "x")]\n'
