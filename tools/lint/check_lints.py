@@ -302,6 +302,9 @@ def self_test() -> list[str]:
         ("expect", 'dead_code, reason = "x"'), ("allow", "unused_variables"),
     ]:
         out.append("self-test: multiple lint attributes in cfg_attr are not found")
+    quoted = 'dead_code, reason = "explain ) ] allow(unused_variables)"'
+    if attributes(f"#![expect({quoted})]") != [("expect", quoted)]:
+        out.append("self-test: quoted reason text changes lint attributes")
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "repo"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP))
