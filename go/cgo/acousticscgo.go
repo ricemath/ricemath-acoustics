@@ -48,9 +48,9 @@ func statusError(code status, d *detail) error {
 
 func invoke[R any](f func(*R, *detail) status) (R, error) {
 	var out R
-	var d detail
-	code := f(&out, &d)
-	return out, statusError(code, &d)
+	var detail detail
+	code := f(&out, &detail)
+	return out, statusError(code, &detail)
 }
 
 func scalar[T acoustics.Float, R ~float32 | ~float64 | ~int32](f func(*R, *detail) status) (T, error) {
