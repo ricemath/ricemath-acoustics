@@ -77,7 +77,7 @@ func DbMean[T Float](levels []T) (T, error) {
 
 // DbDifference returns total+10*log10(-expm1(-d ln 10/10)) in dB, with d = total-background.
 // InvalidInputError rejects nonfinite "total" then "background"; NoValueError rejects total <= background or nonfinite results.
-func DbDifference[T Float](total T, background T) (T, error) {
+func DbDifference[T Float](total, background T) (T, error) {
 	if err := checkFinite("total", total); err != nil {
 		return 0, err
 	}

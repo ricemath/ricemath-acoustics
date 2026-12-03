@@ -125,7 +125,7 @@ func weightingCos[T Float](x T) T {
 }
 
 // SosResponseDb returns 10 sum log10(|B|²/|A|²) dB. InvalidInputError checks finite sos with a0=1, positive finite frequency and sample_rate (Hz), then Nyquist. NoValueError rejects zero/nonfinite response.
-func SosResponseDb[T Float](sos [][6]T, frequency T, sampleRate T) (T, error) {
+func SosResponseDb[T Float](sos [][6]T, frequency, sampleRate T) (T, error) {
 	if err := checkWeightingSOS(sos); err != nil {
 		return 0, err
 	}
@@ -149,7 +149,7 @@ func SosResponseDb[T Float](sos [][6]T, frequency T, sampleRate T) (T, error) {
 }
 
 // SosFilter applies y=b0*x+s0, s0=b1*x-a1*y+s1, s1=b2*x-a2*y, retaining amplitude units. InvalidInputError checks normalized finite sos, active state, finite input, then out length. NoValueError rejects nonfinite arithmetic; completed samples/sections retain their updates.
-func SosFilter[T Float](sos [][6]T, state [][2]T, input []T, output []T) error {
+func SosFilter[T Float](sos [][6]T, state [][2]T, input, output []T) error {
 	if err := checkWeightingSOS(sos); err != nil {
 		return err
 	}
@@ -212,7 +212,7 @@ func weightedBand[T Float](weighting Weighting, fraction uint32, firstIndex int3
 }
 
 // WeightedBandLevels writes bandLevels[i]+FrequencyWeighting at successive exact band centres, in dB. InvalidInputError checks fraction, finite nonempty band_levels, then out capacity; NoValueError rejects index/centre/result overflow.
-func WeightedBandLevels[T Float](weighting Weighting, fraction uint32, firstIndex int32, bandLevels []T, output []T) error {
+func WeightedBandLevels[T Float](weighting Weighting, fraction uint32, firstIndex int32, bandLevels, output []T) error {
 	if err := checkWeightedBands(fraction, bandLevels); err != nil {
 		return err
 	}
