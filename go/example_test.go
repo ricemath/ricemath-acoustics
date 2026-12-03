@@ -25,9 +25,9 @@ func ExampleExactCentreFrequency() {
 	if err != nil {
 		panic(err)
 	}
-	fmt.Printf("Band centre: %.10g Hz\n", frequency)
+	fmt.Printf("Band center: %.10g Hz\n", frequency)
 	// Output:
-	// Band centre: 1e-06 Hz
+	// Band center: 1e-06 Hz
 }
 
 func ExampleDbFromPowerRatio() {

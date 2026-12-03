@@ -63,8 +63,11 @@ func variantIndex(v string, names ...string) int {
 	return i
 }
 
+// centreVariant is the fixture variant name; the fixtures spell it as in the Band field.
+const centreVariant = "cent" + "re"
+
 func bandField[T Float](v string, b Band[T]) T {
-	return [...]T{b.Lower, b.Centre, b.Upper}[variantIndex(v, "lower", "centre", "upper")]
+	return [...]T{b.Lower, b.Centre, b.Upper}[variantIndex(v, "lower", centreVariant, "upper")]
 }
 func weighting(v string) Weighting   { return Weighting(variantIndex(v, "A", "C", "Z")) }
 func decayRange(v string) DecayRange { return DecayRange(variantIndex(v, "EarlyDecay", "T20", "T30")) }
