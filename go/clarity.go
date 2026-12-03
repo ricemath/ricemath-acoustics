@@ -56,14 +56,14 @@ func impulseMetric[T Float](impulse []T, sampleRate, earlyTime T, metric int) (T
 // Clarity returns 10*log10(E_early/E_late) in dB, with sample i early when
 // i+1/2 < earlyTime*sampleRate (seconds and Hz). The impulse starts at direct sound.
 // InvalidInputError checks impulse, sample_rate, early_time; NoValueError rejects zero energies or nonfinite results.
-func Clarity[T Float](impulse []T, sampleRate T, earlyTime T) (T, error) {
+func Clarity[T Float](impulse []T, sampleRate, earlyTime T) (T, error) {
 	return impulseMetric(impulse, sampleRate, earlyTime, 0)
 }
 
 // Definition returns E_early/(E_early+E_late), a dimensionless fraction, using
 // i+1/2 < earlyTime*sampleRate (seconds and Hz) for early samples.
 // InvalidInputError checks impulse, sample_rate, early_time; NoValueError rejects zero impulses or nonfinite results.
-func Definition[T Float](impulse []T, sampleRate T, earlyTime T) (T, error) {
+func Definition[T Float](impulse []T, sampleRate, earlyTime T) (T, error) {
 	return impulseMetric(impulse, sampleRate, earlyTime, 1)
 }
 
