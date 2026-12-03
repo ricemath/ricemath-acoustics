@@ -181,7 +181,7 @@ func positiveLevelResult[T Float](v T) (T, error) {
 
 // DailyExposureLevel returns 10 log10(sum(duration*10^(level/10))/referenceDuration) in dB; times share a unit.
 // InvalidInputError rejects nonfinite levels, empty/mismatched/negative/nonfinite durations, or nonpositive/nonfinite reference_duration. NoValueError rejects zero energy or nonfinite results.
-func DailyExposureLevel[T Float](levels []T, durations []T, referenceDuration T) (T, error) {
+func DailyExposureLevel[T Float](levels, durations []T, referenceDuration T) (T, error) {
 	if err := cmp.Or(checkIntervals(levels, durations), checkPositive("reference_duration", referenceDuration)); err != nil {
 		return 0, err
 	}
@@ -191,7 +191,7 @@ func DailyExposureLevel[T Float](levels []T, durations []T, referenceDuration T)
 
 // NoiseDose returns 100 sum(t/Tallowed) percent for levels >= threshold, where Tallowed=criterionDuration*2^(-(level-criterionLevel)/exchangeRate).
 // Levels are dB and durations share a unit. InvalidInputError rejects invalid intervals, nonfinite criterion_level/threshold, or nonpositive/nonfinite criterion_duration/exchange_rate, in that order. NoValueError rejects unrepresentable positive dose.
-func NoiseDose[T Float](levels []T, durations []T, criterionLevel, criterionDuration T, exchangeRate, threshold T) (T, error) {
+func NoiseDose[T Float](levels, durations []T, criterionLevel, criterionDuration, exchangeRate, threshold T) (T, error) {
 	if err := cmp.Or(checkIntervals(levels, durations), checkFinite("criterion_level", criterionLevel), checkPositive("criterion_duration", criterionDuration), checkPositive("exchange_rate", exchangeRate), checkFinite("threshold", threshold)); err != nil {
 		return 0, err
 	}
@@ -202,7 +202,7 @@ func NoiseDose[T Float](levels []T, durations []T, criterionLevel, criterionDura
 
 // AllowedDuration returns criterionDuration*2^(-(level-criterionLevel)/exchangeRate) in the criterion duration's unit, with levels in dB.
 // InvalidInputError rejects nonfinite level/criterion_level or nonpositive/nonfinite criterion_duration/exchange_rate; NoValueError rejects unrepresentable positive duration.
-func AllowedDuration[T Float](level, criterionLevel T, criterionDuration, exchangeRate T) (T, error) {
+func AllowedDuration[T Float](level, criterionLevel, criterionDuration, exchangeRate T) (T, error) {
 	if err := cmp.Or(checkFinite("level", level), checkFinite("criterion_level", criterionLevel), checkPositive("criterion_duration", criterionDuration), checkPositive("exchange_rate", exchangeRate)); err != nil {
 		return 0, err
 	}
