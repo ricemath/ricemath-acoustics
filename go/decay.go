@@ -10,7 +10,7 @@ func (a *kahan[T]) add(v T) {
 
 // SchroederDecay writes the backward-integrated energy curve 10*log10(E(i)/E(0)) in dB to out[:len(impulse)].
 // InvalidInputError checks impulse then out (at least as long as impulse); NoValueError rejects a zero impulse.
-func SchroederDecay[T Float](impulse []T, out []T) error {
+func SchroederDecay[T Float](impulse, out []T) error {
 	if err := checkSlice("impulse", impulse); err != nil {
 		return err
 	}
