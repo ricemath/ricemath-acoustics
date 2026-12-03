@@ -10,3 +10,4 @@ Compressed agreement adapters into a table-driven reflection adapter; focused ra
 Race tests passed: float64 634/794 and float32 730/764 successful fixture rows have equal bits; all oracle and agreement bounds passed. Fixing the sole lint finding, then measuring benchmarks and running the gate.
 Focused cgo lint passes with no exceptions. Four required one-shot benchmarks passed; collecting a 100 ms benchmark run for the documentation while the project gate runs.
 Documented static-library build, optional cgo API, buffer contract and measured benchmarks (139.1/340.4 ns A weighting; 8.206/248.1 ns sound speed, Go/cgo). Gate has passed Rust tests and is moving through C and Go checks.
+Full gate stopped at staticcheck because its default cache is read-only. Rerunning unchanged gate with writable temporary cache environment variables.
