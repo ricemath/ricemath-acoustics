@@ -38,7 +38,7 @@ func EquivalentLevel[T Float](pressures []T, reference T) (T, error) {
 
 // ExposureLevel returns 10 log10(sum(p²)/sampleRate/reference²) in dB referenced to one second; sampleRate is in Hz.
 // InvalidInputError rejects empty/nonfinite pressures and nonpositive/nonfinite sample_rate or reference; NoValueError rejects zero energy or nonfinite results.
-func ExposureLevel[T Float](pressures []T, sampleRate T, reference T) (T, error) {
+func ExposureLevel[T Float](pressures []T, sampleRate, reference T) (T, error) {
 	if err := cmp.Or(checkSlice("pressures", pressures), checkPositive("sample_rate", sampleRate), checkPositive("reference", reference)); err != nil {
 		return 0, err
 	}
@@ -51,7 +51,7 @@ func ExposureLevel[T Float](pressures []T, sampleRate T, reference T) (T, error)
 
 // ExposureLevelFromLeq returns leq+10 log10(duration) in dB for duration in seconds.
 // InvalidInputError rejects nonfinite leq or nonpositive/nonfinite duration; NoValueError rejects a nonfinite result.
-func ExposureLevelFromLeq[T Float](leq T, duration T) (T, error) {
+func ExposureLevelFromLeq[T Float](leq, duration T) (T, error) {
 	if err := cmp.Or(checkFinite("leq", leq), checkPositive("duration", duration)); err != nil {
 		return 0, err
 	}
@@ -89,7 +89,7 @@ func timeGain[T Float](sampleRate, timeConstant T) T { return -expM1(-1 / T(samp
 
 // ExponentialMeanSquares writes y[n]=y[n-1]+g*(p[n]²-y[n-1]), starting at zero, with g=1-exp(-1/(sampleRate*timeConstant)).
 // Output has squared pressure units; sampleRate is Hz and timeConstant seconds. InvalidInputError rejects invalid pressures, nonpositive/nonfinite rate or constant, or short out before writing. NoValueError stops before writing a nonfinite sample; the unused tail stays unchanged.
-func ExponentialMeanSquares[T Float](pressures []T, sampleRate T, timeConstant T, out []T) error {
+func ExponentialMeanSquares[T Float](pressures []T, sampleRate, timeConstant T, out []T) error {
 	if err := cmp.Or(checkSlice("pressures", pressures), checkPositive("sample_rate", sampleRate), checkPositive("time_constant", timeConstant), check(len(out) >= len(pressures), "out", "must not be shorter than pressures")); err != nil {
 		return err
 	}
@@ -108,7 +108,7 @@ func finiteMeanSquare[T Float](y, g, p T) (T, error) { return out(T(g*(T(p*p)-y)
 
 // MaxTimeWeightedLevel returns 10 log10(max(y)/reference²) in dB, using exponential mean squares and scaled pressures.
 // sampleRate is Hz, timeConstant seconds, reference in pressure units. InvalidInputError rejects invalid pressures or nonpositive/nonfinite scalars in argument order; NoValueError rejects zero energy or nonfinite results.
-func MaxTimeWeightedLevel[T Float](pressures []T, sampleRate T, timeConstant T, reference T) (T, error) {
+func MaxTimeWeightedLevel[T Float](pressures []T, sampleRate, timeConstant, reference T) (T, error) {
 	if err := cmp.Or(checkSlice("pressures", pressures), checkPositive("sample_rate", sampleRate), checkPositive("time_constant", timeConstant), checkPositive("reference", reference)); err != nil {
 		return 0, err
 	}
@@ -181,7 +181,7 @@ func positiveLevelResult[T Float](v T) (T, error) {
 
 // DailyExposureLevel returns 10 log10(sum(duration*10^(level/10))/referenceDuration) in dB; times share a unit.
 // InvalidInputError rejects nonfinite levels, empty/mismatched/negative/nonfinite durations, or nonpositive/nonfinite reference_duration. NoValueError rejects zero energy or nonfinite results.
-func DailyExposureLevel[T Float](levels []T, durations []T, referenceDuration T) (T, error) {
+func DailyExposureLevel[T Float](levels, durations []T, referenceDuration T) (T, error) {
 	if err := cmp.Or(checkIntervals(levels, durations), checkPositive("reference_duration", referenceDuration)); err != nil {
 		return 0, err
 	}
@@ -191,7 +191,7 @@ func DailyExposureLevel[T Float](levels []T, durations []T, referenceDuration T)
 
 // NoiseDose returns 100 sum(t/Tallowed) percent for levels >= threshold, where Tallowed=criterionDuration*2^(-(level-criterionLevel)/exchangeRate).
 // Levels are dB and durations share a unit. InvalidInputError rejects invalid intervals, nonfinite criterion_level/threshold, or nonpositive/nonfinite criterion_duration/exchange_rate, in that order. NoValueError rejects unrepresentable positive dose.
-func NoiseDose[T Float](levels []T, durations []T, criterionLevel T, criterionDuration T, exchangeRate T, threshold T) (T, error) {
+func NoiseDose[T Float](levels, durations []T, criterionLevel, criterionDuration, exchangeRate, threshold T) (T, error) {
 	if err := cmp.Or(checkIntervals(levels, durations), checkFinite("criterion_level", criterionLevel), checkPositive("criterion_duration", criterionDuration), checkPositive("exchange_rate", exchangeRate), checkFinite("threshold", threshold)); err != nil {
 		return 0, err
 	}
@@ -202,7 +202,7 @@ func NoiseDose[T Float](levels []T, durations []T, criterionLevel T, criterionDu
 
 // AllowedDuration returns criterionDuration*2^(-(level-criterionLevel)/exchangeRate) in the criterion duration's unit, with levels in dB.
 // InvalidInputError rejects nonfinite level/criterion_level or nonpositive/nonfinite criterion_duration/exchange_rate; NoValueError rejects unrepresentable positive duration.
-func AllowedDuration[T Float](level T, criterionLevel T, criterionDuration T, exchangeRate T) (T, error) {
+func AllowedDuration[T Float](level, criterionLevel, criterionDuration, exchangeRate T) (T, error) {
 	if err := cmp.Or(checkFinite("level", level), checkFinite("criterion_level", criterionLevel), checkPositive("criterion_duration", criterionDuration), checkPositive("exchange_rate", exchangeRate)); err != nil {
 		return 0, err
 	}
@@ -211,7 +211,7 @@ func AllowedDuration[T Float](level T, criterionLevel T, criterionDuration T, ex
 
 // DoseToTwa returns criterionLevel+exchangeRate*log2(dose/100) in dB for percent dose.
 // InvalidInputError rejects negative/nonfinite dose, nonfinite criterion_level or nonpositive/nonfinite exchange_rate; NoValueError rejects zero dose or nonfinite results.
-func DoseToTwa[T Float](dose T, criterionLevel T, exchangeRate T) (T, error) {
+func DoseToTwa[T Float](dose, criterionLevel, exchangeRate T) (T, error) {
 	if err := cmp.Or(checkNonNegative("dose", dose), checkFinite("criterion_level", criterionLevel), checkPositive("exchange_rate", exchangeRate)); err != nil {
 		return 0, err
 	}
