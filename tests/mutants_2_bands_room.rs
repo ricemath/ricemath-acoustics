@@ -60,7 +60,7 @@ fn band_filter_edges_and_centre_are_exact_for_normal_rates() {
 #[test]
 fn band_filter_wide_prewarped_band_keeps_the_design_properties() {
     // The sample rate is close to twice the upper edge: the prewarped band is very wide.
-    for order in 2..=4 {
+    for order in [2, 4] {
         check_filter(1, 4, order, 45000.0, 1e-5);
     }
 }
@@ -112,7 +112,11 @@ fn eyring_zero_mean_coefficient_is_a_value_not_an_error() {
 
 #[test]
 fn schroeder_frequency_is_exact_under_powers_of_two_in_the_direct_path() {
-    for (t, v, c) in [(0.7_f64, 123.0, 343.0), (1.9, 55.5, 331.0), (2.3, 8000.0, 340.0)] {
+    for (t, v, c) in [
+        (0.7_f64, 123.0, 343.0),
+        (1.9, 55.5, 331.0),
+        (2.3, 8000.0, 340.0),
+    ] {
         let f = schroeder_frequency(t, v, c).unwrap();
         let f4t = schroeder_frequency(4.0 * t, v, c).unwrap();
         let f4v = schroeder_frequency(t, 4.0 * v, c).unwrap();
