@@ -5,3 +5,4 @@ Run focused tests, disabled-cgo builds and the declared project gate.
 Confirmed 35 numeric C functions (70 precision variants); metadata functions are not numeric wrappers. CodeGraph index contains no symbols; direct source reads supply signatures.
 Agreement tests written first; confirmed expected compile failure without wrappers. Added 70 wrappers with per-call detail storage and shared C boundary helpers.
 All wrappers are now written; running race-enabled fixture agreement and concurrency tests before the full gate.
+- 2026-12-03T00:00:25Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-d0f9b76b960b41f19cadcb945a8bc8b1.md, go/cgo/acousticscgo.go, go/cgo/acousticscgo_test.go, go/cgo/doc.go.
