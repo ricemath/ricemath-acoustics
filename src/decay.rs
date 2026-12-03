@@ -309,3 +309,19 @@ fn reverberation_time<T: Float>(
     }
     value(-T::from_f64(60.0) / (slope * sample_rate))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::reverberation_time;
+
+    // Two levels near -2^52: `level + mean` rounds, `level - mean` is exact. The last level
+    // equals `end_db`, so the decay reaches the end of the window.
+    #[test]
+    fn centred_slope_is_exact_and_end_level_is_reached() {
+        let top = -(2.0_f64.powi(52));
+        let curve = [top, top - 2.0];
+        let t = reverberation_time(&curve, 2, 1.0, 0.0, top - 2.0).unwrap();
+        // Slope is exactly -2 per sample, so the time is 60 / 2 = 30 s.
+        assert_eq!(t.to_bits(), 30.0_f64.to_bits());
+    }
+}
