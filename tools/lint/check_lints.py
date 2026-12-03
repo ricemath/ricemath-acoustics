@@ -103,7 +103,9 @@ TSCONFIG_OPTIONS = {
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
 FORBID = "#![forbid(" + "unsafe_code)]"
-ATTR = re.compile(r"#!?\[\s*(?:cfg_attr\s*\([^\]]*?)?\b(allow|expect)\s*\(", re.DOTALL)
+ATTR = re.compile(r'#!?\[(?:[^\]"]|"(?:\\.|[^"\\])*")*\]', re.DOTALL)
+STRING = re.compile(r'"(?:\\.|[^"\\])*"')
+LINT = re.compile(r"\b(allow|expect)\s*\(")
 
 
 def files(root: pathlib.Path, suffixes: set[str]) -> list[pathlib.Path]:
@@ -174,14 +176,17 @@ def rule_2(root: pathlib.Path, faults: list[str]) -> None:
 def attributes(text: str) -> list[tuple[str, str]]:
     """Return (kind, attribute text) of each allow or expect lint attribute."""
     out = []
-    for m in ATTR.finditer(text):
-        depth, i = 0, m.end() - 1
-        while i < len(text):
-            depth += {"(": 1, ")": -1}.get(text[i], 0)
-            if depth == 0:
-                break
-            i += 1
-        out.append((m.group(1), text[m.end() : i]))
+    for attribute in ATTR.finditer(text):
+        body = attribute.group()
+        masked = STRING.sub(lambda m: " " * len(m.group()), body)
+        for m in LINT.finditer(masked):
+            depth, i = 0, m.end() - 1
+            while i < len(masked):
+                depth += {"(": 1, ")": -1}.get(masked[i], 0)
+                if depth == 0:
+                    break
+                i += 1
+            out.append((m.group(1), body[m.end() : i]))
     return out
 
 
@@ -292,6 +297,14 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 def self_test() -> list[str]:
     """Return the faults of the self test (R6): one pass and three failing changes."""
     out = []
+    nested = 'cfg_attr(test, expect(dead_code, reason = "x"), allow(unused_variables))'
+    if attributes(f"#[{nested}]") != [
+        ("expect", 'dead_code, reason = "x"'), ("allow", "unused_variables"),
+    ]:
+        out.append("self-test: multiple lint attributes in cfg_attr are not found")
+    quoted = 'dead_code, reason = "explain ) ] allow(unused_variables)"'
+    if attributes(f"#![expect({quoted})]") != [("expect", quoted)]:
+        out.append("self-test: quoted reason text changes lint attributes")
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "repo"
         shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(*SKIP))
