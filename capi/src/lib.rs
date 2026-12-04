@@ -409,6 +409,15 @@ export!("Noise dose in percent; durations share one time unit.", rm_acoustics_no
 export!("Allowed duration.", rm_acoustics_allowed_duration, rm_acoustics_allowed_duration_f32, (level: val, criterion_level: val, criterion_duration: val, exchange_rate: val, out: out), put(out, levels::allowed_duration(level, criterion_level, criterion_duration, exchange_rate)));
 export!("Dose to twa.", rm_acoustics_dose_to_twa, rm_acoustics_dose_to_twa_f32, (dose: val, criterion_level: val, exchange_rate: val, out: out), put(out, levels::dose_to_twa(dose, criterion_level, exchange_rate)));
 
+export!("Sabine absorption area in square metres.", rm_acoustics_sabine_absorption_area, rm_acoustics_sabine_absorption_area_f32, (volume: val, reverberation_time: val, speed: val, attenuation: val, out: out), put(out, room::sabine_absorption_area(volume, reverberation_time, speed, attenuation)));
+export!("Eyring mean absorption coefficient, dimensionless.", rm_acoustics_eyring_mean_coefficient, rm_acoustics_eyring_mean_coefficient_f32, (volume: val, surface_area: val, reverberation_time: val, speed: val, attenuation: val, out: out), put(out, room::eyring_mean_coefficient(volume, surface_area, reverberation_time, speed, attenuation)));
+export!("Room constant in square metres.", rm_acoustics_room_constant, rm_acoustics_room_constant_f32, (absorption_area: val, mean_coefficient: val, out: out), put(out, room::room_constant(absorption_area, mean_coefficient)));
+export!("Critical distance in metres.", rm_acoustics_critical_distance, rm_acoustics_critical_distance_f32, (directivity: val, room_constant: val, out: out), put(out, room::critical_distance(directivity, room_constant)));
+export!("Direct and reverberant sound level in dB.", rm_acoustics_direct_reverberant_level, rm_acoustics_direct_reverberant_level_f32, (power_level: val, directivity: val, distance: val, room_constant: val, out: out), put(out, room::direct_reverberant_level(power_level, directivity, distance, room_constant)));
+export!("Schroeder frequency in Hz.", rm_acoustics_schroeder_frequency, rm_acoustics_schroeder_frequency_f32, (reverberation_time: val, volume: val, speed: val, out: out), put(out, room::schroeder_frequency(reverberation_time, volume, speed)));
+export!("Cumulative room mode count, dimensionless.", rm_acoustics_mode_count, rm_acoustics_mode_count_f32, (volume: val, area: val, edge_length: val, frequency: val, speed: val, out: out), put(out, room::mode_count(volume, area, edge_length, frequency, speed)));
+export!("Rectangular mode frequency in Hz; lengths in metres and orders each require exactly three elements.", rm_acoustics_rectangular_mode_frequency, rm_acoustics_rectangular_mode_frequency_f32, (lengths: arr, lengths_len: len, orders: uint_arr, orders_len: len, speed: val, out: out), put(out, room::rectangular_mode_frequency(triple(lengths, lengths_len, "lengths")?, triple(orders, orders_len, "orders")?, speed)));
+
 /// Extract the kind from a full error code.
 #[must_use]
 #[unsafe(no_mangle)]
@@ -431,14 +440,7 @@ pub extern "C" fn rm_acoustics_error_kind_name(code: i32) -> *const c_char {
     }
 }
 
-export!("Sabine absorption area in square metres.", rm_acoustics_sabine_absorption_area, rm_acoustics_sabine_absorption_area_f32, (volume: val, reverberation_time: val, speed: val, attenuation: val, out: out), put(out, room::sabine_absorption_area(volume, reverberation_time, speed, attenuation)));
-export!("Eyring mean absorption coefficient, dimensionless.", rm_acoustics_eyring_mean_coefficient, rm_acoustics_eyring_mean_coefficient_f32, (volume: val, surface_area: val, reverberation_time: val, speed: val, attenuation: val, out: out), put(out, room::eyring_mean_coefficient(volume, surface_area, reverberation_time, speed, attenuation)));
-export!("Room constant in square metres.", rm_acoustics_room_constant, rm_acoustics_room_constant_f32, (absorption_area: val, mean_coefficient: val, out: out), put(out, room::room_constant(absorption_area, mean_coefficient)));
-export!("Critical distance in metres.", rm_acoustics_critical_distance, rm_acoustics_critical_distance_f32, (directivity: val, room_constant: val, out: out), put(out, room::critical_distance(directivity, room_constant)));
-export!("Direct and reverberant sound level in dB.", rm_acoustics_direct_reverberant_level, rm_acoustics_direct_reverberant_level_f32, (power_level: val, directivity: val, distance: val, room_constant: val, out: out), put(out, room::direct_reverberant_level(power_level, directivity, distance, room_constant)));
-export!("Schroeder frequency in Hz.", rm_acoustics_schroeder_frequency, rm_acoustics_schroeder_frequency_f32, (reverberation_time: val, volume: val, speed: val, out: out), put(out, room::schroeder_frequency(reverberation_time, volume, speed)));
-export!("Cumulative room mode count, dimensionless.", rm_acoustics_mode_count, rm_acoustics_mode_count_f32, (volume: val, area: val, edge_length: val, frequency: val, speed: val, out: out), put(out, room::mode_count(volume, area, edge_length, frequency, speed)));
-export!("Rectangular mode frequency in Hz; lengths in metres and orders each require exactly three elements.", rm_acoustics_rectangular_mode_frequency, rm_acoustics_rectangular_mode_frequency_f32, (lengths: arr, lengths_len: len, orders: uint_arr, orders_len: len, speed: val, out: out), put(out, room::rectangular_mode_frequency(triple(lengths, lengths_len, "lengths")?, triple(orders, orders_len, "orders")?, speed)));
+
 
 /// Return the core version as static nul-terminated text.
 #[must_use]
