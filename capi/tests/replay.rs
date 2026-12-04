@@ -270,13 +270,13 @@ table! {
         go(result, None, |d| { let mut out = vec![[F::ZERO; 6]; n]; let mut written = usize::MAX; let rc = c!(cf, code, *fs, out.as_mut_ptr().cast(), n, &raw mut written, d); let mut bits: Vec<_> = out.into_iter().flatten().map(fb).collect(); bits.push(u64::try_from(written).expect("count")); (rc, bits) })
     };
     "sos_response_db", rm_acoustics_sos_response_db, rm_acoustics_sos_response_db_f32, |F, cf, a, v| {
-        let [fs, frequency] = a else { panic!("response arguments") }; let (w, _) = weighting_of(if v == "zero" { "A" } else { v });
+        let [fs, frequency, _, _] = a else { panic!("response arguments") }; let (w, _) = weighting_of(if v == "zero" { "A" } else { v });
         let mut sos = [[F::ZERO; 6]; 3]; let n = weighting::weighting_filter(w, *fs, &mut sos).unwrap();
         if v == "zero" { sos.first_mut().unwrap().get_mut(..3).unwrap().fill(F::ZERO); }
         sc(weighting::sos_response_db(sos.get(..n).unwrap(), *frequency, *fs), |o, d| c!(cf, sos.as_ptr().cast(), n, *frequency, *fs, o, d))
     };
     "sos_filter", rm_acoustics_sos_filter, rm_acoustics_sos_filter_f32, |F, cf, a, v| {
-        let [fs] = a else { panic!("filter arguments") }; let v = v.strip_prefix("short:").unwrap_or(v);
+        let [fs, _, _, _] = a else { panic!("filter arguments") }; let v = v.strip_prefix("short:").unwrap_or(v);
         let mut sos = [[F::ZERO; 6]; 3]; weighting::weighting_filter(Weighting::A, *fs, &mut sos).unwrap();
         let mut input = [F::ONE; 2]; let first = sos.first_mut().unwrap();
         match v { "sos" => *first.get_mut(3).unwrap() = F::TWO, "input" => *input.first_mut().unwrap() = F::NAN, "overflow" => { *first.first_mut().unwrap() = F::MAX; *input.first_mut().unwrap() = F::MAX; }, _ => {} }
