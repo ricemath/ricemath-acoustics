@@ -120,13 +120,17 @@ for (const uses of [
   });
 }
 
-test('Given mandatory gate steps, when inspected, then only file guards can skip', () => {
+test('Given mandatory gate steps, when inspected, then only declared optional steps can skip', () => {
   const pythonStart = gate.indexOf('step "Python: ruff check');
   assert.ok(pythonStart >= 0);
   assert.deepEqual(gate.slice(pythonStart).split('\n')
     .filter((line) => line.includes('SKIPPED:')).map((line) => line.trim()), [
     'echo "SKIPPED: ruff is not installed; Python lint"',
     'echo "SKIPPED: pytest is not installed"',
+    'echo "SKIPPED: Test2::V0 is not installed; Perl test syntax"',
+    'echo "SKIPPED: perlcritic is not installed"',
+    'echo "SKIPPED: perltidy is not installed"',
+    'echo "SKIPPED: $module is not installed; Perl tests"',
   ]);
   const mandatory = gate.slice(0, pythonStart);
   for (const line of mandatory.split('\n').filter((line) => line.includes('SKIPPED:'))) {
@@ -155,7 +159,9 @@ for (const installed of [false, true]) {
     const start = gate.indexOf('step "Python: ruff check');
     assert.ok(start >= 0);
     const result = spawnSync('/bin/bash', ['-c',
-      'set -euo pipefail\nstep() { :; }\nJ="-j 2"\n' + gate.slice(start)], {
+      'set -euo pipefail\nstep() { :; }\nJ="-j 2"\n' +
+      gate.slice(start, gate.indexOf('\nPATH="$PATH:$HOME/perl5/bin"', start)) +
+      '\nprintf \"\\nGATE GREEN\\n\"\n'], {
       cwd: dir, env: { PATH: bin }, encoding: 'utf8', timeout: 3000,
     });
     assert.ifError(result.error);
@@ -253,3 +259,79 @@ test('Given the CI workflow, when inspected, then both events run setup, tests a
   assert.deepEqual(commands, ['bash .github/workflows/gate-setup.sh',
     'node --test .github/workflows/gate-prerequisites.mjs', 'nice -n 10 tools/gate.sh']);
 });
+
+function runPerl(t, { missing, pod = 'ok', exception = '' } = {}) {
+  const dir = sandbox(t);
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  mkdirSync(join(dir, 'perl/t'), { recursive: true });
+  writeFileSync(join(dir, 'perl/Error.pm'), 'package Error;\n1;\n');
+  writeFileSync(join(dir, 'perl/t/check.t'), exception + '\n1;\n');
+  for (const name of ['find', 'grep', 'diff', 'mkdir']) {
+    symlinkSync(`/usr/bin/${name}`, join(bin, name));
+  }
+  const commands = {
+    perl: `for arg in "$@"; do
+      if [ "$arg" = "-M${missing}" ]; then exit 1; fi
+      if [[ "$arg" = -M* ]]; then exit 0; fi
+      if [ "${missing}" = Test2::V0 ] && [[ "$*" = *"-c "* && "$arg" = *.t ]]; then exit 42; fi
+    done
+    exec /usr/bin/perl "$@"`,
+    podchecker: pod === 'ok' ? 'echo "$*: pod syntax OK."' :
+      `echo '*** ${pod.toUpperCase()}: diagnostic'; exit ${pod === 'status' ? 1 : 0}`,
+    cargo: 'echo "cargo ran"',
+    prove: 'echo "prove ran"',
+    perlcritic: 'echo "perlcritic ran"',
+    perltidy: 'for arg in "$@"; do f="$arg"; done; /usr/bin/cat "$f"',
+  };
+  for (const [name, body] of Object.entries(commands)) {
+    if (name === missing) continue;
+    const path = join(bin, name);
+    writeFileSync(path, `#!/bin/bash\n${body}\n`);
+    chmodSync(path, 0o755);
+  }
+  const start = gate.indexOf('\nPATH="$PATH:$HOME/perl5/bin"');
+  assert.ok(start >= 0);
+  return spawnSync('/bin/bash', ['-c',
+    'set -euo pipefail\nstep() { :; }\n' +
+    'fail() { printf "gate: ERROR: %s\\n" "$*" >&2; exit 1; }\nJ="-j 2"\n' + gate.slice(start)], {
+    cwd: dir, env: { HOME: dir, PATH: bin }, encoding: 'utf8', timeout: 3000,
+  });
+}
+
+for (const missing of [undefined, 'FFI::Platypus=2.00', 'Test2::V0', 'perlcritic', 'perltidy']) {
+  test(`Given Perl dependency ${missing ?? 'none'} missing, when Perl steps run, then available checks pass`, (t) => {
+    const result = runPerl(t, { missing });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /GATE GREEN\n$/);
+    if (missing) assert.ok(result.stdout.includes(`SKIPPED: ${missing}`), result.stdout);
+    else assert.doesNotMatch(result.stdout, /SKIPPED/);
+    if (missing?.includes('::')) assert.doesNotMatch(result.stdout, /cargo ran|prove ran/);
+    else assert.match(result.stdout, /cargo ran[\s\S]*prove ran/);
+  });
+}
+
+for (const pod of ['warning', 'error', 'status']) {
+  test(`Given a POD ${pod}, when Perl checks run, then the gate fails`, (t) => {
+    const result = runPerl(t, { pod });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR: POD/);
+    assert.doesNotMatch(result.stdout, /GATE GREEN/);
+  });
+}
+
+for (const exception of ['## no critic', '## no critic (Policy::Name)',
+  '## no critic () -- reason', '## no critic (Policy::Name) -- reason']) {
+  test(`Given ${exception} without perlcritic, when Perl checks run, then exception format is enforced`, (t) => {
+    const result = runPerl(t, { missing: 'perlcritic', exception });
+    assert.ifError(result.error);
+    if (exception.endsWith('-- reason') && exception.includes('Policy::Name')) {
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+    } else {
+      assert.notEqual(result.status, 0, result.stdout + result.stderr);
+      assert.match(result.stderr, /lint exception needs named policies and a -- reason/);
+    }
+  });
+}
