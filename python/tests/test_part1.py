@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_acoustics as ra
+from ricemath_acoustics._functions import PARAMETERS
 from ricemath_acoustics._native import LIB, ErrorDetail
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -33,6 +34,8 @@ LAYOUT = {
         (ROOT / "wasm/js/acoustics.js").read_text(),
     )
 }
+# Keep the legacy replay on its original functions; part 2 has its own decoder.
+PART1_NAMES = tuple(PARAMETERS)[:36]
 BUFFERS = {"out", "scratch", "sos"}
 CASES = 2
 POSITION_FLAG = 1 << 8
@@ -103,7 +106,7 @@ def call(name: str, row: list[str], *, single: bool) -> tuple[object, list[float
 
 
 @pytest.mark.parametrize("single", [False, True])
-@pytest.mark.parametrize("name", [n for n in ra.__all__ if n.islower() and not n.endswith("_f32")])
+@pytest.mark.parametrize("name", PART1_NAMES)
 def test_function_returns_core_bits(name: str, *, single: bool) -> None:
     """Given two valid rows, return exactly the Rust core bits at each precision."""
     chosen = rows(name, single=single, ok=True)[:2]
