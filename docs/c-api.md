@@ -266,7 +266,7 @@ Other outputs use the selected float precision. Units and errors follow the core
 | `critical_distance` | `directivity: val, room_constant: val, out: out` |
 | `direct_reverberant_level` | `power_level: val, directivity: val, distance: val, room_constant: val, out: out` |
 | `schroeder_frequency` | `reverberation_time: val, volume: val, speed: val, out: out` |
-| `rectangular_mode_frequency` | `lengths: arr, orders: arr_uint, speed: val, out: out` |
+| `rectangular_mode_frequency` | `lengths: arr, lengths_len: len, orders: uint_arr, orders_len: len, speed: val, out: out` |
 | `mode_count` | `volume: val, area: val, edge_length: val, frequency: val, speed: val, out: out` |
 | `modal_density` | `volume: val, area: val, edge_length: val, frequency: val, speed: val, out: out` |
 | `mean_free_path` | `volume: val, area: val, out: out` |
