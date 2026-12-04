@@ -40,6 +40,8 @@ def replay(name: str, row: list[str], *, single: bool) -> list[float]:
     if name == "sos_response_db":
         return [func(flat[2:], flat[0], flat[1])]
     result, _ = call(name, row, single=single)
+    if not isinstance(result, list):
+        pytest.fail("Fixture replay must return a list of numeric results")
     return result
 
 

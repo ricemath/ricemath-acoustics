@@ -116,7 +116,6 @@ for _name, _layout in _PART2.items():
 def _make(name: str, *, single: bool) -> Callable[..., object]:
     real = c.c_float if single else c.c_double
     suffix = "_f32" if single else ""
-    cfunc = getattr(LIB, f"rm_acoustics_{name}{suffix}")
     kinds = PROTOTYPES[name].split()
     # Configure here as well: the extension table is registered after the loader runs.
     scalars = {"r": real, "i": c.c_int32, "u": c.c_uint32}
@@ -129,8 +128,9 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
             argtypes.append(scalars[kind])
         else:
             argtypes.extend((c.POINTER(c.c_uint32 if kind == "U" else real), c.c_size_t))
-    cfunc.argtypes = [*argtypes, c.POINTER(ErrorDetail)]
-    cfunc.restype = c.c_int32
+    symbol = f"rm_acoustics_{name}{suffix}"
+    cfunc = c.CFUNCTYPE(c.c_int32, *argtypes, c.POINTER(ErrorDetail))((symbol, LIB))
+    setattr(LIB, symbol, cfunc)
     signature = inspect.Signature(
         [
             inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD)
