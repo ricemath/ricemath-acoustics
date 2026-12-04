@@ -140,7 +140,7 @@ static void values##TN(void) \
     const T four[1] = {(T)4}; \
     T identity[6] = {(T)1, 0, 0, (T)1, 0, 0}; \
     T state[2] = {0, 0}; \
-    T areas[3] = {(T)1, (T)1, (T)1}; \
+    const T areas[3] = {(T)1, (T)1, (T)1}; \
     size_t written = 9; \
     CHECK(FN(modal_density, S)((T)1, (T)1, (T)8, 0, (T)1, &o, NULL) == 0); \
     CHECK(o == (T)1); \
