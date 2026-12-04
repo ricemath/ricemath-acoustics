@@ -77,7 +77,7 @@ function runPins(t, workflow) {
   const dir = sandbox(t);
   if (workflow !== undefined) {
     mkdirSync(join(dir, '.github/workflows'), { recursive: true });
-    writeFileSync(join(dir, '.github/workflows/ci.yml'), workflow);
+    if (workflow !== null) writeFileSync(join(dir, '.github/workflows/ci.yml'), workflow);
   }
   const label = 'step "workflow actions are pinned by full commit hash"';
   const start = gate.indexOf(label);
@@ -93,7 +93,8 @@ function runPins(t, workflow) {
 
 for (const [name, workflow] of [
   ['no workflow folder', undefined],
-  ['an empty workflow folder', 'name: CI\n'],
+  ['an empty workflow folder', null],
+  ['a workflow without actions', 'name: CI\n'],
   ['a full action hash and tag', 'steps:\n  - uses: actions/checkout@' + 'a'.repeat(40) + ' # v4\n'],
   ['an action subpath', 'steps:\n  - uses: owner/repo/path@' + 'B'.repeat(40) + ' # v1\n'],
 ]) {
