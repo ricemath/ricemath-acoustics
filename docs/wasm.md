@@ -222,3 +222,22 @@ m.exports.memory.grow(1);
 assert.deepEqual(m.f64.schroederDecay([1, 0.5]), saved);
 console.log('Node wrapper checks passed');
 ```
+
+## Tests and proof of equal bits
+
+The gate step "WebAssembly: module builds; types check and fixture replay under Node" runs when `node` and the target `wasm32-unknown-unknown` exist; else it prints `SKIPPED:`.
+
+- `wasm/tests/check-types.mjs`: the value exports of `acoustics.js` equal the module keys and the declarations of `acoustics.d.ts`; `Functions` equals the keys of `f64`; `package.json` is private and has no dependencies.
+- `wasm/examples/fixture_results.rs` (native): one `R` line per fixture row (`tests/fixtures/values*.tsv`, `tests/data/*.tsv`; `band_filters.tsv` runs for f64 and f32), then `END <count>`. A row without an error must give `Ok`; a row with an error must give the error of its column.
+- `wasm/tests/replay.mjs`: calls each `R` line through `call` and compares status, detail field and result bits (NaN by bits).
+
+The native example passes the fixture's output capacity (and, for `sos_filter`,
+state capacity) to `call_with_buffers`. The replay sets the same capacities through
+`rm_acoustics_wasm_buffers(output, state)` before calling the wrapper. The override
+applies to one call and then clears; ordinary calls keep their normal allocation sizes.
+The extra final column of each `R` line lists these capacities, or is empty for defaults.
+Capacity errors are required to match the fixture column, including `InvalidInput:sos`
+for a band filter of order 3 with capacity 2. No capacity error is exempted.
+
+The replay also rejects module imports, missing function numbers and an incorrect
+`END` count, and compares three named wrapper members with `call`.

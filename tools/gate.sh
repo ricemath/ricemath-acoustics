@@ -167,4 +167,18 @@ else
   echo "SKIPPED: cc is not installed; C library example"
 fi
 
+step "WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build"
+if ! command -v node >/dev/null 2>&1; then
+  echo "SKIPPED: node is not installed; WebAssembly module and replay"
+elif ! rustup target list --installed 2>/dev/null | grep -qx wasm32-unknown-unknown && ! ls "$(rustc --print sysroot)"/lib/rustlib/wasm32-unknown-unknown >/dev/null 2>&1; then
+  echo "SKIPPED: target wasm32-unknown-unknown is not installed; WebAssembly module and replay"
+else
+  cargo build --offline --locked $J --release --target wasm32-unknown-unknown -p ricemath-acoustics-wasm
+  mkdir -p target/wasm
+  cp target/wasm32-unknown-unknown/release/ricemath_acoustics_wasm.wasm target/wasm/acoustics.wasm
+  node wasm/tests/check-types.mjs target/wasm/acoustics.wasm
+  cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/wasm/fixture_results.tsv
+  node wasm/tests/replay.mjs target/wasm/acoustics.wasm target/wasm/fixture_results.tsv
+fi
+
 printf '\nGATE GREEN\n'
