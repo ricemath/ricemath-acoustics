@@ -9,7 +9,8 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from ._errors import check
-from ._native import LIB, PROTOTYPES, ErrorDetail
+from ._native import LIB, PROTOTYPES, BandF32, ErrorDetail
+from ._native import Band as NativeBand
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -90,7 +91,7 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
         out = buffer = None
         for kind in kinds:
             if kind[0] == ">":
-                out = {"r": real, "i": C.c_int32, "n": C.c_size_t, "b": real * 3}[kind[1]]()
+                out = {"r": real, "i": C.c_int32, "n": C.c_size_t, "b": BandF32 if single else NativeBand}[kind[1]]()
                 c_args.append(C.byref(out))
                 continue
             value = next(values)
@@ -104,7 +105,7 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
         detail = ErrorDetail()
         check(cfunc(*c_args, C.byref(detail)), detail)
         if kinds[-1] == ">b":
-            return Band(*out)
+            return Band(out.lower, out.centre, out.upper)
         return buffer if out is None else getattr(out, "value", out)
 
     call.__name__ = call.__qualname__ = name + suffix
