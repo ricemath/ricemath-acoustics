@@ -107,6 +107,6 @@ def test_sos_filter_core_bits(
     require(func([0.5, 0.25, 0.125, 1.0, -0.25, 0.125], state, samples, out) is out)
     fmt = "<f" if single else "<d"
     require(
-        [struct.pack(fmt, v)[::-1].hex() for v in [*out, *state]]
+        [struct.pack(fmt, v)[::-1].hex() for v in (*out, *state)]
         == (single_hex if single else double_hex).split(),
     )

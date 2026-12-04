@@ -119,7 +119,7 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
     kinds = PROTOTYPES[name].split()
     # Configure here as well: the extension table is registered after the loader runs.
     scalars = {"r": real, "i": c.c_int32, "u": c.c_uint32}
-    outputs = {**scalars, "n": c.c_size_t, "b": BandF32 if single else NativeBand}
+    outputs = scalars | {"n": c.c_size_t, "b": BandF32 if single else NativeBand}
     argtypes = []
     for kind in kinds:
         if kind.startswith(">"):

@@ -15,15 +15,17 @@ NullPointerError = _errors.NullPointerError
 PanicError = _errors.PanicError
 UnknownError = _errors.UnknownError
 __version__ = (LIB.rm_acoustics_version() or b"").decode()
-__all__ = [
-    "AcousticsError",
-    "Band",
-    "DecayRange",
-    "InvalidInputError",
-    "LibraryNotFoundError",
-    "NoValueError",
-    "NullPointerError",
-    "PanicError",
-    "UnknownError",
-]
-__all__ += list(PUBLIC)
+__all__ = sorted(
+    [
+        "AcousticsError",
+        "Band",
+        "DecayRange",
+        "InvalidInputError",
+        "LibraryNotFoundError",
+        "NoValueError",
+        "NullPointerError",
+        "PanicError",
+        "UnknownError",
+        *PUBLIC,
+    ]
+)
