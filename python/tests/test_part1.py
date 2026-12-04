@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ast
+import ctypes
 import inspect
 import os
 import re
@@ -15,6 +16,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_acoustics as ra
+from ricemath_acoustics._native import LIB, ErrorDetail
 
 ROOT = Path(__file__).resolve().parents[2]
 # Expected bits are not typed here: they come from one run of the Rust core on the fixtures
@@ -162,3 +164,52 @@ def test_missing_library_fails_import() -> None:
     )
     _require(run.returncode != 0)
     _require("LibraryNotFoundError" in run.stderr)
+
+
+@pytest.mark.parametrize("single", [False, True])
+@pytest.mark.parametrize(
+    ("name", "args"),
+    [
+        ("db_from_power_ratio", (-1.0,)),
+        ("db_from_power_ratio", (0.0,)),
+        ("speed_of_sound_air", (0.0,)),
+        ("exact_centre_frequency", (0, 0)),
+        ("decay_time_between", ([1.0], 1.0, 0.0, 1.0, [0.0])),
+        ("clarity", ([], 1.0, 0.1)),
+        ("equivalent_level", ([1.0], 0.0)),
+    ],
+)
+def test_error_matches_native_detail(name: str, args: tuple, *, single: bool) -> None:
+    """Given invalid inputs, preserve the raw C call's error class and every detail field."""
+    real = ctypes.c_float if single else ctypes.c_double
+    suffix = "_f32" if single else ""
+    values = tuple(array("f" if single else "d", v) if isinstance(v, list) else v for v in args)
+    c_args = []
+    for value in values:
+        if isinstance(value, array):
+            c_args.extend(((real * len(value))(*value), len(value)))
+        else:
+            c_args.append(value)
+    detail, out = ErrorDetail(), real()
+    status = getattr(LIB, "rm_acoustics_" + name + suffix)(
+        *c_args, ctypes.byref(out), ctypes.byref(detail),
+    )
+    expected_class = (
+        ra.InvalidInputError if LIB.rm_acoustics_error_kind(status) == 1 else ra.NoValueError
+    )
+    with pytest.raises(expected_class) as info:
+        getattr(ra, name + suffix)(*values)
+    error = info.value
+    _require(error.status == status)
+    _require(error.kind_name == LIB.rm_acoustics_error_kind_name(status).decode())
+    _require(error.name == detail.field.decode())
+    _require(error.reason == detail.reason.decode())
+    _require(error.position == ((status >> 8) - 1 if status >= POSITION_FLAG else None))
+    for field, bit in {
+        "expected": 1,
+        "found": 2,
+        "index": 4,
+        "expected_value": 8,
+        "found_value": 16,
+    }.items():
+        _require(getattr(error, field) == (getattr(detail, field) if detail.set & bit else None))
