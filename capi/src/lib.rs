@@ -272,11 +272,28 @@ unsafe fn slice_mut<'a, T>(p: *mut T, n: usize) -> &'a mut [T] {
     }
 }
 
+// Fixed triples are checked before constructing a slice or reading caller storage.
+unsafe fn triple<T: Copy>(p: *const T, n: usize, name: &'static str) -> Result<[T; 3], Error> {
+    if n != 3 {
+        return Err(Error::InvalidInput {
+            name,
+            reason: "the array must contain exactly three elements",
+        });
+    }
+    // SAFETY: The boundary checked nulls and the caller provides three live elements.
+    let values = unsafe { slice(p, n) };
+    values.try_into().map_err(|_| Error::InvalidInput {
+        name,
+        reason: "the array must contain exactly three elements",
+    })
+}
+
 #[rustfmt::skip]
 macro_rules! abi {
     (val, $t:ty) => { $t };
     (len, $t:ty) => { usize };
     (arr, $t:ty) => { *const $t };
+    (uint_arr, $t:ty) => { *const u32 };
     (out, $t:ty) => { *mut $t };
     (uint, $t:ty) => { u32 };
     (int, $t:ty) => { i32 };
@@ -291,6 +308,7 @@ macro_rules! null {
     ($a:ident, val) => { false };
     ($a:ident, len) => { false };
     ($a:ident, arr) => { $a.is_null() };
+    ($a:ident, uint_arr) => { $a.is_null() };
     ($a:ident, out) => { $a.is_null() };
     ($a:ident, uint) => { false };
     ($a:ident, int) => { false };
@@ -412,6 +430,15 @@ pub extern "C" fn rm_acoustics_error_kind_name(code: i32) -> *const c_char {
         _ => c"unknown".as_ptr(),
     }
 }
+
+export!("Sabine absorption area in square metres.", rm_acoustics_sabine_absorption_area, rm_acoustics_sabine_absorption_area_f32, (volume: val, reverberation_time: val, speed: val, attenuation: val, out: out), put(out, room::sabine_absorption_area(volume, reverberation_time, speed, attenuation)));
+export!("Eyring mean absorption coefficient, dimensionless.", rm_acoustics_eyring_mean_coefficient, rm_acoustics_eyring_mean_coefficient_f32, (volume: val, surface_area: val, reverberation_time: val, speed: val, attenuation: val, out: out), put(out, room::eyring_mean_coefficient(volume, surface_area, reverberation_time, speed, attenuation)));
+export!("Room constant in square metres.", rm_acoustics_room_constant, rm_acoustics_room_constant_f32, (absorption_area: val, mean_coefficient: val, out: out), put(out, room::room_constant(absorption_area, mean_coefficient)));
+export!("Critical distance in metres.", rm_acoustics_critical_distance, rm_acoustics_critical_distance_f32, (directivity: val, room_constant: val, out: out), put(out, room::critical_distance(directivity, room_constant)));
+export!("Direct and reverberant sound level in dB.", rm_acoustics_direct_reverberant_level, rm_acoustics_direct_reverberant_level_f32, (power_level: val, directivity: val, distance: val, room_constant: val, out: out), put(out, room::direct_reverberant_level(power_level, directivity, distance, room_constant)));
+export!("Schroeder frequency in Hz.", rm_acoustics_schroeder_frequency, rm_acoustics_schroeder_frequency_f32, (reverberation_time: val, volume: val, speed: val, out: out), put(out, room::schroeder_frequency(reverberation_time, volume, speed)));
+export!("Cumulative room mode count, dimensionless.", rm_acoustics_mode_count, rm_acoustics_mode_count_f32, (volume: val, area: val, edge_length: val, frequency: val, speed: val, out: out), put(out, room::mode_count(volume, area, edge_length, frequency, speed)));
+export!("Rectangular mode frequency in Hz; lengths in metres and orders each require exactly three elements.", rm_acoustics_rectangular_mode_frequency, rm_acoustics_rectangular_mode_frequency_f32, (lengths: arr, lengths_len: len, orders: uint_arr, orders_len: len, speed: val, out: out), put(out, room::rectangular_mode_frequency(triple(lengths, lengths_len, "lengths")?, triple(orders, orders_len, "orders")?, speed)));
 
 /// Return the core version as static nul-terminated text.
 #[must_use]
