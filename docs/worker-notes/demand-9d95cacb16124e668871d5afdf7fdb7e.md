@@ -12,3 +12,4 @@ Both microcontroller builds passed. Go build/vet and formatting passed, with sta
 Correction: Go staticcheck stopped the first full gate because its default cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ and measuring wall time; this changes only the process environment.
 Measured gate rerun started with sandbox-local cache; fixture/spec checks, formatting, clippy and Rust lint checks have passed again. Waiting for the unchanged remaining gate steps.
 Measured rerun has passed Rust std/no_std tests, docs, generated-header/symbol checks, C smoke, and embedded builds again. Awaiting Go static analysis using the writable cache and the final example comparison.
+Go static analysis is still running with the corrected cache location; no failure reported. The deliberate mismatch and missing-cc checks already passed, and the documentation was restored byte-for-byte.
