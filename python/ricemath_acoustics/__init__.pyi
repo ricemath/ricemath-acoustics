@@ -3,6 +3,7 @@ import enum
 from array import array
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import TypeAlias
 
 __version__: str
 
@@ -201,6 +202,10 @@ def allowed_duration_f32(
 ) -> float: ...
 def dose_to_twa(dose: float, criterion_level: float, exchange_rate: float) -> float: ...
 def dose_to_twa_f32(dose: float, criterion_level: float, exchange_rate: float) -> float: ...
+
+Floats: TypeAlias = Sequence[float]
+Buffer: TypeAlias = array[float]
+
 def mass_law_normal(surface_mass: float, frequency: float, impedance: float) -> float: ...
 def mass_law_normal_f32(surface_mass: float, frequency: float, impedance: float) -> float: ...
 def mass_law_diffuse(
@@ -229,12 +234,12 @@ def critical_frequency_f32(
     density: float,
     poisson_ratio: float,
 ) -> float: ...
-def absorption_area(areas: Sequence[float], coefficients: Sequence[float]) -> float: ...
-def absorption_area_f32(areas: Sequence[float], coefficients: Sequence[float]) -> float: ...
-def mean_absorption_coefficient(areas: Sequence[float], coefficients: Sequence[float]) -> float: ...
+def absorption_area(areas: Floats, coefficients: Floats) -> float: ...
+def absorption_area_f32(areas: Floats, coefficients: Floats) -> float: ...
+def mean_absorption_coefficient(areas: Floats, coefficients: Floats) -> float: ...
 def mean_absorption_coefficient_f32(
-    areas: Sequence[float],
-    coefficients: Sequence[float],
+    areas: Floats,
+    coefficients: Floats,
 ) -> float: ...
 def sabine_reverberation_time(
     volume: float,
@@ -290,15 +295,15 @@ def eyring_mean_coefficient_f32(
 ) -> float: ...
 def millington_reverberation_time(
     volume: float,
-    areas: Sequence[float],
-    coefficients: Sequence[float],
+    areas: Floats,
+    coefficients: Floats,
     speed: float,
     attenuation: float,
 ) -> float: ...
 def millington_reverberation_time_f32(
     volume: float,
-    areas: Sequence[float],
-    coefficients: Sequence[float],
+    areas: Floats,
+    coefficients: Floats,
     speed: float,
     attenuation: float,
 ) -> float: ...
@@ -321,12 +326,12 @@ def direct_reverberant_level_f32(
 def schroeder_frequency(reverberation_time: float, volume: float, speed: float) -> float: ...
 def schroeder_frequency_f32(reverberation_time: float, volume: float, speed: float) -> float: ...
 def rectangular_mode_frequency(
-    lengths: Sequence[float],
+    lengths: Floats,
     orders: Sequence[int],
     speed: float,
 ) -> float: ...
 def rectangular_mode_frequency_f32(
-    lengths: Sequence[float],
+    lengths: Floats,
     orders: Sequence[int],
     speed: float,
 ) -> float: ...
@@ -362,14 +367,14 @@ def mean_free_path(volume: float, area: float) -> float: ...
 def mean_free_path_f32(volume: float, area: float) -> float: ...
 def fitzroy_reverberation_time(
     volume: float,
-    areas: Sequence[float],
-    coefficients: Sequence[float],
+    areas: Floats,
+    coefficients: Floats,
     speed: float,
 ) -> float: ...
 def fitzroy_reverberation_time_f32(
     volume: float,
-    areas: Sequence[float],
-    coefficients: Sequence[float],
+    areas: Floats,
+    coefficients: Floats,
     speed: float,
 ) -> float: ...
 def a_weighting(frequency: float) -> float: ...
@@ -378,45 +383,45 @@ def c_weighting(frequency: float) -> float: ...
 def c_weighting_f32(frequency: float) -> float: ...
 def frequency_weighting(weighting: int, frequency: float) -> float: ...
 def frequency_weighting_f32(weighting: int, frequency: float) -> float: ...
-def weighting_filter(weighting: int, sample_rate: float, sos: array[float]) -> int: ...
-def weighting_filter_f32(weighting: int, sample_rate: float, sos: array[float]) -> int: ...
-def sos_response_db(sos: Sequence[float], frequency: float, sample_rate: float) -> float: ...
-def sos_response_db_f32(sos: Sequence[float], frequency: float, sample_rate: float) -> float: ...
+def weighting_filter(weighting: int, sample_rate: float, sos: Buffer) -> int: ...
+def weighting_filter_f32(weighting: int, sample_rate: float, sos: Buffer) -> int: ...
+def sos_response_db(sos: Floats, frequency: float, sample_rate: float) -> float: ...
+def sos_response_db_f32(sos: Floats, frequency: float, sample_rate: float) -> float: ...
 def sos_filter(
-    sos: Sequence[float],
-    state: array[float],
-    input: Sequence[float],
-    out: array[float],
-) -> array[float]: ...
+    sos: Floats,
+    state: Buffer,
+    input: Floats,
+    out: Buffer,
+) -> Buffer: ...
 def sos_filter_f32(
-    sos: Sequence[float],
-    state: array[float],
-    input: Sequence[float],
-    out: array[float],
-) -> array[float]: ...
+    sos: Floats,
+    state: Buffer,
+    input: Floats,
+    out: Buffer,
+) -> Buffer: ...
 def weighted_band_levels(
     weighting: int,
     fraction: int,
     first_index: int,
-    band_levels: Sequence[float],
-    out: array[float],
-) -> array[float]: ...
+    band_levels: Floats,
+    out: Buffer,
+) -> Buffer: ...
 def weighted_band_levels_f32(
     weighting: int,
     fraction: int,
     first_index: int,
-    band_levels: Sequence[float],
-    out: array[float],
-) -> array[float]: ...
+    band_levels: Floats,
+    out: Buffer,
+) -> Buffer: ...
 def weighted_total_level(
     weighting: int,
     fraction: int,
     first_index: int,
-    band_levels: Sequence[float],
+    band_levels: Floats,
 ) -> float: ...
 def weighted_total_level_f32(
     weighting: int,
     fraction: int,
     first_index: int,
-    band_levels: Sequence[float],
+    band_levels: Floats,
 ) -> float: ...
