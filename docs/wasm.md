@@ -185,13 +185,12 @@ Here `[]` means an array, `[3]` three elements; other arguments are numbers. The
 | `weightedBandLevels` | `weighting, fraction, first_index, band_levels[]` |
 | `weightedTotalLevel` | `weighting, fraction, first_index, band_levels[]` |
 
-`AcousticsError` extends `Error`: `status` is the full C code, `code` is its kind
-name (such as `invalid_input`), `input` is the detail field, and `reason` is the
-core explanation. Unknown names and malformed wrapper calls throw `bad_call`
-with status 100; an unknown name makes no module call.
+`AcousticsError` extends `Error`: `status` is the full C code, `code` its kind name,
+`input` the detail field, and `reason` the core explanation. Unknown names and malformed
+wrapper calls throw `bad_call` with status 100; an unknown name makes no module call.
 
-Build using the command above. Run this checked example from the repository root
-with `node --input-type=module` (in a browser, pass bytes supplied by the caller):
+Build as above; run this checked example from the repository root with `node --input-type=module`.
+In a browser, pass bytes supplied by the caller.
 
 ```js
 import assert from 'node:assert/strict';
