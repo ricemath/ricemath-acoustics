@@ -1258,6 +1258,12 @@ mod tests {
         let lengths = [7.0_f64, 5.0, 3.0];
         let orders = [1, 0, 0];
         new_scalar_case!(f64, rm_acoustics_rectangular_mode_frequency, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 0.0), 1281, "speed", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn rectangular_mode_frequency_lengths_f64() {
+        let lengths = [7.0_f64, 5.0, 3.0];
+        let orders = [1, 0, 0];
         new_scalar_case!(f64, rm_acoustics_rectangular_mode_frequency, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 2, orders.as_ptr(), 3, 343.0), 257, "lengths", 1539);
         new_scalar_case!(f64, rm_acoustics_rectangular_mode_frequency, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 4, 343.0), 769, "orders", 1539);
     }
@@ -1312,6 +1318,12 @@ mod tests {
         let lengths = [7.0_f32, 5.0, 3.0];
         let orders = [1, 0, 0];
         new_scalar_case!(f32, rm_acoustics_rectangular_mode_frequency_f32, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 0.0), 1281, "speed", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn rectangular_mode_frequency_lengths_f32() {
+        let lengths = [7.0_f32, 5.0, 3.0];
+        let orders = [1, 0, 0];
         new_scalar_case!(f32, rm_acoustics_rectangular_mode_frequency_f32, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 2, orders.as_ptr(), 3, 343.0), 257, "lengths", 1539);
         new_scalar_case!(f32, rm_acoustics_rectangular_mode_frequency_f32, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 4, 343.0), 769, "orders", 1539);
     }
