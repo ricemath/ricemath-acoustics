@@ -212,54 +212,104 @@ def mass_law_normal_f32(surface_mass: _F, frequency: _F, impedance: _F) -> _F: .
 def mass_law_diffuse(surface_mass: _F, frequency: _F, impedance: _F, limit_angle: _F) -> _F: ...
 def mass_law_diffuse_f32(surface_mass: _F, frequency: _F, impedance: _F, limit_angle: _F) -> _F: ...
 def critical_frequency(
-    speed: _F, thickness: _F, young_modulus: _F, density: _F, poisson_ratio: _F
+    speed: _F,
+    thickness: _F,
+    young_modulus: _F,
+    density: _F,
+    poisson_ratio: _F,
 ) -> _F: ...
 def critical_frequency_f32(
-    speed: _F, thickness: _F, young_modulus: _F, density: _F, poisson_ratio: _F
+    speed: _F,
+    thickness: _F,
+    young_modulus: _F,
+    density: _F,
+    poisson_ratio: _F,
 ) -> _F: ...
 def absorption_area(areas: Floats, coefficients: Floats) -> _F: ...
 def absorption_area_f32(areas: Floats, coefficients: Floats) -> _F: ...
 def mean_absorption_coefficient(areas: Floats, coefficients: Floats) -> _F: ...
 def mean_absorption_coefficient_f32(areas: Floats, coefficients: Floats) -> _F: ...
 def sabine_reverberation_time(
-    volume: _F, absorption_area: _F, speed: _F, attenuation: _F
+    volume: _F,
+    absorption_area: _F,
+    speed: _F,
+    attenuation: _F,
 ) -> _F: ...
 def sabine_reverberation_time_f32(
-    volume: _F, absorption_area: _F, speed: _F, attenuation: _F
+    volume: _F,
+    absorption_area: _F,
+    speed: _F,
+    attenuation: _F,
 ) -> _F: ...
 def eyring_reverberation_time(
-    volume: _F, surface_area: _F, mean_coefficient: _F, speed: _F, attenuation: _F
+    volume: _F,
+    surface_area: _F,
+    mean_coefficient: _F,
+    speed: _F,
+    attenuation: _F,
 ) -> _F: ...
 def eyring_reverberation_time_f32(
-    volume: _F, surface_area: _F, mean_coefficient: _F, speed: _F, attenuation: _F
+    volume: _F,
+    surface_area: _F,
+    mean_coefficient: _F,
+    speed: _F,
+    attenuation: _F,
 ) -> _F: ...
 def sabine_absorption_area(
-    volume: _F, reverberation_time: _F, speed: _F, attenuation: _F
+    volume: _F,
+    reverberation_time: _F,
+    speed: _F,
+    attenuation: _F,
 ) -> _F: ...
 def sabine_absorption_area_f32(
-    volume: _F, reverberation_time: _F, speed: _F, attenuation: _F
+    volume: _F,
+    reverberation_time: _F,
+    speed: _F,
+    attenuation: _F,
 ) -> _F: ...
 def eyring_mean_coefficient(
-    volume: _F, surface_area: _F, reverberation_time: _F, speed: _F, attenuation: _F
+    volume: _F,
+    surface_area: _F,
+    reverberation_time: _F,
+    speed: _F,
+    attenuation: _F,
 ) -> _F: ...
 def eyring_mean_coefficient_f32(
-    volume: _F, surface_area: _F, reverberation_time: _F, speed: _F, attenuation: _F
+    volume: _F,
+    surface_area: _F,
+    reverberation_time: _F,
+    speed: _F,
+    attenuation: _F,
 ) -> _F: ...
 def millington_reverberation_time(
-    volume: _F, areas: Floats, coefficients: Floats, speed: _F, attenuation: _F
+    volume: _F,
+    areas: Floats,
+    coefficients: Floats,
+    speed: _F,
+    attenuation: _F,
 ) -> _F: ...
 def millington_reverberation_time_f32(
-    volume: _F, areas: Floats, coefficients: Floats, speed: _F, attenuation: _F
+    volume: _F,
+    areas: Floats,
+    coefficients: Floats,
+    speed: _F,
+    attenuation: _F,
 ) -> _F: ...
 def room_constant(absorption_area: _F, mean_coefficient: _F) -> _F: ...
 def room_constant_f32(absorption_area: _F, mean_coefficient: _F) -> _F: ...
 def critical_distance(directivity: _F, room_constant: _F) -> _F: ...
 def critical_distance_f32(directivity: _F, room_constant: _F) -> _F: ...
 def direct_reverberant_level(
-    power_level: _F, directivity: _F, distance: _F, room_constant: _F
+    power_level: _F,
+    directivity: _F,
+    distance: _F,
+    room_constant: _F,
 ) -> _F: ...
 def direct_reverberant_level_f32(
-    power_level: _F, directivity: _F, distance: _F, room_constant: _F
+    power_level: _F,
+    directivity: _F,
+    distance: _F,
+    room_constant: _F,
 ) -> _F: ...
 def schroeder_frequency(reverberation_time: _F, volume: _F, speed: _F) -> _F: ...
 def schroeder_frequency_f32(reverberation_time: _F, volume: _F, speed: _F) -> _F: ...
@@ -272,10 +322,16 @@ def modal_density_f32(volume: _F, area: _F, edge_length: _F, frequency: _F, spee
 def mean_free_path(volume: _F, area: _F) -> _F: ...
 def mean_free_path_f32(volume: _F, area: _F) -> _F: ...
 def fitzroy_reverberation_time(
-    volume: _F, areas: Floats, coefficients: Floats, speed: _F
+    volume: _F,
+    areas: Floats,
+    coefficients: Floats,
+    speed: _F,
 ) -> _F: ...
 def fitzroy_reverberation_time_f32(
-    volume: _F, areas: Floats, coefficients: Floats, speed: _F
+    volume: _F,
+    areas: Floats,
+    coefficients: Floats,
+    speed: _F,
 ) -> _F: ...
 def a_weighting(frequency: _F) -> _F: ...
 def a_weighting_f32(frequency: _F) -> _F: ...
@@ -290,14 +346,28 @@ def sos_response_db_f32(sos: Floats, frequency: _F, sample_rate: _F) -> _F: ...
 def sos_filter(sos: Floats, state: Buffer, input: Floats, out: Buffer) -> Buffer: ...
 def sos_filter_f32(sos: Floats, state: Buffer, input: Floats, out: Buffer) -> Buffer: ...
 def weighted_band_levels(
-    weighting: int, fraction: int, first_index: int, band_levels: Floats, out: Buffer
+    weighting: int,
+    fraction: int,
+    first_index: int,
+    band_levels: Floats,
+    out: Buffer,
 ) -> Buffer: ...
 def weighted_band_levels_f32(
-    weighting: int, fraction: int, first_index: int, band_levels: Floats, out: Buffer
+    weighting: int,
+    fraction: int,
+    first_index: int,
+    band_levels: Floats,
+    out: Buffer,
 ) -> Buffer: ...
 def weighted_total_level(
-    weighting: int, fraction: int, first_index: int, band_levels: Floats
+    weighting: int,
+    fraction: int,
+    first_index: int,
+    band_levels: Floats,
 ) -> _F: ...
 def weighted_total_level_f32(
-    weighting: int, fraction: int, first_index: int, band_levels: Floats
+    weighting: int,
+    fraction: int,
+    first_index: int,
+    band_levels: Floats,
 ) -> _F: ...
