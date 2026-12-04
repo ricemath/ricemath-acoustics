@@ -11,3 +11,6 @@ Confirmed all 56 mismatches are fixed-array parameter positions in two Wasm mapp
 Gate reached Go lint after Rust, no_std, docs, C header and smoke checks passed, then staticcheck failed writing its read-only default cache. Rerunning the unchanged gate with writable temporary cache environment variables.
 Coverage-only check passes in 0.21 s: both precisions cover all 63 catalog entries and all 5365 R lines match END. Ruff check and format remain clean; waiting for the gate rerun with writable caches.
 Writable-cache gate rerun passed Go lint and race tests and is performing its declared cross builds; the protected status-mapping blocker remains unchanged.
+Final gate rerun exited 1 at Python replay: 159 passed, 1 failed in 13.96 s, with the same 56 status mismatches across 5365 rows. Earlier Wasm replay passed all 5365 rows, isolating the disagreement to native-versus-C error positions; GATE GREEN was not reached.
+Suggested launcher commit summary: Add Python replay of 5365 fixture rows; pytest 13.96 s; expose 56 protected Wasm/C status-position mismatches.
+Stopped with all requested replay code written (284 lines), lint and coverage passing, and NEEDS_OWNER.json recording the protected-path decision required to make exact replay and the gate pass.
