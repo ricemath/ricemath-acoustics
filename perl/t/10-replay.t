@@ -21,7 +21,13 @@ note($_) for @differences;
 note( scalar( @{$rows} ) . " replayed lines; $count differences" );
 is( $count,          0, 'Given native R lines, when replayed, then status, bits and field match' );
 is( scalar @{$rows}, $end, 'Given the file, when counted, then R count equals END' );
+my @catalog = sort map { ( $_, $_ . '_f32' ) } Replay::function_names();
+is( \@catalog,
+    [ sort @Math::RiceMath::Acoustics::EXPORT_OK ],
+    'Given the public exports, when compared, then the replay catalog covers all functions'
+);
 my @missing;
+
 for my $type (qw(f64 f32)) {
     for my $id ( 0 .. Replay::function_count() - 1 ) {
         push @missing, "$type:$id" if !$seen{"$type:$id"};
@@ -29,7 +35,7 @@ for my $type (qw(f64 f32)) {
 }
 is( \@missing, [], 'Given the file, when indexed, then every function and precision has a line' );
 {
-    local $ENV{RICEMATH_ACOUSTICS_RESULTS};
+    local $ENV{RICEMATH_ACOUSTICS_RESULTS} = q{};
     delete $ENV{RICEMATH_ACOUSTICS_RESULTS};
     like(
         dies { Replay::fixture_rows() },
