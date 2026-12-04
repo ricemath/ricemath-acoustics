@@ -12,7 +12,6 @@ import subprocess
 import sys
 from array import array
 from pathlib import Path
-from unittest import TestCase
 
 import pytest
 import ricemath_acoustics as ra
@@ -28,11 +27,11 @@ NAMES = re.findall(
 LAYOUT = {
     n: s.split()
     for n, s in re.findall(
-        r"\['\w+', '(\w+)', '([^']*)'\]", (ROOT / "wasm/js/acoustics.js").read_text()
+        r"\['\w+', '(\w+)', '([^']*)'\]",
+        (ROOT / "wasm/js/acoustics.js").read_text(),
     )
 }
 BUFFERS = {"out", "scratch", "sos"}
-CHECK = TestCase()
 CASES = 2
 POSITION_FLAG = 1 << 8
 MODULES = [
@@ -43,6 +42,11 @@ MODULES = [
     "clarity",
     "equivalent_level",
 ]
+
+
+def _require(condition: bool) -> None:
+    if not condition:
+        pytest.fail("Python binding did not match the reference contract")
 
 
 def bits(value: float) -> str:
@@ -85,7 +89,7 @@ def call(name: str, row: list[str], *, single: bool) -> tuple[object, list[float
     for buf in BUFFERS & set(ra.__dict__[name].__signature__.parameters):
         kwargs[buf] = array(code, [0.0] * (size if buf != "scratch" else len(kwargs["impulse"])))
     result = ra.__dict__[name + ("_f32" if single else "")](
-        **{k: kwargs[k] for k in ra.__dict__[name].__signature__.parameters}
+        **{k: kwargs[k] for k in ra.__dict__[name].__signature__.parameters},
     )
     if isinstance(result, ra.Band):
         result = [result.lower, result.centre, result.upper]
@@ -101,10 +105,10 @@ def call(name: str, row: list[str], *, single: bool) -> tuple[object, list[float
 def test_function_returns_core_bits(name: str, *, single: bool) -> None:
     """Given two valid rows, return exactly the Rust core bits at each precision."""
     chosen = rows(name, single=single, ok=True)[:2]
-    CHECK.assertEqual(len(chosen), CASES)
+    _require(len(chosen) == CASES)
     for row in chosen:
         got, _ = call(name, row, single=single)
-        CHECK.assertEqual(",".join(bits(v) for v in got), row[5])
+        _require(",".join(bits(v) for v in got) == row[5])
 
 
 @pytest.mark.parametrize("name", MODULES)
@@ -113,13 +117,13 @@ def test_error_has_status_name_position(name: str) -> None:
     row = rows(name, single=False, ok=False)[0]
     with pytest.raises(ra.AcousticsError) as info:
         call(name, row, single=False)
-    CHECK.assertEqual(info.value.status, int(row[6]))
-    CHECK.assertEqual(info.value.name, "" if row[7] == "-" else row[7])
-    CHECK.assertEqual(
-        info.value.position, (int(row[6]) >> 8) - 1 if int(row[6]) >= POSITION_FLAG else None
+    _require(info.value.status == int(row[6]))
+    _require(info.value.name == ("" if row[7] == "-" else row[7]))
+    _require(
+        info.value.position == ((int(row[6]) >> 8) - 1 if int(row[6]) >= POSITION_FLAG else None)
     )
-    CHECK.assertIsInstance(
-        info.value, ra.InvalidInputError if int(row[6]) & 255 == 1 else ra.NoValueError
+    _require(
+        isinstance(info.value, ra.InvalidInputError if int(row[6]) & 255 == 1 else ra.NoValueError)
     )
 
 
@@ -128,18 +132,18 @@ def test_stub_names_and_parameters() -> None:
     tree = ast.parse((ROOT / "python/ricemath_acoustics/__init__.pyi").read_text())
     stub = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.ClassDef)}
     for name in ra.__all__:
-        CHECK.assertIn(name, stub)
+        _require(name in stub)
         if isinstance(stub[name], ast.FunctionDef):
-            CHECK.assertEqual(
-                [a.arg for a in stub[name].args.args],
-                list(inspect.signature(getattr(ra, name)).parameters),
+            _require(
+                [a.arg for a in stub[name].args.args]
+                == list(inspect.signature(getattr(ra, name)).parameters)
             )
 
 
 def test_version_is_cargo_version() -> None:
     """Given the C library, report the Cargo package version."""
     text = (ROOT / "Cargo.toml").read_text()
-    assert ra.__version__ == re.search(r'^version = "([^"]+)"', text, re.MULTILINE)[1]
+    _require(ra.__version__ == re.search(r'^version = "([^"]+)"', text, re.MULTILINE)[1])
 
 
 def test_missing_library_fails_import() -> None:
@@ -156,5 +160,5 @@ def test_missing_library_fails_import() -> None:
         text=True,
         check=False,
     )
-    CHECK.assertNotEqual(run.returncode, 0)
-    CHECK.assertIn("LibraryNotFoundError", run.stderr)
+    _require(run.returncode != 0)
+    _require("LibraryNotFoundError" in run.stderr)
