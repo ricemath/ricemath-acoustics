@@ -161,3 +161,51 @@ for (const [name, cff, json] of [
     assert.match(result.stderr, /release files:/);
   });
 }
+
+for (const [name, cff, json] of [
+  ['a filled CFF release date', citation + '\ndate-released: "2026-12-04"\n', zenodo],
+  ['a filled author ORCID', citation + '\n  orcid: "filled"\n', zenodo],
+  ['a null CFF DOI', citation + '\ndoi:\n', zenodo],
+  ['a filled publication date', citation, JSON.stringify({ ...JSON.parse(zenodo), publication_date: '2026-12-04' })],
+  ['a filled creator ORCID', citation, JSON.stringify({ ...JSON.parse(zenodo), creators: [{ orcid: 'filled' }] })],
+  ['a mismatched title', citation, JSON.stringify({ ...JSON.parse(zenodo), title: 'other' })],
+  ['an incorrect Zenodo license', citation, JSON.stringify({ ...JSON.parse(zenodo), license: 'MIT' })],
+  ['an incorrect CFF license', citation.replace('MIT OR Apache-2.0', 'MIT'), zenodo],
+  ['an incorrect CFF version', citation.replace('1.2.0', '1.1.0'), zenodo],
+  ['a missing CFF title', citation.replace(/^title:.*\n/m, ''), zenodo],
+  ['malformed JSON', citation, '{'],
+  ['a JSON list', citation, '[]'],
+  ['a missing creator list', citation, JSON.stringify({ ...JSON.parse(zenodo), creators: null })],
+]) {
+  test(`Given ${name}, when release files are checked, then they fail`, (t) => {
+    const result = runReleaseFiles(t, cff, json);
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /release files:/);
+  });
+}
+
+test('Given explicit empty CFF owner fields, when release files are checked, then they pass', (t) => {
+  const result = runReleaseFiles(t, citation + '\norcid: ""\ndoi: ""\ndate-released: ""\n', zenodo);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('Given the CI workflow, when inspected, then both events run setup, tests and the gate with pinned actions', (t) => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  const result = runPins(t, workflow);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24.04$/m);
+  assert.equal((workflow.match(/uses:/g) ?? []).length, 4);
+  for (const expected of ['toolchain: 1.100.1', 'components: clippy, rustfmt',
+    'node-version: 22', "go-version: '1.26.11'", 'cache: false']) {
+    assert.ok(workflow.includes(expected), expected);
+  }
+  const commands = [...workflow.matchAll(/^      - run: (.*)$/gm)].map((match) => match[1]);
+  assert.deepEqual(commands, ['bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs', 'nice -n 10 tools/gate.sh']);
+});
