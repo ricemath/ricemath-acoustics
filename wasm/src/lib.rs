@@ -2,7 +2,8 @@
 use core::ffi::CStr;
 use ricemath_acoustics::{DecayRange, Error, Float, air, bands, clarity, db, decay, levels};
 use ricemath_acoustics_capi as capi;
-use std::cell::RefCell;
+use core::cell::RefCell;
+use ricemath_acoustics::clarity::clarity as clarity_value;
 const LIMIT: usize = 16_777_216;
 /// Invalid call shape or unavailable function.
 pub const RM_ACOUSTICS_WASM_BAD_CALL: i32 = 100;
@@ -23,8 +24,8 @@ fn integer(x: f64) -> Result<i32, Fault> {
         .ok_or_else(bad)
 }
 fn uint(x: f64) -> Result<u32, Fault> {
-    if x >= 2147483648.0 {
-        Ok(u32::try_from(integer(x - 2147483648.0)?).map_err(|_| bad())? + 2147483648)
+    if x >= 2_147_483_648.0 {
+        Ok(u32::try_from(integer(x - 2_147_483_648.0)?).map_err(|_| bad())? + 2_147_483_648)
     } else {
         u32::try_from(integer(x)?).map_err(|_| bad())
     }
@@ -97,18 +98,16 @@ fn intervals<T: Float>(
 }
 #[rustfmt::skip]
 macro_rules! calls {
-    ($(($id:literal, $name:ident, [$($pat:tt)*], $expr:expr, $params:expr, [$($valid:expr),*]));* $(;)?) => {
+    ($(($id:literal, $name:ident, $pattern:pat, $expr:expr, $params:expr, [$($valid:expr),*]));* $(;)?) => {
         /// Run a numbered core call, clearing output on failure.
         /// # Errors
         /// Malformed calls give `BadCall`; core failures retain C codes and details.
         pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
             out.clear(); if args.len() > LIMIT { return Err(bad()); }
             let result = match (function, args) {
-                $(($id, [$($pat)*]) => {
-                    let result: Result<Vec<f64>, Fault> = (|| {
-                        let value: Result<Vec<f64>, Error> = $expr;
-                        value.map_err(|e| Fault::Core(capi::fault_of(&e, $params)))
-                    })(); result
+                $(($id, $pattern) => {
+                    let value: Result<Vec<f64>, Error> = $expr;
+                    value.map_err(|e| Fault::Core(capi::fault_of(&e, $params)))
                 },)*
                 _ => Err(bad()),
             }?;
@@ -120,10 +119,10 @@ macro_rules! calls {
             $(#[test] fn $name() { check::<f64>($id, &[$($valid),*]); check::<f32>($id, &[$($valid),*]); })*
             fn check<T: Float>(id: u32, args: &[f64]) {
                 let direct = match (id, args) {
-                    $(($id, [$($pat)*]) => { let r: Result<Vec<f64>, Fault> = (|| {
+                    $(($id, $pattern) => { let direct = || -> Result<Vec<f64>, Fault> {
                         let r: Result<Vec<f64>, Error> = $expr;
                         r.map_err(|e| Fault::Core(capi::fault_of(&e, $params)))
-                    })(); r.unwrap() },)*
+                    }; direct().unwrap() },)*
                     _ => panic!("missing case"),
                 };
                 let mut actual = Vec::new(); call::<T>(id, args, &mut actual).unwrap();
@@ -138,8 +137,8 @@ calls! {
     (1, db_from_amplitude_ratio, [ratio], one(db::db_from_amplitude_ratio(T::from_f64(*ratio))), &[&["ratio"], &["out"]], [2.3]);
     (2, power_ratio_from_db, [level], one(db::power_ratio_from_db(T::from_f64(*level))), &[&["level"], &["out"]], [13.7]);
     (3, amplitude_ratio_from_db, [level], one(db::amplitude_ratio_from_db(T::from_f64(*level))), &[&["level"], &["out"]], [13.7]);
-    (4, db_sum, [rest @ ..], one(db::db_sum(&values::<T>(rest))), &[&["levels"], &["levels_len"], &["out"]], [60.1, 70.2, 80.3]);
-    (5, db_mean, [rest @ ..], one(db::db_mean(&values::<T>(rest))), &[&["levels"], &["levels_len"], &["out"]], [60.1, 70.2, 80.3]);
+    (4, db_sum, rest, one(db::db_sum(&values::<T>(rest))), &[&["levels"], &["levels_len"], &["out"]], [60.1, 70.2, 80.3]);
+    (5, db_mean, rest, one(db::db_mean(&values::<T>(rest))), &[&["levels"], &["levels_len"], &["out"]], [60.1, 70.2, 80.3]);
     (6, db_difference, [total, background], one(db::db_difference(T::from_f64(*total), T::from_f64(*background))), &[&["total"], &["background"], &["out"]], [70.3, 60.1]);
     (7, speed_of_sound_air, [temperature], one(air::speed_of_sound_air(T::from_f64(*temperature))), &[&["temperature"], &["out"]], [293.15]);
     (8, air_density, [temperature, pressure], one(air::air_density(T::from_f64(*temperature), T::from_f64(*pressure))), &[&["temperature"], &["pressure"], &["out"]], [293.15, 101325.0]);
@@ -152,10 +151,10 @@ calls! {
     (21, exposure_level, [sample_rate, reference, rest @ ..], one(levels::exposure_level(&values::<T>(rest), T::from_f64(*sample_rate), T::from_f64(*reference))), &[&["pressures"], &["pressures_len"], &["sample_rate"], &["reference"], &["out"]], [10.1, 0.1, 1.1, 0.7]);
     (22, exposure_level_from_leq, [leq, duration], one(levels::exposure_level_from_leq(T::from_f64(*leq), T::from_f64(*duration))), &[&["leq"], &["duration"], &["out"]], [65.3, 2.7]);
     (23, exceedance_level, [percent, rest @ ..], one(levels::exceedance_level(&mut values::<T>(rest), T::from_f64(*percent))), &[&["levels"], &["levels_len"], &["percent"], &["out"]], [33.3, 70.1, 80.2, 60.3]);
-    (29, schroeder_decay, [rest @ ..], curve::<T>(rest, None), &[&["impulse"], &["impulse_len"], &["out"], &["out_len"]], [1.0, 0.5, 0.25, 0.125]);
+    (29, schroeder_decay, rest, curve::<T>(rest, None), &[&["impulse"], &["impulse_len"], &["out"], &["out_len"]], [1.0, 0.5, 0.25, 0.125]);
     (30, decay_time, [sample_rate, range, rest @ ..], time::<T>(rest, T::from_f64(*sample_rate), Some(*range), T::ZERO, T::ZERO), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["range"], &["scratch"], &["scratch_len"], &["out"]], [1000.1, 0.0, 1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125]);
     (31, decay_time_between, [sample_rate, start_db, end_db, rest @ ..], time::<T>(rest, T::from_f64(*sample_rate), None, T::from_f64(*start_db), T::from_f64(*end_db)), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["start_db"], &["end_db"], &["scratch"], &["scratch_len"], &["out"]], [1000.1, -1.0, -10.0, 1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125]);
-    (32, clarity, [sample_rate, early_time, rest @ ..], one(clarity(&values::<T>(rest), T::from_f64(*sample_rate), T::from_f64(*early_time))), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["early_time"], &["out"]], [10.1, 0.15, 1.0, 0.5, 0.25, 0.125]);
+    (32, clarity, [sample_rate, early_time, rest @ ..], one(clarity_value(&values::<T>(rest), T::from_f64(*sample_rate), T::from_f64(*early_time))), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["early_time"], &["out"]], [10.1, 0.15, 1.0, 0.5, 0.25, 0.125]);
     (33, definition, [sample_rate, early_time, rest @ ..], one(clarity::definition(&values::<T>(rest), T::from_f64(*sample_rate), T::from_f64(*early_time))), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["early_time"], &["out"]], [10.1, 0.15, 1.0, 0.5, 0.25, 0.125]);
     (34, centre_time, [sample_rate, rest @ ..], one(clarity::centre_time(&values::<T>(rest), T::from_f64(*sample_rate))), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["out"]], [10.1, 1.0, 0.5, 0.25, 0.125]);
     (35, molar_mass_humid_air, [vapour_fraction], one(air::molar_mass_humid_air(T::from_f64(*vapour_fraction))), &[&["vapour_fraction"], &["out"]], [0.0123]);
