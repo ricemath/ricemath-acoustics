@@ -18,7 +18,7 @@ struct Row {
     case: String,
 }
 
-const FILES: [(&str, &str, bool); 36] = [
+const FILES: [(&str, &str, bool); 20] = [
     ("values", include_str!("../../tests/fixtures/values.tsv"), false),
     ("values_f32", include_str!("../../tests/fixtures/values_f32.tsv"), true),
     ("band_filters", include_str!("../../tests/data/band_filters.tsv"), false),
@@ -39,10 +39,6 @@ const FILES: [(&str, &str, bool); 36] = [
     ("weighted_bands_f32", include_str!("../../tests/data/weighted_bands_f32.tsv"), true),
     ("weighting_filters", include_str!("../../tests/data/weighting_filters.tsv"), false),
     ("weighting_filters_f32", include_str!("../../tests/data/weighting_filters_f32.tsv"), true),
-    ("", "", false), ("", "", false), ("", "", false), ("", "", false), ("", "", false),
-    ("", "", false), ("", "", false), ("", "", false), ("", "", false), ("", "", false),
-    ("", "", false), ("", "", false), ("", "", false), ("", "", false), ("", "", false),
-    ("", "", false),
 ];
 
 fn rows(name: &str, text: &str) -> Vec<Row> {
@@ -185,8 +181,7 @@ fn main() {
     let (mut count, mut failures) = (0_usize, 0_usize);
     for (name, text, single) in FILES.iter().filter(|f| !f.0.is_empty()) {
         let ty = if *single { "f32" } else { "f64" };
-        let text = if name.starts_with("band_filters_f32") { text.replace("\n", "\n") } else { text.to_string() };
-        for row in rows(name, &text) {
+        for row in rows(name, text) {
             let (function, args, cap) = flat(&row, *single);
             let id = FUNCTION_NAMES.iter().position(|n| n.to_str() == Ok(function.as_str())).unwrap_or_else(|| panic!("no function {function}"));
             let mut out = Vec::new();
