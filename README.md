@@ -3,7 +3,6 @@
 Compute sound levels in decibels, IEC 61260-1 fractional-octave frequencies, IEC 61672-1 A/C/Z weightings, Sabine/Eyring/Millington reverberation times, and Schroeder room impulse metrics in Rust for engineers and scientists.
 
 A pure Go port of every function is in `go/` (package `acoustics`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-
 The Perl binding uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
 
 ## What you can compute
