@@ -3,7 +3,6 @@ use 5.020;
 use strict;
 use warnings;
 use Carp               qw(croak);
-use Config             ();
 use Cwd                qw(getcwd);
 use ExtUtils::Manifest qw(manicheck filecheck);
 use File::Copy         qw(copy);
