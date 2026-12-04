@@ -53,10 +53,10 @@ static void calls##TN(void) \
     T o = 0; \
     T imp[N]; \
     T scr[N]; \
-    T lv[3] = {(T)20, (T)80, (T)40}; \
-    T pr[3] = {(T)1, (T)2, (T)3}; \
-    T ar[2] = {(T)10, (T)20}; \
-    T co[2] = {(T)0.1, (T)0.2}; \
+    const T lv[3] = {(T)20, (T)80, (T)40}; \
+    const T pr[3] = {(T)1, (T)2, (T)3}; \
+    const T ar[2] = {(T)10, (T)20}; \
+    const T co[2] = {(T)0.1, (T)0.2}; \
     int32_t code; \
     rm_acoustics_band##S band; \
     size_t i; \
@@ -134,7 +134,7 @@ static void errors##TN(void) \
     T o = (T)MARK; \
     T imp[N]; \
     T scr[N]; \
-    T lv[3] = {(T)20, (T)80, (T)40}; \
+    const T lv[3] = {(T)20, (T)80, (T)40}; \
     size_t i; \
     FILL(T) \
     CHECK(FN(db_from_power_ratio, S)((T)-1, &o, NULL) == at(1, 0)); \
@@ -203,6 +203,44 @@ static void details(void)
     CHECK(rm_acoustics_db_sum(levels, 1, &out, &d) == 0);
 }
 
+/* Each new export: an exact structural/scalar value and a full error code. */
+#define NEW_CALLS(TN, S, T) \
+static void new_calls##TN(void) \
+{ \
+    T o = 0; \
+    T expected = 0; \
+    const T p[8] = {1, 1, 1, 1, 1, 1, 1, 1}; \
+    const T l[1] = {0}; \
+    const T d[1] = {8}; \
+    T sos[18] = {0}; \
+    T y[9] = {0}; \
+    size_t written = 99; \
+    CHECK(FN(molar_mass_humid_air, S)((T)0, &o, NULL) == 0 && o == (T)0.0289645); \
+    CHECK(FN(molar_mass_humid_air, S)((T)-1, &o, NULL) == 257); \
+    CHECK(FN(heat_capacity_ratio_humid_air, S)((T)0, &o, NULL) == 0 && o == (T)1.4); \
+    CHECK(FN(heat_capacity_ratio_humid_air, S)((T)-1, &o, NULL) == 257); \
+    CHECK(FN(speed_of_sound_air, S)((T)293.15, &expected, NULL) == 0); \
+    CHECK(FN(speed_of_sound_humid_air, S)((T)293.15, (T)0, &o, NULL) == 0 && fabs((double)o - (double)expected) < 0.0001); \
+    CHECK(FN(speed_of_sound_humid_air, S)((T)0, (T)0, &o, NULL) == 257); \
+    CHECK(FN(air_density, S)((T)293.15, (T)101325, &expected, NULL) == 0); \
+    CHECK(FN(humid_air_density, S)((T)293.15, (T)101325, (T)0, &o, NULL) == 0 && o == expected); \
+    CHECK(FN(humid_air_density, S)((T)0, (T)101325, (T)0, &o, NULL) == 257); \
+    CHECK(FN(band_filter, S)(3, 0, 2, (T)48000, sos, 3, &written, NULL) == 0 && written == 2 && sos[3] == (T)1); \
+    CHECK(FN(band_filter, S)(0, 0, 2, (T)48000, sos, 3, &written, NULL) == 257); \
+    CHECK(FN(exponential_mean_squares, S)(p, 8, (T)0.001, (T)0.001, y, 9, NULL) == 0 && y[0] == (T)1 && y[7] == (T)1 && y[8] == (T)0); \
+    CHECK(FN(exponential_mean_squares, S)(p, 8, (T)0, (T)1, y, 9, NULL) == 769); \
+    CHECK(FN(max_time_weighted_level, S)(p, 8, (T)0.001, (T)0.001, (T)1, &o, NULL) == 0 && o == (T)0); \
+    CHECK(FN(max_time_weighted_level, S)(p, 8, (T)0, (T)1, (T)1, &o, NULL) == 769); \
+    CHECK(FN(peak_level, S)(p, 8, (T)1, &o, NULL) == 0 && o == (T)0); \
+    CHECK(FN(peak_level, S)(p, 8, (T)0, &o, NULL) == 769); \
+    CHECK(FN(daily_exposure_level, S)(l, 1, d, 1, (T)8, &o, NULL) == 0 && o == (T)0); \
+    CHECK(FN(daily_exposure_level, S)(l, 1, d, 1, (T)0, &o, NULL) == 1281); \
+    CHECK(FN(noise_dose, S)(l, 1, d, 1, (T)0, (T)8, (T)3, (T)0, &o, NULL) == 0 && o == (T)100); \
+    CHECK(FN(noise_dose, S)(l, 1, d, 1, (T)0, (T)0, (T)3, (T)0, &o, NULL) == 1537); \
+}
+NEW_CALLS(_f64, , double)
+NEW_CALLS(_f32, _f32, float)
+
 static void kinds(void)
 {
     int32_t k;
@@ -233,6 +271,8 @@ int main(void)
     errors_f64();
     errors_f32();
     details();
+    new_calls_f64();
+    new_calls_f32();
     kinds();
     printf("checks: %d, failed: %d\n", checks, failures);
     return failures != 0;
