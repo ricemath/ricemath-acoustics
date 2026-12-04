@@ -19,6 +19,17 @@ my @names = qw(db_from_power_ratio db_from_amplitude_ratio power_ratio_from_db
     humid_air_density band_filter exponential_mean_squares max_time_weighted_level peak_level
     daily_exposure_level noise_dose allowed_duration dose_to_twa);
 
+# Part 3 stems stay in the id table above. t/03-part3.t proves their Rust bits.
+my %later = map { $_ => 1 } qw(
+    mass_law_normal mass_law_diffuse critical_frequency a_weighting c_weighting
+    frequency_weighting absorption_area mean_absorption_coefficient
+    sabine_reverberation_time eyring_reverberation_time millington_reverberation_time
+    sabine_absorption_area eyring_mean_coefficient room_constant critical_distance
+    direct_reverberant_level schroeder_frequency rectangular_mode_frequency mode_count
+    modal_density mean_free_path fitzroy_reverberation_time weighting_filter
+    sos_response_db sos_filter weighted_band_levels weighted_total_level
+);
+
 sub arguments {
     my ( $id, $a, $capacity ) = @_;
     my @a = @{$a};
@@ -58,6 +69,7 @@ sub replay {
         my ( $tag, $type, $id, $case, $input, $expected, $status, $field, $cap ) = split /\t/xms,
             $line;
         next if $tag ne 'R' || $id > $#names;
+        next if $later{ $names[$id] };
         my $name     = $names[$id] . ( $type eq 'f32' ? '_f32' : q{} );
         my $function = Math::RiceMath::Acoustics->can($name);
         next if !$function;
@@ -110,13 +122,15 @@ sub check_bits {
     );
     return;
 }
-is( scalar @Math::RiceMath::Acoustics::EXPORT_OK, 72, 'all function twins exported' );
+is( scalar @Math::RiceMath::Acoustics::EXPORT_OK, 126, 'all function twins exported' );
 my $seen = replay();
 open my $pod, '<', "$Bin/../lib/Math/RiceMath/Acoustics.pm" or croak "Cannot open POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 $text =~ s/.*__END__//xms;
 close $pod or croak "Cannot close POD: $!";
 for my $name (@Math::RiceMath::Acoustics::EXPORT_OK) {
+    ( my $stem = $name ) =~ s/_f32\z//xms;
+    next if $later{$stem};
     ok( ( $seen->{"$name:0"} // 0 ) >= 2, "$name has two valid Rust cases" );
     like( $text, qr/\b\Q$name\E\b/xms, "$name has POD" );
 }

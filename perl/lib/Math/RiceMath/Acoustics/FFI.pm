@@ -45,8 +45,12 @@ $ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Band32)*' => 'band32' );
 
 sub opaque_name {
     my ($name) = @_;
-    return $name
-        =~ /\A(?:impulse|pressures|levels|durations|scratch|out|sos|areas|coefficients|lengths|orders|band_levels|state|input)\z/xms;
+    my $sound = qr/impulse|pressures|levels/xms;
+    my $time  = qr/durations|scratch|out/xms;
+    my $rows  = qr/sos|areas|coefficients/xms;
+    my $geom  = qr/lengths|orders|band_levels/xms;
+    my $flow  = qr/state|input/xms;
+    return $name =~ /\A(?:$sound|$time|$rows|$geom|$flow)\z/xms;
 }
 
 sub argument_type {
@@ -117,8 +121,9 @@ sub restore_array {
 
 sub buffer_result {
     my ($name) = @_;
-    return $name
-        =~ /\A(?:schroeder_decay|exponential_mean_squares|sos_filter|weighted_band_levels)(?:_f32)?\z/xms;
+    my $curve = qr/schroeder_decay|exponential_mean_squares/xms;
+    my $bands = qr/sos_filter|weighted_band_levels/xms;
+    return $name =~ /\A(?:$curve|$bands)(?:_f32)?\z/xms;
 }
 
 sub scalar_result {
