@@ -6,3 +6,4 @@ Plan: read the C example, the Python public API, and test_replay helpers, then a
 
 Limits: only the named files; standard library only; no gate edit; no package edit.
 - 2026-12-04T22:03:59Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ce88d5d7cf314d3d9a6dbd50b9ca0531.md.
+- 2026-12-04T22:05:00Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-ce88d5d7cf314d3d9a6dbd50b9ca0531.md.
