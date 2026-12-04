@@ -269,7 +269,7 @@ table! {
 }
 
 /// The rows of a fixture file as (function, variant, args).
-fn rows(text: &str) -> Vec<(&str, &str, &str)> {
+fn rows(text: &str) -> Vec<(&str, &str, &str, bool)> {
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     let cols: Vec<&str> = lines.next().expect("column line").split('\t').collect();
     assert_eq!(cols[..3], ["function", "variant", "args"]);
@@ -277,21 +277,16 @@ fn rows(text: &str) -> Vec<(&str, &str, &str)> {
         .filter(|l| !l.is_empty() && !l.starts_with("function\t"))
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
-            (
-                f[0],
-                if f[3] == "InvalidInput:out" {
-                    "short:0"
-                } else {
-                    f[1]
-                },
-                f[2],
-            )
+            let [function, variant, args, error, ..] = f.as_slice() else {
+                panic!("fixture columns")
+            };
+            (*function, *variant, *args, *error == "InvalidInput:out")
         })
         .collect()
 }
 
 #[rustfmt::skip]
-fn run(is32: bool, row: (&str, &str, &str)) -> Option<Out> {
+fn run(is32: bool, row: (&str, &str, &str, bool)) -> Option<Out> {
     if !NAMED.contains(&row.0) { return None; }
     let raw = if matches!(row.0, "daily_exposure_level" | "noise_dose") {
         let groups: Vec<Vec<&str>> = row.2.split(';').map(|g| g.split(',').filter(|s| !s.is_empty() && *s != "-" && *s != "_").collect()).collect();
@@ -310,11 +305,12 @@ fn run(is32: bool, row: (&str, &str, &str)) -> Option<Out> {
             .map(|v| v.parse().unwrap_or_else(|e| panic!("{} {v}: {e}", row.0)))
             .collect()
     };
+    let variant = if row.3 { format!("short:{}", row.1) } else { row.1.to_owned() };
     if is32 {
         let b: Vec<f32> = a.iter().map(|v| <f32 as Float>::from_f64(*v)).collect();
-        run32(row.0, row.1, &b)
+        run32(row.0, &variant, &b)
     } else {
-        run64(row.0, row.1, &a)
+        run64(row.0, &variant, &a)
     }
 }
 
