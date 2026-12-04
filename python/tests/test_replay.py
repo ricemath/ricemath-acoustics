@@ -1,0 +1,271 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Replay every native fixture through the public Python API with identical bits."""
+
+from __future__ import annotations
+
+import os
+import re
+import struct
+from array import array
+from dataclasses import dataclass
+from pathlib import Path
+
+import pytest
+import ricemath_acoustics as ra
+
+ROOT = Path(__file__).resolve().parents[2]
+# Entries describe the native flat order and integer positions, independently of the binding.
+# [] consumes the tail; ^ introduces a count for two arrays; :3 consumes a fixed triple.
+FUNCTIONS = {
+    "db_from_power_ratio": ("ratio", ()),
+    "db_from_amplitude_ratio": ("ratio", ()),
+    "power_ratio_from_db": ("level", ()),
+    "amplitude_ratio_from_db": ("level", ()),
+    "db_sum": ("levels[]", ()),
+    "db_mean": ("levels[]", ()),
+    "db_difference": ("total background", ()),
+    "speed_of_sound_air": ("temperature", ()),
+    "air_density": ("temperature pressure", ()),
+    "characteristic_impedance_air": ("temperature pressure", ()),
+    "wavelength": ("speed frequency", ()),
+    "mass_law_normal": ("surface_mass frequency impedance", ()),
+    "mass_law_diffuse": ("surface_mass frequency impedance limit_angle", ()),
+    "critical_frequency": ("speed thickness young_modulus density poisson_ratio", ()),
+    "exact_centre_frequency": ("fraction index", (0, 1)),
+    "band_edges": ("fraction index", (0, 1)),
+    "band_index": ("fraction frequency", (0,)),
+    "a_weighting": ("frequency", ()),
+    "c_weighting": ("frequency", ()),
+    "frequency_weighting": ("weighting frequency", (0,)),
+    "equivalent_level": ("reference pressures[]", ()),
+    "exposure_level": ("sample_rate reference pressures[]", ()),
+    "exposure_level_from_leq": ("leq duration", ()),
+    "exceedance_level": ("percent levels[]", ()),
+    "absorption_area": ("^ areas[] coefficients[]", (0,)),
+    "mean_absorption_coefficient": ("^ areas[] coefficients[]", (0,)),
+    "sabine_reverberation_time": ("volume absorption_area speed attenuation", ()),
+    "eyring_reverberation_time": ("volume surface_area mean_coefficient speed attenuation", ()),
+    "millington_reverberation_time": ("volume speed attenuation ^ areas[] coefficients[]", (3,)),
+    "schroeder_decay": ("impulse[]", ()),
+    "decay_time": ("sample_rate range impulse[]", (1,)),
+    "decay_time_between": ("sample_rate start_db end_db impulse[]", ()),
+    "clarity": ("sample_rate early_time impulse[]", ()),
+    "definition": ("sample_rate early_time impulse[]", ()),
+    "centre_time": ("sample_rate impulse[]", ()),
+    "molar_mass_humid_air": ("vapour_fraction", ()),
+    "heat_capacity_ratio_humid_air": ("vapour_fraction", ()),
+    "speed_of_sound_humid_air": ("temperature vapour_fraction", ()),
+    "humid_air_density": ("temperature pressure vapour_fraction", ()),
+    "band_filter": ("fraction index order sample_rate", (0, 1, 2)),
+    "exponential_mean_squares": ("sample_rate time_constant pressures[]", ()),
+    "max_time_weighted_level": ("sample_rate time_constant reference pressures[]", ()),
+    "peak_level": ("reference pressures[]", ()),
+    "daily_exposure_level": ("reference_duration ^ levels[] durations[]", (1,)),
+    "noise_dose": (
+        "criterion_level criterion_duration exchange_rate threshold ^ levels[] durations[]",
+        (4,),
+    ),
+    "allowed_duration": ("level criterion_level criterion_duration exchange_rate", ()),
+    "dose_to_twa": ("dose criterion_level exchange_rate", ()),
+    "sabine_absorption_area": ("volume reverberation_time speed attenuation", ()),
+    "eyring_mean_coefficient": ("volume surface_area reverberation_time speed attenuation", ()),
+    "room_constant": ("absorption_area mean_coefficient", ()),
+    "critical_distance": ("directivity room_constant", ()),
+    "direct_reverberant_level": ("power_level directivity distance room_constant", ()),
+    "schroeder_frequency": ("reverberation_time volume speed", ()),
+    "rectangular_mode_frequency": ("speed lengths:3 orders:3", (4, 5, 6)),
+    "mode_count": ("volume area edge_length frequency speed", ()),
+    "modal_density": ("volume area edge_length frequency speed", ()),
+    "mean_free_path": ("volume area", ()),
+    "fitzroy_reverberation_time": ("volume speed areas:3 coefficients:3", ()),
+    "weighting_filter": ("weighting sample_rate", (0,)),
+    "sos_response_db": ("frequency sample_rate sos[]", ()),
+    "sos_filter": ("sos/6 state[] input[]", (0,)),
+    "weighted_band_levels": ("weighting fraction first_index band_levels[]", (0, 1, 2)),
+    "weighted_total_level": ("weighting fraction first_index band_levels[]", (0, 1, 2)),
+}
+
+
+def function_names() -> list[str]:
+    """Read the Rust runner's independently numbered function catalog."""
+    source = (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8")
+    catalog = re.search(r"pub const FUNCTION_NAMES:.*?\];", source, re.DOTALL)
+    assert catalog is not None, "Rust FUNCTION_NAMES catalog missing"
+    names = re.findall(r'c"(\w+)"', catalog[0])
+    assert names, "Rust FUNCTION_NAMES catalog empty"
+    return names
+
+
+def decode_bits(field: str) -> list[float]:
+    """Decode the runner's f64 hex, including f32 values widened to f64."""
+    return (
+        [] if field == "-" else [struct.unpack(">d", bytes.fromhex(h))[0] for h in field.split(",")]
+    )
+
+
+def result_bits(values: list[float]) -> str:
+    """Encode widened results without losing signed zero or nonfinite bits."""
+    return ",".join(struct.pack(">d", v).hex() for v in values) or "-"
+
+
+@dataclass(frozen=True)
+class Row:
+    """One native call, with its expected outcome and optional buffer capacities."""
+
+    precision: str
+    name: str
+    case: str
+    arguments: str
+    results: str
+    status: int
+    detail: str
+    capacities: tuple[int, ...]
+
+
+def decode_line(line: str, names: list[str]) -> Row:
+    """Decode one R line for replay and the thread tests."""
+    fields = line.split("\t")
+    assert len(fields) in (8, 9), f"Invalid R field count: {len(fields)}"
+    _, precision, ident, case, arguments, results, status, detail, *capacity = fields
+    assert precision in {"f32", "f64"}, f"Invalid precision: {precision}"
+    number = int(ident)
+    assert 0 <= number < len(names), f"Unknown function id: {ident}"
+    return Row(
+        precision,
+        names[number],
+        case,
+        arguments,
+        results,
+        int(status),
+        detail,
+        tuple(map(int, capacity[0].split(","))) if capacity and capacity[0] else (),
+    )
+
+
+def fixture_rows() -> tuple[list[Row], int]:
+    """Require the gate-provided native results and exactly one final END count."""
+    path = os.environ.get("RICEMATH_ACOUSTICS_RESULTS")
+    assert path, "RICEMATH_ACOUSTICS_RESULTS must name the native fixture_results.tsv"
+    names = function_names()
+    rows = []
+    end = None
+    for line in Path(path).read_text(encoding="utf-8").splitlines():
+        if line.startswith("R\t"):
+            assert end is None, "R line follows END"
+            rows.append(decode_line(line, names))
+        elif line.startswith("END "):
+            assert end is None, "Duplicate END"
+            end = int(line[4:])
+        else:
+            assert not line.strip(), f"Unexpected fixture line: {line[:80]}"
+    assert end is not None, "Missing END count"
+    assert rows, "Native fixture results contain no R lines"
+    return rows, end
+
+
+def arguments(row: Row) -> dict[str, object]:
+    """Restore public keyword arguments and caller-owned buffers from a flat call."""
+    layout, integers = FUNCTIONS[row.name]
+    flat = decode_bits(row.arguments)
+    for position in integers:
+        flat[position] = int(flat[position])
+    code = "f" if row.precision == "f32" else "d"
+    kwargs = {}
+    offset, count = 0, None
+    for token in layout.split():
+        if token == "^":
+            count = int(flat[offset])
+            offset += 1
+        elif token.endswith("[]"):
+            size = len(flat) - offset if count is None else count
+            kwargs[token[:-2]] = flat[offset : offset + size]
+            offset += size
+        elif token.endswith(":3"):
+            kwargs[token[:-2]] = flat[offset : offset + 3]
+            offset += 3
+        elif token == "sos/6":
+            count = int(flat[offset])
+            kwargs["sos"] = flat[offset + 1 : offset + 1 + count * 6]
+            offset += 1 + count * 6
+            kwargs["state"] = array(code, flat[offset : offset + count * 2])
+            offset += count * 2
+            kwargs["input"] = flat[offset:]
+            break
+        else:
+            kwargs[token] = flat[offset]
+            offset += 1
+    if row.name == "sos_filter":
+        state_count = row.capacities[1] if len(row.capacities) > 1 else count
+        state = kwargs["state"]
+        kwargs["state"] = array(code, [*state, *([0.0] * (state_count * 2))][: state_count * 2])
+    defaults = {
+        "schroeder_decay": len(kwargs.get("impulse", [])),
+        "exponential_mean_squares": len(kwargs.get("pressures", [])),
+        "weighted_band_levels": len(kwargs.get("band_levels", [])),
+        "sos_filter": len(kwargs.get("input", [])),
+        "band_filter": 4,
+        "weighting_filter": 3,
+    }
+    if row.name in defaults:
+        size = row.capacities[0] if row.capacities else defaults[row.name]
+        sections = row.name in {"band_filter", "weighting_filter"}
+        kwargs["sos" if sections else "out"] = array(code, [0.0] * size * (6 if sections else 1))
+    if row.name in {"decay_time", "decay_time_between"}:
+        kwargs["scratch"] = array(code, [0.0] * len(kwargs["impulse"]))
+    return kwargs
+
+
+def call_row(row: Row) -> tuple[int, str, str]:
+    """Call a public binding and return status, detail field and widened result bits."""
+    kwargs = arguments(row)
+    function = getattr(ra, row.name + ("_f32" if row.precision == "f32" else ""))
+    try:
+        result = function(**kwargs)
+    except ra.AcousticsError as error:
+        return error.status, error.name or "-", "-"
+    if isinstance(result, ra.Band):
+        values = [result.lower, result.centre, result.upper]
+    elif row.name in {"band_filter", "weighting_filter"}:
+        values = list(kwargs["sos"][: int(result) * 6])
+    elif row.name == "sos_filter":
+        values = [*kwargs["out"], *kwargs["state"]]
+    elif isinstance(result, array):
+        values = list(result)
+    else:
+        values = [float(result)]
+    return 0, "-", result_bits(values)
+
+
+def compare_row(row: Row) -> str | None:
+    """Compare one call; return a diagnostic only when its outcome differs."""
+    expected = row.status, row.detail, row.results
+    actual = call_row(row)
+    if actual != expected:
+        return f"{row.case} {row.precision} {row.name}: want {expected}; got {actual}"
+    return None
+
+
+def test_fixture_rows_replay() -> None:
+    """Given native R rows, when replayed, then match every status, detail and result bit."""
+    rows, _ = fixture_rows()
+    differences = []
+    count = 0
+    for row in rows:
+        difference = compare_row(row)
+        if difference is not None:
+            count += 1
+            if len(differences) < 10:
+                differences.append(difference)
+    assert not count, f"{count} differences (first ten):\n" + "\n".join(differences)
+
+
+def test_every_function_covered() -> None:
+    """Given native results, when checked, then cover the catalog and match END's count."""
+    rows, end = fixture_rows()
+    names = set(function_names())
+    assert names == set(FUNCTIONS), "Replay table differs from the Rust function catalog"
+    assert len(rows) == end, f"R count {len(rows)} differs from END {end}"
+    for precision in ("f32", "f64"):
+        assert {row.name for row in rows if row.precision == precision} == names
+        for name in names:
+            assert callable(getattr(ra, name + ("_f32" if precision == "f32" else "")))
