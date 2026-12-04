@@ -16,3 +16,4 @@ Go staticcheck/golangci-lint passed with writable XDG cache (0 issues); race tes
 Go race/benchmark run still active; no further implementation edits needed. Full gate remains blocked only by protected smoke-test lint findings; suggested commit validation notes include the 12-second failed full gate and successful deliberate output mismatch test.
 Go race tests passed for core and cgo packages; waiting for benchmarks/cross builds and final static/shared example step.
 Go benchmarks passed; cross builds are the final pending checks. No fixtures, core source, C boundary source or existing C tests were edited.
+Cross builds still running without reported failures; all task-specific checks passed. The full gate cannot be green within allowed paths because smoke.c cppcheck constVariable findings require an owner decision recorded in NEEDS_OWNER.json.
