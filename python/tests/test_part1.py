@@ -33,6 +33,45 @@ LAYOUT = {
         (ROOT / "wasm/js/acoustics.js").read_text(),
     )
 }
+# Keep the legacy replay on its original functions; part 2 has its own decoder.
+PART1_NAMES = (
+    "db_from_power_ratio",
+    "db_from_amplitude_ratio",
+    "power_ratio_from_db",
+    "amplitude_ratio_from_db",
+    "db_sum",
+    "db_mean",
+    "db_difference",
+    "speed_of_sound_air",
+    "air_density",
+    "characteristic_impedance_air",
+    "wavelength",
+    "exact_centre_frequency",
+    "band_edges",
+    "band_index",
+    "equivalent_level",
+    "exposure_level",
+    "exposure_level_from_leq",
+    "exceedance_level",
+    "schroeder_decay",
+    "decay_time",
+    "decay_time_between",
+    "clarity",
+    "definition",
+    "centre_time",
+    "molar_mass_humid_air",
+    "heat_capacity_ratio_humid_air",
+    "speed_of_sound_humid_air",
+    "humid_air_density",
+    "band_filter",
+    "exponential_mean_squares",
+    "max_time_weighted_level",
+    "peak_level",
+    "daily_exposure_level",
+    "noise_dose",
+    "allowed_duration",
+    "dose_to_twa",
+)
 BUFFERS = {"out", "scratch", "sos"}
 CASES = 2
 POSITION_FLAG = 1 << 8
@@ -103,7 +142,7 @@ def call(name: str, row: list[str], *, single: bool) -> tuple[object, list[float
 
 
 @pytest.mark.parametrize("single", [False, True])
-@pytest.mark.parametrize("name", [n for n in ra.__all__ if n.islower() and not n.endswith("_f32")])
+@pytest.mark.parametrize("name", PART1_NAMES)
 def test_function_returns_core_bits(name: str, *, single: bool) -> None:
     """Given two valid rows, return exactly the Rust core bits at each precision."""
     chosen = rows(name, single=single, ok=True)[:2]
