@@ -75,11 +75,84 @@ PARAMETERS = {
 }
 
 
+# Additional C layouts: U uint32 array, S input SOS rows, t mutable state pairs.
+PROTOTYPES.update({
+    "mass_law_normal": "r r r >r",
+    "mass_law_diffuse": "r r r r >r",
+    "critical_frequency": "r r r r r >r",
+    "absorption_area": "a a >r",
+    "mean_absorption_coefficient": "a a >r",
+    "sabine_reverberation_time": "r r r r >r",
+    "eyring_reverberation_time": "r r r r r >r",
+    "sabine_absorption_area": "r r r r >r",
+    "eyring_mean_coefficient": "r r r r r >r",
+    "millington_reverberation_time": "r a a r r >r",
+    "room_constant": "r r >r",
+    "critical_distance": "r r >r",
+    "direct_reverberant_level": "r r r r >r",
+    "schroeder_frequency": "r r r >r",
+    "rectangular_mode_frequency": "a U r >r",
+    "mode_count": "r r r r r >r",
+    "modal_density": "r r r r r >r",
+    "mean_free_path": "r r >r",
+    "fitzroy_reverberation_time": "r a a r >r",
+    "a_weighting": "r >r",
+    "c_weighting": "r >r",
+    "frequency_weighting": "i r >r",
+    "weighting_filter": "i r s >n",
+    "sos_response_db": "S r r >r",
+    "sos_filter": "S t a m",
+    "weighted_band_levels": "i u i a m",
+    "weighted_total_level": "i u i a >r",
+})
+PARAMETERS.update({
+    "mass_law_normal": "surface_mass frequency impedance",
+    "mass_law_diffuse": "surface_mass frequency impedance limit_angle",
+    "critical_frequency": "speed thickness young_modulus density poisson_ratio",
+    "absorption_area": "areas coefficients",
+    "mean_absorption_coefficient": "areas coefficients",
+    "sabine_reverberation_time": "volume absorption_area speed attenuation",
+    "eyring_reverberation_time": "volume surface_area mean_coefficient speed attenuation",
+    "sabine_absorption_area": "volume reverberation_time speed attenuation",
+    "eyring_mean_coefficient": "volume surface_area reverberation_time speed attenuation",
+    "millington_reverberation_time": "volume areas coefficients speed attenuation",
+    "room_constant": "absorption_area mean_coefficient",
+    "critical_distance": "directivity room_constant",
+    "direct_reverberant_level": "power_level directivity distance room_constant",
+    "schroeder_frequency": "reverberation_time volume speed",
+    "rectangular_mode_frequency": "lengths orders speed",
+    "mode_count": "volume area edge_length frequency speed",
+    "modal_density": "volume area edge_length frequency speed",
+    "mean_free_path": "volume area",
+    "fitzroy_reverberation_time": "volume areas coefficients speed",
+    "a_weighting": "frequency",
+    "c_weighting": "frequency",
+    "frequency_weighting": "weighting frequency",
+    "weighting_filter": "weighting sample_rate sos",
+    "sos_response_db": "sos frequency sample_rate",
+    "sos_filter": "sos state input out",
+    "weighted_band_levels": "weighting fraction first_index band_levels out",
+    "weighted_total_level": "weighting fraction first_index band_levels",
+})
+
 def _make(name: str, *, single: bool) -> Callable[..., object]:
     real = c.c_float if single else c.c_double
     suffix = "_f32" if single else ""
     cfunc = getattr(LIB, f"rm_acoustics_{name}{suffix}")
     kinds = PROTOTYPES[name].split()
+    # Configure here as well: the extension table is registered after the loader runs.
+    scalars = {"r": real, "i": c.c_int32, "u": c.c_uint32}
+    outputs = {**scalars, "n": c.c_size_t, "b": BandF32 if single else NativeBand}
+    argtypes = []
+    for kind in kinds:
+        if kind.startswith(">"):
+            argtypes.append(c.POINTER(outputs[kind[1:]]))
+        elif kind in scalars:
+            argtypes.append(scalars[kind])
+        else:
+            argtypes.extend((c.POINTER(c.c_uint32 if kind == "U" else real), c.c_size_t))
+    cfunc.argtypes = [*argtypes, c.POINTER(ErrorDetail)]
+    cfunc.restype = c.c_int32
     signature = inspect.Signature(
         [
             inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD)
@@ -104,13 +177,14 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
             value = next(values)
             if kind in "riu":
                 c_args.append(value if kind == "r" else int(value))
-            elif kind in "ac":
-                c_args += [(real * len(value))(*value), len(value)]
+            elif kind in {"a", "c", "U", "S"}:
+                element = c.c_uint32 if kind == "U" else real
+                c_args += [(element * len(value))(*value), len(value) // (6 if kind == "S" else 1)]
             else:
                 buffer = value
                 c_args += [
                     (real * len(value)).from_buffer(value),
-                    len(value) // (6 if kind == "s" else 1),
+                    len(value) // {"s": 6, "t": 2}.get(kind, 1),
                 ]
         detail = ErrorDetail()
         check(cfunc(*c_args, c.byref(detail)), detail)
