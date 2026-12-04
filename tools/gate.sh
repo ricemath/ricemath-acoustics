@@ -230,4 +230,68 @@ else
   echo "SKIPPED: pytest is not installed"
 fi
 
+PATH="$PATH:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+mapfile -d '' -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
+
+step "Perl: perl -c and podchecker (perl/)"
+perl_test_syntax=true
+if ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: Test2::V0 is not installed; Perl test syntax"
+  perl_test_syntax=false
+fi
+for f in "${perl_files[@]}"; do
+  if [[ "$f" != *.t ]] || "$perl_test_syntax"; then
+    perl -Iperl/lib -c "$f"
+  fi
+  if [[ "$f" = *.pm ]]; then
+    if ! out=$(podchecker -warnings -warnings "$f" 2>&1); then
+      printf '%s\n' "$out"
+      fail "POD check failed: $f"
+    fi
+    if printf '%s\n' "$out" | grep -Eq '^\*\*\* (ERROR|WARNING)'; then
+      printf '%s\n' "$out"
+      fail "POD diagnostic: $f"
+    fi
+  fi
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+perl -ne '
+  if (/\#\#\s*no\s+critic\b/xms &&
+      !/\#\#\sno\scritic\s\([A-Za-z]\w*(?:::\w+)*(?:[ ,]+[A-Za-z]\w*(?:::\w+)*\s*)*\)\s--\s\S/xms) {
+    die "$ARGV:$.: lint exception needs named policies and a -- reason\n";
+  }
+  close ARGV if eof;
+' "${perl_files[@]}"
+if command -v perlcritic >/dev/null 2>&1; then
+  perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"
+else
+  echo "SKIPPED: perlcritic is not installed"
+fi
+
+step "Perl: perltidy -st shows no change"
+if command -v perltidy >/dev/null 2>&1; then
+  for f in "${perl_files[@]}"; do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+else
+  echo "SKIPPED: perltidy is not installed"
+fi
+
+step "Perl: tests under prove"
+perl_tests_ready=true
+for module in FFI::Platypus=2.00 Test2::V0; do
+  if ! perl -M"$module" -e1 >/dev/null 2>&1; then
+    echo "SKIPPED: $module is not installed; Perl tests"
+    perl_tests_ready=false
+  fi
+done
+if "$perl_tests_ready"; then
+  cargo build --offline --locked $J --release -p ricemath-acoustics-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
