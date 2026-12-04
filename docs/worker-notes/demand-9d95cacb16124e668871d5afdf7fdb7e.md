@@ -9,3 +9,5 @@ Documentation audit passed: 35 function rows have units and f64/f32 declarations
 Workspace tests, C API tests, replay/thread tests, doctests, and validation-report comparison passed. Gate is compiling the no_std host tests; existing implementation remains intact, with only this required validation record changed.
 Compared the 35 named public function definitions with the scope-base commit: no signature or function-body differences. no_std host tests and docs passed; C smoke reported 238 checks and zero failures; microcontroller static build is underway.
 Both microcontroller builds passed. Go build/vet and formatting passed, with static analysis next; full gate has no failures so far.
+Correction: Go staticcheck stopped the first full gate because its default cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ and measuring wall time; this changes only the process environment.
+Measured gate rerun started with sandbox-local cache; fixture/spec checks, formatting, clippy and Rust lint checks have passed again. Waiting for the unchanged remaining gate steps.
