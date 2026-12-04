@@ -1,9 +1,9 @@
 //! Numbered, allocation-owning WebAssembly adapter; computations remain in the core.
+use core::cell::RefCell;
 use core::ffi::CStr;
+use ricemath_acoustics::clarity::clarity as clarity_value;
 use ricemath_acoustics::{DecayRange, Error, Float, air, bands, clarity, db, decay, levels};
 use ricemath_acoustics_capi as capi;
-use core::cell::RefCell;
-use ricemath_acoustics::clarity::clarity as clarity_value;
 const LIMIT: usize = 16_777_216;
 /// Invalid call shape or unavailable function.
 pub const RM_ACOUSTICS_WASM_BAD_CALL: i32 = 100;
@@ -141,8 +141,8 @@ calls! {
     (5, db_mean, rest, one(db::db_mean(&values::<T>(rest))), &[&["levels"], &["levels_len"], &["out"]], [60.1, 70.2, 80.3]);
     (6, db_difference, [total, background], one(db::db_difference(T::from_f64(*total), T::from_f64(*background))), &[&["total"], &["background"], &["out"]], [70.3, 60.1]);
     (7, speed_of_sound_air, [temperature], one(air::speed_of_sound_air(T::from_f64(*temperature))), &[&["temperature"], &["out"]], [293.15]);
-    (8, air_density, [temperature, pressure], one(air::air_density(T::from_f64(*temperature), T::from_f64(*pressure))), &[&["temperature"], &["pressure"], &["out"]], [293.15, 101325.0]);
-    (9, characteristic_impedance_air, [temperature, pressure], one(air::characteristic_impedance_air(T::from_f64(*temperature), T::from_f64(*pressure))), &[&["temperature"], &["pressure"], &["out"]], [293.15, 101325.0]);
+    (8, air_density, [temperature, pressure], one(air::air_density(T::from_f64(*temperature), T::from_f64(*pressure))), &[&["temperature"], &["pressure"], &["out"]], [293.15, 101_325.0]);
+    (9, characteristic_impedance_air, [temperature, pressure], one(air::characteristic_impedance_air(T::from_f64(*temperature), T::from_f64(*pressure))), &[&["temperature"], &["pressure"], &["out"]], [293.15, 101_325.0]);
     (10, wavelength, [speed, frequency], one(air::wavelength(T::from_f64(*speed), T::from_f64(*frequency))), &[&["speed"], &["frequency"], &["out"]], [343.1, 1000.1]);
     (14, exact_centre_frequency, [fraction, index], one(bands::exact_centre_frequency::<T>(uint(*fraction)?, integer(*index)?)), &[&["fraction"], &["index"], &["out"]], [3.0, -2.0]);
     (15, band_edges, [fraction, index], bands::band_edges::<T>(uint(*fraction)?, integer(*index)?).map(|b| vec![b.lower.to_f64(), b.centre.to_f64(), b.upper.to_f64()]), &[&["fraction"], &["index"], &["out"]], [3.0, -2.0]);
@@ -152,15 +152,15 @@ calls! {
     (22, exposure_level_from_leq, [leq, duration], one(levels::exposure_level_from_leq(T::from_f64(*leq), T::from_f64(*duration))), &[&["leq"], &["duration"], &["out"]], [65.3, 2.7]);
     (23, exceedance_level, [percent, rest @ ..], one(levels::exceedance_level(&mut values::<T>(rest), T::from_f64(*percent))), &[&["levels"], &["levels_len"], &["percent"], &["out"]], [33.3, 70.1, 80.2, 60.3]);
     (29, schroeder_decay, rest, curve::<T>(rest, None), &[&["impulse"], &["impulse_len"], &["out"], &["out_len"]], [1.0, 0.5, 0.25, 0.125]);
-    (30, decay_time, [sample_rate, range, rest @ ..], time::<T>(rest, T::from_f64(*sample_rate), Some(*range), T::ZERO, T::ZERO), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["range"], &["scratch"], &["scratch_len"], &["out"]], [1000.1, 0.0, 1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125]);
-    (31, decay_time_between, [sample_rate, start_db, end_db, rest @ ..], time::<T>(rest, T::from_f64(*sample_rate), None, T::from_f64(*start_db), T::from_f64(*end_db)), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["start_db"], &["end_db"], &["scratch"], &["scratch_len"], &["out"]], [1000.1, -1.0, -10.0, 1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125]);
+    (30, decay_time, [sample_rate, range, rest @ ..], time::<T>(rest, T::from_f64(*sample_rate), Some(*range), T::ZERO, T::ZERO), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["range"], &["scratch"], &["scratch_len"], &["out"]], [1000.1, 0.0, 1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015_625, 0.007_812_5]);
+    (31, decay_time_between, [sample_rate, start_db, end_db, rest @ ..], time::<T>(rest, T::from_f64(*sample_rate), None, T::from_f64(*start_db), T::from_f64(*end_db)), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["start_db"], &["end_db"], &["scratch"], &["scratch_len"], &["out"]], [1000.1, -1.0, -20.0, 1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015_625, 0.007_812_5]);
     (32, clarity, [sample_rate, early_time, rest @ ..], one(clarity_value(&values::<T>(rest), T::from_f64(*sample_rate), T::from_f64(*early_time))), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["early_time"], &["out"]], [10.1, 0.15, 1.0, 0.5, 0.25, 0.125]);
     (33, definition, [sample_rate, early_time, rest @ ..], one(clarity::definition(&values::<T>(rest), T::from_f64(*sample_rate), T::from_f64(*early_time))), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["early_time"], &["out"]], [10.1, 0.15, 1.0, 0.5, 0.25, 0.125]);
     (34, centre_time, [sample_rate, rest @ ..], one(clarity::centre_time(&values::<T>(rest), T::from_f64(*sample_rate))), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["out"]], [10.1, 1.0, 0.5, 0.25, 0.125]);
     (35, molar_mass_humid_air, [vapour_fraction], one(air::molar_mass_humid_air(T::from_f64(*vapour_fraction))), &[&["vapour_fraction"], &["out"]], [0.0123]);
     (36, heat_capacity_ratio_humid_air, [vapour_fraction], one(air::heat_capacity_ratio_humid_air(T::from_f64(*vapour_fraction))), &[&["vapour_fraction"], &["out"]], [0.0123]);
     (37, speed_of_sound_humid_air, [temperature, vapour_fraction], one(air::speed_of_sound_humid_air(T::from_f64(*temperature), T::from_f64(*vapour_fraction))), &[&["temperature"], &["vapour_fraction"], &["out"]], [293.15, 0.0123]);
-    (38, humid_air_density, [temperature, pressure, vapour_fraction], one(air::humid_air_density(T::from_f64(*temperature), T::from_f64(*pressure), T::from_f64(*vapour_fraction))), &[&["temperature"], &["pressure"], &["vapour_fraction"], &["out"]], [293.15, 101325.0, 0.0123]);
+    (38, humid_air_density, [temperature, pressure, vapour_fraction], one(air::humid_air_density(T::from_f64(*temperature), T::from_f64(*pressure), T::from_f64(*vapour_fraction))), &[&["temperature"], &["pressure"], &["vapour_fraction"], &["out"]], [293.15, 101_325.0, 0.0123]);
     (39, band_filter, [fraction, index, order, sample_rate], filter::<T>(uint(*fraction)?, integer(*index)?, uint(*order)?, T::from_f64(*sample_rate)), &[&["fraction"], &["index"], &["order"], &["sample_rate"], &["sos"], &["sos_len"], &["out"]], [3.0, 0.0, 2.0, 48000.1]);
     (40, exponential_mean_squares, [sample_rate, time_constant, rest @ ..], curve::<T>(rest, Some((T::from_f64(*sample_rate), T::from_f64(*time_constant)))), &[&["pressures"], &["pressures_len"], &["sample_rate"], &["time_constant"], &["out"], &["out_len"]], [10.1, 0.125, 1.1, 0.7]);
     (41, max_time_weighted_level, [sample_rate, time_constant, reference, rest @ ..], one(levels::max_time_weighted_level(&values::<T>(rest), T::from_f64(*sample_rate), T::from_f64(*time_constant), T::from_f64(*reference))), &[&["pressures"], &["pressures_len"], &["sample_rate"], &["time_constant"], &["reference"], &["out"]], [10.1, 0.125, 0.1, 1.1, -0.7]);
@@ -286,9 +286,9 @@ mod tests {
     fn wrong_count_clears_results() {
         STATE.with_borrow_mut(|s| { s.out.push(1.0); s.args = vec![1.0, 2.0]; });
         assert_eq!(run::<f64>(0), 100);
-        STATE.with_borrow(|s| assert!(s.out.is_empty()));
+        STATE.with_borrow(|s| assert_eq!(s.out.len(), 0));
         for id in [11, 47, u32::MAX] { assert_eq!(run::<f32>(id), 100); assert_eq!(rm_acoustics_wasm_result_len(), 0); }
-        let mut out = vec![1.0]; assert!(call::<f64>(14, &[1.5, 0.0], &mut out).is_err()); assert!(out.is_empty());
+        let mut out = vec![1.0]; assert!(call::<f64>(14, &[1.5, 0.0], &mut out).is_err()); assert_eq!(out.len(), 0);
         assert_eq!(rm_acoustics_wasm_args(16_777_217), 0);
         STATE.with_borrow(|s| assert_eq!(s.detail.code, 100));
     }
@@ -302,7 +302,7 @@ mod tests {
             for single in [false, true] {
                 STATE.with_borrow_mut(|s| { s.args.clone_from(&args); s.out.push(1.0); });
                 assert_eq!(if single { run::<f32>(id) } else { run::<f64>(id) }, code);
-                STATE.with_borrow(|s| { assert!(s.out.is_empty()); let bytes: Vec<u8> = s.detail.field.iter().map(|c| c.to_ne_bytes()[0]).take_while(|c| *c != 0).collect(); assert_eq!(bytes, field.as_bytes()); });
+                STATE.with_borrow(|s| { assert_eq!(s.out.len(), 0); let bytes: Vec<u8> = s.detail.field.iter().map(|c| c.to_ne_bytes()[0]).take_while(|c| *c != 0).collect(); assert_eq!(bytes, field.as_bytes()); });
             }
         }
     }
