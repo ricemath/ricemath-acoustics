@@ -2,7 +2,10 @@
 use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_acoustics::clarity::clarity as clarity_value;
-use ricemath_acoustics::{DecayRange, Error, Float, air, bands, clarity, db, decay, levels, partition, room, weighting, Weighting};
+use ricemath_acoustics::{
+    DecayRange, Error, Float, Weighting, air, bands, clarity, db, decay, levels, partition, room,
+    weighting,
+};
 use ricemath_acoustics_capi as capi;
 const LIMIT: usize = 16_777_216;
 /// Invalid call shape or unavailable function.
