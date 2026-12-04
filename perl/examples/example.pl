@@ -26,3 +26,5 @@ if ( ref $error && $error->isa('Math::RiceMath::Acoustics::Error::InvalidInput')
 else {
     croak $error // 'Expected InvalidInput';
 }
+
+1;
