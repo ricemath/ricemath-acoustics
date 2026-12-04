@@ -1,10 +1,178 @@
-//! Numbered acoustics calls for WebAssembly.
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn wrong_count_clears_results() {
-        super::STATE.with_borrow_mut(|s| { s.out.push(1.0); s.args = vec![1.0, 2.0]; });
-        assert_eq!(super::run::<f64>(0), 100);
-        super::STATE.with_borrow(|s| assert!(s.out.is_empty()));
+//! Numbered, allocation-owning WebAssembly adapter; computations remain in the core.
+use core::ffi::CStr;
+use std::cell::RefCell;
+use ricemath_acoustics::{Float, Error, DecayRange, air, bands, clarity, db, decay, levels};
+use ricemath_acoustics_capi as capi;
+const LIMIT: usize = 16_777_216;
+/// Invalid call shape or unavailable function.
+pub const RM_ACOUSTICS_WASM_BAD_CALL: i32 = 100;
+/// A malformed call or a core error with its C parameter mapping.
+#[derive(Debug)]
+pub enum Fault {
+    /// Invalid function number, argument count, or integer encoding.
+    BadCall(&'static str),
+    /// Core failure, preserving C error details.
+    Core(capi::Fault),
+}
+fn bad() -> Fault { Fault::BadCall("invalid function, count or integer") }
+fn integer(x: f64) -> Result<i32, Fault> {
+    x.floor_to_i32().filter(|i| (f64::from(*i) - x).abs() <= 0.0).ok_or_else(bad)
+}
+fn uint(x: f64) -> Result<u32, Fault> {
+    if x >= 2147483648.0 { Ok(u32::try_from(integer(x - 2147483648.0)?).map_err(|_| bad())? + 2147483648) }
+    else { u32::try_from(integer(x)?).map_err(|_| bad()) }
+}
+fn values<T: Float>(a: &[f64]) -> Vec<T> { a.iter().copied().map(T::from_f64).collect() }
+fn one<T: Float>(r: Result<T, Error>) -> Result<Vec<f64>, Error> { r.map(|x| vec![x.to_f64()]) }
+fn filter<T: Float>(fraction: u32, index: i32, order: u32, rate: T) -> Result<Vec<f64>, Error> {
+    let mut sos = [[T::ZERO; 6]; 4];
+    let n = bands::band_filter(fraction, index, order, rate, &mut sos)?;
+    Ok(sos.iter().take(n).flatten().map(|x| x.to_f64()).collect())
+}
+fn curve<T: Float>(a: &[f64], timing: Option<(T, T)>) -> Result<Vec<f64>, Error> {
+    let input = values::<T>(a); let mut output = vec![T::ZERO; a.len()];
+    if let Some((rate, tau)) = timing { levels::exponential_mean_squares(&input, rate, tau, &mut output)?; }
+    else { decay::schroeder_decay(&input, &mut output)?; }
+    Ok(output.into_iter().map(Float::to_f64).collect())
+}
+fn time<T: Float>(a: &[f64], rate: T, range: Option<f64>, start: T, end: T) -> Result<Vec<f64>, Error> {
+    let input = values::<T>(a); let mut scratch = vec![T::ZERO; a.len()];
+    match range {
+        None => one(decay::decay_time_between(&input, rate, start, end, &mut scratch)),
+        Some(r) => { let range = match r { 0.0 => DecayRange::EarlyDecay, 1.0 => DecayRange::T20, 2.0 => DecayRange::T30,
+            _ => return Err(Error::InvalidInput { name: "range", reason: "the code is not 0, 1 or 2" }) };
+            one(decay::decay_time(&input, rate, range, &mut scratch)) }
     }
 }
+fn intervals<T: Float>(a: &[f64], count: f64, params: &[&[&str]], f: impl FnOnce(&[T], &[T]) -> Result<T, Error>) -> Result<Vec<f64>, Fault> {
+    let n = usize::try_from(uint(count)?).map_err(|_| bad())?;
+    let left = a.get(..n).ok_or_else(bad)?; let right = a.get(n..).ok_or_else(bad)?;
+    one(f(&values::<T>(left), &values::<T>(right))).map_err(|e| Fault::Core(capi::fault_of(&e, params)))
+}
+#[rustfmt::skip]
+macro_rules! calls {
+    ($(($id:literal, $name:ident, [$($pat:tt)*], $expr:expr, $params:expr, [$($valid:expr),*]));* $(;)?) => {
+        /// Run a numbered core call, clearing output on failure.
+        /// # Errors
+        /// Malformed calls give `BadCall`; core failures retain C codes and details.
+        pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+            out.clear(); if args.len() > LIMIT { return Err(bad()); }
+            let result = match (function, args) {
+                $(($id, [$($pat)*]) => {
+                    let result: Result<Vec<f64>, Fault> = (|| {
+                        let value: Result<Vec<f64>, Error> = $expr;
+                        value.map_err(|e| Fault::Core(capi::fault_of(&e, $params)))
+                    })(); result
+                },)*
+                _ => Err(bad()),
+            }?;
+            *out = result; Ok(())
+        }
+        #[cfg(test)]
+        mod parity {
+            use super::*;
+            $(#[test] fn $name() { check::<f64>($id, &[$($valid),*]); check::<f32>($id, &[$($valid),*]); })*
+            fn check<T: Float>(id: u32, args: &[f64]) {
+                let direct = match (id, args) {
+                    $(($id, [$($pat)*]) => { let r: Result<Vec<f64>, Fault> = (|| {
+                        let r: Result<Vec<f64>, Error> = $expr;
+                        r.map_err(|e| Fault::Core(capi::fault_of(&e, $params)))
+                    })(); r.unwrap() },)*
+                    _ => panic!("missing case"),
+                };
+                let mut actual = Vec::new(); call::<T>(id, args, &mut actual).unwrap();
+                assert_eq!(actual.iter().map(|x| x.to_bits()).collect::<Vec<_>>(), direct.iter().map(|x| x.to_bits()).collect::<Vec<_>>());
+            }
+        }
+    };
+}
+#[rustfmt::skip]
+calls! {
+    (0, db_from_power_ratio, [ratio], one(db::db_from_power_ratio(T::from_f64(*ratio))), &[&["ratio"], &["out"]], [2.3]);
+    (1, db_from_amplitude_ratio, [ratio], one(db::db_from_amplitude_ratio(T::from_f64(*ratio))), &[&["ratio"], &["out"]], [2.3]);
+    (2, power_ratio_from_db, [level], one(db::power_ratio_from_db(T::from_f64(*level))), &[&["level"], &["out"]], [13.7]);
+    (3, amplitude_ratio_from_db, [level], one(db::amplitude_ratio_from_db(T::from_f64(*level))), &[&["level"], &["out"]], [13.7]);
+    (4, db_sum, [rest @ ..], one(db::db_sum(&values::<T>(rest))), &[&["levels"], &["levels_len"], &["out"]], [60.1, 70.2, 80.3]);
+    (5, db_mean, [rest @ ..], one(db::db_mean(&values::<T>(rest))), &[&["levels"], &["levels_len"], &["out"]], [60.1, 70.2, 80.3]);
+    (6, db_difference, [total, background], one(db::db_difference(T::from_f64(*total), T::from_f64(*background))), &[&["total"], &["background"], &["out"]], [70.3, 60.1]);
+    (7, speed_of_sound_air, [temperature], one(air::speed_of_sound_air(T::from_f64(*temperature))), &[&["temperature"], &["out"]], [293.15]);
+    (8, air_density, [temperature, pressure], one(air::air_density(T::from_f64(*temperature), T::from_f64(*pressure))), &[&["temperature"], &["pressure"], &["out"]], [293.15, 101325.0]);
+    (9, characteristic_impedance_air, [temperature, pressure], one(air::characteristic_impedance_air(T::from_f64(*temperature), T::from_f64(*pressure))), &[&["temperature"], &["pressure"], &["out"]], [293.15, 101325.0]);
+    (10, wavelength, [speed, frequency], one(air::wavelength(T::from_f64(*speed), T::from_f64(*frequency))), &[&["speed"], &["frequency"], &["out"]], [343.1, 1000.1]);
+    (14, exact_centre_frequency, [fraction, index], one(bands::exact_centre_frequency::<T>(uint(*fraction)?, integer(*index)?)), &[&["fraction"], &["index"], &["out"]], [3.0, -2.0]);
+    (15, band_edges, [fraction, index], bands::band_edges::<T>(uint(*fraction)?, integer(*index)?).map(|b| vec![b.lower.to_f64(), b.centre.to_f64(), b.upper.to_f64()]), &[&["fraction"], &["index"], &["out"]], [3.0, -2.0]);
+    (16, band_index, [fraction, frequency], bands::band_index::<T>(uint(*fraction)?, T::from_f64(*frequency)).map(|i| vec![f64::from(i)]), &[&["fraction"], &["frequency"], &["out"]], [3.0, 1100.3]);
+    (20, equivalent_level, [reference, rest @ ..], one(levels::equivalent_level(&values::<T>(rest), T::from_f64(*reference))), &[&["pressures"], &["pressures_len"], &["reference"], &["out"]], [0.1, 1.1, 0.7]);
+    (21, exposure_level, [sample_rate, reference, rest @ ..], one(levels::exposure_level(&values::<T>(rest), T::from_f64(*sample_rate), T::from_f64(*reference))), &[&["pressures"], &["pressures_len"], &["sample_rate"], &["reference"], &["out"]], [10.1, 0.1, 1.1, 0.7]);
+    (22, exposure_level_from_leq, [leq, duration], one(levels::exposure_level_from_leq(T::from_f64(*leq), T::from_f64(*duration))), &[&["leq"], &["duration"], &["out"]], [65.3, 2.7]);
+    (23, exceedance_level, [percent, rest @ ..], one(levels::exceedance_level(&mut values::<T>(rest), T::from_f64(*percent))), &[&["levels"], &["levels_len"], &["percent"], &["out"]], [33.3, 70.1, 80.2, 60.3]);
+    (29, schroeder_decay, [rest @ ..], curve::<T>(rest, None), &[&["impulse"], &["impulse_len"], &["out"], &["out_len"]], [1.0, 0.5, 0.25, 0.125]);
+    (30, decay_time, [sample_rate, range, rest @ ..], time::<T>(rest, T::from_f64(*sample_rate), Some(*range), T::ZERO, T::ZERO), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["range"], &["scratch"], &["scratch_len"], &["out"]], [1000.1, 0.0, 1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125]);
+    (31, decay_time_between, [sample_rate, start_db, end_db, rest @ ..], time::<T>(rest, T::from_f64(*sample_rate), None, T::from_f64(*start_db), T::from_f64(*end_db)), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["start_db"], &["end_db"], &["scratch"], &["scratch_len"], &["out"]], [1000.1, -1.0, -10.0, 1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125]);
+    (32, clarity, [sample_rate, early_time, rest @ ..], one(clarity::clarity(&values::<T>(rest), T::from_f64(*sample_rate), T::from_f64(*early_time))), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["early_time"], &["out"]], [10.1, 0.15, 1.0, 0.5, 0.25, 0.125]);
+    (33, definition, [sample_rate, early_time, rest @ ..], one(clarity::definition(&values::<T>(rest), T::from_f64(*sample_rate), T::from_f64(*early_time))), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["early_time"], &["out"]], [10.1, 0.15, 1.0, 0.5, 0.25, 0.125]);
+    (34, centre_time, [sample_rate, rest @ ..], one(clarity::centre_time(&values::<T>(rest), T::from_f64(*sample_rate))), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["out"]], [10.1, 1.0, 0.5, 0.25, 0.125]);
+    (35, molar_mass_humid_air, [vapour_fraction], one(air::molar_mass_humid_air(T::from_f64(*vapour_fraction))), &[&["vapour_fraction"], &["out"]], [0.0123]);
+    (36, heat_capacity_ratio_humid_air, [vapour_fraction], one(air::heat_capacity_ratio_humid_air(T::from_f64(*vapour_fraction))), &[&["vapour_fraction"], &["out"]], [0.0123]);
+    (37, speed_of_sound_humid_air, [temperature, vapour_fraction], one(air::speed_of_sound_humid_air(T::from_f64(*temperature), T::from_f64(*vapour_fraction))), &[&["temperature"], &["vapour_fraction"], &["out"]], [293.15, 0.0123]);
+    (38, humid_air_density, [temperature, pressure, vapour_fraction], one(air::humid_air_density(T::from_f64(*temperature), T::from_f64(*pressure), T::from_f64(*vapour_fraction))), &[&["temperature"], &["pressure"], &["vapour_fraction"], &["out"]], [293.15, 101325.0, 0.0123]);
+    (39, band_filter, [fraction, index, order, sample_rate], filter::<T>(uint(*fraction)?, integer(*index)?, uint(*order)?, T::from_f64(*sample_rate)), &[&["fraction"], &["index"], &["order"], &["sample_rate"], &["sos"], &["sos_len"], &["out"]], [3.0, 0.0, 2.0, 48000.1]);
+    (40, exponential_mean_squares, [sample_rate, time_constant, rest @ ..], curve::<T>(rest, Some((T::from_f64(*sample_rate), T::from_f64(*time_constant)))), &[&["pressures"], &["pressures_len"], &["sample_rate"], &["time_constant"], &["out"], &["out_len"]], [10.1, 0.125, 1.1, 0.7]);
+    (41, max_time_weighted_level, [sample_rate, time_constant, reference, rest @ ..], one(levels::max_time_weighted_level(&values::<T>(rest), T::from_f64(*sample_rate), T::from_f64(*time_constant), T::from_f64(*reference))), &[&["pressures"], &["pressures_len"], &["sample_rate"], &["time_constant"], &["reference"], &["out"]], [10.1, 0.125, 0.1, 1.1, -0.7]);
+    (42, peak_level, [reference, rest @ ..], one(levels::peak_level(&values::<T>(rest), T::from_f64(*reference))), &[&["pressures"], &["pressures_len"], &["reference"], &["out"]], [0.1, 1.1, -0.7]);
+    (43, daily_exposure_level, [reference_duration, count, rest @ ..], Ok(intervals::<T>(rest, *count, &[&["levels"], &["levels_len"], &["durations"], &["durations_len"], &["reference_duration"], &["out"]], |l, d| levels::daily_exposure_level(l, d, T::from_f64(*reference_duration)))?), &[&["levels"], &["levels_len"], &["durations"], &["durations_len"], &["reference_duration"], &["out"]], [8.0, 2.0, 85.1, 88.2, 4.0, 2.0]);
+    (44, noise_dose, [criterion_level, criterion_duration, exchange_rate, threshold, count, rest @ ..], Ok(intervals::<T>(rest, *count, &[&["levels"], &["levels_len"], &["durations"], &["durations_len"], &["criterion_level"], &["criterion_duration"], &["exchange_rate"], &["threshold"], &["out"]], |l, d| levels::noise_dose(l, d, T::from_f64(*criterion_level), T::from_f64(*criterion_duration), T::from_f64(*exchange_rate), T::from_f64(*threshold)))?), &[&["levels"], &["levels_len"], &["durations"], &["durations_len"], &["criterion_level"], &["criterion_duration"], &["exchange_rate"], &["threshold"], &["out"]], [85.0, 8.0, 3.0, 80.0, 2.0, 85.1, 88.2, 4.0, 2.0]);
+    (45, allowed_duration, [level, criterion_level, criterion_duration, exchange_rate], one(levels::allowed_duration(T::from_f64(*level), T::from_f64(*criterion_level), T::from_f64(*criterion_duration), T::from_f64(*exchange_rate))), &[&["level"], &["criterion_level"], &["criterion_duration"], &["exchange_rate"], &["out"]], [88.1, 85.0, 8.0, 3.0]);
+    (46, dose_to_twa, [dose, criterion_level, exchange_rate], one(levels::dose_to_twa(T::from_f64(*dose), T::from_f64(*criterion_level), T::from_f64(*exchange_rate))), &[&["dose"], &["criterion_level"], &["exchange_rate"], &["out"]], [110.3, 85.0, 3.0]);
+}
+/// C export stems in stable export-line order; unavailable calls still have names.
+#[rustfmt::skip]
+pub const FUNCTION_NAMES: [&CStr; 47] = [
+    c"db_from_power_ratio",
+    c"db_from_amplitude_ratio",
+    c"power_ratio_from_db",
+    c"amplitude_ratio_from_db",
+    c"db_sum",
+    c"db_mean",
+    c"db_difference",
+    c"speed_of_sound_air",
+    c"air_density",
+    c"characteristic_impedance_air",
+    c"wavelength",
+    c"mass_law_normal",
+    c"mass_law_diffuse",
+    c"critical_frequency",
+    c"exact_centre_frequency",
+    c"band_edges",
+    c"band_index",
+    c"a_weighting",
+    c"c_weighting",
+    c"frequency_weighting",
+    c"equivalent_level",
+    c"exposure_level",
+    c"exposure_level_from_leq",
+    c"exceedance_level",
+    c"absorption_area",
+    c"mean_absorption_coefficient",
+    c"sabine_reverberation_time",
+    c"eyring_reverberation_time",
+    c"millington_reverberation_time",
+    c"schroeder_decay",
+    c"decay_time",
+    c"decay_time_between",
+    c"clarity",
+    c"definition",
+    c"centre_time",
+    c"molar_mass_humid_air",
+    c"heat_capacity_ratio_humid_air",
+    c"speed_of_sound_humid_air",
+    c"humid_air_density",
+    c"band_filter",
+    c"exponential_mean_squares",
+    c"max_time_weighted_level",
+    c"peak_level",
+    c"daily_exposure_level",
+    c"noise_dose",
+    c"allowed_duration",
+    c"dose_to_twa",
+];
