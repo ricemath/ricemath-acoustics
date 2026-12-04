@@ -1084,6 +1084,16 @@ mod tests {
             }
         };
     }
-    new_buffer_contracts!(new_buffers_f64, f64, rm_acoustics_band_filter, rm_acoustics_exponential_mean_squares);
-    new_buffer_contracts!(new_buffers_f32, f32, rm_acoustics_band_filter_f32, rm_acoustics_exponential_mean_squares_f32);
+    new_buffer_contracts!(
+        new_buffers_f64,
+        f64,
+        rm_acoustics_band_filter,
+        rm_acoustics_exponential_mean_squares
+    );
+    new_buffer_contracts!(
+        new_buffers_f32,
+        f32,
+        rm_acoustics_band_filter_f32,
+        rm_acoustics_exponential_mean_squares_f32
+    );
 }
