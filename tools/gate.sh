@@ -45,6 +45,50 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY_RELEASE'
+import json
+import pathlib
+import re
+import sys
+
+
+def require(condition, message):
+    if not condition:
+        sys.exit("release files: " + message)
+
+
+try:
+    citation = pathlib.Path("CITATION.cff").read_text(encoding="utf-8")
+    zenodo = json.loads(pathlib.Path(".zenodo.json").read_text(encoding="utf-8"))
+except (OSError, ValueError) as error:
+    sys.exit(f"release files: {error}")
+
+# Read the seed's simple scalar fields without a YAML dependency.
+def scalar(key):
+    values = re.findall(r"^" + re.escape(key) + r":[ \t]*(.*)$", citation, re.M)
+    require(len(values) == 1, f"CITATION.cff needs one {key}")
+    return values[0].strip().strip('"')
+
+
+require(scalar("cff-version") == "1.2.0", "CITATION.cff cff-version must be 1.2.0")
+title = scalar("title")
+require(bool(title), "CITATION.cff title must not be empty")
+require(scalar("license") == "MIT OR Apache-2.0", "CITATION.cff license must be MIT OR Apache-2.0")
+for key in ("orcid", "doi", "date-released"):
+    values = re.findall(r"^[ \t]*(?:-[ \t]+)?" + key + r":[ \t]*(.*)$", citation, re.M)
+    require(all(value.strip() == '\"\"' for value in values), f"CITATION.cff {key} must be absent or an empty string")
+require(isinstance(zenodo, dict), ".zenodo.json must be an object")
+require(zenodo.get("title") == title, "release titles must match")
+require(zenodo.get("license") == "MIT OR Apache-2.0", ".zenodo.json license must be MIT OR Apache-2.0")
+for key in ("doi", "publication_date"):
+    require(zenodo.get(key) == "", f".zenodo.json {key} must be an empty string")
+creators = zenodo.get("creators")
+require(isinstance(creators, list) and bool(creators), ".zenodo.json creators must be a nonempty list")
+require(all(isinstance(creator, dict) and creator.get("orcid") == "" for creator in creators),
+        ".zenodo.json creator orcid must be an empty string")
+PY_RELEASE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
