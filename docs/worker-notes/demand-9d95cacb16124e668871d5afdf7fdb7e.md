@@ -6,3 +6,4 @@ Existing work already includes the requested error-detail documentation and rele
 Static/shared example output matches the document; changed expected db_sum number failed with diff; restored document and reran successfully. Simulated missing cc printed the required skip and GATE GREEN.
 C lint v1 passed, including cppcheck; the earlier reported smoke-test blocker is absent in the current checkout. Full workspace tests are still running; no protected source change is needed.
 Documentation audit passed: 35 function rows have units and f64/f32 declarations, README section is directly before Citations, and the example is 33 lines. All 17 doc_examples tests passed unchanged; workspace gate continues.
+Workspace tests, C API tests, replay/thread tests, doctests, and validation-report comparison passed. Gate is compiling the no_std host tests; existing implementation remains intact, with only this required validation record changed.
