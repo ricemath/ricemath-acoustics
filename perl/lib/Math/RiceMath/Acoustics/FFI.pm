@@ -33,13 +33,12 @@ my $fallback  = File::Spec->rel2abs("$root/target/release/libricemath_acoustics_
 my $override  = $ENV{RICEMATH_ACOUSTICS_LIB};
 my $library   = defined $override ? $override : $fallback;
 
-if ( !-f $library ) {
-    Math::RiceMath::Acoustics::Error->library_not_found(
-              'Library not found: RICEMATH_ACOUSTICS_LIB='
-            . ( $override // '(unset)' )
-            . "; fallback=$fallback" );
-}
-my $ffi = FFI::Platypus->new( api => 2, lib => $library );
+my $missing
+    = 'Library not found: RICEMATH_ACOUSTICS_LIB='
+    . ( $override // '(unset)' )
+    . "; fallback=$fallback";
+my $ffi = FFI::Platypus->new( api => 2 );
+$ffi->lib($library) if -f $library;
 $ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Detail)*' => 'detail' );
 $ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Band)*'   => 'band' );
 $ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Band32)*' => 'band32' );
@@ -78,6 +77,13 @@ sub marshal {
 
 sub install {
     my ( $name, $symbol, $args ) = @_;
+    if ( !-f $library ) {
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the named public error stub.
+        *{"Math::RiceMath::Acoustics::$name"} = sub {
+            Math::RiceMath::Acoustics::Error->library_not_found($missing);
+        };
+        return;
+    }
     my $single = $name =~ /_f32\z/xms;
     my $float  = $single ? 'float' : 'double';
     my $pack   = $single ? 'f*'    : 'd*';
