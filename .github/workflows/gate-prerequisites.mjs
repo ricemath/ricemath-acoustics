@@ -126,3 +126,86 @@ test('Given mandatory gate steps, when inspected, then only file guards can skip
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|CGO_ENABLED=0 go test/);
 });
+
+function runReleaseFiles(t, citation, zenodo) {
+  const dir = sandbox(t);
+  writeFileSync(join(dir, 'CITATION.cff'), citation);
+  writeFileSync(join(dir, '.zenodo.json'), zenodo);
+  const label = 'step "release files: CITATION.cff and .zenodo.json"';
+  const start = gate.indexOf(label);
+  assert.ok(start >= 0, 'gate must contain the release file check');
+  const end = gate.indexOf('\nstep ', start + label.length);
+  assert.ok(end > start, 'release file check must precede another step');
+  return spawnSync('/bin/bash', ['-c', 'set -euo pipefail\nstep() { :; }\n' + gate.slice(start, end)], {
+    cwd: dir, encoding: 'utf8', timeout: 3000,
+  });
+}
+
+const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+const zenodo = readFileSync(join(root, '.zenodo.json'), 'utf8');
+
+test('Given real release files, when checked, then blank owner metadata passes', (t) => {
+  const result = runReleaseFiles(t, citation, zenodo);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const [name, cff, json] of [
+  ['CITATION DOI', citation + '\ndoi: "10.example/filled"\n', zenodo],
+  ['Zenodo DOI', citation, JSON.stringify({ ...JSON.parse(zenodo), doi: '10.example/filled' })],
+]) {
+  test(`Given a filled ${name}, when release files are checked, then they fail`, (t) => {
+    const result = runReleaseFiles(t, cff, json);
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /release files:/);
+  });
+}
+
+for (const [name, cff, json] of [
+  ['a filled CFF release date', citation + '\ndate-released: "2026-12-04"\n', zenodo],
+  ['a filled author ORCID', citation + '\n  orcid: "filled"\n', zenodo],
+  ['a null CFF DOI', citation + '\ndoi:\n', zenodo],
+  ['a filled publication date', citation, JSON.stringify({ ...JSON.parse(zenodo), publication_date: '2026-12-04' })],
+  ['a filled creator ORCID', citation, JSON.stringify({ ...JSON.parse(zenodo), creators: [{ orcid: 'filled' }] })],
+  ['a mismatched title', citation, JSON.stringify({ ...JSON.parse(zenodo), title: 'other' })],
+  ['an incorrect Zenodo license', citation, JSON.stringify({ ...JSON.parse(zenodo), license: 'MIT' })],
+  ['an incorrect CFF license', citation.replace('MIT OR Apache-2.0', 'MIT'), zenodo],
+  ['an incorrect CFF version', citation.replace('1.2.0', '1.1.0'), zenodo],
+  ['a missing CFF title', citation.replace(/^title:.*\n/m, ''), zenodo],
+  ['malformed JSON', citation, '{'],
+  ['a JSON list', citation, '[]'],
+  ['a missing creator list', citation, JSON.stringify({ ...JSON.parse(zenodo), creators: null })],
+]) {
+  test(`Given ${name}, when release files are checked, then they fail`, (t) => {
+    const result = runReleaseFiles(t, cff, json);
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /release files:/);
+  });
+}
+
+test('Given explicit empty CFF owner fields, when release files are checked, then they pass', (t) => {
+  const result = runReleaseFiles(t, citation + '\norcid: ""\ndoi: ""\ndate-released: ""\n', zenodo);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+test('Given the CI workflow, when inspected, then both events run setup, tests and the gate with pinned actions', (t) => {
+  const workflow = readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
+  const result = runPins(t, workflow);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^permissions:\n  contents: read$/m);
+  assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24.04$/m);
+  assert.equal((workflow.match(/uses:/g) ?? []).length, 4);
+  for (const expected of ['toolchain: 1.100.1', 'components: clippy, rustfmt',
+    'node-version: 22', "go-version: '1.26.11'", 'cache: false']) {
+    assert.ok(workflow.includes(expected), expected);
+  }
+  const commands = [...workflow.matchAll(/^      - run: (.*)$/gm)].map((match) => match[1]);
+  assert.deepEqual(commands, ['bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs', 'nice -n 10 tools/gate.sh']);
+});
