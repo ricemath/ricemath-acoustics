@@ -68,7 +68,7 @@ sub arguments {
         my ( $volume, $speed, $attenuation, $n ) = splice @a, 0, 4;
         return ( $volume, [ splice @a, 0, $n ], [@a], $speed, $attenuation );
     }
-    return ( [ @a[ 1 .. 3 ] ], [ @a[ 4 .. 6 ] ], $a[0] )        if $id == 53 || $id == 57;
+    return ( [ @a[ 1 .. 3 ] ], [ @a[ 4 .. 6 ] ], $a[0] )        if $id == 53;
     return ( $a[0], [ @a[ 2 .. 4 ] ], [ @a[ 5 .. 7 ] ], $a[1] ) if $id == 57;
     return filter_arguments( $id, \@a, $caps ) if $id == 58 || $id == 59 || $id == 60;
     return ( @a[ 0 .. 2 ], [ @a[ 3 .. $#a ] ], [ (0) x ( @a - 3 ) ] ) if $id == 61;
