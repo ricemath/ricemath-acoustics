@@ -290,3 +290,25 @@ for a band filter of order 3 with capacity 2. No capacity error is exempted.
 
 The replay also rejects module imports, missing function numbers and an incorrect
 `END` count, and compares three named wrapper members with `call`.
+
+## Example
+
+Run the complete example from the repository root:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_acoustics_wasm.wasm
+```
+
+It calls the decibel, air, band, weighting and room modules, then reports an
+invalid pressure. Every result and error detail below comes from the module.
+The gate compares this block with the example output byte for byte.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+Power ratio 10: 10 dB
+Sound speed at 293.15 K: 343.23616559880764 m/s
+Third-octave centre at index 0: 1000 Hz
+A weighting at 1000 Hz: 0.00034446433275821947 dB
+Absorption area: 12 m^2
+Error: status=513 code=invalid_input input=pressure reason=must be finite and greater than 0
+```
