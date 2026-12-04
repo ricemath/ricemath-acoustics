@@ -4,3 +4,6 @@ Makefile.PL
 MANIFEST
 lib/Math/RiceMath/Acoustics.pm
 t/00-dist.t
+lib/Math/RiceMath/Acoustics/FFI.pm
+lib/Math/RiceMath/Acoustics/Error.pm
+t/02-part2.t
