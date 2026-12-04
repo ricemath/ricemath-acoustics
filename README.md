@@ -133,6 +133,13 @@ the functions return stateless codes and optional error details.
 `unsafe` is used only at the C boundary; the library is not published;
 see [docs/c-api.md](docs/c-api.md) for builds, linking and an example.
 
+## JavaScript and WebAssembly
+
+The WebAssembly module exposes the acoustics functions through an ES module wrapper
+for Node and browsers, with f64 and f32 calls and structured errors.
+The package is private and is not published; see [docs/wasm.md](docs/wasm.md)
+for the build steps and a Node example checked by the gate.
+
 ## Citations
 
 The specifications, including [decibel arithmetic](spec/db.yaml), record these citations as `read: none`, with locator `missing` unless stated otherwise:
