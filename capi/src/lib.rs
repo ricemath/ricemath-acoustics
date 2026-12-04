@@ -386,8 +386,8 @@ export!("Maximum time-weighted level in dB; sample rate in Hz and time constant 
 export!("Peak pressure level in dB.", rm_acoustics_peak_level, rm_acoustics_peak_level_f32, (pressures: arr, pressures_len: len, reference: val, out: out), put(out, levels::peak_level(slice(pressures, pressures_len), reference)));
 export!("Daily exposure in dB; durations share one time unit.", rm_acoustics_daily_exposure_level, rm_acoustics_daily_exposure_level_f32, (levels: arr, levels_len: len, durations: arr, durations_len: len, reference_duration: val, out: out), put(out, levels::daily_exposure_level(slice(levels, levels_len), slice(durations, durations_len), reference_duration)));
 export!("Noise dose in percent; durations share one time unit.", rm_acoustics_noise_dose, rm_acoustics_noise_dose_f32, (levels: arr, levels_len: len, durations: arr, durations_len: len, criterion_level: val, criterion_duration: val, exchange_rate: val, threshold: val, out: out), put(out, levels::noise_dose(slice(levels, levels_len), slice(durations, durations_len), criterion_level, criterion_duration, exchange_rate, threshold)));
-export!("Butterworth band-pass SOS; sos_len counts six-coefficient sections, out receives the written section count.", rm_acoustics_band_filter, rm_acoustics_band_filter_f32, (fraction: uint, index: int, order: uint, sample_rate: val, sos: buf, sos_len: len, out: out_len), put(out, bands::band_filter(fraction, index, order, sample_rate, slice_mut(sos.cast(), sos_len))));
-export!("Exponential mean squares; writes pressures_len slots, preserves later slots; time constant in seconds.", rm_acoustics_exponential_mean_squares, rm_acoustics_exponential_mean_squares_f32, (pressures: arr, pressures_len: len, sample_rate: val, time_constant: val, out: buf, out_len: len), levels::exponential_mean_squares(slice(pressures, pressures_len), sample_rate, time_constant, slice_mut(out, out_len)));
+export!("Butterworth band-pass SOS; `sos_len` counts six-coefficient sections, out receives the written section count.", rm_acoustics_band_filter, rm_acoustics_band_filter_f32, (fraction: uint, index: int, order: uint, sample_rate: val, sos: buf, sos_len: len, out: out_len), put(out, bands::band_filter(fraction, index, order, sample_rate, slice_mut(sos.cast(), sos_len))));
+export!("Exponential mean squares; writes `pressures_len` slots, preserves later slots; time constant in seconds.", rm_acoustics_exponential_mean_squares, rm_acoustics_exponential_mean_squares_f32, (pressures: arr, pressures_len: len, sample_rate: val, time_constant: val, out: buf, out_len: len), levels::exponential_mean_squares(slice(pressures, pressures_len), sample_rate, time_constant, slice_mut(out, out_len)));
 
 /// Extract the kind from a full error code.
 #[must_use]
@@ -1011,35 +1011,96 @@ mod tests {
     }
     #[test]
     #[rustfmt::skip]
-    fn new_scalar_contracts_f64() {
+    fn molar_mass_humid_air_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_molar_mass_humid_air, air::molar_mass_humid_air(0.0), (0.0), (-1.0), 257, "vapour_fraction", 515);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn heat_capacity_ratio_humid_air_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_heat_capacity_ratio_humid_air, air::heat_capacity_ratio_humid_air(0.0), (0.0), (-1.0), 257, "vapour_fraction", 515);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn speed_of_sound_humid_air_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_speed_of_sound_humid_air, air::speed_of_sound_humid_air(293.15, 0.0), (293.15, 0.0), (0.0, 0.0), 257, "temperature", 771);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn humid_air_density_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_humid_air_density, air::humid_air_density(293.15, 101_325.0, 0.0), (293.15, 101_325.0, 0.0), (0.0, 101_325.0, 0.0), 257, "temperature", 1027);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn max_time_weighted_level_contract_f64() {
         let p = [1.0_f64; 8];
+        new_scalar_case!(f64, rm_acoustics_max_time_weighted_level, levels::max_time_weighted_level(&p, 8.0, 1.0, 1.0), (p.as_ptr(), 8, 8.0, 1.0, 1.0), (p.as_ptr(), 8, 0.0, 1.0, 1.0), 769, "sample_rate", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn peak_level_contract_f64() {
+        let p = [1.0_f64; 8];
+        new_scalar_case!(f64, rm_acoustics_peak_level, levels::peak_level(&p, 1.0), (p.as_ptr(), 8, 1.0), (p.as_ptr(), 8, 0.0), 769, "reference", 1027);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn daily_exposure_level_contract_f64() {
         let l = [85.0_f64];
         let d = [8.0_f64];
-        new_scalar_case!(f64, rm_acoustics_molar_mass_humid_air, air::molar_mass_humid_air(0.0), (0.0), (-1.0), 257, "vapour_fraction", 515);
-        new_scalar_case!(f64, rm_acoustics_heat_capacity_ratio_humid_air, air::heat_capacity_ratio_humid_air(0.0), (0.0), (-1.0), 257, "vapour_fraction", 515);
-        new_scalar_case!(f64, rm_acoustics_speed_of_sound_humid_air, air::speed_of_sound_humid_air(293.15, 0.0), (293.15, 0.0), (0.0, 0.0), 257, "temperature", 771);
-        new_scalar_case!(f64, rm_acoustics_humid_air_density, air::humid_air_density(293.15, 101325.0, 0.0), (293.15, 101325.0, 0.0), (0.0, 101325.0, 0.0), 257, "temperature", 1027);
-        new_scalar_case!(f64, rm_acoustics_max_time_weighted_level, levels::max_time_weighted_level(&p, 8.0, 1.0, 1.0), (p.as_ptr(), 8, 8.0, 1.0, 1.0), (p.as_ptr(), 8, 0.0, 1.0, 1.0), 769, "sample_rate", 1539);
-        new_scalar_case!(f64, rm_acoustics_peak_level, levels::peak_level(&p, 1.0), (p.as_ptr(), 8, 1.0), (p.as_ptr(), 8, 0.0), 769, "reference", 1027);
         new_scalar_case!(f64, rm_acoustics_daily_exposure_level, levels::daily_exposure_level(&l, &d, 8.0), (l.as_ptr(), 1, d.as_ptr(), 1, 8.0), (l.as_ptr(), 1, d.as_ptr(), 1, 0.0), 1281, "reference_duration", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn noise_dose_contract_f64() {
+        let l = [85.0_f64];
+        let d = [8.0_f64];
         new_scalar_case!(f64, rm_acoustics_noise_dose, levels::noise_dose(&l, &d, 85.0, 8.0, 3.0, 80.0), (l.as_ptr(), 1, d.as_ptr(), 1, 85.0, 8.0, 3.0, 80.0), (l.as_ptr(), 1, d.as_ptr(), 1, 85.0, 0.0, 3.0, 80.0), 1537, "criterion_duration", 2307);
     }
     #[test]
     #[rustfmt::skip]
-    fn new_scalar_contracts_f32() {
+    fn molar_mass_humid_air_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_molar_mass_humid_air_f32, air::molar_mass_humid_air(0.0), (0.0), (-1.0), 257, "vapour_fraction", 515);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn heat_capacity_ratio_humid_air_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_heat_capacity_ratio_humid_air_f32, air::heat_capacity_ratio_humid_air(0.0), (0.0), (-1.0), 257, "vapour_fraction", 515);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn speed_of_sound_humid_air_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_speed_of_sound_humid_air_f32, air::speed_of_sound_humid_air(293.15, 0.0), (293.15, 0.0), (0.0, 0.0), 257, "temperature", 771);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn humid_air_density_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_humid_air_density_f32, air::humid_air_density(293.15, 101_325.0, 0.0), (293.15, 101_325.0, 0.0), (0.0, 101_325.0, 0.0), 257, "temperature", 1027);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn max_time_weighted_level_contract_f32() {
         let p = [1.0_f32; 8];
+        new_scalar_case!(f32, rm_acoustics_max_time_weighted_level_f32, levels::max_time_weighted_level(&p, 8.0, 1.0, 1.0), (p.as_ptr(), 8, 8.0, 1.0, 1.0), (p.as_ptr(), 8, 0.0, 1.0, 1.0), 769, "sample_rate", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn peak_level_contract_f32() {
+        let p = [1.0_f32; 8];
+        new_scalar_case!(f32, rm_acoustics_peak_level_f32, levels::peak_level(&p, 1.0), (p.as_ptr(), 8, 1.0), (p.as_ptr(), 8, 0.0), 769, "reference", 1027);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn daily_exposure_level_contract_f32() {
         let l = [85.0_f32];
         let d = [8.0_f32];
-        new_scalar_case!(f32, rm_acoustics_molar_mass_humid_air_f32, air::molar_mass_humid_air(0.0), (0.0), (-1.0), 257, "vapour_fraction", 515);
-        new_scalar_case!(f32, rm_acoustics_heat_capacity_ratio_humid_air_f32, air::heat_capacity_ratio_humid_air(0.0), (0.0), (-1.0), 257, "vapour_fraction", 515);
-        new_scalar_case!(f32, rm_acoustics_speed_of_sound_humid_air_f32, air::speed_of_sound_humid_air(293.15, 0.0), (293.15, 0.0), (0.0, 0.0), 257, "temperature", 771);
-        new_scalar_case!(f32, rm_acoustics_humid_air_density_f32, air::humid_air_density(293.15, 101325.0, 0.0), (293.15, 101325.0, 0.0), (0.0, 101325.0, 0.0), 257, "temperature", 1027);
-        new_scalar_case!(f32, rm_acoustics_max_time_weighted_level_f32, levels::max_time_weighted_level(&p, 8.0, 1.0, 1.0), (p.as_ptr(), 8, 8.0, 1.0, 1.0), (p.as_ptr(), 8, 0.0, 1.0, 1.0), 769, "sample_rate", 1539);
-        new_scalar_case!(f32, rm_acoustics_peak_level_f32, levels::peak_level(&p, 1.0), (p.as_ptr(), 8, 1.0), (p.as_ptr(), 8, 0.0), 769, "reference", 1027);
         new_scalar_case!(f32, rm_acoustics_daily_exposure_level_f32, levels::daily_exposure_level(&l, &d, 8.0), (l.as_ptr(), 1, d.as_ptr(), 1, 8.0), (l.as_ptr(), 1, d.as_ptr(), 1, 0.0), 1281, "reference_duration", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn noise_dose_contract_f32() {
+        let l = [85.0_f32];
+        let d = [8.0_f32];
         new_scalar_case!(f32, rm_acoustics_noise_dose_f32, levels::noise_dose(&l, &d, 85.0, 8.0, 3.0, 80.0), (l.as_ptr(), 1, d.as_ptr(), 1, 85.0, 8.0, 3.0, 80.0), (l.as_ptr(), 1, d.as_ptr(), 1, 85.0, 0.0, 3.0, 80.0), 1537, "criterion_duration", 2307);
     }
-
     #[rustfmt::skip]
     macro_rules! new_buffer_contracts {
         ($test:ident, $t:ident, $filter:ident, $squares:ident) => {
@@ -1064,22 +1125,22 @@ mod tests {
                 text(&d.field, "out");
                 let mut expected = [[-123.0; 6]; 3];
                 let mut sos = [[-123.0; 6]; 3];
-                let n = bands::band_filter(3, 0, 2, 48000.0, &mut expected).unwrap();
+                let n = bands::band_filter(3, 0, 2, 48_000.0, &mut expected).unwrap();
                 let mut out = 99;
                 // SAFETY: SOS storage holds three contiguous six-coefficient sections.
-                assert_eq!(unsafe { $filter(3, 0, 2, 48000.0, sos.as_mut_ptr().cast(), 3, &raw mut out, &raw mut d) }, 0);
+                assert_eq!(unsafe { $filter(3, 0, 2, 48_000.0, sos.as_mut_ptr().cast(), 3, &raw mut out, &raw mut d) }, 0);
                 assert_eq!(out, n);
                 assert_eq!(sos.map(|r| r.map($t::to_bits)), expected.map(|r| r.map($t::to_bits)));
                 sos.fill([-123.0; 6]);
                 out = 99;
                 // SAFETY: Live disjoint storage; invalid fraction is checked first.
-                assert_eq!(unsafe { $filter(0, 0, 2, 48000.0, sos.as_mut_ptr().cast(), 3, &raw mut out, &raw mut d) }, 257);
+                assert_eq!(unsafe { $filter(0, 0, 2, 48_000.0, sos.as_mut_ptr().cast(), 3, &raw mut out, &raw mut d) }, 257);
                 assert_eq!(d.code, 257);
                 text(&d.field, "fraction");
                 assert_eq!(out, 99);
                 assert_eq!(sos.map(|r| r.map($t::to_bits)), [[-123.0; 6]; 3].map(|r| r.map($t::to_bits)));
                 // SAFETY: Null count output is rejected before buffer access.
-                assert_eq!(unsafe { $filter(3, 0, 2, 48000.0, sos.as_mut_ptr().cast(), 3, ptr::null_mut(), &raw mut d) }, 1795);
+                assert_eq!(unsafe { $filter(3, 0, 2, 48_000.0, sos.as_mut_ptr().cast(), 3, ptr::null_mut(), &raw mut d) }, 1795);
                 text(&d.field, "out");
             }
         };

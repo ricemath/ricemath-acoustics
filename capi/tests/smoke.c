@@ -208,6 +208,7 @@ static void details(void)
 static void new_calls##TN(void) \
 { \
     T o = 0; \
+    T expected = 0; \
     T p[8] = {1, 1, 1, 1, 1, 1, 1, 1}; \
     T l[1] = {0}; \
     T d[1] = {8}; \
@@ -218,15 +219,17 @@ static void new_calls##TN(void) \
     CHECK(FN(molar_mass_humid_air, S)((T)-1, &o, NULL) == 257); \
     CHECK(FN(heat_capacity_ratio_humid_air, S)((T)0, &o, NULL) == 0 && o == (T)1.4); \
     CHECK(FN(heat_capacity_ratio_humid_air, S)((T)-1, &o, NULL) == 257); \
-    CHECK(FN(speed_of_sound_humid_air, S)((T)293.15, (T)0, &o, NULL) == 0 && o > (T)0); \
+    CHECK(FN(speed_of_sound_air, S)((T)293.15, &expected, NULL) == 0); \
+    CHECK(FN(speed_of_sound_humid_air, S)((T)293.15, (T)0, &o, NULL) == 0 && o == expected); \
     CHECK(FN(speed_of_sound_humid_air, S)((T)0, (T)0, &o, NULL) == 257); \
-    CHECK(FN(humid_air_density, S)((T)293.15, (T)101325, (T)0, &o, NULL) == 0 && o > (T)0); \
+    CHECK(FN(air_density, S)((T)293.15, (T)101325, &expected, NULL) == 0); \
+    CHECK(FN(humid_air_density, S)((T)293.15, (T)101325, (T)0, &o, NULL) == 0 && o == expected); \
     CHECK(FN(humid_air_density, S)((T)0, (T)101325, (T)0, &o, NULL) == 257); \
     CHECK(FN(band_filter, S)(3, 0, 2, (T)48000, sos, 3, &written, NULL) == 0 && written == 2 && sos[3] == (T)1); \
     CHECK(FN(band_filter, S)(0, 0, 2, (T)48000, sos, 3, &written, NULL) == 257); \
     CHECK(FN(exponential_mean_squares, S)(p, 8, (T)8, (T)1, y, 9, NULL) == 0 && y[8] == (T)0); \
     CHECK(FN(exponential_mean_squares, S)(p, 8, (T)0, (T)1, y, 9, NULL) == 769); \
-    CHECK(FN(max_time_weighted_level, S)(p, 8, (T)8, (T)1, (T)1, &o, NULL) == 0 && o < (T)0); \
+    CHECK(FN(max_time_weighted_level, S)(p, 8, (T)0.001, (T)0.001, (T)1, &o, NULL) == 0 && o == (T)0); \
     CHECK(FN(max_time_weighted_level, S)(p, 8, (T)0, (T)1, (T)1, &o, NULL) == 769); \
     CHECK(FN(peak_level, S)(p, 8, (T)1, &o, NULL) == 0 && o == (T)0); \
     CHECK(FN(peak_level, S)(p, 8, (T)0, &o, NULL) == 769); \
