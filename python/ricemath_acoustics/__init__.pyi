@@ -5,6 +5,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import TypeAlias
 
+__all__: list[str] = ...
 __version__: str
 
 class LibraryNotFoundError(OSError): ...
