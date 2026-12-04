@@ -277,6 +277,7 @@ macro_rules! abi {
     (val, $t:ty) => { $t };
     (len, $t:ty) => { usize };
     (arr, $t:ty) => { *const $t };
+    (arr_uint, $t:ty) => { *const u32 };
     (out, $t:ty) => { *mut $t };
     (uint, $t:ty) => { u32 };
     (int, $t:ty) => { i32 };
@@ -291,6 +292,7 @@ macro_rules! null {
     ($a:ident, val) => { false };
     ($a:ident, len) => { false };
     ($a:ident, arr) => { $a.is_null() };
+    ($a:ident, arr_uint) => { $a.is_null() };
     ($a:ident, out) => { $a.is_null() };
     ($a:ident, uint) => { false };
     ($a:ident, int) => { false };
@@ -390,6 +392,23 @@ export!("Daily exposure in dB; durations share one time unit.", rm_acoustics_dai
 export!("Noise dose in percent; durations share one time unit.", rm_acoustics_noise_dose, rm_acoustics_noise_dose_f32, (levels: arr, levels_len: len, durations: arr, durations_len: len, criterion_level: val, criterion_duration: val, exchange_rate: val, threshold: val, out: out), put(out, levels::noise_dose(slice(levels, levels_len), slice(durations, durations_len), criterion_level, criterion_duration, exchange_rate, threshold)));
 export!("Allowed duration.", rm_acoustics_allowed_duration, rm_acoustics_allowed_duration_f32, (level: val, criterion_level: val, criterion_duration: val, exchange_rate: val, out: out), put(out, levels::allowed_duration(level, criterion_level, criterion_duration, exchange_rate)));
 export!("Dose to twa.", rm_acoustics_dose_to_twa, rm_acoustics_dose_to_twa_f32, (dose: val, criterion_level: val, exchange_rate: val, out: out), put(out, levels::dose_to_twa(dose, criterion_level, exchange_rate)));
+
+export!("Sabine absorption area; SI units.", rm_acoustics_sabine_absorption_area, rm_acoustics_sabine_absorption_area_f32, (volume: val, reverberation_time: val, speed: val, attenuation: val, out: out), put(out, room::sabine_absorption_area(volume, reverberation_time, speed, attenuation)));
+export!("Eyring mean coefficient; SI units.", rm_acoustics_eyring_mean_coefficient, rm_acoustics_eyring_mean_coefficient_f32, (volume: val, surface_area: val, reverberation_time: val, speed: val, attenuation: val, out: out), put(out, room::eyring_mean_coefficient(volume, surface_area, reverberation_time, speed, attenuation)));
+export!("Room constant; SI units.", rm_acoustics_room_constant, rm_acoustics_room_constant_f32, (absorption_area: val, mean_coefficient: val, out: out), put(out, room::room_constant(absorption_area, mean_coefficient)));
+export!("Critical distance; SI units.", rm_acoustics_critical_distance, rm_acoustics_critical_distance_f32, (directivity: val, room_constant: val, out: out), put(out, room::critical_distance(directivity, room_constant)));
+export!("Direct reverberant level; SI units.", rm_acoustics_direct_reverberant_level, rm_acoustics_direct_reverberant_level_f32, (power_level: val, directivity: val, distance: val, room_constant: val, out: out), put(out, room::direct_reverberant_level(power_level, directivity, distance, room_constant)));
+export!("Schroeder frequency; SI units.", rm_acoustics_schroeder_frequency, rm_acoustics_schroeder_frequency_f32, (reverberation_time: val, volume: val, speed: val, out: out), put(out, room::schroeder_frequency(reverberation_time, volume, speed)));
+export!("Rectangular mode frequency in Hz; lengths and orders each contain three elements.", rm_acoustics_rectangular_mode_frequency, rm_acoustics_rectangular_mode_frequency_f32, (lengths: arr, orders: arr_uint, speed: val, out: out), put(out, room::rectangular_mode_frequency(*lengths.cast::<[_; 3]>(), *orders.cast::<[u32; 3]>(), speed)));
+export!("Mode count; SI units.", rm_acoustics_mode_count, rm_acoustics_mode_count_f32, (volume: val, area: val, edge_length: val, frequency: val, speed: val, out: out), put(out, room::mode_count(volume, area, edge_length, frequency, speed)));
+export!("Modal density; SI units.", rm_acoustics_modal_density, rm_acoustics_modal_density_f32, (volume: val, area: val, edge_length: val, frequency: val, speed: val, out: out), put(out, room::modal_density(volume, area, edge_length, frequency, speed)));
+export!("Mean free path; SI units.", rm_acoustics_mean_free_path, rm_acoustics_mean_free_path_f32, (volume: val, area: val, out: out), put(out, room::mean_free_path(volume, area)));
+export!("Fitzroy time in seconds; areas and coefficients each contain three elements.", rm_acoustics_fitzroy_reverberation_time, rm_acoustics_fitzroy_reverberation_time_f32, (volume: val, areas: arr, coefficients: arr, speed: val, out: out), put(out, room::fitzroy_reverberation_time(volume, *areas.cast::<[_; 3]>(), *coefficients.cast::<[_; 3]>(), speed)));
+export!("Weighting SOS; sos_len counts six-scalar rows; out receives the written row count.", rm_acoustics_weighting_filter, rm_acoustics_weighting_filter_f32, (weighting: code, sample_rate: val, sos: buf, sos_len: len, out: out_len), put(out, weighting::weighting_filter(weighting_of(weighting)?, sample_rate, slice_mut(sos.cast::<[_; 6]>(), sos_len))));
+export!("SOS response in dB; sos_len counts six-scalar rows.", rm_acoustics_sos_response_db, rm_acoustics_sos_response_db_f32, (sos: arr, sos_len: len, frequency: val, sample_rate: val, out: out), put(out, weighting::sos_response_db(slice(sos.cast::<[_; 6]>(), sos_len), frequency, sample_rate)));
+export!("SOS filter; sos_len and state_len count rows of six and two scalars; writes input_len output slots and updates state.", rm_acoustics_sos_filter, rm_acoustics_sos_filter_f32, (sos: arr, sos_len: len, state: buf, state_len: len, input: arr, input_len: len, out: buf, out_len: len), weighting::sos_filter(slice(sos.cast::<[_; 6]>(), sos_len), slice_mut(state.cast::<[_; 2]>(), state_len), slice(input, input_len), slice_mut(out, out_len)));
+export!("Weighted band levels in dB; writes band_levels_len slots.", rm_acoustics_weighted_band_levels, rm_acoustics_weighted_band_levels_f32, (weighting: code, fraction: uint, first_index: int, band_levels: arr, band_levels_len: len, out: buf, out_len: len), weighting::weighted_band_levels(weighting_of(weighting)?, fraction, first_index, slice(band_levels, band_levels_len), slice_mut(out, out_len)));
+export!("Weighted total level in dB.", rm_acoustics_weighted_total_level, rm_acoustics_weighted_total_level_f32, (weighting: code, fraction: uint, first_index: int, band_levels: arr, band_levels_len: len, out: out), put(out, weighting::weighted_total_level(weighting_of(weighting)?, fraction, first_index, slice(band_levels, band_levels_len))));
 
 /// Extract the kind from a full error code.
 #[must_use]
