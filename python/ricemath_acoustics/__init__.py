@@ -25,5 +25,5 @@ __all__ = [
     "NullPointerError",
     "PanicError",
     "UnknownError",
-    *sorted(PUBLIC),
 ]
+__all__.extend(sorted(PUBLIC))
