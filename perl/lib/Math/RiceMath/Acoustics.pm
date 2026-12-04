@@ -58,11 +58,6 @@ __END__
 
 Math::RiceMath::Acoustics - Acoustics through the RiceMath C library
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Acoustics qw(speed_of_sound_air);
-    my $speed = speed_of_sound_air(293.15);
-
 =head1 FUNCTIONS
 
 Functions use SI units and dB. Each C<_f32> twin rounds inputs and outputs to
@@ -92,8 +87,6 @@ provide status, kind, kind_name, field, reason, position (zero-based C parameter
 including lengths), and optional numeric detail fields. Unset numbers are undef.
 LibraryNotFound names the environment override and repository fallback paths.
 Set RICEMATH_ACOUSTICS_LIB before loading to select a shared library.
-
-=head1 LICENSE
 
 Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0.
 
