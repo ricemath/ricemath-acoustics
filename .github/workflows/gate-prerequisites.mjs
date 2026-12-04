@@ -123,6 +123,11 @@ for (const uses of [
 test('Given mandatory gate steps, when inspected, then only file guards can skip', () => {
   const pythonStart = gate.indexOf('step "Python: ruff check');
   assert.ok(pythonStart >= 0);
+  assert.deepEqual(gate.slice(pythonStart).split('\n')
+    .filter((line) => line.includes('SKIPPED:')).map((line) => line.trim()), [
+    'echo "SKIPPED: ruff is not installed; Python lint"',
+    'echo "SKIPPED: pytest is not installed"',
+  ]);
   const mandatory = gate.slice(0, pythonStart);
   for (const line of mandatory.split('\n').filter((line) => line.includes('SKIPPED:'))) {
     assert.match(line, /SKIPPED: no (C|JavaScript) files/);
