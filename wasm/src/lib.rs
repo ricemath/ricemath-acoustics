@@ -179,8 +179,8 @@ fn remaining<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
         (56, [volume, area]) => (one(room::mean_free_path(f(*volume), f(*area))), &[&["volume"], &["area"], &["out"]]),
         (24 | 25, [count, rest @ ..]) => return intervals::<T>(rest, *count, &[&["areas"], &["areas_len"], &["coefficients"], &["coefficients_len"], &["out"]], |a, c| if id == 24 { room::absorption_area(a, c) } else { room::mean_absorption_coefficient(a, c) }),
         (28, [volume, speed, attenuation, count, rest @ ..]) => return intervals::<T>(rest, *count, &[&["volume"], &["areas"], &["areas_len"], &["coefficients"], &["coefficients_len"], &["speed"], &["attenuation"], &["out"]], |a, c| room::millington_reverberation_time(f(*volume), a, c, f(*speed), f(*attenuation))),
-        (53, [speed, x, y, z, i, j, k]) => (one(room::rectangular_mode_frequency([f(*x), f(*y), f(*z)], [uint(*i)?, uint(*j)?, uint(*k)?], f(*speed))), &[&["lengths"], &["orders"], &["speed"], &["out"]]),
-        (57, [volume, speed, x, y, z, a, b, c]) => (one(room::fitzroy_reverberation_time(f(*volume), [f(*x), f(*y), f(*z)], [f(*a), f(*b), f(*c)], f(*speed))), &[&["volume"], &["areas"], &["coefficients"], &["speed"], &["out"]]),
+        (53, [speed, x, y, z, i, j, k]) => (one(room::rectangular_mode_frequency([f(*x), f(*y), f(*z)], [uint(*i)?, uint(*j)?, uint(*k)?], f(*speed))), &[&["lengths"], &["lengths_len"], &["orders"], &["orders_len"], &["speed"], &["out"]]),
+        (57, [volume, speed, x, y, z, a, b, c]) => (one(room::fitzroy_reverberation_time(f(*volume), [f(*x), f(*y), f(*z)], [f(*a), f(*b), f(*c)], f(*speed))), &[&["volume"], &["areas"], &["areas_len"], &["coefficients"], &["coefficients_len"], &["speed"], &["out"]]),
         (58, [w, rate]) => {
             let mut sos = [[T::ZERO; 6]; 3];
             (weighting::weighting_filter(selected(*w)?, f(*rate), &mut sos).map(|n| sos.iter().take(n).flatten().map(|v| v.to_f64()).collect()), &[&["weighting"], &["sample_rate"], &["sos"], &["sos_len"], &["out"]])
@@ -384,7 +384,7 @@ mod part_two {
         check::<T>(61, &[2.0, 3.0, -1.0, 60.1, 70.2], &[T::from_f64(60.1), T::from_f64(70.2)]);
     } both::<f64>(); both::<f32>(); }
     #[test] fn errors_and_shapes() { for single in [false, true] {
-        for (id, args, code, field) in [(11, vec![-1.0, 1000.0, 413.0], 257, "surface_mass"), (26, vec![100.0, -1.0, 343.0, 0.0], 513, "absorption_area"), (19, vec![0.0, -1.0], 513, "frequency"), (19, vec![3.0, 100.0], 257, "weighting"), (58, vec![0.0, 0.0], 513, "sample_rate")] {
+        for (id, args, code, field) in [(11, vec![-1.0, 1000.0, 413.0], 257, "surface_mass"), (26, vec![100.0, -1.0, 343.0, 0.0], 513, "absorption_area"), (19, vec![0.0, -1.0], 513, "frequency"), (19, vec![3.0, 100.0], 257, "weighting"), (58, vec![0.0, 0.0], 513, "sample_rate"), (53, vec![0.0, 5.0, 4.0, 3.0, 1.0, 0.0, 0.0], 1281, "speed"), (53, vec![343.0, -1.0, 4.0, 3.0, 1.0, 0.0, 0.0], 257, "lengths"), (57, vec![100.0, 0.0, 40.0, 50.0, 60.0, 0.2, 0.3, 0.4], 1537, "speed"), (57, vec![100.0, 343.0, 40.0, 50.0, 60.0, -0.1, 0.3, 0.4], 1025, "coefficients")] {
             STATE.with_borrow_mut(|s| { s.args = args; s.out = vec![1.0]; });
             assert_eq!(if single { run::<f32>(id) } else { run::<f64>(id) }, code);
             STATE.with_borrow(|s| { assert_eq!(s.out.len(), 0); assert_eq!(s.detail.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect::<Vec<_>>(), field.as_bytes()); });
