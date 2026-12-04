@@ -8,7 +8,7 @@ from array import array
 
 import pytest
 import ricemath_acoustics as ra
-from ricemath_acoustics._functions import PARAMETERS
+from ricemath_acoustics._functions import PARAMETERS, PUBLIC
 
 from .test_part1 import _require as require
 from .test_part1 import call, rows
@@ -105,3 +105,10 @@ def test_sos_filter_core_bits(
         [struct.pack(fmt, v)[::-1].hex() for v in (*out, *state)]
         == (single_hex if single else double_hex).split(),
     )
+
+
+def test_public_exports_match_factory() -> None:
+    """Given the factory table, when imported, then export every generated function."""
+    require(set(PUBLIC).issubset(ra.__all__))
+    for name, func in PUBLIC.items():
+        require(getattr(ra, name) is func)
