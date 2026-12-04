@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 import ricemath_acoustics as ra
 
+MAX_DIFFERENCES = 10
 ROOT = Path(__file__).resolve().parents[2]
 # Entries describe the native flat order and integer positions, independently of the binding.
 # [] consumes the tail; ^ introduces a count for two arrays; :3 consumes a fixed triple.
@@ -86,13 +87,19 @@ FUNCTIONS = {
 }
 
 
+def require(condition: object, message: str) -> None:
+    """Fail with a contract diagnostic, including in optimized Python runs."""
+    if not condition:
+        pytest.fail(message)
+
+
 def function_names() -> list[str]:
     """Read the Rust runner's independently numbered function catalog."""
     source = (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8")
     catalog = re.search(r"pub const FUNCTION_NAMES:.*?\];", source, re.DOTALL)
-    assert catalog is not None, "Rust FUNCTION_NAMES catalog missing"
+    require(catalog is not None, "Rust FUNCTION_NAMES catalog missing")
     names = re.findall(r'c"(\w+)"', catalog[0])
-    assert names, "Rust FUNCTION_NAMES catalog empty"
+    require(names, "Rust FUNCTION_NAMES catalog empty")
     return names
 
 
@@ -125,11 +132,11 @@ class Row:
 def decode_line(line: str, names: list[str]) -> Row:
     """Decode one R line for replay and the thread tests."""
     fields = line.split("\t")
-    assert len(fields) in (8, 9), f"Invalid R field count: {len(fields)}"
+    require(len(fields) in (8, 9), f"Invalid R field count: {len(fields)}")
     _, precision, ident, case, arguments, results, status, detail, *capacity = fields
-    assert precision in {"f32", "f64"}, f"Invalid precision: {precision}"
+    require(precision in {"f32", "f64"}, f"Invalid precision: {precision}")
     number = int(ident)
-    assert 0 <= number < len(names), f"Unknown function id: {ident}"
+    require(0 <= number < len(names), f"Unknown function id: {ident}")
     return Row(
         precision,
         names[number],
@@ -145,21 +152,21 @@ def decode_line(line: str, names: list[str]) -> Row:
 def fixture_rows() -> tuple[list[Row], int]:
     """Require the gate-provided native results and exactly one final END count."""
     path = os.environ.get("RICEMATH_ACOUSTICS_RESULTS")
-    assert path, "RICEMATH_ACOUSTICS_RESULTS must name the native fixture_results.tsv"
+    require(path, "RICEMATH_ACOUSTICS_RESULTS must name the native fixture_results.tsv")
     names = function_names()
     rows = []
     end = None
     for line in Path(path).read_text(encoding="utf-8").splitlines():
         if line.startswith("R\t"):
-            assert end is None, "R line follows END"
+            require(end is None, "R line follows END")
             rows.append(decode_line(line, names))
         elif line.startswith("END "):
-            assert end is None, "Duplicate END"
+            require(end is None, "Duplicate END")
             end = int(line[4:])
         else:
-            assert not line.strip(), f"Unexpected fixture line: {line[:80]}"
-    assert end is not None, "Missing END count"
-    assert rows, "Native fixture results contain no R lines"
+            require(not line.strip(), f"Unexpected fixture line: {line[:80]}")
+    require(end is not None, "Missing END count")
+    require(rows, "Native fixture results contain no R lines")
     return rows, end
 
 
@@ -172,18 +179,18 @@ def arguments(row: Row) -> dict[str, object]:
     code = "f" if row.precision == "f32" else "d"
     kwargs = {}
     offset, count = 0, None
-    for token in layout.split():
-        if token == "^":
+    for parameter in layout.split():
+        if parameter == "^":
             count = int(flat[offset])
             offset += 1
-        elif token.endswith("[]"):
+        elif parameter.endswith("[]"):
             size = len(flat) - offset if count is None else count
-            kwargs[token[:-2]] = flat[offset : offset + size]
+            kwargs[parameter[:-2]] = flat[offset : offset + size]
             offset += size
-        elif token.endswith(":3"):
-            kwargs[token[:-2]] = flat[offset : offset + 3]
+        elif parameter.endswith(":3"):
+            kwargs[parameter[:-2]] = flat[offset : offset + 3]
             offset += 3
-        elif token == "sos/6":
+        elif parameter == "sos/6":
             count = int(flat[offset])
             kwargs["sos"] = flat[offset + 1 : offset + 1 + count * 6]
             offset += 1 + count * 6
@@ -192,7 +199,7 @@ def arguments(row: Row) -> dict[str, object]:
             kwargs["input"] = flat[offset:]
             break
         else:
-            kwargs[token] = flat[offset]
+            kwargs[parameter] = flat[offset]
             offset += 1
     if row.name == "sos_filter":
         state_count = row.capacities[1] if len(row.capacities) > 1 else count
@@ -254,18 +261,24 @@ def test_fixture_rows_replay() -> None:
         difference = compare_row(row)
         if difference is not None:
             count += 1
-            if len(differences) < 10:
+            if len(differences) < MAX_DIFFERENCES:
                 differences.append(difference)
-    assert not count, f"{count} differences (first ten):\n" + "\n".join(differences)
+    require(not count, f"{count} differences (first ten):\n" + "\n".join(differences))
 
 
 def test_every_function_covered() -> None:
     """Given native results, when checked, then cover the catalog and match END's count."""
     rows, end = fixture_rows()
     names = set(function_names())
-    assert names == set(FUNCTIONS), "Replay table differs from the Rust function catalog"
-    assert len(rows) == end, f"R count {len(rows)} differs from END {end}"
+    require(names == set(FUNCTIONS), "Replay table differs from the Rust function catalog")
+    require(len(rows) == end, f"R count {len(rows)} differs from END {end}")
     for precision in ("f32", "f64"):
-        assert {row.name for row in rows if row.precision == precision} == names
+        require(
+            {row.name for row in rows if row.precision == precision} == names,
+            "Replay contract mismatch",
+        )
         for name in names:
-            assert callable(getattr(ra, name + ("_f32" if precision == "f32" else "")))
+            require(
+                callable(getattr(ra, name + ("_f32" if precision == "f32" else ""))),
+                "Replay contract mismatch",
+            )
