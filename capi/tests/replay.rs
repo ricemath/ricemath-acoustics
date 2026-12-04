@@ -11,6 +11,7 @@ const MARK_INT: u64 = 23130;
 type Detail = RmAcousticsErrorDetail;
 
 /// Position of each core error name in the C parameter list of each named function.
+#[rustfmt::skip]
 const POS: &[(&str, &[(&str, i32)])] = &[
     ("db_from_power_ratio", &[("ratio", 0)]),
     ("db_from_amplitude_ratio", &[("ratio", 0)]),
@@ -21,34 +22,11 @@ const POS: &[(&str, &[(&str, i32)])] = &[
     ("db_difference", &[("total", 0), ("background", 1)]),
     ("speed_of_sound_air", &[("temperature", 0)]),
     ("air_density", &[("temperature", 0), ("pressure", 1)]),
-    (
-        "characteristic_impedance_air",
-        &[("temperature", 0), ("pressure", 1)],
-    ),
+    ("characteristic_impedance_air", &[("temperature", 0), ("pressure", 1)]),
     ("wavelength", &[("speed", 0), ("frequency", 1)]),
-    (
-        "mass_law_normal",
-        &[("surface_mass", 0), ("frequency", 1), ("impedance", 2)],
-    ),
-    (
-        "mass_law_diffuse",
-        &[
-            ("surface_mass", 0),
-            ("frequency", 1),
-            ("impedance", 2),
-            ("limit_angle", 3),
-        ],
-    ),
-    (
-        "critical_frequency",
-        &[
-            ("speed", 0),
-            ("thickness", 1),
-            ("young_modulus", 2),
-            ("density", 3),
-            ("poisson_ratio", 4),
-        ],
-    ),
+    ("mass_law_normal", &[("surface_mass", 0), ("frequency", 1), ("impedance", 2)]),
+    ("mass_law_diffuse", &[("surface_mass", 0), ("frequency", 1), ("impedance", 2), ("limit_angle", 3)]),
+    ("critical_frequency", &[("speed", 0), ("thickness", 1), ("young_modulus", 2), ("density", 3), ("poisson_ratio", 4)]),
     ("exact_centre_frequency", &[("fraction", 0), ("index", 1)]),
     ("band_edges", &[("fraction", 0), ("index", 1)]),
     ("band_index", &[("fraction", 0), ("frequency", 1)]),
@@ -56,74 +34,19 @@ const POS: &[(&str, &[(&str, i32)])] = &[
     ("c_weighting", &[("frequency", 0)]),
     ("frequency_weighting", &[("weighting", 0), ("frequency", 1)]),
     ("equivalent_level", &[("pressures", 0), ("reference", 2)]),
-    (
-        "exposure_level",
-        &[("pressures", 0), ("sample_rate", 2), ("reference", 3)],
-    ),
+    ("exposure_level", &[("pressures", 0), ("sample_rate", 2), ("reference", 3)]),
     ("exposure_level_from_leq", &[("leq", 0), ("duration", 1)]),
     ("exceedance_level", &[("levels", 0), ("percent", 2)]),
     ("absorption_area", &[("areas", 0), ("coefficients", 2)]),
-    (
-        "mean_absorption_coefficient",
-        &[("areas", 0), ("coefficients", 2)],
-    ),
-    (
-        "sabine_reverberation_time",
-        &[
-            ("volume", 0),
-            ("absorption_area", 1),
-            ("speed", 2),
-            ("attenuation", 3),
-        ],
-    ),
-    (
-        "eyring_reverberation_time",
-        &[
-            ("volume", 0),
-            ("surface_area", 1),
-            ("mean_coefficient", 2),
-            ("speed", 3),
-            ("attenuation", 4),
-        ],
-    ),
-    (
-        "millington_reverberation_time",
-        &[
-            ("volume", 0),
-            ("areas", 1),
-            ("coefficients", 3),
-            ("speed", 5),
-            ("attenuation", 6),
-        ],
-    ),
+    ("mean_absorption_coefficient", &[("areas", 0), ("coefficients", 2)]),
+    ("sabine_reverberation_time", &[("volume", 0), ("absorption_area", 1), ("speed", 2), ("attenuation", 3)]),
+    ("eyring_reverberation_time", &[("volume", 0), ("surface_area", 1), ("mean_coefficient", 2), ("speed", 3), ("attenuation", 4)]),
+    ("millington_reverberation_time", &[("volume", 0), ("areas", 1), ("coefficients", 3), ("speed", 5), ("attenuation", 6)]),
     ("schroeder_decay", &[("impulse", 0)]),
-    (
-        "decay_time",
-        &[
-            ("impulse", 0),
-            ("sample_rate", 2),
-            ("range", 3),
-            ("scratch", 4),
-        ],
-    ),
-    (
-        "decay_time_between",
-        &[
-            ("impulse", 0),
-            ("sample_rate", 2),
-            ("start_db", 3),
-            ("end_db", 4),
-            ("scratch", 5),
-        ],
-    ),
-    (
-        "clarity",
-        &[("impulse", 0), ("sample_rate", 2), ("early_time", 3)],
-    ),
-    (
-        "definition",
-        &[("impulse", 0), ("sample_rate", 2), ("early_time", 3)],
-    ),
+    ("decay_time", &[("impulse", 0), ("sample_rate", 2), ("range", 3), ("scratch", 4)]),
+    ("decay_time_between", &[("impulse", 0), ("sample_rate", 2), ("start_db", 3), ("end_db", 4), ("scratch", 5)]),
+    ("clarity", &[("impulse", 0), ("sample_rate", 2), ("early_time", 3)]),
+    ("definition", &[("impulse", 0), ("sample_rate", 2), ("early_time", 3)]),
     ("centre_time", &[("impulse", 0), ("sample_rate", 2)]),
 ];
 
@@ -137,51 +60,23 @@ struct Out {
     mark: Option<u64>,
 }
 
+#[rustfmt::skip]
 fn junk() -> Detail {
-    Detail {
-        code: 777,
-        set: 99,
-        expected: 5,
-        found: 6,
-        index: 7,
-        expected_value: 1.5,
-        found_value: 2.5,
-        field: [7; 32],
-        reason: [9; 128],
-    }
+    Detail { code: 777, set: 99, expected: 5, found: 6, index: 7, expected_value: 1.5, found_value: 2.5, field: [7; 32], reason: [9; 128] }
 }
 
+#[rustfmt::skip]
 fn zero() -> Detail {
-    Detail {
-        code: 0,
-        set: 0,
-        expected: 0,
-        found: 0,
-        index: 0,
-        expected_value: 0.0,
-        found_value: 0.0,
-        field: [0; 32],
-        reason: [0; 128],
-    }
+    Detail { code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] }
 }
 
 /// Fill the detail with other data, call with it, then call again with a null detail.
-fn go(
-    core: Result<Vec<u64>, Error>,
-    mark: Option<u64>,
-    call: impl Fn(*mut Detail) -> (i32, Vec<u64>),
-) -> Out {
+#[rustfmt::skip]
+fn go(core: Result<Vec<u64>, Error>, mark: Option<u64>, call: impl Fn(*mut Detail) -> (i32, Vec<u64>)) -> Out {
     let mut detail = junk();
-    let (code, bits) = call(&mut detail);
+    let (rc, bits) = call(&mut detail);
     let (code2, _) = call(core::ptr::null_mut());
-    Out {
-        core,
-        code,
-        bits,
-        detail,
-        code2,
-        mark,
-    }
+    Out { core, code: rc, bits, detail, code2, mark }
 }
 
 fn fb<T: Float>(x: T) -> u64 {
@@ -193,50 +88,31 @@ fn ib(x: i32) -> u64 {
 }
 
 fn sc<T: Float>(core: Result<T, Error>, call: impl Fn(*mut T, *mut Detail) -> i32) -> Out {
-    go(
-        core.map(|x| vec![fb(x)]),
-        Some(fb(T::from_f64(MARK))),
-        |d| {
-            let mut o = T::from_f64(MARK);
-            let code = call(&mut o, d);
-            (code, vec![fb(o)])
-        },
-    )
+    go(core.map(|x| vec![fb(x)]), Some(fb(T::from_f64(MARK))), |d| {
+        let mut o = T::from_f64(MARK);
+        let rc = call(&mut o, d);
+        (rc, vec![fb(o)])
+    })
 }
 
 fn idx(core: Result<i32, Error>, call: impl Fn(*mut i32, *mut Detail) -> i32) -> Out {
     go(core.map(|x| vec![ib(x)]), Some(MARK_INT), |d| {
         let mut o = i32::try_from(MARK_INT).expect("marker");
-        let code = call(&mut o, d);
-        (code, vec![ib(o)])
+        let rc = call(&mut o, d);
+        (rc, vec![ib(o)])
     })
 }
 
-fn band<T: Float>(
-    core: Result<Band<T>, Error>,
-    call: impl Fn(*mut RmAcousticsBand<T>, *mut Detail) -> i32,
-) -> Out {
+fn band<T: Float>(core: Result<Band<T>, Error>, call: impl Fn(*mut RmAcousticsBand<T>, *mut Detail) -> i32) -> Out {
     let m = T::from_f64(MARK);
-    go(
-        core.map(|b| vec![fb(b.lower), fb(b.centre), fb(b.upper)]),
-        None,
-        |d| {
-            let mut o = RmAcousticsBand {
-                lower: m,
-                centre: m,
-                upper: m,
-            };
-            let code = call(&mut o, d);
-            (code, vec![fb(o.lower), fb(o.centre), fb(o.upper)])
-        },
-    )
+    go(core.map(|b| vec![fb(b.lower), fb(b.centre), fb(b.upper)]), None, |d| {
+        let mut o = RmAcousticsBand { lower: m, centre: m, upper: m };
+        let rc = call(&mut o, d);
+        (rc, vec![fb(o.lower), fb(o.centre), fb(o.upper)])
+    })
 }
 
-fn arr<T: Float>(
-    core: Result<Vec<T>, Error>,
-    n: usize,
-    call: impl Fn(*mut T, *mut Detail) -> i32,
-) -> Out {
+fn arr<T: Float>(core: Result<Vec<T>, Error>, n: usize, call: impl Fn(*mut T, *mut Detail) -> i32) -> Out {
     go(core.map(|v| v.into_iter().map(fb).collect()), None, |d| {
         let mut o = vec![T::from_f64(MARK); n];
         let code = call(o.as_mut_ptr(), d);
@@ -245,15 +121,11 @@ fn arr<T: Float>(
 }
 
 fn uint<T: Float>(v: T) -> u32 {
-    format!("{}", v.to_f64())
-        .parse()
-        .unwrap_or_else(|e| panic!("not a u32: {v}: {e}"))
+    format!("{}", v.to_f64()).parse().unwrap_or_else(|e| panic!("not a u32: {v}: {e}"))
 }
 
 fn int<T: Float>(v: T) -> i32 {
-    format!("{}", v.to_f64())
-        .parse()
-        .unwrap_or_else(|e| panic!("not an i32: {v}: {e}"))
+    format!("{}", v.to_f64()).parse().unwrap_or_else(|e| panic!("not an i32: {v}: {e}"))
 }
 
 /// The test impulse response of the decay and clarity rows from `[ma, mb, w, n]`.
@@ -410,14 +282,7 @@ fn rows(text: &str) -> Vec<(&str, &str, &str)> {
 }
 
 fn run(is32: bool, row: (&str, &str, &str)) -> Option<Out> {
-    let a: Vec<f64> = if row.2 == "-" {
-        Vec::new()
-    } else {
-        row.2
-            .split(';')
-            .map(|v| v.parse().expect("number"))
-            .collect()
-    };
+    let a: Vec<f64> = if row.2 == "-" { Vec::new() } else { row.2.split(';').map(|v| v.parse().expect("number")).collect() };
     if is32 {
         let b: Vec<f32> = a.iter().map(|v| <f32 as Float>::from_f64(*v)).collect();
         run32(row.0, row.1, &b)
@@ -443,10 +308,7 @@ fn expected(name: &str, e: &Error) -> Result<i32, String> {
 fn check(name: &str, o: &Out) -> Result<(), String> {
     match &o.core {
         Ok(bits) if o.code == 0 && o.code2 == 0 && *bits == o.bits && o.detail == zero() => Ok(()),
-        Ok(bits) => Err(format!(
-            "ok: code {} code2 {} core {bits:?} c {:?} detail {:?}",
-            o.code, o.code2, o.bits, o.detail
-        )),
+        Ok(bits) => Err(format!("ok: code {} code2 {} core {bits:?} c {:?} detail {:?}", o.code, o.code2, o.bits, o.detail)),
         Err(e) => {
             let want = expected(name, e)?;
             let mut detail = fault_of(e, &[]).detail();
@@ -455,10 +317,7 @@ fn check(name: &str, o: &Out) -> Result<(), String> {
             if o.code == want && o.code2 == want && marked && o.detail == detail {
                 Ok(())
             } else {
-                Err(format!(
-                    "error {e:?}: want {want} got {} / {}, marker kept {marked}, detail {:?}",
-                    o.code, o.code2, o.detail
-                ))
+                Err(format!("error {e:?}: want {want} got {} / {}, marker kept {marked}, detail {:?}", o.code, o.code2, o.detail))
             }
         }
     }
@@ -467,10 +326,7 @@ fn check(name: &str, o: &Out) -> Result<(), String> {
 #[test]
 fn replay_fixture_rows_through_c() {
     let mut failures = Vec::new();
-    for (file, text, is32) in [
-        ("values.tsv", F64_ROWS, false),
-        ("values_f32.tsv", F32_ROWS, true),
-    ] {
+    for (file, text, is32) in [("values.tsv", F64_ROWS, false), ("values_f32.tsv", F32_ROWS, true)] {
         let (mut n, mut invalid, mut none, mut skipped) = (0, 0, 0, 0);
         let mut seen = std::collections::BTreeSet::new();
         for (i, row) in rows(text).into_iter().enumerate() {
@@ -489,10 +345,7 @@ fn replay_fixture_rows_through_c() {
                 failures.push(format!("{file} {} row {i}: {why}", row.0));
             }
         }
-        println!(
-            "{file}: {n} rows ({} errors: {invalid} InvalidInput, {none} NoValue), {skipped} rows skipped",
-            invalid + none
-        );
+        println!("{file}: {n} rows ({} errors: {invalid} InvalidInput, {none} NoValue), {skipped} rows skipped", invalid + none);
         for name in NAMED {
             assert!(seen.contains(name), "{file}: no row of {name}");
         }
@@ -506,42 +359,12 @@ fn threads_match_one_thread() {
     let all = rows(F64_ROWS);
     let picked: Vec<(&str, &str, &str)> = all
         .into_iter()
-        .filter(|r| {
-            [
-                "db_sum",
-                "band_edges",
-                "exceedance_level",
-                "clarity",
-                "decay_time",
-            ]
-            .contains(&r.0)
-        })
+        .filter(|r| ["db_sum", "band_edges", "exceedance_level", "clarity", "decay_time"].contains(&r.0))
         .collect();
-    let single: Vec<Out> = picked
-        .iter()
-        .map(|r| run(false, *r).expect("named"))
-        .collect();
-    assert!(
-        single
-            .iter()
-            .any(|o| matches!(o.core, Err(Error::InvalidInput { .. })))
-    );
-    assert!(
-        single
-            .iter()
-            .any(|o| matches!(o.core, Err(Error::NoValue { .. })))
-    );
-    let sig = |o: &Out| {
-        (
-            o.code,
-            if o.code == 0 {
-                o.bits.clone()
-            } else {
-                Vec::new()
-            },
-            o.detail,
-        )
-    };
+    let single: Vec<Out> = picked.iter().map(|r| run(false, *r).expect("named")).collect();
+    assert!(single.iter().any(|o| matches!(o.core, Err(Error::InvalidInput { .. }))));
+    assert!(single.iter().any(|o| matches!(o.core, Err(Error::NoValue { .. }))));
+    let sig = |o: &Out| (o.code, if o.code == 0 { o.bits.clone() } else { Vec::new() }, o.detail);
     let want: Vec<_> = single.iter().map(sig).collect();
     std::thread::scope(|s| {
         for t in 0..4 {
