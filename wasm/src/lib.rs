@@ -114,6 +114,44 @@ calls! {
     (46, dose_to_twa, [dose, criterion_level, exchange_rate], one(levels::dose_to_twa(T::from_f64(*dose), T::from_f64(*criterion_level), T::from_f64(*exchange_rate))), one(levels::dose_to_twa(T::from_f64(*dose), T::from_f64(*criterion_level), T::from_f64(*exchange_rate))), &[&["dose"], &["criterion_level"], &["exchange_rate"], &["out"]], [110.3, 85.0, 3.0]);
 }
 
+/// Run a call with explicit output and state capacities for fixture replay.
+/// Empty capacities select the normal allocation sizes. Other calls ignore capacities.
+/// # Errors
+/// Invalid capacities give `BadCall`; core errors retain their C details.
+#[rustfmt::skip]
+pub fn call_with_buffers<T: Float>(id: u32, args: &[f64], capacities: &[usize], out: &mut Vec<f64>) -> Result<(), Fault> {
+    out.clear();
+    if args.len() > LIMIT || capacities.iter().any(|n| *n > LIMIT) { return Err(bad()); }
+    let Some(&capacity) = capacities.first() else { return call::<T>(id, args, out); };
+    let f = T::from_f64;
+    let (result, params): (Result<Vec<f64>, Error>, &[&[&str]]) = match (id, args) {
+        (39, [fraction, index, order, rate]) => {
+            let mut sos = vec![[T::ZERO; 6]; capacity];
+            (bands::band_filter(uint(*fraction)?, integer(*index)?, uint(*order)?, f(*rate), &mut sos).map(|n| sos.iter().take(n).flatten().map(|v| v.to_f64()).collect()), &[&["fraction"], &["index"], &["order"], &["sample_rate"], &["sos"], &["sos_len"], &["out"]])
+        }
+        (40, [rate, tau, input @ ..]) => {
+            let mut output = vec![T::ZERO; capacity];
+            (levels::exponential_mean_squares(&values::<T>(input), f(*rate), f(*tau), &mut output).map(|()| output.iter().map(|v| v.to_f64()).collect()), &[&["pressures"], &["pressures_len"], &["sample_rate"], &["time_constant"], &["out"], &["out_len"]])
+        }
+        (58, [w, rate]) => {
+            let mut sos = vec![[T::ZERO; 6]; capacity];
+            (weighting::weighting_filter(selected(*w)?, f(*rate), &mut sos).map(|n| sos.iter().take(n).flatten().map(|v| v.to_f64()).collect()), &[&["weighting"], &["sample_rate"], &["sos"], &["sos_len"], &["out"]])
+        }
+        (60, [count, rest @ ..]) => {
+            let n = usize::try_from(uint(*count)?).map_err(|_| bad())?;
+            let (coeff, rest) = rest.split_at_checked(n.checked_mul(6).ok_or_else(bad)?).ok_or_else(bad)?;
+            let (initial, input) = rest.split_at_checked(n.checked_mul(2).ok_or_else(bad)?).ok_or_else(bad)?;
+            let mut state = rows::<T, 2>(initial)?;
+            state.resize(capacities.get(1).copied().unwrap_or(n), [T::ZERO; 2]);
+            let mut output = vec![T::ZERO; capacity];
+            (weighting::sos_filter(&rows::<T, 6>(coeff)?, &mut state, &values::<T>(input), &mut output).map(|()| output.iter().chain(state.iter().flatten()).map(|v| v.to_f64()).collect()), &[&["sos"], &["sos_len"], &["state"], &["state_len"], &["input"], &["input_len"], &["out"], &["out_len"]])
+        }
+        _ => return call::<T>(id, args, out),
+    };
+    *out = result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))?;
+    Ok(())
+}
+
 #[rustfmt::skip]
 fn selected(x: f64) -> Result<Weighting, Fault> { match integer(x)? { 0 => Ok(Weighting::A), 1 => Ok(Weighting::C), 2 => Ok(Weighting::Z), _ => Err(Fault::Core(capi::fault_of(&Error::InvalidInput { name: "weighting", reason: "the code is not 0, 1 or 2" }, &[&["weighting"]]))) } }
 #[rustfmt::skip]
@@ -171,17 +209,17 @@ pub const FUNCTION_NAMES: [&CStr; 63] = [     c"db_from_power_ratio",     c"db_f
 
 #[derive(Debug)]
 #[rustfmt::skip]
-struct State { args: Vec<f64>, out: Vec<f64>, detail: capi::RmAcousticsErrorDetail }
+struct State { args: Vec<f64>, out: Vec<f64>, capacities: Vec<usize>, detail: capi::RmAcousticsErrorDetail }
 #[rustfmt::skip]
 fn empty_detail() -> capi::RmAcousticsErrorDetail {
     let mut d = capi::fault_of(&Error::NoValue { reason: "" }, &[]).detail(); d.code = 0; d
 }
-std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: empty_detail() }); }
+std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), capacities: Vec::new(), detail: empty_detail() }); }
 #[rustfmt::skip]
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with_borrow_mut(|s| {
         s.out.clear();
-        let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| call::<T>(function, &s.args, &mut s.out)));
+        let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| call_with_buffers::<T>(function, &s.args, &s.capacities, &mut s.out)));
         s.detail = match result {
             Ok(Ok(())) => empty_detail(),
             Ok(Err(Fault::Core(fault))) => fault.detail(),
@@ -190,7 +228,7 @@ fn run<T: Float>(function: u32) -> i32 {
                 let mut d = capi::fault_of(&Error::NoValue { reason }, &[]).detail(); d.code = code; d
             }
         };
-        if s.detail.code != 0 { s.out.clear(); } s.detail.code
+        s.capacities.clear(); if s.detail.code != 0 { s.out.clear(); } s.detail.code
     })
 }
 #[rustfmt::skip]
@@ -212,6 +250,12 @@ abi! {
             let count = usize::try_from(count).unwrap_or(usize::MAX);
             if count > LIMIT { s.detail.code = 100; return 0; }
             s.args.resize(count, 0.0); address(s.args.as_ptr())
+        })
+    }
+    rm_acoustics_wasm_buffers(output: u32, state: u32) -> i32 {
+        STATE.with_borrow_mut(|s| {
+            s.capacities = [output, state].iter().map(|n| usize::try_from(*n).unwrap_or(usize::MAX)).collect();
+            0
         })
     }
     rm_acoustics_wasm_call(function: u32) -> i32 { run::<f64>(function) }

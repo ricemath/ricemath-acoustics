@@ -19,106 +19,26 @@ struct Row {
 
 #[rustfmt::skip]
 const FILES: [(&str, &str, bool); 20] = [
-    (
-        "values",
-        include_str!("../../tests/fixtures/values.tsv"),
-        false,
-    ),
-    (
-        "values_f32",
-        include_str!("../../tests/fixtures/values_f32.tsv"),
-        true,
-    ),
-    (
-        "band_filters",
-        include_str!("../../tests/data/band_filters.tsv"),
-        false,
-    ),
-    (
-        "band_filters_f32",
-        include_str!("../../tests/data/band_filters.tsv"),
-        true,
-    ),
-    (
-        "humid_air",
-        include_str!("../../tests/data/humid_air.tsv"),
-        false,
-    ),
-    (
-        "humid_air_f32",
-        include_str!("../../tests/data/humid_air_f32.tsv"),
-        true,
-    ),
-    (
-        "noise_dose",
-        include_str!("../../tests/data/noise_dose.tsv"),
-        false,
-    ),
-    (
-        "noise_dose_f32",
-        include_str!("../../tests/data/noise_dose_f32.tsv"),
-        true,
-    ),
-    (
-        "room_field",
-        include_str!("../../tests/data/room_field.tsv"),
-        false,
-    ),
-    (
-        "room_field_f32",
-        include_str!("../../tests/data/room_field_f32.tsv"),
-        true,
-    ),
-    (
-        "room_inverse",
-        include_str!("../../tests/data/room_inverse.tsv"),
-        false,
-    ),
-    (
-        "room_inverse_f32",
-        include_str!("../../tests/data/room_inverse_f32.tsv"),
-        true,
-    ),
-    (
-        "room_modes",
-        include_str!("../../tests/data/room_modes.tsv"),
-        false,
-    ),
-    (
-        "room_modes_f32",
-        include_str!("../../tests/data/room_modes_f32.tsv"),
-        true,
-    ),
-    (
-        "time_weighting",
-        include_str!("../../tests/data/time_weighting.tsv"),
-        false,
-    ),
-    (
-        "time_weighting_f32",
-        include_str!("../../tests/data/time_weighting_f32.tsv"),
-        true,
-    ),
-    (
-        "weighted_bands",
-        include_str!("../../tests/data/weighted_bands.tsv"),
-        false,
-    ),
-    (
-        "weighted_bands_f32",
-        include_str!("../../tests/data/weighted_bands_f32.tsv"),
-        true,
-    ),
-    (
-        "weighting_filters",
-        include_str!("../../tests/data/weighting_filters.tsv"),
-        false,
-    ),
-    (
-        "weighting_filters_f32",
-        include_str!("../../tests/data/weighting_filters_f32.tsv"),
-        true,
-    ),
+    ("values", include_str!("../../tests/fixtures/values.tsv"), false),
+    ("values_f32", include_str!("../../tests/fixtures/values_f32.tsv"), true),
+    ("band_filters", include_str!("../../tests/data/band_filters.tsv"), false),
+    ("band_filters_f32", include_str!("../../tests/data/band_filters.tsv"), true),
+    ("humid_air", include_str!("../../tests/data/humid_air.tsv"), false),
+    ("humid_air_f32", include_str!("../../tests/data/humid_air_f32.tsv"), true),
+    ("noise_dose", include_str!("../../tests/data/noise_dose.tsv"), false),
+    ("noise_dose_f32", include_str!("../../tests/data/noise_dose_f32.tsv"), true),
+    ("room_field", include_str!("../../tests/data/room_field.tsv"), false),
+    ("room_field_f32", include_str!("../../tests/data/room_field_f32.tsv"), true),
+    ("room_inverse", include_str!("../../tests/data/room_inverse.tsv"), false),
+    ("room_inverse_f32", include_str!("../../tests/data/room_inverse_f32.tsv"), true),
+    ("room_modes", include_str!("../../tests/data/room_modes.tsv"), false),
+    ("room_modes_f32", include_str!("../../tests/data/room_modes_f32.tsv"), true),
+    ("time_weighting", include_str!("../../tests/data/time_weighting.tsv"), false),
+    ("time_weighting_f32", include_str!("../../tests/data/time_weighting_f32.tsv"), true),
+    ("weighted_bands", include_str!("../../tests/data/weighted_bands.tsv"), false),
+    ("weighted_bands_f32", include_str!("../../tests/data/weighted_bands_f32.tsv"), true),
+    ("weighting_filters", include_str!("../../tests/data/weighting_filters.tsv"), false),
+    ("weighting_filters_f32", include_str!("../../tests/data/weighting_filters_f32.tsv"), true),
 ];
 
 #[rustfmt::skip]
@@ -180,6 +100,10 @@ fn num(s: &str) -> f64 {
         .unwrap_or_else(|e| die(format!("bad number {s:?}: {e}")))
 }
 
+fn group(g: &[Vec<f64>], i: usize) -> &[f64] {
+    g.get(i).unwrap_or_else(|| die("missing group".into()))
+}
+
 fn list(s: &str) -> Vec<f64> {
     if s == "-" || s == "_" {
         Vec::new()
@@ -212,14 +136,14 @@ fn flat(row: &Row, single: bool) -> (String, Vec<f64>, Vec<usize>) {
         let arity = match row.function.as_str() {
             "humid_air_density" => 3,
             "speed_of_sound_humid_air" => 2,
-            _ => 1,
-        };
+            _ => 1, };
         let mut a = part(&[293.15, 101_325.0], ..arity - 1).to_vec();
         a.push(f64::NAN);
-        a
-    } else {
-        row.args.split(';').map(num).collect()
-    };
+        a } else {
+        row.args.split(';').map(num).collect() };
+    transform(row, single, &a) }
+#[rustfmt::skip]
+fn transform(row: &Row, single: bool, a: &[f64]) -> (String, Vec<f64>, Vec<usize>) {
     let (v, e) = (row.variant.as_str(), row.error.as_str());
     let mut name = row.function.clone();
     let mut cap = Vec::new();
@@ -229,16 +153,12 @@ fn flat(row: &Row, single: bool) -> (String, Vec<f64>, Vec<usize>) {
         "exposure_level" => [part(&a, a.len() - 2..).to_vec(), tail(0, 2)].concat(),
         "frequency_weighting" => vec![code(v), at(&a, 0)],
         "absorption_area" | "mean_absorption_coefficient" => {
-            [vec![number(a.len() / 2)], a.clone()].concat()
-        }
+            [vec![number(a.len() / 2)], a.clone()].concat() }
         "millington_reverberation_time" => {
-            let n = a.len();
-            [
+            let n = a.len(); [
                 vec![at(&a, 0), at(&a, n - 2), at(&a, n - 1), number((n - 3) / 2)],
                 part(&a, 1..n - 2).to_vec(),
-            ]
-            .concat()
-        }
+            ] .concat() }
         "schroeder_decay" | "decay_time" | "decay_time_between" | "clarity" | "definition"
         | "centre_time" => {
             let h = signal(part(&a, ..4), single);
@@ -247,89 +167,63 @@ fn flat(row: &Row, single: bool) -> (String, Vec<f64>, Vec<usize>) {
                 "decay_time" => [vec![at(&a, 4), code(v)], h].concat(),
                 "decay_time_between" => [vec![at(&a, 4), at(&a, 5), at(&a, 6)], h].concat(),
                 "centre_time" => [vec![at(&a, 4)], h].concat(),
-                _ => [vec![at(&a, 4), at(&a, 5)], h].concat(),
-            }
-        }
+                _ => [vec![at(&a, 4), at(&a, 5)], h].concat(), } }
         "band_filter" => {
             cap = vec![size(at(&a, 5))];
-            part(&a, ..4).to_vec()
-        }
+            part(&a, ..4).to_vec() }
         "rectangular_mode_frequency" => vec![at(&a, 6), at(&a, 0), at(&a, 1), at(&a, 2), at(&a, 3), at(&a, 4), at(&a, 5)],
         "fitzroy_reverberation_time" => vec![at(&a, 0), at(&a, 7), at(&a, 1), at(&a, 2), at(&a, 3), at(&a, 4), at(&a, 5), at(&a, 6)],
         "exponential_mean_squares" | "max_time_weighted_level" | "peak_level" => {
-            let n = size(at(&a, 3)));
+            let n = size(at(&a, 3));
             let block = part(&a, 6..);
             let mut p = vec![0.0; n];
-            for i in size(at(&a, 4)))..size(at(&a, 5))) {
-                *slot(&mut p, i) = at(block, i % block.len());
-            }
+            for i in size(at(&a, 4))..size(at(&a, 5)) {
+                *slot(&mut p, i) = at(block, i % block.len()); }
             if e == "InvalidInput:out" { cap = vec![size(num(v))]; }
             match row.function.as_str() {
                 "exponential_mean_squares" => [vec![at(&a, 0), at(&a, 1)], p].concat(),
                 "max_time_weighted_level" => [vec![at(&a, 0), at(&a, 1), at(&a, 2)], p].concat(),
-                _ => [vec![at(&a, 2)], p].concat(),
-            }
-        }
+                _ => [vec![at(&a, 2)], p].concat(), } }
         "weighted_band_levels" | "weighted_total_level" => {
-            let k = size(at(&a, 2)));
-            [vec![code(v), at(&a, 0), at(&a, 1)], part(&a, 3..3 + k).to_vec()].concat()
-        }
+            let k = size(at(&a, 2));
+            [vec![code(v), at(&a, 0), at(&a, 1)], part(&a, 3..3 + k).to_vec()].concat() }
         "weighting_filter" => {
             cap = e == "InvalidInput:sos";
-            vec![code(v), at(&a, 0)]
-        }
+            vec![code(v), at(&a, 0)] }
         "sos_response_db" => {
             let mut s = if single {
-                filter::<f32>(w(v), at(&a, 0))
-            } else {
-                filter::<f64>(w(v), at(&a, 0))
-            };
+                filter::<f32>(w(v), at(&a, 0)) } else {
+                filter::<f64>(w(v), at(&a, 0)) };
             if v == "zero" {
-                s.iter_mut().take(3).for_each(|x| *x = 0.0);
-            }
-            [vec![at(&a, 1), at(&a, 0)], s].concat()
-        }
+                s.iter_mut().take(3).for_each(|x| *x = 0.0); }
+            [vec![at(&a, 1), at(&a, 0)], s].concat() }
         "sos_filter" => {
             let mut s = if single {
-                filter::<f32>(Weighting::A, at(&a, 0))
-            } else {
-                filter::<f64>(Weighting::A, at(&a, 0))
-            };
+                filter::<f32>(Weighting::A, at(&a, 0)) } else {
+                filter::<f64>(Weighting::A, at(&a, 0)) };
             let max = if single {
-                f64::from(f32::MAX)
-            } else {
-                f64::MAX
-            };
+                f64::from(f32::MAX) } else {
+                f64::MAX };
             let mut input = vec![1.0, 1.0];
             match v {
                 "sos" => *slot(&mut s, 3) = 2.0,
                 "input" => *slot(&mut input, 0) = f64::NAN,
                 "overflow" => {
                     at(&s, 0) = max;
-                    input[0] = max;
-                }
-                _ => cap = vec![if v == "out" { 1 } else { 2 }, if v == "state" { 2 } else { 3 }],
-            }
-            [vec![3.0], s, vec![0.0; 6], input].concat()
-        }
+                    input[0] = max; }
+                _ => cap = vec![if v == "out" { 1 } else { 2 }, if v == "state" { 2 } else { 3 }], }
+            [vec![3.0], s, vec![0.0; 6], input].concat() }
         "daily_exposure_level" | "noise_dose" => {
             let g: Vec<Vec<f64>> = row.args.split(';').map(list).collect();
             if row.function == "noise_dose" {
-                name = "noise_dose".into();
-                [
-                    vec![at(part(&g, 2..=2).first().unwrap_or_else(|| die("missing group".into())), 0), at(part(&g, 3..=3).first().unwrap_or_else(|| die("missing group".into())), 0), at(part(&g, 4..=4).first().unwrap_or_else(|| die("missing group".into())), 0), at(part(&g, 5..=5).first().unwrap_or_else(|| die("missing group".into())), 0), number(part(&g, 0..=0).first().unwrap_or_else(|| die("missing group".into())).len())],
-                    part(&g, 0..=0).first().unwrap_or_else(|| die("missing group".into())).clone(),
-                    part(&g, 1..=1).first().unwrap_or_else(|| die("missing group".into())).clone(),
-                ]
-                .concat()
-            } else {
-                [vec![at(part(&g, 2..=2).first().unwrap_or_else(|| die("missing group".into())), 0), number(part(&g, 0..=0).first().unwrap_or_else(|| die("missing group".into())).len())], part(&g, 0..=0).first().unwrap_or_else(|| die("missing group".into())).clone(), part(&g, 1..=1).first().unwrap_or_else(|| die("missing group".into())).clone()].concat()
-            }
-        }
-        _ => a.clone(),
-    };
-    (name, flatv, cap)
-}
+                name = "noise_dose".into(); [
+                    vec![at(group(&g, 2), 0), at(group(&g, 3), 0), at(group(&g, 4), 0), at(group(&g, 5), 0), number(group(&g, 0).len())],
+                    group(&g, 0).clone(),
+                    group(&g, 1).clone(),
+                ] .concat() } else {
+                [vec![at(group(&g, 2), 0), number(group(&g, 0).len())], group(&g, 0).clone(), group(&g, 1).clone()].concat() } }
+        _ => a.clone(), };
+    (name, flatv, cap) }
 
 fn w(v: &str) -> Weighting {
     match v {
