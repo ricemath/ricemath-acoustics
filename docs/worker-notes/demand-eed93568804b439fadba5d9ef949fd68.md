@@ -6,3 +6,4 @@ Native replay uses widened f64 hex for both precisions and optional output/state
 Added the complete independent layout table and reusable decode/call/compare helpers; ruff passes after replacing assertions with explicit pytest failures.
 Building the release C binding before exercising the required missing-variable failure and all native fixture rows.
 Unset RICEMATH_ACOUSTICS_RESULTS correctly fails both tests with the variable named (2 expected failures, 0.06 s); full Python suite is running against generated native results.
+Full pytest step: 159 passed, 1 failed in 13.95 s, replaying 5365 R lines. Replay exposes 56 native-versus-C status-position mismatches; names match, but fixed-array C parameters shift positions. Exact status comparisons remain intact; protected implementation paths cannot be changed by this tests-only task.
