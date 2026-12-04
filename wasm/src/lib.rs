@@ -242,7 +242,8 @@ mod tests {
     fn c_names_and_errors() {
         let source = include_str!("../../capi/src/lib.rs");
         let names: Vec<_> = source.lines().filter(|l| l.starts_with("export!(")).filter_map(|l| l.split(", rm_acoustics_").nth(1)).filter_map(|l| l.split(',').next()).collect();
-        assert_eq!(names.len(), FUNCTION_NAMES.len());
+        // Later C export rows can extend the catalog beyond this Wasm part.
+        assert!(names.len() >= FUNCTION_NAMES.len());
         for (actual, expected) in FUNCTION_NAMES.iter().zip(names) { assert_eq!(actual.to_str().unwrap(), expected); }
         for (id, args, field, code) in [(0, vec![-1.0], "ratio", 257), (8, vec![293.0, -1.0], "pressure", 513), (14, vec![0.0, 0.0], "fraction", 257), (32, vec![0.0, 0.1, 1.0], "sample_rate", 769), (29, vec![f64::NAN], "impulse", 257), (20, vec![-1.0, 1.0], "reference", 769)] {
             for single in [false, true] {

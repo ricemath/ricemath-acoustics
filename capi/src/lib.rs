@@ -272,12 +272,28 @@ unsafe fn slice_mut<'a, T>(p: *mut T, n: usize) -> &'a mut [T] {
     }
 }
 
+// Fixed triples are checked before constructing a slice or reading caller storage.
+unsafe fn triple<T: Copy>(p: *const T, n: usize, name: &'static str) -> Result<[T; 3], Error> {
+    if n != 3 {
+        return Err(Error::InvalidInput {
+            name,
+            reason: "the array must contain exactly three elements",
+        });
+    }
+    // SAFETY: The boundary checked nulls and the caller provides three live elements.
+    let values = unsafe { slice(p, n) };
+    values.try_into().map_err(|_| Error::InvalidInput {
+        name,
+        reason: "the array must contain exactly three elements",
+    })
+}
+
 #[rustfmt::skip]
 macro_rules! abi {
     (val, $t:ty) => { $t };
     (len, $t:ty) => { usize };
     (arr, $t:ty) => { *const $t };
-    (arr_uint, $t:ty) => { *const u32 };
+    (uint_arr, $t:ty) => { *const u32 };
     (out, $t:ty) => { *mut $t };
     (uint, $t:ty) => { u32 };
     (int, $t:ty) => { i32 };
@@ -292,7 +308,7 @@ macro_rules! null {
     ($a:ident, val) => { false };
     ($a:ident, len) => { false };
     ($a:ident, arr) => { $a.is_null() };
-    ($a:ident, arr_uint) => { $a.is_null() };
+    ($a:ident, uint_arr) => { $a.is_null() };
     ($a:ident, out) => { $a.is_null() };
     ($a:ident, uint) => { false };
     ($a:ident, int) => { false };
@@ -393,14 +409,14 @@ export!("Noise dose in percent; durations share one time unit.", rm_acoustics_no
 export!("Allowed duration.", rm_acoustics_allowed_duration, rm_acoustics_allowed_duration_f32, (level: val, criterion_level: val, criterion_duration: val, exchange_rate: val, out: out), put(out, levels::allowed_duration(level, criterion_level, criterion_duration, exchange_rate)));
 export!("Dose to twa.", rm_acoustics_dose_to_twa, rm_acoustics_dose_to_twa_f32, (dose: val, criterion_level: val, exchange_rate: val, out: out), put(out, levels::dose_to_twa(dose, criterion_level, exchange_rate)));
 
-export!("Sabine absorption area; SI units.", rm_acoustics_sabine_absorption_area, rm_acoustics_sabine_absorption_area_f32, (volume: val, reverberation_time: val, speed: val, attenuation: val, out: out), put(out, room::sabine_absorption_area(volume, reverberation_time, speed, attenuation)));
-export!("Eyring mean coefficient; SI units.", rm_acoustics_eyring_mean_coefficient, rm_acoustics_eyring_mean_coefficient_f32, (volume: val, surface_area: val, reverberation_time: val, speed: val, attenuation: val, out: out), put(out, room::eyring_mean_coefficient(volume, surface_area, reverberation_time, speed, attenuation)));
-export!("Room constant; SI units.", rm_acoustics_room_constant, rm_acoustics_room_constant_f32, (absorption_area: val, mean_coefficient: val, out: out), put(out, room::room_constant(absorption_area, mean_coefficient)));
-export!("Critical distance; SI units.", rm_acoustics_critical_distance, rm_acoustics_critical_distance_f32, (directivity: val, room_constant: val, out: out), put(out, room::critical_distance(directivity, room_constant)));
-export!("Direct reverberant level; SI units.", rm_acoustics_direct_reverberant_level, rm_acoustics_direct_reverberant_level_f32, (power_level: val, directivity: val, distance: val, room_constant: val, out: out), put(out, room::direct_reverberant_level(power_level, directivity, distance, room_constant)));
-export!("Schroeder frequency; SI units.", rm_acoustics_schroeder_frequency, rm_acoustics_schroeder_frequency_f32, (reverberation_time: val, volume: val, speed: val, out: out), put(out, room::schroeder_frequency(reverberation_time, volume, speed)));
-export!("Rectangular mode frequency in Hz; lengths and orders each contain three elements.", rm_acoustics_rectangular_mode_frequency, rm_acoustics_rectangular_mode_frequency_f32, (lengths: arr, orders: arr_uint, speed: val, out: out), put(out, room::rectangular_mode_frequency(*lengths.cast::<[_; 3]>(), *orders.cast::<[u32; 3]>(), speed)));
-export!("Mode count; SI units.", rm_acoustics_mode_count, rm_acoustics_mode_count_f32, (volume: val, area: val, edge_length: val, frequency: val, speed: val, out: out), put(out, room::mode_count(volume, area, edge_length, frequency, speed)));
+export!("Sabine absorption area in square metres.", rm_acoustics_sabine_absorption_area, rm_acoustics_sabine_absorption_area_f32, (volume: val, reverberation_time: val, speed: val, attenuation: val, out: out), put(out, room::sabine_absorption_area(volume, reverberation_time, speed, attenuation)));
+export!("Eyring mean absorption coefficient, dimensionless.", rm_acoustics_eyring_mean_coefficient, rm_acoustics_eyring_mean_coefficient_f32, (volume: val, surface_area: val, reverberation_time: val, speed: val, attenuation: val, out: out), put(out, room::eyring_mean_coefficient(volume, surface_area, reverberation_time, speed, attenuation)));
+export!("Room constant in square metres.", rm_acoustics_room_constant, rm_acoustics_room_constant_f32, (absorption_area: val, mean_coefficient: val, out: out), put(out, room::room_constant(absorption_area, mean_coefficient)));
+export!("Critical distance in metres.", rm_acoustics_critical_distance, rm_acoustics_critical_distance_f32, (directivity: val, room_constant: val, out: out), put(out, room::critical_distance(directivity, room_constant)));
+export!("Direct and reverberant sound level in dB.", rm_acoustics_direct_reverberant_level, rm_acoustics_direct_reverberant_level_f32, (power_level: val, directivity: val, distance: val, room_constant: val, out: out), put(out, room::direct_reverberant_level(power_level, directivity, distance, room_constant)));
+export!("Schroeder frequency in Hz.", rm_acoustics_schroeder_frequency, rm_acoustics_schroeder_frequency_f32, (reverberation_time: val, volume: val, speed: val, out: out), put(out, room::schroeder_frequency(reverberation_time, volume, speed)));
+export!("Rectangular mode frequency in Hz; lengths in metres and orders each require exactly three elements.", rm_acoustics_rectangular_mode_frequency, rm_acoustics_rectangular_mode_frequency_f32, (lengths: arr, lengths_len: len, orders: uint_arr, orders_len: len, speed: val, out: out), put(out, room::rectangular_mode_frequency(triple(lengths, lengths_len, "lengths")?, triple(orders, orders_len, "orders")?, speed)));
+export!("Cumulative room mode count, dimensionless.", rm_acoustics_mode_count, rm_acoustics_mode_count_f32, (volume: val, area: val, edge_length: val, frequency: val, speed: val, out: out), put(out, room::mode_count(volume, area, edge_length, frequency, speed)));
 export!("Modal density; SI units.", rm_acoustics_modal_density, rm_acoustics_modal_density_f32, (volume: val, area: val, edge_length: val, frequency: val, speed: val, out: out), put(out, room::modal_density(volume, area, edge_length, frequency, speed)));
 export!("Mean free path; SI units.", rm_acoustics_mean_free_path, rm_acoustics_mean_free_path_f32, (volume: val, area: val, out: out), put(out, room::mean_free_path(volume, area)));
 export!("Fitzroy time in seconds; areas and coefficients each contain three elements.", rm_acoustics_fitzroy_reverberation_time, rm_acoustics_fitzroy_reverberation_time_f32, (volume: val, areas: arr, coefficients: arr, speed: val, out: out), put(out, room::fitzroy_reverberation_time(volume, *areas.cast::<[_; 3]>(), *coefficients.cast::<[_; 3]>(), speed)));
@@ -1198,5 +1214,171 @@ mod tests {
         f32,
         rm_acoustics_band_filter_f32,
         rm_acoustics_exponential_mean_squares_f32
+    );
+    #[test]
+    #[rustfmt::skip]
+    fn allowed_duration_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_allowed_duration, levels::allowed_duration(85.0, 85.0, 8.0, 3.0), (85.0, 85.0, 8.0, 3.0), (85.0, 85.0, 0.0, 3.0), 769, "criterion_duration", 1283);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn dose_to_twa_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_dose_to_twa, levels::dose_to_twa(100.0, 85.0, 3.0), (100.0, 85.0, 3.0), (100.0, 85.0, 0.0), 769, "exchange_rate", 1027);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn sabine_absorption_area_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_sabine_absorption_area, room::sabine_absorption_area(300.0, 0.7, 343.0, 0.002), (300.0, 0.7, 343.0, 0.002), (0.0, 0.7, 343.0, 0.002), 257, "volume", 1283);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn eyring_mean_coefficient_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_eyring_mean_coefficient, room::eyring_mean_coefficient(300.0, 420.0, 0.7, 343.0, 0.002), (300.0, 420.0, 0.7, 343.0, 0.002), (300.0, 0.0, 0.7, 343.0, 0.002), 513, "surface_area", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn room_constant_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_room_constant, room::room_constant(40.0, 0.5), (40.0, 0.5), (40.0, 1.0), 513, "mean_coefficient", 771);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn critical_distance_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_critical_distance, room::critical_distance(2.0, 80.0), (2.0, 80.0), (0.0, 80.0), 257, "directivity", 771);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn direct_reverberant_level_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_direct_reverberant_level, room::direct_reverberant_level(90.0, 2.0, 1.0, 80.0), (90.0, 2.0, 1.0, 80.0), (90.0, 2.0, 0.0, 80.0), 769, "distance", 1283);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn schroeder_frequency_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_schroeder_frequency, room::schroeder_frequency(4.0, 40.0, 343.0), (4.0, 40.0, 343.0), (4.0, 0.0, 343.0), 513, "volume", 1027);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn mode_count_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_mode_count, room::mode_count(105.0, 142.0, 60.0, 500.0, 343.0), (105.0, 142.0, 60.0, 500.0, 343.0), (105.0, 142.0, 60.0, -1.0, 343.0), 1025, "frequency", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn rectangular_mode_frequency_contract_f64() {
+        let lengths = [7.0_f64, 5.0, 3.0];
+        let orders = [1, 0, 0];
+        new_scalar_case!(f64, rm_acoustics_rectangular_mode_frequency, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 0.0), 1281, "speed", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn rectangular_mode_frequency_lengths_f64() {
+        let lengths = [7.0_f64, 5.0, 3.0];
+        let orders = [1, 0, 0];
+        new_scalar_case!(f64, rm_acoustics_rectangular_mode_frequency, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 2, orders.as_ptr(), 3, 343.0), 257, "lengths", 1539);
+        new_scalar_case!(f64, rm_acoustics_rectangular_mode_frequency, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 4, 343.0), 769, "orders", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn allowed_duration_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_allowed_duration_f32, levels::allowed_duration(85.0, 85.0, 8.0, 3.0), (85.0, 85.0, 8.0, 3.0), (85.0, 85.0, 0.0, 3.0), 769, "criterion_duration", 1283);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn dose_to_twa_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_dose_to_twa_f32, levels::dose_to_twa(100.0, 85.0, 3.0), (100.0, 85.0, 3.0), (100.0, 85.0, 0.0), 769, "exchange_rate", 1027);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn sabine_absorption_area_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_sabine_absorption_area_f32, room::sabine_absorption_area(300.0, 0.7, 343.0, 0.002), (300.0, 0.7, 343.0, 0.002), (0.0, 0.7, 343.0, 0.002), 257, "volume", 1283);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn eyring_mean_coefficient_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_eyring_mean_coefficient_f32, room::eyring_mean_coefficient(300.0, 420.0, 0.7, 343.0, 0.002), (300.0, 420.0, 0.7, 343.0, 0.002), (300.0, 0.0, 0.7, 343.0, 0.002), 513, "surface_area", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn room_constant_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_room_constant_f32, room::room_constant(40.0, 0.5), (40.0, 0.5), (40.0, 1.0), 513, "mean_coefficient", 771);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn critical_distance_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_critical_distance_f32, room::critical_distance(2.0, 80.0), (2.0, 80.0), (0.0, 80.0), 257, "directivity", 771);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn direct_reverberant_level_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_direct_reverberant_level_f32, room::direct_reverberant_level(90.0, 2.0, 1.0, 80.0), (90.0, 2.0, 1.0, 80.0), (90.0, 2.0, 0.0, 80.0), 769, "distance", 1283);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn schroeder_frequency_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_schroeder_frequency_f32, room::schroeder_frequency(4.0, 40.0, 343.0), (4.0, 40.0, 343.0), (4.0, 0.0, 343.0), 513, "volume", 1027);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn mode_count_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_mode_count_f32, room::mode_count(105.0, 142.0, 60.0, 500.0, 343.0), (105.0, 142.0, 60.0, 500.0, 343.0), (105.0, 142.0, 60.0, -1.0, 343.0), 1025, "frequency", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn rectangular_mode_frequency_contract_f32() {
+        let lengths = [7.0_f32, 5.0, 3.0];
+        let orders = [1, 0, 0];
+        new_scalar_case!(f32, rm_acoustics_rectangular_mode_frequency_f32, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 0.0), 1281, "speed", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn rectangular_mode_frequency_lengths_f32() {
+        let lengths = [7.0_f32, 5.0, 3.0];
+        let orders = [1, 0, 0];
+        new_scalar_case!(f32, rm_acoustics_rectangular_mode_frequency_f32, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 2, orders.as_ptr(), 3, 343.0), 257, "lengths", 1539);
+        new_scalar_case!(f32, rm_acoustics_rectangular_mode_frequency_f32, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 4, 343.0), 769, "orders", 1539);
+    }
+    // Given null arrays and invalid lengths, reject the first pointer before conversions.
+    macro_rules! mode_null_inputs {
+        ($test:ident, $t:ty, $ffi:ident) => {
+            #[test]
+            fn $test() {
+                let lengths: [$t; 3] = [7.0, 5.0, 3.0];
+                let orders = [1_u32, 0, 0];
+                for (lengths_ptr, orders_ptr, code, field) in [
+                    (ptr::null(), ptr::null(), 259, "lengths"),
+                    (ptr::null(), orders.as_ptr(), 259, "lengths"),
+                    (lengths.as_ptr(), ptr::null(), 771, "orders"),
+                ] {
+                    for len in [0, 2, 3, usize::MAX] {
+                        let mut out: $t = -123.0;
+                        let mut detail = dirty();
+                        // SAFETY: Nulls are rejected before reading arrays or checking lengths.
+                        let actual = unsafe {
+                            $ffi(
+                                lengths_ptr,
+                                len,
+                                orders_ptr,
+                                len,
+                                0.0,
+                                &raw mut out,
+                                &raw mut detail,
+                            )
+                        };
+                        assert_eq!(actual, code);
+                        check_detail(&detail, code, field, "the pointer is null");
+                        let marker: $t = -123.0;
+                        assert_eq!(out.to_bits(), marker.to_bits());
+                    }
+                }
+            }
+        };
+    }
+    mode_null_inputs!(
+        rectangular_mode_null_inputs_f64,
+        f64,
+        rm_acoustics_rectangular_mode_frequency
+    );
+    mode_null_inputs!(
+        rectangular_mode_null_inputs_f32,
+        f32,
+        rm_acoustics_rectangular_mode_frequency_f32
     );
 }
