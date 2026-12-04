@@ -74,23 +74,13 @@ sub replay {
         }
         if ($status) {
             my $kind = $status & 255;
-            isa_ok(
-                $error,
-                [   'Math::RiceMath::Acoustics::Error::'
-                        . ( $kind == 1 ? 'InvalidInput' : 'NoValue' )
-                ]
-            );
-            is( [   $error->status, $error->kind,     $error->kind_name,
-                    $error->field,  $error->position, $error->expected
-                ],
-                [   0 + $status,
-                    $kind,
-                    $kind == 1     ? 'invalid_input' : 'no_value',
-                    $field eq '-'  ? q{}             : $field,
-                    $status >= 256 ? int( $status / 256 ) - 1 : undef, undef
-                ],
-                "$case detail"
-            );
+            my $suffix = $kind == 1 ? 'InvalidInput' : 'NoValue';
+            isa_ok($error, ['Math::RiceMath::Acoustics::Error::' . $suffix]);
+            my @actual = map { $error->$_ } qw(status kind kind_name field position expected);
+            my $position = $status >= 256 ? int($status / 256) - 1 : undef;
+            my $kind_name = $kind == 1 ? 'invalid_input' : 'no_value';
+            is(\@actual, [0 + $status, $kind, $kind_name, $field eq '-' ? q{} : $field,
+                $position, undef], "$case detail");
             like( "$error", qr/\Q@{[$error->reason]}\E/xms, "$case message includes reason" );
             ok( length( $error->reason ), "$case reason" );
             next;

@@ -6,8 +6,8 @@ use Exporter                       qw(import);
 use Math::RiceMath::Acoustics::FFI ();
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
-my @functions = map { [ split / /xms, $_ ] } split /\n/xms,
-    q{speed_of_sound_air rm_acoustics_speed_of_sound_air temperature
+my @functions = map { [ split /\s+/xms, $_ ] } split /\n/xms, <<'FUNCTIONS';
+speed_of_sound_air rm_acoustics_speed_of_sound_air temperature
 air_density rm_acoustics_air_density temperature pressure
 molar_mass_humid_air rm_acoustics_molar_mass_humid_air vapour_fraction
 heat_capacity_ratio_humid_air rm_acoustics_heat_capacity_ratio_humid_air vapour_fraction
@@ -42,7 +42,8 @@ peak_level rm_acoustics_peak_level pressures reference
 daily_exposure_level rm_acoustics_daily_exposure_level levels durations reference_duration
 noise_dose rm_acoustics_noise_dose levels durations criterion_level criterion_duration exchange_rate threshold
 allowed_duration rm_acoustics_allowed_duration level criterion_level criterion_duration exchange_rate
-dose_to_twa rm_acoustics_dose_to_twa dose criterion_level exchange_rate};
+dose_to_twa rm_acoustics_dose_to_twa dose criterion_level exchange_rate
+FUNCTIONS
 
 for my $row (@functions) {
     for my $suffix ( q{}, '_f32' ) {
