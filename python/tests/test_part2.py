@@ -3,45 +3,19 @@
 
 from __future__ import annotations
 
-import ctypes as c
 import struct
 from array import array
 
 import pytest
 import ricemath_acoustics as ra
-from ricemath_acoustics._native import LIB, ErrorDetail
+from ricemath_acoustics._functions import PARAMETERS
 
 from .test_part1 import call, rows
+from .test_part1 import test_error_matches_native_detail as check_native_error
 
 CASES = 2
-NAMES = [
-    "mass_law_normal",
-    "mass_law_diffuse",
-    "critical_frequency",
-    "absorption_area",
-    "mean_absorption_coefficient",
-    "sabine_reverberation_time",
-    "eyring_reverberation_time",
-    "sabine_absorption_area",
-    "eyring_mean_coefficient",
-    "millington_reverberation_time",
-    "room_constant",
-    "critical_distance",
-    "direct_reverberant_level",
-    "schroeder_frequency",
-    "rectangular_mode_frequency",
-    "mode_count",
-    "modal_density",
-    "mean_free_path",
-    "fitzroy_reverberation_time",
-    "a_weighting",
-    "c_weighting",
-    "frequency_weighting",
-    "weighting_filter",
-    "sos_response_db",
-    "weighted_band_levels",
-    "weighted_total_level",
-]
+# The extension appends exactly the 27 part-2 functions to the factory table.
+NAMES = tuple(PARAMETERS)[-27:]
 
 
 def require(condition: object) -> None:
@@ -70,7 +44,7 @@ def replay(name: str, row: list[str], *, single: bool) -> list[float]:
 
 
 @pytest.mark.parametrize("single", [False, True])
-@pytest.mark.parametrize("name", NAMES)
+@pytest.mark.parametrize("name", [n for n in NAMES if n != "sos_filter"])
 def test_function_returns_core_bits(name: str, *, single: bool) -> None:
     """Given two valid inputs, when called, then return the Rust core bits."""
     # Hex patterns come from one Rust core fixture_results run, never typed here.
@@ -97,26 +71,7 @@ def test_function_returns_core_bits(name: str, *, single: bool) -> None:
 )
 def test_error_matches_c_detail(name: str, args: tuple, *, single: bool) -> None:
     """Given an invalid input, when called, then preserve C status and error detail."""
-    real = c.c_float if single else c.c_double
-    suffix = "_f32" if single else ""
-    detail, out = ErrorDetail(), real()
-    status = getattr(LIB, "rm_acoustics_" + name + suffix)(*args, c.byref(out), c.byref(detail))
-    with pytest.raises(ra.InvalidInputError) as info:
-        getattr(ra, name + suffix)(*args)
-    error = info.value
-    require(error.status == status)
-    require(error.kind_name == LIB.rm_acoustics_error_kind_name(status).decode())
-    require(error.name == detail.field.decode())
-    require(error.reason == detail.reason.decode())
-    require(error.position == (status >> 8) - 1)
-    for field, bit in {
-        "expected": 1,
-        "found": 2,
-        "index": 4,
-        "expected_value": 8,
-        "found_value": 16,
-    }.items():
-        require(getattr(error, field) == (getattr(detail, field) if detail.set & bit else None))
+    check_native_error(name, args, single=single)
 
 
 @pytest.mark.parametrize("single", [False, True])
