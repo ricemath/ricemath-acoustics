@@ -3,3 +3,5 @@ I will preserve replay behavior and restrict code changes to python/tests/test_r
 I will run type checks, focused replay tests, and tools/gate.sh, recording results here.
 Reproduced all nine Pyright errors; replaced opaque optional checks with explicit failure branches and narrowed output buffer types.
 Ruff flagged added decoder complexity; moved SOS state sizing into its existing decode branch, where the section count is already an integer.
+Pyright now reports zero errors; Ruff lint and format checks pass. Missing-results check fails as required with the variable name.
+Initial package run: 159 passed, replay failed with 56 error-code differences against existing native artifacts in 18.15 s. The gate is running to rebuild native artifacts and verify fresh results.
