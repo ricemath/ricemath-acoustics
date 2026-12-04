@@ -1,0 +1,17 @@
+ACOUSTICS-C-LIBRARY-5-REPLAY-AND-THREADS: replay and thread tests for the C library
+
+Add capi/tests/replay.rs: the fixture rows of the 35 named functions are replayed through the exported C
+functions (core and C get separate buffers, one macro table gives both calls), with the bits of the Rust core,
+the expected codes from an explicit position table, the error detail (filled with other data before each call,
+equal to fault_of(..).detail() with the expected code on errors, zero on success) and a second call with a null
+detail. A thread test runs db_sum, band_edges, exceedance_level, clarity and decay_time rows on 4 threads, 3 rounds.
+
+Counts at the base: values.tsv 1072 rows (278 errors: 232 InvalidInput, 46 NoValue); values_f32.tsv 1063 rows
+(299 errors: 234 InvalidInput, 65 NoValue). Both match the task text. 0 rows skipped. Both tests take about 0.8 s.
+No named function changed; capi/src/lib.rs is unchanged.
+
+Try: in capi/src/lib.rs rm_acoustics_clarity called definition. The replay test failed and named clarity
+(values.tsv clarity row 862 and the next rows). The correct code is back.
+
+The file has about 460 lines, over the 400 of the row: rustfmt splits the one-line table rows. Tables and
+long helpers keep their one-line form through #[rustfmt::skip].
