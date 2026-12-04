@@ -77,7 +77,7 @@ static void calls##TN(void) \
     GOOD(FN(mode_count, S)((T)100, (T)200, (T)40, (T)1000, (T)343, &o, NULL)); \
     GOOD(FN(modal_density, S)((T)100, (T)200, (T)40, (T)1000, (T)343, &o, NULL)); \
     GOOD(FN(mean_free_path, S)((T)100, (T)200, &o, NULL)); \
-    GOOD(FN(fitzroy_reverberation_time, S)((T)100, lengths, axis_co, (T)343, &o, NULL)); \
+    GOOD(FN(fitzroy_reverberation_time, S)((T)100, lengths, 3, axis_co, 3, (T)343, &o, NULL)); \
     GOOD(FN(weighting_filter, S)(RM_ACOUSTICS_WEIGHTING_A, (T)48000, sos, 3, &sections, NULL)); \
     GOOD(FN(sos_response_db, S)(sos, sections, (T)1000, (T)48000, &o, NULL)); \
     GOOD(FN(sos_filter, S)(sos, sections, state, 3, pr, 3, scr, N, NULL)); \
