@@ -1,0 +1,127 @@
+// Isolated gate prerequisites and workflow action pin checks.
+import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
+import { chmodSync, copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import test from 'node:test';
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc',
+  'go', 'gofumpt', 'goimports', 'golangci-lint', 'nm', 'node', 'ruff',
+  'rustup', 'staticcheck', 'tsc'];
+const target = 'thumbv7em-none-eabihf';
+
+function sandbox(t) {
+  const dir = mkdtempSync(join(tmpdir(), 'acoustics-gate-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  return dir;
+}
+
+function runPrerequisites(t, { missing, targets = target, rustupFails = false } = {}) {
+  const dir = sandbox(t);
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  mkdirSync(join(dir, 'tools'));
+  copyFileSync(join(root, 'tools/gate.sh'), join(dir, 'tools/gate.sh'));
+  // dirname is shell infrastructure, outside the tested prerequisite list.
+  symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
+  for (const name of tools) {
+    if (name === missing) continue;
+    let body = 'exit 0';
+    if (name === 'cargo') body = 'echo "unexpected cargo invocation" >&2\nexit 73';
+    if (name === 'rustup') {
+      body = rustupFails ? 'exit 9' : `printf '%s\\n' '${targets}'`;
+    }
+    const path = join(bin, name);
+    writeFileSync(path, `#!/bin/bash\n${body}\n`);
+    chmodSync(path, 0o755);
+  }
+  return spawnSync('/bin/bash', [join(dir, 'tools/gate.sh')], {
+    env: { HOME: dir, PATH: bin }, encoding: 'utf8', timeout: 3000,
+  });
+}
+
+function assertFailure(result, message) {
+  assert.ifError(result.error);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
+}
+
+for (const tool of tools) {
+  test(`Given missing ${tool}, when the gate runs, then it fails before cargo`, (t) => {
+    assertFailure(runPrerequisites(t, { missing: tool }), `required tool ${tool} is not installed`);
+  });
+}
+
+test('Given a missing target, when the gate runs, then it explains how to install it', (t) => {
+  assertFailure(runPrerequisites(t, { targets: `${target}-extra` }),
+    `required Rust target ${target} is not installed (rustup target add ${target})`);
+});
+
+test('Given failing rustup, when the gate runs, then target discovery fails explicitly', (t) => {
+  assertFailure(runPrerequisites(t, { rustupFails: true }), 'cannot list installed Rust targets');
+});
+
+test('Given all prerequisites, when the gate runs, then it reaches cargo component checks', (t) => {
+  const result = runPrerequisites(t);
+  assert.ifError(result.error);
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
+});
+
+function runPins(t, workflow) {
+  const dir = sandbox(t);
+  if (workflow !== undefined) {
+    mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+    writeFileSync(join(dir, '.github/workflows/ci.yml'), workflow);
+  }
+  const label = 'step "workflow actions are pinned by full commit hash"';
+  const start = gate.indexOf(label);
+  assert.ok(start >= 0, 'gate must contain the action pin check');
+  const end = gate.indexOf('\nstep ', start + label.length);
+  assert.ok(end > start, 'action pin check must precede another step');
+  const script = 'set -euo pipefail\nstep() { :; }\n' +
+    'fail() { printf "gate: ERROR: %s\\n" "$*" >&2; exit 1; }\n' + gate.slice(start, end);
+  return spawnSync('/bin/bash', ['-c', script], {
+    cwd: dir, encoding: 'utf8', timeout: 3000,
+  });
+}
+
+for (const [name, workflow] of [
+  ['no workflow folder', undefined],
+  ['an empty workflow folder', 'name: CI\n'],
+  ['a full action hash and tag', 'steps:\n  - uses: actions/checkout@' + 'a'.repeat(40) + ' # v4\n'],
+  ['an action subpath', 'steps:\n  - uses: owner/repo/path@' + 'B'.repeat(40) + ' # v1\n'],
+]) {
+  test(`Given ${name}, when action pins are checked, then they pass`, (t) => {
+    const result = runPins(t, workflow);
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  });
+}
+
+for (const uses of [
+  'actions/checkout@v4',
+  'actions/checkout@' + 'a'.repeat(39) + ' # v4',
+  'actions/checkout@' + 'a'.repeat(41) + ' # v4',
+  'actions/checkout@' + 'a'.repeat(40),
+  'actions/checkout@' + 'a'.repeat(40) + ' # ',
+]) {
+  test(`Given invalid uses ${uses}, when action pins are checked, then they fail`, (t) => {
+    const result = runPins(t, `steps:\n  - uses: ${uses}\n`);
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /gate: ERROR:/);
+  });
+}
+
+test('Given mandatory gate steps, when inspected, then only file guards can skip', () => {
+  for (const line of gate.split('\n').filter((line) => line.includes('SKIPPED:'))) {
+    assert.match(line, /SKIPPED: no (C|JavaScript) files/);
+  }
+  assert.doesNotMatch(gate, /\bhave(?:_go)?\b|CGO_ENABLED=0 go test/);
+});
