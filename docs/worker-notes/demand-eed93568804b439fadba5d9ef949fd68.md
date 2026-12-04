@@ -5,3 +5,4 @@ Keep fixture data, bindings, and project configuration unchanged; launcher handl
 Native replay uses widened f64 hex for both precisions and optional output/state capacities; Python needs explicit flat-layout decoding for all 63 functions.
 Added the complete independent layout table and reusable decode/call/compare helpers; ruff passes after replacing assertions with explicit pytest failures.
 Building the release C binding before exercising the required missing-variable failure and all native fixture rows.
+Unset RICEMATH_ACOUSTICS_RESULTS correctly fails both tests with the variable named (2 expected failures, 0.06 s); full Python suite is running against generated native results.
