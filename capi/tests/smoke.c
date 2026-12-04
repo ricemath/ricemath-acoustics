@@ -229,6 +229,29 @@ static void new_calls##TN(void) \
     T sos[18] = {0}; \
     T y[9] = {0}; \
     size_t written = 99; \
+    const T lengths[3] = {7, 5, 3}; \
+    const uint32_t orders[3] = {1, 0, 0}; \
+    CHECK(FN(allowed_duration, S)((T)85, (T)85, (T)8, (T)3, &o, NULL) == 0 && o == (T)8); \
+    CHECK(FN(allowed_duration, S)((T)85, (T)85, (T)0, (T)3, &o, NULL) == 769); \
+    CHECK(FN(dose_to_twa, S)((T)100, (T)85, (T)3, &o, NULL) == 0 && o == (T)85); \
+    CHECK(FN(dose_to_twa, S)((T)100, (T)85, (T)0, &o, NULL) == 769); \
+    CHECK(FN(sabine_reverberation_time, S)((T)1, (T)1, (T)1, (T)0, &expected, NULL) == 0); \
+    CHECK(FN(sabine_absorption_area, S)((T)1, (T)1, expected, (T)0, &o, NULL) == 0 && o == (T)1); \
+    CHECK(FN(sabine_absorption_area, S)((T)0, (T)1, expected, (T)0, &o, NULL) == 257); \
+    CHECK(FN(eyring_mean_coefficient, S)((T)1, (T)0.001, (T)1, (T)1, (T)0, &o, NULL) == 0 && o == (T)1); \
+    CHECK(FN(eyring_mean_coefficient, S)((T)1, (T)0, (T)1, (T)1, (T)0, &o, NULL) == 513); \
+    CHECK(FN(room_constant, S)((T)40, (T)0.5, &o, NULL) == 0 && o == (T)80); \
+    CHECK(FN(room_constant, S)((T)40, (T)1, &o, NULL) == 513); \
+    CHECK(FN(critical_distance, S)((T)16 * (T)acos(-1), (T)1, &o, NULL) == 0 && o == (T)1); \
+    CHECK(FN(critical_distance, S)((T)0, (T)1, &o, NULL) == 257); \
+    CHECK(FN(direct_reverberant_level, S)((T)90, (T)1, (T)1e20, (T)4, &o, NULL) == 0 && o == (T)90); \
+    CHECK(FN(direct_reverberant_level, S)((T)90, (T)1, (T)0, (T)4, &o, NULL) == 769); \
+    CHECK(FN(schroeder_frequency, S)((T)4 * (T)log(10), (T)1, (T)1, &o, NULL) == 0 && o == (T)1); \
+    CHECK(FN(schroeder_frequency, S)((T)1, (T)0, (T)1, &o, NULL) == 513); \
+    CHECK(FN(rectangular_mode_frequency, S)(lengths, 3, orders, 3, (T)14, &o, NULL) == 0 && o == (T)1); \
+    CHECK(FN(rectangular_mode_frequency, S)(lengths, 3, orders, 3, (T)0, &o, NULL) == 1281); \
+    CHECK(FN(mode_count, S)((T)105, (T)142, (T)60, (T)0, (T)343, &o, NULL) == 0 && o == (T)0); \
+    CHECK(FN(mode_count, S)((T)105, (T)142, (T)60, (T)-1, (T)343, &o, NULL) == 1025); \
     CHECK(FN(molar_mass_humid_air, S)((T)0, &o, NULL) == 0 && o == (T)0.0289645); \
     CHECK(FN(molar_mass_humid_air, S)((T)-1, &o, NULL) == 257); \
     CHECK(FN(heat_capacity_ratio_humid_air, S)((T)0, &o, NULL) == 0 && o == (T)1.4); \
