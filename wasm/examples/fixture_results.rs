@@ -4,11 +4,10 @@
 //! results, status, detail field; the numbers are 16 hex digits of `to_bits`, `-` for none),
 //! last line `END <count>`. A row without an error must give `Ok`; a row with an error must
 //! give the error of its column; a `BadCall` is a failure (stderr, exit 1).
-//! The rows whose error is a too small output buffer of the core call cannot be put through
-//! `call`, which owns its buffers: they are listed with the status that `call` gives.
+use std::io::Write;
 use ricemath_acoustics::weighting::weighting_filter;
 use ricemath_acoustics::{Float, Weighting};
-use ricemath_acoustics_wasm::{FUNCTION_NAMES, Fault, call};
+use ricemath_acoustics_wasm::{FUNCTION_NAMES, Fault, call_with_buffers};
 
 struct Row {
     function: String,
@@ -18,6 +17,7 @@ struct Row {
     case: String,
 }
 
+#[rustfmt::skip]
 const FILES: [(&str, &str, bool); 20] = [
     (
         "values",
@@ -121,6 +121,7 @@ const FILES: [(&str, &str, bool); 20] = [
     ),
 ];
 
+#[rustfmt::skip]
 fn rows(name: &str, text: &str) -> Vec<Row> {
     let mut out = Vec::new();
     for (n, line) in text
@@ -131,23 +132,23 @@ fn rows(name: &str, text: &str) -> Vec<Row> {
     {
         let f: Vec<&str> = line.split('\t').collect();
         let case = |k: usize| format!("{name}:{}", n * 1000 + k);
-        if f[1].contains('|') || f[0] == "room_constant" || name.starts_with("room_") {
-            for (k, c) in f[1..].iter().enumerate() {
+        if at(&f, 1).contains('|') || at(&f, 0) == "room_constant" || name.starts_with("room_") {
+            for (k, c) in part(&f, 1..).iter().enumerate() {
                 let r: Vec<&str> = c.split('|').collect();
                 out.push(Row {
-                    function: f[0].into(),
-                    variant: r[0].into(),
-                    args: r[1].into(),
-                    error: r[2].into(),
+                    function: at(&f, 0).into(),
+                    variant: at(&r, 0).into(),
+                    args: at(&r, 1).into(),
+                    error: at(&r, 2).into(),
                     case: case(k),
                 });
             }
         } else {
             out.push(Row {
-                function: f[0].into(),
-                variant: f[1].into(),
-                args: f[2].into(),
-                error: f[3].into(),
+                function: at(&f, 0).into(),
+                variant: at(&f, 1).into(),
+                args: at(&f, 2).into(),
+                error: at(&f, 3).into(),
                 case: case(0),
             });
         }
@@ -155,9 +156,28 @@ fn rows(name: &str, text: &str) -> Vec<Row> {
     out
 }
 
+fn die(message: String) -> ! {
+    let _ = writeln!(std::io::stderr(), "{message}");
+    std::process::exit(1)
+}
+fn at<T: Copy>(s: &[T], i: usize) -> T {
+    *s.get(i).unwrap_or_else(|| die(format!("missing field {i}")))
+}
+fn slot<T>(s: &mut [T], i: usize) -> &mut T {
+    s.get_mut(i).unwrap_or_else(|| die(format!("missing field {i}")))
+}
+fn part<T, R: core::slice::SliceIndex<[T], Output = [T]>>(s: &[T], r: R) -> &[T] {
+    s.get(r).unwrap_or_else(|| die("invalid fixture slice".into()))
+}
+fn small(n: usize) -> u32 { u32::try_from(n).unwrap_or_else(|e| die(e.to_string())) }
+fn number(n: usize) -> f64 { f64::from(small(n)) }
+fn size(n: f64) -> usize {
+    usize::try_from(n.floor_to_i32().unwrap_or_else(|| die("invalid count".into())))
+        .unwrap_or_else(|e| die(e.to_string()))
+}
 fn num(s: &str) -> f64 {
     s.parse()
-        .unwrap_or_else(|e| panic!("bad number {s:?}: {e}"))
+        .unwrap_or_else(|e| die(format!("bad number {s:?}: {e}")))
 }
 
 fn list(s: &str) -> Vec<f64> {
@@ -178,13 +198,13 @@ fn code(variant: &str) -> f64 {
 
 fn filter<T: Float>(w: Weighting, rate: f64) -> Vec<f64> {
     let mut sos = [[T::ZERO; 6]; 3];
-    let n = weighting_filter(w, T::from_f64(rate), &mut sos).expect("weighting filter");
-    sos[..n].iter().flatten().map(|v| v.to_f64()).collect()
+    let n = weighting_filter(w, T::from_f64(rate), &mut sos).unwrap_or_else(|e| die(e.to_string()));
+    part(&sos, ..n).iter().flatten().map(|v| v.to_f64()).collect()
 }
 
-/// The numbered function and the flat arguments of one row; `true` when only a too small
-/// output buffer of the core call gives the error of the column.
-fn flat(row: &Row, single: bool) -> (String, Vec<f64>, bool) {
+/// The numbered function, flat arguments and caller buffer lengths of one row.
+#[rustfmt::skip]
+fn flat(row: &Row, single: bool) -> (String, Vec<f64>, Vec<usize>) {
     let a: Vec<f64> = if row.function == "daily_exposure_level" || row.function == "noise_dose" {
         Vec::new()
     } else if row.args == "-" {
@@ -194,7 +214,7 @@ fn flat(row: &Row, single: bool) -> (String, Vec<f64>, bool) {
             "speed_of_sound_humid_air" => 2,
             _ => 1,
         };
-        let mut a = vec![293.15, 101_325.0][..arity - 1].to_vec();
+        let mut a = part(&[293.15, 101_325.0], ..arity - 1).to_vec();
         a.push(f64::NAN);
         a
     } else {
@@ -202,79 +222,78 @@ fn flat(row: &Row, single: bool) -> (String, Vec<f64>, bool) {
     };
     let (v, e) = (row.variant.as_str(), row.error.as_str());
     let mut name = row.function.clone();
-    let mut cap = false;
-    let tail = |from: usize, to: usize| a[from..a.len() - to].to_vec();
+    let mut cap = Vec::new();
+    let tail = |from: usize, to: usize| part(&a, from..a.len() - to).to_vec();
     let flatv: Vec<f64> = match row.function.as_str() {
-        "equivalent_level" => [vec![a[a.len() - 1]], tail(0, 1)].concat(),
-        "exposure_level" => [a[a.len() - 2..].to_vec(), tail(0, 2)].concat(),
-        "exceedance_level" => [vec![a[a.len() - 1]], tail(0, 1)].concat(),
-        "frequency_weighting" => vec![code(v), a[0]],
+        "equivalent_level" | "exceedance_level" => [vec![at(&a, a.len() - 1)], tail(0, 1)].concat(),
+        "exposure_level" => [part(&a, a.len() - 2..).to_vec(), tail(0, 2)].concat(),
+        "frequency_weighting" => vec![code(v), at(&a, 0)],
         "absorption_area" | "mean_absorption_coefficient" => {
-            [vec![(a.len() / 2) as f64], a.clone()].concat()
+            [vec![number(a.len() / 2)], a.clone()].concat()
         }
         "millington_reverberation_time" => {
             let n = a.len();
             [
-                vec![a[0], a[n - 2], a[n - 1], ((n - 3) / 2) as f64],
-                a[1..n - 2].to_vec(),
+                vec![at(&a, 0), at(&a, n - 2), at(&a, n - 1), number((n - 3) / 2)],
+                part(&a, 1..n - 2).to_vec(),
             ]
             .concat()
         }
         "schroeder_decay" | "decay_time" | "decay_time_between" | "clarity" | "definition"
         | "centre_time" => {
-            let h = signal(&a[..4], single);
+            let h = signal(part(&a, ..4), single);
             match row.function.as_str() {
                 "schroeder_decay" => h,
-                "decay_time" => [vec![a[4], code(v)], h].concat(),
-                "decay_time_between" => [vec![a[4], a[5], a[6]], h].concat(),
-                "centre_time" => [vec![a[4]], h].concat(),
-                _ => [vec![a[4], a[5]], h].concat(),
+                "decay_time" => [vec![at(&a, 4), code(v)], h].concat(),
+                "decay_time_between" => [vec![at(&a, 4), at(&a, 5), at(&a, 6)], h].concat(),
+                "centre_time" => [vec![at(&a, 4)], h].concat(),
+                _ => [vec![at(&a, 4), at(&a, 5)], h].concat(),
             }
         }
         "band_filter" => {
-            cap = e == "InvalidInput:sos";
-            a[..4].to_vec()
+            cap = vec![size(at(&a, 5))];
+            part(&a, ..4).to_vec()
         }
-        "rectangular_mode_frequency" => vec![a[6], a[0], a[1], a[2], a[3], a[4], a[5]],
-        "fitzroy_reverberation_time" => vec![a[0], a[7], a[1], a[2], a[3], a[4], a[5], a[6]],
+        "rectangular_mode_frequency" => vec![at(&a, 6), at(&a, 0), at(&a, 1), at(&a, 2), at(&a, 3), at(&a, 4), at(&a, 5)],
+        "fitzroy_reverberation_time" => vec![at(&a, 0), at(&a, 7), at(&a, 1), at(&a, 2), at(&a, 3), at(&a, 4), at(&a, 5), at(&a, 6)],
         "exponential_mean_squares" | "max_time_weighted_level" | "peak_level" => {
-            let n = a[3] as usize;
-            let block = &a[6..];
+            let n = size(at(&a, 3)));
+            let block = part(&a, 6..);
             let mut p = vec![0.0; n];
-            for i in a[4] as usize..a[5] as usize {
-                p[i] = block[i % block.len()];
+            for i in size(at(&a, 4)))..size(at(&a, 5))) {
+                *slot(&mut p, i) = at(block, i % block.len());
             }
-            cap = e == "InvalidInput:out";
+            if e == "InvalidInput:out" { cap = vec![size(num(v))]; }
             match row.function.as_str() {
-                "exponential_mean_squares" => [vec![a[0], a[1]], p].concat(),
-                "max_time_weighted_level" => [vec![a[0], a[1], a[2]], p].concat(),
-                _ => [vec![a[2]], p].concat(),
+                "exponential_mean_squares" => [vec![at(&a, 0), at(&a, 1)], p].concat(),
+                "max_time_weighted_level" => [vec![at(&a, 0), at(&a, 1), at(&a, 2)], p].concat(),
+                _ => [vec![at(&a, 2)], p].concat(),
             }
         }
         "weighted_band_levels" | "weighted_total_level" => {
-            let k = a[2] as usize;
-            [vec![code(v), a[0], a[1]], a[3..3 + k].to_vec()].concat()
+            let k = size(at(&a, 2)));
+            [vec![code(v), at(&a, 0), at(&a, 1)], part(&a, 3..3 + k).to_vec()].concat()
         }
         "weighting_filter" => {
             cap = e == "InvalidInput:sos";
-            vec![code(v), a[0]]
+            vec![code(v), at(&a, 0)]
         }
         "sos_response_db" => {
             let mut s = if single {
-                filter::<f32>(w(v), a[0])
+                filter::<f32>(w(v), at(&a, 0))
             } else {
-                filter::<f64>(w(v), a[0])
+                filter::<f64>(w(v), at(&a, 0))
             };
             if v == "zero" {
-                s[..3].fill(0.0);
+                s.iter_mut().take(3).for_each(|x| *x = 0.0);
             }
-            [vec![a[1], a[0]], s].concat()
+            [vec![at(&a, 1), at(&a, 0)], s].concat()
         }
         "sos_filter" => {
             let mut s = if single {
-                filter::<f32>(Weighting::A, a[0])
+                filter::<f32>(Weighting::A, at(&a, 0))
             } else {
-                filter::<f64>(Weighting::A, a[0])
+                filter::<f64>(Weighting::A, at(&a, 0))
             };
             let max = if single {
                 f64::from(f32::MAX)
@@ -283,13 +302,13 @@ fn flat(row: &Row, single: bool) -> (String, Vec<f64>, bool) {
             };
             let mut input = vec![1.0, 1.0];
             match v {
-                "sos" => s[3] = 2.0,
-                "input" => input[0] = f64::NAN,
+                "sos" => *slot(&mut s, 3) = 2.0,
+                "input" => *slot(&mut input, 0) = f64::NAN,
                 "overflow" => {
-                    s[0] = max;
+                    at(&s, 0) = max;
                     input[0] = max;
                 }
-                _ => cap = e == "InvalidInput:out" || e == "InvalidInput:state",
+                _ => cap = vec![if v == "out" { 1 } else { 2 }, if v == "state" { 2 } else { 3 }],
             }
             [vec![3.0], s, vec![0.0; 6], input].concat()
         }
@@ -298,13 +317,13 @@ fn flat(row: &Row, single: bool) -> (String, Vec<f64>, bool) {
             if row.function == "noise_dose" {
                 name = "noise_dose".into();
                 [
-                    vec![g[2][0], g[3][0], g[4][0], g[5][0], g[0].len() as f64],
-                    g[0].clone(),
-                    g[1].clone(),
+                    vec![at(part(&g, 2..=2).first().unwrap_or_else(|| die("missing group".into())), 0), at(part(&g, 3..=3).first().unwrap_or_else(|| die("missing group".into())), 0), at(part(&g, 4..=4).first().unwrap_or_else(|| die("missing group".into())), 0), at(part(&g, 5..=5).first().unwrap_or_else(|| die("missing group".into())), 0), number(part(&g, 0..=0).first().unwrap_or_else(|| die("missing group".into())).len())],
+                    part(&g, 0..=0).first().unwrap_or_else(|| die("missing group".into())).clone(),
+                    part(&g, 1..=1).first().unwrap_or_else(|| die("missing group".into())).clone(),
                 ]
                 .concat()
             } else {
-                [vec![g[2][0], g[0].len() as f64], g[0].clone(), g[1].clone()].concat()
+                [vec![at(part(&g, 2..=2).first().unwrap_or_else(|| die("missing group".into())), 0), number(part(&g, 0..=0).first().unwrap_or_else(|| die("missing group".into())).len())], part(&g, 0..=0).first().unwrap_or_else(|| die("missing group".into())).clone(), part(&g, 1..=1).first().unwrap_or_else(|| die("missing group".into())).clone()].concat()
             }
         }
         _ => a.clone(),
@@ -321,13 +340,14 @@ fn w(v: &str) -> Weighting {
 }
 
 /// The test impulse response of the decay rows, rounded the way of the fixture header.
+#[rustfmt::skip]
 fn signal(p: &[f64], single: bool) -> Vec<f64> {
-    (0..p[3] as u32)
+    (0..small(size(at(&p, 3))))
         .map(|i| {
             let x = f64::from(i);
-            let g = 10f64.powf(-6.0 * x / p[0]) + p[2] * 10f64.powf(-6.0 * x / p[1]);
+            let g = 10f64.powf(-6.0 * x / at(&p, 0)) + at(&p, 2) * 10f64.powf(-6.0 * x / at(&p, 1));
             if single {
-                f64::from(g.sqrt() as f32)
+                f64::from(f32::from_f64(g.sqrt()))
             } else {
                 g.sqrt()
             }
@@ -355,17 +375,17 @@ fn main() {
             let id = FUNCTION_NAMES
                 .iter()
                 .position(|n| n.to_str() == Ok(function.as_str()))
-                .unwrap_or_else(|| panic!("no function {function}"));
+                .unwrap_or_else(|| die(format!("no function {function}")));
             let mut out = Vec::new();
             let result = if *single {
-                call::<f32>(id as u32, &args, &mut out)
+                call_with_buffers::<f32>(small(id), &args, &cap, &mut out)
             } else {
-                call::<f64>(id as u32, &args, &mut out)
+                call_with_buffers::<f64>(small(id), &args, &cap, &mut out)
             };
             let (status, detail) = match &result {
                 Ok(()) => (0, "-".to_string()),
                 Err(Fault::BadCall(why)) => {
-                    eprintln!("{}: BadCall {why}", row.case);
+                    writeln!(std::io::stderr(), "{}: BadCall {why}", row.case).unwrap_or_else(|e| die(e.to_string()));
                     failures += 1;
                     (100, "-".to_string())
                 }
@@ -375,42 +395,5 @@ fn main() {
                         .field
                         .iter()
                         .take_while(|c| **c != 0)
-                        .map(|c| *c as u8)
-                        .collect();
-                    (d.code, String::from_utf8_lossy(&field).into_owned())
-                }
-            };
-            let kind = status & 0xff;
-            let ok = match row.error.as_str() {
-                _ if cap => true,
-                "-" => status == 0,
-                "NoValue" => kind == 2,
-                e => kind == 1 && e.strip_prefix("InvalidInput:") == Some(detail.as_str()),
-            };
-            if !ok {
-                eprintln!(
-                    "{}: {function} {} expected {} got status {status} {detail}",
-                    row.case, row.args, row.error
-                );
-                failures += 1;
-            }
-            let detail = if detail.is_empty() {
-                "-".to_string()
-            } else {
-                detail
-            };
-            println!(
-                "R\t{ty}\t{id}\t{}\t{}\t{}\t{status}\t{detail}",
-                row.case,
-                hex(&args),
-                hex(&out)
-            );
-            count += 1;
-        }
-    }
-    println!("END {count}");
-    if failures > 0 {
-        eprintln!("{failures} failing rows");
-        std::process::exit(1);
-    }
-}
+         
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1222 bytes)
