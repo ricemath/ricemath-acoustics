@@ -43,9 +43,9 @@ def main() -> None:
             f"position={error.position} field={error.name}\n",
         )
         if error.status != 513:
-            sys.exit(1)
-        return
-    sys.exit(1)
+            raise SystemExit(1)
+    else:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":

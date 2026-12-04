@@ -8,6 +8,8 @@ Limits: only the named files; standard library only; no gate edit; no package ed
 
 Tried: read AGENTS.md, PLAN.md, the C example, the Python public API, and test_replay helpers. The release library is not built yet.
 Next: build the C library, write the example so its text matches the C block, then the thread test and docs/python.md.
+Built the release C library and `target/python/fixture_results.tsv` (5365 rows). Python `.15g` matches the C example text. One serial replay took 1.975 s.
+Next: write the thread test, the example test, and `docs/python.md`, then ruff and pytest.
 - 2026-12-04T22:03:59Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ce88d5d7cf314d3d9a6dbd50b9ca0531.md.
 - 2026-12-04T22:05:00Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-ce88d5d7cf314d3d9a6dbd50b9ca0531.md.
 - 2026-12-04T22:06:00Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-ce88d5d7cf314d3d9a6dbd50b9ca0531.md.
