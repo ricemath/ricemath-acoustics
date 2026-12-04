@@ -51,6 +51,4 @@ __END__
 
 Math::RiceMath::Acoustics::Error - Structured C error details
 
-Errors expose C status, kind, kind_name, field, reason, position and set numeric fields.
-
 =cut
