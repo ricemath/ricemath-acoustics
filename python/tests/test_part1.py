@@ -44,7 +44,7 @@ MODULES = [
 ]
 
 
-def _require(condition: bool) -> None:
+def _require(condition: object) -> None:
     if not condition:
         pytest.fail("Python binding did not match the reference contract")
 
@@ -120,10 +120,10 @@ def test_error_has_status_name_position(name: str) -> None:
     _require(info.value.status == int(row[6]))
     _require(info.value.name == ("" if row[7] == "-" else row[7]))
     _require(
-        info.value.position == ((int(row[6]) >> 8) - 1 if int(row[6]) >= POSITION_FLAG else None)
+        info.value.position == ((int(row[6]) >> 8) - 1 if int(row[6]) >= POSITION_FLAG else None),
     )
     _require(
-        isinstance(info.value, ra.InvalidInputError if int(row[6]) & 255 == 1 else ra.NoValueError)
+        isinstance(info.value, ra.InvalidInputError if int(row[6]) & 255 == 1 else ra.NoValueError),
     )
 
 
@@ -136,7 +136,7 @@ def test_stub_names_and_parameters() -> None:
         if isinstance(stub[name], ast.FunctionDef):
             _require(
                 [a.arg for a in stub[name].args.args]
-                == list(inspect.signature(getattr(ra, name)).parameters)
+                == list(inspect.signature(getattr(ra, name)).parameters),
             )
 
 
