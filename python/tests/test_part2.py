@@ -10,18 +10,13 @@ import pytest
 import ricemath_acoustics as ra
 from ricemath_acoustics._functions import PARAMETERS
 
+from .test_part1 import _require as require
 from .test_part1 import call, rows
 from .test_part1 import test_error_matches_native_detail as check_native_error
 
 CASES = 2
 # The extension appends exactly the 27 part-2 functions to the factory table.
 NAMES = tuple(PARAMETERS)[-27:]
-
-
-def require(condition: object) -> None:
-    """Report a contract mismatch without a removable assertion."""
-    if not condition:
-        pytest.fail("Python binding did not preserve the C/core contract")
 
 
 def replay(name: str, row: list[str], *, single: bool) -> list[float]:
