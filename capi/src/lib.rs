@@ -419,7 +419,7 @@ export!("Rectangular mode frequency in Hz; lengths in metres and orders each req
 export!("Cumulative room mode count, dimensionless.", rm_acoustics_mode_count, rm_acoustics_mode_count_f32, (volume: val, area: val, edge_length: val, frequency: val, speed: val, out: out), put(out, room::mode_count(volume, area, edge_length, frequency, speed)));
 export!("Modal density; SI units.", rm_acoustics_modal_density, rm_acoustics_modal_density_f32, (volume: val, area: val, edge_length: val, frequency: val, speed: val, out: out), put(out, room::modal_density(volume, area, edge_length, frequency, speed)));
 export!("Mean free path; SI units.", rm_acoustics_mean_free_path, rm_acoustics_mean_free_path_f32, (volume: val, area: val, out: out), put(out, room::mean_free_path(volume, area)));
-export!("Fitzroy time in seconds; areas and coefficients each contain three elements.", rm_acoustics_fitzroy_reverberation_time, rm_acoustics_fitzroy_reverberation_time_f32, (volume: val, areas: arr, coefficients: arr, speed: val, out: out), put(out, room::fitzroy_reverberation_time(volume, *areas.cast::<[_; 3]>(), *coefficients.cast::<[_; 3]>(), speed)));
+export!("Fitzroy time in seconds; areas and coefficients each require exactly three elements.", rm_acoustics_fitzroy_reverberation_time, rm_acoustics_fitzroy_reverberation_time_f32, (volume: val, areas: arr, areas_len: len, coefficients: arr, coefficients_len: len, speed: val, out: out), put(out, room::fitzroy_reverberation_time(volume, triple(areas, areas_len, "areas")?, triple(coefficients, coefficients_len, "coefficients")?, speed)));
 export!("Weighting SOS; `sos_len` counts six-scalar rows; out receives the written row count.", rm_acoustics_weighting_filter, rm_acoustics_weighting_filter_f32, (weighting: code, sample_rate: val, sos: buf, sos_len: len, out: out_len), put(out, weighting::weighting_filter(weighting_of(weighting)?, sample_rate, slice_mut(sos.cast::<[_; 6]>(), sos_len))));
 export!("SOS response in dB; `sos_len` counts six-scalar rows.", rm_acoustics_sos_response_db, rm_acoustics_sos_response_db_f32, (sos: arr, sos_len: len, frequency: val, sample_rate: val, out: out), put(out, weighting::sos_response_db(slice(sos.cast::<[_; 6]>(), sos_len), frequency, sample_rate)));
 export!("SOS filter; `sos_len` and `state_len` count rows of six and two scalars; writes `input_len` output slots and updates state.", rm_acoustics_sos_filter, rm_acoustics_sos_filter_f32, (sos: arr, sos_len: len, state: buf, state_len: len, input: arr, input_len: len, out: buf, out_len: len), weighting::sos_filter(slice(sos.cast::<[_; 6]>(), sos_len), slice_mut(state.cast::<[_; 2]>(), state_len), slice(input, input_len), slice_mut(out, out_len)));
@@ -539,6 +539,127 @@ mod tests {
             fails!($t, $ffi, $code, $($arg),+);
         }};
     }
+
+    macro_rules! boundary_call {
+        ($function:ident, $($arg:expr),+ $(,)?) => {
+            // SAFETY: Tests provide live disjoint storage or nulls rejected by the boundary.
+            unsafe { $function($($arg),+) }
+        };
+    }
+    #[rustfmt::skip]
+    macro_rules! room_weighting_cases {
+        ($module:ident, $t:ident, $density:ident, $path:ident, $fit:ident, $design:ident,
+         $response:ident, $filter:ident, $bands:ident, $total:ident) => {
+            mod $module {
+                use super::*;
+                #[test]
+                fn outputs_and_streaming_match_core_bits() {
+                    let areas: [$t; 3] = [30.0, 42.0, 70.0];
+                    let coefficients: [$t; 3] = [0.2; 3];
+                    same!($t, $density, room::modal_density(105.0, 142.0, 60.0, 500.0, 343.0), 105.0, 142.0, 60.0, 500.0, 343.0);
+                    same!($t, $path, room::mean_free_path(105.0, 142.0), 105.0, 142.0);
+                    same!($t, $fit, room::fitzroy_reverberation_time(105.0, areas, coefficients, 343.0), 105.0, areas.as_ptr(), 3, coefficients.as_ptr(), 3, 343.0);
+                    for (code, weight) in [(0, Weighting::A), (1, Weighting::C), (2, Weighting::Z)] {
+                        let mut expected = [[-123.0; 6]; 4];
+                        let mut actual = expected;
+                        let n = weighting::weighting_filter(weight, 48000.0, &mut expected).unwrap();
+                        let mut written = usize::MAX;
+                        let mut detail = dirty();
+                        // SAFETY: Buffers and outputs are live, aligned and disjoint.
+                        assert_eq!(unsafe { $design(code, 48000.0, actual.as_mut_ptr().cast(), 4, &raw mut written, &raw mut detail) }, 0);
+                        assert_eq!(written, n);
+                        assert_eq!(actual.map(|r| r.map($t::to_bits)), expected.map(|r| r.map($t::to_bits)));
+                        check_detail(&detail, 0, "", "");
+                        same!($t, $response, weighting::sos_response_db(expected.get(..n).unwrap(), 1000.0, 48000.0), actual.as_ptr().cast(), n, 1000.0, 48000.0);
+                        let input: [$t; 3] = [1.0, 2.0, 3.0];
+                        let mut state = [[0.0; 2]; 4];
+                        let mut want_state = state;
+                        let mut output = [-123.0; 4];
+                        let mut want = output;
+                        weighting::sos_filter(expected.get(..n).unwrap(), &mut want_state, &input, &mut want).unwrap();
+                        for (start, end) in [(0, 1), (1, 3)] {
+                            let block = input.get(start..end).unwrap();
+                            let dest = output.get_mut(start..end).unwrap();
+                            // SAFETY: All slices are live and disjoint; row counts match storage.
+                            assert_eq!(unsafe { $filter(actual.as_ptr().cast(), n, state.as_mut_ptr().cast(), 4, block.as_ptr(), block.len(), dest.as_mut_ptr(), dest.len(), ptr::null_mut()) }, 0);
+                        }
+                        assert_eq!(state.map(|r| r.map($t::to_bits)), want_state.map(|r| r.map($t::to_bits)));
+                        assert_eq!(output.map($t::to_bits), want.map($t::to_bits));
+                        weighting::weighted_band_levels(weight, 3, 0, &input, &mut want).unwrap();
+                        // SAFETY: Input and output storage are live and disjoint.
+                        assert_eq!(unsafe { $bands(code, 3, 0, input.as_ptr(), 3, output.as_mut_ptr(), 4, ptr::null_mut()) }, 0);
+                        assert_eq!(output.map($t::to_bits), want.map($t::to_bits));
+                        same!($t, $total, weighting::weighted_total_level(weight, 3, 0, &input), code, 3, 0, input.as_ptr(), 3);
+                    }
+                }
+                #[test]
+                fn errors_and_null_outputs_preserve_storage() {
+                    let areas: [$t; 3] = [30.0, 42.0, 70.0];
+                    let coefficients: [$t; 3] = [0.2; 3];
+                    let sos: [[$t; 6]; 1] = [[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]];
+                    let mut buffer: [$t; 24] = [-123.0; 24];
+                    let mut state: [$t; 2] = [0.0; 2];
+                    let mut written = usize::MAX;
+                    let mut detail = dirty();
+                    // SAFETY: Non-null pointers are live, disjoint and valid for their stated lengths.
+                    let errors = [
+                        (boundary_call!($density, -1.0, 142.0, 60.0, 500.0, 343.0, buffer.as_mut_ptr(), &raw mut detail), 257, "volume", detail),
+                        (boundary_call!($path, 105.0, 0.0, buffer.as_mut_ptr(), &raw mut detail), 513, "area", detail),
+                        (boundary_call!($fit, 105.0, areas.as_ptr(), 2, coefficients.as_ptr(), 3, 343.0, buffer.as_mut_ptr(), &raw mut detail), 513, "areas", detail),
+                        (boundary_call!($design, 0, 48000.0, buffer.as_mut_ptr(), 2, &raw mut written, &raw mut detail), 769, "sos", detail),
+                        (boundary_call!($response, sos.as_ptr().cast(), 1, 0.0, 48000.0, buffer.as_mut_ptr(), &raw mut detail), 769, "frequency", detail),
+                        (boundary_call!($filter, sos.as_ptr().cast(), 1, state.as_mut_ptr(), 0, areas.as_ptr(), 3, buffer.as_mut_ptr(), 3, &raw mut detail), 769, "state", detail),
+                        (boundary_call!($bands, 0, 0, 0, areas.as_ptr(), 3, buffer.as_mut_ptr(), 3, &raw mut detail), 513, "fraction", detail),
+                        (boundary_call!($total, 0, 0, 0, areas.as_ptr(), 3, buffer.as_mut_ptr(), &raw mut detail), 513, "fraction", detail),
+                    ];
+                    for (code, expected, field, d) in errors {
+                        assert_eq!(code, expected);
+                        assert_eq!(d.code, expected);
+                        text(&d.field, field);
+                    }
+                    assert_eq!(buffer.map($t::to_bits), [-123.0; 24].map($t::to_bits));
+                    assert_eq!(state.map($t::to_bits), [0.0; 2].map($t::to_bits));
+                    assert_eq!(written, usize::MAX);
+                    // SAFETY: Null outputs are rejected before access; other storage is valid.
+                    let nulls = [
+                        (boundary_call!($density, 105.0, 142.0, 60.0, 500.0, 343.0, ptr::null_mut(), &raw mut detail), 1539),
+                        (boundary_call!($path, 105.0, 142.0, ptr::null_mut(), &raw mut detail), 771),
+                        (boundary_call!($fit, 105.0, areas.as_ptr(), 3, coefficients.as_ptr(), 3, 343.0, ptr::null_mut(), &raw mut detail), 1795),
+                        (boundary_call!($design, 0, 48000.0, buffer.as_mut_ptr(), 4, ptr::null_mut(), &raw mut detail), 1283),
+                        (boundary_call!($response, sos.as_ptr().cast(), 1, 1000.0, 48000.0, ptr::null_mut(), &raw mut detail), 1283),
+                        (boundary_call!($filter, sos.as_ptr().cast(), 1, state.as_mut_ptr(), 1, areas.as_ptr(), 3, ptr::null_mut(), 3, &raw mut detail), 1795),
+                        (boundary_call!($bands, 0, 3, 0, areas.as_ptr(), 3, ptr::null_mut(), 3, &raw mut detail), 1539),
+                        (boundary_call!($total, 0, 3, 0, areas.as_ptr(), 3, ptr::null_mut(), &raw mut detail), 1539),
+                    ];
+                    for (code, expected) in nulls { assert_eq!(code, expected); }
+                }
+            }
+        };
+    }
+    room_weighting_cases!(
+        room_weighting_f64,
+        f64,
+        rm_acoustics_modal_density,
+        rm_acoustics_mean_free_path,
+        rm_acoustics_fitzroy_reverberation_time,
+        rm_acoustics_weighting_filter,
+        rm_acoustics_sos_response_db,
+        rm_acoustics_sos_filter,
+        rm_acoustics_weighted_band_levels,
+        rm_acoustics_weighted_total_level
+    );
+    room_weighting_cases!(
+        room_weighting_f32,
+        f32,
+        rm_acoustics_modal_density_f32,
+        rm_acoustics_mean_free_path_f32,
+        rm_acoustics_fitzroy_reverberation_time_f32,
+        rm_acoustics_weighting_filter_f32,
+        rm_acoustics_sos_response_db_f32,
+        rm_acoustics_sos_filter_f32,
+        rm_acoustics_weighted_band_levels_f32,
+        rm_acoustics_weighted_total_level_f32
+    );
 
     #[rustfmt::skip]
     macro_rules! remaining_cases {
