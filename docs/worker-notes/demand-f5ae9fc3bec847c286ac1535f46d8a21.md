@@ -6,3 +6,4 @@ New gate step fails before implementation: C compiler reports missing capi/examp
 Added example, documentation draft and release text; capturing expected output from the compiled program next.
 Static/shared example checks passed. Changing expected db_sum from 93.0102999566398 to 94.0102999566398 failed with diff; restored correct output. Simulated missing cc printed the required skip and reached GATE GREEN.
 Full gate running after positive, mismatch and missing-compiler focused checks; reviewing the six task files for scope and ABI accuracy.
+Full gate stopped after 12 seconds: existing cppcheck constVariable findings in capi/tests/smoke.c (forbidden task path); new example passed C lint. Checking remaining gate steps independently; no lint suppression or scope expansion.
