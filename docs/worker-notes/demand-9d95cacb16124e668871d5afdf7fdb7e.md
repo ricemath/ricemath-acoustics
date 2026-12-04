@@ -2,3 +2,4 @@ I will inspect the existing C API documentation and example against the authoriz
 I will update only the named documentation, example, and final gate step, preserving the plan.
 I will verify static/shared output, a deliberately changed expected number, and the full project gate.
 The launcher handles commits; validation timing and any limitations will be recorded here.
+Existing work already includes the requested error-detail documentation and release text; full gate is running. An isolated example run failed because target/capi had not yet been created by the earlier gate step; rerun after build setup.
