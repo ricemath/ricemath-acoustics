@@ -214,4 +214,20 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { marked = 1; next } 
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+step "Python: ruff check and ruff format --check (python/)"
+if command -v ruff >/dev/null 2>&1; then
+  ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
+else
+  echo "SKIPPED: ruff is not installed; Python lint"
+fi
+
+step "Python: package tests under pytest (ctypes over the C library)"
+if python3 -c 'import pytest' >/dev/null 2>&1; then
+  mkdir -p target/python
+  cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/python/fixture_results.tsv
+  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+else
+  echo "SKIPPED: pytest is not installed"
+fi
+
 printf '\nGATE GREEN\n'
