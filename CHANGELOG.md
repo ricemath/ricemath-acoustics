@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Private WebAssembly module and JavaScript wrapper with f64 and f32 calls, structured errors, fixture replay and a gate-checked Node example in `docs/wasm.md` (not published).
+
 - C library `capi/` (35 functions in f64 and f32, with the bits of the Rust result, stateless error codes and error details, generated header `capi/include/ricemath_acoustics.h`, `no_std` static library, not published).
 
 ## 0.1.0

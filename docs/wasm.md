@@ -4,15 +4,64 @@
 
 | Part | Status |
 |---|---|
-| 1: module and 36 calls | Implemented |
-| 2: partition, room and weighting calls | Implemented |
+| 1: module and 36 calls | done |
+| 2: partition, room and weighting calls | done |
 | 3: JavaScript wrapper | done |
-| 4: WASM gate and fixture replay | Pending |
-| 5: browser example | Pending |
+| 4: WASM gate and fixture replay | done |
+| 5: document and Node example | done |
+
+## Build
+
+The owner installs the Rust target once:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+From the repository root, build the module:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-acoustics-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_acoustics_wasm.wasm`.
+The gate also copies it to `target/wasm/acoustics.wasm` for its Node checks.
+
+## Use from Node
+
+Use Node 22 or later. The wrapper is an ES module; read the module bytes and pass them to `load`:
+
+```js
+import { readFileSync } from 'node:fs';
+import { load } from './wasm/js/acoustics.js';
+
+const acoustics = await load(readFileSync(
+  'target/wasm32-unknown-unknown/release/ricemath_acoustics_wasm.wasm'));
+console.log(acoustics.f64.dbFromPowerRatio(10));
+```
+
+Run this snippet from the repository root with `node --input-type=module`.
+Use `f32` instead of `f64` for single precision. Catch `AcousticsError` to read
+`status`, `code`, `input` and `reason`; the example below prints all four.
+The member table below lists the calls and their arguments.
+
+## Rules
+
+- Use one instance per thread (or JavaScript worker). Each instance owns mutable
+  argument, result and error buffers; calls on an instance must be sequential.
+- The module import list is empty: `WebAssembly.Module.imports(module)` returns `[]`.
+  It needs no WASI or JavaScript math imports. `load` performs no network requests.
+- The `f32` calls round float inputs to f32 and widen f32 results exactly to JavaScript
+  numbers. Integer arguments remain exact and must be integral.
+- The value limit is 16,777,216 slots per buffer request; counts above it are rejected
+  before allocation. Counts refer to values, not bytes.
+- A panic traps as a `WebAssembly.RuntimeError`. Core input and no-value errors
+  instead throw `AcousticsError` through the wrapper.
+- The JavaScript package is private (`private: true`) and is not published.
+  Use the wrapper files and the built module from this checkout.
 
 ## Module ABI
 
-Build with `cargo build --offline --locked --release --target wasm32-unknown-unknown -p ricemath-acoustics-wasm`.
 The module has no imports. It owns one thread-local argument buffer, result buffer and error detail.
 Call `rm_acoustics_wasm_args(count)` to resize and zero arguments; it returns their byte address.
 Write f64 slots in linear memory, then call `rm_acoustics_wasm_call(function)` or
@@ -241,3 +290,25 @@ for a band filter of order 3 with capacity 2. No capacity error is exempted.
 
 The replay also rejects module imports, missing function numbers and an incorrect
 `END` count, and compares three named wrapper members with `call`.
+
+## Example
+
+Run the complete example from the repository root:
+
+```sh
+node wasm/js/example.mjs target/wasm32-unknown-unknown/release/ricemath_acoustics_wasm.wasm
+```
+
+It calls the decibel, air, band, weighting and room modules, then reports an
+invalid pressure. Every result and error detail below comes from the module.
+The gate compares this block with the example output byte for byte.
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+Power ratio 10: 10 dB
+Sound speed at 293.15 K: 343.23616559880764 m/s
+Third-octave centre at index 0: 1000 Hz
+A weighting at 1000 Hz: 0.00034446433275821947 dB
+Absorption area: 12 m^2
+Error: status=513 code=invalid_input input=pressure reason=must be finite and greater than 0
+```
