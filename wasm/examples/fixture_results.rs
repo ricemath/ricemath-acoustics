@@ -78,6 +78,7 @@ fn rows(name: &str, text: &str) -> Vec<Row> {
 
 fn die(message: String) -> ! {
     let _ = writeln!(std::io::stderr(), "{message}");
+    drop(message);
     std::process::exit(1)
 }
 fn at<T: Copy>(s: &[T], i: usize) -> T {
@@ -161,60 +162,60 @@ fn transform(row: &Row, single: bool, a: &[f64]) -> (String, Vec<f64>, Vec<usize
     let (v, e) = (row.variant.as_str(), row.error.as_str());
     let mut name = row.function.clone();
     let mut cap = Vec::new();
-    let tail = |from: usize, to: usize| part(&a, from..a.len() - to).to_vec();
+    let tail = |from: usize, to: usize| part(a, from..a.len() - to).to_vec();
     let flatv: Vec<f64> = match row.function.as_str() {
-        "equivalent_level" | "exceedance_level" => [vec![at(&a, a.len() - 1)], tail(0, 1)].concat(),
-        "exposure_level" => [part(&a, a.len() - 2..).to_vec(), tail(0, 2)].concat(),
-        "frequency_weighting" => vec![code(v), at(&a, 0)],
+        "equivalent_level" | "exceedance_level" => [vec![at(a, a.len() - 1)], tail(0, 1)].concat(),
+        "exposure_level" => [part(a, a.len() - 2..).to_vec(), tail(0, 2)].concat(),
+        "frequency_weighting" => vec![code(v), at(a, 0)],
         "absorption_area" | "mean_absorption_coefficient" => {
             [vec![number(a.len() / 2)], a.to_vec()].concat() }
         "millington_reverberation_time" => {
             let n = a.len(); [
-                vec![at(&a, 0), at(&a, n - 2), at(&a, n - 1), number((n - 3) / 2)],
-                part(&a, 1..n - 2).to_vec(),
+                vec![at(a, 0), at(a, n - 2), at(a, n - 1), number((n - 3) / 2)],
+                part(a, 1..n - 2).to_vec(),
             ] .concat() }
         "schroeder_decay" | "decay_time" | "decay_time_between" | "clarity" | "definition"
         | "centre_time" => {
-            let h = signal(part(&a, ..4), single);
+            let h = signal(part(a, ..4), single);
             match row.function.as_str() {
                 "schroeder_decay" => h,
-                "decay_time" => [vec![at(&a, 4), code(v)], h].concat(),
-                "decay_time_between" => [vec![at(&a, 4), at(&a, 5), at(&a, 6)], h].concat(),
-                "centre_time" => [vec![at(&a, 4)], h].concat(),
-                _ => [vec![at(&a, 4), at(&a, 5)], h].concat(), } }
+                "decay_time" => [vec![at(a, 4), code(v)], h].concat(),
+                "decay_time_between" => [vec![at(a, 4), at(a, 5), at(a, 6)], h].concat(),
+                "centre_time" => [vec![at(a, 4)], h].concat(),
+                _ => [vec![at(a, 4), at(a, 5)], h].concat(), } }
         "band_filter" => {
-            cap = vec![size(at(&a, 5))];
-            part(&a, ..4).to_vec() }
-        "rectangular_mode_frequency" => vec![at(&a, 6), at(&a, 0), at(&a, 1), at(&a, 2), at(&a, 3), at(&a, 4), at(&a, 5)],
-        "fitzroy_reverberation_time" => vec![at(&a, 0), at(&a, 7), at(&a, 1), at(&a, 2), at(&a, 3), at(&a, 4), at(&a, 5), at(&a, 6)],
+            cap = vec![size(at(a, 5))];
+            part(a, ..4).to_vec() }
+        "rectangular_mode_frequency" => vec![at(a, 6), at(a, 0), at(a, 1), at(a, 2), at(a, 3), at(a, 4), at(a, 5)],
+        "fitzroy_reverberation_time" => vec![at(a, 0), at(a, 7), at(a, 1), at(a, 2), at(a, 3), at(a, 4), at(a, 5), at(a, 6)],
         "exponential_mean_squares" | "max_time_weighted_level" | "peak_level" => {
-            let n = size(at(&a, 3));
-            let block = part(&a, 6..);
+            let n = size(at(a, 3));
+            let block = part(a, 6..);
             let mut p = vec![0.0; n];
-            for i in size(at(&a, 4))..size(at(&a, 5)) {
+            for i in size(at(a, 4))..size(at(a, 5)) {
                 *slot(&mut p, i) = at(block, i % block.len()); }
             if e == "InvalidInput:out" { cap = vec![size(num(v))]; }
             match row.function.as_str() {
-                "exponential_mean_squares" => [vec![at(&a, 0), at(&a, 1)], p].concat(),
-                "max_time_weighted_level" => [vec![at(&a, 0), at(&a, 1), at(&a, 2)], p].concat(),
-                _ => [vec![at(&a, 2)], p].concat(), } }
+                "exponential_mean_squares" => [vec![at(a, 0), at(a, 1)], p].concat(),
+                "max_time_weighted_level" => [vec![at(a, 0), at(a, 1), at(a, 2)], p].concat(),
+                _ => [vec![at(a, 2)], p].concat(), } }
         "weighted_band_levels" | "weighted_total_level" => {
-            let k = size(at(&a, 2));
-            [vec![code(v), at(&a, 0), at(&a, 1)], part(&a, 3..3 + k).to_vec()].concat() }
+            let k = size(at(a, 2));
+            [vec![code(v), at(a, 0), at(a, 1)], part(a, 3..3 + k).to_vec()].concat() }
         "weighting_filter" => {
             cap = vec![size(at(a, 3))];
-            vec![code(v), at(&a, 0)] }
+            vec![code(v), at(a, 0)] }
         "sos_response_db" => {
             let mut s = if single {
-                filter::<f32>(w(v), at(&a, 0)) } else {
-                filter::<f64>(w(v), at(&a, 0)) };
+                filter::<f32>(w(v), at(a, 0)) } else {
+                filter::<f64>(w(v), at(a, 0)) };
             if v == "zero" {
                 s.iter_mut().take(3).for_each(|x| *x = 0.0); }
-            [vec![at(&a, 1), at(&a, 0)], s].concat() }
+            [vec![at(a, 1), at(a, 0)], s].concat() }
         "sos_filter" => {
             let mut s = if single {
-                filter::<f32>(Weighting::A, at(&a, 0)) } else {
-                filter::<f64>(Weighting::A, at(&a, 0)) };
+                filter::<f32>(Weighting::A, at(a, 0)) } else {
+                filter::<f64>(Weighting::A, at(a, 0)) };
             let max = if single {
                 f64::from(f32::MAX) } else {
                 f64::MAX };
@@ -250,10 +251,10 @@ fn w(v: &str) -> Weighting {
 /// The test impulse response of the decay rows, rounded the way of the fixture header.
 #[rustfmt::skip]
 fn signal(p: &[f64], single: bool) -> Vec<f64> {
-    (0..small(size(at(&p, 3))))
+    (0..small(size(at(p, 3))))
         .map(|i| {
             let x = f64::from(i);
-            let g = 10f64.powf(-6.0 * x / at(&p, 0)) + at(&p, 2) * 10f64.powf(-6.0 * x / at(&p, 1));
+            let g = 10f64.powf(-6.0 * x / at(p, 0)) + at(p, 2) * 10f64.powf(-6.0 * x / at(p, 1));
             if single {
                 f64::from(f32::from_f64(g.sqrt()))
             } else {
