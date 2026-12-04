@@ -45,11 +45,11 @@ $ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Band32)*' => 'band32' );
 
 sub opaque_name {
     my ($name) = @_;
-    my $sound = qr/impulse|pressures|levels/xms;
-    my $time  = qr/durations|scratch|out/xms;
-    my $rows  = qr/sos|areas|coefficients/xms;
-    my $geom  = qr/lengths|orders|band_levels/xms;
-    my $flow  = qr/state|input/xms;
+    my $sound  = qr/impulse|pressures|levels/xms;
+    my $time   = qr/durations|scratch|out/xms;
+    my $rows   = qr/sos|areas|coefficients/xms;
+    my $geom   = qr/lengths|orders|band_levels/xms;
+    my $flow   = qr/state|input/xms;
     return $name =~ /\A(?:$sound|$time|$rows|$geom|$flow)\z/xms;
 }
 
@@ -71,7 +71,7 @@ sub row_width {
 
 sub writes_back {
     my ( $function, $arg ) = @_;
-    return 1 if $arg =~ /\A(?:scratch|out|sos|state)\z/xms;
+    return 1 if $arg                          =~ /\A(?:scratch|out|sos|state)\z/xms;
     return 1 if $arg eq 'levels' && $function =~ /exceedance/xms;
     return 0;
 }
@@ -82,7 +82,7 @@ sub flatten_rows {
     return @{$rows} if !$width;
     my $bad = $arg eq 'sos' ? 'sos rows need six coefficients' : 'state rows need two values';
     croak $bad if grep { ref $_ ne 'ARRAY' || @{$_} != $width } @{$rows};
-    return map { @{$_} } @{$rows};
+    return map         { @{$_} } @{$rows};
 }
 
 sub marshal {
@@ -121,8 +121,8 @@ sub restore_array {
 
 sub buffer_result {
     my ($name) = @_;
-    my $curve = qr/schroeder_decay|exponential_mean_squares/xms;
-    my $bands = qr/sos_filter|weighted_band_levels/xms;
+    my $curve  = qr/schroeder_decay|exponential_mean_squares/xms;
+    my $bands  = qr/sos_filter|weighted_band_levels/xms;
     return $name =~ /\A(?:$curve|$bands)(?:_f32)?\z/xms;
 }
 
@@ -153,8 +153,8 @@ sub invoke {
     my $status = $native_fn->( @native, $detail );
     restore_array( $_, $storage, \@values ) for @{$arrays};
     Math::RiceMath::Acoustics::Error->throw( $status, $detail ) if $status;
-    return                                                   if $buffer;
-    return { map { $_ => $out->$_ } qw(lower centre upper) } if ref $out;
+    return                                                      if $buffer;
+    return { map { $_ => $out->$_ } qw(lower centre upper) }    if ref $out;
     return $out;
 }
 
@@ -189,7 +189,8 @@ sub install {
     my $meta = [ $name, $args, $float, $pack, $result, $buffer ];
     $ffi->attach(
         [ $symbol => "Math::RiceMath::Acoustics::$name" ],
-        \@types, 'sint32',
+        \@types,
+        'sint32',
         sub {
             my ( $native, @values ) = @_;
             return invoke( $native, $meta, @values );
