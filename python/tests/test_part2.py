@@ -10,8 +10,10 @@ from array import array
 import pytest
 import ricemath_acoustics as ra
 from ricemath_acoustics._native import LIB, ErrorDetail
-from test_part1 import call, rows
 
+from .test_part1 import call, rows
+
+CASES = 2
 NAMES = [
     "mass_law_normal",
     "mass_law_diffuse",
@@ -58,6 +60,10 @@ def replay(name: str, row: list[str], *, single: bool) -> list[float]:
         return [func(flat[1:4], [int(v) for v in flat[4:]], flat[0])]
     if name == "fitzroy_reverberation_time":
         return [func(flat[0], flat[2:5], flat[5:8], flat[1])]
+    if name == "weighting_filter":
+        sos = array(code, [0.0] * len(row[5].split(",")))
+        require(func(int(flat[0]), flat[1], sos) * 6 == len(sos))
+        return list(sos)
     if name == "sos_response_db":
         return [func(flat[2:], flat[0], flat[1])]
     if name == "sos_filter":
@@ -77,7 +83,7 @@ def test_function_returns_core_bits(name: str, *, single: bool) -> None:
     # Hex patterns come from one Rust core fixture_results run, never typed here.
     # The runner widens f32; pack it back with '<f' to compare its original bits.
     chosen = rows(name, single=single, ok=True)[:2]
-    require(len(chosen) == 2)
+    require(len(chosen) == CASES)
     for row in chosen:
         expected = [struct.unpack("<d", bytes.fromhex(h)[::-1])[0] for h in row[5].split(",")]
         fmt = "<f" if single else "<d"
