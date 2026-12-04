@@ -13,3 +13,4 @@ Correction: Go staticcheck stopped the first full gate because its default cache
 Measured gate rerun started with sandbox-local cache; fixture/spec checks, formatting, clippy and Rust lint checks have passed again. Waiting for the unchanged remaining gate steps.
 Measured rerun has passed Rust std/no_std tests, docs, generated-header/symbol checks, C smoke, and embedded builds again. Awaiting Go static analysis using the writable cache and the final example comparison.
 Go static analysis is still running with the corrected cache location; no failure reported. The deliberate mismatch and missing-cc checks already passed, and the documentation was restored byte-for-byte.
+Second gate passed Go static analysis (0 issues), then failed building race tests because /tmp is full (81.33 seconds). Checkout filesystem has ample space. Rerunning with TMPDIR and GOTMPDIR under target/tmp as well as XDG_CACHE_HOME under target/cache, without changing repository configuration.
