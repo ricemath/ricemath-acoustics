@@ -126,3 +126,41 @@ test('Given mandatory gate steps, when inspected, then only file guards can skip
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|CGO_ENABLED=0 go test/);
 });
+
+function runReleaseFiles(t, citation, zenodo) {
+  const dir = sandbox(t);
+  writeFileSync(join(dir, 'CITATION.cff'), citation);
+  writeFileSync(join(dir, '.zenodo.json'), zenodo);
+  const label = 'step "release files: CITATION.cff and .zenodo.json"';
+  const start = gate.indexOf(label);
+  assert.ok(start >= 0, 'gate must contain the release file check');
+  const end = gate.indexOf('\nstep ', start + label.length);
+  assert.ok(end > start, 'release file check must precede another step');
+  return spawnSync('/bin/bash', ['-c', 'set -euo pipefail\nstep() { :; }\n' + gate.slice(start, end)], {
+    cwd: dir, encoding: 'utf8', timeout: 3000,
+  });
+}
+
+const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+// Until the release file exists, this still exercises the missing gate step first.
+const zenodo = '{"title":"ricemath-acoustics","upload_type":"software",' +
+  '"creators":[{"name":"Rice, Kevin J.","orcid":""}],' +
+  '"license":"MIT OR Apache-2.0","doi":"","publication_date":""}';
+
+test('Given real release files, when checked, then blank owner metadata passes', (t) => {
+  const result = runReleaseFiles(t, citation, readFileSync(join(root, '.zenodo.json'), 'utf8'));
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const [name, cff, json] of [
+  ['CITATION DOI', citation + '\ndoi: "10.example/filled"\n', zenodo],
+  ['Zenodo DOI', citation, zenodo.replace('"doi":""', '"doi":"10.example/filled"')],
+]) {
+  test(`Given a filled ${name}, when release files are checked, then they fail`, (t) => {
+    const result = runReleaseFiles(t, cff, json);
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /release files:/);
+  });
+}
