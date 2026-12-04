@@ -1180,4 +1180,112 @@ mod tests {
         rm_acoustics_band_filter_f32,
         rm_acoustics_exponential_mean_squares_f32
     );
+    #[test]
+    #[rustfmt::skip]
+    fn allowed_duration_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_allowed_duration, levels::allowed_duration(85.0, 85.0, 8.0, 3.0), (85.0, 85.0, 8.0, 3.0), (85.0, 85.0, 0.0, 3.0), 769, "criterion_duration", 1283);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn dose_to_twa_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_dose_to_twa, levels::dose_to_twa(100.0, 85.0, 3.0), (100.0, 85.0, 3.0), (100.0, 85.0, 0.0), 769, "exchange_rate", 1027);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn sabine_absorption_area_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_sabine_absorption_area, room::sabine_absorption_area(300.0, 0.7, 343.0, 0.002), (300.0, 0.7, 343.0, 0.002), (0.0, 0.7, 343.0, 0.002), 257, "volume", 1283);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn eyring_mean_coefficient_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_eyring_mean_coefficient, room::eyring_mean_coefficient(300.0, 420.0, 0.7, 343.0, 0.002), (300.0, 420.0, 0.7, 343.0, 0.002), (300.0, 0.0, 0.7, 343.0, 0.002), 513, "surface_area", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn room_constant_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_room_constant, room::room_constant(40.0, 0.5), (40.0, 0.5), (40.0, 1.0), 513, "mean_coefficient", 771);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn critical_distance_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_critical_distance, room::critical_distance(2.0, 80.0), (2.0, 80.0), (0.0, 80.0), 257, "directivity", 771);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn direct_reverberant_level_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_direct_reverberant_level, room::direct_reverberant_level(90.0, 2.0, 1.0, 80.0), (90.0, 2.0, 1.0, 80.0), (90.0, 2.0, 0.0, 80.0), 769, "distance", 1283);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn schroeder_frequency_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_schroeder_frequency, room::schroeder_frequency(4.0, 40.0, 343.0), (4.0, 40.0, 343.0), (4.0, 0.0, 343.0), 513, "volume", 1027);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn mode_count_contract_f64() {
+        new_scalar_case!(f64, rm_acoustics_mode_count, room::mode_count(105.0, 142.0, 60.0, 500.0, 343.0), (105.0, 142.0, 60.0, 500.0, 343.0), (105.0, 142.0, 60.0, -1.0, 343.0), 1025, "frequency", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn rectangular_mode_frequency_contract_f64() {
+        let lengths = [7.0_f64, 5.0, 3.0];
+        let orders = [1, 0, 0];
+        new_scalar_case!(f64, rm_acoustics_rectangular_mode_frequency, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 0.0), 1281, "speed", 1539);
+        new_scalar_case!(f64, rm_acoustics_rectangular_mode_frequency, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 2, orders.as_ptr(), 3, 343.0), 257, "lengths", 1539);
+        new_scalar_case!(f64, rm_acoustics_rectangular_mode_frequency, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 4, 343.0), 769, "orders", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn allowed_duration_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_allowed_duration_f32, levels::allowed_duration(85.0, 85.0, 8.0, 3.0), (85.0, 85.0, 8.0, 3.0), (85.0, 85.0, 0.0, 3.0), 769, "criterion_duration", 1283);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn dose_to_twa_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_dose_to_twa_f32, levels::dose_to_twa(100.0, 85.0, 3.0), (100.0, 85.0, 3.0), (100.0, 85.0, 0.0), 769, "exchange_rate", 1027);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn sabine_absorption_area_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_sabine_absorption_area_f32, room::sabine_absorption_area(300.0, 0.7, 343.0, 0.002), (300.0, 0.7, 343.0, 0.002), (0.0, 0.7, 343.0, 0.002), 257, "volume", 1283);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn eyring_mean_coefficient_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_eyring_mean_coefficient_f32, room::eyring_mean_coefficient(300.0, 420.0, 0.7, 343.0, 0.002), (300.0, 420.0, 0.7, 343.0, 0.002), (300.0, 0.0, 0.7, 343.0, 0.002), 513, "surface_area", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn room_constant_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_room_constant_f32, room::room_constant(40.0, 0.5), (40.0, 0.5), (40.0, 1.0), 513, "mean_coefficient", 771);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn critical_distance_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_critical_distance_f32, room::critical_distance(2.0, 80.0), (2.0, 80.0), (0.0, 80.0), 257, "directivity", 771);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn direct_reverberant_level_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_direct_reverberant_level_f32, room::direct_reverberant_level(90.0, 2.0, 1.0, 80.0), (90.0, 2.0, 1.0, 80.0), (90.0, 2.0, 0.0, 80.0), 769, "distance", 1283);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn schroeder_frequency_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_schroeder_frequency_f32, room::schroeder_frequency(4.0, 40.0, 343.0), (4.0, 40.0, 343.0), (4.0, 0.0, 343.0), 513, "volume", 1027);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn mode_count_contract_f32() {
+        new_scalar_case!(f32, rm_acoustics_mode_count_f32, room::mode_count(105.0, 142.0, 60.0, 500.0, 343.0), (105.0, 142.0, 60.0, 500.0, 343.0), (105.0, 142.0, 60.0, -1.0, 343.0), 1025, "frequency", 1539);
+    }
+    #[test]
+    #[rustfmt::skip]
+    fn rectangular_mode_frequency_contract_f32() {
+        let lengths = [7.0_f32, 5.0, 3.0];
+        let orders = [1, 0, 0];
+        new_scalar_case!(f32, rm_acoustics_rectangular_mode_frequency_f32, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 0.0), 1281, "speed", 1539);
+        new_scalar_case!(f32, rm_acoustics_rectangular_mode_frequency_f32, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 2, orders.as_ptr(), 3, 343.0), 257, "lengths", 1539);
+        new_scalar_case!(f32, rm_acoustics_rectangular_mode_frequency_f32, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 4, 343.0), 769, "orders", 1539);
+    }
 }
