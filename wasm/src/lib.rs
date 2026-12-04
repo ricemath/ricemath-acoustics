@@ -2,7 +2,10 @@
 use core::cell::RefCell;
 use core::ffi::CStr;
 use ricemath_acoustics::clarity::clarity as clarity_value;
-use ricemath_acoustics::{DecayRange, Error, Float, air, bands, clarity, db, decay, levels};
+use ricemath_acoustics::{
+    DecayRange, Error, Float, Weighting, air, bands, clarity, db, decay, levels, partition, room,
+    weighting,
+};
 use ricemath_acoustics_capi as capi;
 const LIMIT: usize = 16_777_216;
 /// Invalid call shape or unavailable function.
@@ -46,7 +49,7 @@ macro_rules! calls {
                     let value: Result<Vec<f64>, Error> = $expr;
                     value.map_err(|e| Fault::Core(capi::fault_of(&e, $params)))
                 },)*
-                _ => Err(bad()),
+                _ => remaining::<T>(function, args),
             }?;
             *out = result; Ok(())
         }
@@ -110,9 +113,61 @@ calls! {
     (45, allowed_duration, [level, criterion_level, criterion_duration, exchange_rate], one(levels::allowed_duration(T::from_f64(*level), T::from_f64(*criterion_level), T::from_f64(*criterion_duration), T::from_f64(*exchange_rate))), one(levels::allowed_duration(T::from_f64(*level), T::from_f64(*criterion_level), T::from_f64(*criterion_duration), T::from_f64(*exchange_rate))), &[&["level"], &["criterion_level"], &["criterion_duration"], &["exchange_rate"], &["out"]], [88.1, 85.0, 8.0, 3.0]);
     (46, dose_to_twa, [dose, criterion_level, exchange_rate], one(levels::dose_to_twa(T::from_f64(*dose), T::from_f64(*criterion_level), T::from_f64(*exchange_rate))), one(levels::dose_to_twa(T::from_f64(*dose), T::from_f64(*criterion_level), T::from_f64(*exchange_rate))), &[&["dose"], &["criterion_level"], &["exchange_rate"], &["out"]], [110.3, 85.0, 3.0]);
 }
-/// C export stems in stable export-line order; unavailable calls still have names.
+
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 47] = [     c"db_from_power_ratio",     c"db_from_amplitude_ratio",     c"power_ratio_from_db",     c"amplitude_ratio_from_db",     c"db_sum",     c"db_mean",     c"db_difference",     c"speed_of_sound_air",     c"air_density",     c"characteristic_impedance_air",     c"wavelength",     c"mass_law_normal",     c"mass_law_diffuse",     c"critical_frequency",     c"exact_centre_frequency",     c"band_edges",     c"band_index",     c"a_weighting",     c"c_weighting",     c"frequency_weighting",     c"equivalent_level",     c"exposure_level",     c"exposure_level_from_leq",     c"exceedance_level",     c"absorption_area",     c"mean_absorption_coefficient",     c"sabine_reverberation_time",     c"eyring_reverberation_time",     c"millington_reverberation_time",     c"schroeder_decay",     c"decay_time",     c"decay_time_between",     c"clarity",     c"definition",     c"centre_time",     c"molar_mass_humid_air",     c"heat_capacity_ratio_humid_air",     c"speed_of_sound_humid_air",     c"humid_air_density",     c"band_filter",     c"exponential_mean_squares",     c"max_time_weighted_level",     c"peak_level",     c"daily_exposure_level",     c"noise_dose",     c"allowed_duration",     c"dose_to_twa", ];
+fn selected(x: f64) -> Result<Weighting, Fault> { match integer(x)? { 0 => Ok(Weighting::A), 1 => Ok(Weighting::C), 2 => Ok(Weighting::Z), _ => Err(Fault::Core(capi::fault_of(&Error::InvalidInput { name: "weighting", reason: "the code is not 0, 1 or 2" }, &[&["weighting"]]))) } }
+#[rustfmt::skip]
+fn rows<T: Float, const N: usize>(a: &[f64]) -> Result<Vec<[T; N]>, Fault> { if a.len() % N != 0 { return Err(bad()); } a.chunks_exact(N).map(|r| values::<T>(r).try_into().map_err(|_| bad())).collect() }
+#[rustfmt::skip]
+fn remaining<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
+    let f = T::from_f64;
+    let (result, params): (Result<Vec<f64>, Error>, &[&[&str]]) = match (id, args) {
+        (11, [surface_mass, frequency, impedance]) => (one(partition::mass_law_normal(f(*surface_mass), f(*frequency), f(*impedance))), &[&["surface_mass"], &["frequency"], &["impedance"], &["out"]]),
+        (12, [surface_mass, frequency, impedance, limit_angle]) => (one(partition::mass_law_diffuse(f(*surface_mass), f(*frequency), f(*impedance), f(*limit_angle))), &[&["surface_mass"], &["frequency"], &["impedance"], &["limit_angle"], &["out"]]),
+        (13, [speed, thickness, young_modulus, density, poisson_ratio]) => (one(partition::critical_frequency(f(*speed), f(*thickness), f(*young_modulus), f(*density), f(*poisson_ratio))), &[&["speed"], &["thickness"], &["young_modulus"], &["density"], &["poisson_ratio"], &["out"]]),
+        (17, [frequency]) => (one(weighting::a_weighting(f(*frequency))), &[&["frequency"], &["out"]]),
+        (18, [frequency]) => (one(weighting::c_weighting(f(*frequency))), &[&["frequency"], &["out"]]),
+        (19, [weighting, frequency]) => (one(weighting::frequency_weighting(selected(*weighting)?, f(*frequency))), &[&["weighting"], &["frequency"], &["out"]]),
+        (26, [volume, absorption_area, speed, attenuation]) => (one(room::sabine_reverberation_time(f(*volume), f(*absorption_area), f(*speed), f(*attenuation))), &[&["volume"], &["absorption_area"], &["speed"], &["attenuation"], &["out"]]),
+        (27, [volume, surface_area, mean_coefficient, speed, attenuation]) => (one(room::eyring_reverberation_time(f(*volume), f(*surface_area), f(*mean_coefficient), f(*speed), f(*attenuation))), &[&["volume"], &["surface_area"], &["mean_coefficient"], &["speed"], &["attenuation"], &["out"]]),
+        (47, [volume, reverberation_time, speed, attenuation]) => (one(room::sabine_absorption_area(f(*volume), f(*reverberation_time), f(*speed), f(*attenuation))), &[&["volume"], &["reverberation_time"], &["speed"], &["attenuation"], &["out"]]),
+        (48, [volume, surface_area, reverberation_time, speed, attenuation]) => (one(room::eyring_mean_coefficient(f(*volume), f(*surface_area), f(*reverberation_time), f(*speed), f(*attenuation))), &[&["volume"], &["surface_area"], &["reverberation_time"], &["speed"], &["attenuation"], &["out"]]),
+        (49, [absorption_area, mean_coefficient]) => (one(room::room_constant(f(*absorption_area), f(*mean_coefficient))), &[&["absorption_area"], &["mean_coefficient"], &["out"]]),
+        (50, [directivity, room_constant]) => (one(room::critical_distance(f(*directivity), f(*room_constant))), &[&["directivity"], &["room_constant"], &["out"]]),
+        (51, [power_level, directivity, distance, room_constant]) => (one(room::direct_reverberant_level(f(*power_level), f(*directivity), f(*distance), f(*room_constant))), &[&["power_level"], &["directivity"], &["distance"], &["room_constant"], &["out"]]),
+        (52, [reverberation_time, volume, speed]) => (one(room::schroeder_frequency(f(*reverberation_time), f(*volume), f(*speed))), &[&["reverberation_time"], &["volume"], &["speed"], &["out"]]),
+        (54, [volume, area, edge_length, frequency, speed]) => (one(room::mode_count(f(*volume), f(*area), f(*edge_length), f(*frequency), f(*speed))), &[&["volume"], &["area"], &["edge_length"], &["frequency"], &["speed"], &["out"]]),
+        (55, [volume, area, edge_length, frequency, speed]) => (one(room::modal_density(f(*volume), f(*area), f(*edge_length), f(*frequency), f(*speed))), &[&["volume"], &["area"], &["edge_length"], &["frequency"], &["speed"], &["out"]]),
+        (56, [volume, area]) => (one(room::mean_free_path(f(*volume), f(*area))), &[&["volume"], &["area"], &["out"]]),
+        (24 | 25, [count, rest @ ..]) => return intervals::<T>(rest, *count, &[&["areas"], &["areas_len"], &["coefficients"], &["coefficients_len"], &["out"]], |a, c| if id == 24 { room::absorption_area(a, c) } else { room::mean_absorption_coefficient(a, c) }),
+        (28, [volume, speed, attenuation, count, rest @ ..]) => return intervals::<T>(rest, *count, &[&["volume"], &["areas"], &["areas_len"], &["coefficients"], &["coefficients_len"], &["speed"], &["attenuation"], &["out"]], |a, c| room::millington_reverberation_time(f(*volume), a, c, f(*speed), f(*attenuation))),
+        (53, [speed, x, y, z, i, j, k]) => (one(room::rectangular_mode_frequency([f(*x), f(*y), f(*z)], [uint(*i)?, uint(*j)?, uint(*k)?], f(*speed))), &[&["lengths"], &["orders"], &["speed"], &["out"]]),
+        (57, [volume, speed, x, y, z, a, b, c]) => (one(room::fitzroy_reverberation_time(f(*volume), [f(*x), f(*y), f(*z)], [f(*a), f(*b), f(*c)], f(*speed))), &[&["volume"], &["areas"], &["coefficients"], &["speed"], &["out"]]),
+        (58, [w, rate]) => {
+            let mut sos = [[T::ZERO; 6]; 3];
+            (weighting::weighting_filter(selected(*w)?, f(*rate), &mut sos).map(|n| sos.iter().take(n).flatten().map(|v| v.to_f64()).collect()), &[&["weighting"], &["sample_rate"], &["sos"], &["sos_len"], &["out"]])
+        }
+        (59, [frequency, rate, rest @ ..]) => (one(weighting::sos_response_db(&rows::<T, 6>(rest)?, f(*frequency), f(*rate))), &[&["sos"], &["sos_len"], &["frequency"], &["sample_rate"], &["out"]]),
+        (60, [count, rest @ ..]) => {
+            let n = usize::try_from(uint(*count)?).map_err(|_| bad())?;
+            let (coeff, rest) = rest.split_at_checked(n.checked_mul(6).ok_or_else(bad)?).ok_or_else(bad)?;
+            let (initial, input) = rest.split_at_checked(n.checked_mul(2).ok_or_else(bad)?).ok_or_else(bad)?;
+            let mut state = rows::<T, 2>(initial)?; let mut out = vec![T::ZERO; input.len()];
+            (weighting::sos_filter(&rows::<T, 6>(coeff)?, &mut state, &values::<T>(input), &mut out).map(|()| out.iter().chain(state.iter().flatten()).map(|v| v.to_f64()).collect()), &[&["sos"], &["sos_len"], &["state"], &["state_len"], &["input"], &["input_len"], &["out"], &["out_len"]])
+        }
+        (61 | 62, [w, fraction, index, rest @ ..]) => {
+            let (w, fraction, index) = (selected(*w)?, uint(*fraction)?, integer(*index)?); let input = values::<T>(rest);
+            let r = if id == 62 { one(weighting::weighted_total_level(w, fraction, index, &input)) } else { let mut out = vec![T::ZERO; input.len()]; weighting::weighted_band_levels(w, fraction, index, &input, &mut out).map(|()| out.iter().map(|v| v.to_f64()).collect()) };
+            (r, &[&["weighting"], &["fraction"], &["first_index"], &["band_levels"], &["band_levels_len"], &["out"], &["out_len"]])
+        }
+        _ => return Err(bad()),
+    };
+    result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))
+}
+
+/// C export stems in stable export-line order.
+#[rustfmt::skip]
+pub const FUNCTION_NAMES: [&CStr; 63] = [     c"db_from_power_ratio",     c"db_from_amplitude_ratio",     c"power_ratio_from_db",     c"amplitude_ratio_from_db",     c"db_sum",     c"db_mean",     c"db_difference",     c"speed_of_sound_air",     c"air_density",     c"characteristic_impedance_air",     c"wavelength",     c"mass_law_normal",     c"mass_law_diffuse",     c"critical_frequency",     c"exact_centre_frequency",     c"band_edges",     c"band_index",     c"a_weighting",     c"c_weighting",     c"frequency_weighting",     c"equivalent_level",     c"exposure_level",     c"exposure_level_from_leq",     c"exceedance_level",     c"absorption_area",     c"mean_absorption_coefficient",     c"sabine_reverberation_time",     c"eyring_reverberation_time",     c"millington_reverberation_time",     c"schroeder_decay",     c"decay_time",     c"decay_time_between",     c"clarity",     c"definition",     c"centre_time",     c"molar_mass_humid_air",     c"heat_capacity_ratio_humid_air",     c"speed_of_sound_humid_air",     c"humid_air_density",     c"band_filter",     c"exponential_mean_squares",     c"max_time_weighted_level",     c"peak_level",     c"daily_exposure_level",     c"noise_dose",     c"allowed_duration",     c"dose_to_twa", c"sabine_absorption_area", c"eyring_mean_coefficient", c"room_constant", c"critical_distance", c"direct_reverberant_level", c"schroeder_frequency", c"rectangular_mode_frequency", c"mode_count", c"modal_density", c"mean_free_path", c"fitzroy_reverberation_time", c"weighting_filter", c"sos_response_db", c"sos_filter", c"weighted_band_levels", c"weighted_total_level"];
 
 #[derive(Debug)]
 #[rustfmt::skip]
@@ -178,7 +233,7 @@ mod tests {
         STATE.with_borrow_mut(|s| { s.out.push(1.0); s.args = vec![1.0, 2.0]; });
         assert_eq!(run::<f64>(0), 100);
         STATE.with_borrow(|s| assert_eq!(s.out.len(), 0));
-        for id in [11, 47, u32::MAX] { assert_eq!(run::<f32>(id), 100); assert_eq!(rm_acoustics_wasm_result_len(), 0); }
+        for id in [63, 64, u32::MAX] { assert_eq!(run::<f32>(id), 100); assert_eq!(rm_acoustics_wasm_result_len(), 0); }
         let mut out = vec![1.0]; assert!(call::<f64>(14, &[1.5, 0.0], &mut out).is_err()); assert_eq!(out.len(), 0);
         assert_eq!(rm_acoustics_wasm_args(16_777_217), 0);
         STATE.with_borrow(|s| assert_eq!(s.detail.code, 100));
@@ -198,4 +253,77 @@ mod tests {
             }
         }
     }
+}
+
+#[cfg(test)]
+#[rustfmt::skip]
+mod part_two {
+    use super::*;
+    use ricemath_acoustics::{partition, room, weighting, Weighting};
+    fn check<T: Float>(id: u32, args: &[f64], expected: &[T]) {
+        STATE.with_borrow_mut(|s| { s.args = args.to_vec(); s.out = vec![99.0]; });
+        assert_eq!(run::<T>(id), 0, "function {id}");
+        STATE.with_borrow(|s| assert_eq!(s.out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.iter().map(|v| v.to_f64().to_bits()).collect::<Vec<_>>()));
+    }
+    macro_rules! scalar {
+        ($name:ident, $id:literal, [$($arg:expr),*], $core:expr) => {
+            #[test] fn $name() { fn both<T: Float>() { check::<T>($id, &[$($arg),*], &[$core.unwrap()]); } both::<f64>(); both::<f32>(); }
+        };
+    }
+    scalar!(normal, 11, [10.1, 1000.1, 413.1], partition::mass_law_normal(T::from_f64(10.1), T::from_f64(1000.1), T::from_f64(413.1)));
+    scalar!(diffuse, 12, [10.1, 1000.1, 413.1, 1.3], partition::mass_law_diffuse(T::from_f64(10.1), T::from_f64(1000.1), T::from_f64(413.1), T::from_f64(1.3)));
+    scalar!(critical, 13, [343.1, 0.01, 7e10, 2700.1, 0.3], partition::critical_frequency(T::from_f64(343.1), T::from_f64(0.01), T::from_f64(7e10), T::from_f64(2700.1), T::from_f64(0.3)));
+    scalar!(a, 17, [123.4], weighting::a_weighting(T::from_f64(123.4)));
+    scalar!(c, 18, [123.4], weighting::c_weighting(T::from_f64(123.4)));
+    scalar!(selected, 19, [1.0, 123.4], weighting::frequency_weighting(Weighting::C, T::from_f64(123.4)));
+    scalar!(area, 24, [2.0, 20.1, 30.2, 0.2, 0.3], room::absorption_area(&[T::from_f64(20.1), T::from_f64(30.2)], &[T::from_f64(0.2), T::from_f64(0.3)]));
+    scalar!(mean, 25, [2.0, 20.1, 30.2, 0.2, 0.3], room::mean_absorption_coefficient(&[T::from_f64(20.1), T::from_f64(30.2)], &[T::from_f64(0.2), T::from_f64(0.3)]));
+    scalar!(sabine, 26, [100.1, 20.2, 343.1, 0.001], room::sabine_reverberation_time(T::from_f64(100.1), T::from_f64(20.2), T::from_f64(343.1), T::from_f64(0.001)));
+    scalar!(eyring, 27, [100.1, 200.2, 0.3, 343.1, 0.001], room::eyring_reverberation_time(T::from_f64(100.1), T::from_f64(200.2), T::from_f64(0.3), T::from_f64(343.1), T::from_f64(0.001)));
+    scalar!(millington, 28, [100.1, 343.1, 0.001, 2.0, 20.1, 30.2, 0.2, 0.3], room::millington_reverberation_time(T::from_f64(100.1), &[T::from_f64(20.1), T::from_f64(30.2)], &[T::from_f64(0.2), T::from_f64(0.3)], T::from_f64(343.1), T::from_f64(0.001)));
+    scalar!(inverse_sabine, 47, [100.1, 1.2, 343.1, 0.001], room::sabine_absorption_area(T::from_f64(100.1), T::from_f64(1.2), T::from_f64(343.1), T::from_f64(0.001)));
+    scalar!(inverse_eyring, 48, [100.1, 200.2, 1.2, 343.1, 0.001], room::eyring_mean_coefficient(T::from_f64(100.1), T::from_f64(200.2), T::from_f64(1.2), T::from_f64(343.1), T::from_f64(0.001)));
+    scalar!(constant, 49, [20.1, 0.3], room::room_constant(T::from_f64(20.1), T::from_f64(0.3)));
+    scalar!(distance, 50, [2.1, 40.2], room::critical_distance(T::from_f64(2.1), T::from_f64(40.2)));
+    scalar!(level, 51, [80.1, 2.1, 3.2, 40.2], room::direct_reverberant_level(T::from_f64(80.1), T::from_f64(2.1), T::from_f64(3.2), T::from_f64(40.2)));
+    scalar!(schroeder, 52, [1.2, 100.1, 343.1], room::schroeder_frequency(T::from_f64(1.2), T::from_f64(100.1), T::from_f64(343.1)));
+    scalar!(mode, 53, [343.1, 5.1, 4.2, 3.3, 1.0, 2.0, 0.0], room::rectangular_mode_frequency([T::from_f64(5.1), T::from_f64(4.2), T::from_f64(3.3)], [1, 2, 0], T::from_f64(343.1)));
+    scalar!(count, 54, [100.1, 200.2, 40.3, 1000.1, 343.1], room::mode_count(T::from_f64(100.1), T::from_f64(200.2), T::from_f64(40.3), T::from_f64(1000.1), T::from_f64(343.1)));
+    scalar!(density, 55, [100.1, 200.2, 40.3, 1000.1, 343.1], room::modal_density(T::from_f64(100.1), T::from_f64(200.2), T::from_f64(40.3), T::from_f64(1000.1), T::from_f64(343.1)));
+    scalar!(path, 56, [100.1, 200.2], room::mean_free_path(T::from_f64(100.1), T::from_f64(200.2)));
+    scalar!(fitzroy, 57, [100.1, 343.1, 40.1, 50.2, 60.3, 0.2, 0.3, 0.4], room::fitzroy_reverberation_time(T::from_f64(100.1), [T::from_f64(40.1), T::from_f64(50.2), T::from_f64(60.3)], [T::from_f64(0.2), T::from_f64(0.3), T::from_f64(0.4)], T::from_f64(343.1)));
+    scalar!(response, 59, [123.4, 48000.0, 1.1, 0.2, 0.3, 1.0, -0.2, 0.1], weighting::sos_response_db(&[[T::from_f64(1.1), T::from_f64(0.2), T::from_f64(0.3), T::ONE, T::from_f64(-0.2), T::from_f64(0.1)]], T::from_f64(123.4), T::from_f64(48000.0)));
+    scalar!(total, 62, [0.0, 3.0, -1.0, 60.1, 70.2], weighting::weighted_total_level(Weighting::A, 3, -1, &[T::from_f64(60.1), T::from_f64(70.2)]));
+    #[test] fn buffers() { fn both<T: Float>() {
+        let mut sos = [[T::ZERO; 6]; 3];
+        let n = weighting::weighting_filter(Weighting::A, T::from_f64(48000.0), &mut sos).unwrap();
+        check::<T>(58, &[0.0, 48000.0], &sos.iter().take(n).flatten().copied().collect::<Vec<_>>());
+        let mut state = [[T::from_f64(0.1), T::from_f64(-0.2)]];
+        let input = [T::from_f64(0.4), T::from_f64(-0.3)]; let mut out = [T::ZERO; 2];
+        weighting::sos_filter(&[[T::ONE, T::ZERO, T::ZERO, T::ONE, T::ZERO, T::ZERO]], &mut state, &input, &mut out).unwrap();
+        let expected: Vec<_> = out.into_iter().chain(state.into_iter().flatten()).collect();
+        check::<T>(60, &[1.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.1, -0.2, 0.4, -0.3], &expected);
+        weighting::weighted_band_levels(Weighting::C, 3, -1, &input, &mut out).unwrap();
+        check::<T>(61, &[1.0, 3.0, -1.0, 0.4, -0.3], &out);
+    } both::<f64>(); both::<f32>(); }
+    #[test] fn empty_and_weighting_edges() { fn both<T: Float>() {
+        check::<T>(58, &[2.0, 48000.0], &[]);
+        let mut sos = [[T::ZERO; 6]; 3];
+        let n = weighting::weighting_filter(Weighting::C, T::from_f64(48000.0), &mut sos).unwrap();
+        check::<T>(58, &[1.0, 48000.0], &sos.iter().take(n).flatten().copied().collect::<Vec<_>>());
+        check::<T>(60, &[0.0, 0.4, -0.3], &[T::from_f64(0.4), T::from_f64(-0.3)]);
+        check::<T>(61, &[2.0, 3.0, -1.0, 60.1, 70.2], &[T::from_f64(60.1), T::from_f64(70.2)]);
+    } both::<f64>(); both::<f32>(); }
+    #[test] fn errors_and_shapes() { for single in [false, true] {
+        for (id, args, code, field) in [(11, vec![-1.0, 1000.0, 413.0], 257, "surface_mass"), (26, vec![100.0, -1.0, 343.0, 0.0], 513, "absorption_area"), (19, vec![0.0, -1.0], 513, "frequency"), (19, vec![3.0, 100.0], 257, "weighting"), (58, vec![0.0, 0.0], 513, "sample_rate")] {
+            STATE.with_borrow_mut(|s| { s.args = args; s.out = vec![1.0]; });
+            assert_eq!(if single { run::<f32>(id) } else { run::<f64>(id) }, code);
+            STATE.with_borrow(|s| { assert_eq!(s.out.len(), 0); assert_eq!(s.detail.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect::<Vec<_>>(), field.as_bytes()); });
+        }
+        for (id, args) in [(11, vec![]), (24, vec![3.0, 1.0]), (53, vec![343.0, 1.0, 2.0]), (58, vec![0.0]), (59, vec![100.0, 48000.0, 1.0]), (60, vec![1.0, 1.0]), (60, vec![4_294_967_295.0]), (53, vec![343.0, 5.0, 4.0, 3.0, 1.5, 0.0, 0.0]), (19, vec![0.5, 100.0]), (62, vec![0.0, 1.5, 0.0, 60.0]), (u32::MAX, vec![])] {
+            STATE.with_borrow_mut(|s| { s.args = args; s.out = vec![1.0]; });
+            assert_eq!(if single { run::<f32>(id) } else { run::<f64>(id) }, 100);
+            STATE.with_borrow(|s| assert_eq!(s.out.len(), 0));
+        }
+    } }
 }
