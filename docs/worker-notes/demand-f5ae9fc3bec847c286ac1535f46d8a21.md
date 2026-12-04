@@ -4,3 +4,5 @@ Verify static/shared output, deliberate expected-output mismatch, and the full p
 API inspection: example and guide are absent; existing ABI already includes caller-owned error details.
 New gate step fails before implementation: C compiler reports missing capi/examples/example.c; implementing the example and guide next.
 Added example, documentation draft and release text; capturing expected output from the compiled program next.
+Static/shared example checks passed. Changing expected db_sum from 93.0102999566398 to 94.0102999566398 failed with diff; restored correct output. Simulated missing cc printed the required skip and reached GATE GREEN.
+Full gate running after positive, mismatch and missing-compiler focused checks; reviewing the six task files for scope and ABI accuracy.

@@ -231,4 +231,11 @@ The gate compiles both variants and compares their output to this block.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+db_sum: 93.0102999566398
+speed_of_sound_air: 343.236165598808
+band_edges: 891.250938133746 1000 1122.01845430196
+sabine_reverberation_time: 0.805569128744273
+exceedance_level: 40; sorted: 80 40 20
+db_sum_f32: 93.0103
+air_density: code=513 kind=1 invalid_input position=1 field=pressure
 ```
