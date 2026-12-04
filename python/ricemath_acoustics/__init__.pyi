@@ -71,7 +71,9 @@ def equivalent_level(pressures: Sequence[float], reference: float) -> float: ...
 def equivalent_level_f32(pressures: Sequence[float], reference: float) -> float: ...
 def exposure_level(pressures: Sequence[float], sample_rate: float, reference: float) -> float: ...
 def exposure_level_f32(
-    pressures: Sequence[float], sample_rate: float, reference: float
+    pressures: Sequence[float],
+    sample_rate: float,
+    reference: float,
 ) -> float: ...
 def exposure_level_from_leq(leq: float, duration: float) -> float: ...
 def exposure_level_from_leq_f32(leq: float, duration: float) -> float: ...
@@ -80,10 +82,16 @@ def exceedance_level_f32(levels: Sequence[float], percent: float) -> float: ...
 def schroeder_decay(impulse: Sequence[float], out: array[float]) -> array[float]: ...
 def schroeder_decay_f32(impulse: Sequence[float], out: array[float]) -> array[float]: ...
 def decay_time(
-    impulse: Sequence[float], sample_rate: float, range: int, scratch: array[float]
+    impulse: Sequence[float],
+    sample_rate: float,
+    range: int,
+    scratch: array[float],
 ) -> float: ...
 def decay_time_f32(
-    impulse: Sequence[float], sample_rate: float, range: int, scratch: array[float]
+    impulse: Sequence[float],
+    sample_rate: float,
+    range: int,
+    scratch: array[float],
 ) -> float: ...
 def decay_time_between(
     impulse: Sequence[float],
@@ -114,30 +122,54 @@ def speed_of_sound_humid_air_f32(temperature: float, vapour_fraction: float) -> 
 def humid_air_density(temperature: float, pressure: float, vapour_fraction: float) -> float: ...
 def humid_air_density_f32(temperature: float, pressure: float, vapour_fraction: float) -> float: ...
 def band_filter(
-    fraction: int, index: int, order: int, sample_rate: float, sos: array[float]
+    fraction: int,
+    index: int,
+    order: int,
+    sample_rate: float,
+    sos: array[float],
 ) -> int: ...
 def band_filter_f32(
-    fraction: int, index: int, order: int, sample_rate: float, sos: array[float]
+    fraction: int,
+    index: int,
+    order: int,
+    sample_rate: float,
+    sos: array[float],
 ) -> int: ...
 def exponential_mean_squares(
-    pressures: Sequence[float], sample_rate: float, time_constant: float, out: array[float]
+    pressures: Sequence[float],
+    sample_rate: float,
+    time_constant: float,
+    out: array[float],
 ) -> array[float]: ...
 def exponential_mean_squares_f32(
-    pressures: Sequence[float], sample_rate: float, time_constant: float, out: array[float]
+    pressures: Sequence[float],
+    sample_rate: float,
+    time_constant: float,
+    out: array[float],
 ) -> array[float]: ...
 def max_time_weighted_level(
-    pressures: Sequence[float], sample_rate: float, time_constant: float, reference: float
+    pressures: Sequence[float],
+    sample_rate: float,
+    time_constant: float,
+    reference: float,
 ) -> float: ...
 def max_time_weighted_level_f32(
-    pressures: Sequence[float], sample_rate: float, time_constant: float, reference: float
+    pressures: Sequence[float],
+    sample_rate: float,
+    time_constant: float,
+    reference: float,
 ) -> float: ...
 def peak_level(pressures: Sequence[float], reference: float) -> float: ...
 def peak_level_f32(pressures: Sequence[float], reference: float) -> float: ...
 def daily_exposure_level(
-    levels: Sequence[float], durations: Sequence[float], reference_duration: float
+    levels: Sequence[float],
+    durations: Sequence[float],
+    reference_duration: float,
 ) -> float: ...
 def daily_exposure_level_f32(
-    levels: Sequence[float], durations: Sequence[float], reference_duration: float
+    levels: Sequence[float],
+    durations: Sequence[float],
+    reference_duration: float,
 ) -> float: ...
 def noise_dose(
     levels: Sequence[float],
@@ -156,10 +188,16 @@ def noise_dose_f32(
     threshold: float,
 ) -> float: ...
 def allowed_duration(
-    level: float, criterion_level: float, criterion_duration: float, exchange_rate: float
+    level: float,
+    criterion_level: float,
+    criterion_duration: float,
+    exchange_rate: float,
 ) -> float: ...
 def allowed_duration_f32(
-    level: float, criterion_level: float, criterion_duration: float, exchange_rate: float
+    level: float,
+    criterion_level: float,
+    criterion_duration: float,
+    exchange_rate: float,
 ) -> float: ...
 def dose_to_twa(dose: float, criterion_level: float, exchange_rate: float) -> float: ...
 def dose_to_twa_f32(dose: float, criterion_level: float, exchange_rate: float) -> float: ...

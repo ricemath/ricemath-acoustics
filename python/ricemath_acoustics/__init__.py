@@ -26,4 +26,4 @@ __all__ = [
     "PanicError",
     "UnknownError",
 ]
-__all__.extend(sorted(_functions.PUBLIC))
+__all__ += sorted(_functions.PUBLIC)
