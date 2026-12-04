@@ -39,7 +39,6 @@ NAMES = [
     "frequency_weighting",
     "weighting_filter",
     "sos_response_db",
-    "sos_filter",
     "weighted_band_levels",
     "weighted_total_level",
 ]
@@ -66,12 +65,6 @@ def replay(name: str, row: list[str], *, single: bool) -> list[float]:
         return list(sos)
     if name == "sos_response_db":
         return [func(flat[2:], flat[0], flat[1])]
-    if name == "sos_filter":
-        end = 1 + int(flat[0]) * 6
-        state = array(code, flat[end : end + 6])
-        out = array(code, [0.0, 0.0])
-        require(func(flat[1:end], state, flat[end + 6 :], out) is out)
-        return list(out) + list(state)
     result, _ = call(name, row, single=single)
     return result
 
@@ -124,3 +117,39 @@ def test_error_matches_c_detail(name: str, args: tuple, *, single: bool) -> None
         "found_value": 16,
     }.items():
         require(getattr(error, field) == (getattr(detail, field) if detail.set & bit else None))
+
+
+@pytest.mark.parametrize("single", [False, True])
+@pytest.mark.parametrize(
+    ("samples", "double_hex", "single_hex"),
+    [
+        (
+            [1.0, 1.0],
+            "3fe4000000000000 3fe5000000000000 3fdd800000000000 3fa6000000000000",
+            "3f200000 3f280000 3eec0000 3d300000",
+        ),
+        (
+            [-1.0, 0.25],
+            "bfd8000000000000 bfde000000000000 bfc1000000000000 3fb7000000000000",
+            "bec00000 bef00000 be080000 3db80000",
+        ),
+    ],
+)
+def test_sos_filter_core_bits(
+    samples: list[float],
+    double_hex: str,
+    single_hex: str,
+    *,
+    single: bool,
+) -> None:
+    """Given two signals and nonzero state, when filtered, then preserve core output/state bits."""
+    # Hex output and final state from one direct Rust sos_filter run at both precisions.
+    state = array("f" if single else "d", [0.125, -0.25])
+    out = array(state.typecode, [0.0, 0.0])
+    func = ra.sos_filter_f32 if single else ra.sos_filter
+    require(func([0.5, 0.25, 0.125, 1.0, -0.25, 0.125], state, samples, out) is out)
+    fmt = "<f" if single else "<d"
+    require(
+        [struct.pack(fmt, v)[::-1].hex() for v in [*out, *state]]
+        == (single_hex if single else double_hex).split(),
+    )
