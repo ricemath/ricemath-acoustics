@@ -10,3 +10,4 @@ Full gate stopped after 12 seconds: existing cppcheck constVariable findings in 
 Remaining gate checks running; full-gate failure is confined to pre-existing smoke.c const-array style diagnostics.
 Confirmed baseline failure by running cppcheck on smoke.c alone (exit 1). README documentation tests passed (17 tests); remaining gate checks continue. Owner question records the protected-path blocker.
 All 35 named core function definitions match the scoped base (documentation/new functions only outside them); no signature or function-body changes to report. Workspace and README tests passed; no_std checks running.
+Remaining gate passed workspace tests, replay/thread checks, validation report, host no_std tests and rustdoc; microcontroller and Go checks in progress.
