@@ -231,7 +231,7 @@ static void new_calls##TN(void) \
     size_t written = 99; \
     const T lengths[3] = {7, 5, 3}; \
     const uint32_t orders[3] = {1, 0, 0}; \
-    CHECK(FN(allowed_duration, S)((T)85, (T)85, (T)8, (T)3, &o, NULL) == 0 && o == (T)8); \
+    CHECK(FN(allowed_duration, S)((T)85, (T)85, (T)1, (T)3, &o, NULL) == 0 && o == (T)1); \
     CHECK(FN(allowed_duration, S)((T)85, (T)85, (T)0, (T)3, &o, NULL) == 769); \
     CHECK(FN(dose_to_twa, S)((T)100, (T)85, (T)3, &o, NULL) == 0 && o == (T)85); \
     CHECK(FN(dose_to_twa, S)((T)100, (T)85, (T)0, &o, NULL) == 769); \
