@@ -290,6 +290,12 @@ mod tests {
             }
         }
         check::<f64>(); check::<f32>();
+        STATE.with_borrow_mut(|s| s.args = vec![3.0, 0.0, 3.0, 48000.0]);
+        assert_eq!(rm_acoustics_wasm_buffers(2, 0), 0);
+        assert_eq!(run::<f64>(39), 1281);
+        assert_eq!(run::<f64>(39), 0);
+        assert_eq!(rm_acoustics_wasm_buffers(u32::MAX, 0), 0);
+        assert_eq!(run::<f32>(39), 100);
     }
     #[test]
     fn wrong_count_clears_results() {
