@@ -5,3 +5,4 @@ Step 9 (clarity calls definition) will be tried once, then reverted.
 - Read lib.rs, common/mod.rs, fixtures; now writing the test file.
 - 2026-12-04T02:43:24Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: capi/tests/replay.rs, docs/worker-notes/demand-b72c8613be70442bb033cf54feafafba.md.
 - 2026-12-04T02:45:55Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: capi/tests/replay.rs, docs/worker-notes/commit-msg.txt, docs/worker-notes/demand-b72c8613be70442bb033cf54feafafba.md.
+- 2026-12-04T02:46:55Z launcher: no commit for 60 s; 482 s elapsed. Files changed so far: capi/tests/replay.rs, docs/worker-notes/commit-msg.txt, docs/worker-notes/demand-b72c8613be70442bb033cf54feafafba.md.
