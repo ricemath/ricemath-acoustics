@@ -319,7 +319,7 @@ mod part_two {
             assert_eq!(if single { run::<f32>(id) } else { run::<f64>(id) }, code);
             STATE.with_borrow(|s| { assert_eq!(s.out.len(), 0); assert_eq!(s.detail.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect::<Vec<_>>(), field.as_bytes()); });
         }
-        for (id, args) in [(11, vec![]), (24, vec![3.0, 1.0]), (53, vec![343.0, 1.0, 2.0]), (58, vec![0.0]), (59, vec![100.0, 48000.0, 1.0]), (60, vec![1.0, 1.0]), (60, vec![4294967295.0]), (53, vec![343.0, 5.0, 4.0, 3.0, 1.5, 0.0, 0.0]), (19, vec![0.5, 100.0]), (62, vec![0.0, 1.5, 0.0, 60.0]), (u32::MAX, vec![])] {
+        for (id, args) in [(11, vec![]), (24, vec![3.0, 1.0]), (53, vec![343.0, 1.0, 2.0]), (58, vec![0.0]), (59, vec![100.0, 48000.0, 1.0]), (60, vec![1.0, 1.0]), (60, vec![4_294_967_295.0]), (53, vec![343.0, 5.0, 4.0, 3.0, 1.5, 0.0, 0.0]), (19, vec![0.5, 100.0]), (62, vec![0.0, 1.5, 0.0, 60.0]), (u32::MAX, vec![])] {
             STATE.with_borrow_mut(|s| { s.args = args; s.out = vec![1.0]; });
             assert_eq!(if single { run::<f32>(id) } else { run::<f64>(id) }, 100);
             STATE.with_borrow(|s| assert_eq!(s.out.len(), 0));
