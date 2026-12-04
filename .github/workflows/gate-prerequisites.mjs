@@ -142,20 +142,17 @@ function runReleaseFiles(t, citation, zenodo) {
 }
 
 const citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
-// Until the release file exists, this still exercises the missing gate step first.
-const zenodo = '{"title":"ricemath-acoustics","upload_type":"software",' +
-  '"creators":[{"name":"Rice, Kevin J.","orcid":""}],' +
-  '"license":"MIT OR Apache-2.0","doi":"","publication_date":""}';
+const zenodo = readFileSync(join(root, '.zenodo.json'), 'utf8');
 
 test('Given real release files, when checked, then blank owner metadata passes', (t) => {
-  const result = runReleaseFiles(t, citation, readFileSync(join(root, '.zenodo.json'), 'utf8'));
+  const result = runReleaseFiles(t, citation, zenodo);
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
 });
 
 for (const [name, cff, json] of [
   ['CITATION DOI', citation + '\ndoi: "10.example/filled"\n', zenodo],
-  ['Zenodo DOI', citation, zenodo.replace('"doi":""', '"doi":"10.example/filled"')],
+  ['Zenodo DOI', citation, JSON.stringify({ ...JSON.parse(zenodo), doi: '10.example/filled' })],
 ]) {
   test(`Given a filled ${name}, when release files are checked, then they fail`, (t) => {
     const result = runReleaseFiles(t, cff, json);
