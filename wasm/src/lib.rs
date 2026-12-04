@@ -286,7 +286,7 @@ mod tests {
                 assert_eq!(detail.code, code);
                 let bytes: Vec<_> = detail.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
                 assert_eq!(bytes, field.as_bytes());
-                assert!(out.is_empty());
+                assert_eq!(out.len(), 0);
             }
         }
         check::<f64>(); check::<f32>();
