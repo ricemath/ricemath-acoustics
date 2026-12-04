@@ -218,9 +218,9 @@ int32_t rm_acoustics_modal_density_f32(float volume, float area, float edge_leng
 /* Mean free path; SI units. */
 int32_t rm_acoustics_mean_free_path(double volume, double area, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_mean_free_path_f32(float volume, float area, float *out, rm_acoustics_error_detail *detail);
-/* Fitzroy time in seconds; areas and coefficients each contain three elements. */
-int32_t rm_acoustics_fitzroy_reverberation_time(double volume, const double *areas, const double *coefficients, double speed, double *out, rm_acoustics_error_detail *detail);
-int32_t rm_acoustics_fitzroy_reverberation_time_f32(float volume, const float *areas, const float *coefficients, float speed, float *out, rm_acoustics_error_detail *detail);
+/* Fitzroy time in seconds; areas and coefficients each require exactly three elements. */
+int32_t rm_acoustics_fitzroy_reverberation_time(double volume, const double *areas, size_t areas_len, const double *coefficients, size_t coefficients_len, double speed, double *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_fitzroy_reverberation_time_f32(float volume, const float *areas, size_t areas_len, const float *coefficients, size_t coefficients_len, float speed, float *out, rm_acoustics_error_detail *detail);
 /* Weighting SOS; `sos_len` counts six-scalar rows; out receives the written row count. */
 int32_t rm_acoustics_weighting_filter(int32_t weighting, double sample_rate, double *sos, size_t sos_len, size_t *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_weighting_filter_f32(int32_t weighting, float sample_rate, float *sos, size_t sos_len, size_t *out, rm_acoustics_error_detail *detail);
