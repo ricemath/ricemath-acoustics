@@ -4,6 +4,8 @@ Compute sound levels in decibels, IEC 61260-1 fractional-octave frequencies, IEC
 
 A pure Go port of every function is in `go/` (package `acoustics`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
 
+The Perl binding uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
+
 ## What you can compute
 
 - [Combine decibel levels and remove background noise](docs/guide/combine-decibel-levels.md): power and amplitude ratios, energy sum, mean and difference.
