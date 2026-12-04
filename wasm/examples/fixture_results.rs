@@ -63,7 +63,7 @@ fn num(s: &str) -> f64 {
 }
 
 fn list(s: &str) -> Vec<f64> {
-    if s == "-" { Vec::new() } else { s.split(',').map(|v| num(&v.replace('_', "-"))).collect() }
+    if s == "-" || s == "_" { Vec::new() } else { s.split(',').map(|v| num(&v.replace('_', "-"))).collect() }
 }
 
 fn code(variant: &str) -> f64 {
@@ -81,7 +81,13 @@ fn filter<T: Float>(w: Weighting, rate: f64) -> Vec<f64> {
 fn flat(row: &Row, single: bool) -> (String, Vec<f64>, bool) {
     let a: Vec<f64> = if row.function == "daily_exposure_level" || row.function == "noise_dose" {
         Vec::new()
-    } else if row.args == "-" { Vec::new() } else { row.args.split(';').map(num).collect() };
+    } else if row.args == "-" {
+        // A fixture row without arguments: the vapour fraction is not a number.
+        let arity = match row.function.as_str() { "humid_air_density" => 3, "speed_of_sound_humid_air" => 2, _ => 1 };
+        let mut a = vec![293.15, 101_325.0][..arity - 1].to_vec();
+        a.push(f64::NAN);
+        a
+    } else { row.args.split(';').map(num).collect() };
     let (v, e) = (row.variant.as_str(), row.error.as_str());
     let mut name = row.function.clone();
     let mut cap = false;
