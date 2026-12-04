@@ -273,7 +273,8 @@ function runPerl(t, { missing, pod = 'ok', exception = '' } = {}) {
   const commands = {
     perl: `for arg in "$@"; do
       if [ "$arg" = "-M${missing}" ]; then exit 1; fi
-      if [ "${missing}" = Test2::V0 ] && [[ "$arg" = *.t ]]; then exit 42; fi
+      if [[ "$arg" = -M* ]]; then exit 0; fi
+      if [ "${missing}" = Test2::V0 ] && [[ "$*" = *"-c "* && "$arg" = *.t ]]; then exit 42; fi
     done
     exec /usr/bin/perl "$@"`,
     podchecker: pod === 'ok' ? 'echo "$*: pod syntax OK."' :
@@ -326,7 +327,11 @@ for (const exception of ['## no critic', '## no critic (Policy::Name)',
   test(`Given ${exception} without perlcritic, when Perl checks run, then exception format is enforced`, (t) => {
     const result = runPerl(t, { missing: 'perlcritic', exception });
     assert.ifError(result.error);
-    assert.equal(result.status, exception.endsWith('-- reason') && exception.includes('Policy::Name') ? 0 : 255,
-      result.stdout + result.stderr);
+    if (exception.endsWith('-- reason') && exception.includes('Policy::Name')) {
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+    } else {
+      assert.notEqual(result.status, 0, result.stdout + result.stderr);
+      assert.match(result.stderr, /lint exception needs named policies and a -- reason/);
+    }
   });
 }
