@@ -540,6 +540,12 @@ mod tests {
         }};
     }
 
+    macro_rules! boundary_call {
+        ($function:ident, $($arg:expr),+ $(,)?) => {
+            // SAFETY: Tests provide live disjoint storage or nulls rejected by the boundary.
+            unsafe { $function($($arg),+) }
+        };
+    }
     #[rustfmt::skip]
     macro_rules! room_weighting_cases {
         ($module:ident, $t:ident, $density:ident, $path:ident, $fit:ident, $design:ident,
@@ -596,16 +602,16 @@ mod tests {
                     let mut written = usize::MAX;
                     let mut detail = dirty();
                     // SAFETY: Non-null pointers are live, disjoint and valid for their stated lengths.
-                    let errors = unsafe { [
-                        ($density(-1.0, 142.0, 60.0, 500.0, 343.0, buffer.as_mut_ptr(), &raw mut detail), 257, "volume", detail),
-                        ($path(105.0, 0.0, buffer.as_mut_ptr(), &raw mut detail), 513, "area", detail),
-                        ($fit(105.0, areas.as_ptr(), 2, coefficients.as_ptr(), 3, 343.0, buffer.as_mut_ptr(), &raw mut detail), 513, "areas", detail),
-                        ($design(0, 48000.0, buffer.as_mut_ptr(), 2, &raw mut written, &raw mut detail), 769, "sos", detail),
-                        ($response(sos.as_ptr().cast(), 1, 0.0, 48000.0, buffer.as_mut_ptr(), &raw mut detail), 769, "frequency", detail),
-                        ($filter(sos.as_ptr().cast(), 1, state.as_mut_ptr(), 0, areas.as_ptr(), 3, buffer.as_mut_ptr(), 3, &raw mut detail), 769, "state", detail),
-                        ($bands(0, 0, 0, areas.as_ptr(), 3, buffer.as_mut_ptr(), 3, &raw mut detail), 513, "fraction", detail),
-                        ($total(0, 0, 0, areas.as_ptr(), 3, buffer.as_mut_ptr(), &raw mut detail), 513, "fraction", detail),
-                    ] };
+                    let errors = [
+                        (boundary_call!($density, -1.0, 142.0, 60.0, 500.0, 343.0, buffer.as_mut_ptr(), &raw mut detail), 257, "volume", detail),
+                        (boundary_call!($path, 105.0, 0.0, buffer.as_mut_ptr(), &raw mut detail), 513, "area", detail),
+                        (boundary_call!($fit, 105.0, areas.as_ptr(), 2, coefficients.as_ptr(), 3, 343.0, buffer.as_mut_ptr(), &raw mut detail), 513, "areas", detail),
+                        (boundary_call!($design, 0, 48000.0, buffer.as_mut_ptr(), 2, &raw mut written, &raw mut detail), 769, "sos", detail),
+                        (boundary_call!($response, sos.as_ptr().cast(), 1, 0.0, 48000.0, buffer.as_mut_ptr(), &raw mut detail), 769, "frequency", detail),
+                        (boundary_call!($filter, sos.as_ptr().cast(), 1, state.as_mut_ptr(), 0, areas.as_ptr(), 3, buffer.as_mut_ptr(), 3, &raw mut detail), 769, "state", detail),
+                        (boundary_call!($bands, 0, 0, 0, areas.as_ptr(), 3, buffer.as_mut_ptr(), 3, &raw mut detail), 513, "fraction", detail),
+                        (boundary_call!($total, 0, 0, 0, areas.as_ptr(), 3, buffer.as_mut_ptr(), &raw mut detail), 513, "fraction", detail),
+                    ];
                     for (code, expected, field, d) in errors {
                         assert_eq!(code, expected);
                         assert_eq!(d.code, expected);
@@ -615,23 +621,45 @@ mod tests {
                     assert_eq!(state.map($t::to_bits), [0.0; 2].map($t::to_bits));
                     assert_eq!(written, usize::MAX);
                     // SAFETY: Null outputs are rejected before access; other storage is valid.
-                    let nulls = unsafe { [
-                        ($density(105.0, 142.0, 60.0, 500.0, 343.0, ptr::null_mut(), &raw mut detail), 1539),
-                        ($path(105.0, 142.0, ptr::null_mut(), &raw mut detail), 771),
-                        ($fit(105.0, areas.as_ptr(), 3, coefficients.as_ptr(), 3, 343.0, ptr::null_mut(), &raw mut detail), 1795),
-                        ($design(0, 48000.0, buffer.as_mut_ptr(), 4, ptr::null_mut(), &raw mut detail), 1283),
-                        ($response(sos.as_ptr().cast(), 1, 1000.0, 48000.0, ptr::null_mut(), &raw mut detail), 1283),
-                        ($filter(sos.as_ptr().cast(), 1, state.as_mut_ptr(), 1, areas.as_ptr(), 3, ptr::null_mut(), 3, &raw mut detail), 1795),
-                        ($bands(0, 3, 0, areas.as_ptr(), 3, ptr::null_mut(), 3, &raw mut detail), 1539),
-                        ($total(0, 3, 0, areas.as_ptr(), 3, ptr::null_mut(), &raw mut detail), 1539),
-                    ] };
+                    let nulls = [
+                        (boundary_call!($density, 105.0, 142.0, 60.0, 500.0, 343.0, ptr::null_mut(), &raw mut detail), 1539),
+                        (boundary_call!($path, 105.0, 142.0, ptr::null_mut(), &raw mut detail), 771),
+                        (boundary_call!($fit, 105.0, areas.as_ptr(), 3, coefficients.as_ptr(), 3, 343.0, ptr::null_mut(), &raw mut detail), 1795),
+                        (boundary_call!($design, 0, 48000.0, buffer.as_mut_ptr(), 4, ptr::null_mut(), &raw mut detail), 1283),
+                        (boundary_call!($response, sos.as_ptr().cast(), 1, 1000.0, 48000.0, ptr::null_mut(), &raw mut detail), 1283),
+                        (boundary_call!($filter, sos.as_ptr().cast(), 1, state.as_mut_ptr(), 1, areas.as_ptr(), 3, ptr::null_mut(), 3, &raw mut detail), 1795),
+                        (boundary_call!($bands, 0, 3, 0, areas.as_ptr(), 3, ptr::null_mut(), 3, &raw mut detail), 1539),
+                        (boundary_call!($total, 0, 3, 0, areas.as_ptr(), 3, ptr::null_mut(), &raw mut detail), 1539),
+                    ];
                     for (code, expected) in nulls { assert_eq!(code, expected); }
                 }
             }
         };
     }
-    room_weighting_cases!(room_weighting_f64, f64, rm_acoustics_modal_density, rm_acoustics_mean_free_path, rm_acoustics_fitzroy_reverberation_time, rm_acoustics_weighting_filter, rm_acoustics_sos_response_db, rm_acoustics_sos_filter, rm_acoustics_weighted_band_levels, rm_acoustics_weighted_total_level);
-    room_weighting_cases!(room_weighting_f32, f32, rm_acoustics_modal_density_f32, rm_acoustics_mean_free_path_f32, rm_acoustics_fitzroy_reverberation_time_f32, rm_acoustics_weighting_filter_f32, rm_acoustics_sos_response_db_f32, rm_acoustics_sos_filter_f32, rm_acoustics_weighted_band_levels_f32, rm_acoustics_weighted_total_level_f32);
+    room_weighting_cases!(
+        room_weighting_f64,
+        f64,
+        rm_acoustics_modal_density,
+        rm_acoustics_mean_free_path,
+        rm_acoustics_fitzroy_reverberation_time,
+        rm_acoustics_weighting_filter,
+        rm_acoustics_sos_response_db,
+        rm_acoustics_sos_filter,
+        rm_acoustics_weighted_band_levels,
+        rm_acoustics_weighted_total_level
+    );
+    room_weighting_cases!(
+        room_weighting_f32,
+        f32,
+        rm_acoustics_modal_density_f32,
+        rm_acoustics_mean_free_path_f32,
+        rm_acoustics_fitzroy_reverberation_time_f32,
+        rm_acoustics_weighting_filter_f32,
+        rm_acoustics_sos_response_db_f32,
+        rm_acoustics_sos_filter_f32,
+        rm_acoustics_weighted_band_levels_f32,
+        rm_acoustics_weighted_total_level_f32
+    );
 
     #[rustfmt::skip]
     macro_rules! remaining_cases {
