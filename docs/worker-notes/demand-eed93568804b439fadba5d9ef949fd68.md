@@ -10,3 +10,4 @@ Full pytest step: 159 passed, 1 failed in 13.95 s, replaying 5365 R lines. Repla
 Confirmed all 56 mismatches are fixed-array parameter positions in two Wasm mappings; C export declarations and existing C contract tests establish the Python statuses. Added the owner-question artifact because the only faithful fix touches protected paths; no status normalization or exclusions added.
 Gate reached Go lint after Rust, no_std, docs, C header and smoke checks passed, then staticcheck failed writing its read-only default cache. Rerunning the unchanged gate with writable temporary cache environment variables.
 Coverage-only check passes in 0.21 s: both precisions cover all 63 catalog entries and all 5365 R lines match END. Ruff check and format remain clean; waiting for the gate rerun with writable caches.
+Writable-cache gate rerun passed Go lint and race tests and is performing its declared cross builds; the protected status-mapping blocker remains unchanged.
