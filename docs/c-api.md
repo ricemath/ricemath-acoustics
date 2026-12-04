@@ -1,6 +1,6 @@
 # C library
 
-`capi/` is a thin C layer for 35 acoustics functions in f64 and f32.
+`capi/` is a thin C layer for 47 acoustics functions in f64 and f32.
 It has no formula of its own: each result has the bits of the Rust result.
 The library is not published. The core allocates nothing; `unsafe` is confined
 to the C boundary. Input rules and formulas are in [the specifications](../spec/).
@@ -67,7 +67,7 @@ Decay times extrapolate the fitted slope to a 60 dB drop.
 The Rust method `DecayRange::levels_db` has no C function; its limits are above.
 Unknown weighting or range codes give `invalid_input` at that parameter.
 
-The table lists the 35 function stems, in C parameter order. Every row ends
+The table lists the 47 function stems, in C parameter order. Every row ends
 with `out, detail`, except `schroeder_decay`, which has its output buffer and
 length before `detail`. Array names below include their separate lengths.
 `out` points to a scalar in the selected precision, except `band_edges`
@@ -239,3 +239,24 @@ exceedance_level: 40; sorted: 80 40 20
 db_sum_f32: 93.0103
 air_density: code=513 kind=1 invalid_input position=1 field=pressure
 ```
+
+## Additional exports
+
+The following stems have both precisions and optional final `detail`.
+Band-filter `sos_len` counts rows of six scalars; `out` is a `size_t` section count.
+Other outputs use the selected float precision. Units and errors follow the core specifications.
+
+| Stem | Parameters before detail |
+|---|---|
+| `molar_mass_humid_air` | `vapour_fraction: val, out: out` |
+| `heat_capacity_ratio_humid_air` | `vapour_fraction: val, out: out` |
+| `speed_of_sound_humid_air` | `temperature: val, vapour_fraction: val, out: out` |
+| `humid_air_density` | `temperature: val, pressure: val, vapour_fraction: val, out: out` |
+| `band_filter` | `fraction: uint, index: int, order: uint, sample_rate: val, sos: buf, sos_len: len, out: out_len` |
+| `exponential_mean_squares` | `pressures: arr, pressures_len: len, sample_rate: val, time_constant: val, out: buf, out_len: len` |
+| `max_time_weighted_level` | `pressures: arr, pressures_len: len, sample_rate: val, time_constant: val, reference: val, out: out` |
+| `peak_level` | `pressures: arr, pressures_len: len, reference: val, out: out` |
+| `daily_exposure_level` | `levels: arr, levels_len: len, durations: arr, durations_len: len, reference_duration: val, out: out` |
+| `noise_dose` | `levels: arr, levels_len: len, durations: arr, durations_len: len, criterion_level: val, criterion_duration: val, exchange_rate: val, threshold: val, out: out` |
+| `allowed_duration` | `level: val, criterion_level: val, criterion_duration: val, exchange_rate: val, out: out` |
+| `dose_to_twa` | `dose: val, criterion_level: val, exchange_rate: val, out: out` |
