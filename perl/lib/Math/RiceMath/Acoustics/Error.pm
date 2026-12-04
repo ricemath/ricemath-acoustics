@@ -51,12 +51,6 @@ __END__
 
 Math::RiceMath::Acoustics::Error - Structured C error details
 
-=head1 DESCRIPTION
-
-Errors stringify to their message. Accessors are status, kind, kind_name, field,
-reason, position, expected, found, index, expected_value and found_value.
-Unset numeric fields and absent positions are undef. C kinds map to subclasses
-Ok, InvalidInput, NoValue, NullPointer, Panic and UnknownError; missing libraries
-throw LibraryNotFound. The internal throw method consumes a status and detail.
+Errors expose C status, kind, kind_name, field, reason, position and set numeric fields.
 
 =cut

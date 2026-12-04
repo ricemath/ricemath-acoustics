@@ -134,9 +134,6 @@ __END__
 
 Math::RiceMath::Acoustics::FFI - Internal library loader and ABI records
 
-=head1 DESCRIPTION
-
-Uses RICEMATH_ACOUSTICS_LIB or the repository release library. Each call owns
-its buffers, scalar result and error detail. Public bindings use one table.
+Internal loader, records and per-call buffers for the public function table.
 
 =cut
