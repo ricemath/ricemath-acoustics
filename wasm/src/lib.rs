@@ -145,7 +145,7 @@ fn remaining<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
         (57, [volume, speed, x, y, z, a, b, c]) => (one(room::fitzroy_reverberation_time(f(*volume), [f(*x), f(*y), f(*z)], [f(*a), f(*b), f(*c)], f(*speed))), &[&["volume"], &["areas"], &["coefficients"], &["speed"], &["out"]]),
         (58, [w, rate]) => {
             let mut sos = [[T::ZERO; 6]; 3];
-            (weighting::weighting_filter(selected(*w)?, f(*rate), &mut sos).map(|n| sos[..n].iter().flatten().map(|v| v.to_f64()).collect()), &[&["weighting"], &["sample_rate"], &["sos"], &["sos_len"], &["out"]])
+            (weighting::weighting_filter(selected(*w)?, f(*rate), &mut sos).map(|n| sos.iter().take(n).flatten().map(|v| v.to_f64()).collect()), &[&["weighting"], &["sample_rate"], &["sos"], &["sos_len"], &["out"]])
         }
         (59, [frequency, rate, rest @ ..]) => (one(weighting::sos_response_db(&rows::<T, 6>(rest)?, f(*frequency), f(*rate))), &[&["sos"], &["sos_len"], &["frequency"], &["sample_rate"], &["out"]]),
         (60, [count, rest @ ..]) => {
@@ -165,7 +165,7 @@ fn remaining<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
     result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))
 }
 
-/// C export stems in stable export-line order; unavailable calls still have names.
+/// C export stems in stable export-line order.
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 63] = [     c"db_from_power_ratio",     c"db_from_amplitude_ratio",     c"power_ratio_from_db",     c"amplitude_ratio_from_db",     c"db_sum",     c"db_mean",     c"db_difference",     c"speed_of_sound_air",     c"air_density",     c"characteristic_impedance_air",     c"wavelength",     c"mass_law_normal",     c"mass_law_diffuse",     c"critical_frequency",     c"exact_centre_frequency",     c"band_edges",     c"band_index",     c"a_weighting",     c"c_weighting",     c"frequency_weighting",     c"equivalent_level",     c"exposure_level",     c"exposure_level_from_leq",     c"exceedance_level",     c"absorption_area",     c"mean_absorption_coefficient",     c"sabine_reverberation_time",     c"eyring_reverberation_time",     c"millington_reverberation_time",     c"schroeder_decay",     c"decay_time",     c"decay_time_between",     c"clarity",     c"definition",     c"centre_time",     c"molar_mass_humid_air",     c"heat_capacity_ratio_humid_air",     c"speed_of_sound_humid_air",     c"humid_air_density",     c"band_filter",     c"exponential_mean_squares",     c"max_time_weighted_level",     c"peak_level",     c"daily_exposure_level",     c"noise_dose",     c"allowed_duration",     c"dose_to_twa", c"sabine_absorption_area", c"eyring_mean_coefficient", c"room_constant", c"critical_distance", c"direct_reverberant_level", c"schroeder_frequency", c"rectangular_mode_frequency", c"mode_count", c"modal_density", c"mean_free_path", c"fitzroy_reverberation_time", c"weighting_filter", c"sos_response_db", c"sos_filter", c"weighted_band_levels", c"weighted_total_level"];
 
@@ -296,7 +296,7 @@ mod part_two {
     #[test] fn buffers() { fn both<T: Float>() {
         let mut sos = [[T::ZERO; 6]; 3];
         let n = weighting::weighting_filter(Weighting::A, T::from_f64(48000.0), &mut sos).unwrap();
-        check::<T>(58, &[0.0, 48000.0], &sos[..n].iter().flatten().copied().collect::<Vec<_>>());
+        check::<T>(58, &[0.0, 48000.0], &sos.iter().take(n).flatten().copied().collect::<Vec<_>>());
         let mut state = [[T::from_f64(0.1), T::from_f64(-0.2)]];
         let input = [T::from_f64(0.4), T::from_f64(-0.3)]; let mut out = [T::ZERO; 2];
         weighting::sos_filter(&[[T::ONE, T::ZERO, T::ZERO, T::ONE, T::ZERO, T::ZERO]], &mut state, &input, &mut out).unwrap();
@@ -309,12 +309,12 @@ mod part_two {
         for (id, args, code, field) in [(11, vec![-1.0, 1000.0, 413.0], 257, "surface_mass"), (26, vec![100.0, -1.0, 343.0, 0.0], 513, "absorption_area"), (19, vec![0.0, -1.0], 513, "frequency")] {
             STATE.with_borrow_mut(|s| { s.args = args; s.out = vec![1.0]; });
             assert_eq!(if single { run::<f32>(id) } else { run::<f64>(id) }, code);
-            STATE.with_borrow(|s| { assert!(s.out.is_empty()); assert_eq!(s.detail.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect::<Vec<_>>(), field.as_bytes()); });
+            STATE.with_borrow(|s| { assert_eq!(s.out.len(), 0); assert_eq!(s.detail.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect::<Vec<_>>(), field.as_bytes()); });
         }
         for (id, args) in [(11, vec![]), (24, vec![3.0, 1.0]), (53, vec![343.0, 1.0, 2.0]), (58, vec![0.0]), (59, vec![100.0, 48000.0, 1.0]), (60, vec![1.0, 1.0]), (19, vec![0.5, 100.0]), (62, vec![0.0, 1.5, 0.0, 60.0]), (u32::MAX, vec![])] {
             STATE.with_borrow_mut(|s| { s.args = args; s.out = vec![1.0]; });
             assert_eq!(if single { run::<f32>(id) } else { run::<f64>(id) }, 100);
-            STATE.with_borrow(|s| assert!(s.out.is_empty()));
+            STATE.with_borrow(|s| assert_eq!(s.out.len(), 0));
         }
     } }
 }
