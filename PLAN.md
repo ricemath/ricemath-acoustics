@@ -58,7 +58,7 @@ Adjustments to the plan row WAVE-1 (2026-12-01):
 Later, not in 0.1: band filters and A/C weighting filters for sampled signals; time weighting, Lmax,
 Lpeak; nominal band frequencies; STC and Rw contours (standards not read); the start detection and noise
 compensation of impulse responses; humidity in the air model; double walls and orthotropic plates; unit
-types; the Python package (its own repository), calculator pages, a C ABI and other languages, the
+types; the Python package (its own repository), calculator pages, other languages, the
 platform matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).
 
 ## Design points
@@ -119,6 +119,7 @@ fixture bound, and the method used. The owner then decides on a new generator ru
 | MASS-LAW-AND-CRITICAL-FREQUENCY | `partition`: 3 functions | - | done |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | all rows above | done |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row | done |
+| C-LIBRARY-1 to -7 | C library `capi/`: 35 functions in f64 and f32, stateless codes, error details, generated header, `no_std` static library, smoke, replay and thread tests, `docs/c-api.md` | RELEASE-0-1-DRY-RUN | done |
 
 Each function row edits only its own module file and spec file and creates its own test file, so the
 seven rows without a dependency run in parallel without conflicts.
