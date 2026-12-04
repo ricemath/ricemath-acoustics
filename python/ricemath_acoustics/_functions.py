@@ -95,7 +95,7 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
                 continue
             value = next(values)
             if kind in "riu":
-                c_args.append(value)
+                c_args.append(value if kind == "r" else int(value))
             elif kind in "ac":
                 c_args += [(real * len(value))(*value), len(value)]
             else:
