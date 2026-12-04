@@ -69,8 +69,8 @@ test('Given failing rustup, when the gate runs, then target discovery fails expl
 test('Given all prerequisites, when the gate runs, then it reaches cargo component checks', (t) => {
   const result = runPrerequisites(t);
   assert.ifError(result.error);
-  assert.equal(result.status, 73, result.stdout + result.stderr);
-  assert.match(result.stderr, /unexpected cargo invocation/);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /required Rust component rustfmt is not installed/);
 });
 
 function runPins(t, workflow) {
