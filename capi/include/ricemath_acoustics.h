@@ -221,16 +221,16 @@ int32_t rm_acoustics_mean_free_path_f32(float volume, float area, float *out, rm
 /* Fitzroy time in seconds; areas and coefficients each contain three elements. */
 int32_t rm_acoustics_fitzroy_reverberation_time(double volume, const double *areas, const double *coefficients, double speed, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_fitzroy_reverberation_time_f32(float volume, const float *areas, const float *coefficients, float speed, float *out, rm_acoustics_error_detail *detail);
-/* Weighting SOS; sos_len counts six-scalar rows; out receives the written row count. */
+/* Weighting SOS; `sos_len` counts six-scalar rows; out receives the written row count. */
 int32_t rm_acoustics_weighting_filter(int32_t weighting, double sample_rate, double *sos, size_t sos_len, size_t *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_weighting_filter_f32(int32_t weighting, float sample_rate, float *sos, size_t sos_len, size_t *out, rm_acoustics_error_detail *detail);
-/* SOS response in dB; sos_len counts six-scalar rows. */
+/* SOS response in dB; `sos_len` counts six-scalar rows. */
 int32_t rm_acoustics_sos_response_db(const double *sos, size_t sos_len, double frequency, double sample_rate, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_sos_response_db_f32(const float *sos, size_t sos_len, float frequency, float sample_rate, float *out, rm_acoustics_error_detail *detail);
-/* SOS filter; sos_len and state_len count rows of six and two scalars; writes input_len output slots and updates state. */
+/* SOS filter; `sos_len` and `state_len` count rows of six and two scalars; writes `input_len` output slots and updates state. */
 int32_t rm_acoustics_sos_filter(const double *sos, size_t sos_len, double *state, size_t state_len, const double *input, size_t input_len, double *out, size_t out_len, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_sos_filter_f32(const float *sos, size_t sos_len, float *state, size_t state_len, const float *input, size_t input_len, float *out, size_t out_len, rm_acoustics_error_detail *detail);
-/* Weighted band levels in dB; writes band_levels_len slots. */
+/* Weighted band levels in dB; writes `band_levels_len` slots. */
 int32_t rm_acoustics_weighted_band_levels(int32_t weighting, uint32_t fraction, int32_t first_index, const double *band_levels, size_t band_levels_len, double *out, size_t out_len, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_weighted_band_levels_f32(int32_t weighting, uint32_t fraction, int32_t first_index, const float *band_levels, size_t band_levels_len, float *out, size_t out_len, rm_acoustics_error_detail *detail);
 /* Weighted total level in dB. */

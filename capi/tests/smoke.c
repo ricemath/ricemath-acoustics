@@ -83,7 +83,6 @@ static void calls##TN(void) \
     GOOD(FN(sos_filter, S)(sos, sections, state, 3, pr, 3, scr, N, NULL)); \
     GOOD(FN(weighted_band_levels, S)(RM_ACOUSTICS_WEIGHTING_A, 3, 0, lv, 3, scr, N, NULL)); \
     GOOD(FN(weighted_total_level, S)(RM_ACOUSTICS_WEIGHTING_A, 3, 0, lv, 3, &o, NULL)); \
-
     GOOD(FN(molar_mass_humid_air, S)((T)0.01, &o, NULL)); \
     GOOD(FN(heat_capacity_ratio_humid_air, S)((T)0.01, &o, NULL)); \
     GOOD(FN(speed_of_sound_humid_air, S)((T)293, (T)0.01, &o, NULL)); \
