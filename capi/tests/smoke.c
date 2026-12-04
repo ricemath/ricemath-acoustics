@@ -60,7 +60,21 @@ static void calls##TN(void) \
     int32_t code; \
     rm_acoustics_band##S band; \
     size_t i; \
+    size_t sections = 0; \
+    T sos[12]; \
     FILL(T) \
+    GOOD(FN(molar_mass_humid_air, S)((T)0.01, &o, NULL)); \
+    GOOD(FN(heat_capacity_ratio_humid_air, S)((T)0.01, &o, NULL)); \
+    GOOD(FN(speed_of_sound_humid_air, S)((T)293, (T)0.01, &o, NULL)); \
+    GOOD(FN(humid_air_density, S)((T)293, (T)101325, (T)0.01, &o, NULL)); \
+    GOOD(FN(band_filter, S)(3, 0, 2, (T)48000, sos, 2, &sections, NULL)); \
+    GOOD(FN(exponential_mean_squares, S)(pr, 3, (T)1000, (T)0.125, scr, N, NULL)); \
+    GOOD(FN(max_time_weighted_level, S)(pr, 3, (T)1000, (T)0.125, (T)1, &o, NULL)); \
+    GOOD(FN(peak_level, S)(pr, 3, (T)1, &o, NULL)); \
+    GOOD(FN(daily_exposure_level, S)(lv, 3, pr, 3, (T)8, &o, NULL)); \
+    GOOD(FN(noise_dose, S)(lv, 3, pr, 3, (T)85, (T)8, (T)3, (T)0, &o, NULL)); \
+    GOOD(FN(allowed_duration, S)((T)88, (T)85, (T)8, (T)3, &o, NULL)); \
+    GOOD(FN(dose_to_twa, S)((T)100, (T)85, (T)3, &o, NULL)); \
     GOOD(FN(db_from_power_ratio, S)((T)100, &o, NULL)); \
     GOOD(FN(db_from_amplitude_ratio, S)((T)100, &o, NULL)); \
     GOOD(FN(power_ratio_from_db, S)((T)20, &o, NULL)); \

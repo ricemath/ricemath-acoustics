@@ -283,6 +283,7 @@ macro_rules! abi {
     (code, $t:ty) => { i32 };
     (buf, $t:ty) => { *mut $t };
     (out_int, $t:ty) => { *mut i32 };
+    (out_len, $t:ty) => { *mut usize };
     (out_band, $t:ty) => { *mut RmAcousticsBand<$t> };
 }
 #[rustfmt::skip]
@@ -296,6 +297,7 @@ macro_rules! null {
     ($a:ident, code) => { false };
     ($a:ident, buf) => { $a.is_null() };
     ($a:ident, out_int) => { $a.is_null() };
+    ($a:ident, out_len) => { $a.is_null() };
     ($a:ident, out_band) => { $a.is_null() };
 }
 #[rustfmt::skip]
@@ -375,6 +377,19 @@ export!("Custom decay time in seconds; overwrites scratch.", rm_acoustics_decay_
 export!("Clarity in dB at sample rate in Hz and early time in seconds.", rm_acoustics_clarity, rm_acoustics_clarity_f32, (impulse: arr, impulse_len: len, sample_rate: val, early_time: val, out: out), put(out, clarity(slice(impulse, impulse_len), sample_rate, early_time)));
 export!("Early energy fraction at sample rate in Hz and early time in seconds.", rm_acoustics_definition, rm_acoustics_definition_f32, (impulse: arr, impulse_len: len, sample_rate: val, early_time: val, out: out), put(out, clarity::definition(slice(impulse, impulse_len), sample_rate, early_time)));
 export!("Energy-weighted centre time in seconds at sample rate in Hz.", rm_acoustics_centre_time, rm_acoustics_centre_time_f32, (impulse: arr, impulse_len: len, sample_rate: val, out: out), put(out, clarity::centre_time(slice(impulse, impulse_len), sample_rate)));
+
+export!("Molar mass humid air.", rm_acoustics_molar_mass_humid_air, rm_acoustics_molar_mass_humid_air_f32, (vapour_fraction: val, out: out), put(out, air::molar_mass_humid_air(vapour_fraction)));
+export!("Heat capacity ratio humid air.", rm_acoustics_heat_capacity_ratio_humid_air, rm_acoustics_heat_capacity_ratio_humid_air_f32, (vapour_fraction: val, out: out), put(out, air::heat_capacity_ratio_humid_air(vapour_fraction)));
+export!("Speed of sound humid air.", rm_acoustics_speed_of_sound_humid_air, rm_acoustics_speed_of_sound_humid_air_f32, (temperature: val, vapour_fraction: val, out: out), put(out, air::speed_of_sound_humid_air(temperature, vapour_fraction)));
+export!("Humid air density.", rm_acoustics_humid_air_density, rm_acoustics_humid_air_density_f32, (temperature: val, pressure: val, vapour_fraction: val, out: out), put(out, air::humid_air_density(temperature, pressure, vapour_fraction)));
+export!("Band filter.", rm_acoustics_band_filter, rm_acoustics_band_filter_f32, (fraction: uint, index: int, order: uint, sample_rate: val, sos: buf, sos_len: len, out: out_len), put(out, bands::band_filter(fraction, index, order, sample_rate, slice_mut(sos.cast::<[_; 6]>(), sos_len))));
+export!("Exponential mean squares.", rm_acoustics_exponential_mean_squares, rm_acoustics_exponential_mean_squares_f32, (pressures: arr, pressures_len: len, sample_rate: val, time_constant: val, out: buf, out_len: len), levels::exponential_mean_squares(slice(pressures, pressures_len), sample_rate, time_constant, slice_mut(out, out_len)));
+export!("Max time weighted level.", rm_acoustics_max_time_weighted_level, rm_acoustics_max_time_weighted_level_f32, (pressures: arr, pressures_len: len, sample_rate: val, time_constant: val, reference: val, out: out), put(out, levels::max_time_weighted_level(slice(pressures, pressures_len), sample_rate, time_constant, reference)));
+export!("Peak level.", rm_acoustics_peak_level, rm_acoustics_peak_level_f32, (pressures: arr, pressures_len: len, reference: val, out: out), put(out, levels::peak_level(slice(pressures, pressures_len), reference)));
+export!("Daily exposure level.", rm_acoustics_daily_exposure_level, rm_acoustics_daily_exposure_level_f32, (levels: arr, levels_len: len, durations: arr, durations_len: len, reference_duration: val, out: out), put(out, levels::daily_exposure_level(slice(levels, levels_len), slice(durations, durations_len), reference_duration)));
+export!("Noise dose.", rm_acoustics_noise_dose, rm_acoustics_noise_dose_f32, (levels: arr, levels_len: len, durations: arr, durations_len: len, criterion_level: val, criterion_duration: val, exchange_rate: val, threshold: val, out: out), put(out, levels::noise_dose(slice(levels, levels_len), slice(durations, durations_len), criterion_level, criterion_duration, exchange_rate, threshold)));
+export!("Allowed duration.", rm_acoustics_allowed_duration, rm_acoustics_allowed_duration_f32, (level: val, criterion_level: val, criterion_duration: val, exchange_rate: val, out: out), put(out, levels::allowed_duration(level, criterion_level, criterion_duration, exchange_rate)));
+export!("Dose to twa.", rm_acoustics_dose_to_twa, rm_acoustics_dose_to_twa_f32, (dose: val, criterion_level: val, exchange_rate: val, out: out), put(out, levels::dose_to_twa(dose, criterion_level, exchange_rate)));
 
 /// Extract the kind from a full error code.
 #[must_use]
