@@ -206,12 +206,12 @@ int32_t rm_acoustics_direct_reverberant_level_f32(float power_level, float direc
 /* Schroeder frequency in Hz. */
 int32_t rm_acoustics_schroeder_frequency(double reverberation_time, double volume, double speed, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_schroeder_frequency_f32(float reverberation_time, float volume, float speed, float *out, rm_acoustics_error_detail *detail);
-/* Cumulative room mode count, dimensionless. */
-int32_t rm_acoustics_mode_count(double volume, double area, double edge_length, double frequency, double speed, double *out, rm_acoustics_error_detail *detail);
-int32_t rm_acoustics_mode_count_f32(float volume, float area, float edge_length, float frequency, float speed, float *out, rm_acoustics_error_detail *detail);
 /* Rectangular mode frequency in Hz; lengths in metres and orders each require exactly three elements. */
 int32_t rm_acoustics_rectangular_mode_frequency(const double *lengths, size_t lengths_len, const uint32_t *orders, size_t orders_len, double speed, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_rectangular_mode_frequency_f32(const float *lengths, size_t lengths_len, const uint32_t *orders, size_t orders_len, float speed, float *out, rm_acoustics_error_detail *detail);
+/* Cumulative room mode count, dimensionless. */
+int32_t rm_acoustics_mode_count(double volume, double area, double edge_length, double frequency, double speed, double *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_mode_count_f32(float volume, float area, float edge_length, float frequency, float speed, float *out, rm_acoustics_error_detail *detail);
 /* Modal density; SI units. */
 int32_t rm_acoustics_modal_density(double volume, double area, double edge_length, double frequency, double speed, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_modal_density_f32(float volume, float area, float edge_length, float frequency, float speed, float *out, rm_acoustics_error_detail *detail);
