@@ -73,7 +73,7 @@ static void calls##TN(void) \
     GOOD(FN(critical_distance, S)((T)2, (T)40, &o, NULL)); \
     GOOD(FN(direct_reverberant_level, S)((T)80, (T)2, (T)3, (T)40, &o, NULL)); \
     GOOD(FN(schroeder_frequency, S)((T)1, (T)100, (T)343, &o, NULL)); \
-    GOOD(FN(rectangular_mode_frequency, S)(lengths, orders, (T)343, &o, NULL)); \
+    GOOD(FN(rectangular_mode_frequency, S)(lengths, 3, orders, 3, (T)343, &o, NULL)); \
     GOOD(FN(mode_count, S)((T)100, (T)200, (T)40, (T)1000, (T)343, &o, NULL)); \
     GOOD(FN(modal_density, S)((T)100, (T)200, (T)40, (T)1000, (T)343, &o, NULL)); \
     GOOD(FN(mean_free_path, S)((T)100, (T)200, &o, NULL)); \

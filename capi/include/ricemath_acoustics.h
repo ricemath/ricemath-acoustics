@@ -188,7 +188,6 @@ int32_t rm_acoustics_allowed_duration_f32(float level, float criterion_level, fl
 /* Dose to twa. */
 int32_t rm_acoustics_dose_to_twa(double dose, double criterion_level, double exchange_rate, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_dose_to_twa_f32(float dose, float criterion_level, float exchange_rate, float *out, rm_acoustics_error_detail *detail);
-<<<<<<< HEAD
 /* Sabine absorption area in square metres. */
 int32_t rm_acoustics_sabine_absorption_area(double volume, double reverberation_time, double speed, double attenuation, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_sabine_absorption_area_f32(float volume, float reverberation_time, float speed, float attenuation, float *out, rm_acoustics_error_detail *detail);
@@ -213,31 +212,6 @@ int32_t rm_acoustics_mode_count_f32(float volume, float area, float edge_length,
 /* Rectangular mode frequency in Hz; lengths in metres and orders each require exactly three elements. */
 int32_t rm_acoustics_rectangular_mode_frequency(const double *lengths, size_t lengths_len, const uint32_t *orders, size_t orders_len, double speed, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_rectangular_mode_frequency_f32(const float *lengths, size_t lengths_len, const uint32_t *orders, size_t orders_len, float speed, float *out, rm_acoustics_error_detail *detail);
-=======
-/* Sabine absorption area; SI units. */
-int32_t rm_acoustics_sabine_absorption_area(double volume, double reverberation_time, double speed, double attenuation, double *out, rm_acoustics_error_detail *detail);
-int32_t rm_acoustics_sabine_absorption_area_f32(float volume, float reverberation_time, float speed, float attenuation, float *out, rm_acoustics_error_detail *detail);
-/* Eyring mean coefficient; SI units. */
-int32_t rm_acoustics_eyring_mean_coefficient(double volume, double surface_area, double reverberation_time, double speed, double attenuation, double *out, rm_acoustics_error_detail *detail);
-int32_t rm_acoustics_eyring_mean_coefficient_f32(float volume, float surface_area, float reverberation_time, float speed, float attenuation, float *out, rm_acoustics_error_detail *detail);
-/* Room constant; SI units. */
-int32_t rm_acoustics_room_constant(double absorption_area, double mean_coefficient, double *out, rm_acoustics_error_detail *detail);
-int32_t rm_acoustics_room_constant_f32(float absorption_area, float mean_coefficient, float *out, rm_acoustics_error_detail *detail);
-/* Critical distance; SI units. */
-int32_t rm_acoustics_critical_distance(double directivity, double room_constant, double *out, rm_acoustics_error_detail *detail);
-int32_t rm_acoustics_critical_distance_f32(float directivity, float room_constant, float *out, rm_acoustics_error_detail *detail);
-/* Direct reverberant level; SI units. */
-int32_t rm_acoustics_direct_reverberant_level(double power_level, double directivity, double distance, double room_constant, double *out, rm_acoustics_error_detail *detail);
-int32_t rm_acoustics_direct_reverberant_level_f32(float power_level, float directivity, float distance, float room_constant, float *out, rm_acoustics_error_detail *detail);
-/* Schroeder frequency; SI units. */
-int32_t rm_acoustics_schroeder_frequency(double reverberation_time, double volume, double speed, double *out, rm_acoustics_error_detail *detail);
-int32_t rm_acoustics_schroeder_frequency_f32(float reverberation_time, float volume, float speed, float *out, rm_acoustics_error_detail *detail);
-/* Rectangular mode frequency in Hz; lengths and orders each contain three elements. */
-int32_t rm_acoustics_rectangular_mode_frequency(const double *lengths, const uint32_t *orders, double speed, double *out, rm_acoustics_error_detail *detail);
-int32_t rm_acoustics_rectangular_mode_frequency_f32(const float *lengths, const uint32_t *orders, float speed, float *out, rm_acoustics_error_detail *detail);
-/* Mode count; SI units. */
-int32_t rm_acoustics_mode_count(double volume, double area, double edge_length, double frequency, double speed, double *out, rm_acoustics_error_detail *detail);
-int32_t rm_acoustics_mode_count_f32(float volume, float area, float edge_length, float frequency, float speed, float *out, rm_acoustics_error_detail *detail);
 /* Modal density; SI units. */
 int32_t rm_acoustics_modal_density(double volume, double area, double edge_length, double frequency, double speed, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_modal_density_f32(float volume, float area, float edge_length, float frequency, float speed, float *out, rm_acoustics_error_detail *detail);
@@ -262,7 +236,6 @@ int32_t rm_acoustics_weighted_band_levels_f32(int32_t weighting, uint32_t fracti
 /* Weighted total level in dB. */
 int32_t rm_acoustics_weighted_total_level(int32_t weighting, uint32_t fraction, int32_t first_index, const double *band_levels, size_t band_levels_len, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_weighted_total_level_f32(int32_t weighting, uint32_t fraction, int32_t first_index, const float *band_levels, size_t band_levels_len, float *out, rm_acoustics_error_detail *detail);
->>>>>>> origin/dev-001
 int32_t rm_acoustics_error_kind(int32_t code);
 const char *rm_acoustics_error_kind_name(int32_t code);
 const char *rm_acoustics_version(void);
