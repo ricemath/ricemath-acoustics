@@ -1,20 +1,18 @@
 package Math::RiceMath::Acoustics::FFI;
-{ ## no critic (Modules::ProhibitMultiplePackages) -- ABI records stay in the task's single internal FFI file.
-package Math::RiceMath::Acoustics::FFI::Detail;
 use 5.020;
 use strict;
 use warnings;
+package Math::RiceMath::Acoustics::FFI::Detail; ## no critic (Modules::ProhibitMultiplePackages) -- The task keeps ABI records in one internal file.
 use FFI::Platypus::Record;
 record_layout_1(qw(sint32 code uint32 set uint64 expected uint64 found uint64 index
     double expected_value double found_value), 'string(32)' => 'field', 'string(128)' => 'reason');
-package Math::RiceMath::Acoustics::FFI::Band;
+package Math::RiceMath::Acoustics::FFI::Band; ## no critic (Modules::ProhibitMultiplePackages) -- Band ABI record.
 use FFI::Platypus::Record;
 record_layout_1(qw(double lower double centre double upper));
-package Math::RiceMath::Acoustics::FFI::Band32;
+package Math::RiceMath::Acoustics::FFI::Band32; ## no critic (Modules::ProhibitMultiplePackages) -- Single precision band ABI record.
 use FFI::Platypus::Record;
 record_layout_1(qw(float lower float centre float upper));
-}
-package Math::RiceMath::Acoustics::FFI;
+package Math::RiceMath::Acoustics::FFI; ## no critic (Modules::ProhibitMultiplePackages) -- Return to the loader package.
 use Carp qw(croak);
 use File::Basename qw(dirname);
 use File::Spec ();
@@ -54,7 +52,8 @@ sub marshal {
             my $sos = $args->[$i] eq 'sos';
             my @flat = $sos ? map { @{$_} } @{$values[$i]} : @{$values[$i]};
             $storage[$i] = pack $pack, @flat, 0;
-            push @native, scalar_to_buffer($storage[$i]), scalar @{$values[$i]};
+            my ($pointer) = scalar_to_buffer($storage[$i]);
+            push @native, $pointer, scalar @{$values[$i]};
             push @arrays, [$i, $sos, scalar @flat];
         }
     return (\@native, \@storage, \@arrays);

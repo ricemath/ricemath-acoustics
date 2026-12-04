@@ -42,6 +42,7 @@ sub numbers {
     my ($text) = @_;
     return map { unpack 'd>', pack 'H*', $_ } split /,/xms, $text;
 }
+sub replay {
 my $results = $ENV{RICEMATH_ACOUSTICS_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
 open my $file, '<', $results or croak "Cannot open Rust results: $!";
 my %seen;
@@ -58,7 +59,7 @@ while (my $line = <$file>) {
     my @input = numbers($input);
     my @args = arguments($id, \@input, length($cap // q{}) ? $cap : undef);
     my ($value, $error);
-    { local $@; eval { $value = $function->(@args); 1 } or $error = $@; }
+    { local $@ = q{}; eval { $value = $function->(@args); 1 } or $error = $@; }
     if ($status) {
         isa_ok($error, ['Math::RiceMath::Acoustics::Error::' . (($status & 255) == 1 ? 'InvalidInput' : 'NoValue')]);
         is($error->status, 0 + $status, "$case status");
@@ -76,11 +77,14 @@ while (my $line = <$file>) {
     is(unpack('H*', pack($pack, @actual)), unpack('H*', pack($pack, @expected)), "$case $name Rust bits");
 }
 close $file or croak "Cannot close Rust results: $!";
+return \%seen;
+}
+my $seen = replay();
 open my $pod, '<', "$Bin/../lib/Math/RiceMath/Acoustics.pm" or croak "Cannot open POD: $!";
-my $text = do { local $/; <$pod> };
+my $text = do { local $/ = undef; <$pod> };
 close $pod or croak "Cannot close POD: $!";
 for my $name (@Math::RiceMath::Acoustics::EXPORT_OK) {
-    ok(($seen{"$name:0"} // 0) >= 2, "$name has two valid Rust cases");
+    ok(($seen->{"$name:0"} // 0) >= 2, "$name has two valid Rust cases");
     like($text, qr/\b\Q$name\E\b/xms, "$name has POD");
 }
 done_testing;
