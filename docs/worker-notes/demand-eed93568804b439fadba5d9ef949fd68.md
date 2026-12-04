@@ -3,3 +3,5 @@ Read the native fixture protocol and binding argument layouts; compare exact out
 Validate missing-input failure, coverage, ruff, focused pytest timing, and the declared project gate.
 Keep fixture data, bindings, and project configuration unchanged; launcher handles commits.
 Native replay uses widened f64 hex for both precisions and optional output/state capacities; Python needs explicit flat-layout decoding for all 63 functions.
+Added the complete independent layout table and reusable decode/call/compare helpers; ruff passes after replacing assertions with explicit pytest failures.
+Building the release C binding before exercising the required missing-variable failure and all native fixture rows.
