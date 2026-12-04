@@ -11,3 +11,4 @@ Remaining gate checks running; full-gate failure is confined to pre-existing smo
 Confirmed baseline failure by running cppcheck on smoke.c alone (exit 1). README documentation tests passed (17 tests); remaining gate checks continue. Owner question records the protected-path blocker.
 All 35 named core function definitions match the scoped base (documentation/new functions only outside them); no signature or function-body changes to report. Workspace and README tests passed; no_std checks running.
 Remaining gate passed workspace tests, replay/thread checks, validation report, host no_std tests and rustdoc; microcontroller and Go checks in progress.
+Remaining gate passed core/C microcontroller builds, C smoke (238 checks), Go build/vet and formatting; staticcheck hit read-only default cache. Retrying affected Go checks with XDG_CACHE_HOME under /tmp.
