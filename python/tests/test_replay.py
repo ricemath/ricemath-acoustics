@@ -200,16 +200,13 @@ def arguments(row: Row) -> dict[str, object]:
             kwargs["state"] = array(code, flat[offset : offset + count * 2])
             offset += count * 2
             kwargs["input"] = flat[offset:]
+            state_count = row.capacities[1] if len(row.capacities) > 1 else count
+            state = kwargs["state"]
+            kwargs["state"] = array(code, [*state, *([0.0] * (state_count * 2))][: state_count * 2])
             break
         else:
             kwargs[parameter] = flat[offset]
             offset += 1
-    if row.name == "sos_filter":
-        if count is None:
-            pytest.fail("SOS filter layout missing section count")
-        state_count = row.capacities[1] if len(row.capacities) > 1 else count
-        state = kwargs["state"]
-        kwargs["state"] = array(code, [*state, *([0.0] * (state_count * 2))][: state_count * 2])
     defaults = {
         "schroeder_decay": len(kwargs.get("impulse", [])),
         "exponential_mean_squares": len(kwargs.get("pressures", [])),
