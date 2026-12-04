@@ -13,6 +13,17 @@ type Detail = RmAcousticsErrorDetail;
 /// Position of each core error name in the C parameter list of each named function.
 #[rustfmt::skip]
 const POS: &[(&str, &[(&str, i32)])] = &[
+    ("allowed_duration", &[("level", 0), ("criterion_level", 1), ("criterion_duration", 2), ("exchange_rate", 3)]),
+    ("dose_to_twa", &[("dose", 0), ("criterion_level", 1), ("exchange_rate", 2)]),
+    ("sabine_absorption_area", &[("volume", 0), ("reverberation_time", 1), ("speed", 2), ("attenuation", 3)]),
+    ("eyring_mean_coefficient", &[("volume", 0), ("surface_area", 1), ("reverberation_time", 2), ("speed", 3), ("attenuation", 4)]),
+    ("room_constant", &[("absorption_area", 0), ("mean_coefficient", 1)]),
+    ("critical_distance", &[("directivity", 0), ("room_constant", 1)]),
+    ("direct_reverberant_level", &[("power_level", 0), ("directivity", 1), ("distance", 2), ("room_constant", 3)]),
+    ("schroeder_frequency", &[("reverberation_time", 0), ("volume", 1), ("speed", 2)]),
+    ("mode_count", &[("volume", 0), ("area", 1), ("edge_length", 2), ("frequency", 3), ("speed", 4)]),
+    ("rectangular_mode_frequency", &[("lengths", 0), ("orders", 2), ("speed", 4)]),
+
     ("molar_mass_humid_air", &[("vapour_fraction", 0)]),
     ("heat_capacity_ratio_humid_air", &[("vapour_fraction", 0)]),
     ("speed_of_sound_humid_air", &[("temperature", 0), ("vapour_fraction", 1)]),
@@ -240,6 +251,17 @@ macro_rules! table {
 
 #[rustfmt::skip]
 table! {
+    "allowed_duration", rm_acoustics_allowed_duration, rm_acoustics_allowed_duration_f32, |F, cf, a, v| { let [level, criterion_level, criterion_duration, exchange_rate] = a else { panic!("scalar arguments") }; sc(levels::allowed_duration(*level, *criterion_level, *criterion_duration, *exchange_rate), |o, d| c!(cf, *level, *criterion_level, *criterion_duration, *exchange_rate, o, d)) };
+    "dose_to_twa", rm_acoustics_dose_to_twa, rm_acoustics_dose_to_twa_f32, |F, cf, a, v| { let [dose, criterion_level, exchange_rate] = a else { panic!("scalar arguments") }; sc(levels::dose_to_twa(*dose, *criterion_level, *exchange_rate), |o, d| c!(cf, *dose, *criterion_level, *exchange_rate, o, d)) };
+    "sabine_absorption_area", rm_acoustics_sabine_absorption_area, rm_acoustics_sabine_absorption_area_f32, |F, cf, a, v| { let [volume, reverberation_time, speed, attenuation] = a else { panic!("scalar arguments") }; sc(room::sabine_absorption_area(*volume, *reverberation_time, *speed, *attenuation), |o, d| c!(cf, *volume, *reverberation_time, *speed, *attenuation, o, d)) };
+    "eyring_mean_coefficient", rm_acoustics_eyring_mean_coefficient, rm_acoustics_eyring_mean_coefficient_f32, |F, cf, a, v| { let [volume, surface_area, reverberation_time, speed, attenuation] = a else { panic!("scalar arguments") }; sc(room::eyring_mean_coefficient(*volume, *surface_area, *reverberation_time, *speed, *attenuation), |o, d| c!(cf, *volume, *surface_area, *reverberation_time, *speed, *attenuation, o, d)) };
+    "room_constant", rm_acoustics_room_constant, rm_acoustics_room_constant_f32, |F, cf, a, v| { let [absorption_area, mean_coefficient] = a else { panic!("scalar arguments") }; sc(room::room_constant(*absorption_area, *mean_coefficient), |o, d| c!(cf, *absorption_area, *mean_coefficient, o, d)) };
+    "critical_distance", rm_acoustics_critical_distance, rm_acoustics_critical_distance_f32, |F, cf, a, v| { let [directivity, room_constant] = a else { panic!("scalar arguments") }; sc(room::critical_distance(*directivity, *room_constant), |o, d| c!(cf, *directivity, *room_constant, o, d)) };
+    "direct_reverberant_level", rm_acoustics_direct_reverberant_level, rm_acoustics_direct_reverberant_level_f32, |F, cf, a, v| { let [power_level, directivity, distance, room_constant] = a else { panic!("scalar arguments") }; sc(room::direct_reverberant_level(*power_level, *directivity, *distance, *room_constant), |o, d| c!(cf, *power_level, *directivity, *distance, *room_constant, o, d)) };
+    "schroeder_frequency", rm_acoustics_schroeder_frequency, rm_acoustics_schroeder_frequency_f32, |F, cf, a, v| { let [reverberation_time, volume, speed] = a else { panic!("scalar arguments") }; sc(room::schroeder_frequency(*reverberation_time, *volume, *speed), |o, d| c!(cf, *reverberation_time, *volume, *speed, o, d)) };
+    "mode_count", rm_acoustics_mode_count, rm_acoustics_mode_count_f32, |F, cf, a, v| { let [volume, area, edge_length, frequency, speed] = a else { panic!("scalar arguments") }; sc(room::mode_count(*volume, *area, *edge_length, *frequency, *speed), |o, d| c!(cf, *volume, *area, *edge_length, *frequency, *speed, o, d)) };
+    "rectangular_mode_frequency", rm_acoustics_rectangular_mode_frequency, rm_acoustics_rectangular_mode_frequency_f32, |F, cf, a, v| { let [x, y, z, nx, ny, nz, speed] = a else { panic!("mode arguments") }; let lengths = [*x, *y, *z]; let orders = [*nx, *ny, *nz].map(uint); sc(room::rectangular_mode_frequency(lengths, orders, *speed), |o, d| c!(cf, lengths.as_ptr(), 3, orders.as_ptr(), 3, *speed, o, d)) };
+
     "molar_mass_humid_air", rm_acoustics_molar_mass_humid_air, rm_acoustics_molar_mass_humid_air_f32, |F, cf, a, v| { let [x] = a else { panic!("air arguments") }; sc(air::molar_mass_humid_air(*x), |o, d| c!(cf, *x, o, d)) };
     "heat_capacity_ratio_humid_air", rm_acoustics_heat_capacity_ratio_humid_air, rm_acoustics_heat_capacity_ratio_humid_air_f32, |F, cf, a, v| { let [x] = a else { panic!("air arguments") }; sc(air::heat_capacity_ratio_humid_air(*x), |o, d| c!(cf, *x, o, d)) };
     "speed_of_sound_humid_air", rm_acoustics_speed_of_sound_humid_air, rm_acoustics_speed_of_sound_humid_air_f32, |F, cf, a, v| { let [x, y] = a else { panic!("air arguments") }; sc(air::speed_of_sound_humid_air(*x, *y), |o, d| c!(cf, *x, *y, o, d)) };
@@ -275,12 +297,25 @@ fn rows(text: &str) -> Vec<(&str, &str, &str, bool)> {
     assert_eq!(cols[..3], ["function", "variant", "args"]);
     lines
         .filter(|l| !l.is_empty() && !l.starts_with("function\t"))
-        .map(|l| {
+        .flat_map(|l| {
+            let mut cells = l.split('\t');
+            let function = cells.next().expect("function");
+            if cells.clone().next().is_some_and(|cell| cell.contains('|')) {
+                return cells
+                    .map(|cell| {
+                        let mut parts = cell.split('|');
+                        let variant = parts.next().expect("variant");
+                        let args = parts.next().expect("args");
+                        let error = parts.next().expect("error");
+                        (function, variant, args, error == "InvalidInput:out")
+                    })
+                    .collect::<Vec<_>>();
+            }
             let f: Vec<&str> = l.split('\t').collect();
             let [function, variant, args, error, ..] = f.as_slice() else {
                 panic!("fixture columns")
             };
-            (*function, *variant, *args, *error == "InvalidInput:out")
+            vec![(*function, *variant, *args, *error == "InvalidInput:out")]
         })
         .collect()
 }
@@ -361,6 +396,9 @@ fn replay_fixture_rows_through_c() {
         include_str!("../../tests/data/humid_air.tsv"),
         include_str!("../../tests/data/time_weighting.tsv"),
         include_str!("../../tests/data/noise_dose.tsv"),
+        include_str!("../../tests/data/room_inverse.tsv"),
+        include_str!("../../tests/data/room_field.tsv"),
+        include_str!("../../tests/data/room_modes.tsv"),
         include_str!("../../tests/data/band_filters.tsv"),
     ]
     .join("\n");
@@ -369,6 +407,9 @@ fn replay_fixture_rows_through_c() {
         include_str!("../../tests/data/humid_air_f32.tsv"),
         include_str!("../../tests/data/time_weighting_f32.tsv"),
         include_str!("../../tests/data/noise_dose_f32.tsv"),
+        include_str!("../../tests/data/room_inverse_f32.tsv"),
+        include_str!("../../tests/data/room_field_f32.tsv"),
+        include_str!("../../tests/data/room_modes_f32.tsv"),
         include_str!("../../tests/data/band_filters.tsv"),
     ]
     .join("\n");
