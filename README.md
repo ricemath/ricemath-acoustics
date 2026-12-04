@@ -130,8 +130,8 @@ These checks describe the fixtures, not an accuracy guarantee over every input; 
 
 The C library exposes 35 functions in f64 and f32, with the bits of the Rust result;
 the functions return stateless codes and optional error details.
-`unsafe` is used only at the C boundary; the library is not published.
-See [docs/c-api.md](docs/c-api.md) for builds, linking and an example.
+`unsafe` is used only at the C boundary; the library is not published;
+see [docs/c-api.md](docs/c-api.md) for builds, linking and an example.
 
 ## Citations
 
