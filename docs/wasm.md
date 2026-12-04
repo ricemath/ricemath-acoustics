@@ -222,3 +222,13 @@ m.exports.memory.grow(1);
 assert.deepEqual(m.f64.schroederDecay([1, 0.5]), saved);
 console.log('Node wrapper checks passed');
 ```
+
+## Tests and proof of equal bits
+
+The gate step "WebAssembly: module builds; types check and fixture replay under Node" runs when `node` and the target `wasm32-unknown-unknown` exist; else it prints `SKIPPED:`.
+
+- `wasm/tests/check-types.mjs`: the value exports of `acoustics.js` equal the module keys and the declarations of `acoustics.d.ts`; `Functions` equals the keys of `f64`; `package.json` is private and has no dependencies.
+- `wasm/examples/fixture_results.rs` (native): one `R` line per fixture row (`tests/fixtures/values*.tsv`, `tests/data/*.tsv`; `band_filters.tsv` runs for f64 and f32), then `END <count>`. A row without an error must give `Ok`; a row with an error must give the error of its column.
+- `wasm/tests/replay.mjs`: calls each `R` line through `call` and compares status, detail field and result bits (NaN by bits).
+
+Rows whose error is a too small output buffer of the core call (`band_filter`, `weighting_filter`, `sos_filter`, `exponential_mean_squares`) cannot be put through `call`, which owns its buffers. They are listed with the status that `call` gives, and the replay proves equal bits for it. Fixture rows with no arguments (a missing vapour fraction) run with a NaN vapour fraction.
