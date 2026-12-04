@@ -8,3 +8,5 @@ Static/shared example checks passed. Changing expected db_sum from 93.0102999566
 Full gate running after positive, mismatch and missing-compiler focused checks; reviewing the six task files for scope and ABI accuracy.
 Full gate stopped after 12 seconds: existing cppcheck constVariable findings in capi/tests/smoke.c (forbidden task path); new example passed C lint. Checking remaining gate steps independently; no lint suppression or scope expansion.
 Remaining gate checks running; full-gate failure is confined to pre-existing smoke.c const-array style diagnostics.
+Confirmed baseline failure by running cppcheck on smoke.c alone (exit 1). README documentation tests passed (17 tests); remaining gate checks continue. Owner question records the protected-path blocker.
+All 35 named core function definitions match the scoped base (documentation/new functions only outside them); no signature or function-body changes to report. Workspace and README tests passed; no_std checks running.
