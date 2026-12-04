@@ -235,8 +235,15 @@ export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 mapfile -d '' -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
 
 step "Perl: perl -c and podchecker (perl/)"
+perl_test_syntax=true
+if ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: Test2::V0 is not installed; Perl test syntax"
+  perl_test_syntax=false
+fi
 for f in "${perl_files[@]}"; do
-  perl -Iperl/lib -c "$f"
+  if [[ "$f" != *.t ]] || "$perl_test_syntax"; then
+    perl -Iperl/lib -c "$f"
+  fi
   if [[ "$f" = *.pm ]]; then
     if ! out=$(podchecker -warnings -warnings "$f" 2>&1); then
       printf '%s\n' "$out"
