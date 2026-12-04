@@ -42,7 +42,7 @@ const FILES: [(&str, &str, bool); 20] = [
 ];
 
 #[rustfmt::skip]
-fn rows(name: &str, text: &str) -> Vec<Row> { let mut out = Vec::new(); for (n, line) in text .lines() .filter(|l| !l.starts_with('#'))
+fn rows(name: &str, text: &str) -> Vec<Row> { let mut out = Vec::new(); for (n, line) in text.lines().filter(|l| !l.starts_with('#'))
         .skip(1) .enumerate() { let f: Vec<&str> = line.split('\t').collect();
         let case = |k: usize| format!("{name}:{}", n * 1000 + k);
         if at(&f, 1).contains('|') || at(&f, 0) == "room_constant" || name.starts_with("room_") {
@@ -54,7 +54,7 @@ fn rows(name: &str, text: &str) -> Vec<Row> { let mut out = Vec::new(); for (n, 
 #[rustfmt::skip]
 fn die(message: String) -> ! { let _ = writeln!(std::io::stderr(), "{message}"); drop(message); std::process::exit(1) }
 #[rustfmt::skip]
-fn at<T: Copy>(s: &[T], i: usize) -> T { *s.get(i) .unwrap_or_else(|| die(format!("missing field {i}"))) }
+fn at<T: Copy>(s: &[T], i: usize) -> T { *s.get(i).unwrap_or_else(|| die(format!("missing field {i}"))) }
 #[rustfmt::skip]
 fn slot<T>(s: &mut [T], i: usize) -> &mut T { s.get_mut(i) .unwrap_or_else(|| die(format!("missing field {i}"))) }
 #[rustfmt::skip]
@@ -68,7 +68,7 @@ fn number(n: usize) -> f64 { f64::from(small(n)) }
 fn size(n: f64) -> usize { usize::try_from( n.floor_to_i32() .unwrap_or_else(|| die("invalid count".into())), )
     .unwrap_or_else(|e| die(e.to_string())) }
 #[rustfmt::skip]
-fn num(s: &str) -> f64 { s.parse() .unwrap_or_else(|e| die(format!("bad number {s:?}: {e}"))) }
+fn num(s: &str) -> f64 { s.parse().unwrap_or_else(|e| die(format!("bad number {s:?}: {e}"))) }
 
 #[rustfmt::skip]
 fn group(g: &[Vec<f64>], i: usize) -> &[f64] { g.get(i).unwrap_or_else(|| die("missing group".into())) }
@@ -82,8 +82,8 @@ fn code(variant: &str) -> f64 { match variant { "A" | "EarlyDecay" => 0.0, "C" |
 
 #[rustfmt::skip]
 fn filter<T: Float>(w: Weighting, rate: f64) -> Vec<f64> { let mut sos = [[T::ZERO; 6]; 3];
-    let n = weighting_filter(w, T::from_f64(rate), &mut sos).unwrap_or_else(|e| die(e.to_string())); part(&sos, ..n) .iter() .flatten()
-        .map(|v| v.to_f64()) .collect() }
+    let n = weighting_filter(w, T::from_f64(rate), &mut sos).unwrap_or_else(|e| die(e.to_string())); part(&sos, ..n).iter().flatten()
+        .map(|v| v.to_f64()).collect() }
 
 /// The numbered function, flat arguments and caller buffer lengths of one row.
 #[rustfmt::skip]
