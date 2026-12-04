@@ -52,7 +52,7 @@ sub replay {
     open my $file, '<', $results or croak "Cannot open Rust results: $!";
     my @lines = <$file>;
     close $file or croak "Cannot close Rust results: $!";
-    my %seen;
+    my ( %seen, %inputs );
     for my $line (@lines) {
         chomp $line;
         my ( $tag, $type, $id, $case, $input, $expected, $status, $field, $cap ) = split /\t/xms,
@@ -63,6 +63,7 @@ sub replay {
         next if !$function;
         my $key = "$name:$status";
         next if ( $seen{$key} // 0 ) >= 2;
+        next if $inputs{"$key:$input"}++;
         $seen{$key}++;
         my @input = numbers($input);
         my @args  = arguments( $id, \@input, length( $cap // q{} ) ? $cap : undef );
@@ -72,18 +73,25 @@ sub replay {
             eval { $value = $function->(@args); 1 } or $error = $@;
         }
         if ($status) {
+            my $kind = $status & 255;
             isa_ok(
                 $error,
                 [   'Math::RiceMath::Acoustics::Error::'
-                        . ( ( $status & 255 ) == 1 ? 'InvalidInput' : 'NoValue' )
+                        . ( $kind == 1 ? 'InvalidInput' : 'NoValue' )
                 ]
             );
-            is( $error->status, 0 + $status,                  "$case status" );
-            is( $error->field,  $field eq '-' ? q{} : $field, "$case detail field" );
-            is( $error->position,
-                $status >= 256 ? int( $status / 256 ) - 1 : undef,
-                "$case position"
+            is( [   $error->status, $error->kind,     $error->kind_name,
+                    $error->field,  $error->position, $error->expected
+                ],
+                [   0 + $status,
+                    $kind,
+                    $kind == 1     ? 'invalid_input' : 'no_value',
+                    $field eq '-'  ? q{}             : $field,
+                    $status >= 256 ? int( $status / 256 ) - 1 : undef, undef
+                ],
+                "$case detail"
             );
+            like( "$error", qr/\Q@{[$error->reason]}\E/xms, "$case message includes reason" );
             ok( length( $error->reason ), "$case reason" );
             next;
         }
@@ -94,7 +102,8 @@ sub replay {
 }
 
 sub check_bits {
-    my ( $id, $case, $name, $type, $value, $args, $expected ) = @{ $_[0] };
+    my ($row) = @_;
+    my ( $id, $case, $name, $type, $value, $args, $expected ) = @{$row};
     my @args = @{$args};
     my @actual
         = $id == 15              ? @{$value}{qw(lower centre upper)}
@@ -112,6 +121,7 @@ sub check_bits {
 my $seen = replay();
 open my $pod, '<', "$Bin/../lib/Math/RiceMath/Acoustics.pm" or croak "Cannot open POD: $!";
 my $text = do { local $/ = undef; <$pod> };
+$text =~ s/.*__END__//xms;
 close $pod or croak "Cannot close POD: $!";
 for my $name (@Math::RiceMath::Acoustics::EXPORT_OK) {
     ok( ( $seen->{"$name:0"} // 0 ) >= 2, "$name has two valid Rust cases" );
