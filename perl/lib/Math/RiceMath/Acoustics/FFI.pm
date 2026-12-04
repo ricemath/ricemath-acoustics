@@ -50,11 +50,13 @@ sub marshal {
             }
             croak "$name: array reference required" if ref $values[$i] ne 'ARRAY';
             my $sos = $args->[$i] eq 'sos';
-            my @flat = $sos ? map { @{$_} } @{$values[$i]} : @{$values[$i]};
+            croak 'sos rows need six coefficients' if $sos && grep { ref $_ ne 'ARRAY' || @{$_} != 6 } @{$values[$i]};
+        my @flat = $sos ? map { @{$_} } @{$values[$i]} : @{$values[$i]};
             $storage[$i] = pack $pack, @flat, 0;
             my ($pointer) = scalar_to_buffer($storage[$i]);
             push @native, $pointer, scalar @{$values[$i]};
-            push @arrays, [$i, $sos, scalar @flat];
+            push @arrays, [$i, $sos, scalar @flat] if $args->[$i] =~ /\A(?:scratch|out|sos)\z/xms
+                || ($args->[$i] eq 'levels' && $name =~ /exceedance/xms);
         }
     return (\@native, \@storage, \@arrays);
 }
