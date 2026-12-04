@@ -48,7 +48,8 @@ def call(name: str, row: list[str], *, single: bool) -> tuple[object, list[float
     flat = [struct.unpack("<d", bytes.fromhex(h)[::-1])[0] for h in row[4].split(",") if h != "-"]
     params = [p.lstrip("^") for p in LAYOUT[name]]
     scalars = [p for p in params if not p.endswith("[]")]
-    rest = flat[len(scalars):]
+    offset = len(scalars) + int("^" in " ".join(LAYOUT[name]))
+    rest = flat[offset:]
     half = len(rest) // 2
     arrays = [p for p in params if p.endswith("[]")]
     kwargs = dict(zip(scalars, flat, strict=False))
@@ -85,7 +86,7 @@ def test_error_has_status_name_position(name: str) -> None:
         call(name, row, single=False)
     assert info.value.status == int(row[6])
     assert info.value.name == row[7]
-    assert info.value.position == (int(row[6]) >> 8) - 1
+    assert info.value.position == ((int(row[6]) >> 8) - 1 if int(row[6]) >= 256 else None)
     assert isinstance(info.value, ValueError)
 
 
