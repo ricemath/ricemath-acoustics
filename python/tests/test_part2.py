@@ -109,6 +109,6 @@ def test_sos_filter_core_bits(
 
 def test_public_exports_match_factory() -> None:
     """Given the factory table, when imported, then export every generated function."""
-    require(set(PUBLIC).issubset(ra.__all__))
+    require(set(PUBLIC).issubset(vars(ra)["__all__"]))
     for name, func in PUBLIC.items():
         require(getattr(ra, name) is func)
