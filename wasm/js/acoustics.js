@@ -96,7 +96,9 @@ function bad(reason) { throw new AcousticsError(STATUS.BAD_CALL, 'bad_call', '',
  * @returns {Promise<import('./acoustics.d.ts').Acoustics>}
  */
 export async function load(source) {
-  const loaded = await WebAssembly.instantiate(source, {});
+  const bytes = ArrayBuffer.isView(source)
+    ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
+  const loaded = await WebAssembly.instantiate(bytes, {});
   const instance = loaded instanceof WebAssembly.Instance ? loaded : loaded.instance;
   const exports = instance.exports;
   const memory = /** @type {WebAssembly.Memory} */ (exports['memory']);
