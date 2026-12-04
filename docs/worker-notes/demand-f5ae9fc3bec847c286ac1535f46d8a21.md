@@ -14,3 +14,5 @@ Remaining gate passed workspace tests, replay/thread checks, validation report, 
 Remaining gate passed core/C microcontroller builds, C smoke (238 checks), Go build/vet and formatting; staticcheck hit read-only default cache. Retrying affected Go checks with XDG_CACHE_HOME under /tmp.
 Go staticcheck/golangci-lint passed with writable XDG cache (0 issues); race tests and cross builds now running. Final source review confirms gate diff only appends the required example step.
 Go race/benchmark run still active; no further implementation edits needed. Full gate remains blocked only by protected smoke-test lint findings; suggested commit validation notes include the 12-second failed full gate and successful deliberate output mismatch test.
+Go race tests passed for core and cgo packages; waiting for benchmarks/cross builds and final static/shared example step.
+Go benchmarks passed; cross builds are the final pending checks. No fixtures, core source, C boundary source or existing C tests were edited.
