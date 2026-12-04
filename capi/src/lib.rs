@@ -1327,4 +1327,50 @@ mod tests {
         new_scalar_case!(f32, rm_acoustics_rectangular_mode_frequency_f32, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 2, orders.as_ptr(), 3, 343.0), 257, "lengths", 1539);
         new_scalar_case!(f32, rm_acoustics_rectangular_mode_frequency_f32, room::rectangular_mode_frequency(lengths, orders, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 3, 343.0), (lengths.as_ptr(), 3, orders.as_ptr(), 4, 343.0), 769, "orders", 1539);
     }
+    // Given null arrays and invalid lengths, reject the first pointer before conversions.
+    macro_rules! mode_null_inputs {
+        ($test:ident, $t:ty, $ffi:ident) => {
+            #[test]
+            fn $test() {
+                let lengths: [$t; 3] = [7.0, 5.0, 3.0];
+                let orders = [1_u32, 0, 0];
+                for (lengths_ptr, orders_ptr, code, field) in [
+                    (ptr::null(), ptr::null(), 259, "lengths"),
+                    (ptr::null(), orders.as_ptr(), 259, "lengths"),
+                    (lengths.as_ptr(), ptr::null(), 771, "orders"),
+                ] {
+                    for len in [0, 2, 3, usize::MAX] {
+                        let mut out: $t = -123.0;
+                        let mut detail = dirty();
+                        // SAFETY: Nulls are rejected before reading arrays or checking lengths.
+                        let actual = unsafe {
+                            $ffi(
+                                lengths_ptr,
+                                len,
+                                orders_ptr,
+                                len,
+                                0.0,
+                                &raw mut out,
+                                &raw mut detail,
+                            )
+                        };
+                        assert_eq!(actual, code);
+                        check_detail(&detail, code, field, "the pointer is null");
+                        let marker: $t = -123.0;
+                        assert_eq!(out.to_bits(), marker.to_bits());
+                    }
+                }
+            }
+        };
+    }
+    mode_null_inputs!(
+        rectangular_mode_null_inputs_f64,
+        f64,
+        rm_acoustics_rectangular_mode_frequency
+    );
+    mode_null_inputs!(
+        rectangular_mode_null_inputs_f32,
+        f32,
+        rm_acoustics_rectangular_mode_frequency_f32
+    );
 }
