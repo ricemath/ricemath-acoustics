@@ -176,10 +176,10 @@ int32_t rm_acoustics_daily_exposure_level_f32(const float *levels, size_t levels
 /* Noise dose in percent; durations share one time unit. */
 int32_t rm_acoustics_noise_dose(const double *levels, size_t levels_len, const double *durations, size_t durations_len, double criterion_level, double criterion_duration, double exchange_rate, double threshold, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_noise_dose_f32(const float *levels, size_t levels_len, const float *durations, size_t durations_len, float criterion_level, float criterion_duration, float exchange_rate, float threshold, float *out, rm_acoustics_error_detail *detail);
-/* Butterworth band-pass SOS; sos_len counts six-coefficient sections, out receives the written section count. */
+/* Butterworth band-pass SOS; `sos_len` counts six-coefficient sections, out receives the written section count. */
 int32_t rm_acoustics_band_filter(uint32_t fraction, int32_t index, uint32_t order, double sample_rate, double *sos, size_t sos_len, size_t *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_band_filter_f32(uint32_t fraction, int32_t index, uint32_t order, float sample_rate, float *sos, size_t sos_len, size_t *out, rm_acoustics_error_detail *detail);
-/* Exponential mean squares; writes pressures_len slots, preserves later slots; time constant in seconds. */
+/* Exponential mean squares; writes `pressures_len` slots, preserves later slots; time constant in seconds. */
 int32_t rm_acoustics_exponential_mean_squares(const double *pressures, size_t pressures_len, double sample_rate, double time_constant, double *out, size_t out_len, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_exponential_mean_squares_f32(const float *pressures, size_t pressures_len, float sample_rate, float time_constant, float *out, size_t out_len, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_error_kind(int32_t code);
