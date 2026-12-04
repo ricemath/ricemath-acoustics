@@ -110,7 +110,7 @@ sub check_bits {
     );
     return;
 }
-is(scalar @Math::RiceMath::Acoustics::EXPORT_OK, 72, 'all function twins exported');
+is( scalar @Math::RiceMath::Acoustics::EXPORT_OK, 72, 'all function twins exported' );
 my $seen = replay();
 open my $pod, '<', "$Bin/../lib/Math/RiceMath/Acoustics.pm" or croak "Cannot open POD: $!";
 my $text = do { local $/ = undef; <$pod> };
