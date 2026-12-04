@@ -110,22 +110,14 @@ A zero-row cascade passes the input through. Weighting filters return only activ
 
 `wasm/js/acoustics.js` is an ES module for Node 22 and browsers. Its exports are
 `STATUS` (frozen C error kinds plus `BAD_CALL: 100`), `AcousticsError`, and `load`.
-`load(source)` accepts an ArrayBuffer, typed array, DataView, or WebAssembly.Module;
-it performs no imports or network requests. It returns exactly `version`, `exports`
-(the raw module exports), `functionNames`, `f64`, and `f32`. Numbers are resolved
-from `functionNames`, so callers never depend on a numbered function table.
-
-Both precision objects expose the following members and `call(name, args)`.
-`call` takes a snake_case module name and raw ABI slots from the table above,
-and returns a copied number array. Named members return a scalar except
-`bandEdges`, which returns a frozen `Band` object with `lower`, `centre`, `upper`,
-and the array-returning functions in the ABI table. SOS arrays contain flat rows
-of six coefficients; `sosFilter` returns samples followed by the updated state.
-Inputs are copied; no caller array is modified. Views are recreated after module
-calls, including memory growth. Weighting and decay range codes follow the ABI.
-
-In this member table, `[]` denotes an array and `[3]` exactly three elements.
-Lengths and SOS row counts are supplied by the wrapper. All other arguments are numbers.
+`load(source)` accepts an ArrayBuffer, typed array, DataView, or WebAssembly.Module, without network access.
+It returns exactly `version`, `exports` (raw), `functionNames`, `f64`, and `f32`.
+Both precisions resolve numbers from `functionNames` and expose `call(name, args)` plus this table.
+`call` takes a snake_case name and raw ABI slots, returning a copied number array.
+Members return scalars, arrays as in the ABI table, or a frozen `Band` with `lower`, `centre`, `upper`.
+SOS arrays hold flat rows of six coefficients; `sosFilter` returns samples then updated state.
+Inputs are copied; views are recreated after module calls. Weighting and range codes follow the ABI.
+Here `[]` means an array, `[3]` three elements; other arguments are numbers. The wrapper supplies counts.
 
 | Member | Arguments in order |
 |---|---|
@@ -213,7 +205,10 @@ for (const f of [m.f64, m.f32]) {
   assert(Object.isFrozen(f.bandEdges(3, 0)));
   assert.throws(() => f.airDensity(300, -1), e => e instanceof AcousticsError &&
     e.status === 513 && e.code === 'invalid_input' && e.input === 'pressure' && !!e.reason);
+  f.call('db_from_power_ratio', [10]);
+  const before = m.exports.rm_acoustics_wasm_result_len();
   assert.throws(() => f.call('missing', []), e => e instanceof AcousticsError && e.status === STATUS.BAD_CALL);
+  assert.equal(m.exports.rm_acoustics_wasm_result_len(), before);
   assert.deepEqual(f.sosFilter([], [], [1, 2]), [1, 2]);
 }
 const declaration = readFileSync('wasm/js/acoustics.d.ts', 'utf8');
