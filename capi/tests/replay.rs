@@ -13,6 +13,17 @@ type Detail = RmAcousticsErrorDetail;
 /// Position of each core error name in the C parameter list of each named function.
 #[rustfmt::skip]
 const POS: &[(&str, &[(&str, i32)])] = &[
+    ("molar_mass_humid_air", &[("vapour_fraction", 0)]),
+    ("heat_capacity_ratio_humid_air", &[("vapour_fraction", 0)]),
+    ("speed_of_sound_humid_air", &[("temperature", 0), ("vapour_fraction", 1)]),
+    ("humid_air_density", &[("temperature", 0), ("pressure", 1), ("vapour_fraction", 2)]),
+    ("band_filter", &[("fraction", 0), ("index", 1), ("order", 2), ("sample_rate", 3), ("sos", 4)]),
+    ("exponential_mean_squares", &[("pressures", 0), ("sample_rate", 2), ("time_constant", 3), ("out", 4)]),
+    ("max_time_weighted_level", &[("pressures", 0), ("sample_rate", 2), ("time_constant", 3), ("reference", 4)]),
+    ("peak_level", &[("pressures", 0), ("reference", 2)]),
+    ("daily_exposure_level", &[("levels", 0), ("durations", 2), ("reference_duration", 4)]),
+    ("noise_dose", &[("levels", 0), ("durations", 2), ("criterion_level", 4), ("criterion_duration", 5), ("exchange_rate", 6), ("threshold", 7)]),
+
     ("db_from_power_ratio", &[("ratio", 0)]),
     ("db_from_amplitude_ratio", &[("ratio", 0)]),
     ("power_ratio_from_db", &[("level", 0)]),
@@ -189,6 +200,31 @@ macro_rules! c {
     };
 }
 
+fn time_signal<T: Float>(a: &[T]) -> (Vec<T>, T, T, T) {
+    let [fs, tau, reference, n, start, end, block @ ..] = a else {
+        panic!("signal arguments")
+    };
+    let mut p = vec![T::ZERO; usize::try_from(uint(*n)).expect("length")];
+    for (i, slot) in p
+        .iter_mut()
+        .enumerate()
+        .take(usize::try_from(uint(*end)).expect("end"))
+        .skip(usize::try_from(uint(*start)).expect("start"))
+    {
+        *slot = *block.get(i % block.len()).expect("sample");
+    }
+    (p, *fs, *tau, *reference)
+}
+
+fn intervals<T: Float>(a: &[T]) -> (&[T], &[T], &[T]) {
+    let [nl, nd, tail @ ..] = a else {
+        panic!("interval arguments")
+    };
+    let (l, tail) = tail.split_at(usize::try_from(uint(*nl)).expect("levels length"));
+    let (d, tail) = tail.split_at(usize::try_from(uint(*nd)).expect("durations length"));
+    (l, d, tail)
+}
+
 /// The table of the named functions: the core call and the C call of each are written once.
 macro_rules! table {
     ($($name:literal, $c64:ident, $c32:ident, |$t:ident, $cf:ident, $a:ident, $v:ident| $body:expr;)*) => {
@@ -203,7 +239,18 @@ macro_rules! table {
 }
 
 #[rustfmt::skip]
-table! { "db_from_power_ratio", rm_acoustics_db_from_power_ratio, rm_acoustics_db_from_power_ratio_f32, |F, cf, a, v| sc(db_from_power_ratio(a[0]), |o, d| c!(cf, a[0], o, d)); "db_from_amplitude_ratio", rm_acoustics_db_from_amplitude_ratio, rm_acoustics_db_from_amplitude_ratio_f32, |F, cf, a, v| sc(db_from_amplitude_ratio(a[0]), |o, d| c!(cf, a[0], o, d)); "power_ratio_from_db", rm_acoustics_power_ratio_from_db, rm_acoustics_power_ratio_from_db_f32, |F, cf, a, v| sc(power_ratio_from_db(a[0]), |o, d| c!(cf, a[0], o, d)); "amplitude_ratio_from_db", rm_acoustics_amplitude_ratio_from_db, rm_acoustics_amplitude_ratio_from_db_f32, |F, cf, a, v| sc(amplitude_ratio_from_db(a[0]), |o, d| c!(cf, a[0], o, d)); "db_sum", rm_acoustics_db_sum, rm_acoustics_db_sum_f32, |F, cf, a, v| sc(db_sum(a), |o, d| c!(cf, a.as_ptr(), a.len(), o, d)); "db_mean", rm_acoustics_db_mean, rm_acoustics_db_mean_f32, |F, cf, a, v| sc(db_mean(a), |o, d| c!(cf, a.as_ptr(), a.len(), o, d)); "db_difference", rm_acoustics_db_difference, rm_acoustics_db_difference_f32, |F, cf, a, v| sc(db_difference(a[0], a[1]), |o, d| c!(cf, a[0], a[1], o, d)); "speed_of_sound_air", rm_acoustics_speed_of_sound_air, rm_acoustics_speed_of_sound_air_f32, |F, cf, a, v| sc(speed_of_sound_air(a[0]), |o, d| c!(cf, a[0], o, d)); "air_density", rm_acoustics_air_density, rm_acoustics_air_density_f32, |F, cf, a, v| sc(air_density(a[0], a[1]), |o, d| c!(cf, a[0], a[1], o, d)); "characteristic_impedance_air", rm_acoustics_characteristic_impedance_air, rm_acoustics_characteristic_impedance_air_f32, |F, cf, a, v| sc(characteristic_impedance_air(a[0], a[1]), |o, d| c!(cf, a[0], a[1], o, d)); "wavelength", rm_acoustics_wavelength, rm_acoustics_wavelength_f32, |F, cf, a, v| sc(wavelength(a[0], a[1]), |o, d| c!(cf, a[0], a[1], o, d)); "mass_law_normal", rm_acoustics_mass_law_normal, rm_acoustics_mass_law_normal_f32, |F, cf, a, v| sc(mass_law_normal(a[0], a[1], a[2]), |o, d| c!(cf, a[0], a[1], a[2], o, d)); "mass_law_diffuse", rm_acoustics_mass_law_diffuse, rm_acoustics_mass_law_diffuse_f32, |F, cf, a, v| sc(mass_law_diffuse(a[0], a[1], a[2], a[3]), |o, d| c!(cf, a[0], a[1], a[2], a[3], o, d)); "critical_frequency", rm_acoustics_critical_frequency, rm_acoustics_critical_frequency_f32, |F, cf, a, v| sc(critical_frequency(a[0], a[1], a[2], a[3], a[4]), |o, d| c!(cf, a[0], a[1], a[2], a[3], a[4], o, d)); "exact_centre_frequency", rm_acoustics_exact_centre_frequency, rm_acoustics_exact_centre_frequency_f32, |F, cf, a, v| sc(exact_centre_frequency::<F>(uint(a[0]), int(a[1])), |o, d| c!(cf, uint(a[0]), int(a[1]), o, d)); "band_edges", rm_acoustics_band_edges, rm_acoustics_band_edges_f32, |F, cf, a, v| band(band_edges::<F>(uint(a[0]), int(a[1])), |o, d| c!(cf, uint(a[0]), int(a[1]), o, d)); "band_index", rm_acoustics_band_index, rm_acoustics_band_index_f32, |F, cf, a, v| idx(band_index(uint(a[0]), a[1]), |o, d| c!(cf, uint(a[0]), a[1], o, d)); "a_weighting", rm_acoustics_a_weighting, rm_acoustics_a_weighting_f32, |F, cf, a, v| sc(a_weighting(a[0]), |o, d| c!(cf, a[0], o, d)); "c_weighting", rm_acoustics_c_weighting, rm_acoustics_c_weighting_f32, |F, cf, a, v| sc(c_weighting(a[0]), |o, d| c!(cf, a[0], o, d)); "frequency_weighting", rm_acoustics_frequency_weighting, rm_acoustics_frequency_weighting_f32, |F, cf, a, v| { let (w, wc) = weighting_of(v); sc(frequency_weighting(w, a[0]), |o, d| c!(cf, wc, a[0], o, d)) };
+table! {
+    "molar_mass_humid_air", rm_acoustics_molar_mass_humid_air, rm_acoustics_molar_mass_humid_air_f32, |F, cf, a, v| { let [x] = a else { panic!("air arguments") }; sc(air::molar_mass_humid_air(*x), |o, d| c!(cf, *x, o, d)) };
+    "heat_capacity_ratio_humid_air", rm_acoustics_heat_capacity_ratio_humid_air, rm_acoustics_heat_capacity_ratio_humid_air_f32, |F, cf, a, v| { let [x] = a else { panic!("air arguments") }; sc(air::heat_capacity_ratio_humid_air(*x), |o, d| c!(cf, *x, o, d)) };
+    "speed_of_sound_humid_air", rm_acoustics_speed_of_sound_humid_air, rm_acoustics_speed_of_sound_humid_air_f32, |F, cf, a, v| { let [x, y] = a else { panic!("air arguments") }; sc(air::speed_of_sound_humid_air(*x, *y), |o, d| c!(cf, *x, *y, o, d)) };
+    "humid_air_density", rm_acoustics_humid_air_density, rm_acoustics_humid_air_density_f32, |F, cf, a, v| { let [x, y, z] = a else { panic!("air arguments") }; sc(air::humid_air_density(*x, *y, *z), |o, d| c!(cf, *x, *y, *z, o, d)) };
+    "band_filter", rm_acoustics_band_filter, rm_acoustics_band_filter_f32, |F, cf, a, v| { let [b, i, order, fs, _, capacity] = a else { panic!("filter arguments") }; let n = usize::try_from(uint(*capacity)).expect("capacity"); let mut sos = vec![[F::ZERO; 6]; n]; let core = bands::band_filter(uint(*b), int(*i), uint(*order), *fs, &mut sos).map(|written| { let mut bits: Vec<_> = sos.into_iter().flatten().map(fb).collect(); bits.push(u64::try_from(written).expect("count")); bits }); go(core, None, |d| { let mut sos = vec![[F::ZERO; 6]; n]; let mut written = 99; let code = c!(cf, uint(*b), int(*i), uint(*order), *fs, sos.as_mut_ptr().cast(), n, &raw mut written, d); let mut bits: Vec<_> = sos.into_iter().flatten().map(fb).collect(); bits.push(u64::try_from(written).expect("count")); (code, bits) }) };
+    "exponential_mean_squares", rm_acoustics_exponential_mean_squares, rm_acoustics_exponential_mean_squares_f32, |F, cf, a, v| { let (p, fs, tau, _) = time_signal(a); let n = if v.starts_with("short:") { v.trim_start_matches("short:").parse().expect("length") } else { p.len() }; let mut out = vec![F::ZERO; n]; let core = levels::exponential_mean_squares(&p, fs, tau, &mut out).map(|()| out); arr(core, n, |o, d| c!(cf, p.as_ptr(), p.len(), fs, tau, o, n, d)) };
+    "max_time_weighted_level", rm_acoustics_max_time_weighted_level, rm_acoustics_max_time_weighted_level_f32, |F, cf, a, v| { let (p, fs, tau, r) = time_signal(a); sc(levels::max_time_weighted_level(&p, fs, tau, r), |o, d| c!(cf, p.as_ptr(), p.len(), fs, tau, r, o, d)) };
+    "peak_level", rm_acoustics_peak_level, rm_acoustics_peak_level_f32, |F, cf, a, v| { let (p, _, _, r) = time_signal(a); sc(levels::peak_level(&p, r), |o, d| c!(cf, p.as_ptr(), p.len(), r, o, d)) };
+    "daily_exposure_level", rm_acoustics_daily_exposure_level, rm_acoustics_daily_exposure_level_f32, |F, cf, a, v| { let (l, d, tail) = intervals(a); let [r] = tail else { panic!("exposure arguments") }; sc(levels::daily_exposure_level(l, d, *r), |o, detail| c!(cf, l.as_ptr(), l.len(), d.as_ptr(), d.len(), *r, o, detail)) };
+    "noise_dose", rm_acoustics_noise_dose, rm_acoustics_noise_dose_f32, |F, cf, a, v| { let (l, d, tail) = intervals(a); let [lc, tc, q, threshold] = tail else { panic!("dose arguments") }; sc(levels::noise_dose(l, d, *lc, *tc, *q, *threshold), |o, detail| c!(cf, l.as_ptr(), l.len(), d.as_ptr(), d.len(), *lc, *tc, *q, *threshold, o, detail)) };
+    "db_from_power_ratio", rm_acoustics_db_from_power_ratio, rm_acoustics_db_from_power_ratio_f32, |F, cf, a, v| sc(db_from_power_ratio(a[0]), |o, d| c!(cf, a[0], o, d)); "db_from_amplitude_ratio", rm_acoustics_db_from_amplitude_ratio, rm_acoustics_db_from_amplitude_ratio_f32, |F, cf, a, v| sc(db_from_amplitude_ratio(a[0]), |o, d| c!(cf, a[0], o, d)); "power_ratio_from_db", rm_acoustics_power_ratio_from_db, rm_acoustics_power_ratio_from_db_f32, |F, cf, a, v| sc(power_ratio_from_db(a[0]), |o, d| c!(cf, a[0], o, d)); "amplitude_ratio_from_db", rm_acoustics_amplitude_ratio_from_db, rm_acoustics_amplitude_ratio_from_db_f32, |F, cf, a, v| sc(amplitude_ratio_from_db(a[0]), |o, d| c!(cf, a[0], o, d)); "db_sum", rm_acoustics_db_sum, rm_acoustics_db_sum_f32, |F, cf, a, v| sc(db_sum(a), |o, d| c!(cf, a.as_ptr(), a.len(), o, d)); "db_mean", rm_acoustics_db_mean, rm_acoustics_db_mean_f32, |F, cf, a, v| sc(db_mean(a), |o, d| c!(cf, a.as_ptr(), a.len(), o, d)); "db_difference", rm_acoustics_db_difference, rm_acoustics_db_difference_f32, |F, cf, a, v| sc(db_difference(a[0], a[1]), |o, d| c!(cf, a[0], a[1], o, d)); "speed_of_sound_air", rm_acoustics_speed_of_sound_air, rm_acoustics_speed_of_sound_air_f32, |F, cf, a, v| sc(speed_of_sound_air(a[0]), |o, d| c!(cf, a[0], o, d)); "air_density", rm_acoustics_air_density, rm_acoustics_air_density_f32, |F, cf, a, v| sc(air_density(a[0], a[1]), |o, d| c!(cf, a[0], a[1], o, d)); "characteristic_impedance_air", rm_acoustics_characteristic_impedance_air, rm_acoustics_characteristic_impedance_air_f32, |F, cf, a, v| sc(characteristic_impedance_air(a[0], a[1]), |o, d| c!(cf, a[0], a[1], o, d)); "wavelength", rm_acoustics_wavelength, rm_acoustics_wavelength_f32, |F, cf, a, v| sc(wavelength(a[0], a[1]), |o, d| c!(cf, a[0], a[1], o, d)); "mass_law_normal", rm_acoustics_mass_law_normal, rm_acoustics_mass_law_normal_f32, |F, cf, a, v| sc(mass_law_normal(a[0], a[1], a[2]), |o, d| c!(cf, a[0], a[1], a[2], o, d)); "mass_law_diffuse", rm_acoustics_mass_law_diffuse, rm_acoustics_mass_law_diffuse_f32, |F, cf, a, v| sc(mass_law_diffuse(a[0], a[1], a[2], a[3]), |o, d| c!(cf, a[0], a[1], a[2], a[3], o, d)); "critical_frequency", rm_acoustics_critical_frequency, rm_acoustics_critical_frequency_f32, |F, cf, a, v| sc(critical_frequency(a[0], a[1], a[2], a[3], a[4]), |o, d| c!(cf, a[0], a[1], a[2], a[3], a[4], o, d)); "exact_centre_frequency", rm_acoustics_exact_centre_frequency, rm_acoustics_exact_centre_frequency_f32, |F, cf, a, v| sc(exact_centre_frequency::<F>(uint(a[0]), int(a[1])), |o, d| c!(cf, uint(a[0]), int(a[1]), o, d)); "band_edges", rm_acoustics_band_edges, rm_acoustics_band_edges_f32, |F, cf, a, v| band(band_edges::<F>(uint(a[0]), int(a[1])), |o, d| c!(cf, uint(a[0]), int(a[1]), o, d)); "band_index", rm_acoustics_band_index, rm_acoustics_band_index_f32, |F, cf, a, v| idx(band_index(uint(a[0]), a[1]), |o, d| c!(cf, uint(a[0]), a[1], o, d)); "a_weighting", rm_acoustics_a_weighting, rm_acoustics_a_weighting_f32, |F, cf, a, v| sc(a_weighting(a[0]), |o, d| c!(cf, a[0], o, d)); "c_weighting", rm_acoustics_c_weighting, rm_acoustics_c_weighting_f32, |F, cf, a, v| sc(c_weighting(a[0]), |o, d| c!(cf, a[0], o, d)); "frequency_weighting", rm_acoustics_frequency_weighting, rm_acoustics_frequency_weighting_f32, |F, cf, a, v| { let (w, wc) = weighting_of(v); sc(frequency_weighting(w, a[0]), |o, d| c!(cf, wc, a[0], o, d)) };
     "equivalent_level", rm_acoustics_equivalent_level, rm_acoustics_equivalent_level_f32, |F, cf, a, v| { let (p, r) = a.split_at(a.len() - 1); sc(equivalent_level(p, r[0]), |o, d| c!(cf, p.as_ptr(), p.len(), r[0], o, d)) };
     "exposure_level", rm_acoustics_exposure_level, rm_acoustics_exposure_level_f32, |F, cf, a, v| { let (p, r) = a.split_at(a.len() - 2); sc(exposure_level(p, r[0], r[1]), |o, d| c!(cf, p.as_ptr(), p.len(), r[0], r[1], o, d)) };
     "exposure_level_from_leq", rm_acoustics_exposure_level_from_leq, rm_acoustics_exposure_level_from_leq_f32, |F, cf, a, v| sc(exposure_level_from_leq(a[0], a[1]), |o, d| c!(cf, a[0], a[1], o, d));
@@ -227,21 +274,40 @@ fn rows(text: &str) -> Vec<(&str, &str, &str)> {
     let cols: Vec<&str> = lines.next().expect("column line").split('\t').collect();
     assert_eq!(cols[..3], ["function", "variant", "args"]);
     lines
+        .filter(|l| !l.is_empty() && !l.starts_with("function\t"))
         .map(|l| {
             let f: Vec<&str> = l.split('\t').collect();
-            (f[0], f[1], f[2])
+            (
+                f[0],
+                if f[3] == "InvalidInput:out" {
+                    "short:0"
+                } else {
+                    f[1]
+                },
+                f[2],
+            )
         })
         .collect()
 }
 
 #[rustfmt::skip]
 fn run(is32: bool, row: (&str, &str, &str)) -> Option<Out> {
-    let a: Vec<f64> = if row.2 == "-" {
+    if !NAMED.contains(&row.0) { return None; }
+    let raw = if matches!(row.0, "daily_exposure_level" | "noise_dose") {
+        let groups: Vec<Vec<&str>> = row.2.split(';').map(|g| g.split(',').filter(|s| !s.is_empty() && *s != "-").collect()).collect();
+        let [l, d, tail @ ..] = groups.as_slice() else { panic!("interval row") };
+        format!("{};{};{}", l.len(), d.len(), l.iter().chain(d).chain(tail.iter().flatten()).copied().collect::<Vec<_>>().join(";"))
+    } else if row.2 == "-" && row.0.ends_with("humid_air") {
+        match row.0 { "speed_of_sound_humid_air" => "200;-0.01", _ => "-0.01" }.to_owned()
+    } else if row.2 == "-" && row.0 == "humid_air_density" {
+        "200;50000;-0.01".to_owned()
+    } else { row.2.to_owned() }.replace('_', "-");
+    let a: Vec<f64> = if raw == "-" {
         Vec::new()
     } else {
-        row.2
+        raw
             .split(';')
-            .map(|v| v.parse().expect("number"))
+            .map(|v| v.parse().unwrap_or_else(|e| panic!("{} {v}: {e}", row.0)))
             .collect()
     };
     if is32 {
@@ -294,9 +360,25 @@ fn check(name: &str, o: &Out) -> Result<(), String> {
 #[test]
 fn replay_fixture_rows_through_c() {
     let mut failures = Vec::new();
+    let all64 = [
+        F64_ROWS,
+        include_str!("../../tests/data/humid_air.tsv"),
+        include_str!("../../tests/data/time_weighting.tsv"),
+        include_str!("../../tests/data/noise_dose.tsv"),
+        include_str!("../../tests/data/band_filters.tsv"),
+    ]
+    .join("\n");
+    let all32 = [
+        F32_ROWS,
+        include_str!("../../tests/data/humid_air_f32.tsv"),
+        include_str!("../../tests/data/time_weighting_f32.tsv"),
+        include_str!("../../tests/data/noise_dose_f32.tsv"),
+        include_str!("../../tests/data/band_filters.tsv"),
+    ]
+    .join("\n");
     for (file, text, is32) in [
-        ("values.tsv", F64_ROWS, false),
-        ("values_f32.tsv", F32_ROWS, true),
+        ("f64 fixtures", all64.as_str(), false),
+        ("f32 fixtures", all32.as_str(), true),
     ] {
         let (mut n, mut invalid, mut none, mut skipped) = (0, 0, 0, 0);
         let mut seen = std::collections::BTreeSet::new();
