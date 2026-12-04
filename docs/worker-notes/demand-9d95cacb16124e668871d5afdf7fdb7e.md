@@ -7,3 +7,4 @@ Static/shared example output matches the document; changed expected db_sum numbe
 C lint v1 passed, including cppcheck; the earlier reported smoke-test blocker is absent in the current checkout. Full workspace tests are still running; no protected source change is needed.
 Documentation audit passed: 35 function rows have units and f64/f32 declarations, README section is directly before Citations, and the example is 33 lines. All 17 doc_examples tests passed unchanged; workspace gate continues.
 Workspace tests, C API tests, replay/thread tests, doctests, and validation-report comparison passed. Gate is compiling the no_std host tests; existing implementation remains intact, with only this required validation record changed.
+Compared the 35 named public function definitions with the scope-base commit: no signature or function-body differences. no_std host tests and docs passed; C smoke reported 238 checks and zero failures; microcontroller static build is underway.
