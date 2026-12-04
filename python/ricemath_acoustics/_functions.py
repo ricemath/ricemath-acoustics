@@ -1,8 +1,9 @@
+# Copyright (c) 2026 Kevin J. Rice
 """The public functions: one table of names and parameters, one factory."""
 
 from __future__ import annotations
 
-import ctypes as C
+import ctypes as c
 import enum
 import inspect
 from dataclasses import dataclass
@@ -68,21 +69,22 @@ PARAMETERS = {
     "max_time_weighted_level": "pressures sample_rate time_constant reference",
     "peak_level": "pressures reference",
     "daily_exposure_level": "levels durations reference_duration",
-    "noise_dose": (
-        "levels durations criterion_level criterion_duration exchange_rate threshold"
-    ),
+    "noise_dose": ("levels durations criterion_level criterion_duration exchange_rate threshold"),
     "allowed_duration": "level criterion_level criterion_duration exchange_rate",
     "dose_to_twa": "dose criterion_level exchange_rate",
 }
 
 
 def _make(name: str, *, single: bool) -> Callable[..., object]:
-    real = C.c_float if single else C.c_double
+    real = c.c_float if single else c.c_double
     suffix = "_f32" if single else ""
     cfunc = getattr(LIB, f"rm_acoustics_{name}{suffix}")
     kinds = PROTOTYPES[name].split()
     signature = inspect.Signature(
-        [inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD) for p in PARAMETERS[name].split()],
+        [
+            inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD)
+            for p in PARAMETERS[name].split()
+        ],
     )
 
     def call(*args: object, **kwargs: object) -> object:
@@ -91,8 +93,13 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
         out = buffer = None
         for kind in kinds:
             if kind[0] == ">":
-                out = {"r": real, "i": C.c_int32, "n": C.c_size_t, "b": BandF32 if single else NativeBand}[kind[1]]()
-                c_args.append(C.byref(out))
+                out = {
+                    "r": real,
+                    "i": c.c_int32,
+                    "n": c.c_size_t,
+                    "b": BandF32 if single else NativeBand,
+                }[kind[1]]()
+                c_args.append(c.byref(out))
                 continue
             value = next(values)
             if kind in "riu":
@@ -101,9 +108,12 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
                 c_args += [(real * len(value))(*value), len(value)]
             else:
                 buffer = value
-                c_args += [(real * len(value)).from_buffer(value), len(value) // (6 if kind == "s" else 1)]
+                c_args += [
+                    (real * len(value)).from_buffer(value),
+                    len(value) // (6 if kind == "s" else 1),
+                ]
         detail = ErrorDetail()
-        check(cfunc(*c_args, C.byref(detail)), detail)
+        check(cfunc(*c_args, c.byref(detail)), detail)
         if kinds[-1] == ">b":
             return Band(out.lower, out.centre, out.upper)
         return buffer if out is None else getattr(out, "value", out)
