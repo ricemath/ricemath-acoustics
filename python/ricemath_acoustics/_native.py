@@ -1,8 +1,9 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Find and load the C library; ctypes mirrors of its structs and one table of prototypes."""
 
 from __future__ import annotations
 
-import ctypes as C
+import ctypes as c
 import os
 import sys
 from pathlib import Path
@@ -12,31 +13,31 @@ class LibraryNotFoundError(OSError):
     """The C library is in neither of the two places that are searched."""
 
 
-class Band(C.Structure):
+class Band(c.Structure):
     """Mirror of `rm_acoustics_band`."""
 
-    _fields_ = (("lower", C.c_double), ("centre", C.c_double), ("upper", C.c_double))
+    _fields_ = (("lower", c.c_double), ("centre", c.c_double), ("upper", c.c_double))
 
 
-class BandF32(C.Structure):
+class BandF32(c.Structure):
     """Mirror of `rm_acoustics_band_f32`."""
 
-    _fields_ = (("lower", C.c_float), ("centre", C.c_float), ("upper", C.c_float))
+    _fields_ = (("lower", c.c_float), ("centre", c.c_float), ("upper", c.c_float))
 
 
-class ErrorDetail(C.Structure):
+class ErrorDetail(c.Structure):
     """Mirror of `rm_acoustics_error_detail`."""
 
     _fields_ = (
-        ("code", C.c_int32),
-        ("set", C.c_uint32),
-        ("expected", C.c_uint64),
-        ("found", C.c_uint64),
-        ("index", C.c_uint64),
-        ("expected_value", C.c_double),
-        ("found_value", C.c_double),
-        ("field", C.c_char * 32),
-        ("reason", C.c_char * 128),
+        ("code", c.c_int32),
+        ("set", c.c_uint32),
+        ("expected", c.c_uint64),
+        ("found", c.c_uint64),
+        ("index", c.c_uint64),
+        ("expected_value", c.c_double),
+        ("found_value", c.c_double),
+        ("field", c.c_char * 32),
+        ("reason", c.c_char * 128),
     )
 
 
@@ -82,25 +83,25 @@ PROTOTYPES = {
     "dose_to_twa": "r r r >r",
 }
 FIXED = {
-    "error_kind": ((C.c_int32,), C.c_int32),
-    "error_kind_name": ((C.c_int32,), C.c_char_p),
-    "version": ((), C.c_char_p),
+    "error_kind": ((c.c_int32,), c.c_int32),
+    "error_kind_name": ((c.c_int32,), c.c_char_p),
+    "version": ((), c.c_char_p),
 }
 
 
 def _argtypes(kinds: str, *, single: bool) -> list[type]:
-    real = C.c_float if single else C.c_double
-    out_types = {"r": real, "i": C.c_int32, "n": C.c_size_t, "b": BandF32 if single else Band}
-    scalars = {"r": real, "u": C.c_uint32, "i": C.c_int32}
+    real = c.c_float if single else c.c_double
+    out_types = {"r": real, "i": c.c_int32, "n": c.c_size_t, "b": BandF32 if single else Band}
+    scalars = {"r": real, "u": c.c_uint32, "i": c.c_int32}
     types: list[type] = []
     for kind in kinds.split():
         if kind[0] == ">":
-            types.append(C.POINTER(out_types[kind[1]]))
+            types.append(c.POINTER(out_types[kind[1]]))
         elif kind in scalars:
             types.append(scalars[kind])
         else:
-            types += [C.POINTER(real), C.c_size_t]
-    return [*types, C.POINTER(ErrorDetail)]
+            types += [c.POINTER(real), c.c_size_t]
+    return [*types, c.POINTER(ErrorDetail)]
 
 
 def _library_names() -> tuple[str, str]:
@@ -111,7 +112,7 @@ def _library_names() -> tuple[str, str]:
     return "libricemath_acoustics_capi.so", "libricemath_acoustics_capi.so"
 
 
-def load() -> C.CDLL:
+def load() -> c.CDLL:
     """Load the library from `RICEMATH_ACOUSTICS_LIB`, else from `target/release/`."""
     root = Path(__file__).resolve().parents[2]
     default = root / "target" / "release" / _library_names()[0]
@@ -120,12 +121,12 @@ def load() -> C.CDLL:
     if not path.is_file():
         msg = f"C library not found: RICEMATH_ACOUSTICS_LIB={given!r}, default {default}"
         raise LibraryNotFoundError(msg)
-    lib = C.CDLL(str(path))
+    lib = c.CDLL(str(path))
     for name, kinds in PROTOTYPES.items():
         for single, suffix in ((False, ""), (True, "_f32")):
             func = getattr(lib, f"rm_acoustics_{name}{suffix}")
             func.argtypes = _argtypes(kinds, single=single)
-            func.restype = C.c_int32
+            func.restype = c.c_int32
     for name, (args, result) in FIXED.items():
         func = getattr(lib, f"rm_acoustics_{name}")
         func.argtypes, func.restype = list(args), result

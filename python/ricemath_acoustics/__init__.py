@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Acoustics functions over the C library of the ricemath acoustics crate (ctypes only)."""
 
 from __future__ import annotations
@@ -24,5 +25,5 @@ __all__ = [
     "NullPointerError",
     "PanicError",
     "UnknownError",
-    *sorted(_functions.PUBLIC),
 ]
+__all__.extend(sorted(_functions.PUBLIC))

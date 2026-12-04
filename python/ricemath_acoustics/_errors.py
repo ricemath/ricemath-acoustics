@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Error classes: one per C error kind, and the helper that turns a C code into an exception."""
 
 from __future__ import annotations
@@ -9,6 +10,7 @@ from ._native import LIB
 if TYPE_CHECKING:
     from ._native import ErrorDetail
 
+_POSITION_FLAG = 1 << 8
 _SET_BITS = {"expected": 1, "found": 2, "index": 4, "expected_value": 8, "found_value": 16}
 
 
@@ -22,7 +24,7 @@ class AcousticsError(Exception):
         self.kind_name = (LIB.rm_acoustics_error_kind_name(status) or b"").decode()
         self.name = detail.field.decode()
         self.reason = detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position = (status >> 8) - 1 if status >= _POSITION_FLAG else None
         for field, bit in _SET_BITS.items():
             setattr(self, field, getattr(detail, field) if detail.set & bit else None)
         super().__init__(f"{self.kind_name}: {self.name}: {self.reason}")
