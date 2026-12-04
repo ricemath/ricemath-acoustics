@@ -1,3 +1,4 @@
 Plan: document the existing C ABI and add a C99 example with gate output comparisons.
 Read repository rules and current API before editing; keep changes within the named documentation and example paths.
 Verify static/shared output, deliberate expected-output mismatch, and the full project gate.
+API inspection: example and guide are absent; existing ABI already includes caller-owned error details.
