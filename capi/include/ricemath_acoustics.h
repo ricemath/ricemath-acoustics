@@ -152,36 +152,36 @@ int32_t rm_acoustics_definition_f32(const float *impulse, size_t impulse_len, fl
 /* Energy-weighted centre time in seconds at sample rate in Hz. */
 int32_t rm_acoustics_centre_time(const double *impulse, size_t impulse_len, double sample_rate, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_centre_time_f32(const float *impulse, size_t impulse_len, float sample_rate, float *out, rm_acoustics_error_detail *detail);
-/* Molar mass humid air. */
+/* Humid-air molar mass in kg/mol. */
 int32_t rm_acoustics_molar_mass_humid_air(double vapour_fraction, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_molar_mass_humid_air_f32(float vapour_fraction, float *out, rm_acoustics_error_detail *detail);
-/* Heat capacity ratio humid air. */
+/* Humid-air heat capacity ratio. */
 int32_t rm_acoustics_heat_capacity_ratio_humid_air(double vapour_fraction, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_heat_capacity_ratio_humid_air_f32(float vapour_fraction, float *out, rm_acoustics_error_detail *detail);
-/* Speed of sound humid air. */
+/* Humid-air speed in m/s at temperature in K. */
 int32_t rm_acoustics_speed_of_sound_humid_air(double temperature, double vapour_fraction, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_speed_of_sound_humid_air_f32(float temperature, float vapour_fraction, float *out, rm_acoustics_error_detail *detail);
-/* Humid air density. */
+/* Humid-air density in kg/m^3 at temperature in K and pressure in Pa. */
 int32_t rm_acoustics_humid_air_density(double temperature, double pressure, double vapour_fraction, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_humid_air_density_f32(float temperature, float pressure, float vapour_fraction, float *out, rm_acoustics_error_detail *detail);
-/* Band filter. */
-int32_t rm_acoustics_band_filter(uint32_t fraction, int32_t index, uint32_t order, double sample_rate, double *sos, size_t sos_len, size_t *out, rm_acoustics_error_detail *detail);
-int32_t rm_acoustics_band_filter_f32(uint32_t fraction, int32_t index, uint32_t order, float sample_rate, float *sos, size_t sos_len, size_t *out, rm_acoustics_error_detail *detail);
-/* Exponential mean squares. */
-int32_t rm_acoustics_exponential_mean_squares(const double *pressures, size_t pressures_len, double sample_rate, double time_constant, double *out, size_t out_len, rm_acoustics_error_detail *detail);
-int32_t rm_acoustics_exponential_mean_squares_f32(const float *pressures, size_t pressures_len, float sample_rate, float time_constant, float *out, size_t out_len, rm_acoustics_error_detail *detail);
-/* Max time weighted level. */
+/* Maximum time-weighted level in dB; sample rate in Hz and time constant in seconds. */
 int32_t rm_acoustics_max_time_weighted_level(const double *pressures, size_t pressures_len, double sample_rate, double time_constant, double reference, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_max_time_weighted_level_f32(const float *pressures, size_t pressures_len, float sample_rate, float time_constant, float reference, float *out, rm_acoustics_error_detail *detail);
-/* Peak level. */
+/* Peak pressure level in dB. */
 int32_t rm_acoustics_peak_level(const double *pressures, size_t pressures_len, double reference, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_peak_level_f32(const float *pressures, size_t pressures_len, float reference, float *out, rm_acoustics_error_detail *detail);
-/* Daily exposure level. */
+/* Daily exposure in dB; durations share one time unit. */
 int32_t rm_acoustics_daily_exposure_level(const double *levels, size_t levels_len, const double *durations, size_t durations_len, double reference_duration, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_daily_exposure_level_f32(const float *levels, size_t levels_len, const float *durations, size_t durations_len, float reference_duration, float *out, rm_acoustics_error_detail *detail);
-/* Noise dose. */
+/* Noise dose in percent; durations share one time unit. */
 int32_t rm_acoustics_noise_dose(const double *levels, size_t levels_len, const double *durations, size_t durations_len, double criterion_level, double criterion_duration, double exchange_rate, double threshold, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_noise_dose_f32(const float *levels, size_t levels_len, const float *durations, size_t durations_len, float criterion_level, float criterion_duration, float exchange_rate, float threshold, float *out, rm_acoustics_error_detail *detail);
+/* Butterworth band-pass SOS; `sos_len` counts six-coefficient sections, out receives the written section count. */
+int32_t rm_acoustics_band_filter(uint32_t fraction, int32_t index, uint32_t order, double sample_rate, double *sos, size_t sos_len, size_t *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_band_filter_f32(uint32_t fraction, int32_t index, uint32_t order, float sample_rate, float *sos, size_t sos_len, size_t *out, rm_acoustics_error_detail *detail);
+/* Exponential mean squares; writes `pressures_len` slots, preserves later slots; time constant in seconds. */
+int32_t rm_acoustics_exponential_mean_squares(const double *pressures, size_t pressures_len, double sample_rate, double time_constant, double *out, size_t out_len, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_exponential_mean_squares_f32(const float *pressures, size_t pressures_len, float sample_rate, float time_constant, float *out, size_t out_len, rm_acoustics_error_detail *detail);
 /* Allowed duration. */
 int32_t rm_acoustics_allowed_duration(double level, double criterion_level, double criterion_duration, double exchange_rate, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_allowed_duration_f32(float level, float criterion_level, float criterion_duration, float exchange_rate, float *out, rm_acoustics_error_detail *detail);
