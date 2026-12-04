@@ -260,6 +260,17 @@ def compare_row(row: Row) -> str | None:
     return None
 
 
+def test_missing_results_variable_fails() -> None:
+    """Given no results path, when rows are read, then the failure names the variable."""
+    saved = os.environ.pop("RICEMATH_ACOUSTICS_RESULTS", None)
+    try:
+        with pytest.raises(pytest.fail.Exception, match="RICEMATH_ACOUSTICS_RESULTS"):
+            fixture_rows()
+    finally:
+        if saved is not None:
+            os.environ["RICEMATH_ACOUSTICS_RESULTS"] = saved
+
+
 def test_fixture_rows_replay() -> None:
     """Given native R rows, when replayed, then match every status, detail and result bit."""
     rows, _ = fixture_rows()
