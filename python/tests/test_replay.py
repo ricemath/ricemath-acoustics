@@ -97,7 +97,8 @@ def function_names() -> list[str]:
     """Read the Rust runner's independently numbered function catalog."""
     source = (ROOT / "wasm/src/lib.rs").read_text(encoding="utf-8")
     catalog = re.search(r"pub const FUNCTION_NAMES:.*?\];", source, re.DOTALL)
-    require(catalog is not None, "Rust FUNCTION_NAMES catalog missing")
+    if catalog is None:
+        pytest.fail("Rust FUNCTION_NAMES catalog missing")
     names = re.findall(r'c"(\w+)"', catalog[0])
     require(names, "Rust FUNCTION_NAMES catalog empty")
     return names
@@ -152,7 +153,8 @@ def decode_line(line: str, names: list[str]) -> Row:
 def fixture_rows() -> tuple[list[Row], int]:
     """Require the gate-provided native results and exactly one final END count."""
     path = os.environ.get("RICEMATH_ACOUSTICS_RESULTS")
-    require(path, "RICEMATH_ACOUSTICS_RESULTS must name the native fixture_results.tsv")
+    if not path:
+        pytest.fail("RICEMATH_ACOUSTICS_RESULTS must name the native fixture_results.tsv")
     names = function_names()
     rows = []
     end = None
@@ -165,7 +167,8 @@ def fixture_rows() -> tuple[list[Row], int]:
             end = int(line[4:])
         else:
             require(not line.strip(), f"Unexpected fixture line: {line[:80]}")
-    require(end is not None, "Missing END count")
+    if end is None:
+        pytest.fail("Missing END count")
     require(rows, "Native fixture results contain no R lines")
     return rows, end
 
@@ -202,6 +205,8 @@ def arguments(row: Row) -> dict[str, object]:
             kwargs[parameter] = flat[offset]
             offset += 1
     if row.name == "sos_filter":
+        if count is None:
+            pytest.fail("SOS filter layout missing section count")
         state_count = row.capacities[1] if len(row.capacities) > 1 else count
         state = kwargs["state"]
         kwargs["state"] = array(code, [*state, *([0.0] * (state_count * 2))][: state_count * 2])
@@ -233,9 +238,15 @@ def call_row(row: Row) -> tuple[int, str, str]:
     if isinstance(result, ra.Band):
         values = [result.lower, result.centre, result.upper]
     elif row.name in {"band_filter", "weighting_filter"}:
-        values = list(kwargs["sos"][: int(result) * 6])
+        sos = kwargs["sos"]
+        if not isinstance(sos, array):
+            pytest.fail("Filter replay requires an SOS output array")
+        values = list(sos[: int(result) * 6])
     elif row.name == "sos_filter":
-        values = [*kwargs["out"], *kwargs["state"]]
+        out, state = kwargs["out"], kwargs["state"]
+        if not isinstance(out, array) or not isinstance(state, array):
+            pytest.fail("SOS filter replay requires output and state arrays")
+        values = [*out, *state]
     elif isinstance(result, array):
         values = list(result)
     else:
