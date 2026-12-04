@@ -86,7 +86,7 @@ sub install {
     }
     my $single = $name =~ /_f32\z/xms;
     my $float  = $single ? 'float' : 'double';
-    my $pack   = $single ? 'f*'    : 'd*';
+    my $pack   = substr( $float, 0, 1 ) . '*';
     my $buffer = $name =~ /\A(?:schroeder_decay|exponential_mean_squares)(?:_f32)?\z/xms;
     my $result
         = $symbol =~ /band_edges/xms  ? ( $single ? 'band32' : 'band' )
