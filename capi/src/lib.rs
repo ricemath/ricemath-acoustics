@@ -978,4 +978,97 @@ mod tests {
             }
         });
     }
+
+    // Given valid, invalid, and null outputs, both precisions preserve the C contract.
+    macro_rules! new_scalar_case {
+        ($t:ty, $ffi:ident, $core:expr, ($($good:expr),*), ($($bad:expr),*), $code:expr, $field:literal, $null_code:expr) => {{
+            same!($t, $ffi, $core, $($good),*);
+            let mut out: $t = -123.0;
+            let mut detail = dirty();
+            // SAFETY: All pointers refer to live, disjoint storage.
+            assert_eq!(unsafe { $ffi($($bad,)* &raw mut out, &raw mut detail) }, $code);
+            assert_eq!(detail.code, $code);
+            text(&detail.field, $field);
+            assert_eq!(out.to_bits(), { let marker: $t = -123.0; marker.to_bits() });
+            // SAFETY: Null output is rejected before access.
+            assert_eq!(unsafe { $ffi($($good,)* ptr::null_mut(), &raw mut detail) }, $null_code);
+            assert_eq!(detail.code, $null_code);
+            text(&detail.field, "out");
+        }};
+    }
+    #[test]
+    fn new_scalar_contracts_f64() {
+        let p = [1.0_f64; 8];
+        let l = [85.0_f64];
+        let d = [8.0_f64];
+        new_scalar_case!(f64, rm_acoustics_molar_mass_humid_air, air::molar_mass_humid_air(0.0), (0.0), (-1.0), 257, "vapour_fraction", 515);
+        new_scalar_case!(f64, rm_acoustics_heat_capacity_ratio_humid_air, air::heat_capacity_ratio_humid_air(0.0), (0.0), (-1.0), 257, "vapour_fraction", 515);
+        new_scalar_case!(f64, rm_acoustics_speed_of_sound_humid_air, air::speed_of_sound_humid_air(293.15, 0.0), (293.15, 0.0), (0.0, 0.0), 257, "temperature", 771);
+        new_scalar_case!(f64, rm_acoustics_humid_air_density, air::humid_air_density(293.15, 101325.0, 0.0), (293.15, 101325.0, 0.0), (0.0, 101325.0, 0.0), 257, "temperature", 1027);
+        new_scalar_case!(f64, rm_acoustics_max_time_weighted_level, levels::max_time_weighted_level(&p, 8.0, 1.0, 1.0), (p.as_ptr(), 8, 8.0, 1.0, 1.0), (p.as_ptr(), 8, 0.0, 1.0, 1.0), 769, "sample_rate", 1539);
+        new_scalar_case!(f64, rm_acoustics_peak_level, levels::peak_level(&p, 1.0), (p.as_ptr(), 8, 1.0), (p.as_ptr(), 8, 0.0), 769, "reference", 1027);
+        new_scalar_case!(f64, rm_acoustics_daily_exposure_level, levels::daily_exposure_level(&l, &d, 8.0), (l.as_ptr(), 1, d.as_ptr(), 1, 8.0), (l.as_ptr(), 1, d.as_ptr(), 1, 0.0), 1281, "reference_duration", 1539);
+        new_scalar_case!(f64, rm_acoustics_noise_dose, levels::noise_dose(&l, &d, 85.0, 8.0, 3.0, 80.0), (l.as_ptr(), 1, d.as_ptr(), 1, 85.0, 8.0, 3.0, 80.0), (l.as_ptr(), 1, d.as_ptr(), 1, 85.0, 0.0, 3.0, 80.0), 1537, "criterion_duration", 2307);
+    }
+    #[test]
+    fn new_scalar_contracts_f32() {
+        let p = [1.0_f32; 8];
+        let l = [85.0_f32];
+        let d = [8.0_f32];
+        new_scalar_case!(f32, rm_acoustics_molar_mass_humid_air_f32, air::molar_mass_humid_air(0.0), (0.0), (-1.0), 257, "vapour_fraction", 515);
+        new_scalar_case!(f32, rm_acoustics_heat_capacity_ratio_humid_air_f32, air::heat_capacity_ratio_humid_air(0.0), (0.0), (-1.0), 257, "vapour_fraction", 515);
+        new_scalar_case!(f32, rm_acoustics_speed_of_sound_humid_air_f32, air::speed_of_sound_humid_air(293.15, 0.0), (293.15, 0.0), (0.0, 0.0), 257, "temperature", 771);
+        new_scalar_case!(f32, rm_acoustics_humid_air_density_f32, air::humid_air_density(293.15, 101325.0, 0.0), (293.15, 101325.0, 0.0), (0.0, 101325.0, 0.0), 257, "temperature", 1027);
+        new_scalar_case!(f32, rm_acoustics_max_time_weighted_level_f32, levels::max_time_weighted_level(&p, 8.0, 1.0, 1.0), (p.as_ptr(), 8, 8.0, 1.0, 1.0), (p.as_ptr(), 8, 0.0, 1.0, 1.0), 769, "sample_rate", 1539);
+        new_scalar_case!(f32, rm_acoustics_peak_level_f32, levels::peak_level(&p, 1.0), (p.as_ptr(), 8, 1.0), (p.as_ptr(), 8, 0.0), 769, "reference", 1027);
+        new_scalar_case!(f32, rm_acoustics_daily_exposure_level_f32, levels::daily_exposure_level(&l, &d, 8.0), (l.as_ptr(), 1, d.as_ptr(), 1, 8.0), (l.as_ptr(), 1, d.as_ptr(), 1, 0.0), 1281, "reference_duration", 1539);
+        new_scalar_case!(f32, rm_acoustics_noise_dose_f32, levels::noise_dose(&l, &d, 85.0, 8.0, 3.0, 80.0), (l.as_ptr(), 1, d.as_ptr(), 1, 85.0, 8.0, 3.0, 80.0), (l.as_ptr(), 1, d.as_ptr(), 1, 85.0, 0.0, 3.0, 80.0), 1537, "criterion_duration", 2307);
+    }
+
+    #[rustfmt::skip]
+    macro_rules! new_buffer_contracts {
+        ($test:ident, $t:ident, $filter:ident, $squares:ident) => {
+            #[test]
+            fn $test() {
+                let p = [<$t>::from_f64(1.0); 8];
+                let mut expected = [-123.0; 9];
+                let mut out = [-123.0; 9];
+                levels::exponential_mean_squares(&p, 8.0, 1.0, &mut expected).unwrap();
+                // SAFETY: Live, disjoint arrays with their actual lengths.
+                assert_eq!(unsafe { $squares(p.as_ptr(), 8, 8.0, 1.0, out.as_mut_ptr(), 9, ptr::null_mut()) }, 0);
+                assert_eq!(out.map($t::to_bits), expected.map($t::to_bits));
+                let mut d = dirty();
+                out.fill(-123.0);
+                // SAFETY: Live, disjoint arrays; invalid sample rate is checked.
+                assert_eq!(unsafe { $squares(p.as_ptr(), 8, 0.0, 1.0, out.as_mut_ptr(), 9, &raw mut d) }, 769);
+                text(&d.field, "sample_rate");
+                assert_eq!(d.code, 769);
+                assert_eq!(out.map($t::to_bits), [-123.0; 9].map($t::to_bits));
+                // SAFETY: Null output is rejected before access.
+                assert_eq!(unsafe { $squares(p.as_ptr(), 8, 8.0, 1.0, ptr::null_mut(), 9, &raw mut d) }, 1283);
+                text(&d.field, "out");
+                let mut expected = [[-123.0; 6]; 3];
+                let mut sos = [[-123.0; 6]; 3];
+                let n = bands::band_filter(3, 0, 2, 48000.0, &mut expected).unwrap();
+                let mut out = 99;
+                // SAFETY: SOS storage holds three contiguous six-coefficient sections.
+                assert_eq!(unsafe { $filter(3, 0, 2, 48000.0, sos.as_mut_ptr().cast(), 3, &raw mut out, &raw mut d) }, 0);
+                assert_eq!(out, n);
+                assert_eq!(sos.map(|r| r.map($t::to_bits)), expected.map(|r| r.map($t::to_bits)));
+                sos.fill([-123.0; 6]);
+                out = 99;
+                // SAFETY: Live disjoint storage; invalid fraction is checked first.
+                assert_eq!(unsafe { $filter(0, 0, 2, 48000.0, sos.as_mut_ptr().cast(), 3, &raw mut out, &raw mut d) }, 257);
+                assert_eq!(d.code, 257);
+                text(&d.field, "fraction");
+                assert_eq!(out, 99);
+                assert_eq!(sos.map(|r| r.map($t::to_bits)), [[-123.0; 6]; 3].map(|r| r.map($t::to_bits)));
+                // SAFETY: Null count output is rejected before buffer access.
+                assert_eq!(unsafe { $filter(3, 0, 2, 48000.0, sos.as_mut_ptr().cast(), 3, ptr::null_mut(), &raw mut d) }, 1795);
+                text(&d.field, "out");
+            }
+        };
+    }
+    new_buffer_contracts!(new_buffers_f64, f64, rm_acoustics_band_filter, rm_acoustics_exponential_mean_squares);
+    new_buffer_contracts!(new_buffers_f32, f32, rm_acoustics_band_filter_f32, rm_acoustics_exponential_mean_squares_f32);
 }
