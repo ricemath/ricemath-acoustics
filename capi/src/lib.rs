@@ -1123,6 +1123,16 @@ mod tests {
                 // SAFETY: Null output is rejected before access.
                 assert_eq!(unsafe { $squares(p.as_ptr(), 8, 8.0, 1.0, ptr::null_mut(), 9, &raw mut d) }, 1283);
                 text(&d.field, "out");
+                assert_eq!(d.code, 1283);
+                // SAFETY: The live output has nine slots; the shorter declared length is valid.
+                assert_eq!(unsafe { $squares(p.as_ptr(), 8, 8.0, 1.0, out.as_mut_ptr(), 7, &raw mut d) }, 1281);
+                assert_eq!(d.code, 1281);
+                text(&d.field, "out");
+                assert_eq!(out.map($t::to_bits), [-123.0; 9].map($t::to_bits));
+                // SAFETY: Both null pointers are rejected, including with zero declared lengths.
+                assert_eq!(unsafe { $squares(ptr::null(), 0, 0.0, 1.0, ptr::null_mut(), 0, &raw mut d) }, 259);
+                assert_eq!(d.code, 259);
+                text(&d.field, "pressures");
                 let mut expected = [[-123.0; 6]; 3];
                 let mut sos = [[-123.0; 6]; 3];
                 let n = bands::band_filter(3, 0, 2, 48_000.0, &mut expected).unwrap();
@@ -1142,6 +1152,17 @@ mod tests {
                 // SAFETY: Null count output is rejected before buffer access.
                 assert_eq!(unsafe { $filter(3, 0, 2, 48_000.0, sos.as_mut_ptr().cast(), 3, ptr::null_mut(), &raw mut d) }, 1795);
                 text(&d.field, "out");
+                assert_eq!(d.code, 1795);
+                // SAFETY: The buffer is live; its declared capacity cannot hold two sections.
+                assert_eq!(unsafe { $filter(3, 0, 2, 48_000.0, sos.as_mut_ptr().cast(), 1, &raw mut out, &raw mut d) }, 1281);
+                assert_eq!(d.code, 1281);
+                text(&d.field, "sos");
+                assert_eq!(out, 99);
+                assert_eq!(sos.map(|r| r.map($t::to_bits)), [[-123.0; 6]; 3].map(|r| r.map($t::to_bits)));
+                // SAFETY: Null SOS storage is rejected before invalid fraction and null count.
+                assert_eq!(unsafe { $filter(0, 0, 2, 48_000.0, ptr::null_mut(), 0, ptr::null_mut(), &raw mut d) }, 1283);
+                assert_eq!(d.code, 1283);
+                text(&d.field, "sos");
             }
         };
     }
