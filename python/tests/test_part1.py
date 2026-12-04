@@ -192,7 +192,9 @@ def test_error_matches_native_detail(name: str, args: tuple, *, single: bool) ->
             c_args.append(value)
     detail, out = ErrorDetail(), real()
     status = getattr(LIB, "rm_acoustics_" + name + suffix)(
-        *c_args, ctypes.byref(out), ctypes.byref(detail),
+        *c_args,
+        ctypes.byref(out),
+        ctypes.byref(detail),
     )
     expected_class = (
         ra.InvalidInputError if LIB.rm_acoustics_error_kind(status) == 1 else ra.NoValueError
