@@ -14,7 +14,7 @@ use File::Temp         qw(tempdir);
 use FindBin            qw($Bin);
 use Test2::V0;
 
-my $make         = $Config::Config{make} || 'make';
+my $make         = 'make';
 my ($executable) = grep { -f $_ && -x $_ }
     map { File::Spec->catfile( $_, $make ) } File::Spec->path();
 plan skip_all => "make is missing ($make)" if !$executable;

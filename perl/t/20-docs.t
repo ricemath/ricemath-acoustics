@@ -2,6 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
+use Cwd     qw(abs_path);
 use Carp    qw(croak);
 use FindBin qw($Bin);
 use Test2::V0;
@@ -20,11 +21,10 @@ my $document = contents("$Bin/../../docs/perl.md");
 my $script   = contents("$Bin/../examples/example.pl");
 my ($source) = $document =~ /^```perl\n(.*?)^```$/xmsg;
 is( $source, $script, 'documented Perl block equals example.pl' );
-my ($expected)
-    = $document
-    =~ /^<!--[ ]expected[ ]output[ ]of[ ]perl\/examples\/example.pl[ ]-->\n\s*```text\n(.*?)^```$/xmsg;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ($expected) = $document =~ /^\Q$marker\E\n\s*```text\n(.*?)^```$/xmsg;
 ok( defined $expected && length $expected, 'marked expected output block exists' );
-open my $example, '-|', $^X, '-I', "$Bin/../lib", "$Bin/../examples/example.pl"
+open my $example, '-|', $^X, '-I', abs_path("$Bin/../lib"), "$Bin/../examples/example.pl"
     or croak "Cannot run example: $!";
 my $actual = do { local $/ = undef; <$example> };
 ok( close($example), 'example exits successfully' );
