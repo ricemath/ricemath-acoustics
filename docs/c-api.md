@@ -67,7 +67,7 @@ Decay times extrapolate the fitted slope to a 60 dB drop.
 The Rust method `DecayRange::levels_db` has no C function; its limits are above.
 Unknown weighting or range codes give `invalid_input` at that parameter.
 
-The table lists the 63 function stems, in C parameter order. Every row ends
+The tables list the 63 function stems, in C parameter order. Every row ends
 with `out, detail`, except `schroeder_decay`, which has its output buffer and
 length before `detail`. Array names below include their separate lengths.
 `out` points to a scalar in the selected precision, except `band_edges`
