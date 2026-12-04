@@ -17,7 +17,11 @@ my @names = qw(db_from_power_ratio db_from_amplitude_ratio power_ratio_from_db
     millington_reverberation_time schroeder_decay decay_time decay_time_between clarity definition
     centre_time molar_mass_humid_air heat_capacity_ratio_humid_air speed_of_sound_humid_air
     humid_air_density band_filter exponential_mean_squares max_time_weighted_level peak_level
-    daily_exposure_level noise_dose allowed_duration dose_to_twa);
+    daily_exposure_level noise_dose allowed_duration dose_to_twa sabine_absorption_area
+    eyring_mean_coefficient room_constant critical_distance direct_reverberant_level
+    schroeder_frequency rectangular_mode_frequency mode_count modal_density mean_free_path
+    fitzroy_reverberation_time weighting_filter sos_response_db sos_filter weighted_band_levels
+    weighted_total_level);
 
 # Part 3 stems: the id table is shared with t/02-part2.t; this file proves the later ones.
 my %later = map { $_ => 1 } qw(
@@ -30,26 +34,45 @@ my %later = map { $_ => 1 } qw(
     sos_response_db sos_filter weighted_band_levels weighted_total_level
 );
 
-sub arguments {
-    my ( $id, $a, $capacity ) = @_;
-    my @a = @{$a};
-    return ( [@a] ) if $id == 4 || $id == 5;
-    return ( [ splice @a, 1 ], @a ) if $id == 20 || $id == 23 || $id == 42;
-    return ( [ splice @a, 2 ], @a )                          if $id == 21;
-    return ( [@a], [ (0) x @a ] )                            if $id == 29;
-    return ( [ splice @a, 2 ], @a, [ (0) x ( @{$a} - 2 ) ] ) if $id == 30;
-    return ( [ splice @a, 3 ], @a, [ (0) x ( @{$a} - 3 ) ] ) if $id == 31;
-    return ( [ splice @a, 2 ], @a )                          if $id == 32 || $id == 33;
-    return ( [ splice @a, 1 ], @a )                          if $id == 34;
-    return ( @a, [ map { [ (0) x 6 ] } 1 .. $capacity ] )    if $id == 39;
-    return ( [ splice @a, 2 ], @a, [ (0) x ( $capacity // ( @{$a} - 2 ) ) ] ) if $id == 40;
-    return ( [ splice @a, 3 ], @a )                                           if $id == 41;
+sub sos_rows {
+    my ($flat) = @_;
+    my @rest = @{$flat};
+    return [ map { [ splice @rest, 0, 6 ] } 1 .. ( @rest / 6 ) ];
+}
 
-    if ( $id == 43 || $id == 44 ) {
-        my @scalars = splice @a, 0, $id == 43 ? 1 : 4;
-        my $n       = shift @a;
-        return ( [ splice @a, 0, $n ], [@a], @scalars );
+sub pad_rows {
+    my ( $rows, $count ) = @_;
+    my @rows = @{$rows};
+    push @rows, [ 0, 0 ] while @rows < $count;
+    splice @rows, $count;
+    return \@rows;
+}
+
+sub filter_arguments {
+    my ( $id, $a, $caps ) = @_;
+    my @a = @{$a};
+    return ( @a, [ map { [ (0) x 6 ] } 1 .. ( $caps->[0] // 3 ) ] ) if $id == 58;
+    return ( sos_rows( [ splice @a, 2 ] ), @a )                     if $id == 59;
+    my $n       = shift @a;
+    my $coeff   = sos_rows( [ splice @a, 0, 6 * $n ] );
+    my @initial = map { [ splice @a, 0, 2 ] } 1 .. $n;
+    my $state   = pad_rows( \@initial, $caps->[1] // $n );
+    return ( $coeff, $state, [@a], [ (0) x ( $caps->[0] // @a ) ] );
+}
+
+sub arguments {
+    my ( $id, $a, $caps ) = @_;
+    my @a = @{$a};
+    return ( [ splice @a, 1, $a[0] ], [ splice @a, 1 ] ) if $id == 24 || $id == 25;
+    if ( $id == 28 ) {
+        my ( $volume, $speed, $attenuation, $n ) = splice @a, 0, 4;
+        return ( $volume, [ splice @a, 0, $n ], [@a], $speed, $attenuation );
     }
+    return ( [ @a[ 1 .. 3 ] ], [ @a[ 4 .. 6 ] ], $a[0] )        if $id == 53;
+    return ( $a[0], [ @a[ 2 .. 4 ] ], [ @a[ 5 .. 7 ] ], $a[1] ) if $id == 57;
+    return filter_arguments( $id, \@a, $caps ) if $id == 58 || $id == 59 || $id == 60;
+    return ( @a[ 0 .. 2 ], [ @a[ 3 .. $#a ] ], [ (0) x ( @a - 3 ) ] ) if $id == 61;
+    return ( @a[ 0 .. 2 ], [ @a[ 3 .. $#a ] ] )                       if $id == 62;
     return @a;
 }
 
@@ -78,7 +101,7 @@ sub replay {
         next if $inputs{"$key:$input"}++;
         $seen{$key}++;
         my @input = numbers($input);
-        my @args  = arguments( $id, \@input, length( $cap // q{} ) ? $cap : undef );
+        my @args  = arguments( $id, \@input, [ split /,/xms, $cap // q{} ] );
         my ( $value, $error );
         {
             local $@ = q{};
@@ -110,10 +133,10 @@ sub check_bits {
     my ( $id, $case, $name, $type, $value, $args, $expected ) = @{$row};
     my @args = @{$args};
     my @actual
-        = $id == 15              ? @{$value}{qw(lower centre upper)}
-        : $id == 29 || $id == 40 ? @{ $args[-1] }
-        : $id == 39              ? map { @{$_} } @{ $args[-1] }[ 0 .. $value - 1 ]
-        :                          ($value);
+        = $id == 58 ? map { @{$_} } @{ $args[-1] }[ 0 .. $value - 1 ]
+        : $id == 60 ? ( @{ $args[-1] }, map { @{$_} } @{ $args[1] } )
+        : $id == 61 ? @{ $args[-1] }
+        :             ($value);
     my @expected = numbers($expected);
     my $pack     = $type eq 'f32' ? 'f*' : 'd*';
     is( unpack( 'H*', pack( $pack, @actual ) ),
