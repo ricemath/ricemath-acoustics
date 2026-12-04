@@ -135,7 +135,7 @@ nonnegative integers. `sos` holds six-element rows `[b0, b1, b2, a0, a1, a2]`;
 `out` and decay `scratch` need at least as many entries as the input samples;
 weighted-band `out` needs at least as many entries as `band_levels`.
 `band_filter` needs `order` rows in `sos`; `weighting_filter` needs three for A,
-two for C and one for Z. Initialize `state` with zeros for a new stream.
+two for C and zero for Z (an empty array reference is sufficient). Initialize `state` with zeros for a new stream.
 
 Mutable arrays (`out`, `scratch`, `sos`, `state`, and `exceedance_level`'s
 `levels`) are copied back into the caller's array reference. Exceedance sorts
