@@ -12,7 +12,10 @@ if (imports !== 'AcousticsError STATUS load') {
   process.exit(1);
 }
 const [wasmPath, tsvPath] = process.argv.slice(2);
-const m = await api.load(readFileSync(wasmPath));
+const bytes = readFileSync(wasmPath);
+const module = await WebAssembly.compile(bytes);
+if (WebAssembly.Module.imports(module).length) throw new Error('module has imports');
+const m = await api.load(module);
 const bits = (x) => new BigUint64Array(new Float64Array([x]).buffer)[0].toString(16).padStart(16, '0');
 const parse = (field) => field === '-' ? [] : field.split(',').map((h) => {
   const b = new BigUint64Array([BigInt(`0x${h}`)]);
@@ -24,11 +27,15 @@ const seen = new Set();
 for (const line of readFileSync(tsvPath, 'utf8').split('\n')) {
   if (line.startsWith('END ')) { end = Number(line.slice(4)); continue; }
   if (!line.startsWith('R\t')) continue;
-  const [, type, id, kase, args, results, status, detail] = line.split('\t');
+  const [, type, id, kase, args, results, status, detail, capacities] = line.split('\t');
   count++;
   seen.add(Number(id));
   let got, gotStatus = 0, gotDetail = '-';
   try {
+    if (capacities) {
+      const [output, state = 0] = capacities.split(',').map(Number);
+      m.exports.rm_acoustics_wasm_buffers(output, state);
+    }
     got = m[type].call(m.functionNames[Number(id)], parse(args));
   } catch (e) {
     if (!(e instanceof api.AcousticsError)) throw e;
@@ -39,7 +46,6 @@ for (const line of readFileSync(tsvPath, 'utf8').split('\n')) {
     got.length === want.length && got.every((x, i) => bits(x) === bits(want[i]));
   if (!same) diffs.push(`${kase} ${type} ${m.functionNames[Number(id)]}: want ${status} ${detail} ${results}; got ${gotStatus} ${gotDetail} ${got.map(bits).join(',')}`);
 }
-for (const d of diffs.slice(0, 20)) console.error(d);
 const missing = m.functionNames.map((_, i) => i).filter((i) => !seen.has(i));
 if (end !== count) diffs.push(`count ${count} differs from END ${end}`);
 if (missing.length) diffs.push(`no line for function numbers ${missing.join(',')}`);
@@ -53,6 +59,7 @@ const checks = [
 ];
 for (const [a, b] of checks) if (!same([a], [b])) diffs.push(`member differs from call: ${a} ${b}`);
 if (diffs.length) {
+  for (const d of diffs.slice(0, 20)) console.error(d);
   console.error(`wasm replay: ${diffs.length} differences (first 20 printed above)`);
   process.exit(1);
 }

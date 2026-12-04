@@ -231,4 +231,13 @@ The gate step "WebAssembly: module builds; types check and fixture replay under 
 - `wasm/examples/fixture_results.rs` (native): one `R` line per fixture row (`tests/fixtures/values*.tsv`, `tests/data/*.tsv`; `band_filters.tsv` runs for f64 and f32), then `END <count>`. A row without an error must give `Ok`; a row with an error must give the error of its column.
 - `wasm/tests/replay.mjs`: calls each `R` line through `call` and compares status, detail field and result bits (NaN by bits).
 
-Rows whose error is a too small output buffer of the core call (`band_filter`, `weighting_filter`, `sos_filter`, `exponential_mean_squares`) cannot be put through `call`, which owns its buffers. They are listed with the status that `call` gives, and the replay proves equal bits for it. Fixture rows with no arguments (a missing vapour fraction) run with a NaN vapour fraction.
+The native example passes the fixture's output capacity (and, for `sos_filter`,
+state capacity) to `call_with_buffers`. The replay sets the same capacities through
+`rm_acoustics_wasm_buffers(output, state)` before calling the wrapper. The override
+applies to one call and then clears; ordinary calls keep their normal allocation sizes.
+The extra final column of each `R` line lists these capacities, or is empty for defaults.
+Capacity errors are required to match the fixture column, including `InvalidInput:sos`
+for a band filter of order 3 with capacity 2. No capacity error is exempted.
+
+The replay also rejects module imports, missing function numbers and an incorrect
+`END` count, and compares three named wrapper members with `call`.

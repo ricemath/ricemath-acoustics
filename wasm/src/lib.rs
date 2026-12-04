@@ -273,6 +273,25 @@ abi! {
 mod tests {
     use super::*;
     #[test]
+    fn fixture_buffer_capacities_preserve_core_errors() {
+        fn check<T: Float>() {
+            for (id, args, capacities, code, field) in [
+                (39, vec![3.0, 0.0, 3.0, 48000.0], vec![2], 1281, "sos"),
+                (58, vec![0.0, 48000.0], vec![2], 769, "sos"),
+                (40, vec![8.0, 1.0, 1.0, 1.0], vec![1], 1281, "out"),
+            ] {
+                let mut out = vec![99.0];
+                let Err(Fault::Core(fault)) = call_with_buffers::<T>(id, &args, &capacities, &mut out) else { panic!("expected core error"); };
+                let detail = fault.detail();
+                assert_eq!(detail.code, code);
+                let bytes: Vec<_> = detail.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
+                assert_eq!(bytes, field.as_bytes());
+                assert!(out.is_empty());
+            }
+        }
+        check::<f64>(); check::<f32>();
+    }
+    #[test]
     fn wrong_count_clears_results() {
         STATE.with_borrow_mut(|s| { s.out.push(1.0); s.args = vec![1.0, 2.0]; });
         assert_eq!(run::<f64>(0), 100);
