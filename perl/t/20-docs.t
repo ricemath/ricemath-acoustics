@@ -2,7 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp    qw(croak);
 use FindBin qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Acoustics ();
@@ -17,24 +17,27 @@ sub contents {
 
 # Given the guide, when the example runs, then source and output match its blocks.
 my $document = contents("$Bin/../../docs/perl.md");
-my $script = contents("$Bin/../examples/example.pl");
+my $script   = contents("$Bin/../examples/example.pl");
 my ($source) = $document =~ /^```perl\n(.*?)^```$/xmsg;
-is($source, $script, 'documented Perl block equals example.pl');
-my ($expected) = $document =~ /^<!--[ ]expected[ ]output[ ]of[ ]perl\/examples\/example.pl[ ]-->\n\s*```text\n(.*?)^```$/xmsg;
-ok(defined $expected && length $expected, 'marked expected output block exists');
+is( $source, $script, 'documented Perl block equals example.pl' );
+my ($expected)
+    = $document
+    =~ /^<!--[ ]expected[ ]output[ ]of[ ]perl\/examples\/example.pl[ ]-->\n\s*```text\n(.*?)^```$/xmsg;
+ok( defined $expected && length $expected, 'marked expected output block exists' );
 open my $example, '-|', $^X, '-I', "$Bin/../lib", "$Bin/../examples/example.pl"
     or croak "Cannot run example: $!";
 my $actual = do { local $/ = undef; <$example> };
-ok(close($example), 'example exits successfully');
+ok( close($example), 'example exits successfully' );
+
 # Compare lines individually so a changed line has a precise diagnostic.
 my @expected = split /\n/xms, $expected // q{}, -1;
-my @actual = split /\n/xms, $actual // q{}, -1;
-is(scalar @actual, scalar @expected, 'output line count');
-for my $i (0 .. $#expected) {
-    is($actual[$i], $expected[$i], 'example output line ' . ($i + 1));
+my @actual   = split /\n/xms, $actual   // q{}, -1;
+is( scalar @actual, scalar @expected, 'output line count' );
+for my $i ( 0 .. $#expected ) {
+    is( $actual[$i], $expected[$i], 'example output line ' . ( $i + 1 ) );
 }
 for my $name (@Math::RiceMath::Acoustics::EXPORT_OK) {
-    like($document, qr/`\Q$name\E`/xms, "$name is documented");
+    like( $document, qr/`\Q$name\E`/xms, "$name is documented" );
 }
 done_testing;
 1;
