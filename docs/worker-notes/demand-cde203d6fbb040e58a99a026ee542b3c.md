@@ -4,3 +4,4 @@ Regenerate derived headers and permitted MATLAB output if needed; run focused te
 Keep the existing branch and leave git writes to the launcher.
 Existing ten export pairs, header, C smoke calls, replay mappings and 55-function README count are present; focused tests passed (60 unit, 2 integration). Added fixed-array null-input precedence tests in both precisions; full gate running.
 Gate failed only at wasm::tests::c_names_and_errors: C catalog 55 versus Wasm part-one catalog 47. Applied the owner-authorized count-assertion adjustment, preserving prefix name/order verification; no MATLAB generator or generated directory exists in this checkout. New C null-input tests pass (62 unit, 2 integration).
+Wasm focused tests pass (38); generated C header check passes. Full gate rerun passes workspace tests including 62 C unit tests and the new null-array cases; awaiting remaining no_std, symbol, C smoke and Go checks.
