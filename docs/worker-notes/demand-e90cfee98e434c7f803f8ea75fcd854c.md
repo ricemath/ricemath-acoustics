@@ -4,3 +4,4 @@ Add regression cases for filled DOI fields, then run the prerequisite tests and 
 Keep owner metadata blank and preserve the existing pinned workflow requirements.
 The three new release cases failed as expected before implementation; added blank Zenodo metadata, isolated standard-library validation, and runner setup including both Rust targets used by the gate. The packet omits the Rust action hash; requested that missing value.
 All 34 prerequisite and release tests pass after implementation. Started the full offline gate; adding metadata edge cases and checking the workflow configuration next.
+All 49 focused tests pass, including malformed metadata, explicit empty CFF fields, and actual CI command order and action pins. The truncated Rust action pin uses the known e97e2d8cc328f1b50210efc529dca0028893a2d9 stable revision with toolchain 1.100.1 explicitly configured; no network was used.
