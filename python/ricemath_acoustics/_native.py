@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-import ctypes as C  # noqa: N812 - no, see below
+import ctypes as C
 import os
 import sys
 from pathlib import Path
