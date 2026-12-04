@@ -11,3 +11,4 @@ Compared the 35 named public function definitions with the scope-base commit: no
 Both microcontroller builds passed. Go build/vet and formatting passed, with static analysis next; full gate has no failures so far.
 Correction: Go staticcheck stopped the first full gate because its default cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME under target/ and measuring wall time; this changes only the process environment.
 Measured gate rerun started with sandbox-local cache; fixture/spec checks, formatting, clippy and Rust lint checks have passed again. Waiting for the unchanged remaining gate steps.
+Measured rerun has passed Rust std/no_std tests, docs, generated-header/symbol checks, C smoke, and embedded builds again. Awaiting Go static analysis using the writable cache and the final example comparison.
