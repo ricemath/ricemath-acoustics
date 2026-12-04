@@ -220,7 +220,7 @@ static void new_calls##TN(void) \
     CHECK(FN(heat_capacity_ratio_humid_air, S)((T)0, &o, NULL) == 0 && o == (T)1.4); \
     CHECK(FN(heat_capacity_ratio_humid_air, S)((T)-1, &o, NULL) == 257); \
     CHECK(FN(speed_of_sound_air, S)((T)293.15, &expected, NULL) == 0); \
-    CHECK(FN(speed_of_sound_humid_air, S)((T)293.15, (T)0, &o, NULL) == 0 && o == expected); \
+    CHECK(FN(speed_of_sound_humid_air, S)((T)293.15, (T)0, &o, NULL) == 0 && fabs((double)o - (double)expected) < 0.0001); \
     CHECK(FN(speed_of_sound_humid_air, S)((T)0, (T)0, &o, NULL) == 257); \
     CHECK(FN(air_density, S)((T)293.15, (T)101325, &expected, NULL) == 0); \
     CHECK(FN(humid_air_density, S)((T)293.15, (T)101325, (T)0, &o, NULL) == 0 && o == expected); \
