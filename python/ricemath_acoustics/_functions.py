@@ -75,11 +75,62 @@ PARAMETERS = {
 }
 
 
+# Additional C layouts: U uint32 array, S input SOS rows, t mutable state pairs.
+_PART2 = {
+    "mass_law_normal": "r r r >r|surface_mass frequency impedance",
+    "mass_law_diffuse": "r r r r >r|surface_mass frequency impedance limit_angle",
+    "critical_frequency": "r r r r r >r|speed thickness young_modulus density poisson_ratio",
+    "absorption_area": "a a >r|areas coefficients",
+    "mean_absorption_coefficient": "a a >r|areas coefficients",
+    "sabine_reverberation_time": "r r r r >r|volume absorption_area speed attenuation",
+    "eyring_reverberation_time": (
+        "r r r r r >r|volume surface_area mean_coefficient speed attenuation"
+    ),
+    "sabine_absorption_area": "r r r r >r|volume reverberation_time speed attenuation",
+    "eyring_mean_coefficient": (
+        "r r r r r >r|volume surface_area reverberation_time speed attenuation"
+    ),
+    "millington_reverberation_time": "r a a r r >r|volume areas coefficients speed attenuation",
+    "room_constant": "r r >r|absorption_area mean_coefficient",
+    "critical_distance": "r r >r|directivity room_constant",
+    "direct_reverberant_level": "r r r r >r|power_level directivity distance room_constant",
+    "schroeder_frequency": "r r r >r|reverberation_time volume speed",
+    "rectangular_mode_frequency": "a U r >r|lengths orders speed",
+    "mode_count": "r r r r r >r|volume area edge_length frequency speed",
+    "modal_density": "r r r r r >r|volume area edge_length frequency speed",
+    "mean_free_path": "r r >r|volume area",
+    "fitzroy_reverberation_time": "r a a r >r|volume areas coefficients speed",
+    "a_weighting": "r >r|frequency",
+    "c_weighting": "r >r|frequency",
+    "frequency_weighting": "i r >r|weighting frequency",
+    "weighting_filter": "i r s >n|weighting sample_rate sos",
+    "sos_response_db": "S r r >r|sos frequency sample_rate",
+    "sos_filter": "S t a m|sos state input out",
+    "weighted_band_levels": "i u i a m|weighting fraction first_index band_levels out",
+    "weighted_total_level": "i u i a >r|weighting fraction first_index band_levels",
+}
+for _name, _layout in _PART2.items():
+    PROTOTYPES[_name], PARAMETERS[_name] = _layout.split("|")
+
+
 def _make(name: str, *, single: bool) -> Callable[..., object]:
     real = c.c_float if single else c.c_double
     suffix = "_f32" if single else ""
-    cfunc = getattr(LIB, f"rm_acoustics_{name}{suffix}")
     kinds = PROTOTYPES[name].split()
+    # Configure here as well: the extension table is registered after the loader runs.
+    scalars = {"r": real, "i": c.c_int32, "u": c.c_uint32}
+    outputs = scalars | {"n": c.c_size_t, "b": BandF32 if single else NativeBand}
+    argtypes = []
+    for kind in kinds:
+        if kind.startswith(">"):
+            argtypes.append(c.POINTER(outputs[kind[1:]]))
+        elif kind in scalars:
+            argtypes.append(scalars[kind])
+        else:
+            argtypes.extend((c.POINTER(c.c_uint32 if kind == "U" else real), c.c_size_t))
+    symbol = f"rm_acoustics_{name}{suffix}"
+    cfunc = c.CFUNCTYPE(c.c_int32, *argtypes, c.POINTER(ErrorDetail))((symbol, LIB))
+    setattr(LIB, symbol, cfunc)
     signature = inspect.Signature(
         [
             inspect.Parameter(p, inspect.Parameter.POSITIONAL_OR_KEYWORD)
@@ -104,13 +155,14 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
             value = next(values)
             if kind in "riu":
                 c_args.append(value if kind == "r" else int(value))
-            elif kind in "ac":
-                c_args += [(real * len(value))(*value), len(value)]
+            elif kind in {"a", "c", "U", "S"}:
+                element = c.c_uint32 if kind == "U" else real
+                c_args += [(element * len(value))(*value), len(value) // (6 if kind == "S" else 1)]
             else:
                 buffer = value
                 c_args += [
                     (real * len(value)).from_buffer(value),
-                    len(value) // (6 if kind == "s" else 1),
+                    len(value) // {"s": 6, "t": 2}.get(kind, 1),
                 ]
         detail = ErrorDetail()
         check(cfunc(*c_args, c.byref(detail)), detail)
