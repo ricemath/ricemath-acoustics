@@ -305,13 +305,21 @@ mod part_two {
         weighting::weighted_band_levels(Weighting::C, 3, -1, &input, &mut out).unwrap();
         check::<T>(61, &[1.0, 3.0, -1.0, 0.4, -0.3], &out);
     } both::<f64>(); both::<f32>(); }
+    #[test] fn empty_and_weighting_edges() { fn both<T: Float>() {
+        check::<T>(58, &[2.0, 48000.0], &[]);
+        let mut sos = [[T::ZERO; 6]; 3];
+        let n = weighting::weighting_filter(Weighting::C, T::from_f64(48000.0), &mut sos).unwrap();
+        check::<T>(58, &[1.0, 48000.0], &sos.iter().take(n).flatten().copied().collect::<Vec<_>>());
+        check::<T>(60, &[0.0, 0.4, -0.3], &[T::from_f64(0.4), T::from_f64(-0.3)]);
+        check::<T>(61, &[2.0, 3.0, -1.0, 60.1, 70.2], &[T::from_f64(60.1), T::from_f64(70.2)]);
+    } both::<f64>(); both::<f32>(); }
     #[test] fn errors_and_shapes() { for single in [false, true] {
-        for (id, args, code, field) in [(11, vec![-1.0, 1000.0, 413.0], 257, "surface_mass"), (26, vec![100.0, -1.0, 343.0, 0.0], 513, "absorption_area"), (19, vec![0.0, -1.0], 513, "frequency")] {
+        for (id, args, code, field) in [(11, vec![-1.0, 1000.0, 413.0], 257, "surface_mass"), (26, vec![100.0, -1.0, 343.0, 0.0], 513, "absorption_area"), (19, vec![0.0, -1.0], 513, "frequency"), (19, vec![3.0, 100.0], 257, "weighting"), (58, vec![0.0, 0.0], 513, "sample_rate")] {
             STATE.with_borrow_mut(|s| { s.args = args; s.out = vec![1.0]; });
             assert_eq!(if single { run::<f32>(id) } else { run::<f64>(id) }, code);
             STATE.with_borrow(|s| { assert_eq!(s.out.len(), 0); assert_eq!(s.detail.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect::<Vec<_>>(), field.as_bytes()); });
         }
-        for (id, args) in [(11, vec![]), (24, vec![3.0, 1.0]), (53, vec![343.0, 1.0, 2.0]), (58, vec![0.0]), (59, vec![100.0, 48000.0, 1.0]), (60, vec![1.0, 1.0]), (19, vec![0.5, 100.0]), (62, vec![0.0, 1.5, 0.0, 60.0]), (u32::MAX, vec![])] {
+        for (id, args) in [(11, vec![]), (24, vec![3.0, 1.0]), (53, vec![343.0, 1.0, 2.0]), (58, vec![0.0]), (59, vec![100.0, 48000.0, 1.0]), (60, vec![1.0, 1.0]), (60, vec![4294967295.0]), (53, vec![343.0, 5.0, 4.0, 3.0, 1.5, 0.0, 0.0]), (19, vec![0.5, 100.0]), (62, vec![0.0, 1.5, 0.0, 60.0]), (u32::MAX, vec![])] {
             STATE.with_borrow_mut(|s| { s.args = args; s.out = vec![1.0]; });
             assert_eq!(if single { run::<f32>(id) } else { run::<f64>(id) }, 100);
             STATE.with_borrow(|s| assert_eq!(s.out.len(), 0));
