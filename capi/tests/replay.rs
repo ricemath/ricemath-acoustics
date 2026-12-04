@@ -301,13 +301,15 @@ fn rows(text: &str) -> Vec<(&str, &str, &str, bool)> {
             let mut cells = l.split('\t');
             let function = cells.next().expect("function");
             if cells.clone().next().is_some_and(|cell| cell.contains('|')) {
-                return cells.map(|cell| {
-                    let mut parts = cell.split('|');
-                    let variant = parts.next().expect("variant");
-                    let args = parts.next().expect("args");
-                    let error = parts.next().expect("error");
-                    (function, variant, args, error == "InvalidInput:out")
-                }).collect::<Vec<_>>();
+                return cells
+                    .map(|cell| {
+                        let mut parts = cell.split('|');
+                        let variant = parts.next().expect("variant");
+                        let args = parts.next().expect("args");
+                        let error = parts.next().expect("error");
+                        (function, variant, args, error == "InvalidInput:out")
+                    })
+                    .collect::<Vec<_>>();
             }
             let f: Vec<&str> = l.split('\t').collect();
             let [function, variant, args, error, ..] = f.as_slice() else {

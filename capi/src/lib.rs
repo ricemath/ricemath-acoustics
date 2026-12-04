@@ -440,8 +440,6 @@ pub extern "C" fn rm_acoustics_error_kind_name(code: i32) -> *const c_char {
     }
 }
 
-
-
 /// Return the core version as static nul-terminated text.
 #[must_use]
 #[unsafe(no_mangle)]
