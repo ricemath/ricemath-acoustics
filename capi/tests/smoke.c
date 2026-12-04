@@ -138,6 +138,34 @@ static void values##TN(void) \
     T lv[3] = {(T)20, (T)80, (T)40}; \
     const T one[2] = {(T)1, (T)1}; \
     const T four[1] = {(T)4}; \
+    T identity[6] = {(T)1, 0, 0, (T)1, 0, 0}; \
+    T state[2] = {0, 0}; \
+    T areas[3] = {(T)1, (T)1, (T)1}; \
+    size_t written = 9; \
+    CHECK(FN(modal_density, S)((T)1, (T)1, (T)8, 0, (T)1, &o, NULL) == 0); \
+    CHECK(o == (T)1); \
+    CHECK(FN(modal_density, S)(0, (T)1, (T)8, 0, (T)1, &o, NULL) == 257); \
+    CHECK(FN(mean_free_path, S)((T)1, (T)1, &o, NULL) == 0); \
+    CHECK(o == (T)4); \
+    CHECK(FN(mean_free_path, S)(0, (T)1, &o, NULL) == 257); \
+    CHECK(FN(fitzroy_reverberation_time, S)((T)1, areas, 3, areas, 3, (T)343, &o, NULL) == 0); \
+    CHECK(o == 0); \
+    CHECK(FN(fitzroy_reverberation_time, S)((T)1, areas, 2, areas, 3, (T)343, &o, NULL) == 513); \
+    CHECK(FN(weighting_filter, S)(RM_ACOUSTICS_WEIGHTING_Z, (T)48000, identity, 1, &written, NULL) == 0); \
+    CHECK(written == 0 && identity[0] == (T)1); \
+    CHECK(FN(weighting_filter, S)(3, (T)48000, identity, 1, &written, NULL) == 257); \
+    CHECK(FN(sos_response_db, S)(identity, 1, (T)1000, (T)48000, &o, NULL) == 0); \
+    CHECK(o == 0); \
+    CHECK(FN(sos_response_db, S)(identity, 1, 0, (T)48000, &o, NULL) == 769); \
+    CHECK(FN(sos_filter, S)(identity, 1, state, 1, four, 1, &o, 1, NULL) == 0); \
+    CHECK(o == (T)4); \
+    CHECK(FN(sos_filter, S)(identity, 1, state, 0, four, 1, &o, 1, NULL) == 769); \
+    CHECK(FN(weighted_band_levels, S)(RM_ACOUSTICS_WEIGHTING_Z, 1, 0, four, 1, &o, 1, NULL) == 0); \
+    CHECK(o == (T)4); \
+    CHECK(FN(weighted_band_levels, S)(RM_ACOUSTICS_WEIGHTING_Z, 0, 0, four, 1, &o, 1, NULL) == 513); \
+    CHECK(FN(weighted_total_level, S)(RM_ACOUSTICS_WEIGHTING_Z, 1, 0, four, 1, &o, NULL) == 0); \
+    CHECK(o == (T)4); \
+    CHECK(FN(weighted_total_level, S)(RM_ACOUSTICS_WEIGHTING_Z, 0, 0, four, 1, &o, NULL) == 513); \
     int32_t idx = 7; \
     CHECK(FN(exact_centre_frequency, S)(3, 0, &o, NULL) == 0); \
     CHECK(o == (T)1000); \
