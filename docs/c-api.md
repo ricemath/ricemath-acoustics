@@ -1,6 +1,6 @@
 # C library
 
-`capi/` is a thin C layer for 47 acoustics functions in f64 and f32.
+`capi/` is a thin C layer for 63 acoustics functions in f64 and f32.
 It has no formula of its own: each result has the bits of the Rust result.
 The library is not published. The core allocates nothing; `unsafe` is confined
 to the C boundary. Input rules and formulas are in [the specifications](../spec/).
@@ -67,7 +67,7 @@ Decay times extrapolate the fitted slope to a 60 dB drop.
 The Rust method `DecayRange::levels_db` has no C function; its limits are above.
 Unknown weighting or range codes give `invalid_input` at that parameter.
 
-The table lists the 47 function stems, in C parameter order. Every row ends
+The table lists the 63 function stems, in C parameter order. Every row ends
 with `out, detail`, except `schroeder_decay`, which has its output buffer and
 length before `detail`. Array names below include their separate lengths.
 `out` points to a scalar in the selected precision, except `band_edges`
@@ -260,3 +260,21 @@ Other outputs use the selected float precision. Units and errors follow the core
 | `noise_dose` | `levels: arr, levels_len: len, durations: arr, durations_len: len, criterion_level: val, criterion_duration: val, exchange_rate: val, threshold: val, out: out` |
 | `allowed_duration` | `level: val, criterion_level: val, criterion_duration: val, exchange_rate: val, out: out` |
 | `dose_to_twa` | `dose: val, criterion_level: val, exchange_rate: val, out: out` |
+| `sabine_absorption_area` | `volume: val, reverberation_time: val, speed: val, attenuation: val, out: out` |
+| `eyring_mean_coefficient` | `volume: val, surface_area: val, reverberation_time: val, speed: val, attenuation: val, out: out` |
+| `room_constant` | `absorption_area: val, mean_coefficient: val, out: out` |
+| `critical_distance` | `directivity: val, room_constant: val, out: out` |
+| `direct_reverberant_level` | `power_level: val, directivity: val, distance: val, room_constant: val, out: out` |
+| `schroeder_frequency` | `reverberation_time: val, volume: val, speed: val, out: out` |
+| `rectangular_mode_frequency` | `lengths: arr, orders: arr_uint, speed: val, out: out` |
+| `mode_count` | `volume: val, area: val, edge_length: val, frequency: val, speed: val, out: out` |
+| `modal_density` | `volume: val, area: val, edge_length: val, frequency: val, speed: val, out: out` |
+| `mean_free_path` | `volume: val, area: val, out: out` |
+| `fitzroy_reverberation_time` | `volume: val, areas: arr, coefficients: arr, speed: val, out: out` |
+| `weighting_filter` | `weighting: code, sample_rate: val, sos: buf, sos_len: len, out: out_len` |
+| `sos_response_db` | `sos: arr, sos_len: len, frequency: val, sample_rate: val, out: out` |
+| `sos_filter` | `sos: arr, sos_len: len, state: buf, state_len: len, input: arr, input_len: len, out: buf, out_len: len` |
+| `weighted_band_levels` | `weighting: code, fraction: uint, first_index: int, band_levels: arr, band_levels_len: len, out: buf, out_len: len` |
+| `weighted_total_level` | `weighting: code, fraction: uint, first_index: int, band_levels: arr, band_levels_len: len, out: out` |
+
+SOS lengths count rows; state rows hold two scalars. Fixed arrays for room modes and Fitzroy hold three elements.
