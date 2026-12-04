@@ -77,7 +77,7 @@ require(bool(title), "CITATION.cff title must not be empty")
 require(scalar("license") == "MIT OR Apache-2.0", "CITATION.cff license must be MIT OR Apache-2.0")
 for key in ("orcid", "doi", "date-released"):
     values = re.findall(r"^[ \t]*(?:-[ \t]+)?" + key + r":[ \t]*(.*)$", citation, re.M)
-    require(all(value.strip() == '\"\"' for value in values), f"CITATION.cff {key} must be absent or an empty string")
+    require(all(value.strip() == '""' for value in values), f"CITATION.cff {key} must be absent or an empty string")
 require(isinstance(zenodo, dict), ".zenodo.json must be an object")
 require(zenodo.get("title") == title, "release titles must match")
 require(zenodo.get("license") == "MIT OR Apache-2.0", ".zenodo.json license must be MIT OR Apache-2.0")
