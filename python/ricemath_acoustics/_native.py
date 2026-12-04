@@ -1,0 +1,135 @@
+"""Find and load the C library; ctypes mirrors of its structs and one table of prototypes."""
+
+from __future__ import annotations
+
+import ctypes as C  # noqa: N812 - no, see below
+import os
+import sys
+from pathlib import Path
+
+
+class LibraryNotFoundError(OSError):
+    """The C library is in neither of the two places that are searched."""
+
+
+class Band(C.Structure):
+    """Mirror of `rm_acoustics_band`."""
+
+    _fields_ = (("lower", C.c_double), ("centre", C.c_double), ("upper", C.c_double))
+
+
+class BandF32(C.Structure):
+    """Mirror of `rm_acoustics_band_f32`."""
+
+    _fields_ = (("lower", C.c_float), ("centre", C.c_float), ("upper", C.c_float))
+
+
+class ErrorDetail(C.Structure):
+    """Mirror of `rm_acoustics_error_detail`."""
+
+    _fields_ = (
+        ("code", C.c_int32),
+        ("set", C.c_uint32),
+        ("expected", C.c_uint64),
+        ("found", C.c_uint64),
+        ("index", C.c_uint64),
+        ("expected_value", C.c_double),
+        ("found_value", C.c_double),
+        ("field", C.c_char * 32),
+        ("reason", C.c_char * 128),
+    )
+
+
+# Kinds in C order: r real, u uint32, i int32; a input array and c input array that the C
+# function may reorder (both ptr + len); m output buffer (ptr + len); s buffer of
+# six-coefficient sections (ptr + sections); `>x` is the output pointer (r, i, n, b).
+PROTOTYPES = {
+    "db_from_power_ratio": "r >r",
+    "db_from_amplitude_ratio": "r >r",
+    "power_ratio_from_db": "r >r",
+    "amplitude_ratio_from_db": "r >r",
+    "db_sum": "a >r",
+    "db_mean": "a >r",
+    "db_difference": "r r >r",
+    "speed_of_sound_air": "r >r",
+    "air_density": "r r >r",
+    "characteristic_impedance_air": "r r >r",
+    "wavelength": "r r >r",
+    "exact_centre_frequency": "u i >r",
+    "band_edges": "u i >b",
+    "band_index": "u r >i",
+    "equivalent_level": "a r >r",
+    "exposure_level": "a r r >r",
+    "exposure_level_from_leq": "r r >r",
+    "exceedance_level": "c r >r",
+    "schroeder_decay": "a m",
+    "decay_time": "a r i m >r",
+    "decay_time_between": "a r r r m >r",
+    "clarity": "a r r >r",
+    "definition": "a r r >r",
+    "centre_time": "a r >r",
+    "molar_mass_humid_air": "r >r",
+    "heat_capacity_ratio_humid_air": "r >r",
+    "speed_of_sound_humid_air": "r r >r",
+    "humid_air_density": "r r r >r",
+    "band_filter": "u i u r s >n",
+    "exponential_mean_squares": "a r r m",
+    "max_time_weighted_level": "a r r r >r",
+    "peak_level": "a r >r",
+    "daily_exposure_level": "a a r >r",
+    "noise_dose": "a a r r r r >r",
+    "allowed_duration": "r r r r >r",
+    "dose_to_twa": "r r r >r",
+}
+FIXED = {
+    "error_kind": ((C.c_int32,), C.c_int32),
+    "error_kind_name": ((C.c_int32,), C.c_char_p),
+    "version": ((), C.c_char_p),
+}
+
+
+def _argtypes(kinds: str, *, single: bool) -> list[type]:
+    real = C.c_float if single else C.c_double
+    out_types = {"r": real, "i": C.c_int32, "n": C.c_size_t, "b": BandF32 if single else Band}
+    scalars = {"r": real, "u": C.c_uint32, "i": C.c_int32}
+    types: list[type] = []
+    for kind in kinds.split():
+        if kind[0] == ">":
+            types.append(C.POINTER(out_types[kind[1]]))
+        elif kind in scalars:
+            types.append(scalars[kind])
+        else:
+            types += [C.POINTER(real), C.c_size_t]
+    return [*types, C.POINTER(ErrorDetail)]
+
+
+def _library_names() -> tuple[str, str]:
+    if sys.platform == "darwin":
+        return "libricemath_acoustics_capi.dylib", "libricemath_acoustics_capi.dylib"
+    if sys.platform == "win32":
+        return "ricemath_acoustics_capi.dll", "ricemath_acoustics_capi.dll"
+    return "libricemath_acoustics_capi.so", "libricemath_acoustics_capi.so"
+
+
+def load() -> C.CDLL:
+    """Load the library from `RICEMATH_ACOUSTICS_LIB`, else from `target/release/`."""
+    root = Path(__file__).resolve().parents[2]
+    default = root / "target" / "release" / _library_names()[0]
+    given = os.environ.get("RICEMATH_ACOUSTICS_LIB")
+    path = Path(given) if given else default
+    if not path.is_file():
+        msg = f"C library not found: RICEMATH_ACOUSTICS_LIB={given!r}, default {default}"
+        raise LibraryNotFoundError(msg)
+    lib = C.CDLL(str(path))
+    for name, kinds in PROTOTYPES.items():
+        for single, suffix in ((False, ""), (True, "_f32")):
+            func = getattr(lib, f"rm_acoustics_{name}{suffix}")
+            func.argtypes = _argtypes(kinds, single=single)
+            func.restype = C.c_int32
+    for name, (args, result) in FIXED.items():
+        func = getattr(lib, f"rm_acoustics_{name}")
+        func.argtypes, func.restype = list(args), result
+    return lib
+
+
+LIB = load()
