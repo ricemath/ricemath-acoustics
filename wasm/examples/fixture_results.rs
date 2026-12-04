@@ -4,10 +4,10 @@
 //! results, status, detail field; the numbers are 16 hex digits of `to_bits`, `-` for none),
 //! last line `END <count>`. A row without an error must give `Ok`; a row with an error must
 //! give the error of its column; a `BadCall` is a failure (stderr, exit 1).
-use std::io::Write;
 use ricemath_acoustics::weighting::weighting_filter;
 use ricemath_acoustics::{Float, Weighting};
 use ricemath_acoustics_wasm::{FUNCTION_NAMES, Fault, call_with_buffers};
+use std::io::Write;
 
 struct Row {
     function: String,
@@ -81,19 +81,29 @@ fn die(message: String) -> ! {
     std::process::exit(1)
 }
 fn at<T: Copy>(s: &[T], i: usize) -> T {
-    *s.get(i).unwrap_or_else(|| die(format!("missing field {i}")))
+    *s.get(i)
+        .unwrap_or_else(|| die(format!("missing field {i}")))
 }
 fn slot<T>(s: &mut [T], i: usize) -> &mut T {
-    s.get_mut(i).unwrap_or_else(|| die(format!("missing field {i}")))
+    s.get_mut(i)
+        .unwrap_or_else(|| die(format!("missing field {i}")))
 }
 fn part<T, R: core::slice::SliceIndex<[T], Output = [T]>>(s: &[T], r: R) -> &[T] {
-    s.get(r).unwrap_or_else(|| die("invalid fixture slice".into()))
+    s.get(r)
+        .unwrap_or_else(|| die("invalid fixture slice".into()))
 }
-fn small(n: usize) -> u32 { u32::try_from(n).unwrap_or_else(|e| die(e.to_string())) }
-fn number(n: usize) -> f64 { f64::from(small(n)) }
+fn small(n: usize) -> u32 {
+    u32::try_from(n).unwrap_or_else(|e| die(e.to_string()))
+}
+fn number(n: usize) -> f64 {
+    f64::from(small(n))
+}
 fn size(n: f64) -> usize {
-    usize::try_from(n.floor_to_i32().unwrap_or_else(|| die("invalid count".into())))
-        .unwrap_or_else(|e| die(e.to_string()))
+    usize::try_from(
+        n.floor_to_i32()
+            .unwrap_or_else(|| die("invalid count".into())),
+    )
+    .unwrap_or_else(|e| die(e.to_string()))
 }
 fn num(s: &str) -> f64 {
     s.parse()
@@ -123,7 +133,11 @@ fn code(variant: &str) -> f64 {
 fn filter<T: Float>(w: Weighting, rate: f64) -> Vec<f64> {
     let mut sos = [[T::ZERO; 6]; 3];
     let n = weighting_filter(w, T::from_f64(rate), &mut sos).unwrap_or_else(|e| die(e.to_string()));
-    part(&sos, ..n).iter().flatten().map(|v| v.to_f64()).collect()
+    part(&sos, ..n)
+        .iter()
+        .flatten()
+        .map(|v| v.to_f64())
+        .collect()
 }
 
 /// The numbered function, flat arguments and caller buffer lengths of one row.
@@ -153,7 +167,7 @@ fn transform(row: &Row, single: bool, a: &[f64]) -> (String, Vec<f64>, Vec<usize
         "exposure_level" => [part(&a, a.len() - 2..).to_vec(), tail(0, 2)].concat(),
         "frequency_weighting" => vec![code(v), at(&a, 0)],
         "absorption_area" | "mean_absorption_coefficient" => {
-            [vec![number(a.len() / 2)], a.clone()].concat() }
+            [vec![number(a.len() / 2)], a.to_vec()].concat() }
         "millington_reverberation_time" => {
             let n = a.len(); [
                 vec![at(&a, 0), at(&a, n - 2), at(&a, n - 1), number((n - 3) / 2)],
@@ -188,7 +202,7 @@ fn transform(row: &Row, single: bool, a: &[f64]) -> (String, Vec<f64>, Vec<usize
             let k = size(at(&a, 2));
             [vec![code(v), at(&a, 0), at(&a, 1)], part(&a, 3..3 + k).to_vec()].concat() }
         "weighting_filter" => {
-            cap = e == "InvalidInput:sos";
+            cap = vec![size(at(a, 3))];
             vec![code(v), at(&a, 0)] }
         "sos_response_db" => {
             let mut s = if single {
@@ -209,8 +223,8 @@ fn transform(row: &Row, single: bool, a: &[f64]) -> (String, Vec<f64>, Vec<usize
                 "sos" => *slot(&mut s, 3) = 2.0,
                 "input" => *slot(&mut input, 0) = f64::NAN,
                 "overflow" => {
-                    at(&s, 0) = max;
-                    input[0] = max; }
+                    *slot(&mut s, 0) = max;
+                    *slot(&mut input, 0) = max; }
                 _ => cap = vec![if v == "out" { 1 } else { 2 }, if v == "state" { 2 } else { 3 }], }
             [vec![3.0], s, vec![0.0; 6], input].concat() }
         "daily_exposure_level" | "noise_dose" => {
@@ -218,11 +232,11 @@ fn transform(row: &Row, single: bool, a: &[f64]) -> (String, Vec<f64>, Vec<usize
             if row.function == "noise_dose" {
                 name = "noise_dose".into(); [
                     vec![at(group(&g, 2), 0), at(group(&g, 3), 0), at(group(&g, 4), 0), at(group(&g, 5), 0), number(group(&g, 0).len())],
-                    group(&g, 0).clone(),
-                    group(&g, 1).clone(),
+                    group(&g, 0).to_vec(),
+                    group(&g, 1).to_vec(),
                 ] .concat() } else {
-                [vec![at(group(&g, 2), 0), number(group(&g, 0).len())], group(&g, 0).clone(), group(&g, 1).clone()].concat() } }
-        _ => a.clone(), };
+                [vec![at(group(&g, 2), 0), number(group(&g, 0).len())], group(&g, 0).to_vec(), group(&g, 1).to_vec()].concat() } }
+        _ => a.to_vec(), };
     (name, flatv, cap) }
 
 fn w(v: &str) -> Weighting {
@@ -279,7 +293,8 @@ fn main() {
             let (status, detail) = match &result {
                 Ok(()) => (0, "-".to_string()),
                 Err(Fault::BadCall(why)) => {
-                    writeln!(std::io::stderr(), "{}: BadCall {why}", row.case).unwrap_or_else(|e| die(e.to_string()));
+                    writeln!(std::io::stderr(), "{}: BadCall {why}", row.case)
+                        .unwrap_or_else(|e| die(e.to_string()));
                     failures += 1;
                     (100, "-".to_string())
                 }
@@ -289,5 +304,50 @@ fn main() {
                         .field
                         .iter()
                         .take_while(|c| **c != 0)
-         
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 1222 bytes)
+                        .map(|c| c.to_ne_bytes()[0])
+                        .collect();
+                    (d.code, String::from_utf8_lossy(&field).into_owned())
+                }
+            };
+            let kind = status & 0xff;
+            let ok = match row.error.as_str() {
+                "-" => status == 0,
+                "NoValue" => kind == 2,
+                e => kind == 1 && e.strip_prefix("InvalidInput:") == Some(detail.as_str()),
+            };
+            if !ok {
+                writeln!(
+                    std::io::stderr(),
+                    "{}: {function} expected {} got {status} {detail}",
+                    row.case,
+                    row.error
+                )
+                .unwrap_or_else(|e| die(e.to_string()));
+                failures += 1;
+            }
+            let detail = if detail.is_empty() {
+                "-".to_string()
+            } else {
+                detail
+            };
+            let caps = cap
+                .iter()
+                .map(usize::to_string)
+                .collect::<Vec<_>>()
+                .join(",");
+            writeln!(
+                std::io::stdout(),
+                "R\t{ty}\t{id}\t{}\t{}\t{}\t{status}\t{detail}\t{caps}",
+                row.case,
+                hex(&args),
+                hex(&out)
+            )
+            .unwrap_or_else(|e| die(e.to_string()));
+            count += 1;
+        }
+    }
+    writeln!(std::io::stdout(), "END {count}").unwrap_or_else(|e| die(e.to_string()));
+    if failures > 0 {
+        die(format!("{failures} failing rows"));
+    }
+}
