@@ -13,6 +13,14 @@ type Detail = RmAcousticsErrorDetail;
 /// Position of each core error name in the C parameter list of each named function.
 #[rustfmt::skip]
 const POS: &[(&str, &[(&str, i32)])] = &[
+    ("modal_density", &[("volume", 0), ("area", 1), ("edge_length", 2), ("frequency", 3), ("speed", 4)]),
+    ("mean_free_path", &[("volume", 0), ("area", 1)]),
+    ("fitzroy_reverberation_time", &[("volume", 0), ("areas", 1), ("coefficients", 3), ("speed", 5)]),
+    ("weighting_filter", &[("weighting", 0), ("sample_rate", 1), ("sos", 2)]),
+    ("sos_response_db", &[("sos", 0), ("frequency", 2), ("sample_rate", 3)]),
+    ("sos_filter", &[("sos", 0), ("state", 2), ("input", 4), ("out", 6)]),
+    ("weighted_band_levels", &[("weighting", 0), ("fraction", 1), ("band_levels", 3), ("out", 5)]),
+    ("weighted_total_level", &[("weighting", 0), ("fraction", 1), ("band_levels", 3)]),
     ("allowed_duration", &[("level", 0), ("criterion_level", 1), ("criterion_duration", 2), ("exchange_rate", 3)]),
     ("dose_to_twa", &[("dose", 0), ("criterion_level", 1), ("exchange_rate", 2)]),
     ("sabine_absorption_area", &[("volume", 0), ("reverberation_time", 1), ("speed", 2), ("attenuation", 3)]),
@@ -251,6 +259,41 @@ macro_rules! table {
 
 #[rustfmt::skip]
 table! {
+    "modal_density", rm_acoustics_modal_density, rm_acoustics_modal_density_f32, |F, cf, a, v| { let [volume, area, edge, frequency, speed] = a else { panic!("modal arguments") }; sc(room::modal_density(*volume, *area, *edge, *frequency, *speed), |o, d| c!(cf, *volume, *area, *edge, *frequency, *speed, o, d)) };
+    "mean_free_path", rm_acoustics_mean_free_path, rm_acoustics_mean_free_path_f32, |F, cf, a, v| { let [volume, area] = a else { panic!("path arguments") }; sc(room::mean_free_path(*volume, *area), |o, d| c!(cf, *volume, *area, o, d)) };
+    "fitzroy_reverberation_time", rm_acoustics_fitzroy_reverberation_time, rm_acoustics_fitzroy_reverberation_time_f32, |F, cf, a, v| { let [volume, x, y, z, ax, ay, az, speed] = a else { panic!("Fitzroy arguments") }; let areas = [*x, *y, *z]; let coefficients = [*ax, *ay, *az]; sc(room::fitzroy_reverberation_time(*volume, areas, coefficients, *speed), |o, d| c!(cf, *volume, areas.as_ptr(), 3, coefficients.as_ptr(), 3, *speed, o, d)) };
+    "weighting_filter", rm_acoustics_weighting_filter, rm_acoustics_weighting_filter_f32, |F, cf, a, v| {
+        let [fs, _, _, capacity] = a else { panic!("design arguments") };
+        let n = usize::try_from(uint(*capacity)).expect("capacity"); let (w, code) = weighting_of(v);
+        let mut sos = vec![[F::ZERO; 6]; n];
+        let result = weighting::weighting_filter(w, *fs, &mut sos).map(|written| { let mut bits: Vec<_> = sos.iter().flatten().copied().map(fb).collect(); bits.push(u64::try_from(written).expect("count")); bits });
+        go(result, None, |d| { let mut out = vec![[F::ZERO; 6]; n]; let mut written = usize::MAX; let rc = c!(cf, code, *fs, out.as_mut_ptr().cast(), n, &raw mut written, d); let mut bits: Vec<_> = out.into_iter().flatten().map(fb).collect(); bits.push(u64::try_from(written).expect("count")); (rc, bits) })
+    };
+    "sos_response_db", rm_acoustics_sos_response_db, rm_acoustics_sos_response_db_f32, |F, cf, a, v| {
+        let [fs, frequency] = a else { panic!("response arguments") }; let (w, _) = weighting_of(if v == "zero" { "A" } else { v });
+        let mut sos = [[F::ZERO; 6]; 3]; let n = weighting::weighting_filter(w, *fs, &mut sos).unwrap();
+        if v == "zero" { sos.first_mut().unwrap().get_mut(..3).unwrap().fill(F::ZERO); }
+        sc(weighting::sos_response_db(sos.get(..n).unwrap(), *frequency, *fs), |o, d| c!(cf, sos.as_ptr().cast(), n, *frequency, *fs, o, d))
+    };
+    "sos_filter", rm_acoustics_sos_filter, rm_acoustics_sos_filter_f32, |F, cf, a, v| {
+        let [fs] = a else { panic!("filter arguments") }; let v = v.strip_prefix("short:").unwrap_or(v);
+        let mut sos = [[F::ZERO; 6]; 3]; weighting::weighting_filter(Weighting::A, *fs, &mut sos).unwrap();
+        let mut input = [F::ONE; 2]; let first = sos.first_mut().unwrap();
+        match v { "sos" => *first.get_mut(3).unwrap() = F::TWO, "input" => *input.first_mut().unwrap() = F::NAN, "overflow" => { *first.first_mut().unwrap() = F::MAX; *input.first_mut().unwrap() = F::MAX; }, _ => {} }
+        let n = if v == "state" { 2 } else { 3 }; let len = if v == "out" { 1 } else { 2 };
+        let mut state = vec![[F::ZERO; 2]; n]; let mut out = vec![F::ZERO; len];
+        let result = weighting::sos_filter(&sos, &mut state, &input, &mut out).map(|()| out.into_iter().chain(state.into_iter().flatten()).map(fb).collect());
+        go(result, None, |d| { let mut state = vec![[F::ZERO; 2]; n]; let mut out = vec![F::ZERO; len]; let rc = c!(cf, sos.as_ptr().cast(), 3, state.as_mut_ptr().cast(), n, input.as_ptr(), 2, out.as_mut_ptr(), len, d); (rc, out.into_iter().chain(state.into_iter().flatten()).map(fb).collect()) })
+    };
+    "weighted_band_levels", rm_acoustics_weighted_band_levels, rm_acoustics_weighted_band_levels_f32, |F, cf, a, v| {
+        let [fraction, first, count, levels @ ..] = a else { panic!("spectrum arguments") }; assert_eq!(usize::try_from(uint(*count)).unwrap(), levels.len());
+        let (w, code) = weighting_of(v); let mut out = vec![F::ZERO; levels.len()]; let result = weighting::weighted_band_levels(w, uint(*fraction), int(*first), levels, &mut out).map(|()| out);
+        arr(result, levels.len(), |o, d| c!(cf, code, uint(*fraction), int(*first), levels.as_ptr(), levels.len(), o, levels.len(), d))
+    };
+    "weighted_total_level", rm_acoustics_weighted_total_level, rm_acoustics_weighted_total_level_f32, |F, cf, a, v| {
+        let [fraction, first, count, levels @ ..] = a else { panic!("spectrum arguments") }; assert_eq!(usize::try_from(uint(*count)).unwrap(), levels.len());
+        let (w, code) = weighting_of(v); sc(weighting::weighted_total_level(w, uint(*fraction), int(*first), levels), |o, d| c!(cf, code, uint(*fraction), int(*first), levels.as_ptr(), levels.len(), o, d))
+    };
     "allowed_duration", rm_acoustics_allowed_duration, rm_acoustics_allowed_duration_f32, |F, cf, a, v| { let [level, criterion_level, criterion_duration, exchange_rate] = a else { panic!("scalar arguments") }; sc(levels::allowed_duration(*level, *criterion_level, *criterion_duration, *exchange_rate), |o, d| c!(cf, *level, *criterion_level, *criterion_duration, *exchange_rate, o, d)) };
     "dose_to_twa", rm_acoustics_dose_to_twa, rm_acoustics_dose_to_twa_f32, |F, cf, a, v| { let [dose, criterion_level, exchange_rate] = a else { panic!("scalar arguments") }; sc(levels::dose_to_twa(*dose, *criterion_level, *exchange_rate), |o, d| c!(cf, *dose, *criterion_level, *exchange_rate, o, d)) };
     "sabine_absorption_area", rm_acoustics_sabine_absorption_area, rm_acoustics_sabine_absorption_area_f32, |F, cf, a, v| { let [volume, reverberation_time, speed, attenuation] = a else { panic!("scalar arguments") }; sc(room::sabine_absorption_area(*volume, *reverberation_time, *speed, *attenuation), |o, d| c!(cf, *volume, *reverberation_time, *speed, *attenuation, o, d)) };
@@ -393,6 +436,8 @@ fn replay_fixture_rows_through_c() {
     let mut failures = Vec::new();
     let all64 = [
         F64_ROWS,
+        include_str!("../../tests/data/weighting_filters.tsv"),
+        include_str!("../../tests/data/weighted_bands.tsv"),
         include_str!("../../tests/data/humid_air.tsv"),
         include_str!("../../tests/data/time_weighting.tsv"),
         include_str!("../../tests/data/noise_dose.tsv"),
@@ -404,6 +449,8 @@ fn replay_fixture_rows_through_c() {
     .join("\n");
     let all32 = [
         F32_ROWS,
+        include_str!("../../tests/data/weighting_filters_f32.tsv"),
+        include_str!("../../tests/data/weighted_bands_f32.tsv"),
         include_str!("../../tests/data/humid_air_f32.tsv"),
         include_str!("../../tests/data/time_weighting_f32.tsv"),
         include_str!("../../tests/data/noise_dose_f32.tsv"),
