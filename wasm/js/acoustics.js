@@ -1,0 +1,173 @@
+/** Named access to the allocation-owning WebAssembly ABI; all math stays in Rust. */
+/** @typedef {import('./acoustics.d.ts').Functions} Functions */
+/** @typedef {import('./acoustics.d.ts').NumericArray} NumericArray */
+/** C error kinds; a full C status may also encode a parameter position. */
+export const STATUS = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2,
+  NULL_POINTER: 3, PANIC: 4, UNKNOWN_ERROR: 5, BAD_CALL: 100 });
+
+/** A failed core call, including its full C status and core argument name. */
+export class AcousticsError extends Error {
+  /** @param {number} status @param {string} code @param {string} input @param {string} reason */
+  constructor(status, code, input, reason) {
+    super(`${code}${input ? ` (${input})` : ''}: ${reason}`);
+    this.name = 'AcousticsError';
+    this.status = status;
+    this.code = code;
+    this.input = input;
+    this.reason = reason;
+  }
+}
+
+// Member, module name, argument names. [] flattens an array; ^ prepends its length.
+// [3] also checks a fixed array length; /6 prepends an SOS row count.
+/** @type {[string, string, string][]} */
+const MEMBERS = [
+  ['dbFromPowerRatio', 'db_from_power_ratio', 'ratio'],
+  ['dbFromAmplitudeRatio', 'db_from_amplitude_ratio', 'ratio'],
+  ['powerRatioFromDb', 'power_ratio_from_db', 'level'],
+  ['amplitudeRatioFromDb', 'amplitude_ratio_from_db', 'level'],
+  ['dbSum', 'db_sum', 'levels[]'],
+  ['dbMean', 'db_mean', 'levels[]'],
+  ['dbDifference', 'db_difference', 'total background'],
+  ['speedOfSoundAir', 'speed_of_sound_air', 'temperature'],
+  ['airDensity', 'air_density', 'temperature pressure'],
+  ['characteristicImpedanceAir', 'characteristic_impedance_air', 'temperature pressure'],
+  ['wavelength', 'wavelength', 'speed frequency'],
+  ['massLawNormal', 'mass_law_normal', 'surface_mass frequency impedance'],
+  ['massLawDiffuse', 'mass_law_diffuse', 'surface_mass frequency impedance limit_angle'],
+  ['criticalFrequency', 'critical_frequency', 'speed thickness young_modulus density poisson_ratio'],
+  ['exactCentreFrequency', 'exact_centre_frequency', 'fraction index'],
+  ['bandEdges', 'band_edges', 'fraction index'],
+  ['bandIndex', 'band_index', 'fraction frequency'],
+  ['aWeighting', 'a_weighting', 'frequency'],
+  ['cWeighting', 'c_weighting', 'frequency'],
+  ['frequencyWeighting', 'frequency_weighting', 'weighting frequency'],
+  ['equivalentLevel', 'equivalent_level', 'reference pressures[]'],
+  ['exposureLevel', 'exposure_level', 'sample_rate reference pressures[]'],
+  ['exposureLevelFromLeq', 'exposure_level_from_leq', 'leq duration'],
+  ['exceedanceLevel', 'exceedance_level', 'percent levels[]'],
+  ['absorptionArea', 'absorption_area', '^areas[] coefficients[]'],
+  ['meanAbsorptionCoefficient', 'mean_absorption_coefficient', '^areas[] coefficients[]'],
+  ['sabineReverberationTime', 'sabine_reverberation_time', 'volume absorption_area speed attenuation'],
+  ['eyringReverberationTime', 'eyring_reverberation_time', 'volume surface_area mean_coefficient speed attenuation'],
+  ['millingtonReverberationTime', 'millington_reverberation_time', 'volume speed attenuation ^areas[] coefficients[]'],
+  ['schroederDecay', 'schroeder_decay', 'impulse[]'],
+  ['decayTime', 'decay_time', 'sample_rate range impulse[]'],
+  ['decayTimeBetween', 'decay_time_between', 'sample_rate start_db end_db impulse[]'],
+  ['clarity', 'clarity', 'sample_rate early_time impulse[]'],
+  ['definition', 'definition', 'sample_rate early_time impulse[]'],
+  ['centreTime', 'centre_time', 'sample_rate impulse[]'],
+  ['molarMassHumidAir', 'molar_mass_humid_air', 'vapour_fraction'],
+  ['heatCapacityRatioHumidAir', 'heat_capacity_ratio_humid_air', 'vapour_fraction'],
+  ['speedOfSoundHumidAir', 'speed_of_sound_humid_air', 'temperature vapour_fraction'],
+  ['humidAirDensity', 'humid_air_density', 'temperature pressure vapour_fraction'],
+  ['bandFilter', 'band_filter', 'fraction index order sample_rate'],
+  ['exponentialMeanSquares', 'exponential_mean_squares', 'sample_rate time_constant pressures[]'],
+  ['maxTimeWeightedLevel', 'max_time_weighted_level', 'sample_rate time_constant reference pressures[]'],
+  ['peakLevel', 'peak_level', 'reference pressures[]'],
+  ['dailyExposureLevel', 'daily_exposure_level', 'reference_duration ^levels[] durations[]'],
+  ['noiseDose', 'noise_dose', 'criterion_level criterion_duration exchange_rate threshold ^levels[] durations[]'],
+  ['allowedDuration', 'allowed_duration', 'level criterion_level criterion_duration exchange_rate'],
+  ['doseToTwa', 'dose_to_twa', 'dose criterion_level exchange_rate'],
+  ['sabineAbsorptionArea', 'sabine_absorption_area', 'volume reverberation_time speed attenuation'],
+  ['eyringMeanCoefficient', 'eyring_mean_coefficient', 'volume surface_area reverberation_time speed attenuation'],
+  ['roomConstant', 'room_constant', 'absorption_area mean_coefficient'],
+  ['criticalDistance', 'critical_distance', 'directivity room_constant'],
+  ['directReverberantLevel', 'direct_reverberant_level', 'power_level directivity distance room_constant'],
+  ['schroederFrequency', 'schroeder_frequency', 'reverberation_time volume speed'],
+  ['rectangularModeFrequency', 'rectangular_mode_frequency', 'speed lengths[3] orders[3]'],
+  ['modeCount', 'mode_count', 'volume area edge_length frequency speed'],
+  ['modalDensity', 'modal_density', 'volume area edge_length frequency speed'],
+  ['meanFreePath', 'mean_free_path', 'volume area'],
+  ['fitzroyReverberationTime', 'fitzroy_reverberation_time', 'volume speed areas[3] coefficients[3]'],
+  ['weightingFilter', 'weighting_filter', 'weighting sample_rate'],
+  ['sosResponseDb', 'sos_response_db', 'frequency sample_rate sos[]'],
+  ['sosFilter', 'sos_filter', 'sos/6 state[] input[]'],
+  ['weightedBandLevels', 'weighted_band_levels', 'weighting fraction first_index band_levels[]'],
+  ['weightedTotalLevel', 'weighted_total_level', 'weighting fraction first_index band_levels[]'],
+];
+const ARRAYS = new Set(['schroeder_decay', 'band_filter', 'exponential_mean_squares',
+  'weighting_filter', 'sos_filter', 'weighted_band_levels']);
+/** @param {string} reason @returns {never} */
+function bad(reason) { throw new AcousticsError(STATUS.BAD_CALL, 'bad_call', '', reason); }
+
+/** Instantiate supplied bytes or a compiled module, without imports or network access.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * @returns {Promise<import('./acoustics.d.ts').Acoustics>}
+ */
+export async function load(source) {
+  const loaded = await WebAssembly.instantiate(source, {});
+  const instance = loaded instanceof WebAssembly.Instance ? loaded : loaded.instance;
+  const exports = instance.exports;
+  const memory = /** @type {WebAssembly.Memory} */ (exports['memory']);
+  /** @param {string} name @param {...number} args @returns {number} */
+  const abi = (name, ...args) => {
+    const fn = /** @type {(...args: number[]) => number} */ (exports[`rm_acoustics_wasm_${name}`]);
+    return fn(...args);
+  };
+  /** @param {number} ptr @param {number} [limit] */
+  const text = (ptr, limit = memory.buffer.byteLength - ptr) => {
+    const bytes = new Uint8Array(memory.buffer, ptr, limit);
+    const end = bytes.indexOf(0);
+    return new TextDecoder().decode(bytes.subarray(0, end < 0 ? bytes.length : end));
+  };
+  const functionNames = Object.freeze(Array.from({ length: abi('function_count') },
+    (_, i) => text(abi('function_name', i))));
+  const numbers = new Map(functionNames.map((name, i) => [name, i]));
+  /** @param {boolean} single @returns {Functions} */
+  const precision = (single) => {
+    /** @param {string} name @param {NumericArray} args @returns {number[]} */
+    const call = (name, args) => {
+      const id = numbers.get(name);
+      if (id === undefined) return bad(`unknown function: ${name}`);
+      if (!Number.isInteger(args.length) || args.length < 0 || args.length > 16777216)
+        return bad('invalid argument count');
+      // Copy first: callers can supply a view of memory invalidated by args().
+      const slots = Array.from(args);
+      const ptr = abi('args', slots.length);
+      if (!ptr) return bad('argument allocation failed');
+      new Float64Array(memory.buffer, ptr, slots.length).set(slots);
+      const status = abi(single ? 'call_f32' : 'call', id);
+      if (status) {
+        const detail = abi('error_ptr');
+        const code = text(abi('status_name', status));
+        throw new AcousticsError(status, code, text(detail + 48, 32), text(detail + 80, 128));
+      }
+      const result = abi('result_ptr'), length = abi('result_len');
+      return Array.from(new Float64Array(memory.buffer, result, length));
+    };
+    /** @type {Record<string, Function>} */
+    const functions = { call };
+    for (const [member, name, signature] of MEMBERS) {
+      const params = signature.split(' ');
+      /** @param {...(number | NumericArray)} args */
+      functions[member] = (...args) => {
+        if (args.length !== params.length) return bad(`invalid arguments for ${member}`);
+        /** @type {number[]} */
+        const slots = [];
+        params.forEach((param, i) => {
+          const value = args[i];
+          if (param.includes('[') || param.includes('/')) {
+            if (typeof value === 'number' || value == null) return bad(`expected array: ${param}`);
+            if (param.endsWith('[3]') && value.length !== 3) return bad(`expected three elements: ${param}`);
+            if (param.startsWith('^')) slots.push(value.length);
+            if (param.endsWith('/6')) {
+              if (value.length % 6 || typeof args[i + 1] === 'number' ||
+                  args[i + 1].length !== value.length / 3) return bad('invalid SOS or state length');
+              slots.push(value.length / 6);
+            }
+            for (let j = 0; j < value.length; j++) slots.push(value[j]);
+          } else {
+            if (typeof value !== 'number') return bad(`expected number: ${param}`);
+            slots.push(value);
+          }
+        });
+        const result = call(name, slots);
+        if (name === 'band_edges') return Object.freeze({ lower: result[0], centre: result[1], upper: result[2] });
+        return ARRAYS.has(name) ? result : result[0];
+      };
+    }
+    return /** @type {Functions} */ (/** @type {unknown} */ (Object.freeze(functions)));
+  };
+  return { version: text(abi('version')), exports, functionNames, f64: precision(false), f32: precision(true) };
+}

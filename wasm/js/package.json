@@ -1,0 +1,9 @@
+{
+  "name": "@ricemath/acoustics",
+  "private": true,
+  "type": "module",
+  "main": "./acoustics.js",
+  "types": "./acoustics.d.ts",
+  "exports": { ".": { "types": "./acoustics.d.ts", "import": "./acoustics.js" } },
+  "license": "MIT OR Apache-2.0"
+}
