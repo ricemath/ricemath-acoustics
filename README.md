@@ -126,6 +126,13 @@ Route P checks properties such as round trips, adjoining bands and scale invaria
 Numeric rows pass when |result − oracle| ≤ k × eps × scale, with per-row bounds and scale defined in the fixture header; the report's rounded worst errors are in eps × scale units, not ULPs.
 These checks describe the fixtures, not an accuracy guarantee over every input; no comparison against standard tables or speed measurement is reported.
 
+## C library
+
+The C library exposes 35 functions in f64 and f32, with the bits of the Rust result;
+the functions return stateless codes and optional error details.
+`unsafe` is used only at the C boundary; the library is not published.
+See [docs/c-api.md](docs/c-api.md) for builds, linking and an example.
+
 ## Citations
 
 The specifications, including [decibel arithmetic](spec/db.yaml), record these citations as `read: none`, with locator `missing` unless stated otherwise:

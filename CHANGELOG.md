@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (35 functions in f64 and f32, with the bits of the Rust result, stateless error codes and error details, generated header `capi/include/ricemath_acoustics.h`, `no_std` static library, not published).
+
 ## 0.1.0
 
 First release, prepared for the owner's publish; publication remains disabled in this checkout.
