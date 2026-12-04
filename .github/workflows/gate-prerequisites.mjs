@@ -121,11 +121,55 @@ for (const uses of [
 }
 
 test('Given mandatory gate steps, when inspected, then only file guards can skip', () => {
-  for (const line of gate.split('\n').filter((line) => line.includes('SKIPPED:'))) {
+  const pythonStart = gate.indexOf('step "Python: ruff check');
+  assert.ok(pythonStart >= 0);
+  assert.deepEqual(gate.slice(pythonStart).split('\n')
+    .filter((line) => line.includes('SKIPPED:')).map((line) => line.trim()), [
+    'echo "SKIPPED: ruff is not installed; Python lint"',
+    'echo "SKIPPED: pytest is not installed"',
+  ]);
+  const mandatory = gate.slice(0, pythonStart);
+  for (const line of mandatory.split('\n').filter((line) => line.includes('SKIPPED:'))) {
     assert.match(line, /SKIPPED: no (C|JavaScript) files/);
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|CGO_ENABLED=0 go test/);
 });
+
+
+for (const installed of [false, true]) {
+  test(`Given Python tools ${installed ? 'installed' : 'absent'}, when optional steps run, then they report their outcome`, (t) => {
+    const dir = sandbox(t);
+    const bin = join(dir, 'bin');
+    mkdirSync(bin);
+    symlinkSync('/usr/bin/mkdir', join(bin, 'mkdir'));
+    const commands = {
+      cargo: 'printf "Rust reference bits\\n"',
+      python3: installed ? 'echo "pytest ran"' : 'exit 1',
+    };
+    if (installed) commands.ruff = 'echo "ruff ran"';
+    for (const [name, body] of Object.entries(commands)) {
+      const path = join(bin, name);
+      writeFileSync(path, `#!/bin/bash\n${body}\n`);
+      chmodSync(path, 0o755);
+    }
+    const start = gate.indexOf('step "Python: ruff check');
+    assert.ok(start >= 0);
+    const result = spawnSync('/bin/bash', ['-c',
+      'set -euo pipefail\nstep() { :; }\nJ="-j 2"\n' + gate.slice(start)], {
+      cwd: dir, env: { PATH: bin }, encoding: 'utf8', timeout: 3000,
+    });
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    if (installed) {
+      assert.match(result.stdout, /ruff ran[\s\S]*ruff ran[\s\S]*pytest ran/);
+      assert.doesNotMatch(result.stdout, /SKIPPED/);
+    } else {
+      assert.match(result.stdout, /SKIPPED: ruff is not installed; Python lint/);
+      assert.match(result.stdout, /SKIPPED: pytest is not installed/);
+    }
+    assert.match(result.stdout, /GATE GREEN\n$/);
+  });
+}
 
 function runReleaseFiles(t, citation, zenodo) {
   const dir = sandbox(t);
