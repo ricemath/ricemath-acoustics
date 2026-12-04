@@ -1,8 +1,8 @@
 //! Numbered, allocation-owning WebAssembly adapter; computations remain in the core.
 use core::ffi::CStr;
-use std::cell::RefCell;
-use ricemath_acoustics::{Float, Error, DecayRange, air, bands, clarity, db, decay, levels};
+use ricemath_acoustics::{DecayRange, Error, Float, air, bands, clarity, db, decay, levels};
 use ricemath_acoustics_capi as capi;
+use std::cell::RefCell;
 const LIMIT: usize = 16_777_216;
 /// Invalid call shape or unavailable function.
 pub const RM_ACOUSTICS_WASM_BAD_CALL: i32 = 100;
@@ -14,40 +14,86 @@ pub enum Fault {
     /// Core failure, preserving C error details.
     Core(capi::Fault),
 }
-fn bad() -> Fault { Fault::BadCall("invalid function, count or integer") }
+fn bad() -> Fault {
+    Fault::BadCall("invalid function, count or integer")
+}
 fn integer(x: f64) -> Result<i32, Fault> {
-    x.floor_to_i32().filter(|i| (f64::from(*i) - x).abs() <= 0.0).ok_or_else(bad)
+    x.floor_to_i32()
+        .filter(|i| (f64::from(*i) - x).abs() <= 0.0)
+        .ok_or_else(bad)
 }
 fn uint(x: f64) -> Result<u32, Fault> {
-    if x >= 2147483648.0 { Ok(u32::try_from(integer(x - 2147483648.0)?).map_err(|_| bad())? + 2147483648) }
-    else { u32::try_from(integer(x)?).map_err(|_| bad()) }
+    if x >= 2147483648.0 {
+        Ok(u32::try_from(integer(x - 2147483648.0)?).map_err(|_| bad())? + 2147483648)
+    } else {
+        u32::try_from(integer(x)?).map_err(|_| bad())
+    }
 }
-fn values<T: Float>(a: &[f64]) -> Vec<T> { a.iter().copied().map(T::from_f64).collect() }
-fn one<T: Float>(r: Result<T, Error>) -> Result<Vec<f64>, Error> { r.map(|x| vec![x.to_f64()]) }
+fn values<T: Float>(a: &[f64]) -> Vec<T> {
+    a.iter().copied().map(T::from_f64).collect()
+}
+fn one<T: Float>(r: Result<T, Error>) -> Result<Vec<f64>, Error> {
+    r.map(|x| vec![x.to_f64()])
+}
 fn filter<T: Float>(fraction: u32, index: i32, order: u32, rate: T) -> Result<Vec<f64>, Error> {
     let mut sos = [[T::ZERO; 6]; 4];
     let n = bands::band_filter(fraction, index, order, rate, &mut sos)?;
     Ok(sos.iter().take(n).flatten().map(|x| x.to_f64()).collect())
 }
 fn curve<T: Float>(a: &[f64], timing: Option<(T, T)>) -> Result<Vec<f64>, Error> {
-    let input = values::<T>(a); let mut output = vec![T::ZERO; a.len()];
-    if let Some((rate, tau)) = timing { levels::exponential_mean_squares(&input, rate, tau, &mut output)?; }
-    else { decay::schroeder_decay(&input, &mut output)?; }
+    let input = values::<T>(a);
+    let mut output = vec![T::ZERO; a.len()];
+    if let Some((rate, tau)) = timing {
+        levels::exponential_mean_squares(&input, rate, tau, &mut output)?;
+    } else {
+        decay::schroeder_decay(&input, &mut output)?;
+    }
     Ok(output.into_iter().map(Float::to_f64).collect())
 }
-fn time<T: Float>(a: &[f64], rate: T, range: Option<f64>, start: T, end: T) -> Result<Vec<f64>, Error> {
-    let input = values::<T>(a); let mut scratch = vec![T::ZERO; a.len()];
+fn time<T: Float>(
+    a: &[f64],
+    rate: T,
+    range: Option<f64>,
+    start: T,
+    end: T,
+) -> Result<Vec<f64>, Error> {
+    let input = values::<T>(a);
+    let mut scratch = vec![T::ZERO; a.len()];
     match range {
-        None => one(decay::decay_time_between(&input, rate, start, end, &mut scratch)),
-        Some(r) => { let range = match r { 0.0 => DecayRange::EarlyDecay, 1.0 => DecayRange::T20, 2.0 => DecayRange::T30,
-            _ => return Err(Error::InvalidInput { name: "range", reason: "the code is not 0, 1 or 2" }) };
-            one(decay::decay_time(&input, rate, range, &mut scratch)) }
+        None => one(decay::decay_time_between(
+            &input,
+            rate,
+            start,
+            end,
+            &mut scratch,
+        )),
+        Some(r) => {
+            let range = match r {
+                0.0 => DecayRange::EarlyDecay,
+                1.0 => DecayRange::T20,
+                2.0 => DecayRange::T30,
+                _ => {
+                    return Err(Error::InvalidInput {
+                        name: "range",
+                        reason: "the code is not 0, 1 or 2",
+                    });
+                }
+            };
+            one(decay::decay_time(&input, rate, range, &mut scratch))
+        }
     }
 }
-fn intervals<T: Float>(a: &[f64], count: f64, params: &[&[&str]], f: impl FnOnce(&[T], &[T]) -> Result<T, Error>) -> Result<Vec<f64>, Fault> {
+fn intervals<T: Float>(
+    a: &[f64],
+    count: f64,
+    params: &[&[&str]],
+    f: impl FnOnce(&[T], &[T]) -> Result<T, Error>,
+) -> Result<Vec<f64>, Fault> {
     let n = usize::try_from(uint(count)?).map_err(|_| bad())?;
-    let left = a.get(..n).ok_or_else(bad)?; let right = a.get(n..).ok_or_else(bad)?;
-    one(f(&values::<T>(left), &values::<T>(right))).map_err(|e| Fault::Core(capi::fault_of(&e, params)))
+    let left = a.get(..n).ok_or_else(bad)?;
+    let right = a.get(n..).ok_or_else(bad)?;
+    one(f(&values::<T>(left), &values::<T>(right)))
+        .map_err(|e| Fault::Core(capi::fault_of(&e, params)))
 }
 #[rustfmt::skip]
 macro_rules! calls {
@@ -109,7 +155,7 @@ calls! {
     (29, schroeder_decay, [rest @ ..], curve::<T>(rest, None), &[&["impulse"], &["impulse_len"], &["out"], &["out_len"]], [1.0, 0.5, 0.25, 0.125]);
     (30, decay_time, [sample_rate, range, rest @ ..], time::<T>(rest, T::from_f64(*sample_rate), Some(*range), T::ZERO, T::ZERO), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["range"], &["scratch"], &["scratch_len"], &["out"]], [1000.1, 0.0, 1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125]);
     (31, decay_time_between, [sample_rate, start_db, end_db, rest @ ..], time::<T>(rest, T::from_f64(*sample_rate), None, T::from_f64(*start_db), T::from_f64(*end_db)), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["start_db"], &["end_db"], &["scratch"], &["scratch_len"], &["out"]], [1000.1, -1.0, -10.0, 1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125]);
-    (32, clarity, [sample_rate, early_time, rest @ ..], one(clarity::clarity(&values::<T>(rest), T::from_f64(*sample_rate), T::from_f64(*early_time))), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["early_time"], &["out"]], [10.1, 0.15, 1.0, 0.5, 0.25, 0.125]);
+    (32, clarity, [sample_rate, early_time, rest @ ..], one(clarity(&values::<T>(rest), T::from_f64(*sample_rate), T::from_f64(*early_time))), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["early_time"], &["out"]], [10.1, 0.15, 1.0, 0.5, 0.25, 0.125]);
     (33, definition, [sample_rate, early_time, rest @ ..], one(clarity::definition(&values::<T>(rest), T::from_f64(*sample_rate), T::from_f64(*early_time))), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["early_time"], &["out"]], [10.1, 0.15, 1.0, 0.5, 0.25, 0.125]);
     (34, centre_time, [sample_rate, rest @ ..], one(clarity::centre_time(&values::<T>(rest), T::from_f64(*sample_rate))), &[&["impulse"], &["impulse_len"], &["sample_rate"], &["out"]], [10.1, 1.0, 0.5, 0.25, 0.125]);
     (35, molar_mass_humid_air, [vapour_fraction], one(air::molar_mass_humid_air(T::from_f64(*vapour_fraction))), &[&["vapour_fraction"], &["out"]], [0.0123]);
@@ -176,3 +222,89 @@ pub const FUNCTION_NAMES: [&CStr; 47] = [
     c"allowed_duration",
     c"dose_to_twa",
 ];
+
+#[derive(Debug)]
+#[rustfmt::skip]
+struct State { args: Vec<f64>, out: Vec<f64>, detail: capi::RmAcousticsErrorDetail }
+#[rustfmt::skip]
+fn empty_detail() -> capi::RmAcousticsErrorDetail {
+    let mut d = capi::fault_of(&Error::NoValue { reason: "" }, &[]).detail(); d.code = 0; d
+}
+std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), detail: empty_detail() }); }
+#[rustfmt::skip]
+fn run<T: Float>(function: u32) -> i32 {
+    STATE.with_borrow_mut(|s| {
+        s.out.clear();
+        let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| call::<T>(function, &s.args, &mut s.out)));
+        s.detail = match result {
+            Ok(Ok(())) => empty_detail(),
+            Ok(Err(Fault::Core(fault))) => fault.detail(),
+            other => {
+                let (code, reason) = match other { Ok(Err(Fault::BadCall(reason))) => (100, reason), _ => (4, "the library had an internal error") };
+                let mut d = capi::fault_of(&Error::NoValue { reason }, &[]).detail(); d.code = code; d
+            }
+        };
+        if s.detail.code != 0 { s.out.clear(); } s.detail.code
+    })
+}
+fn address<T>(p: *const T) -> u32 {
+    u32::try_from(p as usize).unwrap_or(0)
+}
+#[rustfmt::skip]
+macro_rules! abi {
+    ($($name:ident($($arg:ident: $t:ty),*) -> $result:ty $body:block)*) => { $(
+        #[doc = concat!("WebAssembly ABI: `", stringify!($name), "`; see docs/wasm.md.")]
+        #[must_use]
+        #[unsafe(no_mangle)]
+        pub extern "C" fn $name($($arg: $t),*) -> $result $body
+    )* };
+}
+#[rustfmt::skip]
+abi! {
+    rm_acoustics_wasm_args(count: u32) -> u32 {
+        STATE.with_borrow_mut(|s| {
+            s.args.clear(); s.out.clear(); s.detail = empty_detail();
+            let count = usize::try_from(count).unwrap_or(usize::MAX);
+            if count > LIMIT { s.detail.code = 100; return 0; }
+            s.args.resize(count, 0.0); address(s.args.as_ptr())
+        })
+    }
+    rm_acoustics_wasm_call(function: u32) -> i32 { run::<f64>(function) }
+    rm_acoustics_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) }
+    rm_acoustics_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| address(s.out.as_ptr())) }
+    rm_acoustics_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0)) }
+    rm_acoustics_wasm_error_ptr() -> u32 { STATE.with_borrow(|s| address(&raw const s.detail)) }
+    rm_acoustics_wasm_function_count() -> u32 { u32::try_from(FUNCTION_NAMES.len()).unwrap_or(0) }
+    rm_acoustics_wasm_function_name(function: u32) -> u32 { usize::try_from(function).ok().and_then(|i| FUNCTION_NAMES.get(i)).map_or(0, |n| address(n.as_ptr())) }
+    rm_acoustics_wasm_status_name(status: i32) -> u32 { address(if status == 100 { c"bad_call".as_ptr() } else { capi::rm_acoustics_error_kind_name(status) }) }
+    rm_acoustics_wasm_version() -> u32 { address(capi::rm_acoustics_version()) }
+}
+#[cfg(test)]
+#[rustfmt::skip]
+mod tests {
+    use super::*;
+    #[test]
+    fn wrong_count_clears_results() {
+        STATE.with_borrow_mut(|s| { s.out.push(1.0); s.args = vec![1.0, 2.0]; });
+        assert_eq!(run::<f64>(0), 100);
+        STATE.with_borrow(|s| assert!(s.out.is_empty()));
+        for id in [11, 47, u32::MAX] { assert_eq!(run::<f32>(id), 100); assert_eq!(rm_acoustics_wasm_result_len(), 0); }
+        let mut out = vec![1.0]; assert!(call::<f64>(14, &[1.5, 0.0], &mut out).is_err()); assert!(out.is_empty());
+        assert_eq!(rm_acoustics_wasm_args(16_777_217), 0);
+        STATE.with_borrow(|s| assert_eq!(s.detail.code, 100));
+    }
+    #[test]
+    fn c_names_and_errors() {
+        let source = include_str!("../../capi/src/lib.rs");
+        let names: Vec<_> = source.lines().filter(|l| l.starts_with("export!(")).filter_map(|l| l.split(", rm_acoustics_").nth(1)).filter_map(|l| l.split(',').next()).collect();
+        assert_eq!(names.len(), FUNCTION_NAMES.len());
+        for (actual, expected) in FUNCTION_NAMES.iter().zip(names) { assert_eq!(actual.to_str().unwrap(), expected); }
+        for (id, args, field, code) in [(0, vec![-1.0], "ratio", 257), (8, vec![293.0, -1.0], "pressure", 513), (14, vec![0.0, 0.0], "fraction", 257), (32, vec![0.0, 0.1, 1.0], "sample_rate", 769), (29, vec![f64::NAN], "impulse", 257), (20, vec![-1.0, 1.0], "reference", 769)] {
+            for single in [false, true] {
+                STATE.with_borrow_mut(|s| { s.args.clone_from(&args); s.out.push(1.0); });
+                assert_eq!(if single { run::<f32>(id) } else { run::<f64>(id) }, code);
+                STATE.with_borrow(|s| { assert!(s.out.is_empty()); let bytes: Vec<u8> = s.detail.field.iter().map(|c| c.to_ne_bytes()[0]).take_while(|c| *c != 0).collect(); assert_eq!(bytes, field.as_bytes()); });
+            }
+        }
+    }
+}
