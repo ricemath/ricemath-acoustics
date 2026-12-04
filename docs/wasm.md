@@ -6,7 +6,7 @@
 |---|---|
 | 1: module and 36 calls | Implemented |
 | 2: partition, room and weighting calls | Implemented |
-| 3: JavaScript wrapper | Pending |
+| 3: JavaScript wrapper | done |
 | 4: WASM gate and fixture replay | Pending |
 | 5: browser example | Pending |
 
@@ -105,3 +105,120 @@ A zero-row cascade passes the input through. Weighting filters return only activ
 | 60 | `sos_filter` | `sos_row_count, sos…, state…, input…` | input length samples, then 2 × rows state |
 | 61 | `weighted_band_levels` | `weighting, fraction, first_index, band_levels…` | one per band |
 | 62 | `weighted_total_level` | `weighting, fraction, first_index, band_levels…` | scalar |
+
+## JavaScript wrapper
+
+`wasm/js/acoustics.js` is an ES module for Node 22 and browsers. Its exports are
+`STATUS` (frozen C error kinds plus `BAD_CALL: 100`), `AcousticsError`, and `load`.
+`load(source)` accepts an ArrayBuffer, typed array, DataView, or WebAssembly.Module, without network access.
+It returns exactly `version`, `exports` (raw), `functionNames`, `f64`, and `f32`.
+Both precisions resolve numbers from `functionNames` and expose `call(name, args)` plus this table.
+`call` takes a snake_case name and raw ABI slots, returning a copied number array.
+Members return scalars, arrays as in the ABI table, or a frozen `Band` with `lower`, `centre`, `upper`.
+SOS arrays hold flat rows of six coefficients; `sosFilter` returns samples then updated state.
+Inputs are copied; views are recreated after module calls. Weighting and range codes follow the ABI.
+Here `[]` means an array, `[3]` three elements; other arguments are numbers. The wrapper supplies counts.
+
+| Member | Arguments in order |
+|---|---|
+| `dbFromPowerRatio` | `ratio` |
+| `dbFromAmplitudeRatio` | `ratio` |
+| `powerRatioFromDb` | `level` |
+| `amplitudeRatioFromDb` | `level` |
+| `dbSum` | `levels[]` |
+| `dbMean` | `levels[]` |
+| `dbDifference` | `total, background` |
+| `speedOfSoundAir` | `temperature` |
+| `airDensity` | `temperature, pressure` |
+| `characteristicImpedanceAir` | `temperature, pressure` |
+| `wavelength` | `speed, frequency` |
+| `massLawNormal` | `surface_mass, frequency, impedance` |
+| `massLawDiffuse` | `surface_mass, frequency, impedance, limit_angle` |
+| `criticalFrequency` | `speed, thickness, young_modulus, density, poisson_ratio` |
+| `exactCentreFrequency` | `fraction, index` |
+| `bandEdges` | `fraction, index` |
+| `bandIndex` | `fraction, frequency` |
+| `aWeighting` | `frequency` |
+| `cWeighting` | `frequency` |
+| `frequencyWeighting` | `weighting, frequency` |
+| `equivalentLevel` | `reference, pressures[]` |
+| `exposureLevel` | `sample_rate, reference, pressures[]` |
+| `exposureLevelFromLeq` | `leq, duration` |
+| `exceedanceLevel` | `percent, levels[]` |
+| `absorptionArea` | `areas[], coefficients[]` |
+| `meanAbsorptionCoefficient` | `areas[], coefficients[]` |
+| `sabineReverberationTime` | `volume, absorption_area, speed, attenuation` |
+| `eyringReverberationTime` | `volume, surface_area, mean_coefficient, speed, attenuation` |
+| `millingtonReverberationTime` | `volume, speed, attenuation, areas[], coefficients[]` |
+| `schroederDecay` | `impulse[]` |
+| `decayTime` | `sample_rate, range, impulse[]` |
+| `decayTimeBetween` | `sample_rate, start_db, end_db, impulse[]` |
+| `clarity` | `sample_rate, early_time, impulse[]` |
+| `definition` | `sample_rate, early_time, impulse[]` |
+| `centreTime` | `sample_rate, impulse[]` |
+| `molarMassHumidAir` | `vapour_fraction` |
+| `heatCapacityRatioHumidAir` | `vapour_fraction` |
+| `speedOfSoundHumidAir` | `temperature, vapour_fraction` |
+| `humidAirDensity` | `temperature, pressure, vapour_fraction` |
+| `bandFilter` | `fraction, index, order, sample_rate` |
+| `exponentialMeanSquares` | `sample_rate, time_constant, pressures[]` |
+| `maxTimeWeightedLevel` | `sample_rate, time_constant, reference, pressures[]` |
+| `peakLevel` | `reference, pressures[]` |
+| `dailyExposureLevel` | `reference_duration, levels[], durations[]` |
+| `noiseDose` | `criterion_level, criterion_duration, exchange_rate, threshold, levels[], durations[]` |
+| `allowedDuration` | `level, criterion_level, criterion_duration, exchange_rate` |
+| `doseToTwa` | `dose, criterion_level, exchange_rate` |
+| `sabineAbsorptionArea` | `volume, reverberation_time, speed, attenuation` |
+| `eyringMeanCoefficient` | `volume, surface_area, reverberation_time, speed, attenuation` |
+| `roomConstant` | `absorption_area, mean_coefficient` |
+| `criticalDistance` | `directivity, room_constant` |
+| `directReverberantLevel` | `power_level, directivity, distance, room_constant` |
+| `schroederFrequency` | `reverberation_time, volume, speed` |
+| `rectangularModeFrequency` | `speed, lengths[3], orders[3]` |
+| `modeCount` | `volume, area, edge_length, frequency, speed` |
+| `modalDensity` | `volume, area, edge_length, frequency, speed` |
+| `meanFreePath` | `volume, area` |
+| `fitzroyReverberationTime` | `volume, speed, areas[3], coefficients[3]` |
+| `weightingFilter` | `weighting, sample_rate` |
+| `sosResponseDb` | `frequency, sample_rate, sos[]` |
+| `sosFilter` | `sos[], state[], input[]` |
+| `weightedBandLevels` | `weighting, fraction, first_index, band_levels[]` |
+| `weightedTotalLevel` | `weighting, fraction, first_index, band_levels[]` |
+
+`AcousticsError` extends `Error`: `status` is the full C code, `code` its kind name,
+`input` the detail field, and `reason` the core explanation. Unknown names and malformed
+wrapper calls throw `bad_call` with status 100; an unknown name makes no module call.
+
+Build as above; run this checked example from the repository root with `node --input-type=module`.
+In a browser, pass bytes supplied by the caller.
+
+```js
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { load, STATUS, AcousticsError } from './wasm/js/acoustics.js';
+const bytes = readFileSync('target/wasm32-unknown-unknown/release/ricemath_acoustics_wasm.wasm');
+const m = await load(bytes);
+console.log(m.f64.dbFromPowerRatio(10), m.f64.bandEdges(3, 0));
+for (const f of [m.f64, m.f32]) {
+  assert.equal(f.dbFromPowerRatio(10), f.call('db_from_power_ratio', [10])[0]);
+  assert(Object.isFrozen(f.bandEdges(3, 0)));
+  assert.throws(() => f.airDensity(300, -1), e => e instanceof AcousticsError &&
+    e.status === 513 && e.code === 'invalid_input' && e.input === 'pressure' && !!e.reason);
+  f.call('db_from_power_ratio', [10]);
+  const before = m.exports.rm_acoustics_wasm_result_len();
+  assert.throws(() => f.call('missing', []), e => e instanceof AcousticsError && e.status === STATUS.BAD_CALL);
+  assert.equal(m.exports.rm_acoustics_wasm_result_len(), before);
+  assert.deepEqual(f.sosFilter([], [], [1, 2]), [1, 2]);
+}
+const declaration = readFileSync('wasm/js/acoustics.d.ts', 'utf8');
+const body = declaration.split('export interface Functions {')[1].split('\n}')[0];
+assert.deepEqual([...body.matchAll(/^  (\w+)\(/gm)].map(x => x[1]).sort(), Object.keys(m.f64).sort());
+assert.deepEqual(Object.keys(m.f32), Object.keys(m.f64));
+for (const source of [bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
+  new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength), await WebAssembly.compile(bytes)])
+  assert.equal((await load(source)).version, m.version);
+const saved = m.f64.schroederDecay([1, 0.5]);
+m.exports.memory.grow(1);
+assert.deepEqual(m.f64.schroederDecay([1, 0.5]), saved);
+console.log('Node wrapper checks passed');
+```
