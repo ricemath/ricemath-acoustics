@@ -26,4 +26,4 @@ __all__ = [
     "PanicError",
     "UnknownError",
 ]
-__all__ += sorted(PUBLIC)
+__all__ += [*PUBLIC]
