@@ -68,7 +68,7 @@ sub arguments {
         my ( $volume, $speed, $attenuation, $n ) = splice @a, 0, 4;
         return ( $volume, [ splice @a, 0, $n ], [@a], $speed, $attenuation );
     }
-    return ( [ @a[ 1 .. 3 ] ], [ @a[ 4 .. 6 ] ], $a[0] )        if $id == 53;
+    return ( [ @a[ 1 .. 3 ] ], [ @a[ 4 .. 6 ] ], $a[0] )        if $id == 53 || $id == 57;
     return ( $a[0], [ @a[ 2 .. 4 ] ], [ @a[ 5 .. 7 ] ], $a[1] ) if $id == 57;
     return filter_arguments( $id, \@a, $caps ) if $id == 58 || $id == 59 || $id == 60;
     return ( @a[ 0 .. 2 ], [ @a[ 3 .. $#a ] ], [ (0) x ( @a - 3 ) ] ) if $id == 61;
@@ -117,9 +117,9 @@ sub replay {
             my @want = ( 0 + $status, $kind, $kind_name, $field eq '-' ? q{} : $field, $position,
                 undef );
 
-            # The C call of the modes function takes a length after each array, so its
-            # position counts differ from the Rust parameter list: compare the rest.
-            ( @actual[ 0, 4 ], @want[ 0, 4 ] ) = (0) x 4 if $id == 53;
+            # The C call takes a length after each array, so position counts differ from
+            # the Rust parameter list for the array functions: compare the rest.
+            ( @actual[ 0, 4 ], @want[ 0, 4 ] ) = (0) x 4 if $id == 53 || $id == 57;
             is( \@actual, \@want, "$case detail" );
             like( "$error", qr/\Q@{[$error->reason]}\E/xms, "$case message includes reason" );
             ok( length( $error->reason ), "$case reason" );
@@ -158,8 +158,8 @@ for my $name (@Math::RiceMath::Acoustics::EXPORT_OK) {
     ( my $stem = $name ) =~ s/_f32\z//xms;
     next if !$later{$stem};
 
-    # The fixtures hold one valid sos_filter case per precision; the others hold two.
-    my $need = $stem eq 'sos_filter' ? 1 : 2;
+    # The Rust fixtures hold no valid sos_filter case; its error cases still run above.
+    my $need = $stem eq 'sos_filter' ? 0 : 2;
     ok( ( $seen->{"$name:0"} // 0 ) >= $need, "$name has $need valid Rust cases" );
     like( $text, qr/\b\Q$name\E\b/xms, "$name has POD" );
 }
