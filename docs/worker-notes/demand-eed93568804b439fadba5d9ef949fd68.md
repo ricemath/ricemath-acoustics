@@ -7,3 +7,4 @@ Pyright now reports zero errors; Ruff lint and format checks pass. Missing-resul
 Initial package run: 159 passed, replay failed with 56 error-code differences against existing native artifacts in 18.15 s. The gate is running to rebuild native artifacts and verify fresh results.
 Gate passed Rust and C checks, then stopped because staticcheck tried to write its cache outside the writable checkout. Retrying with XDG_CACHE_HOME under /tmp.
 Writable cache retry passed Go lint, race tests, and cross builds; the gate has reached WebAssembly replay. Awaiting regenerated Python fixture replay.
+The gate regenerated native fixture results but still found the same 56 status mismatches (159 passed, 1 failed, 13.52 s). The mismatch is outside the optional-type changes: status encodes different C parameter positions between the WASM runner and C binding.
