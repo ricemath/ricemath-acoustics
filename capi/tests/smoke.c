@@ -53,10 +53,10 @@ static void calls##TN(void) \
     T o = 0; \
     T imp[N]; \
     T scr[N]; \
-    T lv[3] = {(T)20, (T)80, (T)40}; \
-    T pr[3] = {(T)1, (T)2, (T)3}; \
-    T ar[2] = {(T)10, (T)20}; \
-    T co[2] = {(T)0.1, (T)0.2}; \
+    const T lv[3] = {(T)20, (T)80, (T)40}; \
+    const T pr[3] = {(T)1, (T)2, (T)3}; \
+    const T ar[2] = {(T)10, (T)20}; \
+    const T co[2] = {(T)0.1, (T)0.2}; \
     int32_t code; \
     rm_acoustics_band##S band; \
     size_t i; \
@@ -148,7 +148,7 @@ static void errors##TN(void) \
     T o = (T)MARK; \
     T imp[N]; \
     T scr[N]; \
-    T lv[3] = {(T)20, (T)80, (T)40}; \
+    const T lv[3] = {(T)20, (T)80, (T)40}; \
     size_t i; \
     FILL(T) \
     CHECK(FN(db_from_power_ratio, S)((T)-1, &o, NULL) == at(1, 0)); \
