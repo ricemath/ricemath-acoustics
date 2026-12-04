@@ -5,3 +5,4 @@ The launcher handles commits; validation timing and any limitations will be reco
 Existing work already includes the requested error-detail documentation and release text; full gate is running. An isolated example run failed because target/capi had not yet been created by the earlier gate step; rerun after build setup.
 Static/shared example output matches the document; changed expected db_sum number failed with diff; restored document and reran successfully. Simulated missing cc printed the required skip and GATE GREEN.
 C lint v1 passed, including cppcheck; the earlier reported smoke-test blocker is absent in the current checkout. Full workspace tests are still running; no protected source change is needed.
+Documentation audit passed: 35 function rows have units and f64/f32 declarations, README section is directly before Citations, and the example is 33 lines. All 17 doc_examples tests passed unchanged; workspace gate continues.
