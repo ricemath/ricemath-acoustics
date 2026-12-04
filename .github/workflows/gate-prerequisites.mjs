@@ -120,13 +120,17 @@ for (const uses of [
   });
 }
 
-test('Given mandatory gate steps, when inspected, then only file guards can skip', () => {
+test('Given mandatory gate steps, when inspected, then only declared optional steps can skip', () => {
   const pythonStart = gate.indexOf('step "Python: ruff check');
   assert.ok(pythonStart >= 0);
   assert.deepEqual(gate.slice(pythonStart).split('\n')
     .filter((line) => line.includes('SKIPPED:')).map((line) => line.trim()), [
     'echo "SKIPPED: ruff is not installed; Python lint"',
     'echo "SKIPPED: pytest is not installed"',
+    'echo "SKIPPED: Test2::V0 is not installed; Perl test syntax"',
+    'echo "SKIPPED: perlcritic is not installed"',
+    'echo "SKIPPED: perltidy is not installed"',
+    'echo "SKIPPED: $module is not installed; Perl tests"',
   ]);
   const mandatory = gate.slice(0, pythonStart);
   for (const line of mandatory.split('\n').filter((line) => line.includes('SKIPPED:'))) {
@@ -155,7 +159,9 @@ for (const installed of [false, true]) {
     const start = gate.indexOf('step "Python: ruff check');
     assert.ok(start >= 0);
     const result = spawnSync('/bin/bash', ['-c',
-      'set -euo pipefail\nstep() { :; }\nJ="-j 2"\n' + gate.slice(start)], {
+      'set -euo pipefail\nstep() { :; }\nJ="-j 2"\n' +
+      gate.slice(start, gate.indexOf('\nPATH="$PATH:$HOME/perl5/bin"', start)) +
+      '\nprintf \"\\nGATE GREEN\\n\"\n'], {
       cwd: dir, env: { PATH: bin }, encoding: 'utf8', timeout: 3000,
     });
     assert.ifError(result.error);
