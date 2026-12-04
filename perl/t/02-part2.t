@@ -45,8 +45,10 @@ sub numbers {
 sub replay {
 my $results = $ENV{RICEMATH_ACOUSTICS_RESULTS} // "$Bin/../../target/perl/fixture_results.tsv";
 open my $file, '<', $results or croak "Cannot open Rust results: $!";
+my @lines = <$file>;
+close $file or croak "Cannot close Rust results: $!";
 my %seen;
-while (my $line = <$file>) {
+for my $line (@lines) {
     chomp $line;
     my ($tag, $type, $id, $case, $input, $expected, $status, $field, $cap) = split /\t/xms, $line;
     next if $tag ne 'R' || $id > $#names;
@@ -69,15 +71,19 @@ while (my $line = <$file>) {
         next;
     }
     ok(!$error, "$case $name succeeds") or next;
+    check_bits($id, $case, $name, $type, $value, \@args, $expected);
+}
+return \%seen;
+}
+sub check_bits {
+    my ($id, $case, $name, $type, $value, $args, $expected) = @_;
+    my @args = @{$args};
     my @actual = $id == 15 ? @{$value}{qw(lower centre upper)}
         : $id == 29 || $id == 40 ? @{$args[-1]}
         : $id == 39 ? map { @{$_} } @{$args[-1]}[0 .. $value - 1] : ($value);
     my @expected = numbers($expected);
     my $pack = $type eq 'f32' ? 'f*' : 'd*';
     is(unpack('H*', pack($pack, @actual)), unpack('H*', pack($pack, @expected)), "$case $name Rust bits");
-}
-close $file or croak "Cannot close Rust results: $!";
-return \%seen;
 }
 my $seen = replay();
 open my $pod, '<', "$Bin/../lib/Math/RiceMath/Acoustics.pm" or croak "Cannot open POD: $!";
