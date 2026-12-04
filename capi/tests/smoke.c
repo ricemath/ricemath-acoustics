@@ -61,8 +61,28 @@ static void calls##TN(void) \
     rm_acoustics_band##S band; \
     size_t i; \
     size_t sections = 0; \
-    T sos[12]; \
+    T sos[18]; \
+    T state[6] = {0}; \
+    const uint32_t orders[3] = {1, 0, 0}; \
+    const T lengths[3] = {(T)5, (T)4, (T)3}; \
+    const T axis_co[3] = {(T)0.2, (T)0.3, (T)0.4}; \
     FILL(T) \
+    GOOD(FN(sabine_absorption_area, S)((T)100, (T)1, (T)343, (T)0, &o, NULL)); \
+    GOOD(FN(eyring_mean_coefficient, S)((T)100, (T)200, (T)1, (T)343, (T)0, &o, NULL)); \
+    GOOD(FN(room_constant, S)((T)20, (T)0.2, &o, NULL)); \
+    GOOD(FN(critical_distance, S)((T)2, (T)40, &o, NULL)); \
+    GOOD(FN(direct_reverberant_level, S)((T)80, (T)2, (T)3, (T)40, &o, NULL)); \
+    GOOD(FN(schroeder_frequency, S)((T)1, (T)100, (T)343, &o, NULL)); \
+    GOOD(FN(rectangular_mode_frequency, S)(lengths, orders, (T)343, &o, NULL)); \
+    GOOD(FN(mode_count, S)((T)100, (T)200, (T)40, (T)1000, (T)343, &o, NULL)); \
+    GOOD(FN(modal_density, S)((T)100, (T)200, (T)40, (T)1000, (T)343, &o, NULL)); \
+    GOOD(FN(mean_free_path, S)((T)100, (T)200, &o, NULL)); \
+    GOOD(FN(fitzroy_reverberation_time, S)((T)100, lengths, axis_co, (T)343, &o, NULL)); \
+    GOOD(FN(weighting_filter, S)(RM_ACOUSTICS_WEIGHTING_A, (T)48000, sos, 3, &sections, NULL)); \
+    GOOD(FN(sos_response_db, S)(sos, sections, (T)1000, (T)48000, &o, NULL)); \
+    GOOD(FN(sos_filter, S)(sos, sections, state, 3, pr, 3, scr, N, NULL)); \
+    GOOD(FN(weighted_band_levels, S)(RM_ACOUSTICS_WEIGHTING_A, 3, 0, lv, 3, scr, N, NULL)); \
+    GOOD(FN(weighted_total_level, S)(RM_ACOUSTICS_WEIGHTING_A, 3, 0, lv, 3, &o, NULL)); \
     GOOD(FN(molar_mass_humid_air, S)((T)0.01, &o, NULL)); \
     GOOD(FN(heat_capacity_ratio_humid_air, S)((T)0.01, &o, NULL)); \
     GOOD(FN(speed_of_sound_humid_air, S)((T)293, (T)0.01, &o, NULL)); \
