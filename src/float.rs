@@ -247,12 +247,47 @@ impl Float for f32 {
     );
 
     #[inline]
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the rounding of f64 to the nearest f32 is the purpose of this function"
-    )]
     fn from_f64(v: f64) -> Self {
-        v as f32
+        let bits = v.to_bits();
+        let sign = (bits >> 32) & 0x8000_0000;
+        let magnitude = bits & 0x7fff_ffff_ffff_ffff;
+        let exponent = magnitude >> 52;
+        let fraction = magnitude & 0x000f_ffff_ffff_ffff;
+        let rounded = if exponent == 0x7ff {
+            // Preserve infinity, or the NaN sign and high payload bits; quiet signaling NaNs.
+            0x7f80_0000
+                | if fraction == 0 {
+                    0
+                } else {
+                    (fraction >> 29) | 0x0040_0000
+                }
+        } else if magnitude >= 0x47f0_0000_0000_0000 {
+            // Magnitudes at least 2^128 overflow even before significand rounding.
+            0x7f80_0000
+        } else if magnitude <= 0x3690_0000_0000_0000 {
+            // At most 2^-150: round to signed zero, including the halfway tie.
+            0
+        } else {
+            // A normal f32 discards 29 significand bits. Subnormals discard more:
+            // their fixed quantum is 2^-149; the f64 exponent bias is 1023.
+            let shift = if exponent < 897 { 926 - exponent } else { 29 };
+            let significand = (1_u64 << 52) | fraction;
+            let retained = significand >> shift;
+            let remainder = significand & ((1_u64 << shift) - 1);
+            let halfway = 1_u64 << (shift - 1);
+            let increment = remainder > halfway || (remainder == halfway && retained & 1 != 0);
+            let significand = retained + u64::from(increment);
+            // Adding the hidden bit also carries rounding into the next exponent,
+            // including subnormal-to-normal and finite-to-infinite transitions.
+            if exponent < 897 {
+                significand
+            } else {
+                ((exponent - 897) << 23) + significand
+            }
+        };
+        // The encoded result occupies exactly four bytes; no numeric narrowing cast.
+        let [a, b, c, d, _, _, _, _] = (sign | rounded).to_le_bytes();
+        Self::from_bits(u32::from_le_bytes([a, b, c, d]))
     }
     #[inline]
     fn from_i32(v: i32) -> Self {
@@ -308,6 +343,85 @@ mod tests {
 
     fn same<T: Float>(a: T, b: T) -> bool {
         a.to_f64().to_bits() == b.to_f64().to_bits()
+    }
+
+    #[test]
+    fn narrowing_rounds_ties_and_neighbors_to_even() {
+        // Given adjacent f32 values, when their midpoint and its f64 neighbors
+        // are narrowed, then ties select the even significand on either sign.
+        for exponent in -149..128 {
+            let base = libm::scalbnf(1.0, exponent);
+            for offset in 0..4 {
+                let lower = f32::from_bits(base.to_bits() + offset);
+                let upper = f32::from_bits(lower.to_bits() + 1);
+                if !upper.is_finite() {
+                    continue;
+                }
+                let midpoint = f64::midpoint(f64::from(lower), f64::from(upper));
+                let even = if lower.to_bits() & 1 == 0 {
+                    lower
+                } else {
+                    upper
+                };
+                for (input, expected) in [
+                    (f64::from(lower), lower),
+                    (f64::from(upper), upper),
+                    (f64::from_bits(midpoint.to_bits() - 1), lower),
+                    (midpoint, even),
+                    (f64::from_bits(midpoint.to_bits() + 1), upper),
+                ] {
+                    assert_eq!(
+                        <f32 as Float>::from_f64(input).to_bits(),
+                        expected.to_bits()
+                    );
+                    assert_eq!(
+                        <f32 as Float>::from_f64(-input).to_bits(),
+                        (-expected).to_bits()
+                    );
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn narrowing_preserves_extreme_values() {
+        // Given underflow, normal-transition and overflow boundaries, when narrowed,
+        // then results retain the cast's signed zero and round-to-even behavior.
+        let half_min = libm::scalbn(1.0, -150);
+        let normal_mid = f64::from(f32::MIN_POSITIVE) - half_min;
+        let overflow_mid = libm::scalbn(1.0, 128) - libm::scalbn(1.0, 103);
+        for (input, expected) in [
+            (0.0, 0.0_f32),
+            (f64::from_bits(1), 0.0),
+            (half_min, 0.0),
+            (f64::from_bits(half_min.to_bits() + 1), f32::from_bits(1)),
+            (
+                f64::from_bits(normal_mid.to_bits() - 1),
+                f32::from_bits(0x007f_ffff),
+            ),
+            (normal_mid, f32::MIN_POSITIVE),
+            (f64::from_bits(overflow_mid.to_bits() - 1), f32::MAX),
+            (overflow_mid, f32::INFINITY),
+            (f64::MAX, f32::INFINITY),
+            (f64::INFINITY, f32::INFINITY),
+        ] {
+            assert_eq!(
+                <f32 as Float>::from_f64(input).to_bits(),
+                expected.to_bits()
+            );
+            assert_eq!(
+                <f32 as Float>::from_f64(-input).to_bits(),
+                (-expected).to_bits()
+            );
+        }
+        for payload in [1, 1_u64 << 29, 0x000f_ffff_ffff_ffff] {
+            for sign in [0, 1_u64 << 63] {
+                let input = f64::from_bits(sign | 0x7ff0_0000_0000_0000 | payload);
+                let output = <f32 as Float>::from_f64(input);
+                assert!(output.is_nan());
+                assert_eq!(output.is_sign_negative(), input.is_sign_negative());
+            }
+        }
     }
 
     #[test]
