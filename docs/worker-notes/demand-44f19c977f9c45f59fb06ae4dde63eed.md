@@ -10,3 +10,4 @@ Gate reached Clippy and rejected the long test dispatcher plus a string assertio
 Clippy now passes with no exceptions; restarted the full gate. Fresh oracle points, the per-statement report/grade, and follow-up rows remain deferred because their generator/document paths are excluded by revision 2.
 Full gate has passed lint, Rust workspace tests, all 66 doctests, fixture/spec checks, and validation-report comparison; continuing through no_std and bindings. No production or shared-helper path changed.
 No ignored tests were added: --ignored executes zero tests successfully. Gate has also passed no_std host tests, microcontroller builds, C export/header checks and 484 C smoke checks; waiting on remaining binding steps.
+Go race tests and cgo tests pass; gate is building the Go cross-target matrix. Only tests/sverif.rs and the required worker notes differ from the starting head.
