@@ -11,7 +11,6 @@ import "C"
 
 import (
 	"fmt"
-	"unsafe"
 
 	acoustics "github.com/ricemath/ricemath-acoustics-rust/go"
 )
@@ -22,15 +21,6 @@ type (
 	c64    = C.double
 	c32    = C.float
 )
-
-// pointer keeps empty slices nonnull so the core validates them in argument order.
-// The conversion is confined to the C boundary; Go owns the scalar-only storage.
-func pointer[R ~float32 | ~float64, T acoustics.Float](a []T) *R {
-	if len(a) == 0 {
-		a = make([]T, 1)
-	}
-	return (*R)(unsafe.Pointer(&a[0]))
-}
 
 func statusError(code status, d *detail) error {
 	kind := C.rm_acoustics_error_kind(code)
@@ -101,38 +91,38 @@ func AmplitudeRatioFromDbF32(level float32) (float32, error) {
 // DbSum calls the Rust db_sum function with float64 inputs.
 func DbSum(levels []float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
-		return C.rm_acoustics_db_sum(pointer[c64](levels), C.size_t(len(levels)), o, d)
+		return C.rm_acoustics_db_sum((*c64)(pointer(levels)), C.size_t(len(levels)), o, d)
 	})
 }
 
 // DbSumF32 calls the Rust db_sum function with float32 inputs.
 func DbSumF32(levels []float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
-		return C.rm_acoustics_db_sum_f32(pointer[c32](levels), C.size_t(len(levels)), o, d)
+		return C.rm_acoustics_db_sum_f32((*c32)(pointer(levels)), C.size_t(len(levels)), o, d)
 	})
 }
 
 // DbMean calls the Rust db_mean function with float64 inputs.
 func DbMean(levels []float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
-		return C.rm_acoustics_db_mean(pointer[c64](levels), C.size_t(len(levels)), o, d)
+		return C.rm_acoustics_db_mean((*c64)(pointer(levels)), C.size_t(len(levels)), o, d)
 	})
 }
 
 // DbMeanF32 calls the Rust db_mean function with float32 inputs.
 func DbMeanF32(levels []float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
-		return C.rm_acoustics_db_mean_f32(pointer[c32](levels), C.size_t(len(levels)), o, d)
+		return C.rm_acoustics_db_mean_f32((*c32)(pointer(levels)), C.size_t(len(levels)), o, d)
 	})
 }
 
 // DbDifference calls the Rust db_difference function with float64 inputs.
-func DbDifference(total float64, background float64) (float64, error) {
+func DbDifference(total, background float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status { return C.rm_acoustics_db_difference(c64(total), c64(background), o, d) })
 }
 
 // DbDifferenceF32 calls the Rust db_difference function with float32 inputs.
-func DbDifferenceF32(total float32, background float32) (float32, error) {
+func DbDifferenceF32(total, background float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
 		return C.rm_acoustics_db_difference_f32(c32(total), c32(background), o, d)
 	})
@@ -149,89 +139,89 @@ func SpeedOfSoundAirF32(t float32) (float32, error) {
 }
 
 // AirDensity calls the Rust air_density function with float64 inputs.
-func AirDensity(t float64, p float64) (float64, error) {
+func AirDensity(t, p float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status { return C.rm_acoustics_air_density(c64(t), c64(p), o, d) })
 }
 
 // AirDensityF32 calls the Rust air_density function with float32 inputs.
-func AirDensityF32(t float32, p float32) (float32, error) {
+func AirDensityF32(t, p float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status { return C.rm_acoustics_air_density_f32(c32(t), c32(p), o, d) })
 }
 
 // CharacteristicImpedanceAir calls the Rust characteristic_impedance_air function with float64 inputs.
-func CharacteristicImpedanceAir(t float64, p float64) (float64, error) {
+func CharacteristicImpedanceAir(t, p float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
 		return C.rm_acoustics_characteristic_impedance_air(c64(t), c64(p), o, d)
 	})
 }
 
 // CharacteristicImpedanceAirF32 calls the Rust characteristic_impedance_air function with float32 inputs.
-func CharacteristicImpedanceAirF32(t float32, p float32) (float32, error) {
+func CharacteristicImpedanceAirF32(t, p float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
 		return C.rm_acoustics_characteristic_impedance_air_f32(c32(t), c32(p), o, d)
 	})
 }
 
 // Wavelength calls the Rust wavelength function with float64 inputs.
-func Wavelength(c float64, f float64) (float64, error) {
+func Wavelength(c, f float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status { return C.rm_acoustics_wavelength(c64(c), c64(f), o, d) })
 }
 
 // WavelengthF32 calls the Rust wavelength function with float32 inputs.
-func WavelengthF32(c float32, f float32) (float32, error) {
+func WavelengthF32(c, f float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status { return C.rm_acoustics_wavelength_f32(c32(c), c32(f), o, d) })
 }
 
 // MassLawNormal calls the Rust mass_law_normal function with float64 inputs.
-func MassLawNormal(surfaceMass float64, frequency float64, impedance float64) (float64, error) {
+func MassLawNormal(surfaceMass, frequency, impedance float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
 		return C.rm_acoustics_mass_law_normal(c64(surfaceMass), c64(frequency), c64(impedance), o, d)
 	})
 }
 
 // MassLawNormalF32 calls the Rust mass_law_normal function with float32 inputs.
-func MassLawNormalF32(surfaceMass float32, frequency float32, impedance float32) (float32, error) {
+func MassLawNormalF32(surfaceMass, frequency, impedance float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
 		return C.rm_acoustics_mass_law_normal_f32(c32(surfaceMass), c32(frequency), c32(impedance), o, d)
 	})
 }
 
 // MassLawDiffuse calls the Rust mass_law_diffuse function with float64 inputs.
-func MassLawDiffuse(surfaceMass float64, frequency float64, impedance float64, limitAngle float64) (float64, error) {
+func MassLawDiffuse(surfaceMass, frequency, impedance, limitAngle float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
 		return C.rm_acoustics_mass_law_diffuse(c64(surfaceMass), c64(frequency), c64(impedance), c64(limitAngle), o, d)
 	})
 }
 
 // MassLawDiffuseF32 calls the Rust mass_law_diffuse function with float32 inputs.
-func MassLawDiffuseF32(surfaceMass float32, frequency float32, impedance float32, limitAngle float32) (float32, error) {
+func MassLawDiffuseF32(surfaceMass, frequency, impedance, limitAngle float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
 		return C.rm_acoustics_mass_law_diffuse_f32(c32(surfaceMass), c32(frequency), c32(impedance), c32(limitAngle), o, d)
 	})
 }
 
 // CriticalFrequency calls the Rust critical_frequency function with float64 inputs.
-func CriticalFrequency(speed float64, thickness float64, youngModulus float64, density float64, poissonRatio float64) (float64, error) {
+func CriticalFrequency(speed, thickness, youngModulus, density, poissonRatio float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
 		return C.rm_acoustics_critical_frequency(c64(speed), c64(thickness), c64(youngModulus), c64(density), c64(poissonRatio), o, d)
 	})
 }
 
 // CriticalFrequencyF32 calls the Rust critical_frequency function with float32 inputs.
-func CriticalFrequencyF32(speed float32, thickness float32, youngModulus float32, density float32, poissonRatio float32) (float32, error) {
+func CriticalFrequencyF32(speed, thickness, youngModulus, density, poissonRatio float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
 		return C.rm_acoustics_critical_frequency_f32(c32(speed), c32(thickness), c32(youngModulus), c32(density), c32(poissonRatio), o, d)
 	})
 }
 
-// ExactCentreFrequency calls the Rust exact_centre_frequency function with float64 inputs.
+// ExactCentreFrequency calls the Rust exact mid-band frequency function with float64 inputs.
 func ExactCentreFrequency(fraction uint32, index int32) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
 		return C.rm_acoustics_exact_centre_frequency(C.uint32_t(fraction), status(index), o, d)
 	})
 }
 
-// ExactCentreFrequencyF32 calls the Rust exact_centre_frequency function with float32 inputs.
+// ExactCentreFrequencyF32 calls the Rust exact mid-band frequency function with float32 inputs.
 func ExactCentreFrequencyF32(fraction uint32, index int32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
 		return C.rm_acoustics_exact_centre_frequency_f32(C.uint32_t(fraction), status(index), o, d)
@@ -307,40 +297,40 @@ func FrequencyWeightingF32(weighting acoustics.Weighting, frequency float32) (fl
 // EquivalentLevel calls the Rust equivalent_level function with float64 inputs.
 func EquivalentLevel(pressures []float64, reference float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
-		return C.rm_acoustics_equivalent_level(pointer[c64](pressures), C.size_t(len(pressures)), c64(reference), o, d)
+		return C.rm_acoustics_equivalent_level((*c64)(pointer(pressures)), C.size_t(len(pressures)), c64(reference), o, d)
 	})
 }
 
 // EquivalentLevelF32 calls the Rust equivalent_level function with float32 inputs.
 func EquivalentLevelF32(pressures []float32, reference float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
-		return C.rm_acoustics_equivalent_level_f32(pointer[c32](pressures), C.size_t(len(pressures)), c32(reference), o, d)
+		return C.rm_acoustics_equivalent_level_f32((*c32)(pointer(pressures)), C.size_t(len(pressures)), c32(reference), o, d)
 	})
 }
 
 // ExposureLevel calls the Rust exposure_level function with float64 inputs.
-func ExposureLevel(pressures []float64, sampleRate float64, reference float64) (float64, error) {
+func ExposureLevel(pressures []float64, sampleRate, reference float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
-		return C.rm_acoustics_exposure_level(pointer[c64](pressures), C.size_t(len(pressures)), c64(sampleRate), c64(reference), o, d)
+		return C.rm_acoustics_exposure_level((*c64)(pointer(pressures)), C.size_t(len(pressures)), c64(sampleRate), c64(reference), o, d)
 	})
 }
 
 // ExposureLevelF32 calls the Rust exposure_level function with float32 inputs.
-func ExposureLevelF32(pressures []float32, sampleRate float32, reference float32) (float32, error) {
+func ExposureLevelF32(pressures []float32, sampleRate, reference float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
-		return C.rm_acoustics_exposure_level_f32(pointer[c32](pressures), C.size_t(len(pressures)), c32(sampleRate), c32(reference), o, d)
+		return C.rm_acoustics_exposure_level_f32((*c32)(pointer(pressures)), C.size_t(len(pressures)), c32(sampleRate), c32(reference), o, d)
 	})
 }
 
 // ExposureLevelFromLeq calls the Rust exposure_level_from_leq function with float64 inputs.
-func ExposureLevelFromLeq(leq float64, duration float64) (float64, error) {
+func ExposureLevelFromLeq(leq, duration float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
 		return C.rm_acoustics_exposure_level_from_leq(c64(leq), c64(duration), o, d)
 	})
 }
 
 // ExposureLevelFromLeqF32 calls the Rust exposure_level_from_leq function with float32 inputs.
-func ExposureLevelFromLeqF32(leq float32, duration float32) (float32, error) {
+func ExposureLevelFromLeqF32(leq, duration float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
 		return C.rm_acoustics_exposure_level_from_leq_f32(c32(leq), c32(duration), o, d)
 	})
@@ -349,165 +339,165 @@ func ExposureLevelFromLeqF32(leq float32, duration float32) (float32, error) {
 // ExceedanceLevel calls the Rust exceedance_level function with float64 inputs.
 func ExceedanceLevel(levels []float64, percent float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
-		return C.rm_acoustics_exceedance_level(pointer[c64](levels), C.size_t(len(levels)), c64(percent), o, d)
+		return C.rm_acoustics_exceedance_level((*c64)(pointer(levels)), C.size_t(len(levels)), c64(percent), o, d)
 	})
 }
 
 // ExceedanceLevelF32 calls the Rust exceedance_level function with float32 inputs.
 func ExceedanceLevelF32(levels []float32, percent float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
-		return C.rm_acoustics_exceedance_level_f32(pointer[c32](levels), C.size_t(len(levels)), c32(percent), o, d)
+		return C.rm_acoustics_exceedance_level_f32((*c32)(pointer(levels)), C.size_t(len(levels)), c32(percent), o, d)
 	})
 }
 
 // AbsorptionArea calls the Rust absorption_area function with float64 inputs.
-func AbsorptionArea(areas []float64, coefficients []float64) (float64, error) {
+func AbsorptionArea(areas, coefficients []float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
-		return C.rm_acoustics_absorption_area(pointer[c64](areas), C.size_t(len(areas)), pointer[c64](coefficients), C.size_t(len(coefficients)), o, d)
+		return C.rm_acoustics_absorption_area((*c64)(pointer(areas)), C.size_t(len(areas)), (*c64)(pointer(coefficients)), C.size_t(len(coefficients)), o, d)
 	})
 }
 
 // AbsorptionAreaF32 calls the Rust absorption_area function with float32 inputs.
-func AbsorptionAreaF32(areas []float32, coefficients []float32) (float32, error) {
+func AbsorptionAreaF32(areas, coefficients []float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
-		return C.rm_acoustics_absorption_area_f32(pointer[c32](areas), C.size_t(len(areas)), pointer[c32](coefficients), C.size_t(len(coefficients)), o, d)
+		return C.rm_acoustics_absorption_area_f32((*c32)(pointer(areas)), C.size_t(len(areas)), (*c32)(pointer(coefficients)), C.size_t(len(coefficients)), o, d)
 	})
 }
 
 // MeanAbsorptionCoefficient calls the Rust mean_absorption_coefficient function with float64 inputs.
-func MeanAbsorptionCoefficient(areas []float64, coefficients []float64) (float64, error) {
+func MeanAbsorptionCoefficient(areas, coefficients []float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
-		return C.rm_acoustics_mean_absorption_coefficient(pointer[c64](areas), C.size_t(len(areas)), pointer[c64](coefficients), C.size_t(len(coefficients)), o, d)
+		return C.rm_acoustics_mean_absorption_coefficient((*c64)(pointer(areas)), C.size_t(len(areas)), (*c64)(pointer(coefficients)), C.size_t(len(coefficients)), o, d)
 	})
 }
 
 // MeanAbsorptionCoefficientF32 calls the Rust mean_absorption_coefficient function with float32 inputs.
-func MeanAbsorptionCoefficientF32(areas []float32, coefficients []float32) (float32, error) {
+func MeanAbsorptionCoefficientF32(areas, coefficients []float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
-		return C.rm_acoustics_mean_absorption_coefficient_f32(pointer[c32](areas), C.size_t(len(areas)), pointer[c32](coefficients), C.size_t(len(coefficients)), o, d)
+		return C.rm_acoustics_mean_absorption_coefficient_f32((*c32)(pointer(areas)), C.size_t(len(areas)), (*c32)(pointer(coefficients)), C.size_t(len(coefficients)), o, d)
 	})
 }
 
 // SabineReverberationTime calls the Rust sabine_reverberation_time function with float64 inputs.
-func SabineReverberationTime(volume float64, absorptionArea float64, speed float64, attenuation float64) (float64, error) {
+func SabineReverberationTime(volume, absorptionArea, speed, attenuation float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
 		return C.rm_acoustics_sabine_reverberation_time(c64(volume), c64(absorptionArea), c64(speed), c64(attenuation), o, d)
 	})
 }
 
 // SabineReverberationTimeF32 calls the Rust sabine_reverberation_time function with float32 inputs.
-func SabineReverberationTimeF32(volume float32, absorptionArea float32, speed float32, attenuation float32) (float32, error) {
+func SabineReverberationTimeF32(volume, absorptionArea, speed, attenuation float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
 		return C.rm_acoustics_sabine_reverberation_time_f32(c32(volume), c32(absorptionArea), c32(speed), c32(attenuation), o, d)
 	})
 }
 
 // EyringReverberationTime calls the Rust eyring_reverberation_time function with float64 inputs.
-func EyringReverberationTime(volume float64, surfaceArea float64, meanCoefficient float64, speed float64, attenuation float64) (float64, error) {
+func EyringReverberationTime(volume, surfaceArea, meanCoefficient, speed, attenuation float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
 		return C.rm_acoustics_eyring_reverberation_time(c64(volume), c64(surfaceArea), c64(meanCoefficient), c64(speed), c64(attenuation), o, d)
 	})
 }
 
 // EyringReverberationTimeF32 calls the Rust eyring_reverberation_time function with float32 inputs.
-func EyringReverberationTimeF32(volume float32, surfaceArea float32, meanCoefficient float32, speed float32, attenuation float32) (float32, error) {
+func EyringReverberationTimeF32(volume, surfaceArea, meanCoefficient, speed, attenuation float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
 		return C.rm_acoustics_eyring_reverberation_time_f32(c32(volume), c32(surfaceArea), c32(meanCoefficient), c32(speed), c32(attenuation), o, d)
 	})
 }
 
 // MillingtonReverberationTime calls the Rust millington_reverberation_time function with float64 inputs.
-func MillingtonReverberationTime(volume float64, areas []float64, coefficients []float64, speed float64, attenuation float64) (float64, error) {
+func MillingtonReverberationTime(volume float64, areas, coefficients []float64, speed, attenuation float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
-		return C.rm_acoustics_millington_reverberation_time(c64(volume), pointer[c64](areas), C.size_t(len(areas)), pointer[c64](coefficients), C.size_t(len(coefficients)), c64(speed), c64(attenuation), o, d)
+		return C.rm_acoustics_millington_reverberation_time(c64(volume), (*c64)(pointer(areas)), C.size_t(len(areas)), (*c64)(pointer(coefficients)), C.size_t(len(coefficients)), c64(speed), c64(attenuation), o, d)
 	})
 }
 
 // MillingtonReverberationTimeF32 calls the Rust millington_reverberation_time function with float32 inputs.
-func MillingtonReverberationTimeF32(volume float32, areas []float32, coefficients []float32, speed float32, attenuation float32) (float32, error) {
+func MillingtonReverberationTimeF32(volume float32, areas, coefficients []float32, speed, attenuation float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
-		return C.rm_acoustics_millington_reverberation_time_f32(c32(volume), pointer[c32](areas), C.size_t(len(areas)), pointer[c32](coefficients), C.size_t(len(coefficients)), c32(speed), c32(attenuation), o, d)
+		return C.rm_acoustics_millington_reverberation_time_f32(c32(volume), (*c32)(pointer(areas)), C.size_t(len(areas)), (*c32)(pointer(coefficients)), C.size_t(len(coefficients)), c32(speed), c32(attenuation), o, d)
 	})
 }
 
 // SchroederDecay calls the Rust schroeder_decay function with float64 inputs.
-func SchroederDecay(impulse []float64, out []float64) error {
+func SchroederDecay(impulse, out []float64) error {
 	var d detail
-	return statusError(C.rm_acoustics_schroeder_decay(pointer[c64](impulse), C.size_t(len(impulse)), pointer[c64](out), C.size_t(len(out)), &d), &d)
+	return statusError(C.rm_acoustics_schroeder_decay((*c64)(pointer(impulse)), C.size_t(len(impulse)), (*c64)(pointer(out)), C.size_t(len(out)), &d), &d)
 }
 
 // SchroederDecayF32 calls the Rust schroeder_decay function with float32 inputs.
-func SchroederDecayF32(impulse []float32, out []float32) error {
+func SchroederDecayF32(impulse, out []float32) error {
 	var d detail
-	return statusError(C.rm_acoustics_schroeder_decay_f32(pointer[c32](impulse), C.size_t(len(impulse)), pointer[c32](out), C.size_t(len(out)), &d), &d)
+	return statusError(C.rm_acoustics_schroeder_decay_f32((*c32)(pointer(impulse)), C.size_t(len(impulse)), (*c32)(pointer(out)), C.size_t(len(out)), &d), &d)
 }
 
 // DecayTime calls the Rust decay_time function with float64 inputs.
 func DecayTime(impulse []float64, sampleRate float64, decayRange acoustics.DecayRange, scratch []float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
-		return C.rm_acoustics_decay_time(pointer[c64](impulse), C.size_t(len(impulse)), c64(sampleRate), status(decayRange), pointer[c64](scratch), C.size_t(len(scratch)), o, d)
+		return C.rm_acoustics_decay_time((*c64)(pointer(impulse)), C.size_t(len(impulse)), c64(sampleRate), status(decayRange), (*c64)(pointer(scratch)), C.size_t(len(scratch)), o, d)
 	})
 }
 
 // DecayTimeF32 calls the Rust decay_time function with float32 inputs.
 func DecayTimeF32(impulse []float32, sampleRate float32, decayRange acoustics.DecayRange, scratch []float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
-		return C.rm_acoustics_decay_time_f32(pointer[c32](impulse), C.size_t(len(impulse)), c32(sampleRate), status(decayRange), pointer[c32](scratch), C.size_t(len(scratch)), o, d)
+		return C.rm_acoustics_decay_time_f32((*c32)(pointer(impulse)), C.size_t(len(impulse)), c32(sampleRate), status(decayRange), (*c32)(pointer(scratch)), C.size_t(len(scratch)), o, d)
 	})
 }
 
 // DecayTimeBetween calls the Rust decay_time_between function with float64 inputs.
-func DecayTimeBetween(impulse []float64, sampleRate float64, startDb float64, endDb float64, scratch []float64) (float64, error) {
+func DecayTimeBetween(impulse []float64, sampleRate, startDb, endDb float64, scratch []float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
-		return C.rm_acoustics_decay_time_between(pointer[c64](impulse), C.size_t(len(impulse)), c64(sampleRate), c64(startDb), c64(endDb), pointer[c64](scratch), C.size_t(len(scratch)), o, d)
+		return C.rm_acoustics_decay_time_between((*c64)(pointer(impulse)), C.size_t(len(impulse)), c64(sampleRate), c64(startDb), c64(endDb), (*c64)(pointer(scratch)), C.size_t(len(scratch)), o, d)
 	})
 }
 
 // DecayTimeBetweenF32 calls the Rust decay_time_between function with float32 inputs.
-func DecayTimeBetweenF32(impulse []float32, sampleRate float32, startDb float32, endDb float32, scratch []float32) (float32, error) {
+func DecayTimeBetweenF32(impulse []float32, sampleRate, startDb, endDb float32, scratch []float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
-		return C.rm_acoustics_decay_time_between_f32(pointer[c32](impulse), C.size_t(len(impulse)), c32(sampleRate), c32(startDb), c32(endDb), pointer[c32](scratch), C.size_t(len(scratch)), o, d)
+		return C.rm_acoustics_decay_time_between_f32((*c32)(pointer(impulse)), C.size_t(len(impulse)), c32(sampleRate), c32(startDb), c32(endDb), (*c32)(pointer(scratch)), C.size_t(len(scratch)), o, d)
 	})
 }
 
 // Clarity calls the Rust clarity function with float64 inputs.
-func Clarity(impulse []float64, sampleRate float64, earlyTime float64) (float64, error) {
+func Clarity(impulse []float64, sampleRate, earlyTime float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
-		return C.rm_acoustics_clarity(pointer[c64](impulse), C.size_t(len(impulse)), c64(sampleRate), c64(earlyTime), o, d)
+		return C.rm_acoustics_clarity((*c64)(pointer(impulse)), C.size_t(len(impulse)), c64(sampleRate), c64(earlyTime), o, d)
 	})
 }
 
 // ClarityF32 calls the Rust clarity function with float32 inputs.
-func ClarityF32(impulse []float32, sampleRate float32, earlyTime float32) (float32, error) {
+func ClarityF32(impulse []float32, sampleRate, earlyTime float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
-		return C.rm_acoustics_clarity_f32(pointer[c32](impulse), C.size_t(len(impulse)), c32(sampleRate), c32(earlyTime), o, d)
+		return C.rm_acoustics_clarity_f32((*c32)(pointer(impulse)), C.size_t(len(impulse)), c32(sampleRate), c32(earlyTime), o, d)
 	})
 }
 
 // Definition calls the Rust definition function with float64 inputs.
-func Definition(impulse []float64, sampleRate float64, earlyTime float64) (float64, error) {
+func Definition(impulse []float64, sampleRate, earlyTime float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
-		return C.rm_acoustics_definition(pointer[c64](impulse), C.size_t(len(impulse)), c64(sampleRate), c64(earlyTime), o, d)
+		return C.rm_acoustics_definition((*c64)(pointer(impulse)), C.size_t(len(impulse)), c64(sampleRate), c64(earlyTime), o, d)
 	})
 }
 
 // DefinitionF32 calls the Rust definition function with float32 inputs.
-func DefinitionF32(impulse []float32, sampleRate float32, earlyTime float32) (float32, error) {
+func DefinitionF32(impulse []float32, sampleRate, earlyTime float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
-		return C.rm_acoustics_definition_f32(pointer[c32](impulse), C.size_t(len(impulse)), c32(sampleRate), c32(earlyTime), o, d)
+		return C.rm_acoustics_definition_f32((*c32)(pointer(impulse)), C.size_t(len(impulse)), c32(sampleRate), c32(earlyTime), o, d)
 	})
 }
 
-// CentreTime calls the Rust centre_time function with float64 inputs.
+// CentreTime calls the Rust center time function with float64 inputs.
 func CentreTime(impulse []float64, sampleRate float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
-		return C.rm_acoustics_centre_time(pointer[c64](impulse), C.size_t(len(impulse)), c64(sampleRate), o, d)
+		return C.rm_acoustics_centre_time((*c64)(pointer(impulse)), C.size_t(len(impulse)), c64(sampleRate), o, d)
 	})
 }
 
-// CentreTimeF32 calls the Rust centre_time function with float32 inputs.
+// CentreTimeF32 calls the Rust center time function with float32 inputs.
 func CentreTimeF32(impulse []float32, sampleRate float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
-		return C.rm_acoustics_centre_time_f32(pointer[c32](impulse), C.size_t(len(impulse)), c32(sampleRate), o, d)
+		return C.rm_acoustics_centre_time_f32((*c32)(pointer(impulse)), C.size_t(len(impulse)), c32(sampleRate), o, d)
 	})
 }
