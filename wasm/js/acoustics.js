@@ -154,8 +154,9 @@ export async function load(source) {
             if (param.endsWith('[3]') && value.length !== 3) return bad(`expected three elements: ${param}`);
             if (param.startsWith('^')) slots.push(value.length);
             if (param.endsWith('/6')) {
-              if (value.length % 6 || typeof args[i + 1] === 'number' ||
-                  args[i + 1].length !== value.length / 3) return bad('invalid SOS or state length');
+              const state = args[i + 1];
+              if (value.length % 6 || typeof state === 'number' ||
+                  state.length !== value.length / 3) return bad('invalid SOS or state length');
               slots.push(value.length / 6);
             }
             for (let j = 0; j < value.length; j++) slots.push(value[j]);
