@@ -1,0 +1,27 @@
+# Draft spec, not checked by tools/check_specs.py (it lives outside spec/).
+name: transmission_loss_from_levels
+module: partition
+status: proposed
+row: none
+functions: [transmission_loss_from_levels]
+signatures: |
+  pub fn transmission_loss_from_levels<T: Float>(source_level: T, receiver_level: T, partition_area: T, absorption_area: T) -> Result<T, Error>
+summary: "sound reduction index from the level difference across a partition, the partition area and the receiving room absorption area"
+fixture: none
+formula: "R = L1 - L2 + 10 log10(S / A)"
+range_note: "S and A finite and > 0; levels finite"
+citations:
+  - source: "ISO 16283-1 field measurement relation (standard not read; check before work)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "fresh mpmath oracle point from a generator in tools/oracle; values.tsv rows and the _f32 twin"
+    test: tests/transmission_loss_from_levels.rs
+  - route: X
+    what: "no package route; X is the float64 textbook form"
+    test: tests/transmission_loss_from_levels.rs
+  - route: P
+    what: "S = A gives L1 - L2; R rises with S; shifting both levels by one value keeps R"
+    test: tests/transmission_loss_from_levels.rs
+types: [f32, f64]

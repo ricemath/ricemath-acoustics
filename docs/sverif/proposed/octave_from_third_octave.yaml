@@ -1,0 +1,27 @@
+# Draft spec, not checked by tools/check_specs.py (it lives outside spec/).
+name: octave_from_third_octave
+module: weighted_bands
+status: proposed
+row: none
+functions: [octave_from_third_octave]
+signatures: |
+  pub fn octave_from_third_octave<T: Float>(third_octave_levels: &[T], out: &mut [T]) -> Result<(), Error>
+summary: "octave-band levels from consecutive one-third-octave band levels by the energy sum of each group of three"
+fixture: none
+formula: "L_oct_k = 10 log10(sum_{j=0..2} 10^(L_third_{3k+j} / 10)), largest level out first"
+range_note: "input length a multiple of 3 and not empty; out length = input length / 3; levels finite; the caller aligns the first band to an octave centre"
+citations:
+  - source: "Energy summation of levels (the crate function db_sum, spec/db.yaml); band grouping of IEC 61260-1 (standard not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "fresh mpmath oracle point from a generator in tools/oracle; values.tsv rows and the _f32 twin"
+    test: tests/octave_from_third_octave.rs
+  - route: X
+    what: "package acoustics decibel module sum of levels, called, source not read"
+    test: tests/octave_from_third_octave.rs
+  - route: P
+    what: "three equal levels add 4.771 dB; the result equals db_sum of each group"
+    test: tests/octave_from_third_octave.rs
+types: [f32, f64]

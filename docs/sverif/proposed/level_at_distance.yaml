@@ -1,0 +1,27 @@
+# Draft spec, not checked by tools/check_specs.py (it lives outside spec/).
+name: level_at_distance
+module: propagation
+status: proposed
+row: none
+functions: [level_at_distance]
+signatures: |
+  pub fn level_at_distance<T: Float>(level: T, r_ref: T, r: T, source: Spreading) -> Result<T, Error>
+summary: "free-field level change with distance for a point (spherical) or a line (cylindrical) source"
+fixture: none
+formula: "point: L2 = L1 - 20 log10(r / r_ref); line: L2 = L1 - 10 log10(r / r_ref)"
+range_note: "r_ref and r finite and > 0; level finite; Spreading is a non_exhaustive enum {Point, Line}"
+citations:
+  - source: "Textbook geometric spreading (no standard page read); air absorption belongs to the crate ricemath-outdoor-sound"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "fresh mpmath oracle point from a generator in tools/oracle; values.tsv rows and the _f32 twin"
+    test: tests/level_at_distance.rs
+  - route: X
+    what: "no package route; X is the float64 textbook form"
+    test: tests/level_at_distance.rs
+  - route: P
+    what: "r = r_ref returns the level; a point source loses 6.02 dB per doubling, a line source 3.01 dB"
+    test: tests/level_at_distance.rs
+types: [f32, f64]
