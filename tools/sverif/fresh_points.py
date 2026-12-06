@@ -10,7 +10,6 @@ from types import ModuleType
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
-
 def _candidates(function: str, candidates: list) -> list:
     """Perturb continuous inputs, keeping integer band arguments integral."""
     result = []
@@ -26,7 +25,6 @@ def _candidates(function: str, candidates: list) -> list:
             args[1 if function == "band_index" else 0] *= factor
         result.append((variant, args))
     return result
-
 
 def _rows(oracle: ModuleType, mp: ModuleType, dtype: type, filename: str) -> list[str]:
     """Reject existing rounded inputs and retain the original per-function bounds."""
@@ -68,7 +66,6 @@ def _rows(oracle: ModuleType, mp: ModuleType, dtype: type, filename: str) -> lis
             message = f"SKIPPED: insufficient fresh points for {function}"
             raise SystemExit(message)
     return output
-
 
 def main() -> None:
     """Load optional oracle dependencies and write only computed references."""

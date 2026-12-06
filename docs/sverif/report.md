@@ -156,7 +156,7 @@ No implementation, binding, spec, shared helper or canonical fixture was changed
 | D7.6 | SKIPPED | F4: docs/mutants/1-clarity-decay.md and 2-bands-room.md explicitly disclaim complete reruns; some kills are read-only claims and seven equivalents remain. No fresh mutation-score evidence. |
 | D7.7 | yes | All 18 spec validation files exist; gate runs their function/module tests. SVERIF names identify D3/D4 and regression findings. |
 | D7.8 | yes | Shared `common_helpers_are_used` test runs in each importing test module; no allow(dead_code) in tests/. |
-| D7.9 | SKIPPED | F4: full gate pending final result; lint tables and baseline are unchanged by this row. |
+| D7.9 | no | F4: full gate exited 2 during Perl syntax checks; see command evidence below. Lint tables and baseline remain unchanged. |
 
 ## Findings and reproducible evidence
 
@@ -181,6 +181,8 @@ f2_weighting_f32_range_end ... FAILED
 D45 expects -3.736831391337252e3 dB after one rounding; got Err(NoValue { reason: "the result is not a finite value of the type" })
 test result: FAILED. 0 passed; 2 failed; 0 ignored; 6 filtered out; finished in 0.00s
 ```
+
+Full gate attempt exited 2 after passing Rust, C, Go and wasm checks (5365 native-bit rows) and Python tests (161 passed). Python example lint also reported pre-existing INP001 and PLR2004 diagnostics; the shell continued. Perl syntax checking then reported a missing test script. A final rerun checks whether that filesystem failure persists. No protected gate or binding file was changed.
 
 The minimum finding grade is C. No conclusion about unchecked fresh points is inferred from the green fixture replays.
 
