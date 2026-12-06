@@ -1,0 +1,27 @@
+# Draft spec, not checked by tools/check_specs.py (it lives outside spec/).
+name: reverberation_time_from_decay_rate
+module: decay
+status: proposed
+row: none
+functions: [reverberation_time_from_decay_rate]
+signatures: |
+  pub fn reverberation_time_from_decay_rate<T: Float>(decay_rate_db_per_s: T) -> Result<T, Error>
+summary: "reverberation time T60 from a fitted decay slope in decibels per second"
+fixture: none
+formula: "T60 = 60 / |d|, with d < 0 for a decay"
+range_note: "d finite and < 0; InvalidInput with its name otherwise"
+citations:
+  - source: "ISO 3382-1 extrapolation of the decay to 60 dB (standard not read; check before work)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "fresh mpmath oracle point from a generator in tools/oracle; values.tsv rows and the _f32 twin"
+    test: tests/reverberation_time_from_decay_rate.rs
+  - route: X
+    what: "no package route; X is the float64 textbook form"
+    test: tests/reverberation_time_from_decay_rate.rs
+  - route: P
+    what: "a slope of -60 dB/s gives 1 s; a steeper slope gives a shorter time"
+    test: tests/reverberation_time_from_decay_rate.rs
+types: [f32, f64]
