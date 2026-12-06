@@ -2,13 +2,14 @@
 
 package acousticscgo
 
+/*
+#cgo CFLAGS: -I${SRCDIR}/../../capi/include
+#cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_acoustics_capi.a -ldl -lpthread -lm
+#include "ricemath_acoustics.h"
+*/
+import "C"
+
 import (
-	/*
-	   #cgo CFLAGS: -I${SRCDIR}/../../capi/include
-	   #cgo LDFLAGS: ${SRCDIR}/../../target/release/libricemath_acoustics_capi.a -ldl -lpthread -lm
-	   #include "ricemath_acoustics.h"
-	*/
-	"C"
 	"fmt"
 	"unsafe"
 
