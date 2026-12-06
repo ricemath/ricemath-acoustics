@@ -18,6 +18,8 @@ def _candidates(function: str, candidates: list) -> list:
         candidates, [1.0137, 0.9863, 1.0719, 0.9281, 1.1213, 0.8787]
     ):
         args = list(original)
+        if not args:
+            continue
         if function in {"exact_centre_frequency", "band_edges"}:
             args[:2] = [7, args[1] + 1]
         else:
@@ -84,8 +86,8 @@ def main() -> None:
         message = f"SKIPPED: fresh O/X generation needs {error.name}"
         raise SystemExit(message) from error
     mp.mp.dps = 60
-    lines = [f"# generator: tools/sverif/fresh_points.py {dt.date.today()} "
-             f"mpmath {mp.__version__} upstream {upstream.__version__}",
+    lines = [(f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
+             f"mpmath {mp.__version__} upstream {upstream.__version__}"),
              "type\tfunction\tvariant\targs\to\tscale\tk\tx"]
     for dtype, filename in [(np.float64, "values.tsv"), (np.float32, "values_f32.tsv")]:
         lines.extend(_rows(oracle, mp, dtype, filename))

@@ -1,7 +1,159 @@
-# SVERIF verification report
+# SVERIF report: grade C
 
-Audit in progress: base 4bf61433a80053f0ed100bbb3b5017fde75d8b72, 2026-12-06.
-The base contains route-P tests but neither the fresh-point generator nor generated points.
-Initial focused run: `cargo test --offline --locked -j 2 --test sverif`: 6 passed in 0.02 s.
-`python3 -I tools/check_specs.py`: 18 specs, 63 functions, 63 implemented, all consistent.
-`python3 -I tools/lint/check_fn_docs.py`: all public functions have their rustdoc sections.
+Checked 2026-12-06 against base `4bf61433a80053f0ed100bbb3b5017fde75d8b72`.
+Every checklist statement is classified below. “yes” means the stated evidence supports it;
+SKIPPED never means a fresh-oracle check passed. Original 35 functions and 28 extensions exist.
+No implementation, binding, spec, shared helper or canonical fixture was changed.
+
+| Statement | Result | Evidence / limitation |
+|---|---|---|
+| D1.1 | yes | `src/lib.rs:69-101` re-exports all 35 generic functions; module fixture replays pass for both types. |
+| D1.2 | yes | `src/lib.rs:69-101` re-exports all 35 generic functions; module fixture replays pass for both types. |
+| D1.3 | yes | `src/lib.rs:69-101` re-exports all 35 generic functions; module fixture replays pass for both types. |
+| D1.4 | yes | `python3 -I tools/check_specs.py`: 18 specs, 63 functions, 63 implemented, all consistent. Expanded specs name existing modules, not new modules. |
+| D1.5 | yes | `python3 -I tools/check_specs.py`: 18 specs, 63 functions, 63 implemented, all consistent. Expanded specs name existing modules, not new modules. |
+| D1.6 | no | F3: `PLAN.md:33-62` excludes implemented humid air, time weighting and filters; see spec module mappings and public definitions. |
+| D1.7 | yes | `src/error.rs` non-exhaustive enum, Display and core error impl; `d3_slice_domains_and_errors_both_types` exercises both variants and dynamic Error. |
+| D1.8 | yes | `src/types.rs` declares the public fields and both non-exhaustive enums; type tests pass. |
+| D1.9 | SKIPPED | F4: sealed trait and 14 constants read in `src/float.rs`; no fresh downstream compile-fail experiment. |
+| D1.10 | yes | `src/float.rs` delegates transcendental operations to libm; `float::tests::libm_functions_are_used` and `_more` pass. Arithmetic/comparisons/conversions are intrinsic. |
+| D1.11 | yes | `src/` has no Vec, Box or alloc imports; host no_std tests and thumb no_std build pass. Scalar functions naturally take scalar arguments. |
+| D1.12 | yes | `rg -n unsafe src/` finds only `src/lib.rs:50` forbid(unsafe_code). |
+| D1.13 | yes | `rg -n "panic!|todo!|unimplemented!|unreachable!" src/` finds nothing; public bodies implement their operations. |
+| D1.14 | yes | `python3 -I tools/check_specs.py`: 18 specs, 63 functions, 63 implemented, all consistent. Expanded specs name existing modules, not new modules. |
+| D1.15 | yes | Both MANIFEST-checked fixture files contain 35 function names; both generic replay suites pass. |
+| D1.16 | yes | `Cargo.toml:1-28`: package, dual licence, publish=false, MSRV 1.85, std default, libm only; no dev-dependencies. |
+| D1.17 | yes | Both files exist; gate regenerates `docs/validation-report.json` and compares it byte for byte; report covers all original 35 functions. |
+| D1.18 | yes | `capi/include/ricemath_acoustics.h` defines the six stateless status kinds 0 through 5; C smoke checks pass. |
+| D1.20 | SKIPPED | F4: acoustics package unavailable; upstream dir() inventory not executed. No upstream source was read. |
+| D1.21 | SKIPPED | F4: acoustics package unavailable; upstream dir() inventory not executed. No upstream source was read. |
+| D1.22 | SKIPPED | F4: acoustics package unavailable; upstream dir() inventory not executed. No upstream source was read. |
+| D1.23 | no | F3: `PLAN.md:33-62` excludes implemented humid air, time weighting and filters; see spec module mappings and public definitions. |
+| D2.1 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.2 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.3 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.4 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.5 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.6 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.7 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.8 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.9 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.10 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.11 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.12 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.13 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.14 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.15 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.16 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.17 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.18 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.19 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.20 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.21 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.22 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.23 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.24 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.25 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.26 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.27 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.28 | SKIPPED | F4: no mpmath/numpy/scipy/acoustics environment; no fresh oracle TSV or fresh replay. Existing module O/X fixture replays pass, but do not satisfy fresh-input counts. |
+| D2.29 | yes | `src/weighting.rs:97-104` doctest and `tests/weighting.rs::route_p_reference_at_1_khz` pass; A(1000) is within 1e-6 dB of 0.000344. |
+| D3.1 | yes | `tests/sverif.rs::d3_nonfinite_arguments_and_order_f64` and `_f32`: all floating argument positions of the original 35, including selectors and slice elements. |
+| D3.2 | yes | `tests/sverif.rs::d3_nonfinite_arguments_and_order_f64` and `_f32`: all floating argument positions of the original 35, including selectors and slice elements. |
+| D3.3 | SKIPPED | F4: fixture domain rows pass, but no exhaustive independent range_note table for all 63 functions was completed. |
+| D3.4 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
+| D3.5 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
+| D3.6 | SKIPPED | F4: `tests/db.rs` fixture replay includes tiny gaps; SVERIF checks total <= background. Fresh 1-ulp oracle check unavailable. |
+| D3.7 | yes | `db::tests::large_levels_do_not_overflow` and both db fixture replays. |
+| D3.8 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
+| D3.9 | yes | Both db fixture replays include near-zero means under row-specific bounds. |
+| D3.10 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
+| D3.11 | yes | `tests/bands.rs::input_order_and_unrepresentable_results` and both fixture replays. |
+| D3.12 | SKIPPED | F4: Both band fixture replays check odd/even formulas; requested complete fresh x grid unavailable. |
+| D3.13 | SKIPPED | F4: `tests/bands.rs` joined-edge round trips and `tests/mutants_2_bands_room.rs` edge tests; fresh exhaustive 1-ulp grid unavailable. |
+| D3.14 | no | Both weighting fixture replays cover extreme frequencies; subnormal D45 failure is F2. |
+| D3.15 | SKIPPED | F4: No fresh oracle evaluation at every pole +/-1 ulp. |
+| D3.16 | yes | Both weighting error replays check zero/negative frequency names. |
+| D3.17 | yes | Both levels fixture replays include zero and extreme pressure values. |
+| D3.18 | yes | `tests/levels.rs::exceedance_extrema_and_monotonicity`, error replays and SVERIF nearest-rank tests. |
+| D3.19 | yes | SVERIF permutations and `tests/levels.rs::exceedance_extrema_and_monotonicity` check sorted output. |
+| D3.20 | no | F3: statement incorrectly says Sabine at alpha=1 gives time 0. Its formula with A=S>0, m=0 is positive. Eyring/Millington return 0, as domain tests show. |
+| D3.21 | yes | `tests/room.rs` domain properties and both error replays. |
+| D3.22 | yes | Both room fixture replays include alpha=1e-9 with row bounds. |
+| D3.23 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
+| D3.24 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
+| D3.25 | SKIPPED | F4: `tests/mutants_1_clarity_decay.rs` extreme amplitudes; exact lengths 1/2 not exhaustively combined with all scales. |
+| D3.26 | yes | `tests/clarity.rs::zeros_and_invalid_early_time` and both replays. |
+| D3.27 | SKIPPED | F4: `tests/clarity.rs` fixtures include one-sample responses; fresh one-sample oracle unavailable. |
+| D3.28 | yes | `tests/partition.rs::angle_and_poisson_ratio_domains`, replay rows, and hemisphere test. |
+| D3.29 | yes | Partition fixture replays contain tiny mass-law parameters, independent O/S values. |
+| D3.30 | yes | Temperature errors pass; F1 demonstrates a nonfinite intermediate despite a representable mathematical result. |
+| D3.31 | SKIPPED | F4: inverse ratio overflow checked, but not every function has a meaningful f32 overflow counterpart (e.g. Z weighting). No exhaustive table. |
+| D3.32 | yes | `tests/sverif.rs::d3_nonfinite_arguments_and_order_f64` and `_f32`: all floating argument positions of the original 35, including selectors and slice elements. |
+| D3.33 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
+| D3.34 | SKIPPED | F4: expanded functions exist and their module suites pass; complete new range-end matrix unavailable. |
+| D4.1 | yes | `tests/sverif.rs::d4_ratio_round_trips_both_types`: 100 deterministic levels spanning [-300,300], 4 eps scale; amplitude relation checked. |
+| D4.2 | yes | `tests/sverif.rs::d4_ratio_round_trips_both_types`: 100 deterministic levels spanning [-300,300], 4 eps scale; amplitude relation checked. |
+| D4.3 | SKIPPED | F4: `tests/db.rs::sum_mean_and_difference` checks order, equal means and inversion; the full requested property grid and bound audit are not established. |
+| D4.4 | SKIPPED | F4: `tests/db.rs::sum_mean_and_difference` checks order, equal means and inversion; the full requested property grid and bound audit are not established. |
+| D4.5 | SKIPPED | F4: `tests/db.rs::sum_mean_and_difference` checks order, equal means and inversion; the full requested property grid and bound audit are not established. |
+| D4.6 | SKIPPED | F4: `tests/db.rs::sum_mean_and_difference` checks order, equal means and inversion; the full requested property grid and bound audit are not established. |
+| D4.7 | yes | `tests/air.rs::ideal_gas_scaling` and `air::tests::impedance_is_density_times_speed` pass. |
+| D4.8 | SKIPPED | F4: wavelength fixture replay passes; no separate new monotonicity/product sweep. |
+| D4.9 | yes | `tests/bands.rs::geometric_mean_and_octave_span`, joined-edge tests for both types pass. |
+| D4.10 | SKIPPED | F4: band round trips pass on existing inputs; full b=1..24, x=-50..50 and monotonic frequency grid not run. |
+| D4.11 | SKIPPED | F4: band round trips pass on existing inputs; full b=1..24, x=-50..50 and monotonic frequency grid not run. |
+| D4.12 | SKIPPED | F4: reference tests pass; fresh independent oracle maximum scan and monotonicity proof not run. |
+| D4.13 | SKIPPED | F4: reference tests pass; fresh independent oracle maximum scan and monotonicity proof not run. |
+| D4.14 | no | F3: spec A formula has high-frequency amplitude response proportional to f^-2, hence -40 dB/decade, not the stated -20. No code failure follows from this checklist error. |
+| D4.15 | SKIPPED | F4: constant pressure and repetition tested in `tests/levels.rs`; arbitrary k scaling sweep not completed. |
+| D4.16 | yes | `tests/levels.rs::exposure_agrees_with_leq_and_duration` passes at sample rates 1, 8 and 48000. |
+| D4.17 | SKIPPED | F4: Leq repetition tested; no separate new SEL doubling test. |
+| D4.18 | yes | SVERIF nearest ranks and `tests/levels.rs::exceedance_extrema_and_monotonicity` pass. |
+| D4.19 | yes | `tests/room.rs` generic properties check alpha=1e-6 with relative error <=1e-5. |
+| D4.20 | no | F3: fixed-A volume proportionality requires zero attenuation; 4*m*V in the denominator prevents it for m>0. Existing tests cover m=0, not the unqualified statement. |
+| D4.21 | SKIPPED | F4: room replays/properties pass; complete independent convex-bound sweep not run. |
+| D4.22 | yes | `tests/decay.rs::curve_starts_at_zero_and_does_not_rise` and fixture endpoints pass for both types. |
+| D4.23 | SKIPPED | F4: existing exponential T20/T30 sampling checks pass; fresh oracle response counts and EDT sweep not run. |
+| D4.24 | SKIPPED | F4: decay fixture replays pass; no new explicit EDT/between equality sweep. |
+| D4.25 | yes | `tests/clarity.rs::clarity_matches_definition_and_rises` passes, with the relation and monotone early-time check. |
+| D4.26 | SKIPPED | F4: scaled impulse invariance tested; no full explicit delay/range property suite. |
+| D4.27 | SKIPPED | F4: `tests/partition.rs` doubling mass/frequency, hemisphere and thickness checks pass; requested complete asymptotic/angle/E/c grids and fresh quadrature not run. |
+| D4.28 | SKIPPED | F4: `tests/partition.rs` doubling mass/frequency, hemisphere and thickness checks pass; requested complete asymptotic/angle/E/c grids and fresh quadrature not run. |
+| D4.29 | SKIPPED | F4: `tests/partition.rs` doubling mass/frequency, hemisphere and thickness checks pass; requested complete asymptotic/angle/E/c grids and fresh quadrature not run. |
+| D4.30 | SKIPPED | F4: no new cross-module conservation sweep or per-function determinism/rounding matrix; F1/F2 independently limit D45 compliance. |
+| D4.31 | SKIPPED | F4: no new cross-module conservation sweep or per-function determinism/rounding matrix; F1/F2 independently limit D45 compliance. |
+| D5.1 | yes | C header/generated symbol check, `capi/tests/replay.rs` and C smoke pass; mappings, details and original fixtures checked for both types. |
+| D5.2 | yes | C header/generated symbol check, `capi/tests/replay.rs` and C smoke pass; mappings, details and original fixtures checked for both types. |
+| D5.3 | yes | C header/generated symbol check, `capi/tests/replay.rs` and C smoke pass; mappings, details and original fixtures checked for both types. |
+| D5.4 | yes | C header/generated symbol check, `capi/tests/replay.rs` and C smoke pass; mappings, details and original fixtures checked for both types. |
+| D5.5 | yes | Wasm exports/JS/types present; gate builds module and runs type checks and native-bit fixture replay (also checks oracle tolerances). |
+| D5.6 | yes | Wasm exports/JS/types present; gate builds module and runs type checks and native-bit fixture replay (also checks oracle tolerances). |
+| D5.7 | yes | Wasm exports/JS/types present; gate builds module and runs type checks and native-bit fixture replay (also checks oracle tolerances). |
+| D5.8 | yes | Go public-name parity test, errors.Is/As tests and both float fixture replays in go/*_test.go; gate runs race tests. |
+| D5.9 | yes | Go public-name parity test, errors.Is/As tests and both float fixture replays in go/*_test.go; gate runs race tests. |
+| D5.10 | yes | Go public-name parity test, errors.Is/As tests and both float fixture replays in go/*_test.go; gate runs race tests. |
+| D5.11 | yes | `go/cgo/acousticscgo.go` has both precisions; `TestFixtureAgreement` compares against pure Go at fixture bounds. |
+| D5.12 | SKIPPED | F4: statusError maps INVALID_INPUT/NO_VALUE and other kinds to Go errors, but cgo tests do not inject NULL_POINTER, PANIC or UNKNOWN_ERROR. |
+| D5.13 | yes | Python exports and stub parity tests cover catalog names and both precisions; gate runs Python tests when pytest is present. |
+| D5.14 | SKIPPED | F4: mappings exist in `_errors.py`; no complete injected six-status test was established in the read replay suites. |
+| D5.15 | yes | `python/tests/test_replay.py` compares status, detail and result bits against native fixture results; separate Rust/C fixture tests supply O/X validation. |
+| D5.16 | SKIPPED | F4: existing fixture replay is not the required 20 fresh values and five fresh bad inputs per function across every binding. |
+| D5.17 | yes | No pyo3 or SIMD binding directory on this base; absent/open binding work is not a finding. |
+| D6.1 | no | F3: rustdoc sections pass the structural checker, but many functions lack a per-item citation/f32 policy; README/root overview and PLAN remain focused on 35 functions despite 63 implementations. |
+| D6.2 | yes | Gate Rust doctests: 66 passed, covering function examples and shared types/root examples. |
+| D6.3 | no | F3: rustdoc sections pass the structural checker, but many functions lack a per-item citation/f32 policy; README/root overview and PLAN remain focused on 35 functions despite 63 implementations. |
+| D6.4 | yes | Spec citations retain read:none and locator:missing; module docs cite named standards without claiming unread pages/clauses. |
+| D6.5 | no | F3: rustdoc sections pass the structural checker, but many functions lack a per-item citation/f32 policy; README/root overview and PLAN remain focused on 35 functions despite 63 implementations. |
+| D6.6 | no | F3: rustdoc sections pass the structural checker, but many functions lack a per-item citation/f32 policy; README/root overview and PLAN remain focused on 35 functions despite 63 implementations. |
+| D6.7 | SKIPPED | F4: C/wasm examples pass and Go docs-name test passes; complete prose ABI/error/function inventory across all three documents not independently audited. |
+| D6.8 | SKIPPED | F4: new documents/tests use repository-relative paths only; no exhaustive tracked-file identity/path audit completed. |
+| D7.1 | yes | `python3 -I tools/check_fixtures.py`: 5 files match MANIFEST; oracle code computes references with mpmath/numpy/package calls, without crate calls. |
+| D7.2 | yes | Standard-library count: values.tsv 1072 rows/35 names; values_f32.tsv 1063 rows/35 names (excluding comments/header). |
+| D7.3 | SKIPPED | F4: fixture replays apply row bounds, but global property tolerances are not necessarily expressed in row units; exhaustive tolerance audit not completed. |
+| D7.4 | yes | Only ignored tests in src/tests are F1/F2 SVERIF regressions, both with reason strings. |
+| D7.5 | SKIPPED | F4: replay_guard passes and rejects textbook/wrong outputs; no src mutation performed because this row forbids changing src/. |
+| D7.6 | SKIPPED | F4: docs/mutants/1-clarity-decay.md and 2-bands-room.md explicitly disclaim complete reruns; some kills are read-only claims and seven equivalents remain. No fresh mutation-score evidence. |
+| D7.7 | yes | All 18 spec validation files exist; gate runs their function/module tests. SVERIF names identify D3/D4 and regression findings. |
+| D7.8 | yes | Shared `common_helpers_are_used` test runs in each importing test module; no allow(dead_code) in tests/. |
+| D7.9 | SKIPPED | F4: full gate pending final result; lint tables and baseline are unchanged by this row. |
