@@ -1,0 +1,379 @@
+//! SVERIF route P checks of release 0.1 (docs/sverif/dod.md D3 and D4).
+//! Fresh O/X points and the statement report await the separately scoped generator/report row.
+#[cfg(test)]
+mod common;
+use ricemath_acoustics::{self as ac, DecayRange, Error, Float, Weighting};
+// Given valid arguments, when each float argument is nonfinite, then it is named;
+// when a later argument is also invalid, the earlier argument still wins (D3.1/2/32).
+fn check_inputs<T: Float, const N: usize>(
+    function: &str,
+    values: [T; N],
+    fields: [&str; N],
+    call: impl Fn([T; N]) -> Result<T, Error>,
+) {
+    assert!(call(values).is_ok(), "{function}: invalid control");
+    for (index, &field) in fields.iter().enumerate() {
+        for bad in [T::NAN, T::INFINITY, T::NEG_INFINITY] {
+            let mut args = values;
+            args[index] = bad;
+            let error = call(args).unwrap_err();
+            assert!(
+                matches!(error, Error::InvalidInput { name, .. } if name == field),
+                "{function}({index}): {error}"
+            );
+            assert!(error.to_string().contains(field));
+            for later in index + 1..N {
+                args[later] = T::NAN;
+                let error = call(args).unwrap_err();
+                assert!(
+                    matches!(error, Error::InvalidInput { name, .. } if name == field),
+                    "{function}({index}, {later}): {error}"
+                );
+            }
+        }
+    }
+}
+macro_rules! check {
+        ($name:ident, [$($value:expr),+], [$($field:literal),+], $call:expr) => {
+            check_inputs(stringify!($name), [$(T::from_f64($value)),+], [$($field),+], $call);
+        };
+}
+fn nonfinite_scalars<T: Float>() {
+    check!(db_from_power_ratio, [1.3], ["ratio"], |a| {
+        ac::db_from_power_ratio(a[0])
+    });
+    check!(db_from_amplitude_ratio, [1.3], ["ratio"], |a| {
+        ac::db_from_amplitude_ratio(a[0])
+    });
+    check!(power_ratio_from_db, [23.0], ["level"], |a| {
+        ac::power_ratio_from_db(a[0])
+    });
+    check!(amplitude_ratio_from_db, [23.0], ["level"], |a| {
+        ac::amplitude_ratio_from_db(a[0])
+    });
+    check!(db_sum, [23.0], ["levels"], |a| ac::db_sum(&a));
+    check!(db_mean, [23.0], ["levels"], |a| ac::db_mean(&a));
+    check!(db_difference, [23.0, 17.0], ["total", "background"], |a| {
+        ac::db_difference(a[0], a[1])
+    });
+    check!(speed_of_sound_air, [287.0], ["temperature"], |a| {
+        ac::speed_of_sound_air(a[0])
+    });
+    check!(
+        air_density,
+        [287.0, 99900.0],
+        ["temperature", "pressure"],
+        |a| ac::air_density(a[0], a[1])
+    );
+    check!(
+        characteristic_impedance_air,
+        [287.0, 99900.0],
+        ["temperature", "pressure"],
+        |a| ac::characteristic_impedance_air(a[0], a[1])
+    );
+    check!(wavelength, [343.0, 731.0], ["speed", "frequency"], |a| {
+        ac::wavelength(a[0], a[1])
+    });
+    check!(band_index, [731.0], ["frequency"], |a| ac::band_index(
+        3, a[0]
+    )
+    .map(|v| T::from_f64(f64::from(v))));
+    check!(a_weighting, [731.0], ["frequency"], |a| ac::a_weighting(
+        a[0]
+    ));
+    check!(c_weighting, [731.0], ["frequency"], |a| ac::c_weighting(
+        a[0]
+    ));
+    for weighting in [Weighting::A, Weighting::C, Weighting::Z] {
+        check!(frequency_weighting, [731.0], ["frequency"], |a| {
+            ac::frequency_weighting(weighting, a[0])
+        });
+    }
+}
+fn nonfinite_levels_room<T: Float>() {
+    check!(
+        equivalent_level,
+        [0.3, 0.02],
+        ["pressures", "reference"],
+        |a| ac::equivalent_level(&a[..1], a[1])
+    );
+    check!(
+        exposure_level,
+        [0.3, 1200.0, 0.02],
+        ["pressures", "sample_rate", "reference"],
+        |a| ac::exposure_level(&a[..1], a[1], a[2])
+    );
+    check!(
+        exposure_level_from_leq,
+        [23.0, 1.7],
+        ["leq", "duration"],
+        |a| ac::exposure_level_from_leq(a[0], a[1])
+    );
+    check!(exceedance_level, [23.0, 37.0], ["levels", "percent"], |a| {
+        ac::exceedance_level(&mut [a[0]], a[1])
+    });
+    check!(
+        absorption_area,
+        [31.0, 0.37],
+        ["areas", "coefficients"],
+        |a| ac::absorption_area(&a[..1], &a[1..])
+    );
+    check!(
+        mean_absorption_coefficient,
+        [31.0, 0.37],
+        ["areas", "coefficients"],
+        |a| ac::mean_absorption_coefficient(&a[..1], &a[1..])
+    );
+    check!(
+        sabine_reverberation_time,
+        [73.0, 31.0, 343.0, 0.001],
+        ["volume", "absorption_area", "speed", "attenuation"],
+        |a| ac::sabine_reverberation_time(a[0], a[1], a[2], a[3])
+    );
+    check!(
+        eyring_reverberation_time,
+        [73.0, 31.0, 0.37, 343.0, 0.001],
+        [
+            "volume",
+            "surface_area",
+            "mean_coefficient",
+            "speed",
+            "attenuation"
+        ],
+        |a| ac::eyring_reverberation_time(a[0], a[1], a[2], a[3], a[4])
+    );
+    check!(
+        millington_reverberation_time,
+        [73.0, 31.0, 0.37, 343.0, 0.001],
+        ["volume", "areas", "coefficients", "speed", "attenuation"],
+        |a| ac::millington_reverberation_time(a[0], &a[1..2], &a[2..3], a[3], a[4])
+    );
+}
+fn nonfinite_impulse<T: Float>() {
+    check!(schroeder_decay, [1.0], ["impulse"], |a| {
+        ac::schroeder_decay(&a, &mut [T::ZERO]).map(|()| T::ZERO)
+    });
+    let impulse = |first| {
+        [
+            first,
+            T::from_f64(0.1),
+            T::from_f64(0.01),
+            T::from_f64(0.001),
+            T::from_f64(0.0001),
+        ]
+    };
+    for range in [DecayRange::EarlyDecay, DecayRange::T20, DecayRange::T30] {
+        // EarlyDecay needs more than one point above -10 dB.
+        check!(decay_time, [1.0, 1200.0], ["impulse", "sample_rate"], |a| {
+            let h = [
+                a[0],
+                T::from_f64(0.5),
+                T::from_f64(0.2),
+                T::from_f64(0.05),
+                T::from_f64(0.01),
+                T::from_f64(0.001),
+            ];
+            ac::decay_time(&h, a[1], range, &mut [T::ZERO; 6])
+        });
+    }
+    check!(
+        decay_time_between,
+        [1.0, 1200.0, -5.0, -55.0],
+        ["impulse", "sample_rate", "start_db", "end_db"],
+        |a| ac::decay_time_between(&impulse(a[0]), a[1], a[2], a[3], &mut [T::ZERO; 5])
+    );
+    check!(
+        clarity,
+        [1.0, 1200.0, 0.001],
+        ["impulse", "sample_rate", "early_time"],
+        |a| ac::clarity(&impulse(a[0]), a[1], a[2])
+    );
+    check!(
+        definition,
+        [1.0, 1200.0, 0.001],
+        ["impulse", "sample_rate", "early_time"],
+        |a| ac::definition(&impulse(a[0]), a[1], a[2])
+    );
+    check!(
+        centre_time,
+        [1.0, 1200.0],
+        ["impulse", "sample_rate"],
+        |a| ac::centre_time(&impulse(a[0]), a[1])
+    );
+}
+fn nonfinite_partition<T: Float>() {
+    check!(
+        mass_law_normal,
+        [7.0, 731.0, 413.0],
+        ["surface_mass", "frequency", "impedance"],
+        |a| ac::mass_law_normal(a[0], a[1], a[2])
+    );
+    check!(
+        mass_law_diffuse,
+        [7.0, 731.0, 413.0, 1.2],
+        ["surface_mass", "frequency", "impedance", "limit_angle"],
+        |a| ac::mass_law_diffuse(a[0], a[1], a[2], a[3])
+    );
+    check!(
+        critical_frequency,
+        [343.0, 0.013, 2e11, 7800.0, 0.3],
+        [
+            "speed",
+            "thickness",
+            "young_modulus",
+            "density",
+            "poisson_ratio"
+        ],
+        |a| ac::critical_frequency(a[0], a[1], a[2], a[3], a[4])
+    );
+}
+#[test]
+fn d3_nonfinite_arguments_and_order_f64() {
+    nonfinite_scalars::<f64>();
+    nonfinite_levels_room::<f64>();
+    nonfinite_impulse::<f64>();
+    nonfinite_partition::<f64>();
+}
+#[test]
+fn d3_nonfinite_arguments_and_order_f32() {
+    nonfinite_scalars::<f32>();
+    nonfinite_levels_room::<f32>();
+    nonfinite_impulse::<f32>();
+    nonfinite_partition::<f32>();
+}
+// Given empty input or insufficient caller storage, when slice APIs run, then
+// InvalidInput identifies the slice (D3.5/23); no arithmetic result hides it.
+fn slice_edges<T: Float>() {
+    for (result, field) in [
+        (ac::db_sum::<T>(&[]), "levels"),
+        (ac::db_mean::<T>(&[]), "levels"),
+        (ac::equivalent_level(&[], T::ONE), "pressures"),
+        (ac::exposure_level(&[], T::ONE, T::ONE), "pressures"),
+        (ac::exceedance_level(&mut [], T::ZERO), "levels"),
+        (ac::absorption_area(&[], &[T::ONE]), "areas"),
+        (
+            ac::mean_absorption_coefficient(&[T::ONE], &[]),
+            "coefficients",
+        ),
+        (
+            ac::schroeder_decay::<T>(&[], &mut []).map(|()| T::ZERO),
+            "impulse",
+        ),
+        (
+            ac::schroeder_decay(&[T::ONE], &mut []).map(|()| T::ZERO),
+            "out",
+        ),
+        (
+            ac::decay_time(&[T::ONE], T::ONE, DecayRange::T30, &mut []),
+            "scratch",
+        ),
+        (
+            ac::decay_time_between(&[T::ONE], T::ONE, T::ZERO, -T::ONE, &mut []),
+            "scratch",
+        ),
+    ] {
+        assert!(
+            matches!(result, Err(Error::InvalidInput { name, .. }) if name == field),
+            "{field}: {result:?}"
+        );
+    }
+    // D3.4/6/17/24/33: valid inputs can have no finite acoustic value.
+    for result in [
+        ac::db_from_power_ratio(T::ZERO),
+        ac::db_from_amplitude_ratio(T::ZERO),
+        ac::db_difference(T::ONE, T::ONE),
+        ac::db_difference(T::ZERO, T::ONE),
+        ac::equivalent_level(&[T::ZERO], T::ONE),
+        ac::schroeder_decay(&[T::ZERO], &mut [T::ZERO]).map(|()| T::ZERO),
+        ac::decay_time(&[T::ONE], T::ONE, DecayRange::T30, &mut [T::ZERO]),
+        ac::centre_time(&[T::ZERO], T::ONE),
+    ] {
+        let error = result.unwrap_err();
+        assert!(matches!(error, Error::NoValue { .. }));
+        let dynamic: &dyn core::error::Error = &error;
+        assert_ne!(dynamic.to_string(), "");
+    }
+    // D3.10: integer-only band APIs have no float input to poison.
+    for result in [
+        ac::exact_centre_frequency::<T>(0, 0),
+        ac::band_edges::<T>(0, 0).map(|b| b.centre),
+    ] {
+        assert!(matches!(
+            result,
+            Err(Error::InvalidInput {
+                name: "fraction",
+                ..
+            })
+        ));
+    }
+}
+#[test]
+fn d3_slice_domains_and_errors_both_types() {
+    slice_edges::<f64>();
+    slice_edges::<f32>();
+    assert!(matches!(
+        ac::power_ratio_from_db(400.0_f32),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        ac::power_ratio_from_db(3200.0_f64),
+        Err(Error::NoValue { .. })
+    ));
+}
+// Given 100 deterministically spread levels, when both ratio round trips run,
+// then each recovers the input within 4 epsilon scale (D4.1/2).
+fn round_trips<T: Float>() {
+    for index in 0..100 {
+        let level = T::from_f64(-300.0 + 600.0 * f64::from(index) / 99.0);
+        let power = ac::power_ratio_from_db(level).unwrap();
+        let amplitude = ac::amplitude_ratio_from_db(level).unwrap();
+        assert!(common::close(
+            ac::db_from_power_ratio(power).unwrap(),
+            level,
+            4.0
+        ));
+        assert!(common::close(
+            ac::db_from_amplitude_ratio(amplitude).unwrap(),
+            level,
+            4.0
+        ));
+        assert!(common::close(
+            ac::db_from_amplitude_ratio(amplitude).unwrap(),
+            T::TWO * ac::db_from_power_ratio(amplitude).unwrap(),
+            4.0
+        ));
+    }
+}
+#[test]
+fn d4_ratio_round_trips_both_types() {
+    round_trips::<f64>();
+    round_trips::<f32>();
+}
+// Given fresh levels in every permutation, when every integer percentile is
+// requested, then nearest rank, endpoints and order agree (D3.18/19, D4.18).
+fn ranks<T: Float>() {
+    for values in [
+        [-17.0, 11.0, 37.0],
+        [37.0, -17.0, 11.0],
+        [11.0, 37.0, -17.0],
+    ] {
+        for percent in 0..=100 {
+            let expected = if percent <= 33 {
+                37.0
+            } else if percent <= 66 {
+                11.0
+            } else {
+                -17.0
+            };
+            let mut levels = values.map(T::from_f64);
+            let got = ac::exceedance_level(&mut levels, T::from_f64(f64::from(percent))).unwrap();
+            assert!(common::close(got, T::from_f64(expected), 0.0));
+            assert!(levels.windows(2).all(|pair| pair[0] >= pair[1]));
+        }
+    }
+}
+#[test]
+fn d3_d4_exceedance_nearest_ranks_both_types() {
+    ranks::<f64>();
+    ranks::<f32>();
+}
