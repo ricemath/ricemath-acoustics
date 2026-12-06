@@ -1,0 +1,28 @@
+# Draft spec, not checked by tools/check_specs.py (it lives outside spec/).
+name: pressure_level
+module: levels
+status: proposed
+row: none
+functions: [pressure_level, pressure_from_level]
+signatures: |
+  pub fn pressure_level<T: Float>(rms_pressure: T, reference: T) -> Result<T, Error>
+  pub fn pressure_from_level<T: Float>(level: T, reference: T) -> Result<T, Error>
+summary: "sound pressure level in decibels from an RMS pressure and a reference pressure, and the inverse"
+fixture: none
+formula: "Lp = 20 log10(p / p0); p = p0 10^(Lp / 20)"
+range_note: "p finite and >= 0, reference finite and > 0; NoValue for p = 0; level finite"
+citations:
+  - source: "Textbook definition of sound pressure level (no standard page read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "fresh mpmath oracle point from a generator in tools/oracle; values.tsv rows and the _f32 twin"
+    test: tests/pressure_level.rs
+  - route: X
+    what: "no package route; X is the float64 textbook form"
+    test: tests/pressure_level.rs
+  - route: P
+    what: "round trip of the two functions; doubling p adds 6.0206 dB"
+    test: tests/pressure_level.rs
+types: [f32, f64]
