@@ -157,3 +157,31 @@ No implementation, binding, spec, shared helper or canonical fixture was changed
 | D7.7 | yes | All 18 spec validation files exist; gate runs their function/module tests. SVERIF names identify D3/D4 and regression findings. |
 | D7.8 | yes | Shared `common_helpers_are_used` test runs in each importing test module; no allow(dead_code) in tests/. |
 | D7.9 | SKIPPED | F4: full gate pending final result; lint tables and baseline are unchanged by this row. |
+
+## Findings and reproducible evidence
+
+- **F1 — C — D3.30/D3.31, D6.3 (D45): dry-air f32 intermediate overflow.** Input `temperature=f32::MAX` is finite and positive. The spec ideal-gas formula, evaluated with libm in f64, gives `3.698007622192687e20` m/s, representable in f32; actual `speed_of_sound_air` returns `NoValue`. `src/air.rs:72` multiplies in T before taking the root. Ignored regression: `tests/sverif.rs::f1_sound_speed_f32_range_end`. This is a mathematical evaluation, not a new mpmath fixture or a physical validity claim at that temperature.
+- **F2 — C — D3.14, D6.3 (D45): weighting f32 intermediate overflow.** Input `f32::from_bits(1)` Hz is positive. `a_weighting` evaluated in f64 at the identical input returns `-3.736831391337252e3` dB; f32 returns `NoValue`. The f64 call is evidence of the required compute-in-f64/round-once policy only, not an independent route O. `src/weighting.rs:114-117` divides poles by frequency in T. Ignored regression: `tests/sverif.rs::f2_weighting_f32_range_end` covers A and C; execution stops at the first failing A assertion.
+- **F3 — B — D1.6/D1.23, D3.20, D4.14/D4.20, D6.1/D6.3/D6.5/D6.6: documentation and checklist drift.** PLAN exclusions conflict with implemented extension specs; root docs promise all functions are re-exported but `src/lib.rs:83-101` exports only 35 of 63. Per-function docs often omit citations and the D45 calculation policy (`speed_of_sound_air`, `air_density`, `decay_time`, for example). D3.20's Sabine-zero assertion contradicts `spec/room.yaml`; D4.14's A high-frequency slope contradicts `spec/weighting.yaml` (-40 dB/decade); D4.20 needs zero attenuation for volume proportionality. These are documentation findings, not missing implementations.
+- **F4 — B — every SKIPPED entry in the table: incomplete verification evidence.** No fresh O/X points or generated TSV are available. Default Python and the local venv lack mpmath; an offline local-cache install reports “mpmath was not found in the cache”. No network fetch was made under this session's no-network rule. `python3 tools/sverif/fresh_points.py` exits with `SKIPPED: fresh O/X generation needs mpmath`. The new supplemental generator targets the original 35 functions; it has not run with dependencies and does not yet cover expanded functions, every regime/range end, the larger checklist counts, or fresh Rust/binding replay. Existing fixtures are reused as explicitly limited evidence. Upstream function inventory is unavailable; no upstream code was read. `cargo public-api` is absent, so source public declarations/re-exports and spec checks were used. `cargo llvm-cov --summary-only` cannot run: llvm-tools-preview is missing; its automatic installer fails on read-only toolchain storage. Coverage is not correctness evidence. Mutation reports explicitly disclaim complete reruns; src mutation was forbidden. Remaining property, docs and binding error-injection gaps are identified individually above.
+
+## Binding replay coverage limits
+
+All 63 function names have counterparts in the C, wasm, pure-Go, cgo and ctypes surfaces on this base; no absent/open binding is graded. Original fixtures exercise 35 functions. Additional `tests/data/` tables and native binding replay cover extensions. `capi/tests/replay.rs` compares against core calls, including extensions; that checks marshaling, while independent Rust oracle replays check numerical accuracy. The C smoke covers null pointers and status helpers; panic/unknown branches have boundary unit checks, not fresh end-to-end panic injection for every function. Go cgo `TestFixtureAgreement` compares pure-Go/C results but does not inject null, panic or unknown statuses. Python replay checks native bits/status/details; its catalog coverage test does not by itself prove independent oracle accuracy or six-kind error injection. No function is claimed missing; D5.12/D5.14/D5.16 remain SKIPPED for missing error/fresh-input evidence.
+
+## Commands and observed outcomes
+
+`nice -n 10 cargo test --offline --locked -j 2 --test sverif`: original six tests pass; F1/F2 are ignored in ordinary runs. `cargo test --offline --test sverif -- --ignored` (also run locked, with -j 2) exits 101:
+
+```text
+running 2 tests
+f1_sound_speed_f32_range_end ... FAILED
+expected finite sound speed 3.698007622192687e20 m/s; got Err(NoValue { reason: "the result is not a finite value of the type" })
+f2_weighting_f32_range_end ... FAILED
+D45 expects -3.736831391337252e3 dB after one rounding; got Err(NoValue { reason: "the result is not a finite value of the type" })
+test result: FAILED. 0 passed; 2 failed; 0 ignored; 6 filtered out; finished in 0.00s
+```
+
+The minimum finding grade is C. No conclusion about unchecked fresh points is inferred from the green fixture replays.
+
+SVERIF: C 2026-12-06 4bf61433a80053f0ed100bbb3b5017fde75d8b72
