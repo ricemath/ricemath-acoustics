@@ -402,8 +402,14 @@ fn f1_sound_speed_f32_range_end() {
 fn f2_weighting_f32_range_end() {
     let frequency = f32::from_bits(1);
     for (actual, expected) in [
-        (ac::a_weighting(frequency), ac::a_weighting(f64::from(frequency))),
-        (ac::c_weighting(frequency), ac::c_weighting(f64::from(frequency))),
+        (
+            ac::a_weighting(frequency),
+            ac::a_weighting(f64::from(frequency)),
+        ),
+        (
+            ac::c_weighting(frequency),
+            ac::c_weighting(f64::from(frequency)),
+        ),
     ] {
         let expected = expected.unwrap();
         assert!(
