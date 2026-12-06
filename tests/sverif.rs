@@ -178,7 +178,7 @@ fn nonfinite_inputs<T: Float>() {
     }
     check!(
         decay_time_between,
-        [1.0, 1200.0, -5.0, -35.0],
+        [1.0, 1200.0, -5.0, -55.0],
         ["impulse", "sample_rate", "start_db", "end_db"],
         |a| ac::decay_time_between(&impulse(a[0]), a[1], a[2], a[3], &mut [T::ZERO; 5])
     );
@@ -234,4 +234,168 @@ fn d3_nonfinite_arguments_and_order_f64() {
 #[test]
 fn d3_nonfinite_arguments_and_order_f32() {
     nonfinite_inputs::<f32>();
+}
+
+// Given empty input or insufficient caller storage, when slice APIs run, then
+// InvalidInput identifies the slice (D3.5/23); no arithmetic result hides it.
+fn slice_edges<T: Float>() {
+    for (result, field) in [
+        (ac::db_sum::<T>(&[]), "levels"),
+        (ac::db_mean::<T>(&[]), "levels"),
+        (ac::equivalent_level(&[], T::ONE), "pressures"),
+        (ac::exposure_level(&[], T::ONE, T::ONE), "pressures"),
+        (ac::exceedance_level(&mut [], T::ZERO), "levels"),
+        (ac::absorption_area(&[], &[T::ONE]), "areas"),
+        (
+            ac::mean_absorption_coefficient(&[T::ONE], &[]),
+            "coefficients",
+        ),
+        (
+            ac::millington_reverberation_time(T::ONE, &[], &[], T::ONE, T::ZERO),
+            "areas",
+        ),
+        (
+            ac::schroeder_decay(&[], &mut []).map(|()| T::ZERO),
+            "impulse",
+        ),
+        (
+            ac::schroeder_decay(&[T::ONE], &mut []).map(|()| T::ZERO),
+            "out",
+        ),
+        (
+            ac::decay_time(&[T::ONE], T::ONE, DecayRange::T30, &mut []),
+            "scratch",
+        ),
+        (
+            ac::decay_time_between(&[T::ONE], T::ONE, T::ZERO, -T::ONE, &mut []),
+            "scratch",
+        ),
+        (ac::clarity(&[], T::ONE, T::ONE), "impulse"),
+        (ac::definition(&[], T::ONE, T::ONE), "impulse"),
+        (ac::centre_time(&[], T::ONE), "impulse"),
+    ] {
+        assert!(
+            matches!(result, Err(Error::InvalidInput { name, .. }) if name == field),
+            "{field}: {result:?}"
+        );
+    }
+    // D3.4/6/17/24/33: valid inputs can have no finite acoustic value.
+    for result in [
+        ac::db_from_power_ratio(T::ZERO),
+        ac::db_from_amplitude_ratio(T::ZERO),
+        ac::db_difference(T::ONE, T::ONE),
+        ac::db_difference(T::ZERO, T::ONE),
+        ac::equivalent_level(&[T::ZERO], T::ONE),
+        ac::exposure_level(&[T::ZERO], T::ONE, T::ONE),
+        ac::schroeder_decay(&[T::ZERO], &mut [T::ZERO]).map(|()| T::ZERO),
+        ac::decay_time(&[T::ONE], T::ONE, DecayRange::T30, &mut [T::ZERO]),
+        ac::centre_time(&[T::ZERO], T::ONE),
+    ] {
+        let error = result.unwrap_err();
+        assert!(matches!(error, Error::NoValue { .. }));
+        let dynamic: &dyn core::error::Error = &error;
+        assert!(!dynamic.to_string().is_empty());
+    }
+    // D3.10/11: the integer-only band APIs have no float input to poison.
+    for result in [
+        ac::exact_centre_frequency::<T>(0, 0),
+        ac::band_edges::<T>(0, 0).map(|b| b.centre),
+    ] {
+        assert!(matches!(
+            result,
+            Err(Error::InvalidInput {
+                name: "fraction",
+                ..
+            })
+        ));
+    }
+    for index in [i32::MIN, i32::MAX] {
+        assert!(matches!(
+            ac::exact_centre_frequency::<T>(1, index),
+            Err(Error::NoValue { .. })
+        ));
+    }
+}
+
+#[test]
+fn d3_slice_domains_and_errors_both_types() {
+    slice_edges::<f64>();
+    slice_edges::<f32>();
+    assert!(matches!(
+        ac::power_ratio_from_db(400.0_f32),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        ac::power_ratio_from_db(3200.0_f64),
+        Err(Error::NoValue { .. })
+    ));
+}
+
+// Given 100 deterministically spread levels, when both ratio round trips run,
+// then each recovers the input within 4 epsilon scale (D4.1/2).
+fn round_trips<T: Float>() {
+    for index in 0..100 {
+        let level = T::from_f64(-300.0 + 600.0 * f64::from(index) / 99.0);
+        let power = ac::power_ratio_from_db(level).unwrap();
+        let amplitude = ac::amplitude_ratio_from_db(level).unwrap();
+        assert!(common::close(
+            ac::db_from_power_ratio(power).unwrap(),
+            level,
+            4.0
+        ));
+        assert!(common::close(
+            ac::db_from_amplitude_ratio(amplitude).unwrap(),
+            level,
+            4.0
+        ));
+        assert!(common::close(
+            ac::db_from_amplitude_ratio(amplitude).unwrap(),
+            T::TWO * ac::db_from_power_ratio(amplitude).unwrap(),
+            4.0
+        ));
+    }
+}
+
+#[test]
+fn d4_ratio_round_trips_both_types() {
+    round_trips::<f64>();
+    // f32 power ratios need a narrower range to stay normal.
+    round_trips::<f32>();
+}
+
+// Given fresh levels in every permutation, when every integer percentile is
+// requested, then nearest rank, endpoints and order agree (D3.18/19, D4.18).
+fn ranks<T: Float>() {
+    for values in [
+        [-17.0, 11.0, 37.0],
+        [37.0, -17.0, 11.0],
+        [11.0, 37.0, -17.0],
+    ] {
+        for percent in 0..=100 {
+            let expected = if percent <= 33 {
+                37.0
+            } else if percent <= 66 {
+                11.0
+            } else {
+                -17.0
+            };
+            let mut levels = values.map(T::from_f64);
+            let got = ac::exceedance_level(&mut levels, T::from_f64(f64::from(percent))).unwrap();
+            assert!(common::close(got, T::from_f64(expected), 0.0));
+            assert!(levels.windows(2).all(|pair| pair[0] >= pair[1]));
+        }
+    }
+    for percent in [0.0, 100.0] {
+        assert!(common::close(
+            ac::exceedance_level(&mut [T::ONE], T::from_f64(percent)).unwrap(),
+            T::ONE,
+            0.0
+        ));
+    }
+}
+
+#[test]
+fn d3_d4_exceedance_nearest_ranks_both_types() {
+    ranks::<f64>();
+    ranks::<f32>();
 }
