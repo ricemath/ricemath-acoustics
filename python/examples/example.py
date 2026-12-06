@@ -43,7 +43,7 @@ def main() -> None:
             f"position={error.position} field={error.name}\n",
         )
         if error.status != 513:
-            raise SystemExit(1)
+            raise SystemExit(1) from error
     else:
         raise SystemExit(1)
 
