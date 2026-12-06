@@ -44,13 +44,13 @@ CRITERIA:
 3. Given each present binding and fresh invalid inputs, when its existing replay suite runs, then function coverage, error kind and argument names match the core, with explicit null/panic/unknown injections where supported; unavailable checks remain SKIPPED.
 4. Given the F4 statement list, when the report is regenerated, then each former SKIPPED property, tolerance, inventory and tool check has new reproducible evidence or an explicit remaining source/tool limitation.
 
-KEY_TAIL: SVERIF-FIX-5-GATE-INPUTS
-TITLE: Restore the complete baseline gate inputs
+KEY_TAIL: SVERIF-FIX-5-GATE-LINT
+TITLE: Make Python example lint failures stop the gate
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Finding F5. No ignored numerical test is enabled. May change tools/gate.sh, .github/workflows/gate-prerequisites.mjs, perl/t/ and python/examples/; preserve all mandatory gate stages and lint settings. Diagnose the missing Perl script and fix the existing Python example lint errors without hiding failures or weakening checks.
+Finding F5. No ignored numerical test is enabled. May change tools/gate.sh, .github/workflows/gate-prerequisites.mjs and python/examples/; preserve every mandatory gate stage and lint setting. Correct the example INP001/PLR2004 diagnostics and make either Python lint command fail the gate independently. The find-output truncation is an external command-shim issue, not a Perl source defect.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given the tracked Perl tests, when tools/gate.sh enumerates and syntax-checks them, then every script exists and compiles; prove in .github/workflows/gate-prerequisites.mjs.
-2. Given the Python example, when its configured ruff check runs, then INP001 and PLR2004 no longer occur; prove by tools/gate.sh and .github/workflows/gate-prerequisites.mjs.
+1. Given failing Python ruff check or format, when the Python gate stage runs, then either failure stops the gate; prove in .github/workflows/gate-prerequisites.mjs.
+2. Given the Python example, when configured ruff checks run, then INP001 and PLR2004 no longer occur; prove by tools/gate.sh.

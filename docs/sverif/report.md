@@ -156,7 +156,7 @@ No implementation, binding, spec, shared helper or canonical fixture was changed
 | D7.6 | SKIPPED | F4: docs/mutants/1-clarity-decay.md and 2-bands-room.md explicitly disclaim complete reruns; some kills are read-only claims and seven equivalents remain. No fresh mutation-score evidence. |
 | D7.7 | yes | All 18 spec validation files exist; gate runs their function/module tests. SVERIF names identify D3/D4 and regression findings. |
 | D7.8 | yes | Shared `common_helpers_are_used` test runs in each importing test module; no allow(dead_code) in tests/. |
-| D7.9 | no | F5: full gate exited 2 during Perl syntax checks; see command evidence below. Lint tables and baseline remain unchanged. |
+| D7.9 | no | F5: Python example lint reports INP001/PLR2004 but the gate continues; see F5. Lint tables and baseline remain unchanged. |
 
 ## Findings and reproducible evidence
 
@@ -165,7 +165,7 @@ No implementation, binding, spec, shared helper or canonical fixture was changed
 - **F3 — B — D1.6/D1.23, D3.20, D4.14/D4.20, D5.1, D6.1/D6.3/D6.5/D6.6: documentation and checklist drift.** PLAN exclusions conflict with implemented extension specs; root docs promise all functions are re-exported but `src/lib.rs:83-101` exports only 35 of 63. Per-function docs often omit citations and the D45 calculation policy (`speed_of_sound_air`, `air_density`, `decay_time`, for example). D3.20's Sabine-zero assertion contradicts `spec/room.yaml`; D4.14's A high-frequency slope contradicts `spec/weighting.yaml` (-40 dB/decade); D4.20 needs zero attenuation for volume proportionality. These are documentation findings, not missing implementations.
 - **F4 — B — every SKIPPED entry in the table: incomplete verification evidence.** No fresh O/X points or generated TSV are available. Default Python and the local venv lack mpmath; an offline local-cache install reports “mpmath was not found in the cache”. No oracle package download was attempted under this session's no-network rule. `python3 tools/sverif/fresh_points.py` exits with `SKIPPED: fresh O/X generation needs mpmath`. The new supplemental generator targets the original 35 functions; it has not run with dependencies and does not yet cover expanded functions, every regime/range end, the larger checklist counts, or fresh Rust/binding replay. Existing fixtures are reused as explicitly limited evidence. Upstream function inventory is unavailable; no upstream code was read. `cargo public-api` is absent, so source public declarations/re-exports and spec checks were used. `cargo llvm-cov --summary-only` cannot run: llvm-tools-preview is missing; its automatic installer fails on read-only toolchain storage. Coverage is not correctness evidence. Mutation reports explicitly disclaim complete reruns; src mutation was forbidden. Remaining property, docs and binding error-injection gaps are identified individually above.
 
-- **F5 — B — D7.9: baseline gate failure outside this row.** Both prescribed gate runs exit 2 at Perl syntax checking with a missing-script diagnostic. Python example lint also emits INP001/PLR2004 before continuing. These protected files were not changed; no GATE GREEN was observed.
+- **F5 — B — D7.9: Python example lint diagnostics do not stop the gate.** The Python lint stage emits INP001 and PLR2004, then continues to package tests. `tools/gate.sh` puts ruff check before an && format check, so the first failure does not trigger errexit. The first two gate attempts also hit command-shim truncation of find output, creating a bogus Perl filename; every real Perl test passes syntax checking. A system-find rerun checks the repository without changing any gate stage.
 
 ## Binding replay coverage limits
 
@@ -180,6 +180,6 @@ f2_weighting_f32_range_end ... FAILED
 D45 expects -3.736831391337252e3 dB after one rounding; got Err(NoValue { reason: "the result is not a finite value of the type" })
 test result: FAILED. 0 passed; 2 failed; 0 ignored; 6 filtered out; finished in 0.00s
 ```
-Full gate attempt exited 2 after passing Rust, C, Go and wasm checks (5365 native-bit rows) and Python tests (161 passed). Python example lint also reported pre-existing INP001 and PLR2004 diagnostics; the shell continued. Perl syntax checking then reported a missing test script. A second complete run also exited 2 at the same Perl step; its last diagnostic was “No such file or directory”, not GATE GREEN. No protected gate or binding file was changed.
+The first two gate attempts exited 2 after passing Rust, C, Go and wasm checks (5365 native-bit rows) and Python tests (161 passed). Python example lint also reported pre-existing INP001 and PLR2004 diagnostics; the shell continued. A truncating command shim corrupts find output into a bogus Perl script name. Direct syntax checks of all six real Perl test files pass. The final run uses system find with the identical gate and local cache/temp environment. No protected gate or binding file was changed.
 The minimum finding grade is C. No conclusion about unchecked fresh points is inferred from the green fixture replays.
 SVERIF: C 2026-12-06 4bf61433a80053f0ed100bbb3b5017fde75d8b72
