@@ -1,0 +1,5 @@
+ACOUSTICS-SVERIF-1-DOD: definitions of done for release 0.1
+
+Add docs/sverif/dod.md: 149 statements in classes D1 to D7, each with its input and its check.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
