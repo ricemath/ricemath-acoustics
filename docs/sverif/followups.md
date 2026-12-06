@@ -1,4 +1,4 @@
-KEY_TAIL: SVERIF-FIX-1-AIR-F32
+KEY_TAIL: SVERIF-FIX-1-AIR-ROUNDING
 TITLE: Preserve representable dry-air f32 results with the D45 calculation policy
 SIZE: m
 DEPENDS_ON: none
@@ -9,7 +9,7 @@ CRITERIA:
 1. Given f32::MAX kelvin, when speed_of_sound_air runs, then the finite ideal-gas result satisfies the bound in tests/sverif.rs::f1_sound_speed_f32_range_end with its ignore removed.
 2. Given ordinary dry-air inputs and invalid arguments, when tests/air.rs and existing nonfinite SVERIF tests run for both types, then fixture bounds and first-invalid-argument behavior pass.
 
-KEY_TAIL: SVERIF-FIX-2-WEIGHTING-F32
+KEY_TAIL: SVERIF-FIX-2-WEIGHTING-ROUNDING
 TITLE: Apply D45 to A and C weighting evaluation
 SIZE: m
 DEPENDS_ON: none
