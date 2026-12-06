@@ -11,3 +11,6 @@ Clippy now passes with no exceptions; restarted the full gate. Fresh oracle poin
 Full gate has passed lint, Rust workspace tests, all 66 doctests, fixture/spec checks, and validation-report comparison; continuing through no_std and bindings. No production or shared-helper path changed.
 No ignored tests were added: --ignored executes zero tests successfully. Gate has also passed no_std host tests, microcontroller builds, C export/header checks and 484 C smoke checks; waiting on remaining binding steps.
 Go race tests and cgo tests pass; gate is building the Go cross-target matrix. Only tests/sverif.rs and the required worker notes differ from the starting head.
+Gate failed with exit 2, not GATE GREEN: Python example lint reports INP001 and PLR2004 (comparison to 513); Perl syntax step cannot open a test-script path. These files and gate changes are outside the task scope.
+Completed evidence: Rust std/no_std tests and 66 doctests; C smoke 484 checks; Go race/cgo and cross builds; wasm 5365 equal-bit fixture rows; Python 161 tests. No correctness finding or ignored regression test was established.
+STOP: partial delivery contains passing route P verification tests only; separate planning must supply report/grade, follow-up rows, reproducible fresh-point generator/data/replay, and remaining statement/binding audit. Gate blockers need separately scoped repair.
