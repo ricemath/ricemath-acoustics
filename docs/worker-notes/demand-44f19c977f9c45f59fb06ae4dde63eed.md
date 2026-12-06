@@ -8,3 +8,5 @@ Initial focused tests exposed a test-control issue: the chosen decay range conta
 Focused suite passes: six tests, both float types, 0.01 seconds, zero ignored tests. Rustdoc section check passes and src has no todo/unimplemented/panic matches. Starting the declared gate with run-local temp/cache folders.
 Gate reached Clippy and rejected the long test dispatcher plus a string assertion. Splitting probes by module group and using assert_ne; no lint exceptions or baseline changes.
 Clippy now passes with no exceptions; restarted the full gate. Fresh oracle points, the per-statement report/grade, and follow-up rows remain deferred because their generator/document paths are excluded by revision 2.
+Full gate has passed lint, Rust workspace tests, all 66 doctests, fixture/spec checks, and validation-report comparison; continuing through no_std and bindings. No production or shared-helper path changed.
+No ignored tests were added: --ignored executes zero tests successfully. Gate has also passed no_std host tests, microcontroller builds, C export/header checks and 484 C smoke checks; waiting on remaining binding steps.
