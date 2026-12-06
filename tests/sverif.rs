@@ -1,11 +1,8 @@
 //! SVERIF route P checks of release 0.1 (docs/sverif/dod.md D3 and D4).
 //! Fresh O/X points and the statement report await the separately scoped generator/report row.
-
 #[cfg(test)]
 mod common;
-
 use ricemath_acoustics::{self as ac, DecayRange, Error, Float, Weighting};
-
 // Given valid arguments, when each float argument is nonfinite, then it is named;
 // when a later argument is also invalid, the earlier argument still wins (D3.1/2/32).
 fn check_inputs<T: Float, const N: usize>(
@@ -36,7 +33,6 @@ fn check_inputs<T: Float, const N: usize>(
         }
     }
 }
-
 fn nonfinite_inputs<T: Float>() {
     macro_rules! check {
         ($name:ident, [$($value:expr),+], [$($field:literal),+], $call:expr) => {
@@ -225,17 +221,14 @@ fn nonfinite_inputs<T: Float>() {
         |a| ac::critical_frequency(a[0], a[1], a[2], a[3], a[4])
     );
 }
-
 #[test]
 fn d3_nonfinite_arguments_and_order_f64() {
     nonfinite_inputs::<f64>();
 }
-
 #[test]
 fn d3_nonfinite_arguments_and_order_f32() {
     nonfinite_inputs::<f32>();
 }
-
 // Given empty input or insufficient caller storage, when slice APIs run, then
 // InvalidInput identifies the slice (D3.5/23); no arithmetic result hides it.
 fn slice_edges<T: Float>() {
@@ -255,7 +248,7 @@ fn slice_edges<T: Float>() {
             "areas",
         ),
         (
-            ac::schroeder_decay(&[], &mut []).map(|()| T::ZERO),
+            ac::schroeder_decay::<T>(&[], &mut []).map(|()| T::ZERO),
             "impulse",
         ),
         (
@@ -316,7 +309,6 @@ fn slice_edges<T: Float>() {
         ));
     }
 }
-
 #[test]
 fn d3_slice_domains_and_errors_both_types() {
     slice_edges::<f64>();
@@ -330,7 +322,6 @@ fn d3_slice_domains_and_errors_both_types() {
         Err(Error::NoValue { .. })
     ));
 }
-
 // Given 100 deterministically spread levels, when both ratio round trips run,
 // then each recovers the input within 4 epsilon scale (D4.1/2).
 fn round_trips<T: Float>() {
@@ -355,14 +346,11 @@ fn round_trips<T: Float>() {
         ));
     }
 }
-
 #[test]
 fn d4_ratio_round_trips_both_types() {
     round_trips::<f64>();
-    // f32 power ratios need a narrower range to stay normal.
     round_trips::<f32>();
 }
-
 // Given fresh levels in every permutation, when every integer percentile is
 // requested, then nearest rank, endpoints and order agree (D3.18/19, D4.18).
 fn ranks<T: Float>() {
@@ -393,7 +381,6 @@ fn ranks<T: Float>() {
         ));
     }
 }
-
 #[test]
 fn d3_d4_exceedance_nearest_ranks_both_types() {
     ranks::<f64>();
