@@ -7,3 +7,4 @@ Added the first failing-test candidate: generic probes for NaN, both infinities,
 Initial focused tests exposed a test-control issue: the chosen decay range contained only one sample. Widened it to contain two samples; added slice/buffer/error reachability, nearest-rank permutations, and 100 round-trip points. Fixing type inference before rerunning.
 Focused suite passes: six tests, both float types, 0.01 seconds, zero ignored tests. Rustdoc section check passes and src has no todo/unimplemented/panic matches. Starting the declared gate with run-local temp/cache folders.
 Gate reached Clippy and rejected the long test dispatcher plus a string assertion. Splitting probes by module group and using assert_ne; no lint exceptions or baseline changes.
+Clippy now passes with no exceptions; restarted the full gate. Fresh oracle points, the per-statement report/grade, and follow-up rows remain deferred because their generator/document paths are excluded by revision 2.
