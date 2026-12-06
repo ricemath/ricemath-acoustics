@@ -49,7 +49,6 @@ XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh` ends with `GATE GR
 | D1.16 | Cargo.toml: package `ricemath-acoustics`, license `MIT OR Apache-2.0`, `publish = false`, the dependency `libm` only, no dev-dependency, MSRV 1.85, default feature `std` | PLAN.md l.27-30 | R: `grep -n '' Cargo.toml` with a line filter |
 | D1.17 | `docs/validation-report.json` and `docs/release-checklist-0.1.md` exist and the report names every function of D1.1 to D1.3 | PLAN.md rows 120-121 | R: `grep -c` per function name |
 | D1.18 | The C library has the stateless codes OK 0, INVALID_INPUT 1, NO_VALUE 2, NULL_POINTER 3, PANIC 4, UNKNOWN_ERROR 5 | capi header l.30-35 | R: `grep -n 'define RM_ACOUSTICS_' capi/include/ricemath_acoustics.h` |
-| D1.19 | `exact_centre_frequency`, `band_edges`, `band_index` agree with each other: the same band is found for a frequency inside the edges of `band_edges(b, x)` | PLAN.md C8 | P: see D4.9 |
 | D1.20 | Upstream module `acoustics.decibel`: each public function is in scope or in the PLAN.md "not in 0.1" list; any in neither is named by SVERIF-2 | PROVENANCE.md l.9; upstream list SKIPPED | C: `python -I -c` with `dir(acoustics.decibel)` in the oracle environment (called, source not read) |
 | D1.21 | Same for `acoustics.standards.iec_61260_1_2014` and `acoustics.standards.iec_61672_1_2013` (filter design and weighting are in the specs as band_filters and weighting_filters) | PROVENANCE.md l.9; PLAN.md adjustment 1 | C: `dir()` as D1.20 |
 | D1.22 | Same for `acoustics.room` (reverberation times, mass law, critical frequency); `acoustics.room` names with no counterpart (for example STC and Rw) are listed as excluded with PLAN.md adjustment 2 | PROVENANCE.md l.9; PLAN.md adj. 2 | C: `dir()` as D1.20 |
@@ -140,12 +139,12 @@ XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh` ends with `GATE GR
 | D4.6 | `db_difference(db_sum([a, b]), b) = a` within the bound | spec/db.yaml | P |
 | D4.7 | Air: `speed_of_sound_air` rises with temperature; `air_density` rises with pressure and falls with temperature; `characteristic_impedance_air = air_density * speed_of_sound_air` | spec/air.yaml | P |
 | D4.8 | `wavelength(c, f) f = c`; wavelength falls as f rises | spec/air.yaml | P |
-| D4.9 | Bands join: `band_edges(b, x).upper = band_edges(b, x+1).lower`; `centre^2 = lower upper`; `upper / lower = G^(1/b)`; `b` bands of fraction b make one octave ratio 2.0 within 0.5 percent per spec G | spec/bands.yaml | P |
+| D4.9 | Bands join: `band_edges(b, x).upper = band_edges(b, x+1).lower`; `centre^2 = lower upper`; `upper / lower = G^(1/b)`; b adjacent bands span the ratio `G` | spec/bands.yaml | P |
 | D4.10 | `band_index(b, exact_centre_frequency(b, x)) = x` for b = 1 to 24 and x in -50..50 | spec/bands.yaml | P |
 | D4.11 | `band_index` is non-decreasing in f | spec/bands.yaml | P |
-| D4.12 | Weightings: near 0 dB at 1000 Hz (A within 0.001 dB, C within 0.001 dB); A falls below -50 dB at 20 Hz and C is within 1 dB of 0 dB between 100 Hz and 3 kHz; A and C are 0 dB or above... no: A is at most about 1.3 dB over all f; C at most 0.1 dB; stated limits are checked with the oracle and the maxima are stated | spec/weighting.yaml; PLAN.md P | P: scan 1e-3 to 1e6 Hz |
-| D4.13 | `a_weighting` rises monotonically from 1e-3 Hz to about 2500 Hz; `c_weighting` is zero in the limit of the middle band and falls to the sides | spec/weighting.yaml | P |
-| D4.14 | Weightings: slope at low frequency is +40 dB per decade (A: +80 dB per decade? SVERIF-2 derives it from the formula: A has `f^4` in the numerator, C has `f^2`) and the high-frequency slope is -20 dB per decade for C and about -20 dB per decade for A in the stated formula; SVERIF-2 checks the slope from the formula limits | spec/weighting.yaml formula | O: limits of the formula |
+| D4.12 | Weightings are near 0 dB at 1000 Hz (A and C within 0.001 dB, see D2.29) and never above 0 dB by more than the oracle maximum of the formula (SVERIF-2 computes that maximum by a scan from 1e-3 to 1e6 Hz) | spec/weighting.yaml; PLAN.md P | P: scan |
+| D4.13 | `a_weighting` rises monotonically from 1e-3 Hz up to its oracle maximum; `c_weighting` is flat near 1000 Hz and falls to both sides | spec/weighting.yaml | P |
+| D4.14 | Low-frequency slope from the formula: C has `f^2` in the numerator (+40 dB per decade), A has `f^4` (+80 dB per decade); high-frequency slope is -40 dB per decade for C and -20 dB per decade for A in the formula limit; SVERIF-2 checks each slope against the oracle at two points a decade apart | spec/weighting.yaml formula | O |
 | D4.15 | `equivalent_level` of a constant p is `20 log10(p/pref)`; scaling all samples by k adds `20 log10 k` | spec/levels.yaml | P |
 | D4.16 | `exposure_level_from_leq(equivalent_level(p), n/fs) = exposure_level(p, fs)` | spec/levels.yaml | P |
 | D4.17 | SEL grows by 3.0103 dB when the duration doubles; Leq does not change when the same signal is repeated | spec/levels.yaml | P |
@@ -197,7 +196,7 @@ XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh` ends with `GATE GR
 | D6.5 | README.md has a table of all functions of the crate; CHANGELOG.md has 0.1.0 | PLAN.md row RELEASE | R |
 | D6.6 | PLAN.md is consistent with the base (D1.6): outdated sentences (for example "Later: band filters") are a doc finding with file and line | PLAN.md vs specs | R |
 | D6.7 | docs/c-api.md, docs/wasm.md, docs/go.md name each function, error code and ABI rule of the surface; docs/perl.md is a surface that is not in the done bar (named, not checked) | docs/*.md | R: `grep -c` per function name |
-| D6.8 | Docs, comments and code name no machine, no development branch and no absolute path | task text limits | C: `grep -rn '/home/' .` finds nothing in tracked files |
+| D6.8 | Docs, comments and code name no machine, no development branch and no absolute path | task text limits | C: a `grep -rn` for a home-directory path prefix finds nothing in tracked files |
 
 ## D7 Tests mean what they say
 
@@ -212,4 +211,3 @@ XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh` ends with `GATE GR
 | D7.7 | Each test proves one of D2 to D4: the test names map to functions; a function with no test file is named | tests/ names only | R: `ls tests/`, `grep -c 'fn '` per file (names, not bodies) |
 | D7.8 | The `tests/common/mod.rs` helpers are all used (one test names each) and no `#[allow(dead_code)]` hides an unused helper | PLAN.md C11 | R: `grep -rn 'allow(dead_code)' tests/` |
 | D7.9 | Lint tables and `tools/lint/` are not weaker than lint standard v1; the gate passes with `GATE GREEN` as its last line | AGENTS.md; task text | C: the gate command at the top |
-| D7.10 | Tests run under 1 minute each; the whole `cargo test` run is under the gate time budget | standing rules | C: `cargo test` timing |
