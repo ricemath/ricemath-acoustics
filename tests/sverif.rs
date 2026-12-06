@@ -377,3 +377,41 @@ fn d3_d4_exceedance_nearest_ranks_both_types() {
     ranks::<f64>();
     ranks::<f32>();
 }
+
+// Given a finite temperature at the f32 range end, when the published-coefficient
+// formula runs in f64 and rounds once (D45), then its finite result is preserved.
+#[test]
+#[ignore = "SVERIF F1: dry-air sound speed overflows an intermediate at finite f32 temperature"]
+fn f1_sound_speed_f32_range_end() {
+    let temperature = f32::MAX;
+    let expected = libm::sqrt(1.4 * 8.314_462_618 / 0.028_964_5 * f64::from(temperature));
+    let actual = ac::speed_of_sound_air(temperature);
+    assert!(
+        actual.is_ok_and(|value| common::within(
+            (f64::from(value) - expected).abs(),
+            f64::from(f32::EPSILON) * expected
+        )),
+        "expected finite sound speed {expected:e} m/s; got {actual:?}"
+    );
+}
+
+// Given the smallest positive f32 frequency, when the f64-coefficient weighting
+// rounds once, then pole/frequency intermediate overflow cannot discard the result.
+#[test]
+#[ignore = "SVERIF F2: A/C weightings discard finite f32 results at the subnormal range end"]
+fn f2_weighting_f32_range_end() {
+    let frequency = f32::from_bits(1);
+    for (actual, expected) in [
+        (ac::a_weighting(frequency), ac::a_weighting(f64::from(frequency))),
+        (ac::c_weighting(frequency), ac::c_weighting(f64::from(frequency))),
+    ] {
+        let expected = expected.unwrap();
+        assert!(
+            actual.is_ok_and(|value| common::within(
+                (f64::from(value) - expected).abs(),
+                f64::from(f32::EPSILON) * expected.abs()
+            )),
+            "D45 expects {expected:e} dB after one rounding; got {actual:?}"
+        );
+    }
+}
