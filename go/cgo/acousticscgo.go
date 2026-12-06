@@ -11,7 +11,6 @@ import "C"
 
 import (
 	"fmt"
-	"unsafe"
 
 	acoustics "github.com/ricemath/ricemath-acoustics-rust/go"
 )
@@ -22,15 +21,6 @@ type (
 	c64    = C.double
 	c32    = C.float
 )
-
-// pointer keeps empty slices nonnull so the core validates them in argument order.
-// The conversion is confined to the C boundary; Go owns the scalar-only storage.
-func pointer[R ~float32 | ~float64, T acoustics.Float](a []T) *R {
-	if len(a) == 0 {
-		a = make([]T, 1)
-	}
-	return (*R)(unsafe.Pointer(&a[0]))
-}
 
 func statusError(code status, d *detail) error {
 	kind := C.rm_acoustics_error_kind(code)
