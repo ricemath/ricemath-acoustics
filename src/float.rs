@@ -270,7 +270,7 @@ impl Float for f32 {
         } else {
             // A normal f32 discards 29 significand bits. Subnormals discard more:
             // their fixed quantum is 2^-149; the f64 exponent bias is 1023.
-            let shift = if exponent < 897 { 926 - exponent } else { 29 };
+            let shift = if exponent <= 897 { 926 - exponent } else { 29 };
             let significand = (1_u64 << 52) | fraction;
             let retained = significand >> shift;
             let remainder = significand & ((1_u64 << shift) - 1);
