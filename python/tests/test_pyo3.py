@@ -103,9 +103,7 @@ def test_pyo3_manifest_has_the_required_settings() -> None:
     """Scenario: pyo3 manifest has the required settings."""
     manifest = tomllib.loads((PYO3 / "Cargo.toml").read_text(encoding="utf-8"))
     root = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))
-    require(
-        manifest["lib"]["crate-type"] == ["cdylib"], "manifest['lib']['crate-type'] == ['cdylib']"
-    )
+    require(manifest["lib"]["crate-type"] == ["cdylib"], "crate-type is cdylib")
     pyo3 = manifest["dependencies"]["pyo3"]
     require(
         re.fullmatch(r"=\d+\.\d+\.\d+", pyo3["version"]),
@@ -201,7 +199,5 @@ def test_rust_errors_map_to_the_ctypes_classes() -> None:
         type(no_value.value).__name__ == ctypes_class_name(2),
         "type(no_value.value).__name__ == ctypes_class_name(2)",
     )
-    require(
-        isinstance(no_value.value, ArithmeticError), "isinstance(no_value.value, ArithmeticError)"
-    )
+    require(isinstance(no_value.value, ArithmeticError), "no value is an ArithmeticError")
     require(module._raise_core_error(1.0) == 0.0, "module._raise_core_error(1.0) == 0.0")  # noqa: SLF001 - test hook
