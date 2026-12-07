@@ -7,12 +7,14 @@ Each test is named after its scenario in the definition of done.
 from __future__ import annotations
 
 import array
+import ctypes
 import inspect
 import math
 import re
 import struct
 from typing import TYPE_CHECKING
 
+from pyrmacoustics._errors import AcousticsError
 from pyrmacoustics._functions import PARAMETERS, PROTOTYPES, PUBLIC
 
 from .test_pyo3 import PYO3, native
@@ -138,6 +140,20 @@ def canon(value: object) -> object:
     if hasattr(value, "centre"):
         return tuple(struct.pack("d", getattr(value, f)) for f in ("lower", "centre", "upper"))
     return value
+
+
+# The exception classes that a ctypes or pyo3 call can raise for incorrect input.
+RAISED = (
+    AcousticsError,
+    ctypes.ArgumentError,
+    TypeError,
+    ValueError,
+    BufferError,
+    ArithmeticError,
+    RuntimeError,
+    LookupError,
+    AttributeError,
+)
 
 
 def outcome(func: Callable[..., object], args: list[object]) -> tuple[object, ...]:
