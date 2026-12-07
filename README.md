@@ -50,7 +50,8 @@ Ok::<(), Error>(())
 
 ## Function index
 
-Every function below is exported at the crate root and returns `Result<_, Error>`.
+The crate has 63 public functions: 35 release functions (the validated set) and 28 extensions. Each is public in its module; the root re-exports only the functions that its `pub use` lines name, so a function that the root does not re-export is reached by its module path. Every function returns `Result<_, Error>`.
+Citations: where a spec records locator `missing` and read `none`, no source text was read and no locator is claimed. Each function evaluates in its own float type; the per-function policy (including the D45 single-rounding rule for `f32`) is in its module documentation.
 Units below use SI. Wavelength, room and partition formulas also accept consistent unit systems.
 Ratios, coefficients, band fractions and indices are dimensionless. Pressure levels use a caller-chosen reference in the same units as the pressures.
 
