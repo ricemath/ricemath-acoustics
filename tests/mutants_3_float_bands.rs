@@ -40,7 +40,7 @@ fn penultimate_even_band_accepts_frequencies_below_its_upper_edge() {
 
 #[test]
 fn rectangular_mode_recovers_an_underflow_before_multiplication() {
-    // speed / length rounds to zero, but a large order restores a normal result.
+    // speed / length rounds to zero, but a large order restores a representable subnormal result.
     // With order 2^31, the exact frequency is 2^-1045.
     let frequency =
         rectangular_mode_frequency([2.0_f64.powi(100); 3], [1 << 31, 0, 0], 2.0_f64.powi(-975))
