@@ -268,6 +268,14 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { marked = 1; next } 
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+# Mandatory step: it runs before the optional Python steps, which
+# .github/workflows/gate-prerequisites.mjs runs alone with a fake cargo.
+step "pyo3: rustfmt, clippy and build of python/pyo3 (its own Cargo.lock, outside the workspace)"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+test -s target/pyo3/release/lib_native_pyo3.so
+
 step "Python: ruff check and ruff format --check (python/)"
 if command -v ruff >/dev/null 2>&1; then
   ruff check --config tools/lint/ruff.toml --select ALL python
@@ -275,12 +283,6 @@ if command -v ruff >/dev/null 2>&1; then
 else
   echo "SKIPPED: ruff is not installed; Python lint"
 fi
-
-step "pyo3: rustfmt, clippy and build of python/pyo3 (its own Cargo.lock, outside the workspace)"
-cargo fmt --manifest-path python/pyo3/Cargo.toml --check
-cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
-cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
-test -s target/pyo3/release/lib_native_pyo3.so
 
 step "Python: package tests under pytest (ctypes over the C library, and the pyo3 module)"
 if python3 -c 'import pytest' >/dev/null 2>&1; then
