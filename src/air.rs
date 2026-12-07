@@ -67,6 +67,9 @@ const K_Z: f64 = 0.004_877_080_078_778_941;
 /// - [`wavelength`]: wavelength from sound speed and frequency.
 /// - [`air_density`]: density at a temperature and pressure.
 /// - [`characteristic_impedance_air`]: impedance rather than speed.
+///
+/// Citation: `spec/air.yaml` (ideal-gas relations; read: none, locator: missing).
+/// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` constants).
 pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     value(T::from_f64(libm::sqrt(K_C * temperature.to_f64())))
@@ -100,6 +103,9 @@ pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error> {
 ///
 /// - [`speed_of_sound_air`]: sound speed from temperature alone.
 /// - [`characteristic_impedance_air`]: the product of density and sound speed.
+///
+/// Citation: `spec/air.yaml` (ideal-gas relations; read: none, locator: missing).
+/// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` constants).
 pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_positive("pressure", pressure)?;
@@ -131,6 +137,9 @@ pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
 ///
 /// - [`heat_capacity_ratio_humid_air`]: the other mixture property used for sound speed.
 /// - [`speed_of_sound_humid_air`]: sound speed that uses this molar mass.
+///
+/// Citation: `spec/humid_air.yaml` (ideal-gas mixture definitions; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn molar_mass_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error> {
     check_fraction(vapour_fraction)?;
     value(
@@ -162,6 +171,9 @@ pub fn molar_mass_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error> {
 ///
 /// - [`molar_mass_humid_air`]: the mixture molar mass.
 /// - [`speed_of_sound_humid_air`]: sound speed that uses this ratio.
+///
+/// Citation: `spec/humid_air.yaml` (ideal-gas mixture definitions; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn heat_capacity_ratio_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error> {
     check_fraction(vapour_fraction)?;
     value(T::ONE + T::TWO / (T::from_f64(5.0) + vapour_fraction))
@@ -190,6 +202,9 @@ pub fn heat_capacity_ratio_humid_air<T: Float>(vapour_fraction: T) -> Result<T, 
 ///
 /// - [`speed_of_sound_air`]: the dry-air speed from temperature alone.
 /// - [`humid_air_density`]: humid air density.
+///
+/// Citation: `spec/humid_air.yaml` (ideal-gas mixture definitions; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn speed_of_sound_humid_air<T: Float>(temperature: T, vapour_fraction: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_fraction(vapour_fraction)?;
@@ -222,6 +237,9 @@ pub fn speed_of_sound_humid_air<T: Float>(temperature: T, vapour_fraction: T) ->
 ///
 /// - [`air_density`]: the dry-air density.
 /// - [`speed_of_sound_humid_air`]: humid air sound speed.
+///
+/// Citation: `spec/humid_air.yaml` (ideal-gas mixture definitions; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn humid_air_density<T: Float>(
     temperature: T,
     pressure: T,
@@ -275,6 +293,9 @@ fn check_fraction<T: Float>(vapour_fraction: T) -> Result<(), Error> {
 ///
 /// - [`air_density`]: the density factor in impedance.
 /// - [`speed_of_sound_air`]: the sound-speed factor in impedance.
+///
+/// Citation: `spec/air.yaml` (ideal-gas relations; read: none, locator: missing).
+/// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` constants).
 pub fn characteristic_impedance_air<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_positive("pressure", pressure)?;
@@ -309,6 +330,9 @@ pub fn characteristic_impedance_air<T: Float>(temperature: T, pressure: T) -> Re
 /// # See also
 ///
 /// - [`speed_of_sound_air`]: sound speed for the dry-air model.
+///
+/// Citation: `spec/air.yaml` (ideal-gas relations; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn wavelength<T: Float>(speed: T, frequency: T) -> Result<T, Error> {
     check_positive("speed", speed)?;
     check_positive("frequency", frequency)?;

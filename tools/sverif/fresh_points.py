@@ -10,25 +10,66 @@ from types import ModuleType
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
+FACTORS = [1.0137, 0.9863, 1.0719, 0.9281, 1.1213, 0.8787, 1.0031, 0.9969, 1.2347, 0.8123,
+           1.0503, 0.9497, 1.3311, 0.7071, 1.0007, 0.9993]
+# Fresh point counts of docs/sverif/dod.md D2 (the default is 20).
+COUNTS = {"speed_of_sound_air": 10, "air_density": 10, "characteristic_impedance_air": 10,
+          "wavelength": 10, "exact_centre_frequency": 10, "band_edges": 10, "band_index": 50,
+          "exposure_level_from_leq": 10, "schroeder_decay": 10, "decay_time": 10,
+          "decay_time_between": 10, "clarity": 10, "definition": 10, "centre_time": 10,
+          "critical_frequency": 10}
+BAND_FRACTIONS = [1, 2, 3, 6, 12, 24]
+
+
 def _candidates(function: str, candidates: list) -> list:
     """Perturb continuous inputs, keeping integer band arguments integral."""
     result = []
-    for (variant, original), factor in itertools.product(
-        candidates, [1.0137, 0.9863, 1.0719, 0.9281, 1.1213, 0.8787]
-    ):
-        args = list(original)
-        if not args:
-            continue
-        if function in {"exact_centre_frequency", "band_edges"}:
-            args[:2] = [7, args[1] + 1]
-        else:
-            args[1 if function == "band_index" else 0] *= factor
-        result.append((variant, args))
+    for step, factor in enumerate(FACTORS):
+        for variant, original in candidates:
+            args = list(original)
+            if not args:
+                continue
+            if function in {"exact_centre_frequency", "band_edges"}:
+                args[:2] = [BAND_FRACTIONS[step % 6], args[1] + 1 + step]
+            else:
+                args[1 if function == "band_index" else 0] *= factor
+            result.append((variant, args))
     return result
 
-def _rows(oracle: ModuleType, mp: ModuleType, dtype: type, filename: str,
+
+def _switch_points(function: str, specs: dict, mp: ModuleType, np: ModuleType,
+                   dtype: type) -> list:
+    """Return points at a pole or a regime switch and 1 ulp on each side of it."""
+    def around(value: float) -> list[float]:
+        x = dtype(value)
+        return [float(np.nextafter(x, dtype(-np.inf))), float(x),
+                float(np.nextafter(x, dtype(np.inf)))]
+
+    centres: list = []
+    if function in {"db_from_power_ratio", "db_from_amplitude_ratio"}:
+        centres = [("-", 0, [1.0])]  # sign switch of the logarithm
+    elif function in {"power_ratio_from_db", "amplitude_ratio_from_db"}:
+        centres = [("-", 0, [0.0])]
+    elif function == "band_index":  # the lower band edge is the switch of the index
+        for b, x in itertools.product([1, 3, 12], [-3, 0, 4]):
+            edge = specs["band_edges"].o("lower", [mp.mpf(b), mp.mpf(x)])
+            centres.append(("-", 1, [b, float(edge)]))
+    elif function == "db_difference":  # pole at total = background
+        centres = [("-", 0, [90.0, 90.0]), ("-", 0, [3.0, 3.0])]
+    elif function in {"a_weighting", "c_weighting"}:
+        centres = [("-", 0, [1000.0])]
+    out = []
+    for variant, index, args in centres:
+        for value in around(args[index]):
+            point = list(args)
+            point[index] = value
+            out.append((variant, point))
+    return out
+
+def _rows(libs: tuple[ModuleType, ModuleType, ModuleType], dtype: type, filename: str,
           *, route_x: bool) -> list[str]:
     """Reject existing rounded inputs and retain the original per-function bounds."""
+    oracle, mp, np = libs
     table = [line.split("\t") for line in (ROOT / "tests/fixtures" / filename)
              .read_text().splitlines() if not line.startswith("#")]
     col = {name: table[0].index(name) for name in table[0]}
@@ -41,7 +82,9 @@ def _rows(oracle: ModuleType, mp: ModuleType, dtype: type, filename: str,
         count = 0
         bound = max(int(r[col["k"]]) for r in rows
                     if r[col["function"]] == function and r[col["k"]] != "-")
-        for variant, values in _candidates(function, candidates):
+        target = COUNTS.get(function, 20)
+        switches = _switch_points(function, specs, mp, np, dtype)
+        for variant, values in switches + _candidates(function, candidates):
             args = tuple(float(dtype(value)) for value in values)
             point = function, variant, args
             if point in occupied or specs[function].check(variant, list(args)):
@@ -63,10 +106,10 @@ def _rows(oracle: ModuleType, mp: ModuleType, dtype: type, filename: str,
                                      "-" if upstream is None else format(upstream, ".17g")]))
             occupied.add(point)
             count += 1
-            if count == 6:
+            if count >= target + len(switches):
                 break
-        if count < 3:
-            message = f"SKIPPED: insufficient fresh points for {function}"
+        if count < target:
+            message = f"SKIPPED: {count} fresh points for {function}, D2 asks {target}"
             raise SystemExit(message)
     return output
 
@@ -94,7 +137,7 @@ def main() -> None:
                  f"mpmath {mp.__version__} upstream {version}"),
                  "type\tfunction\tvariant\targs\to\tscale\tk\tx"]
         for dtype, filename in ((np.float64, "values.tsv"), (np.float32, "values_f32.tsv")):
-            lines.extend(_rows(oracle, mp, dtype, filename, route_x=version != "none"))
+            lines.extend(_rows((oracle, mp, np), dtype, filename, route_x=version != "none"))
     output = ROOT / "tests/sverif/generated/fresh_points.tsv"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(lines) + "\n")

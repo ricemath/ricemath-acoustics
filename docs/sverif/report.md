@@ -190,4 +190,11 @@ F4 update (tests-only row): `tests/sverif.rs` now has `f4_fresh_points_table_sha
 Open: F3 (B) and F4 (B). Closed: F1, F2, F5. The grade is the lowest open grade, B.
 SVERIF: B 2026-12-07 7577a7c876213a5eb2aee69130b8a96edce990c6
 
+## F4 fresh replay, fix round 2 (2026-12-07)
+
+- `tools/sverif/fresh_points.py` now draws the D2 counts for the 35 release functions (20 per function; 10 for D2.6, D2.7, D2.8, D2.9, D2.15, D2.20 to D2.23, D2.26; 50 for `band_index`) and adds switch points with 1 ulp on each side: ratio 1 (`db_from_*`), level 0 (`*_from_db`), total = background (`db_difference`), 1000 Hz (`a_weighting`, `c_weighting`) and the rounded lower band edges of b 1, 3, 12 and x -3, 0, 4 (`band_index`). `tests/sverif/generated/fresh_points.tsv` has 641 rows per type. The package acoustics is absent on this machine, so route X is `-` in every row.
+- `tests/sverif.rs::f4_fresh_points_route_o_both_types` now replays all 35 release functions, including the band, level-set, room-list, impulse-response and signal functions, in f64 and f32 (under 1 s).
+- Findings for the source rows (not fixed here, tests only): `exact_centre_frequency` with fraction 1 and |index| above 120 misses the bound (about 300 ulp, k 16) in f64; `band_index` at 1 ulp from a rounded band edge returns the neighbour index (1 row in f64, 6 rows in f32). The test pins these by rule (`fresh_finding`) with a cap of 16 rows per type, so a new miss fails the test.
+- Still open: fresh points for the 28 extensions (D2.28). Their oracles in `tools/oracle/gen_*.py` have no common interface, so they are not drawn yet; D2.1 to D2.28 stay SKIPPED until that is done.
+
 R2-3 update (tests only, 2026-12-07): new tests `go/cgo/inject_test.go` (TestStatusInjectionSixKinds, TestFreshPointsReplay) and `python/tests/test_inject.py` (six-kind injection, scalar fresh replay). D5.12 and D5.14 are yes. D5.16 stays SKIPPED (partial, see its row). D6.7 is unchanged: it asks for a document audit, which this row did not do. F4 stays open.

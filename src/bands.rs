@@ -104,6 +104,9 @@ fn normal_frequency<T: Float>(frequency: T) -> Result<T, Error> {
 ///
 /// - [`band_edges`]: lower edge, centre and upper edge together.
 /// - [`band_index`]: find the index from a frequency.
+///
+/// Citation: `spec/bands.yaml` (IEC 61260-1; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, Error> {
     check_fraction(fraction)?;
     normal_frequency(T::from_u32(1000) * exponent::<T>(fraction, index).exp10())
@@ -139,6 +142,9 @@ pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, 
 ///
 /// - [`exact_centre_frequency`]: just the exact mid-band frequency.
 /// - [`band_index`]: determine membership using adjacent lower edges.
+///
+/// Citation: `spec/bands.yaml` (IEC 61260-1; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error> {
     check_fraction(fraction)?;
     let p = exponent::<T>(fraction, index);
@@ -181,6 +187,9 @@ pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error>
 ///
 /// - [`band_edges`]: frequencies of the selected band.
 /// - [`exact_centre_frequency`]: centre frequency from an index.
+///
+/// Citation: `spec/bands.yaml` (IEC 61260-1; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn band_index<T: Float>(fraction: u32, frequency: T) -> Result<i32, Error> {
     check_fraction(fraction)?;
     check_positive("frequency", frequency)?;
@@ -260,6 +269,9 @@ fn csqrt<T: Float>(a: Cx<T>) -> Cx<T> {
 ///
 /// - [`band_edges`]: the edges of the band.
 /// - [`crate::weighting::sos_response_db`]: the magnitude response of the rows.
+///
+/// Citation: `spec/band_filters.yaml` (Butterworth bilinear; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn band_filter<T: Float>(
     fraction: u32,
     index: i32,
