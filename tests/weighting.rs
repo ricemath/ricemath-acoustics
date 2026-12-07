@@ -126,23 +126,47 @@ fn assert_z_zero(f: f64) {
     assert_eq!(z32.to_bits(), 0.0_f32.to_bits());
 }
 
-/// Route P: a frequency of 0 is `InvalidInput` named `frequency`.
+/// Given invalid frequencies, all weighting entry points retain the frequency error name.
 #[test]
-fn route_p_zero_frequency_is_invalid() {
-    assert!(matches!(
-        a_weighting(0.0_f64),
-        Err(Error::InvalidInput {
-            name: "frequency",
-            ..
-        })
-    ));
-    assert!(matches!(
-        a_weighting(0.0_f32),
-        Err(Error::InvalidInput {
-            name: "frequency",
-            ..
-        })
-    ));
+fn route_p_invalid_frequency_is_named() {
+    invalid_frequencies::<f64>();
+    invalid_frequencies::<f32>();
+}
+
+fn invalid_frequencies<T: Float>() {
+    for f in [T::ZERO, -T::ZERO, -T::ONE, T::NAN, T::INFINITY, T::NEG_INFINITY] {
+        for result in [
+            a_weighting(f),
+            c_weighting(f),
+            frequency_weighting(Weighting::A, f),
+            frequency_weighting(Weighting::C, f),
+            frequency_weighting(Weighting::Z, f),
+        ] {
+            assert!(matches!(result, Err(Error::InvalidInput { name: "frequency", .. })));
+        }
+    }
+}
+
+/// Given ordinary and extreme f32 inputs, A and C round the f64 formula exactly once.
+#[test]
+fn route_p_f32_single_rounding() {
+    for f in [
+        f32::from_bits(1),
+        f32::MIN_POSITIVE,
+        1e-30,
+        10.0,
+        1000.0,
+        20_000.0,
+        1e30,
+        f32::MAX,
+    ] {
+        for w in [Weighting::A, Weighting::C] {
+            let expected = f32::from_f64(frequency_weighting(w, f64::from(f)).unwrap());
+            let actual = frequency_weighting(w, f).unwrap();
+            assert!(actual.is_finite());
+            assert_eq!(actual.to_bits(), expected.to_bits(), "{w:?} at {f:e} Hz");
+        }
+    }
 }
 
 /// Route P: `f32` agrees with `f64` within 0.0001 dB from 10 Hz to 20 kHz.
