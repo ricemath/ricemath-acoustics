@@ -5,7 +5,7 @@ Locations below use the original source line numbers.
 
 | Location | Mutation | Observable distinction or equivalence reason |
 |---|---|---|
-| `bands.rs:189:32`, `band_index` | `%` → `+` | At the lowest odd band lower edge, omitting the half-step makes the estimated index fall below `i32::MIN`. |
+| `bands.rs:189:32`, `band_index` | `%` → `+` | At fraction `u32::MAX`, adding two in the parity expression overflows instead of accepting the lowest band lower edge. |
 | `bands.rs:189:32`, `band_index` | `%` → `/` | Fraction `u32::MAX` loses the odd half-step and rejects the lowest band's lower edge. |
 | `bands.rs:189:36`, `band_index` | `==` → `!=` | The inverted parity rejects the lowest odd band's lower edge and prematurely overflows the even penultimate band. |
 | `bands.rs:310:28`, `band_filter` | `>` → `<` | Selecting the opposite roots reverses the two sections' resonance order, visible in their `a1` coefficients. |
