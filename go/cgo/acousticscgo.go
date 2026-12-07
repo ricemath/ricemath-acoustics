@@ -447,16 +447,16 @@ func DecayTimeF32(impulse []float32, sampleRate float32, decayRange acoustics.De
 }
 
 // DecayTimeBetween calls the Rust decay_time_between function with float64 inputs.
-func DecayTimeBetween(impulse []float64, sampleRate, startDb, endDb float64, scratch []float64) (float64, error) {
+func DecayTimeBetween(impulse []float64, sampleRate, startDB, endDb float64, scratch []float64) (float64, error) {
 	return scalar[float64](func(o *c64, d *detail) status {
-		return C.rm_acoustics_decay_time_between((*c64)(pointer(impulse)), C.size_t(len(impulse)), c64(sampleRate), c64(startDb), c64(endDb), (*c64)(pointer(scratch)), C.size_t(len(scratch)), o, d)
+		return C.rm_acoustics_decay_time_between((*c64)(pointer(impulse)), C.size_t(len(impulse)), c64(sampleRate), c64(startDB), c64(endDb), (*c64)(pointer(scratch)), C.size_t(len(scratch)), o, d)
 	})
 }
 
 // DecayTimeBetweenF32 calls the Rust decay_time_between function with float32 inputs.
-func DecayTimeBetweenF32(impulse []float32, sampleRate, startDb, endDb float32, scratch []float32) (float32, error) {
+func DecayTimeBetweenF32(impulse []float32, sampleRate, startDB, endDb float32, scratch []float32) (float32, error) {
 	return scalar[float32](func(o *c32, d *detail) status {
-		return C.rm_acoustics_decay_time_between_f32((*c32)(pointer(impulse)), C.size_t(len(impulse)), c32(sampleRate), c32(startDb), c32(endDb), (*c32)(pointer(scratch)), C.size_t(len(scratch)), o, d)
+		return C.rm_acoustics_decay_time_between_f32((*c32)(pointer(impulse)), C.size_t(len(impulse)), c32(sampleRate), c32(startDB), c32(endDb), (*c32)(pointer(scratch)), C.size_t(len(scratch)), o, d)
 	})
 }
 

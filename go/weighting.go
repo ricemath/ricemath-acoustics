@@ -211,7 +211,7 @@ func weightedBand[T Float](weighting Weighting, fraction uint32, firstIndex int3
 	return level + correction, nil
 }
 
-// WeightedBandLevels writes bandLevels[i]+FrequencyWeighting at successive exact band centres, in dB. InvalidInputError checks fraction, finite nonempty band_levels, then out capacity; NoValueError rejects index/centre/result overflow.
+// WeightedBandLevels writes bandLevels[i]+FrequencyWeighting at successive exact band centers, in dB. InvalidInputError checks fraction, finite nonempty band_levels, then out capacity; NoValueError rejects index/center/result overflow.
 func WeightedBandLevels[T Float](weighting Weighting, fraction uint32, firstIndex int32, bandLevels, output []T) error {
 	if err := checkWeightedBands(fraction, bandLevels); err != nil {
 		return err
@@ -232,7 +232,7 @@ func WeightedBandLevels[T Float](weighting Weighting, fraction uint32, firstInde
 	return nil
 }
 
-// WeightedTotalLevel returns m+10 log10(sum 10^((weightedLevel-m)/10)) dB, m the maximum weighted level. InvalidInputError checks fraction then finite nonempty band_levels; NoValueError rejects index/centre/result overflow.
+// WeightedTotalLevel returns m+10 log10(sum 10^((weightedLevel-m)/10)) dB, m the maximum weighted level. InvalidInputError checks fraction then finite nonempty band_levels; NoValueError rejects index/center/result overflow.
 func WeightedTotalLevel[T Float](weighting Weighting, fraction uint32, firstIndex int32, bandLevels []T) (T, error) {
 	if err := checkWeightedBands(fraction, bandLevels); err != nil {
 		return 0, err

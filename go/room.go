@@ -144,7 +144,7 @@ func RoomConstant[T Float](absorptionArea, meanCoefficient T) (T, error) {
 	return out(absorptionArea / (1 - meanCoefficient))
 }
 
-// CriticalDistance returns sqrt(Q/(4 pi)) sqrt(R) in metres.
+// CriticalDistance returns sqrt(Q/(4 pi)) sqrt(R) in meters.
 // It returns InvalidInputError for directivity, room_constant; NoValueError for overflow.
 func CriticalDistance[T Float](directivity, roomConstant T) (T, error) {
 	if err := firstError(checkPositive("directivity", directivity), checkPositive("room_constant", roomConstant)); err != nil {
@@ -246,7 +246,7 @@ func ModalDensity[T Float](volume, area, edgeLength, frequency, speed T) (T, err
 	return out((inner + edgeLength/fromF64[T](8)) / speed)
 }
 
-// MeanFreePath returns 4 V/S in metres.
+// MeanFreePath returns 4 V/S in meters.
 // It returns InvalidInputError for volume, area; NoValueError for overflow.
 func MeanFreePath[T Float](volume, area T) (T, error) {
 	if err := firstError(checkPositive("volume", volume), checkPositive("area", area)); err != nil {
