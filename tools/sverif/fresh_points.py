@@ -52,7 +52,8 @@ def _rows(oracle: ModuleType, mp: ModuleType, dtype: type, filename: str,
                 scale = gen.scale(specs[function], value, variant, exact)
             except (oracle.F.NoValueError, ValueError, OverflowError):
                 continue
-            if not mp.isfinite(value) or abs(value) > gen.typ.max:
+            if (not mp.isfinite(value) or abs(value) > gen.typ.max
+                    or 0 < abs(value) < gen.typ.tiny):  # underflow is not a fresh O point
                 continue
             upstream = (gen.route_x(function, specs[function], variant, list(args), (value, scale))
                         if route_x else None)
