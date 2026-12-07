@@ -1,4 +1,4 @@
-Previously uncaught: 16; killed by this row: 9; equivalent: 7.
+Previously uncaught: 16; killed by this row: 8; equivalent: 8.
 
 The regression tests are in `tests/mutants_3_float_bands.rs`; production code is unchanged.
 Locations below use the original source line numbers.
