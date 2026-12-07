@@ -28,9 +28,6 @@ validation:
     what: "python package acoustics 0.2.6 (BSD-3-Clause, archived): acoustics.standards.iec_61672_1_2013 weighting_function_a, _c, _z (values only, source not read; its constants differ in the 4th decimal, so x is kept within 2e-3 * max(scale, 1)); check as in the fixture header"
     test: tests/weighting.rs
   - route: P
-    what: "A and C near 0 dB at 1000 Hz (0.000344 and 0.000098 dB); C >= A at every frequency; both fall by 40 dB per decade far below f1 and above f4 (A: 80 dB per decade below f1 with f2 and f3); frequency_weighting agrees with a_weighting and c_weighting; Z is 0"
+    what: "D45 exact single-rounding checks across ordinary and extreme f32 frequencies (route_p_f32_single_rounding); invalid inputs retain the frequency error name (route_p_invalid_frequency_is_named). Independent smallest-positive f32 regressions: tests/sverif.rs f2_weighting_f32_range_end and f2_weighting_f32_range_end_c. A and C near 0 dB at 1000 Hz (0.000344 and 0.000098 dB); C >= A at every frequency; both fall by 40 dB per decade far below f1 and above f4 (A: 80 dB per decade below f1 with f2 and f3); frequency_weighting agrees with a_weighting and c_weighting; Z is 0"
     test: tests/weighting.rs
-  - route: P
-    what: "Given the smallest positive f32 frequency, when A and C are evaluated independently, then both are finite and match the f64 formula rounded once by bits; ordinary and extreme f32 inputs follow the same rounding policy. Invalid frequencies retain the frequency error name for every entry point."
-    test: "tests/sverif.rs::f2_weighting_f32_range_end, tests/sverif.rs::f2_weighting_f32_range_end_c, tests/weighting.rs::route_p_f32_single_rounding, tests/weighting.rs::route_p_invalid_frequency_is_named"
 types: [f32, f64]
