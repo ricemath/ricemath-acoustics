@@ -111,7 +111,7 @@ XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh` ends with `GATE GR
 | D3.17 | Levels: pressures all 0 give `NoValue`; pressures 1e20 and 1e-25 in f32 give the oracle level (scaling by the largest sample) | spec/levels.yaml; PLAN.md hard cases | O |
 | D3.18 | `exceedance_level`: percent 0 and 100, n = 1, equal levels, and percent outside [0, 100] (`InvalidInput`) | spec/levels.yaml range_note | P |
 | D3.19 | `exceedance_level` sorts the slice in place and the result is the same for any input order | PLAN.md C6 | P |
-| D3.20 | Room: no absorption (A = 0 and m = 0) is `NoValue`; sum of areas 0 is `NoValue`; coefficient 1 gives time 0 for Sabine and `NoValue` or the documented value for Eyring and Millington | spec/room.yaml range_note | P: table from the spec |
+| D3.20 | Room: no absorption (A = 0 and m = 0) is `NoValue`; sum of areas 0 is `NoValue`; a coefficient of 1 gives a positive Sabine time (A = S) and a time of 0 for Eyring and Millington | spec/room.yaml range_note | P: table from the spec |
 | D3.21 | Room: coefficient outside [0, 1], coefficient slice of another length, negative area, volume <= 0, speed <= 0 are `InvalidInput` with the right name | spec/room.yaml | P |
 | D3.22 | Eyring and Millington at alpha = 1e-9 equal the oracle (use of `ln_1p`) | PLAN.md C7, hard cases | O |
 | D3.23 | Decay: empty impulse, `out` or `scratch` shorter than the impulse, sample_rate <= 0, `start_db > 0`, `end_db >= start_db` are `InvalidInput` | spec/decay.yaml | P |
@@ -144,13 +144,13 @@ XDG_CACHE_HOME="$PWD/target/sverif-cache" bash tools/gate.sh` ends with `GATE GR
 | D4.11 | `band_index` is non-decreasing in f | spec/bands.yaml | P |
 | D4.12 | Weightings are near 0 dB at 1000 Hz (A and C within 0.001 dB, see D2.29) and never above 0 dB by more than the oracle maximum of the formula (SVERIF-2 computes that maximum by a scan from 1e-3 to 1e6 Hz) | spec/weighting.yaml; PLAN.md P | P: scan |
 | D4.13 | `a_weighting` rises monotonically from 1e-3 Hz up to its oracle maximum; `c_weighting` is flat near 1000 Hz and falls to both sides | spec/weighting.yaml | P |
-| D4.14 | Low-frequency slope from the formula: C has `f^2` in the numerator (+40 dB per decade), A has `f^4` (+80 dB per decade); high-frequency slope is -40 dB per decade for C and -20 dB per decade for A in the formula limit; SVERIF-2 checks each slope against the oracle at two points a decade apart | spec/weighting.yaml formula | O |
+| D4.14 | Low-frequency slope from the formula: C has `f^2` in the numerator (+40 dB per decade), A has `f^4` (+80 dB per decade); high-frequency slope is -40 dB per decade for C and -40 dB per decade for A in the formula limit (f^4 over f^6); SVERIF-2 checks each slope against the oracle at two points a decade apart | spec/weighting.yaml formula | O |
 | D4.15 | `equivalent_level` of a constant p is `20 log10(p/pref)`; scaling all samples by k adds `20 log10 k` | spec/levels.yaml | P |
 | D4.16 | `exposure_level_from_leq(equivalent_level(p), n/fs) = exposure_level(p, fs)` | spec/levels.yaml | P |
 | D4.17 | SEL grows by 3.0103 dB when the duration doubles; Leq does not change when the same signal is repeated | spec/levels.yaml | P |
 | D4.18 | `exceedance_level(p)` is non-increasing in percent; percent 0 gives the maximum and percent 100 the minimum | spec/levels.yaml | P |
 | D4.19 | `Eyring` and `Millington` approach `Sabine` as the coefficients go to 0 (for 1e-6, within 1e-5 relative) | PLAN.md P | P |
-| D4.20 | Reverberation time: Sabine >= Eyring (for the same mean coefficient) and Eyring >= Millington for unequal coefficients; all fall as absorption rises; all are proportional to volume at fixed A | spec/room.yaml | P |
+| D4.20 | Reverberation time: Sabine >= Eyring (for the same mean coefficient) and Eyring >= Millington for unequal coefficients; all fall as absorption rises; all are proportional to volume at fixed A when the attenuation is 0 (not with attenuation above 0) | spec/room.yaml | P |
 | D4.21 | `mean_absorption_coefficient` lies in [0, 1] when the coefficients do, and equals the coefficient when all are equal | spec/room.yaml | P |
 | D4.22 | The decay curve starts at 0 dB (`EDC_0 = 0`), does not rise, and ends at `10 log10(h_last^2 / sum h^2)` | spec/decay.yaml | P |
 | D4.23 | For a pure exponential response `h_i = 10^(-3 i / (T fs))`, `decay_time` gives T for EDT, T20 and T30 (within the sampling error of the oracle) | spec/decay.yaml | O |
