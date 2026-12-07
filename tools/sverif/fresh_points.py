@@ -244,7 +244,7 @@ def _ext_bound(name: str, function: str, dtype: type) -> int:
     return max(ks)
 
 
-def _ext_centre(mp: ModuleType, function: str, base: list, centre: object) -> float:
+def _ext_centre(mp: ModuleType, base: list, centre: object) -> float:
     """Resolve a named regime switch to its point for the base arguments."""
     a = [mp.mpf(v) for v in base]
     if centre == "critical":  # direct field equals reverberant field
@@ -256,46 +256,70 @@ def _ext_centre(mp: ModuleType, function: str, base: list, centre: object) -> fl
     return float(centre)
 
 
-def _ext_rows(mp: ModuleType, np: ModuleType, dtype: type, target: int) -> list[str]:
-    """Fresh route O rows of the 28 extension functions; scale is |o| + sum |a do/da|."""
-    output = []
-    for function, (name, formula, base, fixed, valid, switches) in EXTENSIONS.items():
-        bound = _ext_bound(name, function, dtype)
-        points = []
-        for index, centre in switches:
-            x = dtype(_ext_centre(mp, function, base, centre))
-            for value in (np.nextafter(x, dtype(-np.inf)), x, np.nextafter(x, dtype(np.inf))):
-                point = list(base)
-                point[index] = float(value)
-                points.append(point)
-        free = [i for i in range(len(base)) if i not in fixed]
-        for step, factor in enumerate(FACTORS):
+def _ext_points(mp: ModuleType, np: ModuleType, dtype: type, spec: tuple) -> list[list]:
+    """Switch points with 1 ulp on each side, then the scaled base points."""
+    base, fixed, switches = spec[2], spec[3], spec[5]
+    points = []
+    for index, centre in switches:
+        x = dtype(_ext_centre(mp, base, centre))
+        for value in (np.nextafter(x, dtype(-np.inf)), x, np.nextafter(x, dtype(np.inf))):
             point = list(base)
-            point[free[step % len(free)]] *= factor
+            point[index] = float(value)
             points.append(point)
+    free = [i for i in range(len(base)) if i not in fixed]
+    for step, factor in enumerate(FACTORS):
+        point = list(base)
+        point[free[step % len(free)]] *= factor
+        points.append(point)
+    return points
+
+
+def _ext_scale(mp: ModuleType, function: str, formula: object, exact: list,
+               free: list) -> object:
+    """Return |o| + sum |a do/da| over the free arguments."""
+    value = formula(mp, function, exact)
+    scale = abs(value)
+    for i in free:
+        def moved(x: object, i: int = i, exact: list = exact) -> object:
+            return formula(mp, function, [*exact[:i], x, *exact[i + 1:]])
+        scale += abs(exact[i] * mp.diff(moved, exact[i], direction=1))
+    return scale
+
+
+def _ext_row(mp: ModuleType, np: ModuleType, dtype: type, function: str,
+             args: list) -> str | None:
+    """One fresh row for the arguments, or None when the point is out of range."""
+    formula, fixed, valid = EXTENSIONS[function][1], EXTENSIONS[function][3], EXTENSIONS[function][4]
+    if not valid(args):
+        return None
+    exact = [mp.mpf(v) for v in args]
+    value = formula(mp, function, exact)
+    if not mp.isfinite(value) or (function in {"sabine_absorption_area",
+                                                 "eyring_mean_coefficient"}
+                                  and not 0 < value < 1e300):
+        return None
+    free = [i for i in range(len(args)) if i not in fixed]
+    scale = _ext_scale(mp, function, formula, exact, free)
+    if abs(value) > np.finfo(dtype).max or 0 < abs(value) < np.finfo(dtype).tiny:
+        return None
+    bound = _ext_bound(EXTENSIONS[function][0], function, dtype)
+    return "\t".join([dtype.__name__, function, "-",
+                      ";".join(format(v, ".17g") for v in args),
+                      mp.nstr(value, 17), mp.nstr(scale, 17), str(bound), "-"])
+
+
+def _ext_rows(mp: ModuleType, np: ModuleType, dtype: type, target: int) -> list[str]:
+    """Fresh route O rows of the extension functions; scale is |o| + sum |a do/da|."""
+    output = []
+    for function, spec in EXTENSIONS.items():
         count = 0
-        for point in points:
-            args = [float(dtype(v)) for v in point]
-            if not valid(args):
+        for point in _ext_points(mp, np, dtype, spec):
+            row = _ext_row(mp, np, dtype, function, [float(dtype(v)) for v in point])
+            if row is None:
                 continue
-            exact = [mp.mpf(v) for v in args]
-            value = formula(mp, function, exact)
-            if not mp.isfinite(value) or (function in {"sabine_absorption_area",
-                                                         "eyring_mean_coefficient"}
-                                          and not 0 < value < 1e300):
-                continue
-            scale = abs(value)
-            for i in free:
-                def moved(x: object, i: int = i) -> object:
-                    return formula(mp, function, exact[:i] + [x] + exact[i + 1:])
-                scale += abs(exact[i] * mp.diff(moved, exact[i], direction=1))
-            if abs(value) > np.finfo(dtype).max or 0 < abs(value) < np.finfo(dtype).tiny:
-                continue
-            output.append("\t".join([dtype.__name__, function, "-",
-                                     ";".join(format(v, ".17g") for v in args),
-                                     mp.nstr(value, 17), mp.nstr(scale, 17), str(bound), "-"]))
+            output.append(row)
             count += 1
-            if count >= target + 3 * len(switches):
+            if count >= target + 3 * len(spec[5]):
                 break
         if count < target:
             message = f"SKIPPED: {count} fresh points for {function}, D2.28 asks {target}"
