@@ -290,7 +290,7 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   for d in target/wheels target/wheel-venv python/build; do
     if [ -d "$d" ]; then find "$d" -depth -delete; fi
   done
-  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels python
+  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
   mapfile -t wheels < <(find target/wheels -name 'pyrmacoustics-0.1.0-py3-none-*.whl')
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmacoustics-0.1.0-py3-none-*.whl: ${wheels[*]}"
   case "${wheels[0]}" in *-any.whl) fail "the wheel must be a platform wheel: ${wheels[0]}" ;; esac
