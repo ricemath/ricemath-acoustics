@@ -39,3 +39,15 @@ runner timeout, not by a loop counter in the library.
 | `float.rs:129:38` | `/` → `%` | No cap; an even midpoint numerator has remainder zero, leaving `lo` unchanged. |
 | `float.rs:133:22` | `-` → `+` | No cap; rejecting a midpoint can increase or preserve `hi` instead of shrinking the interval. |
 | `float.rs:133:22` | `-` → `/` | No cap; when `mid = 1`, rejection sets `hi = 1`, allowing the same rejected midpoint forever. |
+
+## Verification
+
+Cargo-mutants 27.1.0, filtered to exactly the 16 original missed mutations and
+running the complete Rust test suite, finished with **8 caught and 8 missed**;
+the eight survivors are the equivalent entries above. The regression file has
+eight new tests plus the shared helper check; all nine passed in 0.09 seconds.
+The unfiltered four-file command discovers 745 mutations; its initial run was
+interrupted after 21 outcomes (17 caught, four timeouts), since its measured pace
+would exceed the session limit. The complete unfiltered scans remain unverified.
+No production correctness defect was found; the unbounded-loop locations are
+`float.rs:128`, `float.rs:129`, and `float.rs:133` as detailed above.
