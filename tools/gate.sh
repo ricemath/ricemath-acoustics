@@ -102,12 +102,9 @@ LIMIT = 5_000_000
 ALLOWED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
            "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
 FOLDERS = ("src/", "tests/", "examples/")
-# Extra paths of the Cargo.toml include list: files that tests/doc_examples.rs reads.
-# A path that ends in "/" allows each file under that folder.
-EXTRA = ("docs/metadata.toml", "docs/guide/", "PLAN.md", "docs/c-api.md", "docs/go.md",
-         "docs/perl.md", "docs/wasm.md", "docs/validation-report.json", "spec/air.yaml",
-         "spec/bands.yaml", "spec/clarity.yaml", "spec/db.yaml", "spec/decay.yaml",
-         "spec/levels.yaml", "spec/partition.yaml", "spec/room.yaml", "spec/weighting.yaml")
+# Extra paths of the Cargo.toml include list outside src/, tests/ and examples/: none.
+# A path that ends in "/" would allow each file under that folder.
+EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 
 
