@@ -811,15 +811,15 @@ fn d4_21_mean_absorption_coefficient_grid_both_types() {
 // range gives T, and the 0 to -10 dB range equals EDT (D4.23, D4.24).
 fn decay_grid<T: Float>() {
     for (t, fs, n) in [
-        (0.5, 1000.0, 3000_usize),
+        (0.5, 1000.0, 3000_u32),
         (1.2, 8000.0, 64_000),
         (2.0, 2000.0, 24_000),
     ] {
         // 180 dB of decay: the truncation term is below f32 and f64 rounding of the fit.
         let h: Vec<T> = (0..n)
-            .map(|i| T::from_f64(libm::pow(10.0, -3.0 * i as f64 / (t * fs))))
+            .map(|i| T::from_f64(libm::pow(10.0, -3.0 * f64::from(i) / (t * fs))))
             .collect();
-        let mut scratch = vec![T::ZERO; n];
+        let mut scratch = vec![T::ZERO; h.len()];
         let rate = T::from_f64(fs);
         let k = if common::eps::<T>() > 1.0e-10 {
             1.0e-3
@@ -878,14 +878,14 @@ fn clarity_grid<T: Float>() {
         })
         .collect();
     let ct = ac::centre_time(&h, rate).unwrap();
-    for k in [0_usize, 1, 7, 50] {
-        let mut delayed = vec![T::ZERO; k];
+    for k in [0_u32, 1, 7, 50] {
+        let mut delayed = vec![T::ZERO; k as usize];
         delayed.extend_from_slice(&h);
         let got = ac::centre_time(&delayed, rate).unwrap();
-        let end = delayed.len() as f64 / fs;
+        let end = f64::from(400 + k) / fs;
         assert!(got >= T::ZERO && got.to_f64() <= end, "D4.26 range");
         assert!(
-            near(got, ct + T::from_f64(k as f64 / fs), 64.0),
+            near(got, ct + T::from_f64(f64::from(k) / fs), 64.0),
             "D4.26 delay {k}"
         );
     }
