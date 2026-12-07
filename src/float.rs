@@ -279,7 +279,7 @@ impl Float for f32 {
             let significand = retained + u64::from(increment);
             // Adding the hidden bit also carries rounding into the next exponent,
             // including subnormal-to-normal and finite-to-infinite transitions.
-            if exponent < 897 {
+            if exponent <= 897 {
                 significand
             } else {
                 ((exponent - 897) << 23) + significand
