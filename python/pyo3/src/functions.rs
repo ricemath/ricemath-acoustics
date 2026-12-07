@@ -10,7 +10,7 @@
 
 use pyo3::IntoPyObjectExt;
 use pyo3::buffer::{Element, PyBuffer};
-use pyo3::exceptions::{PyBufferError, PyTypeError, PyValueError};
+use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PySlice};
 use ricemath_acoustics::{
@@ -180,8 +180,8 @@ impl<'a, 'py> Call<'a, 'py> {
             .getattr("memoryview")?
             .call1((value,))?;
         if !view.getattr("c_contiguous")?.is_truthy()? {
-            return Err(PyBufferError::new_err(
-                "memoryview: underlying buffer is not C-contiguous",
+            return Err(PyTypeError::new_err(
+                "underlying buffer is not C contiguous",
             ));
         }
         if view.getattr("readonly")?.is_truthy()? {
