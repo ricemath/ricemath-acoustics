@@ -216,7 +216,8 @@ diff -u target/wasm/example.expected target/wasm/example.actual
 
 step "Python: ruff check and ruff format --check (python/)"
 if command -v ruff >/dev/null 2>&1; then
-  ruff check --config tools/lint/ruff.toml --select ALL python && ruff format --config tools/lint/ruff.toml --check python
+  ruff check --config tools/lint/ruff.toml --select ALL python
+  ruff format --config tools/lint/ruff.toml --check python
 else
   echo "SKIPPED: ruff is not installed; Python lint"
 fi
