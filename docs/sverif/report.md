@@ -1,5 +1,4 @@
 # SVERIF report: grade C
-
 Checked 2026-12-06 against base `4bf61433a80053f0ed100bbb3b5017fde75d8b72`.
 Every checklist statement is classified below. “yes” means the stated evidence supports it;
 SKIPPED never means a fresh-oracle check passed. Original 35 functions and 28 extensions exist.
