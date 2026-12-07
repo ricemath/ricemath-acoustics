@@ -733,7 +733,7 @@ pub fn fitzroy_reverberation_time<T: Float>(
     let total = value(areas.iter().fold(T::ZERO, |a, &b| a + b))?;
     let mut sum = T::ZERO;
     for (area, alpha) in areas.into_iter().zip(coefficients) {
-        if alpha <= T::ONE {
+        if alpha < T::ONE {
             sum = sum + (area / total) / -(-alpha).ln_1p();
         }
     }
