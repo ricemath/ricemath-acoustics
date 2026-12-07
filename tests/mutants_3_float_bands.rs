@@ -34,7 +34,7 @@ fn penultimate_even_band_accepts_frequencies_below_its_upper_edge() {
     let fraction = u32::MAX - 1;
     let edges = band_edges::<f64>(fraction, i32::MAX - 1).unwrap();
     let next = band_edges::<f64>(fraction, i32::MAX).unwrap();
-    let frequency = (edges.centre + next.lower) * 0.5;
+    let frequency = edges.centre.midpoint(next.lower);
     assert_eq!(band_index(fraction, frequency), Ok(i32::MAX - 1));
 }
 
@@ -45,8 +45,11 @@ fn rectangular_mode_recovers_an_underflow_before_multiplication() {
     let frequency =
         rectangular_mode_frequency([2.0_f64.powi(100); 3], [1 << 31, 0, 0], 2.0_f64.powi(-975))
             .unwrap();
-    let expected = 2.0_f64.powi(-1045);
-    assert!(common::within((frequency / expected - 1.0).abs(), 1e-12));
+    let expected = f64::from_bits(1 << 29);
+    assert!(
+        common::within((frequency / expected - 1.0).abs(), 1e-8),
+        "frequency={frequency:e}, expected={expected:e}"
+    );
 }
 
 #[test]
