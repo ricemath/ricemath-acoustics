@@ -91,7 +91,12 @@ pub(crate) fn status_of(error: &Error) -> (i32, &'static str, &'static str) {
 
 /// The exception for a C status: the class of `KINDS` for the kind of `status`, else
 /// `UnknownError`, as in the ctypes function `check`.
-pub(crate) fn status_error(module: &Bound<'_, PyModule>, status: i32, field: &str, reason: &str) -> PyErr {
+pub(crate) fn status_error(
+    module: &Bound<'_, PyModule>,
+    status: i32,
+    field: &str,
+    reason: &str,
+) -> PyErr {
     let kind = status & 255;
     let made = module
         .getattr("KINDS")
