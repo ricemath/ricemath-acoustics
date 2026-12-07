@@ -75,6 +75,9 @@ use crate::float::Float;
 ///
 /// [`exposure_level`] includes duration; [`exposure_level_from_leq`] uses an existing Leq;
 /// [`crate::db_mean`] averages levels already expressed in dB.
+///
+/// Citation: `spec/levels.yaml` (definitions of Leq, SEL and Ln; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn equivalent_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Error> {
     check_slice("pressures", pressures)?;
     check_positive("reference", reference)?;
