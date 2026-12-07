@@ -129,21 +129,18 @@ fn given_checklist_when_read_then_owner_steps_and_package_result_present() {
 the output of `cargo package --list --allow-dirty --offline` against the allowed paths and the
 archive size limit. Its output line on this repository:
 
-    crates.io package: <count> files, archive <bytes> bytes
+    crates.io package: 71 files, archive 276780 bytes
 
-(Not yet recorded from a full gate run: the gate run on 2026-12-07 stopped with "disk quota exceeded"
-in the temporary folder. The node test of this step passed on this repository's list.)
+Extra paths of the include list (gate tuple `EXTRA`): none. Every test of the crate's functions reads
+its data under `tests/` (`tests/data/`, `tests/fixtures/`).
 
-Extra paths of the include list (gate tuple `EXTRA`). All are read by `tests/doc_examples.rs`:
+Left out of the package (`!` entries at the end of `include`; owner decision 2026-12-07: the package
+holds the crate and the tests of its functions, not the tests of the repository):
 
-- `docs/metadata.toml`: `include_str!` in `package_and_repository_metadata_limits`.
-- `docs/guide/**`: read by `guide_rust_blocks_match_executable_tests`, `guide_index_covers_readme_task_groups`
-  and `readme_and_guide_links_resolve`.
-- `PLAN.md`, `docs/c-api.md`, `docs/go.md`, `docs/perl.md`, `docs/wasm.md`,
-  `docs/validation-report.json`, `spec/air.yaml`, `spec/bands.yaml`, `spec/clarity.yaml`,
-  `spec/db.yaml`, `spec/decay.yaml`, `spec/levels.yaml`, `spec/partition.yaml`, `spec/room.yaml`,
-  `spec/weighting.yaml`: link targets in `README.md` and `docs/guide/`, which
-  `readme_and_guide_links_resolve` resolves with `canonicalize`.
+- `tests/doc_examples.rs`: checks the repository documents (`docs/`, `PLAN.md`, `spec/`, link targets)
+  and reads the `Cargo.toml` that cargo rewrites in the package.
+- `tests/sverif.rs`: checks the repository across languages; it reads `capi/`, `wasm/`, `go/`,
+  `spec/` and `PLAN.md`.
 
 Owner steps for trusted publishing, after the first publish by hand:
 
@@ -156,11 +153,7 @@ Owner steps for trusted publishing, after the first publish by hand:
 Proof of the packed crate (run once; not a gate step), result 2026-12-07:
 
 - `cargo package --allow-dirty --offline`: last line
-  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.83s``.
-- `cargo test --offline` (run with `--no-fail-fast` to list every failure) in a copy of
-  `target/package/ricemath-acoustics-0.1.0/` in a temporary folder outside the repository (removed
-  afterwards): **fails**, last line ``error: 2 targets failed: `--test doc_examples` `--test sverif` ``.
-  `tests/sverif.rs` (6 tests) reads `capi/`, `wasm/`, `go/`, all of `spec/` and `PLAN.md`.
-  `package_and_repository_metadata_limits` reads the Cargo.toml that cargo rewrites in the package,
-  where `keywords` spans several lines. No include path fixes either failure without the Go, C and
-  WASM folders, so the decision is open for the owner (`NEEDS_OWNER.json`).
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.03s``.
+- `cargo test --offline` in a copy of `target/package/ricemath-acoustics-0.1.0/` in a temporary
+  folder outside the repository (removed afterwards): passes, every `test result` line reports
+  `0 failed`; last line ``all doctests ran in 0.98s; merged doctests compilation took 0.88s``.
