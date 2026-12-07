@@ -110,8 +110,7 @@ fn time<T: Float>(volume: T, area: T, speed: T, attenuation: T) -> Result<T, Err
 /// [`mean_absorption_coefficient`] divides by total surface area;
 /// [`sabine_reverberation_time`] uses this absorption area to predict decay time.
 ///
-/// Citation: `spec/room.yaml` (Sabine, Eyring and Millington formulas; read: none, locator:
-/// missing).
+/// Citation: `spec/room.yaml` (Sabine, Eyring, Millington; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn absorption_area<T: Float>(areas: &[T], coefficients: &[T]) -> Result<T, Error> {
     check_surfaces(areas, coefficients)?;
@@ -152,8 +151,7 @@ pub fn absorption_area<T: Float>(areas: &[T], coefficients: &[T]) -> Result<T, E
 /// [`absorption_area`] returns an area; [`eyring_reverberation_time`] uses the mean;
 /// [`millington_reverberation_time`] treats the individual coefficients separately.
 ///
-/// Citation: `spec/room.yaml` (Sabine, Eyring and Millington formulas; read: none, locator:
-/// missing).
+/// Citation: `spec/room.yaml` (Sabine, Eyring, Millington; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn mean_absorption_coefficient<T: Float>(areas: &[T], coefficients: &[T]) -> Result<T, Error> {
     check_surfaces(areas, coefficients)?;
@@ -201,8 +199,7 @@ pub fn mean_absorption_coefficient<T: Float>(areas: &[T], coefficients: &[T]) ->
 /// [`absorption_area`] combines surfaces; [`eyring_reverberation_time`] uses a mean coefficient;
 /// [`millington_reverberation_time`] applies the logarithmic model per surface.
 ///
-/// Citation: `spec/room.yaml` (Sabine, Eyring and Millington formulas; read: none, locator:
-/// missing).
+/// Citation: `spec/room.yaml` (Sabine, Eyring, Millington; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn sabine_reverberation_time<T: Float>(
     volume: T,
@@ -250,8 +247,7 @@ pub fn sabine_reverberation_time<T: Float>(
 /// [`sabine_reverberation_time`] uses absorption area without a logarithmic correction;
 /// [`millington_reverberation_time`] applies the correction per surface.
 ///
-/// Citation: `spec/room.yaml` (Sabine, Eyring and Millington formulas; read: none, locator:
-/// missing).
+/// Citation: `spec/room.yaml` (Sabine, Eyring, Millington; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn eyring_reverberation_time<T: Float>(
     volume: T,
@@ -398,8 +394,7 @@ pub fn eyring_mean_coefficient<T: Float>(
 /// [`eyring_reverberation_time`] uses one mean coefficient;
 /// [`sabine_reverberation_time`] uses linear absorption areas.
 ///
-/// Citation: `spec/room.yaml` (Sabine, Eyring and Millington formulas; read: none, locator:
-/// missing).
+/// Citation: `spec/room.yaml` (Sabine, Eyring, Millington; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn millington_reverberation_time<T: Float>(
     volume: T,
@@ -441,8 +436,7 @@ pub fn millington_reverberation_time<T: Float>(
 /// - [`critical_distance`]: uses the room constant.
 /// - [`direct_reverberant_level`]: uses the room constant.
 ///
-/// Citation: `spec/room_field.yaml` (Hopkins-Stryker relation and Schroeder frequency; read: none,
-/// locator: missing).
+/// Citation: `spec/room_field.yaml` (Hopkins-Stryker, Schroeder; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn room_constant<T: Float>(absorption_area: T, mean_coefficient: T) -> Result<T, Error> {
     check_positive("absorption_area", absorption_area)?;
@@ -476,8 +470,7 @@ pub fn room_constant<T: Float>(absorption_area: T, mean_coefficient: T) -> Resul
 /// - [`room_constant`]: computes the `R` input.
 /// - [`direct_reverberant_level`]: the level at a given distance.
 ///
-/// Citation: `spec/room_field.yaml` (Hopkins-Stryker relation and Schroeder frequency; read: none,
-/// locator: missing).
+/// Citation: `spec/room_field.yaml` (Hopkins-Stryker, Schroeder; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn critical_distance<T: Float>(directivity: T, room_constant: T) -> Result<T, Error> {
     check_positive("directivity", directivity)?;
@@ -508,8 +501,7 @@ pub fn critical_distance<T: Float>(directivity: T, room_constant: T) -> Result<T
 /// - [`room_constant`]: computes the `R` input.
 /// - [`critical_distance`]: where the two terms are equal.
 ///
-/// Citation: `spec/room_field.yaml` (Hopkins-Stryker relation and Schroeder frequency; read: none,
-/// locator: missing).
+/// Citation: `spec/room_field.yaml` (Hopkins-Stryker, Schroeder; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn direct_reverberant_level<T: Float>(
     power_level: T,
@@ -553,8 +545,7 @@ pub fn direct_reverberant_level<T: Float>(
 /// - [`critical_distance`]: another room-acoustics boundary.
 /// - [`room_constant`]: the room constant of the same room.
 ///
-/// Citation: `spec/room_field.yaml` (Hopkins-Stryker relation and Schroeder frequency; read: none,
-/// locator: missing).
+/// Citation: `spec/room_field.yaml` (Hopkins-Stryker, Schroeder; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn schroeder_frequency<T: Float>(
     reverberation_time: T,

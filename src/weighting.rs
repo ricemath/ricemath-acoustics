@@ -249,8 +249,7 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
 /// # See also
 /// [`sos_response_db`], [`sos_filter`].
 ///
-/// Citation: `spec/weighting_filters.yaml` (bilinear transform of the weighting poles; read: none,
-/// locator: missing).
+/// Citation: `spec/weighting_filters.yaml` (bilinear poles; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn weighting_filter<T: Float>(
     weighting: Weighting,
@@ -308,8 +307,7 @@ pub fn weighting_filter<T: Float>(
 /// # See also
 /// [`weighting_filter`], [`sos_filter`].
 ///
-/// Citation: `spec/weighting_filters.yaml` (bilinear transform of the weighting poles; read: none,
-/// locator: missing).
+/// Citation: `spec/weighting_filters.yaml` (bilinear poles; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -> Result<T, Error> {
     for r in sos {
@@ -353,8 +351,7 @@ pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -
 /// # See also
 /// [`weighting_filter`], [`sos_response_db`].
 ///
-/// Citation: `spec/weighting_filters.yaml` (bilinear transform of the weighting poles; read: none,
-/// locator: missing).
+/// Citation: `spec/weighting_filters.yaml` (bilinear poles; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn sos_filter<T: Float>(
     sos: &[[T; 6]],
@@ -418,8 +415,7 @@ pub fn sos_filter<T: Float>(
 /// assert_eq!(out[0], 42.0);
 /// ```
 ///
-/// Citation: `spec/weighted_bands.yaml` (the weighting equations of this module; read: none,
-/// locator: missing).
+/// Citation: `spec/weighted_bands.yaml` (weighting equations; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn weighted_band_levels<T: Float>(
     weighting: Weighting,
@@ -477,8 +473,7 @@ pub fn weighted_band_levels<T: Float>(
 /// assert_eq!(level, 42.0);
 /// ```
 ///
-/// Citation: `spec/weighted_bands.yaml` (the weighting equations of this module; read: none,
-/// locator: missing).
+/// Citation: `spec/weighted_bands.yaml` (weighting equations; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn weighted_total_level<T: Float>(
     weighting: Weighting,

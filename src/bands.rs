@@ -270,8 +270,7 @@ fn csqrt<T: Float>(a: Cx<T>) -> Cx<T> {
 /// - [`band_edges`]: the edges of the band.
 /// - [`crate::weighting::sos_response_db`]: the magnitude response of the rows.
 ///
-/// Citation: `spec/band_filters.yaml` (Butterworth band-pass by the bilinear transform; read: none,
-/// locator: missing).
+/// Citation: `spec/band_filters.yaml` (Butterworth bilinear; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn band_filter<T: Float>(
     fraction: u32,
