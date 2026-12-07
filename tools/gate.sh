@@ -293,7 +293,7 @@ else
   echo "SKIPPED: pytest is not installed"
 fi
 
-step "Python: maturin wheel (pyo3 module and ctypes layer), install in a fresh venv, replay through pyo3"
+step "Python: wheel build with maturin (pyo3 module and ctypes layer), install in a fresh venv, replay through pyo3"
 if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2>&1; then
   for d in target/wheels target/wheel-venv target/wheel-run python/pyrmacoustics/_lib; do
     if [ -d "$d" ]; then find "$d" -depth -delete; fi
