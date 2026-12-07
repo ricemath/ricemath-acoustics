@@ -9,3 +9,5 @@ Gate stopped at staticcheck because its default cache is read-only; rerunning wi
 Rerun reached Go static analysis after all earlier checks passed again; the temporary cache override avoids the prior read-only cache location.
 Go static analysis reports zero issues, race tests and one-shot benchmarks passed; gate is running cross-platform Go builds before the remaining binding checks.
 Cross-platform Go builds remain in progress without another reported failure; preserving the completed merge resolution while waiting for the required gate.
+Gate passed Go cross-builds, C examples, WebAssembly bit replay (5365 rows), and 161 Python tests. It reported existing Python example lint failures (INP001, PLR2004) and exited 2 at the Perl script path check; these unrelated files remain unchanged.
+Finished: tests/sverif.rs preserves both sides' tests and has no conflict markers; focused suite passed (12 passed, 1 existing ignored). Full gate attempted twice but cannot reach GATE GREEN due to unrelated checks. No Git writes performed; launcher handles the commit.
