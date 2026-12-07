@@ -134,7 +134,7 @@ archive size limit. Its output line on this repository:
 Extra paths of the include list (gate tuple `EXTRA`). All are read by `tests/doc_examples.rs`:
 
 - `docs/metadata.toml`: `include_str!` in `package_and_repository_metadata_limits`.
-- `docs/guide/**`: read by `guide_pages_match_doc_tests`, `guide_index_covers_readme_task_groups`
+- `docs/guide/**`: read by `guide_rust_blocks_match_executable_tests`, `guide_index_covers_readme_task_groups`
   and `readme_and_guide_links_resolve`.
 - `PLAN.md`, `docs/c-api.md`, `docs/go.md`, `docs/perl.md`, `docs/wasm.md`,
   `docs/validation-report.json`, `spec/air.yaml`, `spec/bands.yaml`, `spec/clarity.yaml`,
