@@ -632,7 +632,7 @@ fn c_text(name: &str, a: &[f64]) -> String {
         format!("{};{};{}", join(l, ","), join(d, ","), join(rest, ";"))
     };
     let signal = |p: &[f64], fs: f64, tau: f64, r: f64| {
-        let len = p.len() as f64;
+        let len = f64::from(u32::try_from(p.len()).expect("signal length"));
         let mut v = vec![fs, tau, r, len, 0.0, len];
         v.extend_from_slice(p);
         args_text(&v)
