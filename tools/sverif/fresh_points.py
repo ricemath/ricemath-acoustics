@@ -66,6 +66,61 @@ def _switch_points(function: str, specs: dict, mp: ModuleType, np: ModuleType,
             out.append((variant, point))
     return out
 
+# Inputs of the D4 property tests of tests/sverif.rs (weighting_scan, decay_grid,
+# partition_grid); the rows are named prop_* and only those tests read them.
+DECAY_CASES = [(0.5, 1000.0, 3000), (1.2, 8000.0, 64000), (2.0, 2000.0, 24000)]
+DECAY_RANGES = {"EarlyDecay": (0, -10), "T20": (-5, -25), "T30": (-5, -35)}
+MASS_LAW_CASES = [(m, f, 413.0) for m in (200.0, 500.0, 1000.0) for f in (1000.0, 2000.0, 4000.0)]
+
+
+def _fixture_k(rows: list, col: dict, function: str) -> int:
+    """Return the largest k of the canonical fixture rows of one function."""
+    return max(int(r[col["k"]]) for r in rows
+               if r[col["function"]] == function and r[col["k"]] != "-")
+
+
+def _property_rows(libs: tuple[ModuleType, ModuleType, ModuleType], dtype: type,
+                   rows: list, col: dict) -> list[tuple]:
+    """Return route O rows for the D4.12 maximum, the D4.23 decays and the D4.28 quadrature."""
+    oracle, mp, np = libs
+    specs, gen, out = oracle.build_specs(), oracle.Gen(oracle.Typ(dtype)), []
+    weighting = specs["frequency_weighting"]
+    for name in "ACZ":
+        def w(f: object, name: str = name) -> object:  # an mpmath number; mpmath has no stubs
+            return oracle.F.weighting_o(name, f)
+        grid = [mp.power(10, mp.mpf(-3) + mp.mpf(9) * s / 900) for s in range(901)]
+        start = max(grid, key=lambda f: mp.mpf(w(f)))  # mp.mpf: an orderable mpmath real
+        top = start if name == "Z" else mp.findroot(lambda f, w=w: mp.diff(w, f), start)
+        arg = float(dtype(float(top)))  # the maximum is taken at a representable frequency
+        value = w(mp.mpf(arg))
+        out.append(("prop_weighting_max", name, [arg], value,
+                    gen.scale(weighting, value, name, [mp.mpf(arg)]),
+                    _fixture_k(rows, col, "frequency_weighting")))
+    for t, fs, n in DECAY_CASES:
+        h = [mp.mpf(float(dtype(float(mp.power(10, -3 * mp.mpf(i) / (mp.mpf(t) * fs))))))
+             for i in range(n)]
+        tails, acc = [mp.mpf(0)] * n, mp.mpf(0)
+        for i in range(n - 1, -1, -1):
+            acc += h[i] * h[i]
+            tails[i] = acc
+        curve = [10 * mp.log10(e / tails[0]) for e in tails]
+        for variant, (start, end) in DECAY_RANGES.items():
+            value = oracle.F.decay_time_o(curve, mp.mpf(fs), mp.mpf(start), mp.mpf(end))
+            out.append(("prop_decay_exponential", variant, [t, fs, float(n)], value, abs(value),
+                        _fixture_k(rows, col, "decay_time")))
+    half = dtype(np.pi / 2)
+    if float(half) > float(mp.pi / 2):
+        half = np.nextafter(half, dtype(0))
+    for m, f, z in MASS_LAW_CASES:
+        args = [m, f, z, float(half)]
+        exact = [mp.mpf(v) for v in args]
+        value = oracle.F.mass_law_diffuse_s(*exact)  # the field-incidence quadrature
+        out.append(("prop_mass_law_field", "-", args, value,
+                    gen.scale(specs["mass_law_diffuse"], value, "-", exact),
+                    _fixture_k(rows, col, "mass_law_diffuse")))
+    return out
+
+
 def _rows(libs: tuple[ModuleType, ModuleType, ModuleType], dtype: type, filename: str,
           *, route_x: bool) -> list[str]:
     """Reject existing rounded inputs and retain the original per-function bounds."""
@@ -111,6 +166,10 @@ def _rows(libs: tuple[ModuleType, ModuleType, ModuleType], dtype: type, filename
         if count < target:
             message = f"SKIPPED: {count} fresh points for {function}, D2 asks {target}"
             raise SystemExit(message)
+    for function, variant, args, value, scale, k in _property_rows(libs, dtype, rows, col):
+        output.append("\t".join([dtype.__name__, function, variant,
+                                 ";".join(format(v, ".17g") for v in args),
+                                 mp.nstr(value, 17), mp.nstr(scale, 17), str(k), "-"]))
     return output
 
 def main() -> None:
