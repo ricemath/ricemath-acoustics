@@ -173,16 +173,12 @@ impl<'a, 'py> Call<'a, 'py> {
         self.param(name, 2);
         let py = self.py();
         let count = value.len()?;
-        let Ok(view) = py
+        // `from_buffer` and `memoryview` both get the buffer with `PyObject_GetBuffer`, so
+        // the error of `memoryview` is the error (class and message) of the ctypes layer.
+        let view = py
             .import("builtins")?
             .getattr("memoryview")?
-            .call1((value,))
-        else {
-            let kind = value.get_type().name()?;
-            return Err(PyTypeError::new_err(format!(
-                "a bytes-like object is required, not '{kind}'"
-            )));
-        };
+            .call1((value,))?;
         if !view.getattr("c_contiguous")?.is_truthy()? {
             return Err(PyBufferError::new_err(
                 "memoryview: underlying buffer is not C-contiguous",
