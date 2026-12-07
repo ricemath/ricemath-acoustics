@@ -421,3 +421,48 @@ fn f2_weighting_f32_range_end() {
         );
     }
 }
+
+// Given full absorption, when Sabine time is computed, then it is positive (D3.20).
+#[test]
+fn d3_20_full_absorption_sabine_positive() {
+    let a = ac::absorption_area(&[10.0_f64, 20.0], &[1.0, 1.0]).unwrap();
+    let t = ac::sabine_reverberation_time(100.0, a, 343.0, 0.0).unwrap();
+    assert!(t > 0.0 && t.is_finite());
+}
+
+// Given A weighting, when frequency rises a decade at high frequency, then it falls
+// by 40 dB (D4.14).
+#[test]
+fn d4_14_a_weighting_high_frequency_slope() {
+    let low = ac::a_weighting(1.0e6_f64).unwrap();
+    let high = ac::a_weighting(1.0e7_f64).unwrap();
+    assert!(((high - low) + 40.0).abs() < 0.05, "slope {}", high - low);
+}
+
+// Given zero attenuation, when volume doubles at fixed A, then Sabine time doubles;
+// with attenuation above 0 it does not (D4.20).
+#[test]
+fn d4_20_volume_proportionality_needs_zero_attenuation() {
+    let t1 = ac::sabine_reverberation_time(100.0_f64, 20.0, 343.0, 0.0).unwrap();
+    let t2 = ac::sabine_reverberation_time(200.0_f64, 20.0, 343.0, 0.0).unwrap();
+    assert!(((t2 / t1) - 2.0).abs() < 1e-12);
+    let u1 = ac::sabine_reverberation_time(100.0_f64, 20.0, 343.0, 0.01).unwrap();
+    let u2 = ac::sabine_reverberation_time(200.0_f64, 20.0, 343.0, 0.01).unwrap();
+    assert!(((u2 / u1) - 2.0).abs() > 1e-3);
+}
+
+// Given the spec files, when counted, then there are 63 functions, each spec has a range
+// note and citations, and the README names 35 release functions and 28 extensions.
+#[test]
+fn docs_spec_coverage_consistent() {
+    let mut count = 0;
+    for entry in std::fs::read_dir("spec").unwrap() {
+        let text = std::fs::read_to_string(entry.unwrap().path()).unwrap();
+        assert!(text.contains("range_note:") && text.contains("citations:"));
+        let line = text.lines().find(|l| l.starts_with("functions:")).unwrap();
+        count += line.matches(',').count() + 1;
+    }
+    assert_eq!(count, 63);
+    let readme = std::fs::read_to_string("README.md").unwrap();
+    assert!(readme.contains("35 release functions") && readme.contains("28 extensions"));
+}
