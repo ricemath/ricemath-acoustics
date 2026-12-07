@@ -4,6 +4,8 @@
 //! The classes have the same names, bases, fields and status numbers as the ctypes classes. A
 //! Rust error raises the class that the ctypes layer raises for the C status of that error.
 
+mod functions;
+
 use pyo3::prelude::*;
 use ricemath_acoustics::Error;
 
@@ -59,6 +61,15 @@ class UnknownError(AcousticsError):
 
 
 KINDS = {1: InvalidInputError, 2: NoValueError, 3: NullPointerError, 4: PanicError}
+
+
+@__import__("dataclasses").dataclass(frozen=True, slots=True)
+class Band:
+    """Lower edge, centre and upper edge of a band, in Hz."""
+
+    lower: float
+    centre: float
+    upper: float
 "#;
 
 /// C status of an invalid input (`RM_ACOUSTICS_INVALID_INPUT`).
@@ -70,7 +81,7 @@ const UNKNOWN_ERROR: i32 = 5;
 
 /// The C status, field and reason of a Rust error, as the C library encodes them (no
 /// parameter position: the module has no C parameter list).
-fn status_of(error: &Error) -> (i32, &'static str, &'static str) {
+pub(crate) fn status_of(error: &Error) -> (i32, &'static str, &'static str) {
     match *error {
         Error::InvalidInput { name, reason } => (INVALID_INPUT, name, reason),
         Error::NoValue { reason } => (NO_VALUE, "", reason),
@@ -80,7 +91,12 @@ fn status_of(error: &Error) -> (i32, &'static str, &'static str) {
 
 /// The exception for a C status: the class of `KINDS` for the kind of `status`, else
 /// `UnknownError`, as in the ctypes function `check`.
-fn status_error(module: &Bound<'_, PyModule>, status: i32, field: &str, reason: &str) -> PyErr {
+pub(crate) fn status_error(
+    module: &Bound<'_, PyModule>,
+    status: i32,
+    field: &str,
+    reason: &str,
+) -> PyErr {
     let kind = status & 255;
     let made = module
         .getattr("KINDS")
@@ -132,5 +148,6 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.py().run(ERRORS, Some(&module.dict()), None)?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
     module.add_function(wrap_pyfunction!(raise_core_error, module)?)?;
+    functions::add(module)?;
     Ok(())
 }
