@@ -58,14 +58,14 @@ INJECTED = [
 
 def detail(code: int) -> ErrorDetail:
     """Build a detail record as the C library fills it for an invalid argument."""
-    d = ErrorDetail()
-    d.code = code
-    d.set = 1 | 4
-    d.expected = NAME_EXPECTED
-    d.index = NAME_INDEX
-    d.field = b"pressure"
-    d.reason = b"injected"
-    return d
+    return ErrorDetail(
+        code=code,
+        set=1 | 4,
+        expected=NAME_EXPECTED,
+        index=NAME_INDEX,
+        field=b"pressure",
+        reason=b"injected",
+    )
 
 
 @pytest.mark.parametrize(("kind", "cls", "kind_name"), INJECTED)
