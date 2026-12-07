@@ -7,3 +7,4 @@ Fix run: gate reports one failing Rust test (2 passed, 1 failed). Find which tes
 - converted extension rows to C text layout; excluded mode orders from stepping; rerunning replay
 - clippy cast_precision_loss fixed with u32 conversion; rerunning gate
 - 2026-12-07T10:30:50Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: capi/tests/replay.rs, docs/sverif/report.md, docs/validation-report.json, docs/worker-notes/demand-0c959f38f55d4ebfb08ce8bf7af0a551.md, src/bands.rs, tests/bands.rs, tests/sverif.rs.
+- 2026-12-07T10:31:51Z launcher: no commit for 60 s; 363 s elapsed. Files changed so far: capi/tests/replay.rs, docs/sverif/report.md, docs/validation-report.json, docs/worker-notes/demand-0c959f38f55d4ebfb08ce8bf7af0a551.md, src/bands.rs, tests/bands.rs, tests/sverif.rs.
