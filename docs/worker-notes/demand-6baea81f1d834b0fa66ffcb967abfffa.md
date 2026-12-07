@@ -1,3 +1,4 @@
 # demand-6baea81f notes (ACOUSTICS-SVERIF-FIX-R3-3)
 - Plan: add route O fresh points for weighting max, decay responses, 90-deg mass-law quadrature via tools/sverif/fresh_points.py; regenerate TSV; add sverif.rs tests and a k-mapping test; update report.md F4.
 - Why: finding F4 says these D4 bounds are checked only against route P, and test k is unmapped to fixture k.
+- read generator, oracle, sverif.rs; all fixture k are 16 (band_edges 64/256). Next: generator prop_ rows.
