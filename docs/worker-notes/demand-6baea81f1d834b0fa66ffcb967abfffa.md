@@ -18,3 +18,4 @@
 - 2026-12-07T10:04:28Z launcher: no commit for 60 s; 897 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-6baea81f1d834b0fa66ffcb967abfffa.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 - 2026-12-07T10:05:29Z launcher: no commit for 60 s; 959 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-6baea81f1d834b0fa66ffcb967abfffa.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 - 2026-12-07T10:06:30Z launcher: no commit for 60 s; 1019 s elapsed. Files changed so far: docs/sverif/report.md, docs/worker-notes/demand-6baea81f1d834b0fa66ffcb967abfffa.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- done: gate exits 0, last line GATE GREEN; sverif 34 passed, 1 ignored (F6).
