@@ -1,6 +1,6 @@
 package acoustics
 
-// Band holds lower, centre, and upper frequencies in Hz; it performs no validation.
+// Band holds lower, center, and upper frequencies in Hz; it performs no validation.
 type Band[T Float] struct {
 	// Lower is the lower band edge in Hz.
 	Lower T
