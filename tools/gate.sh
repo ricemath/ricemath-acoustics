@@ -285,6 +285,33 @@ else
   echo "SKIPPED: pytest is not installed"
 fi
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  for d in target/wheels target/wheel-venv python/build; do
+    if [ -d "$d" ]; then find "$d" -depth -delete; fi
+  done
+  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels python
+  mapfile -t wheels < <(find target/wheels -name 'pyrmacoustics-0.1.0-py3-none-*.whl')
+  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmacoustics-0.1.0-py3-none-*.whl: ${wheels[*]}"
+  case "${wheels[0]}" in *-any.whl) fail "the wheel must be a platform wheel: ${wheels[0]}" ;; esac
+  python3 -m zipfile -l "${wheels[0]}" | grep -q 'pyrmacoustics/_lib/libricemath_acoustics_capi\.so' \
+    || fail "the wheel holds no pyrmacoustics/_lib/ C library: ${wheels[0]}"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --no-deps --no-index "${wheels[0]}"
+  mkdir -p target/wheel-run
+  (
+    root="$PWD"
+    cd target/wheel-run
+    unset RICEMATH_ACOUSTICS_LIB PYTHONPATH
+    "$root/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmacoustics; sys.exit(pathlib.Path(sys.prefix) not in pathlib.Path(pyrmacoustics.__file__).parents)' \
+      || fail "pyrmacoustics was not imported from the installed wheel"
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_ACOUSTICS_RESULTS="$root/target/python/fixture_results.tsv" \
+      "$root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib "$root/python/tests/test_replay.py"
+  )
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 PATH="$PATH:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 mapfile -d '' -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)

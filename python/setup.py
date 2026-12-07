@@ -5,7 +5,6 @@ from __future__ import annotations
 
 import os
 import shutil
-import subprocess
 import sys
 from pathlib import Path
 
@@ -35,11 +34,9 @@ class BuildPyWithLibrary(build_py):
         if cargo is None:
             msg = "cargo is not on PATH; it is needed to build the C library"
             raise RuntimeError(msg)
-        subprocess.run(
-            [cargo, "build", "--release", "--locked", "-p", "ricemath-acoustics-capi"],
-            cwd=ROOT,
-            check=True,
-        )
+        manifest = str(ROOT / "Cargo.toml")
+        package = ["-p", "ricemath-acoustics-capi"]
+        self.spawn([cargo, "build", "--release", "--locked", "--manifest-path", manifest, *package])
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         target = Path(self.build_lib) / "pyrmacoustics" / "_lib"
