@@ -592,17 +592,11 @@ fn f4_fresh_points_route_o_both_types() {
 
 // ---- Row ACOUSTICS-SVERIF-FIX-R2-4: D4 property grids, D3.25, D3.31, D1.9, D6.8 ----
 
-/// `|a - b| <= k eps max(1, |a|, |b|)` in the type of the arguments.
-fn near<T: Float>(a: T, b: T, k: f64) -> bool {
-    let (a, b) = (a.to_f64(), b.to_f64());
-    common::within(
-        (a - b).abs(),
-        k * common::eps::<T>() * 1.0_f64.max(a.abs()).max(b.abs()),
-    )
-}
-/// Asserts `near(a, b, k)` with the statement tag `what`.
+/// Asserts `|a - b| <= k eps max(1, |a|, |b|)` in the type of the arguments.
 fn close<T: Float>(a: T, b: T, k: f64, what: &str) {
-    assert!(near(a, b, k), "{what}: {a:?} {b:?}");
+    let (x, y) = (a.to_f64(), b.to_f64());
+    let tol = k * common::eps::<T>() * 1.0_f64.max(x.abs()).max(y.abs());
+    assert!(common::within((x - y).abs(), tol), "{what}: {a:?} {b:?}");
 }
 fn lg<T: Float>(x: f64) -> T {
     T::from_f64(libm::log10(x))
@@ -652,21 +646,12 @@ fn db_grid<T: Float>() {
             let mean = ac::db_mean(&set).unwrap();
             assert!(mean >= lo - slack && mean <= hi + slack, "D4.5 range");
             close(mean, sum - ten * lg::<T>(3.0), 8.0, "D4.5 relation");
-            close(
-                ac::db_sum(&[a, a]).unwrap(),
-                a + ten * lg::<T>(2.0),
-                8.0,
-                "D4.4 sum",
-            );
+            let pair = ac::db_sum(&[a, a]).unwrap();
+            close(pair, a + ten * lg::<T>(2.0), 8.0, "D4.4 sum");
             close(ac::db_mean(&[a, a, a]).unwrap(), a, 8.0, "D4.4 mean");
             if a >= b {
-                let total = ac::db_sum(&[a, b]).unwrap();
-                close(
-                    ac::db_difference(total, b).unwrap(),
-                    a,
-                    32.0,
-                    "D4.6 inverse",
-                );
+                let back = ac::db_difference(ac::db_sum(&[a, b]).unwrap(), b).unwrap();
+                close(back, a, 32.0, "D4.6 inverse");
             }
         }
     }
@@ -754,12 +739,8 @@ fn level_grid<T: Float>() {
         close(lk - l0, twenty * lg::<T>(p), 64.0, "D4.15 scale");
     }
     let twice: Vec<T> = base.iter().chain(base.iter()).copied().collect();
-    close(
-        l0,
-        ac::equivalent_level(&twice, reference).unwrap(),
-        16.0,
-        "D4.17 Leq",
-    );
+    let l2 = ac::equivalent_level(&twice, reference).unwrap();
+    close(l0, l2, 16.0, "D4.17 Leq");
     for fs in [1.0, 8.0, 48_000.0] {
         let rate = T::from_f64(fs);
         let s1 = ac::exposure_level(&base, rate, reference).unwrap();
@@ -795,11 +776,7 @@ fn mean_coefficient_grid<T: Float>() {
 // Given h_i = 10^(-3 i / (T fs)), when decay_time and decay_time_between run, then each
 // range gives T, and the 0 to -10 dB range equals EDT (D4.23, D4.24).
 fn decay_grid<T: Float>() {
-    let k = if common::eps::<T>() > 1.0e-10 {
-        1.0e-3
-    } else {
-        1.0e-9
-    };
+    let k = 1.0e-3_f64.min(1.0e7 * common::eps::<T>());
     for (t, fs, n) in [
         (0.5, 1000.0, 3000_u32),
         (1.2, 8000.0, 64_000),
@@ -811,10 +788,8 @@ fn decay_grid<T: Float>() {
             .collect();
         let (mut scratch, rate) = (vec![T::ZERO; h.len()], T::from_f64(fs));
         for range in [DecayRange::EarlyDecay, DecayRange::T20, DecayRange::T30] {
-            let got = ac::decay_time(&h, rate, range, &mut scratch)
-                .unwrap()
-                .to_f64();
-            assert!((got - t).abs() <= k * t, "D4.23 {range:?} {got} {t}");
+            let got = ac::decay_time(&h, rate, range, &mut scratch).unwrap();
+            assert!((got.to_f64() - t).abs() <= k * t, "D4.23 {range:?} {got:?} {t}");
         }
         let edt = ac::decay_time(&h, rate, DecayRange::EarlyDecay, &mut scratch).unwrap();
         let ten_db = T::from_f64(-10.0);
@@ -852,16 +827,10 @@ fn clarity_grid<T: Float>() {
         let mut delayed = vec![T::ZERO; k as usize];
         delayed.extend_from_slice(&h);
         let got = ac::centre_time(&delayed, rate).unwrap();
-        assert!(
-            got >= T::ZERO && got.to_f64() <= f64::from(400 + k) / fs,
-            "D4.26 range"
-        );
-        close(
-            got,
-            ct + T::from_f64(f64::from(k) / fs),
-            64.0,
-            "D4.26 delay",
-        );
+        let end = f64::from(400 + k) / fs;
+        assert!(got >= T::ZERO && got.to_f64() <= end, "D4.26 range");
+        let shift = T::from_f64(f64::from(k) / fs);
+        close(got, ct + shift, 64.0, "D4.26 delay");
     }
     let c0 = ac::clarity(&h, rate, early).unwrap();
     let d0 = ac::definition(&h, rate, early).unwrap();
