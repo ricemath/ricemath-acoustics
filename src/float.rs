@@ -286,7 +286,7 @@ impl Float for f32 {
             }
         };
         // The encoded result occupies exactly four bytes; no numeric narrowing cast.
-        let [a, b, c, d, _, _, _, _] = (sign ^ rounded).to_le_bytes();
+        let [a, b, c, d, _, _, _, _] = (sign | rounded).to_le_bytes();
         Self::from_bits(u32::from_le_bytes([a, b, c, d]))
     }
     #[inline]
