@@ -15,9 +15,15 @@
 //! caller chooses. The air functions use SI units (kelvin, pascal). The other functions accept
 //! any consistent set of units, as each module doc says.
 //!
-//! `PLAN.md` in the repository lists the rows that build this crate. Every public function
-//! of the function modules is also re-exported at the crate root, so
-//! `ricemath_acoustics::db_sum` and `ricemath_acoustics::db::db_sum` are the same function.
+//! `PLAN.md` in the repository lists the rows that build this crate. The crate root
+//! re-exports the 35 release functions of 0.1, so `ricemath_acoustics::db_sum` and
+//! `ricemath_acoustics::db::db_sum` are the same function. The 28 extension functions (humid
+//! air, band filters, weighting filters, weighted band levels, time weighting, noise dose, room
+//! field, room inverse and room modes) are not re-exported: call them by module path, for
+//! example `ricemath_acoustics::air::speed_of_sound_humid_air`.
+//!
+//! Each public function names its citation provenance (the spec in `spec/` and its `read` and
+//! `locator` values) and its float evaluation policy (owner decision D45) in its own doc.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -67,7 +73,7 @@ pub use error::Error;
 pub use float::Float;
 pub use types::{Band, DecayRange, Weighting};
 
-// Root-level re-exports of the functions of every function module.
+// Root-level re-exports of the 35 release functions; the extensions use module paths.
 pub use air::{air_density, characteristic_impedance_air, speed_of_sound_air, wavelength};
 pub use bands::{band_edges, band_index, exact_centre_frequency};
 pub use clarity::{centre_time, clarity, definition};

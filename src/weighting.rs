@@ -111,6 +111,9 @@ fn l_term(x: f64) -> f64 {
 ///
 /// - [`c_weighting`]: the C correction at one frequency.
 /// - [`frequency_weighting`]: select A, C or flat Z weighting.
+///
+/// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
+/// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
 pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     check_positive("frequency", frequency)?;
     let frequency = frequency.to_f64();
@@ -163,6 +166,9 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 ///
 /// - [`a_weighting`]: the A correction at one frequency.
 /// - [`frequency_weighting`]: select A, C or flat Z weighting.
+///
+/// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
+/// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
 pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     check_positive("frequency", frequency)?;
     let frequency = frequency.to_f64();
@@ -209,6 +215,10 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 ///
 /// - [`a_weighting`]: use the A curve directly.
 /// - [`c_weighting`]: use the C curve directly.
+///
+/// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
+/// Float policy (D45): A and C: evaluates in `f64` and rounds once to `T` (published `f64`
+/// poles); Z is exactly zero.
 pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Result<T, Error> {
     match weighting {
         Weighting::A => a_weighting(frequency),
@@ -238,6 +248,9 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
 /// ```
 /// # See also
 /// [`sos_response_db`], [`sos_filter`].
+///
+/// Citation: `spec/weighting_filters.yaml` (bilinear poles; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn weighting_filter<T: Float>(
     weighting: Weighting,
     sample_rate: T,
@@ -293,6 +306,9 @@ pub fn weighting_filter<T: Float>(
 /// ```
 /// # See also
 /// [`weighting_filter`], [`sos_filter`].
+///
+/// Citation: `spec/weighting_filters.yaml` (bilinear poles; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -> Result<T, Error> {
     for r in sos {
         for &v in r {
@@ -334,6 +350,9 @@ pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -
 /// ```
 /// # See also
 /// [`weighting_filter`], [`sos_response_db`].
+///
+/// Citation: `spec/weighting_filters.yaml` (bilinear poles; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn sos_filter<T: Float>(
     sos: &[[T; 6]],
     state: &mut [[T; 2]],
@@ -395,6 +414,9 @@ pub fn sos_filter<T: Float>(
 /// weighted_band_levels(Weighting::Z, 1, 0, &[42.0], &mut out).unwrap();
 /// assert_eq!(out[0], 42.0);
 /// ```
+///
+/// Citation: `spec/weighted_bands.yaml` (weighting equations; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn weighted_band_levels<T: Float>(
     weighting: Weighting,
     fraction: u32,
@@ -450,6 +472,9 @@ pub fn weighted_band_levels<T: Float>(
 /// let level = weighted_total_level(Weighting::Z, 1, 0, &[42.0_f64]).unwrap();
 /// assert_eq!(level, 42.0);
 /// ```
+///
+/// Citation: `spec/weighted_bands.yaml` (weighting equations; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn weighted_total_level<T: Float>(
     weighting: Weighting,
     fraction: u32,
