@@ -8,9 +8,7 @@ import os
 import sys
 from pathlib import Path
 
-
-class LibraryNotFoundError(OSError):
-    """The C library is in none of the three places that are searched."""
+from ._types import LibraryNotFoundError
 
 
 class Band(c.Structure):

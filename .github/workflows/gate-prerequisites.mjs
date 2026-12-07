@@ -127,7 +127,7 @@ test('Given mandatory gate steps, when inspected, then only declared optional st
     .filter((line) => line.includes('SKIPPED:')).map((line) => line.trim()), [
     'echo "SKIPPED: ruff is not installed; Python lint"',
     'echo "SKIPPED: pytest is not installed"',
-    'echo "SKIPPED: setuptools or wheel is not installed"',
+    'echo "SKIPPED: maturin or pytest is not installed"',
     'echo "SKIPPED: Test2::V0 is not installed; Perl test syntax"',
     'echo "SKIPPED: perlcritic is not installed"',
     'echo "SKIPPED: perltidy is not installed"',

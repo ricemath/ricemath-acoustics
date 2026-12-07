@@ -3,15 +3,21 @@
 
 from __future__ import annotations
 
+import importlib.util
 import os
 import re
 import struct
+import sys
 from array import array
 from dataclasses import dataclass
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pyrmacoustics as ra
 import pytest
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 MAX_DIFFERENCES = 10
 ROOT = Path(__file__).resolve().parents[2]
@@ -224,15 +230,15 @@ def arguments(row: Row) -> dict[str, object]:
     return kwargs
 
 
-def call_row(row: Row) -> tuple[int, str, str]:
-    """Call a public binding and return status, detail field and widened result bits."""
+def call_row(row: Row, api: ModuleType = ra) -> tuple[int, str, str]:
+    """Call a public binding of `api` and return status, detail field and widened result bits."""
     kwargs = arguments(row)
-    function = getattr(ra, row.name + ("_f32" if row.precision == "f32" else ""))
+    function = getattr(api, row.name + ("_f32" if row.precision == "f32" else ""))
     try:
         result = function(**kwargs)
-    except ra.AcousticsError as error:
+    except api.AcousticsError as error:
         return error.status, error.name or "-", "-"
-    if isinstance(result, ra.Band):
+    if isinstance(result, api.Band):
         values = [result.lower, result.centre, result.upper]
     elif row.name in {"band_filter", "weighting_filter"}:
         sos = kwargs["sos"]
@@ -251,10 +257,10 @@ def call_row(row: Row) -> tuple[int, str, str]:
     return 0, "-", result_bits(values)
 
 
-def compare_row(row: Row) -> str | None:
+def compare_row(row: Row, api: ModuleType = ra) -> str | None:
     """Compare one call; return a diagnostic only when its outcome differs."""
     expected = row.status, row.detail, row.results
-    actual = call_row(row)
+    actual = call_row(row, api)
     if actual != expected:
         return f"{row.case} {row.precision} {row.name}: want {expected}; got {actual}"
     return None
@@ -271,18 +277,47 @@ def test_missing_results_variable_fails() -> None:
             os.environ["RICEMATH_ACOUSTICS_RESULTS"] = saved
 
 
-def test_fixture_rows_replay() -> None:
-    """Given native R rows, when replayed, then match every status, detail and result bit."""
+def pyo3_module() -> ModuleType:
+    """Return the compiled module in use, or the build that RICEMATH_ACOUSTICS_PYO3 names."""
+    name = "pyrmacoustics._native_pyo3"
+    if name in sys.modules:
+        return sys.modules[name]
+    path = os.environ.get("RICEMATH_ACOUSTICS_PYO3")
+    if not path:
+        pytest.skip("the pyo3 module is not built (set RICEMATH_ACOUSTICS_PYO3)")
+    spec = importlib.util.spec_from_file_location(name, path)
+    require(spec is not None and spec.loader is not None, f"no module spec for {path}")
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def replay(api: ModuleType, precisions: set[str]) -> None:
+    """Replay every R row of the given precisions through `api`; fail on any difference."""
     rows, _ = fixture_rows()
+    rows = [row for row in rows if row.precision in precisions]
+    require(rows, f"no R rows for {sorted(precisions)}")
     differences = []
     count = 0
     for row in rows:
-        difference = compare_row(row)
+        difference = compare_row(row, api)
         if difference is not None:
             count += 1
             if len(differences) < MAX_DIFFERENCES:
                 differences.append(difference)
     require(not count, f"{count} differences (first ten):\n" + "\n".join(differences))
+
+
+def test_fixture_rows_replay() -> None:
+    """Given native R rows, when replayed, then match every status, detail and result bit."""
+    replay(ra, {"f32", "f64"})
+
+
+@pytest.mark.parametrize("precision", ["f64", "f32"])
+def test_fixture_rows_replay_through_pyo3(precision: str) -> None:
+    """Given the pyo3 module, when one precision replays through it, then the bits are equal."""
+    replay(pyo3_module(), {precision})
 
 
 def test_every_function_covered() -> None:

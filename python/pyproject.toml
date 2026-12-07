@@ -1,15 +1,18 @@
+# maturin builds the wheel: the pyo3 module pyrmacoustics._native_pyo3 (abi3) and the ctypes layer
+# (python/pyrmacoustics/, with the C library in pyrmacoustics/_lib/ that python/tools/copy_capi.py puts
+# there before the build). Build only; no publish step.
 [build-system]
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.0,<2.0"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmacoustics"
 version = "0.1.0"
-description = "Acoustics in Python: decibel levels, band frequencies, weightings and room metrics over the ricemath-acoustics C library."
+description = "Acoustics in Python: decibel levels, band frequencies, weightings and room metrics over the ricemath-acoustics crate."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 4 - Beta",
@@ -19,6 +22,7 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]
@@ -26,9 +30,12 @@ classifiers = [
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-acoustics-rust"
 
-[tool.setuptools]
-packages = ["pyrmacoustics"]
-include-package-data = false
-
-[tool.setuptools.package-data]
-pyrmacoustics = ["_lib/*", "py.typed", "*.pyi"]
+[tool.maturin]
+bindings = "pyo3"
+manifest-path = "pyo3/Cargo.toml"
+module-name = "pyrmacoustics._native_pyo3"
+python-source = "."
+python-packages = ["pyrmacoustics"]
+features = ["pyo3/extension-module", "pyo3/abi3-py311"]
+include = [{ path = "pyrmacoustics/_lib/*", format = "wheel" }]
+exclude = ["pyrmacoustics/__pycache__/**"]
