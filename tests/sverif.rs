@@ -603,11 +603,7 @@ fn lg<T: Float>(x: f64) -> T {
 /// One `#[test]` per pair that runs the generic grid in f64 and in f32.
 macro_rules! both_types {
     ($($test:ident => $grid:ident),* $(,)?) => {
-        $(#[test]
-        fn $test() {
-            $grid::<f64>();
-            $grid::<f32>();
-        })*
+        $(#[test] fn $test() { $grid::<f64>(); $grid::<f32>(); })*
     };
 }
 both_types! {
@@ -685,8 +681,7 @@ fn band_grid<T: Float>() {
 }
 // Given 1e-3..1e6 Hz, A and C are 0 dB at 1 kHz, rise to one peak, then fall (D4.12, D4.13).
 fn weighting_scan<T: Float>() {
-    let tie =
-        |a: T, b: T| T::from_f64(4.0 * common::eps::<T>() * (1.0 + a.abs().max(b.abs()).to_f64()));
+    let tie = |a: T, b: T| T::from_f64(4.0 * common::eps::<T>()) * (T::ONE + a.abs().max(b.abs()));
     for w in [Weighting::A, Weighting::C] {
         let at_1k = ac::frequency_weighting(w, T::from_f64(1000.0)).unwrap();
         assert!(at_1k.abs().to_f64() < 1.0e-3, "D4.12 {w:?} {at_1k:?}");
