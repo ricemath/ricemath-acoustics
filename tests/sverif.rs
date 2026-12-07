@@ -516,6 +516,9 @@ fn f4_fresh_points_table_shape_or_skipped() {
 // Dispatch of the fresh-point functions whose arguments are plain scalars or one level
 // slice; the band, impulse-response and signal functions are not dispatched here.
 fn fresh_call<T: Float>(function: &str, variant: &str, a: &[T]) -> Option<Result<T, Error>> {
+    if let Some(result) = fresh_call_ext(function, a) {
+        return Some(result);
+    }
     Some(match function {
         "db_from_power_ratio" => ac::db_from_power_ratio(a[0]),
         "db_from_amplitude_ratio" => ac::db_from_amplitude_ratio(a[0]),
