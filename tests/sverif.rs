@@ -589,3 +589,487 @@ fn f4_fresh_points_route_o_both_types() {
     eprintln!("fresh route O rows checked: f64 {n64}, f32 {n32}");
     assert!(n64 >= 100 && n32 >= 100);
 }
+
+// ---- Row ACOUSTICS-SVERIF-FIX-R2-4: D4 property grids, D3.25, D3.31, D1.9, D6.8 ----
+
+/// `|a - b| <= k eps max(1, |a|, |b|)` in the type of the arguments.
+fn near<T: Float>(a: T, b: T, k: f64) -> bool {
+    let (a, b) = (a.to_f64(), b.to_f64());
+    common::within(
+        (a - b).abs(),
+        k * common::eps::<T>() * 1.0_f64.max(a.abs()).max(b.abs()),
+    )
+}
+/// Asserts `near(a, b, k)` with the statement tag `what`.
+fn close<T: Float>(a: T, b: T, k: f64, what: &str) {
+    assert!(near(a, b, k), "{what}: {a:?} {b:?}");
+}
+fn lg<T: Float>(x: f64) -> T {
+    T::from_f64(libm::log10(x))
+}
+/// One `#[test]` per pair that runs the generic grid in f64 and in f32.
+macro_rules! both_types {
+    ($($test:ident => $grid:ident),* $(,)?) => {
+        $(#[test]
+        fn $test() {
+            $grid::<f64>();
+            $grid::<f32>();
+        })*
+    };
+}
+both_types! {
+    d4_3_to_6_db_sum_mean_difference_grid_both_types => db_grid,
+    d4_8_wavelength_product_and_monotone_both_types => wavelength_grid,
+    d4_10_11_band_index_grid_both_types => band_grid,
+    d4_12_13_weighting_scan_both_types => weighting_scan,
+    d4_15_17_30_levels_grid_both_types => level_grid,
+    d4_21_mean_absorption_coefficient_grid_both_types => mean_coefficient_grid,
+    d4_23_24_exponential_decay_grid_both_types => decay_grid,
+    d3_25_decay_short_extreme_impulses_both_types => decay_extremes,
+    d4_26_clarity_delay_and_scale_both_types => clarity_grid,
+    d4_27_28_mass_law_grid_both_types => partition_grid,
+    d4_29_critical_frequency_grid_both_types => critical_grid,
+}
+
+// Given a level grid, when db_sum, db_mean and db_difference run, then the bounds,
+// order invariance, equal-level values and the inverse hold (D4.3 to D4.6).
+fn db_grid<T: Float>() {
+    let ten = T::TEN;
+    for i in 0..25 {
+        for j in 0..25 {
+            let a = T::from_f64(-100.0 + 10.0 * f64::from(i));
+            let b = T::from_f64(-100.0 + 10.0 * f64::from(j));
+            let c = T::from_f64(-37.5 + 3.0 * f64::from(i + j));
+            let set = [a, b, c];
+            let (hi, lo) = (a.max(b).max(c), a.min(b).min(c));
+            let sum = ac::db_sum(&set).unwrap();
+            let slack = T::from_f64(8.0 * common::eps::<T>() * (1.0 + hi.abs().to_f64()));
+            assert!(sum >= hi - slack, "D4.3 lower {sum:?}");
+            assert!(sum <= hi + ten * lg::<T>(3.0) + slack, "D4.3 upper {sum:?}");
+            for perm in [[b, c, a], [c, a, b], [a, c, b], [c, b, a], [b, a, c]] {
+                close(ac::db_sum(&perm).unwrap(), sum, 8.0, "D4.3 order");
+            }
+            let mean = ac::db_mean(&set).unwrap();
+            assert!(mean >= lo - slack && mean <= hi + slack, "D4.5 range");
+            close(mean, sum - ten * lg::<T>(3.0), 8.0, "D4.5 relation");
+            close(
+                ac::db_sum(&[a, a]).unwrap(),
+                a + ten * lg::<T>(2.0),
+                8.0,
+                "D4.4 sum",
+            );
+            close(ac::db_mean(&[a, a, a]).unwrap(), a, 8.0, "D4.4 mean");
+            if a >= b {
+                let total = ac::db_sum(&[a, b]).unwrap();
+                close(
+                    ac::db_difference(total, b).unwrap(),
+                    a,
+                    32.0,
+                    "D4.6 inverse",
+                );
+            }
+        }
+    }
+}
+
+// Given speeds and frequencies, when wavelength runs, then w f = c and w falls in f (D4.8).
+fn wavelength_grid<T: Float>() {
+    for c in [1.0, 343.0, 1500.0, 5000.0] {
+        let speed = T::from_f64(c);
+        let mut last = T::INFINITY;
+        for e in -30..=60 {
+            let f = T::from_f64(libm::pow(10.0, f64::from(e) / 10.0));
+            let w = ac::wavelength(speed, f).unwrap();
+            close(w * f, speed, 4.0, "D4.8 product");
+            assert!(w < last, "D4.8 falls");
+            last = w;
+        }
+    }
+}
+
+// Given b = 1 to 24 and x in -50..50, when band_index reads the exact centre, then it
+// returns x; on a fine log grid band_index does not fall (D4.10, D4.11).
+fn band_grid<T: Float>() {
+    for b in 1..=24_u32 {
+        for x in -50..=50 {
+            let centre: T = ac::exact_centre_frequency(b, x).unwrap();
+            assert_eq!(ac::band_index(b, centre).unwrap(), x, "D4.10 b={b} x={x}");
+        }
+        let mut last = i32::MIN;
+        for step in 0..=4000 {
+            let f = T::from_f64(libm::pow(10.0, -1.0 + 6.0 * f64::from(step) / 4000.0));
+            let index = ac::band_index(b, f).unwrap();
+            assert!(index >= last, "D4.11 b={b}");
+            last = index;
+        }
+    }
+}
+
+// Given a scan from 1e-3 to 1e6 Hz, when A and C run, then both are near 0 dB at
+// 1000 Hz, A rises to its scan maximum and C is flat near 1000 Hz and falls to both
+// sides of its maximum (D4.12, D4.13).
+fn weighting_scan<T: Float>() {
+    let tie =
+        |a: T, b: T| T::from_f64(4.0 * common::eps::<T>() * (1.0 + a.abs().max(b.abs()).to_f64()));
+    for w in [Weighting::A, Weighting::C] {
+        let at_1k = ac::frequency_weighting(w, T::from_f64(1000.0)).unwrap();
+        assert!(at_1k.abs().to_f64() < 1.0e-3, "D4.12 {w:?} {at_1k:?}");
+        let values: Vec<T> = (0..=9000)
+            .map(|s| {
+                let f = libm::pow(10.0, -3.0 + 9.0 * f64::from(s) / 9000.0);
+                ac::frequency_weighting(w, T::from_f64(f)).unwrap()
+            })
+            .collect();
+        assert!(values.iter().all(|v| v.is_finite()));
+        let peak = (0..values.len())
+            .max_by(|&i, &j| values[i].to_f64().total_cmp(&values[j].to_f64()))
+            .unwrap();
+        for p in values[..=peak].windows(2) {
+            assert!(p[1] >= p[0] - tie(p[0], p[1]), "D4.13 {w:?} rise");
+        }
+        for p in values[peak..].windows(2) {
+            assert!(p[1] <= p[0] + tie(p[0], p[1]), "D4.13 {w:?} fall");
+        }
+    }
+    for f in [900.0, 950.0, 1050.0, 1100.0] {
+        let c = ac::c_weighting(T::from_f64(f)).unwrap();
+        assert!(c.abs().to_f64() < 0.05, "D4.13 C flat {f}");
+    }
+}
+
+// Given constant and scaled pressures, when Leq and SEL run, then Leq = 20 log10(p/pref),
+// scaling by k adds 20 log10 k, repetition keeps Leq and adds 3.0103 dB to SEL, and the
+// conservation sums hold (D4.15, D4.17, D4.30).
+fn level_grid<T: Float>() {
+    let (reference, twenty) = (T::from_f64(2.0e-5), T::from_f64(20.0));
+    let base: Vec<T> = (0..64)
+        .map(|i| T::from_f64(libm::sin(0.37 * f64::from(i)) + 0.2))
+        .collect();
+    let l0 = ac::equivalent_level(&base, reference).unwrap();
+    for p in [1.0e-4, 2.0e-5, 0.3, 1.0, 20.0, 1.0e3] {
+        let leq = ac::equivalent_level(&vec![T::from_f64(p); 32], reference).unwrap();
+        close(leq, twenty * lg::<T>(p / 2.0e-5), 16.0, "D4.15 const");
+        let scaled: Vec<T> = base.iter().map(|&x| x * T::from_f64(p)).collect();
+        let lk = ac::equivalent_level(&scaled, reference).unwrap();
+        close(lk - l0, twenty * lg::<T>(p), 64.0, "D4.15 scale");
+    }
+    let twice: Vec<T> = base.iter().chain(base.iter()).copied().collect();
+    close(
+        l0,
+        ac::equivalent_level(&twice, reference).unwrap(),
+        16.0,
+        "D4.17 Leq",
+    );
+    for fs in [1.0, 8.0, 48_000.0] {
+        let rate = T::from_f64(fs);
+        let s1 = ac::exposure_level(&base, rate, reference).unwrap();
+        let s2 = ac::exposure_level(&twice, rate, reference).unwrap();
+        close(s2 - s1, T::TEN * lg::<T>(2.0), 64.0, "D4.17 SEL");
+        let h1 = ac::exposure_level(&base[..32], rate, reference).unwrap();
+        let h2 = ac::exposure_level(&base[32..], rate, reference).unwrap();
+        close(ac::db_sum(&[h1, h2]).unwrap(), s1, 32.0, "D4.30 halves");
+    }
+    for n in [2_u32, 3, 10, 31] {
+        let level = T::from_f64(87.5);
+        let bands = vec![level - T::TEN * lg::<T>(f64::from(n)); n as usize];
+        close(ac::db_sum(&bands).unwrap(), level, 32.0, "D4.30 bands");
+    }
+}
+
+// Given coefficients in [0, 1], when the mean coefficient runs, then it is in [0, 1] and
+// equals a shared coefficient (D4.21).
+fn mean_coefficient_grid<T: Float>() {
+    let areas = [T::from_f64(3.0), T::from_f64(10.0), T::from_f64(0.5)];
+    for i in 0..=20 {
+        let a = T::from_f64(f64::from(i) / 20.0);
+        let equal = ac::mean_absorption_coefficient(&areas, &[a, a, a]).unwrap();
+        close(equal, a, 4.0, "D4.21 equal");
+        for j in 0..=20 {
+            let b = T::from_f64(f64::from(j) / 20.0);
+            let m = ac::mean_absorption_coefficient(&areas, &[a, b, T::ONE - a]).unwrap();
+            assert!(m >= T::ZERO && m <= T::ONE, "D4.21 range");
+        }
+    }
+}
+
+// Given h_i = 10^(-3 i / (T fs)), when decay_time and decay_time_between run, then each
+// range gives T, and the 0 to -10 dB range equals EDT (D4.23, D4.24).
+fn decay_grid<T: Float>() {
+    let k = if common::eps::<T>() > 1.0e-10 {
+        1.0e-3
+    } else {
+        1.0e-9
+    };
+    for (t, fs, n) in [
+        (0.5, 1000.0, 3000_u32),
+        (1.2, 8000.0, 64_000),
+        (2.0, 2000.0, 24_000),
+    ] {
+        // 180 dB of decay: the truncation term is below f32 and f64 rounding of the fit.
+        let h: Vec<T> = (0..n)
+            .map(|i| T::from_f64(libm::pow(10.0, -3.0 * f64::from(i) / (t * fs))))
+            .collect();
+        let (mut scratch, rate) = (vec![T::ZERO; h.len()], T::from_f64(fs));
+        for range in [DecayRange::EarlyDecay, DecayRange::T20, DecayRange::T30] {
+            let got = ac::decay_time(&h, rate, range, &mut scratch)
+                .unwrap()
+                .to_f64();
+            assert!((got - t).abs() <= k * t, "D4.23 {range:?} {got} {t}");
+        }
+        let edt = ac::decay_time(&h, rate, DecayRange::EarlyDecay, &mut scratch).unwrap();
+        let ten_db = T::from_f64(-10.0);
+        let between = ac::decay_time_between(&h, rate, T::ZERO, ten_db, &mut scratch).unwrap();
+        close(edt, between, 0.0, "D4.24 equal");
+        assert!(between > T::ZERO, "D4.24 positive");
+    }
+}
+
+// Given impulses of length 1 and 2 with samples 1e-30 and 1e30, when the Schroeder
+// curve runs, then each value is finite and the curve starts at 0 dB (D3.25).
+fn decay_extremes<T: Float>() {
+    for scale in [1.0e-30, 1.0, 1.0e30] {
+        let s = T::from_f64(scale);
+        for h in [vec![s], vec![s, s], vec![s, s * T::HALF]] {
+            let mut out = vec![T::ZERO; h.len()];
+            ac::schroeder_decay(&h, &mut out).unwrap();
+            assert!(out.iter().all(|v| v.is_finite()), "D3.25 {scale} {out:?}");
+            close(out[0], T::ZERO, 4.0, "D3.25 start");
+        }
+    }
+}
+
+// Given an impulse, when it is delayed by k samples or scaled, then centre time adds
+// k / fs and stays in [0, n/fs], and clarity, definition and centre time do not change
+// under scaling (D4.26).
+fn clarity_grid<T: Float>() {
+    let (fs, early) = (1000.0, T::from_f64(0.05));
+    let rate = T::from_f64(fs);
+    let h: Vec<T> = (0..400)
+        .map(|i| T::from_f64(libm::exp(-0.01 * f64::from(i)) * libm::cos(0.3 * f64::from(i))))
+        .collect();
+    let ct = ac::centre_time(&h, rate).unwrap();
+    for k in [0_u32, 1, 7, 50] {
+        let mut delayed = vec![T::ZERO; k as usize];
+        delayed.extend_from_slice(&h);
+        let got = ac::centre_time(&delayed, rate).unwrap();
+        assert!(
+            got >= T::ZERO && got.to_f64() <= f64::from(400 + k) / fs,
+            "D4.26 range"
+        );
+        close(
+            got,
+            ct + T::from_f64(f64::from(k) / fs),
+            64.0,
+            "D4.26 delay",
+        );
+    }
+    let c0 = ac::clarity(&h, rate, early).unwrap();
+    let d0 = ac::definition(&h, rate, early).unwrap();
+    for s in [1.0e-6, 0.5, 3.0, 1.0e6] {
+        let g: Vec<T> = h.iter().map(|&x| x * T::from_f64(s)).collect();
+        close(ac::clarity(&g, rate, early).unwrap(), c0, 64.0, "D4.26 C");
+        close(
+            ac::definition(&g, rate, early).unwrap(),
+            d0,
+            64.0,
+            "D4.26 D",
+        );
+        close(ac::centre_time(&g, rate).unwrap(), ct, 64.0, "D4.26 ts");
+    }
+}
+
+// Given mass-law inputs, when f or m doubles at a >> 1, then the loss rises 20 log10 2 dB
+// within 4 digits; at a << 1 it goes to 0; diffuse is below normal and does not rise with
+// the limit angle (D4.27, D4.28).
+fn partition_grid<T: Float>() {
+    let (z, six) = (T::from_f64(413.0), 20.0 * libm::log10(2.0));
+    for m in [200.0, 500.0, 1000.0] {
+        for f in [1000.0, 2000.0, 4000.0] {
+            let (mt, ft) = (T::from_f64(m), T::from_f64(f));
+            let base = ac::mass_law_normal(mt, ft, z).unwrap().to_f64();
+            let df = ac::mass_law_normal(mt, ft * T::TWO, z).unwrap().to_f64() - base;
+            let dm = ac::mass_law_normal(mt * T::TWO, ft, z).unwrap().to_f64() - base;
+            assert!(
+                (df - six).abs() < 1.0e-3 && (dm - six).abs() < 1.0e-3,
+                "D4.27 {df} {dm}"
+            );
+            let mut last = T::INFINITY;
+            for step in 1..=18 {
+                let angle = T::from_f64(core::f64::consts::FRAC_PI_2 * f64::from(step) / 18.0);
+                let d = ac::mass_law_diffuse(mt, ft, z, angle).unwrap();
+                assert!(d.to_f64() < base && d <= last, "D4.28 below normal, angle");
+                last = d;
+            }
+        }
+    }
+    let tiny = ac::mass_law_normal(T::from_f64(1.0e-9), T::from_f64(10.0), z).unwrap();
+    assert!(tiny.abs().to_f64() < 1.0e-6, "D4.27 limit {tiny:?}");
+}
+
+// Given plate inputs, when h, c or E change, then critical frequency follows 1/h, c^2 and
+// falls as E rises (D4.29).
+fn critical_grid<T: Float>() {
+    let p = T::from_f64;
+    let fc = |c: f64, h: f64, e: f64| {
+        ac::critical_frequency(p(c), p(h), p(e), p(2500.0), p(0.25)).unwrap()
+    };
+    let base = fc(343.0, 0.01, 7.0e10);
+    for k in [0.5, 2.0, 3.0, 10.0] {
+        close(fc(343.0, 0.01 * k, 7.0e10) * p(k), base, 16.0, "D4.29 h");
+        close(
+            fc(343.0 * k, 0.01, 7.0e10),
+            base * p(k * k),
+            16.0,
+            "D4.29 c",
+        );
+    }
+    let mut last = T::INFINITY;
+    for e in [1.0e8, 1.0e9, 1.0e10, 7.0e10, 2.0e11] {
+        let v = fc(343.0, 0.01, e);
+        assert!(v < last, "D4.29 E");
+        last = v;
+    }
+}
+
+// Given fixed inputs, when each function of a table runs twice and in both types, then the
+// bits repeat and the f32 result is within 64 eps_f32 scale of the f64 result (D4.31).
+fn result_table<T: Float>() -> Vec<T> {
+    let p = T::from_f64;
+    let h: Vec<T> = (0..300)
+        .map(|i| p(libm::exp(-0.02 * f64::from(i))))
+        .collect();
+    let (mut scratch, mut out) = (vec![T::ZERO; h.len()], vec![T::ZERO; h.len()]);
+    ac::schroeder_decay(&h, &mut out).unwrap();
+    let mut lv = [p(60.0), p(71.0), p(55.0)];
+    vec![
+        ac::db_from_power_ratio(p(3.7)).unwrap(),
+        ac::power_ratio_from_db(p(12.5)).unwrap(),
+        ac::db_sum(&[p(60.0), p(71.0)]).unwrap(),
+        ac::db_mean(&[p(60.0), p(71.0)]).unwrap(),
+        ac::db_difference(p(71.0), p(60.0)).unwrap(),
+        ac::speed_of_sound_air(p(293.15)).unwrap(),
+        ac::air_density(p(293.15), p(101_325.0)).unwrap(),
+        ac::wavelength(p(343.0), p(125.0)).unwrap(),
+        ac::exact_centre_frequency(3, 7).unwrap(),
+        ac::a_weighting(p(63.0)).unwrap(),
+        ac::c_weighting(p(8000.0)).unwrap(),
+        ac::equivalent_level(&h, p(2.0e-5)).unwrap(),
+        ac::exposure_level(&h, p(1000.0), p(2.0e-5)).unwrap(),
+        ac::exceedance_level(&mut lv, p(50.0)).unwrap(),
+        ac::sabine_reverberation_time(p(200.0), p(40.0), p(343.0), p(0.0)).unwrap(),
+        ac::eyring_reverberation_time(p(200.0), p(220.0), p(0.2), p(343.0), p(0.0)).unwrap(),
+        ac::decay_time(&h, p(1000.0), DecayRange::T20, &mut scratch).unwrap(),
+        out[150],
+        ac::clarity(&h, p(1000.0), p(0.05)).unwrap(),
+        ac::centre_time(&h, p(1000.0)).unwrap(),
+        ac::mass_law_normal(p(20.0), p(500.0), p(413.0)).unwrap(),
+        ac::critical_frequency(p(343.0), p(0.01), p(7.0e10), p(2500.0), p(0.25)).unwrap(),
+    ]
+}
+#[test]
+fn d4_31_determinism_and_f32_against_f64() {
+    let (a, b) = (result_table::<f64>(), result_table::<f64>());
+    let (c, d) = (result_table::<f32>(), result_table::<f32>());
+    for i in 0..a.len() {
+        assert_eq!(a[i].to_bits(), b[i].to_bits(), "D4.31 f64 repeat {i}");
+        assert_eq!(c[i].to_bits(), d[i].to_bits(), "D4.31 f32 repeat {i}");
+        close(c[i], f32::from_f64(a[i]), 64.0, "D4.31 f32 vs f64");
+    }
+}
+
+// Given points where the f64 result is finite and above f32::MAX, when the f32 call runs,
+// then it gives NoValue, never infinity or NaN (D3.31).
+macro_rules! overflow_rows {
+    ($($call:expr),* $(,)?) => {$({
+        let (wide, narrow): (Result<f64, Error>, Result<f32, Error>) = ($call, $call);
+        let w = wide.unwrap();
+        let name = stringify!($call);
+        assert!(w.is_finite() && w > f64::from(f32::MAX), "{name}: f64 control {w}");
+        assert!(matches!(narrow, Err(Error::NoValue { .. })), "{name}: f32 gave {narrow:?}");
+    })*};
+}
+#[test]
+fn d3_31_f32_overflow_table() {
+    overflow_rows!(
+        ac::power_ratio_from_db(400.0),
+        ac::amplitude_ratio_from_db(800.0),
+        ac::wavelength(1.0e30, 1.0e-20),
+        ac::room::room_constant(3.0e38, 0.999_9),
+        ac::room::mean_free_path(3.0e38, 1.0e-3),
+        ac::sabine_reverberation_time(3.0e38, 1.0e-3, 343.0, 0.0),
+    );
+}
+
+// Given the Float trait, when a generic function reads the 14 constants of C1 in both
+// types, then each exists, and the trait has 14 constants and the private seal (D1.9).
+fn float_constants<T: Float>() -> f64 {
+    let c = [
+        T::ZERO,
+        T::ONE,
+        T::TWO,
+        T::HALF,
+        T::TEN,
+        T::PI,
+        T::LN_10,
+        T::NAN,
+    ];
+    let d = [
+        T::INFINITY,
+        T::NEG_INFINITY,
+        T::EPSILON,
+        T::MAX,
+        T::MIN_POSITIVE,
+    ];
+    assert_eq!(c.len() + d.len(), 13);
+    f64::from(T::MANTISSA_DIGITS)
+}
+#[test]
+fn d1_9_float_constants_and_seal_both_types() {
+    assert_eq!(float_constants::<f64>().to_bits(), 53.0_f64.to_bits());
+    assert_eq!(float_constants::<f32>().to_bits(), 24.0_f64.to_bits());
+    let src = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/src/float.rs"));
+    let src = src.unwrap();
+    let body = src
+        .split("pub trait Float")
+        .nth(1)
+        .unwrap()
+        .split("\n}")
+        .next()
+        .unwrap();
+    assert_eq!(
+        body.matches("\n    const ").count(),
+        14,
+        "D1.9 constant count"
+    );
+    assert!(body.contains("private::Sealed"), "D1.9 sealed");
+}
+
+// Given the text files of the repository, when each is read, then none names a home
+// directory path (D6.8).
+fn path_walk(dir: &std::path::Path, needles: &[String], hits: &mut Vec<String>) {
+    for entry in std::fs::read_dir(dir).unwrap() {
+        let path = entry.unwrap().path();
+        let name = path.file_name().unwrap().to_string_lossy().to_string();
+        if name.starts_with('.') || name == "target" || name == "node_modules" {
+            continue;
+        }
+        if path.is_dir() {
+            path_walk(&path, needles, hits);
+        } else if let Ok(text) = std::fs::read_to_string(&path) {
+            if needles.iter().any(|n| text.contains(n.as_str())) {
+                hits.push(path.display().to_string());
+            }
+        }
+    }
+}
+#[test]
+fn d6_8_no_home_directory_paths() {
+    let needles = [["/", "home", "/"].concat(), ["/", "Users", "/"].concat()];
+    let mut hits = Vec::new();
+    path_walk(
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")),
+        &needles,
+        &mut hits,
+    );
+    assert!(hits.is_empty(), "D6.8 paths in {hits:?}");
+}
