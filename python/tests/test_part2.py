@@ -6,9 +6,9 @@ from __future__ import annotations
 import struct
 from array import array
 
+import pyrmacoustics as ra
 import pytest
-import ricemath_acoustics as ra
-from ricemath_acoustics._functions import PARAMETERS, PUBLIC
+from pyrmacoustics._functions import PARAMETERS, PUBLIC
 
 from .test_part1 import _require as require
 from .test_part1 import call, rows

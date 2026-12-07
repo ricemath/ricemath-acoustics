@@ -3,7 +3,7 @@
 
 import sys
 
-import ricemath_acoustics as ra
+import pyrmacoustics as ra
 
 EXPECTED_STATUS = 513
 

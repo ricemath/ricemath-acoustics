@@ -127,6 +127,7 @@ test('Given mandatory gate steps, when inspected, then only declared optional st
     .filter((line) => line.includes('SKIPPED:')).map((line) => line.trim()), [
     'echo "SKIPPED: ruff is not installed; Python lint"',
     'echo "SKIPPED: pytest is not installed"',
+    'echo "SKIPPED: setuptools or wheel is not installed"',
     'echo "SKIPPED: Test2::V0 is not installed; Perl test syntax"',
     'echo "SKIPPED: perlcritic is not installed"',
     'echo "SKIPPED: perltidy is not installed"',
@@ -160,7 +161,7 @@ for (const installed of [false, true]) {
     assert.ok(start >= 0);
     const result = spawnSync('/bin/bash', ['-c',
       'set -euo pipefail\nstep() { :; }\nJ="-j 2"\n' +
-      gate.slice(start, gate.indexOf('\nPATH="$PATH:$HOME/perl5/bin"', start)) +
+      gate.slice(start, gate.indexOf('\nstep "Python: wheel build', start)) +
       '\nprintf \"\\nGATE GREEN\\n\"\n'], {
       cwd: dir, env: { PATH: bin }, encoding: 'utf8', timeout: 3000,
     });
