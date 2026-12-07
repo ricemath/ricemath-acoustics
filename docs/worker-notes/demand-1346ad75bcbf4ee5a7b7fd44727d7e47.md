@@ -9,3 +9,4 @@ Plan: inspect conflict hunks, keep both sides intent, remove markers, run tools/
 - go/cgo tests pass after fix; running full gate
 - funlen lint hit; moved per-point compare into freshCompare helper; rerunning gate
 - 2026-12-07T08:39:00Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: PLAN.md, docs/sverif/report.md, docs/worker-notes/demand-1346ad75bcbf4ee5a7b7fd44727d7e47.md, go/cgo/inject_test.go, src/air.rs, src/bands.rs, src/clarity.rs, src/db.rs, src/decay.rs, src/levels.rs, src/lib.rs, src/partition.rs.
+- 2026-12-07T08:40:01Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: PLAN.md, docs/sverif/report.md, docs/worker-notes/demand-1346ad75bcbf4ee5a7b7fd44727d7e47.md, go/cgo/inject_test.go, src/air.rs, src/bands.rs, src/clarity.rs, src/db.rs, src/decay.rs, src/levels.rs, src/lib.rs, src/partition.rs.
