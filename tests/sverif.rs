@@ -715,7 +715,7 @@ fn level_grid<T: Float>() {
         .collect();
     let l0 = ac::equivalent_level(&base, reference).unwrap();
     for p in [1.0e-4, 2.0e-5, 0.3, 1.0, 20.0, 1.0e3] {
-        let leq = ac::equivalent_level(&vec![T::from_f64(p); 32], reference).unwrap();
+        let leq = ac::equivalent_level(&[T::from_f64(p); 32], reference).unwrap();
         close(leq, twenty * lg::<T>(p / 2.0e-5), 16.0, "D4.15 const");
         let scaled: Vec<T> = base.iter().map(|&x| x * T::from_f64(p)).collect();
         let lk = ac::equivalent_level(&scaled, reference).unwrap();
