@@ -512,3 +512,80 @@ fn f4_fresh_points_table_shape_or_skipped() {
         "at least three fresh points per function"
     );
 }
+
+// Dispatch of the fresh-point functions whose arguments are plain scalars or one level
+// slice; the band, impulse-response and signal functions are not dispatched here.
+fn fresh_call<T: Float>(function: &str, variant: &str, a: &[T]) -> Option<Result<T, Error>> {
+    Some(match function {
+        "db_from_power_ratio" => ac::db_from_power_ratio(a[0]),
+        "db_from_amplitude_ratio" => ac::db_from_amplitude_ratio(a[0]),
+        "power_ratio_from_db" => ac::power_ratio_from_db(a[0]),
+        "amplitude_ratio_from_db" => ac::amplitude_ratio_from_db(a[0]),
+        "db_sum" => ac::db_sum(a),
+        "db_mean" => ac::db_mean(a),
+        "db_difference" => ac::db_difference(a[0], a[1]),
+        "speed_of_sound_air" => ac::speed_of_sound_air(a[0]),
+        "air_density" => ac::air_density(a[0], a[1]),
+        "characteristic_impedance_air" => ac::characteristic_impedance_air(a[0], a[1]),
+        "wavelength" => ac::wavelength(a[0], a[1]),
+        "a_weighting" => ac::a_weighting(a[0]),
+        "c_weighting" => ac::c_weighting(a[0]),
+        "frequency_weighting" => ac::frequency_weighting(common::weighting(variant), a[0]),
+        "sabine_reverberation_time" => ac::sabine_reverberation_time(a[0], a[1], a[2], a[3]),
+        "eyring_reverberation_time" => ac::eyring_reverberation_time(a[0], a[1], a[2], a[3], a[4]),
+        "mass_law_normal" => ac::mass_law_normal(a[0], a[1], a[2]),
+        "mass_law_diffuse" => ac::mass_law_diffuse(a[0], a[1], a[2], a[3]),
+        "critical_frequency" => ac::critical_frequency(a[0], a[1], a[2], a[3], a[4]),
+        "exposure_level_from_leq" => ac::exposure_level_from_leq(a[0], a[1]),
+        _ => return None,
+    })
+}
+
+// Replays the rows of one type of the generated table under the route O bound
+// |y - o| <= k * eps * scale; returns the number of rows checked.
+fn fresh_replay<T: Float>(text: &str, type_name: &str) -> usize {
+    let mut checked = 0;
+    let mut failures = Vec::new();
+    for line in text.lines().skip(2) {
+        let f: Vec<&str> = line.split('\t').collect();
+        if f[0] != type_name {
+            continue;
+        }
+        let a = common::args::<T>(f[3]);
+        let Some(got) = fresh_call::<T>(f[1], f[2], &a) else {
+            continue;
+        };
+        let (o, bound) = (
+            common::num(f[4]),
+            common::num(f[6]) * common::eps::<T>() * common::num(f[5]),
+        );
+        match got {
+            Ok(y) if common::within((y.to_f64() - o).abs(), bound) => checked += 1,
+            other => failures.push(format!("{line}: got {other:?}, bound {bound:e}")),
+        }
+    }
+    assert!(
+        failures.is_empty(),
+        "fresh route O failures:\n{}",
+        failures.join("\n")
+    );
+    checked
+}
+
+// Given the generated fresh mpmath O values, when the scalar and level-slice functions
+// run in f64 and f32, then each result meets the route O bound of the canonical fixture.
+#[test]
+fn f4_fresh_points_route_o_both_types() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
+    let Ok(text) = std::fs::read_to_string(path) else {
+        eprintln!("SKIPPED: fresh_points.tsv absent");
+        return;
+    };
+    let n64 = fresh_replay::<f64>(&text, "float64");
+    let n32 = fresh_replay::<f32>(&text, "float32");
+    eprintln!("fresh route O rows checked: f64 {n64}, f32 {n32}");
+    assert!(n64 >= 100 && n32 >= 100);
+}
