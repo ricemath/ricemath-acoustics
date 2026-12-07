@@ -1,3 +1,0 @@
-ACOUSTICS-SVERIF-FIX-R2-1: root re-export doc, PLAN exclusions, F3 tests
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
