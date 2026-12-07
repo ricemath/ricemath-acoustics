@@ -5,3 +5,4 @@ I will run focused Rust tests and the configured gate, then report the result.
 Enabled separate A and C subnormal regressions with exact single-rounding bit checks; running them against the existing implementation before the fix.
 Both independent range-end tests failed with NoValue before the change. A/C now evaluate in f64 and convert once; added rounding coverage across ordinary/extreme f32 inputs and invalid-input checks for all entry points.
 Focused regressions and both fixture replays passed. Explicit Float calls preserve libm dispatch for concrete f64; the first gate rejected test locators in the spec, so retained its required test-file format and recorded scenario names in the description.
+The gate now passes fixture integrity and spec checks and is running workspace clippy. No fixture, shared helper, dependency, validation order, or normalization constant changed.
