@@ -728,7 +728,11 @@ fn f3_root_doc_states_release_reexports_and_extension_paths() {
         .collect();
     for (name, _) in &functions {
         let release = RELEASE_FUNCTIONS.contains(&name.as_str());
-        assert_eq!(words.contains(name.as_str()), release, "root re-export of {name}");
+        assert_eq!(
+            words.contains(name.as_str()),
+            release,
+            "root re-export of {name}"
+        );
     }
     for name in RELEASE_FUNCTIONS {
         assert!(functions.iter().any(|(n, _)| n == name), "{name} exists");
