@@ -1,12 +1,12 @@
 {
   "f32": {
-    "a_weighting": {"bound_k": 16.000, "error_rows": 4, "rows": 28, "worst_error": 0.585, "x_rows": 24},
+    "a_weighting": {"bound_k": 16.000, "error_rows": 4, "rows": 28, "worst_error": 0.364, "x_rows": 24},
     "absorption_area": {"bound_k": 16.000, "error_rows": 5, "rows": 10, "worst_error": 0.065, "x_rows": 5},
     "air_density": {"bound_k": 16.000, "error_rows": 8, "rows": 32, "worst_error": 0.134, "x_rows": 24},
     "amplitude_ratio_from_db": {"bound_k": 16.000, "error_rows": 5, "rows": 22, "worst_error": 0.493, "x_rows": 17},
     "band_edges": {"bound_k": 256.000, "error_rows": 21, "rows": 168, "worst_error": 33.236, "x_rows": 147},
     "band_index": {"bound_k": 16.000, "error_rows": 5, "rows": 78, "worst_error": 0.000, "x_rows": 44},
-    "c_weighting": {"bound_k": 16.000, "error_rows": 4, "rows": 28, "worst_error": 0.613, "x_rows": 24},
+    "c_weighting": {"bound_k": 16.000, "error_rows": 4, "rows": 28, "worst_error": 0.319, "x_rows": 24},
     "centre_time": {"bound_k": 16.000, "error_rows": 5, "rows": 11, "worst_error": 0.745, "x_rows": 0},
     "characteristic_impedance_air": {"bound_k": 16.000, "error_rows": 8, "rows": 32, "worst_error": 0.191, "x_rows": 24},
     "clarity": {"bound_k": 16.000, "error_rows": 23, "rows": 39, "worst_error": 0.342, "x_rows": 0},
@@ -25,7 +25,7 @@
     "exposure_level": {"bound_k": 16.000, "error_rows": 13, "rows": 45, "worst_error": 0.911, "x_rows": 32},
     "exposure_level_from_leq": {"bound_k": 16.000, "error_rows": 6, "rows": 10, "worst_error": 0.060, "x_rows": 4},
     "eyring_reverberation_time": {"bound_k": 16.000, "error_rows": 19, "rows": 25, "worst_error": 0.216, "x_rows": 3},
-    "frequency_weighting": {"bound_k": 16.000, "error_rows": 2, "rows": 14, "worst_error": 0.613, "x_rows": 12},
+    "frequency_weighting": {"bound_k": 16.000, "error_rows": 2, "rows": 14, "worst_error": 0.175, "x_rows": 12},
     "mass_law_diffuse": {"bound_k": 16.000, "error_rows": 16, "rows": 67, "worst_error": 0.443, "x_rows": 0},
     "mass_law_normal": {"bound_k": 16.000, "error_rows": 12, "rows": 29, "worst_error": 0.301, "x_rows": 17},
     "mean_absorption_coefficient": {"bound_k": 16.000, "error_rows": 5, "rows": 10, "worst_error": 0.098, "x_rows": 5},
