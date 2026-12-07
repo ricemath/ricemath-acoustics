@@ -22,6 +22,16 @@ from .test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE = "pyrmacoustics._native_pyo3"
+# The platforms of the cibuildwheel workflow before: Linux (glibc and musl), macOS and Windows.
+PLATFORMS = (
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-unknown-linux-musl",
+    "aarch64-unknown-linux-musl",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc",
+)
 # Print the switch outcome and the public names of a fresh import (run in a subprocess).
 PROBE = """
 import importlib.util, json, os, sys
@@ -62,7 +72,10 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
         pytest.skip("runs in the gate wheel step (RICEMATH_ACOUSTICS_WHEEL=1)")
     require(ra._BACKEND == "pyo3", f"backend is {ra._BACKEND}")  # noqa: SLF001 (the switch outcome)
     native = sys.modules[MODULE]
-    require(Path(native.__file__).parent == Path(ra.__file__).parent, "pyo3 module not in the wheel")
+    require(
+        Path(native.__file__).parent == Path(ra.__file__).parent,
+        "pyo3 module not in the wheel",
+    )
     for name in ra.__all__:
         if name[0].islower():
             require(getattr(ra, name) is getattr(native, name), f"{name} is not the pyo3 function")
@@ -70,7 +83,7 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
 
 
 def test_fallback_to_the_ctypes_layer() -> None:
-    """Given the compiled module cannot be imported, when imported, then ctypes with the same names."""
+    """Given no compiled module, when imported, then the ctypes layer with the same names."""
     blocked = probe("blocked")
     require(blocked["backend"] == "ctypes", f"blocked import uses {blocked['backend']}")
     compiled = probe("pyo3")
@@ -115,15 +128,16 @@ def test_maturin_build_settings() -> None:
 
 
 def test_wheels_workflow_builds_only() -> None:
-    """Given wheels.yml, when read, then maturin-action builds every platform; no publish, no secret."""
+    """Given wheels.yml, when read, then maturin-action builds; no publish step, no secret."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     require("PyO3/maturin-action@" in text, "no maturin-action")
     require("cibuildwheel" not in text, "cibuildwheel is still used")
-    for platform in ("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "x86_64-apple-darwin"):
-        require(platform in text, f"platform {platform} is missing")
-    for platform in ("aarch64-apple-darwin", "x86_64-pc-windows-msvc", "musllinux_1_2"):
+    for platform in PLATFORMS:
         require(platform in text, f"platform {platform} is missing")
     require("secrets" not in text, "the workflow names secrets")
-    require(not re.search(r"publish|pypi|twine|gh release", text, re.I), "the workflow publishes")
+    require(
+        not re.search(r"publish|pypi|twine|gh release", text, re.IGNORECASE),
+        "the workflow publishes",
+    )
     for uses in re.findall(r"uses:\s*(\S+)", text):
         require(re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", uses), f"unpinned action {uses}")

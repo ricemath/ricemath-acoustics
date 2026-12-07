@@ -11,10 +11,13 @@ import sys
 from array import array
 from dataclasses import dataclass
 from pathlib import Path
-from types import ModuleType
+from typing import TYPE_CHECKING
 
 import pyrmacoustics as ra
 import pytest
+
+if TYPE_CHECKING:
+    from types import ModuleType
 
 MAX_DIFFERENCES = 10
 ROOT = Path(__file__).resolve().parents[2]
@@ -275,7 +278,7 @@ def test_missing_results_variable_fails() -> None:
 
 
 def pyo3_module() -> ModuleType:
-    """Return the compiled module: the one in use, or the build that RICEMATH_ACOUSTICS_PYO3 names."""
+    """Return the compiled module in use, or the build that RICEMATH_ACOUSTICS_PYO3 names."""
     name = "pyrmacoustics._native_pyo3"
     if name in sys.modules:
         return sys.modules[name]
@@ -313,7 +316,7 @@ def test_fixture_rows_replay() -> None:
 
 @pytest.mark.parametrize("precision", ["f64", "f32"])
 def test_fixture_rows_replay_through_pyo3(precision: str) -> None:
-    """Given the pyo3 module, when the rows of one precision replay through it, then bits are equal."""
+    """Given the pyo3 module, when one precision replays through it, then the bits are equal."""
     replay(pyo3_module(), {precision})
 
 

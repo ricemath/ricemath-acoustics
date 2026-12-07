@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import ctypes as c
-import enum
 import inspect
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
