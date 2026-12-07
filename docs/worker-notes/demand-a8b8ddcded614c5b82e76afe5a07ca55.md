@@ -2,3 +2,4 @@ I will inspect the weighting spec and D45 single-rounding policy.
 I will enable the range-end regression and demonstrate its failure before changing evaluation.
 I will preserve validation order, normalization constants, and generated fixtures.
 I will run focused Rust tests and the configured gate, then report the result.
+Enabled separate A and C subnormal regressions with exact single-rounding bit checks; running them against the existing implementation before the fix.
