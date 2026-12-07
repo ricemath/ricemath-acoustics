@@ -3,3 +3,4 @@ Read PLAN.md and repository provenance before examining the conflict.
 Edit only the conflicted test and this required progress record.
 Run the focused Rust test and tools/gate.sh; leave Git writes to the launcher.
 Resolved the single conflict by retaining all four documentation/property tests and the base fresh-point table check as separate functions; focused sverif tests are running.
+Focused sverif suite passed: 12 tests passed, one pre-existing ignored regression. No conflict markers remain; gate passed formatting, Clippy, fixture/spec checks and Rust lint checks and continues through C validation.
