@@ -590,10 +590,7 @@ fn f4_fresh_points_route_o_both_types() {
     assert!(n64 >= 100 && n32 >= 100);
 }
 
-// Finding F3 (D1.6, D1.23, D6.1, D6.3, D6.5, D6.6): root docs, PLAN exclusions and
-// per-function citation and float-policy docs.
-
-/// The 35 release functions of 0.1, re-exported at the crate root.
+/// Finding F3 (D1.6, D1.23, D6.1, D6.3, D6.5, D6.6): the 35 release functions of 0.1.
 const RELEASE_FUNCTIONS: &str = "speed_of_sound_air air_density characteristic_impedance_air \
     wavelength exact_centre_frequency band_edges band_index clarity definition centre_time \
     db_from_power_ratio db_from_amplitude_ratio power_ratio_from_db amplitude_ratio_from_db \
@@ -683,7 +680,6 @@ fn f3_root_doc_states_release_reexports_and_extension_paths() {
 #[test]
 fn f3_plan_exclusions_omit_implemented_extensions() {
     let plan = std::fs::read_to_string("PLAN.md").unwrap();
-    // Items: paragraphs, numbered items, bullets and table rows.
     let mut items: Vec<String> = Vec::new();
     for line in plan.lines() {
         let t = line.trim_start();
