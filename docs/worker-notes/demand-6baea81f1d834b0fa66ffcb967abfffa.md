@@ -5,3 +5,4 @@
 - generator prop_ rows added (21 per type, 51 s); existing rows unchanged. Next: Rust tests + k map.
 - sverif.rs: prop_rows, close_sum, fixture_k, D4.12/23/28 oracle checks added. Next: test run, then k fixes + mapping test.
 - 2026-12-07T09:54:02Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-6baea81f1d834b0fa66ffcb967abfffa.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- k: compound checks use close_sum (k 16 over summed scales); D4.31 uses fixture_k per function; mapping test added. Running tests.
