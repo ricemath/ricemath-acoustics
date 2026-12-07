@@ -911,13 +911,17 @@ struct PropRow {
     k: f64,
     bound: f64,
 }
-/// Reads the `prop_*` rows of one function and type (tools/sverif/fresh_points.py).
+/// Reads the `prop_*` rows of one function and type (`tools/sverif/fresh_points.py`).
 fn prop_rows<T: Float>(function: &str) -> Vec<PropRow> {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/tests/sverif/generated/fresh_points.tsv"
     );
-    let type_name = if common::eps::<T>() > 1.0e-10 { "float32" } else { "float64" };
+    let type_name = if common::eps::<T>() > 1.0e-10 {
+        "float32"
+    } else {
+        "float64"
+    };
     let text = std::fs::read_to_string(path).unwrap();
     let rows: Vec<PropRow> = text
         .lines()
@@ -932,7 +936,11 @@ fn prop_rows<T: Float>(function: &str) -> Vec<PropRow> {
             bound: common::num(f[6]) * common::eps::<T>() * common::num(f[5]),
         })
         .collect();
-    assert!(rows.len() >= 3, "{type_name} {function}: rows {}", rows.len());
+    assert!(
+        rows.len() >= 3,
+        "{type_name} {function}: rows {}",
+        rows.len()
+    );
     rows
 }
 /// One `#[test]` per pair that runs the generic grid in f64 and in f32.
@@ -1119,19 +1127,25 @@ fn decay_grid<T: Float>() {
             .collect();
         let (mut scratch, rate) = (vec![T::ZERO; h.len()], T::from_f64(fs));
         for range in [DecayRange::EarlyDecay, DecayRange::T20, DecayRange::T30] {
-            let got = ac::decay_time(&h, rate, range, &mut scratch).unwrap().to_f64();
+            let got = ac::decay_time(&h, rate, range, &mut scratch)
+                .unwrap()
+                .to_f64();
             // The route O value of the same rounded response; T within its sampling error.
             let row = rows
                 .iter()
-                .find(|r| {
-                    r.variant == format!("{range:?}")
-                        && r.args == [t, fs, f64::from(n)]
-                })
+                .find(|r| r.variant == format!("{range:?}") && r.args == [t, fs, f64::from(n)])
                 .unwrap();
             let err = (got - row.o).abs();
-            assert!(common::within(err, row.bound), "D4.23 {range:?} {got} {}", row.o);
+            assert!(
+                common::within(err, row.bound),
+                "D4.23 {range:?} {got} {}",
+                row.o
+            );
             let sampling = (row.o - t).abs();
-            assert!(common::within((got - t).abs(), sampling + row.bound), "D4.23 T {t}");
+            assert!(
+                common::within((got - t).abs(), sampling + row.bound),
+                "D4.23 T {t}"
+            );
         }
         let edt = ac::decay_time(&h, rate, DecayRange::EarlyDecay, &mut scratch).unwrap();
         let ten_db = T::from_f64(-10.0);
@@ -1204,7 +1218,9 @@ fn partition_grid<T: Float>() {
     // At 90 degrees the diffuse value is the field-incidence quadrature of route O (D4.28).
     for row in prop_rows::<T>("prop_mass_law_field") {
         let a: Vec<T> = row.args.iter().map(|&v| T::from_f64(v)).collect();
-        let got = ac::mass_law_diffuse(a[0], a[1], a[2], a[3]).unwrap().to_f64();
+        let got = ac::mass_law_diffuse(a[0], a[1], a[2], a[3])
+            .unwrap()
+            .to_f64();
         assert!(
             common::within((got - row.o).abs(), row.bound),
             "D4.28 quadrature {:?} {got} {}",
@@ -1474,8 +1490,15 @@ fn f4_route_p_k_not_above_fixture_k() {
         ("prop_mass_law_field", "mass_law_diffuse"),
     ] {
         let bound = fixture_k(function);
-        for row in prop_rows::<f64>(prop).iter().chain(prop_rows::<f32>(prop).iter()) {
-            assert!(row.k <= bound, "{prop}: row k {} above fixture k {bound}", row.k);
+        for row in prop_rows::<f64>(prop)
+            .iter()
+            .chain(prop_rows::<f32>(prop).iter())
+        {
+            assert!(
+                row.k <= bound,
+                "{prop}: row k {} above fixture k {bound}",
+                row.k
+            );
         }
     }
 }
