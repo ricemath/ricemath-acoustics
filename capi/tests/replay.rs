@@ -519,3 +519,145 @@ fn threads_match_one_thread() {
         }
     });
 }
+
+const FRESH: &str = include_str!("../../tests/sverif/generated/fresh_points.tsv");
+
+/// The positions of the real arguments of a fresh row, which the neighbours and the NaN bad
+/// inputs change. The integer-only band functions have none; the signal parameters are skipped.
+fn real_positions(name: &str, n: usize) -> Vec<usize> {
+    match name {
+        "exact_centre_frequency" | "band_edges" => Vec::new(),
+        "band_index" => vec![1],
+        "schroeder_decay" | "decay_time" | "decay_time_between" | "clarity" | "definition"
+        | "centre_time" => (4..n).collect(),
+        _ => (0..n).collect(),
+    }
+}
+
+/// Move the real arguments of `a` one representable value of the row type towards `up`; for
+/// the integer-only band functions move the band index by one.
+fn step_args(name: &str, a: &[f64], is32: bool, up: bool) -> Vec<f64> {
+    let mut b = a.to_vec();
+    let pos = real_positions(name, a.len());
+    if pos.is_empty() {
+        b[1] += if up { 1.0 } else { -1.0 };
+        return b;
+    }
+    for i in pos {
+        b[i] = if is32 {
+            let x = <f32 as Float>::from_f64(b[i]);
+            f64::from(if up { x.next_up() } else { x.next_down() })
+        } else if up {
+            b[i].next_up()
+        } else {
+            b[i].next_down()
+        };
+    }
+    b
+}
+
+/// The bad input number `n` of a fresh point: NaN in a real argument, an empty impulse
+/// response for `schroeder_decay`, or fraction 0 and extreme indices for the band functions.
+fn bad_args(name: &str, a: &[f64], n: usize) -> Vec<f64> {
+    let mut b = a.to_vec();
+    if name == "schroeder_decay" {
+        b[3] = 0.0;
+        return b;
+    }
+    let pos = real_positions(name, a.len());
+    if pos.is_empty() {
+        let (i, v) = [
+            (0, 0.0),
+            (1, 1_048_576.0),
+            (1, -1_048_576.0),
+            (1, 1_073_741_824.0),
+            (1, -1_073_741_824.0),
+        ][n % 5];
+        b[i] = v;
+        return b;
+    }
+    b[pos[n % pos.len()]] = f64::NAN;
+    b
+}
+
+fn args_text(a: &[f64]) -> String {
+    a.iter()
+        .map(|x| format!("{x:?}"))
+        .collect::<Vec<_>>()
+        .join(";")
+}
+
+/// Given the fresh points table, when each point, its neighbours and five bad inputs per
+/// function go through the exported C functions, then the results have the bits of the Rust
+/// crate and each error has the status and the argument position of the Rust error name.
+#[test]
+fn replay_fresh_points_through_c() {
+    let mut failures = Vec::new();
+    let mut lines = FRESH.lines().filter(|l| !l.starts_with('#'));
+    let cols: Vec<&str> = lines.next().expect("column line").split('\t').collect();
+    assert_eq!(cols[..4], ["type", "function", "variant", "args"]);
+    let mut counts: std::collections::BTreeMap<(bool, &str), (usize, usize)> =
+        std::collections::BTreeMap::new();
+    let mut points = std::collections::BTreeSet::new();
+    for line in lines.filter(|l| !l.is_empty()) {
+        let [typ, name, variant, args, ..] = line.split('\t').collect::<Vec<_>>()[..] else {
+            panic!("fresh columns")
+        };
+        let is32 = typ == "float32";
+        let base: Vec<f64> = args
+            .split(';')
+            .map(|v| v.parse().unwrap_or_else(|e| panic!("{name} {v}: {e}")))
+            .collect();
+        let entry = counts.entry((is32, name)).or_default();
+        let set = [
+            base.clone(),
+            step_args(name, &base, is32, true),
+            step_args(name, &base, is32, false),
+        ];
+        for a in set {
+            let text = args_text(&a);
+            if !points.insert((is32, name, variant, text.clone())) {
+                continue;
+            }
+            let out = run(is32, (name, variant, &text, false))
+                .unwrap_or_else(|| panic!("{name} is not a C function"));
+            entry.0 += 1;
+            if let Err(why) = check(name, &out) {
+                failures.push(format!("{typ} {name} {text}: {why}"));
+            }
+        }
+        if entry.1 < 5 {
+            let text = args_text(&bad_args(name, &base, entry.1));
+            let out = run(is32, (name, variant, &text, false)).expect("C function");
+            entry.1 += 1;
+            if !matches!(
+                out.core,
+                Err(Error::InvalidInput { .. } | Error::NoValue { .. })
+            ) {
+                failures.push(format!("{typ} {name} bad {text}: the crate gives no error"));
+            }
+            if let Err(why) = check(name, &out) {
+                failures.push(format!("{typ} {name} bad {text}: {why}"));
+            }
+        }
+    }
+    assert_eq!(counts.len(), 70, "35 functions in two types");
+    for ((is32, name), (p, b)) in &counts {
+        if *p < 20 || *b < 5 {
+            failures.push(format!(
+                "{name} f32 {is32}: {p} fresh points and {b} bad inputs, want at least 20 and 5"
+            ));
+        }
+    }
+    println!(
+        "fresh C replay: {} points in {} function and type pairs",
+        points.len(),
+        counts.len()
+    );
+    failures.truncate(20);
+    assert!(
+        failures.is_empty(),
+        "failed fresh rows:\n{}",
+        failures.join("\n")
+    );
+}
