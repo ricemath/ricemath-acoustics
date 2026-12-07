@@ -35,8 +35,11 @@ class BuildPyWithLibrary(build_py):
         if cargo is None:
             msg = "cargo is not on PATH; it is needed to build the C library"
             raise RuntimeError(msg)
-        command = [cargo, "build", "--release", "--locked", "-p", "ricemath-acoustics-capi"]
-        subprocess.run(command, cwd=ROOT, check=True)
+        subprocess.run(
+            [cargo, "build", "--release", "--locked", "-p", "ricemath-acoustics-capi"],
+            cwd=ROOT,
+            check=True,
+        )
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         target = Path(self.build_lib) / "pyrmacoustics" / "_lib"
@@ -60,6 +63,12 @@ class PlatformWheel(bdist_wheel):
         _, _, platform = super().get_tag()
         return "py3", "none", platform
 
+
+# The licence files live in the repository root; the metadata needs them next to this file.
+for licence in ("LICENSE-MIT", "LICENSE-APACHE"):
+    copy = Path(__file__).resolve().parent / licence
+    if not copy.is_file() or copy.read_bytes() != (ROOT / licence).read_bytes():
+        shutil.copyfile(ROOT / licence, copy)
 
 setup(
     distclass=PlatformDistribution,
