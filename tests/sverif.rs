@@ -661,6 +661,46 @@ fn f4_fresh_points_route_o_both_types() {
     assert!(n64 >= 600 && n32 >= 600);
 }
 
+fn bands_misses<T: Float>(text: &str, type_name: &str) -> Vec<String> {
+    let mut misses = Vec::new();
+    for line in text.lines().skip(2) {
+        let f: Vec<&str> = line.split('\t').collect();
+        if f[0] != type_name || !matches!(f[1], "exact_centre_frequency" | "band_index") {
+            continue;
+        }
+        let a = common::args::<T>(f[3]);
+        let Some(got) = fresh_call::<T>(f[1], f[2], &a) else {
+            continue;
+        };
+        let (o, bound) = (
+            common::num(f[4]),
+            common::num(f[6]) * common::eps::<T>() * common::num(f[5]),
+        );
+        if !matches!(got, Ok(y) if common::within((y.to_f64() - o).abs(), bound)) {
+            misses.push(format!("{line}: got {got:?}"));
+        }
+    }
+    misses
+}
+
+// Finding F6 (recheck 2, open): given the fresh bands rows, when exact_centre_frequency and
+// band_index run with no pinned rule, then every row meets the route O bound in both types.
+#[test]
+#[ignore = "F6 open: bands fresh route O bound misses (docs/sverif/report.md)"]
+fn f6_bands_fresh_route_o_no_pinned_rows() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
+    let Ok(text) = std::fs::read_to_string(path) else {
+        eprintln!("SKIPPED: fresh_points.tsv absent");
+        return;
+    };
+    let mut misses = bands_misses::<f64>(&text, "float64");
+    misses.extend(bands_misses::<f32>(&text, "float32"));
+    assert!(misses.is_empty(), "F6 misses:\n{}", misses.join("\n"));
+}
+
 /// Finding F3 (D1.6, D1.23, D6.1, D6.3, D6.5, D6.6): the 35 release functions of 0.1.
 const RELEASE_FUNCTIONS: &str = "speed_of_sound_air air_density characteristic_impedance_air \
     wavelength exact_centre_frequency band_edges band_index clarity definition centre_time \
