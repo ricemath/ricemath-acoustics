@@ -454,7 +454,7 @@ pub fn band_filter<T: Float>(
             (d.0 - w0 * w0, d.1)
         });
         let (s1, s2) = ((q.0 + r.0, q.1 + r.1), (q.0 - r.0, q.1 - r.1));
-        let pole = if s1.1 > s2.1 { s1 } else { s2 };
+        let pole = if s1.1 >= s2.1 { s1 } else { s2 };
         let z = cdiv((two_fs + pole.0, pole.1), (two_fs - pole.0, -pole.1));
         let (a1, a2) = (-T::TWO * z.0, z.0 * z.0 + z.1 * z.1);
         let (re, im) = ((T::ONE + a2) * c + a1, (T::ONE - a2) * s);
