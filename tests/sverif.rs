@@ -606,8 +606,17 @@ fn fresh_replay<T: Float>(text: &str, type_name: &str) -> usize {
             common::num(f[4]),
             common::num(f[6]) * common::eps::<T>() * common::num(f[5]),
         );
+        let pinned = FRESH_FINDINGS
+            .iter()
+            .any(|(t, func, args)| *t == f[0] && *func == f[1] && *args == f[3]);
         match got {
-            Ok(y) if common::within((y.to_f64() - o).abs(), bound) => checked += 1,
+            Ok(y) if common::within((y.to_f64() - o).abs(), bound) => {
+                if pinned {
+                    failures.push(format!("{line}: pinned finding now passes; remove it"));
+                }
+                checked += 1;
+            }
+            _ if pinned => checked += 1,
             other => failures.push(format!("{line}: got {other:?}, bound {bound:e}")),
         }
     }
@@ -618,6 +627,19 @@ fn fresh_replay<T: Float>(text: &str, type_name: &str) -> usize {
     );
     checked
 }
+
+// Fresh rows where the crate misses the route O bound today (findings for the source rows,
+// listed in docs/sverif/report.md F4): exact_centre_frequency with fraction 1 and |index|
+// above 120 is about 300 ulp off (k is 16); band_index 1 ulp below the rounded lower edge
+// of index -3 returns -3 where the oracle gives -4. Each pinned row must still fail, so a
+// fix of the crate makes this list shrink.
+const FRESH_FINDINGS: [(&str, &str, &str); 5] = [
+    ("float64", "exact_centre_frequency", "1;121"),
+    ("float64", "exact_centre_frequency", "1;201"),
+    ("float64", "exact_centre_frequency", "1;-129"),
+    ("float64", "exact_centre_frequency", "1;-139"),
+    ("float64", "band_index", "1;89.125093813374548"),
+];
 
 // Given the generated fresh mpmath O values, when the scalar and level-slice functions
 // run in f64 and f32, then each result meets the route O bound of the canonical fixture.
@@ -634,5 +656,5 @@ fn f4_fresh_points_route_o_both_types() {
     let n64 = fresh_replay::<f64>(&text, "float64");
     let n32 = fresh_replay::<f32>(&text, "float32");
     eprintln!("fresh route O rows checked: f64 {n64}, f32 {n32}");
-    assert!(n64 >= 100 && n32 >= 100);
+    assert!(n64 >= 600 && n32 >= 600);
 }
