@@ -1,52 +1,45 @@
-KEY_TAIL: SVERIF-FIX-R3-1-BANDS-FRESH-BOUND-MISSES
-TITLE: Make exact_centre_frequency and band_index meet the fresh route O bound
+KEY_TAIL: SVERIF-FIX-R4-1-FILTER-EXTENSION-FRESH-POINTS
+TITLE: Draw fresh route O points for the 6 filter and weighted-band functions
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Finding F6 (statements D2.8, D2.10, D3.12, D3.13). This row turns on the ignored test `tests/sverif.rs::f6_bands_fresh_route_o_no_pinned_rows`. `exact_centre_frequency` with fraction 1 and |index| above 120 misses the bound (k 16) in f64; `band_index` 1 ulp from a rounded band edge returns the neighbour index (1 row in f64, 6 rows in f32). Keep the formulas of `spec/bands.yaml` and the canonical fixtures unchanged; remove the `fresh_finding` pin when no row misses.
-Files it may change: src/bands.rs, tests/sverif.rs, tests/bands.rs, docs/sverif/report.md.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
-CRITERIA:
-1. Given the fresh bands rows of tests/sverif/generated/fresh_points.tsv, when `cargo test --offline --test sverif f6_bands_fresh_route_o_no_pinned_rows` runs without the ignore, then it passes in f64 and f32.
-2. Given tests/sverif.rs, when `fresh_finding` is read, then it pins no `exact_centre_frequency` or `band_index` row, and `f4_fresh_points_route_o_both_types` passes.
-3. Given the canonical band fixtures, when `cargo test --offline --test bands` runs, then every fixture row passes in both types.
-
-KEY_TAIL: SVERIF-FIX-R3-2-EXTENSION-FRESH-POINTS
-TITLE: Draw fresh route O points for the 28 extension functions
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-Finding F4 (statements D2.1 to D2.28, D3.3, D3.6, D3.15, D3.27, D3.34). No ignored test belongs to this row. Limits: tests only. `tools/sverif/fresh_points.py` draws rows for the 35 release functions only. Add the humid air, band filter, weighting filter, weighted band, time weighting, noise dose, room field, room inverse and room modes functions with their spec formula in mpmath, range ends and regime switches with 1 ulp neighbours, and replay them in `tests/sverif.rs`. Use installed oracle packages only; read no upstream source. Route X stays `-` while the package acoustics is absent.
+Finding F4 (statements D2.28, D3.34). No ignored test belongs to this row. `tools/sverif/fresh_points.py` draws fresh rows for 57 of the 63 functions; `band_filter`, `weighting_filter`, `sos_response_db`, `sos_filter`, `weighted_band_levels` and `weighted_total_level` have none. Add them with their spec formula in mpmath (5 fresh points each at least), their range ends and regime switches with 1 ulp neighbours, and the edge matrix of D3.34 (NaN, infinity, 0, negative, subnormal, largest finite), and replay them in `tests/sverif.rs` in f64 and f32. Use installed oracle packages only; read no upstream source.
+Limits: tests only.
 Files it may change: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given the sverif oracle environment, when tools/sverif/fresh_points.py runs, then the generated table has rows for all 63 functions in both types with the counts of docs/sverif/dod.md D2.
-2. Given the generated table, when `cargo test --offline --test sverif` runs, then every extension row meets the route O bound in f64 and f32 and each test finishes in under 5 seconds.
-3. Given an extension with a regime switch or a range end, when its fresh rows are read, then the table has the point and 1 ulp on each side.
-4. Given docs/sverif/report.md, when D2.1 to D2.28 are read, then each is yes with a test name or SKIPPED with a named source limit.
+1. Given the sverif oracle environment, when tools/sverif/fresh_points.py runs, then the generated table has rows for all 63 functions in both types, with at least 5 fresh points for each of the 6 functions.
+2. Given the generated table, when `cargo test --offline --test sverif` runs, then every row of the 6 functions meets the route O bound in f64 and f32 and each test finishes in under 5 seconds.
+3. Given each of the 6 functions, when its edge inputs (NaN, infinity, 0, negative, subnormal, largest finite) are replayed, then the result or error matches the range note of its spec.
+4. Given docs/sverif/report.md, when D2.28 and D3.34 are read, then each is yes with a test name.
 
-KEY_TAIL: SVERIF-FIX-R3-3-ORACLE-PROPERTY-BOUNDS
-TITLE: Check the D4 property bounds against fresh oracle values and audit tolerances
+KEY_TAIL: SVERIF-FIX-R4-2-WASM-PYTHON-FRESH-REPLAY
+TITLE: Replay fresh points through the wasm and Python bindings
 SIZE: m
 DEPENDS_ON: none
 TEXT:
-Finding F4 (statements D4.12, D4.23, D4.28, D4.31, D7.3). No ignored test belongs to this row. Limits: tests only. The R4 property tests run as route P; the weighting maximum, the exponential-decay response counts and the 90-degree mass-law quadrature need route O values from the generator, and the per-function k of D2.27 is not mapped to the k of the canonical fixture rows.
+Finding F4 (statement D5.16). No ignored test belongs to this row. The C, cgo and pure-Go bindings replay `tests/sverif/generated/fresh_points.tsv` with 20 fresh points and 5 bad inputs per function; the wasm binding replays no fresh points, and the Python binding replays the scalar functions only, not the 18 array functions.
+Limits: tests only.
+Files it may change: wasm/tests/, python/tests/, docs/sverif/report.md.
+Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
+CRITERIA:
+1. Given the fresh points table, when the wasm replay test runs, then results have the bits of the Rust crate for 20 fresh points and 5 bad inputs per function in f64 and f32.
+2. Given the fresh points table, when the Python replay test runs, then the 18 array functions match the Rust crate for 20 fresh points and 5 bad inputs each.
+3. Given each bad input, when it goes through the wasm and Python bindings, then the error kind and the argument name match the Rust crate.
+4. Given docs/sverif/report.md, when D5.16 is read, then it is yes with the test names.
+
+KEY_TAIL: SVERIF-FIX-R4-3-EDGE-GRIDS-BANDS-WEIGHTING-CLARITY
+TITLE: Check the band, weighting, clarity and range-note edge grids against route O
+SIZE: m
+DEPENDS_ON: none
+TEXT:
+Finding F4 (statements D3.3, D3.12, D3.15, D3.27). No ignored test belongs to this row. The fresh table has no grid of b 1, 2, 3, 4 at x -2 to 2 for `exact_centre_frequency` and `band_edges`, no rows at the weighting branch `x = 1` -/+ 1 ulp of `10 log10(1 + x^2)`, no one-sample impulse rows for `centre_time`, and no table of the range-note ends (0, negative) for all 63 functions.
+Limits: tests only.
 Files it may change: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md.
 Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
 CRITERIA:
-1. Given generated oracle values for the A and C weighting maximum, when `cargo test --offline --test sverif` runs, then the scan maximum meets the bound against them in both types.
-2. Given generated route O decay responses and the 90-degree quadrature, when the D4.23 and D4.28 tests run, then each meets its bound in f64 and f32.
-3. Given each route P test of tests/sverif.rs, when its k is compared with the fixture k of the same function, then the test k is not larger, and a test checks this mapping.
-
-KEY_TAIL: SVERIF-FIX-R3-4-BINDING-FRESH-REPLAY-DOC-AUDIT
-TITLE: Replay fresh points through every binding and audit the binding documents
-SIZE: m
-DEPENDS_ON: none
-TEXT:
-Finding F4 (statements D5.16, D6.7). No ignored test belongs to this row. Limits: tests only. Only the cgo binding replays fresh rows, and only for the 35 release functions with 6 rows each; the C, wasm, pure-Go and Python bindings replay no fresh points. No test audits the ABI, error and function inventory of the binding documents.
-Files it may change: capi/tests/, wasm/tests/, go/*_test.go, go/cgo/*_test.go, python/tests/, tests/sverif.rs, docs/sverif/report.md.
-Pass when: tools/gate.sh exits 0 and its last line is GATE GREEN.
-CRITERIA:
-1. Given the fresh points table, when the C, wasm, pure-Go, cgo and Python replay tests run, then results match the Rust crate for 20 fresh points and 5 bad inputs per function.
-2. Given each bad input, when it goes through each binding, then the error kind and the argument name match the Rust crate.
-3. Given the binding documents, when a test reads them, then every function, status kind and ABI rule they name exists in the binding, and every binding function is named.
+1. Given generated rows for b 1, 2, 3, 4 at x -2 to 2, when `cargo test --offline --test sverif` runs, then `exact_centre_frequency` and `band_edges` meet the route O bound in f64 and f32.
+2. Given generated rows at the weighting branch x = 1 and 1 ulp on each side, when the test runs, then the values meet the route O bound and agree across the branch.
+3. Given one-sample impulses and an all-zero impulse, when `centre_time` runs, then it returns the route O value or `NoValue` for all zeros.
+4. Given the range notes of spec/*.yaml, when a test reads them, then 0 and a negative value give `InvalidInput` for "> 0" and a valid result for ">= 0" for every function.
+5. Given docs/sverif/report.md, when D3.3, D3.12, D3.15 and D3.27 are read, then each is yes with a test name.
