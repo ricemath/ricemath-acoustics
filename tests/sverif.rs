@@ -537,6 +537,53 @@ fn fresh_call<T: Float>(function: &str, variant: &str, a: &[T]) -> Option<Result
         "mass_law_diffuse" => ac::mass_law_diffuse(a[0], a[1], a[2], a[3]),
         "critical_frequency" => ac::critical_frequency(a[0], a[1], a[2], a[3], a[4]),
         "exposure_level_from_leq" => ac::exposure_level_from_leq(a[0], a[1]),
+        _ => return fresh_call_lists(function, variant, a),
+    })
+}
+
+// Dispatch of the band, level-set, room-list, impulse-response and signal functions; the
+// argument layouts are those of the canonical fixture rows.
+fn fresh_call_lists<T: Float>(function: &str, variant: &str, a: &[T]) -> Option<Result<T, Error>> {
+    let n = a.len();
+    Some(match function {
+        "exact_centre_frequency" => {
+            ac::bands::exact_centre_frequency(common::uint(a[0]), common::int(a[1]))
+        }
+        "band_edges" => ac::bands::band_edges(common::uint(a[0]), common::int(a[1]))
+            .map(|b| common::band_field(variant, b)),
+        "band_index" => ac::bands::band_index(common::uint(a[0]), a[1]).map(T::from_i32),
+        "equivalent_level" => ac::levels::equivalent_level(&a[..n - 1], a[n - 1]),
+        "exposure_level" => ac::levels::exposure_level(&a[..n - 2], a[n - 2], a[n - 1]),
+        "exceedance_level" => ac::levels::exceedance_level(&mut a[..n - 1].to_vec(), a[n - 1]),
+        "absorption_area" => {
+            let (s, c) = common::halves(a);
+            ac::room::absorption_area(s, c)
+        }
+        "mean_absorption_coefficient" => {
+            let (s, c) = common::halves(a);
+            ac::room::mean_absorption_coefficient(s, c)
+        }
+        "millington_reverberation_time" => {
+            let (s, c) = common::halves(&a[1..n - 2]);
+            ac::room::millington_reverberation_time(a[0], s, c, a[n - 2], a[n - 1])
+        }
+        _ => return fresh_call_signal(function, variant, a),
+    })
+}
+
+// Dispatch of the impulse-response functions; the response is rebuilt from the four
+// curve parameters of the row.
+fn fresh_call_signal<T: Float>(function: &str, variant: &str, a: &[T]) -> Option<Result<T, Error>> {
+    let h = common::signal(&a[..4]);
+    let mut s = vec![T::ZERO; h.len()];
+    Some(match function {
+        "schroeder_decay" => ac::decay::schroeder_decay(&h, &mut s)
+            .map(|()| s[usize::try_from(common::uint(a[4])).unwrap_or(0)]),
+        "decay_time" => ac::decay::decay_time(&h, a[4], common::decay_range(variant), &mut s),
+        "decay_time_between" => ac::decay::decay_time_between(&h, a[4], a[5], a[6], &mut s),
+        "clarity" => ac::clarity::clarity(&h, a[4], a[5]),
+        "definition" => ac::clarity::definition(&h, a[4], a[5]),
+        "centre_time" => ac::clarity::centre_time(&h, a[4]),
         _ => return None,
     })
 }
