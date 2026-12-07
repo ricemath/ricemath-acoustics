@@ -87,3 +87,10 @@ fn band_filter_sections_follow_positive_imaginary_poles() {
     // hence the negated real coefficient a1 is greater.
     assert!(sections[0][4] > sections[1][4]);
 }
+
+#[test]
+fn fitzroy_perfect_absorption_has_positive_zero_time() {
+    // No wall pair stores reverberant energy, so the time is positive zero.
+    let time = fitzroy_reverberation_time(100.0_f64, [20.0, 40.0, 60.0], [1.0; 3], 343.0).unwrap();
+    assert_eq!(time.to_bits(), 0.0_f64.to_bits());
+}
