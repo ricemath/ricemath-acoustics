@@ -464,3 +464,23 @@ check_fn_docs: all public functions have their rustdoc sections
    Compiling libm v0.2.16
    Compiling ricemath-acoustics v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103242-793de3ba6da64c5a8be80fe0d8a03ac2/demand-3b2b3c968cf04b46b925f29339616991-20261207-150521/work)
    Compiling ricemath-acoustics-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103242-793de3ba6da64c5a8be80fe0d8a03ac2/demand-3b2b3c968cf04b46b925f29339616991-20261207-150521/work/capi)
+    Finished `release` profile [optimized] target(s) in 6.86s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-103242-793de3ba6da64c5a8be80fe0d8a03ac2/demand-3b2b3c968cf04b46b925f29339616991-20261207-150521/work/capi/examples/example.c.
+1512 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-103242-793de3ba6da64c5a8be80fe0d8a03ac2/demand-3b2b3c968cf04b46b925f29339616991-20261207-150521/work/capi/tests/smoke.c.
+5633 warnings generated.
+
+== JavaScript lint v1
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling libm v0.2.16
+   Compiling ricemath-acoustics v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103242-793de3ba6da64c5a8be80fe0d8a03ac2/demand-3b2b3c968cf04b46b925f29339616991-20261207-150521/work)
+   Compiling ricemath-acoustics-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103242-793de3ba6da64c5a8be80fe0d8a03ac2/demand-3b2b3c968cf04b46b925f29339616991-20261207-150521/work/capi)
+   Compiling ricemath-acoustics-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103242-793de3ba6da64c5a8be80fe0d8a03ac2/demand-3b2b3c968cf04b46b925f29339616991-20261207-150521/work/wasm)
