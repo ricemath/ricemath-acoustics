@@ -144,8 +144,11 @@ def outcome(func: Callable[..., object], args: list[object]) -> tuple[object, ..
     """Return the result and buffers after the call, or the class, message and status raised."""
     try:
         result = func(*args)
-    except Exception as error:        return ("raise", type(error).__name__, str(error), getattr(error, "status", None))
-    return ("ok", canon(result), [canon(a) for a in args if isinstance(a, (array.array, memoryview))])
+    except RAISED as error:
+        status = getattr(error, "status", None)
+        return ("raise", type(error).__name__, str(error), status)
+    buffers = [canon(a) for a in args if isinstance(a, (array.array, memoryview))]
+    return ("ok", canon(result), buffers)
 
 
 def test_every_public_function_has_the_same_signature() -> None:
