@@ -691,15 +691,19 @@ fn f4_extension_fresh_points_route_o_both_types() {
                 .map(|l| l.split('\t').collect::<Vec<&str>>())
                 .filter(|f| f[0] == type_name && f[1] == function)
                 .collect();
-            assert!(rows.len() >= 5, "{type_name} {function}: {} rows", rows.len());
+            assert!(
+                rows.len() >= 5,
+                "{type_name} {function}: {} rows",
+                rows.len()
+            );
             for f in rows {
                 let (o, k, scale) = (common::num(f[4]), common::num(f[6]), common::num(f[5]));
                 let got = if type_name == "float64" {
                     let a = common::args::<f64>(f[3]);
-                    fresh_call_ext(function, &a).map(|r| r.map(|y| y.to_f64()))
+                    fresh_call_ext(function, &a).map(|r| r.map(Float::to_f64))
                 } else {
                     let a = common::args::<f32>(f[3]);
-                    fresh_call_ext(function, &a).map(|r| r.map(|y| y.to_f64()))
+                    fresh_call_ext(function, &a).map(|r| r.map(Float::to_f64))
                 };
                 let eps = if type_name == "float64" {
                     common::eps::<f64>()
@@ -712,7 +716,11 @@ fn f4_extension_fresh_points_route_o_both_types() {
                 }
             }
         }
-        assert!(failures.is_empty(), "extension route O failures:\n{}", failures.join("\n"));
+        assert!(
+            failures.is_empty(),
+            "extension route O failures:\n{}",
+            failures.join("\n")
+        );
     }
     assert!(start.elapsed().as_secs_f64() < 5.0, "under 5 seconds");
 }
@@ -734,29 +742,43 @@ fn f4_extension_switch_points_with_ulp_neighbours() {
             let f: Vec<&str> = l.split('\t').collect();
             f[0] == ty
                 && f[1] == function
-                && f[3].split(';').nth(index).and_then(|v| v.parse::<f64>().ok()) == Some(value)
+                && f[3]
+                    .split(';')
+                    .nth(index)
+                    .and_then(|v| v.parse::<f64>().ok())
+                    == Some(value)
         })
     };
     // Interior switches: the point and 1 ulp on each side.
-    for (function, index, centre) in [
-        ("noise_dose", 0, 80.0),
-        ("allowed_duration", 0, 90.0),
-        ("dose_to_twa", 0, 100.0),
+    for (function, index, centre, c) in [
+        ("noise_dose", 0, 80.0, 80.0f32),
+        ("allowed_duration", 0, 90.0, 90.0f32),
+        ("dose_to_twa", 0, 100.0, 100.0f32),
     ] {
         // Positive centres: the bit pattern minus or plus one is the 1 ulp neighbour.
         let ulp = |x: f64, d: i64| f64::from_bits(x.to_bits().wrapping_add_signed(d));
         for value in [centre, ulp(centre, -1), ulp(centre, 1)] {
-            assert!(has("float64", function, index, value), "{function} {value:e}");
+            assert!(
+                has("float64", function, index, value),
+                "{function} {value:e}"
+            );
         }
-        let c = centre as f32;
         let ulp32 = |x: f32, d: i32| f32::from_bits(x.to_bits().wrapping_add_signed(d));
         for value in [c, ulp32(c, -1), ulp32(c, 1)] {
-            assert!(has("float32", function, index, f64::from(value)), "{function} {value:e}");
+            assert!(
+                has("float32", function, index, f64::from(value)),
+                "{function} {value:e}"
+            );
         }
     }
     // Range ends of the vapour fraction: the end and its neighbour inside the range.
     for function in ["molar_mass_humid_air", "heat_capacity_ratio_humid_air"] {
-        for value in [0.0, f64::from_bits(1), 1.0, f64::from_bits(1.0f64.to_bits() - 1)] {
+        for value in [
+            0.0,
+            f64::from_bits(1),
+            1.0,
+            f64::from_bits(1.0f64.to_bits() - 1),
+        ] {
             assert!(has("float64", function, 0, value), "{function} {value:e}");
         }
     }
