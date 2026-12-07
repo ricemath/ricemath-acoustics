@@ -5,6 +5,7 @@ package acousticscgo
 import (
 	"errors"
 	"math"
+	"reflect"
 	"strings"
 	"testing"
 
@@ -83,21 +84,54 @@ func signalFunction(name string) bool {
 	return false
 }
 
-// neighbours returns the point itself and its next representable neighbours in T.
+// step moves every argument of a by one representable value of T towards dir.
+func step[T acoustics.Float](a []T, dir float64) []T {
+	b := make([]T, len(a))
+	for i, x := range a {
+		if _, isF32 := any(x).(float32); isF32 {
+			b[i] = T(math.Nextafter32(float32(x), float32(dir)))
+		} else {
+			b[i] = T(math.Nextafter(float64(x), dir))
+		}
+	}
+	return b
+}
+
+// neighbours returns the point itself and its neighbours one and two values away in T.
 func neighbours[T acoustics.Float](a []T) [][]T {
-	out := [][]T{a}
-	for _, dir := range []float64{math.Inf(1), math.Inf(-1)} {
-		b := make([]T, len(a))
-		for i, x := range a {
-			if _, isF32 := any(x).(float32); isF32 {
-				b[i] = T(math.Nextafter32(float32(x), float32(dir)))
-			} else {
-				b[i] = T(math.Nextafter(float64(x), dir))
+	up, down := step(a, math.Inf(1)), step(a, math.Inf(-1))
+	return [][]T{a, up, down, step(up, math.Inf(1)), step(down, math.Inf(-1))}
+}
+
+// badInput makes the bad input number n from a fresh point: a NaN in a real argument, or an
+// empty impulse response for schroeder_decay, whose only real argument is the output index.
+func badInput[T acoustics.Float](fn any, name string, base []T, n int) []T {
+	a := append([]T{}, base...)
+	if name == "schroeder_decay" {
+		a[3] = 0
+		return a
+	}
+	var real []int
+	for i := range a {
+		if signalFunction(name) && i < 4 {
+			continue
+		}
+		switch name {
+		case "exact_centre_frequency", "band_edges", "band_index":
+			if k := reflect.TypeOf(fn).In(i).Kind(); k != reflect.Float32 && k != reflect.Float64 {
+				continue
 			}
 		}
-		out = append(out, b)
+		real = append(real, i)
 	}
-	return out
+	if len(real) == 0 {
+		// Integer arguments only: fraction 0 and extreme band indices.
+		bad := [][2]int{{0, 0}, {1, 1 << 20}, {1, -(1 << 20)}, {1, 1 << 30}, {1, -(1 << 30)}}[n%5]
+		a[bad[0]] = T(bad[1])
+		return a
+	}
+	a[real[n%len(real)]] = T(math.NaN())
+	return a
 }
 
 // freshReplay replays the fresh points table, its neighbours and five bad inputs per function
@@ -142,13 +176,7 @@ func freshReplay[T acoustics.Float](t *testing.T, typ string, cases []pair) {
 			if bad >= 5 {
 				continue
 			}
-			first := 0
-			if signalFunction(c.name) {
-				first = 4
-			}
-			position := first + bad%(len(base)-first)
-			a := append([]T{}, base...)
-			a[position] = T(math.NaN())
+			a := badInput(rust, c.name, base, bad)
 			_, e := fixtureCall(rust, c.name, v, append([]T{}, a...))
 			_, ge := fixtureCall(pure, c.name, v, append([]T{}, a...))
 			bad++
