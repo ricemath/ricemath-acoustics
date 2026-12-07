@@ -162,18 +162,8 @@ func freshReplay[T acoustics.Float](t *testing.T, typ string, cases []pair) {
 				y, e := fixtureCall(rust, c.name, v, append([]T{}, a...))
 				g, ge := fixtureCall(pure, c.name, v, append([]T{}, a...))
 				points++
-				if errorKey(e) != errorKey(ge) {
-					t.Errorf("%s %s %v: Rust %v Go %v", typ, c.name, a, e, ge)
-					continue
-				}
-				if e != nil {
-					continue
-				}
-				switch freshCompare[T](c.name, float64(y), float64(g), number(field("k")), number(field("scale"))) {
-				case freshFinding:
+				if freshCompare(t, typ, c.name, a, y, g, e, ge, number(field("k")), number(field("scale"))) {
 					findings++
-				case freshMiss:
-					t.Errorf("%s %s %v: Rust %g Go %g", typ, c.name, a, y, g)
 				}
 			}
 			if bad >= 5 {
@@ -196,27 +186,29 @@ func freshReplay[T acoustics.Float](t *testing.T, typ string, cases []pair) {
 	}
 }
 
-// Outcomes of freshCompare.
-const (
-	freshOK = iota
-	freshFinding
-	freshMiss
-)
-
-// freshCompare checks the Rust result y against the Go result g under twice the route O bound
-// of the table, k * eps * scale. The scale is the generator's scale column, because |y| is
-// near 0 at the switch points of the table.
-func freshCompare[T acoustics.Float](name string, y, g, k, scale float64) int {
-	diff := math.Abs(y - g)
+// freshCompare checks the Rust result y (error e) against the Go result g (error ge) at the
+// point a: the same error, or values within twice the route O bound of the table,
+// k * eps * scale. The scale is the generator's scale column, because |y| is near 0 at the
+// switch points of the table. It returns true for a pinned finding.
+func freshCompare[T acoustics.Float](t *testing.T, typ, name string, a []T, y, g T, e, ge error, k, scale float64) bool {
+	t.Helper()
+	if errorKey(e) != errorKey(ge) {
+		t.Errorf("%s %s %v: Rust %v Go %v", typ, name, a, e, ge)
+		return false
+	}
+	if e != nil {
+		return false
+	}
+	diff := math.Abs(float64(y) - float64(g))
 	if name == "band_index" && diff == 1 {
 		// Pinned finding (docs/sverif/report.md, F4 fix round 2): at 1 ulp from a rounded
 		// band edge the index can be the neighbour.
-		return freshFinding
+		return true
 	}
-	if diff > 2*k*math.Max(math.Abs(y), scale)*eps[T]() {
-		return freshMiss
+	if diff > 2*k*math.Max(math.Abs(float64(y)), scale)*eps[T]() {
+		t.Errorf("%s %s %v: Rust %g Go %g", typ, name, a, y, g)
 	}
-	return freshOK
+	return false
 }
 
 func eps[T acoustics.Float]() float64 {
