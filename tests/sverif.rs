@@ -1280,10 +1280,11 @@ fn d6_7_c_document_names_exist_and_name_every_export() {
         doc_decls(&header, " rm_acoustics_").into_iter().filter(|n| header.contains(&format!("rm_acoustics_{n}("))).collect();
     let header_words = doc_words(&header);
     let doc_words_set = doc_words(&doc);
-    for word in doc_words_set.iter().filter(|w| w.starts_with("rm_acoustics_")) {
+    // A word that ends in `_` is the name prefix itself, as in `rm_acoustics_<function>`.
+    for word in doc_words_set.iter().filter(|w| w.starts_with("rm_acoustics_") && !w.ends_with('_')) {
         assert!(header_words.contains(word), "docs/c-api.md names {word}, which the header lacks");
     }
-    for word in doc_words_set.iter().filter(|w| w.starts_with("RM_ACOUSTICS_")) {
+    for word in doc_words_set.iter().filter(|w| w.starts_with("RM_ACOUSTICS_") && !w.ends_with('_')) {
         assert!(header_words.contains(word), "docs/c-api.md names {word}, which the header lacks");
     }
     let stems: std::collections::BTreeSet<&str> = functions.iter().map(|f| f.strip_suffix("_f32").unwrap_or(f)).collect();
@@ -1323,7 +1324,10 @@ fn d6_7_wasm_document_names_exist_and_name_every_export() {
     let doc = doc_file("docs/wasm.md");
     let src = doc_file("wasm/src/lib.rs");
     let js = doc_file("wasm/js/acoustics.js");
-    let exports = doc_decls(&src, "fn rm_acoustics_wasm_");
+    // The exports are the items of the `abi!` macro call, one per line at four spaces.
+    let mut exports = doc_decls(&src, "\n    rm_acoustics_wasm_");
+    exports.extend(doc_decls(&src, "fn rm_acoustics_wasm_"));
+    assert!(exports.len() >= 10, "wasm exports: {exports:?}");
     let words = doc_words(&doc);
     for word in words.iter().filter(|w| w.starts_with("rm_acoustics_wasm_")) {
         assert!(exports.contains(&word["rm_acoustics_wasm_".len()..]), "docs/wasm.md names {word}, which the module lacks");
@@ -1369,7 +1373,8 @@ fn d6_7_go_document_names_exist_and_name_every_function() {
     let mut table = std::collections::BTreeSet::new();
     for row in doc_rows(&doc) {
         let [_, rust, go] = &row[..] else { continue };
-        if rust.chars().all(|c| c.is_ascii_lowercase() || c == '_') && !rust.is_empty() {
+        let snake = !rust.is_empty() && rust.chars().all(|c| c.is_ascii_lowercase() || c == '_');
+        if snake && go.chars().all(|c| c.is_ascii_alphanumeric()) && go.starts_with(|c: char| c.is_ascii_uppercase()) {
             assert!(pure_fns.contains(go), "docs/go.md names {go}, which pure Go lacks");
             table.insert(go.clone());
         }
