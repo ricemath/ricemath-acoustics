@@ -26,7 +26,8 @@ def _candidates(function: str, candidates: list) -> list:
         result.append((variant, args))
     return result
 
-def _rows(oracle: ModuleType, mp: ModuleType, dtype: type, filename: str) -> list[str]:
+def _rows(oracle: ModuleType, mp: ModuleType, dtype: type, filename: str,
+          *, route_x: bool) -> list[str]:
     """Reject existing rounded inputs and retain the original per-function bounds."""
     table = [line.split("\t") for line in (ROOT / "tests/fixtures" / filename)
              .read_text().splitlines() if not line.startswith("#")]
@@ -51,9 +52,11 @@ def _rows(oracle: ModuleType, mp: ModuleType, dtype: type, filename: str) -> lis
                 scale = gen.scale(specs[function], value, variant, exact)
             except (oracle.F.NoValueError, ValueError, OverflowError):
                 continue
-            if not mp.isfinite(value) or abs(value) > gen.typ.max:
+            if (not mp.isfinite(value) or abs(value) > gen.typ.max
+                    or 0 < abs(value) < gen.typ.tiny):  # underflow is not a fresh O point
                 continue
-            upstream = gen.route_x(function, specs[function], variant, list(args), (value, scale))
+            upstream = (gen.route_x(function, specs[function], variant, list(args), (value, scale))
+                        if route_x else None)
             output.append("\t".join([dtype.__name__, function, variant,
                                      ";".join(format(v, ".17g") for v in args),
                                      mp.nstr(value, 17), mp.nstr(scale, 17), str(bound),
@@ -78,16 +81,20 @@ def main() -> None:
     try:
         mp, np, oracle = [importlib.import_module(name)
                           for name in ("mpmath", "numpy", "gen_fixtures")]
-        upstream = oracle.F.package("acoustics")
     except ModuleNotFoundError as error:
         message = f"SKIPPED: fresh O/X generation needs {error.name}"
         raise SystemExit(message) from error
+    try:
+        version = oracle.F.package("acoustics").__version__
+    except ModuleNotFoundError:
+        version = "none"  # route X needs the package; the x column is then "-"
+
     with mp.workdps(60):
         lines = [(f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
-                 f"mpmath {mp.__version__} upstream {upstream.__version__}"),
+                 f"mpmath {mp.__version__} upstream {version}"),
                  "type\tfunction\tvariant\targs\to\tscale\tk\tx"]
         for dtype, filename in ((np.float64, "values.tsv"), (np.float32, "values_f32.tsv")):
-            lines.extend(_rows(oracle, mp, dtype, filename))
+            lines.extend(_rows(oracle, mp, dtype, filename, route_x=version != "none"))
     output = ROOT / "tests/sverif/generated/fresh_points.tsv"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(lines) + "\n")
