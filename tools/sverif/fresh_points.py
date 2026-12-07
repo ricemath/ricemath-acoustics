@@ -77,17 +77,17 @@ def main() -> None:
     sys.path.insert(0, str(ROOT / "tools/oracle"))
     try:
         mp, np, oracle = [importlib.import_module(name)
-                          for name in ["mpmath", "numpy", "gen_fixtures"]]
+                          for name in ("mpmath", "numpy", "gen_fixtures")]
         upstream = oracle.F.package("acoustics")
     except ModuleNotFoundError as error:
         message = f"SKIPPED: fresh O/X generation needs {error.name}"
         raise SystemExit(message) from error
-    mp.mp.dps = 60
-    lines = [(f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
-             f"mpmath {mp.__version__} upstream {upstream.__version__}"),
-             "type\tfunction\tvariant\targs\to\tscale\tk\tx"]
-    for dtype, filename in [(np.float64, "values.tsv"), (np.float32, "values_f32.tsv")]:
-        lines.extend(_rows(oracle, mp, dtype, filename))
+    with mp.workdps(60):
+        lines = [(f"# generator: tools/sverif/fresh_points.py {dt.datetime.now(dt.UTC).date()} "
+                 f"mpmath {mp.__version__} upstream {upstream.__version__}"),
+                 "type\tfunction\tvariant\targs\to\tscale\tk\tx"]
+        for dtype, filename in ((np.float64, "values.tsv"), (np.float32, "values_f32.tsv")):
+            lines.extend(_rows(oracle, mp, dtype, filename))
     output = ROOT / "tests/sverif/generated/fresh_points.tsv"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(lines) + "\n")
