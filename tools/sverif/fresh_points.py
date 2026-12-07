@@ -289,7 +289,7 @@ def _ext_scale(mp: ModuleType, function: str, formula: object, exact: list,
 def _ext_row(mp: ModuleType, np: ModuleType, dtype: type, function: str,
              args: list) -> str | None:
     """One fresh row for the arguments, or None when the point is out of range."""
-    formula, fixed, valid = EXTENSIONS[function][1], EXTENSIONS[function][3], EXTENSIONS[function][4]
+    name, formula, _, fixed, valid, _ = EXTENSIONS[function]
     if not valid(args):
         return None
     exact = [mp.mpf(v) for v in args]
@@ -302,7 +302,7 @@ def _ext_row(mp: ModuleType, np: ModuleType, dtype: type, function: str,
     scale = _ext_scale(mp, function, formula, exact, free)
     if abs(value) > np.finfo(dtype).max or 0 < abs(value) < np.finfo(dtype).tiny:
         return None
-    bound = _ext_bound(EXTENSIONS[function][0], function, dtype)
+    bound = _ext_bound(name, function, dtype)
     return "\t".join([dtype.__name__, function, "-",
                       ";".join(format(v, ".17g") for v in args),
                       mp.nstr(value, 17), mp.nstr(scale, 17), str(bound), "-"])
