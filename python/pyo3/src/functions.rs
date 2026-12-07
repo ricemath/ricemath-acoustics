@@ -155,10 +155,8 @@ impl<'a, 'py> Call<'a, 'py> {
         let index = self.py().import("operator")?.getattr("index")?;
         let mut out = Vec::with_capacity(count);
         for item in value.try_iter()? {
+            // A `c_uint32` item converts with `__index__`, so `operator.index` gives its error.
             let item = item?;
-            if item.is_instance_of::<pyo3::types::PyFloat>() {
-                return Err(PyTypeError::new_err("int expected instead of float"));
-            }
             out.push(mask(&index.call1((item,))?)?);
         }
         Ok(out)
