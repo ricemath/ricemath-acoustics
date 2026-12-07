@@ -708,10 +708,16 @@ fn weighting_scan<T: Float>() {
             T::from_f64(4.0 * common::eps::<T>() * (1.0 + a.abs().to_f64().max(b.abs().to_f64())))
         };
         for pair in values[..=peak].windows(2) {
-            assert!(pair[1] >= pair[0] - tie(pair[0], pair[1]), "D4.13 {w:?} rise");
+            assert!(
+                pair[1] >= pair[0] - tie(pair[0], pair[1]),
+                "D4.13 {w:?} rise"
+            );
         }
         for pair in values[peak..].windows(2) {
-            assert!(pair[1] <= pair[0] + tie(pair[0], pair[1]), "D4.13 {w:?} fall");
+            assert!(
+                pair[1] <= pair[0] + tie(pair[0], pair[1]),
+                "D4.13 {w:?} fall"
+            );
         }
         assert!(values.iter().all(|v| v.is_finite()));
     }
@@ -742,7 +748,10 @@ fn level_grid<T: Float>() {
         let scaled: Vec<T> = base.iter().map(|&x| x * T::from_f64(p)).collect();
         let l0 = ac::equivalent_level(&base, reference).unwrap();
         let lk = ac::equivalent_level(&scaled, reference).unwrap();
-        assert!(near(lk - l0, T::from_f64(20.0) * lg::<T>(p), 64.0), "D4.15 scale {p}");
+        assert!(
+            near(lk - l0, T::from_f64(20.0) * lg::<T>(p), 64.0),
+            "D4.15 scale {p}"
+        );
     }
     for fs in [1.0, 8.0, 48_000.0] {
         let rate = T::from_f64(fs);
@@ -756,13 +765,19 @@ fn level_grid<T: Float>() {
         let half = base.len() / 2;
         let h1 = ac::exposure_level(&base[..half], rate, reference).unwrap();
         let h2 = ac::exposure_level(&base[half..], rate, reference).unwrap();
-        assert!(near(ac::db_sum(&[h1, h2]).unwrap(), s1, 32.0), "D4.30 halves");
+        assert!(
+            near(ac::db_sum(&[h1, h2]).unwrap(), s1, 32.0),
+            "D4.30 halves"
+        );
     }
     for n in [2_u32, 3, 10, 31] {
         let level = T::from_f64(87.5);
         let band = level - T::TEN * lg::<T>(f64::from(n));
         let bands = vec![band; n as usize];
-        assert!(near(ac::db_sum(&bands).unwrap(), level, 32.0), "D4.30 bands");
+        assert!(
+            near(ac::db_sum(&bands).unwrap(), level, 32.0),
+            "D4.30 bands"
+        );
     }
 }
 #[test]
@@ -795,16 +810,26 @@ fn d4_21_mean_absorption_coefficient_grid_both_types() {
 // Given h_i = 10^(-3 i / (T fs)), when decay_time and decay_time_between run, then each
 // range gives T, and the 0 to -10 dB range equals EDT (D4.23, D4.24).
 fn decay_grid<T: Float>() {
-    for (t, fs, n) in [(0.5, 1000.0, 3000_usize), (1.2, 8000.0, 64_000), (2.0, 2000.0, 24_000)] {
+    for (t, fs, n) in [
+        (0.5, 1000.0, 3000_usize),
+        (1.2, 8000.0, 64_000),
+        (2.0, 2000.0, 24_000),
+    ] {
         // 180 dB of decay: the truncation term is below f32 and f64 rounding of the fit.
         let h: Vec<T> = (0..n)
             .map(|i| T::from_f64(libm::pow(10.0, -3.0 * i as f64 / (t * fs))))
             .collect();
         let mut scratch = vec![T::ZERO; n];
         let rate = T::from_f64(fs);
-        let k = if common::eps::<T>() > 1.0e-10 { 1.0e-3 } else { 1.0e-9 };
+        let k = if common::eps::<T>() > 1.0e-10 {
+            1.0e-3
+        } else {
+            1.0e-9
+        };
         for range in [DecayRange::EarlyDecay, DecayRange::T20, DecayRange::T30] {
-            let got = ac::decay_time(&h, rate, range, &mut scratch).unwrap().to_f64();
+            let got = ac::decay_time(&h, rate, range, &mut scratch)
+                .unwrap()
+                .to_f64();
             assert!((got - t).abs() <= k * t, "D4.23 {range:?} {got} {t}");
         }
         let edt = ac::decay_time(&h, rate, DecayRange::EarlyDecay, &mut scratch).unwrap();
@@ -859,15 +884,27 @@ fn clarity_grid<T: Float>() {
         let got = ac::centre_time(&delayed, rate).unwrap();
         let end = delayed.len() as f64 / fs;
         assert!(got >= T::ZERO && got.to_f64() <= end, "D4.26 range");
-        assert!(near(got, ct + T::from_f64(k as f64 / fs), 64.0), "D4.26 delay {k}");
+        assert!(
+            near(got, ct + T::from_f64(k as f64 / fs), 64.0),
+            "D4.26 delay {k}"
+        );
     }
     let c0 = ac::clarity(&h, rate, early).unwrap();
     let d0 = ac::definition(&h, rate, early).unwrap();
     for s in [1.0e-6, 0.5, 3.0, 1.0e6] {
         let scaled: Vec<T> = h.iter().map(|&x| x * T::from_f64(s)).collect();
-        assert!(near(ac::clarity(&scaled, rate, early).unwrap(), c0, 64.0), "D4.26 C");
-        assert!(near(ac::definition(&scaled, rate, early).unwrap(), d0, 64.0), "D4.26 D");
-        assert!(near(ac::centre_time(&scaled, rate).unwrap(), ct, 64.0), "D4.26 ts");
+        assert!(
+            near(ac::clarity(&scaled, rate, early).unwrap(), c0, 64.0),
+            "D4.26 C"
+        );
+        assert!(
+            near(ac::definition(&scaled, rate, early).unwrap(), d0, 64.0),
+            "D4.26 D"
+        );
+        assert!(
+            near(ac::centre_time(&scaled, rate).unwrap(), ct, 64.0),
+            "D4.26 ts"
+        );
     }
 }
 #[test]
@@ -888,7 +925,10 @@ fn partition_grid<T: Float>() {
             let base = ac::mass_law_normal(mt, ft, z).unwrap().to_f64();
             let df = ac::mass_law_normal(mt, ft * T::TWO, z).unwrap().to_f64() - base;
             let dm = ac::mass_law_normal(mt * T::TWO, ft, z).unwrap().to_f64() - base;
-            assert!((df - six).abs() < 1.0e-3 && (dm - six).abs() < 1.0e-3, "D4.27 {df} {dm}");
+            assert!(
+                (df - six).abs() < 1.0e-3 && (dm - six).abs() < 1.0e-3,
+                "D4.27 {df} {dm}"
+            );
             let mut last = T::INFINITY;
             for step in 1..=18 {
                 let angle = T::from_f64(core::f64::consts::FRAC_PI_2 * f64::from(step) / 18.0);
@@ -917,8 +957,14 @@ fn critical_grid<T: Float>() {
     };
     let base = fc(343.0, 0.01, 7.0e10);
     for k in [0.5, 2.0, 3.0, 10.0] {
-        assert!(near(fc(343.0, 0.01 * k, 7.0e10) * T::from_f64(k), base, 16.0), "D4.29 h");
-        assert!(near(fc(343.0 * k, 0.01, 7.0e10), base * T::from_f64(k * k), 16.0), "D4.29 c");
+        assert!(
+            near(fc(343.0, 0.01 * k, 7.0e10) * T::from_f64(k), base, 16.0),
+            "D4.29 h"
+        );
+        assert!(
+            near(fc(343.0 * k, 0.01, 7.0e10), base * T::from_f64(k * k), 16.0),
+            "D4.29 c"
+        );
     }
     let mut last = T::INFINITY;
     for e in [1.0e8, 1.0e9, 1.0e10, 7.0e10, 2.0e11] {
@@ -937,7 +983,9 @@ fn d4_29_critical_frequency_grid_both_types() {
 // bits repeat and the f32 result is within 64 eps_f32 scale of the f64 result (D4.31).
 fn result_table<T: Float>() -> Vec<T> {
     let p = T::from_f64;
-    let h: Vec<T> = (0..300).map(|i| p(libm::exp(-0.02 * f64::from(i)))).collect();
+    let h: Vec<T> = (0..300)
+        .map(|i| p(libm::exp(-0.02 * f64::from(i))))
+        .collect();
     let mut scratch = vec![T::ZERO; h.len()];
     let mut out = vec![T::ZERO; h.len()];
     ac::schroeder_decay(&h, &mut out).unwrap();
@@ -975,7 +1023,12 @@ fn d4_31_determinism_and_f32_against_f64() {
         assert_eq!(a[i].to_bits(), b[i].to_bits(), "D4.31 f64 repeat {i}");
         assert_eq!(c[i].to_bits(), d[i].to_bits(), "D4.31 f32 repeat {i}");
         let rounded = f32::from_f64(a[i]);
-        assert!(near(c[i], rounded, 64.0), "D4.31 f32 vs f64 {i}: {} {}", c[i], a[i]);
+        assert!(
+            near(c[i], rounded, 64.0),
+            "D4.31 f32 vs f64 {i}: {} {}",
+            c[i],
+            a[i]
+        );
     }
 }
 
@@ -1022,9 +1075,15 @@ fn d3_31_f32_overflow_table() {
     ];
     for (name, wide, narrow) in rows {
         let w = wide().unwrap();
-        assert!(w.is_finite() && w > f64::from(f32::MAX), "{name}: f64 control {w}");
+        assert!(
+            w.is_finite() && w > f64::from(f32::MAX),
+            "{name}: f64 control {w}"
+        );
         let n = narrow();
-        assert!(matches!(n, Err(Error::NoValue { .. })), "{name}: f32 gave {n:?}");
+        assert!(
+            matches!(n, Err(Error::NoValue { .. })),
+            "{name}: f32 gave {n:?}"
+        );
     }
 }
 
@@ -1056,7 +1115,11 @@ fn d1_9_float_constants_and_seal_both_types() {
     let src = std::fs::read_to_string(path).unwrap();
     let body = src.split("pub trait Float").nth(1).unwrap();
     let body = body.split("\n}").next().unwrap();
-    assert_eq!(body.matches("\n    const ").count(), 14, "D1.9 constant count");
+    assert_eq!(
+        body.matches("\n    const ").count(),
+        14,
+        "D1.9 constant count"
+    );
     assert!(body.contains("private::Sealed"), "D1.9 sealed");
 }
 
@@ -1080,10 +1143,7 @@ fn path_walk(dir: &std::path::Path, needles: &[String], hits: &mut Vec<String>) 
 }
 #[test]
 fn d6_8_no_home_directory_paths() {
-    let needles = [
-        ["/", "home", "/"].concat(),
-        ["/", "Users", "/"].concat(),
-    ];
+    let needles = [["/", "home", "/"].concat(), ["/", "Users", "/"].concat()];
     let mut hits = Vec::new();
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     path_walk(root, &needles, &mut hits);
