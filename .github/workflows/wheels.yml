@@ -2,7 +2,7 @@ name: wheels
 # Builds the pyrmacoustics platform wheels with maturin: the pyo3 module pyrmacoustics._native_pyo3
 # (abi3, CPython 3.11 and later) and the ctypes layer with the C library of capi/ in _lib/.
 # Each wheel that the runner can run is installed and replays the native fixtures through the pyo3
-# module. No publish step and no secret: wheels are a workflow artifact only.
+# module. The wheels are a workflow artifact only; no upload to an index and no secret.
 on:
   push:
     tags: ['v*']
