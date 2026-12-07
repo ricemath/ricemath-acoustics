@@ -177,6 +177,28 @@ for (const installed of [false, true]) {
   });
 }
 
+for (const failing of ['check', 'format']) {
+  test(`Given failing ruff ${failing}, when the Python gate stage runs, then the gate stops`, (t) => {
+    const dir = sandbox(t);
+    const bin = join(dir, 'bin');
+    mkdirSync(bin);
+    const path = join(bin, 'ruff');
+    writeFileSync(path, `#!/bin/bash\nif [ "$1" = ${failing} ]; then exit 1; fi\necho "ruff $1 ran"\n`);
+    chmodSync(path, 0o755);
+    const start = gate.indexOf('step "Python: ruff check');
+    assert.ok(start >= 0);
+    const result = spawnSync('/bin/bash', ['-c',
+      'set -euo pipefail\nstep() { :; }\n' +
+      gate.slice(start, gate.indexOf('\nstep "Python: package tests', start)) +
+      '\nprintf "GATE GREEN\\n"\n'], {
+      cwd: dir, env: { PATH: bin + ':/usr/bin:/bin' }, encoding: 'utf8', timeout: 3000,
+    });
+    assert.ifError(result.error);
+    assert.notEqual(result.status, 0, result.stdout + result.stderr);
+    assert.doesNotMatch(result.stdout, /GATE GREEN/);
+  });
+}
+
 function runReleaseFiles(t, citation, zenodo) {
   const dir = sandbox(t);
   writeFileSync(join(dir, 'CITATION.cff'), citation);
