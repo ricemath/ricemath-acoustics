@@ -1,0 +1,9 @@
+# Worker notes: ACOUSTICS-PYTHON-PYO3-PYRMACOUSTICS-2
+
+Plan: add the public functions of the ctypes layer (python/pyrmacoustics/_functions.py) to
+python/pyo3/src as pyo3 functions, f64 and f32 forms, with text_signature, buffer inputs, GIL
+release, same exception classes. Work one core source module at a time; if time runs out, stop at
+a module boundary and list the remaining modules. Tests: plain pytest in python/tests (project has no
+pytest-bdd, owner rule 0).
+
+- read lib.rs, _functions.py, _native.py, _errors.py; next: read capi wrappers and core signatures.
