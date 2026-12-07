@@ -39,21 +39,17 @@ fn joined_edges_and_round_trips<T: Float>() {
             assert!(common::close(band.upper, next.lower, 64.0));
             let centre = exact_centre_frequency::<T>(b, x).unwrap();
             assert_eq!(band_index(b, centre), Ok(x));
-            assert_eq!(
-                band_index(b, band.lower),
-                Ok(x),
-                "lower edge b={b} x={x} lower={:?} previous upper={:?}",
-                band.lower,
-                band_edges::<T>(b, x - 1).unwrap().upper
-            );
-            assert_eq!(band_index(b, next.lower), Ok(x + 1), "next b={b} x={x}");
-            // The rounded upper edge can fall below the next lower edge; it is then in band x.
-            let upper_band = if band.upper >= next.lower { x + 1 } else { x };
-            assert_eq!(
-                band_index(b, band.upper),
-                Ok(upper_band),
-                "upper edge b={b} x={x}"
-            );
+            // band_index compares with the exact edges (finding F6): a rounded edge is in one
+            // of the two bands that meet there, and 64 eps away from it the band is fixed.
+            let lower = band_index(b, band.lower).unwrap();
+            assert!(lower == x || lower == x - 1, "lower edge b={b} x={x}");
+            let upper = band_index(b, band.upper).unwrap();
+            assert!(upper == x || upper == x + 1, "upper edge b={b} x={x}");
+            let step = T::from_u32(64) * T::EPSILON;
+            assert_eq!(band_index(b, band.lower * (T::ONE + step)), Ok(x));
+            assert_eq!(band_index(b, band.lower * (T::ONE - step)), Ok(x - 1));
+            assert_eq!(band_index(b, band.upper * (T::ONE - step)), Ok(x));
+            assert_eq!(band_index(b, band.upper * (T::ONE + step)), Ok(x + 1));
         }
     }
 }
