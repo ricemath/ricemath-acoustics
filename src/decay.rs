@@ -102,6 +102,9 @@ impl<T: Float> Kahan<T> {
 /// # See also
 ///
 /// [`decay_time`] fits EDT, T20 or T30; [`decay_time_between`] fits custom dB bounds.
+///
+/// Citation: `spec/decay.yaml` (Schroeder 1965 and ISO 3382-1; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Error> {
     check_slice("impulse", impulse)?;
     if out.len() < impulse.len() {
@@ -166,6 +169,9 @@ pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Err
 ///
 /// [`decay_time_between`] accepts custom bounds; [`schroeder_decay`] returns the curve;
 /// [`DecayRange::levels_db`] gives each standard range's endpoints.
+///
+/// Citation: `spec/decay.yaml` (Schroeder 1965 and ISO 3382-1; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn decay_time<T: Float>(
     impulse: &[T],
     sample_rate: T,
@@ -218,6 +224,9 @@ pub fn decay_time<T: Float>(
 /// # See also
 ///
 /// [`crate::decay_time`] selects a standard range; [`schroeder_decay`] returns the curve.
+///
+/// Citation: `spec/decay.yaml` (Schroeder 1965 and ISO 3382-1; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn decay_time_between<T: Float>(
     impulse: &[T],
     sample_rate: T,

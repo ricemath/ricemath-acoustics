@@ -589,3 +589,162 @@ fn f4_fresh_points_route_o_both_types() {
     eprintln!("fresh route O rows checked: f64 {n64}, f32 {n32}");
     assert!(n64 >= 100 && n32 >= 100);
 }
+
+/// Finding F3 (D1.6, D1.23, D6.1, D6.3, D6.5, D6.6): the 35 release functions of 0.1.
+const RELEASE_FUNCTIONS: &str = "speed_of_sound_air air_density characteristic_impedance_air \
+    wavelength exact_centre_frequency band_edges band_index clarity definition centre_time \
+    db_from_power_ratio db_from_amplitude_ratio power_ratio_from_db amplitude_ratio_from_db \
+    db_sum db_mean db_difference schroeder_decay decay_time decay_time_between equivalent_level \
+    exposure_level exposure_level_from_leq exceedance_level mass_law_normal mass_law_diffuse \
+    critical_frequency absorption_area mean_absorption_coefficient sabine_reverberation_time \
+    eyring_reverberation_time millington_reverberation_time a_weighting c_weighting \
+    frequency_weighting";
+
+/// The extension spec modules and the PLAN.md phrases that once put them outside the crate.
+const EXTENSION_SPECS: [(&str, &[&str]); 9] = [
+    ("band_filters", &["band filter"]),
+    ("humid_air", &["humidity", "no humidity"]),
+    ("time_weighting", &["time weighting", "lmax", "lpeak"]),
+    ("weighting_filters", &["weighting filter"]),
+    ("weighted_bands", &["weighted band"]),
+    ("noise_dose", &["noise dose"]),
+    ("room_field", &["critical distance", "room constant"]),
+    ("room_inverse", &["sabine absorption area"]),
+    ("room_modes", &["room modes", "modal density"]),
+];
+
+/// The functions whose formula has published f64 constants: they evaluate in f64 and round once.
+const F64_ROUND_ONCE: &str = "speed_of_sound_air air_density characteristic_impedance_air \
+    a_weighting c_weighting frequency_weighting";
+
+/// Each public function of the function modules: (name, its `///` doc text).
+fn public_functions() -> Vec<(String, String)> {
+    let mut out = Vec::new();
+    for module in "air bands clarity db decay levels partition room weighting".split(' ') {
+        let text = std::fs::read_to_string(format!("src/{module}.rs")).unwrap();
+        let lines: Vec<&str> = text.lines().collect();
+        for (i, line) in lines.iter().enumerate() {
+            let Some(rest) = line.strip_prefix("pub fn ") else {
+                continue;
+            };
+            let name: String = rest
+                .chars()
+                .take_while(|c| c.is_alphanumeric() || *c == '_')
+                .collect();
+            let mut doc = Vec::new();
+            for prev in lines[..i].iter().rev() {
+                match prev.trim_start().strip_prefix("///") {
+                    Some(d) => doc.push(d.trim()),
+                    None => break,
+                }
+            }
+            doc.reverse();
+            out.push((name, doc.join("\n")));
+        }
+    }
+    out
+}
+
+// Given src/lib.rs, when the crate doc is read, then it states that the root re-exports the
+// 35 release functions and that the 28 extensions are reached by module path; the root
+// `pub use` lines name every release function and no extension.
+#[test]
+fn f3_root_doc_states_release_reexports_and_extension_paths() {
+    let lib = std::fs::read_to_string("src/lib.rs").unwrap();
+    let doc_lines = lib.lines().filter_map(|l| l.strip_prefix("//!"));
+    let crate_doc: Vec<&str> = doc_lines.flat_map(str::split_whitespace).collect();
+    let crate_doc = crate_doc.join(" ");
+    assert!(crate_doc.contains("re-exports the 35 release functions"));
+    assert!(crate_doc.contains("28 extension functions") && crate_doc.contains("module path"));
+    assert!(!crate_doc.contains("Every public function of the function modules is also"));
+    let functions = public_functions();
+    assert_eq!(functions.len(), 63, "63 public functions");
+    let root = lib.split("// Root-level re-exports").nth(1).unwrap();
+    let root = root.split("pub const VERSION").next().unwrap();
+    let words: std::collections::BTreeSet<&str> = root
+        .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+        .collect();
+    let release: Vec<&str> = RELEASE_FUNCTIONS.split_whitespace().collect();
+    assert_eq!(release.len(), 35);
+    for (name, _) in &functions {
+        let (n, root) = (name.as_str(), "root re-export");
+        assert_eq!(words.contains(n), release.contains(&n), "{root} of {n}");
+    }
+    for name in release {
+        assert!(functions.iter().any(|(n, _)| n == name), "{name} exists");
+    }
+}
+
+// Given PLAN.md, when its exclusion list is read, then no implemented extension function is
+// listed as not in the crate, and each extension spec module is named in PLAN.md.
+#[test]
+fn f3_plan_exclusions_omit_implemented_extensions() {
+    let plan = std::fs::read_to_string("PLAN.md").unwrap();
+    let mut items: Vec<String> = Vec::new();
+    for line in plan.lines() {
+        let t = line.trim_start();
+        let starts_item = t.is_empty()
+            || t.starts_with("- ")
+            || t.starts_with('|')
+            || t.starts_with('#')
+            || t.split_once(". ")
+                .is_some_and(|(n, _)| !n.is_empty() && n.chars().all(|c| c.is_ascii_digit()));
+        if starts_item || items.is_empty() {
+            items.push(String::new());
+        }
+        let last = items.last_mut().unwrap();
+        last.push(' ');
+        last.push_str(&t.to_lowercase());
+    }
+    for (module, phrases) in EXTENSION_SPECS {
+        let spec = format!("spec/{module}.yaml");
+        assert!(std::fs::metadata(&spec).is_ok(), "{spec} exists");
+        assert!(plan.contains(&format!("`{spec}`")), "PLAN.md names {spec}");
+        for item in items.iter().filter(|i| i.contains("not in 0.1")) {
+            for phrase in phrases {
+                assert!(
+                    !item.contains(phrase),
+                    "PLAN.md lists {phrase} ({module}) as not in 0.1: {item}"
+                );
+            }
+        }
+    }
+}
+
+// Given each of the 63 public functions, when its rustdoc is read, then it names its citation
+// provenance (a spec that lists the function, read none, locator missing) and its float
+// evaluation policy (D45).
+#[test]
+fn f3_every_public_function_names_citation_and_float_policy() {
+    let functions = public_functions();
+    assert_eq!(functions.len(), 63);
+    for (name, doc) in &functions {
+        let doc = doc.split_whitespace().collect::<Vec<_>>().join(" ");
+        let spec = doc
+            .split("Citation: `spec/")
+            .nth(1)
+            .and_then(|s| s.split(".yaml`").next())
+            .unwrap_or_else(|| panic!("{name}: no citation line"));
+        let spec_text = std::fs::read_to_string(format!("spec/{spec}.yaml")).unwrap();
+        let listed = spec_text
+            .lines()
+            .find(|l| l.starts_with("functions:"))
+            .unwrap()
+            .split(|c: char| !(c.is_alphanumeric() || c == '_'))
+            .any(|w| w == name);
+        assert!(listed, "{name}: spec/{spec}.yaml does not list it");
+        assert!(
+            doc.contains("read: none") && doc.contains("locator: missing"),
+            "{name}: citation provenance"
+        );
+        assert!(doc.contains("Float policy (D45):"), "{name}: float policy");
+        let f64_policy = doc.contains("evaluates in `f64` and rounds once");
+        let caller_policy = doc.contains("evaluates in the caller's type `T`");
+        assert!(f64_policy != caller_policy, "{name}: exactly one policy");
+        assert_eq!(
+            f64_policy,
+            F64_ROUND_ONCE.split_whitespace().any(|f| f == name),
+            "{name}: policy matches the code"
+        );
+    }
+}
