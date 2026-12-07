@@ -381,7 +381,6 @@ fn d3_d4_exceedance_nearest_ranks_both_types() {
 // Given a finite temperature at the f32 range end, when the published-coefficient
 // formula runs in f64 and rounds once (D45), then its finite result is preserved.
 #[test]
-#[ignore = "SVERIF F1: dry-air sound speed overflows an intermediate at finite f32 temperature"]
 fn f1_sound_speed_f32_range_end() {
     let temperature = f32::MAX;
     let expected = libm::sqrt(1.4 * 8.314_462_618 / 0.028_964_5 * f64::from(temperature));
@@ -465,4 +464,56 @@ fn docs_spec_coverage_consistent() {
     assert_eq!(count, 63);
     let readme = std::fs::read_to_string("README.md").unwrap();
     assert!(readme.contains("35 release functions") && readme.contains("28 extensions"));
+}
+
+// Given the generated fresh O/X table, when it exists, then it has the dated header,
+// the column row, a known type per row and at least three points for each function.
+// When the oracle packages were unavailable the table is absent and the check says SKIPPED.
+#[test]
+fn f4_fresh_points_table_shape_or_skipped() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
+    let Ok(text) = std::fs::read_to_string(path) else {
+        eprintln!(
+            "SKIPPED: fresh_points.tsv absent; generator needs mpmath, numpy, scipy, acoustics"
+        );
+        return;
+    };
+    let mut lines = text.lines();
+    let header = lines.next().unwrap_or("");
+    assert!(
+        header.starts_with("# generator: tools/sverif/fresh_points.py 20"),
+        "dated header"
+    );
+    assert!(
+        header.contains(" mpmath ") && header.contains(" upstream "),
+        "versioned header"
+    );
+    assert_eq!(
+        lines.next(),
+        Some("type\tfunction\tvariant\targs\to\tscale\tk\tx")
+    );
+    let mut counts = std::collections::BTreeMap::<(String, String), usize>::new();
+    for line in lines {
+        let f: Vec<&str> = line.split('\t').collect();
+        assert_eq!(f.len(), 8, "eight columns: {line}");
+        assert!(f[0] == "float32" || f[0] == "float64", "type: {line}");
+        assert!(
+            f[3].split(';').all(|v| v.parse::<f64>().is_ok()),
+            "args: {line}"
+        );
+        assert!(
+            f[4].parse::<f64>().is_ok() && f[5].parse::<f64>().is_ok(),
+            "o/scale: {line}"
+        );
+        *counts
+            .entry((f[0].to_string(), f[1].to_string()))
+            .or_default() += 1;
+    }
+    assert!(
+        counts.values().all(|&n| n >= 3),
+        "at least three fresh points per function"
+    );
 }

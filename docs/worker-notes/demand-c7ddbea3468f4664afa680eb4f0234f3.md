@@ -1,0 +1,5 @@
+Resolve the merge conflict in tests/sverif.rs while preserving both branches' test intent.
+Read PLAN.md and repository provenance before examining the conflict.
+Edit only the conflicted test and this required progress record.
+Run the focused Rust test and tools/gate.sh; leave Git writes to the launcher.
+Resolved the single conflict by retaining all four documentation/property tests and the base fresh-point table check as separate functions; focused sverif tests are running.

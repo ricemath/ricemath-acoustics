@@ -69,7 +69,7 @@ const K_Z: f64 = 0.004_877_080_078_778_941;
 /// - [`characteristic_impedance_air`]: impedance rather than speed.
 pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
-    value((T::from_f64(K_C) * temperature).sqrt())
+    value(T::from_f64(libm::sqrt(K_C * temperature.to_f64())))
 }
 
 /// The density of dry air in kg/m^3 at the temperature `temperature` in kelvin and the
@@ -103,7 +103,9 @@ pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error> {
 pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_positive("pressure", pressure)?;
-    value(pressure * T::from_f64(K_RHO) / temperature)
+    value(T::from_f64(
+        pressure.to_f64() * K_RHO / temperature.to_f64(),
+    ))
 }
 
 /// Molar mass of humid air for water vapour mole fraction `vapour_fraction`.
@@ -276,7 +278,9 @@ fn check_fraction<T: Float>(vapour_fraction: T) -> Result<(), Error> {
 pub fn characteristic_impedance_air<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_positive("pressure", pressure)?;
-    value(pressure * (T::from_f64(K_Z) / temperature).sqrt())
+    value(T::from_f64(
+        pressure.to_f64() * libm::sqrt(K_Z / temperature.to_f64()),
+    ))
 }
 
 /// The wavelength `speed / frequency` of a frequency at a speed of sound (any consistent
