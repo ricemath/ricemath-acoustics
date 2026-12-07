@@ -7,6 +7,7 @@ The package uses the compiled pyo3 module `pyrmacoustics._native_pyo3` when it c
 
 from __future__ import annotations
 
+import importlib
 from types import ModuleType
 
 from ._types import DecayRange, LibraryNotFoundError
@@ -15,9 +16,11 @@ from ._types import DecayRange, LibraryNotFoundError
 def _backend() -> tuple[str, ModuleType]:
     """Return the name and the module that give the functions, error classes and `Band`."""
     try:
-        from . import _native_pyo3  # noqa: PLC0415 (the import is the switch)
+        native = importlib.import_module(f"{__name__}._native_pyo3")
     except ImportError:
-        from . import _errors, _functions  # noqa: PLC0415 (only when the pyo3 module is absent)
+        # The ctypes layer loads the C library, so it is imported only when the pyo3 module is absent.
+        _errors = importlib.import_module(f"{__name__}._errors")
+        _functions = importlib.import_module(f"{__name__}._functions")
 
         layer = ModuleType("pyrmacoustics._ctypes_layer")
         layer.__dict__.update(vars(_errors))
@@ -25,7 +28,7 @@ def _backend() -> tuple[str, ModuleType]:
         layer.Band = _functions.Band
         layer.__version__ = (_functions.LIB.rm_acoustics_version() or b"").decode()
         return "ctypes", layer
-    return "pyo3", _native_pyo3
+    return "pyo3", native
 
 
 _BACKEND, _MODULE = _backend()

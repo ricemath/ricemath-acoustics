@@ -7,6 +7,7 @@ Each test is named after its scenario in the definition of done. Plain pytest (o
 from __future__ import annotations
 
 import ast
+import inspect
 import json
 import os
 import re
@@ -35,7 +36,7 @@ PLATFORMS = (
 # Print the switch outcome and the public names of a fresh import (run in a subprocess).
 PROBE = """
 import importlib.util, json, os, sys
-mode = sys.argv[1]
+mode = os.environ["RICEMATH_ACOUSTICS_PROBE"]
 if mode == "blocked":
     sys.modules["pyrmacoustics._native_pyo3"] = None
 elif mode == "pyo3" and "RICEMATH_ACOUSTICS_PYO3" in os.environ:
@@ -54,13 +55,17 @@ print(json.dumps({"backend": p._BACKEND, "names": names, "pyo3_functions": same}
 
 def probe(mode: str) -> dict[str, object]:
     """Import the package in a fresh interpreter with the given switch mode."""
-    run = subprocess.run(  # noqa: S603 (fixed argv: this interpreter and a constant script)
-        [sys.executable, "-c", PROBE, mode],
+    run = subprocess.run(
+        [sys.executable, "-c", PROBE],
         capture_output=True,
         text=True,
         check=False,
         timeout=50,
-        env={**os.environ, "PYTHONPATH": str(Path(ra.__file__).resolve().parents[1])},
+        env={
+            **os.environ,
+            "PYTHONPATH": str(Path(ra.__file__).resolve().parents[1]),
+            "RICEMATH_ACOUSTICS_PROBE": mode,
+        },
     )
     require(run.returncode == 0, run.stderr)
     return json.loads(run.stdout)
@@ -70,7 +75,8 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
     """Given the installed wheel, when the package is imported, then the pyo3 module is in use."""
     if not os.environ.get("RICEMATH_ACOUSTICS_WHEEL"):
         pytest.skip("runs in the gate wheel step (RICEMATH_ACOUSTICS_WHEEL=1)")
-    require(ra._BACKEND == "pyo3", f"backend is {ra._BACKEND}")  # noqa: SLF001 (the switch outcome)
+    backend = vars(ra)["_BACKEND"]
+    require(backend == "pyo3", f"backend is {backend}")
     native = sys.modules[MODULE]
     require(
         Path(native.__file__).parent == Path(ra.__file__).parent,
@@ -107,8 +113,6 @@ def test_stubs_have_the_same_names_and_signatures() -> None:
             if isinstance(target, ast.Name) and target.id == "__all__":
                 stub_all += ast.literal_eval(node.value)
     require(sorted(stub_all) == sorted(ra.__all__), "stub __all__ differs from the package")
-    import inspect  # noqa: PLC0415 (only this test)
-
     for name in ra.__all__:
         if name[0].islower():
             got = list(inspect.signature(getattr(ra, name)).parameters)

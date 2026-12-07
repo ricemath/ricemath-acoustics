@@ -32,8 +32,20 @@ def main(arguments: list[str]) -> None:
         msg = "cargo is not on PATH; it is needed to build the C library"
         raise SystemExit(msg)
     manifest = str(ROOT / "Cargo.toml")
-    command = [cargo, "build", "--release", "--locked", "--manifest-path", manifest, *arguments]
-    subprocess.run([*command, "-p", "ricemath-acoustics-capi"], check=True)  # noqa: S603 (fixed argv)
+    subprocess.run(
+        [
+            cargo,
+            "build",
+            "--release",
+            "--locked",
+            "--manifest-path",
+            manifest,
+            *arguments,
+            "-p",
+            "ricemath-acoustics-capi",
+        ],
+        check=True,
+    )
     triple = os.environ.get("CARGO_BUILD_TARGET")
     release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
     target = ROOT / "python" / "pyrmacoustics" / "_lib"
