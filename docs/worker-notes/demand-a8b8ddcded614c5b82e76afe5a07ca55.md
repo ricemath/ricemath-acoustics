@@ -7,3 +7,4 @@ Both independent range-end tests failed with NoValue before the change. A/C now 
 Focused regressions and both fixture replays passed. Explicit Float calls preserve libm dispatch for concrete f64; the first gate rejected test locators in the spec, so retained its required test-file format and recorded scenario names in the description.
 The gate now passes fixture integrity and spec checks and is running workspace clippy. No fixture, shared helper, dependency, validation order, or normalization constant changed.
 Workspace clippy, lint baselines, rustdoc sections, C lint, JavaScript/Python/shell lint passed; the gate is compiling the workspace test suite.
+Workspace Rust/core/C/Wasm tests passed. Gate stopped at the validation report comparison: three f32 weighting worst_error measurements improved, but docs/validation-report.json is outside the allowed paths. Recording an owner scope decision instead of changing the report or weakening the gate; checking no_std next.
