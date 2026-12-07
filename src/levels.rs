@@ -403,8 +403,7 @@ fn scaled_squares<T: Float>(pressures: &[T]) -> Result<(T, T, T), Error> {
 /// # See also
 /// [`noise_dose`].
 ///
-/// Citation: `spec/noise_dose.yaml` (definitions of exposure and exchange-rate dose; read: none,
-/// locator: missing).
+/// Citation: `spec/noise_dose.yaml` (dose definitions; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn daily_exposure_level<T: Float>(
     levels: &[T],
@@ -431,8 +430,7 @@ pub fn daily_exposure_level<T: Float>(
 /// # See also
 /// [`dose_to_twa`].
 ///
-/// Citation: `spec/noise_dose.yaml` (definitions of exposure and exchange-rate dose; read: none,
-/// locator: missing).
+/// Citation: `spec/noise_dose.yaml` (dose definitions; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn noise_dose<T: Float>(
     levels: &[T],
@@ -466,8 +464,7 @@ pub fn noise_dose<T: Float>(
 /// # See also
 /// [`noise_dose`].
 ///
-/// Citation: `spec/noise_dose.yaml` (definitions of exposure and exchange-rate dose; read: none,
-/// locator: missing).
+/// Citation: `spec/noise_dose.yaml` (dose definitions; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn allowed_duration<T: Float>(
     level: T,
@@ -497,8 +494,7 @@ pub fn allowed_duration<T: Float>(
 /// # See also
 /// [`noise_dose`].
 ///
-/// Citation: `spec/noise_dose.yaml` (definitions of exposure and exchange-rate dose; read: none,
-/// locator: missing).
+/// Citation: `spec/noise_dose.yaml` (dose definitions; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn dose_to_twa<T: Float>(dose: T, criterion_level: T, exchange_rate: T) -> Result<T, Error> {
     crate::error::check_non_negative("dose", dose)?;

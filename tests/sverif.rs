@@ -764,7 +764,7 @@ fn f3_every_public_function_names_citation_and_float_policy() {
         assert!(f64_policy != caller_policy, "{name}: exactly one policy");
         assert_eq!(
             f64_policy,
-            F64_ROUND_ONCE.contains(&name.as_str()),
+            F64_ROUND_ONCE.split_whitespace().any(|f| f == name),
             "{name}: policy matches the code"
         );
     }
