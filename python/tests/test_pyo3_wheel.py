@@ -1,0 +1,129 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""The wheel and the import switch (pyo3_wheel), and the stubs (pyo3_parity).
+
+Each test is named after its scenario in the definition of done. Plain pytest (owner rule 0).
+"""
+
+from __future__ import annotations
+
+import ast
+import json
+import os
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+import pyrmacoustics as ra
+import pytest
+
+from .test_replay import require
+
+ROOT = Path(__file__).resolve().parents[2]
+MODULE = "pyrmacoustics._native_pyo3"
+# Print the switch outcome and the public names of a fresh import (run in a subprocess).
+PROBE = """
+import importlib.util, json, os, sys
+mode = sys.argv[1]
+if mode == "blocked":
+    sys.modules["pyrmacoustics._native_pyo3"] = None
+elif mode == "pyo3" and "RICEMATH_ACOUSTICS_PYO3" in os.environ:
+    name = "pyrmacoustics._native_pyo3"
+    spec = importlib.util.spec_from_file_location(name, os.environ["RICEMATH_ACOUSTICS_PYO3"])
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+import pyrmacoustics as p
+names = sorted(p.__all__)
+same = all(getattr(p, n) is getattr(sys.modules.get(name or "x", None), n, None)
+           for name in ["pyrmacoustics._native_pyo3"] for n in names if n[0].islower())
+print(json.dumps({"backend": p._BACKEND, "names": names, "pyo3_functions": same}))
+"""
+
+
+def probe(mode: str) -> dict[str, object]:
+    """Import the package in a fresh interpreter with the given switch mode."""
+    run = subprocess.run(  # noqa: S603 (fixed argv: this interpreter and a constant script)
+        [sys.executable, "-c", PROBE, mode],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=50,
+        env={**os.environ, "PYTHONPATH": str(Path(ra.__file__).resolve().parents[1])},
+    )
+    require(run.returncode == 0, run.stderr)
+    return json.loads(run.stdout)
+
+
+def test_installed_wheel_uses_the_compiled_module() -> None:
+    """Given the installed wheel, when the package is imported, then the pyo3 module is in use."""
+    if not os.environ.get("RICEMATH_ACOUSTICS_WHEEL"):
+        pytest.skip("runs in the gate wheel step (RICEMATH_ACOUSTICS_WHEEL=1)")
+    require(ra._BACKEND == "pyo3", f"backend is {ra._BACKEND}")  # noqa: SLF001 (the switch outcome)
+    native = sys.modules[MODULE]
+    require(Path(native.__file__).parent == Path(ra.__file__).parent, "pyo3 module not in the wheel")
+    for name in ra.__all__:
+        if name[0].islower():
+            require(getattr(ra, name) is getattr(native, name), f"{name} is not the pyo3 function")
+    require(ra.AcousticsError is native.AcousticsError, "AcousticsError is not the pyo3 class")
+
+
+def test_fallback_to_the_ctypes_layer() -> None:
+    """Given the compiled module cannot be imported, when imported, then ctypes with the same names."""
+    blocked = probe("blocked")
+    require(blocked["backend"] == "ctypes", f"blocked import uses {blocked['backend']}")
+    compiled = probe("pyo3")
+    if compiled["backend"] != "pyo3":
+        pytest.skip("the pyo3 module is not built (set RICEMATH_ACOUSTICS_PYO3)")
+    require(compiled["pyo3_functions"], "a public function is not the pyo3 function")
+    require(blocked["names"] == compiled["names"], "public names differ between pyo3 and ctypes")
+
+
+def test_stubs_have_the_same_names_and_signatures() -> None:
+    """Given the .pyi stubs, when compared with the package, then names and parameters are equal."""
+    tree = ast.parse((ROOT / "python/pyrmacoustics/__init__.pyi").read_text(encoding="utf-8"))
+    stub_all: list[str] = []
+    stubs: dict[str, list[str]] = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            arguments = node.args
+            stubs[node.name] = [a.arg for a in [*arguments.args, *arguments.kwonlyargs]]
+        elif isinstance(node, (ast.Assign, ast.AugAssign)):
+            target = node.targets[0] if isinstance(node, ast.Assign) else node.target
+            if isinstance(target, ast.Name) and target.id == "__all__":
+                stub_all += ast.literal_eval(node.value)
+    require(sorted(stub_all) == sorted(ra.__all__), "stub __all__ differs from the package")
+    import inspect  # noqa: PLC0415 (only this test)
+
+    for name in ra.__all__:
+        if name[0].islower():
+            got = list(inspect.signature(getattr(ra, name)).parameters)
+            require(stubs.get(name) == got, f"{name}: stub {stubs.get(name)} != {got}")
+
+
+def test_maturin_build_settings() -> None:
+    """Given python/pyproject.toml, when parsed, then maturin builds the pyo3 module with abi3."""
+    data = tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))
+    require(data["build-system"]["build-backend"] == "maturin", "backend is not maturin")
+    maturin = data["tool"]["maturin"]
+    require(maturin["bindings"] == "pyo3", "bindings is not pyo3")
+    require(maturin["module-name"] == MODULE, "module-name")
+    crate = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
+    features = [*maturin.get("features", []), *crate["dependencies"]["pyo3"]["features"]]
+    require(any(f.endswith("abi3-py311") for f in features), "no abi3 feature")
+
+
+def test_wheels_workflow_builds_only() -> None:
+    """Given wheels.yml, when read, then maturin-action builds every platform; no publish, no secret."""
+    text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
+    require("PyO3/maturin-action@" in text, "no maturin-action")
+    require("cibuildwheel" not in text, "cibuildwheel is still used")
+    for platform in ("x86_64-unknown-linux-gnu", "aarch64-unknown-linux-gnu", "x86_64-apple-darwin"):
+        require(platform in text, f"platform {platform} is missing")
+    for platform in ("aarch64-apple-darwin", "x86_64-pc-windows-msvc", "musllinux_1_2"):
+        require(platform in text, f"platform {platform} is missing")
+    require("secrets" not in text, "the workflow names secrets")
+    require(not re.search(r"publish|pypi|twine|gh release", text, re.I), "the workflow publishes")
+    for uses in re.findall(r"uses:\s*(\S+)", text):
+        require(re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", uses), f"unpinned action {uses}")
