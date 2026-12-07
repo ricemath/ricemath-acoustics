@@ -484,3 +484,348 @@ All checks passed!
    Compiling ricemath-acoustics v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103242-793de3ba6da64c5a8be80fe0d8a03ac2/demand-3b2b3c968cf04b46b925f29339616991-20261207-150521/work)
    Compiling ricemath-acoustics-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103242-793de3ba6da64c5a8be80fe0d8a03ac2/demand-3b2b3c968cf04b46b925f29339616991-20261207-150521/work/capi)
    Compiling ricemath-acoustics-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-103242-793de3ba6da64c5a8be80fe0d8a03ac2/demand-3b2b3c968cf04b46b925f29339616991-20261207-150521/work/wasm)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 29.74s
+     Running unittests src/lib.rs (target/debug/build/ricemath-acoustics/4392524f721afe4f/out/ricemath_acoustics-4392524f721afe4f)
+
+running 19 tests
+test air::tests::constants_follow_from_the_model ... ok
+test air::tests::errors ... ok
+test air::tests::impedance_is_density_times_speed ... ok
+test bands::tests::smallest_normal_value_is_accepted_and_the_value_below_it_is_not ... ok
+test db::tests::errors ... ok
+test db::tests::exact_values ... ok
+test db::tests::large_levels_do_not_overflow ... ok
+test decay::tests::centred_slope_is_exact_and_end_level_is_reached ... ok
+test error::tests::checks ... ok
+test error::tests::errors_display ... ok
+test float::tests::constants ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::floor_to_i32_is_exact ... ok
+test float::tests::libm_functions_are_used ... ok
+test float::tests::libm_functions_are_used_more ... ok
+test float::tests::narrowing_preserves_extreme_values ... ok
+test tests::version_is_set ... ok
+test types::tests::decay_ranges ... ok
+test float::tests::narrowing_rounds_ties_and_neighbors_to_even ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/air.rs (target/debug/build/ricemath-acoustics/fd187bb764b75814/out/air-fd187bb764b75814)
+
+running 4 tests
+test ideal_gas_scaling ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/band_filters.rs (target/debug/build/ricemath-acoustics/131a6691dd5e9336/out/band_filters-131a6691dd5e9336)
+
+running 5 tests
+test edges_peak_and_stopband_f32 ... ok
+test edges_peak_and_stopband_f64 ... ok
+test oracle_rows_f32 ... ok
+test oracle_rows_f64 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/bands.rs (target/debug/build/ricemath-acoustics/0dd82c5700096716/out/bands-0dd82c5700096716)
+
+running 7 tests
+test geometric_mean_and_octave_span ... ok
+test input_order_and_unrepresentable_results ... ok
+test common::common_helpers_are_used ... ok
+test joined_edges_and_round_trips_f64 ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test joined_edges_and_round_trips_f32 ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/clarity.rs (target/debug/build/ricemath-acoustics/43f1df2b6ae9729b/out/clarity-43f1df2b6ae9729b)
+
+running 7 tests
+test clarity_matches_definition_and_rises ... ok
+test centre_time_rises_when_the_decay_is_slower ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test zeros_and_invalid_early_time ... ok
+test scaled_impulse_gives_the_same_results ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/db.rs (target/debug/build/ricemath-acoustics/86a9204b73a57378/out/db-86a9204b73a57378)
+
+running 6 tests
+test errors_name_the_first_bad_argument ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test round_trips ... ok
+test sum_mean_and_difference ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+
+     Running tests/decay.rs (target/debug/build/ricemath-acoustics/64ca05d1b999b47f/out/decay-64ca05d1b999b47f)
+
+running 9 tests
+test curve_starts_at_zero_and_does_not_rise ... ok
+test early_decay_is_shorter_than_t30_for_two_slopes ... ok
+test common::common_helpers_are_used ... ok
+test exponential_t20_and_t30_are_near_one_second ... ok
+test replay_f32 ... ok
+test scaled_impulse_keeps_the_decay_time ... ok
+test short_out_is_invalid_input ... ok
+test t30_needs_the_curve_to_reach_minus_35 ... ok
+test replay_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-acoustics/b3f687aa03f21f2b/out/doc_examples-b3f687aa03f21f2b)
+
+running 17 tests
+test a_c_z_frequency_weightings_block_1 ... ok
+test clarity_definition_and_centre_time_block_1 ... ok
+test combine_decibel_levels_block_1 ... ok
+test fractional_octave_band_frequencies_block_1 ... ok
+test guide_index_covers_readme_task_groups ... ok
+test guide_rust_blocks_match_executable_tests ... ok
+test leq_sel_and_exceedance_levels_block_1 ... ok
+test mass_law_and_critical_frequency_block_1 ... ok
+test package_and_repository_metadata_limits ... ok
+test readme_and_guide_links_resolve ... ok
+test readme_block_1 ... ok
+test readme_indexes_every_root_function ... ok
+test readme_rust_blocks_match_executable_tests ... ok
+test room_reverberation_from_absorption_block_1 ... ok
+test schroeder_decay_and_reverberation_time_block_1 ... ok
+test sound_speed_in_dry_air_block_1 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-acoustics/cc42f0635fdc6580/out/fixtures-cc42f0635fdc6580)
+
+running 4 tests
+test both_files_hold_the_plan ... ok
+test common::common_helpers_are_used ... ok
+test value_rows_have_a_bound_and_error_rows_have_none ... ok
+test the_hard_cases_have_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/humid_air.rs (target/debug/build/ricemath-acoustics/fa1bd73f82d29ded/out/humid_air-fa1bd73f82d29ded)
+
+running 4 tests
+test mixture_properties_and_dry_limit ... ok
+test oracle_and_numpy_f32 ... ok
+test oracle_and_numpy_f64 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/levels.rs (target/debug/build/ricemath-acoustics/3cfacbbc29086366/out/levels-3cfacbbc29086366)
+
+running 8 tests
+test constant_pressure_and_repeated_samples ... ok
+test exceedance_extrema_and_monotonicity ... ok
+test exposure_agrees_with_leq_and_duration ... ok
+test invalid_inputs_follow_argument_order_without_sorting ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test zero_pressure_and_empty_levels ... ok
+test replay_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/mutants_1_clarity_decay.rs (target/debug/build/ricemath-acoustics/20c28ea2461f2b52/out/mutants_1_clarity_decay-20c28ea2461f2b52)
+
+running 6 tests
+test clarity_split_exactly_at_limit_is_late ... ok
+test clarity_scaling_survives_extreme_amplitudes ... ok
+test clarity_zero_energy_side_gives_the_split_error ... ok
+test db_difference_equal_or_lower_total_gives_the_order_error ... ok
+test mass_law_diffuse_at_the_smallest_normal_square_is_computed ... ok
+test schroeder_decay_survives_extreme_amplitudes ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_bands_room.rs (target/debug/build/ricemath-acoustics/0afb604e821fec3a/out/mutants_2_bands_room-0afb604e821fec3a)
+
+running 10 tests
+test band_filter_wide_prewarped_band_keeps_the_design_properties ... ok
+test band_filter_edges_and_centre_are_exact_for_normal_rates ... ok
+test eyring_zero_mean_coefficient_is_a_value_not_an_error ... ok
+test rectangular_mode_frequency_is_zero_free_for_a_zero_order_axis ... ok
+test rectangular_mode_frequency_recovers_an_overflow_of_the_ratio ... ok
+test sabine_zero_absorption_area_is_a_value_not_an_error ... ok
+test schroeder_frequency_is_exact_under_powers_of_two_in_the_direct_path ... ok
+test schroeder_frequency_recovers_a_direct_underflow ... ok
+test sos_response_rejects_a0_other_than_one ... ok
+test weighted_band_levels_checks_the_output_length_before_any_write ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_float_bands.rs (target/debug/build/ricemath-acoustics/b603562ff003be9a/out/mutants_3_float_bands-b603562ff003be9a)
+
+running 9 tests
+test band_filter_sections_follow_positive_imaginary_poles ... ok
+test fitzroy_equal_absorption_agrees_with_eyring ... ok
+test fitzroy_perfect_absorption_has_positive_zero_time ... ok
+test lowest_band_lower_edge_is_in_range ... ok
+test penultimate_even_band_accepts_frequencies_below_its_upper_edge ... ok
+test quiet_nan_conversion_preserves_sign_and_payload ... ok
+test rectangular_mode_recovers_an_underflow_before_multiplication ... ok
+test zero_duration_is_excluded_before_exponent_overflow ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_4_float_room.rs (target/debug/build/ricemath-acoustics/1171e2fe86ac3e79/out/mutants_4_float_room-1171e2fe86ac3e79)
+
+running 5 tests
+test axial_mode_has_zero_orders_at_the_limit ... ok
+test band_filter_at_a_tiny_scale_is_finite ... ok
+test f32_from_f64_branch_limits ... ok
+test fitzroy_coefficient_at_the_upper_limit ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/noise_dose.rs (target/debug/build/ricemath-acoustics/b30ca2c7aac9d49d/out/noise_dose-b30ca2c7aac9d49d)
+
+running 2 tests
+test replay_f64_and_f32 ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+     Running tests/partition.rs (target/debug/build/ricemath-acoustics/290d61eaa7c4f3bb/out/partition-290d61eaa7c4f3bb)
+
+running 9 tests
+test angle_and_poisson_ratio_domains ... ok
+test critical_frequency_halves_with_double_thickness ... ok
+test diffuse_loss_and_hemisphere_limit ... ok
+test normal_loss_doubling_mass_or_frequency ... ok
+test replay_f32 ... ok
+test common::common_helpers_are_used ... ok
+test tiny_diffuse_parameter_uses_zero_limit ... ok
+test validates_arguments_before_computing ... ok
+test replay_f64 ... ok
+
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-acoustics/ec8edd79c6c4410c/out/replay_guard-ec8edd79c6c4410c)
+
+running 11 tests
+test f32_arguments_are_f32_values ... ok
+test common::common_helpers_are_used ... ok
+test helpers_accept_the_f32_oracle ... ok
+test replay_rejects_a_missing_input_check - should panic ... ok
+test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_a_wrong_error_name - should panic ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
+test replay_rejects_the_textbook_mean - should panic ... ok
+test replay_rejects_the_textbook_sum - should panic ... ok
+test helpers_accept_the_f64_oracle ... ok
+test variants_parse ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+
+     Running tests/room.rs (target/debug/build/ricemath-acoustics/ba5c6cd85445973f/out/room-ba5c6cd85445973f)
+
+running 5 tests
+test properties_f32 ... ok
+test properties_f64 ... ok
+test common::common_helpers_are_used ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+
+     Running tests/room_field.rs (target/debug/build/ricemath-acoustics/c20dcdd8ad371926/out/room_field-c20dcdd8ad371926)
+
+running 2 tests
+test replay_both_types ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/room_inverse.rs (target/debug/build/ricemath-acoustics/bb58203b81ab8a64/out/room_inverse-bb58203b81ab8a64)
+
+running 2 tests
+test oracle_and_properties_both_types ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/room_modes.rs (target/debug/build/ricemath-acoustics/8e2bbca96de7ed8f/out/room_modes-8e2bbca96de7ed8f)
+
+running 2 tests
+test replay_both_types ... ok
+test common::common_helpers_are_used ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-acoustics/17bef801a4284624/out/sverif-17bef801a4284624)
+
+running 40 tests
+test d1_9_float_constants_and_seal_both_types ... ok
+test d3_20_full_absorption_sabine_positive ... ok
+test d3_25_decay_short_extreme_impulses_both_types ... ok
+test d3_31_f32_overflow_table ... ok
+test d3_d4_exceedance_nearest_ranks_both_types ... ok
+test d3_nonfinite_arguments_and_order_f32 ... ok
+test d3_nonfinite_arguments_and_order_f64 ... ok
+test d3_slice_domains_and_errors_both_types ... ok
+test common::common_helpers_are_used ... ok
+test d4_12_13_weighting_scan_both_types ... ok
+test d4_14_a_weighting_high_frequency_slope ... ok
+test d4_15_17_30_levels_grid_both_types ... ok
+test d4_20_volume_proportionality_needs_zero_attenuation ... ok
+test d4_21_mean_absorption_coefficient_grid_both_types ... ok
+test d4_23_24_exponential_decay_grid_both_types ... ok
+test d4_26_clarity_delay_and_scale_both_types ... ok
+test d4_27_28_mass_law_grid_both_types ... ok
+test d4_29_critical_frequency_grid_both_types ... ok
+test d4_31_determinism_and_f32_against_f64 ... ok
+test d4_3_to_6_db_sum_mean_difference_grid_both_types ... ok
+test d4_8_wavelength_product_and_monotone_both_types ... ok
+test d4_ratio_round_trips_both_types ... ok
+test d6_7_c_document_names_exist_and_name_every_export ... ok
+test d6_7_go_document_names_exist_and_name_every_function ... ok
+test d6_7_wasm_document_names_exist_and_name_every_export ... ok
+test d6_8_no_home_directory_paths ... FAILED
+test docs_spec_coverage_consistent ... ok
+test f1_sound_speed_f32_range_end ... ok
+test f2_weighting_f32_range_end ... ok
+test f2_weighting_f32_range_end_c ... ok
+test f3_every_public_function_names_citation_and_float_policy ... ok
+test f3_plan_exclusions_omit_implemented_extensions ... ok
+test f3_root_doc_states_release_reexports_and_extension_paths ... ok
+test f4_extension_fresh_points_route_o_both_types ... ok
+test f4_extension_switch_points_with_ulp_neighbours ... ok
+test f4_fresh_points_route_o_both_types ... ok
+test f4_fresh_points_table_shape_or_skipped ... ok
+test f4_route_p_k_not_above_fixture_k ... ok
+test f6_bands_fresh_route_o_no_pinned_rows ... ok
+test d4_10_11_band_index_grid_both_types ... ok
+
+failures:
+
+---- d6_8_no_home_directory_paths stdout ----
+
+thread 'd6_8_no_home_directory_paths' (107406) panicked at tests/sverif.rs:1560:5:
+D6.8 paths in ["/home/kevin/.cache/skybuild-keeper-runs/run-103242-793de3ba6da64c5a8be80fe0d8a03ac2/demand-3b2b3c968cf04b46b925f29339616991-20261207-150521/work/docs/worker-notes/gate-run.log"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    d6_8_no_home_directory_paths
+
+test result: FAILED. 39 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 20.10s
+
+error: test failed, to rerun pass `-p ricemath-acoustics --test sverif`
