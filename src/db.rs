@@ -51,6 +51,9 @@ use crate::float::Float;
 ///
 /// - [`power_ratio_from_db`]: the inverse conversion.
 /// - [`db_from_amplitude_ratio`]: uses an amplitude ratio rather than power.
+///
+/// Citation: `spec/db.yaml` (definitions of the decibel; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn db_from_power_ratio<T: Float>(ratio: T) -> Result<T, Error> {
     check_non_negative("ratio", ratio)?;
     value(T::TEN * ratio.log10())
@@ -82,6 +85,9 @@ pub fn db_from_power_ratio<T: Float>(ratio: T) -> Result<T, Error> {
 ///
 /// - [`amplitude_ratio_from_db`]: the inverse conversion.
 /// - [`db_from_power_ratio`]: converts a power ratio instead.
+///
+/// Citation: `spec/db.yaml` (definitions of the decibel; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn db_from_amplitude_ratio<T: Float>(ratio: T) -> Result<T, Error> {
     check_non_negative("ratio", ratio)?;
     value(T::TEN * T::TWO * ratio.log10())
@@ -115,6 +121,9 @@ pub fn db_from_amplitude_ratio<T: Float>(ratio: T) -> Result<T, Error> {
 /// - [`db_from_power_ratio`]: the inverse conversion for positive ratios.
 /// - [`amplitude_ratio_from_db`]: amplitude rather than power ratio.
 /// - [`db_sum`]: sum levels without overflowing intermediate power ratios.
+///
+/// Citation: `spec/db.yaml` (definitions of the decibel; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn power_ratio_from_db<T: Float>(level: T) -> Result<T, Error> {
     check_finite("level", level)?;
     value((level / T::TEN).exp10())

@@ -131,6 +131,9 @@ fn energies<T: Float>(impulse: &[T], limit: T) -> Result<Energies<T>, Error> {
 ///
 /// - [`definition`]: early energy as a fraction of total energy.
 /// - [`centre_time`]: mean arrival time weighted by energy.
+///
+/// Citation: `spec/clarity.yaml` (ISO 3382-1; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn clarity<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Result<T, Error> {
     check_slice("impulse", impulse)?;
     check_positive("sample_rate", sample_rate)?;
@@ -177,6 +180,9 @@ pub fn clarity<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Result
 ///
 /// - [`clarity`]: early-to-late energy ratio in decibels.
 /// - [`centre_time`]: energy-weighted arrival time without an early split.
+///
+/// Citation: `spec/clarity.yaml` (ISO 3382-1; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn definition<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Result<T, Error> {
     check_slice("impulse", impulse)?;
     check_positive("sample_rate", sample_rate)?;
@@ -216,6 +222,9 @@ pub fn definition<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Res
 ///
 /// - [`clarity`]: early-to-late energy ratio for a chosen split.
 /// - [`definition`]: early energy as a fraction of total energy.
+///
+/// Citation: `spec/clarity.yaml` (ISO 3382-1; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn centre_time<T: Float>(impulse: &[T], sample_rate: T) -> Result<T, Error> {
     check_slice("impulse", impulse)?;
     check_positive("sample_rate", sample_rate)?;
