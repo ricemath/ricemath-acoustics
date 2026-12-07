@@ -25,7 +25,7 @@ pub(crate) trait Real: Float + Element + Send + Sync + Copy + Into<f64> + 'stati
     /// Bytes of one value.
     const SIZE: usize;
     /// The value of a Python float, as a ctypes `c_double` or `c_float` keeps it.
-    fn of_python(value: f64) -> Self;
+    fn of_python(value: &Bound<'_, PyAny>) -> PyResult<Self>;
     /// The value of `SIZE` native-endian bytes (zero if the length is wrong).
     fn from_ne(bytes: &[u8]) -> Self;
     /// Append the native-endian bytes of the value.
@@ -34,8 +34,8 @@ pub(crate) trait Real: Float + Element + Send + Sync + Copy + Into<f64> + 'stati
 
 impl Real for f64 {
     const SIZE: usize = 8;
-    fn of_python(value: f64) -> Self {
-        value
+    fn of_python(value: &Bound<'_, PyAny>) -> PyResult<Self> {
+        value.extract::<f64>()
     }
     fn from_ne(bytes: &[u8]) -> Self {
         f64::from_ne_bytes(bytes.try_into().unwrap_or([0; 8]))
@@ -47,12 +47,8 @@ impl Real for f64 {
 
 impl Real for f32 {
     const SIZE: usize = 4;
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "a ctypes c_float keeps a Python float as the C cast does"
-    )]
-    fn of_python(value: f64) -> Self {
-        value as f32
+    fn of_python(value: &Bound<'_, PyAny>) -> PyResult<Self> {
+        value.extract::<f32>()
     }
     fn from_ne(bytes: &[u8]) -> Self {
         f32::from_ne_bytes(bytes.try_into().unwrap_or([0; 4]))
@@ -107,7 +103,7 @@ impl<'a, 'py> Call<'a, 'py> {
     fn real<T: Real>(&mut self, name: &'static str, value: &Bound<'py, PyAny>) -> PyResult<T> {
         let at = self.param(name, 1);
         if let Ok(number) = value.extract::<f64>() {
-            Ok(T::of_python(number))
+            Ok(number)
         } else {
             let class = self.py().import("ctypes")?.getattr("ArgumentError")?;
             let text = format!("argument {}: TypeError: wrong type", at + 1);
@@ -147,7 +143,7 @@ impl<'a, 'py> Call<'a, 'py> {
         let count = value.len()?;
         let mut out = Vec::with_capacity(count);
         for item in value.try_iter()? {
-            out.push(T::of_python(item?.extract::<f64>()?));
+            out.push(T::of_python(&item?)?);
         }
         Ok(out)
     }
