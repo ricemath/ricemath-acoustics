@@ -78,7 +78,7 @@ select = ["ALL"]
 ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", \
 "INP001", "S101", "T201"]
 [lint.extend-per-file-ignores]
-"python/ricemath_acoustics/__init__.pyi" = ["A002"]
+"python/pyrmacoustics/__init__.pyi" = ["A002"]
 """,
     "tools/lint/clang-tidy.yaml": """Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,\
 performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,\

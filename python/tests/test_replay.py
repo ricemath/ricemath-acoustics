@@ -10,8 +10,8 @@ from array import array
 from dataclasses import dataclass
 from pathlib import Path
 
+import pyrmacoustics as ra
 import pytest
-import ricemath_acoustics as ra
 
 MAX_DIFFERENCES = 10
 ROOT = Path(__file__).resolve().parents[2]

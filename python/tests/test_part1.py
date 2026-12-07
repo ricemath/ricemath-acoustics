@@ -14,10 +14,10 @@ import sys
 from array import array
 from pathlib import Path
 
+import pyrmacoustics as ra
 import pytest
-import ricemath_acoustics as ra
-from ricemath_acoustics._functions import PARAMETERS
-from ricemath_acoustics._native import LIB, ErrorDetail
+from pyrmacoustics._functions import PARAMETERS
+from pyrmacoustics._native import LIB, ErrorDetail
 
 ROOT = Path(__file__).resolve().parents[2]
 # Expected bits are not typed here: they come from one run of the Rust core on the fixtures
@@ -134,7 +134,7 @@ def test_error_has_status_name_position(name: str) -> None:
 
 def test_stub_names_and_parameters() -> None:
     """Given the public exports, match their stub names and parameter order."""
-    tree = ast.parse((ROOT / "python/ricemath_acoustics/__init__.pyi").read_text())
+    tree = ast.parse((ROOT / "python/pyrmacoustics/__init__.pyi").read_text())
     stub = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.ClassDef)}
     for name in ra.__all__:
         _require(name in stub)
@@ -159,7 +159,7 @@ def test_missing_library_fails_import() -> None:
         "RICEMATH_ACOUSTICS_LIB": str(ROOT / "none.so"),
     }
     run = subprocess.run(
-        [sys.executable, "-c", "import ricemath_acoustics"],
+        [sys.executable, "-c", "import pyrmacoustics"],
         env=env,
         capture_output=True,
         text=True,

@@ -7,10 +7,10 @@ import math
 import struct
 from pathlib import Path
 
+import pyrmacoustics as ra
 import pytest
-import ricemath_acoustics as ra
-from ricemath_acoustics import _errors
-from ricemath_acoustics._native import ErrorDetail
+from pyrmacoustics import _errors
+from pyrmacoustics._native import ErrorDetail
 
 from .test_replay import FUNCTIONS, require
 

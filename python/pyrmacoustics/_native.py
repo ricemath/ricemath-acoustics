@@ -10,7 +10,7 @@ from pathlib import Path
 
 
 class LibraryNotFoundError(OSError):
-    """The C library is in neither of the two places that are searched."""
+    """The C library is in none of the three places that are searched."""
 
 
 class Band(c.Structure):
@@ -113,13 +113,22 @@ def _library_names() -> tuple[str, str]:
 
 
 def load() -> c.CDLL:
-    """Load the library from `RICEMATH_ACOUSTICS_LIB`, else from `target/release/`."""
-    root = Path(__file__).resolve().parents[2]
-    default = root / "target" / "release" / _library_names()[0]
+    """Load the library from `RICEMATH_ACOUSTICS_LIB`, else `_lib/`, else `target/release/`."""
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / _library_names()[0]
+    default = here.parents[1] / "target" / "release" / _library_names()[0]
     given = os.environ.get("RICEMATH_ACOUSTICS_LIB")
-    path = Path(given) if given else default
+    if given:
+        path = Path(given)
+    elif bundled.is_file():
+        path = bundled
+    else:
+        path = default
     if not path.is_file():
-        msg = f"C library not found: RICEMATH_ACOUSTICS_LIB={given!r}, default {default}"
+        msg = (
+            f"C library not found: RICEMATH_ACOUSTICS_LIB={given!r}, "
+            f"installed {bundled}, default {default}"
+        )
         raise LibraryNotFoundError(msg)
     lib = c.CDLL(str(path))
     for name, kinds in PROTOTYPES.items():
