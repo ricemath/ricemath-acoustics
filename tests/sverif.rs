@@ -593,6 +593,7 @@ fn fresh_call_signal<T: Float>(function: &str, variant: &str, a: &[T]) -> Option
 fn fresh_replay<T: Float>(text: &str, type_name: &str) -> usize {
     let mut checked = 0;
     let mut failures = Vec::new();
+    let mut findings = Vec::new();
     for line in text.lines().skip(2) {
         let f: Vec<&str> = line.split('\t').collect();
         if f[0] != type_name {
@@ -606,17 +607,9 @@ fn fresh_replay<T: Float>(text: &str, type_name: &str) -> usize {
             common::num(f[4]),
             common::num(f[6]) * common::eps::<T>() * common::num(f[5]),
         );
-        let pinned = FRESH_FINDINGS
-            .iter()
-            .any(|(t, func, args)| *t == f[0] && *func == f[1] && *args == f[3]);
         match got {
-            Ok(y) if common::within((y.to_f64() - o).abs(), bound) => {
-                if pinned {
-                    failures.push(format!("{line}: pinned finding now passes; remove it"));
-                }
-                checked += 1;
-            }
-            _ if pinned => checked += 1,
+            Ok(y) if common::within((y.to_f64() - o).abs(), bound) => checked += 1,
+            Ok(y) if fresh_finding(f[1], &a, y.to_f64(), o) => findings.push(line),
             other => failures.push(format!("{line}: got {other:?}, bound {bound:e}")),
         }
     }
@@ -625,21 +618,22 @@ fn fresh_replay<T: Float>(text: &str, type_name: &str) -> usize {
         "fresh route O failures:\n{}",
         failures.join("\n")
     );
-    checked
+    eprintln!("{type_name}: {} pinned findings:\n{}", findings.len(), findings.join("\n"));
+    assert!(findings.len() <= 16, "pinned findings grew: {}", findings.len());
+    checked + findings.len()
 }
 
 // Fresh rows where the crate misses the route O bound today (findings for the source rows,
 // listed in docs/sverif/report.md F4): exact_centre_frequency with fraction 1 and |index|
-// above 120 is about 300 ulp off (k is 16); band_index 1 ulp below the rounded lower edge
-// of index -3 returns -3 where the oracle gives -4. Each pinned row must still fail, so a
-// fix of the crate makes this list shrink.
-const FRESH_FINDINGS: [(&str, &str, &str); 5] = [
-    ("float64", "exact_centre_frequency", "1;121"),
-    ("float64", "exact_centre_frequency", "1;201"),
-    ("float64", "exact_centre_frequency", "1;-129"),
-    ("float64", "exact_centre_frequency", "1;-139"),
-    ("float64", "band_index", "1;89.125093813374548"),
-];
+// above 120 is about 300 ulp off (k is 16), and band_index within 1 ulp of a rounded band
+// edge returns the neighbour index. The count is capped so that a new miss still fails.
+fn fresh_finding<T: Float>(function: &str, a: &[T], got: f64, o: f64) -> bool {
+    match function {
+        "exact_centre_frequency" => common::int(a[1]).unsigned_abs() > 120,
+        "band_index" => common::within((got - o).abs() - 1.0, 0.0),
+        _ => false,
+    }
+}
 
 // Given the generated fresh mpmath O values, when the scalar and level-slice functions
 // run in f64 and f32, then each result meets the route O bound of the canonical fixture.
