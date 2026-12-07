@@ -623,8 +623,7 @@ both_types! {
     d4_27_28_mass_law_grid_both_types => partition_grid,
     d4_29_critical_frequency_grid_both_types => critical_grid,
 }
-// Given a level grid, when db_sum, db_mean and db_difference run, then the bounds,
-// order invariance, equal-level values and the inverse hold (D4.3 to D4.6).
+// Given a level grid, db_sum/db_mean bounds, order, equal levels and inverse hold (D4.3-D4.6).
 fn db_grid<T: Float>() {
     let ten = T::TEN;
     for i in 0..25 {
@@ -668,8 +667,7 @@ fn wavelength_grid<T: Float>() {
         }
     }
 }
-// Given b = 1 to 24 and x in -50..50, when band_index reads the exact centre, then it
-// returns x; on a fine log grid band_index does not fall (D4.10, D4.11).
+// Given b 1..24, x -50..50, band_index inverts exact centres and does not fall (D4.10, D4.11).
 fn band_grid<T: Float>() {
     for b in 1..=24_u32 {
         for x in -50..=50 {
@@ -685,9 +683,7 @@ fn band_grid<T: Float>() {
         }
     }
 }
-// Given a scan from 1e-3 to 1e6 Hz, when A and C run, then both are near 0 dB at
-// 1000 Hz, A rises to its scan maximum and C is flat near 1000 Hz and falls to both
-// sides of its maximum (D4.12, D4.13).
+// Given 1e-3..1e6 Hz, A and C are 0 dB at 1 kHz, rise to one peak, then fall (D4.12, D4.13).
 fn weighting_scan<T: Float>() {
     let tie =
         |a: T, b: T| T::from_f64(4.0 * common::eps::<T>() * (1.0 + a.abs().max(b.abs()).to_f64()));
@@ -716,9 +712,7 @@ fn weighting_scan<T: Float>() {
         assert!(c.abs().to_f64() < 0.05, "D4.13 C flat {f}");
     }
 }
-// Given constant and scaled pressures, when Leq and SEL run, then Leq = 20 log10(p/pref),
-// scaling by k adds 20 log10 k, repetition keeps Leq and adds 3.0103 dB to SEL, and the
-// conservation sums hold (D4.15, D4.17, D4.30).
+// Given pressures, Leq/SEL constant, scale, repeat and conservation rules hold (D4.15/17/30).
 fn level_grid<T: Float>() {
     let (reference, twenty) = (T::from_f64(2.0e-5), T::from_f64(20.0));
     let base: Vec<T> = (0..64)
@@ -750,8 +744,7 @@ fn level_grid<T: Float>() {
         close(ac::db_sum(&bands).unwrap(), level, 32.0, "D4.30 bands");
     }
 }
-// Given coefficients in [0, 1], when the mean coefficient runs, then it is in [0, 1] and
-// equals a shared coefficient (D4.21).
+// Given coefficients in [0, 1], the mean coefficient stays in [0, 1], equals a shared one (D4.21).
 fn mean_coefficient_grid<T: Float>() {
     let areas = [T::from_f64(3.0), T::from_f64(10.0), T::from_f64(0.5)];
     for i in 0..=20 {
@@ -765,8 +758,7 @@ fn mean_coefficient_grid<T: Float>() {
         }
     }
 }
-// Given h_i = 10^(-3 i / (T fs)), when decay_time and decay_time_between run, then each
-// range gives T, and the 0 to -10 dB range equals EDT (D4.23, D4.24).
+// Given h_i = 10^(-3 i / (T fs)), each range gives T and 0..-10 dB equals EDT (D4.23, D4.24).
 fn decay_grid<T: Float>() {
     let k = 1.0e-3_f64.min(1.0e7 * common::eps::<T>());
     for (t, fs, n) in [
@@ -793,8 +785,7 @@ fn decay_grid<T: Float>() {
         assert!(between > T::ZERO, "D4.24 positive");
     }
 }
-// Given impulses of length 1 and 2 with samples 1e-30 and 1e30, when the Schroeder
-// curve runs, then each value is finite and the curve starts at 0 dB (D3.25).
+// Given 1 or 2 samples of 1e-30..1e30, the Schroeder curve is finite, starts at 0 dB (D3.25).
 fn decay_extremes<T: Float>() {
     for scale in [1.0e-30, 1.0, 1.0e30] {
         let s = T::from_f64(scale);
@@ -806,9 +797,7 @@ fn decay_extremes<T: Float>() {
         }
     }
 }
-// Given an impulse, when it is delayed by k samples or scaled, then centre time adds
-// k / fs and stays in [0, n/fs], and clarity, definition and centre time do not change
-// under scaling (D4.26).
+// Given delay k or scale s, ts adds k/fs in [0, n/fs]; C, D, ts ignore scale (D4.26).
 fn clarity_grid<T: Float>() {
     let (fs, early) = (1000.0, T::from_f64(0.05));
     let rate = T::from_f64(fs);
@@ -835,9 +824,7 @@ fn clarity_grid<T: Float>() {
         close(ac::centre_time(&g, rate).unwrap(), ct, 64.0, "D4.26 ts");
     }
 }
-// Given mass-law inputs, when f or m doubles at a >> 1, then the loss rises 20 log10 2 dB
-// within 4 digits; at a << 1 it goes to 0; diffuse is below normal and does not rise with
-// the limit angle (D4.27, D4.28).
+// Given mass law, doubling f or m adds 6.02 dB, m -> 0 gives 0, diffuse < normal (D4.27, D4.28).
 fn partition_grid<T: Float>() {
     let (z, six) = (T::from_f64(413.0), 20.0 * libm::log10(2.0));
     for m in [200.0, 500.0, 1000.0] {
@@ -860,8 +847,7 @@ fn partition_grid<T: Float>() {
     let tiny = ac::mass_law_normal(T::from_f64(1.0e-9), T::from_f64(10.0), z).unwrap();
     assert!(tiny.abs().to_f64() < 1.0e-6, "D4.27 limit {tiny:?}");
 }
-// Given plate inputs, when h, c or E change, then critical frequency follows 1/h, c^2 and
-// falls as E rises (D4.29).
+// Given plates, critical frequency follows 1/h and c^2 and falls as E rises (D4.29).
 fn critical_grid<T: Float>() {
     let p = T::from_f64;
     let fc = |c: f64, h: f64, e: f64| {
@@ -880,8 +866,7 @@ fn critical_grid<T: Float>() {
         last = v;
     }
 }
-// Given fixed inputs, when each function of a table runs twice and in both types, then the
-// bits repeat and the f32 result is within 64 eps_f32 scale of the f64 result (D4.31).
+// Given fixed inputs, bits repeat per type and f32 is within 64 eps of f64 (D4.31).
 fn result_table<T: Float>() -> Vec<T> {
     let p = T::from_f64;
     let h: Vec<T> = (0..300)
@@ -925,8 +910,7 @@ fn d4_31_determinism_and_f32_against_f64() {
         close(c[i], f32::from_f64(a[i]), 64.0, "D4.31 f32 vs f64");
     }
 }
-// Given points where the f64 result is finite and above f32::MAX, when the f32 call runs,
-// then it gives NoValue, never infinity or NaN (D3.31).
+// Given f64 results finite above f32::MAX, the f32 call gives NoValue (D3.31).
 macro_rules! overflow_rows {
     ($($call:expr),* $(,)?) => {$({
         let (wide, narrow): (Result<f64, Error>, Result<f32, Error>) = ($call, $call);
@@ -947,8 +931,7 @@ fn d3_31_f32_overflow_table() {
         ac::sabine_reverberation_time(3.0e38, 1.0e-3, 343.0, 0.0),
     );
 }
-// Given the Float trait, when a generic function reads the 14 constants of C1 in both
-// types, then each exists, and the trait has 14 constants and the private seal (D1.9).
+// Given Float, 13 constants plus MANTISSA_DIGITS read in both types; trait is sealed (D1.9).
 fn float_constants<T: Float>() -> f64 {
     let a = [T::ZERO, T::ONE, T::TWO, T::HALF, T::TEN];
     let b = [T::PI, T::LN_10, T::NAN, T::MAX];
@@ -969,8 +952,7 @@ fn d1_9_float_constants_and_seal_both_types() {
     assert_eq!(consts, 14, "D1.9 constant count");
     assert!(body.contains("private::Sealed"), "D1.9 sealed");
 }
-// Given the text files of the repository, when each is read, then none names a home
-// directory path (D6.8).
+// Given the repository text files, none names a home directory path (D6.8).
 fn path_walk(dir: &std::path::Path, needles: &[String], hits: &mut Vec<String>) {
     for entry in std::fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
