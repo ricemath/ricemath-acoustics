@@ -1,8 +1,12 @@
 # Python package `pyrmacoustics`
 
-The Python package `pyrmacoustics` calls the C library of `capi/` through `ctypes`.
-It has no runtime dependency. The functions, error classes and messages are those of the C library,
-with the same bits as the Rust result.
+The wheel of the Python package `pyrmacoustics` uses the compiled pyo3 module
+`pyrmacoustics._native_pyo3` (abi3, CPython 3.11 and later), which calls the Rust crate directly.
+The package also holds the `ctypes` layer over the C library of `capi/`: when the compiled module
+cannot be imported (for example a checkout with no wheel build), `import pyrmacoustics` uses the
+`ctypes` layer. Both give the same public names, signatures, error classes and messages, with the same
+bits as the Rust result. `pyrmacoustics._BACKEND` is `"pyo3"` or `"ctypes"`. It has no runtime
+dependency.
 
 ## Install
 
@@ -14,11 +18,12 @@ pip install pyrmacoustics
 import pyrmacoustics
 ```
 
-The PyPI wheels are platform wheels (`py3-none-<platform>`) with the C library in
-`pyrmacoustics/_lib/`. The workflow `.github/workflows/wheels.yml` builds them for Linux x86_64 and
-aarch64 (manylinux and musllinux), macOS x86_64 and arm64, and Windows AMD64.
+The wheels are abi3 platform wheels (`cp311-abi3-<platform>`) with the compiled module and the C
+library in `pyrmacoustics/_lib/`. The workflow `.github/workflows/wheels.yml` builds them with maturin
+for Linux x86_64 and aarch64 (manylinux and musllinux), macOS x86_64 and arm64, and Windows AMD64. It
+has no publish step.
 
-## Where the package finds the C library
+## Where the ctypes layer finds the C library
 
 `load()` in `python/pyrmacoustics/_native.py` tries these places in this order:
 
@@ -31,10 +36,13 @@ If it finds no library, it raises `LibraryNotFoundError`, and the message names 
 ## Build a wheel from a checkout
 
 ```sh
-python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+python3 python/tools/copy_capi.py --offline
+(cd python && maturin build --release --locked --offline -o ../target/wheels)
 ```
 
-`python/setup.py` runs `cargo build --release --locked -p ricemath-acoustics-capi`, and copies the library
-into the wheel. If `CARGO_BUILD_TARGET` is set, it reads `target/<triple>/release/`.
-`tools/gate.sh` builds the wheel, installs it in a new virtual environment and replays the native fixtures
-through it.
+`python/tools/copy_capi.py` runs `cargo build --release --locked -p ricemath-acoustics-capi` and copies
+the library to `python/pyrmacoustics/_lib/`. If `CARGO_BUILD_TARGET` is set, it reads
+`target/<triple>/release/`. maturin (`python/pyproject.toml`: `bindings = "pyo3"`,
+`module-name = "pyrmacoustics._native_pyo3"`) builds `python/pyo3/` and packs the module, the `ctypes`
+layer and the C library. `tools/gate.sh` builds the wheel, installs it in a new virtual environment,
+checks that `pyrmacoustics._native_pyo3` is the module in use, and replays the native fixtures through it.
