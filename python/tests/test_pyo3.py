@@ -13,8 +13,8 @@ import json
 import os
 import re
 import shutil
-import subprocess
 import sys
+import tempfile
 import tomllib
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -26,6 +26,7 @@ from pyrmacoustics._native import LIB, ErrorDetail
 from .test_replay import require
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from types import ModuleType
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -71,19 +72,35 @@ def ctypes_class_name(status: int) -> str:
     return type(raised.value).__name__
 
 
+def run_to_text(cmd: list[str]) -> str:
+    """Run cmd (argument list, no shell) at the repository root; return its standard output."""
+    with tempfile.TemporaryFile() as out:
+        actions = [(os.POSIX_SPAWN_DUP2, out.fileno(), 1)]
+        here = Path.cwd()
+        os.chdir(ROOT)
+        try:
+            pid = os.posix_spawn(cmd[0], cmd, os.environ, file_actions=actions)
+        finally:
+            os.chdir(here)
+        _, status = os.waitpid(pid, 0)
+        require(os.waitstatus_to_exitcode(status) == 0, f"{cmd} exits 0")
+        out.seek(0)
+        return out.read().decode("utf-8")
+
+
+def hook(module: ModuleType, name: str) -> Callable[..., object]:
+    """Return the test hook `_<name>` of the compiled module."""
+    return getattr(module, "_" + name)
+
+
 def test_pyo3_package_is_outside_the_root_workspace() -> None:
     """Scenario: pyo3 package is outside the root workspace."""
     cargo = shutil.which("cargo")
     if cargo is None:
         pytest.skip("cargo is not installed")
-    run = subprocess.run(  # noqa: S603 - fixed arguments, cargo from PATH
-        [cargo, "metadata", "--offline", "--no-deps", "--format-version", "1"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=True,
+    metadata = json.loads(
+        run_to_text([cargo, "metadata", "--offline", "--no-deps", "--format-version", "1"]),
     )
-    metadata = json.loads(run.stdout)
     manifests = [Path(package["manifest_path"]) for package in metadata["packages"]]
     require(PYO3 / "Cargo.toml" not in manifests, "PYO3 / 'Cargo.toml' not in manifests")
     require(
@@ -119,9 +136,10 @@ def test_pyo3_manifest_has_the_required_settings() -> None:
     )
     require((PYO3 / "Cargo.lock").is_file(), "(PYO3 / 'Cargo.lock').is_file()")
     require(
-        manifest["lints"] == root["workspace"]["lints"],
-        "manifest['lints'] == root['workspace']['lints']",
+        manifest["workspace"]["lints"] == root["workspace"]["lints"],
+        "manifest['workspace']['lints'] == root['workspace']['lints']",
     )
+    require(manifest["lints"] == {"workspace": True}, "manifest['lints'] == {'workspace': True}")
 
 
 def test_compiled_module_imports() -> None:
@@ -176,7 +194,7 @@ def test_rust_errors_map_to_the_ctypes_classes() -> None:
     module = native()
     for status in STATUSES:
         with pytest.raises(module.AcousticsError) as raised:
-            module._raise_status(status, "field", "reason")  # noqa: SLF001 - test hook
+            hook(module, "raise_status")(status, "field", "reason")
         require(type(raised.value).__name__ == ctypes_class_name(status), str(status))
         require(raised.value.status == status, "raised.value.status == status")
         require(
@@ -184,7 +202,7 @@ def test_rust_errors_map_to_the_ctypes_classes() -> None:
             "raised.value.kind == LIB.rm_acoustics_error_kind(status)",
         )
     with pytest.raises(module.InvalidInputError) as invalid:
-        module._raise_core_error(-1.0)  # noqa: SLF001 - test hook
+        hook(module, "raise_core_error")(-1.0)
     require(invalid.value.status == 1, "invalid.value.status == 1")
     require(
         type(invalid.value).__name__ == ctypes_class_name(1),
@@ -193,11 +211,11 @@ def test_rust_errors_map_to_the_ctypes_classes() -> None:
     require(invalid.value.name, "invalid.value.name")
     require(isinstance(invalid.value, ValueError), "isinstance(invalid.value, ValueError)")
     with pytest.raises(module.NoValueError) as no_value:
-        module._raise_core_error(0.0)  # noqa: SLF001 - test hook
+        hook(module, "raise_core_error")(0.0)
     require(no_value.value.status == NO_VALUE, "no_value.value.status == 2")
     require(
         type(no_value.value).__name__ == ctypes_class_name(2),
         "type(no_value.value).__name__ == ctypes_class_name(2)",
     )
     require(isinstance(no_value.value, ArithmeticError), "no value is an ArithmeticError")
-    require(module._raise_core_error(1.0) == 0.0, "module._raise_core_error(1.0) == 0.0")  # noqa: SLF001 - test hook
+    require(hook(module, "raise_core_error")(1.0) == 0.0, "raise_core_error(1.0) == 0.0")

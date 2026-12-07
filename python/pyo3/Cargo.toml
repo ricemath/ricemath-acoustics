@@ -15,9 +15,15 @@ crate-type = ["cdylib"]
 ricemath-acoustics = { path = "../.." }
 pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
 
-# Lint standard v1: a copy of the [workspace.lints.*] tables of the root Cargo.toml. This package
-# is outside the root workspace, so the tables are package tables. Do not weaken them.
-[lints.rust]
+# This package is outside the root workspace (root `exclude`), so it is the root of its own
+# workspace with its own Cargo.lock.
+[workspace]
+
+[lints]
+workspace = true
+
+# Lint standard v1: a copy of the [workspace.lints.*] tables of the root Cargo.toml. Do not weaken them.
+[workspace.lints.rust]
 rust_2018_idioms = { level = "deny", priority = -1 }
 missing_docs = "deny"
 missing_debug_implementations = "deny"
@@ -27,7 +33,7 @@ trivial_numeric_casts = "deny"
 unused_qualifications = "deny"
 unsafe_op_in_unsafe_fn = "deny"
 
-[lints.clippy]
+[workspace.lints.clippy]
 all = { level = "deny", priority = -1 }
 pedantic = { level = "deny", priority = -1 }
 many_single_char_names = "allow"
