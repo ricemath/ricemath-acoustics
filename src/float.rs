@@ -256,7 +256,7 @@ impl Float for f32 {
         let rounded = if exponent == 0x7ff {
             // Preserve infinity, or the NaN sign and high payload bits; quiet signaling NaNs.
             0x7f80_0000
-                | if fraction == 0 {
+                ^ if fraction == 0 {
                     0
                 } else {
                     (fraction >> 29) | 0x0040_0000
