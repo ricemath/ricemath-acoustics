@@ -10,6 +10,7 @@
 
 use pyo3::buffer::{Element, PyBuffer};
 use pyo3::exceptions::{PyBufferError, PyTypeError, PyValueError};
+use pyo3::IntoPyObjectExt;
 use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PySlice};
 use ricemath_acoustics::{
@@ -24,7 +25,7 @@ pub(crate) trait Real: Float + Element + Send + Sync + Copy + Into<f64> + 'stati
     /// Bytes of one value.
     const SIZE: usize;
     /// The value of a Python float, as a ctypes `c_double` or `c_float` keeps it.
-    fn from_f64(value: f64) -> Self;
+    fn of_python(value: f64) -> Self;
     /// The value of `SIZE` native-endian bytes (zero if the length is wrong).
     fn from_ne(bytes: &[u8]) -> Self;
     /// Append the native-endian bytes of the value.
@@ -33,7 +34,7 @@ pub(crate) trait Real: Float + Element + Send + Sync + Copy + Into<f64> + 'stati
 
 impl Real for f64 {
     const SIZE: usize = 8;
-    fn from_f64(value: f64) -> Self {
+    fn of_python(value: f64) -> Self {
         value
     }
     fn from_ne(bytes: &[u8]) -> Self {
@@ -50,7 +51,7 @@ impl Real for f32 {
         clippy::cast_possible_truncation,
         reason = "a ctypes c_float keeps a Python float as the C cast does"
     )]
-    fn from_f64(value: f64) -> Self {
+    fn of_python(value: f64) -> Self {
         value as f32
     }
     fn from_ne(bytes: &[u8]) -> Self {
@@ -106,7 +107,7 @@ impl<'a, 'py> Call<'a, 'py> {
     fn real<T: Real>(&mut self, name: &'static str, value: &Bound<'py, PyAny>) -> PyResult<T> {
         let at = self.param(name, 1);
         match value.extract::<f64>() {
-            Ok(number) => Ok(T::from_f64(number)),
+            Ok(number) => Ok(T::of_python(number)),
             Err(_) => {
                 let class = self.py().import("ctypes")?.getattr("ArgumentError")?;
                 let text = format!("argument {}: TypeError: wrong type", at + 1);
@@ -137,7 +138,7 @@ impl<'a, 'py> Call<'a, 'py> {
         let count = value.len()?;
         let mut out = Vec::with_capacity(count);
         for item in value.try_iter()? {
-            out.push(T::from_f64(item?.extract::<f64>()?));
+            out.push(T::of_python(item?.extract::<f64>()?));
         }
         Ok(out)
     }
@@ -245,7 +246,7 @@ impl<'a, 'py> Call<'a, 'py> {
     }
 
     /// A result as a Python value, or the exception of its error.
-    fn done<V, R: IntoPyObjectExt<'py>>(
+    fn done<V, R: IntoPyObject<'py>>(
         &self,
         result: Result<V, Error>,
         convert: impl FnOnce(V) -> R,
@@ -349,18 +350,18 @@ macro_rules! py_fn {
                 let mut $c = Call::new(module);
                 $body
             }
-        }
-        #[doc = concat!("`", stringify!($name), "` in f64.")]
-        #[pyfunction(pass_module)]
-        #[pyo3(signature = ($($arg),*))]
-        fn $name<'py>(module: &Bound<'py, PyModule>, $($arg: &Bound<'py, PyAny>),*) -> PyResult<Py<PyAny>> {
-            $name::run::<f64>(module, $($arg),*)
-        }
-        #[doc = concat!("`", stringify!($name), "` in f32.")]
-        #[pyfunction(pass_module)]
-        #[pyo3(signature = ($($arg),*))]
-        fn $name_f32<'py>(module: &Bound<'py, PyModule>, $($arg: &Bound<'py, PyAny>),*) -> PyResult<Py<PyAny>> {
-            $name::run::<f32>(module, $($arg),*)
+            #[doc = concat!("`", stringify!($name), "` in f64.")]
+            #[pyfunction(pass_module)]
+            #[pyo3(signature = ($($arg),*))]
+            pub(super) fn $name<'py>(module: &Bound<'py, PyModule>, $($arg: &Bound<'py, PyAny>),*) -> PyResult<Py<PyAny>> {
+                run::<f64>(module, $($arg),*)
+            }
+            #[doc = concat!("`", stringify!($name), "` in f32.")]
+            #[pyfunction(pass_module)]
+            #[pyo3(signature = ($($arg),*))]
+            pub(super) fn $name_f32<'py>(module: &Bound<'py, PyModule>, $($arg: &Bound<'py, PyAny>),*) -> PyResult<Py<PyAny>> {
+                run::<f32>(module, $($arg),*)
+            }
         }
     };
 }
@@ -672,8 +673,8 @@ py_fn!(weighted_band_levels, weighted_band_levels_f32, (weighting, fraction, fir
 macro_rules! add_all {
     ($module:ident, $($name:ident $name_f32:ident),* $(,)?) => {
         $(
-            $module.add_function(wrap_pyfunction!($name, $module)?)?;
-            $module.add_function(wrap_pyfunction!($name_f32, $module)?)?;
+            $module.add_function(wrap_pyfunction!($name::$name, $module)?)?;
+            $module.add_function(wrap_pyfunction!($name::$name_f32, $module)?)?;
         )*
     };
 }
