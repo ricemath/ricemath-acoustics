@@ -93,7 +93,7 @@ def _property_rows(libs: tuple[ModuleType, ModuleType, ModuleType], dtype: type,
         def w(f: "mpnumeric", name: str = name) -> "mpnumeric":
             return oracle.F.weighting_o(name, f)
         grid = [mp.power(10, mp.mpf(-3) + mp.mpf(9) * s / 900) for s in range(901)]
-        start = max(grid, key=w)
+        start = max(grid, key=lambda f: mp.mpf(w(f)))  # mp.mpf: an orderable mpmath real
         top = start if name == "Z" else mp.findroot(lambda f, w=w: mp.diff(w, f), start)
         arg = float(dtype(float(top)))  # the maximum is taken at a representable frequency
         value = w(mp.mpf(arg))
