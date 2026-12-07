@@ -1,0 +1,7 @@
+ACOUSTICS-SVERIF-FIX-R2-1: cut F3 diff to the bloat budget
+
+Compact the F3 name lists in tests/sverif.rs into whitespace strings and fit
+the wrapped citation doc lines on one line each. No code, expression or
+fixture change. tools/gate.sh: GATE GREEN.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
