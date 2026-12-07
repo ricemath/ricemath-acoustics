@@ -1,0 +1,13 @@
+ACOUSTICS-NPM-PACKAGE-AND-TRUSTED-PUBLISH-JOB: types check accepts the published package
+
+wasm/tests/check-types.mjs asserted "private": true in wasm/js/package.json,
+which this task removes, so tools/gate.sh failed. The check now asserts the
+publish contract instead: no "private" key, name @ricemath/acoustics, version
+equal to the root Cargo.toml, a "files" list with acoustics.js, acoustics.d.ts,
+acoustics.wasm, README.md, LICENSE-MIT, LICENSE-APACHE and NOTICE, and
+publishConfig.access public. tools/gate.sh: GATE GREEN.
+
+npm pack file list: acoustics.js, acoustics.d.ts, acoustics.wasm, README.md,
+LICENSE-MIT, LICENSE-APACHE, NOTICE, package.json.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
