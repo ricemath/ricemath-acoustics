@@ -545,11 +545,7 @@ fn step_args(name: &str, a: &[f64], is32: bool, up: bool) -> Vec<f64> {
     }
     for i in pos {
         b[i] = if is32 {
-            #[expect(
-                clippy::cast_possible_truncation,
-                reason = "the f32 row values are f32"
-            )]
-            let x = b[i] as f32;
+            let x = <f32 as Float>::from_f64(b[i]);
             f64::from(if up { x.next_up() } else { x.next_down() })
         } else if up {
             b[i].next_up()
