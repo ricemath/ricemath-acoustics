@@ -166,7 +166,7 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
                 ]
         detail = ErrorDetail()
         check(cfunc(*c_args, c.byref(detail)), detail)
-        if kinds[-1] == ">b":
+        if kinds[-1] == ">b" and out is not None:
             return Band(out.lower, out.centre, out.upper)
         return buffer if out is None else getattr(out, "value", out)
 
