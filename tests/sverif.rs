@@ -654,24 +654,12 @@ fn public_functions() -> Vec<(String, String)> {
 #[test]
 fn f3_root_doc_states_release_reexports_and_extension_paths() {
     let lib = std::fs::read_to_string("src/lib.rs").unwrap();
-    let crate_doc: String = lib
-        .lines()
-        .filter_map(|l| l.strip_prefix("//!"))
-        .collect::<Vec<_>>()
-        .join(" ");
-    let crate_doc = crate_doc.split_whitespace().collect::<Vec<_>>().join(" ");
-    assert!(
-        crate_doc.contains("re-exports the 35 release functions"),
-        "35 release functions at the root"
-    );
-    assert!(
-        crate_doc.contains("28 extension functions") && crate_doc.contains("module path"),
-        "28 extensions by module path"
-    );
-    assert!(
-        !crate_doc.contains("Every public function of the function modules is also re-exported"),
-        "old claim removed"
-    );
+    let doc_lines = lib.lines().filter_map(|l| l.strip_prefix("//!"));
+    let crate_doc: Vec<&str> = doc_lines.flat_map(str::split_whitespace).collect();
+    let crate_doc = crate_doc.join(" ");
+    assert!(crate_doc.contains("re-exports the 35 release functions"));
+    assert!(crate_doc.contains("28 extension functions") && crate_doc.contains("module path"));
+    assert!(!crate_doc.contains("Every public function of the function modules is also"));
     let functions = public_functions();
     assert_eq!(functions.len(), 63, "63 public functions");
     let root = lib.split("// Root-level re-exports").nth(1).unwrap();
@@ -682,8 +670,8 @@ fn f3_root_doc_states_release_reexports_and_extension_paths() {
     let release: Vec<&str> = RELEASE_FUNCTIONS.split_whitespace().collect();
     assert_eq!(release.len(), 35);
     for (name, _) in &functions {
-        let is_release = release.contains(&name.as_str());
-        assert_eq!(words.contains(name.as_str()), is_release, "root re-export of {name}");
+        let (n, root) = (name.as_str(), "root re-export");
+        assert_eq!(words.contains(n), release.contains(&n), "{root} of {n}");
     }
     for name in release {
         assert!(functions.iter().any(|(n, _)| n == name), "{name} exists");
@@ -713,14 +701,9 @@ fn f3_plan_exclusions_omit_implemented_extensions() {
         last.push_str(&t.to_lowercase());
     }
     for (module, phrases) in EXTENSION_SPECS {
-        assert!(
-            std::fs::metadata(format!("spec/{module}.yaml")).is_ok(),
-            "spec/{module}.yaml exists"
-        );
-        assert!(
-            plan.contains(&format!("`spec/{module}.yaml`")),
-            "PLAN.md names the extension spec {module}"
-        );
+        let spec = format!("spec/{module}.yaml");
+        assert!(std::fs::metadata(&spec).is_ok(), "{spec} exists");
+        assert!(plan.contains(&format!("`{spec}`")), "PLAN.md names {spec}");
         for item in items.iter().filter(|i| i.contains("not in 0.1")) {
             for phrase in phrases {
                 assert!(
