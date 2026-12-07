@@ -420,3 +420,55 @@ fn f2_weighting_f32_range_end() {
         );
     }
 }
+
+// Given the generated fresh O/X table, when it exists, then it has the dated header,
+// the column row, a known type per row and at least three points for each function.
+// When the oracle packages were unavailable the table is absent and the check says SKIPPED.
+#[test]
+fn f4_fresh_points_table_shape_or_skipped() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
+    let Ok(text) = std::fs::read_to_string(path) else {
+        eprintln!(
+            "SKIPPED: fresh_points.tsv absent; generator needs mpmath, numpy, scipy, acoustics"
+        );
+        return;
+    };
+    let mut lines = text.lines();
+    let header = lines.next().unwrap_or("");
+    assert!(
+        header.starts_with("# generator: tools/sverif/fresh_points.py 20"),
+        "dated header"
+    );
+    assert!(
+        header.contains(" mpmath ") && header.contains(" upstream "),
+        "versioned header"
+    );
+    assert_eq!(
+        lines.next(),
+        Some("type\tfunction\tvariant\targs\to\tscale\tk\tx")
+    );
+    let mut counts = std::collections::BTreeMap::<(String, String), usize>::new();
+    for line in lines {
+        let f: Vec<&str> = line.split('\t').collect();
+        assert_eq!(f.len(), 8, "eight columns: {line}");
+        assert!(f[0] == "float32" || f[0] == "float64", "type: {line}");
+        assert!(
+            f[3].split(';').all(|v| v.parse::<f64>().is_ok()),
+            "args: {line}"
+        );
+        assert!(
+            f[4].parse::<f64>().is_ok() && f[5].parse::<f64>().is_ok(),
+            "o/scale: {line}"
+        );
+        *counts
+            .entry((f[0].to_string(), f[1].to_string()))
+            .or_default() += 1;
+    }
+    assert!(
+        counts.values().all(|&n| n >= 3),
+        "at least three fresh points per function"
+    );
+}
