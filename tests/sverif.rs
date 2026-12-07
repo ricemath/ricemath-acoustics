@@ -516,6 +516,9 @@ fn f4_fresh_points_table_shape_or_skipped() {
 // Dispatch of the fresh-point functions whose arguments are plain scalars or one level
 // slice; the band, impulse-response and signal functions are not dispatched here.
 fn fresh_call<T: Float>(function: &str, variant: &str, a: &[T]) -> Option<Result<T, Error>> {
+    if function.starts_with("prop_") {
+        return None; // property rows: read by prop_rows in the D4 grids below
+    }
     Some(match function {
         "db_from_power_ratio" => ac::db_from_power_ratio(a[0]),
         "db_from_amplitude_ratio" => ac::db_from_amplitude_ratio(a[0]),
@@ -870,6 +873,66 @@ fn close<T: Float>(a: T, b: T, k: f64, what: &str) {
 fn lg<T: Float>(x: f64) -> T {
     T::from_f64(libm::log10(x))
 }
+/// Asserts `|a - b| <= k eps max(1, sum |s_i|)`: the D2.27 bound of a relation between
+/// several results, where each result `s_i` adds its own `k eps |s_i|`.
+fn close_sum<T: Float>(a: T, b: T, k: f64, scales: &[T], what: &str) {
+    let sum: f64 = scales.iter().map(|s| s.to_f64().abs()).sum();
+    let tol = k * common::eps::<T>() * 1.0_f64.max(sum);
+    let err = (a.to_f64() - b.to_f64()).abs();
+    assert!(common::within(err, tol), "{what}: {a:?} {b:?}");
+}
+/// Largest `k` of the canonical fixture rows (both types) of one function (D2.27).
+fn fixture_k(function: &str) -> f64 {
+    let mut k = 0.0_f64;
+    for file in ["values.tsv", "values_f32.tsv"] {
+        let path = format!("{}/tests/fixtures/{file}", env!("CARGO_MANIFEST_DIR"));
+        let text = std::fs::read_to_string(path).unwrap();
+        let mut rows = text.lines().filter(|l| !l.starts_with('#'));
+        let head: Vec<&str> = rows.next().unwrap().split('\t').collect();
+        let (fc, kc) = (
+            head.iter().position(|&h| h == "function").unwrap(),
+            head.iter().position(|&h| h == "k").unwrap(),
+        );
+        for row in rows {
+            let f: Vec<&str> = row.split('\t').collect();
+            if f[fc] == function && f[kc] != "-" {
+                k = k.max(common::num(f[kc]));
+            }
+        }
+    }
+    assert!(k > 0.0, "no fixture k for {function}");
+    k
+}
+/// One route O property row of the generated table: variant, arguments, o, `k eps scale`.
+struct PropRow {
+    variant: String,
+    args: Vec<f64>,
+    o: f64,
+    bound: f64,
+}
+/// Reads the `prop_*` rows of one function and type (tools/sverif/fresh_points.py).
+fn prop_rows<T: Float>(function: &str) -> Vec<PropRow> {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
+    let type_name = if common::eps::<T>() > 1.0e-10 { "float32" } else { "float64" };
+    let text = std::fs::read_to_string(path).unwrap();
+    let rows: Vec<PropRow> = text
+        .lines()
+        .skip(2)
+        .map(|l| l.split('\t').collect::<Vec<_>>())
+        .filter(|f| f[0] == type_name && f[1] == function)
+        .map(|f| PropRow {
+            variant: f[2].to_string(),
+            args: common::args::<f64>(f[3]),
+            o: common::num(f[4]),
+            bound: common::num(f[6]) * common::eps::<T>() * common::num(f[5]),
+        })
+        .collect();
+    assert!(rows.len() >= 3, "{type_name} {function}: rows {}", rows.len());
+    rows
+}
 /// One `#[test]` per pair that runs the generic grid in f64 and in f32.
 macro_rules! both_types {
     ($($test:ident => $grid:ident),* $(,)?) => {
@@ -962,6 +1025,19 @@ fn weighting_scan<T: Float>() {
             })
             .collect();
         assert!(values.iter().all(|v| v.is_finite()));
+        // The scan with the oracle argmax added meets the route O maximum both ways (D4.12).
+        let name = if matches!(w, Weighting::A) { "A" } else { "C" };
+        let row = prop_rows::<T>("prop_weighting_max")
+            .into_iter()
+            .find(|r| r.variant == name)
+            .unwrap();
+        let top = ac::frequency_weighting(w, T::from_f64(row.args[0])).unwrap();
+        let scan_max = values.iter().fold(top.to_f64(), |m, v| m.max(v.to_f64()));
+        assert!(
+            common::within((scan_max - row.o).abs(), row.bound),
+            "D4.12 {w:?} maximum {scan_max} oracle {}",
+            row.o
+        );
         let peak = (0..values.len())
             .max_by(|&i, &j| values[i].to_f64().total_cmp(&values[j].to_f64()))
             .unwrap();
@@ -1025,7 +1101,7 @@ fn mean_coefficient_grid<T: Float>() {
 }
 // Given h_i = 10^(-3 i / (T fs)), each range gives T and 0..-10 dB equals EDT (D4.23, D4.24).
 fn decay_grid<T: Float>() {
-    let k = 1.0e-3_f64.min(1.0e7 * common::eps::<T>());
+    let rows = prop_rows::<T>("prop_decay_exponential");
     for (t, fs, n) in [
         (0.5, 1000.0, 3000_u32),
         (1.2, 8000.0, 64_000),
@@ -1037,11 +1113,19 @@ fn decay_grid<T: Float>() {
             .collect();
         let (mut scratch, rate) = (vec![T::ZERO; h.len()], T::from_f64(fs));
         for range in [DecayRange::EarlyDecay, DecayRange::T20, DecayRange::T30] {
-            let got = ac::decay_time(&h, rate, range, &mut scratch).unwrap();
-            assert!(
-                (got.to_f64() - t).abs() <= k * t,
-                "D4.23 {range:?} {got:?} {t}"
-            );
+            let got = ac::decay_time(&h, rate, range, &mut scratch).unwrap().to_f64();
+            // The route O value of the same rounded response; T within its sampling error.
+            let row = rows
+                .iter()
+                .find(|r| {
+                    r.variant == format!("{range:?}")
+                        && r.args == [t, fs, f64::from(n)]
+                })
+                .unwrap();
+            let err = (got - row.o).abs();
+            assert!(common::within(err, row.bound), "D4.23 {range:?} {got} {}", row.o);
+            let sampling = (row.o - t).abs();
+            assert!(common::within((got - t).abs(), sampling + row.bound), "D4.23 T {t}");
         }
         let edt = ac::decay_time(&h, rate, DecayRange::EarlyDecay, &mut scratch).unwrap();
         let ten_db = T::from_f64(-10.0);
@@ -1108,6 +1192,17 @@ fn partition_grid<T: Float>() {
                 last = d;
             }
         }
+    }
+    // At 90 degrees the diffuse value is the field-incidence quadrature of route O (D4.28).
+    for row in prop_rows::<T>("prop_mass_law_field") {
+        let a: Vec<T> = row.args.iter().map(|&v| T::from_f64(v)).collect();
+        let got = ac::mass_law_diffuse(a[0], a[1], a[2], a[3]).unwrap().to_f64();
+        assert!(
+            common::within((got - row.o).abs(), row.bound),
+            "D4.28 quadrature {:?} {got} {}",
+            row.args,
+            row.o
+        );
     }
     let tiny = ac::mass_law_normal(T::from_f64(1.0e-9), T::from_f64(10.0), z).unwrap();
     assert!(tiny.abs().to_f64() < 1.0e-6, "D4.27 limit {tiny:?}");
