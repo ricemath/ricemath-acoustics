@@ -1298,14 +1298,20 @@ fn d6_7_c_document_names_exist_and_name_every_export() {
         );
     }
     // Constant tables: each suffix and code is a define of the header.
-    let mut kinds = 0;
-    for row in doc_rows(&doc) {
+    // Each table states its prefix in its heading row: "(prefix `RM_ACOUSTICS_...`)".
+    let (mut kinds, mut prefix) = (0, String::new());
+    for line in doc.lines() {
+        if let Some(p) = line.split("(prefix `").nth(1) {
+            prefix = p.split('`').next().expect("prefix").to_owned();
+            continue;
+        }
+        let Some(row) = doc_rows(line).pop() else { continue };
         let [name, code, ..] = &row[..] else { continue };
         if code.parse::<i32>().is_err() || !name.chars().all(|c| c.is_ascii_uppercase() || c == '_') {
             continue;
         }
-        assert!(header.contains(&format!("#define RM_ACOUSTICS_{name} {code}\n")), "header lacks RM_ACOUSTICS_{name} {code}");
-        if row.len() == 3 && row[2].chars().all(|c| c.is_ascii_lowercase() || c == '_') {
+        assert!(header.contains(&format!("#define {prefix}{name} {code}\n")), "header lacks {prefix}{name} {code}");
+        if prefix == "RM_ACOUSTICS_" && code.len() == 1 && row[2].chars().all(|c| c.is_ascii_lowercase() || c == '_') {
             kinds += 1;
         }
     }
