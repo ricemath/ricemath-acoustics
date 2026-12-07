@@ -67,6 +67,9 @@ const K_Z: f64 = 0.004_877_080_078_778_941;
 /// - [`wavelength`]: wavelength from sound speed and frequency.
 /// - [`air_density`]: density at a temperature and pressure.
 /// - [`characteristic_impedance_air`]: impedance rather than speed.
+///
+/// Citation: `spec/air.yaml` (ideal-gas relations; read: none, locator: missing).
+/// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` constants).
 pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     value(T::from_f64(libm::sqrt(K_C * temperature.to_f64())))
@@ -100,6 +103,9 @@ pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error> {
 ///
 /// - [`speed_of_sound_air`]: sound speed from temperature alone.
 /// - [`characteristic_impedance_air`]: the product of density and sound speed.
+///
+/// Citation: `spec/air.yaml` (ideal-gas relations; read: none, locator: missing).
+/// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` constants).
 pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_positive("pressure", pressure)?;
@@ -275,6 +281,9 @@ fn check_fraction<T: Float>(vapour_fraction: T) -> Result<(), Error> {
 ///
 /// - [`air_density`]: the density factor in impedance.
 /// - [`speed_of_sound_air`]: the sound-speed factor in impedance.
+///
+/// Citation: `spec/air.yaml` (ideal-gas relations; read: none, locator: missing).
+/// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` constants).
 pub fn characteristic_impedance_air<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_positive("pressure", pressure)?;
