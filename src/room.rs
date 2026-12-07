@@ -507,6 +507,10 @@ pub fn critical_distance<T: Float>(directivity: T, room_constant: T) -> Result<T
 ///
 /// - [`room_constant`]: computes the `R` input.
 /// - [`critical_distance`]: where the two terms are equal.
+///
+/// Citation: `spec/room_field.yaml` (Hopkins-Stryker relation and Schroeder frequency; read: none,
+/// locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn direct_reverberant_level<T: Float>(
     power_level: T,
     directivity: T,
@@ -548,6 +552,10 @@ pub fn direct_reverberant_level<T: Float>(
 ///
 /// - [`critical_distance`]: another room-acoustics boundary.
 /// - [`room_constant`]: the room constant of the same room.
+///
+/// Citation: `spec/room_field.yaml` (Hopkins-Stryker relation and Schroeder frequency; read: none,
+/// locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn schroeder_frequency<T: Float>(
     reverberation_time: T,
     volume: T,
@@ -582,6 +590,9 @@ pub fn schroeder_frequency<T: Float>(
 /// ```
 /// # See also
 /// [`mode_count`] estimates the cumulative number of modes.
+///
+/// Citation: `spec/room_modes.yaml` (Weyl and Fitzroy relations; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn rectangular_mode_frequency<T: Float>(
     lengths: [T; 3],
     orders: [u32; 3],
@@ -633,6 +644,9 @@ fn check_modal<T: Float>(v: T, s: T, edge: T, f: T, c: T) -> Result<(), Error> {
 /// ```
 /// # See also
 /// [`modal_density`] is its frequency derivative.
+///
+/// Citation: `spec/room_modes.yaml` (Weyl and Fitzroy relations; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn mode_count<T: Float>(
     volume: T,
     area: T,
@@ -658,6 +672,9 @@ pub fn mode_count<T: Float>(
 /// ```
 /// # See also
 /// [`mode_count`] integrates this density.
+///
+/// Citation: `spec/room_modes.yaml` (Weyl and Fitzroy relations; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn modal_density<T: Float>(
     volume: T,
     area: T,
@@ -684,6 +701,9 @@ pub fn modal_density<T: Float>(
 /// ```
 /// # See also
 /// [`fitzroy_reverberation_time`] predicts decay with directional absorption.
+///
+/// Citation: `spec/room_modes.yaml` (Weyl and Fitzroy relations; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn mean_free_path<T: Float>(volume: T, area: T) -> Result<T, Error> {
     check_positive("volume", volume)?;
     check_positive("area", area)?;
@@ -701,6 +721,9 @@ pub fn mean_free_path<T: Float>(volume: T, area: T) -> Result<T, Error> {
 /// ```
 /// # See also
 /// [`eyring_reverberation_time`] agrees when all coefficients are equal.
+///
+/// Citation: `spec/room_modes.yaml` (Weyl and Fitzroy relations; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn fitzroy_reverberation_time<T: Float>(
     volume: T,
     areas: [T; 3],
