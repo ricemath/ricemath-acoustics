@@ -28,7 +28,8 @@
 //! `0.000_344` dB, not exactly 0).
 //!
 //! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). `k = T::TEN / T::LN_10` and the private helper
+//! for it, `tools/oracle/mirror.py`). Evaluate in `f64` using the published poles, then
+//! round the result once to the caller's type (D45). `k = 10 / ln(10)` and the private helper
 //! `L(x) = 10 log10(1 + x^2)` without overflow:
 //!
 //! ```text
@@ -38,7 +39,8 @@
 //! C(f) = (0.062 - 2 L(f1 / f)) - 2 L(f / f4)
 //! ```
 //!
-//! (`f1 .. f4`, 2 and 0.062 through `T::from_f64`.) The textbook form `20 log10` of the ratio
+//! The poles and normalization constants remain `f64` throughout evaluation.
+//! The textbook form `20 log10` of the ratio
 //! of polynomials overflows for a large frequency and loses accuracy near 1000 Hz in `f32`.
 
 use crate::Weighting;
@@ -56,13 +58,13 @@ const F4: f64 = 12_194.217_147_998_01;
 
 // `L(x) = 10 log10(1 + x^2)` without overflow. Keep this branch and this order: the fixture
 // tolerances were measured for it (`tools/oracle/mirror.py`).
-fn l_term<T: Float>(x: T) -> T {
-    let k = T::TEN / T::LN_10;
-    if x <= T::ONE {
-        k * (x * x).ln_1p()
+fn l_term(x: f64) -> f64 {
+    let k = 10.0 / core::f64::consts::LN_10;
+    if x <= 1.0 {
+        k * Float::ln_1p(x * x)
     } else {
-        let y = T::ONE / x;
-        T::from_f64(20.0) * x.log10() + k * (y * y).ln_1p()
+        let y = 1.0 / x;
+        20.0 * Float::log10(x) + k * Float::ln_1p(y * y)
     }
 }
 
@@ -84,13 +86,14 @@ fn l_term<T: Float>(x: T) -> T {
 /// Use [`c_weighting`] for C weighting or [`frequency_weighting`] to select A, C or Z.
 /// `frequency` must be finite and greater than 0, in Hz, not radians per second.
 /// The fixtures cover 1e-30 Hz to 1e30 Hz for both `f32` and `f64`.
+/// A and C evaluate in `f64` with libm and round once to the result type (D45).
 /// Do not assume exactly 0 dB at 1000 Hz: the normalization is rounded.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"frequency"` if `frequency` is zero, negative,
 /// NaN or infinite. [`Error::NoValue`] if the computed result is not finite in `T`,
-/// for example when a pole divided by an extremely small positive frequency overflows.
+/// for example when a pole divided by an extremely small positive `f64` frequency overflows.
 ///
 /// # Examples
 ///
@@ -110,12 +113,12 @@ fn l_term<T: Float>(x: T) -> T {
 /// - [`frequency_weighting`]: select A, C or flat Z weighting.
 pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     check_positive("frequency", frequency)?;
-    let two = T::from_f64(2.0);
-    let l1 = l_term(T::from_f64(F1) / frequency);
-    let l2 = l_term(T::from_f64(F2) / frequency);
-    let l3 = l_term(T::from_f64(F3) / frequency);
-    let l4 = l_term(frequency / T::from_f64(F4));
-    value((((two - two * l1) - l2) - l3) - two * l4)
+    let frequency = frequency.to_f64();
+    let l1 = l_term(F1 / frequency);
+    let l2 = l_term(F2 / frequency);
+    let l3 = l_term(F3 / frequency);
+    let l4 = l_term(frequency / F4);
+    value(T::from_f64((((2.0 - 2.0 * l1) - l2) - l3) - 2.0 * l4))
 }
 
 /// The C frequency weighting in decibels at `frequency` in hertz.
@@ -135,13 +138,14 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// Use [`a_weighting`] for A weighting or [`frequency_weighting`] to select A, C or Z.
 /// `frequency` must be finite and greater than 0, in Hz, not radians per second.
 /// The fixtures cover 1e-30 Hz to 1e30 Hz for both `f32` and `f64`.
+/// A and C evaluate in `f64` with libm and round once to the result type (D45).
 /// Do not assume exactly 0 dB at 1000 Hz: the normalization is rounded.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] with name `"frequency"` if `frequency` is zero, negative,
 /// NaN or infinite. [`Error::NoValue`] if the computed result is not finite in `T`,
-/// for example when a pole divided by an extremely small positive frequency overflows.
+/// for example when a pole divided by an extremely small positive `f64` frequency overflows.
 ///
 /// # Examples
 ///
@@ -161,10 +165,10 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// - [`frequency_weighting`]: select A, C or flat Z weighting.
 pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     check_positive("frequency", frequency)?;
-    let two = T::from_f64(2.0);
-    let l1 = l_term(T::from_f64(F1) / frequency);
-    let l4 = l_term(frequency / T::from_f64(F4));
-    value((T::from_f64(0.062) - two * l1) - two * l4)
+    let frequency = frequency.to_f64();
+    let l1 = l_term(F1 / frequency);
+    let l4 = l_term(frequency / F4);
+    value(T::from_f64((0.062 - 2.0 * l1) - 2.0 * l4))
 }
 
 /// The frequency weighting that `weighting` names, in decibels, at `frequency` in hertz.
@@ -179,6 +183,7 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// `frequency` must be finite and greater than 0 Hz, even for Z weighting.
 /// Supply Hz, not radians per second; the result is a correction in dB to add to a level.
 /// The fixtures cover 1e-30 Hz to 1e30 Hz for both `f32` and `f64`.
+/// A and C evaluate in `f64` with libm and round once to the result type (D45).
 /// A and C use rounded normalization; only Z is exactly 0 dB at every valid frequency.
 ///
 /// # Errors
@@ -186,7 +191,7 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// [`Error::InvalidInput`] with name `"frequency"` if `frequency` is zero, negative,
 /// NaN or infinite, including for Z. For A or C, [`Error::NoValue`] if the computed
 /// result is not finite in `T`, for example when a pole divided by an extremely
-/// small positive frequency overflows. Z cannot return `Error::NoValue`.
+/// small positive `f64` frequency overflows. Z cannot return `Error::NoValue`.
 ///
 /// # Examples
 ///

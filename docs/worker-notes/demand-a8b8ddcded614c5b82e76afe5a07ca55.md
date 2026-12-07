@@ -3,3 +3,4 @@ I will enable the range-end regression and demonstrate its failure before changi
 I will preserve validation order, normalization constants, and generated fixtures.
 I will run focused Rust tests and the configured gate, then report the result.
 Enabled separate A and C subnormal regressions with exact single-rounding bit checks; running them against the existing implementation before the fix.
+Both independent range-end tests failed with NoValue before the change. A/C now evaluate in f64 and convert once; added rounding coverage across ordinary/extreme f32 inputs and invalid-input checks for all entry points.
