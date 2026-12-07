@@ -194,6 +194,9 @@ func freshReplay[T acoustics.Float](t *testing.T, typ string, cases []pair) {
 				t.Errorf("%s %s bad %v: Rust %v Go %v", typ, c.name, a, errorKey(e), errorKey(ge))
 			}
 		}
+		if findings > 16 {
+			t.Errorf("%s %s: %d pinned band-edge findings, want at most 16", typ, c.name, findings)
+		}
 		if points < 20 || bad < 5 {
 			t.Errorf("%s %s: %d fresh points and %d bad inputs, want at least 20 and 5", typ, c.name, points, bad)
 		}

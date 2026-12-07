@@ -6,3 +6,4 @@ Plan: inspect conflict hunks, keep both sides intent, remove markers, run tools/
 - 2026-12-07T08:34:58Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: PLAN.md, docs/sverif/report.md, docs/worker-notes/demand-1346ad75bcbf4ee5a7b7fd44727d7e47.md, src/air.rs, src/bands.rs, src/clarity.rs, src/db.rs, src/decay.rs, src/levels.rs, src/lib.rs, src/partition.rs, src/room.rs.
 - gate FAILS in go/cgo TestFreshPointsReplay (HEAD test) against base's new fresh_points.tsv; investigating
 - cause: Go test bound uses |y|; base table has scale column (k*eps*scale) and new switch points near zero / band edges. Fix Go test: use max(|y|,scale), pin band_index off-by-1 finding (cap 16) like tests/sverif.rs
+- go/cgo tests pass after fix; running full gate
