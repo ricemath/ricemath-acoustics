@@ -111,7 +111,7 @@ func bandSqrt[T Float](a bandComplex[T]) bandComplex[T] {
 }
 
 // BandFilter returns order Butterworth SOS rows [b0,b1,b2,1,a1,a2] via prewarped
-// BandEdges (Hz), bilinear poles and centre normalization; later rows remain untouched.
+// BandEdges (Hz), bilinear poles and center normalization; later rows remain untouched.
 // InvalidInputError checks fraction, order (1..4), sample_rate, Nyquist, sos capacity;
 // NoValueError rejects unrepresentable edges or coefficients.
 func BandFilter[T Float](fraction uint32, index int32, order uint32, sampleRate T, sos [][6]T) (int, error) {

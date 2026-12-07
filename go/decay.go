@@ -44,19 +44,19 @@ func DecayTime[T Float](impulse []T, sampleRate T, decayRange DecayRange, scratc
 }
 
 // DecayTimeBetween returns -60/slope in seconds, with slope the least-squares dB per sample of the Schroeder curve
-// between startDb and endDb, and sampleRate in Hz. InvalidInputError checks impulse, sample_rate, start_db, end_db, scratch;
+// between startDB and endDb, and sampleRate in Hz. InvalidInputError checks impulse, sample_rate, start_db, end_db, scratch;
 // NoValueError rejects a zero impulse, a curve that stays above endDb, fewer than 2 points, a slope that is not negative, or a nonfinite result.
-func DecayTimeBetween[T Float](impulse []T, sampleRate, startDb, endDb T, scratch []T) (T, error) {
+func DecayTimeBetween[T Float](impulse []T, sampleRate, startDB, endDb T, scratch []T) (T, error) {
 	if err := checkSlice("impulse", impulse); err != nil {
 		return 0, err
 	}
 	if err := checkPositive("sample_rate", sampleRate); err != nil {
 		return 0, err
 	}
-	if !isFinite(startDb) || startDb > 0 {
+	if !isFinite(startDB) || startDB > 0 {
 		return 0, &InvalidInputError{Name: "start_db", Reason: "must be finite and at most 0"}
 	}
-	if !isFinite(endDb) || endDb >= startDb {
+	if !isFinite(endDb) || endDb >= startDB {
 		return 0, &InvalidInputError{Name: "end_db", Reason: "must be finite and less than start_db"}
 	}
 	if len(scratch) < len(impulse) {
@@ -65,14 +65,14 @@ func DecayTimeBetween[T Float](impulse []T, sampleRate, startDb, endDb T, scratc
 	if err := SchroederDecay(impulse, scratch); err != nil {
 		return 0, err
 	}
-	return reverberationTime(scratch[:len(impulse)], sampleRate, startDb, endDb)
+	return reverberationTime(scratch[:len(impulse)], sampleRate, startDB, endDb)
 }
 
 // fitSums returns the point count and the Kahan sums of x and level over the window.
-func fitSums[T Float](curve []T, startDb, endDb T) (count T, sumX, sumLevel kahan[T]) {
+func fitSums[T Float](curve []T, startDB, endDb T) (count T, sumX, sumLevel kahan[T]) {
 	x := T(0)
 	for _, level := range curve {
-		if endDb <= level && level <= startDb {
+		if endDb <= level && level <= startDB {
 			sumX.add(x)
 			sumLevel.add(level)
 			count++
@@ -82,11 +82,11 @@ func fitSums[T Float](curve []T, startDb, endDb T) (count T, sumX, sumLevel kaha
 	return count, sumX, sumLevel
 }
 
-func reverberationTime[T Float](curve []T, sampleRate, startDb, endDb T) (T, error) {
+func reverberationTime[T Float](curve []T, sampleRate, startDB, endDb T) (T, error) {
 	if curve[len(curve)-1] > endDb {
 		return 0, &NoValueError{Reason: "the decay does not reach end_db"}
 	}
-	count, sumX, sumLevel := fitSums(curve, startDb, endDb)
+	count, sumX, sumLevel := fitSums(curve, startDB, endDb)
 	if count < 2 {
 		return 0, &NoValueError{Reason: "fewer than 2 points in the range"}
 	}
@@ -94,7 +94,7 @@ func reverberationTime[T Float](curve []T, sampleRate, startDb, endDb T) (T, err
 	var cross, square kahan[T]
 	x := T(0)
 	for _, level := range curve {
-		if endDb <= level && level <= startDb {
+		if endDb <= level && level <= startDB {
 			dx := x - xMean
 			cross.add(dx * (level - levelMean))
 			square.add(dx * dx)
