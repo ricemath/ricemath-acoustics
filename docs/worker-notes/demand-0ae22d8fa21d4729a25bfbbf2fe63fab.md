@@ -5,3 +5,4 @@ from wasm/js/package.json, so the types check that asserts it must change to che
 fields instead. Find the check, update it, run tools/gate.sh until GATE GREEN, commit.
 
 - found the failing check; next: edit it.
+- 2026-12-07T23:09:16Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-0ae22d8fa21d4729a25bfbbf2fe63fab.md, wasm/tests/check-types.mjs.
