@@ -1251,14 +1251,21 @@ fn doc_file(path: &str) -> String {
 }
 
 fn doc_words(text: &str) -> std::collections::BTreeSet<&str> {
-    text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_')).filter(|w| !w.is_empty()).collect()
+    text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .filter(|w| !w.is_empty())
+        .collect()
 }
 
 /// The cells of the markdown table rows of `text`, with the backticks removed.
 fn doc_rows(text: &str) -> Vec<Vec<String>> {
     text.lines()
         .filter(|l| l.starts_with('|') && !l.starts_with("|---"))
-        .map(|l| l.trim_matches('|').split('|').map(|c| c.trim().trim_matches('`').to_owned()).collect())
+        .map(|l| {
+            l.trim_matches('|')
+                .split('|')
+                .map(|c| c.trim().trim_matches('`').to_owned())
+                .collect()
+        })
         .collect()
 }
 
@@ -1276,20 +1283,40 @@ fn doc_decls<'a>(source: &'a str, before: &str) -> std::collections::BTreeSet<&'
 fn d6_7_c_document_names_exist_and_name_every_export() {
     let doc = doc_file("docs/c-api.md");
     let header = doc_file("capi/include/ricemath_acoustics.h");
-    let functions: std::collections::BTreeSet<&str> =
-        doc_decls(&header, "rm_acoustics_").into_iter().filter(|n| header.contains(&format!("rm_acoustics_{n}("))).collect();
+    let functions: std::collections::BTreeSet<&str> = doc_decls(&header, "rm_acoustics_")
+        .into_iter()
+        .filter(|n| header.contains(&format!("rm_acoustics_{n}(")))
+        .collect();
     let header_words = doc_words(&header);
     let doc_words_set = doc_words(&doc);
     // A word that ends in `_` is the name prefix itself, as in `rm_acoustics_<function>`.
-    for word in doc_words_set.iter().filter(|w| w.starts_with("rm_acoustics_") && !w.ends_with('_')) {
-        assert!(header_words.contains(word), "docs/c-api.md names {word}, which the header lacks");
+    for word in doc_words_set
+        .iter()
+        .filter(|w| w.starts_with("rm_acoustics_") && !w.ends_with('_'))
+    {
+        assert!(
+            header_words.contains(word),
+            "docs/c-api.md names {word}, which the header lacks"
+        );
     }
-    for word in doc_words_set.iter().filter(|w| w.starts_with("RM_ACOUSTICS_") && !w.ends_with('_')) {
-        assert!(header_words.contains(word), "docs/c-api.md names {word}, which the header lacks");
+    for word in doc_words_set
+        .iter()
+        .filter(|w| w.starts_with("RM_ACOUSTICS_") && !w.ends_with('_'))
+    {
+        assert!(
+            header_words.contains(word),
+            "docs/c-api.md names {word}, which the header lacks"
+        );
     }
     // Numeric stems have an _f32 form; the others (version, error kind name) have one form.
-    let stems: std::collections::BTreeSet<&str> = functions.iter().map(|f| f.strip_suffix("_f32").unwrap_or(f)).collect();
-    let numeric = stems.iter().filter(|s| functions.contains(&*format!("{s}_f32"))).count();
+    let stems: std::collections::BTreeSet<&str> = functions
+        .iter()
+        .map(|f| f.strip_suffix("_f32").unwrap_or(f))
+        .collect();
+    let numeric = stems
+        .iter()
+        .filter(|s| functions.contains(&*format!("{s}_f32")))
+        .count();
     assert_eq!(numeric, 63, "63 numeric C stems");
     for stem in &stems {
         assert!(
@@ -1305,13 +1332,22 @@ fn d6_7_c_document_names_exist_and_name_every_export() {
             prefix = p.split('`').next().expect("prefix").to_owned();
             continue;
         }
-        let Some(row) = doc_rows(line).pop() else { continue };
+        let Some(row) = doc_rows(line).pop() else {
+            continue;
+        };
         let [name, code, ..] = &row[..] else { continue };
-        if code.parse::<i32>().is_err() || !name.chars().all(|c| c.is_ascii_uppercase() || c == '_') {
+        if code.parse::<i32>().is_err() || !name.chars().all(|c| c.is_ascii_uppercase() || c == '_')
+        {
             continue;
         }
-        assert!(header.contains(&format!("#define {prefix}{name} {code}\n")), "header lacks {prefix}{name} {code}");
-        if prefix == "RM_ACOUSTICS_" && code.len() == 1 && row[2].chars().all(|c| c.is_ascii_lowercase() || c == '_') {
+        assert!(
+            header.contains(&format!("#define {prefix}{name} {code}\n")),
+            "header lacks {prefix}{name} {code}"
+        );
+        if prefix == "RM_ACOUSTICS_"
+            && code.len() == 1
+            && row[2].chars().all(|c| c.is_ascii_lowercase() || c == '_')
+        {
             kinds += 1;
         }
     }
@@ -1319,10 +1355,23 @@ fn d6_7_c_document_names_exist_and_name_every_export() {
     // ABI rule: the code is kind + 256 * (position + 1), position in the C parameter list,
     // checked on the worked example of the document against the Rust crate and the header.
     assert!(doc.contains("`kind + 256 * (position + 1)`"));
-    assert!(doc.contains("`rm_acoustics_air_density(300, -1, &out, &d)` returns\n`1 + 256 * (1 + 1) = 513`"));
-    let Err(Error::InvalidInput { name, .. }) = ac::air_density(300.0_f64, -1.0) else { panic!("air_density(300, -1) must fail") };
-    let proto = header.split("rm_acoustics_air_density(").nth(1).expect("prototype").split(')').next().expect("close");
-    let position = proto.split(',').position(|p| p.trim().ends_with(name)).expect("named parameter");
+    assert!(doc.contains(
+        "`rm_acoustics_air_density(300, -1, &out, &d)` returns\n`1 + 256 * (1 + 1) = 513`"
+    ));
+    let Err(Error::InvalidInput { name, .. }) = ac::air_density(300.0_f64, -1.0) else {
+        panic!("air_density(300, -1) must fail")
+    };
+    let proto = header
+        .split("rm_acoustics_air_density(")
+        .nth(1)
+        .expect("prototype")
+        .split(')')
+        .next()
+        .expect("close");
+    let position = proto
+        .split(',')
+        .position(|p| p.trim().ends_with(name))
+        .expect("named parameter");
     assert_eq!(1 + 256 * (position + 1), 513);
 }
 
@@ -1337,24 +1386,59 @@ fn d6_7_wasm_document_names_exist_and_name_every_export() {
     assert!(exports.len() >= 10, "wasm exports: {exports:?}");
     let words = doc_words(&doc);
     for word in words.iter().filter(|w| w.starts_with("rm_acoustics_wasm_")) {
-        assert!(exports.contains(&word["rm_acoustics_wasm_".len()..]), "docs/wasm.md names {word}, which the module lacks");
+        assert!(
+            exports.contains(&word["rm_acoustics_wasm_".len()..]),
+            "docs/wasm.md names {word}, which the module lacks"
+        );
     }
     for name in &exports {
-        assert!(words.contains(&*format!("rm_acoustics_wasm_{name}")), "docs/wasm.md does not name rm_acoustics_wasm_{name}");
+        assert!(
+            words.contains(&*format!("rm_acoustics_wasm_{name}")),
+            "docs/wasm.md does not name rm_acoustics_wasm_{name}"
+        );
     }
-    let table = src.split("FUNCTION_NAMES: [&CStr; 63] = [").nth(1).expect("name table").split(']').next().expect("end");
-    let names: Vec<&str> = table.split(',').map(|n| n.trim().trim_start_matches("c\"").trim_end_matches('"')).filter(|n| !n.is_empty()).collect();
+    let table = src
+        .split("FUNCTION_NAMES: [&CStr; 63] = [")
+        .nth(1)
+        .expect("name table")
+        .split(']')
+        .next()
+        .expect("end");
+    let names: Vec<&str> = table
+        .split(',')
+        .map(|n| n.trim().trim_start_matches("c\"").trim_end_matches('"'))
+        .filter(|n| !n.is_empty())
+        .collect();
     assert_eq!(names.len(), 63);
     let mut numbered = 0;
     for row in doc_rows(&doc) {
-        let [number, function, ..] = &row[..] else { continue };
-        let Ok(n) = number.parse::<usize>() else { continue };
-        assert_eq!(names.get(n), Some(&function.as_str()), "docs/wasm.md function number {n}");
+        let [number, function, ..] = &row[..] else {
+            continue;
+        };
+        let Ok(n) = number.parse::<usize>() else {
+            continue;
+        };
+        assert_eq!(
+            names.get(n),
+            Some(&function.as_str()),
+            "docs/wasm.md function number {n}"
+        );
         numbered += 1;
     }
     assert_eq!(numbered, 63, "docs/wasm.md numbers every module function");
-    for (kind, code) in [("OK", 0), ("INVALID_INPUT", 1), ("NO_VALUE", 2), ("NULL_POINTER", 3), ("PANIC", 4), ("UNKNOWN_ERROR", 5), ("BAD_CALL", 100)] {
-        assert!(js.contains(&format!("{kind}: {code}")), "wasm/js STATUS lacks {kind}: {code}");
+    for (kind, code) in [
+        ("OK", 0),
+        ("INVALID_INPUT", 1),
+        ("NO_VALUE", 2),
+        ("NULL_POINTER", 3),
+        ("PANIC", 4),
+        ("UNKNOWN_ERROR", 5),
+        ("BAD_CALL", 100),
+    ] {
+        assert!(
+            js.contains(&format!("{kind}: {code}")),
+            "wasm/js STATUS lacks {kind}: {code}"
+        );
     }
     assert!(doc.contains("208-byte C error detail record"));
     assert!(doc.contains("or 100 for malformed/unavailable calls"));
@@ -1374,29 +1458,57 @@ fn d6_7_go_document_names_exist_and_name_every_function() {
     }
     let cgo = doc_file("go/cgo/acousticscgo.go");
     let exported = |source: &str| -> std::collections::BTreeSet<String> {
-        doc_decls(source, "\nfunc ").into_iter().filter(|n| n.starts_with(|c: char| c.is_ascii_uppercase())).map(str::to_owned).collect()
+        doc_decls(source, "\nfunc ")
+            .into_iter()
+            .filter(|n| n.starts_with(|c: char| c.is_ascii_uppercase()))
+            .map(str::to_owned)
+            .collect()
     };
     let (pure_fns, cgo_fns) = (exported(&pure), exported(&cgo));
     let mut table = std::collections::BTreeSet::new();
     for row in doc_rows(&doc) {
         let [_, rust, go] = &row[..] else { continue };
         let snake = !rust.is_empty() && rust.chars().all(|c| c.is_ascii_lowercase() || c == '_');
-        if snake && go.chars().all(|c| c.is_ascii_alphanumeric()) && go.starts_with(|c: char| c.is_ascii_uppercase()) {
-            assert!(pure_fns.contains(go), "docs/go.md names {go}, which pure Go lacks");
+        if snake
+            && go.chars().all(|c| c.is_ascii_alphanumeric())
+            && go.starts_with(|c: char| c.is_ascii_uppercase())
+        {
+            assert!(
+                pure_fns.contains(go),
+                "docs/go.md names {go}, which pure Go lacks"
+            );
             table.insert(go.clone());
         }
     }
     assert_eq!(table.len(), 63, "docs/go.md maps 63 functions");
     for f in pure_fns.iter().filter(|f| !matches!(f.as_str(), "Version")) {
-        assert!(table.contains(f) || doc.contains(&format!("`{f}`")), "docs/go.md does not name pure Go {f}");
+        assert!(
+            table.contains(f) || doc.contains(&format!("`{f}`")),
+            "docs/go.md does not name pure Go {f}"
+        );
     }
     let wide: Vec<&String> = cgo_fns.iter().filter(|f| !f.ends_with("F32")).collect();
-    assert_eq!(wide.len(), 35, "docs/go.md: cgo wraps all 35 numeric C entry points");
+    assert_eq!(
+        wide.len(),
+        35,
+        "docs/go.md: cgo wraps all 35 numeric C entry points"
+    );
     for f in wide {
         assert!(table.contains(f), "docs/go.md does not name cgo {f}");
-        assert!(cgo_fns.contains(&format!("{f}F32")), "cgo {f} has no F32 form");
+        assert!(
+            cgo_fns.contains(&format!("{f}F32")),
+            "cgo {f} has no F32 form"
+        );
     }
-    for name in ["ErrInvalidInput", "ErrNoValue", "InvalidInputError", "NoValueError"] {
-        assert!(pure.contains(name), "docs/go.md names {name}, which pure Go lacks");
+    for name in [
+        "ErrInvalidInput",
+        "ErrNoValue",
+        "InvalidInputError",
+        "NoValueError",
+    ] {
+        assert!(
+            pure.contains(name),
+            "docs/go.md names {name}, which pure Go lacks"
+        );
     }
 }
