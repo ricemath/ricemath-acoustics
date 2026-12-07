@@ -122,3 +122,38 @@ fn given_checklist_when_read_then_owner_steps_and_package_result_present() {
     assert!(!evidence.contains("pending"));
 }
 ```
+
+## crates.io package
+
+`Cargo.toml` holds an `include` list. The gate step `crates.io package: file list and size` checks
+the output of `cargo package --list --allow-dirty --offline` against the allowed paths and the
+archive size limit. Its output line on this repository:
+
+    crates.io package: 71 files, archive 276780 bytes
+
+Extra paths of the include list (gate tuple `EXTRA`): none. Every test of the crate's functions reads
+its data under `tests/` (`tests/data/`, `tests/fixtures/`).
+
+Left out of the package (`!` entries at the end of `include`; owner decision 2026-12-07: the package
+holds the crate and the tests of its functions, not the tests of the repository):
+
+- `tests/doc_examples.rs`: checks the repository documents (`docs/`, `PLAN.md`, `spec/`, link targets)
+  and reads the `Cargo.toml` that cargo rewrites in the package.
+- `tests/sverif.rs`: checks the repository across languages; it reads `capi/`, `wasm/`, `go/`,
+  `spec/` and `PLAN.md`.
+
+Owner steps for trusted publishing, after the first publish by hand:
+
+1. crates.io, crate `ricemath-acoustics`, Settings, Trusted Publishing: add repository
+   `ricemath/ricemath-acoustics-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub, repository settings, Environments: create `crates-io` with required reviewers.
+3. Later versions: push a tag `v<version>` that equals the `Cargo.toml` version.
+   `.github/workflows/release.yml` checks and publishes. It skips a version that is already on crates.io.
+
+Proof of the packed crate (run once; not a gate step), result 2026-12-07:
+
+- `cargo package --allow-dirty --offline`: last line
+  ``Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.03s``.
+- `cargo test --offline` in a copy of `target/package/ricemath-acoustics-0.1.0/` in a temporary
+  folder outside the repository (removed afterwards): passes, every `test result` line reports
+  `0 failed`; last line ``all doctests ran in 0.98s; merged doctests compilation took 0.88s``.
