@@ -1279,6 +1279,37 @@ fn doc_decls<'a>(source: &'a str, before: &str) -> std::collections::BTreeSet<&'
         .collect()
 }
 
+/// The constant, status-kind and detail-bit tables of docs/c-api.md match the header defines.
+fn doc_c_constant_tables(doc: &str, header: &str) {
+    // Each table states its prefix in its heading row: "(prefix `RM_ACOUSTICS_...`)".
+    let (mut kinds, mut prefix) = (0, String::new());
+    for line in doc.lines() {
+        if let Some(p) = line.split("(prefix `").nth(1) {
+            prefix = p.split('`').next().expect("prefix").to_owned();
+            continue;
+        }
+        let Some(row) = doc_rows(line).pop() else {
+            continue;
+        };
+        let [name, code, ..] = &row[..] else { continue };
+        if code.parse::<i32>().is_err() || !name.chars().all(|c| c.is_ascii_uppercase() || c == '_')
+        {
+            continue;
+        }
+        assert!(
+            header.contains(&format!("#define {prefix}{name} {code}\n")),
+            "header lacks {prefix}{name} {code}"
+        );
+        if prefix == "RM_ACOUSTICS_"
+            && code.len() == 1
+            && row[2].chars().all(|c| c.is_ascii_lowercase() || c == '_')
+        {
+            kinds += 1;
+        }
+    }
+    assert_eq!(kinds, 6, "six status kinds in docs/c-api.md");
+}
+
 #[test]
 fn d6_7_c_document_names_exist_and_name_every_export() {
     let doc = doc_file("docs/c-api.md");
@@ -1325,33 +1356,7 @@ fn d6_7_c_document_names_exist_and_name_every_export() {
         );
     }
     // Constant tables: each suffix and code is a define of the header.
-    // Each table states its prefix in its heading row: "(prefix `RM_ACOUSTICS_...`)".
-    let (mut kinds, mut prefix) = (0, String::new());
-    for line in doc.lines() {
-        if let Some(p) = line.split("(prefix `").nth(1) {
-            prefix = p.split('`').next().expect("prefix").to_owned();
-            continue;
-        }
-        let Some(row) = doc_rows(line).pop() else {
-            continue;
-        };
-        let [name, code, ..] = &row[..] else { continue };
-        if code.parse::<i32>().is_err() || !name.chars().all(|c| c.is_ascii_uppercase() || c == '_')
-        {
-            continue;
-        }
-        assert!(
-            header.contains(&format!("#define {prefix}{name} {code}\n")),
-            "header lacks {prefix}{name} {code}"
-        );
-        if prefix == "RM_ACOUSTICS_"
-            && code.len() == 1
-            && row[2].chars().all(|c| c.is_ascii_lowercase() || c == '_')
-        {
-            kinds += 1;
-        }
-    }
-    assert_eq!(kinds, 6, "six status kinds in docs/c-api.md");
+    doc_c_constant_tables(&doc, &header);
     // ABI rule: the code is kind + 256 * (position + 1), position in the C parameter list,
     // checked on the worked example of the document against the Rust crate and the header.
     assert!(doc.contains("`kind + 256 * (position + 1)`"));
@@ -1451,8 +1456,8 @@ fn d6_7_go_document_names_exist_and_name_every_function() {
     let mut pure = String::new();
     for entry in std::fs::read_dir(&dir).expect("go") {
         let path = entry.expect("entry").path();
-        let file = path.to_string_lossy().into_owned();
-        if file.ends_with(".go") && !file.ends_with("_test.go") {
+        let test = path.to_string_lossy().ends_with("_test.go");
+        if path.extension().is_some_and(|e| e == "go") && !test {
             pure.push_str(&std::fs::read_to_string(&path).expect("go source"));
         }
     }
