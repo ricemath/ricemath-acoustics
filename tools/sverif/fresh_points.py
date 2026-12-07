@@ -7,7 +7,6 @@ import itertools
 import pathlib
 import sys
 from collections.abc import Callable
-from typing import Any
 from types import ModuleType
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
@@ -276,15 +275,15 @@ def _ext_points(mp: ModuleType, np: ModuleType, dtype: type, spec: tuple) -> lis
     return points
 
 
-def _ext_scale(mp: ModuleType, function: str, formula: Callable[..., Any],
-               exact: list, free: list) -> Any:
+def _ext_scale(mp: ModuleType, function: str, formula: Callable[..., object],
+               exact: list, free: list) -> object:
     """Return |o| + sum |a do/da| over the free arguments."""
     value = formula(mp, function, exact)
-    scale = abs(value)
+    scale = mp.fabs(value)
     for i in free:
         def moved(x: object, i: int = i, exact: list = exact) -> object:
             return formula(mp, function, [*exact[:i], x, *exact[i + 1:]])
-        scale += abs(exact[i] * mp.diff(moved, exact[i], direction=1))
+        scale += mp.fabs(exact[i] * mp.diff(moved, exact[i], direction=1))
     return scale
 
 
