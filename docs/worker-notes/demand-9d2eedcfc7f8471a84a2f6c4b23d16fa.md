@@ -8,3 +8,4 @@ pytest-bdd, owner rule 0).
 
 - read lib.rs, _functions.py, _native.py, _errors.py; next: read capi wrappers and core signatures.
 - 2026-12-07T20:15:20Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-9d2eedcfc7f8471a84a2f6c4b23d16fa.md.
+- 2026-12-07T20:16:20Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-9d2eedcfc7f8471a84a2f6c4b23d16fa.md.
