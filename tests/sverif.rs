@@ -789,7 +789,6 @@ fn f4_extension_switch_points_with_ulp_neighbours() {
 fn fresh_replay<T: Float>(text: &str, type_name: &str) -> usize {
     let mut checked = 0;
     let mut failures = Vec::new();
-    let mut findings = Vec::new();
     for line in text.lines().skip(2) {
         let f: Vec<&str> = line.split('\t').collect();
         if f[0] != type_name {
@@ -805,38 +804,16 @@ fn fresh_replay<T: Float>(text: &str, type_name: &str) -> usize {
         );
         match got {
             Ok(y) if common::within((y.to_f64() - o).abs(), bound) => checked += 1,
-            Ok(y) if fresh_finding(f[1], &a, y.to_f64(), o) => findings.push(line),
             other => failures.push(format!("{line}: got {other:?}, bound {bound:e}")),
         }
     }
+    // No row is pinned: the bands rows of finding F6 meet the bound (docs/sverif/report.md).
     assert!(
         failures.is_empty(),
         "fresh route O failures:\n{}",
         failures.join("\n")
     );
-    eprintln!(
-        "{type_name}: {} pinned findings:\n{}",
-        findings.len(),
-        findings.join("\n")
-    );
-    assert!(
-        findings.len() <= 16,
-        "pinned findings grew: {}",
-        findings.len()
-    );
-    checked + findings.len()
-}
-
-// Fresh rows where the crate misses the route O bound today (findings for the source rows,
-// listed in docs/sverif/report.md F4): exact_centre_frequency with fraction 1 and |index|
-// above 120 is about 300 ulp off (k is 16), and band_index within 1 ulp of a rounded band
-// edge returns the neighbour index. The count is capped so that a new miss still fails.
-fn fresh_finding<T: Float>(function: &str, a: &[T], got: f64, o: f64) -> bool {
-    match function {
-        "exact_centre_frequency" => common::int(a[1]).unsigned_abs() > 120,
-        "band_index" => common::within((got - o).abs() - 1.0, 0.0),
-        _ => false,
-    }
+    checked
 }
 
 // Given the generated fresh mpmath O values, when the scalar and level-slice functions
@@ -879,10 +856,9 @@ fn bands_misses<T: Float>(text: &str, type_name: &str) -> Vec<String> {
     misses
 }
 
-// Finding F6 (recheck 2, open): given the fresh bands rows, when exact_centre_frequency and
+// Finding F6 (recheck 2, closed): given the fresh bands rows, when exact_centre_frequency and
 // band_index run with no pinned rule, then every row meets the route O bound in both types.
 #[test]
-#[ignore = "F6 open: bands fresh route O bound misses (docs/sverif/report.md)"]
 fn f6_bands_fresh_route_o_no_pinned_rows() {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
@@ -1437,4 +1413,279 @@ fn d6_8_no_home_directory_paths() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     path_walk(root, &needles, &mut hits);
     assert!(hits.is_empty(), "D6.8 paths in {hits:?}");
+}
+
+// D6.7 binding document audit: the functions, status kinds and ABI rules that docs/c-api.md,
+// docs/wasm.md and docs/go.md name exist in the bindings, and every binding function is named.
+fn doc_file(path: &str) -> String {
+    std::fs::read_to_string(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join(path))
+        .unwrap_or_else(|e| panic!("{path}: {e}"))
+}
+
+fn doc_words(text: &str) -> std::collections::BTreeSet<&str> {
+    text.split(|c: char| !(c.is_ascii_alphanumeric() || c == '_'))
+        .filter(|w| !w.is_empty())
+        .collect()
+}
+
+/// The cells of the markdown table rows of `text`, with the backticks removed.
+fn doc_rows(text: &str) -> Vec<Vec<String>> {
+    text.lines()
+        .filter(|l| l.starts_with('|') && !l.starts_with("|---"))
+        .map(|l| {
+            l.trim_matches('|')
+                .split('|')
+                .map(|c| c.trim().trim_matches('`').to_owned())
+                .collect()
+        })
+        .collect()
+}
+
+/// The names `name` in `source` that follow `before` and end at `(` or `[`.
+fn doc_decls<'a>(source: &'a str, before: &str) -> std::collections::BTreeSet<&'a str> {
+    source
+        .split(before)
+        .skip(1)
+        .filter_map(|tail| tail.split(['(', '[']).next())
+        .filter(|n| !n.is_empty() && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '_'))
+        .collect()
+}
+
+/// The constant, status-kind and detail-bit tables of docs/c-api.md match the header defines.
+fn doc_c_constant_tables(doc: &str, header: &str) {
+    // Each table states its prefix in its heading row: "(prefix `RM_ACOUSTICS_...`)".
+    let (mut kinds, mut prefix) = (0, String::new());
+    for line in doc.lines() {
+        if let Some(p) = line.split("(prefix `").nth(1) {
+            prefix = p.split('`').next().expect("prefix").to_owned();
+            continue;
+        }
+        let Some(row) = doc_rows(line).pop() else {
+            continue;
+        };
+        let [name, code, ..] = &row[..] else { continue };
+        if code.parse::<i32>().is_err() || !name.chars().all(|c| c.is_ascii_uppercase() || c == '_')
+        {
+            continue;
+        }
+        assert!(
+            header.contains(&format!("#define {prefix}{name} {code}\n")),
+            "header lacks {prefix}{name} {code}"
+        );
+        if prefix == "RM_ACOUSTICS_"
+            && code.len() == 1
+            && row[2].chars().all(|c| c.is_ascii_lowercase() || c == '_')
+        {
+            kinds += 1;
+        }
+    }
+    assert_eq!(kinds, 6, "six status kinds in docs/c-api.md");
+}
+
+#[test]
+fn d6_7_c_document_names_exist_and_name_every_export() {
+    let doc = doc_file("docs/c-api.md");
+    let header = doc_file("capi/include/ricemath_acoustics.h");
+    let functions: std::collections::BTreeSet<&str> = doc_decls(&header, "rm_acoustics_")
+        .into_iter()
+        .filter(|n| header.contains(&format!("rm_acoustics_{n}(")))
+        .collect();
+    let header_words = doc_words(&header);
+    let doc_words_set = doc_words(&doc);
+    // A word that ends in `_` is the name prefix itself, as in `rm_acoustics_<function>`.
+    for word in doc_words_set
+        .iter()
+        .filter(|w| w.starts_with("rm_acoustics_") && !w.ends_with('_'))
+    {
+        assert!(
+            header_words.contains(word),
+            "docs/c-api.md names {word}, which the header lacks"
+        );
+    }
+    for word in doc_words_set
+        .iter()
+        .filter(|w| w.starts_with("RM_ACOUSTICS_") && !w.ends_with('_'))
+    {
+        assert!(
+            header_words.contains(word),
+            "docs/c-api.md names {word}, which the header lacks"
+        );
+    }
+    // Numeric stems have an _f32 form; the others (version, error kind name) have one form.
+    let stems: std::collections::BTreeSet<&str> = functions
+        .iter()
+        .map(|f| f.strip_suffix("_f32").unwrap_or(f))
+        .collect();
+    let numeric = stems
+        .iter()
+        .filter(|s| functions.contains(&*format!("{s}_f32")))
+        .count();
+    assert_eq!(numeric, 63, "63 numeric C stems");
+    for stem in &stems {
+        assert!(
+            doc.contains(&format!("`{stem}`")) || doc.contains(&format!("rm_acoustics_{stem}")),
+            "docs/c-api.md does not name the C function {stem}"
+        );
+    }
+    // Constant tables: each suffix and code is a define of the header.
+    doc_c_constant_tables(&doc, &header);
+    // ABI rule: the code is kind + 256 * (position + 1), position in the C parameter list,
+    // checked on the worked example of the document against the Rust crate and the header.
+    assert!(doc.contains("`kind + 256 * (position + 1)`"));
+    assert!(doc.contains(
+        "`rm_acoustics_air_density(300, -1, &out, &d)` returns\n`1 + 256 * (1 + 1) = 513`"
+    ));
+    let Err(Error::InvalidInput { name, .. }) = ac::air_density(300.0_f64, -1.0) else {
+        panic!("air_density(300, -1) must fail")
+    };
+    let proto = header
+        .split("rm_acoustics_air_density(")
+        .nth(1)
+        .expect("prototype")
+        .split(')')
+        .next()
+        .expect("close");
+    let position = proto
+        .split(',')
+        .position(|p| p.trim().ends_with(name))
+        .expect("named parameter");
+    assert_eq!(1 + 256 * (position + 1), 513);
+}
+
+#[test]
+fn d6_7_wasm_document_names_exist_and_name_every_export() {
+    let doc = doc_file("docs/wasm.md");
+    let src = doc_file("wasm/src/lib.rs");
+    let js = doc_file("wasm/js/acoustics.js");
+    // The exports are the items of the `abi!` macro call, one per line at four spaces.
+    let mut exports = doc_decls(&src, "\n    rm_acoustics_wasm_");
+    exports.extend(doc_decls(&src, "fn rm_acoustics_wasm_"));
+    assert!(exports.len() >= 10, "wasm exports: {exports:?}");
+    let words = doc_words(&doc);
+    for word in words.iter().filter(|w| w.starts_with("rm_acoustics_wasm_")) {
+        assert!(
+            exports.contains(&word["rm_acoustics_wasm_".len()..]),
+            "docs/wasm.md names {word}, which the module lacks"
+        );
+    }
+    for name in &exports {
+        assert!(
+            words.contains(&*format!("rm_acoustics_wasm_{name}")),
+            "docs/wasm.md does not name rm_acoustics_wasm_{name}"
+        );
+    }
+    let table = src
+        .split("FUNCTION_NAMES: [&CStr; 63] = [")
+        .nth(1)
+        .expect("name table")
+        .split(']')
+        .next()
+        .expect("end");
+    let names: Vec<&str> = table
+        .split(',')
+        .map(|n| n.trim().trim_start_matches("c\"").trim_end_matches('"'))
+        .filter(|n| !n.is_empty())
+        .collect();
+    assert_eq!(names.len(), 63);
+    let mut numbered = 0;
+    for row in doc_rows(&doc) {
+        let [number, function, ..] = &row[..] else {
+            continue;
+        };
+        let Ok(n) = number.parse::<usize>() else {
+            continue;
+        };
+        assert_eq!(
+            names.get(n),
+            Some(&function.as_str()),
+            "docs/wasm.md function number {n}"
+        );
+        numbered += 1;
+    }
+    assert_eq!(numbered, 63, "docs/wasm.md numbers every module function");
+    for (kind, code) in [
+        ("OK", 0),
+        ("INVALID_INPUT", 1),
+        ("NO_VALUE", 2),
+        ("NULL_POINTER", 3),
+        ("PANIC", 4),
+        ("UNKNOWN_ERROR", 5),
+        ("BAD_CALL", 100),
+    ] {
+        assert!(
+            js.contains(&format!("{kind}: {code}")),
+            "wasm/js STATUS lacks {kind}: {code}"
+        );
+    }
+    assert!(doc.contains("208-byte C error detail record"));
+    assert!(doc.contains("or 100 for malformed/unavailable calls"));
+}
+
+#[test]
+fn d6_7_go_document_names_exist_and_name_every_function() {
+    let doc = doc_file("docs/go.md");
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("go");
+    let mut pure = String::new();
+    for entry in std::fs::read_dir(&dir).expect("go") {
+        let path = entry.expect("entry").path();
+        let test = path.to_string_lossy().ends_with("_test.go");
+        if path.extension().is_some_and(|e| e == "go") && !test {
+            pure.push_str(&std::fs::read_to_string(&path).expect("go source"));
+        }
+    }
+    let cgo = doc_file("go/cgo/acousticscgo.go");
+    let exported = |source: &str| -> std::collections::BTreeSet<String> {
+        doc_decls(source, "\nfunc ")
+            .into_iter()
+            .filter(|n| n.starts_with(|c: char| c.is_ascii_uppercase()))
+            .map(str::to_owned)
+            .collect()
+    };
+    let (pure_fns, cgo_fns) = (exported(&pure), exported(&cgo));
+    let mut table = std::collections::BTreeSet::new();
+    for row in doc_rows(&doc) {
+        let [_, rust, go] = &row[..] else { continue };
+        let snake = !rust.is_empty() && rust.chars().all(|c| c.is_ascii_lowercase() || c == '_');
+        if snake
+            && go.chars().all(|c| c.is_ascii_alphanumeric())
+            && go.starts_with(|c: char| c.is_ascii_uppercase())
+        {
+            assert!(
+                pure_fns.contains(go),
+                "docs/go.md names {go}, which pure Go lacks"
+            );
+            table.insert(go.clone());
+        }
+    }
+    assert_eq!(table.len(), 63, "docs/go.md maps 63 functions");
+    for f in pure_fns.iter().filter(|f| !matches!(f.as_str(), "Version")) {
+        assert!(
+            table.contains(f) || doc.contains(&format!("`{f}`")),
+            "docs/go.md does not name pure Go {f}"
+        );
+    }
+    let wide: Vec<&String> = cgo_fns.iter().filter(|f| !f.ends_with("F32")).collect();
+    assert_eq!(
+        wide.len(),
+        35,
+        "docs/go.md: cgo wraps all 35 numeric C entry points"
+    );
+    for f in wide {
+        assert!(table.contains(f), "docs/go.md does not name cgo {f}");
+        assert!(
+            cgo_fns.contains(&format!("{f}F32")),
+            "cgo {f} has no F32 form"
+        );
+    }
+    for name in [
+        "ErrInvalidInput",
+        "ErrNoValue",
+        "InvalidInputError",
+        "NoValueError",
+    ] {
+        assert!(
+            pure.contains(name),
+            "docs/go.md names {name}, which pure Go lacks"
+        );
+    }
 }
