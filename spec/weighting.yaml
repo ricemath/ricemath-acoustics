@@ -11,6 +11,7 @@ signatures: |
 summary: "the A, C and Z frequency weightings in decibels at a frequency"
 fixture: values.tsv a_weighting
 formula: "C(f) = 20 log10(f4^2 f^2 / ((f^2 + f1^2)(f^2 + f4^2))) - C1000; A(f) = 20 log10(f4^2 f^4 / ((f^2 + f1^2) sqrt(f^2 + f2^2) sqrt(f^2 + f3^2) (f^2 + f4^2))) - A1000; poles from fr = 1000, fL = 10^1.5, fH = 10^3.9, D^2 = 1/2, fA = 10^2.45; C1000 = -0.062, A1000 = -2.000; Z = 0"
+evaluation: "D45: validate frequency in the caller type first; evaluate A and C in f64 using the published f64 poles and rounded normalization constants, preserving the L-term branches and subtraction order; round once to the result type and check finiteness. Z remains exactly zero."
 range_note: "frequency finite and > 0 (else InvalidInput frequency); fixtures from 1e-30 Hz to 1e30 Hz"
 citations:
   - source: "IEC 61672-1, Electroacoustics - Sound level meters - Part 1: Specifications (the weighting equations and their constants; the standard was not read in the seed session; the derivation of the poles was checked with mpmath)"
@@ -27,6 +28,6 @@ validation:
     what: "python package acoustics 0.2.6 (BSD-3-Clause, archived): acoustics.standards.iec_61672_1_2013 weighting_function_a, _c, _z (values only, source not read; its constants differ in the 4th decimal, so x is kept within 2e-3 * max(scale, 1)); check as in the fixture header"
     test: tests/weighting.rs
   - route: P
-    what: "A and C near 0 dB at 1000 Hz (0.000344 and 0.000098 dB); C >= A at every frequency; both fall by 40 dB per decade far below f1 and above f4 (A: 80 dB per decade below f1 with f2 and f3); frequency_weighting agrees with a_weighting and c_weighting; Z is 0"
+    what: "D45 exact single-rounding checks across ordinary and extreme f32 frequencies (route_p_f32_single_rounding); invalid inputs retain the frequency error name (route_p_invalid_frequency_is_named). Independent smallest-positive f32 regressions: tests/sverif.rs f2_weighting_f32_range_end and f2_weighting_f32_range_end_c. A and C near 0 dB at 1000 Hz (0.000344 and 0.000098 dB); C >= A at every frequency; both fall by 40 dB per decade far below f1 and above f4 (A: 80 dB per decade below f1 with f2 and f3); frequency_weighting agrees with a_weighting and c_weighting; Z is 0"
     test: tests/weighting.rs
 types: [f32, f64]

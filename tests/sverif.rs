@@ -397,28 +397,23 @@ fn f1_sound_speed_f32_range_end() {
 // Given the smallest positive f32 frequency, when the f64-coefficient weighting
 // rounds once, then pole/frequency intermediate overflow cannot discard the result.
 #[test]
-#[ignore = "SVERIF F2: A/C weightings discard finite f32 results at the subnormal range end"]
 fn f2_weighting_f32_range_end() {
     let frequency = f32::from_bits(1);
-    for (actual, expected) in [
-        (
-            ac::a_weighting(frequency),
-            ac::a_weighting(f64::from(frequency)),
-        ),
-        (
-            ac::c_weighting(frequency),
-            ac::c_weighting(f64::from(frequency)),
-        ),
-    ] {
-        let expected = expected.unwrap();
-        assert!(
-            actual.is_ok_and(|value| common::within(
-                (f64::from(value) - expected).abs(),
-                f64::from(f32::EPSILON) * expected.abs()
-            )),
-            "D45 expects {expected:e} dB after one rounding; got {actual:?}"
-        );
-    }
+    let expected = f32::from_f64(ac::a_weighting(f64::from(frequency)).unwrap());
+    let actual = ac::a_weighting(frequency).unwrap();
+    assert!(actual.is_finite());
+    assert_eq!(actual.to_bits(), expected.to_bits());
+}
+
+// Given the smallest positive f32 frequency, C independently preserves the
+// finite result of f64 evaluation rounded once, even if the A regression fails.
+#[test]
+fn f2_weighting_f32_range_end_c() {
+    let frequency = f32::from_bits(1);
+    let expected = f32::from_f64(ac::c_weighting(f64::from(frequency)).unwrap());
+    let actual = ac::c_weighting(frequency).unwrap();
+    assert!(actual.is_finite());
+    assert_eq!(actual.to_bits(), expected.to_bits());
 }
 
 // Given full absorption, when Sabine time is computed, then it is positive (D3.20).
