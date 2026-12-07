@@ -7,3 +7,4 @@ Focused sverif suite passed: 12 tests passed, one pre-existing ignored regressio
 Gate passed workspace tests, validation report comparison, no_std tests, rustdoc and microcontroller build; C ABI checks are progressing with no blocking failure.
 Gate stopped at staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME in /tmp to satisfy sandbox constraints without changing repository files.
 Rerun reached Go static analysis after all earlier checks passed again; the temporary cache override avoids the prior read-only cache location.
+Go static analysis reports zero issues, race tests and one-shot benchmarks passed; gate is running cross-platform Go builds before the remaining binding checks.
