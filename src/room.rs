@@ -600,7 +600,7 @@ pub fn rectangular_mode_frequency<T: Float>(
     }
     let mut components = [T::ZERO; 3];
     for ((component, length), order) in components.iter_mut().zip(lengths).zip(orders) {
-        if order > 0 {
+        if order >= 0 {
             *component = (speed / length) * (T::from_u32(order) * T::HALF);
             if !component.is_finite() || *component <= T::ZERO {
                 *component =
