@@ -118,7 +118,7 @@ impl<'a, 'py> Call<'a, 'py> {
     /// `int(value)` with the 32-bit mask of a ctypes integer.
     fn bits(&mut self, name: &'static str, value: &Bound<'py, PyAny>) -> PyResult<u32> {
         self.param(name, 1);
-        mask(self.py(), &self.py().import("builtins")?.getattr("int")?.call1((value,))?)
+        mask(&self.py().import("builtins")?.getattr("int")?.call1((value,))?)
     }
 
     fn int(&mut self, name: &'static str, value: &Bound<'py, PyAny>) -> PyResult<i32> {
@@ -153,7 +153,7 @@ impl<'a, 'py> Call<'a, 'py> {
             if item.is_instance_of::<pyo3::types::PyFloat>() {
                 return Err(PyTypeError::new_err("int expected instead of float"));
             }
-            out.push(mask(self.py(), &index.call1((item,))?)?);
+            out.push(mask(&index.call1((item,))?)?);
         }
         Ok(out)
     }
@@ -283,8 +283,7 @@ impl<'a, 'py> Call<'a, 'py> {
 }
 
 /// `value & 0xFFFFFFFF`, as a ctypes 32-bit integer keeps a Python int.
-fn mask(py: Python<'_>, value: &Bound<'_, PyAny>) -> PyResult<u32> {
-    let _ = py;
+fn mask(value: &Bound<'_, PyAny>) -> PyResult<u32> {
     value.call_method1("__and__", (0xFFFF_FFFF_u32,))?.extract()
 }
 
@@ -341,7 +340,7 @@ fn unrows<T: Copy, const N: usize>(values: &mut [T], rows: &[[T; N]]) {
 macro_rules! py_fn {
     ($name:ident, $name_f32:ident, ($($arg:ident),*), |$c:ident| $body:block) => {
         mod $name {
-            #[allow(clippy::wildcard_imports, reason = "the body uses the helpers of the parent")]
+            #[expect(clippy::wildcard_imports, reason = "the body uses the helpers of the parent")]
             use super::*;
             pub(super) fn run<'py, T: Real>(
                 module: &Bound<'py, PyModule>,
@@ -372,7 +371,7 @@ macro_rules! scalar_fn {
         py_fn!($name, $name_f32, ($($arg),*), |c| {
             $(let $arg: T = c.real(stringify!($arg), $arg)?;)*
             c.out();
-            let result = module.py().detach(move || $path($($arg),*));
+            let result = c.py().detach(move || $path($($arg),*));
             c.real_out(result)
         });
     };
@@ -418,7 +417,7 @@ macro_rules! array_fn {
             let $array: Vec<T> = c.array(stringify!($array), $array)?;
             $(let $arg: T = c.real(stringify!($arg), $arg)?;)*
             c.out();
-            let result = module.py().detach(move || $path(&$array $(, $arg)*));
+            let result = c.py().detach(move || $path(&$array $(, $arg)*));
             c.real_out(result)
         });
     };
@@ -438,8 +437,7 @@ py_fn!(exceedance_level, exceedance_level_f32, (levels, percent), |c| {
     let mut levels: Vec<T> = c.array("levels", levels)?;
     let percent: T = c.real("percent", percent)?;
     c.out();
-    let result = module
-        .py()
+    let result = c.py()
         .detach(move || lv::exceedance_level(&mut levels, percent));
     c.real_out(result)
 });
@@ -453,7 +451,7 @@ macro_rules! pair_fn {
             let $b: Vec<T> = c.array(stringify!($b), $b)?;
             $(let $arg: T = c.real(stringify!($arg), $arg)?;)*
             c.out();
-            let result = module.py().detach(move || $path($($pre, )* &$a, &$b $(, $arg)*));
+            let result = c.py().detach(move || $path($($pre, )* &$a, &$b $(, $arg)*));
             c.real_out(result)
         });
     };
@@ -471,7 +469,7 @@ py_fn!(fitzroy_reverberation_time, fitzroy_reverberation_time_f32, (volume, area
     let coefficients: Vec<T> = c.array("coefficients", coefficients)?;
     let speed: T = c.real("speed", speed)?;
     c.out();
-    let result = module.py().detach(move || {
+    let result = c.py().detach(move || {
         room::fitzroy_reverberation_time(
             volume,
             triple(&areas, "areas")?,
@@ -487,7 +485,7 @@ py_fn!(rectangular_mode_frequency, rectangular_mode_frequency_f32, (lengths, ord
     let orders = c.uints("orders", orders)?;
     let speed: T = c.real("speed", speed)?;
     c.out();
-    let result = module.py().detach(move || {
+    let result = c.py().detach(move || {
         room::rectangular_mode_frequency(triple(&lengths, "lengths")?, triple(&orders, "orders")?, speed)
     });
     c.real_out(result)
@@ -497,8 +495,7 @@ py_fn!(exact_centre_frequency, exact_centre_frequency_f32, (fraction, index), |c
     let fraction = c.bits("fraction", fraction)?;
     let index = c.int("index", index)?;
     c.out();
-    let result = module
-        .py()
+    let result = c.py()
         .detach(move || bands::exact_centre_frequency::<T>(fraction, index));
     c.real_out(result)
 });
@@ -507,8 +504,7 @@ py_fn!(band_edges, band_edges_f32, (fraction, index), |c| {
     let fraction = c.bits("fraction", fraction)?;
     let index = c.int("index", index)?;
     c.out();
-    let result = module
-        .py()
+    let result = c.py()
         .detach(move || bands::band_edges::<T>(fraction, index));
     c.band_out(result)
 });
@@ -517,8 +513,7 @@ py_fn!(band_index, band_index_f32, (fraction, frequency), |c| {
     let fraction = c.bits("fraction", fraction)?;
     let frequency: T = c.real("frequency", frequency)?;
     c.out();
-    let result = module
-        .py()
+    let result = c.py()
         .detach(move || bands::band_index(fraction, frequency));
     c.done(result, |index| index)
 });
@@ -527,8 +522,7 @@ py_fn!(frequency_weighting, frequency_weighting_f32, (weighting, frequency), |c|
     let weighting = c.int("weighting", weighting)?;
     let frequency: T = c.real("frequency", frequency)?;
     c.out();
-    let result = module
-        .py()
+    let result = c.py()
         .detach(move || wt::frequency_weighting(weighting_of(weighting)?, frequency));
     c.real_out(result)
 });
@@ -539,7 +533,7 @@ py_fn!(weighted_total_level, weighted_total_level_f32, (weighting, fraction, fir
     let first_index = c.int("first_index", first_index)?;
     let band_levels: Vec<T> = c.array("band_levels", band_levels)?;
     c.out();
-    let result = module.py().detach(move || {
+    let result = c.py().detach(move || {
         wt::weighted_total_level(weighting_of(weighting)?, fraction, first_index, &band_levels)
     });
     c.real_out(result)
@@ -550,8 +544,7 @@ py_fn!(sos_response_db, sos_response_db_f32, (sos, frequency, sample_rate), |c| 
     let frequency: T = c.real("frequency", frequency)?;
     let sample_rate: T = c.real("sample_rate", sample_rate)?;
     c.out();
-    let result = module
-        .py()
+    let result = c.py()
         .detach(move || wt::sos_response_db(&rows::<T, 6>(&sos), frequency, sample_rate));
     c.real_out(result)
 });
@@ -559,7 +552,7 @@ py_fn!(sos_response_db, sos_response_db_f32, (sos, frequency, sample_rate), |c| 
 py_fn!(schroeder_decay, schroeder_decay_f32, (impulse, out), |c| {
     let impulse: Vec<T> = c.array("impulse", impulse)?;
     let (buf, mut data) = c.buffer::<T>("out", out)?;
-    let (result, data) = module.py().detach(move || {
+    let (result, data) = c.py().detach(move || {
         let result = decay::schroeder_decay(&impulse, &mut data);
         (result, data)
     });
@@ -572,7 +565,7 @@ py_fn!(exponential_mean_squares, exponential_mean_squares_f32, (pressures, sampl
     let sample_rate: T = c.real("sample_rate", sample_rate)?;
     let time_constant: T = c.real("time_constant", time_constant)?;
     let (buf, mut data) = c.buffer::<T>("out", out)?;
-    let (result, data) = module.py().detach(move || {
+    let (result, data) = c.py().detach(move || {
         let result = lv::exponential_mean_squares(&pressures, sample_rate, time_constant, &mut data);
         (result, data)
     });
@@ -586,7 +579,7 @@ py_fn!(decay_time, decay_time_f32, (impulse, sample_rate, range, scratch), |c| {
     let range = c.int("range", range)?;
     let (buf, mut data) = c.buffer::<T>("scratch", scratch)?;
     c.out();
-    let (result, data) = module.py().detach(move || {
+    let (result, data) = c.py().detach(move || {
         let result = decay_range_of(range)
             .and_then(|range| decay::decay_time(&impulse, sample_rate, range, &mut data));
         (result, data)
@@ -602,7 +595,7 @@ py_fn!(decay_time_between, decay_time_between_f32, (impulse, sample_rate, start_
     let end_db: T = c.real("end_db", end_db)?;
     let (buf, mut data) = c.buffer::<T>("scratch", scratch)?;
     c.out();
-    let (result, data) = module.py().detach(move || {
+    let (result, data) = c.py().detach(move || {
         let result = decay::decay_time_between(&impulse, sample_rate, start_db, end_db, &mut data);
         (result, data)
     });
@@ -617,7 +610,7 @@ py_fn!(band_filter, band_filter_f32, (fraction, index, order, sample_rate, sos),
     let sample_rate: T = c.real("sample_rate", sample_rate)?;
     let (buf, mut data) = c.buffer::<T>("sos", sos)?;
     c.out();
-    let (result, data) = module.py().detach(move || {
+    let (result, data) = c.py().detach(move || {
         let mut sections = rows::<T, 6>(&data);
         let result = bands::band_filter(fraction, index, order, sample_rate, &mut sections);
         unrows(&mut data, &sections);
@@ -632,7 +625,7 @@ py_fn!(weighting_filter, weighting_filter_f32, (weighting, sample_rate, sos), |c
     let sample_rate: T = c.real("sample_rate", sample_rate)?;
     let (buf, mut data) = c.buffer::<T>("sos", sos)?;
     c.out();
-    let (result, data) = module.py().detach(move || {
+    let (result, data) = c.py().detach(move || {
         let mut sections = rows::<T, 6>(&data);
         let result = weighting_of(weighting)
             .and_then(|weighting| wt::weighting_filter(weighting, sample_rate, &mut sections));
@@ -648,7 +641,7 @@ py_fn!(sos_filter, sos_filter_f32, (sos, state, input, out), |c| {
     let (state_buf, mut state_data) = c.buffer::<T>("state", state)?;
     let input: Vec<T> = c.array("input", input)?;
     let (buf, mut data) = c.buffer::<T>("out", out)?;
-    let (result, state_data, data) = module.py().detach(move || {
+    let (result, state_data, data) = c.py().detach(move || {
         let mut pairs = rows::<T, 2>(&state_data);
         let result = wt::sos_filter(&rows::<T, 6>(&sos), &mut pairs, &input, &mut data);
         unrows(&mut state_data, &pairs);
@@ -665,7 +658,7 @@ py_fn!(weighted_band_levels, weighted_band_levels_f32, (weighting, fraction, fir
     let first_index = c.int("first_index", first_index)?;
     let band_levels: Vec<T> = c.array("band_levels", band_levels)?;
     let (buf, mut data) = c.buffer::<T>("out", out)?;
-    let (result, data) = module.py().detach(move || {
+    let (result, data) = c.py().detach(move || {
         let result = weighting_of(weighting).and_then(|weighting| {
             wt::weighted_band_levels(weighting, fraction, first_index, &band_levels, &mut data)
         });
