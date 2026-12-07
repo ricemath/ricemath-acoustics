@@ -115,6 +115,9 @@ pub fn equivalent_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Er
 /// # See also
 ///
 /// [`equivalent_level`] returns Leq; [`exposure_level_from_leq`] uses Leq and duration.
+///
+/// Citation: `spec/levels.yaml` (definitions of Leq, SEL and Ln; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn exposure_level<T: Float>(pressures: &[T], sample_rate: T, reference: T) -> Result<T, Error> {
     check_slice("pressures", pressures)?;
     check_positive("sample_rate", sample_rate)?;
@@ -150,6 +153,9 @@ pub fn exposure_level<T: Float>(pressures: &[T], sample_rate: T, reference: T) -
 /// # See also
 ///
 /// [`equivalent_level`] computes Leq from pressures; [`exposure_level`] computes SEL directly.
+///
+/// Citation: `spec/levels.yaml` (definitions of Leq, SEL and Ln; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn exposure_level_from_leq<T: Float>(leq: T, duration: T) -> Result<T, Error> {
     check_finite("leq", leq)?;
     check_positive("duration", duration)?;
@@ -186,6 +192,9 @@ pub fn exposure_level_from_leq<T: Float>(leq: T, duration: T) -> Result<T, Error
 ///
 /// [`equivalent_level`] averages sampled pressure energy; [`crate::db_mean`] averages dB levels
 /// by energy rather than selecting a rank.
+///
+/// Citation: `spec/levels.yaml` (definitions of Leq, SEL and Ln; read: none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn exceedance_level<T: Float>(levels: &mut [T], percent: T) -> Result<T, Error> {
     check_slice("levels", levels)?;
     check_finite("percent", percent)?;
@@ -243,6 +252,10 @@ pub const TIME_CONSTANT_SLOW: f64 = 1.0;
 ///
 /// - [`max_time_weighted_level`]: the maximum of this series as a level (Lmax).
 /// - [`peak_level`]: the peak level without time weighting.
+///
+/// Citation: `spec/time_weighting.yaml` (definitions of time weighting and the peak level; read:
+/// none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn exponential_mean_squares<T: Float>(
     pressures: &[T],
     sample_rate: T,
@@ -291,6 +304,10 @@ pub fn exponential_mean_squares<T: Float>(
 ///
 /// - [`exponential_mean_squares`]: the full time-weighted series.
 /// - [`peak_level`]: the peak level (Lpeak).
+///
+/// Citation: `spec/time_weighting.yaml` (definitions of time weighting and the peak level; read:
+/// none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn max_time_weighted_level<T: Float>(
     pressures: &[T],
     sample_rate: T,
@@ -338,6 +355,10 @@ pub fn max_time_weighted_level<T: Float>(
 ///
 /// - [`max_time_weighted_level`]: the maximum time-weighted level (Lmax).
 /// - [`exponential_mean_squares`]: the time-weighted mean square series.
+///
+/// Citation: `spec/time_weighting.yaml` (definitions of time weighting and the peak level; read:
+/// none, locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn peak_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Error> {
     check_slice("pressures", pressures)?;
     check_positive("reference", reference)?;
@@ -381,6 +402,10 @@ fn scaled_squares<T: Float>(pressures: &[T]) -> Result<(T, T, T), Error> {
 /// Finite dB levels, nonnegative durations, positive reference duration; same time unit.
 /// # See also
 /// [`noise_dose`].
+///
+/// Citation: `spec/noise_dose.yaml` (definitions of exposure and exchange-rate dose; read: none,
+/// locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn daily_exposure_level<T: Float>(
     levels: &[T],
     durations: &[T],
@@ -405,6 +430,10 @@ pub fn daily_exposure_level<T: Float>(
 /// Finite dB levels/threshold, nonnegative durations, positive criterion duration and exchange rate.
 /// # See also
 /// [`dose_to_twa`].
+///
+/// Citation: `spec/noise_dose.yaml` (definitions of exposure and exchange-rate dose; read: none,
+/// locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn noise_dose<T: Float>(
     levels: &[T],
     durations: &[T],
@@ -436,6 +465,10 @@ pub fn noise_dose<T: Float>(
 /// Supply criterion values; increasing level by the exchange rate halves time.
 /// # See also
 /// [`noise_dose`].
+///
+/// Citation: `spec/noise_dose.yaml` (definitions of exposure and exchange-rate dose; read: none,
+/// locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn allowed_duration<T: Float>(
     level: T,
     criterion_level: T,
@@ -463,6 +496,10 @@ pub fn allowed_duration<T: Float>(
 /// Nonnegative percent dose, finite criterion level, positive finite exchange rate.
 /// # See also
 /// [`noise_dose`].
+///
+/// Citation: `spec/noise_dose.yaml` (definitions of exposure and exchange-rate dose; read: none,
+/// locator: missing).
+/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn dose_to_twa<T: Float>(dose: T, criterion_level: T, exchange_rate: T) -> Result<T, Error> {
     crate::error::check_non_negative("dose", dose)?;
     check_finite("criterion_level", criterion_level)?;
