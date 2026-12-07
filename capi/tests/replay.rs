@@ -528,6 +528,7 @@ fn real_positions(name: &str, n: usize) -> Vec<usize> {
     match name {
         "exact_centre_frequency" | "band_edges" => Vec::new(),
         "band_index" => vec![1],
+        "rectangular_mode_frequency" => vec![0, 1, 2, 6],
         "schroeder_decay" | "decay_time" | "decay_time_between" | "clarity" | "definition"
         | "centre_time" => (4..n).collect(),
         _ => (0..n).collect(),
@@ -587,6 +588,65 @@ fn args_text(a: &[f64]) -> String {
         .join(";")
 }
 
+/// The extension functions of the fresh table (tests/sverif.rs `EXTENSION_FRESH`). Their rows
+/// use the argument order of the crate call, not the fixture order of `run`.
+const EXTENSION: [&str; 22] = [
+    "molar_mass_humid_air",
+    "heat_capacity_ratio_humid_air",
+    "speed_of_sound_humid_air",
+    "humid_air_density",
+    "daily_exposure_level",
+    "noise_dose",
+    "allowed_duration",
+    "dose_to_twa",
+    "peak_level",
+    "max_time_weighted_level",
+    "exponential_mean_squares",
+    "room_constant",
+    "critical_distance",
+    "direct_reverberant_level",
+    "schroeder_frequency",
+    "sabine_absorption_area",
+    "eyring_mean_coefficient",
+    "rectangular_mode_frequency",
+    "mode_count",
+    "modal_density",
+    "mean_free_path",
+    "fitzroy_reverberation_time",
+];
+
+/// The argument text of `run` for the fresh arguments `a`: the interval functions write
+/// `levels;durations;tail` with comma-separated groups, and the time functions write
+/// `fs;tau;reference;length;start;end;samples`. The other functions use `a` as it is.
+fn c_text(name: &str, a: &[f64]) -> String {
+    let join = |v: &[f64], sep: &str| {
+        v.iter()
+            .map(|x| format!("{x:?}"))
+            .collect::<Vec<_>>()
+            .join(sep)
+    };
+    let n = a.len();
+    let interval = |tail: usize| {
+        let (pairs, rest) = a.split_at(n - tail);
+        let (l, d) = pairs.split_at(pairs.len() / 2);
+        format!("{};{};{}", join(l, ","), join(d, ","), join(rest, ";"))
+    };
+    let signal = |p: &[f64], fs: f64, tau: f64, r: f64| {
+        let len = p.len() as f64;
+        let mut v = vec![fs, tau, r, len, 0.0, len];
+        v.extend_from_slice(p);
+        args_text(&v)
+    };
+    match name {
+        "daily_exposure_level" => interval(1),
+        "noise_dose" => interval(4),
+        "peak_level" => signal(&a[..n - 1], 0.0, 0.0, a[n - 1]),
+        "max_time_weighted_level" => signal(&a[..n - 3], a[n - 3], a[n - 2], a[n - 1]),
+        "exponential_mean_squares" => signal(&a[..n - 2], a[n - 2], a[n - 1], 0.0),
+        _ => args_text(a),
+    }
+}
+
 /// Given the fresh points table, when each point, its neighbours and five bad inputs per
 /// function go through the exported C functions, then the results have the bits of the Rust
 /// crate and each error has the status and the argument position of the Rust error name.
@@ -615,7 +675,7 @@ fn replay_fresh_points_through_c() {
             step_args(name, &base, is32, false),
         ];
         for a in set {
-            let text = args_text(&a);
+            let text = c_text(name, &a);
             if !points.insert((is32, name, variant, text.clone())) {
                 continue;
             }
@@ -627,7 +687,7 @@ fn replay_fresh_points_through_c() {
             }
         }
         if entry.1 < 5 {
-            let text = args_text(&bad_args(name, &base, entry.1));
+            let text = c_text(name, &bad_args(name, &base, entry.1));
             let out = run(is32, (name, variant, &text, false)).expect("C function");
             entry.1 += 1;
             if !matches!(
@@ -641,11 +701,15 @@ fn replay_fresh_points_through_c() {
             }
         }
     }
-    assert_eq!(counts.len(), 70, "35 functions in two types");
+    let ext = counts.keys().filter(|(_, n)| EXTENSION.contains(n)).count();
+    assert_eq!(counts.len() - ext, 70, "35 functions in two types");
+    assert_eq!(ext, 44, "22 extension functions in two types");
     for ((is32, name), (p, b)) in &counts {
-        if *p < 20 || *b < 5 {
+        // The extension rows have at least 5 points per type (tests/sverif.rs D2.28).
+        let want = if EXTENSION.contains(name) { 5 } else { 20 };
+        if *p < want || *b < 5 {
             failures.push(format!(
-                "{name} f32 {is32}: {p} fresh points and {b} bad inputs, want at least 20 and 5"
+                "{name} f32 {is32}: {p} fresh points and {b} bad inputs, want at least {want} and 5"
             ));
         }
     }
