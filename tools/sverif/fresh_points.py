@@ -328,6 +328,7 @@ def main() -> None:
                  "type\tfunction\tvariant\targs\to\tscale\tk\tx"]
         for dtype, filename in ((np.float64, "values.tsv"), (np.float32, "values_f32.tsv")):
             lines.extend(_rows((oracle, mp, np), dtype, filename, route_x=version != "none"))
+            lines.extend(_ext_rows(mp, np, dtype, 5))  # D2.28: 5 fresh points each
     output = ROOT / "tests/sverif/generated/fresh_points.tsv"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(lines) + "\n")
