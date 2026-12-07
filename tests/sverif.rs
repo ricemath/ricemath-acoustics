@@ -591,7 +591,6 @@ fn f4_fresh_points_route_o_both_types() {
 }
 
 // ---- Row ACOUSTICS-SVERIF-FIX-R2-4: D4 property grids, D3.25, D3.31, D1.9, D6.8 ----
-
 /// Asserts `|a - b| <= k eps max(1, |a|, |b|)` in the type of the arguments.
 fn close<T: Float>(a: T, b: T, k: f64, what: &str) {
     let (x, y) = (a.to_f64(), b.to_f64());
@@ -624,7 +623,6 @@ both_types! {
     d4_27_28_mass_law_grid_both_types => partition_grid,
     d4_29_critical_frequency_grid_both_types => critical_grid,
 }
-
 // Given a level grid, when db_sum, db_mean and db_difference run, then the bounds,
 // order invariance, equal-level values and the inverse hold (D4.3 to D4.6).
 fn db_grid<T: Float>() {
@@ -656,7 +654,6 @@ fn db_grid<T: Float>() {
         }
     }
 }
-
 // Given speeds and frequencies, when wavelength runs, then w f = c and w falls in f (D4.8).
 fn wavelength_grid<T: Float>() {
     for c in [1.0, 343.0, 1500.0, 5000.0] {
@@ -671,7 +668,6 @@ fn wavelength_grid<T: Float>() {
         }
     }
 }
-
 // Given b = 1 to 24 and x in -50..50, when band_index reads the exact centre, then it
 // returns x; on a fine log grid band_index does not fall (D4.10, D4.11).
 fn band_grid<T: Float>() {
@@ -689,7 +685,6 @@ fn band_grid<T: Float>() {
         }
     }
 }
-
 // Given a scan from 1e-3 to 1e6 Hz, when A and C run, then both are near 0 dB at
 // 1000 Hz, A rises to its scan maximum and C is flat near 1000 Hz and falls to both
 // sides of its maximum (D4.12, D4.13).
@@ -721,7 +716,6 @@ fn weighting_scan<T: Float>() {
         assert!(c.abs().to_f64() < 0.05, "D4.13 C flat {f}");
     }
 }
-
 // Given constant and scaled pressures, when Leq and SEL run, then Leq = 20 log10(p/pref),
 // scaling by k adds 20 log10 k, repetition keeps Leq and adds 3.0103 dB to SEL, and the
 // conservation sums hold (D4.15, D4.17, D4.30).
@@ -756,7 +750,6 @@ fn level_grid<T: Float>() {
         close(ac::db_sum(&bands).unwrap(), level, 32.0, "D4.30 bands");
     }
 }
-
 // Given coefficients in [0, 1], when the mean coefficient runs, then it is in [0, 1] and
 // equals a shared coefficient (D4.21).
 fn mean_coefficient_grid<T: Float>() {
@@ -772,7 +765,6 @@ fn mean_coefficient_grid<T: Float>() {
         }
     }
 }
-
 // Given h_i = 10^(-3 i / (T fs)), when decay_time and decay_time_between run, then each
 // range gives T, and the 0 to -10 dB range equals EDT (D4.23, D4.24).
 fn decay_grid<T: Float>() {
@@ -789,7 +781,10 @@ fn decay_grid<T: Float>() {
         let (mut scratch, rate) = (vec![T::ZERO; h.len()], T::from_f64(fs));
         for range in [DecayRange::EarlyDecay, DecayRange::T20, DecayRange::T30] {
             let got = ac::decay_time(&h, rate, range, &mut scratch).unwrap();
-            assert!((got.to_f64() - t).abs() <= k * t, "D4.23 {range:?} {got:?} {t}");
+            assert!(
+                (got.to_f64() - t).abs() <= k * t,
+                "D4.23 {range:?} {got:?} {t}"
+            );
         }
         let edt = ac::decay_time(&h, rate, DecayRange::EarlyDecay, &mut scratch).unwrap();
         let ten_db = T::from_f64(-10.0);
@@ -798,7 +793,6 @@ fn decay_grid<T: Float>() {
         assert!(between > T::ZERO, "D4.24 positive");
     }
 }
-
 // Given impulses of length 1 and 2 with samples 1e-30 and 1e30, when the Schroeder
 // curve runs, then each value is finite and the curve starts at 0 dB (D3.25).
 fn decay_extremes<T: Float>() {
@@ -812,7 +806,6 @@ fn decay_extremes<T: Float>() {
         }
     }
 }
-
 // Given an impulse, when it is delayed by k samples or scaled, then centre time adds
 // k / fs and stays in [0, n/fs], and clarity, definition and centre time do not change
 // under scaling (D4.26).
@@ -837,16 +830,11 @@ fn clarity_grid<T: Float>() {
     for s in [1.0e-6, 0.5, 3.0, 1.0e6] {
         let g: Vec<T> = h.iter().map(|&x| x * T::from_f64(s)).collect();
         close(ac::clarity(&g, rate, early).unwrap(), c0, 64.0, "D4.26 C");
-        close(
-            ac::definition(&g, rate, early).unwrap(),
-            d0,
-            64.0,
-            "D4.26 D",
-        );
+        let d = ac::definition(&g, rate, early).unwrap();
+        close(d, d0, 64.0, "D4.26 D");
         close(ac::centre_time(&g, rate).unwrap(), ct, 64.0, "D4.26 ts");
     }
 }
-
 // Given mass-law inputs, when f or m doubles at a >> 1, then the loss rises 20 log10 2 dB
 // within 4 digits; at a << 1 it goes to 0; diffuse is below normal and does not rise with
 // the limit angle (D4.27, D4.28).
@@ -858,10 +846,8 @@ fn partition_grid<T: Float>() {
             let base = ac::mass_law_normal(mt, ft, z).unwrap().to_f64();
             let df = ac::mass_law_normal(mt, ft * T::TWO, z).unwrap().to_f64() - base;
             let dm = ac::mass_law_normal(mt * T::TWO, ft, z).unwrap().to_f64() - base;
-            assert!(
-                (df - six).abs() < 1.0e-3 && (dm - six).abs() < 1.0e-3,
-                "D4.27 {df} {dm}"
-            );
+            let off = (df - six).abs().max((dm - six).abs());
+            assert!(off < 1.0e-3, "D4.27 {df} {dm}");
             let mut last = T::INFINITY;
             for step in 1..=18 {
                 let angle = T::from_f64(core::f64::consts::FRAC_PI_2 * f64::from(step) / 18.0);
@@ -874,7 +860,6 @@ fn partition_grid<T: Float>() {
     let tiny = ac::mass_law_normal(T::from_f64(1.0e-9), T::from_f64(10.0), z).unwrap();
     assert!(tiny.abs().to_f64() < 1.0e-6, "D4.27 limit {tiny:?}");
 }
-
 // Given plate inputs, when h, c or E change, then critical frequency follows 1/h, c^2 and
 // falls as E rises (D4.29).
 fn critical_grid<T: Float>() {
@@ -885,12 +870,8 @@ fn critical_grid<T: Float>() {
     let base = fc(343.0, 0.01, 7.0e10);
     for k in [0.5, 2.0, 3.0, 10.0] {
         close(fc(343.0, 0.01 * k, 7.0e10) * p(k), base, 16.0, "D4.29 h");
-        close(
-            fc(343.0 * k, 0.01, 7.0e10),
-            base * p(k * k),
-            16.0,
-            "D4.29 c",
-        );
+        let fast = fc(343.0 * k, 0.01, 7.0e10);
+        close(fast, base * p(k * k), 16.0, "D4.29 c");
     }
     let mut last = T::INFINITY;
     for e in [1.0e8, 1.0e9, 1.0e10, 7.0e10, 2.0e11] {
@@ -899,7 +880,6 @@ fn critical_grid<T: Float>() {
         last = v;
     }
 }
-
 // Given fixed inputs, when each function of a table runs twice and in both types, then the
 // bits repeat and the f32 result is within 64 eps_f32 scale of the f64 result (D4.31).
 fn result_table<T: Float>() -> Vec<T> {
@@ -945,7 +925,6 @@ fn d4_31_determinism_and_f32_against_f64() {
         close(c[i], f32::from_f64(a[i]), 64.0, "D4.31 f32 vs f64");
     }
 }
-
 // Given points where the f64 result is finite and above f32::MAX, when the f32 call runs,
 // then it gives NoValue, never infinity or NaN (D3.31).
 macro_rules! overflow_rows {
@@ -968,51 +947,28 @@ fn d3_31_f32_overflow_table() {
         ac::sabine_reverberation_time(3.0e38, 1.0e-3, 343.0, 0.0),
     );
 }
-
 // Given the Float trait, when a generic function reads the 14 constants of C1 in both
 // types, then each exists, and the trait has 14 constants and the private seal (D1.9).
 fn float_constants<T: Float>() -> f64 {
-    let c = [
-        T::ZERO,
-        T::ONE,
-        T::TWO,
-        T::HALF,
-        T::TEN,
-        T::PI,
-        T::LN_10,
-        T::NAN,
-    ];
-    let d = [
-        T::INFINITY,
-        T::NEG_INFINITY,
-        T::EPSILON,
-        T::MAX,
-        T::MIN_POSITIVE,
-    ];
-    assert_eq!(c.len() + d.len(), 13);
+    let a = [T::ZERO, T::ONE, T::TWO, T::HALF, T::TEN];
+    let b = [T::PI, T::LN_10, T::NAN, T::MAX];
+    let c = [T::INFINITY, T::NEG_INFINITY];
+    let d = [T::EPSILON, T::MIN_POSITIVE];
+    assert_eq!(a.len() + b.len() + c.len() + d.len(), 13);
     f64::from(T::MANTISSA_DIGITS)
 }
 #[test]
 fn d1_9_float_constants_and_seal_both_types() {
     assert_eq!(float_constants::<f64>().to_bits(), 53.0_f64.to_bits());
     assert_eq!(float_constants::<f32>().to_bits(), 24.0_f64.to_bits());
-    let src = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/src/float.rs"));
-    let src = src.unwrap();
-    let body = src
-        .split("pub trait Float")
-        .nth(1)
-        .unwrap()
-        .split("\n}")
-        .next()
-        .unwrap();
-    assert_eq!(
-        body.matches("\n    const ").count(),
-        14,
-        "D1.9 constant count"
-    );
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/src/float.rs");
+    let src = std::fs::read_to_string(path).unwrap();
+    let body = src.split("pub trait Float").nth(1).unwrap();
+    let body = body.split("\n}").next().unwrap();
+    let consts = body.matches("\n    const ").count();
+    assert_eq!(consts, 14, "D1.9 constant count");
     assert!(body.contains("private::Sealed"), "D1.9 sealed");
 }
-
 // Given the text files of the repository, when each is read, then none names a home
 // directory path (D6.8).
 fn path_walk(dir: &std::path::Path, needles: &[String], hits: &mut Vec<String>) {
@@ -1035,10 +991,7 @@ fn path_walk(dir: &std::path::Path, needles: &[String], hits: &mut Vec<String>) 
 fn d6_8_no_home_directory_paths() {
     let needles = [["/", "home", "/"].concat(), ["/", "Users", "/"].concat()];
     let mut hits = Vec::new();
-    path_walk(
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")),
-        &needles,
-        &mut hits,
-    );
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    path_walk(root, &needles, &mut hits);
     assert!(hits.is_empty(), "D6.8 paths in {hits:?}");
 }
