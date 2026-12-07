@@ -593,7 +593,6 @@ fn fresh_call_signal<T: Float>(function: &str, variant: &str, a: &[T]) -> Option
 fn fresh_replay<T: Float>(text: &str, type_name: &str) -> usize {
     let mut checked = 0;
     let mut failures = Vec::new();
-    let mut findings = Vec::new();
     for line in text.lines().skip(2) {
         let f: Vec<&str> = line.split('\t').collect();
         if f[0] != type_name {
@@ -609,38 +608,16 @@ fn fresh_replay<T: Float>(text: &str, type_name: &str) -> usize {
         );
         match got {
             Ok(y) if common::within((y.to_f64() - o).abs(), bound) => checked += 1,
-            Ok(y) if fresh_finding(f[1], &a, y.to_f64(), o) => findings.push(line),
             other => failures.push(format!("{line}: got {other:?}, bound {bound:e}")),
         }
     }
+    // No row is pinned: the bands rows of finding F6 meet the bound (docs/sverif/report.md).
     assert!(
         failures.is_empty(),
         "fresh route O failures:\n{}",
         failures.join("\n")
     );
-    eprintln!(
-        "{type_name}: {} pinned findings:\n{}",
-        findings.len(),
-        findings.join("\n")
-    );
-    assert!(
-        findings.len() <= 16,
-        "pinned findings grew: {}",
-        findings.len()
-    );
-    checked + findings.len()
-}
-
-// Fresh rows where the crate misses the route O bound today (findings for the source rows,
-// listed in docs/sverif/report.md F4): exact_centre_frequency with fraction 1 and |index|
-// above 120 is about 300 ulp off (k is 16), and band_index within 1 ulp of a rounded band
-// edge returns the neighbour index. The count is capped so that a new miss still fails.
-fn fresh_finding<T: Float>(function: &str, a: &[T], got: f64, o: f64) -> bool {
-    match function {
-        "exact_centre_frequency" => common::int(a[1]).unsigned_abs() > 120,
-        "band_index" => common::within((got - o).abs() - 1.0, 0.0),
-        _ => false,
-    }
+    checked
 }
 
 // Given the generated fresh mpmath O values, when the scalar and level-slice functions
@@ -683,10 +660,9 @@ fn bands_misses<T: Float>(text: &str, type_name: &str) -> Vec<String> {
     misses
 }
 
-// Finding F6 (recheck 2, open): given the fresh bands rows, when exact_centre_frequency and
+// Finding F6 (recheck 2, closed): given the fresh bands rows, when exact_centre_frequency and
 // band_index run with no pinned rule, then every row meets the route O bound in both types.
 #[test]
-#[ignore = "F6 open: bands fresh route O bound misses (docs/sverif/report.md)"]
 fn f6_bands_fresh_route_o_no_pinned_rows() {
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
