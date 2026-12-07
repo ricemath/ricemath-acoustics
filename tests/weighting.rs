@@ -134,7 +134,14 @@ fn route_p_invalid_frequency_is_named() {
 }
 
 fn invalid_frequencies<T: Float>() {
-    for f in [T::ZERO, -T::ZERO, -T::ONE, T::NAN, T::INFINITY, T::NEG_INFINITY] {
+    for f in [
+        T::ZERO,
+        -T::ZERO,
+        -T::ONE,
+        T::NAN,
+        T::INFINITY,
+        T::NEG_INFINITY,
+    ] {
         for result in [
             a_weighting(f),
             c_weighting(f),
@@ -142,7 +149,13 @@ fn invalid_frequencies<T: Float>() {
             frequency_weighting(Weighting::C, f),
             frequency_weighting(Weighting::Z, f),
         ] {
-            assert!(matches!(result, Err(Error::InvalidInput { name: "frequency", .. })));
+            assert!(matches!(
+                result,
+                Err(Error::InvalidInput {
+                    name: "frequency",
+                    ..
+                })
+            ));
         }
     }
 }
