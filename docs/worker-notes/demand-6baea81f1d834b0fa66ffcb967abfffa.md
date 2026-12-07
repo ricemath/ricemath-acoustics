@@ -3,3 +3,4 @@
 - Why: finding F4 says these D4 bounds are checked only against route P, and test k is unmapped to fixture k.
 - read generator, oracle, sverif.rs; all fixture k are 16 (band_edges 64/256). Next: generator prop_ rows.
 - generator prop_ rows added (21 per type, 51 s); existing rows unchanged. Next: Rust tests + k map.
+- sverif.rs: prop_rows, close_sum, fixture_k, D4.12/23/28 oracle checks added. Next: test run, then k fixes + mapping test.
