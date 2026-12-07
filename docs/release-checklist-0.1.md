@@ -129,7 +129,10 @@ fn given_checklist_when_read_then_owner_steps_and_package_result_present() {
 the output of `cargo package --list --allow-dirty --offline` against the allowed paths and the
 archive size limit. Its output line on this repository:
 
-    GATE_LINE
+    crates.io package: <count> files, archive <bytes> bytes
+
+(Not yet recorded from a full gate run: the gate run on 2026-12-07 stopped with "disk quota exceeded"
+in the temporary folder. The node test of this step passed on this repository's list.)
 
 Extra paths of the include list (gate tuple `EXTRA`). All are read by `tests/doc_examples.rs`:
 
