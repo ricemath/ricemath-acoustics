@@ -519,6 +519,9 @@ fn fresh_call<T: Float>(function: &str, variant: &str, a: &[T]) -> Option<Result
     if function.starts_with("prop_") {
         return None; // property rows: read by prop_rows in the D4 grids below
     }
+    if let Some(result) = fresh_call_ext(function, a) {
+        return Some(result);
+    }
     Some(match function {
         "db_from_power_ratio" => ac::db_from_power_ratio(a[0]),
         "db_from_amplitude_ratio" => ac::db_from_amplitude_ratio(a[0]),
@@ -589,6 +592,199 @@ fn fresh_call_signal<T: Float>(function: &str, variant: &str, a: &[T]) -> Option
         "centre_time" => ac::clarity::centre_time(&h, a[4]),
         _ => return None,
     })
+}
+
+// Dispatch of the extension functions (module paths only); the flat argument layouts are
+// those that tools/sverif/fresh_points.py writes in EXTENSIONS.
+fn fresh_call_ext<T: Float>(function: &str, a: &[T]) -> Option<Result<T, Error>> {
+    use ac::{air, levels, room};
+    let n = a.len();
+    Some(match function {
+        "molar_mass_humid_air" => air::molar_mass_humid_air(a[0]),
+        "heat_capacity_ratio_humid_air" => air::heat_capacity_ratio_humid_air(a[0]),
+        "speed_of_sound_humid_air" => air::speed_of_sound_humid_air(a[0], a[1]),
+        "humid_air_density" => air::humid_air_density(a[0], a[1], a[2]),
+        "daily_exposure_level" => {
+            let (l, t) = common::halves(&a[..n - 1]);
+            levels::daily_exposure_level(l, t, a[n - 1])
+        }
+        "noise_dose" => {
+            let (l, t) = common::halves(&a[..n - 4]);
+            levels::noise_dose(l, t, a[n - 4], a[n - 3], a[n - 2], a[n - 1])
+        }
+        "allowed_duration" => levels::allowed_duration(a[0], a[1], a[2], a[3]),
+        "dose_to_twa" => levels::dose_to_twa(a[0], a[1], a[2]),
+        "peak_level" => levels::peak_level(&a[..n - 1], a[n - 1]),
+        "max_time_weighted_level" => {
+            levels::max_time_weighted_level(&a[..n - 3], a[n - 3], a[n - 2], a[n - 1])
+        }
+        "exponential_mean_squares" => {
+            let mut out = vec![T::ZERO; n - 2];
+            levels::exponential_mean_squares(&a[..n - 2], a[n - 2], a[n - 1], &mut out)
+                .map(|()| out[n - 3])
+        }
+        "room_constant" => room::room_constant(a[0], a[1]),
+        "critical_distance" => room::critical_distance(a[0], a[1]),
+        "direct_reverberant_level" => room::direct_reverberant_level(a[0], a[1], a[2], a[3]),
+        "schroeder_frequency" => room::schroeder_frequency(a[0], a[1], a[2]),
+        "sabine_absorption_area" => room::sabine_absorption_area(a[0], a[1], a[2], a[3]),
+        "eyring_mean_coefficient" => room::eyring_mean_coefficient(a[0], a[1], a[2], a[3], a[4]),
+        "rectangular_mode_frequency" => room::rectangular_mode_frequency(
+            [a[0], a[1], a[2]],
+            [common::uint(a[3]), common::uint(a[4]), common::uint(a[5])],
+            a[6],
+        ),
+        "mode_count" => room::mode_count(a[0], a[1], a[2], a[3], a[4]),
+        "modal_density" => room::modal_density(a[0], a[1], a[2], a[3], a[4]),
+        "mean_free_path" => room::mean_free_path(a[0], a[1]),
+        "fitzroy_reverberation_time" => {
+            room::fitzroy_reverberation_time(a[0], [a[1], a[2], a[3]], [a[4], a[5], a[6]], a[7])
+        }
+        _ => return None,
+    })
+}
+
+// The extension functions with fresh rows in the generated table (D2.28); the filter and
+// weighted band functions are not drawn yet (docs/sverif/report.md D2.28 names the limit).
+const EXTENSION_FRESH: [&str; 22] = [
+    "molar_mass_humid_air",
+    "heat_capacity_ratio_humid_air",
+    "speed_of_sound_humid_air",
+    "humid_air_density",
+    "daily_exposure_level",
+    "noise_dose",
+    "allowed_duration",
+    "dose_to_twa",
+    "peak_level",
+    "max_time_weighted_level",
+    "exponential_mean_squares",
+    "room_constant",
+    "critical_distance",
+    "direct_reverberant_level",
+    "schroeder_frequency",
+    "sabine_absorption_area",
+    "eyring_mean_coefficient",
+    "rectangular_mode_frequency",
+    "mode_count",
+    "modal_density",
+    "mean_free_path",
+    "fitzroy_reverberation_time",
+];
+
+// Given the generated table, when the extension rows replay in f64 and f32, then every row
+// meets the route O bound, each extension has at least 5 rows per type, and the test
+// finishes in under 5 seconds.
+#[test]
+fn f4_extension_fresh_points_route_o_both_types() {
+    let start = std::time::Instant::now();
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
+    let Ok(text) = std::fs::read_to_string(path) else {
+        eprintln!("SKIPPED: fresh_points.tsv absent");
+        return;
+    };
+    for type_name in ["float64", "float32"] {
+        let mut failures = Vec::new();
+        for function in EXTENSION_FRESH {
+            let rows: Vec<Vec<&str>> = text
+                .lines()
+                .skip(2)
+                .map(|l| l.split('\t').collect::<Vec<&str>>())
+                .filter(|f| f[0] == type_name && f[1] == function)
+                .collect();
+            assert!(
+                rows.len() >= 5,
+                "{type_name} {function}: {} rows",
+                rows.len()
+            );
+            for f in rows {
+                let (o, k, scale) = (common::num(f[4]), common::num(f[6]), common::num(f[5]));
+                let got = if type_name == "float64" {
+                    let a = common::args::<f64>(f[3]);
+                    fresh_call_ext(function, &a).map(|r| r.map(Float::to_f64))
+                } else {
+                    let a = common::args::<f32>(f[3]);
+                    fresh_call_ext(function, &a).map(|r| r.map(Float::to_f64))
+                };
+                let eps = if type_name == "float64" {
+                    common::eps::<f64>()
+                } else {
+                    common::eps::<f32>()
+                };
+                match got {
+                    Some(Ok(y)) if common::within((y - o).abs(), k * eps * scale) => {}
+                    other => failures.push(format!("{}: got {other:?}", f.join("\t"))),
+                }
+            }
+        }
+        assert!(
+            failures.is_empty(),
+            "extension route O failures:\n{}",
+            failures.join("\n")
+        );
+    }
+    assert!(start.elapsed().as_secs_f64() < 5.0, "under 5 seconds");
+}
+
+// Given an extension with a regime switch or a range end, when its fresh rows are read,
+// then the table has the point and the 1 ulp neighbours that lie in the valid domain.
+#[test]
+fn f4_extension_switch_points_with_ulp_neighbours() {
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
+    let Ok(text) = std::fs::read_to_string(path) else {
+        eprintln!("SKIPPED: fresh_points.tsv absent");
+        return;
+    };
+    let has = |ty: &str, function: &str, index: usize, value: f64| {
+        text.lines().skip(2).any(|l| {
+            let f: Vec<&str> = l.split('\t').collect();
+            f[0] == ty
+                && f[1] == function
+                && f[3]
+                    .split(';')
+                    .nth(index)
+                    .and_then(|v| v.parse::<f64>().ok())
+                    == Some(value)
+        })
+    };
+    // Interior switches: the point and 1 ulp on each side.
+    for (function, index, centre, c) in [
+        ("noise_dose", 0, 80.0, 80.0f32),
+        ("allowed_duration", 0, 90.0, 90.0f32),
+        ("dose_to_twa", 0, 100.0, 100.0f32),
+    ] {
+        // Positive centres: the bit pattern minus or plus one is the 1 ulp neighbour.
+        let ulp = |x: f64, d: i64| f64::from_bits(x.to_bits().wrapping_add_signed(d));
+        for value in [centre, ulp(centre, -1), ulp(centre, 1)] {
+            assert!(
+                has("float64", function, index, value),
+                "{function} {value:e}"
+            );
+        }
+        let ulp32 = |x: f32, d: i32| f32::from_bits(x.to_bits().wrapping_add_signed(d));
+        for value in [c, ulp32(c, -1), ulp32(c, 1)] {
+            assert!(
+                has("float32", function, index, f64::from(value)),
+                "{function} {value:e}"
+            );
+        }
+    }
+    // Range ends of the vapour fraction: the end and its neighbour inside the range.
+    for function in ["molar_mass_humid_air", "heat_capacity_ratio_humid_air"] {
+        for value in [
+            0.0,
+            f64::from_bits(1),
+            1.0,
+            f64::from_bits(1.0f64.to_bits() - 1),
+        ] {
+            assert!(has("float64", function, 0, value), "{function} {value:e}");
+        }
+    }
 }
 
 // Replays the rows of one type of the generated table under the route O bound
