@@ -51,3 +51,7 @@ interrupted after 21 outcomes (17 caught, four timeouts), since its measured pac
 would exceed the session limit. The complete unfiltered scans remain unverified.
 No production correctness defect was found; the unbounded-loop locations are
 `float.rs:128`, `float.rs:129`, and `float.rs:133` as detailed above.
+
+`tools/gate.sh` exited 0 and ended with `GATE GREEN`. The environment required
+system `/usr/bin/find` instead of its truncating wrapper and a writable
+`XDG_CACHE_HOME` under `target/`; no repository gate or configuration was edited.
