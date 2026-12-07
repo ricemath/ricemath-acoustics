@@ -594,43 +594,14 @@ fn f4_fresh_points_route_o_both_types() {
 // per-function citation and float-policy docs.
 
 /// The 35 release functions of 0.1, re-exported at the crate root.
-const RELEASE_FUNCTIONS: [&str; 35] = [
-    "speed_of_sound_air",
-    "air_density",
-    "characteristic_impedance_air",
-    "wavelength",
-    "exact_centre_frequency",
-    "band_edges",
-    "band_index",
-    "clarity",
-    "definition",
-    "centre_time",
-    "db_from_power_ratio",
-    "db_from_amplitude_ratio",
-    "power_ratio_from_db",
-    "amplitude_ratio_from_db",
-    "db_sum",
-    "db_mean",
-    "db_difference",
-    "schroeder_decay",
-    "decay_time",
-    "decay_time_between",
-    "equivalent_level",
-    "exposure_level",
-    "exposure_level_from_leq",
-    "exceedance_level",
-    "mass_law_normal",
-    "mass_law_diffuse",
-    "critical_frequency",
-    "absorption_area",
-    "mean_absorption_coefficient",
-    "sabine_reverberation_time",
-    "eyring_reverberation_time",
-    "millington_reverberation_time",
-    "a_weighting",
-    "c_weighting",
-    "frequency_weighting",
-];
+const RELEASE_FUNCTIONS: &str = "speed_of_sound_air air_density characteristic_impedance_air \
+    wavelength exact_centre_frequency band_edges band_index clarity definition centre_time \
+    db_from_power_ratio db_from_amplitude_ratio power_ratio_from_db amplitude_ratio_from_db \
+    db_sum db_mean db_difference schroeder_decay decay_time decay_time_between equivalent_level \
+    exposure_level exposure_level_from_leq exceedance_level mass_law_normal mass_law_diffuse \
+    critical_frequency absorption_area mean_absorption_coefficient sabine_reverberation_time \
+    eyring_reverberation_time millington_reverberation_time a_weighting c_weighting \
+    frequency_weighting";
 
 /// The extension spec modules and the PLAN.md phrases that once put them outside the crate.
 const EXTENSION_SPECS: [(&str, &[&str]); 9] = [
@@ -646,31 +617,13 @@ const EXTENSION_SPECS: [(&str, &[&str]); 9] = [
 ];
 
 /// The functions whose formula has published f64 constants: they evaluate in f64 and round once.
-const F64_ROUND_ONCE: [&str; 6] = [
-    "speed_of_sound_air",
-    "air_density",
-    "characteristic_impedance_air",
-    "a_weighting",
-    "c_weighting",
-    "frequency_weighting",
-];
-
-const FUNCTION_MODULES: [&str; 9] = [
-    "air",
-    "bands",
-    "clarity",
-    "db",
-    "decay",
-    "levels",
-    "partition",
-    "room",
-    "weighting",
-];
+const F64_ROUND_ONCE: &str = "speed_of_sound_air air_density characteristic_impedance_air \
+    a_weighting c_weighting frequency_weighting";
 
 /// Each public function of the function modules: (name, its `///` doc text).
 fn public_functions() -> Vec<(String, String)> {
     let mut out = Vec::new();
-    for module in FUNCTION_MODULES {
+    for module in "air bands clarity db decay levels partition room weighting".split(' ') {
         let text = std::fs::read_to_string(format!("src/{module}.rs")).unwrap();
         let lines: Vec<&str> = text.lines().collect();
         for (i, line) in lines.iter().enumerate() {
@@ -726,15 +679,13 @@ fn f3_root_doc_states_release_reexports_and_extension_paths() {
     let words: std::collections::BTreeSet<&str> = root
         .split(|c: char| !(c.is_alphanumeric() || c == '_'))
         .collect();
+    let release: Vec<&str> = RELEASE_FUNCTIONS.split_whitespace().collect();
+    assert_eq!(release.len(), 35);
     for (name, _) in &functions {
-        let release = RELEASE_FUNCTIONS.contains(&name.as_str());
-        assert_eq!(
-            words.contains(name.as_str()),
-            release,
-            "root re-export of {name}"
-        );
+        let is_release = release.contains(&name.as_str());
+        assert_eq!(words.contains(name.as_str()), is_release, "root re-export of {name}");
     }
-    for name in RELEASE_FUNCTIONS {
+    for name in release {
         assert!(functions.iter().any(|(n, _)| n == name), "{name} exists");
     }
 }
