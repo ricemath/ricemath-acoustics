@@ -209,6 +209,16 @@ Base `a5334e0086d54922ce8743b4c17c2f16aa24cd63`, after the fix rows R2-1 to R2-4
 Closed: F1, F2, F3, F5. Open: F4 (B) and F6 (C). The grade is the lowest open grade, C.
 SVERIF: C 2026-12-07 a5334e0086d54922ce8743b4c17c2f16aa24cd63
 
+## F4 fix round 3, row R3-3: D4 property bounds against route O (2026-12-07)
+Tests only. Statements D4.12, D4.23, D4.28, D4.31 and D7.3; no ignored test belongs to this row.
+- `tools/sverif/fresh_points.py` now also writes `prop_*` rows (21 per type) to `tests/sverif/generated/fresh_points.tsv`, with mpmath at 60 digits: `prop_weighting_max` (A, C, Z: the argmax of the route O weighting, rounded to the type, and the oracle value there), `prop_decay_exponential` (the oracle decay time of the rounded responses `h_i = 10^(-3 i / (T fs))` of `decay_grid`, 3000, 64000 and 24000 samples, EDT, T20, T30) and `prop_mass_law_field` (the field-incidence quadrature at the largest angle of the type not above pi/2, 9 (m, f) pairs). The k column is the largest fixture k of `frequency_weighting`, `decay_time` and `mass_law_diffuse`. The 641 release rows per type did not change. `fresh_replay` skips the `prop_*` rows.
+- D4.12: `weighting_scan` adds the oracle argmax to the scan; the scan maximum is within `k eps scale` of the oracle maximum for A and C in f64 and f32.
+- D4.23: `decay_grid` checks EDT, T20 and T30 against the route O rows (`k eps |o|`), and T within the oracle sampling error `|o - T|` plus that bound. The own constant `1e-3 min 1e7 eps` is removed.
+- D4.28: `partition_grid` checks `mass_law_diffuse` at 90 degrees against the quadrature in f64 and f32.
+- D4.31 and D7.3: every labelled route P check of `tests/sverif.rs` uses k 16 at most (the fixture k of its function); relations between several results use `close_sum`, whose scale is the sum of the result magnitudes. D4.31 takes the fixture k of each function of `result_table`. The new test `f4_route_p_k_not_above_fixture_k` parses the checks of the file, maps each label to its function (`P_TEST_FUNCTIONS`) and asserts test k <= fixture k; it also checks the k column of the `prop_*` rows. A check with k 17 makes it fail.
+- `cargo test --offline --test sverif`: 34 passed, 0 failed, 1 ignored (F6), in about 1 s.
+F4 stays open for the other SKIPPED rows (no fresh rows for the 28 extensions, no route X).
+
 ## F4 binding replay and document audit, fix round 3 (2026-12-07)
 
 Row R3-4 (tests only). `capi/tests/replay.rs::replay_fresh_points_through_c` replays every row of `tests/sverif/generated/fresh_points.tsv` with its 1 ulp neighbours in the row type (the band index moves by 1 for `exact_centre_frequency` and `band_edges`) and 5 bad inputs per function (NaN in a real argument, an empty impulse for `schroeder_decay`, fraction 0 or extreme index for the integer-only band functions) through the exported C functions, f64 and f32. Results have the bits of the Rust crate; each error has the kind and the parameter position of the Rust error name, and the detail record. It covers 3764 distinct points over the 35 release functions and two types (at least 20 points and 5 bad inputs each) in about 1 s.
