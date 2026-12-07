@@ -1,20 +1,42 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Acoustics functions over the C library of the ricemath acoustics crate (ctypes only)."""
+"""Acoustics functions of the ricemath acoustics crate.
+
+The package uses the compiled pyo3 module `pyrmacoustics._native_pyo3` when it can be imported
+(an installed wheel), else the ctypes layer over the C library. The public names are the same.
+"""
 
 from __future__ import annotations
 
-from . import _errors
-from ._functions import PUBLIC, Band, DecayRange
-from ._native import LIB, LibraryNotFoundError
+from types import ModuleType
 
-globals().update(PUBLIC)
-AcousticsError = _errors.AcousticsError
-InvalidInputError = _errors.InvalidInputError
-NoValueError = _errors.NoValueError
-NullPointerError = _errors.NullPointerError
-PanicError = _errors.PanicError
-UnknownError = _errors.UnknownError
-__version__ = (LIB.rm_acoustics_version() or b"").decode()
+from ._types import DecayRange, LibraryNotFoundError
+
+
+def _backend() -> tuple[str, ModuleType]:
+    """Return the name and the module that give the functions, error classes and `Band`."""
+    try:
+        from . import _native_pyo3  # noqa: PLC0415 (the import is the switch)
+    except ImportError:
+        from . import _errors, _functions  # noqa: PLC0415 (only when the pyo3 module is absent)
+
+        layer = ModuleType("pyrmacoustics._ctypes_layer")
+        layer.__dict__.update(vars(_errors))
+        layer.__dict__.update(_functions.PUBLIC)
+        layer.Band = _functions.Band
+        layer.__version__ = (_functions.LIB.rm_acoustics_version() or b"").decode()
+        return "ctypes", layer
+    return "pyo3", _native_pyo3
+
+
+_BACKEND, _MODULE = _backend()
+AcousticsError = _MODULE.AcousticsError
+Band = _MODULE.Band
+InvalidInputError = _MODULE.InvalidInputError
+NoValueError = _MODULE.NoValueError
+NullPointerError = _MODULE.NullPointerError
+PanicError = _MODULE.PanicError
+UnknownError = _MODULE.UnknownError
+__version__: str = _MODULE.__version__
 __all__ = [
     "AcousticsError",
     "Band",
@@ -127,3 +149,4 @@ __all__ += ["sos_response_db", "sos_response_db_f32"]
 __all__ += ["weighted_band_levels", "weighted_band_levels_f32"]
 __all__ += ["weighted_total_level", "weighted_total_level_f32"]
 __all__ += ["weighting_filter", "weighting_filter_f32"]
+globals().update({name: getattr(_MODULE, name) for name in __all__ if name[0].islower()})

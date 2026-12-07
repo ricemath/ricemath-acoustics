@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 from ._errors import check
 from ._native import LIB, PROTOTYPES, BandF32, ErrorDetail
 from ._native import Band as NativeBand
+from ._types import DecayRange
 
 if TYPE_CHECKING:
     from collections.abc import Callable
