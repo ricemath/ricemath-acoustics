@@ -268,6 +268,14 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { marked = 1; next } 
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+# Mandatory step: it runs before the optional Python steps, which
+# .github/workflows/gate-prerequisites.mjs runs alone with a fake cargo.
+step "pyo3: rustfmt, clippy and build of python/pyo3 (its own Cargo.lock, outside the workspace)"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+test -s target/pyo3/release/lib_native_pyo3.so
+
 step "Python: ruff check and ruff format --check (python/)"
 if command -v ruff >/dev/null 2>&1; then
   ruff check --config tools/lint/ruff.toml --select ALL python
@@ -276,11 +284,11 @@ else
   echo "SKIPPED: ruff is not installed; Python lint"
 fi
 
-step "Python: package tests under pytest (ctypes over the C library)"
+step "Python: package tests under pytest (ctypes over the C library, and the pyo3 module)"
 if python3 -c 'import pytest' >/dev/null 2>&1; then
   mkdir -p target/python
   cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/python/fixture_results.tsv
-  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" RICEMATH_ACOUSTICS_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 else
   echo "SKIPPED: pytest is not installed"
 fi

@@ -1,0 +1,13 @@
+# maturin settings of the pyo3 module pyrmacoustics._native_pyo3 (build only; no publish step).
+[build-system]
+requires = ["maturin>=1.0,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "pyrmacoustics-pyo3"
+version = "0.1.0"
+requires-python = ">=3.11"
+
+[tool.maturin]
+module-name = "pyrmacoustics._native_pyo3"
+features = ["pyo3/extension-module"]
