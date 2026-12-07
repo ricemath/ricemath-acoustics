@@ -18,7 +18,7 @@ def _backend() -> tuple[str, ModuleType]:
     try:
         native = importlib.import_module(f"{__name__}._native_pyo3")
     except ImportError:
-        # The ctypes layer loads the C library, so it is imported only when the pyo3 module is absent.
+        # The ctypes layer loads the C library: import it only when the pyo3 module is absent.
         _errors = importlib.import_module(f"{__name__}._errors")
         _functions = importlib.import_module(f"{__name__}._functions")
 

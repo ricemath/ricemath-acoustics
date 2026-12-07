@@ -40,7 +40,9 @@ jobs:
       - name: C library into pyrmacoustics/_lib (macOS and Windows; Linux builds it in the container)
         if: runner.os != 'Linux'
         shell: bash
-        run: python python/tools/copy_capi.py
+        run: |
+          cargo build --release --locked -p ricemath-acoustics-capi
+          python python/tools/copy_capi.py
       - name: Build the wheel (maturin)
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         env:
@@ -53,7 +55,9 @@ jobs:
           args: --release --locked --out ../wheelhouse
           before-script-linux: |
             command -v python3 >/dev/null || (apk add --no-cache python3 || yum install -y python3)
-            CARGO_BUILD_TARGET=${{ matrix.target }} python3 tools/copy_capi.py
+            export CARGO_BUILD_TARGET=${{ matrix.target }}
+            (cd .. && cargo build --release --locked -p ricemath-acoustics-capi)
+            python3 tools/copy_capi.py
       - name: Install the wheel and replay through the pyo3 module
         if: matrix.replay
         shell: bash

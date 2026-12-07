@@ -36,12 +36,13 @@ If it finds no library, it raises `LibraryNotFoundError`, and the message names 
 ## Build a wheel from a checkout
 
 ```sh
-python3 python/tools/copy_capi.py --offline
+cargo build --release --locked --offline -p ricemath-acoustics-capi
+python3 python/tools/copy_capi.py
 (cd python && maturin build --release --locked --offline -o ../target/wheels)
 ```
 
-`python/tools/copy_capi.py` runs `cargo build --release --locked -p ricemath-acoustics-capi` and copies
-the library to `python/pyrmacoustics/_lib/`. If `CARGO_BUILD_TARGET` is set, it reads
+`python/tools/copy_capi.py` copies the library built by `cargo build` (C library crate `ricemath-acoustics-capi`)
+to `python/pyrmacoustics/_lib/`. If `CARGO_BUILD_TARGET` is set, it reads
 `target/<triple>/release/`. maturin (`python/pyproject.toml`: `bindings = "pyo3"`,
 `module-name = "pyrmacoustics._native_pyo3"`) builds `python/pyo3/` and packs the module, the `ctypes`
 layer and the C library. `tools/gate.sh` builds the wheel, installs it in a new virtual environment,

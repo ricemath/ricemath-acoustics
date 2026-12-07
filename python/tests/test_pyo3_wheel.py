@@ -33,8 +33,16 @@ PLATFORMS = (
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
 )
-# Print the switch outcome and the public names of a fresh import (run in a subprocess).
-PROBE = """
+
+
+def probe(mode: str) -> dict[str, object]:
+    """Import the package in a fresh interpreter with the given switch mode."""
+    run = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            # Print the switch outcome and the public names of a fresh import.
+            """
 import importlib.util, json, os, sys
 mode = os.environ["RICEMATH_ACOUSTICS_PROBE"]
 if mode == "blocked":
@@ -50,13 +58,8 @@ names = sorted(p.__all__)
 same = all(getattr(p, n) is getattr(sys.modules.get(name or "x", None), n, None)
            for name in ["pyrmacoustics._native_pyo3"] for n in names if n[0].islower())
 print(json.dumps({"backend": p._BACKEND, "names": names, "pyo3_functions": same}))
-"""
-
-
-def probe(mode: str) -> dict[str, object]:
-    """Import the package in a fresh interpreter with the given switch mode."""
-    run = subprocess.run(
-        [sys.executable, "-c", PROBE],
+""",
+        ],
         capture_output=True,
         text=True,
         check=False,

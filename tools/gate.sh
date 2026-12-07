@@ -298,7 +298,8 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2
   for d in target/wheels target/wheel-venv target/wheel-run python/pyrmacoustics/_lib; do
     if [ -d "$d" ]; then find "$d" -depth -delete; fi
   done
-  python3 python/tools/copy_capi.py --offline $J
+  cargo build --offline --locked $J --release -p ricemath-acoustics-capi
+  python3 python/tools/copy_capi.py
   (cd python && maturin build --release --locked --offline -o ../target/wheels)
   find python/pyrmacoustics/_lib -depth -delete
   mapfile -t wheels < <(find target/wheels -name 'pyrmacoustics-0.1.0-cp311-abi3-*.whl')
