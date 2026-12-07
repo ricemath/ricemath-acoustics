@@ -1277,7 +1277,7 @@ fn d6_7_c_document_names_exist_and_name_every_export() {
     let doc = doc_file("docs/c-api.md");
     let header = doc_file("capi/include/ricemath_acoustics.h");
     let functions: std::collections::BTreeSet<&str> =
-        doc_decls(&header, " rm_acoustics_").into_iter().filter(|n| header.contains(&format!("rm_acoustics_{n}("))).collect();
+        doc_decls(&header, "rm_acoustics_").into_iter().filter(|n| header.contains(&format!("rm_acoustics_{n}("))).collect();
     let header_words = doc_words(&header);
     let doc_words_set = doc_words(&doc);
     // A word that ends in `_` is the name prefix itself, as in `rm_acoustics_<function>`.
@@ -1287,14 +1287,15 @@ fn d6_7_c_document_names_exist_and_name_every_export() {
     for word in doc_words_set.iter().filter(|w| w.starts_with("RM_ACOUSTICS_") && !w.ends_with('_')) {
         assert!(header_words.contains(word), "docs/c-api.md names {word}, which the header lacks");
     }
+    // Numeric stems have an _f32 form; the others (version, error kind name) have one form.
     let stems: std::collections::BTreeSet<&str> = functions.iter().map(|f| f.strip_suffix("_f32").unwrap_or(f)).collect();
-    assert_eq!(stems.len(), 63, "63 C stems");
+    let numeric = stems.iter().filter(|s| functions.contains(&*format!("{s}_f32"))).count();
+    assert_eq!(numeric, 63, "63 numeric C stems");
     for stem in &stems {
         assert!(
             doc.contains(&format!("`{stem}`")) || doc.contains(&format!("rm_acoustics_{stem}")),
             "docs/c-api.md does not name the C function {stem}"
         );
-        assert!(functions.contains(&*format!("{stem}_f32")), "{stem} has no _f32 form");
     }
     // Constant tables: each suffix and code is a define of the header.
     let mut kinds = 0;
