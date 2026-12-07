@@ -5,6 +5,8 @@ import sys
 
 import ricemath_acoustics as ra
 
+EXPECTED_STATUS = 513
+
 
 def _show(value: float, digits: int) -> str:
     """Format one number the way printf `%.*g` prints the C example."""
@@ -42,7 +44,7 @@ def main() -> None:
             f"air_density: code={error.status} kind={error.kind} {error.kind_name} "
             f"position={error.position} field={error.name}\n",
         )
-        if error.status != 513:
+        if error.status != EXPECTED_STATUS:
             raise SystemExit(1) from error
     else:
         raise SystemExit(1)
