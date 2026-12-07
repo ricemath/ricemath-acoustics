@@ -603,6 +603,9 @@ fn replay_fresh_points_through_c() {
         let [typ, name, variant, args, ..] = line.split('\t').collect::<Vec<_>>()[..] else {
             panic!("fresh columns")
         };
+        if name.starts_with("prop_") {
+            continue; // property rows of the D4 grids (tests/sverif.rs), not C function points
+        }
         let is32 = typ == "float32";
         let base: Vec<f64> = args
             .split(';')
