@@ -1001,7 +1001,7 @@ fn wavelength_grid<T: Float>() {
         for e in -30..=60 {
             let f = T::from_f64(libm::pow(10.0, f64::from(e) / 10.0));
             let w = ac::wavelength(speed, f).unwrap();
-            close(w * f, speed, 17.0, "D4.8 product");
+            close(w * f, speed, 4.0, "D4.8 product");
             assert!(w < last, "D4.8 falls");
             last = w;
         }
