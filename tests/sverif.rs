@@ -381,7 +381,6 @@ fn d3_d4_exceedance_nearest_ranks_both_types() {
 // Given a finite temperature at the f32 range end, when the published-coefficient
 // formula runs in f64 and rounds once (D45), then its finite result is preserved.
 #[test]
-#[ignore = "SVERIF F1: dry-air sound speed overflows an intermediate at finite f32 temperature"]
 fn f1_sound_speed_f32_range_end() {
     let temperature = f32::MAX;
     let expected = libm::sqrt(1.4 * 8.314_462_618 / 0.028_964_5 * f64::from(temperature));
