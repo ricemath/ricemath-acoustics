@@ -102,7 +102,7 @@ impl<'a, 'py> Call<'a, 'py> {
     /// A real scalar, as a ctypes `c_double` or `c_float` argument.
     fn real<T: Real>(&mut self, name: &'static str, value: &Bound<'py, PyAny>) -> PyResult<T> {
         let at = self.param(name, 1);
-        if let Ok(number) = value.extract::<f64>() {
+        if let Ok(number) = T::of_python(value) {
             Ok(number)
         } else {
             let class = self.py().import("ctypes")?.getattr("ArgumentError")?;
