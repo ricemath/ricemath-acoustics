@@ -4,3 +4,4 @@ run `cargo test --offline --test sverif`, record results, update report grade li
 No src/ changes; code bugs stay open findings.
 - sverif tests: 14 pass, 0 ignored; F1/F2 closed by fix rows. Next: run generator with venv python.
 - generator now runs without upstream acoustics (x='-'), drops f32-underflow O; new f4_fresh_points_route_o_both_types: 120+120 rows pass. Next: gate + F3/F5 recheck.
+- report graded B (F3,F4 open; F1,F2,F5 closed); followups rewritten with 4 R2 rows. Waiting on gate.
