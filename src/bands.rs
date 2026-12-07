@@ -235,7 +235,12 @@ fn normal_frequency<T: Float>(frequency: T) -> Result<T, Error> {
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, Error> {
     check_fraction(fraction)?;
-    normal_frequency(T::from_u32(1000) * exponent::<T>(fraction, index).exp10())
+    let (numerator, denominator) = exponent_ratio(fraction, index, false);
+    match power_of_ten::<T>(numerator, denominator) {
+        Some((k, y)) => normal_frequency(scale_by_power_of_two(y.0 + y.1, k)),
+        None if numerator > 0 => normal_frequency(T::INFINITY),
+        None => normal_frequency(T::ZERO),
+    }
 }
 
 /// The lower edge, centre and upper edge in hertz of a `1/fraction`-octave band.
@@ -327,11 +332,15 @@ pub fn band_index<T: Float>(fraction: u32, frequency: T) -> Result<i32, Error> {
     };
     let index = estimate.floor_to_i32().ok_or(out_of_range)?;
     let above = index.checked_add(1).ok_or(out_of_range)?;
-    let lower = band_edges::<T>(fraction, index)?.lower;
-    let next_lower = band_edges::<T>(fraction, above)?.lower;
-    if frequency < lower {
+    // The rounded edges only check that both bands have values; the comparison uses the
+    // exact edges, so a frequency 1 ulp from a rounded edge is not put in the neighbour band.
+    band_edges::<T>(fraction, index)?;
+    band_edges::<T>(fraction, above)?;
+    let below = below_lower_edge(fraction, index, frequency).ok_or(out_of_range)?;
+    let above_next = !below_lower_edge(fraction, above, frequency).ok_or(out_of_range)?;
+    if below {
         index.checked_sub(1).ok_or(out_of_range)
-    } else if frequency >= next_lower {
+    } else if above_next {
         Ok(above)
     } else {
         Ok(index)
