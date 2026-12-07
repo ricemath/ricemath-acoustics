@@ -19,7 +19,7 @@ Locations below use the original source line numbers.
 | `levels.rs:487:35`, `log_sum` | `>` → `>=` | A zero-duration interval with an overflowing exponent introduces NaN if admitted, turning an exact 100 percent dose into an error. |
 | `room.rs:567:18`, `rectangular_mode_frequency` | `>` → `>=` | Equivalent: an order-zero component either multiplies to positive zero or falls back to `exp(-infinity)`, also positive zero. |
 | `room.rs:571:47`, `rectangular_mode_frequency` | `+` → `-` | An underflowed speed/length ratio with order `2^31` must recover frequency `2^-1045`, rather than divide by the order. |
-| `room.rs:685:60`, `fitzroy_reverberation_time` | `+` → `-` | Equal absorption on unequal positive wall areas must agree with Eyring for their total area. |
+| `room.rs:685:60`, `fitzroy_reverberation_time` | `+` → `-` | With all coefficients one, the result must be positive zero; negating the total changes it to negative zero because the skipped sum stays positive zero. |
 | `room.rs:688:18`, `fitzroy_reverberation_time` | `<` → `<=` | Equivalent: alpha one adds `(area / total) / +infinity`, which is positive zero. |
 
 ## Timeout audit
