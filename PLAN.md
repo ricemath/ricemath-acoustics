@@ -31,9 +31,9 @@ offline gate); dependency `libm` only, no dev-dependency; lint standard v1 from 
 
 Adjustments to the plan row WAVE-1 (2026-12-01):
 
-1. Band filters (IEC 61260 filter design: digital band-pass sections and their class limits) are not in
-   0.1. The plan row says that the spectral shelf supplies filters and FFTs; this crate gives the band
-   frequencies that such a filter needs. A later release adds the filters when that shelf exists.
+1. The release set of 0.1 gives the band frequencies that a band-pass filter needs. The extension
+   `bands::band_filter` (spec `spec/band_filters.yaml`) now gives Butterworth band-pass sections; the
+   class limits of IEC 61260 (a standard that was not read) are still outside the crate.
 2. Simple STC (and Rw) estimates are not in 0.1: the reference contour of ASTM E413 (and of ISO 717-1) is a
    table of a standard that was not read in the seed session, and the crate types no table from memory.
    The mass law and the critical frequency are in 0.1 (derived from the transmission coefficient and the
@@ -44,22 +44,43 @@ Adjustments to the plan row WAVE-1 (2026-12-01):
    as the weighting equations state them (rounded to 0.001 dB), not the exact values that give 0 dB at
    1000 Hz: the A weighting at 1000 Hz is 0.000344 dB. The poles f1 to f4 are derived from the design
    values (decision for the owner: exact normalization instead).
-5. Time weighting (Fast, Slow exponential averaging), Lmax and Lpeak are not in 0.1: they need a running
-   state over a signal (a later row with a small state type).
+5. The release set of 0.1 has no running state over a signal. The extension functions
+   `levels::exponential_mean_squares`, `levels::max_time_weighted_level` and `levels::peak_level` (spec
+   `spec/time_weighting.yaml`) now give the Fast and Slow exponential averaging, the maximum
+   time-weighted level and the peak level over a caller slice.
 6. Impulse responses start at the direct sound: the caller removes the samples before it (ISO 3382 finds
    the start by a threshold; that search is a later row). No noise compensation (Lundeby) and no
    truncation correction of the Schroeder integral in 0.1.
 7. The air model is dry air as an ideal gas with `gamma = 1.4` and `M = 0.0289645 kg/mol`: no humidity, no
    dispersion. Atmospheric absorption (ISO 9613-1) is the crate `ricemath-outdoor-sound` (plan row WAVE-2).
+   The extension functions of `spec/humid_air.yaml` in the module `air` now add an ideal-gas mixture of
+   dry air and water vapour; the release functions of `air` keep the dry-air model.
 8. No independent package route for the decay and clarity functions (the package acoustics reads impulse
    responses from files) and for the diffuse mass law: route S (an independent mpmath calculation) takes
    that place.
 
-Later, not in 0.1: band filters and A/C weighting filters for sampled signals; time weighting, Lmax,
-Lpeak; nominal band frequencies; STC and Rw contours (standards not read); the start detection and noise
-compensation of impulse responses; humidity in the air model; double walls and orthotropic plates; unit
-types; the Python package (its own repository), calculator pages, other languages, the
-platform matrix of the owner decision of 2026-11-28 (a row of its own after 0.1).
+Later, not in 0.1: nominal band frequencies; STC and Rw contours (standards not read); the start
+detection and noise compensation of impulse responses; double walls and orthotropic plates; unit types;
+the Python package (its own repository), calculator pages, other languages, the platform matrix of the
+owner decision of 2026-11-28 (a row of its own after 0.1).
+
+## Extensions after the release set
+
+The crate has 63 public functions: the 35 release functions of 0.1, which the crate root re-exports, and
+28 extension functions, which the caller reaches by module path (for example
+`ricemath_acoustics::room::room_constant`). Each extension has its own spec:
+
+| Spec | Module | Functions |
+|---|---|---|
+| `spec/humid_air.yaml` | `air` | `molar_mass_humid_air`, `heat_capacity_ratio_humid_air`, `speed_of_sound_humid_air`, `humid_air_density` |
+| `spec/band_filters.yaml` | `bands` | `band_filter` |
+| `spec/weighting_filters.yaml` | `weighting` | `weighting_filter`, `sos_response_db`, `sos_filter` |
+| `spec/weighted_bands.yaml` | `weighting` | `weighted_band_levels`, `weighted_total_level` |
+| `spec/time_weighting.yaml` | `levels` | `exponential_mean_squares`, `max_time_weighted_level`, `peak_level` |
+| `spec/noise_dose.yaml` | `levels` | `daily_exposure_level`, `noise_dose`, `allowed_duration`, `dose_to_twa` |
+| `spec/room_field.yaml` | `room` | `room_constant`, `critical_distance`, `direct_reverberant_level`, `schroeder_frequency` |
+| `spec/room_inverse.yaml` | `room` | `sabine_absorption_area`, `eyring_mean_coefficient` |
+| `spec/room_modes.yaml` | `room` | `rectangular_mode_frequency`, `mode_count`, `modal_density`, `mean_free_path`, `fitzroy_reverberation_time` |
 
 ## Design points
 
