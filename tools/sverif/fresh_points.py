@@ -7,10 +7,7 @@ import itertools
 import pathlib
 import sys
 from types import ModuleType
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from mpmath.ctx_mp_python import mpnumeric
+from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 
@@ -90,7 +87,7 @@ def _property_rows(libs: tuple[ModuleType, ModuleType, ModuleType], dtype: type,
     specs, gen, out = oracle.build_specs(), oracle.Gen(oracle.Typ(dtype)), []
     weighting = specs["frequency_weighting"]
     for name in "ACZ":
-        def w(f: "mpnumeric", name: str = name) -> "mpnumeric":
+        def w(f: Any, name: str = name) -> Any:  # mpmath numbers carry no stub type
             return oracle.F.weighting_o(name, f)
         grid = [mp.power(10, mp.mpf(-3) + mp.mpf(9) * s / 900) for s in range(901)]
         start = max(grid, key=lambda f: mp.mpf(w(f)))  # mp.mpf: an orderable mpmath real
