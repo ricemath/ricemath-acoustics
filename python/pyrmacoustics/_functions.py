@@ -26,14 +26,6 @@ class Band:
     upper: float
 
 
-class DecayRange(enum.IntEnum):
-    """Range code of `decay_time`."""
-
-    EARLY_DECAY = 0
-    T20 = 1
-    T30 = 2
-
-
 # name -> parameter names in C order (arrays count once, outputs are not parameters).
 PARAMETERS = {
     "db_from_power_ratio": "ratio",
