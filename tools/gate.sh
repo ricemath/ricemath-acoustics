@@ -293,31 +293,37 @@ else
   echo "SKIPPED: pytest is not installed"
 fi
 
-step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
-  for d in target/wheels target/wheel-venv python/build; do
+step "Python: maturin wheel (pyo3 module and ctypes layer), install in a fresh venv, replay through pyo3"
+if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2>&1; then
+  for d in target/wheels target/wheel-venv target/wheel-run python/pyrmacoustics/_lib; do
     if [ -d "$d" ]; then find "$d" -depth -delete; fi
   done
-  python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  mapfile -t wheels < <(find target/wheels -name 'pyrmacoustics-0.1.0-py3-none-*.whl')
-  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmacoustics-0.1.0-py3-none-*.whl: ${wheels[*]}"
-  case "${wheels[0]}" in *-any.whl) fail "the wheel must be a platform wheel: ${wheels[0]}" ;; esac
+  python3 python/tools/copy_capi.py --offline $J
+  (cd python && maturin build --release --locked --offline -o ../target/wheels)
+  find python/pyrmacoustics/_lib -depth -delete
+  mapfile -t wheels < <(find target/wheels -name 'pyrmacoustics-0.1.0-cp311-abi3-*.whl')
+  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmacoustics-0.1.0-cp311-abi3-*.whl: ${wheels[*]}"
+  python3 -m zipfile -l "${wheels[0]}" | grep -q 'pyrmacoustics/_native_pyo3\.abi3\.so' \
+    || fail "the wheel holds no pyo3 module pyrmacoustics/_native_pyo3: ${wheels[0]}"
   python3 -m zipfile -l "${wheels[0]}" | grep -q 'pyrmacoustics/_lib/libricemath_acoustics_capi\.so' \
     || fail "the wheel holds no pyrmacoustics/_lib/ C library: ${wheels[0]}"
   python3 -m venv --system-site-packages target/wheel-venv
-  target/wheel-venv/bin/python -m pip install --no-deps --no-index "${wheels[0]}"
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
   mkdir -p target/wheel-run
   (
     root="$PWD"
     cd target/wheel-run
-    unset RICEMATH_ACOUSTICS_LIB PYTHONPATH
+    unset RICEMATH_ACOUSTICS_LIB RICEMATH_ACOUSTICS_PYO3 PYTHONPATH
     "$root/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmacoustics; sys.exit(pathlib.Path(sys.prefix) not in pathlib.Path(pyrmacoustics.__file__).parents)' \
       || fail "pyrmacoustics was not imported from the installed wheel"
-    PYTHONDONTWRITEBYTECODE=1 RICEMATH_ACOUSTICS_RESULTS="$root/target/python/fixture_results.tsv" \
-      "$root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib "$root/python/tests/test_replay.py"
+    "$root/target/wheel-venv/bin/python" -c 'import sys, pyrmacoustics as p; sys.exit(p._BACKEND != "pyo3" or p.db_sum is not sys.modules["pyrmacoustics._native_pyo3"].db_sum)' \
+      || fail "the installed wheel does not use the compiled module pyrmacoustics._native_pyo3"
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_ACOUSTICS_WHEEL=1 RICEMATH_ACOUSTICS_RESULTS="$root/target/python/fixture_results.tsv" \
+      "$root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib \
+      "$root/python/tests/test_replay.py" "$root/python/tests/test_pyo3_wheel.py"
   )
 else
-  echo "SKIPPED: setuptools or wheel is not installed"
+  echo "SKIPPED: maturin or pytest is not installed"
 fi
 
 PATH="$PATH:$HOME/perl5/bin"
