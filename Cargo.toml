@@ -9,6 +9,16 @@ readme = "README.md"
 keywords = ["acoustics", "decibel", "octave-band", "reverberation", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-acoustics-rust"
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    # Extra paths: files that tests/doc_examples.rs reads (include_str!, docs/guide, link targets).
+    "/docs/metadata.toml", "/docs/guide/**", "/PLAN.md", "/docs/c-api.md", "/docs/go.md",
+    "/docs/perl.md", "/docs/wasm.md", "/docs/validation-report.json", "/spec/air.yaml",
+    "/spec/bands.yaml", "/spec/clarity.yaml", "/spec/db.yaml", "/spec/decay.yaml",
+    "/spec/levels.yaml", "/spec/partition.yaml", "/spec/room.yaml", "/spec/weighting.yaml",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
