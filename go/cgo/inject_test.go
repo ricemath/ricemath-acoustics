@@ -111,7 +111,7 @@ func badInput[T acoustics.Float](fn any, name string, base []T, n int) []T {
 		a[3] = 0
 		return a
 	}
-	var real []int
+	var floats []int
 	for i := range a {
 		if signalFunction(name) && i < 4 {
 			continue
@@ -122,15 +122,15 @@ func badInput[T acoustics.Float](fn any, name string, base []T, n int) []T {
 				continue
 			}
 		}
-		real = append(real, i)
+		floats = append(floats, i)
 	}
-	if len(real) == 0 {
+	if len(floats) == 0 {
 		// Integer arguments only: fraction 0 and extreme band indices.
 		bad := [][2]int{{0, 0}, {1, 1 << 20}, {1, -(1 << 20)}, {1, 1 << 30}, {1, -(1 << 30)}}[n%5]
 		a[bad[0]] = T(bad[1])
 		return a
 	}
-	a[real[n%len(real)]] = T(math.NaN())
+	a[floats[n%len(floats)]] = T(math.NaN())
 	return a
 }
 
