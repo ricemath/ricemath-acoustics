@@ -1,0 +1,56 @@
+name: wheels
+# Builds the pyrmacoustics platform wheels (the C library of capi/ inside) and replays the
+# native fixtures through each wheel. No publish step and no secret: wheels are an artifact only.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: ${{ matrix.os }} ${{ matrix.arch }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, arch: x86_64 }
+          - { os: ubuntu-24.04-arm, arch: aarch64 }
+          - { os: macos-13, arch: x86_64 }
+          - { os: macos-14, arch: arm64 }
+          - { os: windows-2022, arch: AMD64 }
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+      - name: Native fixture results for the replay test
+        shell: bash
+        run: |
+          mkdir -p target/python
+          cargo run --locked --quiet -p ricemath-acoustics-wasm --example fixture_results > target/python/fixture_results.tsv
+      - name: Build and test wheels (cibuildwheel)
+        shell: bash
+        run: pipx run cibuildwheel==2.22.0 python --output-dir wheelhouse
+        env:
+          # One build per platform: the wheel is py3-none-<platform>, so one Python version is enough.
+          CIBW_BUILD: 'cp310-*'
+          CIBW_ARCHS: ${{ matrix.arch }}
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs |
+            sh -s -- -y --profile minimal --default-toolchain 1.100.1
+          CIBW_BEFORE_ALL_MACOS: rustup default 1.100.1
+          CIBW_BEFORE_ALL_WINDOWS: rustup default 1.100.1
+          CIBW_ENVIRONMENT_LINUX: 'PATH="$HOME/.cargo/bin:$PATH"'
+          CIBW_TEST_REQUIRES: pytest
+          CIBW_TEST_COMMAND: >-
+            RICEMATH_ACOUSTICS_RESULTS={project}/target/python/fixture_results.tsv
+            python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+          CIBW_TEST_COMMAND_WINDOWS: >-
+            set "RICEMATH_ACOUSTICS_RESULTS={project}\target\python\fixture_results.tsv" &&
+            python -m pytest -q -p no:cacheprovider {project}\python\tests\test_replay.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.arch }}
+          path: wheelhouse/*.whl
