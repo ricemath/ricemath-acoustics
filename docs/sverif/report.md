@@ -14,7 +14,7 @@ No implementation, binding, spec, shared helper or canonical fixture was changed
 | D1.6 | no | Recheck 1: F3 still open. `PLAN.md:31-62` still lists band filters, time weighting and humidity as not in 0.1, while extension specs implement them. |
 | D1.7 | yes | `src/error.rs` non-exhaustive enum, Display and core error impl; `d3_slice_domains_and_errors_both_types` exercises both variants and dynamic Error. |
 | D1.8 | yes | `src/types.rs` declares the public fields and both non-exhaustive enums; type tests pass. |
-| D1.9 | SKIPPED | F4: sealed trait and 14 constants read in `src/float.rs`; no fresh downstream compile-fail experiment. |
+| D1.9 | SKIPPED | R4: `tests/sverif.rs::d1_9_float_constants_and_seal_both_types` passes (14 constants in both types; trait carries `private::Sealed`). Compile-fail part: tool limit, no trybuild or other dev-dependency is allowed (AGENTS.md 1.4) and a `compile_fail` doctest needs a `src/` edit that this tests-only row may not make. |
 | D1.10 | yes | `src/float.rs` delegates transcendental operations to libm; `float::tests::libm_functions_are_used` and `_more` pass. Arithmetic/comparisons/conversions are intrinsic. |
 | D1.11 | yes | `src/` has no Vec, Box or alloc imports; host no_std tests and thumb no_std build pass. Scalar functions naturally take scalar arguments. |
 | D1.12 | yes | `rg -n unsafe src/` finds only `src/lib.rs:50` forbid(unsafe_code). |
@@ -81,47 +81,47 @@ No implementation, binding, spec, shared helper or canonical fixture was changed
 | D3.22 | yes | Both room fixture replays include alpha=1e-9 with row bounds. |
 | D3.23 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
 | D3.24 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
-| D3.25 | SKIPPED | F4: `tests/mutants_1_clarity_decay.rs` extreme amplitudes; exact lengths 1/2 not exhaustively combined with all scales. |
+| D3.25 | yes | R4: `tests/sverif.rs::d3_25_decay_short_extreme_impulses_both_types` passes: lengths 1 and 2, samples 1e-30, 1 and 1e30, finite curves starting at 0 dB, f64 and f32. |
 | D3.26 | yes | `tests/clarity.rs::zeros_and_invalid_early_time` and both replays. |
 | D3.27 | SKIPPED | F4: `tests/clarity.rs` fixtures include one-sample responses; fresh one-sample oracle unavailable. |
 | D3.28 | yes | `tests/partition.rs::angle_and_poisson_ratio_domains`, replay rows, and hemisphere test. |
 | D3.29 | yes | Partition fixture replays contain tiny mass-law parameters, independent O/S values. |
 | D3.30 | yes | Recheck 1: F1 closed. `tests/sverif.rs::f1_sound_speed_f32_range_end` passes without ignore: f32::MAX K gives the finite result 3.698007622192687e20 m/s within f32 eps. |
-| D3.31 | SKIPPED | F4: inverse ratio overflow checked, but not every function has a meaningful f32 overflow counterpart (e.g. Z weighting). No exhaustive table. |
+| D3.31 | yes | R4: `tests/sverif.rs::d3_31_f32_overflow_table` passes: power_ratio_from_db, amplitude_ratio_from_db, wavelength, room_constant, mean_free_path and sabine_reverberation_time give NoValue in f32 where f64 is finite above f32::MAX. Functions with a bounded result (dB of a ratio, weightings, band index, clarity, decay) have no such point. |
 | D3.32 | yes | `tests/sverif.rs::d3_nonfinite_arguments_and_order_f64` and `_f32`: all floating argument positions of the original 35, including selectors and slice elements. |
 | D3.33 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
 | D3.34 | SKIPPED | F4: expanded functions exist and their module suites pass; complete new range-end matrix unavailable. |
 | D4.1 | yes | `tests/sverif.rs::d4_ratio_round_trips_both_types`: 100 deterministic levels spanning [-300,300], 4 eps scale; amplitude relation checked. |
 | D4.2 | yes | `tests/sverif.rs::d4_ratio_round_trips_both_types`: 100 deterministic levels spanning [-300,300], 4 eps scale; amplitude relation checked. |
-| D4.3 | SKIPPED | F4: `tests/db.rs::sum_mean_and_difference` checks order, equal means and inversion; the full requested property grid and bound audit are not established. |
-| D4.4 | SKIPPED | F4: `tests/db.rs::sum_mean_and_difference` checks order, equal means and inversion; the full requested property grid and bound audit are not established. |
-| D4.5 | SKIPPED | F4: `tests/db.rs::sum_mean_and_difference` checks order, equal means and inversion; the full requested property grid and bound audit are not established. |
-| D4.6 | SKIPPED | F4: `tests/db.rs::sum_mean_and_difference` checks order, equal means and inversion; the full requested property grid and bound audit are not established. |
+| D4.3 | yes | R4: `tests/sverif.rs::d4_3_to_6_db_sum_mean_difference_grid_both_types` passes: 25x25 level grid, bounds and all 6 orders, f64 and f32. |
+| D4.4 | yes | R4: `tests/sverif.rs::d4_3_to_6_db_sum_mean_difference_grid_both_types` passes (8 eps scale). |
+| D4.5 | yes | R4: `tests/sverif.rs::d4_3_to_6_db_sum_mean_difference_grid_both_types` passes (range and `db_sum - 10 log10 n`, 8 eps scale). |
+| D4.6 | yes | R4: `tests/sverif.rs::d4_3_to_6_db_sum_mean_difference_grid_both_types` passes for a >= b (32 eps scale). |
 | D4.7 | yes | `tests/air.rs::ideal_gas_scaling` and `air::tests::impedance_is_density_times_speed` pass. |
-| D4.8 | SKIPPED | F4: wavelength fixture replay passes; no separate new monotonicity/product sweep. |
+| D4.8 | yes | R4: `tests/sverif.rs::d4_8_wavelength_product_and_monotone_both_types` passes (4 speeds, 1e-3 to 1e6 Hz). |
 | D4.9 | yes | `tests/bands.rs::geometric_mean_and_octave_span`, joined-edge tests for both types pass. |
-| D4.10 | SKIPPED | F4: band round trips pass on existing inputs; full b=1..24, x=-50..50 and monotonic frequency grid not run. |
-| D4.11 | SKIPPED | F4: band round trips pass on existing inputs; full b=1..24, x=-50..50 and monotonic frequency grid not run. |
-| D4.12 | SKIPPED | F4: reference tests pass; fresh independent oracle maximum scan and monotonicity proof not run. |
-| D4.13 | SKIPPED | F4: reference tests pass; fresh independent oracle maximum scan and monotonicity proof not run. |
+| D4.10 | yes | R4: `tests/sverif.rs::d4_10_11_band_index_grid_both_types` passes for b = 1 to 24, x = -50..50, f64 and f32. |
+| D4.11 | yes | R4: `tests/sverif.rs::d4_10_11_band_index_grid_both_types` passes (4001-point log grid 0.1 Hz to 100 kHz per b). |
+| D4.12 | SKIPPED | R4: `tests/sverif.rs::d4_12_13_weighting_scan_both_types` passes for A and C within 0.001 dB at 1000 Hz and a finite unimodal scan 1e-3 to 1e6 Hz. Source limit: the oracle maximum needs a generator run (`tools/` is outside this row), so the bound against it is not checked. |
+| D4.13 | yes | R4: `tests/sverif.rs::d4_12_13_weighting_scan_both_types` passes: A and C rise to the scan maximum and fall after it (4 eps ties); C within 0.05 dB from 900 to 1100 Hz. |
 | D4.14 | yes | Recheck 1: dod.md:147 now states -40 dB/decade for A; `tests/sverif.rs::d4_14_a_weighting_high_frequency_slope` passes. |
-| D4.15 | SKIPPED | F4: constant pressure and repetition tested in `tests/levels.rs`; arbitrary k scaling sweep not completed. |
+| D4.15 | yes | R4: `tests/sverif.rs::d4_15_17_30_levels_grid_both_types` passes (6 constant levels, k from 2e-5 to 1e3). |
 | D4.16 | yes | `tests/levels.rs::exposure_agrees_with_leq_and_duration` passes at sample rates 1, 8 and 48000. |
-| D4.17 | SKIPPED | F4: Leq repetition tested; no separate new SEL doubling test. |
+| D4.17 | yes | R4: `tests/sverif.rs::d4_15_17_30_levels_grid_both_types` passes (repetition at fs 1, 8, 48000). |
 | D4.18 | yes | SVERIF nearest ranks and `tests/levels.rs::exceedance_extrema_and_monotonicity` pass. |
 | D4.19 | yes | `tests/room.rs` generic properties check alpha=1e-6 with relative error <=1e-5. |
 | D4.20 | yes | Recheck 1: dod.md:153 now qualifies volume proportionality by zero attenuation; `tests/sverif.rs::d4_20_volume_proportionality_needs_zero_attenuation` passes. |
-| D4.21 | SKIPPED | F4: room replays/properties pass; complete independent convex-bound sweep not run. |
+| D4.21 | yes | R4: `tests/sverif.rs::d4_21_mean_absorption_coefficient_grid_both_types` passes (21x21 grid). |
 | D4.22 | yes | `tests/decay.rs::curve_starts_at_zero_and_does_not_rise` and fixture endpoints pass for both types. |
-| D4.23 | SKIPPED | F4: existing exponential T20/T30 sampling checks pass; fresh oracle response counts and EDT sweep not run. |
-| D4.24 | SKIPPED | F4: decay fixture replays pass; no new explicit EDT/between equality sweep. |
+| D4.23 | SKIPPED | R4: `tests/sverif.rs::d4_23_24_exponential_decay_grid_both_types` passes as route P (EDT, T20, T30 within 1e-9 relative in f64 and 1e-3 in f32 for 3 (T, fs) pairs). Source limit: no fresh route O response counts (the generator in `tools/` is outside this row). |
+| D4.24 | yes | R4: `tests/sverif.rs::d4_23_24_exponential_decay_grid_both_types` passes: `decay_time_between(0, -10)` equals EDT bit for bit; T > 0. |
 | D4.25 | yes | `tests/clarity.rs::clarity_matches_definition_and_rises` passes, with the relation and monotone early-time check. |
-| D4.26 | SKIPPED | F4: scaled impulse invariance tested; no full explicit delay/range property suite. |
-| D4.27 | SKIPPED | F4: `tests/partition.rs` doubling mass/frequency, hemisphere and thickness checks pass; requested complete asymptotic/angle/E/c grids and fresh quadrature not run. |
-| D4.28 | SKIPPED | F4: `tests/partition.rs` doubling mass/frequency, hemisphere and thickness checks pass; requested complete asymptotic/angle/E/c grids and fresh quadrature not run. |
-| D4.29 | SKIPPED | F4: `tests/partition.rs` doubling mass/frequency, hemisphere and thickness checks pass; requested complete asymptotic/angle/E/c grids and fresh quadrature not run. |
-| D4.30 | SKIPPED | F4: no new cross-module conservation sweep or per-function determinism/rounding matrix; F1/F2 independently limit D45 compliance. |
-| D4.31 | SKIPPED | F4: no new cross-module conservation sweep or per-function determinism/rounding matrix; F1/F2 independently limit D45 compliance. |
+| D4.26 | yes | R4: `tests/sverif.rs::d4_26_clarity_delay_and_scale_both_types` passes (delays 0, 1, 7, 50; scales 1e-6 to 1e6). |
+| D4.27 | yes | R4: `tests/sverif.rs::d4_27_28_mass_law_grid_both_types` passes: doubling f or m adds 20 log10 2 within 1e-3 dB for a >> 1; m = 1e-9 gives below 1e-6 dB. |
+| D4.28 | SKIPPED | R4: `tests/sverif.rs::d4_27_28_mass_law_grid_both_types` passes: diffuse below normal and non-increasing in limit angle (18 angles). Source limit: the 90-degree quadrature check is route O and needs the generator. |
+| D4.29 | yes | R4: `tests/sverif.rs::d4_29_critical_frequency_grid_both_types` passes (1/h, c^2, falls with E). |
+| D4.30 | yes | R4: `tests/sverif.rs::d4_15_17_30_levels_grid_both_types` passes: equal-width band sums and SEL of two halves. |
+| D4.31 | SKIPPED | R4: `tests/sverif.rs::d4_31_determinism_and_f32_against_f64` passes for 22 functions (bit repeat; f32 within 64 eps_f32 scale of f64 rounded). Source limit: the per-function k of D2.27 is not audited (see D7.3). |
 | D5.1 | yes | Recheck 1: `grep -o 'rm_acoustics_[a-z0-9_]*' capi/include/ricemath_acoustics.h | sort -u` gives 68 names without `_f32` (functions and type names), each with an `_f32` entry; C symbol checks pass in the gate. |
 | D5.2 | yes | C header/generated symbol check, `capi/tests/replay.rs` and C smoke pass; mappings, details and original fixtures checked for both types. |
 | D5.3 | yes | C header/generated symbol check, `capi/tests/replay.rs` and C smoke pass; mappings, details and original fixtures checked for both types. |
@@ -146,13 +146,13 @@ No implementation, binding, spec, shared helper or canonical fixture was changed
 | D6.5 | no | Recheck 1: F3 still open. README.md:53 now states 35 release functions and 28 extensions, but `src/lib.rs:18-20` still says every public function is re-exported at the root (only 35 are), and per-function docs such as `src/air.rs:42-69` (`speed_of_sound_air`) still name no citation and no D45 calculation policy. |
 | D6.6 | no | Recheck 1: F3 still open. README.md:53 now states 35 release functions and 28 extensions, but `src/lib.rs:18-20` still says every public function is re-exported at the root (only 35 are), and per-function docs such as `src/air.rs:42-69` (`speed_of_sound_air`) still name no citation and no D45 calculation policy. |
 | D6.7 | SKIPPED | F4: C/wasm examples pass and Go docs-name test passes; complete prose ABI/error/function inventory across all three documents not independently audited. |
-| D6.8 | SKIPPED | F4: new documents/tests use repository-relative paths only; no exhaustive tracked-file identity/path audit completed. |
+| D6.8 | yes | R4: `tests/sverif.rs::d6_8_no_home_directory_paths` passes: no home-directory path prefix in any non-hidden file of the work tree. |
 | D7.1 | yes | `python3 -I tools/check_fixtures.py`: 5 files match MANIFEST; oracle code computes references with mpmath/numpy/package calls, without crate calls. |
 | D7.2 | yes | Standard-library count: values.tsv 1072 rows/35 names; values_f32.tsv 1063 rows/35 names (excluding comments/header). |
-| D7.3 | SKIPPED | F4: fixture replays apply row bounds, but global property tolerances are not necessarily expressed in row units; exhaustive tolerance audit not completed. |
+| D7.3 | SKIPPED | R4: tolerance audit not completed: route P tests in `tests/sverif.rs` use their own k (4 to 64 eps scale, and fixed dB bounds) that are not mapped to the fixture row k; the mapping needs the fixture rows per function. |
 | D7.4 | yes | Recheck 1: `cargo test --offline --test sverif` runs 15 tests, 0 ignored; F1/F2 regressions now pass without `#[ignore]`. |
-| D7.5 | SKIPPED | F4: replay_guard passes and rejects textbook/wrong outputs; no src mutation performed because this row forbids changing src/. |
-| D7.6 | SKIPPED | F4: docs/mutants/1-clarity-decay.md and 2-bands-room.md explicitly disclaim complete reruns; some kills are read-only claims and seven equivalents remain. No fresh mutation-score evidence. |
+| D7.5 | SKIPPED | R4: tool limit: the check replaces a method in `src/`, which this tests-only row may not change; `tests/replay_guard.rs` passes. |
+| D7.6 | SKIPPED | R4: tool limit: no fresh mutation run (a cargo-mutants run is outside this tests-only row); docs/mutants/ disclaim complete reruns. |
 | D7.7 | yes | All 18 spec validation files exist; gate runs their function/module tests. SVERIF names identify D3/D4 and regression findings. |
 | D7.8 | yes | Shared `common_helpers_are_used` test runs in each importing test module; no allow(dead_code) in tests/. |
 | D7.9 | yes | Recheck 1: F5 closed. `tools/gate.sh:219-220` runs ruff check and ruff format --check as separate commands under `set -euo pipefail`, so either failure stops the gate; the recheck gate run ends with GATE GREEN. |
