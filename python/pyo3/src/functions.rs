@@ -106,13 +106,12 @@ impl<'a, 'py> Call<'a, 'py> {
     /// A real scalar, as a ctypes `c_double` or `c_float` argument.
     fn real<T: Real>(&mut self, name: &'static str, value: &Bound<'py, PyAny>) -> PyResult<T> {
         let at = self.param(name, 1);
-        match value.extract::<f64>() {
-            Ok(number) => Ok(T::of_python(number)),
-            Err(_) => {
-                let class = self.py().import("ctypes")?.getattr("ArgumentError")?;
-                let text = format!("argument {}: TypeError: wrong type", at + 1);
-                Err(PyErr::from_value(class.call1((text,))?))
-            }
+        if let Ok(number) = value.extract::<f64>() {
+            Ok(T::of_python(number))
+        } else {
+            let class = self.py().import("ctypes")?.getattr("ArgumentError")?;
+            let text = format!("argument {}: TypeError: wrong type", at + 1);
+            Err(PyErr::from_value(class.call1((text,))?))
         }
     }
 
@@ -355,7 +354,6 @@ fn unrows<T: Copy, const N: usize>(values: &mut [T], rows: &[[T; N]]) {
 macro_rules! py_fn {
     ($name:ident, $name_f32:ident, ($($arg:ident),*), |$c:ident| $body:block) => {
         mod $name {
-            #[expect(clippy::wildcard_imports, reason = "the body uses the helpers of the parent")]
             use super::*;
             pub(super) fn run<'py, T: Real>(
                 module: &Bound<'py, PyModule>,
