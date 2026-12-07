@@ -166,21 +166,14 @@ func freshReplay[T acoustics.Float](t *testing.T, typ string, cases []pair) {
 					t.Errorf("%s %s %v: Rust %v Go %v", typ, c.name, a, e, ge)
 					continue
 				}
-				if e == nil {
-					// Route O bound of the table: k * eps * scale, with the generator's
-					// scale column (|y| is near 0 at the switch points of the table).
-					scale := math.Max(math.Abs(float64(y)), number(field("scale")))
-					bound := number(field("k")) * scale * float64(eps[T]())
-					diff := math.Abs(float64(y) - float64(g))
-					if c.name == "band_index" && diff == 1 {
-						// Pinned finding (docs/sverif/report.md, F4 fix round 2): at 1 ulp
-						// from a rounded band edge the index can be the neighbour.
-						findings++
-						continue
-					}
-					if diff > 2*bound {
-						t.Errorf("%s %s %v: Rust %g Go %g", typ, c.name, a, y, g)
-					}
+				if e != nil {
+					continue
+				}
+				switch freshCompare[T](c.name, float64(y), float64(g), number(field("k")), number(field("scale"))) {
+				case freshFinding:
+					findings++
+				case freshMiss:
+					t.Errorf("%s %s %v: Rust %g Go %g", typ, c.name, a, y, g)
 				}
 			}
 			if bad >= 5 {
@@ -201,6 +194,29 @@ func freshReplay[T acoustics.Float](t *testing.T, typ string, cases []pair) {
 			t.Errorf("%s %s: %d fresh points and %d bad inputs, want at least 20 and 5", typ, c.name, points, bad)
 		}
 	}
+}
+
+// Outcomes of freshCompare.
+const (
+	freshOK = iota
+	freshFinding
+	freshMiss
+)
+
+// freshCompare checks the Rust result y against the Go result g under twice the route O bound
+// of the table, k * eps * scale. The scale is the generator's scale column, because |y| is
+// near 0 at the switch points of the table.
+func freshCompare[T acoustics.Float](name string, y, g, k, scale float64) int {
+	diff := math.Abs(y - g)
+	if name == "band_index" && diff == 1 {
+		// Pinned finding (docs/sverif/report.md, F4 fix round 2): at 1 ulp from a rounded
+		// band edge the index can be the neighbour.
+		return freshFinding
+	}
+	if diff > 2*k*math.Max(math.Abs(y), scale)*eps[T]() {
+		return freshMiss
+	}
+	return freshOK
 }
 
 func eps[T acoustics.Float]() float64 {
