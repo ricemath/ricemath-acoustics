@@ -64,6 +64,132 @@ fn exponent<T: Float>(fraction: u32, index: i32) -> T {
     }
 }
 
+/// A double-length number `hi + lo` with `|lo|` at most half an ulp of `hi`.
+type Dd<T> = (T, T);
+
+fn two_sum<T: Float>(a: T, b: T) -> Dd<T> {
+    let s = a + b;
+    let bb = s - a;
+    (s, (a - (s - bb)) + (b - bb))
+}
+
+fn split<T: Float>(a: T) -> Dd<T> {
+    let shift = T::MANTISSA_DIGITS.div_ceil(2);
+    let factor = T::from_u32(1_u32 << shift) + T::ONE;
+    let t = factor * a;
+    let hi = t - (t - a);
+    (hi, a - hi)
+}
+
+fn two_prod<T: Float>(a: T, b: T) -> Dd<T> {
+    let p = a * b;
+    let (ah, al) = split(a);
+    let (bh, bl) = split(b);
+    (p, ((ah * bh - p) + ah * bl + al * bh) + al * bl)
+}
+
+fn dd_add<T: Float>(a: Dd<T>, b: Dd<T>) -> Dd<T> {
+    let (s, e) = two_sum(a.0, b.0);
+    two_sum(s, e + a.1 + b.1)
+}
+
+fn dd_mul<T: Float>(a: Dd<T>, b: Dd<T>) -> Dd<T> {
+    let (p, e) = two_prod(a.0, b.0);
+    two_sum(p, e + (a.0 * b.1 + a.1 * b.0))
+}
+
+fn dd_div<T: Float>(a: Dd<T>, d: T) -> Dd<T> {
+    let q = a.0 / d;
+    let (p, e) = two_prod(q, d);
+    two_sum(q, (((a.0 - p) - e) + a.1) / d)
+}
+
+/// `v` as a double-length number (exact while `v` fits the double length).
+fn dd_from_u64<T: Float>(v: u64) -> Dd<T> {
+    let high = u32::try_from(v >> 32).unwrap_or(u32::MAX);
+    let low = u32::try_from(v & 0xFFFF_FFFF).unwrap_or(0);
+    let shift = T::from_u32(1 << 16) * T::from_u32(1 << 16);
+    two_sum(T::from_u32(high) * shift, T::from_u32(low))
+}
+
+/// `exp(r)` by its Taylor series in double length; `|r|` is at most about 2.4.
+fn dd_exp_series<T: Float>(r: Dd<T>) -> Dd<T> {
+    let mut sum = (T::ONE, T::ZERO);
+    let mut term = (T::ONE, T::ZERO);
+    for k in 1..=40 {
+        term = dd_div(dd_mul(term, r), T::from_u32(k));
+        sum = dd_add(sum, term);
+    }
+    sum
+}
+
+/// `ln(c)` in double length from the nearest `T` value `hi` of it: one Newton step
+/// `lo = (c - exp(hi)) / c`.
+fn dd_log_constant<T: Float>(hi: T, c: T) -> Dd<T> {
+    let v = dd_exp_series((hi, T::ZERO));
+    let d = dd_add((c, T::ZERO), (-v.0, -v.1));
+    two_sum(hi, (d.0 + d.1) / c)
+}
+
+fn scale_by_power_of_two<T: Float>(mut v: T, k: i32) -> T {
+    let (up, down) = (T::from_u32(1 << 16), T::ONE / T::from_u32(1 << 16));
+    let mut k = k;
+    while k >= 16 {
+        v = v * up;
+        k -= 16;
+    }
+    while k <= -16 {
+        v = v * down;
+        k += 16;
+    }
+    while k > 0 {
+        v = v * T::TWO;
+        k -= 1;
+    }
+    while k < 0 {
+        v = v * T::HALF;
+        k += 1;
+    }
+    v
+}
+
+/// `10^(numerator / denominator)` as `2^k (hi + lo)` with `hi + lo` near 1, evaluated in
+/// double length so that the rounding of the exponent and of `exp10` does not move the
+/// result by an ulp; `None` when the power is far outside the range of every type.
+fn power_of_ten<T: Float>(numerator: i64, denominator: i64) -> Option<(i32, Dd<T>)> {
+    let n = numerator.div_euclid(denominator);
+    let m = numerator.rem_euclid(denominator);
+    let n = i32::try_from(n).ok().filter(|n| n.unsigned_abs() <= 400)?;
+    let ln10 = dd_log_constant(T::LN_10, T::TEN);
+    let ln2 = dd_log_constant(T::from_f64(core::f64::consts::LN_2), T::TWO);
+    let denominator = dd_from_u64::<T>(denominator.unsigned_abs());
+    let fraction = dd_div(dd_from_u64(m.unsigned_abs()), denominator.0 + denominator.1);
+    let z = dd_mul(dd_add((T::from_i32(n), T::ZERO), fraction), ln10);
+    let k = (z.0 / ln2.0 + T::HALF).floor_to_i32()?;
+    let kl = dd_mul((T::from_i32(k), T::ZERO), ln2);
+    let r = dd_add(z, (-kl.0, -kl.1));
+    Some((k, dd_exp_series(r)))
+}
+
+/// The exponent `numerator / (20 fraction)` of `1000 G^(...)` for the centre (`edge` false)
+/// or the lower edge (`edge` true) of band `index`, with the 1000 folded in.
+fn exponent_ratio(fraction: u32, index: i32, edge: bool) -> (i64, i64) {
+    let b = i64::from(fraction);
+    let x = i64::from(index);
+    let odd = i64::from(fraction % 2 == 1);
+    let centre = 6 * x + 3 * (1 - odd);
+    let numerator = if edge { centre - 3 } else { centre };
+    (numerator + 60 * b, 20 * b)
+}
+
+/// True when `frequency` is below the exact lower edge of band `index`.
+fn below_lower_edge<T: Float>(fraction: u32, index: i32, frequency: T) -> Option<bool> {
+    let (numerator, denominator) = exponent_ratio(fraction, index, true);
+    let (k, y) = power_of_ten::<T>(numerator, denominator)?;
+    let g = scale_by_power_of_two(frequency, -k);
+    Some((g - y.0) - y.1 < T::ZERO)
+}
+
 fn normal_frequency<T: Float>(frequency: T) -> Result<T, Error> {
     let frequency = value(frequency)?;
     if frequency < T::MIN_POSITIVE {
