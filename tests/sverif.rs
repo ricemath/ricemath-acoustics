@@ -618,8 +618,16 @@ fn fresh_replay<T: Float>(text: &str, type_name: &str) -> usize {
         "fresh route O failures:\n{}",
         failures.join("\n")
     );
-    eprintln!("{type_name}: {} pinned findings:\n{}", findings.len(), findings.join("\n"));
-    assert!(findings.len() <= 16, "pinned findings grew: {}", findings.len());
+    eprintln!(
+        "{type_name}: {} pinned findings:\n{}",
+        findings.len(),
+        findings.join("\n")
+    );
+    assert!(
+        findings.len() <= 16,
+        "pinned findings grew: {}",
+        findings.len()
+    );
     checked + findings.len()
 }
 
