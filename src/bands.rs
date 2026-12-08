@@ -128,7 +128,7 @@ fn dd_exp_series<T: Float>(r: Dd<T>) -> Dd<T> {
 fn dd_log_constant<T: Float>(hi: T, c: T) -> Dd<T> {
     let v = dd_exp_series((hi, T::ZERO));
     let d = dd_add((c, T::ZERO), (-v.0, -v.1));
-    two_sum(hi, (d.0 - d.1) / c)
+    two_sum(hi, (d.0 + d.1) / c)
 }
 
 fn scale_by_power_of_two<T: Float>(mut v: T, k: i32) -> T {
@@ -163,7 +163,7 @@ fn power_of_ten<T: Float>(numerator: i64, denominator: i64) -> Option<(i32, Dd<T
     let ln10 = dd_log_constant(T::LN_10, T::TEN);
     let ln2 = dd_log_constant(T::from_f64(core::f64::consts::LN_2), T::TWO);
     let denominator = dd_from_u64::<T>(denominator.unsigned_abs());
-    let fraction = dd_div(dd_from_u64(m.unsigned_abs()), denominator.0 - denominator.1);
+    let fraction = dd_div(dd_from_u64(m.unsigned_abs()), denominator.0 + denominator.1);
     let z = dd_mul(dd_add((T::from_i32(n), T::ZERO), fraction), ln10);
     let k = (z.0 / ln2.0 + T::HALF).floor_to_i32()?;
     let kl = dd_mul((T::from_i32(k), T::ZERO), ln2);
@@ -187,7 +187,7 @@ fn below_lower_edge<T: Float>(fraction: u32, index: i32, frequency: T) -> Option
     let (numerator, denominator) = exponent_ratio(fraction, index, true);
     let (k, y) = power_of_ten::<T>(numerator, denominator)?;
     let g = scale_by_power_of_two(frequency, -k);
-    Some((g - y.0) - y.1 <= T::ZERO)
+    Some((g - y.0) - y.1 < T::ZERO)
 }
 
 fn normal_frequency<T: Float>(frequency: T) -> Result<T, Error> {
@@ -237,8 +237,8 @@ pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, 
     check_fraction(fraction)?;
     let (numerator, denominator) = exponent_ratio(fraction, index, false);
     match power_of_ten::<T>(numerator, denominator) {
-        Some((k, y)) => normal_frequency(scale_by_power_of_two(y.0 - y.1, k)),
-        None if numerator >= 0 => normal_frequency(T::INFINITY),
+        Some((k, y)) => normal_frequency(scale_by_power_of_two(y.0 + y.1, k)),
+        None if numerator > 0 => normal_frequency(T::INFINITY),
         None => normal_frequency(T::ZERO),
     }
 }
@@ -454,7 +454,7 @@ pub fn band_filter<T: Float>(
             (d.0 - w0 * w0, d.1)
         });
         let (s1, s2) = ((q.0 + r.0, q.1 + r.1), (q.0 - r.0, q.1 - r.1));
-        let pole = if s1.1 >= s2.1 { s1 } else { s2 };
+        let pole = if s1.1 > s2.1 { s1 } else { s2 };
         let z = cdiv((two_fs + pole.0, pole.1), (two_fs - pole.0, -pole.1));
         let (a1, a2) = (-T::TWO * z.0, z.0 * z.0 + z.1 * z.1);
         let (re, im) = ((T::ONE + a2) * c + a1, (T::ONE - a2) * s);
