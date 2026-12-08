@@ -135,7 +135,7 @@ def test_maturin_build_settings() -> None:
 
 
 def test_wheels_workflow_builds_only() -> None:
-    """Given wheels.yml, when read, then maturin-action builds; no publish step, no secret."""
+    """Given wheels.yml, when read, then maturin-action builds; publish is trusted publishing only."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     require("PyO3/maturin-action@" in text, "no maturin-action")
     require("cibuildwheel" not in text, "cibuildwheel is still used")
@@ -143,8 +143,12 @@ def test_wheels_workflow_builds_only() -> None:
         require(platform in text, f"platform {platform} is missing")
     require("secrets" not in text, "the workflow names secrets")
     require(
-        not re.search(r"publish|pypi|twine|gh release", text, re.IGNORECASE),
-        "the workflow publishes",
+        not re.search(r"twine|gh release|password|api[_-]?token", text, re.IGNORECASE),
+        "the workflow uploads with a token or a release",
+    )
+    require(
+        "pypa/gh-action-pypi-publish@" in text and text.count("id-token: write") == 1,
+        "the publish job must use trusted publishing (one id-token: write)",
     )
     for uses in re.findall(r"uses:\s*(\S+)", text):
         require(re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", uses), f"unpinned action {uses}")
