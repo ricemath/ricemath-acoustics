@@ -69,7 +69,6 @@ print(json.dumps({"backend": p._BACKEND, "names": names, "pyo3_functions": same}
     return json.loads(run.stdout)
 
 
-
 def test_installed_wheel_uses_the_compiled_module() -> None:
     """Given the installed wheel, when the package is imported, then the pyo3 module is in use."""
     if not os.environ.get("RICEMATH_ACOUSTICS_WHEEL"):
