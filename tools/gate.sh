@@ -93,6 +93,26 @@ require(all(isinstance(creator, dict) and creator.get("orcid") == "" for creator
         ".zenodo.json creator orcid must be an empty string")
 PY_RELEASE
 
+step "Python version: python/pyproject.toml equals Cargo.toml"
+python3 -I - <<'PY_VERSION'
+import pathlib
+import sys
+import tomllib
+
+
+def version(path, table):
+    try:
+        return tomllib.loads(pathlib.Path(path).read_text(encoding="utf-8"))[table]["version"]
+    except (OSError, ValueError, KeyError) as error:
+        sys.exit(f"Python version: cannot read the version of {path}: {error!r}")
+
+
+crate = version("Cargo.toml", "package")
+package = version("python/pyproject.toml", "project")
+if package != crate:
+    sys.exit(f"Python version: python/pyproject.toml has {package}, Cargo.toml has {crate}")
+PY_VERSION
+
 step "crates.io package: file list and size"
 python3 -I - <<'PY_PACKAGE'
 import os
@@ -312,8 +332,8 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2
   python3 python/tools/copy_capi.py
   (cd python && maturin build --release --locked --offline -o ../target/wheels)
   find python/pyrmathacoustics/_lib -depth -delete
-  mapfile -t wheels < <(find target/wheels -name 'pyrmathacoustics-0.1.0-cp311-abi3-*.whl')
-  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmathacoustics-0.1.0-cp311-abi3-*.whl: ${wheels[*]}"
+  mapfile -t wheels < <(find target/wheels -name 'pyrmathacoustics-0.1.1-cp311-abi3-*.whl')
+  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmathacoustics-0.1.1-cp311-abi3-*.whl: ${wheels[*]}"
   python3 -m zipfile -l "${wheels[0]}" | grep -q 'pyrmathacoustics/_native_pyo3\.abi3\.so' \
     || fail "the wheel holds no pyo3 module pyrmathacoustics/_native_pyo3: ${wheels[0]}"
   python3 -m zipfile -l "${wheels[0]}" | grep -q 'pyrmathacoustics/_lib/libricemath_acoustics_capi\.so' \
