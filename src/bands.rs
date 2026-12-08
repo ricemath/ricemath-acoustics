@@ -475,7 +475,75 @@ pub fn band_filter<T: Float>(
 
 #[cfg(test)]
 mod tests {
-    use super::normal_frequency;
+    use super::{
+        below_lower_edge, exact_centre_frequency, normal_frequency, power_of_ten,
+        scale_by_power_of_two, two_prod,
+    };
+
+    #[test]
+    fn two_prod_of_f32_values_is_the_exact_f64_product() {
+        // Given f32 factors, when two_prod forms p + e, then p + e is the product, which is
+        // exact in f64 (24 + 24 significand bits fit in 53).
+        let mut state = 0x1234_5678_u32;
+        for _ in 0..2000 {
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            let a = f32::from_bits(0x3f80_0000 | (state >> 9));
+            state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+            let b = f32::from_bits(0x4000_0000 | (state >> 9));
+            let (p, e) = two_prod(a, b);
+            assert_eq!(
+                f64::from(p) + f64::from(e),
+                f64::from(a) * f64::from(b),
+                "{a} {b}"
+            );
+        }
+        // 1 + 2^-12 squared is 1 + 2^-11 + 2^-24: the last bit is only in the low part.
+        let a = 1.0_f32 + 1.0 / 4096.0;
+        assert_eq!(two_prod(a, a), (1.0 + 1.0 / 2048.0, 1.0 / 16_777_216.0));
+    }
+
+    #[test]
+    fn scale_by_zero_keeps_the_largest_value() {
+        // Given k = 0, when the largest finite value is scaled, then it is returned as is.
+        assert_eq!(
+            scale_by_power_of_two(f64::MAX, 0).to_bits(),
+            f64::MAX.to_bits()
+        );
+        assert_eq!(
+            scale_by_power_of_two(f32::MAX, 0).to_bits(),
+            f32::MAX.to_bits()
+        );
+    }
+
+    #[test]
+    fn power_of_ten_rounds_the_binary_exponent_to_nearest() {
+        // Given 10^1 = 2^3 * 1.25, when it is split, then k is 3 and y is 1.25.
+        let (k, y) = power_of_ten::<f64>(1, 1).unwrap();
+        assert_eq!(k, 3);
+        assert!((y.0 + y.1 - 1.25).abs() < 1e-15);
+        // Given 10^3 = 2^10 * 0.9765625, then k is 10.
+        assert_eq!(power_of_ten::<f64>(3, 1).unwrap().0, 10);
+    }
+
+    #[test]
+    fn an_exact_lower_edge_is_not_below_itself() {
+        // Given the half-octave band 0, whose lower edge is 10^3 Hz exactly, when 1000 Hz is
+        // tested, then it is not below the edge; the f64 value below it is.
+        assert_eq!(below_lower_edge::<f64>(2, 0, 1000.0), Some(false));
+        let below = f64::from_bits(1000.0_f64.to_bits() - 1);
+        assert_eq!(below_lower_edge::<f64>(2, 0, below), Some(true));
+    }
+
+    #[test]
+    fn centre_far_outside_the_range_overflows_up_and_underflows_down() {
+        // Given an index far above and far below the range, when the centre is asked for,
+        // then the high one reports overflow and the low one reports underflow.
+        let high = exact_centre_frequency::<f64>(1, i32::MAX).unwrap_err();
+        let low = exact_centre_frequency::<f64>(1, i32::MIN).unwrap_err();
+        assert_eq!(high, normal_frequency(f64::INFINITY).unwrap_err());
+        assert_eq!(low, normal_frequency(0.0_f64).unwrap_err());
+        assert_ne!(high, low);
+    }
 
     #[test]
     fn smallest_normal_value_is_accepted_and_the_value_below_it_is_not() {
