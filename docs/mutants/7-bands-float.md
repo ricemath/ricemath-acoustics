@@ -21,7 +21,7 @@ equivalent. That is wrong: the table below names an input that tells each one fr
 
 | Location | Mutation | Why no test can see it |
 | --- | --- | --- |
-| src/bands.rs:131:22 (dd_log_constant) | `+` to `-` | The function gets only the fixed pairs `(LN_10, 10)` and `(LN_2, 2)` in `f32` and `f64`, and for these `d.0 + d.1` and `d.0 - d.1` give the same result (all tests pass with the change). |
+| src/bands.rs:131:22 (dd_log_constant) | `+` to `-` | The function gets only the fixed pairs `(LN_10, 10)` and `(LN_2, 2)` in `f32` and `f64`, and for these `d.0 + d.1` and `d.0 - d.1` give the same result (the four returned pairs are the same with and without the change). |
 | src/bands.rs:241:27 (exact_centre_frequency) | `>` to `>=` | `power_of_ten` gives `None` only for a large exponent, so `numerator` is never 0 in the `None` arm. |
 | src/bands.rs:457:28 (band_filter) | `>` to `>=` | `r.1` is not smaller in size than `q.1`, so `q.1 ± r.1` tie only if `r.1` is 0, and then `csqrt` has returned `(0, 0)` by underflow, so `s1` equals `s2`. |
 | src/float.rs:259:17 (from_f64) | `\|` to `^` | The two operands use bits 23 to 30 and bits 0 to 22, which do not overlap. |
