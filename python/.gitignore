@@ -2,4 +2,4 @@
 /LICENSE-APACHE
 /build/
 /*.egg-info/
-/pyrmacoustics/_lib/
+/pyrmathacoustics/_lib/

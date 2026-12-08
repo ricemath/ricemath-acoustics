@@ -162,7 +162,7 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
             return Band(out.lower, out.centre, out.upper)
         return buffer if out is None else getattr(out, "value", out)
 
-    call.__name__ = call.__qualname__ = name + suffix
+    call.__name__ = name + suffix
     call.__doc__ = f"`rm_acoustics_{name}{suffix}`; arguments {PARAMETERS[name]}."
     call.__signature__ = signature  # type: ignore[attr-defined]
     return call

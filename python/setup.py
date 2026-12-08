@@ -25,7 +25,7 @@ def library_name() -> str:
 
 
 class BuildPyWithLibrary(build_py):
-    """Build the C library with cargo and copy it to `pyrmacoustics/_lib/` of the build copy."""
+    """Build the C library with cargo and copy it to `pyrmathacoustics/_lib/` of the build copy."""
 
     def run(self) -> None:
         """Copy the Python files, then build and copy the C library."""
@@ -39,7 +39,7 @@ class BuildPyWithLibrary(build_py):
         self.spawn([cargo, "build", "--release", "--locked", "--manifest-path", manifest, *package])
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
-        target = Path(self.build_lib) / "pyrmacoustics" / "_lib"
+        target = Path(self.build_lib) / "pyrmathacoustics" / "_lib"
         target.mkdir(parents=True, exist_ok=True)
         shutil.copy2(release / library_name(), target / library_name())
 

@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import pyrmacoustics as ra
+import pyrmathacoustics as ra
 import pytest
 
 if TYPE_CHECKING:
@@ -279,7 +279,7 @@ def test_missing_results_variable_fails() -> None:
 
 def pyo3_module() -> ModuleType:
     """Return the compiled module in use, or the build that RICEMATH_ACOUSTICS_PYO3 names."""
-    name = "pyrmacoustics._native_pyo3"
+    name = "pyrmathacoustics._native_pyo3"
     if name in sys.modules:
         return sys.modules[name]
     path = os.environ.get("RICEMATH_ACOUSTICS_PYO3")

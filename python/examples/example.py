@@ -3,7 +3,7 @@
 
 import sys
 
-import pyrmacoustics as ra
+import pyrmathacoustics as ra
 
 EXPECTED_STATUS = 513
 

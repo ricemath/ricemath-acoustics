@@ -1,5 +1,5 @@
-//! The pyo3 module `pyrmacoustics._native_pyo3`: the exception classes of the ctypes layer
-//! (`python/pyrmacoustics/_errors.py`) and the map from a Rust error to those classes.
+//! The pyo3 module `pyrmathacoustics._native_pyo3`: the exception classes of the ctypes layer
+//! (`python/pyrmathacoustics/_errors.py`) and the map from a Rust error to those classes.
 //!
 //! The classes have the same names, bases, fields and status numbers as the ctypes classes. A
 //! Rust error raises the class that the ctypes layer raises for the C status of that error.
@@ -141,7 +141,7 @@ fn raise_core_error(module: &Bound<'_, PyModule>, ratio: f64) -> PyResult<f64> {
     ricemath_acoustics::db_from_power_ratio(ratio).map_err(|error| rust_error(module, &error))
 }
 
-/// The module `pyrmacoustics._native_pyo3`.
+/// The module `pyrmathacoustics._native_pyo3`.
 #[pymodule]
 #[pyo3(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
