@@ -36,7 +36,7 @@ mutation report. The new tests are in the `#[cfg(test)]` module of `src/bands.rs
 | src/room.rs:603:18 (rectangular_mode_frequency) | `>` to `>=` | For order 0 the component is `0`, and the fallback `exp(... + ln 0 - ...)` is `exp(-inf) = 0`, the value the real code keeps. |
 | src/room.rs:736:18 (fitzroy_reverberation_time) | `<` to `<=` | For `alpha == 1` the added term is `(area / total) / -ln_1p(-1) = x / inf = +0`, and `sum + 0` is `sum`. |
 
-The mutation run with a 60 s test timeout also reported 131:22, 166:72 and 190:26 as TIMEOUT; these
+The mutation run with a 60 s test timeout also reported 131:22, 166:72, 190:26 and 241:27 (`>=`) as TIMEOUT; these
 mutants do not change a result, so the time comes from the length of the whole test run on a loaded machine.
 
 ## Mutants with a test run over 120 seconds (10)
