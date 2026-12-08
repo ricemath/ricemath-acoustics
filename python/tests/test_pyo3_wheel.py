@@ -57,7 +57,6 @@ print(json.dumps({"backend": p._BACKEND, "names": names, "pyo3_functions": same}
         ],
         capture_output=True,
         text=True,
-        check=False,
         timeout=50,
         env={
             **os.environ,
@@ -76,10 +75,7 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
     backend = vars(ra)["_BACKEND"]
     require(backend == "pyo3", f"backend is {backend}")
     native = sys.modules[MODULE]
-    require(
-        Path(native.__file__).parent == Path(ra.__file__).parent,
-        "pyo3 module not in the wheel",
-    )
+    require(Path(native.__file__).parent == Path(ra.__file__).parent, "pyo3 not in wheel")
     for name in ra.__all__:
         if name[0].islower():
             require(getattr(ra, name) is getattr(native, name), f"{name} is not the pyo3 function")
