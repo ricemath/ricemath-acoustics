@@ -128,7 +128,7 @@ fn dd_exp_series<T: Float>(r: Dd<T>) -> Dd<T> {
 fn dd_log_constant<T: Float>(hi: T, c: T) -> Dd<T> {
     let v = dd_exp_series((hi, T::ZERO));
     let d = dd_add((c, T::ZERO), (-v.0, -v.1));
-    two_sum(hi, (d.0 - d.1) / c)
+    two_sum(hi, (d.0 + d.1) / c)
 }
 
 fn scale_by_power_of_two<T: Float>(mut v: T, k: i32) -> T {
