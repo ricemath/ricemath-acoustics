@@ -30,7 +30,9 @@ def test_example_prints_the_output_of_the_readme(
 ) -> None:
     """The first Python block prints the text of the block after it."""
     match = re.search(r"```python\n(.*?)```\n.*?```text\n(.*?)```", README, re.DOTALL)
-    require(match, "no python block with an output block")
+    if match is None:
+        message = "no python block with an output block"
+        raise AssertionError(message)
     code, expected = match.groups()
     require(code == README.split("```python\n")[1].split("```")[0], "not the first python block")
     script = tmp_path / "readme_example.py"
