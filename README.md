@@ -1,39 +1,36 @@
 # ricemath-acoustics
 
-Compute sound levels in decibels, IEC 61260-1 fractional-octave frequencies, IEC 61672-1 A/C/Z weightings, Sabine/Eyring/Millington reverberation times, and Schroeder room impulse metrics in Rust for engineers and scientists.
+This crate calculates acoustic quantities in Rust for engineers and scientists.
+It calculates sound levels in decibels, Leq, SEL and exceedance levels.
+It calculates IEC 61260-1 fractional-octave band frequencies and IEC 61672-1 A, C and Z weightings.
+It also calculates Sabine, Eyring and Millington reverberation times, Schroeder room impulse metrics, dry-air properties and the mass law.
 
-A pure Go port of every function is in `go/` (package `acoustics`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
-The Perl binding uses FFI::Platypus and the C library; see [docs/perl.md](docs/perl.md).
+- `no_std` when you disable the default feature `std`.
+- No allocation: the caller supplies the decay buffers.
+- No unsafe code (`#![forbid(unsafe_code)]`).
+- Each function accepts `f32` and `f64`.
+- All transcendental math uses `libm`.
+- Each function returns `Result<_, Error>`.
 
-## What you can compute
+## Install
 
-- [Combine decibel levels and remove background noise](docs/guide/combine-decibel-levels.md): power and amplitude ratios, energy sum, mean and difference.
-- [Compute sound speed, density and wavelength in dry air](docs/guide/sound-speed-in-dry-air.md): ideal-gas air properties in SI units.
-- [Find fractional-octave band frequencies](docs/guide/fractional-octave-band-frequencies.md): exact centres, edges and band indices.
-- [Compute A, C and Z frequency weightings](docs/guide/a-c-z-frequency-weightings.md): corrections in dB at a frequency.
-- [Compute Leq, SEL and exceedance levels](docs/guide/leq-sel-and-exceedance-levels.md): sampled pressures and nearest-rank Ln.
-- [Estimate room reverberation from absorption](docs/guide/room-reverberation-from-absorption.md): Sabine, Eyring and Millington formulas with air attenuation.
-- [Measure EDT, T20 and T30 from an impulse response](docs/guide/schroeder-decay-and-reverberation-time.md): Schroeder integration and decay-slope fits.
-- [Compute C50, C80, D50 and centre time](docs/guide/clarity-definition-and-centre-time.md): early and late impulse-response energy.
-- [Estimate partition transmission loss and critical frequency](docs/guide/mass-law-and-critical-frequency.md): normal and diffuse mass law, plate coincidence frequency.
-
-Use the [guide index and question map](docs/guide/index.md) to choose a function.
-The specifications linked in the function index give the input rules and formulas.
-
-## Install and combine sound levels
-
-The package is `ricemath-acoustics`; Rust imports use `ricemath_acoustics`.
-Version 0.1.0 is ready for the owner's publish, but is not published yet (`publish = false`).
-After publication, add this dependency to `Cargo.toml`:
-
-```toml
-[dependencies]
-ricemath-acoustics = "0.1.0"
+```sh
+cargo add ricemath-acoustics
 ```
 
-Combine incoherent sources by energy, then subtract the background level.
-This ten-line example is the body of a test returning `Result<(), Error>` in
-[tests/doc_examples.rs](tests/doc_examples.rs):
+Or add this line to the `[dependencies]` table of `Cargo.toml`:
+
+```toml
+ricemath-acoustics = "0.1"
+```
+
+For `no_std`, set `default-features = false` on the dependency.
+Rust code imports the crate as `ricemath_acoustics`.
+
+## Example
+
+This example adds two incoherent sources by energy. Then it subtracts the background level.
+The example is the body of a test that returns `Result<(), Error>` in [tests/doc_examples.rs](tests/doc_examples.rs).
 
 ```rust
 use ricemath_acoustics::{Error, db_difference, db_mean, db_sum};
@@ -48,12 +45,34 @@ assert!(db_sum::<f64>(&[]).is_err());
 Ok::<(), Error>(())
 ```
 
+## What you can calculate
+
+- [Combine decibel levels and remove background noise](docs/guide/combine-decibel-levels.md): power and amplitude ratios, energy sum, mean and difference.
+- [Compute sound speed, density and wavelength in dry air](docs/guide/sound-speed-in-dry-air.md): ideal-gas air properties in SI units.
+- [Find fractional-octave band frequencies](docs/guide/fractional-octave-band-frequencies.md): exact centres, edges and band indices.
+- [Compute A, C and Z frequency weightings](docs/guide/a-c-z-frequency-weightings.md): corrections in dB at a frequency.
+- [Compute Leq, SEL and exceedance levels](docs/guide/leq-sel-and-exceedance-levels.md): sampled pressures and nearest-rank Ln.
+- [Estimate room reverberation from absorption](docs/guide/room-reverberation-from-absorption.md): Sabine, Eyring and Millington formulas with air attenuation.
+- [Measure EDT, T20 and T30 from an impulse response](docs/guide/schroeder-decay-and-reverberation-time.md): Schroeder integration and decay-slope fits.
+- [Compute C50, C80, D50 and centre time](docs/guide/clarity-definition-and-centre-time.md): early and late impulse-response energy.
+- [Estimate partition transmission loss and critical frequency](docs/guide/mass-law-and-critical-frequency.md): normal and diffuse mass law, plate coincidence frequency.
+
+To choose a function, use the [guide index and question map](docs/guide/index.md).
+The specifications in the function index give the input rules and the formulas.
+
 ## Function index
 
-The crate has 63 public functions: 35 release functions (the validated set) and 28 extensions. Each is public in its module; the root re-exports only the functions that its `pub use` lines name, so a function that the root does not re-export is reached by its module path. Every function returns `Result<_, Error>`.
-Citations: where a spec records locator `missing` and read `none`, no source text was read and no locator is claimed. Each function evaluates in its own float type; the per-function policy (including the D45 single-rounding rule for `f32`) is in its module documentation.
-Units below use SI. Wavelength, room and partition formulas also accept consistent unit systems.
-Ratios, coefficients, band fractions and indices are dimensionless. Pressure levels use a caller-chosen reference in the same units as the pressures.
+The crate has 63 public functions: 35 release functions (the validated set) and 28 extensions.
+Each function is public in its module.
+The crate root re-exports only the functions that its `pub use` lines name.
+Use the module path for a function that the root does not re-export.
+Every function returns `Result<_, Error>`.
+Each function calculates in its own float type.
+The module documentation gives the policy of each function, with the D45 single-rounding rule for `f32`.
+
+Units are SI. The wavelength, room and partition formulas also accept other consistent unit systems.
+Ratios, coefficients, band fractions and indices have no dimension.
+Pressure levels use a reference that you choose, in the same units as the pressures.
 
 | Function | Returns (units) | Main inputs (units) | Note / specification |
 |---|---|---|---|
@@ -95,60 +114,89 @@ Ratios, coefficients, band fractions and indices are dimensionless. Pressure lev
 
 ## Errors and input rules
 
-`Error` is a non-exhaustive enum implementing `Display` and `core::error::Error`.
-`InvalidInput { name, reason }` identifies the first invalid argument, checked in signature order.
-Inputs must be finite. Required slices must be nonempty; room area/coefficient slices must have equal lengths.
-Temperature, pressure, sound speed, frequency, reference pressure, sample rate, duration, room volume and partition material dimensions must be positive.
-Room areas and attenuation are nonnegative; absorption coefficients lie in [0, 1]. Band fraction must be at least 1.
-Exceedance percent lies in [0, 100]; the diffuse limit angle lies in (0, π/2]; Poisson ratio lies in [0, 1).
-Decay fits require end < start ≤ 0 dB and scratch at least as long as the impulse.
+`Error` is a non-exhaustive enum. It implements `Display` and `core::error::Error`.
+`InvalidInput { name, reason }` identifies the first invalid argument. The check order is the signature order.
 
-`NoValue { reason }` means the quantity cannot be returned for valid inputs:
-zero power/amplitude ratio; total level at or below background; all-zero pressure or impulse samples;
-clarity with zero early or late energy; mean absorption with zero total area; room time with no absorption;
-a decay curve that does not reach the fit end, has fewer than two fit points, or has a nonnegative slope;
-or a nonfinite result. Band frequencies also reject results below the smallest normal value, and band indices must fit `i32`.
-Schroeder output may contain negative infinity for a trailing zero-energy tail.
-Eyring and Millington can return zero time at complete absorption. The linked specs give each function's exact rules.
+- Inputs must be finite.
+- Required slices must not be empty. Room area and coefficient slices must have equal lengths.
+- These inputs must be positive: temperature, pressure, sound speed, frequency, reference pressure, sample rate, duration, room volume and partition material dimensions.
+- Room areas and attenuation must be zero or more. Absorption coefficients lie in [0, 1].
+- The band fraction must be at least 1.
+- The exceedance percent lies in [0, 100]. The diffuse limit angle lies in (0, π/2]. The Poisson ratio lies in [0, 1).
+- Decay fits require end < start ≤ 0 dB. The scratch buffer must be at least as long as the impulse.
 
-The sealed `Float` trait supports `f32` and `f64`. Select the type with an input suffix such as
-`90.0_f32` or a generic argument such as `band_edges::<f64>`.
-The library allocates nothing; callers supply decay buffers. Impulse responses must start at the direct sound.
-Noise compensation and truncation correction are absent. Band and weighting functions return values, not digital filters.
+`NoValue { reason }` means that the function cannot return the quantity for valid inputs. These are the cases:
+
+- a zero power or amplitude ratio;
+- a total level at or below the background;
+- pressure or impulse samples that are all zero;
+- clarity with zero early or zero late energy;
+- mean absorption with zero total area;
+- a room time with no absorption;
+- a decay curve that does not reach the fit end, has fewer than two fit points, or has a slope of zero or more;
+- a result that is not finite.
+
+Band frequencies also reject results below the smallest normal value. Band indices must fit `i32`.
+Schroeder output can contain negative infinity for a trailing tail with zero energy.
+Eyring and Millington can return zero time at complete absorption.
+The linked specifications give the exact rules of each function.
+
+## Number types and `no_std`
+
+The sealed `Float` trait supports `f32` and `f64`.
+Select the type with an input suffix such as `90.0_f32`, or with a generic argument such as `band_edges::<f64>`.
+The library allocates nothing. The caller supplies the decay buffers.
+Impulse responses must start at the direct sound.
+The crate has no noise compensation and no truncation correction.
+Band and weighting functions return values. They are not digital filters.
 
 For `no_std`, set `default-features = false` on the dependency. All transcendental math uses `libm`.
-The gate tests this mode on the host and builds for `thumbv7em-none-eabihf` when the target is installed.
+The tests check this mode on the host. The build for `thumbv7em-none-eabihf` runs when that target is installed.
 
 ## Accuracy and validation
 
-The [validation report](docs/validation-report.json) covers 35 functions: 1,072 f64 rows (278 error rows) and 1,063 f32 rows (299 error rows).
-Route O checks values against mpmath at 60 digits; an independent route S calculation must agree when fixtures are generated.
-Route X supplies 566 f64 and 539 f32 comparisons from Python acoustics or numpy; S replaces the missing package route for decay, clarity and diffuse mass law. Exceedance levels have no X route.
-Route P checks properties such as round trips, adjoining bands and scale invariance in the Rust tests.
-Numeric rows pass when |result − oracle| ≤ k × eps × scale, with per-row bounds and scale defined in the fixture header; the report's rounded worst errors are in eps × scale units, not ULPs.
-These checks describe the fixtures, not an accuracy guarantee over every input; no comparison against standard tables or speed measurement is reported.
+The [validation report](docs/validation-report.json) covers 35 functions.
+It has 1,072 f64 rows (278 error rows) and 1,063 f32 rows (299 error rows).
 
-## C library
+- Route O checks values against mpmath at 60 digits. An independent route S calculation must agree when the fixtures are generated.
+- Route X supplies 566 f64 and 539 f32 comparisons from Python acoustics or numpy.
+- Route S replaces the missing package route for decay, clarity and diffuse mass law. Exceedance levels have no X route.
+- Route P checks properties in the Rust tests, for example round trips, adjoining bands and scale invariance.
 
-The C library exposes 63 functions in f64 and f32, with the bits of the Rust result;
-the functions return stateless codes and optional error details.
-`unsafe` is used only at the C boundary; the library is not published;
-see [docs/c-api.md](docs/c-api.md) for builds, linking and an example.
+A numeric row passes when |result − oracle| ≤ k × eps × scale.
+The fixture header defines the bound and the scale of each row.
+The report gives the rounded worst errors in eps × scale units, not in ULPs.
+These checks describe the fixtures. They do not guarantee the accuracy for every input.
+The report has no comparison against standard tables and no speed measurement.
 
-## Python
+## Other languages
+
+### Python
 
 The Python package on PyPI is `pyrmathacoustics` (`pip install pyrmathacoustics`); see [docs/python.md](docs/python.md).
 
-## JavaScript and WebAssembly
+The repository of this crate also contains a binding for Python (package `pyrmathacoustics`) over the Rust core, with a fallback over the C library. Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
-The WebAssembly module exposes the acoustics functions through an ES module wrapper
-for Node and browsers, with f64 and f32 calls and structured errors.
-The package is private and is not published; see [docs/wasm.md](docs/wasm.md)
-for the build steps and a Node example checked by the gate.
+### C
 
-## Citations
+The repository of this crate also contains a C library over the Rust core, with 63 functions in f64 and f32. Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-The specifications, including [decibel arithmetic](spec/db.yaml), record these citations as `read: none`, with locator `missing` unless stated otherwise:
+### WebAssembly and JavaScript
+
+The repository of this crate also contains a binding for WebAssembly and JavaScript, with an ES module wrapper for Node and browsers. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+
+### Go
+
+The repository of this crate also contains a complete port for Go (package `acoustics`, standard library only). Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::Acoustics`). Status: complete, not yet published. See [docs/perl.md](docs/perl.md).
+
+## Citations and licence
+
+The specifications, for example [decibel arithmetic](spec/db.yaml), record these citations as `read: none`.
+Their locator is `missing` when no other locator is given.
 
 - IEC 61260-1, *Electroacoustics — Octave-band and fractional-octave-band filters — Part 1: Specifications*: exact band-frequency equations.
 - IEC 61672-1, *Electroacoustics — Sound level meters — Part 1: Specifications*: A/C/Z weighting equations.
@@ -157,7 +205,9 @@ The specifications, including [decibel arithmetic](spec/db.yaml), record these c
 - Sabine, Eyring and Millington room formulas; decibel, Leq, SEL and exceedance definitions; ideal-gas relations and the SI molar gas constant; mass-law and plate bending-wave relations. No source text was read.
 - mpmath 1.4.1 (BSD-3-Clause): each spec records `read: none`, locator “routes O and S of the generator; documentation only”.
 
-[PROVENANCE.md](PROVENANCE.md) records numpy 2.5.5 and Python acoustics 0.2.6 (BSD-3-Clause) as value sources, and scipy 1.18.1 (BSD-3-Clause) as an acoustics dependency. Acoustics source code was not read or copied.
-The standards and Schroeder paper were not read; these citations do not claim conformance or certification.
+[PROVENANCE.md](PROVENANCE.md) records numpy 2.5.5 and Python acoustics 0.2.6 (BSD-3-Clause) as value sources.
+It records scipy 1.18.1 (BSD-3-Clause) as a dependency of acoustics.
+Nobody read or copied the source code of acoustics.
+Nobody read the standards or the Schroeder paper. These citations do not claim conformance or certification.
 
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml).
