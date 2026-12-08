@@ -41,6 +41,10 @@ print(f"reverberation time: {time:.3f} s")
 The example prints:
 
 ```text
+total level: 93.01 dB
+speed of sound: 343.24 m/s
+band: 891.3 to 1122.0 Hz
+reverberation time: 0.805 s
 ```
 
 ## What you can calculate
