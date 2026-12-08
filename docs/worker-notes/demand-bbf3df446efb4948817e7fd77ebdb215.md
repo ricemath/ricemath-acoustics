@@ -6,3 +6,5 @@ Record equivalent mutants and the 10 TIMEOUT loop analyses in docs/mutants/6-ban
 Then run tests and tools/gate.sh. No src/ change outside #[cfg(test)].
 
 - start: reading code.
+- The 13 MISSED are exactly the 13 that docs/mutants/5-bands-float.md lists as equivalent. Background cargo-mutants call was refused (permission); work by hand-mutation per task step 1 fallback.
+- Next: hand-mutate bands.rs:131 (+ to -) and float.rs:273 (< to <=), run tests, undo.
