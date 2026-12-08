@@ -8,7 +8,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathacoustics"
 version = "0.1.0"
-description = "Acoustics in Python: decibel levels, band frequencies, weightings and room metrics over the ricemath-acoustics crate."
+description = "Acoustics for Python: decibel levels, frequency bands, weightings, sound levels and room acoustics."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 readme = "README.md"
@@ -28,7 +28,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-acoustics-rust"
+Homepage = "https://github.com/ricemath/ricemath-acoustics"
+Documentation = "https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-acoustics"
+Issues = "https://github.com/ricemath/ricemath-acoustics/issues"
 
 [tool.maturin]
 bindings = "pyo3"
