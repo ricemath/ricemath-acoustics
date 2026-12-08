@@ -187,7 +187,7 @@ fn below_lower_edge<T: Float>(fraction: u32, index: i32, frequency: T) -> Option
     let (numerator, denominator) = exponent_ratio(fraction, index, true);
     let (k, y) = power_of_ten::<T>(numerator, denominator)?;
     let g = scale_by_power_of_two(frequency, -k);
-    Some((g - y.0) - y.1 < T::ZERO)
+    Some((g - y.0) - y.1 <= T::ZERO)
 }
 
 fn normal_frequency<T: Float>(frequency: T) -> Result<T, Error> {
@@ -237,8 +237,8 @@ pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, 
     check_fraction(fraction)?;
     let (numerator, denominator) = exponent_ratio(fraction, index, false);
     match power_of_ten::<T>(numerator, denominator) {
-        Some((k, y)) => normal_frequency(scale_by_power_of_two(y.0 + y.1, k)),
-        None if numerator > 0 => normal_frequency(T::INFINITY),
+        Some((k, y)) => normal_frequency(scale_by_power_of_two(y.0 - y.1, k)),
+        None if numerator >= 0 => normal_frequency(T::INFINITY),
         None => normal_frequency(T::ZERO),
     }
 }
@@ -454,7 +454,7 @@ pub fn band_filter<T: Float>(
             (d.0 - w0 * w0, d.1)
         });
         let (s1, s2) = ((q.0 + r.0, q.1 + r.1), (q.0 - r.0, q.1 - r.1));
-        let pole = if s1.1 > s2.1 { s1 } else { s2 };
+        let pole = if s1.1 >= s2.1 { s1 } else { s2 };
         let z = cdiv((two_fs + pole.0, pole.1), (two_fs - pole.0, -pole.1));
         let (a1, a2) = (-T::TWO * z.0, z.0 * z.0 + z.1 * z.1);
         let (re, im) = ((T::ONE + a2) * c + a1, (T::ONE - a2) * s);
