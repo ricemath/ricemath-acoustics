@@ -92,7 +92,7 @@ if not build_jobs:
     fail("no build job")
 publish = "\n".join(jobs["publish"])
 if not re.search(r"^    needs: (\w+)$", publish, re.M):
-    fail("publish must have needs:")
+    fail("publish needs: the build jobs are missing")
 needs = re.search(r"^    needs: (.+)$", publish, re.M).group(1).strip()
 needed = [item.strip() for item in needs.strip("[]").split(",")]
 if not set(build_jobs) & set(needed) or any(item not in build_jobs for item in needed):
@@ -117,9 +117,9 @@ if "pypa/gh-action-pypi-publish@" not in publish:
 # id-token: write only in publish.
 for name, body in jobs.items():
     if name != "publish" and any("id-token" in line for line in body):
-        fail(f"only the publish job may have id-token, found in {name}")
+        fail(f"only the publish job may set id-token, found in {name}")
 if sum(1 for line in publish.splitlines() if "id-token: write" in line) != 1:
-    fail("publish must have id-token: write")
+    fail("publish needs id-token: write exactly once")
 
 # Every uses: line is pinned to a 40-hex commit with a version comment.
 uses = [line for line in lines if re.match(r"^\s*(-\s+)?uses:", line)]
