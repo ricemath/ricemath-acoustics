@@ -18,10 +18,29 @@ pip install pyrmathacoustics
 import pyrmathacoustics
 ```
 
-The wheels are abi3 platform wheels (`cp311-abi3-<platform>`) with the compiled module and the C
-library in `pyrmathacoustics/_lib/`. The workflow `.github/workflows/wheels.yml` builds them with maturin
-for Linux x86_64 and aarch64 (manylinux and musllinux), macOS x86_64 and arm64, and Windows AMD64. It
-has no publish step.
+The package needs CPython 3.11 or later.
+The wheels are abi3 platform wheels (`cp311-abi3-<platform>`).
+Each wheel holds the compiled module and the C library in `pyrmathacoustics/_lib/`.
+The workflow `.github/workflows/wheels.yml` builds the wheels with maturin for these platforms:
+
+- Linux x86_64 and aarch64 (manylinux_2_28 and musllinux_1_2).
+- macOS x86_64 and arm64.
+- Windows AMD64.
+
+### Build from source
+
+You need a Rust toolchain, Python 3.11 or later and maturin.
+Run these commands in the root of a checkout:
+
+```sh
+cargo build --release --locked --offline -p ricemath-acoustics-capi
+python3 python/tools/copy_capi.py
+(cd python && maturin build --release --locked --offline -o ../target/wheels)
+pip install target/wheels/pyrmathacoustics-*.whl
+```
+
+The option `--offline` needs the crates in the local Cargo cache.
+Remove the option if the cache does not have them.
 
 ## Where the ctypes layer finds the C library
 
@@ -33,13 +52,7 @@ has no publish step.
 
 If it finds no library, it raises `LibraryNotFoundError`, and the message names all three places.
 
-## Build a wheel from a checkout
-
-```sh
-cargo build --release --locked --offline -p ricemath-acoustics-capi
-python3 python/tools/copy_capi.py
-(cd python && maturin build --release --locked --offline -o ../target/wheels)
-```
+## What the build does
 
 `python/tools/copy_capi.py` copies the library built by `cargo build` (C library crate `ricemath-acoustics-capi`)
 to `python/pyrmathacoustics/_lib/`. If `CARGO_BUILD_TARGET` is set, it reads
