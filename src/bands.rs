@@ -128,7 +128,7 @@ fn dd_exp_series<T: Float>(r: Dd<T>) -> Dd<T> {
 fn dd_log_constant<T: Float>(hi: T, c: T) -> Dd<T> {
     let v = dd_exp_series((hi, T::ZERO));
     let d = dd_add((c, T::ZERO), (-v.0, -v.1));
-    two_sum(hi, (d.0 + d.1) / c)
+    two_sum(hi, (d.0 - d.1) / c)
 }
 
 fn scale_by_power_of_two<T: Float>(mut v: T, k: i32) -> T {
@@ -163,7 +163,7 @@ fn power_of_ten<T: Float>(numerator: i64, denominator: i64) -> Option<(i32, Dd<T
     let ln10 = dd_log_constant(T::LN_10, T::TEN);
     let ln2 = dd_log_constant(T::from_f64(core::f64::consts::LN_2), T::TWO);
     let denominator = dd_from_u64::<T>(denominator.unsigned_abs());
-    let fraction = dd_div(dd_from_u64(m.unsigned_abs()), denominator.0 + denominator.1);
+    let fraction = dd_div(dd_from_u64(m.unsigned_abs()), denominator.0 - denominator.1);
     let z = dd_mul(dd_add((T::from_i32(n), T::ZERO), fraction), ln10);
     let k = (z.0 / ln2.0 + T::HALF).floor_to_i32()?;
     let kl = dd_mul((T::from_i32(k), T::ZERO), ln2);
