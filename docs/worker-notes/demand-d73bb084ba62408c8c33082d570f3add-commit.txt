@@ -1,0 +1,7 @@
+ACOUSTICS-PYPI-PUBLISH-JOB: the workflow test allows the trusted publish job
+
+test_wheels_workflow_builds_only forbade the word publish, which contradicts the publish job
+the task requires. It now requires the pypa publish action and one id-token: write, and it
+still forbids tokens, twine and gh release.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
