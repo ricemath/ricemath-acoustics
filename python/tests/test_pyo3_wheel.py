@@ -1,8 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""The wheel and the import switch (pyo3_wheel), and the stubs (pyo3_parity).
-
-Each test is named after its scenario in the definition of done. Plain pytest (owner rule 0).
-"""
+"""The wheel and the import switch (pyo3_wheel), and the stubs (pyo3_parity)."""
 
 from __future__ import annotations
 
@@ -23,7 +20,6 @@ from .test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE = "pyrmathacoustics._native_pyo3"
-# The platforms of the cibuildwheel workflow before: Linux (glibc and musl), macOS and Windows.
 PLATFORMS = (
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
@@ -41,7 +37,6 @@ def probe(mode: str) -> dict[str, object]:
         [
             sys.executable,
             "-c",
-            # Print the switch outcome and the public names of a fresh import.
             """
 import importlib.util, json, os, sys
 mode = os.environ["RICEMATH_ACOUSTICS_PROBE"]
@@ -72,6 +67,7 @@ print(json.dumps({"backend": p._BACKEND, "names": names, "pyo3_functions": same}
     )
     require(run.returncode == 0, run.stderr)
     return json.loads(run.stdout)
+
 
 
 def test_installed_wheel_uses_the_compiled_module() -> None:
