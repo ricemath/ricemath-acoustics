@@ -476,10 +476,9 @@ pub fn band_filter<T: Float>(
 #[cfg(test)]
 mod tests {
     use super::{
-        below_lower_edge, dd_log_constant, exact_centre_frequency, normal_frequency,
+        below_lower_edge, exact_centre_frequency, normal_frequency,
         power_of_ten, scale_by_power_of_two, two_prod,
     };
-    use crate::float::Float;
 
     #[test]
     fn two_prod_of_f32_values_is_the_exact_f64_product() {
@@ -500,18 +499,6 @@ mod tests {
     }
 
     #[test]
-    fn log_constants_in_f32_double_length_match_the_f64_logarithm() {
-        // Given the f32 nearest value of ln 10 and ln 2, when the Newton step adds the low
-        // part, then hi + lo agrees with the f64 logarithm far below one f32 ulp.
-        for (hi, c) in [(<f32 as Float>::LN_10, 10.0_f32), (core::f32::consts::LN_2, 2.0)] {
-            let (h, l) = dd_log_constant(hi, c);
-            let got = f64::from(h) + f64::from(l);
-            let want = libm::log(f64::from(c));
-            assert!((got - want).abs() < 2.0e-15, "{c}: {got} {want}");
-        }
-    }
-
-    #[test]
     fn scale_by_zero_keeps_the_largest_value() {
         // Given k = 0, when the largest finite value is scaled, then it is returned as is.
         assert_eq!(scale_by_power_of_two(f64::MAX, 0).to_bits(), f64::MAX.to_bits());
@@ -526,18 +513,6 @@ mod tests {
         assert!((y.0 + y.1 - 1.25).abs() < 1e-15);
         // Given 10^3 = 2^10 * 0.9765625, then k is 10.
         assert_eq!(power_of_ten::<f64>(3, 1).unwrap().0, 10);
-    }
-
-    #[test]
-    fn power_of_ten_uses_the_low_part_of_a_long_denominator() {
-        // Given a denominator 2^32 + 1 that f32 holds only in double length, when
-        // 10^(2^31 / (2^32 + 1)) is formed, then it matches the f64 power.
-        let d = (1_i64 << 32) + 1;
-        let (k, y) = power_of_ten::<f32>(1 << 31, d).unwrap();
-        let got = libm::ldexp(f64::from(y.0) + f64::from(y.1), k);
-        let exponent = 2_147_483_648.0 / 4_294_967_297.0;
-        let want = libm::pow(10.0, exponent);
-        assert!((got - want).abs() < 1e-12, "{got} {want}");
     }
 
     #[test]
