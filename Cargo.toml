@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-acoustics"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Acoustics: decibels, Leq/SEL, IEC octave bands and A/C/Z weighting, Sabine/Eyring/Millington reverberation, Schroeder decay, dry-air sound speed and mass law; f32/f64, no_std."
@@ -16,9 +16,6 @@ include = [
     # Left out: repository checks that read files outside the package (see the release checklist).
     "!/tests/doc_examples.rs", "!/tests/sverif.rs",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [lib]
 name = "ricemath_acoustics"
 

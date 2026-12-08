@@ -38,8 +38,9 @@ fn readme_indexes_every_root_function() {
         }
     }
     let headings = [
-        "## What you can compute",
-        "## Install and combine sound levels",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Function index",
         "## Errors and input rules",
         "## Accuracy and validation",
@@ -212,8 +213,8 @@ fn guide_index_covers_readme_task_groups() {
     let index = include_str!("../docs/guide/index.md");
     let (_, questions) = index.split_once("## Which function do I need?").unwrap();
     let readme = include_str!("../README.md");
-    let (_, groups) = readme.split_once("## What you can compute").unwrap();
-    let (groups, _) = groups.split_once("## Install").unwrap();
+    let (_, groups) = readme.split_once("## What you can calculate").unwrap();
+    let (groups, _) = groups.split_once("## Function index").unwrap();
     for line in groups.lines().filter(|line| line.starts_with("- [")) {
         let (_, link) = line.split_once("](docs/guide/").unwrap();
         let (page, _) = link.split_once(')').unwrap();
