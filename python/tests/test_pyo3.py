@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""The pyo3 module pyrmacoustics._native_pyo3: package settings and the exception classes.
+"""The pyo3 module pyrmathacoustics._native_pyo3: package settings and the exception classes.
 
 Each test is named after its scenario in the definition of done (pyo3_package and pyo3_errors).
 """
@@ -20,8 +20,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
-from pyrmacoustics import _errors
-from pyrmacoustics._native import LIB, ErrorDetail
+from pyrmathacoustics import _errors
+from pyrmathacoustics._native import LIB, ErrorDetail
 
 from .test_replay import require
 
@@ -31,7 +31,7 @@ if TYPE_CHECKING:
 
 ROOT = Path(__file__).resolve().parents[2]
 PYO3 = ROOT / "python/pyo3"
-MODULE = "pyrmacoustics._native_pyo3"
+MODULE = "pyrmathacoustics._native_pyo3"
 # Statuses: each kind 0 to 5, kinds with a parameter position, and unknown kinds.
 NO_VALUE = 2
 STATUSES = (1, 2, 3, 4, 5, 1 + 3 * 256, 3 + 1 * 256, 2 + 9 * 256, 6, 77, 255, 256, -1)
@@ -55,7 +55,7 @@ def native() -> ModuleType:
 
 
 def ctypes_classes() -> dict[str, type[BaseException]]:
-    """Return the exception classes that python/pyrmacoustics/_errors.py defines."""
+    """Return the exception classes that python/pyrmathacoustics/_errors.py defines."""
     return {
         name: value
         for name, value in vars(_errors).items()

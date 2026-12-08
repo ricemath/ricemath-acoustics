@@ -16,13 +16,13 @@ import sys
 import tomllib
 from pathlib import Path
 
-import pyrmacoustics as ra
+import pyrmathacoustics as ra
 import pytest
 
 from .test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]
-MODULE = "pyrmacoustics._native_pyo3"
+MODULE = "pyrmathacoustics._native_pyo3"
 # The platforms of the cibuildwheel workflow before: Linux (glibc and musl), macOS and Windows.
 PLATFORMS = (
     "x86_64-unknown-linux-gnu",
@@ -46,17 +46,17 @@ def probe(mode: str) -> dict[str, object]:
 import importlib.util, json, os, sys
 mode = os.environ["RICEMATH_ACOUSTICS_PROBE"]
 if mode == "blocked":
-    sys.modules["pyrmacoustics._native_pyo3"] = None
+    sys.modules["pyrmathacoustics._native_pyo3"] = None
 elif mode == "pyo3" and "RICEMATH_ACOUSTICS_PYO3" in os.environ:
-    name = "pyrmacoustics._native_pyo3"
+    name = "pyrmathacoustics._native_pyo3"
     spec = importlib.util.spec_from_file_location(name, os.environ["RICEMATH_ACOUSTICS_PYO3"])
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
-import pyrmacoustics as p
+import pyrmathacoustics as p
 names = sorted(p.__all__)
 same = all(getattr(p, n) is getattr(sys.modules.get(name or "x", None), n, None)
-           for name in ["pyrmacoustics._native_pyo3"] for n in names if n[0].islower())
+           for name in ["pyrmathacoustics._native_pyo3"] for n in names if n[0].islower())
 print(json.dumps({"backend": p._BACKEND, "names": names, "pyo3_functions": same}))
 """,
         ],
@@ -104,7 +104,7 @@ def test_fallback_to_the_ctypes_layer() -> None:
 
 def test_stubs_have_the_same_names_and_signatures() -> None:
     """Given the .pyi stubs, when compared with the package, then names and parameters are equal."""
-    tree = ast.parse((ROOT / "python/pyrmacoustics/__init__.pyi").read_text(encoding="utf-8"))
+    tree = ast.parse((ROOT / "python/pyrmathacoustics/__init__.pyi").read_text(encoding="utf-8"))
     stub_all: list[str] = []
     stubs: dict[str, list[str]] = {}
     for node in tree.body:

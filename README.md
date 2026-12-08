@@ -173,7 +173,9 @@ The report has no comparison against standard tables and no speed measurement.
 
 ### Python
 
-The repository of this crate also contains a binding for Python (package `pyrmacoustics`) over the Rust core, with a fallback over the C library. Status: complete, not yet published. See [docs/python.md](docs/python.md).
+The Python package on PyPI is `pyrmathacoustics` (`pip install pyrmathacoustics`); see [docs/python.md](docs/python.md).
+
+The repository of this crate also contains a binding for Python (package `pyrmathacoustics`) over the Rust core, with a fallback over the C library. Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
 
