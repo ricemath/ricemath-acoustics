@@ -23,7 +23,7 @@ fn centre_just_above_a_power_of_two_rounds_to_it() {
 }
 
 /// A fraction so large that `20 b = 2^32 + 144` does not fit one `f32`: the relative error
-/// of the centre stays below 1.5e-7.
+/// of the centre stays below 6e-8.
 #[test]
 fn centre_of_a_very_large_fraction_uses_the_whole_denominator() {
     let (fraction, index) = (214_748_372_u32, -7_158_279_i32);
@@ -32,5 +32,5 @@ fn centre_of_a_very_large_fraction_uses_the_whole_denominator() {
     let expected = 10.0_f64.powf(exponent);
     let centre = f64::from(exact_centre_frequency::<f32>(fraction, index).unwrap());
     let error = (centre / expected - 1.0).abs();
-    assert!(error < 0.0, "error {error:e}: {centre} {expected}");
+    assert!(error < 6e-8, "error {error:e}: {centre} {expected}");
 }
