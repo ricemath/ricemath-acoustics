@@ -8,12 +8,13 @@ The package uses the compiled pyo3 module `pyrmathacoustics._native_pyo3` when i
 from __future__ import annotations
 
 import importlib
-from types import ModuleType
+from types import SimpleNamespace
+from typing import Any
 
 from ._types import DecayRange, LibraryNotFoundError
 
 
-def _backend() -> tuple[str, ModuleType]:
+def _backend() -> tuple[str, Any]:
     """Return the name and the module that give the functions, error classes and `Band`."""
     try:
         native = importlib.import_module(f"{__name__}._native_pyo3")
@@ -22,9 +23,9 @@ def _backend() -> tuple[str, ModuleType]:
         _errors = importlib.import_module(f"{__name__}._errors")
         _functions = importlib.import_module(f"{__name__}._functions")
 
-        layer = ModuleType("pyrmathacoustics._ctypes_layer")
-        layer.__dict__.update(vars(_errors))
-        layer.__dict__.update(_functions.PUBLIC)
+        layer = SimpleNamespace(**vars(_errors))
+        for _name, _value in _functions.PUBLIC.items():
+            setattr(layer, _name, _value)
         layer.Band = _functions.Band
         layer.__version__ = (_functions.LIB.rm_acoustics_version() or b"").decode()
         return "ctypes", layer
@@ -40,6 +41,134 @@ NullPointerError = _MODULE.NullPointerError
 PanicError = _MODULE.PanicError
 UnknownError = _MODULE.UnknownError
 __version__: str = _MODULE.__version__
+
+air_density = _MODULE.air_density
+air_density_f32 = _MODULE.air_density_f32
+allowed_duration = _MODULE.allowed_duration
+allowed_duration_f32 = _MODULE.allowed_duration_f32
+amplitude_ratio_from_db = _MODULE.amplitude_ratio_from_db
+amplitude_ratio_from_db_f32 = _MODULE.amplitude_ratio_from_db_f32
+band_edges = _MODULE.band_edges
+band_edges_f32 = _MODULE.band_edges_f32
+band_filter = _MODULE.band_filter
+band_filter_f32 = _MODULE.band_filter_f32
+band_index = _MODULE.band_index
+band_index_f32 = _MODULE.band_index_f32
+centre_time = _MODULE.centre_time
+centre_time_f32 = _MODULE.centre_time_f32
+characteristic_impedance_air = _MODULE.characteristic_impedance_air
+characteristic_impedance_air_f32 = _MODULE.characteristic_impedance_air_f32
+clarity = _MODULE.clarity
+clarity_f32 = _MODULE.clarity_f32
+daily_exposure_level = _MODULE.daily_exposure_level
+daily_exposure_level_f32 = _MODULE.daily_exposure_level_f32
+db_difference = _MODULE.db_difference
+db_difference_f32 = _MODULE.db_difference_f32
+db_from_amplitude_ratio = _MODULE.db_from_amplitude_ratio
+db_from_amplitude_ratio_f32 = _MODULE.db_from_amplitude_ratio_f32
+db_from_power_ratio = _MODULE.db_from_power_ratio
+db_from_power_ratio_f32 = _MODULE.db_from_power_ratio_f32
+db_mean = _MODULE.db_mean
+db_mean_f32 = _MODULE.db_mean_f32
+db_sum = _MODULE.db_sum
+db_sum_f32 = _MODULE.db_sum_f32
+decay_time = _MODULE.decay_time
+decay_time_between = _MODULE.decay_time_between
+decay_time_between_f32 = _MODULE.decay_time_between_f32
+decay_time_f32 = _MODULE.decay_time_f32
+definition = _MODULE.definition
+definition_f32 = _MODULE.definition_f32
+dose_to_twa = _MODULE.dose_to_twa
+dose_to_twa_f32 = _MODULE.dose_to_twa_f32
+equivalent_level = _MODULE.equivalent_level
+equivalent_level_f32 = _MODULE.equivalent_level_f32
+exact_centre_frequency = _MODULE.exact_centre_frequency
+exact_centre_frequency_f32 = _MODULE.exact_centre_frequency_f32
+exceedance_level = _MODULE.exceedance_level
+exceedance_level_f32 = _MODULE.exceedance_level_f32
+exponential_mean_squares = _MODULE.exponential_mean_squares
+exponential_mean_squares_f32 = _MODULE.exponential_mean_squares_f32
+exposure_level = _MODULE.exposure_level
+exposure_level_f32 = _MODULE.exposure_level_f32
+exposure_level_from_leq = _MODULE.exposure_level_from_leq
+exposure_level_from_leq_f32 = _MODULE.exposure_level_from_leq_f32
+heat_capacity_ratio_humid_air = _MODULE.heat_capacity_ratio_humid_air
+heat_capacity_ratio_humid_air_f32 = _MODULE.heat_capacity_ratio_humid_air_f32
+humid_air_density = _MODULE.humid_air_density
+humid_air_density_f32 = _MODULE.humid_air_density_f32
+max_time_weighted_level = _MODULE.max_time_weighted_level
+max_time_weighted_level_f32 = _MODULE.max_time_weighted_level_f32
+molar_mass_humid_air = _MODULE.molar_mass_humid_air
+molar_mass_humid_air_f32 = _MODULE.molar_mass_humid_air_f32
+noise_dose = _MODULE.noise_dose
+noise_dose_f32 = _MODULE.noise_dose_f32
+peak_level = _MODULE.peak_level
+peak_level_f32 = _MODULE.peak_level_f32
+power_ratio_from_db = _MODULE.power_ratio_from_db
+power_ratio_from_db_f32 = _MODULE.power_ratio_from_db_f32
+schroeder_decay = _MODULE.schroeder_decay
+schroeder_decay_f32 = _MODULE.schroeder_decay_f32
+speed_of_sound_air = _MODULE.speed_of_sound_air
+speed_of_sound_air_f32 = _MODULE.speed_of_sound_air_f32
+speed_of_sound_humid_air = _MODULE.speed_of_sound_humid_air
+speed_of_sound_humid_air_f32 = _MODULE.speed_of_sound_humid_air_f32
+wavelength = _MODULE.wavelength
+wavelength_f32 = _MODULE.wavelength_f32
+a_weighting = _MODULE.a_weighting
+a_weighting_f32 = _MODULE.a_weighting_f32
+absorption_area = _MODULE.absorption_area
+absorption_area_f32 = _MODULE.absorption_area_f32
+c_weighting = _MODULE.c_weighting
+c_weighting_f32 = _MODULE.c_weighting_f32
+critical_distance = _MODULE.critical_distance
+critical_distance_f32 = _MODULE.critical_distance_f32
+critical_frequency = _MODULE.critical_frequency
+critical_frequency_f32 = _MODULE.critical_frequency_f32
+direct_reverberant_level = _MODULE.direct_reverberant_level
+direct_reverberant_level_f32 = _MODULE.direct_reverberant_level_f32
+eyring_mean_coefficient = _MODULE.eyring_mean_coefficient
+eyring_mean_coefficient_f32 = _MODULE.eyring_mean_coefficient_f32
+eyring_reverberation_time = _MODULE.eyring_reverberation_time
+eyring_reverberation_time_f32 = _MODULE.eyring_reverberation_time_f32
+fitzroy_reverberation_time = _MODULE.fitzroy_reverberation_time
+fitzroy_reverberation_time_f32 = _MODULE.fitzroy_reverberation_time_f32
+frequency_weighting = _MODULE.frequency_weighting
+frequency_weighting_f32 = _MODULE.frequency_weighting_f32
+mass_law_diffuse = _MODULE.mass_law_diffuse
+mass_law_diffuse_f32 = _MODULE.mass_law_diffuse_f32
+mass_law_normal = _MODULE.mass_law_normal
+mass_law_normal_f32 = _MODULE.mass_law_normal_f32
+mean_absorption_coefficient = _MODULE.mean_absorption_coefficient
+mean_absorption_coefficient_f32 = _MODULE.mean_absorption_coefficient_f32
+mean_free_path = _MODULE.mean_free_path
+mean_free_path_f32 = _MODULE.mean_free_path_f32
+millington_reverberation_time = _MODULE.millington_reverberation_time
+millington_reverberation_time_f32 = _MODULE.millington_reverberation_time_f32
+modal_density = _MODULE.modal_density
+modal_density_f32 = _MODULE.modal_density_f32
+mode_count = _MODULE.mode_count
+mode_count_f32 = _MODULE.mode_count_f32
+rectangular_mode_frequency = _MODULE.rectangular_mode_frequency
+rectangular_mode_frequency_f32 = _MODULE.rectangular_mode_frequency_f32
+room_constant = _MODULE.room_constant
+room_constant_f32 = _MODULE.room_constant_f32
+sabine_absorption_area = _MODULE.sabine_absorption_area
+sabine_absorption_area_f32 = _MODULE.sabine_absorption_area_f32
+sabine_reverberation_time = _MODULE.sabine_reverberation_time
+sabine_reverberation_time_f32 = _MODULE.sabine_reverberation_time_f32
+schroeder_frequency = _MODULE.schroeder_frequency
+schroeder_frequency_f32 = _MODULE.schroeder_frequency_f32
+sos_filter = _MODULE.sos_filter
+sos_filter_f32 = _MODULE.sos_filter_f32
+sos_response_db = _MODULE.sos_response_db
+sos_response_db_f32 = _MODULE.sos_response_db_f32
+weighted_band_levels = _MODULE.weighted_band_levels
+weighted_band_levels_f32 = _MODULE.weighted_band_levels_f32
+weighted_total_level = _MODULE.weighted_total_level
+weighted_total_level_f32 = _MODULE.weighted_total_level_f32
+weighting_filter = _MODULE.weighting_filter
+weighting_filter_f32 = _MODULE.weighting_filter_f32
+
 __all__ = [
     "AcousticsError",
     "Band",
@@ -50,8 +179,6 @@ __all__ = [
     "NullPointerError",
     "PanicError",
     "UnknownError",
-]
-__all__ += [
     "air_density",
     "air_density_f32",
     "allowed_duration",
@@ -124,32 +251,58 @@ __all__ += [
     "speed_of_sound_humid_air_f32",
     "wavelength",
     "wavelength_f32",
+    "a_weighting",
+    "a_weighting_f32",
+    "absorption_area",
+    "absorption_area_f32",
+    "c_weighting",
+    "c_weighting_f32",
+    "critical_distance",
+    "critical_distance_f32",
+    "critical_frequency",
+    "critical_frequency_f32",
+    "direct_reverberant_level",
+    "direct_reverberant_level_f32",
+    "eyring_mean_coefficient",
+    "eyring_mean_coefficient_f32",
+    "eyring_reverberation_time",
+    "eyring_reverberation_time_f32",
+    "fitzroy_reverberation_time",
+    "fitzroy_reverberation_time_f32",
+    "frequency_weighting",
+    "frequency_weighting_f32",
+    "mass_law_diffuse",
+    "mass_law_diffuse_f32",
+    "mass_law_normal",
+    "mass_law_normal_f32",
+    "mean_absorption_coefficient",
+    "mean_absorption_coefficient_f32",
+    "mean_free_path",
+    "mean_free_path_f32",
+    "millington_reverberation_time",
+    "millington_reverberation_time_f32",
+    "modal_density",
+    "modal_density_f32",
+    "mode_count",
+    "mode_count_f32",
+    "rectangular_mode_frequency",
+    "rectangular_mode_frequency_f32",
+    "room_constant",
+    "room_constant_f32",
+    "sabine_absorption_area",
+    "sabine_absorption_area_f32",
+    "sabine_reverberation_time",
+    "sabine_reverberation_time_f32",
+    "schroeder_frequency",
+    "schroeder_frequency_f32",
+    "sos_filter",
+    "sos_filter_f32",
+    "sos_response_db",
+    "sos_response_db_f32",
+    "weighted_band_levels",
+    "weighted_band_levels_f32",
+    "weighted_total_level",
+    "weighted_total_level_f32",
+    "weighting_filter",
+    "weighting_filter_f32",
 ]
-__all__ += ["a_weighting", "a_weighting_f32"]
-__all__ += ["absorption_area", "absorption_area_f32"]
-__all__ += ["c_weighting", "c_weighting_f32"]
-__all__ += ["critical_distance", "critical_distance_f32"]
-__all__ += ["critical_frequency", "critical_frequency_f32"]
-__all__ += ["direct_reverberant_level", "direct_reverberant_level_f32"]
-__all__ += ["eyring_mean_coefficient", "eyring_mean_coefficient_f32"]
-__all__ += ["eyring_reverberation_time", "eyring_reverberation_time_f32"]
-__all__ += ["fitzroy_reverberation_time", "fitzroy_reverberation_time_f32"]
-__all__ += ["frequency_weighting", "frequency_weighting_f32"]
-__all__ += ["mass_law_diffuse", "mass_law_diffuse_f32"]
-__all__ += ["mass_law_normal", "mass_law_normal_f32"]
-__all__ += ["mean_absorption_coefficient", "mean_absorption_coefficient_f32"]
-__all__ += ["mean_free_path", "mean_free_path_f32"]
-__all__ += ["millington_reverberation_time", "millington_reverberation_time_f32"]
-__all__ += ["modal_density", "modal_density_f32"]
-__all__ += ["mode_count", "mode_count_f32"]
-__all__ += ["rectangular_mode_frequency", "rectangular_mode_frequency_f32"]
-__all__ += ["room_constant", "room_constant_f32"]
-__all__ += ["sabine_absorption_area", "sabine_absorption_area_f32"]
-__all__ += ["sabine_reverberation_time", "sabine_reverberation_time_f32"]
-__all__ += ["schroeder_frequency", "schroeder_frequency_f32"]
-__all__ += ["sos_filter", "sos_filter_f32"]
-__all__ += ["sos_response_db", "sos_response_db_f32"]
-__all__ += ["weighted_band_levels", "weighted_band_levels_f32"]
-__all__ += ["weighted_total_level", "weighted_total_level_f32"]
-__all__ += ["weighting_filter", "weighting_filter_f32"]
-globals().update({name: getattr(_MODULE, name) for name in __all__ if name[0].islower()})
