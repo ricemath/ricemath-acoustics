@@ -91,11 +91,33 @@ const ARRAYS = new Set(['schroeder_decay', 'band_filter', 'exponential_mean_squa
 /** @param {string} reason @returns {never} */
 function bad(reason) { throw new AcousticsError(STATUS.BAD_CALL, 'bad_call', '', reason); }
 
-/** Instantiate supplied bytes or a compiled module, without imports or network access.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+/** File name of the module packaged next to this file (wasm/build-npm.sh copies it). */
+const PACKAGED = 'acoustics.wasm';
+
+/** Read the packaged module: the file system in Node (file: URL), fetch otherwise.
+ * @returns {Promise<ArrayBuffer | Uint8Array>}
+ */
+async function packaged() {
+  const url = new URL(PACKAGED, import.meta.url);
+  if (url.protocol === 'file:') {
+    // Specifiers in variables: the wrapper keeps no static Node import, so browsers load it too.
+    const fsName = 'node:fs/promises', urlName = 'node:url';
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return /** @type {Uint8Array} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/** Instantiate supplied bytes or a compiled module, without imports; with no argument,
+ * the module packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<import('./acoustics.d.ts').Acoustics>}
  */
 export async function load(source) {
+  if (source === undefined) source = await packaged();
   const bytes = ArrayBuffer.isView(source)
     ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
   const loaded = await WebAssembly.instantiate(bytes, {});

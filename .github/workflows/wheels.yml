@@ -1,0 +1,77 @@
+name: wheels
+# Builds the pyrmacoustics platform wheels with maturin: the pyo3 module pyrmacoustics._native_pyo3
+# (abi3, CPython 3.11 and later) and the ctypes layer with the C library of capi/ in _lib/.
+# Each wheel that the runner can run is installed and replays the native fixtures through the pyo3
+# module. The wheels are a workflow artifact only; no upload to an index and no secret.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: ${{ matrix.os }} ${{ matrix.target }} ${{ matrix.libc }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, libc: manylinux_2_28, replay: true }
+          - { os: ubuntu-24.04, target: x86_64-unknown-linux-musl, libc: musllinux_1_2, replay: false }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, libc: manylinux_2_28, replay: true }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, libc: musllinux_1_2, replay: false }
+          - { os: macos-13, target: x86_64-apple-darwin, libc: 'off', replay: true }
+          - { os: macos-14, target: aarch64-apple-darwin, libc: 'off', replay: true }
+          - { os: windows-2022, target: x86_64-pc-windows-msvc, libc: 'off', replay: true }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.11'
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+      - name: Native fixture results for the replay test
+        shell: bash
+        run: |
+          mkdir -p target/python
+          cargo run --locked --quiet -p ricemath-acoustics-wasm --example fixture_results > target/python/fixture_results.tsv
+      - name: C library into pyrmacoustics/_lib (macOS and Windows; Linux builds it in the container)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          cargo build --release --locked -p ricemath-acoustics-capi
+          python python/tools/copy_capi.py
+      - name: Build the wheel (maturin)
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        env:
+          CARGO_BUILD_TARGET: ${{ runner.os == 'Linux' && matrix.target || '' }}
+        with:
+          working-directory: python
+          target: ${{ matrix.target }}
+          manylinux: ${{ matrix.libc }}
+          rust-toolchain: 1.100.1
+          args: --release --locked --out ../wheelhouse
+          before-script-linux: |
+            command -v python3 >/dev/null || (apk add --no-cache python3 || yum install -y python3)
+            export CARGO_BUILD_TARGET=${{ matrix.target }}
+            (cd .. && cargo build --release --locked -p ricemath-acoustics-capi)
+            python3 tools/copy_capi.py
+      - name: Install the wheel and replay through the pyo3 module
+        if: matrix.replay
+        shell: bash
+        run: |
+          python -m venv wheel-venv
+          if [ -x wheel-venv/Scripts/python ]; then py=wheel-venv/Scripts/python; else py=wheel-venv/bin/python; fi
+          "$py" -m pip install pytest
+          "$py" -m pip install --no-deps --no-index --find-links wheelhouse pyrmacoustics
+          mkdir -p wheel-run
+          cd wheel-run
+          RICEMATH_ACOUSTICS_WHEEL=1 RICEMATH_ACOUSTICS_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv" \
+            "../$py" -m pytest -q -p no:cacheprovider --import-mode=importlib \
+            "$GITHUB_WORKSPACE/python/tests/test_replay.py" "$GITHUB_WORKSPACE/python/tests/test_pyo3_wheel.py"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.target }}
+          path: wheelhouse/*.whl

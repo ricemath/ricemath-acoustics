@@ -84,4 +84,5 @@ export interface Acoustics {
   f64: Functions;
   f32: Functions;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Acoustics>;
+/** With no argument, loads acoustics.wasm packaged next to acoustics.js (Node: file system; browser: fetch). */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<Acoustics>;

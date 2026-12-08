@@ -1,9 +1,26 @@
 {
   "name": "@ricemath/acoustics",
-  "private": true,
+  "version": "0.1.0",
+  "description": "Acoustics functions of ricemath-acoustics as a WebAssembly module with a JavaScript wrapper",
   "type": "module",
   "main": "./acoustics.js",
   "types": "./acoustics.d.ts",
   "exports": { ".": { "types": "./acoustics.d.ts", "import": "./acoustics.js" } },
+  "files": [
+    "acoustics.js",
+    "acoustics.d.ts",
+    "acoustics.wasm",
+    "README.md",
+    "LICENSE-MIT",
+    "LICENSE-APACHE",
+    "NOTICE"
+  ],
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-acoustics-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": { "node": ">=22" },
   "license": "MIT OR Apache-2.0"
 }

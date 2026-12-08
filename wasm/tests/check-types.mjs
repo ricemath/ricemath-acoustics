@@ -26,6 +26,14 @@ if (wasm) keys = Object.keys((await api.load(readFileSync(wasm))).f64).sort();
 else keys = [...source.matchAll(/^\s*\['(\w+)', '\w+', '/gm)].map((x) => x[1]).concat('call').sort();
 if (names.join() !== keys.join()) fail(`Functions ${names.filter((n) => !keys.includes(n))} / ${keys.filter((n) => !names.includes(n))} differ from f64`);
 const pkg = JSON.parse(read('package.json'));
-if (pkg.private !== true) fail('package.json is not private');
+if ('private' in pkg) fail('package.json has a "private" key; the package is published');
+if (pkg.name !== '@ricemath/acoustics') fail(`package.json name ${pkg.name} is not @ricemath/acoustics`);
+const cargo = readFileSync(join(js, '../../Cargo.toml'), 'utf8');
+const crate = /^\[package\][^[]*?^version\s*=\s*"([^"]+)"/m.exec(cargo);
+if (!crate || pkg.version !== crate[1]) fail(`package.json version ${pkg.version} differs from Cargo.toml ${crate && crate[1]}`);
+for (const f of ['acoustics.js', 'acoustics.d.ts', 'acoustics.wasm', 'README.md', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+  if (!(pkg.files || []).includes(f)) fail(`package.json "files" does not name ${f}`);
+}
+if (pkg.publishConfig?.access !== 'public') fail('package.json publishConfig.access is not public');
 for (const k of ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies']) if (pkg[k]) fail(`package.json has ${k}`);
 console.log(`types check: ${actual.length} value exports, ${names.length} members of Functions`);

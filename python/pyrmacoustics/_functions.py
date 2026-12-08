@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import ctypes as c
-import enum
 import inspect
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -12,6 +11,7 @@ from typing import TYPE_CHECKING
 from ._errors import check
 from ._native import LIB, PROTOTYPES, BandF32, ErrorDetail
 from ._native import Band as NativeBand
+from ._types import DecayRange
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -24,14 +24,6 @@ class Band:
     lower: float
     centre: float
     upper: float
-
-
-class DecayRange(enum.IntEnum):
-    """Range code of `decay_time`."""
-
-    EARLY_DECAY = 0
-    T20 = 1
-    T30 = 2
 
 
 # name -> parameter names in C order (arrays count once, outputs are not parameters).
@@ -166,7 +158,7 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
                 ]
         detail = ErrorDetail()
         check(cfunc(*c_args, c.byref(detail)), detail)
-        if kinds[-1] == ">b":
+        if kinds[-1] == ">b" and out is not None:
             return Band(out.lower, out.centre, out.upper)
         return buffer if out is None else getattr(out, "value", out)
 

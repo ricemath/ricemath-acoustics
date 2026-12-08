@@ -89,6 +89,60 @@ require(all(isinstance(creator, dict) and creator.get("orcid") == "" for creator
         ".zenodo.json creator orcid must be an empty string")
 PY_RELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY_PACKAGE'
+import os
+import pathlib
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+LIMIT = 5_000_000
+ALLOWED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
+           "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
+FOLDERS = ("src/", "tests/", "examples/")
+# Extra paths of the Cargo.toml include list outside src/, tests/ and examples/: none.
+# A path that ends in "/" would allow each file under that folder.
+EXTRA = ()
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+
+
+def allowed(path):
+    if path in ALLOWED or path.startswith(FOLDERS):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+try:
+    run = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                         capture_output=True, text=True, check=False)
+except OSError as error:
+    sys.exit(f"crates.io package: cannot run cargo: {error}")
+if run.returncode != 0:
+    sys.exit(f"crates.io package: cargo package --list failed ({run.returncode}): {run.stderr.strip()}")
+paths = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        sys.exit(f"crates.io package: path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in paths:
+        sys.exit(f"crates.io package: required file missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if pathlib.Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    sys.exit(f"crates.io package: archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(paths)} files, archive {size} bytes")
+PY_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -214,6 +268,14 @@ awk '/^<!-- expected output of wasm\/js\/example.mjs -->$/ { marked = 1; next } 
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 
+# Mandatory step: it runs before the optional Python steps, which
+# .github/workflows/gate-prerequisites.mjs runs alone with a fake cargo.
+step "pyo3: rustfmt, clippy and build of python/pyo3 (its own Cargo.lock, outside the workspace)"
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
+cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
+test -s target/pyo3/release/lib_native_pyo3.so
+
 step "Python: ruff check and ruff format --check (python/)"
 if command -v ruff >/dev/null 2>&1; then
   ruff check --config tools/lint/ruff.toml --select ALL python
@@ -222,13 +284,47 @@ else
   echo "SKIPPED: ruff is not installed; Python lint"
 fi
 
-step "Python: package tests under pytest (ctypes over the C library)"
+step "Python: package tests under pytest (ctypes over the C library, and the pyo3 module)"
 if python3 -c 'import pytest' >/dev/null 2>&1; then
   mkdir -p target/python
   cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/python/fixture_results.tsv
-  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+  PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" RICEMATH_ACOUSTICS_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 else
   echo "SKIPPED: pytest is not installed"
+fi
+
+step "Python: wheel build with maturin (pyo3 module and ctypes layer), install in a fresh venv, replay through pyo3"
+if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2>&1; then
+  for d in target/wheels target/wheel-venv target/wheel-run python/pyrmacoustics/_lib; do
+    if [ -d "$d" ]; then find "$d" -depth -delete; fi
+  done
+  cargo build --offline --locked $J --release -p ricemath-acoustics-capi
+  python3 python/tools/copy_capi.py
+  (cd python && maturin build --release --locked --offline -o ../target/wheels)
+  find python/pyrmacoustics/_lib -depth -delete
+  mapfile -t wheels < <(find target/wheels -name 'pyrmacoustics-0.1.0-cp311-abi3-*.whl')
+  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmacoustics-0.1.0-cp311-abi3-*.whl: ${wheels[*]}"
+  python3 -m zipfile -l "${wheels[0]}" | grep -q 'pyrmacoustics/_native_pyo3\.abi3\.so' \
+    || fail "the wheel holds no pyo3 module pyrmacoustics/_native_pyo3: ${wheels[0]}"
+  python3 -m zipfile -l "${wheels[0]}" | grep -q 'pyrmacoustics/_lib/libricemath_acoustics_capi\.so' \
+    || fail "the wheel holds no pyrmacoustics/_lib/ C library: ${wheels[0]}"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
+  mkdir -p target/wheel-run
+  (
+    root="$PWD"
+    cd target/wheel-run
+    unset RICEMATH_ACOUSTICS_LIB RICEMATH_ACOUSTICS_PYO3 PYTHONPATH
+    "$root/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmacoustics; sys.exit(pathlib.Path(sys.prefix) not in pathlib.Path(pyrmacoustics.__file__).parents)' \
+      || fail "pyrmacoustics was not imported from the installed wheel"
+    "$root/target/wheel-venv/bin/python" -c 'import sys, pyrmacoustics as p; sys.exit(p._BACKEND != "pyo3" or p.db_sum is not sys.modules["pyrmacoustics._native_pyo3"].db_sum)' \
+      || fail "the installed wheel does not use the compiled module pyrmacoustics._native_pyo3"
+    PYTHONDONTWRITEBYTECODE=1 RICEMATH_ACOUSTICS_WHEEL=1 RICEMATH_ACOUSTICS_RESULTS="$root/target/python/fixture_results.tsv" \
+      "$root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib \
+      "$root/python/tests/test_replay.py" "$root/python/tests/test_pyo3_wheel.py"
+  )
+else
+  echo "SKIPPED: maturin or pytest is not installed"
 fi
 
 PATH="$PATH:$HOME/perl5/bin"

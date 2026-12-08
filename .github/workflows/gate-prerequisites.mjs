@@ -127,6 +127,7 @@ test('Given mandatory gate steps, when inspected, then only declared optional st
     .filter((line) => line.includes('SKIPPED:')).map((line) => line.trim()), [
     'echo "SKIPPED: ruff is not installed; Python lint"',
     'echo "SKIPPED: pytest is not installed"',
+    'echo "SKIPPED: maturin or pytest is not installed"',
     'echo "SKIPPED: Test2::V0 is not installed; Perl test syntax"',
     'echo "SKIPPED: perlcritic is not installed"',
     'echo "SKIPPED: perltidy is not installed"',
@@ -160,7 +161,7 @@ for (const installed of [false, true]) {
     assert.ok(start >= 0);
     const result = spawnSync('/bin/bash', ['-c',
       'set -euo pipefail\nstep() { :; }\nJ="-j 2"\n' +
-      gate.slice(start, gate.indexOf('\nPATH="$PATH:$HOME/perl5/bin"', start)) +
+      gate.slice(start, gate.indexOf('\nstep "Python: wheel build', start)) +
       '\nprintf \"\\nGATE GREEN\\n\"\n'], {
       cwd: dir, env: { PATH: bin }, encoding: 'utf8', timeout: 3000,
     });
@@ -357,3 +358,84 @@ for (const exception of ['## no critic', '## no critic (Policy::Name)',
     }
   });
 }
+
+function runPackage(t, list, exitCode = 0) {
+  const dir = sandbox(t);
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  writeFileSync(join(dir, 'list.txt'), list);
+  const cargo = join(bin, 'cargo');
+  writeFileSync(cargo, `#!/bin/sh\ncat "${join(dir, 'list.txt')}"\nexit ${exitCode}\n`);
+  chmodSync(cargo, 0o755);
+  const label = 'step "crates.io package: file list and size"';
+  const start = gate.indexOf(label);
+  assert.ok(start >= 0, 'gate must contain the crates.io package check');
+  const end = gate.indexOf('\nstep ', start + label.length);
+  assert.ok(end > start, 'crates.io package check must precede another step');
+  return spawnSync('/bin/bash', ['-c', 'set -euo pipefail\nstep() { :; }\n' + gate.slice(start, end)], {
+    cwd: dir, encoding: 'utf8', timeout: 10000, env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
+  });
+}
+
+let packageList;
+function repositoryList() {
+  if (packageList === undefined) {
+    const listed = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
+      cwd: root, encoding: 'utf8', timeout: 50000,
+    });
+    assert.ifError(listed.error);
+    assert.equal(listed.status, 0, listed.stderr);
+    packageList = listed.stdout;
+  }
+  return packageList;
+}
+
+test('Given the package list of this repository, when checked, then it passes with count and size', (t) => {
+  const result = runPackage(t, repositoryList());
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /crates\.io package: \d+ files, archive \d+ bytes/);
+});
+
+test('Given an extra path tools/gate.sh, when the package is checked, then it fails and names it', (t) => {
+  const result = runPackage(t, repositoryList() + 'tools/gate.sh\n');
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /crates\.io package: path not allowed in the package: tools\/gate\.sh/);
+});
+
+test('Given a list without LICENSE-MIT, when the package is checked, then it fails', (t) => {
+  const list = repositoryList().split('\n').filter((line) => line.trim() !== 'LICENSE-MIT').join('\n');
+  const result = runPackage(t, list);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /required file missing from the package: LICENSE-MIT/);
+});
+
+test('Given a failing cargo, when the package is checked, then it fails', (t) => {
+  const result = runPackage(t, repositoryList(), 1);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /crates\.io package: cargo package --list failed/);
+});
+
+test('Given the release workflow, when read, then tag trigger, scoped OIDC and pinned actions hold', () => {
+  const release = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+  assert.match(release, /^name: release$/m);
+  const on = release.slice(release.indexOf('\non:'), release.indexOf('\npermissions:'));
+  assert.equal(on.trim(), 'on:\n  push:\n    tags: ["v*"]');
+  assert.match(release, /^permissions:\n {2}contents: read$/m);
+  assert.doesNotMatch(release, /secrets\./);
+  assert.equal(release.match(/id-token: write/g).length, 1);
+  const publish = release.slice(release.indexOf('\n  publish-crate:'));
+  const check = release.slice(release.indexOf('\n  check:'), release.indexOf('\n  publish-crate:'));
+  assert.ok(check.length > 0 && publish.length > 0, 'jobs check and publish-crate must exist');
+  assert.match(publish, /id-token: write/);
+  assert.match(publish, /\n {4}needs: check\n/);
+  assert.match(publish, /\n {4}environment: crates-io\n/);
+  assert.match(publish, /rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
+  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
+  assert.match(check, /nice -n 10 tools\/gate\.sh/);
+  assert.match(check, /cargo publish --dry-run --locked/);
+  assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
+  for (const line of release.split('\n').filter((line) => /^\s*(-\s+)?uses:/.test(line))) {
+    assert.match(line, /@[0-9a-f]{40} # \S+/, line);
+  }
+});
