@@ -41,7 +41,9 @@ fn readme_user_headings_in_order() {
     let example = heading(README, "## Example").expect("## Example");
     let citations = heading(README, "## Citations and licence").expect("## Citations and licence");
     assert!(install < example && example < citations);
-    let add = README.find("cargo add ricemath-acoustics").expect("cargo add line");
+    let add = README
+        .find("cargo add ricemath-acoustics")
+        .expect("cargo add line");
     assert!(install < add && add < example);
     if let Some(other) = heading(README, "## Other languages") {
         assert!(example < other);
@@ -87,7 +89,8 @@ fn readme_other_languages_have_status_and_link() {
         let body = &section[at + title.len()..];
         let body = body.split("\n### ").next().unwrap_or("");
         assert!(
-            body.contains("Status: complete, not yet published.") || body.contains("Status: partial."),
+            body.contains("Status: complete, not yet published.")
+                || body.contains("Status: partial."),
             "{title} status"
         );
         assert!(body.contains(&format!("]({document})")), "{title} link");
