@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Acoustics functions of the ricemath acoustics crate.
 
-The package uses the compiled pyo3 module `pyrmacoustics._native_pyo3` when it can be imported
+The package uses the compiled pyo3 module `pyrmathacoustics._native_pyo3` when it can be imported
 (an installed wheel), else the ctypes layer over the C library. The public names are the same.
 """
 
@@ -22,7 +22,7 @@ def _backend() -> tuple[str, ModuleType]:
         _errors = importlib.import_module(f"{__name__}._errors")
         _functions = importlib.import_module(f"{__name__}._functions")
 
-        layer = ModuleType("pyrmacoustics._ctypes_layer")
+        layer = ModuleType("pyrmathacoustics._ctypes_layer")
         layer.__dict__.update(vars(_errors))
         layer.__dict__.update(_functions.PUBLIC)
         layer.Band = _functions.Band

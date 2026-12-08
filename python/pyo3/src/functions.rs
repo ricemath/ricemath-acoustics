@@ -1,4 +1,4 @@
-//! The public functions of the ctypes layer (`python/pyrmacoustics/_functions.py`), with the
+//! The public functions of the ctypes layer (`python/pyrmathacoustics/_functions.py`), with the
 //! same names, parameter names, order and errors, in an f64 form and an `_f32` form.
 //!
 //! Each function converts its arguments in C parameter order, as the ctypes layer does: a

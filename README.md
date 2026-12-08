@@ -137,7 +137,7 @@ see [docs/c-api.md](docs/c-api.md) for builds, linking and an example.
 
 ## Python
 
-The Python package on PyPI is `pyrmacoustics` (`pip install pyrmacoustics`); see [docs/python.md](docs/python.md).
+The Python package on PyPI is `pyrmathacoustics` (`pip install pyrmathacoustics`); see [docs/python.md](docs/python.md).
 
 ## JavaScript and WebAssembly
 

@@ -1,5 +1,5 @@
 name: wheels
-# Builds the pyrmacoustics platform wheels with maturin: the pyo3 module pyrmacoustics._native_pyo3
+# Builds the pyrmathacoustics platform wheels with maturin: the pyo3 module pyrmathacoustics._native_pyo3
 # (abi3, CPython 3.11 and later) and the ctypes layer with the C library of capi/ in _lib/.
 # Each wheel that the runner can run is installed and replays the native fixtures through the pyo3
 # module. The wheels are a workflow artifact only; no upload to an index and no secret.
@@ -37,7 +37,7 @@ jobs:
         run: |
           mkdir -p target/python
           cargo run --locked --quiet -p ricemath-acoustics-wasm --example fixture_results > target/python/fixture_results.tsv
-      - name: C library into pyrmacoustics/_lib (macOS and Windows; Linux builds it in the container)
+      - name: C library into pyrmathacoustics/_lib (macOS and Windows; Linux builds it in the container)
         if: runner.os != 'Linux'
         shell: bash
         run: |
@@ -65,7 +65,7 @@ jobs:
           python -m venv wheel-venv
           if [ -x wheel-venv/Scripts/python ]; then py=wheel-venv/Scripts/python; else py=wheel-venv/bin/python; fi
           "$py" -m pip install pytest
-          "$py" -m pip install --no-deps --no-index --find-links wheelhouse pyrmacoustics
+          "$py" -m pip install --no-deps --no-index --find-links wheelhouse pyrmathacoustics
           mkdir -p wheel-run
           cd wheel-run
           RICEMATH_ACOUSTICS_WHEEL=1 RICEMATH_ACOUSTICS_RESULTS="$GITHUB_WORKSPACE/target/python/fixture_results.tsv" \

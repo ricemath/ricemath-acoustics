@@ -179,6 +179,12 @@ else
   for f in $JS_FILES; do node --check "$f"; done
 fi
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'
+b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+  fail "old Python name prefix: rename to pyrmath"
+fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -295,19 +301,19 @@ fi
 
 step "Python: wheel build with maturin (pyo3 module and ctypes layer), install in a fresh venv, replay through pyo3"
 if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2>&1; then
-  for d in target/wheels target/wheel-venv target/wheel-run python/pyrmacoustics/_lib; do
+  for d in target/wheels target/wheel-venv target/wheel-run python/pyrmathacoustics/_lib; do
     if [ -d "$d" ]; then find "$d" -depth -delete; fi
   done
   cargo build --offline --locked $J --release -p ricemath-acoustics-capi
   python3 python/tools/copy_capi.py
   (cd python && maturin build --release --locked --offline -o ../target/wheels)
-  find python/pyrmacoustics/_lib -depth -delete
-  mapfile -t wheels < <(find target/wheels -name 'pyrmacoustics-0.1.0-cp311-abi3-*.whl')
-  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmacoustics-0.1.0-cp311-abi3-*.whl: ${wheels[*]}"
-  python3 -m zipfile -l "${wheels[0]}" | grep -q 'pyrmacoustics/_native_pyo3\.abi3\.so' \
-    || fail "the wheel holds no pyo3 module pyrmacoustics/_native_pyo3: ${wheels[0]}"
-  python3 -m zipfile -l "${wheels[0]}" | grep -q 'pyrmacoustics/_lib/libricemath_acoustics_capi\.so' \
-    || fail "the wheel holds no pyrmacoustics/_lib/ C library: ${wheels[0]}"
+  find python/pyrmathacoustics/_lib -depth -delete
+  mapfile -t wheels < <(find target/wheels -name 'pyrmathacoustics-0.1.0-cp311-abi3-*.whl')
+  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmathacoustics-0.1.0-cp311-abi3-*.whl: ${wheels[*]}"
+  python3 -m zipfile -l "${wheels[0]}" | grep -q 'pyrmathacoustics/_native_pyo3\.abi3\.so' \
+    || fail "the wheel holds no pyo3 module pyrmathacoustics/_native_pyo3: ${wheels[0]}"
+  python3 -m zipfile -l "${wheels[0]}" | grep -q 'pyrmathacoustics/_lib/libricemath_acoustics_capi\.so' \
+    || fail "the wheel holds no pyrmathacoustics/_lib/ C library: ${wheels[0]}"
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
   mkdir -p target/wheel-run
@@ -315,10 +321,10 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2
     root="$PWD"
     cd target/wheel-run
     unset RICEMATH_ACOUSTICS_LIB RICEMATH_ACOUSTICS_PYO3 PYTHONPATH
-    "$root/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmacoustics; sys.exit(pathlib.Path(sys.prefix) not in pathlib.Path(pyrmacoustics.__file__).parents)' \
-      || fail "pyrmacoustics was not imported from the installed wheel"
-    "$root/target/wheel-venv/bin/python" -c 'import sys, pyrmacoustics as p; sys.exit(p._BACKEND != "pyo3" or p.db_sum is not sys.modules["pyrmacoustics._native_pyo3"].db_sum)' \
-      || fail "the installed wheel does not use the compiled module pyrmacoustics._native_pyo3"
+    "$root/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmathacoustics; sys.exit(pathlib.Path(sys.prefix) not in pathlib.Path(pyrmathacoustics.__file__).parents)' \
+      || fail "pyrmathacoustics was not imported from the installed wheel"
+    "$root/target/wheel-venv/bin/python" -c 'import sys, pyrmathacoustics as p; sys.exit(p._BACKEND != "pyo3" or p.db_sum is not sys.modules["pyrmathacoustics._native_pyo3"].db_sum)' \
+      || fail "the installed wheel does not use the compiled module pyrmathacoustics._native_pyo3"
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_ACOUSTICS_WHEEL=1 RICEMATH_ACOUSTICS_RESULTS="$root/target/python/fixture_results.tsv" \
       "$root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib \
       "$root/python/tests/test_replay.py" "$root/python/tests/test_pyo3_wheel.py"

@@ -14,8 +14,8 @@ import re
 import struct
 from typing import TYPE_CHECKING
 
-from pyrmacoustics._errors import AcousticsError
-from pyrmacoustics._functions import PARAMETERS, PROTOTYPES, PUBLIC
+from pyrmathacoustics._errors import AcousticsError
+from pyrmathacoustics._functions import PARAMETERS, PROTOTYPES, PUBLIC
 
 from .test_pyo3 import PYO3, native
 from .test_replay import require
