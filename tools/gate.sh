@@ -45,6 +45,90 @@ for workflow in .github/workflows/*.yml; do
   done < "$workflow"
 done
 
+step "wheels.yml: py-v* trigger, publish job, trusted publishing (standard-library check)"
+python3 -I - <<'PY_WHEELS'
+import pathlib
+import re
+import sys
+
+text = pathlib.Path(".github/workflows/wheels.yml").read_text(encoding="utf-8")
+lines = text.splitlines()
+
+
+def fail(message):
+    sys.exit("wheels.yml: " + message)
+
+
+# Triggers: py-v* tag push and workflow_dispatch only.
+on_index = lines.index("on:")
+trigger = []
+for line in lines[on_index + 1:]:
+    if line and not line.startswith(" "):
+        break
+    trigger.append(line.strip())
+trigger_text = "\n".join(trigger)
+if "tags: ['py-v*']" not in trigger_text:
+    fail("the tag trigger must be tags: ['py-v*']")
+if re.search(r"'v\*'|\"v\*\"|- v\*", trigger_text):
+    fail("a v* tag trigger must not start the workflow")
+if "workflow_dispatch" not in trigger_text:
+    fail("workflow_dispatch must stay in the triggers")
+
+# Split the jobs: each top-level key of jobs: starts with two spaces and a name.
+jobs_index = lines.index("jobs:")
+jobs = {}
+current = None
+for line in lines[jobs_index + 1:]:
+    match = re.match(r"^  ([A-Za-z_][A-Za-z0-9_-]*):\s*$", line)
+    if match:
+        current = match.group(1)
+        jobs[current] = []
+    elif current is not None:
+        jobs[current].append(line)
+if "publish" not in jobs:
+    fail("no publish job")
+build_jobs = [name for name in jobs if name != "publish"]
+if not build_jobs:
+    fail("no build job")
+publish = "\n".join(jobs["publish"])
+if not re.search(r"^    needs: (\w+)$", publish, re.M):
+    fail("publish must have needs:")
+needs = re.search(r"^    needs: (.+)$", publish, re.M).group(1).strip()
+needed = [item.strip() for item in needs.strip("[]").split(",")]
+if not set(build_jobs) & set(needed) or any(item not in build_jobs for item in needed):
+    fail("publish must need the build jobs")
+if "startsWith(github.ref, 'refs/tags/py-v')" not in publish:
+    fail("publish must run only for refs/tags/py-v")
+if "runs-on: ubuntu-24.04" not in publish:
+    fail("publish must run on ubuntu-24.04")
+if "url: https://pypi.org/p/pyrmathacoustics" not in publish or "name: pypi" not in publish:
+    fail("publish environment must be pypi with the pyrmathacoustics url")
+if "pattern: wheels-*" not in publish or "merge-multiple: true" not in publish:
+    fail("publish must download wheels-* artifacts merged into dist")
+if "python/pyproject.toml" not in publish or "does not match tag" not in publish:
+    fail("publish must check the version against the tag")
+if "pyrmathacoustics-*" not in publish:
+    fail("publish must check the dist file names")
+if "packages-dir: dist" not in publish:
+    fail("publish must publish dist with pypa/gh-action-pypi-publish")
+if "pypa/gh-action-pypi-publish@" not in publish:
+    fail("publish must use pypa/gh-action-pypi-publish")
+
+# id-token: write only in publish.
+for name, body in jobs.items():
+    if name != "publish" and any("id-token" in line for line in body):
+        fail(f"only the publish job may have id-token, found in {name}")
+if sum(1 for line in publish.splitlines() if "id-token: write" in line) != 1:
+    fail("publish must have id-token: write")
+
+# Every uses: line is pinned to a 40-hex commit with a version comment.
+uses = [line for line in lines if re.match(r"^\s*(-\s+)?uses:", line)]
+for line in uses:
+    if not re.search(r"@[0-9a-f]{40} # \S+", line):
+        fail("uses line not pinned to a 40-hex commit with a version comment: " + line.strip())
+print(f"wheels.yml: {len(uses)} pinned uses lines, publish needs {needs}")
+PY_WHEELS
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
 import json
