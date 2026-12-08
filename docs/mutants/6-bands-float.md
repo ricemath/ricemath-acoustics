@@ -12,8 +12,8 @@ row adds no test.
 
 | Location | Mutation | Why no test can see it |
 | --- | --- | --- |
-| src/bands.rs:131:22 (dd_log_constant) | `+` to `-` | `d` is a normalized pair from `dd_add`, so `\|d.1\|` is at most half an ulp of `d.0`; `d.0 + d.1` and `d.0 - d.1` both round to `d.0` (the only other case is a tie at a power of two, and the four inputs `(LN_10, 10)` and `(LN_2, 2)` in `f32` and `f64` do not give one). |
-| src/bands.rs:166:72 (power_of_ten) | `+` to `-` | `denominator` comes from `dd_from_u64` of an integer of at most 20 * 24, which is exact in `T`, so `denominator.1` is 0 and `x + 0 == x - 0`. |
+| src/bands.rs:131:22 (dd_log_constant) | `+` to `-` | `d` is a normalized pair from `dd_add`, so `\|d.1\|` is at most half an ulp of `d.0`; `d.0 + d.1` and `d.0 - d.1` both round to `d.0` (the only other case is a tie just above a power of two; the inputs are the four fixed pairs `(LN_10, 10)` and `(LN_2, 2)` in `f32` and `f64`, which every band uses, and all tests pass with the change). |
+| src/bands.rs:166:72 (power_of_ten) | `+` to `-` | `denominator` is the `two_sum` pair of `dd_from_u64(20 b)`, so `\|denominator.1\|` is at most half an ulp of `denominator.0` and `±` round alike unless the sum is a tie above a power of two, `20 b = 2^(k-24) (2^24 + 1)` in `f32` (in `f64`, `20 b < 2^37` is exact and `denominator.1` is 0); `2^24 + 1` is 2 mod 5, so no `b` gives that tie. |
 | src/bands.rs:190:26 (below_lower_edge) | `<` to `<=` | `y.1` of `dd_exp_series` is not 0 for any band edge, and `g` is a single `T` value, so `(g - y.0) - y.1` is never exactly 0 (the test `an_exact_lower_edge_is_not_below_itself` passes with both operators). |
 | src/bands.rs:240:68 (exact_centre_frequency) | `+` to `-` | `y` is a normalized pair from `dd_exp_series`, so `y.0 + y.1` and `y.0 - y.1` both round to `y.0`. |
 | src/bands.rs:241:27 (exact_centre_frequency) | `>` to `>=` | `power_of_ten` gives `None` only when `\|numerator / denominator\| > 400`, so `numerator` is never 0 in the `None` arm. |
