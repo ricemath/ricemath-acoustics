@@ -24,8 +24,8 @@ jobs:
           - { os: ubuntu-24.04, target: x86_64-unknown-linux-musl, libc: musllinux_1_2, replay: false }
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, libc: manylinux_2_28, replay: true }
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-musl, libc: musllinux_1_2, replay: false }
-          - { os: macos-13, target: x86_64-apple-darwin, libc: 'off', replay: true }
-          - { os: macos-14, target: aarch64-apple-darwin, libc: 'off', replay: true }
+          - { os: macos-15-intel, target: x86_64-apple-darwin, libc: 'off', replay: true }
+          - { os: macos-15, target: aarch64-apple-darwin, libc: 'off', replay: true }
           - { os: windows-2022, target: x86_64-pc-windows-msvc, libc: 'off', replay: true }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
