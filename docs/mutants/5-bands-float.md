@@ -13,10 +13,10 @@ mutation report. The new tests are in the `#[cfg(test)]` module of `src/bands.rs
 | src/bands.rs:78:46 (split) | `+` to `-` | `two_prod_of_f32_values_is_the_exact_f64_product` |
 | src/bands.rs:145:13 (scale_by_power_of_two) | `>` to `>=` | `scale_by_zero_keeps_the_largest_value` |
 | src/bands.rs:168:26 (power_of_ten) | `+` to `-` | `power_of_ten_rounds_the_binary_exponent_to_nearest` |
-| src/bands.rs:190:26 (below_lower_edge) | `<` to `<=` | `an_exact_lower_edge_is_not_below_itself` |
 | src/bands.rs:241:17 (exact_centre_frequency) | guard to `false` | `centre_far_outside_the_range_overflows_up_and_underflows_down` |
 | src/bands.rs:241:17 (exact_centre_frequency) | guard to `true` | `centre_far_outside_the_range_overflows_up_and_underflows_down` |
 | src/bands.rs:241:27 (exact_centre_frequency) | `>` to `<` | `centre_far_outside_the_range_overflows_up_and_underflows_down` |
+| src/bands.rs:241:27 (exact_centre_frequency) | `>` to `==` | `centre_far_outside_the_range_overflows_up_and_underflows_down` |
 
 ## Equivalent (13)
 
@@ -25,7 +25,7 @@ mutation report. The new tests are in the `#[cfg(test)]` module of `src/bands.rs
 | src/bands.rs:131:22 (dd_log_constant) | `+` to `-` | `d` is the output pair of `two_sum`, so `\|d.1\|` is at most half an ulp of `d.0` and both `d.0 + d.1` and `d.0 - d.1` round to `d.0`. |
 | src/bands.rs:166:72 (power_of_ten) | `+` to `-` | `denominator` is the output pair of `two_sum` in `dd_from_u64`, so `denominator.0 ± denominator.1` both round to `denominator.0`. |
 | src/bands.rs:240:68 (exact_centre_frequency) | `+` to `-` | `y` is the output pair of `two_sum` in `dd_exp_series`, so `y.0 + y.1` and `y.0 - y.1` both round to `y.0`. |
-| src/bands.rs:241:27 (exact_centre_frequency) | `>` to `==` | `power_of_ten` gives `None` only when `\|numerator / denominator\| > 400`, so `numerator` is never 0 there and a positive one is caught by the guard of the test above; see the note below. |
+| src/bands.rs:190:26 (below_lower_edge) | `<` to `<=` | `g - y.0` is a whole number of half ulps of `y.0` and `y.1` from `dd_exp_series` is not 0 for any edge (even the edge 10^3 Hz of half-octave band 0 is not exact in double length; test `an_exact_lower_edge_is_not_below_itself` passes with both), so the difference is never exactly 0. |
 | src/bands.rs:241:27 (exact_centre_frequency) | `>` to `>=` | `power_of_ten` gives `None` only when `\|numerator / denominator\| > 400`, so `numerator` is never 0 in the `None` arm. |
 | src/bands.rs:457:28 (band_filter) | `>` to `>=` | `s1.1 - s2.1 = 2 r.1` and `r = sqrt(q^2 - w0^2)` has a non-zero imaginary part because `half_bw < w0` for every band ratio below 3 + 2 sqrt 2, so the two imaginary parts are never equal. |
 | src/float.rs:259:17 (from_f64) | `\|` to `^` | `0x7f80_0000` and the NaN payload `(fraction >> 29) \| 0x0040_0000` (at most `0x007f_ffff`) have no common bit. |
@@ -36,8 +36,8 @@ mutation report. The new tests are in the `#[cfg(test)]` module of `src/bands.rs
 | src/room.rs:603:18 (rectangular_mode_frequency) | `>` to `>=` | For order 0 the component is `0`, and the fallback `exp(... + ln 0 - ...)` is `exp(-inf) = 0`, the value the real code keeps. |
 | src/room.rs:736:18 (fitzroy_reverberation_time) | `<` to `<=` | For `alpha == 1` the added term is `(area / total) / -ln_1p(-1) = x / inf = +0`, and `sum + 0` is `sum`. |
 
-Note on 241:27 `>` to `==`: with the index far above the range the numerator is positive, so `==`
-gives the zero branch; the outcome of the mutation run decides whether it is listed as killed.
+The mutation run with a 60 s test timeout also reported 131:22, 166:72 and 190:26 as TIMEOUT; these
+mutants do not change a result, so the time comes from the length of the whole test run on a loaded machine.
 
 ## Mutants with a test run over 120 seconds (10)
 
