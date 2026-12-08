@@ -476,8 +476,8 @@ pub fn band_filter<T: Float>(
 #[cfg(test)]
 mod tests {
     use super::{
-        below_lower_edge, exact_centre_frequency, normal_frequency,
-        power_of_ten, scale_by_power_of_two, two_prod,
+        below_lower_edge, exact_centre_frequency, normal_frequency, power_of_ten,
+        scale_by_power_of_two, two_prod,
     };
 
     #[test]
@@ -491,7 +491,11 @@ mod tests {
             state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
             let b = f32::from_bits(0x4000_0000 | (state >> 9));
             let (p, e) = two_prod(a, b);
-            assert_eq!(f64::from(p) + f64::from(e), f64::from(a) * f64::from(b), "{a} {b}");
+            assert_eq!(
+                f64::from(p) + f64::from(e),
+                f64::from(a) * f64::from(b),
+                "{a} {b}"
+            );
         }
         // 1 + 2^-12 squared is 1 + 2^-11 + 2^-24: the last bit is only in the low part.
         let a = 1.0_f32 + 1.0 / 4096.0;
@@ -501,8 +505,14 @@ mod tests {
     #[test]
     fn scale_by_zero_keeps_the_largest_value() {
         // Given k = 0, when the largest finite value is scaled, then it is returned as is.
-        assert_eq!(scale_by_power_of_two(f64::MAX, 0).to_bits(), f64::MAX.to_bits());
-        assert_eq!(scale_by_power_of_two(f32::MAX, 0).to_bits(), f32::MAX.to_bits());
+        assert_eq!(
+            scale_by_power_of_two(f64::MAX, 0).to_bits(),
+            f64::MAX.to_bits()
+        );
+        assert_eq!(
+            scale_by_power_of_two(f32::MAX, 0).to_bits(),
+            f32::MAX.to_bits()
+        );
     }
 
     #[test]
