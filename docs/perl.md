@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::Acoustics` version 0.1.0 is not on CPAN. The source distribution
+`Math::RiceMath::Acoustics` version 0.1.1 is not on CPAN. The source distribution
 is in [`perl/`](../perl/). Nothing is published by the gate.
 
 ## Why this route

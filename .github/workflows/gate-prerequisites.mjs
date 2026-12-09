@@ -439,3 +439,42 @@ test('Given the release workflow, when read, then tag trigger, scoped OIDC and p
     assert.match(line, /@[0-9a-f]{40} # \S+/, line);
   }
 });
+
+function runPythonVersion(t, crate, python) {
+  const dir = sandbox(t);
+  mkdirSync(join(dir, 'python'));
+  writeFileSync(join(dir, 'Cargo.toml'), crate);
+  if (python !== undefined) writeFileSync(join(dir, 'python/pyproject.toml'), python);
+  const label = 'step "Python version: python/pyproject.toml equals Cargo.toml"';
+  const start = gate.indexOf(label);
+  assert.ok(start >= 0, 'gate must contain the Python version check');
+  const end = gate.indexOf('\nstep ', start + label.length);
+  assert.ok(end > start, 'Python version check must precede another step');
+  return spawnSync('/bin/bash', ['-c', 'set -euo pipefail\nstep() { :; }\n' + gate.slice(start, end)], {
+    cwd: dir, encoding: 'utf8', timeout: 3000,
+  });
+}
+
+const crateManifest = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+const pythonManifest = readFileSync(join(root, 'python/pyproject.toml'), 'utf8');
+const versionLine = /^version = "[^"]*"$/m;
+
+test('Given the real manifests, when the Python version is checked, then it passes', (t) => {
+  const result = runPythonVersion(t, crateManifest, pythonManifest);
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+});
+
+for (const [name, crate, python] of [
+  ['another Python version', crateManifest, pythonManifest.replace(versionLine, 'version = "9.9.9"')],
+  ['another crate version', crateManifest.replace(versionLine, 'version = "9.9.9"'), pythonManifest],
+  ['no Python version', crateManifest, pythonManifest.replace(versionLine, '')],
+  ['no Python manifest', crateManifest, undefined],
+]) {
+  test(`Given ${name}, when the Python version is checked, then it fails`, (t) => {
+    const result = runPythonVersion(t, crate, python);
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, /Python version:/);
+  });
+}
