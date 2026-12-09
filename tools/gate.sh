@@ -334,9 +334,12 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2
   find python/pyrmathacoustics/_lib -depth -delete
   mapfile -t wheels < <(find target/wheels -name 'pyrmathacoustics-0.1.1-cp311-abi3-*.whl')
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmathacoustics-0.1.1-cp311-abi3-*.whl: ${wheels[*]}"
-  python3 -m zipfile -l "${wheels[0]}" | grep -q 'pyrmathacoustics/_native_pyo3\.abi3\.so' \
+  # No pipe into grep -q: it exits at the first match, and pipefail then reports the writer's
+  # broken pipe as a missing file.
+  wheel_files=$(python3 -m zipfile -l "${wheels[0]}")
+  grep -q 'pyrmathacoustics/_native_pyo3\.abi3\.so' <<< "$wheel_files" \
     || fail "the wheel holds no pyo3 module pyrmathacoustics/_native_pyo3: ${wheels[0]}"
-  python3 -m zipfile -l "${wheels[0]}" | grep -q 'pyrmathacoustics/_lib/libricemath_acoustics_capi\.so' \
+  grep -q 'pyrmathacoustics/_lib/libricemath_acoustics_capi\.so' <<< "$wheel_files" \
     || fail "the wheel holds no pyrmathacoustics/_lib/ C library: ${wheels[0]}"
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install --quiet --no-deps --no-index "${wheels[0]}"
