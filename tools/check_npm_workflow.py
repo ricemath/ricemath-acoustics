@@ -31,68 +31,102 @@ TAG_TRIGGER = re.compile(r"^    tags:\s*\[\s*'npm-v\*'\s*\]\s*$")
 TAG_ANY = re.compile(r"^    tags:")
 VERSION_CHECK = re.compile(r"\"\$\{GITHUB_REF_NAME\}\" = \"npm-v\$\{v\}\"")
 PACKAGE_VERSION = re.compile(r"require\('\./wasm/js/package\.json'\)\.version")
+ENVIRONMENT = re.compile(
+    r"^    environment:\s*npm\s*$|^    environment:\n\s+name:\s*npm\s*$",
+    re.MULTILINE,
+)
+TAG_CONDITION = "github.ref_type == 'tag'"
+
+Numbered = tuple[int, str]
+Job = tuple[str, int, list[Numbered]]
 
 
-def split_jobs(lines):
-    """Return a list of (job name, first line number, [(line number, text), ...])."""
-    jobs = []
-    current = None
+def split_jobs(lines: list[str]) -> list[Job]:
+    """Return (job name, job line, [(line number, text), ...]) for each job."""
+    jobs: list[Job] = []
     in_jobs = False
     for number, line in enumerate(lines, 1):
         if re.match(r"^\S", line):
             in_jobs = line.rstrip() == "jobs:"
-            current = None
             continue
         match = JOB.match(line) if in_jobs else None
         if match:
-            current = (match.group(1), number, [])
-            jobs.append(current)
-        elif current is not None:
-            current[2].append((number, line))
+            jobs.append((match.group(1), number, []))
+        elif jobs and in_jobs:
+            jobs[-1][2].append((number, line))
     return jobs
 
 
-def check_text(text, name="npm.yml"):
-    """Return a list of error strings; empty when the workflow obeys every rule."""
-    lines = text.split("\n")
-    errors = []
+def is_tag_only(body: list[Numbered]) -> bool:
+    """Return True when the job-level if: admits only a tag run."""
+    job_if = next((text for _, text in body if re.match(r"^    if:", text)), None)
+    return job_if is not None and TAG_CONDITION in job_if and "||" not in job_if
 
-    def fail(number, message):
-        errors.append(f"{name}:{number}: {message}")
 
-    tag_lines = [(n, l) for n, l in enumerate(lines, 1) if TAG_ANY.match(l)]
-    if not any(TAG_TRIGGER.match(l) for _, l in tag_lines):
-        number = tag_lines[0][0] if tag_lines else 1
-        fail(number, "tag pattern must be npm-v* (tags: ['npm-v*'])")
-    if not VERSION_CHECK.search(text) or not PACKAGE_VERSION.search(text):
-        fail(1, "tag/version check is missing (tag must be npm-v + package.json version)")
+def check_trigger(lines: list[str], name: str) -> list[str]:
+    """Check the tag pattern of on.push."""
+    tag_lines = [(n, line) for n, line in enumerate(lines, 1) if TAG_ANY.match(line)]
+    if any(TAG_TRIGGER.match(line) for _, line in tag_lines):
+        return []
+    number = tag_lines[0][0] if tag_lines else 1
+    return [f"{name}:{number}: tag pattern must be npm-v* (tags: ['npm-v*'])"]
 
+
+def check_version(text: str, name: str) -> list[str]:
+    """Check that the tag/version check is present."""
+    if VERSION_CHECK.search(text) and PACKAGE_VERSION.search(text):
+        return []
+    return [f"{name}:1: tag/version check is missing (tag must be npm-v + package.json version)"]
+
+
+def check_jobs(lines: list[str], name: str) -> tuple[list[str], bool]:
+    """Check every npm publish line. Return the errors and whether a dry run was found."""
+    errors: list[str] = []
     dry_run_found = False
-    for job_name, job_line, body in split_jobs(lines):
+    for job_name, _job_line, body in split_jobs(lines):
         job_text = "\n".join(text for _, text in body)
-        job_if = next((t for _, t in body if re.match(r"^    if:", t)), None)
-        # Tag only: the job if: names the tag condition and has no alternative (||) that admits
-        # a manual run.
-        tag_only = (
-            job_if is not None and "github.ref_type == 'tag'" in job_if and "||" not in job_if
-        )
-        has_env = re.search(r"^    environment:\s*npm\s*$|^    environment:\n\s+name:\s*npm\s*$",
-                            job_text, re.M) is not None
+        has_env = ENVIRONMENT.search(job_text) is not None
+        tag_only = is_tag_only(body)
         for number, line in body:
-            if PUBLISH.search(line) and DRY_RUN.search(line):
+            if not PUBLISH.search(line):
+                continue
+            if DRY_RUN.search(line):
                 dry_run_found = True
-            if PUBLISH.search(line) and not DRY_RUN.search(line):
-                if not tag_only:
-                    fail(number, f"job {job_name}: npm publish without --dry-run can run on workflow_dispatch")
-                if not has_env:
-                    fail(number, f"job {job_name}: npm publish has no environment: npm")
+                continue
+            if not tag_only:
+                errors.append(
+                    f"{name}:{number}: job {job_name}: npm publish without --dry-run "
+                    "can run on workflow_dispatch"
+                )
+            if not has_env:
+                errors.append(
+                    f"{name}:{number}: job {job_name}: npm publish has no environment: npm"
+                )
+    return errors, dry_run_found
 
-    if not dry_run_found:
-        fail(1, "a manual run must run npm publish --dry-run")
 
+def check_pins(lines: list[str], name: str) -> list[str]:
+    """Check that every uses: line pins an action by a full commit sha."""
+    errors: list[str] = []
     for number, line in enumerate(lines, 1):
         if USES.match(line) and not PIN.match(line):
-            fail(number, "action must be pinned by a 40-character commit sha with a version comment")
+            errors.append(
+                f"{name}:{number}: action must be pinned by a 40-character commit sha "
+                "with a version comment"
+            )
+    return errors
+
+
+def check_text(text: str, name: str = "npm.yml") -> list[str]:
+    """Return a list of error strings; empty when the workflow obeys every rule."""
+    lines = text.split("\n")
+    errors = check_trigger(lines, name)
+    errors += check_version(text, name)
+    publish_errors, dry_run_found = check_jobs(lines, name)
+    errors += publish_errors
+    if not dry_run_found:
+        errors.append(f"{name}:1: a manual run must run npm publish --dry-run")
+    errors += check_pins(lines, name)
     return errors
 
 
@@ -125,9 +159,10 @@ jobs:
 """
 
 
-def mutate(old, new):
+def mutate(old: str, new: str) -> str:
+    """Return GOOD with one replacement; fail loudly if the target text is missing."""
     if old not in GOOD:
-        raise ValueError(f"self-test mutation target missing: {old!r}")
+        raise ValueError("self-test mutation target missing: " + repr(old))
     return GOOD.replace(old, new, 1)
 
 
@@ -135,8 +170,10 @@ CASES = (
     ("good file passes", GOOD, None),
     (
         "publish without --dry-run on workflow_dispatch",
-        mutate("    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')",
-               "    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'"),
+        mutate(
+            "    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')",
+            "    if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'",
+        ),
         "npm publish without --dry-run can run on workflow_dispatch",
     ),
     (
@@ -156,8 +193,10 @@ CASES = (
     ),
     (
         "action not pinned by sha",
-        mutate("actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
-               "actions/checkout@v4"),
+        mutate(
+            "actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2",
+            "actions/checkout@v4",
+        ),
         "action must be pinned by a 40-character commit sha",
     ),
     (
@@ -168,14 +207,15 @@ CASES = (
 )
 
 
-def self_test():
+def self_test() -> int:
+    """Run each case: the good file must pass, each bad file must fail with its rule."""
     failed = 0
     for label, text, expected in CASES:
         errors = check_text(text, "self-test")
         if expected is None:
             ok = not errors
         else:
-            ok = any(expected in e and re.search(r":\d+: ", e) for e in errors)
+            ok = any(expected in error and re.search(r":\d+: ", error) for error in errors)
         if not ok:
             failed += 1
             print(f"self-test FAILED: {label}: {errors}")
@@ -185,7 +225,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Check the --self-test mode or the workflow file named on the command line."""
     if argv[1:] == ["--self-test"]:
         return self_test()
     path = pathlib.Path(argv[1]) if len(argv) > 1 else WORKFLOW
