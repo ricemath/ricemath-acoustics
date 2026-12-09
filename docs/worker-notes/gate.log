@@ -873,3 +873,20 @@ test f4_extension_fresh_points_route_o_both_types ... ok
 test f4_fresh_points_route_o_both_types ... ok
 test d4_23_24_exponential_decay_grid_both_types ... ok
 test f4_route_p_k_not_above_fixture_k ... ok
+test d4_10_11_band_index_grid_both_types ... ok
+
+failures:
+
+---- d6_8_no_home_directory_paths stdout ----
+
+thread 'd6_8_no_home_directory_paths' (3600697) panicked at tests/sverif.rs:1560:5:
+D6.8 paths in ["/home/kevin/.cache/skybuild-keeper-runs/run-116549-5ebcb293c69248dfad824370e7804be5/demand-1820fecc29d14e4ca97ef137bc3c8a5b-20261208-194840/work/docs/worker-notes/gate.log"]
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+
+failures:
+    d6_8_no_home_directory_paths
+
+test result: FAILED. 39 passed; 1 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.30s
+
+error: test failed, to rerun pass `-p ricemath-acoustics --test sverif`
