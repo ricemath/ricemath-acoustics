@@ -49,6 +49,10 @@ step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on pub
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "npm workflow: manual run is a dry run, publish only on tag npm-v* from environment npm"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "action pins: no retired publish pin, every uses sha is 40 hex"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py

@@ -1,5 +1,7 @@
 # This file has never run. Publishes the npm package @ricemath/acoustics from wasm/js/.
 # Publishing uses npm trusted publishing (OIDC, npm 11.5.1 or later): no stored token or secret.
+# A tag npm-v<version> publishes from the environment npm. A manual run (workflow_dispatch) is a
+# dry run: it builds, tests and runs npm publish --dry-run, and it publishes nothing.
 name: npm
 on:
   push:
@@ -7,9 +9,8 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
-  id-token: write
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -21,12 +22,12 @@ jobs:
         with:
           node-version: 22
           registry-url: https://registry.npmjs.org
-      - run: npm install -g npm@11
+      - run: npm install -g npm@11.5.1
       - name: tag matches the package.json version
         if: github.ref_type == 'tag'
         run: |
           v="$(node -p "require('./wasm/js/package.json').version")"
-          test "${GITHUB_REF_NAME}" = "npm-v${v}"
+          test "${GITHUB_REF_NAME}" = "npm-v${v}" || { echo "::error::tag ${GITHUB_REF_NAME} is not npm-v${v}"; exit 1; }
       - run: bash wasm/build-npm.sh
       - name: fixture replay through the packaged module
         run: |
@@ -34,5 +35,35 @@ jobs:
           cargo run --locked --quiet -p ricemath-acoustics-wasm --example fixture_results > target/wasm/fixture_results.tsv
           node wasm/tests/replay.mjs wasm/js/acoustics.wasm target/wasm/fixture_results.tsv
       - run: node --test wasm/tests/package.mjs
-      - run: npm publish --access public
+      - name: dry run (manual run only, publishes nothing)
+        if: github.event_name == 'workflow_dispatch'
+        run: npm publish --dry-run --access public
+        working-directory: wasm/js
+      - name: package for the publish job
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: npm-package
+          path: wasm/js/
+          if-no-files-found: error
+  publish:
+    # Runs only for a tag npm-v*, after build passed. Only this job uses the environment npm.
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
+    needs: build
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: npm-package
+          path: wasm/js/
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@11.5.1
+      - run: npm publish --provenance --access public
         working-directory: wasm/js
