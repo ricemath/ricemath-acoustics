@@ -120,7 +120,8 @@ export async function load(source) {
   if (source === undefined) source = await packaged();
   const bytes = ArrayBuffer.isView(source)
     ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
-  const loaded = await WebAssembly.instantiate(bytes, {});
+  const loaded = /** @type {WebAssembly.Instance | WebAssembly.WebAssemblyInstantiatedSource} */ (
+    await WebAssembly.instantiate(bytes, {}));
   const instance = loaded instanceof WebAssembly.Instance ? loaded : loaded.instance;
   const exports = instance.exports;
   const memory = /** @type {WebAssembly.Memory} */ (exports['memory']);
