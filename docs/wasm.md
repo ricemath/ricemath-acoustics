@@ -10,6 +10,16 @@
 | 4: WASM gate and fixture replay | done |
 | 5: document and Node example | done |
 
+## Install from npm
+
+```sh
+npm install @ricemath/acoustics
+```
+
+Use Node 22 or later. The package is an ES module. It holds the `.wasm` file, so `load()` needs no argument.
+The npm page is https://www.npmjs.com/package/@ricemath/acoustics.
+The source repository is https://github.com/ricemath/ricemath-acoustics.
+
 ## Build
 
 The owner installs the Rust target once:

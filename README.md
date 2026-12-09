@@ -183,6 +183,8 @@ The repository of this crate also contains a C library over the Rust core, with 
 
 ### WebAssembly and JavaScript
 
+The JavaScript package on npm is `@ricemath/acoustics` (`npm install @ricemath/acoustics`); see [docs/wasm.md](docs/wasm.md).
+
 The repository of this crate also contains a binding for WebAssembly and JavaScript, with an ES module wrapper for Node and browsers. Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
