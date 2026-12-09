@@ -1,3 +1,4 @@
 Plan: fix repository/homepage/bugs/keywords/author/version in Cargo.toml and wasm/js/package.json; add checks to wasm/tests/package.mjs; run node --test and gate.sh.
 step: edits done, ran node --test
 - 2026-12-09T03:58:52Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-fd8da620ef4e47f2b5a1351ea2d2f6e1.md, wasm/js/package.json, wasm/tests/package.mjs.
+- 2026-12-09T03:59:52Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-fd8da620ef4e47f2b5a1351ea2d2f6e1.md, wasm/js/package.json, wasm/tests/package.mjs.
