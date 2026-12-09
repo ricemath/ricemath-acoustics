@@ -16,6 +16,9 @@ include = [
     # Left out: repository checks that read files outside the package (see the release checklist).
     "!/tests/doc_examples.rs", "!/tests/sverif.rs",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [lib]
 name = "ricemath_acoustics"
 

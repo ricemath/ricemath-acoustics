@@ -4,7 +4,7 @@ use strict;
 use warnings;
 use Exporter                       qw(import);
 use Math::RiceMath::Acoustics::FFI ();
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 my @functions = map { [ split /\s+/xms, $_ ] } split /\n/xms, <<'FUNCTIONS';
 speed_of_sound_air rm_acoustics_speed_of_sound_air temperature

@@ -17,14 +17,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-acoustics-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-acoustics",
 ]
 
 [[package]]
 name = "ricemath-acoustics-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-acoustics",
  "ricemath-acoustics-capi",

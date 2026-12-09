@@ -7,7 +7,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathacoustics"
-version = "0.1.0"
+version = "0.1.1"
 description = "Acoustics for Python: decibel levels, frequency bands, weightings, sound levels and room acoustics."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
