@@ -16,9 +16,12 @@
     "NOTICE"
   ],
   "publishConfig": { "access": "public" },
+  "homepage": "https://github.com/ricemath/ricemath-acoustics/blob/HEAD/docs/wasm.md",
+  "bugs": { "url": "https://github.com/ricemath/ricemath-acoustics/issues" },
+  "keywords": ["acoustics", "decibel", "octave-band", "reverberation", "no-std", "webassembly", "wasm"],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/ricemath/ricemath-acoustics-rust.git",
+    "url": "git+https://github.com/ricemath/ricemath-acoustics.git",
     "directory": "wasm/js"
   },
   "engines": { "node": ">=22" },

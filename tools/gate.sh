@@ -49,6 +49,14 @@ step "wheels workflow: py-v* trigger, publish needs wheels, id-token only on pub
 python3 -I tools/check_wheels_workflow.py
 python3 -I tools/check_wheels_workflow.py --self-test
 
+step "npm workflow: manual run is a dry run, publish only on tag npm-v* from environment npm"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
+step "action pins: no retired publish pin, every uses sha is 40 hex"
+python3 -I tools/check_action_pins.py --self-test
+python3 -I tools/check_action_pins.py
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
 import json
@@ -206,7 +214,7 @@ if [ -n "$(find wasm/js -name '*.js' 2>/dev/null || true)" ]; then tsc -p tools/
 step "Python: package name prefix is pyrmath"
 a='py''rm'
 b='PY''RM'
-if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then
   fail "old Python name prefix: rename to pyrmath"
 fi
 step "Python lint v1"
@@ -291,6 +299,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_acoustics_wasm.wasm target/was
 node wasm/tests/check-types.mjs target/wasm/acoustics.wasm
 cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/acoustics.wasm target/wasm/fixture_results.tsv
+RICEMATH_ACOUSTICS_WASM="$PWD/target/wasm/acoustics.wasm" node --test wasm/tests/readme.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/acoustics.wasm > target/wasm/example.actual

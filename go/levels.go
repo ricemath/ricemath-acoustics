@@ -6,15 +6,15 @@ import (
 	"slices"
 )
 
-func scaledSquares[T Float](pressures []T) (T, T, T, error) {
-	maximum := T(0)
+func scaledSquares[T Float](pressures []T) (maximum, sum, count T, err error) {
+	maximum = T(0)
 	for _, p := range pressures {
 		maximum = fmax(maximum, abs(p))
 	}
 	if maximum <= 0 {
 		return 0, 0, 0, &NoValueError{Reason: "all pressures are zero"}
 	}
-	sum, count := T(0), T(0)
+	sum, count = T(0), T(0)
 	for _, p := range pressures {
 		s := p / maximum
 		sum = T(s*s) + sum

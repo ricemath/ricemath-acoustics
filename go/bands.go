@@ -124,11 +124,11 @@ func BandFilter[T Float](fraction uint32, index int32, order uint32, sampleRate 
 	if err != nil {
 		return 0, err
 	}
-	if err = check(band.Upper < sampleRate*0.5, "sample_rate", "must exceed twice the upper band edge"); err != nil {
+	if err := check(band.Upper < sampleRate*0.5, "sample_rate", "must exceed twice the upper band edge"); err != nil {
 		return 0, err
 	}
 	n := int(order)
-	if err = check(len(sos) >= n, "sos", "must hold order sections"); err != nil {
+	if err := check(len(sos) >= n, "sos", "must hold order sections"); err != nil {
 		return 0, err
 	}
 	twoFS := 2 * sampleRate
@@ -152,7 +152,7 @@ func BandFilter[T Float](fraction uint32, index int32, order uint32, sampleRate 
 		sos[k-1] = [6]T{1, 0, -1, 1, a1, a2}
 	}
 	sos[0][0], sos[0][2] = gain, -gain
-	if err = checkBandSOS(sos[:n]); err != nil {
+	if err := checkBandSOS(sos[:n]); err != nil {
 		return 0, err
 	}
 	return n, nil

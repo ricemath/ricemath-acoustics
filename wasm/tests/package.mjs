@@ -30,6 +30,17 @@ test('package.json is publishable and matches the root Cargo.toml version', () =
   assert.equal(manifest.repository.directory, 'wasm/js');
 });
 
+test('package.json repository, homepage, bugs and keywords name the root Cargo.toml repository', () => {
+  const cargoRepo = readFileSync(join(root, 'Cargo.toml'), 'utf8').match(/^repository = "([^"]+)"/m);
+  assert.ok(cargoRepo, 'root Cargo.toml has a repository');
+  const repo = cargoRepo[1];
+  assert.equal(manifest.repository?.url, `git+${repo}.git`, 'field repository.url names the root Cargo.toml repository');
+  assert.ok(String(manifest.homepage).startsWith(repo), 'field homepage starts with the root Cargo.toml repository');
+  assert.ok(String(manifest.bugs?.url).startsWith(repo), 'field bugs.url starts with the root Cargo.toml repository');
+  assert.ok(Array.isArray(manifest.keywords) && manifest.keywords.includes('webassembly') && manifest.keywords.includes('wasm'),
+    'field keywords includes webassembly and wasm');
+});
+
 test('build-npm.sh output is in wasm/js and git-ignored', () => {
   for (const f of ['acoustics.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
     assert.ok(existsSync(join(pkgDir, f)), `wasm/js/${f} exists (run wasm/build-npm.sh)`);
@@ -47,6 +58,10 @@ test('npm pack tarball installs offline; load() and load(bytes) give the recorde
     assert.ok(listed.includes('acoustics.wasm'), 'tarball lists acoustics.wasm');
     const allowed = new Set(['package.json', ...manifest.files]);
     assert.deepEqual(listed.filter((f) => !allowed.has(f)), [], 'no file outside the "files" list');
+    for (const f of listed) {
+      const text = execFileSync('tar', ['-xzOf', join(tmp, packed.filename), `package/${f}`], { encoding: 'latin1' });
+      assert.equal(text.includes('ricemath-acoustics-rust'), false, `tarball file ${f} does not contain ricemath-acoustics-rust`);
+    }
     console.log(`npm pack file list: ${listed.join(' ')}`);
 
     const app = join(tmp, 'app');
