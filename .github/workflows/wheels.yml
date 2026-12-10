@@ -59,7 +59,7 @@ jobs:
           before-script-linux: |
             command -v python3 >/dev/null || (apk add --no-cache python3 || yum install -y python3)
             export CARGO_BUILD_TARGET=${{ matrix.target }}
-            (cd .. && cargo build --release --locked -p ricemath-acoustics-capi)
+            (cd .. && rustup target add "$CARGO_BUILD_TARGET" && case "$CARGO_BUILD_TARGET" in *musl*) export RUSTFLAGS="${RUSTFLAGS:-} -C target-feature=-crt-static";; esac && cargo build --release --locked -p ricemath-acoustics-capi)
             python3 tools/copy_capi.py
       - name: Install the wheel and replay through the pyo3 module
         if: matrix.replay
