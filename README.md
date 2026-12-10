@@ -189,7 +189,7 @@ The repository of this crate also contains a binding for WebAssembly and JavaScr
 
 ### Go
 
-The repository of this crate also contains a complete port for Go (package `acoustics`, standard library only). Install it with `go get ricemath.com/acoustics@latest`. The package page is https://pkg.go.dev/ricemath.com/acoustics. See [docs/go.md](docs/go.md).
+The repository of this crate also contains a complete port for Go (package `acoustics`, standard library only). Status: complete, not yet published. Install it with `go get ricemath.com/acoustics@latest`. The package page is https://pkg.go.dev/ricemath.com/acoustics. See [docs/go.md](docs/go.md).
 
 ### Perl
 
