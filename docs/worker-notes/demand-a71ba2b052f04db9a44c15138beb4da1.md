@@ -8,3 +8,4 @@
 - 2026-12-10T03:42:47Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-a71ba2b052f04db9a44c15138beb4da1.md.
 - 2026-12-10T03:43:47Z launcher: no commit for 60 s; 391 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-a71ba2b052f04db9a44c15138beb4da1.md.
 - 2026-12-10T03:44:47Z launcher: no commit for 60 s; 452 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-a71ba2b052f04db9a44c15138beb4da1.md.
+- Gate run: GATE GREEN; readme_has_no_factory_text ok. Committing.
