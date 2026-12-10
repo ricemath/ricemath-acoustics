@@ -12,7 +12,7 @@ func TestDbReplay(t *testing.T) {
 }
 
 func dbReplay[T Float](t *testing.T) {
-	table := readTable[T]("values")
+	table := readTable[T](t, "values")
 	cases := []struct {
 		name      string
 		call      func(string, []T) (T, error)

@@ -4,8 +4,6 @@ import (
 	"errors"
 	"math"
 	"testing"
-
-	"github.com/ricemath/ricemath-acoustics-rust/go/internal/fixture"
 )
 
 func TestBandEdgesClarityDefinitionCentreTimeReplay(t *testing.T) {
@@ -14,7 +12,7 @@ func TestBandEdgesClarityDefinitionCentreTimeReplay(t *testing.T) {
 }
 
 func bandsReplay[T Float](t *testing.T) {
-	table := readTable[T]("values")
+	table := readTable[T](t, "values")
 	cases := []struct {
 		name      string
 		call      func(string, []T) (T, error)
@@ -93,7 +91,7 @@ func TestBandFilterFixtureErrors(t *testing.T) {
 }
 
 func bandFilterErrors[T Float](t *testing.T) {
-	table := must(fixture.Read("../tests/data/band_filters.tsv"))
+	table := repoTable(t, "tests/data/band_filters.tsv")
 	rows := 0
 	for _, row := range table.Rows {
 		if row[3] == "-" {

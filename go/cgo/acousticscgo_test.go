@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package acousticscgo
 
@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	acoustics "github.com/ricemath/ricemath-acoustics-rust/go"
-	"github.com/ricemath/ricemath-acoustics-rust/go/internal/fixture"
+	acoustics "ricemath.com/acoustics"
+	"ricemath.com/acoustics/internal/fixture"
 )
 
 type pair struct {
@@ -163,7 +163,7 @@ func errorKey(err error) string {
 
 func agreement[T acoustics.Float](t *testing.T, suffix string, epsilon float64, cases []pair) {
 	t.Helper()
-	table := must(fixture.Read("../../tests/fixtures/values" + suffix + ".tsv"))
+	table := must(fixture.Read("../testdata/fixtures/values" + suffix + ".tsv"))
 	equal, total := 0, 0
 	for _, c := range cases {
 		count := 0
@@ -239,7 +239,7 @@ var benchmarkResult float64
 
 func bench(b *testing.B, name string, f func(float64) (float64, error)) {
 	b.Helper()
-	table := must(fixture.Read("../../tests/fixtures/values.tsv"))
+	table := must(fixture.Read("../testdata/fixtures/values.tsv"))
 	for _, row := range table.Rows {
 		if row[table.Col("function")] != name || row[table.Col("error")] != "-" {
 			continue

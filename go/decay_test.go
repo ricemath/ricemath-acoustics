@@ -11,7 +11,7 @@ func TestDecayReplay(t *testing.T) {
 }
 
 func decayReplay[T Float](t *testing.T) {
-	table := readTable[T]("values")
+	table := readTable[T](t, "values")
 	between := func(_ string, a []T) (T, error) {
 		h := signal(a[:4])
 		return DecayTimeBetween(h, a[4], a[5], a[6], make([]T, len(h)))
