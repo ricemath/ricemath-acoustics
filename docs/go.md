@@ -21,13 +21,13 @@ The pure Go port covers all 63 public Rust functions. It is not published.
 The module path is `ricemath.com/acoustics` and the package name is `acoustics`. It requires Go 1.24 or newer and
 uses the standard library only. It has no third-party module dependencies and needs no C compiler at runtime.
 
-Until publication, use a clone of this repository. In your application's `go.mod`, use a local replacement (change the path to your clone):
+Install the module from the module proxy:
 
-```go
-require ricemath.com/acoustics v0.0.0
-
-replace ricemath.com/acoustics => /path/to/clone/go
+```sh
+go get ricemath.com/acoustics@latest
 ```
+
+See [go/README.md](../go/README.md) for the short guide.
 
 Import as `acoustics "ricemath.com/acoustics"`.
 
