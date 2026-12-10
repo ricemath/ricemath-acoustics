@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package acousticscgo
 
@@ -12,7 +12,7 @@ import "C"
 import (
 	"fmt"
 
-	acoustics "github.com/ricemath/ricemath-acoustics-rust/go"
+	acoustics "ricemath.com/acoustics"
 )
 
 type (

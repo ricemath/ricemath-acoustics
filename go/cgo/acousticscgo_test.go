@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package acousticscgo
 
@@ -11,8 +11,8 @@ import (
 	"sync"
 	"testing"
 
-	acoustics "github.com/ricemath/ricemath-acoustics-rust/go"
-	"github.com/ricemath/ricemath-acoustics-rust/go/internal/fixture"
+	acoustics "ricemath.com/acoustics"
+	"ricemath.com/acoustics/internal/fixture"
 )
 
 type pair struct {

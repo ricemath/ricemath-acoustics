@@ -1,8 +1,8 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package acousticscgo
 
-import acoustics "github.com/ricemath/ricemath-acoustics-rust/go"
+import acoustics "ricemath.com/acoustics"
 
 // pointer keeps empty slices nonnull so the core validates them in argument order.
 // Go owns the scalar-only storage; callers convert pointers with matching base types.

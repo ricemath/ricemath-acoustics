@@ -8,7 +8,7 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/ricemath/ricemath-acoustics-rust/go/internal/fixture"
+	"ricemath.com/acoustics/internal/fixture"
 )
 
 func readTable[T Float](name string) *fixture.Table {

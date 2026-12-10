@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-acoustics-rust/go/internal/fixture"
+	"ricemath.com/acoustics/internal/fixture"
 )
 
 func TestEquivalentLevelExposureLevelExceedanceLevelDailyExposureLevelNoiseDoseAllowedDurationDoseToTwaExponentialMeanSquaresReplay(t *testing.T) {

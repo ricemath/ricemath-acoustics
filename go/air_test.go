@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-acoustics-rust/go/internal/fixture"
+	"ricemath.com/acoustics/internal/fixture"
 )
 
 func TestReplayAirF64(t *testing.T) { replayAir[float64](t) }

@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-acoustics-rust/go
+module ricemath.com/acoustics
 
 go 1.24
