@@ -1,3 +1,4 @@
 - Plan: create or update docs/factory-progress.md with the supplied block between markers; remove any old block from README.md; run gate.
 - Created docs/factory-progress.md; README has no marker block. Next: gate check and commit.
 - 2026-12-10T03:20:19Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/factory-progress.md, docs/worker-notes/demand-4261c8cedde24156a696c42deaa9db79.md.
+- Gate red on base: README.md:217 'dev-0' fails tests/readme_for_users.rs. Task forbids other README edits; wrote NEEDS_OWNER.json. Committing docs file.
