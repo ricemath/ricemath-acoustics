@@ -1,0 +1,1 @@
+Copied licence files to go/, added go/licence_test.go; running gate.
