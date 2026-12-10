@@ -110,10 +110,7 @@ Sound speed: 0.6339399079 m/s
 
 Check the error before you use a result. Use `errors.Is` with `ErrInvalidInput` for an input that is not finite or is out of domain. Use `errors.Is` with `ErrNoValue` for a valid input that has no finite result. Use `errors.As` to get `*InvalidInputError` (fields `Name`, `Reason`) or `*NoValueError` (field `Reason`).
 
-```text
-invalid input {name}: {reason}
-no value: {reason}
-```
+The messages are `invalid input {name}: {reason}` and `no value: {reason}`.
 
 ## Accuracy
 

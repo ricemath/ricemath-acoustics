@@ -19,11 +19,7 @@ Get a fixed version:
 go get ricemath.com/acoustics@v0.1.1
 ```
 
-Import the package:
-
-```go
-import "ricemath.com/acoustics"
-```
+Import the package with the line `import "ricemath.com/acoustics"`.
 
 ## Check the install
 
@@ -44,13 +40,11 @@ func main() {
 }
 ```
 
-## Direct proxy mode
+## Direct proxy mode and offline builds
 
 With `GOPROXY=direct`, use Go 1.25 or later. The ricemath.com go-import page names the go/ folder of the repository. Go reads this from version 1.25.
 
-## Offline builds
-
-Run `go mod vendor` in your module while you are online. Then build with `go build -mod=vendor ./...`.
+For an offline build, run `go mod vendor` in your module while you are online. Then build with `go build -mod=vendor ./...`.
 
 ## Work from a clone
 

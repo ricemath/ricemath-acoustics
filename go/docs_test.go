@@ -63,7 +63,6 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
 	doc := docsRead(t, "docs/go.md")
-	// The existing Rust/Go parity test checks this same set of 63 free functions.
 	files, err := os.ReadDir(".")
 	if err != nil {
 		t.Fatal(err)
@@ -122,12 +121,9 @@ func TestDocsReadmeSectionsInOrder(t *testing.T) {
 func readmeBlock(t *testing.T, readme, tag string) string {
 	t.Helper()
 	_, rest, ok := strings.Cut(readme, "```"+tag+"\n")
-	if !ok {
-		t.Fatalf("README.md has no %s block", tag)
-	}
-	body, _, ok := strings.Cut(rest, "\n```")
-	if !ok {
-		t.Fatalf("README.md %s block is not closed", tag)
+	body, _, closed := strings.Cut(rest, "\n```")
+	if !ok || !closed {
+		t.Fatalf("README.md has no closed %s block", tag)
 	}
 	return body
 }
@@ -221,10 +217,8 @@ func TestDocsNoReplaceLine(t *testing.T) {
 		if strings.Contains(text, "github.com/ricemath/ricemath-acoustics-rust/go") {
 			t.Errorf("%s names the old module path", name)
 		}
-		for _, line := range strings.Split(text, "\n") {
-			if strings.Contains(line, "replace") && strings.Contains(line, "ricemath.com/acoustics") {
-				t.Errorf("%s has a replace line: %q", name, line)
-			}
+		if regexp.MustCompile(`replace[^\n]*ricemath\.com/acoustics`).MatchString(text) {
+			t.Errorf("%s has a replace line", name)
 		}
 	}
 }

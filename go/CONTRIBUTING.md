@@ -6,17 +6,7 @@ The behaviour comes from the Rust crate and from spec/ in the repository https:/
 
 ## Test
 
-In the go/ folder, run:
-
-```sh
-go test ./...
-```
-
-In the root of the repository, run all checks:
-
-```sh
-tools/gate.sh
-```
+In the go/ folder, run `go test ./...`. In the root of the repository, run all checks with `tools/gate.sh`.
 
 The last line of a good run is `GATE GREEN`.
 
@@ -27,10 +17,6 @@ tools/gate.sh runs these tools on the Go code: `go vet`, `gofumpt -l`, `goimport
 ## Fixtures
 
 The files in testdata/fixtures are copies of tests/fixtures in the repository. The gate checks that they are the same. Do not edit them by hand.
-
-## Dependencies
-
-The module uses the standard library only. Do not add a `require` line. Do not add a go.sum file.
 
 ## Report problems
 
