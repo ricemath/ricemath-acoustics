@@ -86,7 +86,7 @@ try {
 
 All arguments and results are JavaScript numbers. Temperature is in kelvin in the examples of the full documentation, and frequency is in hertz. Integer arguments must be integral. Weighting codes are A=0, C=1, Z=2.
 The `f64` functions use double precision. The `f32` functions round float inputs to single precision and widen the results exactly. Arrays are copied. The caller keeps the arrays.
-The values are checked against recorded fixture results: the gate replays each case under Node and compares the result bits with the native build. This describes the fixtures. It does not guarantee the accuracy for every input.
+The values are checked against recorded fixture results: the repository tests run each case under Node and compare the result bits with the native Rust build. This describes the fixtures. It does not guarantee the accuracy for every input.
 
 ## Documentation
 
