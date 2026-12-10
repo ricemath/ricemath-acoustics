@@ -20,7 +20,7 @@ func levelsReplay[T Float](t *testing.T) {
 		file string
 		rows int
 	}{{"values", 223}, {"noise_dose", 241}, {"time_weighting", 197}} {
-		table := must(fixture.Read("../tests/" + pick(set.file == "values", "fixtures", "data") + "/" + set.file + pick(is32[T](), "_f32", "") + ".tsv"))
+		table := readSet[T](t, set.file)
 		counts := map[string]report{}
 		for _, row := range table.Rows {
 			name, variant, list := row[0], row[1], row[2]

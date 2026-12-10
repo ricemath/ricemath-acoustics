@@ -138,7 +138,7 @@ func badInput[T acoustics.Float](fn any, name string, base []T, n int) []T {
 // through the cgo binding (the Rust crate) and the pure-Go binding.
 func freshReplay[T acoustics.Float](t *testing.T, typ string, cases []pair) {
 	t.Helper()
-	table, err := fixture.Read("../../tests/sverif/generated/fresh_points.tsv")
+	table, err := fixture.Read(repoPath(t, "tests/sverif/generated/fresh_points.tsv"))
 	if err != nil {
 		t.Skipf("SKIPPED: fresh points table: %v", err)
 	}

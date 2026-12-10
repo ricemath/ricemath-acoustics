@@ -7,12 +7,26 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"testing"
 
 	"ricemath.com/acoustics/internal/fixture"
 )
 
-func readTable[T Float](name string) *fixture.Table {
-	return must(fixture.Read("../tests/" + pick(name == "humid_air", "data", "fixtures") + "/" + name + pick(is32[T](), "_f32", "") + ".tsv"))
+func readTable[T Float](t *testing.T, name string) *fixture.Table {
+	t.Helper()
+	if name == "humid_air" {
+		return repoTable(t, "tests/data/"+name+pick(is32[T](), "_f32", "")+".tsv")
+	}
+	return must(fixture.Read("testdata/fixtures/" + name + pick(is32[T](), "_f32", "") + ".tsv"))
+}
+
+// readSet reads a table of levels: values from testdata, others from tests/data.
+func readSet[T Float](t *testing.T, name string) *fixture.Table {
+	t.Helper()
+	if name == "values" {
+		return readTable[T](t, name)
+	}
+	return repoTable(t, "tests/data/"+name+pick(is32[T](), "_f32", "")+".tsv")
 }
 
 func must[V any](v V, err error) V {

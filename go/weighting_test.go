@@ -3,14 +3,11 @@ package acoustics
 import (
 	"io/fs"
 	"math"
-	"os"
 	"reflect"
 	"regexp"
 	"runtime"
 	"strings"
 	"testing"
-
-	"ricemath.com/acoustics/internal/fixture"
 )
 
 func weightingCalls[T Float]() map[string]func(string, []T) (T, error) {
@@ -69,9 +66,9 @@ func weightingReplays[T Float](t *testing.T) {
 		{"weighted_bands", "weighted_band_levels weighted_total_level", 0},
 		{"weighting_filters", "weighting_filter sos_response_db sos_filter", 380},
 	} {
-		table := readTable[T]("values")
+		table := readTable[T](t, "values")
 		if group.file != "values" {
-			table = must(fixture.Read("../tests/data/" + group.file + pick(is32[T](), "_f32", "") + ".tsv"))
+			table = repoTable(t, "tests/data/"+group.file+pick(is32[T](), "_f32", "")+".tsv")
 		}
 		total := 0
 		for _, name := range strings.Fields(group.names) {
@@ -121,7 +118,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	found := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, module := range []string{"air", "bands", "clarity", "db", "decay", "levels", "partition", "room", "weighting"} {
-		source := string(must(fs.ReadFile(os.DirFS("../src"), module+".rs")))
+		source := string(must(fs.ReadFile(repoDir(t, "src"), module+".rs")))
 		source, _, _ = strings.Cut(source, "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
 			found[match[1]] = true
