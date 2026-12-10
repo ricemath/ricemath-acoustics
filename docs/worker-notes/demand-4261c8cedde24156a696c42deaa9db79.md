@@ -1,2 +1,3 @@
 - Plan: create or update docs/factory-progress.md with the supplied block between markers; remove any old block from README.md; run gate.
 - Created docs/factory-progress.md; README has no marker block. Next: gate check and commit.
+- 2026-12-10T03:20:19Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/factory-progress.md, docs/worker-notes/demand-4261c8cedde24156a696c42deaa9db79.md.
