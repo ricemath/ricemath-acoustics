@@ -213,3 +213,5 @@ Nobody read or copied the source code of acoustics.
 Nobody read the standards or the Schroeder paper. These citations do not claim conformance or certification.
 
 Licence: MIT OR Apache-2.0, as declared in [Cargo.toml](Cargo.toml).
+
+Development cycle 2 (dev-002) starts from the dev-001 close-out (72a8a6d6b2c6).
