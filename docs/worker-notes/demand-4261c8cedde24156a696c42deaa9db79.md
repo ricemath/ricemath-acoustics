@@ -1,0 +1,2 @@
+- Plan: create or update docs/factory-progress.md with the supplied block between markers; remove any old block from README.md; run gate.
+- Created docs/factory-progress.md; README has no marker block. Next: gate check and commit.
