@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package acousticscgo
 
@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	acoustics "github.com/ricemath/ricemath-acoustics-rust/go"
-	"github.com/ricemath/ricemath-acoustics-rust/go/internal/fixture"
+	acoustics "ricemath.com/acoustics"
+	"ricemath.com/acoustics/internal/fixture"
 )
 
 // put writes s into a C char array of a detail record.
@@ -138,7 +138,7 @@ func badInput[T acoustics.Float](fn any, name string, base []T, n int) []T {
 // through the cgo binding (the Rust crate) and the pure-Go binding.
 func freshReplay[T acoustics.Float](t *testing.T, typ string, cases []pair) {
 	t.Helper()
-	table, err := fixture.Read("../../tests/sverif/generated/fresh_points.tsv")
+	table, err := fixture.Read(repoPath(t, "tests/sverif/generated/fresh_points.tsv"))
 	if err != nil {
 		t.Skipf("SKIPPED: fresh points table: %v", err)
 	}

@@ -3,11 +3,10 @@ package acoustics
 import (
 	"errors"
 	"io/fs"
-	"os"
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-acoustics-rust/go/internal/fixture"
+	"ricemath.com/acoustics/internal/fixture"
 )
 
 func roomCalls[T Float]() map[string]func(string, []T) (T, error) {
@@ -44,8 +43,8 @@ func roomCalls[T Float]() map[string]func(string, []T) (T, error) {
 }
 
 // roomCases reads a cell-per-case table of tests/data into one row per case.
-func roomCases[T Float](name string) *fixture.Table {
-	data := must(fs.ReadFile(os.DirFS("../tests/data"), name+pick(is32[T](), "_f32", "")+".tsv"))
+func roomCases[T Float](t *testing.T, name string) *fixture.Table {
+	data := must(fs.ReadFile(repoDir(t, "tests/data"), name+pick(is32[T](), "_f32", "")+".tsv"))
 	table := &fixture.Table{Columns: []string{"function", "variant", "args", "error", "o", "o_dec", "scale", "k", "x"}}
 	skip := true // the first line that is no comment names the columns
 	for _, line := range strings.Split(string(data), "\n") {
@@ -65,7 +64,7 @@ func roomCases[T Float](name string) *fixture.Table {
 }
 
 func roomReplays[T Float](t *testing.T) {
-	values, total := readTable[T]("values"), 0
+	values, total := readTable[T](t, "values"), 0
 	// rows 0 means any positive count
 	for _, c := range []struct {
 		table, name string
@@ -90,7 +89,7 @@ func roomReplays[T Float](t *testing.T) {
 	} {
 		table := values
 		if c.table != "values" {
-			table = roomCases[T](c.table)
+			table = roomCases[T](t, c.table)
 		}
 		r := replay(t, table, c.name, roomCalls[T]()[c.name])
 		t.Logf("float32=%v %s: %+v", is32[T](), c.name, r)

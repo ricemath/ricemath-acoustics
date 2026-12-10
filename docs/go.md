@@ -18,18 +18,18 @@ The pure Go port covers all 63 public Rust functions. It is not published.
 
 ## Use
 
-The module path is `github.com/ricemath/ricemath-acoustics-rust/go` and the package name is `acoustics`. It requires Go 1.24 or newer and
+The module path is `ricemath.com/acoustics` and the package name is `acoustics`. It requires Go 1.24 or newer and
 uses the standard library only. It has no third-party module dependencies and needs no C compiler at runtime.
 
 Until publication, use a clone of this repository. In your application's `go.mod`, use a local replacement (change the path to your clone):
 
 ```go
-require github.com/ricemath/ricemath-acoustics-rust/go v0.0.0
+require ricemath.com/acoustics v0.0.0
 
-replace github.com/ricemath/ricemath-acoustics-rust/go => /path/to/clone/go
+replace ricemath.com/acoustics => /path/to/clone/go
 ```
 
-Import as `acoustics "github.com/ricemath/ricemath-acoustics-rust/go"`.
+Import as `acoustics "ricemath.com/acoustics"`.
 
 ## API
 
@@ -223,7 +223,7 @@ Error: no value: the result is not a finite value of the type
 
 ## cgo package
 
-Import `acousticscgo "github.com/ricemath/ricemath-acoustics-rust/go/cgo"` to get Rust results through the C library.
+Import `acousticscgo "ricemath.com/acoustics/cgo"` to get Rust results through the C library.
 Build the static library from the repository root before building or testing the Go package:
 
 ```sh
