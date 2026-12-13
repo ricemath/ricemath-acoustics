@@ -63,13 +63,13 @@ fn readme_rust_blocks_match_executable_tests() {
         let (printed, _) = text.split_once("\n```").expect("unclosed output block");
         count += 1;
         let signature = format!("fn readme_block_{count}()");
-        let Some((_, test)) = tests.split_once(&signature) else {
+        let Some((_, after)) = tests.split_once(&signature) else {
             panic!("missing executable test: {signature}");
         };
-        let (test, _) = test.split_once("\n}\n").expect("end of test");
+        let (function, _) = after.split_once("\n}\n").expect("end of test");
         // Compare without white space and without trailing commas, so that rustfmt may wrap lines.
         let squash = |s: &str| s.split_whitespace().collect::<String>().replace(",)", ")");
-        assert!(squash(test).contains(&squash(body)), "{signature}");
+        assert!(squash(function).contains(&squash(body)), "{signature}");
         let _ = index;
         assert_eq!(readme_output(count), printed, "{signature} output");
     }
@@ -393,12 +393,12 @@ fn readme_output(number: usize) -> String {
 
 // BEGIN README EXAMPLES (generated; do not edit by hand)
 thread_local! {
-    static OUT: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) };
+    static OUT: core::cell::RefCell<String> = const { core::cell::RefCell::new(String::new()) };
 }
-fn emit(text: String) {
+fn emit(text: &str) {
     OUT.with(|out| {
         let mut out = out.borrow_mut();
-        out.push_str(&text);
+        out.push_str(text);
         out.push('\n');
     });
 }
@@ -407,7 +407,7 @@ fn take() -> String {
 }
 macro_rules! println {
     ($($arg:tt)*) => {
-        emit(format!($($arg)*))
+        emit(&format!($($arg)*))
     };
 }
 fn readme_block_1() -> String {
