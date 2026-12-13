@@ -1,29 +1,41 @@
-# Changelog
+# Release notes
 
 ## Unreleased
 
-- Private WebAssembly module and JavaScript wrapper with f64 and f32 calls, structured errors, fixture replay and a gate-checked Node example in `docs/wasm.md` (not published).
+- C library: 35 functions in `f64` and `f32`, a header file, and error codes with details. Build it from a checkout. It is in no package registry. See `docs/c-api.md`.
+- Perl module on top of the C library. Build it from a checkout. See `docs/perl.md`.
+- Go package. `go get` does not work yet. Build it from a checkout. See `docs/go.md`.
 
-- C library `capi/` (35 functions in f64 and f32, with the bits of the Rust result, stateless error codes and error details, generated header `capi/include/ricemath_acoustics.h`, `no_std` static library, not published).
+## JavaScript and TypeScript 0.1.1 (2026-12-11)
 
-## 0.1.0
+First release on npm as `@ricemath/acoustics`.
 
-First release, prepared for the owner's publish; publication remains disabled in this checkout.
+- All 35 functions, for `f64` and `f32` numbers, in a WebAssembly module with a JavaScript wrapper.
+- Errors come back as structured values with the name of the bad input.
 
-- Shared API: sealed `Float` for f32 and f64, `Error`, `Band`, `Weighting`, `DecayRange`, and `VERSION`.
-- `db`: `db_from_power_ratio`, `db_from_amplitude_ratio`, `power_ratio_from_db`,
-  `amplitude_ratio_from_db`, `db_sum`, `db_mean`, `db_difference`.
-- `air`: `speed_of_sound_air`, `air_density`, `characteristic_impedance_air`, `wavelength`.
-- `bands`: `exact_centre_frequency`, `band_edges`, `band_index` (base-10 octave ratio).
-- `weighting`: `a_weighting`, `c_weighting`, `frequency_weighting` (A, C and Z).
-- `levels`: `equivalent_level`, `exposure_level`, `exposure_level_from_leq`, `exceedance_level`.
-- `room`: `absorption_area`, `mean_absorption_coefficient`, `sabine_reverberation_time`,
-  `eyring_reverberation_time`, `millington_reverberation_time`, with air attenuation.
-- `decay`: `schroeder_decay`, `decay_time`, `decay_time_between` (EDT, T20, T30 and custom ranges).
-- `clarity`: `clarity`, `definition`, `centre_time` (C50, C80, D50 and energy centre time).
-- `partition`: `mass_law_normal`, `mass_law_diffuse`, `critical_frequency`.
-- All 35 functions re-exported at the crate root. No allocation or unsafe code; no_std support;
-  transcendental math through libm, the only dependency.
-- Generated oracle fixtures for both float types, independent validation routes and property tests;
-  validation report and README measurements, specification checks, lint standard v1 and offline gate.
-- Release checklist records package contents and verification for the owner's publication steps.
+## Python 0.1.1 (2026-12-10)
+
+First release on PyPI as `pyrmathacoustics`.
+
+- All 35 functions, for Python numbers and lists.
+- Errors come back as Python exceptions.
+
+## Rust 0.1.1 (2026-12-08)
+
+- The same 35 functions as 0.1.0.
+
+## Rust 0.1.0 (2026-12-07)
+
+First release on crates.io as `ricemath-acoustics`.
+
+- Decibel arithmetic: `db_from_power_ratio`, `db_from_amplitude_ratio`, `power_ratio_from_db`, `amplitude_ratio_from_db`, `db_sum`, `db_mean`, `db_difference`.
+- Dry air: `speed_of_sound_air`, `air_density`, `characteristic_impedance_air`, `wavelength`.
+- Frequency bands: `exact_centre_frequency`, `band_edges`, `band_index`.
+- Frequency weighting: `a_weighting`, `c_weighting`, `frequency_weighting` (A, C and Z).
+- Sound levels: `equivalent_level`, `exposure_level`, `exposure_level_from_leq`, `exceedance_level`.
+- Room reverberation: `absorption_area`, `mean_absorption_coefficient`, `sabine_reverberation_time`, `eyring_reverberation_time`, `millington_reverberation_time`, with air absorption.
+- Decay from an impulse response: `schroeder_decay`, `decay_time`, `decay_time_between` (EDT, T20, T30 and your own range).
+- Clarity: `clarity`, `definition`, `centre_time`.
+- Walls: `mass_law_normal`, `mass_law_diffuse`, `critical_frequency`.
+- Every function works with `f32` and `f64` and returns a `Result`.
+- The library does not allocate memory and has no unsafe code. It works without the standard library (`no_std`). Its only dependency is `libm`.
