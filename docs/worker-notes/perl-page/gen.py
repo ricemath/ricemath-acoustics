@@ -170,7 +170,7 @@ for name in secs:
     elif name == 'schroeder_decay':
         res = "The call returns `undef`. It writes the curve (dB) into the array that `out` refers to. The curve starts at 0 dB and does not rise."
     else:
-        res = "Perl number. " + res
+        res = "Perl number. " + res[0].upper() + res[1:]
     fails = field(body, 'It fails when')
     errs = ("The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. "
             "Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: " + fails)
@@ -202,7 +202,7 @@ words = re.search(r"^## Words to know\n\n(.*?)\n\n## Air", fx, re.S | re.M).grou
 page = open(HERE + '/template.md').read()
 for k, v in {
     'LANGUAGES': cp.LANGUAGES, 'INTRO': intro, 'EXBLOCK': ex_block, 'CONV': conv, 'TABLE': table,
-    'AFTER': after, 'WORDS': words, 'PARTS': "\n".join(parts), 'ERRSOLD': errs_old, 'WHY': why,
+    'AFTER': after, 'WORDS': words, 'PARTS': "## Air\n\n" + "\n".join(parts), 'ERRSOLD': errs_old, 'WHY': why,
     'SETUPOLD': setup_old, 'LINT': lint, 'FOOTER': cp.FOOTER, 'B': B,
 }.items():
     page = page.replace('@@' + k + '@@', v)

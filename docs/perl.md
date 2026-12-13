@@ -231,6 +231,8 @@ Each name that is a link has its own section below. The other functions follow t
 - **Critical frequency:** the frequency where a thin plate lets more sound through than the mass law says.
 - **Impedance:** how much the air resists the movement of sound. Its unit is the rayl.
 
+## Air
+
 ### `speed_of_sound_air`
 
 - **In plain words:** Tells you how fast sound moves through dry air at a given temperature. You need it to find wavelengths or echo delays.
@@ -241,7 +243,7 @@ Each name that is a link has its own section below. The other functions follow t
 |---|---|---|---|---|
 | `temperature` | number | K | air temperature in kelvin (K). | Finite and greater than 0. Add 273.15 to a Celsius value. |
 
-- **Result:** Perl number. speed of sound in metres per second (m/s).
+- **Result:** Perl number. Speed of sound in metres per second (m/s).
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the temperature is not a finite number or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
@@ -270,7 +272,7 @@ printf "%.3f m/s\n", speed_of_sound_air(293.15);
 | `temperature` | number | K | air temperature in kelvin (K). | Finite and greater than 0. |
 | `pressure` | number | Pa | absolute air pressure in pascal (Pa). | Finite and greater than 0. Do not use gauge pressure. |
 
-- **Result:** Perl number. density in kilograms per cubic metre (kg/m^3).
+- **Result:** Perl number. Density in kilograms per cubic metre (kg/m^3).
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
@@ -299,7 +301,7 @@ printf "%.4f kg/m3\n", air_density( 293.15, 101325 );
 | `temperature` | number | K | air temperature in kelvin (K). | Finite and greater than 0. |
 | `pressure` | number | Pa | absolute air pressure in pascal (Pa). | Finite and greater than 0. |
 
-- **Result:** Perl number. impedance in rayl (Pa s/m).
+- **Result:** Perl number. Impedance in rayl (Pa s/m).
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
@@ -328,7 +330,7 @@ printf "%.3f Pa s/m\n", characteristic_impedance_air( 293.15, 101325 );
 | `speed` | number | none | speed of sound in m/s. | Finite and greater than 0. |
 | `frequency` | number | Hz | frequency in Hz. | Finite and greater than 0. |
 
-- **Result:** Perl number. wavelength in metres (m) when the inputs are in m/s and Hz.
+- **Result:** Perl number. Wavelength in metres (m) when the inputs are in m/s and Hz.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the speed or the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
@@ -359,7 +361,7 @@ printf "%.4f m\n", wavelength( 343, 1000 );
 | `fraction` | integer | none | the band size as a part of an octave. | 1 is an octave, 3 is a third octave. A whole number of 1 or more. |
 | `index` | integer | none | the band number. | Any whole number. Band 0 is at or near 1000 Hz. |
 
-- **Result:** Perl number. the exact centre frequency in Hz.
+- **Result:** Perl number. The exact centre frequency in Hz.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `fraction` is 0 (invalid input). It also fails when the frequency is not finite or is too small for the float type (no value).
 - **Example:**
 
@@ -418,7 +420,7 @@ printf "%.3f %.3f %.3f Hz\n", @{$band}{qw(lower centre upper)};
 | `fraction` | integer | none | the band size as a part of an octave. | A whole number of 1 or more. |
 | `frequency` | number | Hz | the frequency in Hz. | Finite and greater than 0. |
 
-- **Result:** Perl number. the band number, a whole number.
+- **Result:** Perl number. The band number, a whole number.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `fraction` is 0, or the frequency is not finite or is 0 or less (invalid input). It also fails when the band number does not fit in a 32-bit whole number or an edge is not usable (no value).
 - **Example:**
 
@@ -448,7 +450,7 @@ printf "%d\n", band_index( 3, 1000 );
 |---|---|---|---|---|
 | `ratio` | number | none | power divided by the reference power. | No unit. Finite and 0 or more. 0 gives no value. |
 
-- **Result:** Perl number. the level in dB.
+- **Result:** Perl number. The level in dB.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value).
 - **Example:**
 
@@ -476,7 +478,7 @@ printf "%.3f dB\n", db_from_power_ratio(100);
 |---|---|---|---|---|
 | `ratio` | number | none | amplitude divided by the reference amplitude. | No unit. Finite and 0 or more. 0 gives no value. |
 
-- **Result:** Perl number. the level in dB.
+- **Result:** Perl number. The level in dB.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value).
 - **Example:**
 
@@ -504,7 +506,7 @@ printf "%.3f dB\n", db_from_amplitude_ratio(10);
 |---|---|---|---|---|
 | `level` | number | dB | a level in dB. | Finite. A negative level is allowed. |
 
-- **Result:** Perl number. the power ratio, no unit.
+- **Result:** Perl number. The power ratio, no unit.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value).
 - **Example:**
 
@@ -532,7 +534,7 @@ printf "%.3f\n", power_ratio_from_db(30);
 |---|---|---|---|---|
 | `level` | number | dB | a level in dB. | Finite. A negative level is allowed. |
 
-- **Result:** Perl number. the amplitude ratio, no unit.
+- **Result:** Perl number. The amplitude ratio, no unit.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value).
 - **Example:**
 
@@ -560,7 +562,7 @@ printf "%.3f\n", amplitude_ratio_from_db(40);
 |---|---|---|---|---|
 | `levels` | array reference of numbers | dB | a list of levels in dB with the same reference. | At least one value. Each value is finite. A negative level is allowed. |
 
-- **Result:** Perl number. the total level in dB.
+- **Result:** Perl number. The total level in dB.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
@@ -588,7 +590,7 @@ printf "%.3f dB\n", db_sum( [ 60, 60 ] );
 |---|---|---|---|---|
 | `levels` | array reference of numbers | dB | a list of levels in dB with the same reference. | At least one value. Each value is finite. |
 
-- **Result:** Perl number. the mean level in dB.
+- **Result:** Perl number. The mean level in dB.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
@@ -617,7 +619,7 @@ printf "%.3f dB\n", db_mean( [ 60, 70 ] );
 | `total` | number | dB | the level of source and background together, in dB. | Finite. |
 | `background` | number | dB | the level of the background alone, in dB. | Finite. It must be lower than `total`. |
 
-- **Result:** Perl number. the level of the source alone, in dB.
+- **Result:** Perl number. The level of the source alone, in dB.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: an input is not finite (invalid input). It also fails when `total` is not greater than `background` (no value).
 - **Example:**
 
@@ -684,7 +686,7 @@ printf "%.3f\n", $_ for @out;
 | `range` | integer | none | which part of the decay curve: EarlyDecay is 0 (0 to -10 dB), T20 is 1 (-5 to -25 dB), T30 is 2 (-5 to -35 dB). | 0, 1 or 2. |
 | `scratch` | array reference of numbers | none | a working list. | It must be as long as `impulse` or longer. |
 
-- **Result:** Perl number. the reverberation time in seconds.
+- **Result:** Perl number. The reverberation time in seconds.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, or `scratch` is too short (invalid input). It also fails when all samples are 0, the curve does not reach the end of the range, fewer than two samples are in the range, or the slope does not fall (no value).
 - **Example:**
 
@@ -718,7 +720,7 @@ printf "%.4f s\n", decay_time( $impulse, 1000, 1, \@scratch );
 | `end_db` | number | dB | the level where the fit ends, in dB. | Finite and lower than `start_db`. |
 | `scratch` | array reference of numbers | none | a working list. | It must be as long as `impulse` or longer. |
 
-- **Result:** Perl number. the reverberation time in seconds.
+- **Result:** Perl number. The reverberation time in seconds.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, `scratch` is too short, a level is not finite, `start_db` is above 0, or `end_db` is not below `start_db` (invalid input). It also fails when all samples are 0, the curve does not reach `end_db`, fewer than two samples are in the range, or the slope does not fall (no value).
 - **Example:**
 
@@ -751,7 +753,7 @@ printf "%.4f s\n", decay_time_between( $impulse, 1000, -5, -25, \@scratch );
 | `pressures` | array reference of numbers | for example Pa | sound pressure samples, equally spaced in time, in the same unit as `reference` (for example Pa). | At least one value. Each value is finite. A negative sample is allowed. |
 | `reference` | number | none | the reference pressure, in the same unit. | Finite and greater than 0. |
 
-- **Result:** Perl number. the level (Leq) in dB.
+- **Result:** Perl number. The level (Leq) in dB.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `pressures` is empty or not finite, or `reference` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
 - **Example:**
 
@@ -781,7 +783,7 @@ printf "%.3f dB\n", equivalent_level( [ 0.1, -0.1, 0.1, -0.1 ], 0.00002 );
 | `sample_rate` | number | Hz | samples each second, in Hz. | Finite and greater than 0. |
 | `reference` | number | none | the reference pressure, in the same unit. | Finite and greater than 0. |
 
-- **Result:** Perl number. the sound exposure level (SEL) in dB.
+- **Result:** Perl number. The sound exposure level (SEL) in dB.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `pressures` is empty or not finite, or `sample_rate` or `reference` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
 - **Example:**
 
@@ -810,7 +812,7 @@ printf "%.3f dB\n", exposure_level( [ 0.1, -0.1, 0.1, -0.1 ], 4, 0.00002 );
 | `leq` | number | dB | the average level in dB. | Finite. |
 | `duration` | number | seconds | the time of the event in seconds. | Finite and greater than 0. |
 
-- **Result:** Perl number. the sound exposure level in dB.
+- **Result:** Perl number. The sound exposure level in dB.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `leq` is not finite, or `duration` is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
@@ -839,7 +841,7 @@ printf "%.3f dB\n", exposure_level_from_leq( 70, 3600 );
 | `levels` | array reference of numbers | dB | a list of measured levels in dB. | At least one value. Each value is finite. The function sorts this list in place, largest first. |
 | `percent` | number | none | the percent of time, from 0 to 100. | Finite. Give 10 for 10 percent, not 0.1. |
 
-- **Result:** Perl number. the level in dB.
+- **Result:** Perl number. The level in dB.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `levels` is empty or not finite, or `percent` is not finite or is outside 0 to 100 (invalid input). The list is not changed in that case.
 - **Example:**
 
@@ -872,7 +874,7 @@ printf "%.3f dB\n", exceedance_level( \@levels, 10 );
 | `frequency` | number | Hz | frequency in Hz. | Finite and greater than 0. |
 | `impedance` | number | none | impedance of the air in rayl. | Finite and greater than 0. |
 
-- **Result:** Perl number. transmission loss in dB.
+- **Result:** Perl number. Transmission loss in dB.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: an input is not finite or is 0 or less (invalid input). It also fails when an inner value or the result is not a finite number (no value).
 - **Example:**
 
@@ -903,7 +905,7 @@ printf "%.3f dB\n", mass_law_normal( 10, 1000, 413.3 );
 | `impedance` | number | none | impedance of the air in rayl. | Finite and greater than 0. |
 | `limit_angle` | number | not degrees | the largest angle of the sound to the wall, in radians (not degrees). | Finite, greater than 0 and at most pi/2. |
 
-- **Result:** Perl number. transmission loss in dB.
+- **Result:** Perl number. Transmission loss in dB.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: an input is not finite or is 0 or less, or the angle is above pi/2 (invalid input). It also fails when an inner value or the result is not a finite number (no value).
 - **Example:**
 
@@ -935,7 +937,7 @@ printf "%.3f dB\n", mass_law_diffuse( 10, 1000, 413.3, 1.3 );
 | `density` | number | none | density of the material in kg/m^3. | Finite and greater than 0. |
 | `poisson_ratio` | number | none | how much the material gets thinner when you stretch it. | No unit. Finite, from 0 up to but not including 1. |
 
-- **Result:** Perl number. the critical frequency in Hz.
+- **Result:** Perl number. The critical frequency in Hz.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: an input is not finite, one of the first four inputs is 0 or less, or the Poisson ratio is outside 0 to 1 (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
@@ -966,7 +968,7 @@ printf "%.1f Hz\n", critical_frequency( 343, 0.01, 70e9, 2500, 0.22 );
 | `areas` | array reference of numbers | none | the area of each surface, for example in m^2. | At least one value. Each value is finite and 0 or more. |
 | `coefficients` | array reference of numbers | none | the absorption coefficient of each surface. | The list has the same length as `areas`. Each value is finite and from 0 to 1. Do not use percent. |
 
-- **Result:** Perl number. the absorption area in the same unit as the areas (for example m^2).
+- **Result:** Perl number. The absorption area in the same unit as the areas (for example m^2).
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: a list is empty or not finite, an area is negative, the lists have different lengths, or a coefficient is outside 0 to 1 (invalid input). It also fails when the sum is not finite (no value).
 - **Example:**
 
@@ -995,7 +997,7 @@ printf "%.3f m2\n", absorption_area( [ 10, 20 ], [ 0.2, 0.5 ] );
 | `areas` | array reference of numbers | none | the area of each surface, in one unit. | At least one value. Each value is finite and 0 or more. |
 | `coefficients` | array reference of numbers | none | the absorption coefficient of each surface. | Same length as `areas`. Each value is finite and from 0 to 1. |
 
-- **Result:** Perl number. the mean coefficient, from 0 to 1, no unit.
+- **Result:** Perl number. The mean coefficient, from 0 to 1, no unit.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: a list is empty or not finite, an area is negative, the lists have different lengths, or a coefficient is outside 0 to 1 (invalid input). It also fails when the total area is 0 or the result is not finite (no value).
 - **Example:**
 
@@ -1026,7 +1028,7 @@ printf "%.4f\n", mean_absorption_coefficient( [ 10, 20 ], [ 0.2, 0.5 ] );
 | `speed` | number | none | speed of sound in m/s. | Finite and greater than 0. |
 | `attenuation` | number | none | how much the air takes in, in 1/m. | Finite and 0 or more. Give 0 to ignore the air. |
 
-- **Result:** Perl number. reverberation time in seconds.
+- **Result:** Perl number. Reverberation time in seconds.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: an input is not finite, the volume or the speed is 0 or less, or the absorption area or the attenuation is negative (invalid input). It also fails when there is no absorption at all or the result is not finite (no value).
 - **Example:**
 
@@ -1058,7 +1060,7 @@ printf "%.3f s\n", sabine_reverberation_time( 200, 20, 343, 0 );
 | `speed` | number | none | speed of sound in m/s. | Finite and greater than 0. |
 | `attenuation` | number | none | how much the air takes in, in 1/m. | Finite and 0 or more. Give 0 to ignore the air. |
 
-- **Result:** Perl number. reverberation time in seconds. A coefficient of 1 gives 0.
+- **Result:** Perl number. Reverberation time in seconds. A coefficient of 1 gives 0.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: an input is not finite, the volume, the surface area or the speed is 0 or less, the coefficient is outside 0 to 1, or the attenuation is negative (invalid input). It also fails when there is no absorption at all or the result is not finite (no value).
 - **Example:**
 
@@ -1090,7 +1092,7 @@ printf "%.3f s\n", eyring_reverberation_time( 200, 220, 0.1, 343, 0 );
 | `speed` | number | none | speed of sound in m/s. | Finite and greater than 0. |
 | `attenuation` | number | none | how much the air takes in, in 1/m. | Finite and 0 or more. Give 0 to ignore the air. |
 
-- **Result:** Perl number. reverberation time in seconds.
+- **Result:** Perl number. Reverberation time in seconds.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: an input is not finite, the volume or the speed is 0 or less, an area or the attenuation is negative, a list is empty, the lists have different lengths, or a coefficient is outside 0 to 1 (invalid input). It also fails when there is no absorption, when a surface of area 0 has coefficient 1, or when the result is not finite (no value).
 - **Example:**
 
@@ -1122,7 +1124,7 @@ printf "%.3f s\n", millington_reverberation_time( 200, [ 100, 120 ], [ 0.1, 0.2 
 | `sample_rate` | number | Hz | samples each second, in Hz. | Finite and greater than 0. |
 | `early_time` | number | not milliseconds | the end of the early part, in seconds (not milliseconds). | Finite and greater than 0. |
 
-- **Result:** Perl number. the clarity in dB.
+- **Result:** Perl number. The clarity in dB.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `impulse` is empty or not finite, or `sample_rate` or `early_time` is not finite or is 0 or less (invalid input). It also fails when all samples are 0, or the early or late part has no energy (no value).
 - **Example:**
 
@@ -1153,7 +1155,7 @@ printf "%.3f dB\n", clarity( $impulse, 1000, 0.05 );
 | `sample_rate` | number | Hz | samples each second, in Hz. | Finite and greater than 0. |
 | `early_time` | number | seconds | the end of the early part, in seconds. | Finite and greater than 0. |
 
-- **Result:** Perl number. a fraction from 0 to 1. It is not a percent.
+- **Result:** Perl number. A fraction from 0 to 1. It is not a percent.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `impulse` is empty or not finite, or `sample_rate` or `early_time` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
 - **Example:**
 
@@ -1183,7 +1185,7 @@ printf "%.4f\n", definition( $impulse, 1000, 0.05 );
 | `impulse` | array reference of numbers | none | the impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
 | `sample_rate` | number | Hz | samples each second, in Hz. | Finite and greater than 0. |
 
-- **Result:** Perl number. the centre time in seconds.
+- **Result:** Perl number. The centre time in seconds.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `impulse` is empty or not finite, or `sample_rate` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
 - **Example:**
 
@@ -1214,7 +1216,7 @@ printf "%.4f s\n", centre_time( $impulse, 1000 );
 |---|---|---|---|---|
 | `frequency` | number | not radians for each second | frequency in Hz (not radians for each second). | Finite and greater than 0. |
 
-- **Result:** Perl number. the A correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
+- **Result:** Perl number. The A correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
@@ -1242,7 +1244,7 @@ printf "%.3f dB\n", a_weighting(100);
 |---|---|---|---|---|
 | `frequency` | number | not radians for each second | frequency in Hz (not radians for each second). | Finite and greater than 0. |
 
-- **Result:** Perl number. the C correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
+- **Result:** Perl number. The C correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
@@ -1271,7 +1273,7 @@ printf "%.3f dB\n", c_weighting(100);
 | `weighting` | integer | none | which weighting: A is 0, C is 1, Z is 2. | 0, 1 or 2. |
 | `frequency` | number | Hz | frequency in Hz. | Finite and greater than 0. This is also true for Z. |
 
-- **Result:** Perl number. the correction in dB. For Z it is exactly 0.
+- **Result:** Perl number. The correction in dB. For Z it is exactly 0.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the frequency is not finite or is 0 or less, also for Z (invalid input). For A and C it also fails when the result is not a finite number (no value).
 - **Example:**
 
