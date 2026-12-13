@@ -13,7 +13,7 @@ Mutants not caught before this row: 10; killed by this row: 0 (none could be tol
 | src/room.rs `rectangular_mode_frequency`, `order > 0` | `>` to `>=` | With order 0 the component is `x * 0 = 0`, or, when that is not finite, the log fallback gives `exp(-inf) = 0`; this is the value the array already holds. |
 | src/room.rs `fitzroy_reverberation_time`, `alpha < T::ONE` | `<` to `<=` | With `alpha == 1` the term is `(area / total) / +inf = 0`, so the sum does not change (a test was tried and it passed with the mutant). |
 
-The test `f32_from_f64_matches_the_native_cast_at_boundaries` in `tests/mutants_9_float_bands.rs` checks the f32 conversion bits at the boundaries, but it cannot tell these mutants from the real code.
+The test `f32_from_f64_matches_the_native_cast_at_boundaries` in `tests/mutants_9_float_bands.rs` checks the f32 conversion bits at the boundaries, but cannot tell these mutants from the real code.
 
 ## Timeouts
 
