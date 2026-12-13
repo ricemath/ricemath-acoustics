@@ -28,6 +28,7 @@ import pyrmathacoustics as ra
 ```
 
 For the build from source, read the [Python document](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python.md).
+
 ## Quick start
 
 This program adds two sound sources of 90 dB. Then it finds the speed of sound, a one-third-octave band and a reverberation time.
@@ -337,7 +338,7 @@ This prints:
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `temperature` | `float` | K | Air temperature. | Finite and greater than 0. Add 273.15 to a Celsius value. |
+| `temperature` | `float` | K | Air temperature in kelvin (K). | Finite and greater than 0. Add 273.15 to a Celsius value. |
 
 **Result:** speed of sound in metres per second (m/s).
 
@@ -371,8 +372,8 @@ This prints:
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `temperature` | `float` | K | Air temperature. | Finite and greater than 0. |
-| `pressure` | `float` | Pa | Absolute air pressure. | Finite and greater than 0. Do not use gauge pressure. |
+| `temperature` | `float` | K | Air temperature in kelvin (K). | Finite and greater than 0. |
+| `pressure` | `float` | Pa | Absolute air pressure in pascal (Pa). | Finite and greater than 0. Do not use gauge pressure. |
 
 **Result:** density in kilograms per cubic metre (kg/m^3).
 
@@ -406,8 +407,8 @@ This prints:
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `temperature` | `float` | K | Air temperature. | Finite and greater than 0. |
-| `pressure` | `float` | Pa | Absolute air pressure. | Finite and greater than 0. |
+| `temperature` | `float` | K | Air temperature in kelvin (K). | Finite and greater than 0. |
+| `pressure` | `float` | Pa | Absolute air pressure in pascal (Pa). | Finite and greater than 0. |
 
 **Result:** impedance in rayl (Pa s/m).
 
@@ -442,7 +443,7 @@ This prints:
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `speed` | `float` | none | Speed of sound in m/s. | Finite and greater than 0. |
-| `frequency` | `float` | Hz | Frequency. | Finite and greater than 0. |
+| `frequency` | `float` | Hz | Frequency in Hz. | Finite and greater than 0. |
 
 **Result:** wavelength in metres (m) when the inputs are in m/s and Hz.
 
@@ -691,7 +692,7 @@ This prints:
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `fraction` | `int` | none | The band size as a part of an octave. | A whole number of 1 or more. |
-| `frequency` | `float` | Hz | The frequency. | Finite and greater than 0. |
+| `frequency` | `float` | Hz | The frequency in Hz. | Finite and greater than 0. |
 
 **Result:** the band number, a whole number.
 
@@ -848,7 +849,7 @@ This prints:
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `frequency` | `float` | not radians for each second | Frequency. | Finite and greater than 0. |
+| `frequency` | `float` | Hz | Frequency in Hz (not radians for each second). | Finite and greater than 0. |
 
 **Result:** the A correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
 
@@ -882,7 +883,7 @@ This prints:
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `frequency` | `float` | not radians for each second | Frequency. | Finite and greater than 0. |
+| `frequency` | `float` | Hz | Frequency in Hz (not radians for each second). | Finite and greater than 0. |
 
 **Result:** the C correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
 
@@ -917,7 +918,7 @@ This prints:
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `weighting` | `int` | none | `A`, `C` or `Z`. | None. |
-| `frequency` | `float` | Hz | Frequency. | Finite and greater than 0. This is also true for Z. |
+| `frequency` | `float` | Hz | Frequency in Hz. | Finite and greater than 0. This is also true for Z. |
 
 **Result:** the correction in dB. For Z it is exactly 0.
 
@@ -1068,7 +1069,7 @@ This prints:
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pressures` | `Sequence[float]` | for example Pa | Sound pressure samples, equally spaced in time, in the same unit as `reference`. | At least one value. Each value is finite. A negative sample is allowed. |
+| `pressures` | `Sequence[float]` | none | Sound pressure samples, equally spaced in time, in the same unit as `reference` (for example Pa). | At least one value. Each value is finite. A negative sample is allowed. |
 | `reference` | `float` | none | The reference pressure, in the same unit. | Finite and greater than 0. |
 
 **Result:** the level (Leq) in dB.
@@ -1103,8 +1104,8 @@ This prints:
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `pressures` | `Sequence[float]` | for example Pa | Sound pressure samples, in the same unit as `reference`. | At least one value. Each value is finite. |
-| `sample_rate` | `float` | Hz | Samples each second,. | Finite and greater than 0. |
+| `pressures` | `Sequence[float]` | none | Sound pressure samples, in the same unit as `reference` (for example Pa). | At least one value. Each value is finite. |
+| `sample_rate` | `float` | Hz | Samples each second, in Hz. | Finite and greater than 0. |
 | `reference` | `float` | none | The reference pressure, in the same unit. | Finite and greater than 0. |
 
 **Result:** the sound exposure level (SEL) in dB.
@@ -1140,7 +1141,7 @@ This prints:
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `leq` | `float` | none | The average level in dB. | Finite. |
-| `duration` | `float` | none | The time of the event. | Finite and greater than 0. |
+| `duration` | `float` | none | The time of the event in seconds. | Finite and greater than 0. |
 
 **Result:** the sound exposure level in dB.
 
@@ -1508,8 +1509,8 @@ This prints:
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `impulse` | `Sequence[float]` | none | The impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
-| `sample_rate` | `float` | Hz | Samples each second,. | Finite and greater than 0. |
-| `range` | `int` | 0 to -10 dB | `EarlyDecay`, `T20` (-5 to -25 dB) or `T30` (-5 to -35 dB). | None. |
+| `sample_rate` | `float` | Hz | Samples each second, in Hz. | Finite and greater than 0. |
+| `range` | `int` | dB | `EarlyDecay` (0 to -10 dB), `T20` (-5 to -25 dB) or `T30` (-5 to -35 dB). | None. |
 | `scratch` | `array[float]` | none | A working list. | It must be as long as `impulse` or longer. |
 
 **Result:** `float`: the reverberation time in seconds.
@@ -1550,7 +1551,7 @@ This prints:
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `impulse` | `Sequence[float]` | none | The impulse response, a list of samples. | At least one value. Each value is finite. |
-| `sample_rate` | `float` | Hz | Samples each second,. | Finite and greater than 0. |
+| `sample_rate` | `float` | Hz | Samples each second, in Hz. | Finite and greater than 0. |
 | `start_db` | `float` | none | The level where the fit starts, in dB. | Finite and 0 or less. |
 | `end_db` | `float` | none | The level where the fit ends, in dB. | Finite and lower than `start_db`. |
 | `scratch` | `array[float]` | none | A working list. | It must be as long as `impulse` or longer. |
@@ -1593,8 +1594,8 @@ This prints:
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `impulse` | `Sequence[float]` | none | The impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
-| `sample_rate` | `float` | Hz | Samples each second,. | Finite and greater than 0. |
-| `early_time` | `float` | not milliseconds | The end of the early part,. | Finite and greater than 0. |
+| `sample_rate` | `float` | Hz | Samples each second, in Hz. | Finite and greater than 0. |
+| `early_time` | `float` | none | The end of the early part, in seconds (not milliseconds). | Finite and greater than 0. |
 
 **Result:** the clarity in dB.
 
@@ -1631,8 +1632,8 @@ This prints:
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `impulse` | `Sequence[float]` | none | The impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
-| `sample_rate` | `float` | Hz | Samples each second,. | Finite and greater than 0. |
-| `early_time` | `float` | none | The end of the early part,. | Finite and greater than 0. |
+| `sample_rate` | `float` | Hz | Samples each second, in Hz. | Finite and greater than 0. |
+| `early_time` | `float` | none | The end of the early part, in seconds. | Finite and greater than 0. |
 
 **Result:** a fraction from 0 to 1. It is not a percent.
 
@@ -1669,7 +1670,7 @@ This prints:
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `impulse` | `Sequence[float]` | none | The impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
-| `sample_rate` | `float` | Hz | Samples each second,. | Finite and greater than 0. |
+| `sample_rate` | `float` | Hz | Samples each second, in Hz. | Finite and greater than 0. |
 
 **Result:** the centre time in seconds.
 
@@ -2295,7 +2296,7 @@ This prints:
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `surface_mass` | `float` | none | Mass of the wall for each square metre, in kg/m^2. | Finite and greater than 0. |
-| `frequency` | `float` | Hz | Frequency. | Finite and greater than 0. |
+| `frequency` | `float` | Hz | Frequency in Hz. | Finite and greater than 0. |
 | `impedance` | `float` | none | Impedance of the air in rayl. | Finite and greater than 0. |
 
 **Result:** transmission loss in dB.
@@ -2331,9 +2332,9 @@ This prints:
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `surface_mass` | `float` | none | Mass of the wall for each square metre, in kg/m^2. | Finite and greater than 0. |
-| `frequency` | `float` | Hz | Frequency. | Finite and greater than 0. |
+| `frequency` | `float` | Hz | Frequency in Hz. | Finite and greater than 0. |
 | `impedance` | `float` | none | Impedance of the air in rayl. | Finite and greater than 0. |
-| `limit_angle` | `float` | not degrees | The largest angle of the sound to the wall, in radians. | Finite, greater than 0 and at most pi/2. |
+| `limit_angle` | `float` | none | The largest angle of the sound to the wall, in radians (not degrees). | Finite, greater than 0 and at most pi/2. |
 
 **Result:** transmission loss in dB.
 
@@ -2368,8 +2369,8 @@ This prints:
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `speed` | `float` | none | Speed of sound in the air, in m/s. | Finite and greater than 0. |
-| `thickness` | `float` | not millimetres | Plate thickness. | Finite and greater than 0. |
-| `young_modulus` | `float` | Pa | Stiffness of the material. | Finite and greater than 0. |
+| `thickness` | `float` | none | Plate thickness in metres (not millimetres). | Finite and greater than 0. |
+| `young_modulus` | `float` | Pa | Stiffness of the material in pascal (Pa). | Finite and greater than 0. |
 | `density` | `float` | none | Density of the material in kg/m^3. | Finite and greater than 0. |
 | `poisson_ratio` | `float` | none | How much the material gets thinner when you stretch it. | No unit. Finite, from 0 up to but not including 1. |
 
@@ -2437,10 +2438,15 @@ A value of a wrong type raises a Python error before the call: for example `ctyp
 
 ## Accuracy
 
+Each row is one set of inputs. The test compares the result with a value that mpmath calculates with 60 digits. A row passes when its error is below the limit of its function. The error unit is the rounding step of the float type, times the size of the row.
+
+- 64-bit floats: the largest error was 14.563 units (function `band_edges`). The limit of that function is 64.0 units.
+- 32-bit floats: the largest error was 33.236 units (function `band_edges`). The limit of that function is 256.0 units.
+
+
+
 The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) lists what was compared.
 It covers 35 functions, with 1,072 rows for 64-bit floats and 1,063 rows for 32-bit floats.
-Each row compares the result with a value that mpmath calculates with 60 digits.
-A row passes when the difference is not more than a set number of rounding steps of the float type.
 This check covers the test rows. It does not guarantee the result for every input.
 
 ## Release notes
