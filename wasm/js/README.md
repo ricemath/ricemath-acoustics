@@ -139,9 +139,9 @@ try {
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `ratio` | number | none | power divided by the reference power. No unit. Finite and 0 or more. 0 gives no value. |
-- **Result:** number. the level in dB.
-- **Errors:** `AcousticsError` is thrown. the ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value).
+  | `ratio` | number | none | Power divided by the reference power. No unit. Finite and 0 or more. 0 gives no value. |
+- **Result:** number. The level in dB.
+- **Errors:** `AcousticsError` is thrown. The ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value).
 - **Example:**
 
 ```js
@@ -162,9 +162,9 @@ console.log(f64.dbFromPowerRatio(100));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `ratio` | number | none | amplitude divided by the reference amplitude. No unit. Finite and 0 or more. 0 gives no value. |
-- **Result:** number. the level in dB.
-- **Errors:** `AcousticsError` is thrown. the ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value).
+  | `ratio` | number | none | Amplitude divided by the reference amplitude. No unit. Finite and 0 or more. 0 gives no value. |
+- **Result:** number. The level in dB.
+- **Errors:** `AcousticsError` is thrown. The ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value).
 - **Example:**
 
 ```js
@@ -185,9 +185,9 @@ console.log(f64.dbFromAmplitudeRatio(10));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `level` | number | dB | a level in dB. Finite. A negative level is allowed. |
-- **Result:** number. the power ratio, no unit.
-- **Errors:** `AcousticsError` is thrown. the level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value).
+  | `level` | number | dB | A level in dB. Finite. A negative level is allowed. |
+- **Result:** number. The power ratio, no unit.
+- **Errors:** `AcousticsError` is thrown. The level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value).
 - **Example:**
 
 ```js
@@ -208,9 +208,9 @@ console.log(f64.powerRatioFromDb(30));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `level` | number | dB | a level in dB. Finite. A negative level is allowed. |
-- **Result:** number. the amplitude ratio, no unit.
-- **Errors:** `AcousticsError` is thrown. the level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value).
+  | `level` | number | dB | A level in dB. Finite. A negative level is allowed. |
+- **Result:** number. The amplitude ratio, no unit.
+- **Errors:** `AcousticsError` is thrown. The level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value).
 - **Example:**
 
 ```js
@@ -231,9 +231,9 @@ console.log(f64.amplitudeRatioFromDb(20));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `levels` | array of numbers | dB | a list of levels in dB with the same reference. At least one value. Each value is finite. A negative level is allowed. |
-- **Result:** number. the total level in dB.
-- **Errors:** `AcousticsError` is thrown. the list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value).
+  | `levels` | array of numbers | dB | A list of levels in dB with the same reference. At least one value. Each value is finite. A negative level is allowed. |
+- **Result:** number. The total level in dB.
+- **Errors:** `AcousticsError` is thrown. The list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
 ```js
@@ -254,9 +254,9 @@ console.log(f64.dbSum([60, 60]));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `levels` | array of numbers | dB | a list of levels in dB with the same reference. At least one value. Each value is finite. |
-- **Result:** number. the mean level in dB.
-- **Errors:** `AcousticsError` is thrown. the list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value).
+  | `levels` | array of numbers | dB | A list of levels in dB with the same reference. At least one value. Each value is finite. |
+- **Result:** number. The mean level in dB.
+- **Errors:** `AcousticsError` is thrown. The list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
 ```js
@@ -277,10 +277,10 @@ console.log(f64.dbMean([60, 70]));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `total` | number | dB | the level of source and background together, in dB. Finite. |
-  | `background` | number | dB | the level of the background alone, in dB. Finite. It must be lower than `total`. |
-- **Result:** number. the level of the source alone, in dB.
-- **Errors:** `AcousticsError` is thrown. an input is not finite (invalid input). It also fails when `total` is not greater than `background` (no value).
+  | `total` | number | dB | The level of source and background together, in dB. Finite. |
+  | `background` | number | dB | The level of the background alone, in dB. Finite. It must be lower than `total`. |
+- **Result:** number. The level of the source alone, in dB.
+- **Errors:** `AcousticsError` is thrown. An input is not finite (invalid input). It also fails when `total` is not greater than `background` (no value).
 - **Example:**
 
 ```js
@@ -301,9 +301,9 @@ console.log(f64.dbDifference(70, 60));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `temperature` | number | K | air temperature in kelvin (K). Finite and greater than 0. Add 273.15 to a Celsius value. |
-- **Result:** number. speed of sound in metres per second (m/s).
-- **Errors:** `AcousticsError` is thrown. the temperature is not a finite number or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+  | `temperature` | number | K | Air temperature in kelvin (K). Finite and greater than 0. Add 273.15 to a Celsius value. |
+- **Result:** number. Speed of sound in metres per second (m/s).
+- **Errors:** `AcousticsError` is thrown. The temperature is not a finite number or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
 ```js
@@ -324,10 +324,10 @@ console.log(f64.speedOfSoundAir(293.15));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `temperature` | number | K | air temperature in kelvin (K). Finite and greater than 0. |
-  | `pressure` | number | Pa | absolute air pressure in pascal (Pa). Finite and greater than 0. Do not use gauge pressure. |
-- **Result:** number. density in kilograms per cubic metre (kg/m^3).
-- **Errors:** `AcousticsError` is thrown. the temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+  | `temperature` | number | K | Air temperature in kelvin (K). Finite and greater than 0. |
+  | `pressure` | number | Pa | Absolute air pressure in pascal (Pa). Finite and greater than 0. Do not use gauge pressure. |
+- **Result:** number. Density in kilograms per cubic metre (kg/m^3).
+- **Errors:** `AcousticsError` is thrown. The temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
 ```js
@@ -348,10 +348,10 @@ console.log(f64.airDensity(293.15, 101325));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `temperature` | number | K | air temperature in kelvin (K). Finite and greater than 0. |
-  | `pressure` | number | Pa | absolute air pressure in pascal (Pa). Finite and greater than 0. |
-- **Result:** number. impedance in rayl (Pa s/m).
-- **Errors:** `AcousticsError` is thrown. the temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+  | `temperature` | number | K | Air temperature in kelvin (K). Finite and greater than 0. |
+  | `pressure` | number | Pa | Absolute air pressure in pascal (Pa). Finite and greater than 0. |
+- **Result:** number. Impedance in rayl (Pa s/m).
+- **Errors:** `AcousticsError` is thrown. The temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
 ```js
@@ -372,10 +372,10 @@ console.log(f64.characteristicImpedanceAir(293.15, 101325));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `speed` | number | m/s | speed of sound in m/s. Finite and greater than 0. |
-  | `frequency` | number | Hz | frequency in Hz. Finite and greater than 0. |
-- **Result:** number. wavelength in metres (m) when the inputs are in m/s and Hz.
-- **Errors:** `AcousticsError` is thrown. the speed or the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+  | `speed` | number | m/s | Speed of sound in m/s. Finite and greater than 0. |
+  | `frequency` | number | Hz | Frequency in Hz. Finite and greater than 0. |
+- **Result:** number. Wavelength in metres (m) when the inputs are in m/s and Hz.
+- **Errors:** `AcousticsError` is thrown. The speed or the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
 ```js
@@ -491,11 +491,11 @@ console.log(f64.humidAirDensity(293.15, 101325, 0.01));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `surface_mass` | number | kg/m^2 | mass of the wall for each square metre, in kg/m^2. Finite and greater than 0. |
-  | `frequency` | number | Hz | frequency in Hz. Finite and greater than 0. |
-  | `impedance` | number | rayl | impedance of the air in rayl. Finite and greater than 0. |
-- **Result:** number. transmission loss in dB.
-- **Errors:** `AcousticsError` is thrown. an input is not finite or is 0 or less (invalid input). It also fails when an inner value or the result is not a finite number (no value).
+  | `surface_mass` | number | kg/m^2 | Mass of the wall for each square metre, in kg/m^2. Finite and greater than 0. |
+  | `frequency` | number | Hz | Frequency in Hz. Finite and greater than 0. |
+  | `impedance` | number | rayl | Impedance of the air in rayl. Finite and greater than 0. |
+- **Result:** number. Transmission loss in dB.
+- **Errors:** `AcousticsError` is thrown. An input is not finite or is 0 or less (invalid input). It also fails when an inner value or the result is not a finite number (no value).
 - **Example:**
 
 ```js
@@ -516,12 +516,12 @@ console.log(f64.massLawNormal(10, 1000, 413));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `surface_mass` | number | kg/m^2 | mass of the wall for each square metre, in kg/m^2. Finite and greater than 0. |
-  | `frequency` | number | Hz | frequency in Hz. Finite and greater than 0. |
-  | `impedance` | number | rayl | impedance of the air in rayl. Finite and greater than 0. |
-  | `limit_angle` | number | rad | the largest angle of the sound to the wall, in radians (not degrees). Finite, greater than 0 and at most pi/2. |
-- **Result:** number. transmission loss in dB.
-- **Errors:** `AcousticsError` is thrown. an input is not finite or is 0 or less, or the angle is above pi/2 (invalid input). It also fails when an inner value or the result is not a finite number (no value).
+  | `surface_mass` | number | kg/m^2 | Mass of the wall for each square metre, in kg/m^2. Finite and greater than 0. |
+  | `frequency` | number | Hz | Frequency in Hz. Finite and greater than 0. |
+  | `impedance` | number | rayl | Impedance of the air in rayl. Finite and greater than 0. |
+  | `limit_angle` | number | rad | The largest angle of the sound to the wall, in radians (not degrees). Finite, greater than 0 and at most pi/2. |
+- **Result:** number. Transmission loss in dB.
+- **Errors:** `AcousticsError` is thrown. An input is not finite or is 0 or less, or the angle is above pi/2 (invalid input). It also fails when an inner value or the result is not a finite number (no value).
 - **Example:**
 
 ```js
@@ -542,13 +542,13 @@ console.log(f64.massLawDiffuse(10, 1000, 413, 1.3));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `speed` | number | m/s | speed of sound in the air, in m/s. Finite and greater than 0. |
-  | `thickness` | number | m | plate thickness in metres (not millimetres). Finite and greater than 0. |
-  | `young_modulus` | number | Pa | stiffness of the material in pascal (Pa). Finite and greater than 0. |
-  | `density` | number | kg/m^3 | density of the material in kg/m^3. Finite and greater than 0. |
-  | `poisson_ratio` | number | none | how much the material gets thinner when you stretch it. No unit. Finite, from 0 up to but not including 1. |
-- **Result:** number. the critical frequency in Hz.
-- **Errors:** `AcousticsError` is thrown. an input is not finite, one of the first four inputs is 0 or less, or the Poisson ratio is outside 0 to 1 (invalid input). It also fails when the result is not a finite number (no value).
+  | `speed` | number | m/s | Speed of sound in the air, in m/s. Finite and greater than 0. |
+  | `thickness` | number | m | Plate thickness in metres (not millimetres). Finite and greater than 0. |
+  | `young_modulus` | number | Pa | Stiffness of the material in pascal (Pa). Finite and greater than 0. |
+  | `density` | number | kg/m^3 | Density of the material in kg/m^3. Finite and greater than 0. |
+  | `poisson_ratio` | number | none | How much the material gets thinner when you stretch it. No unit. Finite, from 0 up to but not including 1. |
+- **Result:** number. The critical frequency in Hz.
+- **Errors:** `AcousticsError` is thrown. An input is not finite, one of the first four inputs is 0 or less, or the Poisson ratio is outside 0 to 1 (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
 ```js
@@ -569,9 +569,9 @@ console.log(f64.criticalFrequency(343, 0.01, 7e10, 2700, 0.33));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `fraction` | number | none | the band size as a part of an octave. 1 is an octave, 3 is a third octave. A whole number of 1 or more. |
-  | `index` | number | none | the band number. Any whole number. Band 0 is at or near 1000 Hz. |
-- **Result:** number. the exact centre frequency in Hz.
+  | `fraction` | number | none | The band size as a part of an octave. 1 is an octave, 3 is a third octave. A whole number of 1 or more. |
+  | `index` | number | none | The band number. Any whole number. Band 0 is at or near 1000 Hz. |
+- **Result:** number. The exact centre frequency in Hz.
 - **Errors:** `AcousticsError` is thrown. `fraction` is 0 (invalid input). It also fails when the frequency is not finite or is too small for the float type (no value).
 - **Example:**
 
@@ -593,9 +593,9 @@ console.log(f64.exactCentreFrequency(3, 0));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `fraction` | number | none | the band size as a part of an octave. A whole number of 1 or more. |
-  | `index` | number | none | the band number. Any whole number. |
-- **Result:** object `Band` with the fields `lower`, `centre` and `upper`. a band with three values in Hz: `lower`, `centre` and `upper`.
+  | `fraction` | number | none | The band size as a part of an octave. A whole number of 1 or more. |
+  | `index` | number | none | The band number. Any whole number. |
+- **Result:** object `Band` with the fields `lower`, `centre` and `upper`. A band with three values in Hz: `lower`, `centre` and `upper`.
 - **Errors:** `AcousticsError` is thrown. `fraction` is 0 (invalid input). It also fails when one value is not finite or is too small for the float type (no value).
 - **Example:**
 
@@ -617,9 +617,9 @@ console.log(f64.bandEdges(3, 0));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `fraction` | number | none | the band size as a part of an octave. A whole number of 1 or more. |
-  | `frequency` | number | Hz | the frequency in Hz. Finite and greater than 0. |
-- **Result:** number. the band number, a whole number.
+  | `fraction` | number | none | The band size as a part of an octave. A whole number of 1 or more. |
+  | `frequency` | number | Hz | The frequency in Hz. Finite and greater than 0. |
+- **Result:** number. The band number, a whole number.
 - **Errors:** `AcousticsError` is thrown. `fraction` is 0, or the frequency is not finite or is 0 or less (invalid input). It also fails when the band number does not fit in a 32-bit whole number or an edge is not usable (no value).
 - **Example:**
 
@@ -674,9 +674,9 @@ console.log(f64.bandFilter(3, 0, 1, 48000));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `frequency` | number | Hz | frequency in Hz (not radians for each second). Finite and greater than 0. |
-- **Result:** number. the A correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
-- **Errors:** `AcousticsError` is thrown. the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+  | `frequency` | number | Hz | Frequency in Hz (not radians for each second). Finite and greater than 0. |
+- **Result:** number. The A correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
+- **Errors:** `AcousticsError` is thrown. The frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
 ```js
@@ -697,9 +697,9 @@ console.log(f64.aWeighting(1000));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `frequency` | number | Hz | frequency in Hz (not radians for each second). Finite and greater than 0. |
-- **Result:** number. the C correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
-- **Errors:** `AcousticsError` is thrown. the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+  | `frequency` | number | Hz | Frequency in Hz (not radians for each second). Finite and greater than 0. |
+- **Result:** number. The C correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
+- **Errors:** `AcousticsError` is thrown. The frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
 ```js
@@ -720,10 +720,10 @@ console.log(f64.cWeighting(1000));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `weighting` | number | none | `A`, `C` or `Z`. |
-  | `frequency` | number | Hz | frequency in Hz. Finite and greater than 0. This is also true for Z. |
-- **Result:** number. the correction in dB. For Z it is exactly 0.
-- **Errors:** `AcousticsError` is thrown. the frequency is not finite or is 0 or less, also for Z (invalid input). For A and C it also fails when the result is not a finite number (no value).
+  | `weighting` | number | none | Weighting code: 0 for A, 1 for C, 2 for Z. |
+  | `frequency` | number | Hz | Frequency in Hz. Finite and greater than 0. This is also true for Z. |
+- **Result:** number. The correction in dB. For Z it is exactly 0.
+- **Errors:** `AcousticsError` is thrown. The frequency is not finite or is 0 or less, also for Z (invalid input). For A and C it also fails when the result is not a finite number (no value).
 - **Example:**
 
 ```js
@@ -827,9 +827,9 @@ console.log(f64.weightedTotalLevel(0, 1, 0, [60, 60]));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `reference` | number | none | the reference pressure, in the same unit. Finite and greater than 0. |
-  | `pressures` | array of numbers | none | sound pressure samples, equally spaced in time, in the same unit as `reference` (for example Pa). At least one value. Each value is finite. A negative sample is allowed. |
-- **Result:** number. the level (Leq) in dB.
+  | `reference` | number | none | The reference pressure, in the same unit. Finite and greater than 0. |
+  | `pressures` | array of numbers | none | Sound pressure samples, equally spaced in time, in the same unit as `reference` (for example Pa). At least one value. Each value is finite. A negative sample is allowed. |
+- **Result:** number. The level (Leq) in dB.
 - **Errors:** `AcousticsError` is thrown. `pressures` is empty or not finite, or `reference` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
 - **Example:**
 
@@ -851,10 +851,10 @@ console.log(f64.equivalentLevel(0.00002, [0.02, -0.02, 0.02, -0.02]));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `sample_rate` | number | Hz | samples each second, in Hz. Finite and greater than 0. |
-  | `reference` | number | none | the reference pressure, in the same unit. Finite and greater than 0. |
-  | `pressures` | array of numbers | none | sound pressure samples, in the same unit as `reference` (for example Pa). At least one value. Each value is finite. |
-- **Result:** number. the sound exposure level (SEL) in dB.
+  | `sample_rate` | number | Hz | Samples each second, in Hz. Finite and greater than 0. |
+  | `reference` | number | none | The reference pressure, in the same unit. Finite and greater than 0. |
+  | `pressures` | array of numbers | none | Sound pressure samples, in the same unit as `reference` (for example Pa). At least one value. Each value is finite. |
+- **Result:** number. The sound exposure level (SEL) in dB.
 - **Errors:** `AcousticsError` is thrown. `pressures` is empty or not finite, or `sample_rate` or `reference` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
 - **Example:**
 
@@ -876,9 +876,9 @@ console.log(f64.exposureLevel(48000, 0.00002, new Array(48000).fill(0.02)));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `leq` | number | dB | the average level in dB. Finite. |
-  | `duration` | number | s | the time of the event in seconds. Finite and greater than 0. |
-- **Result:** number. the sound exposure level in dB.
+  | `leq` | number | dB | The average level in dB. Finite. |
+  | `duration` | number | s | The time of the event in seconds. Finite and greater than 0. |
+- **Result:** number. The sound exposure level in dB.
 - **Errors:** `AcousticsError` is thrown. `leq` is not finite, or `duration` is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 - **Example:**
 
@@ -900,9 +900,9 @@ console.log(f64.exposureLevelFromLeq(70, 3600));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `percent` | number | none | the percent of time, from 0 to 100. Finite. Give 10 for 10 percent, not 0.1. |
-  | `levels` | array of numbers | dB | a list of measured levels in dB. At least one value. Each value is finite. The function sorts this list in place, largest first. |
-- **Result:** number. the level in dB.
+  | `percent` | number | none | The percent of time, from 0 to 100. Finite. Give 10 for 10 percent, not 0.1. |
+  | `levels` | array of numbers | dB | A list of measured levels in dB. At least one value. Each value is finite. The function sorts this list in place, largest first. |
+- **Result:** number. The level in dB.
 - **Errors:** `AcousticsError` is thrown. `levels` is empty or not finite, or `percent` is not finite or is outside 0 to 100 (invalid input). The list is not changed in that case.
 - **Example:**
 
@@ -1103,10 +1103,10 @@ console.log(f64.doseToTwa(100, 90, 5));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `areas` | array of numbers | m^2 | the area of each surface, for example in m^2. At least one value. Each value is finite and 0 or more. |
-  | `coefficients` | array of numbers | none | the absorption coefficient of each surface. The list has the same length as `areas`. Each value is finite and from 0 to 1. Do not use percent. |
-- **Result:** number. the absorption area in the same unit as the areas (for example m^2).
-- **Errors:** `AcousticsError` is thrown. a list is empty or not finite, an area is negative, the lists have different lengths, or a coefficient is outside 0 to 1 (invalid input). It also fails when the sum is not finite (no value).
+  | `areas` | array of numbers | m^2 | The area of each surface, for example in m^2. At least one value. Each value is finite and 0 or more. |
+  | `coefficients` | array of numbers | none | The absorption coefficient of each surface. The list has the same length as `areas`. Each value is finite and from 0 to 1. Do not use percent. |
+- **Result:** number. The absorption area in the same unit as the areas (for example m^2).
+- **Errors:** `AcousticsError` is thrown. A list is empty or not finite, an area is negative, the lists have different lengths, or a coefficient is outside 0 to 1 (invalid input). It also fails when the sum is not finite (no value).
 - **Example:**
 
 ```js
@@ -1127,10 +1127,10 @@ console.log(f64.absorptionArea([10, 20], [0.2, 0.5]));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `areas` | array of numbers | none | the area of each surface, in one unit. At least one value. Each value is finite and 0 or more. |
-  | `coefficients` | array of numbers | none | the absorption coefficient of each surface. Same length as `areas`. Each value is finite and from 0 to 1. |
-- **Result:** number. the mean coefficient, from 0 to 1, no unit.
-- **Errors:** `AcousticsError` is thrown. a list is empty or not finite, an area is negative, the lists have different lengths, or a coefficient is outside 0 to 1 (invalid input). It also fails when the total area is 0 or the result is not finite (no value).
+  | `areas` | array of numbers | none | The area of each surface, in one unit. At least one value. Each value is finite and 0 or more. |
+  | `coefficients` | array of numbers | none | The absorption coefficient of each surface. Same length as `areas`. Each value is finite and from 0 to 1. |
+- **Result:** number. The mean coefficient, from 0 to 1, no unit.
+- **Errors:** `AcousticsError` is thrown. A list is empty or not finite, an area is negative, the lists have different lengths, or a coefficient is outside 0 to 1 (invalid input). It also fails when the total area is 0 or the result is not finite (no value).
 - **Example:**
 
 ```js
@@ -1204,12 +1204,12 @@ console.log(f64.eyringMeanCoefficient(200, 220, 0.5, 343, 0));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `volume` | number | m^3 | room volume in m^3. Finite and greater than 0. |
-  | `absorption_area` | number | m^2 | absorption area in m^2. Finite and 0 or more. |
-  | `speed` | number | m/s | speed of sound in m/s. Finite and greater than 0. |
-  | `attenuation` | number | none | how much the air takes in, in 1/m. Finite and 0 or more. Give 0 to ignore the air. |
-- **Result:** number. reverberation time in seconds.
-- **Errors:** `AcousticsError` is thrown. an input is not finite, the volume or the speed is 0 or less, or the absorption area or the attenuation is negative (invalid input). It also fails when there is no absorption at all or the result is not finite (no value).
+  | `volume` | number | m^3 | Room volume in m^3. Finite and greater than 0. |
+  | `absorption_area` | number | m^2 | Absorption area in m^2. Finite and 0 or more. |
+  | `speed` | number | m/s | Speed of sound in m/s. Finite and greater than 0. |
+  | `attenuation` | number | none | How much the air takes in, in 1/m. Finite and 0 or more. Give 0 to ignore the air. |
+- **Result:** number. Reverberation time in seconds.
+- **Errors:** `AcousticsError` is thrown. An input is not finite, the volume or the speed is 0 or less, or the absorption area or the attenuation is negative (invalid input). It also fails when there is no absorption at all or the result is not finite (no value).
 - **Example:**
 
 ```js
@@ -1230,13 +1230,13 @@ console.log(f64.sabineReverberationTime(200, 12, 343, 0));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `volume` | number | m^3 | room volume in m^3. Finite and greater than 0. |
-  | `surface_area` | number | m^2 | total area of all room surfaces in m^2. Finite and greater than 0. |
-  | `mean_coefficient` | number | none | mean absorption coefficient. Finite and from 0 to 1. |
-  | `speed` | number | m/s | speed of sound in m/s. Finite and greater than 0. |
-  | `attenuation` | number | none | how much the air takes in, in 1/m. Finite and 0 or more. Give 0 to ignore the air. |
-- **Result:** number. reverberation time in seconds. A coefficient of 1 gives 0.
-- **Errors:** `AcousticsError` is thrown. an input is not finite, the volume, the surface area or the speed is 0 or less, the coefficient is outside 0 to 1, or the attenuation is negative (invalid input). It also fails when there is no absorption at all or the result is not finite (no value).
+  | `volume` | number | m^3 | Room volume in m^3. Finite and greater than 0. |
+  | `surface_area` | number | m^2 | Total area of all room surfaces in m^2. Finite and greater than 0. |
+  | `mean_coefficient` | number | none | Mean absorption coefficient. Finite and from 0 to 1. |
+  | `speed` | number | m/s | Speed of sound in m/s. Finite and greater than 0. |
+  | `attenuation` | number | none | How much the air takes in, in 1/m. Finite and 0 or more. Give 0 to ignore the air. |
+- **Result:** number. Reverberation time in seconds. A coefficient of 1 gives 0.
+- **Errors:** `AcousticsError` is thrown. An input is not finite, the volume, the surface area or the speed is 0 or less, the coefficient is outside 0 to 1, or the attenuation is negative (invalid input). It also fails when there is no absorption at all or the result is not finite (no value).
 - **Example:**
 
 ```js
@@ -1257,13 +1257,13 @@ console.log(f64.eyringReverberationTime(200, 150, 0.2, 343, 0));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `volume` | number | m^3 | room volume in m^3. Finite and greater than 0. |
-  | `speed` | number | m/s | speed of sound in m/s. Finite and greater than 0. |
-  | `attenuation` | number | none | how much the air takes in, in 1/m. Finite and 0 or more. Give 0 to ignore the air. |
-  | `areas` | array of numbers | m^2 | the area of each surface in m^2. At least one value. Each value is finite and 0 or more. |
-  | `coefficients` | array of numbers | none | the absorption coefficient of each surface. Same length as `areas`. Each value is finite and from 0 to 1. |
-- **Result:** number. reverberation time in seconds.
-- **Errors:** `AcousticsError` is thrown. an input is not finite, the volume or the speed is 0 or less, an area or the attenuation is negative, a list is empty, the lists have different lengths, or a coefficient is outside 0 to 1 (invalid input). It also fails when there is no absorption, when a surface of area 0 has coefficient 1, or when the result is not finite (no value).
+  | `volume` | number | m^3 | Room volume in m^3. Finite and greater than 0. |
+  | `speed` | number | m/s | Speed of sound in m/s. Finite and greater than 0. |
+  | `attenuation` | number | none | How much the air takes in, in 1/m. Finite and 0 or more. Give 0 to ignore the air. |
+  | `areas` | array of numbers | m^2 | The area of each surface in m^2. At least one value. Each value is finite and 0 or more. |
+  | `coefficients` | array of numbers | none | The absorption coefficient of each surface. Same length as `areas`. Each value is finite and from 0 to 1. |
+- **Result:** number. Reverberation time in seconds.
+- **Errors:** `AcousticsError` is thrown. An input is not finite, the volume or the speed is 0 or less, an area or the attenuation is negative, a list is empty, the lists have different lengths, or a coefficient is outside 0 to 1 (invalid input). It also fails when there is no absorption, when a surface of area 0 has coefficient 1, or when the result is not finite (no value).
 - **Example:**
 
 ```js
@@ -1310,7 +1310,7 @@ console.log(f64.fitzroyReverberationTime(200, 343, [50, 50, 60], [0.2, 0.5, 0.3]
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `impulse` | array of numbers | none | the impulse response, a list of samples. At least one value. Each value is finite. At least one value is not 0. The first sample is the direct sound. |
+  | `impulse` | array of numbers | none | The impulse response, a list of samples. At least one value. Each value is finite. At least one value is not 0. The first sample is the direct sound. |
 - **Result:** array of numbers. Array of numbers: the decay curve in dB, as long as `impulse`. It starts at 0 dB and does not rise.
 - **Errors:** `AcousticsError` is thrown. `impulse` is empty or has a value that is not finite (invalid input). It also fails when all samples are 0 (no value).
 - **Example:**
@@ -1333,10 +1333,10 @@ console.log(f64.schroederDecay([1, 0.5, 0.25, 0.125]));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `sample_rate` | number | Hz | samples each second, in Hz. Finite and greater than 0. |
+  | `sample_rate` | number | Hz | Samples each second, in Hz. Finite and greater than 0. |
   | `range` | number | none | Range code: 0 for EarlyDecay (0 to -10 dB), 1 for T20 (-5 to -25 dB), 2 for T30 (-5 to -35 dB). |
-  | `impulse` | array of numbers | none | the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound. |
-- **Result:** number. the reverberation time in seconds.
+  | `impulse` | array of numbers | none | The impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound. |
+- **Result:** number. The reverberation time in seconds.
 - **Errors:** `AcousticsError` is thrown. `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less (invalid input). It also fails when all samples are 0, the curve does not reach the end of the range, fewer than two samples are in the range, or the slope does not fall (no value).
 - **Example:**
 
@@ -1359,11 +1359,11 @@ console.log(f64.decayTime(1000, 1, impulse).toFixed(3));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `sample_rate` | number | Hz | samples each second, in Hz. Finite and greater than 0. |
-  | `start_db` | number | dB | the level where the fit starts, in dB. Finite and 0 or less. |
-  | `end_db` | number | dB | the level where the fit ends, in dB. Finite and lower than `start_db`. |
-  | `impulse` | array of numbers | none | the impulse response, a list of samples. At least one value. Each value is finite. |
-- **Result:** number. the reverberation time in seconds.
+  | `sample_rate` | number | Hz | Samples each second, in Hz. Finite and greater than 0. |
+  | `start_db` | number | dB | The level where the fit starts, in dB. Finite and 0 or less. |
+  | `end_db` | number | dB | The level where the fit ends, in dB. Finite and lower than `start_db`. |
+  | `impulse` | array of numbers | none | The impulse response, a list of samples. At least one value. Each value is finite. |
+- **Result:** number. The reverberation time in seconds.
 - **Errors:** `AcousticsError` is thrown. `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, a level is not finite, `start_db` is above 0, or `end_db` is not below `start_db` (invalid input). It also fails when all samples are 0, the curve does not reach `end_db`, fewer than two samples are in the range, or the slope does not fall (no value).
 - **Example:**
 
@@ -1386,10 +1386,10 @@ console.log(f64.decayTimeBetween(1000, -5, -25, impulse).toFixed(3));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `sample_rate` | number | Hz | samples each second, in Hz. Finite and greater than 0. |
-  | `early_time` | number | s | the end of the early part, in seconds (not milliseconds). Finite and greater than 0. |
-  | `impulse` | array of numbers | none | the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound. |
-- **Result:** number. the clarity in dB.
+  | `sample_rate` | number | Hz | Samples each second, in Hz. Finite and greater than 0. |
+  | `early_time` | number | s | The end of the early part, in seconds (not milliseconds). Finite and greater than 0. |
+  | `impulse` | array of numbers | none | The impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound. |
+- **Result:** number. The clarity in dB.
 - **Errors:** `AcousticsError` is thrown. `impulse` is empty or not finite, or `sample_rate` or `early_time` is not finite or is 0 or less (invalid input). It also fails when all samples are 0, or the early or late part has no energy (no value).
 - **Example:**
 
@@ -1412,10 +1412,10 @@ console.log(f64.clarity(1000, 0.08, impulse).toFixed(3));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `sample_rate` | number | Hz | samples each second, in Hz. Finite and greater than 0. |
-  | `early_time` | number | s | the end of the early part, in seconds. Finite and greater than 0. |
-  | `impulse` | array of numbers | none | the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound. |
-- **Result:** number. a fraction from 0 to 1. It is not a percent.
+  | `sample_rate` | number | Hz | Samples each second, in Hz. Finite and greater than 0. |
+  | `early_time` | number | s | The end of the early part, in seconds. Finite and greater than 0. |
+  | `impulse` | array of numbers | none | The impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound. |
+- **Result:** number. A fraction from 0 to 1. It is not a percent.
 - **Errors:** `AcousticsError` is thrown. `impulse` is empty or not finite, or `sample_rate` or `early_time` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
 - **Example:**
 
@@ -1438,9 +1438,9 @@ console.log(f64.definition(1000, 0.05, impulse).toFixed(3));
 
   | Name | Type | Unit | Meaning and limits |
   |---|---|---|---|
-  | `sample_rate` | number | Hz | samples each second, in Hz. Finite and greater than 0. |
-  | `impulse` | array of numbers | none | the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound. |
-- **Result:** number. the centre time in seconds.
+  | `sample_rate` | number | Hz | Samples each second, in Hz. Finite and greater than 0. |
+  | `impulse` | array of numbers | none | The impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound. |
+- **Result:** number. The centre time in seconds.
 - **Errors:** `AcousticsError` is thrown. `impulse` is empty or not finite, or `sample_rate` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
 - **Example:**
 
