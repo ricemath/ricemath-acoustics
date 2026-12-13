@@ -44,8 +44,8 @@ func DecayTime[T Float](impulse []T, sampleRate T, decayRange DecayRange, scratc
 }
 
 // DecayTimeBetween returns -60/slope in seconds, with slope the least-squares dB per sample of the Schroeder curve
-// between startDB and endDb, and sampleRate in Hz. InvalidInputError checks impulse, sample_rate, start_db, end_db, scratch;
-// NoValueError rejects a zero impulse, a curve that stays above endDb, fewer than 2 points, a slope that is not negative, or a nonfinite result.
+// between startDB and endDB, and sampleRate in Hz. InvalidInputError checks impulse, sample_rate, start_db, end_db, scratch;
+// NoValueError rejects a zero impulse, a curve that stays above endDB, fewer than 2 points, a slope that is not negative, or a nonfinite result.
 func DecayTimeBetween[T Float](impulse []T, sampleRate, startDB, endDB T, scratch []T) (T, error) {
 	if err := checkSlice("impulse", impulse); err != nil {
 		return 0, err
@@ -72,7 +72,7 @@ func DecayTimeBetween[T Float](impulse []T, sampleRate, startDB, endDB T, scratc
 func fitSums[T Float](curve []T, startDB, endDB T) (count T, sumX, sumLevel kahan[T]) {
 	x := T(0)
 	for _, level := range curve {
-		if endDb <= level && level <= startDB {
+		if endDB <= level && level <= startDB {
 			sumX.add(x)
 			sumLevel.add(level)
 			count++
@@ -94,7 +94,7 @@ func reverberationTime[T Float](curve []T, sampleRate, startDB, endDB T) (T, err
 	var cross, square kahan[T]
 	x := T(0)
 	for _, level := range curve {
-		if endDb <= level && level <= startDB {
+		if endDB <= level && level <= startDB {
 			dx := x - xMean
 			cross.add(dx * (level - levelMean))
 			square.add(dx * dx)
