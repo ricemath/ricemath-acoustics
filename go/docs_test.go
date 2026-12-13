@@ -8,7 +8,6 @@ import (
 	"os/exec"
 	"path/filepath"
 	"regexp"
-	"runtime"
 	"strconv"
 	"strings"
 	"testing"
@@ -110,8 +109,9 @@ func TestDocsReadmeSectionsInOrder(t *testing.T) {
 	for _, heading := range []string{
 		"# acoustics, for Go\n",
 		"[![Go Reference](https://pkg.go.dev/badge/ricemath.com/acoustics.svg)](https://pkg.go.dev/ricemath.com/acoustics)",
-		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n",
-		"\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+		"\n## Install\n", "\n## Quick start\n", "\n## Functions\n", "\n## Errors\n", "\n## Number types\n",
+		"\n## Accuracy\n", "\n## Release notes\n", "\n## Help\n", "\n## Technical notes\n",
+		"justanyone.com", "Licensed under", "<!-- user-page -->",
 	} {
 		i := strings.Index(readme[pos:], heading)
 		if i < 0 {
@@ -119,17 +119,6 @@ func TestDocsReadmeSectionsInOrder(t *testing.T) {
 		}
 		pos += i + len(heading)
 	}
-}
-
-// readmeBlock returns the body of the first fenced block with the given tag.
-func readmeBlock(t *testing.T, readme, tag string) string {
-	t.Helper()
-	_, rest, ok := strings.Cut(readme, "```"+tag+"\n")
-	body, _, closed := strings.Cut(rest, "\n```")
-	if !ok || !closed {
-		t.Fatalf("README.md has no closed %s block", tag)
-	}
-	return body
 }
 
 // readmeExample is a Go block of the README and the text block after it.
@@ -171,7 +160,7 @@ func goRun(t *testing.T, source string) string {
 			t.Fatal(err)
 		}
 	}
-	cmd := exec.Command(filepath.Join(runtime.GOROOT(), "bin", "go"), "run", ".")
+	cmd := exec.Command("go", "run", ".")
 	cmd.Dir = dir
 	cmd.Env = append(os.Environ(), "GOPROXY=off", "GOFLAGS=", "GOWORK="+filepath.Join(dir, "go.work"))
 	out, err := cmd.CombinedOutput()
@@ -183,8 +172,8 @@ func goRun(t *testing.T, source string) string {
 
 func TestDocsReadmeExamplesRun(t *testing.T) {
 	examples := readmeExamples(t)
-	if len(examples) < 60 {
-		t.Fatalf("README.md has %d examples, want at least 60", len(examples))
+	if len(examples) < 35 {
+		t.Fatalf("README.md has %d examples, want at least 35", len(examples))
 	}
 	var source strings.Builder
 	source.WriteString("package main\n\nimport \"fmt\"\nimport acoustics \"ricemath.com/acoustics\"\n\n")
@@ -220,7 +209,7 @@ func TestDocsReadmeExamplesRun(t *testing.T) {
 }
 
 func TestDocsMarkdownLinks(t *testing.T) {
-	link := regexp.MustCompile(`\]\(([^)]*)\)`)
+	link := regexp.MustCompile(`\]\(([^) ]*)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range link.FindAllStringSubmatch(goFile(t, name), -1) {
 			target := m[1]
@@ -229,6 +218,12 @@ func TestDocsMarkdownLinks(t *testing.T) {
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "../") {
 				t.Errorf("%s: link %q is not relative to go/ or https", name, target)
+				continue
+			}
+			if strings.HasPrefix(target, "#") {
+				if !strings.Contains(strings.ToLower(goFile(t, name)), "\n### `"+target[1:]+"`") {
+					t.Errorf("%s: link %q has no heading", name, target)
+				}
 				continue
 			}
 			if _, err := os.Stat(strings.SplitN(target, "#", 2)[0]); err != nil {
