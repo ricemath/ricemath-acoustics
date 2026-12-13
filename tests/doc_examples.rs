@@ -601,8 +601,10 @@ fn readme_block_17() -> String {
     (|| -> Result<(), ricemath_acoustics::Error> {
         use ricemath_acoustics::schroeder_decay;
         let mut impulse = [0.0_f64; 400];
-        for (i, sample) in impulse.iter_mut().enumerate() {
-            *sample = 0.98_f64.powi(i as i32);
+        let mut level = 1.0_f64;
+        for sample in &mut impulse {
+            *sample = level;
+            level *= 0.98;
         }
         let sample_rate = 1000.0; // Hz
         let mut curve = [0.0_f64; 400];
@@ -621,8 +623,10 @@ fn readme_block_18() -> String {
     (|| -> Result<(), ricemath_acoustics::Error> {
         use ricemath_acoustics::{DecayRange, decay_time};
         let mut impulse = [0.0_f64; 400];
-        for (i, sample) in impulse.iter_mut().enumerate() {
-            *sample = 0.98_f64.powi(i as i32);
+        let mut level = 1.0_f64;
+        for sample in &mut impulse {
+            *sample = level;
+            level *= 0.98;
         }
         let sample_rate = 1000.0; // Hz
         let mut scratch = [0.0_f64; 400];
@@ -638,8 +642,10 @@ fn readme_block_19() -> String {
     (|| -> Result<(), ricemath_acoustics::Error> {
         use ricemath_acoustics::decay_time_between;
         let mut impulse = [0.0_f64; 400];
-        for (i, sample) in impulse.iter_mut().enumerate() {
-            *sample = 0.98_f64.powi(i as i32);
+        let mut level = 1.0_f64;
+        for sample in &mut impulse {
+            *sample = level;
+            level *= 0.98;
         }
         let sample_rate = 1000.0; // Hz
         let mut scratch = [0.0_f64; 400];
@@ -790,8 +796,10 @@ fn readme_block_32() -> String {
     (|| -> Result<(), ricemath_acoustics::Error> {
         use ricemath_acoustics::clarity;
         let mut impulse = [0.0_f64; 400];
-        for (i, sample) in impulse.iter_mut().enumerate() {
-            *sample = 0.98_f64.powi(i as i32);
+        let mut level = 1.0_f64;
+        for sample in &mut impulse {
+            *sample = level;
+            level *= 0.98;
         }
         let sample_rate = 1000.0; // Hz
         let c50 = clarity(&impulse, sample_rate, 0.05)?;
@@ -806,8 +814,10 @@ fn readme_block_33() -> String {
     (|| -> Result<(), ricemath_acoustics::Error> {
         use ricemath_acoustics::definition;
         let mut impulse = [0.0_f64; 400];
-        for (i, sample) in impulse.iter_mut().enumerate() {
-            *sample = 0.98_f64.powi(i as i32);
+        let mut level = 1.0_f64;
+        for sample in &mut impulse {
+            *sample = level;
+            level *= 0.98;
         }
         let sample_rate = 1000.0; // Hz
         let d50 = definition(&impulse, sample_rate, 0.05)?;
@@ -822,8 +832,10 @@ fn readme_block_34() -> String {
     (|| -> Result<(), ricemath_acoustics::Error> {
         use ricemath_acoustics::centre_time;
         let mut impulse = [0.0_f64; 400];
-        for (i, sample) in impulse.iter_mut().enumerate() {
-            *sample = 0.98_f64.powi(i as i32);
+        let mut level = 1.0_f64;
+        for sample in &mut impulse {
+            *sample = level;
+            level *= 0.98;
         }
         let sample_rate = 1000.0; // Hz
         let ts = centre_time(&impulse, sample_rate)?;

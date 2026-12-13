@@ -689,8 +689,10 @@ pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Err
 ```rust
 use ricemath_acoustics::schroeder_decay;
 let mut impulse = [0.0_f64; 400];
-for (i, sample) in impulse.iter_mut().enumerate() {
-    *sample = 0.98_f64.powi(i as i32);
+let mut level = 1.0_f64;
+for sample in &mut impulse {
+    *sample = level;
+    level *= 0.98;
 }
 let sample_rate = 1000.0; // Hz
 let mut curve = [0.0_f64; 400];
@@ -740,8 +742,10 @@ pub fn decay_time<T: Float>(
 ```rust
 use ricemath_acoustics::{DecayRange, decay_time};
 let mut impulse = [0.0_f64; 400];
-for (i, sample) in impulse.iter_mut().enumerate() {
-    *sample = 0.98_f64.powi(i as i32);
+let mut level = 1.0_f64;
+for sample in &mut impulse {
+    *sample = level;
+    level *= 0.98;
 }
 let sample_rate = 1000.0; // Hz
 let mut scratch = [0.0_f64; 400];
@@ -791,8 +795,10 @@ pub fn decay_time_between<T: Float>(
 ```rust
 use ricemath_acoustics::decay_time_between;
 let mut impulse = [0.0_f64; 400];
-for (i, sample) in impulse.iter_mut().enumerate() {
-    *sample = 0.98_f64.powi(i as i32);
+let mut level = 1.0_f64;
+for sample in &mut impulse {
+    *sample = level;
+    level *= 0.98;
 }
 let sample_rate = 1000.0; // Hz
 let mut scratch = [0.0_f64; 400];
@@ -1323,8 +1329,10 @@ pub fn clarity<T: Float>(
 ```rust
 use ricemath_acoustics::clarity;
 let mut impulse = [0.0_f64; 400];
-for (i, sample) in impulse.iter_mut().enumerate() {
-    *sample = 0.98_f64.powi(i as i32);
+let mut level = 1.0_f64;
+for sample in &mut impulse {
+    *sample = level;
+    level *= 0.98;
 }
 let sample_rate = 1000.0; // Hz
 let c50 = clarity(&impulse, sample_rate, 0.05)?;
@@ -1369,8 +1377,10 @@ pub fn definition<T: Float>(
 ```rust
 use ricemath_acoustics::definition;
 let mut impulse = [0.0_f64; 400];
-for (i, sample) in impulse.iter_mut().enumerate() {
-    *sample = 0.98_f64.powi(i as i32);
+let mut level = 1.0_f64;
+for sample in &mut impulse {
+    *sample = level;
+    level *= 0.98;
 }
 let sample_rate = 1000.0; // Hz
 let d50 = definition(&impulse, sample_rate, 0.05)?;
@@ -1410,8 +1420,10 @@ pub fn centre_time<T: Float>(impulse: &[T], sample_rate: T) -> Result<T, Error>
 ```rust
 use ricemath_acoustics::centre_time;
 let mut impulse = [0.0_f64; 400];
-for (i, sample) in impulse.iter_mut().enumerate() {
-    *sample = 0.98_f64.powi(i as i32);
+let mut level = 1.0_f64;
+for sample in &mut impulse {
+    *sample = level;
+    level *= 0.98;
 }
 let sample_rate = 1000.0; // Hz
 let ts = centre_time(&impulse, sample_rate)?;
