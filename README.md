@@ -315,41 +315,6 @@ Output:
 
 ```rust
 pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, Error>
-//! pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error>
-//! pub fn band_index<T: Float>(fraction: u32, frequency: T) -> Result<i32, Error>
-//! ```
-//!
-//! `fraction` is `b` of a `1/b`-octave band (1 for octaves, 3 for third octaves); `index` is
-//! the band number `x`, with band 0 at the reference frequency 1000 (hertz). The octave ratio
-//! is `G = 10^(3/10)`. The exact mid-band frequency is `1000 G^(x/b)` for an odd `b` and
-//! `1000 G^((2x + 1)/(2b))` for an even `b`; the band edges are the mid-band frequency times
-//! `G^(-1/(2b))` and `G^(1/(2b))`. `Band` is `crate::Band` (`src/types.rs`).
-//!
-//! Inputs, checked first in the order of the arguments: `fraction` at least 1, else
-//! `Error::InvalidInput` `"fraction"`; `frequency` finite and greater than 0, else
-//! `Error::InvalidInput` `"frequency"` (`crate::error::check_positive`).
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). `bf = T::from_u32(fraction)`, `xf = T::from_i32(index)`:
-//!
-//! ```text
-//! odd b:   p = (3 xf) / (10 bf)
-//! even b:  p = (3 (2 xf + 1)) / (20 bf)
-//! h = 3 / (20 bf)
-//! centre = 1000 exp10(p);   lower = 1000 exp10(p - h);   upper = 1000 exp10(p + h)
-//! ```
-//!
-//! A result that is not finite or is below `T::MIN_POSITIVE` gives `Error::NoValue` (for
-//! `band_edges`: any of the three fields). `band_index`: `t = ((10 bf) / 3) log10(frequency /
-//! 1000)`; `x0 = floor(t + 1/2)` for an odd `b`, `x0 = floor(t)` for an even `b`, with
-//! `Float::floor_to_i32` (`None` gives `Error::NoValue`); then the edges of bands `x0` and
-//! `x0 + 1` by the method above: `frequency < lower(x0)` gives `x0 - 1`,
-//! `frequency >= lower(x0 + 1)` gives `x0 + 1`, else `x0` (an overflow of the `i32`, or no
-//! value for the edges of either band, gives `Error::NoValue`). A band holds its own lower
-//! edge; the upper edge is not used, because the rounded upper edge of a band and the rounded
-//! lower edge of the next band can overlap or leave a gap.
-
-use crate::error::
 ```
 
 - **Inputs:**
@@ -386,40 +351,6 @@ Output:
 
 ```rust
 pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error>
-//! pub fn band_index<T: Float>(fraction: u32, frequency: T) -> Result<i32, Error>
-//! ```
-//!
-//! `fraction` is `b` of a `1/b`-octave band (1 for octaves, 3 for third octaves); `index` is
-//! the band number `x`, with band 0 at the reference frequency 1000 (hertz). The octave ratio
-//! is `G = 10^(3/10)`. The exact mid-band frequency is `1000 G^(x/b)` for an odd `b` and
-//! `1000 G^((2x + 1)/(2b))` for an even `b`; the band edges are the mid-band frequency times
-//! `G^(-1/(2b))` and `G^(1/(2b))`. `Band` is `crate::Band` (`src/types.rs`).
-//!
-//! Inputs, checked first in the order of the arguments: `fraction` at least 1, else
-//! `Error::InvalidInput` `"fraction"`; `frequency` finite and greater than 0, else
-//! `Error::InvalidInput` `"frequency"` (`crate::error::check_positive`).
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). `bf = T::from_u32(fraction)`, `xf = T::from_i32(index)`:
-//!
-//! ```text
-//! odd b:   p = (3 xf) / (10 bf)
-//! even b:  p = (3 (2 xf + 1)) / (20 bf)
-//! h = 3 / (20 bf)
-//! centre = 1000 exp10(p);   lower = 1000 exp10(p - h);   upper = 1000 exp10(p + h)
-//! ```
-//!
-//! A result that is not finite or is below `T::MIN_POSITIVE` gives `Error::NoValue` (for
-//! `band_edges`: any of the three fields). `band_index`: `t = ((10 bf) / 3) log10(frequency /
-//! 1000)`; `x0 = floor(t + 1/2)` for an odd `b`, `x0 = floor(t)` for an even `b`, with
-//! `Float::floor_to_i32` (`None` gives `Error::NoValue`); then the edges of bands `x0` and
-//! `x0 + 1` by the method above: `frequency < lower(x0)` gives `x0 - 1`,
-//! `frequency >= lower(x0 + 1)` gives `x0 + 1`, else `x0` (an overflow of the `i32`, or no
-//! value for the edges of either band, gives `Error::NoValue`). A band holds its own lower
-//! edge; the upper edge is not used, because the rounded upper edge of a band and the rounded
-//! lower edge of the next band can overlap or leave a gap.
-
-use crate::error::
 ```
 
 - **Inputs:**
@@ -458,39 +389,6 @@ Output:
 
 ```rust
 pub fn band_index<T: Float>(fraction: u32, frequency: T) -> Result<i32, Error>
-//! ```
-//!
-//! `fraction` is `b` of a `1/b`-octave band (1 for octaves, 3 for third octaves); `index` is
-//! the band number `x`, with band 0 at the reference frequency 1000 (hertz). The octave ratio
-//! is `G = 10^(3/10)`. The exact mid-band frequency is `1000 G^(x/b)` for an odd `b` and
-//! `1000 G^((2x + 1)/(2b))` for an even `b`; the band edges are the mid-band frequency times
-//! `G^(-1/(2b))` and `G^(1/(2b))`. `Band` is `crate::Band` (`src/types.rs`).
-//!
-//! Inputs, checked first in the order of the arguments: `fraction` at least 1, else
-//! `Error::InvalidInput` `"fraction"`; `frequency` finite and greater than 0, else
-//! `Error::InvalidInput` `"frequency"` (`crate::error::check_positive`).
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). `bf = T::from_u32(fraction)`, `xf = T::from_i32(index)`:
-//!
-//! ```text
-//! odd b:   p = (3 xf) / (10 bf)
-//! even b:  p = (3 (2 xf + 1)) / (20 bf)
-//! h = 3 / (20 bf)
-//! centre = 1000 exp10(p);   lower = 1000 exp10(p - h);   upper = 1000 exp10(p + h)
-//! ```
-//!
-//! A result that is not finite or is below `T::MIN_POSITIVE` gives `Error::NoValue` (for
-//! `band_edges`: any of the three fields). `band_index`: `t = ((10 bf) / 3) log10(frequency /
-//! 1000)`; `x0 = floor(t + 1/2)` for an odd `b`, `x0 = floor(t)` for an even `b`, with
-//! `Float::floor_to_i32` (`None` gives `Error::NoValue`); then the edges of bands `x0` and
-//! `x0 + 1` by the method above: `frequency < lower(x0)` gives `x0 - 1`,
-//! `frequency >= lower(x0 + 1)` gives `x0 + 1`, else `x0` (an overflow of the `i32`, or no
-//! value for the edges of either band, gives `Error::NoValue`). A band holds its own lower
-//! edge; the upper edge is not used, because the rounded upper edge of a band and the rounded
-//! lower edge of the next band can overlap or leave a gap.
-
-use crate::error::
 ```
 
 - **Inputs:**
@@ -773,13 +671,6 @@ Output:
 
 ```rust
 pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Error>
-//! pub fn decay_time<T: Float>(impulse: &[T], sample_rate: T, range: DecayRange, scratch: &mut [T]) -> Result<T, Error>
-//! pub fn decay_time_between<T: Float>(impulse: &[T], sample_rate: T, start_db: T, end_db: T, scratch: &mut [T]) -> Result<T, Error>
-//! ```
-//!
-//! `DecayRange` is `crate::DecayRange` (`src/types.rs`; `levels_db` gives its start and end
-//! level). The impulse response starts at the direct sound: the caller removes the samples
-//! before it. The decay curve (energy decay curve) is `EDC_i = 10 log10(sum_
 ```
 
 - **Inputs:**
@@ -827,12 +718,6 @@ pub fn decay_time<T: Float>(
     range: DecayRange,
     scratch: &mut [T],
 ) -> Result<T, Error>
-//! pub fn decay_time_between<T: Float>(impulse: &[T], sample_rate: T, start_db: T, end_db: T, scratch: &mut [T]) -> Result<T, Error>
-//! ```
-//!
-//! `DecayRange` is `crate::DecayRange` (`src/types.rs`; `levels_db` gives its start and end
-//! level). The impulse response starts at the direct sound: the caller removes the samples
-//! before it. The decay curve (energy decay curve) is `EDC_i = 10 log10(sum_
 ```
 
 - **Inputs:**
@@ -885,11 +770,6 @@ pub fn decay_time_between<T: Float>(
     end_db: T,
     scratch: &mut [T],
 ) -> Result<T, Error>
-//! ```
-//!
-//! `DecayRange` is `crate::DecayRange` (`src/types.rs`; `levels_db` gives its start and end
-//! level). The impulse response starts at the direct sound: the caller removes the samples
-//! before it. The decay curve (energy decay curve) is `EDC_i = 10 log10(sum_
 ```
 
 - **Inputs:**
@@ -935,41 +815,6 @@ Output:
 
 ```rust
 pub fn equivalent_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Error>
-//! pub fn exposure_level<T: Float>(pressures: &[T], sample_rate: T, reference: T) -> Result<T, Error>
-//! pub fn exposure_level_from_leq<T: Float>(leq: T, duration: T) -> Result<T, Error>
-//! pub fn exceedance_level<T: Float>(levels: &mut [T], percent: T) -> Result<T, Error>
-//! ```
-//!
-//! Definitions: `Leq = 10 log10((1/n) sum p_i^2 / reference^2)`; `SEL = 10 log10((sum p_i^2 /
-//! sample_rate) / (reference^2 T0))` with `T0 = 1` second (the sample rate in hertz);
-//! `exposure_level_from_leq = leq + 10 log10(duration / T0)` (duration in seconds); the
-//! exceedance level `Ln` (`n = percent`) is the level that `percent` per cent of the levels
-//! reach or pass, by the nearest-rank rule below. `exceedance_level` reorders the slice (it
-//! sorts it, largest first); it allocates nothing.
-//!
-//! Inputs, checked first in the order of the arguments: `pressures` and `levels`
-//! (`crate::error::check_slice`: not empty, each value finite); `reference`, `sample_rate`
-//! and `duration` finite and greater than 0 (`crate::error::check_positive`); `leq` finite
-//! (`crate::error::check_finite`); `percent` finite, at least 0 and at most 100, else
-//! `Error::InvalidInput` `"percent"`. Pressures that are all 0 give `Error::NoValue`.
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`):
-//!
-//! ```text
-//! m = max |p_i|;  s = sum of (p_i / m) (p_i / m), plain sum in slice order;  n = count (sum of 1)
-//! Leq = 20 log10(m / reference) + 10 log10(s / n)
-//! SEL = 20 log10(m / reference) + 10 log10(s / sample_rate)
-//! exposure_level_from_leq = leq + 10 log10(duration)
-//! Ln: sort the levels largest first (sort_unstable_by with total_cmp);
-//!     r = the smallest integer r >= 1 with 100 r >= percent n (count r up from 1, in T);
-//!     the level at rank r (1-based)
-//! ```
-//!
-//! Scaling by `m` keeps every square finite: a pressure of 1e20 in `f32` has a square above
-//! the largest `f32`. Each result goes through `crate::error::value`.
-
-use crate::error::
 ```
 
 - **Inputs:**
@@ -1011,40 +856,6 @@ pub fn exposure_level<T: Float>(
     sample_rate: T,
     reference: T,
 ) -> Result<T, Error>
-//! pub fn exposure_level_from_leq<T: Float>(leq: T, duration: T) -> Result<T, Error>
-//! pub fn exceedance_level<T: Float>(levels: &mut [T], percent: T) -> Result<T, Error>
-//! ```
-//!
-//! Definitions: `Leq = 10 log10((1/n) sum p_i^2 / reference^2)`; `SEL = 10 log10((sum p_i^2 /
-//! sample_rate) / (reference^2 T0))` with `T0 = 1` second (the sample rate in hertz);
-//! `exposure_level_from_leq = leq + 10 log10(duration / T0)` (duration in seconds); the
-//! exceedance level `Ln` (`n = percent`) is the level that `percent` per cent of the levels
-//! reach or pass, by the nearest-rank rule below. `exceedance_level` reorders the slice (it
-//! sorts it, largest first); it allocates nothing.
-//!
-//! Inputs, checked first in the order of the arguments: `pressures` and `levels`
-//! (`crate::error::check_slice`: not empty, each value finite); `reference`, `sample_rate`
-//! and `duration` finite and greater than 0 (`crate::error::check_positive`); `leq` finite
-//! (`crate::error::check_finite`); `percent` finite, at least 0 and at most 100, else
-//! `Error::InvalidInput` `"percent"`. Pressures that are all 0 give `Error::NoValue`.
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`):
-//!
-//! ```text
-//! m = max |p_i|;  s = sum of (p_i / m) (p_i / m), plain sum in slice order;  n = count (sum of 1)
-//! Leq = 20 log10(m / reference) + 10 log10(s / n)
-//! SEL = 20 log10(m / reference) + 10 log10(s / sample_rate)
-//! exposure_level_from_leq = leq + 10 log10(duration)
-//! Ln: sort the levels largest first (sort_unstable_by with total_cmp);
-//!     r = the smallest integer r >= 1 with 100 r >= percent n (count r up from 1, in T);
-//!     the level at rank r (1-based)
-//! ```
-//!
-//! Scaling by `m` keeps every square finite: a pressure of 1e20 in `f32` has a square above
-//! the largest `f32`. Each result goes through `crate::error::value`.
-
-use crate::error::
 ```
 
 - **Inputs:**
@@ -1083,39 +894,6 @@ Output:
 
 ```rust
 pub fn exposure_level_from_leq<T: Float>(leq: T, duration: T) -> Result<T, Error>
-//! pub fn exceedance_level<T: Float>(levels: &mut [T], percent: T) -> Result<T, Error>
-//! ```
-//!
-//! Definitions: `Leq = 10 log10((1/n) sum p_i^2 / reference^2)`; `SEL = 10 log10((sum p_i^2 /
-//! sample_rate) / (reference^2 T0))` with `T0 = 1` second (the sample rate in hertz);
-//! `exposure_level_from_leq = leq + 10 log10(duration / T0)` (duration in seconds); the
-//! exceedance level `Ln` (`n = percent`) is the level that `percent` per cent of the levels
-//! reach or pass, by the nearest-rank rule below. `exceedance_level` reorders the slice (it
-//! sorts it, largest first); it allocates nothing.
-//!
-//! Inputs, checked first in the order of the arguments: `pressures` and `levels`
-//! (`crate::error::check_slice`: not empty, each value finite); `reference`, `sample_rate`
-//! and `duration` finite and greater than 0 (`crate::error::check_positive`); `leq` finite
-//! (`crate::error::check_finite`); `percent` finite, at least 0 and at most 100, else
-//! `Error::InvalidInput` `"percent"`. Pressures that are all 0 give `Error::NoValue`.
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`):
-//!
-//! ```text
-//! m = max |p_i|;  s = sum of (p_i / m) (p_i / m), plain sum in slice order;  n = count (sum of 1)
-//! Leq = 20 log10(m / reference) + 10 log10(s / n)
-//! SEL = 20 log10(m / reference) + 10 log10(s / sample_rate)
-//! exposure_level_from_leq = leq + 10 log10(duration)
-//! Ln: sort the levels largest first (sort_unstable_by with total_cmp);
-//!     r = the smallest integer r >= 1 with 100 r >= percent n (count r up from 1, in T);
-//!     the level at rank r (1-based)
-//! ```
-//!
-//! Scaling by `m` keeps every square finite: a pressure of 1e20 in `f32` has a square above
-//! the largest `f32`. Each result goes through `crate::error::value`.
-
-use crate::error::
 ```
 
 - **Inputs:**
@@ -1152,38 +930,6 @@ Output:
 
 ```rust
 pub fn exceedance_level<T: Float>(levels: &mut [T], percent: T) -> Result<T, Error>
-//! ```
-//!
-//! Definitions: `Leq = 10 log10((1/n) sum p_i^2 / reference^2)`; `SEL = 10 log10((sum p_i^2 /
-//! sample_rate) / (reference^2 T0))` with `T0 = 1` second (the sample rate in hertz);
-//! `exposure_level_from_leq = leq + 10 log10(duration / T0)` (duration in seconds); the
-//! exceedance level `Ln` (`n = percent`) is the level that `percent` per cent of the levels
-//! reach or pass, by the nearest-rank rule below. `exceedance_level` reorders the slice (it
-//! sorts it, largest first); it allocates nothing.
-//!
-//! Inputs, checked first in the order of the arguments: `pressures` and `levels`
-//! (`crate::error::check_slice`: not empty, each value finite); `reference`, `sample_rate`
-//! and `duration` finite and greater than 0 (`crate::error::check_positive`); `leq` finite
-//! (`crate::error::check_finite`); `percent` finite, at least 0 and at most 100, else
-//! `Error::InvalidInput` `"percent"`. Pressures that are all 0 give `Error::NoValue`.
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`):
-//!
-//! ```text
-//! m = max |p_i|;  s = sum of (p_i / m) (p_i / m), plain sum in slice order;  n = count (sum of 1)
-//! Leq = 20 log10(m / reference) + 10 log10(s / n)
-//! SEL = 20 log10(m / reference) + 10 log10(s / sample_rate)
-//! exposure_level_from_leq = leq + 10 log10(duration)
-//! Ln: sort the levels largest first (sort_unstable_by with total_cmp);
-//!     r = the smallest integer r >= 1 with 100 r >= percent n (count r up from 1, in T);
-//!     the level at rank r (1-based)
-//! ```
-//!
-//! Scaling by `m` keeps every square finite: a pressure of 1e20 in `f32` has a square above
-//! the largest `f32`. Each result goes through `crate::error::value`.
-
-use crate::error::
 ```
 
 - **Inputs:**
@@ -1224,43 +970,6 @@ pub fn mass_law_normal<T: Float>(
     frequency: T,
     impedance: T,
 ) -> Result<T, Error>
-//! pub fn mass_law_diffuse<T: Float>(surface_mass: T, frequency: T, impedance: T, limit_angle: T) -> Result<T, Error>
-//! pub fn critical_frequency<T: Float>(speed: T, thickness: T, young_modulus: T, density: T, poisson_ratio: T) -> Result<T, Error>
-//! ```
-//!
-//! A limp wall of surface mass `m` (kg/m^2) between two fluids of characteristic impedance
-//! `Z` (rayl) at the frequency `f` (Hz): with `a = pi f m / Z`, the transmission coefficient at
-//! the angle of incidence `theta` is `1 / (1 + (a cos theta)^2)`. The normal-incidence
-//! transmission loss is `TL0 = 10 log10(1 + a^2)` dB. The diffuse-field transmission loss is
-//! `-10 log10(tau)` with tau the average over incidence angles from 0 to `limit_angle`
-//! (radians, weight `sin theta cos theta`), in closed form
-//! `tau = ln((1 + a^2) / (1 + a^2 cos^2 theta_l)) / (a^2 sin^2 theta_l)`. The critical
-//! frequency of a plate of thickness `h`, Young's modulus `E`, density `rho` and Poisson's
-//! ratio `nu` in a fluid of sound speed `c` is `fc = (c^2 / (2 pi h)) sqrt(12 rho (1 - nu^2) / E)`.
-//!
-//! Inputs, checked first in the order of the arguments: `surface_mass`, `frequency`,
-//! `impedance`, `speed`, `thickness`, `young_modulus`, `density` finite and greater than 0
-//! (`crate::error::check_positive`); `limit_angle` finite, greater than 0 and at most
-//! `T::PI * T::HALF`, else `Error::InvalidInput` `"limit_angle"`; `poisson_ratio` finite, at
-//! least 0 and less than 1, else `Error::InvalidInput` `"poisson_ratio"`. `Error::NoValue`: a
-//! value of `a`, `q` (below) or of the result that is not finite.
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). `k = T::TEN / T::LN_10`:
-//!
-//! ```text
-//! a = ((pi f) m) / Z
-//! TL0 = k ln_1p(a a)                         when a <= 1
-//! TL0 = 20 log10(a) + k ln_1p(y y), y = 1/a,  when a > 1
-//! diffuse: x = a sin(theta_l); y = a cos(theta_l); q = x x
-//!   q < T::MIN_POSITIVE: 0;   else u = q / (1 + y y); tau = ln_1p(u) / q; TL = -10 log10(tau)
-//! fc: w = (12 rho ((1 - nu) (1 + nu))) / E;   fc = ((c c) / ((2 pi) h)) sqrt(w)
-//! ```
-//!
-//! The `ln_1p` forms keep a small transmission loss accurate (the textbook `log10(1 + a^2)`
-//! cancels for a small `a`).
-
-use crate::error::
 ```
 
 - **Inputs:**
@@ -1303,42 +1012,6 @@ pub fn mass_law_diffuse<T: Float>(
     impedance: T,
     limit_angle: T,
 ) -> Result<T, Error>
-//! pub fn critical_frequency<T: Float>(speed: T, thickness: T, young_modulus: T, density: T, poisson_ratio: T) -> Result<T, Error>
-//! ```
-//!
-//! A limp wall of surface mass `m` (kg/m^2) between two fluids of characteristic impedance
-//! `Z` (rayl) at the frequency `f` (Hz): with `a = pi f m / Z`, the transmission coefficient at
-//! the angle of incidence `theta` is `1 / (1 + (a cos theta)^2)`. The normal-incidence
-//! transmission loss is `TL0 = 10 log10(1 + a^2)` dB. The diffuse-field transmission loss is
-//! `-10 log10(tau)` with tau the average over incidence angles from 0 to `limit_angle`
-//! (radians, weight `sin theta cos theta`), in closed form
-//! `tau = ln((1 + a^2) / (1 + a^2 cos^2 theta_l)) / (a^2 sin^2 theta_l)`. The critical
-//! frequency of a plate of thickness `h`, Young's modulus `E`, density `rho` and Poisson's
-//! ratio `nu` in a fluid of sound speed `c` is `fc = (c^2 / (2 pi h)) sqrt(12 rho (1 - nu^2) / E)`.
-//!
-//! Inputs, checked first in the order of the arguments: `surface_mass`, `frequency`,
-//! `impedance`, `speed`, `thickness`, `young_modulus`, `density` finite and greater than 0
-//! (`crate::error::check_positive`); `limit_angle` finite, greater than 0 and at most
-//! `T::PI * T::HALF`, else `Error::InvalidInput` `"limit_angle"`; `poisson_ratio` finite, at
-//! least 0 and less than 1, else `Error::InvalidInput` `"poisson_ratio"`. `Error::NoValue`: a
-//! value of `a`, `q` (below) or of the result that is not finite.
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). `k = T::TEN / T::LN_10`:
-//!
-//! ```text
-//! a = ((pi f) m) / Z
-//! TL0 = k ln_1p(a a)                         when a <= 1
-//! TL0 = 20 log10(a) + k ln_1p(y y), y = 1/a,  when a > 1
-//! diffuse: x = a sin(theta_l); y = a cos(theta_l); q = x x
-//!   q < T::MIN_POSITIVE: 0;   else u = q / (1 + y y); tau = ln_1p(u) / q; TL = -10 log10(tau)
-//! fc: w = (12 rho ((1 - nu) (1 + nu))) / E;   fc = ((c c) / ((2 pi) h)) sqrt(w)
-//! ```
-//!
-//! The `ln_1p` forms keep a small transmission loss accurate (the textbook `log10(1 + a^2)`
-//! cancels for a small `a`).
-
-use crate::error::
 ```
 
 - **Inputs:**
@@ -1383,41 +1056,6 @@ pub fn critical_frequency<T: Float>(
     density: T,
     poisson_ratio: T,
 ) -> Result<T, Error>
-//! ```
-//!
-//! A limp wall of surface mass `m` (kg/m^2) between two fluids of characteristic impedance
-//! `Z` (rayl) at the frequency `f` (Hz): with `a = pi f m / Z`, the transmission coefficient at
-//! the angle of incidence `theta` is `1 / (1 + (a cos theta)^2)`. The normal-incidence
-//! transmission loss is `TL0 = 10 log10(1 + a^2)` dB. The diffuse-field transmission loss is
-//! `-10 log10(tau)` with tau the average over incidence angles from 0 to `limit_angle`
-//! (radians, weight `sin theta cos theta`), in closed form
-//! `tau = ln((1 + a^2) / (1 + a^2 cos^2 theta_l)) / (a^2 sin^2 theta_l)`. The critical
-//! frequency of a plate of thickness `h`, Young's modulus `E`, density `rho` and Poisson's
-//! ratio `nu` in a fluid of sound speed `c` is `fc = (c^2 / (2 pi h)) sqrt(12 rho (1 - nu^2) / E)`.
-//!
-//! Inputs, checked first in the order of the arguments: `surface_mass`, `frequency`,
-//! `impedance`, `speed`, `thickness`, `young_modulus`, `density` finite and greater than 0
-//! (`crate::error::check_positive`); `limit_angle` finite, greater than 0 and at most
-//! `T::PI * T::HALF`, else `Error::InvalidInput` `"limit_angle"`; `poisson_ratio` finite, at
-//! least 0 and less than 1, else `Error::InvalidInput` `"poisson_ratio"`. `Error::NoValue`: a
-//! value of `a`, `q` (below) or of the result that is not finite.
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). `k = T::TEN / T::LN_10`:
-//!
-//! ```text
-//! a = ((pi f) m) / Z
-//! TL0 = k ln_1p(a a)                         when a <= 1
-//! TL0 = 20 log10(a) + k ln_1p(y y), y = 1/a,  when a > 1
-//! diffuse: x = a sin(theta_l); y = a cos(theta_l); q = x x
-//!   q < T::MIN_POSITIVE: 0;   else u = q / (1 + y y); tau = ln_1p(u) / q; TL = -10 log10(tau)
-//! fc: w = (12 rho ((1 - nu) (1 + nu))) / E;   fc = ((c c) / ((2 pi) h)) sqrt(w)
-//! ```
-//!
-//! The `ln_1p` forms keep a small transmission loss accurate (the textbook `log10(1 + a^2)`
-//! cancels for a small `a`).
-
-use crate::error::
 ```
 
 - **Inputs:**
@@ -1457,41 +1095,6 @@ Output:
 
 ```rust
 pub fn absorption_area<T: Float>(areas: &[T], coefficients: &[T]) -> Result<T, Error>
-//! pub fn mean_absorption_coefficient<T: Float>(areas: &[T], coefficients: &[T]) -> Result<T, Error>
-//! pub fn sabine_reverberation_time<T: Float>(volume: T, absorption_area: T, speed: T, attenuation: T) -> Result<T, Error>
-//! pub fn eyring_reverberation_time<T: Float>(volume: T, surface_area: T, mean_coefficient: T, speed: T, attenuation: T) -> Result<T, Error>
-//! pub fn millington_reverberation_time<T: Float>(volume: T, areas: &[T], coefficients: &[T], speed: T, attenuation: T) -> Result<T, Error>
-//! ```
-//!
-//! Units: any consistent set (for example cubic metres, square metres, metres per second and
-//! 1/metre give seconds). `attenuation` is the power attenuation coefficient `m` of the air
-//! (the air term is `4 m V`; 0 for none). `K = 24 ln 10` (the 60 dB decay of a diffuse field;
-//! `K / c = 0.161` s/m at 343 m/s).
-//!
-//! ```text
-//! A = sum S_i alpha_i                      mean coefficient = A / sum S_i
-//! Sabine:      T = K V / (c (A + 4 m V))
-//! Eyring:      T = K V / (c (-S ln(1 - alpha) + 4 m V))
-//! Millington:  T = K V / (c (sum -S_i ln(1 - alpha_i) + 4 m V))
-//! ```
-//!
-//! Inputs, checked first in the order of the arguments: `areas` (`crate::error::check_slice`,
-//! then each value at least 0, else `Error::InvalidInput` `"areas"`); `coefficients`
-//! (`check_slice`, then the length of `areas`, then each value in `[0, 1]`, else
-//! `Error::InvalidInput` `"coefficients"`); `volume`, `surface_area` and `speed` finite and
-//! greater than 0 (`check_positive`); `absorption_area` and `attenuation` finite and at least 0
-//! (`check_non_negative`); `mean_coefficient` finite in `[0, 1]`, else `Error::InvalidInput`
-//! `"mean_coefficient"`. `Error::NoValue`: a sum of areas of 0 (mean coefficient), a
-//! denominator of 0 (no absorption: an infinite time), a result that is not finite. A
-//! coefficient of 1 gives an infinite equivalent area and a time of 0 (Eyring, Millington).
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). `K = T::from_f64(55.262_042_231_857_095)`; sums are plain
-//! sums in slice order; the air term is `(4 m) V`; the Eyring and Millington areas use
-//! `-S ln_1p(-alpha)` (the textbook `ln(1 - alpha)` loses all digits of a small coefficient);
-//! the time is `(K V) / (c (A + air term))`.
-
-use crate::error::
 ```
 
 - **Inputs:**
@@ -1528,40 +1131,6 @@ Output:
 
 ```rust
 pub fn mean_absorption_coefficient<T: Float>(areas: &[T], coefficients: &[T]) -> Result<T, Error>
-//! pub fn sabine_reverberation_time<T: Float>(volume: T, absorption_area: T, speed: T, attenuation: T) -> Result<T, Error>
-//! pub fn eyring_reverberation_time<T: Float>(volume: T, surface_area: T, mean_coefficient: T, speed: T, attenuation: T) -> Result<T, Error>
-//! pub fn millington_reverberation_time<T: Float>(volume: T, areas: &[T], coefficients: &[T], speed: T, attenuation: T) -> Result<T, Error>
-//! ```
-//!
-//! Units: any consistent set (for example cubic metres, square metres, metres per second and
-//! 1/metre give seconds). `attenuation` is the power attenuation coefficient `m` of the air
-//! (the air term is `4 m V`; 0 for none). `K = 24 ln 10` (the 60 dB decay of a diffuse field;
-//! `K / c = 0.161` s/m at 343 m/s).
-//!
-//! ```text
-//! A = sum S_i alpha_i                      mean coefficient = A / sum S_i
-//! Sabine:      T = K V / (c (A + 4 m V))
-//! Eyring:      T = K V / (c (-S ln(1 - alpha) + 4 m V))
-//! Millington:  T = K V / (c (sum -S_i ln(1 - alpha_i) + 4 m V))
-//! ```
-//!
-//! Inputs, checked first in the order of the arguments: `areas` (`crate::error::check_slice`,
-//! then each value at least 0, else `Error::InvalidInput` `"areas"`); `coefficients`
-//! (`check_slice`, then the length of `areas`, then each value in `[0, 1]`, else
-//! `Error::InvalidInput` `"coefficients"`); `volume`, `surface_area` and `speed` finite and
-//! greater than 0 (`check_positive`); `absorption_area` and `attenuation` finite and at least 0
-//! (`check_non_negative`); `mean_coefficient` finite in `[0, 1]`, else `Error::InvalidInput`
-//! `"mean_coefficient"`. `Error::NoValue`: a sum of areas of 0 (mean coefficient), a
-//! denominator of 0 (no absorption: an infinite time), a result that is not finite. A
-//! coefficient of 1 gives an infinite equivalent area and a time of 0 (Eyring, Millington).
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). `K = T::from_f64(55.262_042_231_857_095)`; sums are plain
-//! sums in slice order; the air term is `(4 m) V`; the Eyring and Millington areas use
-//! `-S ln_1p(-alpha)` (the textbook `ln(1 - alpha)` loses all digits of a small coefficient);
-//! the time is `(K V) / (c (A + air term))`.
-
-use crate::error::
 ```
 
 - **Inputs:**
@@ -1603,39 +1172,6 @@ pub fn sabine_reverberation_time<T: Float>(
     speed: T,
     attenuation: T,
 ) -> Result<T, Error>
-//! pub fn eyring_reverberation_time<T: Float>(volume: T, surface_area: T, mean_coefficient: T, speed: T, attenuation: T) -> Result<T, Error>
-//! pub fn millington_reverberation_time<T: Float>(volume: T, areas: &[T], coefficients: &[T], speed: T, attenuation: T) -> Result<T, Error>
-//! ```
-//!
-//! Units: any consistent set (for example cubic metres, square metres, metres per second and
-//! 1/metre give seconds). `attenuation` is the power attenuation coefficient `m` of the air
-//! (the air term is `4 m V`; 0 for none). `K = 24 ln 10` (the 60 dB decay of a diffuse field;
-//! `K / c = 0.161` s/m at 343 m/s).
-//!
-//! ```text
-//! A = sum S_i alpha_i                      mean coefficient = A / sum S_i
-//! Sabine:      T = K V / (c (A + 4 m V))
-//! Eyring:      T = K V / (c (-S ln(1 - alpha) + 4 m V))
-//! Millington:  T = K V / (c (sum -S_i ln(1 - alpha_i) + 4 m V))
-//! ```
-//!
-//! Inputs, checked first in the order of the arguments: `areas` (`crate::error::check_slice`,
-//! then each value at least 0, else `Error::InvalidInput` `"areas"`); `coefficients`
-//! (`check_slice`, then the length of `areas`, then each value in `[0, 1]`, else
-//! `Error::InvalidInput` `"coefficients"`); `volume`, `surface_area` and `speed` finite and
-//! greater than 0 (`check_positive`); `absorption_area` and `attenuation` finite and at least 0
-//! (`check_non_negative`); `mean_coefficient` finite in `[0, 1]`, else `Error::InvalidInput`
-//! `"mean_coefficient"`. `Error::NoValue`: a sum of areas of 0 (mean coefficient), a
-//! denominator of 0 (no absorption: an infinite time), a result that is not finite. A
-//! coefficient of 1 gives an infinite equivalent area and a time of 0 (Eyring, Millington).
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). `K = T::from_f64(55.262_042_231_857_095)`; sums are plain
-//! sums in slice order; the air term is `(4 m) V`; the Eyring and Millington areas use
-//! `-S ln_1p(-alpha)` (the textbook `ln(1 - alpha)` loses all digits of a small coefficient);
-//! the time is `(K V) / (c (A + air term))`.
-
-use crate::error::
 ```
 
 - **Inputs:**
@@ -1680,38 +1216,6 @@ pub fn eyring_reverberation_time<T: Float>(
     speed: T,
     attenuation: T,
 ) -> Result<T, Error>
-//! pub fn millington_reverberation_time<T: Float>(volume: T, areas: &[T], coefficients: &[T], speed: T, attenuation: T) -> Result<T, Error>
-//! ```
-//!
-//! Units: any consistent set (for example cubic metres, square metres, metres per second and
-//! 1/metre give seconds). `attenuation` is the power attenuation coefficient `m` of the air
-//! (the air term is `4 m V`; 0 for none). `K = 24 ln 10` (the 60 dB decay of a diffuse field;
-//! `K / c = 0.161` s/m at 343 m/s).
-//!
-//! ```text
-//! A = sum S_i alpha_i                      mean coefficient = A / sum S_i
-//! Sabine:      T = K V / (c (A + 4 m V))
-//! Eyring:      T = K V / (c (-S ln(1 - alpha) + 4 m V))
-//! Millington:  T = K V / (c (sum -S_i ln(1 - alpha_i) + 4 m V))
-//! ```
-//!
-//! Inputs, checked first in the order of the arguments: `areas` (`crate::error::check_slice`,
-//! then each value at least 0, else `Error::InvalidInput` `"areas"`); `coefficients`
-//! (`check_slice`, then the length of `areas`, then each value in `[0, 1]`, else
-//! `Error::InvalidInput` `"coefficients"`); `volume`, `surface_area` and `speed` finite and
-//! greater than 0 (`check_positive`); `absorption_area` and `attenuation` finite and at least 0
-//! (`check_non_negative`); `mean_coefficient` finite in `[0, 1]`, else `Error::InvalidInput`
-//! `"mean_coefficient"`. `Error::NoValue`: a sum of areas of 0 (mean coefficient), a
-//! denominator of 0 (no absorption: an infinite time), a result that is not finite. A
-//! coefficient of 1 gives an infinite equivalent area and a time of 0 (Eyring, Millington).
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). `K = T::from_f64(55.262_042_231_857_095)`; sums are plain
-//! sums in slice order; the air term is `(4 m) V`; the Eyring and Millington areas use
-//! `-S ln_1p(-alpha)` (the textbook `ln(1 - alpha)` loses all digits of a small coefficient);
-//! the time is `(K V) / (c (A + air term))`.
-
-use crate::error::
 ```
 
 - **Inputs:**
@@ -1757,37 +1261,6 @@ pub fn millington_reverberation_time<T: Float>(
     speed: T,
     attenuation: T,
 ) -> Result<T, Error>
-//! ```
-//!
-//! Units: any consistent set (for example cubic metres, square metres, metres per second and
-//! 1/metre give seconds). `attenuation` is the power attenuation coefficient `m` of the air
-//! (the air term is `4 m V`; 0 for none). `K = 24 ln 10` (the 60 dB decay of a diffuse field;
-//! `K / c = 0.161` s/m at 343 m/s).
-//!
-//! ```text
-//! A = sum S_i alpha_i                      mean coefficient = A / sum S_i
-//! Sabine:      T = K V / (c (A + 4 m V))
-//! Eyring:      T = K V / (c (-S ln(1 - alpha) + 4 m V))
-//! Millington:  T = K V / (c (sum -S_i ln(1 - alpha_i) + 4 m V))
-//! ```
-//!
-//! Inputs, checked first in the order of the arguments: `areas` (`crate::error::check_slice`,
-//! then each value at least 0, else `Error::InvalidInput` `"areas"`); `coefficients`
-//! (`check_slice`, then the length of `areas`, then each value in `[0, 1]`, else
-//! `Error::InvalidInput` `"coefficients"`); `volume`, `surface_area` and `speed` finite and
-//! greater than 0 (`check_positive`); `absorption_area` and `attenuation` finite and at least 0
-//! (`check_non_negative`); `mean_coefficient` finite in `[0, 1]`, else `Error::InvalidInput`
-//! `"mean_coefficient"`. `Error::NoValue`: a sum of areas of 0 (mean coefficient), a
-//! denominator of 0 (no absorption: an infinite time), a result that is not finite. A
-//! coefficient of 1 gives an infinite equivalent area and a time of 0 (Eyring, Millington).
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). `K = T::from_f64(55.262_042_231_857_095)`; sums are plain
-//! sums in slice order; the air term is `(4 m) V`; the Eyring and Millington areas use
-//! `-S ln_1p(-alpha)` (the textbook `ln(1 - alpha)` loses all digits of a small coefficient);
-//! the time is `(K V) / (c (A + air term))`.
-
-use crate::error::
 ```
 
 - **Inputs:**
@@ -1960,42 +1433,6 @@ Output:
 
 ```rust
 pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error>
-//! pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error>
-//! pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Result<T, Error>
-//! ```
-//!
-//! `Weighting` is `crate::Weighting` (`src/types.rs`); `Weighting::Z` gives 0 at every valid
-//! frequency. Input: `frequency` (hertz) finite and greater than 0, else `Error::InvalidInput`
-//! `"frequency"` (`crate::error::check_positive`).
-//!
-//! The pole frequencies follow from `fr = 1000`, `fL = 10^1.5`, `fH = 10^3.9`, `D = sqrt(1/2)`
-//! and `fA = 10^2.45`: `b = (fr^2 + fL^2 fH^2 / fr^2 - D (fL^2 + fH^2)) / (1 - D)`,
-//! `c = fL^2 fH^2`, `f1 = sqrt((-b - sqrt(b^2 - 4c)) / 2)`, `f4 = sqrt((-b + sqrt(b^2 - 4c)) / 2)`,
-//! `f2 = (3 - sqrt 5) fA / 2`, `f3 = (3 + sqrt 5) fA / 2`. Use these `f64` constants (nearest
-//! values, checked against mpmath in the seed session): `f1 = 20.598_997_057_568_145`,
-//! `f2 = 107.652_648_643_046_28`, `f3 = 737.862_230_736_289_9`, `f4 = 12_194.217_147_998_01`.
-//! The normalization constants are `A1000 = -2.000` dB and `C1000 = -0.062` dB (the values
-//! that the weighting equations state, rounded to 0.001 dB; so the A weighting at 1000 Hz is
-//! `0.000_344` dB, not exactly 0).
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). Evaluate in `f64` using the published poles, then
-//! round the result once to the caller's type (D45). `k = 10 / ln(10)` and the private helper
-//! `L(x) = 10 log10(1 + x^2)` without overflow:
-//!
-//! ```text
-//! L(x) = k ln_1p(x x)                    when x <= 1
-//! L(x) = 20 log10(x) + k ln_1p(y y),     y = 1 / x,   when x > 1
-//! A(f) = (((2 - 2 L(f1 / f)) - L(f2 / f)) - L(f3 / f)) - 2 L(f / f4)
-//! C(f) = (0.062 - 2 L(f1 / f)) - 2 L(f / f4)
-//! ```
-//!
-//! The poles and normalization constants remain `f64` throughout evaluation.
-//! The textbook form `20 log10` of the ratio
-//! of polynomials overflows for a large frequency and loses accuracy near 1000 Hz in `f32`.
-
-use crate::Weighting;
-use crate::error::
 ```
 
 - **Inputs:**
@@ -2031,41 +1468,6 @@ Output:
 
 ```rust
 pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error>
-//! pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Result<T, Error>
-//! ```
-//!
-//! `Weighting` is `crate::Weighting` (`src/types.rs`); `Weighting::Z` gives 0 at every valid
-//! frequency. Input: `frequency` (hertz) finite and greater than 0, else `Error::InvalidInput`
-//! `"frequency"` (`crate::error::check_positive`).
-//!
-//! The pole frequencies follow from `fr = 1000`, `fL = 10^1.5`, `fH = 10^3.9`, `D = sqrt(1/2)`
-//! and `fA = 10^2.45`: `b = (fr^2 + fL^2 fH^2 / fr^2 - D (fL^2 + fH^2)) / (1 - D)`,
-//! `c = fL^2 fH^2`, `f1 = sqrt((-b - sqrt(b^2 - 4c)) / 2)`, `f4 = sqrt((-b + sqrt(b^2 - 4c)) / 2)`,
-//! `f2 = (3 - sqrt 5) fA / 2`, `f3 = (3 + sqrt 5) fA / 2`. Use these `f64` constants (nearest
-//! values, checked against mpmath in the seed session): `f1 = 20.598_997_057_568_145`,
-//! `f2 = 107.652_648_643_046_28`, `f3 = 737.862_230_736_289_9`, `f4 = 12_194.217_147_998_01`.
-//! The normalization constants are `A1000 = -2.000` dB and `C1000 = -0.062` dB (the values
-//! that the weighting equations state, rounded to 0.001 dB; so the A weighting at 1000 Hz is
-//! `0.000_344` dB, not exactly 0).
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). Evaluate in `f64` using the published poles, then
-//! round the result once to the caller's type (D45). `k = 10 / ln(10)` and the private helper
-//! `L(x) = 10 log10(1 + x^2)` without overflow:
-//!
-//! ```text
-//! L(x) = k ln_1p(x x)                    when x <= 1
-//! L(x) = 20 log10(x) + k ln_1p(y y),     y = 1 / x,   when x > 1
-//! A(f) = (((2 - 2 L(f1 / f)) - L(f2 / f)) - L(f3 / f)) - 2 L(f / f4)
-//! C(f) = (0.062 - 2 L(f1 / f)) - 2 L(f / f4)
-//! ```
-//!
-//! The poles and normalization constants remain `f64` throughout evaluation.
-//! The textbook form `20 log10` of the ratio
-//! of polynomials overflows for a large frequency and loses accuracy near 1000 Hz in `f32`.
-
-use crate::Weighting;
-use crate::error::
 ```
 
 - **Inputs:**
@@ -2101,40 +1503,6 @@ Output:
 
 ```rust
 pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Result<T, Error>
-//! ```
-//!
-//! `Weighting` is `crate::Weighting` (`src/types.rs`); `Weighting::Z` gives 0 at every valid
-//! frequency. Input: `frequency` (hertz) finite and greater than 0, else `Error::InvalidInput`
-//! `"frequency"` (`crate::error::check_positive`).
-//!
-//! The pole frequencies follow from `fr = 1000`, `fL = 10^1.5`, `fH = 10^3.9`, `D = sqrt(1/2)`
-//! and `fA = 10^2.45`: `b = (fr^2 + fL^2 fH^2 / fr^2 - D (fL^2 + fH^2)) / (1 - D)`,
-//! `c = fL^2 fH^2`, `f1 = sqrt((-b - sqrt(b^2 - 4c)) / 2)`, `f4 = sqrt((-b + sqrt(b^2 - 4c)) / 2)`,
-//! `f2 = (3 - sqrt 5) fA / 2`, `f3 = (3 + sqrt 5) fA / 2`. Use these `f64` constants (nearest
-//! values, checked against mpmath in the seed session): `f1 = 20.598_997_057_568_145`,
-//! `f2 = 107.652_648_643_046_28`, `f3 = 737.862_230_736_289_9`, `f4 = 12_194.217_147_998_01`.
-//! The normalization constants are `A1000 = -2.000` dB and `C1000 = -0.062` dB (the values
-//! that the weighting equations state, rounded to 0.001 dB; so the A weighting at 1000 Hz is
-//! `0.000_344` dB, not exactly 0).
-//!
-//! Method (keep the operation order: the tolerance factors of the fixture rows were measured
-//! for it, `tools/oracle/mirror.py`). Evaluate in `f64` using the published poles, then
-//! round the result once to the caller's type (D45). `k = 10 / ln(10)` and the private helper
-//! `L(x) = 10 log10(1 + x^2)` without overflow:
-//!
-//! ```text
-//! L(x) = k ln_1p(x x)                    when x <= 1
-//! L(x) = 20 log10(x) + k ln_1p(y y),     y = 1 / x,   when x > 1
-//! A(f) = (((2 - 2 L(f1 / f)) - L(f2 / f)) - L(f3 / f)) - 2 L(f / f4)
-//! C(f) = (0.062 - 2 L(f1 / f)) - 2 L(f / f4)
-//! ```
-//!
-//! The poles and normalization constants remain `f64` throughout evaluation.
-//! The textbook form `20 log10` of the ratio
-//! of polynomials overflows for a large frequency and loses accuracy near 1000 Hz in `f32`.
-
-use crate::Weighting;
-use crate::error::
 ```
 
 - **Inputs:**
