@@ -7,56 +7,39 @@ from pathlib import Path
 
 B = "https://github.com/ricemath/ricemath-acoustics/blob/main/"
 U = B + "docs/pages/under-construction.md#"
-_LANGS = [
-    ("Rust", B + "README.md"),
-    ("Go", B + "go/README.md"),
-    ("Python", B + "python/README.md"),
-    ("JavaScript and TypeScript", B + "wasm/js/README.md"),
-    ("C", B + "docs/c-api.md"),
-    ("R (under construction)", U + "r"),
-    ("Perl", B + "docs/perl.md"),
-    ("Java (under construction)", U + "java"),
-    ("Ada (under construction)", U + "ada"),
-    ("Kotlin (under construction)", U + "kotlin"),
-    ("Fortran (under construction)", U + "fortran"),
-    ("MATLAB and Octave (under construction)", U + "matlab"),
-    ("C# and .NET (under construction)", U + "csharp"),
-    ("Excel (under construction)", U + "excel"),
-    ("PHP (under construction)", U + "php"),
-    ("Swift (under construction)", U + "swift"),
-    ("Visual Basic (under construction)", U + "vb"),
-]
-LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({u})" for n, u in _LANGS)
+_LANGS = re.split(
+    ";",
+    "Rust|README.md;Go|go/README.md;Python|python/README.md;"
+    "JavaScript and TypeScript|wasm/js/README.md;C|docs/c-api.md;R|#r;Perl|docs/perl.md;"
+    "Java|#java;Ada|#ada;Kotlin|#kotlin;Fortran|#fortran;MATLAB and Octave|#matlab;"
+    "C# and .NET|#csharp;Excel|#excel;PHP|#php;Swift|#swift;Visual Basic|#vb",
+)
+
+
+def _link(item: str) -> str:
+    """Markdown link of one entry of the Languages line."""
+    name, path = item.split("|")
+    if path.startswith("#"):
+        return f"[{name} (under construction)]({U}{path[1:]})"
+    return f"[{name}]({B}{path})"
+
+
+LANGUAGES = "**Languages:** " + " | ".join(_link(i) for i in _LANGS)
 FOOTER = (
     "---\n"
-    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.\n\n"
-    "Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]("
-    + B
-    + "LICENSE-MIT) or the "
-    "[Apache Licence 2.0](" + B + "LICENSE-APACHE), at your option.\n\n"
+    "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice,"
+    " who makes this library.\n\n"
+    f"Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence]({B}LICENSE-MIT) or the "
+    f"[Apache Licence 2.0]({B}LICENSE-APACHE), at your option.\n\n"
     "<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
 BANNED = [
-    "factory-progress",
-    "dev-0",
-    "PLAN.md",
-    "mutants",
-    "lint standard",
-    "fixture",
-    "route O",
-    "route X",
-    "not yet published",
-    "names no overlap",
+    *("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"),
+    *("route O", "route X", "not yet published", "names no overlap"),
 ]
-PAGES = [
-    "README.md",
-    "python/README.md",
-    "wasm/js/README.md",
-    "go/README.md",
-    "docs/*.md",
-    "docs/pages/*.md",
-]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md"]
+PAGES += ["docs/*.md", "docs/pages/*.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)")
 
@@ -128,9 +111,9 @@ def check_names(name: str, body: str, ref: dict[str, str], names: list[str]) -> 
         key = norm(n)
         m = PLAIN.search(secs[key]) if key in secs else None
         if key in secs and (not m or m.group(1).strip() != ref[key]):
-            errors.append(f"{name}: plain words of {n} differ from functions.md")
+            errors += [f"{name}: plain words of {n} differ from functions.md"]
         elif key not in secs and key not in omitted:
-            errors.append(f"{name}: no section for {n} and no Not in this language line")
+            errors += [f"{name}: no section for {n} and no Not in this language line"]
     return errors
 
 
@@ -166,38 +149,29 @@ def run(root: Path) -> list[str]:
     return check_functions(fx, names) + page_errors(root, names, ref)
 
 
+REF = {"foobar": "One.", "baz": "Two."}
+NAMES = ["foo_bar", "baz"]
+
+
+def faults(text: str, names: list[str] | None = None) -> str:
+    """All faults of a test page, as one string."""
+    return " ".join(check_page("p.md", text, REF, names or []))
+
+
 def self_test_page() -> None:
     """Self-test of the page checks."""
-    ref = {"foobar": "One.", "baz": "Two."}
-    names = ["foo_bar", "baz"]
-    page = (
-        "## Release notes\n\n"
-        + GOOD
-        + "\nNot in this language: x\n\n"
-        + LANGUAGES
-        + "\n\n"
-        + FOOTER
-        + "\n"
-    )
-    assert check_page("p.md", page, ref, names) == []
-    bad = page.replace("**In plain words:** Two.", "**In plain words:** Changed.")
-    assert any("differ" in e for e in check_page("p.md", bad, ref, names))
+    page = f"## Release notes\n\n{GOOD}\nNot in this language: x\n\n{LANGUAGES}\n\n{FOOTER}\n"
+    assert faults(page, NAMES) == ""
+    assert "differ" in faults(page.replace("Two.", "Changed."), NAMES)
     other = page.replace("### baz", "### other")
-    assert any("no section" in e for e in check_page("p.md", other, ref, names))
-    assert check_page("p.md", other + "Not in this language: Baz\n", ref, names) == []
-    assert any(
-        "footer" in e for e in check_page("p.md", page.replace("justanyone.com", "x"), ref, [])
-    )
-    assert any(
-        "Languages" in e for e in check_page("p.md", page.replace("**Languages:**", "L"), ref, [])
-    )
-    assert any(
-        "Release notes" in e
-        for e in check_page("p.md", page.replace("## Release", "## R"), ref, [])
-    )
-    assert any("banned" in e for e in check_page("p.md", page + "see PLAN.md\n", ref, []))
-    assert check_page("p.md", page + "\n## Technical notes\nPLAN.md\n", ref, []) == []
-    assert check_page("functions.md", page.replace("## Release notes", "## N"), ref, []) == []
+    assert "no section" in faults(other, NAMES)
+    assert faults(other + "Not in this language: Baz\n", NAMES) == ""
+    assert "footer" in faults(page.replace("justanyone.com", "x"))
+    assert "Languages" in faults(page.replace("**Languages:**", "L"))
+    assert "Release notes" in faults(page.replace("## Release", "## R"))
+    assert "banned" in faults(page + "see PLAN.md\n")
+    assert faults(page + "\n## Technical notes\nPLAN.md\n") == ""
+    assert check_page("functions.md", page.replace("## Release notes", "## N"), REF, []) == []
 
 
 GOOD = "### foo_bar\n\n**In plain words:** One.\n\n### baz\n\n**In plain words:** Two.\n"
