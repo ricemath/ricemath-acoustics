@@ -66,45 +66,34 @@ def sections(text: str) -> dict[str, str]:
 
 def check_functions(text: str, names: list[str]) -> list[str]:
     """Check that each function has a section with an In plain words paragraph."""
-    errors = []
     secs = {norm(k): v for k, v in sections(text).items()}
-    for n in names:
-        sec = secs.get(norm(n))
-        if sec is None:
-            errors.append(f"functions.md: no section for {n}")
-        elif not PLAIN.search(sec):
-            errors.append(f"functions.md: no In plain words paragraph for {n}")
-    return errors
+    miss = [f"functions.md: no section for {n}" for n in names if norm(n) not in secs]
+    bad = [n for n in names if norm(n) in secs and not PLAIN.search(secs[norm(n)])]
+    return miss + [f"functions.md: no In plain words paragraph for {n}" for n in bad]
 
 
 def check_page(name: str, text: str, ref: dict[str, str], names: list[str]) -> list[str]:
     """Check one page with the user-page line; ref maps a function to its plain words."""
-    errors = []
     body = text.partition("\n## Technical notes")[0]
+    errors = [f"{name}: banned text '{b}'" for b in BANNED if b in body]
     if LANGUAGES not in text:
-        errors.append(f"{name}: Languages line is missing or changed")
+        errors += [f"{name}: Languages line is missing or changed"]
     if FOOTER not in text:
-        errors.append(f"{name}: footer is missing or changed")
+        errors += [f"{name}: footer is missing or changed"]
     if Path(name).name not in NO_NOTES and "## Release notes" not in text:
-        errors.append(f"{name}: ## Release notes is missing")
-    for b in BANNED:
-        if b in body:
-            errors.append(f"{name}: banned text '{b}'")
+        errors += [f"{name}: ## Release notes is missing"]
     return errors + check_names(name, body, ref, names)
 
 
 def omitted_names(body: str) -> set[str]:
     """Names that a Not in this language line leaves out."""
-    omitted: set[str] = set()
-    for line in body.splitlines():
-        if line.startswith("Not in this language:"):
-            omitted |= {norm(x.strip(" `.")) for x in line.split(":", 1)[1].split(",")}
-    return omitted
+    lines = [x for x in body.splitlines() if x.startswith("Not in this language:")]
+    return {norm(x.strip(" `.")) for ln in lines for x in ln.split(":", 1)[1].split(",")}
 
 
 def check_names(name: str, body: str, ref: dict[str, str], names: list[str]) -> list[str]:
     """Check the plain words of each documented function and the omitted ones."""
-    errors = []
+    errors: list[str] = []
     omitted = omitted_names(body)
     secs = {norm(k): v for k, v in sections(body).items()}
     for n in names:
@@ -138,14 +127,10 @@ def page_errors(root: Path, names: list[str], ref: dict[str, str]) -> list[str]:
 
 def run(root: Path) -> list[str]:
     """Return the faults of all pages under root."""
-    root = Path(root)
     names = root_functions((root / "src/lib.rs").read_text())
     fx = (root / "docs/pages/functions.md").read_text()
-    ref = {}
-    for k, v in sections(fx).items():
-        m = PLAIN.search(v)
-        if m:
-            ref[norm(k)] = m.group(1).strip()
+    plain = {norm(k): PLAIN.search(v) for k, v in sections(fx).items()}
+    ref = {k: m.group(1).strip() for k, m in plain.items() if m}
     return check_functions(fx, names) + page_errors(root, names, ref)
 
 
