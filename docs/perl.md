@@ -1,208 +1,49 @@
-# Perl binding
+# Math::RiceMath::Acoustics, for Perl
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-acoustics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-acoustics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-acoustics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-acoustics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#vb)
 
-`Math::RiceMath::Acoustics` version 0.1.1 is not on CPAN. The source distribution
-is in [`perl/`](../perl/). Nothing is published by the gate.
+Acoustics is the study of sound. This library does the sound math for you.
+It turns numbers about sound into answers. Examples are how loud a sound is, how long an echo lasts in a room, and how much sound a wall stops.
+People who build rooms, measure noise or write audio software use it. So do students.
+For example, you want to know how long sound rings in a classroom. You give the library the room volume and the surface areas with their absorption values. The library tells you the reverberation time in seconds.
+The library works with plain numbers. It does not read audio files or draw graphs.
+Each function checks its inputs. It gives an error when an input is wrong. It never gives a wrong number without a warning.
 
-## Why this route
+This page is for the Perl module `Math::RiceMath::Acoustics`. It has 63 functions, and each has a `_f32` twin. The module calls the Rust core through a C library.
 
-FFI::Platypus calls the shared [C library](c-api.md), which calls the Rust core.
-There is no second implementation of the acoustics formulas. The binding exposes
-63 functions with double precision and 63 `_f32` twins. The fixture replay checks
-the result bits and structured error details against the Rust core.
-FFI::Platypus 2.00 or later is the only runtime dependency; tests use Test2::V0.
-The Rust core allocates nothing; the Perl wrapper creates per-call buffers.
+## Install
 
-## Setup
+The module is in no package registry (it is not on CPAN). Build it from a checkout of the repository.
 
-Use Perl 5.20 or later. Install FFI::Platypus 2.00 or later and Test2::V0 using your
-Perl package manager. From the repository root, build the shared C library and run:
+- **Perl:** version 5.20 or later.
+- **Platforms:** Linux and macOS. The shared library is a `.so` file on Linux and a `.dylib` file on macOS.
+- **Perl modules:** `FFI::Platypus` 2.00 or later. The tests also use `Test2::V0`. Install them with your Perl package manager.
+- **Rust:** a Rust toolchain, to build the C library.
+
+From the repository root, build the shared C library and run the example:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-acoustics-capi
 perl -I perl/lib perl/examples/example.pl
 ```
 
-The repository loader searches `target/release/libricemath_acoustics_capi.so`
-(`.dylib` on macOS). To select another shared library, set
-`RICEMATH_ACOUSTICS_LIB` to its absolute path **before loading** the module:
+The loader looks for `target/release/libricemath_acoustics_capi.so` (`.dylib` on macOS). To use another shared library, set `RICEMATH_ACOUSTICS_LIB` to its absolute path **before** you load the module:
 
 ```sh
 RICEMATH_ACOUSTICS_LIB=/absolute/path/libricemath_acoustics_capi.so perl -I perl/lib perl/examples/example.pl
 ```
 
-To install the Perl files locally, run `perl Makefile.PL`, `make`, and
-`make install` from `perl/`, with your usual local installation options.
-The distribution does not bundle or build the C library. An installed module
-needs `RICEMATH_ACOUSTICS_LIB` pointing to a separately built shared library.
-No functions are imported by default; request names with
-`use Math::RiceMath::Acoustics qw(db_sum);`.
+To install the Perl files, run `perl Makefile.PL`, `make` and `make install` in the `perl/` folder. This does not install the C library. An installed module needs `RICEMATH_ACOUSTICS_LIB` to point to a shared library that you built.
 
-## API
-
-Arguments below are positional, in Perl order. Every row lists both export names;
-they take the same arguments. `_f32` rounds floating inputs and outputs to single
-precision; the unsuffixed name uses double precision. Both return Perl numbers.
-Array arguments are array references; separate C lengths and output pointers are
-supplied internally. `band_edges` returns a hash reference. Scalar functions
-return a number; buffer functions return `undef`, except filter constructors,
-which return the number of sections written.
-
-Units are SI: temperature K, pressure Pa, speed m/s, frequency and sample rate Hz,
-time/duration s, length m, area m², volume m³, surface mass kg/m², density kg/m³,
-Young modulus Pa, impedance Pa s/m, attenuation m⁻¹ and angles radians.
-Levels and weighting corrections are dB. Pressure samples and their reference
-must share units. Impulse amplitudes have arbitrary common units. Ratios,
-coefficients, vapour fractions, directivity, band fractions, indices and mode
-orders are dimensionless; dose and exceedance are percentages.
-
-`weighting` is A=0, C=1 or Z=2. Decay `range` is EarlyDecay=0, T20=1 or T30=2;
-returned decay times extrapolate to 60 dB. `fraction` is the denominator of a
-1/b-octave band, with reference 1000 Hz. Only exact band frequencies are returned.
-
-| Functions | Arguments | Result |
-|---|---|---|
-| `speed_of_sound_air`, `speed_of_sound_air_f32` | `temperature` | Speed (m/s) |
-| `air_density`, `air_density_f32` | `temperature, pressure` | Density (kg/m³) |
-| `molar_mass_humid_air`, `molar_mass_humid_air_f32` | `vapour_fraction` | Molar mass (kg/mol) |
-| `heat_capacity_ratio_humid_air`, `heat_capacity_ratio_humid_air_f32` | `vapour_fraction` | Heat capacity ratio |
-| `speed_of_sound_humid_air`, `speed_of_sound_humid_air_f32` | `temperature, vapour_fraction` | Sound speed (m/s) |
-| `humid_air_density`, `humid_air_density_f32` | `temperature, pressure, vapour_fraction` | Density (kg/m³) |
-| `characteristic_impedance_air`, `characteristic_impedance_air_f32` | `temperature, pressure` | Impedance (Pa s/m) |
-| `wavelength`, `wavelength_f32` | `speed, frequency` | Wavelength (m) |
-| `exact_centre_frequency`, `exact_centre_frequency_f32` | `fraction, index` | Centre (Hz) |
-| `band_edges`, `band_edges_f32` | `fraction, index` | Hash reference: `lower`, `centre`, `upper` (Hz) |
-| `band_index`, `band_index_f32` | `fraction, frequency` | Index (1) |
-| `band_filter`, `band_filter_f32` | `fraction, index, order, sample_rate, sos` | Section count; writes `sos` |
-| `clarity`, `clarity_f32` | `impulse, sample_rate, early_time` | Clarity (dB) |
-| `definition`, `definition_f32` | `impulse, sample_rate, early_time` | Early energy fraction (1) |
-| `centre_time`, `centre_time_f32` | `impulse, sample_rate` | Centre time (s) |
-| `db_from_power_ratio`, `db_from_power_ratio_f32` | `ratio` | Level (dB) |
-| `db_from_amplitude_ratio`, `db_from_amplitude_ratio_f32` | `ratio` | Level (dB) |
-| `power_ratio_from_db`, `power_ratio_from_db_f32` | `level` | Power ratio (1) |
-| `amplitude_ratio_from_db`, `amplitude_ratio_from_db_f32` | `level` | Amplitude ratio (1) |
-| `db_sum`, `db_sum_f32` | `levels` | Energy sum (dB) |
-| `db_mean`, `db_mean_f32` | `levels` | Energy mean (dB) |
-| `db_difference`, `db_difference_f32` | `total, background` | Source level (dB) |
-| `schroeder_decay`, `schroeder_decay_f32` | `impulse, out` | `undef`; writes decay (dB) to `out` |
-| `decay_time`, `decay_time_f32` | `impulse, sample_rate, range, scratch` | Time (s) |
-| `decay_time_between`, `decay_time_between_f32` | `impulse, sample_rate, start_db, end_db, scratch` | Time (s) |
-| `equivalent_level`, `equivalent_level_f32` | `pressures, reference` | Leq (dB re reference) |
-| `exposure_level`, `exposure_level_f32` | `pressures, sample_rate, reference` | SEL (dB re reference² × 1 s) |
-| `exposure_level_from_leq`, `exposure_level_from_leq_f32` | `leq, duration` | SEL (dB re reference² × 1 s) |
-| `exceedance_level`, `exceedance_level_f32` | `levels, percent` | Ln (dB) |
-| `exponential_mean_squares`, `exponential_mean_squares_f32` | `pressures, sample_rate, time_constant, out` | `undef`; writes mean-square pressures to `out` |
-| `max_time_weighted_level`, `max_time_weighted_level_f32` | `pressures, sample_rate, time_constant, reference` | Maximum time-weighted level (dB re reference) |
-| `peak_level`, `peak_level_f32` | `pressures, reference` | Peak level (dB re reference) |
-| `daily_exposure_level`, `daily_exposure_level_f32` | `levels, durations, reference_duration` | Daily exposure level (dB) |
-| `noise_dose`, `noise_dose_f32` | `levels, durations, criterion_level, criterion_duration, exchange_rate, threshold` | Dose (%) |
-| `allowed_duration`, `allowed_duration_f32` | `level, criterion_level, criterion_duration, exchange_rate` | Duration (s) |
-| `dose_to_twa`, `dose_to_twa_f32` | `dose, criterion_level, exchange_rate` | Time-weighted average (dB) |
-| `mass_law_normal`, `mass_law_normal_f32` | `surface_mass, frequency, impedance` | Loss (dB) |
-| `mass_law_diffuse`, `mass_law_diffuse_f32` | `surface_mass, frequency, impedance, limit_angle` | Loss (dB) |
-| `critical_frequency`, `critical_frequency_f32` | `speed, thickness, young_modulus, density, poisson_ratio` | Frequency (Hz) |
-| `absorption_area`, `absorption_area_f32` | `areas, coefficients` | Area (m²) |
-| `mean_absorption_coefficient`, `mean_absorption_coefficient_f32` | `areas, coefficients` | Mean coefficient (1) |
-| `sabine_reverberation_time`, `sabine_reverberation_time_f32` | `volume, absorption_area, speed, attenuation` | Time (s) |
-| `eyring_reverberation_time`, `eyring_reverberation_time_f32` | `volume, surface_area, mean_coefficient, speed, attenuation` | Time (s) |
-| `sabine_absorption_area`, `sabine_absorption_area_f32` | `volume, reverberation_time, speed, attenuation` | Absorption area (m²) |
-| `eyring_mean_coefficient`, `eyring_mean_coefficient_f32` | `volume, surface_area, reverberation_time, speed, attenuation` | Mean absorption coefficient |
-| `millington_reverberation_time`, `millington_reverberation_time_f32` | `volume, areas, coefficients, speed, attenuation` | Time (s) |
-| `room_constant`, `room_constant_f32` | `absorption_area, mean_coefficient` | Room constant (m²) |
-| `critical_distance`, `critical_distance_f32` | `directivity, room_constant` | Distance (m) |
-| `direct_reverberant_level`, `direct_reverberant_level_f32` | `power_level, directivity, distance, room_constant` | Level (dB) |
-| `schroeder_frequency`, `schroeder_frequency_f32` | `reverberation_time, volume, speed` | Frequency (Hz) |
-| `rectangular_mode_frequency`, `rectangular_mode_frequency_f32` | `lengths, orders, speed` | Frequency (Hz) |
-| `mode_count`, `mode_count_f32` | `volume, area, edge_length, frequency, speed` | Mode count |
-| `modal_density`, `modal_density_f32` | `volume, area, edge_length, frequency, speed` | Modes per Hz |
-| `mean_free_path`, `mean_free_path_f32` | `volume, area` | Path length (m) |
-| `fitzroy_reverberation_time`, `fitzroy_reverberation_time_f32` | `volume, areas, coefficients, speed` | Reverberation time (s) |
-| `a_weighting`, `a_weighting_f32` | `frequency` | Correction (dB) |
-| `c_weighting`, `c_weighting_f32` | `frequency` | Correction (dB) |
-| `frequency_weighting`, `frequency_weighting_f32` | `weighting, frequency` | Correction (dB) |
-| `weighting_filter`, `weighting_filter_f32` | `weighting, sample_rate, sos` | Section count; writes `sos` |
-| `sos_response_db`, `sos_response_db_f32` | `sos, frequency, sample_rate` | Response (dB) |
-| `sos_filter`, `sos_filter_f32` | `sos, state, input, out` | `undef`; writes `out` and updates `state` |
-| `weighted_band_levels`, `weighted_band_levels_f32` | `weighting, fraction, first_index, band_levels, out` | `undef`; writes weighted levels (dB) to `out` |
-| `weighted_total_level`, `weighted_total_level_f32` | `weighting, fraction, first_index, band_levels` | Total weighted level (dB) |
-
-`areas`, `coefficients`, `pressures`, `levels`, `durations`, `impulse`, `input`,
-`band_levels`, `out` and `scratch` are flat array references. `lengths` and
-`orders` each hold three values, one per rectangular-room axis. `orders` are
-nonnegative integers. `sos` holds six-element rows `[b0, b1, b2, a0, a1, a2]`;
-`state` holds two-element rows, one per section. Preallocate output buffers:
-`out` and decay `scratch` need at least as many entries as the input samples;
-weighted-band `out` needs at least as many entries as `band_levels`.
-`band_filter` needs `order` rows in `sos`; `weighting_filter` needs three for A,
-two for C and zero for Z (an empty array reference is sufficient). Initialize
-`state` with zeros for a new stream.
-
-Mutable arrays (`out`, `scratch`, `sos`, `state`, and `exceedance_level`'s
-`levels`) are copied back into the caller's array reference. Exceedance sorts
-levels largest first; scratch may change on error. Do not assume mutable data
-is preserved after an exception. Impulse responses start at the direct sound;
-remove any earlier samples before calling. Input rules and formulas are in
-[the specifications](../spec/); the [C guide](c-api.md) describes buffer and
-error conventions. `threshold` in `noise_dose` is a dB level, not an optional
-Perl value. `criterion_duration` and `reference_duration` use seconds.
-
-## Errors
-
-A nonzero C status throws a subclass of `Math::RiceMath::Acoustics::Error`:
-`InvalidInput`, `NoValue`, `NullPointer`, `Panic` or `UnknownError`.
-Catch with `eval`, save `$@` immediately, and use `->isa` to select the class,
-as in the example. The object stringifies to a message with kind, field and
-reason. Missing shared libraries throw `LibraryNotFound` on a function call;
-its message names the environment override and repository fallback path.
-Perl argument-count, array-reference and row-width errors are plain exceptions,
-so check `ref` before using an error object's methods.
-
-C error objects provide `status`, `kind`, `kind_name`, `field`, `reason` and
-`position`. The position is a zero-based **C** parameter index, including length
-and output parameters, and can be `undef` when no parameter applies.
-Optional numeric accessors `expected`, `found`, `index`, `expected_value` and
-`found_value` return `undef` when absent. LibraryNotFound only supplies a message.
-Errors are per-call objects; the library stores no global error state.
-
-## Lint and tests
-
-Run `nice -n 10 tools/gate.sh` from the repository root. It must finish with
-`GATE GREEN`. Its Perl steps are:
-
-- `perl -Iperl/lib -c` on modules, tests, scripts and Makefile.PL, plus
-  `podchecker -warnings -warnings` on modules (POD warnings fail).
-- `perlcritic --profile perl/.perlcriticrc` at severity 3 and an independent
-  check of exception syntax. An exception uses
-  `## no critic (Policy::Name) -- reason` on the smallest necessary scope.
-- `perltidy --profile=perl/.perltidyrc -st` compared with each original file.
-- Build the C library, generate native Rust fixture results, and run
-  `prove -I perl/lib -r perl/t` with library and results paths in the environment.
-
-The gate reports skips for unavailable optional Perl tooling or test dependencies.
-It includes `$HOME/perl5/lib/perl5` in `PERL5LIB` and `$HOME/perl5/bin` in `PATH`.
-To run the Perl tests directly after building the shared library:
+The module exports no names by default. Import the names that you use. This is the import line:
 
 ```sh
-mkdir -p target/perl
-nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-acoustics-wasm --example fixture_results > target/perl/fixture_results.tsv
-prove -I perl/lib -r perl/t
+perl -I perl/lib -e 'use Math::RiceMath::Acoustics qw(db_sum); print db_sum([60, 60]), "\n"'
 ```
 
-`RICEMATH_ACOUSTICS_RESULTS` can override the default native results path.
-`t/20-docs.t` runs the example, compares each output line with this document,
-checks that its Perl block equals the script, and checks every exported name.
-`t/21-dist.t` copies `perl/` into an automatically cleaned temporary directory
-outside the checkout, checks manifest completeness, then runs `perl Makefile.PL`,
-`make distcheck` and `make dist`. It skips with a reason when make is unavailable.
-No distribution artifact is written into the checkout. Tests use the source
-checkout's documentation, Cargo version and fixtures; `make dist` checks packaging
-without running that checkout test suite from the archive. No upload occurs.
+## Quick start
 
-## Example
-
-Run [`perl/examples/example.pl`](../perl/examples/example.pl) from the repository
-root with `perl -I perl/lib perl/examples/example.pl`:
+This program gets five results and then shows an error. It is `perl/examples/example.pl`. Run it from the repository root with `perl -I perl/lib perl/examples/example.pl`. A test runs it and compares its output with the block after it.
 
 ```perl
 package main;
@@ -246,3 +87,1348 @@ A weighting at 1000 Hz: 0.000344 dB
 Absorption area: 12.000 m2
 Caught error: invalid_input (ratio)
 ```
+
+The last call fails. The program catches the error with `eval` and reads the fields of the error object. The Errors section explains them.
+
+## Functions
+
+Arguments below are positional, in Perl order. Every row lists both export names;
+they take the same arguments. `_f32` rounds floating inputs and outputs to single
+precision; the unsuffixed name uses double precision. Both return Perl numbers.
+Array arguments are array references; separate C lengths and output pointers are
+supplied internally. `band_edges` returns a hash reference. Scalar functions
+return a number; buffer functions return `undef`, except filter constructors,
+which return the number of sections written.
+
+Units are SI: temperature K, pressure Pa, speed m/s, frequency and sample rate Hz,
+time/duration s, length m, area m², volume m³, surface mass kg/m², density kg/m³,
+Young modulus Pa, impedance Pa s/m, attenuation m⁻¹ and angles radians.
+Levels and weighting corrections are dB. Pressure samples and their reference
+must share units. Impulse amplitudes have arbitrary common units. Ratios,
+coefficients, vapour fractions, directivity, band fractions, indices and mode
+orders are dimensionless; dose and exceedance are percentages.
+
+`weighting` is A=0, C=1 or Z=2. Decay `range` is EarlyDecay=0, T20=1 or T30=2;
+returned decay times extrapolate to 60 dB. `fraction` is the denominator of a
+1/b-octave band, with reference 1000 Hz. Only exact band frequencies are returned.
+
+| Functions | Arguments | Result |
+|---|---|---|
+| [`speed_of_sound_air`](#speed_of_sound_air), `speed_of_sound_air_f32` | `temperature` | Speed (m/s) |
+| [`air_density`](#air_density), `air_density_f32` | `temperature, pressure` | Density (kg/m³) |
+| `molar_mass_humid_air`, `molar_mass_humid_air_f32` | `vapour_fraction` | Molar mass (kg/mol) |
+| `heat_capacity_ratio_humid_air`, `heat_capacity_ratio_humid_air_f32` | `vapour_fraction` | Heat capacity ratio |
+| `speed_of_sound_humid_air`, `speed_of_sound_humid_air_f32` | `temperature, vapour_fraction` | Sound speed (m/s) |
+| `humid_air_density`, `humid_air_density_f32` | `temperature, pressure, vapour_fraction` | Density (kg/m³) |
+| [`characteristic_impedance_air`](#characteristic_impedance_air), `characteristic_impedance_air_f32` | `temperature, pressure` | Impedance (Pa s/m) |
+| [`wavelength`](#wavelength), `wavelength_f32` | `speed, frequency` | Wavelength (m) |
+| [`exact_centre_frequency`](#exact_centre_frequency), `exact_centre_frequency_f32` | `fraction, index` | Centre (Hz) |
+| [`band_edges`](#band_edges), `band_edges_f32` | `fraction, index` | Hash reference: `lower`, `centre`, `upper` (Hz) |
+| [`band_index`](#band_index), `band_index_f32` | `fraction, frequency` | Index (1) |
+| `band_filter`, `band_filter_f32` | `fraction, index, order, sample_rate, sos` | Section count; writes `sos` |
+| [`clarity`](#clarity), `clarity_f32` | `impulse, sample_rate, early_time` | Clarity (dB) |
+| [`definition`](#definition), `definition_f32` | `impulse, sample_rate, early_time` | Early energy fraction (1) |
+| [`centre_time`](#centre_time), `centre_time_f32` | `impulse, sample_rate` | Centre time (s) |
+| [`db_from_power_ratio`](#db_from_power_ratio), `db_from_power_ratio_f32` | `ratio` | Level (dB) |
+| [`db_from_amplitude_ratio`](#db_from_amplitude_ratio), `db_from_amplitude_ratio_f32` | `ratio` | Level (dB) |
+| [`power_ratio_from_db`](#power_ratio_from_db), `power_ratio_from_db_f32` | `level` | Power ratio (1) |
+| [`amplitude_ratio_from_db`](#amplitude_ratio_from_db), `amplitude_ratio_from_db_f32` | `level` | Amplitude ratio (1) |
+| [`db_sum`](#db_sum), `db_sum_f32` | `levels` | Energy sum (dB) |
+| [`db_mean`](#db_mean), `db_mean_f32` | `levels` | Energy mean (dB) |
+| [`db_difference`](#db_difference), `db_difference_f32` | `total, background` | Source level (dB) |
+| [`schroeder_decay`](#schroeder_decay), `schroeder_decay_f32` | `impulse, out` | `undef`; writes decay (dB) to `out` |
+| [`decay_time`](#decay_time), `decay_time_f32` | `impulse, sample_rate, range, scratch` | Time (s) |
+| [`decay_time_between`](#decay_time_between), `decay_time_between_f32` | `impulse, sample_rate, start_db, end_db, scratch` | Time (s) |
+| [`equivalent_level`](#equivalent_level), `equivalent_level_f32` | `pressures, reference` | Leq (dB re reference) |
+| [`exposure_level`](#exposure_level), `exposure_level_f32` | `pressures, sample_rate, reference` | SEL (dB re reference² × 1 s) |
+| [`exposure_level_from_leq`](#exposure_level_from_leq), `exposure_level_from_leq_f32` | `leq, duration` | SEL (dB re reference² × 1 s) |
+| [`exceedance_level`](#exceedance_level), `exceedance_level_f32` | `levels, percent` | Ln (dB) |
+| `exponential_mean_squares`, `exponential_mean_squares_f32` | `pressures, sample_rate, time_constant, out` | `undef`; writes mean-square pressures to `out` |
+| `max_time_weighted_level`, `max_time_weighted_level_f32` | `pressures, sample_rate, time_constant, reference` | Maximum time-weighted level (dB re reference) |
+| `peak_level`, `peak_level_f32` | `pressures, reference` | Peak level (dB re reference) |
+| `daily_exposure_level`, `daily_exposure_level_f32` | `levels, durations, reference_duration` | Daily exposure level (dB) |
+| `noise_dose`, `noise_dose_f32` | `levels, durations, criterion_level, criterion_duration, exchange_rate, threshold` | Dose (%) |
+| `allowed_duration`, `allowed_duration_f32` | `level, criterion_level, criterion_duration, exchange_rate` | Duration (s) |
+| `dose_to_twa`, `dose_to_twa_f32` | `dose, criterion_level, exchange_rate` | Time-weighted average (dB) |
+| [`mass_law_normal`](#mass_law_normal), `mass_law_normal_f32` | `surface_mass, frequency, impedance` | Loss (dB) |
+| [`mass_law_diffuse`](#mass_law_diffuse), `mass_law_diffuse_f32` | `surface_mass, frequency, impedance, limit_angle` | Loss (dB) |
+| [`critical_frequency`](#critical_frequency), `critical_frequency_f32` | `speed, thickness, young_modulus, density, poisson_ratio` | Frequency (Hz) |
+| [`absorption_area`](#absorption_area), `absorption_area_f32` | `areas, coefficients` | Area (m²) |
+| [`mean_absorption_coefficient`](#mean_absorption_coefficient), `mean_absorption_coefficient_f32` | `areas, coefficients` | Mean coefficient (1) |
+| [`sabine_reverberation_time`](#sabine_reverberation_time), `sabine_reverberation_time_f32` | `volume, absorption_area, speed, attenuation` | Time (s) |
+| [`eyring_reverberation_time`](#eyring_reverberation_time), `eyring_reverberation_time_f32` | `volume, surface_area, mean_coefficient, speed, attenuation` | Time (s) |
+| `sabine_absorption_area`, `sabine_absorption_area_f32` | `volume, reverberation_time, speed, attenuation` | Absorption area (m²) |
+| `eyring_mean_coefficient`, `eyring_mean_coefficient_f32` | `volume, surface_area, reverberation_time, speed, attenuation` | Mean absorption coefficient |
+| [`millington_reverberation_time`](#millington_reverberation_time), `millington_reverberation_time_f32` | `volume, areas, coefficients, speed, attenuation` | Time (s) |
+| `room_constant`, `room_constant_f32` | `absorption_area, mean_coefficient` | Room constant (m²) |
+| `critical_distance`, `critical_distance_f32` | `directivity, room_constant` | Distance (m) |
+| `direct_reverberant_level`, `direct_reverberant_level_f32` | `power_level, directivity, distance, room_constant` | Level (dB) |
+| `schroeder_frequency`, `schroeder_frequency_f32` | `reverberation_time, volume, speed` | Frequency (Hz) |
+| `rectangular_mode_frequency`, `rectangular_mode_frequency_f32` | `lengths, orders, speed` | Frequency (Hz) |
+| `mode_count`, `mode_count_f32` | `volume, area, edge_length, frequency, speed` | Mode count |
+| `modal_density`, `modal_density_f32` | `volume, area, edge_length, frequency, speed` | Modes per Hz |
+| `mean_free_path`, `mean_free_path_f32` | `volume, area` | Path length (m) |
+| `fitzroy_reverberation_time`, `fitzroy_reverberation_time_f32` | `volume, areas, coefficients, speed` | Reverberation time (s) |
+| [`a_weighting`](#a_weighting), `a_weighting_f32` | `frequency` | Correction (dB) |
+| [`c_weighting`](#c_weighting), `c_weighting_f32` | `frequency` | Correction (dB) |
+| [`frequency_weighting`](#frequency_weighting), `frequency_weighting_f32` | `weighting, frequency` | Correction (dB) |
+| `weighting_filter`, `weighting_filter_f32` | `weighting, sample_rate, sos` | Section count; writes `sos` |
+| `sos_response_db`, `sos_response_db_f32` | `sos, frequency, sample_rate` | Response (dB) |
+| `sos_filter`, `sos_filter_f32` | `sos, state, input, out` | `undef`; writes `out` and updates `state` |
+| `weighted_band_levels`, `weighted_band_levels_f32` | `weighting, fraction, first_index, band_levels, out` | `undef`; writes weighted levels (dB) to `out` |
+| `weighted_total_level`, `weighted_total_level_f32` | `weighting, fraction, first_index, band_levels` | Total weighted level (dB) |
+
+`areas`, `coefficients`, `pressures`, `levels`, `durations`, `impulse`, `input`,
+`band_levels`, `out` and `scratch` are flat array references. `lengths` and
+`orders` each hold three values, one per rectangular-room axis. `orders` are
+nonnegative integers. `sos` holds six-element rows `[b0, b1, b2, a0, a1, a2]`;
+`state` holds two-element rows, one per section. Preallocate output buffers:
+`out` and decay `scratch` need at least as many entries as the input samples;
+weighted-band `out` needs at least as many entries as `band_levels`.
+`band_filter` needs `order` rows in `sos`; `weighting_filter` needs three for A,
+two for C and zero for Z (an empty array reference is sufficient). Initialize
+`state` with zeros for a new stream.
+
+Mutable arrays (`out`, `scratch`, `sos`, `state`, and `exceedance_level`'s
+`levels`) are copied back into the caller's array reference. Exceedance sorts
+levels largest first; scratch may change on error. Do not assume mutable data
+is preserved after an exception. Impulse responses start at the direct sound;
+remove any earlier samples before calling. Input rules and formulas are in
+[the specifications](../spec/); the [C guide](c-api.md) describes buffer and
+error conventions. `threshold` in `noise_dose` is a dB level, not an optional
+Perl value. `criterion_duration` and `reference_duration` use seconds.
+
+Each name that is a link has its own section below. The other functions follow the same rules. Their arguments are in the table.
+
+### Words to know
+
+- **Decibel (dB):** a unit for how strong a sound is, on a scale that grows slowly. Ten times more power adds 10 dB.
+- **Level:** a sound strength in decibels, compared to a reference value.
+- **Reference:** the fixed value that a level is compared to. For sound pressure in air it is 20 micropascals.
+- **Pressure:** the small push of the air that your ear senses. Its unit is the pascal (Pa).
+- **Frequency:** how many times each second a sound wave repeats. Its unit is the hertz (Hz). A high frequency sounds high.
+- **Wavelength:** the distance in metres between two equal points of a sound wave.
+- **Octave band:** a group of frequencies from one frequency to double that frequency. A third-octave band is narrower: three of them fill one octave.
+- **Band edge:** the lowest or the highest frequency of a band.
+- **Centre frequency:** the frequency in the middle of a band.
+- **Frequency weighting (A, C, Z):** a correction in dB that makes a meter hear like a person. A follows quiet hearing. C follows loud hearing. Z adds nothing.
+- **Leq (equivalent level):** the steady level that has the same sound energy as a changing sound.
+- **SEL (sound exposure level):** the total sound energy of an event, shown as the level of a one-second sound.
+- **Exceedance level (Ln):** the level that the sound is louder than for n percent of the time.
+- **Impulse response:** the list of numbers that a room gives back after a short loud click.
+- **Sample rate:** how many numbers each second an audio signal has. Its unit is Hz.
+- **Reverberation time:** the time that a sound needs to fall by 60 dB in a room. It is the length of the echo.
+- **Decay curve:** a line that shows how fast the sound energy in a room falls.
+- **EDT, T20, T30:** three ways to measure reverberation time, from different parts of the decay curve.
+- **Absorption coefficient:** a number from 0 to 1 for a surface. 0 means it reflects all sound. 1 means it takes in all sound.
+- **Absorption area:** the surface area times its absorption coefficient, added for all surfaces.
+- **Sabine, Eyring, Millington:** three methods to find the reverberation time of a room from its absorption.
+- **Clarity (C50, C80):** how much early sound there is compared to late sound. It shows how clear speech or music is.
+- **Definition (D50):** the part of the sound energy that comes early, as a fraction from 0 to 1.
+- **Centre time:** the average arrival time of the sound energy.
+- **Transmission loss:** how many dB a wall removes from the sound that goes through it.
+- **Mass law:** the rule that a heavier wall stops more sound.
+- **Critical frequency:** the frequency where a thin plate lets more sound through than the mass law says.
+- **Impedance:** how much the air resists the movement of sound. Its unit is the rayl.
+
+### `speed_of_sound_air`
+
+- **In plain words:** Tells you how fast sound moves through dry air at a given temperature. You need it to find wavelengths or echo delays.
+- **Call:** `speed_of_sound_air( temperature )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(speed_of_sound_air);`. The single-precision twin is `speed_of_sound_air_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `temperature` | number | K | air temperature in kelvin (K). | Finite and greater than 0. Add 273.15 to a Celsius value. |
+
+- **Result:** Perl number. speed of sound in metres per second (m/s).
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the temperature is not a finite number or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(speed_of_sound_air);
+
+printf "%.3f m/s\n", speed_of_sound_air(293.15);
+```
+
+```text
+343.236 m/s
+```
+
+- **Method:** It uses the ideal-gas rule for dry air.
+
+### `air_density`
+
+- **In plain words:** Tells you how heavy a cubic metre of dry air is, when you know the temperature and the pressure. You need it for impedance and for sound models.
+- **Call:** `air_density( temperature, pressure )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(air_density);`. The single-precision twin is `air_density_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `temperature` | number | K | air temperature in kelvin (K). | Finite and greater than 0. |
+| `pressure` | number | Pa | absolute air pressure in pascal (Pa). | Finite and greater than 0. Do not use gauge pressure. |
+
+- **Result:** Perl number. density in kilograms per cubic metre (kg/m^3).
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(air_density);
+
+printf "%.4f kg/m3\n", air_density( 293.15, 101325 );
+```
+
+```text
+1.2041 kg/m3
+```
+
+- **Method:** It uses the ideal-gas rule for dry air.
+
+### `characteristic_impedance_air`
+
+- **In plain words:** Tells you how much the air resists a sound wave. You need it when you compare sound in air with sound in a wall or a device.
+- **Call:** `characteristic_impedance_air( temperature, pressure )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(characteristic_impedance_air);`. The single-precision twin is `characteristic_impedance_air_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `temperature` | number | K | air temperature in kelvin (K). | Finite and greater than 0. |
+| `pressure` | number | Pa | absolute air pressure in pascal (Pa). | Finite and greater than 0. |
+
+- **Result:** Perl number. impedance in rayl (Pa s/m).
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(characteristic_impedance_air);
+
+printf "%.3f Pa s/m\n", characteristic_impedance_air( 293.15, 101325 );
+```
+
+```text
+413.287 Pa s/m
+```
+
+- **Method:** It multiplies the air density by the speed of sound.
+
+### `wavelength`
+
+- **In plain words:** Tells you how long one sound wave is, when you know the speed of sound and the frequency. You need it to size absorbers and to find where room problems start.
+- **Call:** `wavelength( speed, frequency )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(wavelength);`. The single-precision twin is `wavelength_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `speed` | number | none | speed of sound in m/s. | Finite and greater than 0. |
+| `frequency` | number | Hz | frequency in Hz. | Finite and greater than 0. |
+
+- **Result:** Perl number. wavelength in metres (m) when the inputs are in m/s and Hz.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the speed or the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(wavelength);
+
+printf "%.4f m\n", wavelength( 343, 1000 );
+```
+
+```text
+0.3430 m
+```
+
+- **Method:** It divides the speed by the frequency.
+
+## Frequency bands
+
+### `exact_centre_frequency`
+
+- **In plain words:** Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum.
+- **Call:** `exact_centre_frequency( fraction, index )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(exact_centre_frequency);`. The single-precision twin is `exact_centre_frequency_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fraction` | integer | none | the band size as a part of an octave. | 1 is an octave, 3 is a third octave. A whole number of 1 or more. |
+| `index` | integer | none | the band number. | Any whole number. Band 0 is at or near 1000 Hz. |
+
+- **Result:** Perl number. the exact centre frequency in Hz.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `fraction` is 0 (invalid input). It also fails when the frequency is not finite or is too small for the float type (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(exact_centre_frequency);
+
+printf "%.3f Hz\n", exact_centre_frequency( 3, 0 );
+```
+
+```text
+1000.000 Hz
+```
+
+- **Method:** It uses the base-10 octave ratio from 1000 Hz.
+
+### `band_edges`
+
+- **In plain words:** Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers.
+- **Call:** `band_edges( fraction, index )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(band_edges);`. The single-precision twin is `band_edges_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fraction` | integer | none | the band size as a part of an octave. | A whole number of 1 or more. |
+| `index` | integer | none | the band number. | Any whole number. |
+
+- **Result:** A hash reference with the keys `lower`, `centre` and `upper`. Each value is a number in Hz. a band with three values in Hz: `lower`, `centre` and `upper`.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `fraction` is 0 (invalid input). It also fails when one value is not finite or is too small for the float type (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(band_edges);
+
+my $band = band_edges( 3, 0 );
+printf "%.3f %.3f %.3f Hz\n", @{$band}{qw(lower centre upper)};
+```
+
+```text
+891.251 1000.000 1122.018 Hz
+```
+
+- **Method:** It puts the edges half a band below and above the exact centre frequency.
+
+### `band_index`
+
+- **In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
+- **Call:** `band_index( fraction, frequency )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(band_index);`. The single-precision twin is `band_index_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fraction` | integer | none | the band size as a part of an octave. | A whole number of 1 or more. |
+| `frequency` | number | Hz | the frequency in Hz. | Finite and greater than 0. |
+
+- **Result:** Perl number. the band number, a whole number.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `fraction` is 0, or the frequency is not finite or is 0 or less (invalid input). It also fails when the band number does not fit in a 32-bit whole number or an edge is not usable (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(band_index);
+
+printf "%d\n", band_index( 3, 1000 );
+```
+
+```text
+0
+```
+
+- **Method:** It makes a first guess with a logarithm. Then it checks the guess against the band edges.
+
+## Decibel arithmetic
+
+### `db_from_power_ratio`
+
+- **In plain words:** Turns a power ratio into decibels. You need it when you compare two powers, for example the power after and before an amplifier.
+- **Call:** `db_from_power_ratio( ratio )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(db_from_power_ratio);`. The single-precision twin is `db_from_power_ratio_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ratio` | number | none | power divided by the reference power. | No unit. Finite and 0 or more. 0 gives no value. |
+
+- **Result:** Perl number. the level in dB.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(db_from_power_ratio);
+
+printf "%.3f dB\n", db_from_power_ratio(100);
+```
+
+```text
+20.000 dB
+```
+
+- **Method:** It computes 10 times the base-10 logarithm of the ratio.
+
+### `db_from_amplitude_ratio`
+
+- **In plain words:** Turns a pressure ratio or a voltage ratio into decibels. You need it to show a sound pressure as a level.
+- **Call:** `db_from_amplitude_ratio( ratio )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(db_from_amplitude_ratio);`. The single-precision twin is `db_from_amplitude_ratio_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `ratio` | number | none | amplitude divided by the reference amplitude. | No unit. Finite and 0 or more. 0 gives no value. |
+
+- **Result:** Perl number. the level in dB.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(db_from_amplitude_ratio);
+
+printf "%.3f dB\n", db_from_amplitude_ratio(10);
+```
+
+```text
+20.000 dB
+```
+
+- **Method:** It computes 20 times the base-10 logarithm of the ratio.
+
+### `power_ratio_from_db`
+
+- **In plain words:** Turns decibels back into a power ratio. You need it when you must work with real power values again.
+- **Call:** `power_ratio_from_db( level )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(power_ratio_from_db);`. The single-precision twin is `power_ratio_from_db_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `level` | number | dB | a level in dB. | Finite. A negative level is allowed. |
+
+- **Result:** Perl number. the power ratio, no unit.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(power_ratio_from_db);
+
+printf "%.3f\n", power_ratio_from_db(30);
+```
+
+```text
+1000.000
+```
+
+- **Method:** It computes 10 to the power of the level divided by 10.
+
+### `amplitude_ratio_from_db`
+
+- **In plain words:** Turns decibels back into a pressure ratio or a voltage ratio. You need it to find a pressure from a level.
+- **Call:** `amplitude_ratio_from_db( level )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(amplitude_ratio_from_db);`. The single-precision twin is `amplitude_ratio_from_db_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `level` | number | dB | a level in dB. | Finite. A negative level is allowed. |
+
+- **Result:** Perl number. the amplitude ratio, no unit.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(amplitude_ratio_from_db);
+
+printf "%.3f\n", amplitude_ratio_from_db(40);
+```
+
+```text
+100.000
+```
+
+- **Method:** It computes 10 to the power of the level divided by 20.
+
+### `db_sum`
+
+- **In plain words:** Tells you the total level of several sounds that play at the same time. Two equal sounds of 60 dB give 63 dB, not 120 dB.
+- **Call:** `db_sum( levels )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(db_sum);`. The single-precision twin is `db_sum_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | array reference of numbers | dB | a list of levels in dB with the same reference. | At least one value. Each value is finite. A negative level is allowed. |
+
+- **Result:** Perl number. the total level in dB.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(db_sum);
+
+printf "%.3f dB\n", db_sum( [ 60, 60 ] );
+```
+
+```text
+63.010 dB
+```
+
+- **Method:** It adds the energies of the levels and turns the sum back into dB.
+
+### `db_mean`
+
+- **In plain words:** Tells you the average level of several sounds of equal length. It is not the plain average of the dB numbers.
+- **Call:** `db_mean( levels )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(db_mean);`. The single-precision twin is `db_mean_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | array reference of numbers | dB | a list of levels in dB with the same reference. | At least one value. Each value is finite. |
+
+- **Result:** Perl number. the mean level in dB.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(db_mean);
+
+printf "%.3f dB\n", db_mean( [ 60, 70 ] );
+```
+
+```text
+67.404 dB
+```
+
+- **Method:** It takes the mean of the energies of the levels and turns it back into dB.
+
+### `db_difference`
+
+- **In plain words:** Tells you the level of a sound source when you know the total level and the level of the background noise. You need it to remove the noise from a measurement.
+- **Call:** `db_difference( total, background )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(db_difference);`. The single-precision twin is `db_difference_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `total` | number | dB | the level of source and background together, in dB. | Finite. |
+| `background` | number | dB | the level of the background alone, in dB. | Finite. It must be lower than `total`. |
+
+- **Result:** Perl number. the level of the source alone, in dB.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: an input is not finite (invalid input). It also fails when `total` is not greater than `background` (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(db_difference);
+
+printf "%.3f dB\n", db_difference( 70, 60 );
+```
+
+```text
+69.542 dB
+```
+
+- **Method:** It subtracts the energy of the background from the energy of the total.
+
+## Reverberation from a measured decay
+
+### `schroeder_decay`
+
+- **In plain words:** Turns the response of a room into a decay curve. The curve shows how the sound energy falls with time. You need it to see the echo of a room.
+- **Call:** `schroeder_decay( impulse, out )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(schroeder_decay);`. The single-precision twin is `schroeder_decay_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `impulse` | array reference of numbers | none | the impulse response, a list of samples. | At least one value. Each value is finite. At least one value is not 0. The first sample is the direct sound. |
+| `out` | array reference of numbers | none | an empty list for the result. | It must be as long as `impulse` or longer. |
+
+- **Result:** The call returns `undef`. It writes the curve (dB) into the array that `out` refers to. The curve starts at 0 dB and does not rise.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `impulse` is empty or has a value that is not finite, or `out` is too short (invalid input). It also fails when all samples are 0 (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(schroeder_decay);
+
+my @out = (0) x 4;
+schroeder_decay( [ 1, 0.5, 0.25, 0.125 ], \@out );
+printf "%.3f\n", $_ for @out;
+```
+
+```text
+0.000
+-6.072
+-12.304
+-19.294
+```
+
+- **Method:** It adds the squared samples from the end to the start and divides by the total (backward integration).
+
+### `decay_time`
+
+- **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
+- **Call:** `decay_time( impulse, sample_rate, range, scratch )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(decay_time);`. The single-precision twin is `decay_time_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `impulse` | array reference of numbers | none | the impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
+| `sample_rate` | number | Hz | samples each second, in Hz. | Finite and greater than 0. |
+| `range` | integer | none | which part of the decay curve: EarlyDecay is 0 (0 to -10 dB), T20 is 1 (-5 to -25 dB), T30 is 2 (-5 to -35 dB). | 0, 1 or 2. |
+| `scratch` | array reference of numbers | none | a working list. | It must be as long as `impulse` or longer. |
+
+- **Result:** Perl number. the reverberation time in seconds.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, or `scratch` is too short (invalid input). It also fails when all samples are 0, the curve does not reach the end of the range, fewer than two samples are in the range, or the slope does not fall (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(decay_time);
+
+my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ];
+my @scratch = (0) x 1000;
+printf "%.4f s\n", decay_time( $impulse, 1000, 1, \@scratch );
+```
+
+```text
+0.6908 s
+```
+
+- **Method:** It fits a straight line to the decay curve over the range and scales its slope to 60 dB.
+
+### `decay_time_between`
+
+- **In plain words:** Tells you the reverberation time of a room from its impulse response, for a range of levels that you choose. Use it when EDT, T20 and T30 do not fit.
+- **Call:** `decay_time_between( impulse, sample_rate, start_db, end_db, scratch )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(decay_time_between);`. The single-precision twin is `decay_time_between_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `impulse` | array reference of numbers | none | the impulse response, a list of samples. | At least one value. Each value is finite. |
+| `sample_rate` | number | Hz | samples each second, in Hz. | Finite and greater than 0. |
+| `start_db` | number | dB | the level where the fit starts, in dB. | Finite and 0 or less. |
+| `end_db` | number | dB | the level where the fit ends, in dB. | Finite and lower than `start_db`. |
+| `scratch` | array reference of numbers | none | a working list. | It must be as long as `impulse` or longer. |
+
+- **Result:** Perl number. the reverberation time in seconds.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, `scratch` is too short, a level is not finite, `start_db` is above 0, or `end_db` is not below `start_db` (invalid input). It also fails when all samples are 0, the curve does not reach `end_db`, fewer than two samples are in the range, or the slope does not fall (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(decay_time_between);
+
+my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ];
+my @scratch = (0) x 1000;
+printf "%.4f s\n", decay_time_between( $impulse, 1000, -5, -25, \@scratch );
+```
+
+```text
+0.6908 s
+```
+
+- **Method:** It fits a straight line to the decay curve between the two levels and scales its slope to 60 dB.
+
+## Sound levels over time
+
+### `equivalent_level`
+
+- **In plain words:** Tells you the steady level that has the same energy as a sound that changes. Use it to give one number for a noisy hour.
+- **Call:** `equivalent_level( pressures, reference )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(equivalent_level);`. The single-precision twin is `equivalent_level_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pressures` | array reference of numbers | for example Pa | sound pressure samples, equally spaced in time, in the same unit as `reference` (for example Pa). | At least one value. Each value is finite. A negative sample is allowed. |
+| `reference` | number | none | the reference pressure, in the same unit. | Finite and greater than 0. |
+
+- **Result:** Perl number. the level (Leq) in dB.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `pressures` is empty or not finite, or `reference` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(equivalent_level);
+
+printf "%.3f dB\n", equivalent_level( [ 0.1, -0.1, 0.1, -0.1 ], 0.00002 );
+```
+
+```text
+73.979 dB
+```
+
+- **Method:** It takes the mean of the squared pressures and compares it to the squared reference.
+
+### `exposure_level`
+
+- **In plain words:** Tells you the total sound energy of an event. It is shown as the level of a sound that lasts one second. A long event gives a higher number than a short one.
+- **Call:** `exposure_level( pressures, sample_rate, reference )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(exposure_level);`. The single-precision twin is `exposure_level_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `pressures` | array reference of numbers | for example Pa | sound pressure samples, in the same unit as `reference` (for example Pa). | At least one value. Each value is finite. |
+| `sample_rate` | number | Hz | samples each second, in Hz. | Finite and greater than 0. |
+| `reference` | number | none | the reference pressure, in the same unit. | Finite and greater than 0. |
+
+- **Result:** Perl number. the sound exposure level (SEL) in dB.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `pressures` is empty or not finite, or `sample_rate` or `reference` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(exposure_level);
+
+printf "%.3f dB\n", exposure_level( [ 0.1, -0.1, 0.1, -0.1 ], 4, 0.00002 );
+```
+
+```text
+73.979 dB
+```
+
+- **Method:** It adds the squared pressures, divides by the sample rate and compares the result to the squared reference.
+
+### `exposure_level_from_leq`
+
+- **In plain words:** Turns a known average level and a duration into the exposure level. Use it when you do not have the pressure samples.
+- **Call:** `exposure_level_from_leq( leq, duration )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(exposure_level_from_leq);`. The single-precision twin is `exposure_level_from_leq_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `leq` | number | dB | the average level in dB. | Finite. |
+| `duration` | number | seconds | the time of the event in seconds. | Finite and greater than 0. |
+
+- **Result:** Perl number. the sound exposure level in dB.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `leq` is not finite, or `duration` is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(exposure_level_from_leq);
+
+printf "%.3f dB\n", exposure_level_from_leq( 70, 3600 );
+```
+
+```text
+105.563 dB
+```
+
+- **Method:** It adds 10 times the base-10 logarithm of the duration in seconds to the level.
+
+### `exceedance_level`
+
+- **In plain words:** Tells you the level that a sound is louder than for a chosen percent of the time. For example, L10 is the level that is exceeded for 10 percent of the time. It shows the loud peaks of a noise.
+- **Call:** `exceedance_level( levels, percent )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(exceedance_level);`. The single-precision twin is `exceedance_level_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | array reference of numbers | dB | a list of measured levels in dB. | At least one value. Each value is finite. The function sorts this list in place, largest first. |
+| `percent` | number | none | the percent of time, from 0 to 100. | Finite. Give 10 for 10 percent, not 0.1. |
+
+- **Result:** Perl number. the level in dB.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `levels` is empty or not finite, or `percent` is not finite or is outside 0 to 100 (invalid input). The list is not changed in that case.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(exceedance_level);
+
+my @levels = ( 50, 60, 70, 80 );
+printf "%.3f dB\n", exceedance_level( \@levels, 10 );
+```
+
+```text
+80.000 dB
+```
+
+- **Method:** It sorts the levels and picks the one at the nearest rank.
+
+## Wall sound insulation
+
+### `mass_law_normal`
+
+- **In plain words:** Tells you how much sound a heavy, thin wall stops when the sound hits it straight on. A heavier wall and a higher frequency give a higher number.
+- **Call:** `mass_law_normal( surface_mass, frequency, impedance )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(mass_law_normal);`. The single-precision twin is `mass_law_normal_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_mass` | number | none | mass of the wall for each square metre, in kg/m^2. | Finite and greater than 0. |
+| `frequency` | number | Hz | frequency in Hz. | Finite and greater than 0. |
+| `impedance` | number | none | impedance of the air in rayl. | Finite and greater than 0. |
+
+- **Result:** Perl number. transmission loss in dB.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: an input is not finite or is 0 or less (invalid input). It also fails when an inner value or the result is not a finite number (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(mass_law_normal);
+
+printf "%.3f dB\n", mass_law_normal( 10, 1000, 413.3 );
+```
+
+```text
+37.618 dB
+```
+
+- **Method:** It uses the mass law for a limp wall at normal incidence.
+
+### `mass_law_diffuse`
+
+- **In plain words:** Tells you how much sound a heavy, thin wall stops when the sound comes from all directions, as in a room.
+- **Call:** `mass_law_diffuse( surface_mass, frequency, impedance, limit_angle )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(mass_law_diffuse);`. The single-precision twin is `mass_law_diffuse_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `surface_mass` | number | none | mass of the wall for each square metre, in kg/m^2. | Finite and greater than 0. |
+| `frequency` | number | Hz | frequency in Hz. | Finite and greater than 0. |
+| `impedance` | number | none | impedance of the air in rayl. | Finite and greater than 0. |
+| `limit_angle` | number | not degrees | the largest angle of the sound to the wall, in radians (not degrees). | Finite, greater than 0 and at most pi/2. |
+
+- **Result:** Perl number. transmission loss in dB.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: an input is not finite or is 0 or less, or the angle is above pi/2 (invalid input). It also fails when an inner value or the result is not a finite number (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(mass_law_diffuse);
+
+printf "%.3f dB\n", mass_law_diffuse( 10, 1000, 413.3, 1.3 );
+```
+
+```text
+33.087 dB
+```
+
+- **Method:** It uses the mass law for a limp wall and averages it over all angles up to the limit angle.
+
+### `critical_frequency`
+
+- **In plain words:** Tells you the frequency where a plate, such as glass or a board, lets much more sound through. You need it to avoid weak spots in a wall.
+- **Call:** `critical_frequency( speed, thickness, young_modulus, density, poisson_ratio )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(critical_frequency);`. The single-precision twin is `critical_frequency_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `speed` | number | none | speed of sound in the air, in m/s. | Finite and greater than 0. |
+| `thickness` | number | not millimetres | plate thickness in metres (not millimetres). | Finite and greater than 0. |
+| `young_modulus` | number | Pa | stiffness of the material in pascal (Pa). | Finite and greater than 0. |
+| `density` | number | none | density of the material in kg/m^3. | Finite and greater than 0. |
+| `poisson_ratio` | number | none | how much the material gets thinner when you stretch it. | No unit. Finite, from 0 up to but not including 1. |
+
+- **Result:** Perl number. the critical frequency in Hz.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: an input is not finite, one of the first four inputs is 0 or less, or the Poisson ratio is outside 0 to 1 (invalid input). It also fails when the result is not a finite number (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(critical_frequency);
+
+printf "%.1f Hz\n", critical_frequency( 343, 0.01, 70e9, 2500, 0.22 );
+```
+
+```text
+1195.8 Hz
+```
+
+- **Method:** It uses the plate bending formula for the frequency where the plate wave and the air wave match.
+
+## Room absorption and reverberation time
+
+### `absorption_area`
+
+- **In plain words:** Tells you how much sound all the surfaces of a room take in, as one number. You need it for the Sabine reverberation time.
+- **Call:** `absorption_area( areas, coefficients )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(absorption_area);`. The single-precision twin is `absorption_area_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `areas` | array reference of numbers | none | the area of each surface, for example in m^2. | At least one value. Each value is finite and 0 or more. |
+| `coefficients` | array reference of numbers | none | the absorption coefficient of each surface. | The list has the same length as `areas`. Each value is finite and from 0 to 1. Do not use percent. |
+
+- **Result:** Perl number. the absorption area in the same unit as the areas (for example m^2).
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: a list is empty or not finite, an area is negative, the lists have different lengths, or a coefficient is outside 0 to 1 (invalid input). It also fails when the sum is not finite (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(absorption_area);
+
+printf "%.3f m2\n", absorption_area( [ 10, 20 ], [ 0.2, 0.5 ] );
+```
+
+```text
+12.000 m2
+```
+
+- **Method:** It multiplies each area by its coefficient and adds the results.
+
+### `mean_absorption_coefficient`
+
+- **In plain words:** Tells you the average absorption of a room, when large surfaces count more than small ones. You need it for the Eyring reverberation time.
+- **Call:** `mean_absorption_coefficient( areas, coefficients )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(mean_absorption_coefficient);`. The single-precision twin is `mean_absorption_coefficient_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `areas` | array reference of numbers | none | the area of each surface, in one unit. | At least one value. Each value is finite and 0 or more. |
+| `coefficients` | array reference of numbers | none | the absorption coefficient of each surface. | Same length as `areas`. Each value is finite and from 0 to 1. |
+
+- **Result:** Perl number. the mean coefficient, from 0 to 1, no unit.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: a list is empty or not finite, an area is negative, the lists have different lengths, or a coefficient is outside 0 to 1 (invalid input). It also fails when the total area is 0 or the result is not finite (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(mean_absorption_coefficient);
+
+printf "%.4f\n", mean_absorption_coefficient( [ 10, 20 ], [ 0.2, 0.5 ] );
+```
+
+```text
+0.4000
+```
+
+- **Method:** It divides the absorption area by the total area.
+
+### `sabine_reverberation_time`
+
+- **In plain words:** Tells you how long sound rings in a room, when you know the room volume and its absorption area. It works best in rooms with little absorption.
+- **Call:** `sabine_reverberation_time( volume, absorption_area, speed, attenuation )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(sabine_reverberation_time);`. The single-precision twin is `sabine_reverberation_time_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `volume` | number | none | room volume in m^3. | Finite and greater than 0. |
+| `absorption_area` | number | none | absorption area in m^2. | Finite and 0 or more. |
+| `speed` | number | none | speed of sound in m/s. | Finite and greater than 0. |
+| `attenuation` | number | none | how much the air takes in, in 1/m. | Finite and 0 or more. Give 0 to ignore the air. |
+
+- **Result:** Perl number. reverberation time in seconds.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: an input is not finite, the volume or the speed is 0 or less, or the absorption area or the attenuation is negative (invalid input). It also fails when there is no absorption at all or the result is not finite (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(sabine_reverberation_time);
+
+printf "%.3f s\n", sabine_reverberation_time( 200, 20, 343, 0 );
+```
+
+```text
+1.611 s
+```
+
+- **Method:** It uses the Sabine formula.
+
+### `eyring_reverberation_time`
+
+- **In plain words:** Tells you how long sound rings in a room, when you know the room volume, the total surface area and the mean absorption. It is better than Sabine for rooms with much absorption.
+- **Call:** `eyring_reverberation_time( volume, surface_area, mean_coefficient, speed, attenuation )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(eyring_reverberation_time);`. The single-precision twin is `eyring_reverberation_time_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `volume` | number | none | room volume in m^3. | Finite and greater than 0. |
+| `surface_area` | number | none | total area of all room surfaces in m^2. | Finite and greater than 0. |
+| `mean_coefficient` | number | none | mean absorption coefficient. | Finite and from 0 to 1. |
+| `speed` | number | none | speed of sound in m/s. | Finite and greater than 0. |
+| `attenuation` | number | none | how much the air takes in, in 1/m. | Finite and 0 or more. Give 0 to ignore the air. |
+
+- **Result:** Perl number. reverberation time in seconds. A coefficient of 1 gives 0.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: an input is not finite, the volume, the surface area or the speed is 0 or less, the coefficient is outside 0 to 1, or the attenuation is negative (invalid input). It also fails when there is no absorption at all or the result is not finite (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(eyring_reverberation_time);
+
+printf "%.3f s\n", eyring_reverberation_time( 200, 220, 0.1, 343, 0 );
+```
+
+```text
+1.390 s
+```
+
+- **Method:** It uses the Eyring formula.
+
+### `millington_reverberation_time`
+
+- **In plain words:** Tells you how long sound rings in a room, with the absorption of each surface counted on its own. Use it when the surfaces are very different.
+- **Call:** `millington_reverberation_time( volume, areas, coefficients, speed, attenuation )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(millington_reverberation_time);`. The single-precision twin is `millington_reverberation_time_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `volume` | number | none | room volume in m^3. | Finite and greater than 0. |
+| `areas` | array reference of numbers | none | the area of each surface in m^2. | At least one value. Each value is finite and 0 or more. |
+| `coefficients` | array reference of numbers | none | the absorption coefficient of each surface. | Same length as `areas`. Each value is finite and from 0 to 1. |
+| `speed` | number | none | speed of sound in m/s. | Finite and greater than 0. |
+| `attenuation` | number | none | how much the air takes in, in 1/m. | Finite and 0 or more. Give 0 to ignore the air. |
+
+- **Result:** Perl number. reverberation time in seconds.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: an input is not finite, the volume or the speed is 0 or less, an area or the attenuation is negative, a list is empty, the lists have different lengths, or a coefficient is outside 0 to 1 (invalid input). It also fails when there is no absorption, when a surface of area 0 has coefficient 1, or when the result is not finite (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(millington_reverberation_time);
+
+printf "%.3f s\n", millington_reverberation_time( 200, [ 100, 120 ], [ 0.1, 0.2 ], 343, 0 );
+```
+
+```text
+0.864 s
+```
+
+- **Method:** It uses the Millington formula, which adds one logarithm term for each surface.
+
+## Clarity and definition
+
+### `clarity`
+
+- **In plain words:** Tells you how clear a room sounds. It compares the early sound with the late sound. A high number means clear speech or music. Use 0.05 s for speech (C50) and 0.08 s for music (C80).
+- **Call:** `clarity( impulse, sample_rate, early_time )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(clarity);`. The single-precision twin is `clarity_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `impulse` | array reference of numbers | none | the impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
+| `sample_rate` | number | Hz | samples each second, in Hz. | Finite and greater than 0. |
+| `early_time` | number | not milliseconds | the end of the early part, in seconds (not milliseconds). | Finite and greater than 0. |
+
+- **Result:** Perl number. the clarity in dB.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `impulse` is empty or not finite, or `sample_rate` or `early_time` is not finite or is 0 or less (invalid input). It also fails when all samples are 0, or the early or late part has no energy (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(clarity);
+
+my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ];
+printf "%.3f dB\n", clarity( $impulse, 1000, 0.05 );
+```
+
+```text
+2.351 dB
+```
+
+- **Method:** It computes 10 times the base-10 logarithm of the early energy divided by the late energy.
+
+### `definition`
+
+- **In plain words:** Tells you what part of the sound energy comes early. A value near 1 means that most energy comes early. Use 0.05 s for D50.
+- **Call:** `definition( impulse, sample_rate, early_time )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(definition);`. The single-precision twin is `definition_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `impulse` | array reference of numbers | none | the impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
+| `sample_rate` | number | Hz | samples each second, in Hz. | Finite and greater than 0. |
+| `early_time` | number | seconds | the end of the early part, in seconds. | Finite and greater than 0. |
+
+- **Result:** Perl number. a fraction from 0 to 1. It is not a percent.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `impulse` is empty or not finite, or `sample_rate` or `early_time` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(definition);
+
+my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ];
+printf "%.4f\n", definition( $impulse, 1000, 0.05 );
+```
+
+```text
+0.6321
+```
+
+- **Method:** It divides the early energy by the total energy.
+
+### `centre_time`
+
+- **In plain words:** Tells you the average time at which the sound energy arrives. A small time means a clear, direct sound. You do not need to choose an early time.
+- **Call:** `centre_time( impulse, sample_rate )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(centre_time);`. The single-precision twin is `centre_time_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `impulse` | array reference of numbers | none | the impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
+| `sample_rate` | number | Hz | samples each second, in Hz. | Finite and greater than 0. |
+
+- **Result:** Perl number. the centre time in seconds.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `impulse` is empty or not finite, or `sample_rate` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(centre_time);
+
+my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ];
+printf "%.4f s\n", centre_time( $impulse, 1000 );
+```
+
+```text
+0.0495 s
+```
+
+- **Method:** It weights each sample time by the sample energy and divides by the total energy.
+
+## Frequency weighting
+
+### `a_weighting`
+
+- **In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street.
+- **Call:** `a_weighting( frequency )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(a_weighting);`. The single-precision twin is `a_weighting_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `frequency` | number | not radians for each second | frequency in Hz (not radians for each second). | Finite and greater than 0. |
+
+- **Result:** Perl number. the A correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(a_weighting);
+
+printf "%.3f dB\n", a_weighting(100);
+```
+
+```text
+-19.142 dB
+```
+
+- **Method:** It uses the standard A curve with four fixed pole frequencies.
+
+### `c_weighting`
+
+- **In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise.
+- **Call:** `c_weighting( frequency )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(c_weighting);`. The single-precision twin is `c_weighting_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `frequency` | number | not radians for each second | frequency in Hz (not radians for each second). | Finite and greater than 0. |
+
+- **Result:** Perl number. the C correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(c_weighting);
+
+printf "%.3f dB\n", c_weighting(100);
+```
+
+```text
+-0.300 dB
+```
+
+- **Method:** It uses the standard C curve with two fixed pole frequencies.
+
+### `frequency_weighting`
+
+- **In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings.
+- **Call:** `frequency_weighting( weighting, frequency )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(frequency_weighting);`. The single-precision twin is `frequency_weighting_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `weighting` | integer | none | which weighting: A is 0, C is 1, Z is 2. | 0, 1 or 2. |
+| `frequency` | number | Hz | frequency in Hz. | Finite and greater than 0. This is also true for Z. |
+
+- **Result:** Perl number. the correction in dB. For Z it is exactly 0.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the frequency is not finite or is 0 or less, also for Z (invalid input). For A and C it also fails when the result is not a finite number (no value).
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(frequency_weighting);
+
+printf "%.3f dB\n", frequency_weighting( 0, 100 );
+```
+
+```text
+-19.142 dB
+```
+
+- **Method:** It calls the A function, the C function or returns 0 for Z.
+
+---
+
+## Errors
+
+A nonzero C status throws a subclass of `Math::RiceMath::Acoustics::Error`:
+`InvalidInput`, `NoValue`, `NullPointer`, `Panic` or `UnknownError`.
+Catch with `eval`, save `$@` immediately, and use `->isa` to select the class,
+as in the example. The object stringifies to a message with kind, field and
+reason. Missing shared libraries throw `LibraryNotFound` on a function call;
+its message names the environment override and repository fallback path.
+Perl argument-count, array-reference and row-width errors are plain exceptions,
+so check `ref` before using an error object's methods.
+
+C error objects provide `status`, `kind`, `kind_name`, `field`, `reason` and
+`position`. The position is a zero-based **C** parameter index, including length
+and output parameters, and can be `undef` when no parameter applies.
+Optional numeric accessors `expected`, `found`, `index`, `expected_value` and
+`found_value` return `undef` when absent. LibraryNotFound only supplies a message.
+Errors are per-call objects; the library stores no global error state.
+
+To catch an error, use `eval`. Save `$@` at once, because other code can change it:
+
+```perl
+my $error;
+{
+    local $@ = q{};
+    eval { db_from_power_ratio(-1); 1 } or $error = $@;
+}
+if ( ref $error && $error->isa('Math::RiceMath::Acoustics::Error::InvalidInput') ) {
+    printf "%s: bad input %s\n", $error->kind_name, $error->field;
+}
+```
+
+The error classes are:
+
+- `Math::RiceMath::Acoustics::Error::InvalidInput`: an input is outside its limits.
+- `Math::RiceMath::Acoustics::Error::NoValue`: the inputs are valid but no result exists.
+- `Math::RiceMath::Acoustics::Error::NullPointer`, `Panic` and `UnknownError`: faults inside the library. You should not see them.
+
+## Number types
+
+- Every function takes Perl numbers and returns a Perl number (a double-precision float).
+- Each function has a `_f32` twin. It rounds the inputs and the result to single precision (32 bits). Use it to match single-precision data. The name without the suffix is the normal choice.
+- Integer arguments (`fraction`, `index`, `order`, `weighting`, `range`) are Perl integers.
+- A list argument is an array reference of numbers, for example `[ 60, 60 ]`.
+
+## Accuracy
+
+The test data compares each function with a reference value that is worked out with 60 decimal digits. It covers 35 functions with 1,072 double-precision rows and 1,063 single-precision rows. The Perl tests replay these rows through the Perl module and compare the result bits with the Rust core.
+
+The largest error is for `band_edges`. It is 14.563 for double precision and 33.236 for single precision. The unit is `eps × scale`, where `eps` is the rounding step of the number type. The allowed limit for these rows is 64 for double precision and 256 for single precision. The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) lists every function.
+
+These checks describe the test data. They do not promise the same accuracy for every input.
+
+## Release notes
+
+Only changes that a user of the Perl module can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-acoustics/blob/main/CHANGELOG.md).
+
+- **Unreleased (module version 0.1.1):** the Perl module `Math::RiceMath::Acoustics` calls the C library. It has 63 functions in double precision and 63 `_f32` twins. It is in no package registry. Build it from a checkout, as the Install section shows.
+- The Rust crate `ricemath-acoustics` has the same functions. Its releases are 0.1.1 (2026-12-08) and 0.1.0 (2026-12-07) on crates.io. The Perl module has no release of its own yet.
+
+## Help
+
+Report a fault or ask a question on the [issues page](https://github.com/ricemath/ricemath-acoustics/issues).
+
+## Technical notes
+
+This part is for people who maintain the binding.
+
+### Why this route
+
+FFI::Platypus calls the shared [C library](c-api.md), which calls the Rust core.
+There is no second implementation of the acoustics formulas. The binding exposes
+63 functions with double precision and 63 `_f32` twins. The fixture replay checks
+the result bits and structured error details against the Rust core.
+FFI::Platypus 2.00 or later is the only runtime dependency; tests use Test2::V0.
+The Rust core allocates nothing; the Perl wrapper creates per-call buffers.
+
+### Setup details
+
+Use Perl 5.20 or later. Install FFI::Platypus 2.00 or later and Test2::V0 using your
+Perl package manager. From the repository root, build the shared C library and run:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-acoustics-capi
+perl -I perl/lib perl/examples/example.pl
+```
+
+The repository loader searches `target/release/libricemath_acoustics_capi.so`
+(`.dylib` on macOS). To select another shared library, set
+`RICEMATH_ACOUSTICS_LIB` to its absolute path **before loading** the module:
+
+```sh
+RICEMATH_ACOUSTICS_LIB=/absolute/path/libricemath_acoustics_capi.so perl -I perl/lib perl/examples/example.pl
+```
+
+To install the Perl files locally, run `perl Makefile.PL`, `make`, and
+`make install` from `perl/`, with your usual local installation options.
+The distribution does not bundle or build the C library. An installed module
+needs `RICEMATH_ACOUSTICS_LIB` pointing to a separately built shared library.
+No functions are imported by default; request names with
+`use Math::RiceMath::Acoustics qw(db_sum);`.
+
+### Tests and checks
+
+Run `nice -n 10 tools/gate.sh` from the repository root. It must finish with
+`GATE GREEN`. Its Perl steps are:
+
+- `perl -Iperl/lib -c` on modules, tests, scripts and Makefile.PL, plus
+  `podchecker -warnings -warnings` on modules (POD warnings fail).
+- `perlcritic --profile perl/.perlcriticrc` at severity 3 and an independent
+  check of exception syntax. An exception uses
+  `## no critic (Policy::Name) -- reason` on the smallest necessary scope.
+- `perltidy --profile=perl/.perltidyrc -st` compared with each original file.
+- Build the C library, generate native Rust fixture results, and run
+  `prove -I perl/lib -r perl/t` with library and results paths in the environment.
+
+The gate reports skips for unavailable optional Perl tooling or test dependencies.
+It includes `$HOME/perl5/lib/perl5` in `PERL5LIB` and `$HOME/perl5/bin` in `PATH`.
+To run the Perl tests directly after building the shared library:
+
+```sh
+mkdir -p target/perl
+nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-acoustics-wasm --example fixture_results > target/perl/fixture_results.tsv
+prove -I perl/lib -r perl/t
+```
+
+`RICEMATH_ACOUSTICS_RESULTS` can override the default native results path.
+`t/20-docs.t` runs the example, compares each output line with this document,
+checks that its Perl block equals the script, and checks every exported name.
+`t/21-dist.t` copies `perl/` into an automatically cleaned temporary directory
+outside the checkout, checks manifest completeness, then runs `perl Makefile.PL`,
+`make distcheck` and `make dist`. It skips with a reason when make is unavailable.
+No distribution artifact is written into the checkout. Tests use the source
+checkout's documentation, Cargo version and fixtures; `make dist` checks packaging
+without running that checkout test suite from the archive. No upload occurs.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

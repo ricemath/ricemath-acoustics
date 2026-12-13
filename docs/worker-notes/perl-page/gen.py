@@ -62,11 +62,75 @@ EX = {
 }
 
 
+import ctypes, math
+LIB = ctypes.CDLL('target/release/libricemath_acoustics_capi.so')
+IMPV = [math.exp(-i / 100) for i in range(1000)]
+PY = {
+    'speed_of_sound_air': [293.15], 'air_density': [293.15, 101325.0],
+    'characteristic_impedance_air': [293.15, 101325.0], 'wavelength': [343.0, 1000.0],
+    'exact_centre_frequency': [('u', 3), ('i', 0)], 'band_edges': [('u', 3), ('i', 0)],
+    'band_index': [('u', 3), 1000.0], 'db_from_power_ratio': [100.0], 'db_from_amplitude_ratio': [10.0],
+    'power_ratio_from_db': [30.0], 'amplitude_ratio_from_db': [40.0], 'db_sum': [[60.0, 60.0]],
+    'db_mean': [[60.0, 70.0]], 'db_difference': [70.0, 60.0],
+    'schroeder_decay': [[1.0, 0.5, 0.25, 0.125], [0.0] * 4],
+    'decay_time': [IMPV, 1000.0, ('i', 1), [0.0] * 1000],
+    'decay_time_between': [IMPV, 1000.0, -5.0, -25.0, [0.0] * 1000],
+    'equivalent_level': [[0.1, -0.1, 0.1, -0.1], 0.00002],
+    'exposure_level': [[0.1, -0.1, 0.1, -0.1], 4.0, 0.00002], 'exposure_level_from_leq': [70.0, 3600.0],
+    'exceedance_level': [[50.0, 60.0, 70.0, 80.0], 10.0], 'mass_law_normal': [10.0, 1000.0, 413.3],
+    'mass_law_diffuse': [10.0, 1000.0, 413.3, 1.3], 'critical_frequency': [343.0, 0.01, 70e9, 2500.0, 0.22],
+    'absorption_area': [[10.0, 20.0], [0.2, 0.5]], 'mean_absorption_coefficient': [[10.0, 20.0], [0.2, 0.5]],
+    'sabine_reverberation_time': [200.0, 20.0, 343.0, 0.0],
+    'eyring_reverberation_time': [200.0, 220.0, 0.1, 343.0, 0.0],
+    'millington_reverberation_time': [200.0, [100.0, 120.0], [0.1, 0.2], 343.0, 0.0],
+    'clarity': [IMPV, 1000.0, 0.05], 'definition': [IMPV, 1000.0, 0.05], 'centre_time': [IMPV, 1000.0],
+    'a_weighting': [100.0], 'c_weighting': [100.0], 'frequency_weighting': [('i', 0), 100.0],
+}
+class Band(ctypes.Structure):
+    _fields_ = [('lower', ctypes.c_double), ('centre', ctypes.c_double), ('upper', ctypes.c_double)]
+class Detail(ctypes.Structure):
+    _fields_ = [('code', ctypes.c_int32), ('set', ctypes.c_uint32), ('expected', ctypes.c_uint64), ('found', ctypes.c_uint64),
+                ('index', ctypes.c_uint64), ('ev', ctypes.c_double), ('fv', ctypes.c_double),
+                ('field', ctypes.c_char * 32), ('reason', ctypes.c_char * 128)]
+
+
+def replay(name):
+    """Call the C library (the same one the Perl module loads) and give the result values."""
+    args, keep = [], []
+    for a in PY[name]:
+        if isinstance(a, list):
+            arr = (ctypes.c_double * len(a))(*a)
+            keep.append(arr)
+            args += [arr, ctypes.c_size_t(len(a))]
+        elif isinstance(a, tuple):
+            args.append({'u': ctypes.c_uint32, 'i': ctypes.c_int32}[a[0]](a[1]))
+        else:
+            args.append(ctypes.c_double(a))
+    out = Band() if name == 'band_edges' else ctypes.c_double()
+    det = Detail()
+    f = getattr(LIB, 'rm_acoustics_' + name)
+    if name == 'schroeder_decay':
+        args = args[:2] + [args[2], args[3]]
+    else:
+        args.append(ctypes.byref(out))
+    args.append(ctypes.byref(det))
+    f.restype = ctypes.c_int32
+    st = f(*args)
+    assert st == 0, (name, st, det.field, det.reason)
+    if name == 'band_edges':
+        return [out.lower, out.centre, out.upper]
+    if name == 'schroeder_decay':
+        return list(keep[1])
+    return [out.value]
+
+
 def run(name, body):
     src = "use strict;\nuse warnings;\nuse Math::RiceMath::Acoustics qw(%s);\n\n%s\n" % (name, body)
-    r = subprocess.run(['perl', '-I', 'perl/lib', '-e', src], capture_output=True, text=True)
-    assert r.returncode == 0, (name, r.stderr)
-    return src, r.stdout
+    fmt = re.search(r'printf "([^"]*)\\n"', body).group(1)
+    vals = replay(name)
+    if name == 'schroeder_decay':
+        return src, "".join((fmt % v) + "\n" for v in vals)
+    return src, (fmt % tuple(vals)) + "\n"
 
 
 def unit(t):
