@@ -22,9 +22,10 @@ while ( $document =~ /^### `(\w+)`\n.*?^```perl\n(.*?)^```\n\n```text\n(.*?)^```
     my ( $name, $source, $expected ) = ( $1, $2, $3 );
     $count++;
     $seen{$name} = 1;
-    my ( $handle, $name_file ) = tempfile( 'pageXXXXXX', SUFFIX => '.pl', TMPDIR => 1, UNLINK => 1 );
+    my ( $handle, $name_file )
+        = tempfile( 'pageXXXXXX', SUFFIX => '.pl', TMPDIR => 1, UNLINK => 1 );
     print {$handle} $source or croak "Cannot write $name_file: $!";
-    close $handle or croak "Cannot close $name_file: $!";
+    close $handle           or croak "Cannot close $name_file: $!";
     open my $run, '-|', $^X, '-I', $lib, $name_file or croak "Cannot run $name: $!";
     my $actual = do { local $/ = undef; <$run> };
     ok( close($run), "$name example exits successfully" );
