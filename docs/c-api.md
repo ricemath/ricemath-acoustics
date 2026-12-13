@@ -180,8 +180,8 @@ int32_t rm_acoustics_air_density_f32(float temperature, float pressure, float *o
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `temperature` | `double` | K | air temperature in kelvin (K). | Finite and greater than 0. |
-| `pressure` | `double` | Pa | absolute air pressure in pascal (Pa). | Finite and greater than 0. Do not use gauge pressure. |
+| `temperature` | `double` | K | Air temperature in kelvin (K). | Finite and greater than 0. |
+| `pressure` | `double` | Pa | Absolute air pressure in pascal (Pa). | Finite and greater than 0. Do not use gauge pressure. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -222,8 +222,8 @@ int32_t rm_acoustics_characteristic_impedance_air_f32(float temperature, float p
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `temperature` | `double` | K | air temperature in kelvin (K). | Finite and greater than 0. |
-| `pressure` | `double` | Pa | absolute air pressure in pascal (Pa). | Finite and greater than 0. |
+| `temperature` | `double` | K | Air temperature in kelvin (K). | Finite and greater than 0. |
+| `pressure` | `double` | Pa | Absolute air pressure in pascal (Pa). | Finite and greater than 0. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -264,7 +264,7 @@ int32_t rm_acoustics_speed_of_sound_air_f32(float temperature, float *out, rm_ac
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `temperature` | `double` | K | air temperature in kelvin (K). | Finite and greater than 0. Add 273.15 to a Celsius value. |
+| `temperature` | `double` | K | Air temperature in kelvin (K). | Finite and greater than 0. Add 273.15 to a Celsius value. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -305,8 +305,8 @@ int32_t rm_acoustics_wavelength_f32(float speed, float frequency, float *out, rm
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `speed` | `double` | none | speed of sound in m/s. | Finite and greater than 0. |
-| `frequency` | `double` | none | frequency in Hz. | Finite and greater than 0. |
+| `speed` | `double` | m/s | Speed of sound in m/s. | Finite and greater than 0. |
+| `frequency` | `double` | Hz | Frequency in Hz. | Finite and greater than 0. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -347,8 +347,8 @@ int32_t rm_acoustics_band_edges_f32(uint32_t fraction, int32_t index, rm_acousti
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `fraction` | `uint32_t` | none | the band size as a part of an octave. | A whole number of 1 or more. |
-| `index` | `int32_t` | none | the band number. | Any whole number. |
+| `fraction` | `uint32_t` | none | The band size as a part of an octave. | A whole number of 1 or more. |
+| `index` | `int32_t` | none | The band number. | Any whole number. |
 | `out` | `rm_acoustics_band *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -389,8 +389,8 @@ int32_t rm_acoustics_band_index_f32(uint32_t fraction, float frequency, int32_t 
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `fraction` | `uint32_t` | none | the band size as a part of an octave. | A whole number of 1 or more. |
-| `frequency` | `double` | none | the frequency in Hz. | Finite and greater than 0. |
+| `fraction` | `uint32_t` | none | The band size as a part of an octave. | A whole number of 1 or more. |
+| `frequency` | `double` | Hz | The frequency in Hz. | Finite and greater than 0. |
 | `out` | `int32_t *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -431,8 +431,8 @@ int32_t rm_acoustics_exact_centre_frequency_f32(uint32_t fraction, int32_t index
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `fraction` | `uint32_t` | none | the band size as a part of an octave. | 1 is an octave, 3 is a third octave. A whole number of 1 or more. |
-| `index` | `int32_t` | none | the band number. | Any whole number. Band 0 is at or near 1000 Hz. |
+| `fraction` | `uint32_t` | none | The band size as a part of an octave. | 1 is an octave, 3 is a third octave. A whole number of 1 or more. |
+| `index` | `int32_t` | none | The band number. | Any whole number. Band 0 is at or near 1000 Hz. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -473,9 +473,9 @@ int32_t rm_acoustics_centre_time_f32(const float *impulse, size_t impulse_len, f
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `impulse` | `const double *` | none | the impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
+| `impulse` | `const double *` | none | The impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
 | `impulse_len` | `size_t` | elements | Number of elements of `impulse`. It counts elements, not bytes. | Not 0. Must match the real size. |
-| `sample_rate` | `double` | none | samples each second, in Hz. | Finite and greater than 0. |
+| `sample_rate` | `double` | Hz | Samples each second, in Hz. | Finite and greater than 0. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -521,10 +521,10 @@ int32_t rm_acoustics_clarity_f32(const float *impulse, size_t impulse_len, float
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `impulse` | `const double *` | none | the impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
+| `impulse` | `const double *` | none | The impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
 | `impulse_len` | `size_t` | elements | Number of elements of `impulse`. It counts elements, not bytes. | Not 0. Must match the real size. |
-| `sample_rate` | `double` | none | samples each second, in Hz. | Finite and greater than 0. |
-| `early_time` | `double` | none | the end of the early part, in seconds (not milliseconds). | Finite and greater than 0. |
+| `sample_rate` | `double` | Hz | Samples each second, in Hz. | Finite and greater than 0. |
+| `early_time` | `double` | seconds | The end of the early part, in seconds (not milliseconds). | Finite and greater than 0. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -570,10 +570,10 @@ int32_t rm_acoustics_definition_f32(const float *impulse, size_t impulse_len, fl
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `impulse` | `const double *` | none | the impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
+| `impulse` | `const double *` | none | The impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
 | `impulse_len` | `size_t` | elements | Number of elements of `impulse`. It counts elements, not bytes. | Not 0. Must match the real size. |
-| `sample_rate` | `double` | none | samples each second, in Hz. | Finite and greater than 0. |
-| `early_time` | `double` | none | the end of the early part, in seconds. | Finite and greater than 0. |
+| `sample_rate` | `double` | Hz | Samples each second, in Hz. | Finite and greater than 0. |
+| `early_time` | `double` | seconds | The end of the early part, in seconds. | Finite and greater than 0. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -619,7 +619,7 @@ int32_t rm_acoustics_amplitude_ratio_from_db_f32(float level, float *out, rm_aco
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `level` | `double` | none | a level in dB. | Finite. A negative level is allowed. |
+| `level` | `double` | dB | A level in dB. | Finite. A negative level is allowed. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -660,8 +660,8 @@ int32_t rm_acoustics_db_difference_f32(float total, float background, float *out
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `total` | `double` | none | the level of source and background together, in dB. | Finite. |
-| `background` | `double` | none | the level of the background alone, in dB. | Finite. It must be lower than `total`. |
+| `total` | `double` | dB | The level of source and background together, in dB. | Finite. |
+| `background` | `double` | dB | The level of the background alone, in dB. | Finite. It must be lower than `total`. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -702,7 +702,7 @@ int32_t rm_acoustics_db_from_amplitude_ratio_f32(float ratio, float *out, rm_aco
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `ratio` | `double` | none | amplitude divided by the reference amplitude. | No unit. Finite and 0 or more. 0 gives no value. |
+| `ratio` | `double` | none | Amplitude divided by the reference amplitude. | No unit. Finite and 0 or more. 0 gives no value. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -743,7 +743,7 @@ int32_t rm_acoustics_db_from_power_ratio_f32(float ratio, float *out, rm_acousti
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `ratio` | `double` | none | power divided by the reference power. | No unit. Finite and 0 or more. 0 gives no value. |
+| `ratio` | `double` | none | Power divided by the reference power. | No unit. Finite and 0 or more. 0 gives no value. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -784,7 +784,7 @@ int32_t rm_acoustics_db_mean_f32(const float *levels, size_t levels_len, float *
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `levels` | `const double *` | none | a list of levels in dB with the same reference. | At least one value. Each value is finite. |
+| `levels` | `const double *` | dB with the same reference | A list of levels in dB with the same reference. | At least one value. Each value is finite. |
 | `levels_len` | `size_t` | elements | Number of elements of `levels`. It counts elements, not bytes. | Not 0. Must match the real size. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
@@ -827,7 +827,7 @@ int32_t rm_acoustics_db_sum_f32(const float *levels, size_t levels_len, float *o
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `levels` | `const double *` | none | a list of levels in dB with the same reference. | At least one value. Each value is finite. A negative level is allowed. |
+| `levels` | `const double *` | dB with the same reference | A list of levels in dB with the same reference. | At least one value. Each value is finite. A negative level is allowed. |
 | `levels_len` | `size_t` | elements | Number of elements of `levels`. It counts elements, not bytes. | Not 0. Must match the real size. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
@@ -870,7 +870,7 @@ int32_t rm_acoustics_power_ratio_from_db_f32(float level, float *out, rm_acousti
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `level` | `double` | none | a level in dB. | Finite. A negative level is allowed. |
+| `level` | `double` | dB | A level in dB. | Finite. A negative level is allowed. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -911,11 +911,11 @@ int32_t rm_acoustics_decay_time_f32(const float *impulse, size_t impulse_len, fl
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `impulse` | `const double *` | none | the impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
+| `impulse` | `const double *` | none | The impulse response, a list of samples. | At least one value. Each value is finite. The first sample is the direct sound. |
 | `impulse_len` | `size_t` | elements | Number of elements of `impulse`. It counts elements, not bytes. | Not 0. Must match the real size. |
-| `sample_rate` | `double` | none | samples each second, in Hz. | Finite and greater than 0. |
+| `sample_rate` | `double` | Hz | Samples each second, in Hz. | Finite and greater than 0. |
 | `range` | `int32_t` | 0 to -10 dB | `EarlyDecay` (0 to -10 dB), `T20` (-5 to -25 dB) or `T30` (-5 to -35 dB). | none |
-| `scratch` | `double *` | none | a working list. | It must be as long as `impulse` or longer. |
+| `scratch` | `double *` | none | A working list. | It must be as long as `impulse` or longer. |
 | `scratch_len` | `size_t` | elements | Number of elements of `scratch`. It counts elements, not bytes. | Not 0. Must match the real size. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
@@ -962,12 +962,12 @@ int32_t rm_acoustics_decay_time_between_f32(const float *impulse, size_t impulse
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `impulse` | `const double *` | none | the impulse response, a list of samples. | At least one value. Each value is finite. |
+| `impulse` | `const double *` | none | The impulse response, a list of samples. | At least one value. Each value is finite. |
 | `impulse_len` | `size_t` | elements | Number of elements of `impulse`. It counts elements, not bytes. | Not 0. Must match the real size. |
-| `sample_rate` | `double` | none | samples each second, in Hz. | Finite and greater than 0. |
-| `start_db` | `double` | none | the level where the fit starts, in dB. | Finite and 0 or less. |
-| `end_db` | `double` | none | the level where the fit ends, in dB. | Finite and lower than `start_db`. |
-| `scratch` | `double *` | none | a working list. | It must be as long as `impulse` or longer. |
+| `sample_rate` | `double` | Hz | Samples each second, in Hz. | Finite and greater than 0. |
+| `start_db` | `double` | dB | The level where the fit starts, in dB. | Finite and 0 or less. |
+| `end_db` | `double` | dB | The level where the fit ends, in dB. | Finite and lower than `start_db`. |
+| `scratch` | `double *` | none | A working list. | It must be as long as `impulse` or longer. |
 | `scratch_len` | `size_t` | elements | Number of elements of `scratch`. It counts elements, not bytes. | Not 0. Must match the real size. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
@@ -1014,7 +1014,7 @@ int32_t rm_acoustics_schroeder_decay_f32(const float *impulse, size_t impulse_le
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `impulse` | `const double *` | none | the impulse response, a list of samples. | At least one value. Each value is finite. At least one value is not 0. The first sample is the direct sound. |
+| `impulse` | `const double *` | none | The impulse response, a list of samples. | At least one value. Each value is finite. At least one value is not 0. The first sample is the direct sound. |
 | `impulse_len` | `size_t` | elements | Number of elements of `impulse`. It counts elements, not bytes. | Not 0. Must match the real size. |
 | `out_len` | `size_t` | elements | Number of elements of `out`. It counts elements, not bytes. | Not 0. Must match the real size. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
@@ -1060,9 +1060,9 @@ int32_t rm_acoustics_equivalent_level_f32(const float *pressures, size_t pressur
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `pressures` | `const double *` | none | sound pressure samples, equally spaced in time, in the same unit as `reference` (for example Pa). | At least one value. Each value is finite. A negative sample is allowed. |
+| `pressures` | `const double *` | time | Sound pressure samples, equally spaced in time, in the same unit as `reference` (for example Pa). | At least one value. Each value is finite. A negative sample is allowed. |
 | `pressures_len` | `size_t` | elements | Number of elements of `pressures`. It counts elements, not bytes. | Not 0. Must match the real size. |
-| `reference` | `double` | none | the reference pressure, in the same unit. | Finite and greater than 0. |
+| `reference` | `double` | the same unit | The reference pressure, in the same unit. | Finite and greater than 0. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -1104,9 +1104,9 @@ int32_t rm_acoustics_exceedance_level_f32(float *levels, size_t levels_len, floa
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `levels` | `double *` | none | a list of measured levels in dB. | At least one value. Each value is finite. The function sorts this list in place, largest first. |
+| `levels` | `double *` | dB | A list of measured levels in dB. | At least one value. Each value is finite. The function sorts this list in place, largest first. |
 | `levels_len` | `size_t` | elements | Number of elements of `levels`. It counts elements, not bytes. | Not 0. Must match the real size. |
-| `percent` | `double` | none | the percent of time, from 0 to 100. | Finite. Give 10 for 10 percent, not 0.1. |
+| `percent` | `double` | none | The percent of time, from 0 to 100. | Finite. Give 10 for 10 percent, not 0.1. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -1147,10 +1147,10 @@ int32_t rm_acoustics_exposure_level_f32(const float *pressures, size_t pressures
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `pressures` | `const double *` | none | sound pressure samples, in the same unit as `reference` (for example Pa). | At least one value. Each value is finite. |
+| `pressures` | `const double *` | none | Sound pressure samples, in the same unit as `reference` (for example Pa). | At least one value. Each value is finite. |
 | `pressures_len` | `size_t` | elements | Number of elements of `pressures`. It counts elements, not bytes. | Not 0. Must match the real size. |
-| `sample_rate` | `double` | none | samples each second, in Hz. | Finite and greater than 0. |
-| `reference` | `double` | none | the reference pressure, in the same unit. | Finite and greater than 0. |
+| `sample_rate` | `double` | Hz | Samples each second, in Hz. | Finite and greater than 0. |
+| `reference` | `double` | the same unit | The reference pressure, in the same unit. | Finite and greater than 0. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -1192,8 +1192,8 @@ int32_t rm_acoustics_exposure_level_from_leq_f32(float leq, float duration, floa
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `leq` | `double` | none | the average level in dB. | Finite. |
-| `duration` | `double` | none | the time of the event in seconds. | Finite and greater than 0. |
+| `leq` | `double` | dB | The average level in dB. | Finite. |
+| `duration` | `double` | seconds | The time of the event in seconds. | Finite and greater than 0. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -1234,11 +1234,11 @@ int32_t rm_acoustics_critical_frequency_f32(float speed, float thickness, float 
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `speed` | `double` | none | speed of sound in the air, in m/s. | Finite and greater than 0. |
-| `thickness` | `double` | none | plate thickness in metres (not millimetres). | Finite and greater than 0. |
-| `young_modulus` | `double` | Pa | stiffness of the material in pascal (Pa). | Finite and greater than 0. |
-| `density` | `double` | none | density of the material in kg/m^3. | Finite and greater than 0. |
-| `poisson_ratio` | `double` | none | how much the material gets thinner when you stretch it. | No unit. Finite, from 0 up to but not including 1. |
+| `speed` | `double` | the air | Speed of sound in the air, in m/s. | Finite and greater than 0. |
+| `thickness` | `double` | metres | Plate thickness in metres (not millimetres). | Finite and greater than 0. |
+| `young_modulus` | `double` | Pa | Stiffness of the material in pascal (Pa). | Finite and greater than 0. |
+| `density` | `double` | none | Density of the material in kg/m^3. | Finite and greater than 0. |
+| `poisson_ratio` | `double` | none | How much the material gets thinner when you stretch it. | No unit. Finite, from 0 up to but not including 1. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -1279,10 +1279,10 @@ int32_t rm_acoustics_mass_law_diffuse_f32(float surface_mass, float frequency, f
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `surface_mass` | `double` | none | mass of the wall for each square metre, in kg/m^2. | Finite and greater than 0. |
-| `frequency` | `double` | none | frequency in Hz. | Finite and greater than 0. |
-| `impedance` | `double` | none | impedance of the air in rayl. | Finite and greater than 0. |
-| `limit_angle` | `double` | not degrees | the largest angle of the sound to the wall, in radians (not degrees). | Finite, greater than 0 and at most pi/2. |
+| `surface_mass` | `double` | none | Mass of the wall for each square metre, in kg/m^2. | Finite and greater than 0. |
+| `frequency` | `double` | Hz | Frequency in Hz. | Finite and greater than 0. |
+| `impedance` | `double` | rayl | Impedance of the air in rayl. | Finite and greater than 0. |
+| `limit_angle` | `double` | not degrees | The largest angle of the sound to the wall, in radians (not degrees). | Finite, greater than 0 and at most pi/2. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -1323,9 +1323,9 @@ int32_t rm_acoustics_mass_law_normal_f32(float surface_mass, float frequency, fl
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `surface_mass` | `double` | none | mass of the wall for each square metre, in kg/m^2. | Finite and greater than 0. |
-| `frequency` | `double` | none | frequency in Hz. | Finite and greater than 0. |
-| `impedance` | `double` | none | impedance of the air in rayl. | Finite and greater than 0. |
+| `surface_mass` | `double` | none | Mass of the wall for each square metre, in kg/m^2. | Finite and greater than 0. |
+| `frequency` | `double` | Hz | Frequency in Hz. | Finite and greater than 0. |
+| `impedance` | `double` | rayl | Impedance of the air in rayl. | Finite and greater than 0. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -1366,9 +1366,9 @@ int32_t rm_acoustics_absorption_area_f32(const float *areas, size_t areas_len, c
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `areas` | `const double *` | none | the area of each surface, for example in m^2. | At least one value. Each value is finite and 0 or more. |
+| `areas` | `const double *` | none | The area of each surface, for example in m^2. | At least one value. Each value is finite and 0 or more. |
 | `areas_len` | `size_t` | elements | Number of elements of `areas`. It counts elements, not bytes. | Not 0. Must match the real size. |
-| `coefficients` | `const double *` | none | the absorption coefficient of each surface. | The list has the same length as `areas`. Each value is finite and from 0 to 1. Do not use percent. |
+| `coefficients` | `const double *` | none | The absorption coefficient of each surface. | The list has the same length as `areas`. Each value is finite and from 0 to 1. Do not use percent. |
 | `coefficients_len` | `size_t` | elements | Number of elements of `coefficients`. It counts elements, not bytes. | Not 0. Must match the real size. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
@@ -1412,11 +1412,11 @@ int32_t rm_acoustics_eyring_reverberation_time_f32(float volume, float surface_a
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `volume` | `double` | none | room volume in m^3. | Finite and greater than 0. |
-| `surface_area` | `double` | none | total area of all room surfaces in m^2. | Finite and greater than 0. |
-| `mean_coefficient` | `double` | none | mean absorption coefficient. | Finite and from 0 to 1. |
-| `speed` | `double` | none | speed of sound in m/s. | Finite and greater than 0. |
-| `attenuation` | `double` | none | how much the air takes in, in 1/m. | Finite and 0 or more. Give 0 to ignore the air. |
+| `volume` | `double` | none | Room volume in m^3. | Finite and greater than 0. |
+| `surface_area` | `double` | none | Total area of all room surfaces in m^2. | Finite and greater than 0. |
+| `mean_coefficient` | `double` | none | Mean absorption coefficient. | Finite and from 0 to 1. |
+| `speed` | `double` | m/s | Speed of sound in m/s. | Finite and greater than 0. |
+| `attenuation` | `double` | none | How much the air takes in, in 1/m. | Finite and 0 or more. Give 0 to ignore the air. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -1457,9 +1457,9 @@ int32_t rm_acoustics_mean_absorption_coefficient_f32(const float *areas, size_t 
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `areas` | `const double *` | none | the area of each surface, in one unit. | At least one value. Each value is finite and 0 or more. |
+| `areas` | `const double *` | one unit | The area of each surface, in one unit. | At least one value. Each value is finite and 0 or more. |
 | `areas_len` | `size_t` | elements | Number of elements of `areas`. It counts elements, not bytes. | Not 0. Must match the real size. |
-| `coefficients` | `const double *` | none | the absorption coefficient of each surface. | Same length as `areas`. Each value is finite and from 0 to 1. |
+| `coefficients` | `const double *` | none | The absorption coefficient of each surface. | Same length as `areas`. Each value is finite and from 0 to 1. |
 | `coefficients_len` | `size_t` | elements | Number of elements of `coefficients`. It counts elements, not bytes. | Not 0. Must match the real size. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
@@ -1503,13 +1503,13 @@ int32_t rm_acoustics_millington_reverberation_time_f32(float volume, const float
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `volume` | `double` | none | room volume in m^3. | Finite and greater than 0. |
-| `areas` | `const double *` | none | the area of each surface in m^2. | At least one value. Each value is finite and 0 or more. |
+| `volume` | `double` | none | Room volume in m^3. | Finite and greater than 0. |
+| `areas` | `const double *` | none | The area of each surface in m^2. | At least one value. Each value is finite and 0 or more. |
 | `areas_len` | `size_t` | elements | Number of elements of `areas`. It counts elements, not bytes. | Not 0. Must match the real size. |
-| `coefficients` | `const double *` | none | the absorption coefficient of each surface. | Same length as `areas`. Each value is finite and from 0 to 1. |
+| `coefficients` | `const double *` | none | The absorption coefficient of each surface. | Same length as `areas`. Each value is finite and from 0 to 1. |
 | `coefficients_len` | `size_t` | elements | Number of elements of `coefficients`. It counts elements, not bytes. | Not 0. Must match the real size. |
-| `speed` | `double` | none | speed of sound in m/s. | Finite and greater than 0. |
-| `attenuation` | `double` | none | how much the air takes in, in 1/m. | Finite and 0 or more. Give 0 to ignore the air. |
+| `speed` | `double` | m/s | Speed of sound in m/s. | Finite and greater than 0. |
+| `attenuation` | `double` | none | How much the air takes in, in 1/m. | Finite and 0 or more. Give 0 to ignore the air. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -1552,10 +1552,10 @@ int32_t rm_acoustics_sabine_reverberation_time_f32(float volume, float absorptio
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `volume` | `double` | none | room volume in m^3. | Finite and greater than 0. |
-| `absorption_area` | `double` | none | absorption area in m^2. | Finite and 0 or more. |
-| `speed` | `double` | none | speed of sound in m/s. | Finite and greater than 0. |
-| `attenuation` | `double` | none | how much the air takes in, in 1/m. | Finite and 0 or more. Give 0 to ignore the air. |
+| `volume` | `double` | none | Room volume in m^3. | Finite and greater than 0. |
+| `absorption_area` | `double` | none | Absorption area in m^2. | Finite and 0 or more. |
+| `speed` | `double` | m/s | Speed of sound in m/s. | Finite and greater than 0. |
+| `attenuation` | `double` | none | How much the air takes in, in 1/m. | Finite and 0 or more. Give 0 to ignore the air. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -1596,7 +1596,7 @@ int32_t rm_acoustics_a_weighting_f32(float frequency, float *out, rm_acoustics_e
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `frequency` | `double` | none | frequency in Hz (not radians for each second). | Finite and greater than 0. |
+| `frequency` | `double` | Hz | Frequency in Hz (not radians for each second). | Finite and greater than 0. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -1637,7 +1637,7 @@ int32_t rm_acoustics_c_weighting_f32(float frequency, float *out, rm_acoustics_e
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `frequency` | `double` | none | frequency in Hz (not radians for each second). | Finite and greater than 0. |
+| `frequency` | `double` | Hz | Frequency in Hz (not radians for each second). | Finite and greater than 0. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
@@ -1679,7 +1679,7 @@ int32_t rm_acoustics_frequency_weighting_f32(int32_t weighting, float frequency,
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `weighting` | `int32_t` | none | `A`, `C` or `Z`. | none |
-| `frequency` | `double` | none | frequency in Hz. | Finite and greater than 0. This is also true for Z. |
+| `frequency` | `double` | Hz | Frequency in Hz. | Finite and greater than 0. This is also true for Z. |
 | `out` | `double *` | see Result | Where the result is written. | Not null. Must not overlap an input. |
 | `detail` | `rm_acoustics_error_detail *` | none | Optional place for the error details. | May be null. |
 
