@@ -21,7 +21,10 @@ fn readme_indexes_every_root_function() {
         for name in names.split(',').map(str::trim).filter(|n| !n.is_empty()) {
             let row = format!("| [`{name}`](#{name}) |");
             assert_eq!(readme.matches(&row).count(), 1, "index entry for {name}");
-            assert!(readme.contains(&format!("### `{name}`\n")), "section for {name}");
+            assert!(
+                readme.contains(&format!("### `{name}`\n")),
+                "section for {name}"
+            );
         }
     }
     let headings = [
@@ -240,7 +243,10 @@ fn readme_and_guide_links_resolve() {
             let (target, _) = link.split_once(')').unwrap();
             let prefix = "https://github.com/ricemath/ricemath-acoustics/blob/main/";
             if let Some(local) = target.strip_prefix(prefix) {
-                assert!(root.join(local.split('#').next().unwrap()).exists(), "missing: {local}");
+                assert!(
+                    root.join(local.split('#').next().unwrap()).exists(),
+                    "missing: {local}"
+                );
                 continue;
             }
             if target.contains("://") || target.starts_with('#') {
@@ -343,7 +349,45 @@ fn mass_law_and_critical_frequency_block_1() -> Result<(), ricemath_acoustics::E
 
 /// The printed output of the README block with this number (1-based).
 fn readme_output(number: usize) -> String {
-    let outputs: [fn() -> String; 37] = [readme_block_1, readme_block_2, readme_block_3, readme_block_4, readme_block_5, readme_block_6, readme_block_7, readme_block_8, readme_block_9, readme_block_10, readme_block_11, readme_block_12, readme_block_13, readme_block_14, readme_block_15, readme_block_16, readme_block_17, readme_block_18, readme_block_19, readme_block_20, readme_block_21, readme_block_22, readme_block_23, readme_block_24, readme_block_25, readme_block_26, readme_block_27, readme_block_28, readme_block_29, readme_block_30, readme_block_31, readme_block_32, readme_block_33, readme_block_34, readme_block_35, readme_block_36, readme_block_37];
+    let outputs: [fn() -> String; 37] = [
+        readme_block_1,
+        readme_block_2,
+        readme_block_3,
+        readme_block_4,
+        readme_block_5,
+        readme_block_6,
+        readme_block_7,
+        readme_block_8,
+        readme_block_9,
+        readme_block_10,
+        readme_block_11,
+        readme_block_12,
+        readme_block_13,
+        readme_block_14,
+        readme_block_15,
+        readme_block_16,
+        readme_block_17,
+        readme_block_18,
+        readme_block_19,
+        readme_block_20,
+        readme_block_21,
+        readme_block_22,
+        readme_block_23,
+        readme_block_24,
+        readme_block_25,
+        readme_block_26,
+        readme_block_27,
+        readme_block_28,
+        readme_block_29,
+        readme_block_30,
+        readme_block_31,
+        readme_block_32,
+        readme_block_33,
+        readme_block_34,
+        readme_block_35,
+        readme_block_36,
+        readme_block_37,
+    ];
     outputs[number - 1]().trim_end().to_string()
 }
 
@@ -370,7 +414,7 @@ fn readme_block_1() -> String {
     take();
     {
         use ricemath_acoustics::{Error, db_sum};
-    
+
         fn main() -> Result<(), Error> {
             let total = db_sum(&[90.0_f64, 90.0])?;
             println!("Two 90 dB sources give {total:.2} dB.");
@@ -384,7 +428,7 @@ fn readme_block_2() -> String {
     take();
     {
         use ricemath_acoustics::db_sum;
-    
+
         fn main() {
             match db_sum::<f64>(&[]) {
                 Ok(total) => println!("Total: {total} dB."),
@@ -398,7 +442,7 @@ fn readme_block_2() -> String {
 fn readme_block_3() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{speed_of_sound_air};
+        use ricemath_acoustics::speed_of_sound_air;
         let c = speed_of_sound_air(293.15_f64)?;
         println!("{c:.2} m/s");
         Ok(())
@@ -409,7 +453,7 @@ fn readme_block_3() -> String {
 fn readme_block_4() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{air_density};
+        use ricemath_acoustics::air_density;
         let rho = air_density(293.15_f64, 101_325.0)?;
         println!("{rho:.4} kg/m^3");
         Ok(())
@@ -420,7 +464,7 @@ fn readme_block_4() -> String {
 fn readme_block_5() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{characteristic_impedance_air};
+        use ricemath_acoustics::characteristic_impedance_air;
         let z = characteristic_impedance_air(293.15_f64, 101_325.0)?;
         println!("{z:.2} rayl");
         Ok(())
@@ -431,7 +475,7 @@ fn readme_block_5() -> String {
 fn readme_block_6() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{wavelength};
+        use ricemath_acoustics::wavelength;
         let lambda = wavelength(343.0_f64, 1000.0)?;
         println!("{lambda:.3} m");
         Ok(())
@@ -442,7 +486,7 @@ fn readme_block_6() -> String {
 fn readme_block_7() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{exact_centre_frequency};
+        use ricemath_acoustics::exact_centre_frequency;
         let f = exact_centre_frequency::<f64>(3, 1)?;
         println!("{f:.2} Hz");
         Ok(())
@@ -453,9 +497,12 @@ fn readme_block_7() -> String {
 fn readme_block_8() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{band_edges};
+        use ricemath_acoustics::band_edges;
         let band = band_edges::<f64>(3, 0)?;
-        println!("{:.2} / {:.2} / {:.2} Hz", band.lower, band.centre, band.upper);
+        println!(
+            "{:.2} / {:.2} / {:.2} Hz",
+            band.lower, band.centre, band.upper
+        );
         Ok(())
     })()
     .unwrap();
@@ -464,7 +511,7 @@ fn readme_block_8() -> String {
 fn readme_block_9() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{band_index};
+        use ricemath_acoustics::band_index;
         let index = band_index(3, 500.0_f64)?;
         println!("band {index}");
         Ok(())
@@ -475,7 +522,7 @@ fn readme_block_9() -> String {
 fn readme_block_10() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{db_from_power_ratio};
+        use ricemath_acoustics::db_from_power_ratio;
         let level = db_from_power_ratio(100.0_f64)?;
         println!("{level:.2} dB");
         Ok(())
@@ -486,7 +533,7 @@ fn readme_block_10() -> String {
 fn readme_block_11() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{db_from_amplitude_ratio};
+        use ricemath_acoustics::db_from_amplitude_ratio;
         let level = db_from_amplitude_ratio(2.0_f64)?;
         println!("{level:.2} dB");
         Ok(())
@@ -497,7 +544,7 @@ fn readme_block_11() -> String {
 fn readme_block_12() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{power_ratio_from_db};
+        use ricemath_acoustics::power_ratio_from_db;
         let ratio = power_ratio_from_db(3.0_f64)?;
         println!("{ratio:.3}");
         Ok(())
@@ -508,7 +555,7 @@ fn readme_block_12() -> String {
 fn readme_block_13() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{amplitude_ratio_from_db};
+        use ricemath_acoustics::amplitude_ratio_from_db;
         let ratio = amplitude_ratio_from_db(6.0_f64)?;
         println!("{ratio:.3}");
         Ok(())
@@ -519,7 +566,7 @@ fn readme_block_13() -> String {
 fn readme_block_14() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{db_sum};
+        use ricemath_acoustics::db_sum;
         let total = db_sum(&[90.0_f64, 84.0])?;
         println!("{total:.2} dB");
         Ok(())
@@ -530,7 +577,7 @@ fn readme_block_14() -> String {
 fn readme_block_15() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{db_mean};
+        use ricemath_acoustics::db_mean;
         let mean = db_mean(&[90.0_f64, 84.0])?;
         println!("{mean:.2} dB");
         Ok(())
@@ -541,7 +588,7 @@ fn readme_block_15() -> String {
 fn readme_block_16() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{db_difference};
+        use ricemath_acoustics::db_difference;
         let source = db_difference(91.0_f64, 84.0)?;
         println!("{source:.2} dB");
         Ok(())
@@ -552,7 +599,7 @@ fn readme_block_16() -> String {
 fn readme_block_17() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{schroeder_decay};
+        use ricemath_acoustics::schroeder_decay;
         let mut impulse = [0.0_f64; 400];
         for (i, sample) in impulse.iter_mut().enumerate() {
             *sample = 0.98_f64.powi(i as i32);
@@ -560,7 +607,10 @@ fn readme_block_17() -> String {
         let sample_rate = 1000.0; // Hz
         let mut curve = [0.0_f64; 400];
         schroeder_decay(&impulse, &mut curve)?;
-        println!("{:.2} dB, {:.2} dB, {:.2} dB", curve[0], curve[100], curve[200]);
+        println!(
+            "{:.2} dB, {:.2} dB, {:.2} dB",
+            curve[0], curve[100], curve[200]
+        );
         Ok(())
     })()
     .unwrap();
@@ -586,7 +636,7 @@ fn readme_block_18() -> String {
 fn readme_block_19() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{decay_time_between};
+        use ricemath_acoustics::decay_time_between;
         let mut impulse = [0.0_f64; 400];
         for (i, sample) in impulse.iter_mut().enumerate() {
             *sample = 0.98_f64.powi(i as i32);
@@ -603,7 +653,7 @@ fn readme_block_19() -> String {
 fn readme_block_20() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{equivalent_level};
+        use ricemath_acoustics::equivalent_level;
         let pressures = [0.02_f64, -0.02, 0.02, -0.02]; // Pa
         let leq = equivalent_level(&pressures, 0.000_02)?;
         println!("{leq:.2} dB");
@@ -615,7 +665,7 @@ fn readme_block_20() -> String {
 fn readme_block_21() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{exposure_level};
+        use ricemath_acoustics::exposure_level;
         let pressures = [0.02_f64, -0.02, 0.02, -0.02]; // Pa
         let sel = exposure_level(&pressures, 4.0, 0.000_02)?;
         println!("{sel:.2} dB");
@@ -627,7 +677,7 @@ fn readme_block_21() -> String {
 fn readme_block_22() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{exposure_level_from_leq};
+        use ricemath_acoustics::exposure_level_from_leq;
         let sel = exposure_level_from_leq(60.0_f64, 100.0)?;
         println!("{sel:.2} dB");
         Ok(())
@@ -638,7 +688,7 @@ fn readme_block_22() -> String {
 fn readme_block_23() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{exceedance_level};
+        use ricemath_acoustics::exceedance_level;
         let mut levels = [60.0_f64, 80.0, 70.0, 65.0, 75.0];
         let l10 = exceedance_level(&mut levels, 10.0)?;
         println!("{l10:.1} dB");
@@ -650,7 +700,7 @@ fn readme_block_23() -> String {
 fn readme_block_24() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{mass_law_normal};
+        use ricemath_acoustics::mass_law_normal;
         let loss = mass_law_normal(10.0_f64, 1000.0, 413.5)?;
         println!("{loss:.2} dB");
         Ok(())
@@ -661,7 +711,7 @@ fn readme_block_24() -> String {
 fn readme_block_25() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{mass_law_diffuse};
+        use ricemath_acoustics::mass_law_diffuse;
         let loss = mass_law_diffuse(10.0_f64, 1000.0, 413.5, 1.3614)?;
         println!("{loss:.2} dB");
         Ok(())
@@ -672,7 +722,7 @@ fn readme_block_25() -> String {
 fn readme_block_26() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{critical_frequency};
+        use ricemath_acoustics::critical_frequency;
         let f = critical_frequency(343.0_f64, 0.01, 2.0e11, 7800.0, 0.3)?;
         println!("{f:.1} Hz");
         Ok(())
@@ -683,7 +733,7 @@ fn readme_block_26() -> String {
 fn readme_block_27() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{absorption_area};
+        use ricemath_acoustics::absorption_area;
         let area = absorption_area(&[80.0_f64, 120.0], &[0.1, 0.3])?;
         println!("{area:.1} m^2");
         Ok(())
@@ -694,7 +744,7 @@ fn readme_block_27() -> String {
 fn readme_block_28() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{mean_absorption_coefficient};
+        use ricemath_acoustics::mean_absorption_coefficient;
         let mean = mean_absorption_coefficient(&[80.0_f64, 120.0], &[0.1, 0.3])?;
         println!("{mean:.3}");
         Ok(())
@@ -705,7 +755,7 @@ fn readme_block_28() -> String {
 fn readme_block_29() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{sabine_reverberation_time};
+        use ricemath_acoustics::sabine_reverberation_time;
         let t = sabine_reverberation_time(100.0_f64, 32.0, 343.0, 0.0)?;
         println!("{t:.3} s");
         Ok(())
@@ -716,7 +766,7 @@ fn readme_block_29() -> String {
 fn readme_block_30() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{eyring_reverberation_time};
+        use ricemath_acoustics::eyring_reverberation_time;
         let t = eyring_reverberation_time(100.0_f64, 200.0, 0.16, 343.0, 0.0)?;
         println!("{t:.3} s");
         Ok(())
@@ -727,7 +777,7 @@ fn readme_block_30() -> String {
 fn readme_block_31() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{millington_reverberation_time};
+        use ricemath_acoustics::millington_reverberation_time;
         let t = millington_reverberation_time(100.0_f64, &[80.0, 120.0], &[0.1, 0.3], 343.0, 0.0)?;
         println!("{t:.3} s");
         Ok(())
@@ -738,7 +788,7 @@ fn readme_block_31() -> String {
 fn readme_block_32() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{clarity};
+        use ricemath_acoustics::clarity;
         let mut impulse = [0.0_f64; 400];
         for (i, sample) in impulse.iter_mut().enumerate() {
             *sample = 0.98_f64.powi(i as i32);
@@ -754,7 +804,7 @@ fn readme_block_32() -> String {
 fn readme_block_33() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{definition};
+        use ricemath_acoustics::definition;
         let mut impulse = [0.0_f64; 400];
         for (i, sample) in impulse.iter_mut().enumerate() {
             *sample = 0.98_f64.powi(i as i32);
@@ -770,7 +820,7 @@ fn readme_block_33() -> String {
 fn readme_block_34() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{centre_time};
+        use ricemath_acoustics::centre_time;
         let mut impulse = [0.0_f64; 400];
         for (i, sample) in impulse.iter_mut().enumerate() {
             *sample = 0.98_f64.powi(i as i32);
@@ -786,7 +836,7 @@ fn readme_block_34() -> String {
 fn readme_block_35() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{a_weighting};
+        use ricemath_acoustics::a_weighting;
         let a = a_weighting(100.0_f64)?;
         println!("{a:.2} dB");
         Ok(())
@@ -797,7 +847,7 @@ fn readme_block_35() -> String {
 fn readme_block_36() -> String {
     take();
     (|| -> Result<(), ricemath_acoustics::Error> {
-        use ricemath_acoustics::{c_weighting};
+        use ricemath_acoustics::c_weighting;
         let c = c_weighting(100.0_f64)?;
         println!("{c:.2} dB");
         Ok(())
