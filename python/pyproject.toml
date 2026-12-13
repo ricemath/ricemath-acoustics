@@ -8,7 +8,8 @@ build-backend = "maturin"
 [project]
 name = "pyrmathacoustics"
 version = "0.1.1"
-description = "Acoustics for Python: decibel levels, frequency bands, weightings, sound levels and room acoustics."
+description = "Acoustics math for Python: sound levels in decibels, noise exposure, frequency bands and room reverberation."
+keywords = ["acoustics", "sound", "noise", "decibel", "reverberation", "room acoustics", "octave band", "weighting", "audio"]
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 readme = "README.md"
@@ -17,12 +18,19 @@ dependencies = []
 classifiers = [
     "Development Status :: 4 - Beta",
     "Intended Audience :: Science/Research",
+    "Intended Audience :: Education",
+    "Intended Audience :: Developers",
     "Operating System :: MacOS",
     "Operating System :: Microsoft :: Windows",
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering",
     "Topic :: Scientific/Engineering :: Physics",
     "Typing :: Typed",
 ]

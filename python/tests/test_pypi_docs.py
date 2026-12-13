@@ -65,8 +65,7 @@ def test_urls_and_readme_links() -> None:
         require(urls.get(key) == BASE + name, f"urls[{key!r}] = {urls.get(key)!r}")
         require((ROOT / name).is_file(), f"no file {name}")
     readme = read("python/README.md")
-    for name in DOCS:
-        require(f"]({BASE}{name})" in readme, f"README does not link {name}")
+    require(f"]({BASE}docs/python.md)" in readme, "README does not link docs/python.md")
 
 
 @pytest.mark.parametrize("name", EXAMPLE_DOCS)

@@ -327,8 +327,6 @@ This prints:
 
 **Method:** It subtracts the energy of the background from the energy of the total.
 
-## Reverberation from a measured decay
-
 ### `speed_of_sound_air`
 
 - **In plain words:** Tells you how fast sound moves through dry air at a given temperature. You need it to find wavelengths or echo delays.
@@ -467,8 +465,6 @@ This prints:
 ```
 
 **Method:** It divides the speed by the frequency.
-
-## Frequency bands
 
 ### `molar_mass_humid_air`
 
@@ -716,8 +712,6 @@ This prints:
 ```
 
 **Method:** It makes a first guess with a logarithm. Then it checks the guess against the band edges.
-
-## Decibel arithmetic
 
 ### `band_filter`
 
@@ -1200,8 +1194,6 @@ This prints:
 
 **Method:** It sorts the levels and picks the one at the nearest rank.
 
-## Wall sound insulation
-
 ### `exponential_mean_squares`
 
 - **In plain words:** Tracks how the loudness of a sound signal changes over time with a Fast or a Slow time weighting.
@@ -1582,8 +1574,6 @@ This prints:
 
 **Method:** It fits a straight line to the decay curve between the two levels and scales its slope to 60 dB.
 
-## Sound levels over time
-
 ### `clarity`
 
 - **In plain words:** Tells you how clear a room sounds. It compares the early sound with the late sound. A high number means clear speech or music. Use 0.05 s for speech (C50) and 0.08 s for music (C80).
@@ -1696,8 +1686,6 @@ This prints:
 ```
 
 **Method:** It weights each sample time by the sample energy and divides by the total energy.
-
-## Frequency weighting
 
 ### `absorption_area`
 
@@ -1881,8 +1869,6 @@ This prints:
 ```
 
 **Method:** It uses the Millington formula, which adds one logarithm term for each surface.
-
-## Clarity and definition
 
 ### `fitzroy_reverberation_time`
 
@@ -2396,8 +2382,6 @@ This prints:
 ```
 
 **Method:** It uses the plate bending formula for the frequency where the plate wave and the air wave match.
-
-## Room absorption and reverberation time
 
 ## Errors
 
