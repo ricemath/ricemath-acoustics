@@ -187,7 +187,7 @@ pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{speed_of_sound_air};
+use ricemath_acoustics::speed_of_sound_air;
 let c = speed_of_sound_air(293.15_f64)?;
 println!("{c:.2} m/s");
 ```
@@ -223,7 +223,7 @@ pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{air_density};
+use ricemath_acoustics::air_density;
 let rho = air_density(293.15_f64, 101_325.0)?;
 println!("{rho:.4} kg/m^3");
 ```
@@ -259,7 +259,7 @@ pub fn characteristic_impedance_air<T: Float>(temperature: T, pressure: T) -> Re
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{characteristic_impedance_air};
+use ricemath_acoustics::characteristic_impedance_air;
 let z = characteristic_impedance_air(293.15_f64, 101_325.0)?;
 println!("{z:.2} rayl");
 ```
@@ -295,7 +295,7 @@ pub fn wavelength<T: Float>(speed: T, frequency: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{wavelength};
+use ricemath_acoustics::wavelength;
 let lambda = wavelength(343.0_f64, 1000.0)?;
 println!("{lambda:.3} m");
 ```
@@ -366,7 +366,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{exact_centre_frequency};
+use ricemath_acoustics::exact_centre_frequency;
 let f = exact_centre_frequency::<f64>(3, 1)?;
 println!("{f:.2} Hz");
 ```
@@ -438,7 +438,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{band_edges};
+use ricemath_acoustics::band_edges;
 let band = band_edges::<f64>(3, 0)?;
 println!("{:.2} / {:.2} / {:.2} Hz", band.lower, band.centre, band.upper);
 ```
@@ -507,7 +507,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{band_index};
+use ricemath_acoustics::band_index;
 let index = band_index(3, 500.0_f64)?;
 println!("band {index}");
 ```
@@ -542,7 +542,7 @@ pub fn db_from_power_ratio<T: Float>(ratio: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{db_from_power_ratio};
+use ricemath_acoustics::db_from_power_ratio;
 let level = db_from_power_ratio(100.0_f64)?;
 println!("{level:.2} dB");
 ```
@@ -577,7 +577,7 @@ pub fn db_from_amplitude_ratio<T: Float>(ratio: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{db_from_amplitude_ratio};
+use ricemath_acoustics::db_from_amplitude_ratio;
 let level = db_from_amplitude_ratio(2.0_f64)?;
 println!("{level:.2} dB");
 ```
@@ -612,7 +612,7 @@ pub fn power_ratio_from_db<T: Float>(level: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{power_ratio_from_db};
+use ricemath_acoustics::power_ratio_from_db;
 let ratio = power_ratio_from_db(3.0_f64)?;
 println!("{ratio:.3}");
 ```
@@ -647,7 +647,7 @@ pub fn amplitude_ratio_from_db<T: Float>(level: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{amplitude_ratio_from_db};
+use ricemath_acoustics::amplitude_ratio_from_db;
 let ratio = amplitude_ratio_from_db(6.0_f64)?;
 println!("{ratio:.3}");
 ```
@@ -682,7 +682,7 @@ pub fn db_sum<T: Float>(levels: &[T]) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{db_sum};
+use ricemath_acoustics::db_sum;
 let total = db_sum(&[90.0_f64, 84.0])?;
 println!("{total:.2} dB");
 ```
@@ -717,7 +717,7 @@ pub fn db_mean<T: Float>(levels: &[T]) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{db_mean};
+use ricemath_acoustics::db_mean;
 let mean = db_mean(&[90.0_f64, 84.0])?;
 println!("{mean:.2} dB");
 ```
@@ -753,7 +753,7 @@ pub fn db_difference<T: Float>(total: T, background: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{db_difference};
+use ricemath_acoustics::db_difference;
 let source = db_difference(91.0_f64, 84.0)?;
 println!("{source:.2} dB");
 ```
@@ -796,7 +796,7 @@ pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Err
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{schroeder_decay};
+use ricemath_acoustics::schroeder_decay;
 let mut impulse = [0.0_f64; 400];
 for (i, sample) in impulse.iter_mut().enumerate() {
     *sample = 0.98_f64.powi(i as i32);
@@ -909,7 +909,7 @@ pub fn decay_time_between<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{decay_time_between};
+use ricemath_acoustics::decay_time_between;
 let mut impulse = [0.0_f64; 400];
 for (i, sample) in impulse.iter_mut().enumerate() {
     *sample = 0.98_f64.powi(i as i32);
@@ -986,7 +986,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{equivalent_level};
+use ricemath_acoustics::equivalent_level;
 let pressures = [0.02_f64, -0.02, 0.02, -0.02]; // Pa
 let leq = equivalent_level(&pressures, 0.000_02)?;
 println!("{leq:.2} dB");
@@ -1062,7 +1062,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{exposure_level};
+use ricemath_acoustics::exposure_level;
 let pressures = [0.02_f64, -0.02, 0.02, -0.02]; // Pa
 let sel = exposure_level(&pressures, 4.0, 0.000_02)?;
 println!("{sel:.2} dB");
@@ -1132,7 +1132,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{exposure_level_from_leq};
+use ricemath_acoustics::exposure_level_from_leq;
 let sel = exposure_level_from_leq(60.0_f64, 100.0)?;
 println!("{sel:.2} dB");
 ```
@@ -1199,7 +1199,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{exceedance_level};
+use ricemath_acoustics::exceedance_level;
 let mut levels = [60.0_f64, 80.0, 70.0, 65.0, 75.0];
 let l10 = exceedance_level(&mut levels, 10.0)?;
 println!("{l10:.1} dB");
@@ -1278,7 +1278,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{mass_law_normal};
+use ricemath_acoustics::mass_law_normal;
 let loss = mass_law_normal(10.0_f64, 1000.0, 413.5)?;
 println!("{loss:.2} dB");
 ```
@@ -1357,7 +1357,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{mass_law_diffuse};
+use ricemath_acoustics::mass_law_diffuse;
 let loss = mass_law_diffuse(10.0_f64, 1000.0, 413.5, 1.3614)?;
 println!("{loss:.2} dB");
 ```
@@ -1437,7 +1437,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{critical_frequency};
+use ricemath_acoustics::critical_frequency;
 let f = critical_frequency(343.0_f64, 0.01, 2.0e11, 7800.0, 0.3)?;
 println!("{f:.1} Hz");
 ```
@@ -1508,7 +1508,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{absorption_area};
+use ricemath_acoustics::absorption_area;
 let area = absorption_area(&[80.0_f64, 120.0], &[0.1, 0.3])?;
 println!("{area:.1} m^2");
 ```
@@ -1578,7 +1578,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{mean_absorption_coefficient};
+use ricemath_acoustics::mean_absorption_coefficient;
 let mean = mean_absorption_coefficient(&[80.0_f64, 120.0], &[0.1, 0.3])?;
 println!("{mean:.3}");
 ```
@@ -1654,7 +1654,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{sabine_reverberation_time};
+use ricemath_acoustics::sabine_reverberation_time;
 let t = sabine_reverberation_time(100.0_f64, 32.0, 343.0, 0.0)?;
 println!("{t:.3} s");
 ```
@@ -1731,7 +1731,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{eyring_reverberation_time};
+use ricemath_acoustics::eyring_reverberation_time;
 let t = eyring_reverberation_time(100.0_f64, 200.0, 0.16, 343.0, 0.0)?;
 println!("{t:.3} s");
 ```
@@ -1807,7 +1807,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{millington_reverberation_time};
+use ricemath_acoustics::millington_reverberation_time;
 let t = millington_reverberation_time(100.0_f64, &[80.0, 120.0], &[0.1, 0.3], 343.0, 0.0)?;
 println!("{t:.3} s");
 ```
@@ -1848,7 +1848,7 @@ pub fn clarity<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{clarity};
+use ricemath_acoustics::clarity;
 let mut impulse = [0.0_f64; 400];
 for (i, sample) in impulse.iter_mut().enumerate() {
     *sample = 0.98_f64.powi(i as i32);
@@ -1894,7 +1894,7 @@ pub fn definition<T: Float>(
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{definition};
+use ricemath_acoustics::definition;
 let mut impulse = [0.0_f64; 400];
 for (i, sample) in impulse.iter_mut().enumerate() {
     *sample = 0.98_f64.powi(i as i32);
@@ -1935,7 +1935,7 @@ pub fn centre_time<T: Float>(impulse: &[T], sample_rate: T) -> Result<T, Error>
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{centre_time};
+use ricemath_acoustics::centre_time;
 let mut impulse = [0.0_f64; 400];
 for (i, sample) in impulse.iter_mut().enumerate() {
     *sample = 0.98_f64.powi(i as i32);
@@ -2011,7 +2011,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{a_weighting};
+use ricemath_acoustics::a_weighting;
 let a = a_weighting(100.0_f64)?;
 println!("{a:.2} dB");
 ```
@@ -2081,7 +2081,7 @@ use crate::error::
 - **Example:**
 
 ```rust
-use ricemath_acoustics::{c_weighting};
+use ricemath_acoustics::c_weighting;
 let c = c_weighting(100.0_f64)?;
 println!("{c:.2} dB");
 ```

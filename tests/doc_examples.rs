@@ -67,9 +67,9 @@ fn readme_rust_blocks_match_executable_tests() {
             panic!("missing executable test: {signature}");
         };
         let (test, _) = test.split_once("\n}\n").expect("end of test");
-        let normalized = body.lines().map(str::trim).collect::<Vec<_>>().join("\n");
-        let normalized_test = test.lines().map(str::trim).collect::<Vec<_>>().join("\n");
-        assert!(normalized_test.contains(&normalized), "{signature}");
+        // Compare without white space and without trailing commas, so that rustfmt may wrap lines.
+        let squash = |s: &str| s.split_whitespace().collect::<String>().replace(",)", ")");
+        assert!(squash(test).contains(&squash(body)), "{signature}");
         let _ = index;
         assert_eq!(readme_output(count), printed, "{signature} output");
     }
