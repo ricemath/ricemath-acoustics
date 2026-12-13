@@ -128,8 +128,9 @@ func readmeExamples(t *testing.T) []readmeExample {
 	t.Helper()
 	body, _, _ := strings.Cut(goFile(t, "README.md"), "\n## Technical notes")
 	pattern := regexp.MustCompile("(?ms)^( *)```go\n(.*?)\n *```\n\n *```text\n(.*?)\n *```$")
-	var found []readmeExample
-	for _, m := range pattern.FindAllStringSubmatch(body, -1) {
+	matches := pattern.FindAllStringSubmatch(body, -1)
+	found := make([]readmeExample, 0, len(matches))
+	for _, m := range matches {
 		strip := func(text string) string {
 			lines := strings.Split(text, "\n")
 			for i, line := range lines {
