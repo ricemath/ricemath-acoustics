@@ -177,11 +177,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   |---|---|---|---|---|
   | `t` | `T` | K | air temperature in kelvin (K) | Finite and greater than 0. Add 273.15 to a Celsius value. |
 
-- **Result:** `T` and an `error`. speed of sound in metres per second (m/s).
+- **Result:** `T` and an `error`. The value is speed of sound in metres per second (m/s).
 
 - **Errors:**
 
-  the temperature is not a finite number or is 0 or less (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when the temperature is not a finite number or is 0 or less (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -211,11 +211,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `t` | `T` | K | air temperature in kelvin (K) | Finite and greater than 0. |
   | `p` | `T` | Pa | absolute air pressure in pascal (Pa) | Finite and greater than 0. Do not use gauge pressure. |
 
-- **Result:** `T` and an `error`. density in kilograms per cubic metre (kg/m^3).
+- **Result:** `T` and an `error`. The value is density in kilograms per cubic metre (kg/m^3).
 
 - **Errors:**
 
-  the temperature or the pressure is not finite or is 0 or less (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when the temperature or the pressure is not finite or is 0 or less (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -245,11 +245,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `t` | `T` | K | air temperature in kelvin (K) | Finite and greater than 0. |
   | `p` | `T` | Pa | absolute air pressure in pascal (Pa) | Finite and greater than 0. |
 
-- **Result:** `T` and an `error`. impedance in rayl (Pa s/m).
+- **Result:** `T` and an `error`. The value is impedance in rayl (Pa s/m).
 
 - **Errors:**
 
-  the temperature or the pressure is not finite or is 0 or less (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when the temperature or the pressure is not finite or is 0 or less (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -279,11 +279,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `c` | `T` | m/s | speed of sound in m/s | Finite and greater than 0. |
   | `f` | `T` | Hz | frequency in Hz | Finite and greater than 0. |
 
-- **Result:** `T` and an `error`. wavelength in metres (m) when the inputs are in m/s and Hz.
+- **Result:** `T` and an `error`. The value is wavelength in metres (m) when the inputs are in m/s and Hz.
 
 - **Errors:**
 
-  the speed or the frequency is not finite or is 0 or less (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when the speed or the frequency is not finite or is 0 or less (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -313,11 +313,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `fraction` | `uint32` | none | the band size as a part of an octave | 1 is an octave, 3 is a third octave. A whole number of 1 or more. |
   | `index` | `int32` | none | the band number | Any whole number. Band 0 is at or near 1000 Hz. |
 
-- **Result:** `T` and an `error`. the exact centre frequency in Hz.
+- **Result:** `T` and an `error`. The value is the exact centre frequency in Hz.
 
 - **Errors:**
 
-  `fraction` is 0 (`ErrInvalidInput`). It also fails when the frequency is not finite or is too small for the float type (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when `fraction` is 0 (`ErrInvalidInput`). It also fails when the frequency is not finite or is too small for the float type (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -347,11 +347,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `fraction` | `uint32` | none | the band size as a part of an octave | A whole number of 1 or more. |
   | `index` | `int32` | none | the band number | Any whole number. |
 
-- **Result:** `Band[T]` and an `error`. a band with three values in Hz: `Lower`, `Centre` and `Upper`.
+- **Result:** `Band[T]` and an `error`. The value is a band with three values in Hz: `Lower`, `Centre` and `Upper`.
 
 - **Errors:**
 
-  `fraction` is 0 (`ErrInvalidInput`). It also fails when one value is not finite or is too small for the float type (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when `fraction` is 0 (`ErrInvalidInput`). It also fails when one value is not finite or is too small for the float type (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -381,11 +381,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `fraction` | `uint32` | none | the band size as a part of an octave | A whole number of 1 or more. |
   | `frequency` | `T` | Hz | the frequency in Hz | Finite and greater than 0. |
 
-- **Result:** `int32` and an `error`. the band number, a whole number.
+- **Result:** `int32` and an `error`. The value is the band number, a whole number.
 
 - **Errors:**
 
-  `fraction` is 0, or the frequency is not finite or is 0 or less (`ErrInvalidInput`). It also fails when the band number does not fit in a 32-bit whole number or an edge is not usable (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when `fraction` is 0, or the frequency is not finite or is 0 or less (`ErrInvalidInput`). It also fails when the band number does not fit in a 32-bit whole number or an edge is not usable (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -414,11 +414,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   |---|---|---|---|---|
   | `ratio` | `T` | none | power divided by the reference power | No unit. Finite and 0 or more. 0 gives no value. |
 
-- **Result:** `T` and an `error`. the level in dB.
+- **Result:** `T` and an `error`. The value is the level in dB.
 
 - **Errors:**
 
-  the ratio is negative or not finite (`ErrInvalidInput`). It also fails when the ratio is 0 (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when the ratio is negative or not finite (`ErrInvalidInput`). It also fails when the ratio is 0 (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -447,11 +447,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   |---|---|---|---|---|
   | `ratio` | `T` | none | amplitude divided by the reference amplitude | No unit. Finite and 0 or more. 0 gives no value. |
 
-- **Result:** `T` and an `error`. the level in dB.
+- **Result:** `T` and an `error`. The value is the level in dB.
 
 - **Errors:**
 
-  the ratio is negative or not finite (`ErrInvalidInput`). It also fails when the ratio is 0 (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when the ratio is negative or not finite (`ErrInvalidInput`). It also fails when the ratio is 0 (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -480,11 +480,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   |---|---|---|---|---|
   | `level` | `T` | dB | a level in dB | Finite. A negative level is allowed. |
 
-- **Result:** `T` and an `error`. the power ratio, no unit.
+- **Result:** `T` and an `error`. The value is the power ratio, no unit.
 
 - **Errors:**
 
-  the level is not finite (`ErrInvalidInput`). It also fails when the ratio is too large for the float type (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when the level is not finite (`ErrInvalidInput`). It also fails when the ratio is too large for the float type (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -513,11 +513,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   |---|---|---|---|---|
   | `level` | `T` | dB | a level in dB | Finite. A negative level is allowed. |
 
-- **Result:** `T` and an `error`. the amplitude ratio, no unit.
+- **Result:** `T` and an `error`. The value is the amplitude ratio, no unit.
 
 - **Errors:**
 
-  the level is not finite (`ErrInvalidInput`). It also fails when the ratio is too large for the float type (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when the level is not finite (`ErrInvalidInput`). It also fails when the ratio is too large for the float type (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -546,11 +546,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   |---|---|---|---|---|
   | `levels` | `[]T` | dB | a list of levels in dB with the same reference | At least one value. Each value is finite. A negative level is allowed. |
 
-- **Result:** `T` and an `error`. the total level in dB.
+- **Result:** `T` and an `error`. The value is the total level in dB.
 
 - **Errors:**
 
-  the list is empty or has a value that is not finite (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when the list is empty or has a value that is not finite (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -579,11 +579,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   |---|---|---|---|---|
   | `levels` | `[]T` | dB | a list of levels in dB with the same reference | At least one value. Each value is finite. |
 
-- **Result:** `T` and an `error`. the mean level in dB.
+- **Result:** `T` and an `error`. The value is the mean level in dB.
 
 - **Errors:**
 
-  the list is empty or has a value that is not finite (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when the list is empty or has a value that is not finite (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -613,11 +613,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `total` | `T` | dB | the level of source and background together, in dB | Finite. |
   | `background` | `T` | dB | the level of the background alone, in dB | Finite. It must be lower than `total`. |
 
-- **Result:** `T` and an `error`. the level of the source alone, in dB.
+- **Result:** `T` and an `error`. The value is the level of the source alone, in dB.
 
 - **Errors:**
 
-  an input is not finite (`ErrInvalidInput`). It also fails when `total` is not greater than `background` (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when an input is not finite (`ErrInvalidInput`). It also fails when `total` is not greater than `background` (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -647,11 +647,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `impulse` | `[]T` | none | the impulse response, a list of samples | At least one value. Each value is finite. At least one value is not 0. The first sample is the direct sound. |
   | `out` | `[]T` | none | an empty list for the result | It must be as long as `impulse` or longer. |
 
-- **Result:** an `error` only. nothing is returned. The curve is written in `out`, in dB. It starts at 0 dB and does not rise.
+- **Result:** an `error` only. The value is nothing is returned. The curve is written in `out`, in dB. It starts at 0 dB and does not rise.
 
 - **Errors:**
 
-  `impulse` is empty or has a value that is not finite, or `out` is too short (`ErrInvalidInput`). It also fails when all samples are 0 (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when `impulse` is empty or has a value that is not finite, or `out` is too short (`ErrInvalidInput`). It also fails when all samples are 0 (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -685,11 +685,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `decayRange` | `DecayRange` | none | `DecayRangeEarlyDecay` (0 to -10 dB), `DecayRangeT20` (-5 to -25 dB) or `DecayRangeT30` (-5 to -35 dB) | — |
   | `scratch` | `[]T` | none | a working list | It must be as long as `impulse` or longer. |
 
-- **Result:** `T` and an `error`. the reverberation time in seconds.
+- **Result:** `T` and an `error`. The value is the reverberation time in seconds.
 
 - **Errors:**
 
-  `impulse` is empty or not finite, `sampleRate` is not finite or is 0 or less, or `scratch` is too short (`ErrInvalidInput`). It also fails when all samples are 0, the curve does not reach the end of the range, fewer than two samples are in the range, or the slope does not fall (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when `impulse` is empty or not finite, `sampleRate` is not finite or is 0 or less, or `scratch` is too short (`ErrInvalidInput`). It also fails when all samples are 0, the curve does not reach the end of the range, fewer than two samples are in the range, or the slope does not fall (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -729,11 +729,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `endDB` | `T` | dB | the level where the fit ends, in dB | Finite and lower than `startDB`. |
   | `scratch` | `[]T` | none | a working list | It must be as long as `impulse` or longer. |
 
-- **Result:** `T` and an `error`. the reverberation time in seconds.
+- **Result:** `T` and an `error`. The value is the reverberation time in seconds.
 
 - **Errors:**
 
-  `impulse` is empty or not finite, `sampleRate` is not finite or is 0 or less, `scratch` is too short, a level is not finite, `startDB` is above 0, or `endDB` is not below `startDB` (`ErrInvalidInput`). It also fails when all samples are 0, the curve does not reach `endDB`, fewer than two samples are in the range, or the slope does not fall (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when `impulse` is empty or not finite, `sampleRate` is not finite or is 0 or less, `scratch` is too short, a level is not finite, `startDB` is above 0, or `endDB` is not below `startDB` (`ErrInvalidInput`). It also fails when all samples are 0, the curve does not reach `endDB`, fewer than two samples are in the range, or the slope does not fall (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -770,11 +770,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `pressures` | `[]T` | same as reference | sound pressure samples, equally spaced in time, in the same unit as `reference` (for example Pa) | At least one value. Each value is finite. A negative sample is allowed. |
   | `reference` | `T` | same for all | the reference pressure, in the same unit | Finite and greater than 0. |
 
-- **Result:** `T` and an `error`. the level (Leq) in dB.
+- **Result:** `T` and an `error`. The value is the level (Leq) in dB.
 
 - **Errors:**
 
-  `pressures` is empty or not finite, or `reference` is not finite or is 0 or less (`ErrInvalidInput`). It also fails when all samples are 0 (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when `pressures` is empty or not finite, or `reference` is not finite or is 0 or less (`ErrInvalidInput`). It also fails when all samples are 0 (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -806,11 +806,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `sampleRate` | `T` | Hz | samples each second, in Hz | Finite and greater than 0. |
   | `reference` | `T` | same for all | the reference pressure, in the same unit | Finite and greater than 0. |
 
-- **Result:** `T` and an `error`. the sound exposure level (SEL) in dB.
+- **Result:** `T` and an `error`. The value is the sound exposure level (SEL) in dB.
 
 - **Errors:**
 
-  `pressures` is empty or not finite, or `sampleRate` or `reference` is not finite or is 0 or less (`ErrInvalidInput`). It also fails when all samples are 0 (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when `pressures` is empty or not finite, or `sampleRate` or `reference` is not finite or is 0 or less (`ErrInvalidInput`). It also fails when all samples are 0 (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -841,11 +841,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `leq` | `T` | dB | the average level in dB | Finite. |
   | `duration` | `T` | s | the time of the event in seconds | Finite and greater than 0. |
 
-- **Result:** `T` and an `error`. the sound exposure level in dB.
+- **Result:** `T` and an `error`. The value is the sound exposure level in dB.
 
 - **Errors:**
 
-  `leq` is not finite, or `duration` is not finite or is 0 or less (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when `leq` is not finite, or `duration` is not finite or is 0 or less (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -875,11 +875,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `levels` | `[]T` | dB | a list of measured levels in dB | At least one value. Each value is finite. The function sorts this list in place, largest first. |
   | `percent` | `T` | percent | the percent of time, from 0 to 100 | Finite. Give 10 for 10 percent, not 0.1. |
 
-- **Result:** `T` and an `error`. the level in dB.
+- **Result:** `T` and an `error`. The value is the level in dB.
 
 - **Errors:**
 
-  `levels` is empty or not finite, or `percent` is not finite or is outside 0 to 100 (`ErrInvalidInput`). The list is not changed in that case. Correct the input that the limits above name.
+  It fails when `levels` is empty or not finite, or `percent` is not finite or is outside 0 to 100 (`ErrInvalidInput`). The list is not changed in that case. Correct the input that the limits above name.
 
 - **Example:**
 
@@ -910,11 +910,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `frequency` | `T` | Hz | frequency in Hz | Finite and greater than 0. |
   | `impedance` | `T` | rayl | impedance of the air in rayl | Finite and greater than 0. |
 
-- **Result:** `T` and an `error`. transmission loss in dB.
+- **Result:** `T` and an `error`. The value is transmission loss in dB.
 
 - **Errors:**
 
-  an input is not finite or is 0 or less (`ErrInvalidInput`). It also fails when an inner value or the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when an input is not finite or is 0 or less (`ErrInvalidInput`). It also fails when an inner value or the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -946,11 +946,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `impedance` | `T` | rayl | impedance of the air in rayl | Finite and greater than 0. |
   | `limitAngle` | `T` | rad | the largest angle of the sound to the wall, in radians (not degrees) | Finite, greater than 0 and at most pi/2. |
 
-- **Result:** `T` and an `error`. transmission loss in dB.
+- **Result:** `T` and an `error`. The value is transmission loss in dB.
 
 - **Errors:**
 
-  an input is not finite or is 0 or less, or the angle is above pi/2 (`ErrInvalidInput`). It also fails when an inner value or the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when an input is not finite or is 0 or less, or the angle is above pi/2 (`ErrInvalidInput`). It also fails when an inner value or the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -983,11 +983,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `density` | `T` | kg/m^3 | density of the material in kg/m^3 | Finite and greater than 0. |
   | `poissonRatio` | `T` | none | how much the material gets thinner when you stretch it | No unit. Finite, from 0 up to but not including 1. |
 
-- **Result:** `T` and an `error`. the critical frequency in Hz.
+- **Result:** `T` and an `error`. The value is the critical frequency in Hz.
 
 - **Errors:**
 
-  an input is not finite, one of the first four inputs is 0 or less, or the Poisson ratio is outside 0 to 1 (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when an input is not finite, one of the first four inputs is 0 or less, or the Poisson ratio is outside 0 to 1 (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -1017,11 +1017,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `areas` | `[]T` | m^2 | the area of each surface, for example in m^2 | At least one value. Each value is finite and 0 or more. |
   | `coefficients` | `[]T` | none | the absorption coefficient of each surface | The list has the same length as `areas`. Each value is finite and from 0 to 1. Do not use percent. |
 
-- **Result:** `T` and an `error`. the absorption area in the same unit as the areas (for example m^2).
+- **Result:** `T` and an `error`. The value is the absorption area in the same unit as the areas (for example m^2).
 
 - **Errors:**
 
-  a list is empty or not finite, an area is negative, the lists have different lengths, or a coefficient is outside 0 to 1 (`ErrInvalidInput`). It also fails when the sum is not finite (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when a list is empty or not finite, an area is negative, the lists have different lengths, or a coefficient is outside 0 to 1 (`ErrInvalidInput`). It also fails when the sum is not finite (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -1051,11 +1051,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `areas` | `[]T` | same for all | the area of each surface, in one unit | At least one value. Each value is finite and 0 or more. |
   | `coefficients` | `[]T` | none | the absorption coefficient of each surface | Same length as `areas`. Each value is finite and from 0 to 1. |
 
-- **Result:** `T` and an `error`. the mean coefficient, from 0 to 1, no unit.
+- **Result:** `T` and an `error`. The value is the mean coefficient, from 0 to 1, no unit.
 
 - **Errors:**
 
-  a list is empty or not finite, an area is negative, the lists have different lengths, or a coefficient is outside 0 to 1 (`ErrInvalidInput`). It also fails when the total area is 0 or the result is not finite (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when a list is empty or not finite, an area is negative, the lists have different lengths, or a coefficient is outside 0 to 1 (`ErrInvalidInput`). It also fails when the total area is 0 or the result is not finite (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -1087,11 +1087,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `speed` | `T` | m/s | speed of sound in m/s | Finite and greater than 0. |
   | `attenuation` | `T` | 1/m | how much the air takes in, in 1/m | Finite and 0 or more. Give 0 to ignore the air. |
 
-- **Result:** `T` and an `error`. reverberation time in seconds.
+- **Result:** `T` and an `error`. The value is reverberation time in seconds.
 
 - **Errors:**
 
-  an input is not finite, the volume or the speed is 0 or less, or the absorption area or the attenuation is negative (`ErrInvalidInput`). It also fails when there is no absorption at all or the result is not finite (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when an input is not finite, the volume or the speed is 0 or less, or the absorption area or the attenuation is negative (`ErrInvalidInput`). It also fails when there is no absorption at all or the result is not finite (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -1124,11 +1124,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `speed` | `T` | m/s | speed of sound in m/s | Finite and greater than 0. |
   | `attenuation` | `T` | 1/m | how much the air takes in, in 1/m | Finite and 0 or more. Give 0 to ignore the air. |
 
-- **Result:** `T` and an `error`. reverberation time in seconds. A coefficient of 1 gives 0.
+- **Result:** `T` and an `error`. The value is reverberation time in seconds. A coefficient of 1 gives 0.
 
 - **Errors:**
 
-  an input is not finite, the volume, the surface area or the speed is 0 or less, the coefficient is outside 0 to 1, or the attenuation is negative (`ErrInvalidInput`). It also fails when there is no absorption at all or the result is not finite (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when an input is not finite, the volume, the surface area or the speed is 0 or less, the coefficient is outside 0 to 1, or the attenuation is negative (`ErrInvalidInput`). It also fails when there is no absorption at all or the result is not finite (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -1161,11 +1161,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `speed` | `T` | m/s | speed of sound in m/s | Finite and greater than 0. |
   | `attenuation` | `T` | 1/m | how much the air takes in, in 1/m | Finite and 0 or more. Give 0 to ignore the air. |
 
-- **Result:** `T` and an `error`. reverberation time in seconds.
+- **Result:** `T` and an `error`. The value is reverberation time in seconds.
 
 - **Errors:**
 
-  an input is not finite, the volume or the speed is 0 or less, an area or the attenuation is negative, a list is empty, the lists have different lengths, or a coefficient is outside 0 to 1 (`ErrInvalidInput`). It also fails when there is no absorption, when a surface of area 0 has coefficient 1, or when the result is not finite (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when an input is not finite, the volume or the speed is 0 or less, an area or the attenuation is negative, a list is empty, the lists have different lengths, or a coefficient is outside 0 to 1 (`ErrInvalidInput`). It also fails when there is no absorption, when a surface of area 0 has coefficient 1, or when the result is not finite (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -1196,11 +1196,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `sampleRate` | `T` | Hz | samples each second, in Hz | Finite and greater than 0. |
   | `earlyTime` | `T` | s | the end of the early part, in seconds (not milliseconds) | Finite and greater than 0. |
 
-- **Result:** `T` and an `error`. the clarity in dB.
+- **Result:** `T` and an `error`. The value is the clarity in dB.
 
 - **Errors:**
 
-  `impulse` is empty or not finite, or `sampleRate` or `earlyTime` is not finite or is 0 or less (`ErrInvalidInput`). It also fails when all samples are 0, or the early or late part has no energy (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when `impulse` is empty or not finite, or `sampleRate` or `earlyTime` is not finite or is 0 or less (`ErrInvalidInput`). It also fails when all samples are 0, or the early or late part has no energy (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -1237,11 +1237,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `sampleRate` | `T` | Hz | samples each second, in Hz | Finite and greater than 0. |
   | `earlyTime` | `T` | s | the end of the early part, in seconds | Finite and greater than 0. |
 
-- **Result:** `T` and an `error`. a fraction from 0 to 1. It is not a percent.
+- **Result:** `T` and an `error`. The value is a fraction from 0 to 1. It is not a percent.
 
 - **Errors:**
 
-  `impulse` is empty or not finite, or `sampleRate` or `earlyTime` is not finite or is 0 or less (`ErrInvalidInput`). It also fails when all samples are 0 (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when `impulse` is empty or not finite, or `sampleRate` or `earlyTime` is not finite or is 0 or less (`ErrInvalidInput`). It also fails when all samples are 0 (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -1277,11 +1277,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `impulse` | `[]T` | none | the impulse response, a list of samples | At least one value. Each value is finite. The first sample is the direct sound. |
   | `sampleRate` | `T` | Hz | samples each second, in Hz | Finite and greater than 0. |
 
-- **Result:** `T` and an `error`. the centre time in seconds.
+- **Result:** `T` and an `error`. The value is the centre time in seconds.
 
 - **Errors:**
 
-  `impulse` is empty or not finite, or `sampleRate` is not finite or is 0 or less (`ErrInvalidInput`). It also fails when all samples are 0 (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when `impulse` is empty or not finite, or `sampleRate` is not finite or is 0 or less (`ErrInvalidInput`). It also fails when all samples are 0 (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -1316,11 +1316,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   |---|---|---|---|---|
   | `frequency` | `T` | Hz | frequency in Hz (not radians for each second) | Finite and greater than 0. |
 
-- **Result:** `T` and an `error`. the A correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
+- **Result:** `T` and an `error`. The value is the A correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
 
 - **Errors:**
 
-  the frequency is not finite or is 0 or less (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when the frequency is not finite or is 0 or less (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -1349,11 +1349,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   |---|---|---|---|---|
   | `frequency` | `T` | Hz | frequency in Hz (not radians for each second) | Finite and greater than 0. |
 
-- **Result:** `T` and an `error`. the C correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
+- **Result:** `T` and an `error`. The value is the C correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
 
 - **Errors:**
 
-  the frequency is not finite or is 0 or less (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when the frequency is not finite or is 0 or less (`ErrInvalidInput`). It also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -1383,11 +1383,11 @@ The examples in the function sections below are fragments. Each one runs inside 
   | `weighting` | `Weighting` | none | `A`, `C` or `Z` | — |
   | `frequency` | `T` | Hz | frequency in Hz | Finite and greater than 0. This is also true for Z. |
 
-- **Result:** `T` and an `error`. the correction in dB. For Z it is exactly 0.
+- **Result:** `T` and an `error`. The value is the correction in dB. For Z it is exactly 0.
 
 - **Errors:**
 
-  the frequency is not finite or is 0 or less, also for Z (`ErrInvalidInput`). For A and C it also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
+  It fails when the frequency is not finite or is 0 or less, also for Z (`ErrInvalidInput`). For A and C it also fails when the result is not a finite number (`ErrNoValue`). Correct the input that the limits above name.
 
 - **Example:**
 
@@ -1403,6 +1403,39 @@ The examples in the function sections below are fragments. Each one runs inside 
 - **Method:** It calls the A function, the C function or returns 0 for Z.
 
 - **Single precision:** use `float32` values, or give `[float32]` in the call. The inputs and the result are then `float32`.
+
+## More functions
+
+These functions are also in the Go package. Each one works as the sections above: it checks its inputs and returns an `error` last. These functions have no full section on this page yet. Their calls are:
+
+- `func MolarMassHumidAir[T Float](v T) (T, error)`
+- `func HeatCapacityRatioHumidAir[T Float](v T) (T, error)`
+- `func SpeedOfSoundHumidAir[T Float](t, v T) (T, error)`
+- `func HumidAirDensity[T Float](t, p, v T) (T, error)`
+- `func BandFilter[T Float](fraction uint32, index int32, order uint32, sampleRate T, sos [][6]T) (int, error)`
+- `func ExponentialMeanSquares[T Float](pressures []T, sampleRate, timeConstant T, out []T) error`
+- `func MaxTimeWeightedLevel[T Float](pressures []T, sampleRate, timeConstant, reference T) (T, error)`
+- `func PeakLevel[T Float](pressures []T, reference T) (T, error)`
+- `func DailyExposureLevel[T Float](levels, durations []T, referenceDuration T) (T, error)`
+- `func NoiseDose[T Float](levels, durations []T, criterionLevel, criterionDuration, exchangeRate, threshold T) (T, error)`
+- `func AllowedDuration[T Float](level, criterionLevel, criterionDuration, exchangeRate T) (T, error)`
+- `func DoseToTwa[T Float](dose, criterionLevel, exchangeRate T) (T, error)`
+- `func SabineAbsorptionArea[T Float](volume, reverberationTime, speed, attenuation T) (T, error)`
+- `func EyringMeanCoefficient[T Float](volume, surfaceArea, reverberationTime, speed, attenuation T) (T, error)`
+- `func RoomConstant[T Float](absorptionArea, meanCoefficient T) (T, error)`
+- `func CriticalDistance[T Float](directivity, roomConstant T) (T, error)`
+- `func DirectReverberantLevel[T Float](powerLevel, directivity, distance, roomConstant T) (T, error)`
+- `func SchroederFrequency[T Float](reverberationTime, volume, speed T) (T, error)`
+- `func RectangularModeFrequency[T Float](lengths [3]T, orders [3]uint32, speed T) (T, error)`
+- `func ModeCount[T Float](volume, area, edgeLength, frequency, speed T) (T, error)`
+- `func ModalDensity[T Float](volume, area, edgeLength, frequency, speed T) (T, error)`
+- `func MeanFreePath[T Float](volume, area T) (T, error)`
+- `func FitzroyReverberationTime[T Float](volume T, areas, coefficients [3]T, speed T) (T, error)`
+- `func WeightingFilter[T Float](weighting Weighting, sampleRate T, sos [][6]T) (int, error)`
+- `func SosResponseDb[T Float](sos [][6]T, frequency, sampleRate T) (T, error)`
+- `func SosFilter[T Float](sos [][6]T, state [][2]T, input, output []T) error`
+- `func WeightedBandLevels[T Float](weighting Weighting, fraction uint32, firstIndex int32, bandLevels, output []T) error`
+- `func WeightedTotalLevel[T Float](weighting Weighting, fraction uint32, firstIndex int32, bandLevels []T) (T, error)`
 
 ## Errors
 
