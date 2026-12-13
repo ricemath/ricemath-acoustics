@@ -5,8 +5,11 @@ import (
 	"go/parser"
 	"go/token"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
+	"runtime"
+	"strconv"
 	"strings"
 	"testing"
 )
@@ -105,7 +108,7 @@ func TestDocsReadmeSectionsInOrder(t *testing.T) {
 	readme := goFile(t, "README.md")
 	pos := 0
 	for _, heading := range []string{
-		"# acoustics\n",
+		"# acoustics, for Go\n",
 		"[![Go Reference](https://pkg.go.dev/badge/ricemath.com/acoustics.svg)](https://pkg.go.dev/ricemath.com/acoustics)",
 		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n", "\n## Accuracy\n",
 		"\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
@@ -129,44 +132,89 @@ func readmeBlock(t *testing.T, readme, tag string) string {
 	return body
 }
 
-func TestDocsReadmeHoldsTheFirstExample(t *testing.T) {
-	parts := strings.Split(goFile(t, "example_test.go"), "// docs:start\n")
-	if len(parts) < 2 {
-		t.Fatal("no marked example")
+// readmeExample is a Go block of the README and the text block after it.
+type readmeExample struct{ code, output string }
+
+func readmeExamples(t *testing.T) []readmeExample {
+	t.Helper()
+	body, _, _ := strings.Cut(goFile(t, "README.md"), "\n## Technical notes")
+	pattern := regexp.MustCompile("(?ms)^( *)```go\n(.*?)\n *```\n\n *```text\n(.*?)\n *```$")
+	var found []readmeExample
+	for _, m := range pattern.FindAllStringSubmatch(body, -1) {
+		strip := func(text string) string {
+			lines := strings.Split(text, "\n")
+			for i, line := range lines {
+				lines[i] = strings.TrimPrefix(line, m[1])
+			}
+			return strings.Join(lines, "\n")
+		}
+		found = append(found, readmeExample{strip(m[2]), strip(m[3])})
 	}
-	code, tail, ok := strings.Cut(parts[1], "\t// docs:end")
-	if !ok {
-		t.Fatal("missing docs:end")
+	return found
+}
+
+// goRun runs one main package in a temporary workspace that uses this module.
+func goRun(t *testing.T, source string) string {
+	t.Helper()
+	module, err := filepath.Abs(".")
+	if err != nil {
+		t.Fatal(err)
 	}
-	readme := goFile(t, "README.md")
-	var got, want []string
-	for _, line := range strings.Split(readmeBlock(t, readme, "go"), "\n") {
-		trimmed := strings.TrimSpace(line)
-		switch {
-		case line == "package main", line == "func main() {", line == "}", line == "import (", line == ")",
-			trimmed == "", strings.HasPrefix(trimmed, "\"fmt\""), strings.HasPrefix(trimmed, "acoustics \""):
-		default:
-			got = append(got, line)
+	dir := t.TempDir()
+	files := map[string]string{
+		"go.mod":  "module example\n\ngo 1.24\n\nrequire ricemath.com/acoustics v0.0.0\n",
+		"go.work": "go 1.24\n\nuse .\nuse " + module + "\n",
+		"main.go": source,
+	}
+	for name, text := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
+			t.Fatal(err)
 		}
 	}
-	for _, line := range strings.Split(code, "\n") {
-		if strings.TrimSpace(line) != "" {
-			want = append(want, line)
+	cmd := exec.Command(filepath.Join(runtime.GOROOT(), "bin", "go"), "run", ".")
+	cmd.Dir = dir
+	cmd.Env = append(os.Environ(), "GOPROXY=off", "GOFLAGS=", "GOWORK="+filepath.Join(dir, "go.work"))
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		t.Fatalf("go run failed: %v\n%s", err, out)
+	}
+	return string(out)
+}
+
+func TestDocsReadmeExamplesRun(t *testing.T) {
+	examples := readmeExamples(t)
+	if len(examples) < 60 {
+		t.Fatalf("README.md has %d examples, want at least 60", len(examples))
+	}
+	var source strings.Builder
+	source.WriteString("package main\n\nimport \"fmt\"\nimport acoustics \"ricemath.com/acoustics\"\n\n")
+	var main strings.Builder
+	var fragments []readmeExample
+	for _, example := range examples {
+		if strings.HasPrefix(example.code, "package main") {
+			if got := strings.TrimRight(goRun(t, example.code), "\n"); got != example.output {
+				t.Errorf("program output %q, want %q\n%s", got, example.output, example.code)
+			}
+			continue
 		}
+		n := len(fragments)
+		fragments = append(fragments, example)
+		source.WriteString("func ex" + strconv.Itoa(n) + "() {\n")
+		for _, line := range strings.Split(example.code, "\n") {
+			source.WriteString("\t" + line + "\n")
+		}
+		source.WriteString("}\n\n")
+		main.WriteString("\tfmt.Println(\"=== " + strconv.Itoa(n) + "\")\n\tex" + strconv.Itoa(n) + "()\n")
 	}
-	if strings.Join(got, "\n") != strings.Join(want, "\n") {
-		t.Errorf("README.md go block differs from the example:\n%s\nwant:\n%s", strings.Join(got, "\n"), strings.Join(want, "\n"))
+	source.WriteString("func main() {\n" + main.String() + "}\n")
+	chunks := strings.Split(goRun(t, source.String()), "=== ")[1:]
+	if len(chunks) != len(fragments) {
+		t.Fatalf("got %d outputs for %d examples", len(chunks), len(fragments))
 	}
-	_, output, _ := strings.Cut(tail, "// Output:\n")
-	output, _, _ = strings.Cut(output, "\n}")
-	wantLines := strings.Split(output, "\n")
-	gotLines := strings.Split(readmeBlock(t, readme, "text"), "\n")
-	if len(gotLines) != len(wantLines) {
-		t.Fatalf("README.md output has %d lines, want %d", len(gotLines), len(wantLines))
-	}
-	for i, line := range wantLines {
-		if w := strings.TrimPrefix(strings.TrimSpace(line), "// "); gotLines[i] != w {
-			t.Errorf("README.md output line %d: got %q, want %q", i+1, gotLines[i], w)
+	for i, chunk := range chunks {
+		_, got, _ := strings.Cut(chunk, "\n")
+		if got = strings.TrimRight(got, "\n"); got != fragments[i].output {
+			t.Errorf("example %d output %q, want %q\n%s", i, got, fragments[i].output, fragments[i].code)
 		}
 	}
 }
