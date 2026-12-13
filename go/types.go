@@ -41,6 +41,6 @@ const (
 func (d DecayRange) String() string { return [...]string{"EarlyDecay", "T20", "T30"}[d] }
 
 // LevelsDB returns (start, end) in dB. An unknown range panics.
-func (d DecayRange) LevelsDB() (float64, float64) {
+func (d DecayRange) LevelsDB() (start, end float64) {
 	return [...]float64{0, -5, -5}[d], [...]float64{-10, -25, -35}[d]
 }
