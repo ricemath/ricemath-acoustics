@@ -606,7 +606,6 @@ fn readme_block_17() -> String {
             *sample = level;
             level *= 0.98;
         }
-        let sample_rate = 1000.0; // Hz
         let mut curve = [0.0_f64; 400];
         schroeder_decay(&impulse, &mut curve)?;
         println!(

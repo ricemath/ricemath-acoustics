@@ -694,7 +694,6 @@ for sample in &mut impulse {
     *sample = level;
     level *= 0.98;
 }
-let sample_rate = 1000.0; // Hz
 let mut curve = [0.0_f64; 400];
 schroeder_decay(&impulse, &mut curve)?;
 println!("{:.2} dB, {:.2} dB, {:.2} dB", curve[0], curve[100], curve[200]);
