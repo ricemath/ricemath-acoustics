@@ -35,7 +35,13 @@ fn library() -> PathBuf {
     let lib = root().join("target/release/libricemath_acoustics_capi.a");
     if !lib.is_file() {
         let status = Command::new("cargo")
-            .args(["build", "--offline", "--release", "-p", "ricemath-acoustics-capi"])
+            .args([
+                "build",
+                "--offline",
+                "--release",
+                "-p",
+                "ricemath-acoustics-capi",
+            ])
             .current_dir(root())
             .status()
             .expect("run cargo");
@@ -78,6 +84,10 @@ fn c_page_examples_print_what_the_page_shows() {
         );
         let run = Command::new(&exe).output().expect("run example");
         let printed = String::from_utf8_lossy(&run.stdout);
-        assert_eq!(printed.trim_end(), expected.trim_end(), "example {n}:\n{code}");
+        assert_eq!(
+            printed.trim_end(),
+            expected.trim_end(),
+            "example {n}:\n{code}"
+        );
     }
 }
