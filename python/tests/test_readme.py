@@ -3,11 +3,14 @@
 
 from __future__ import annotations
 
-import contextlib
-import io
 import re
+import runpy
 import tomllib
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    import pytest
 
 DESCRIPTION_LIMIT = 120
 PYTHON = Path(__file__).resolve().parents[1]
@@ -51,15 +54,19 @@ def test_each_function_has_a_full_section() -> None:
             require(f"`{name}_f32`" in parts[name], f"{name}: no _f32 form")
 
 
-def test_every_example_prints_the_output_of_the_page() -> None:
+def test_every_example_prints_the_output_of_the_page(
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
     """Each Python block that has an output block runs and prints that output."""
     found = EXAMPLE.findall(README)
     require(len(found) >= 60, f"only {len(found)} examples")
-    for code, expected in found:
-        buffer = io.StringIO()
-        with contextlib.redirect_stdout(buffer):
-            exec(compile(code, "<readme>", "exec"), {"__name__": "__main__"})  # noqa: S102
-        require(buffer.getvalue() == expected, f"printed {buffer.getvalue()!r}, page has {expected!r}")
+    for number, (code, expected) in enumerate(found):
+        script = tmp_path / f"example_{number}.py"
+        script.write_text(code, encoding="utf-8")
+        runpy.run_path(str(script), run_name="__main__")
+        printed = capsys.readouterr().out
+        require(printed == expected, f"printed {printed!r}, page has {expected!r}")
 
 
 def test_pyproject_names_the_readme_and_the_urls() -> None:
