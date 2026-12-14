@@ -275,7 +275,7 @@ test('Given the CI workflow, when inspected, then both events run setup, tests a
   assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24.04$/m);
   assert.equal((workflow.match(/uses:/g) ?? []).length, 4);
   for (const expected of ['toolchain: 1.100.1', 'components: clippy, rustfmt',
-    'node-version: 22', "go-version: '1.26.11'", 'cache: false']) {
+    'node-version: 22.22.1', "go-version: '1.26.11'", 'cache: false']) {
     assert.ok(workflow.includes(expected), expected);
   }
   const commands = [...workflow.matchAll(/^      - run: (.*)$/gm)].map((match) => match[1]);
@@ -487,7 +487,7 @@ function runSetup(t, setup = readFileSync(join(root, '.github/workflows/gate-set
   mkdirSync(bin);
   mkdirSync(join(dir, '.github/workflows'), { recursive: true });
   writeFileSync(join(dir, '.github/workflows/gate-setup.sh'), setup);
-  for (const name of ['dirname', 'awk']) symlinkSync(`/usr/bin/${name}`, join(bin, name));
+  for (const name of ['dirname', 'awk', 'mkdir', 'ln']) symlinkSync(`/usr/bin/${name}`, join(bin, name));
   for (const name of ['sudo', 'rustup', 'npm', 'python3', 'go', 'cargo', 'cpanm']) {
     const path = join(bin, name);
     writeFileSync(path, `#!/bin/bash\nprintf '%s' '${name}'\nprintf ' <%s>' "$@"\nprintf '\\n'\n`);
@@ -517,7 +517,7 @@ function checkSetup(output) {
     'python3-venv': /sudo <apt-get> <install>[^\n]*<python3-venv>/,
     'libffi-dev': /sudo <apt-get> <install>[^\n]*<libffi-dev>/,
     cpanm: /sudo <apt-get> <install>[^\n]*<cpanminus>/,
-    tsc: /npm <install> <--global> <typescript@5\.9\.3>/,
+    tsc: /sudo <npm> <install> <--global> <typescript@5\.9\.3>/,
     ruff: /python3 <-m> <pip> <install>[^\n]*<ruff==0\.17\.6>/,
     maturin: /python3 <-m> <pip> <install>[^\n]*<maturin==1\.16\.0>/,
     pytest: /python3 <-m> <pip> <install>[^\n]*<pytest==9\.0\.2>/,
