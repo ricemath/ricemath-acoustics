@@ -10,3 +10,4 @@ Clang-tidy found the new tests require a direct stdlib.h include for free; added
 Focused checks remain in progress; new test source passes diff whitespace checks, and no implementation change has yet been needed for the existing UDF shapes.
 Windows XLL and harness build successfully with strict warnings. Clang-tidy and cppcheck pass. Wine cannot create its server directory under read-only /run/user/1000/wine; full gate remains running for other source failures.
 Added replay error-kind checks: status 256 exposes an existing mapper inconsistency (kind zero on a nonzero status must map to VALUE, matching xll finish). Wine execution is unavailable due to sandbox runtime permissions.
+Corrected replay error mapping to recognize exactly INVALID_INPUT and NO_VALUE. The isolated host check cannot include the Windows-only ABI header; Windows compilation/lints and the gate remain the available checks here.

@@ -131,7 +131,7 @@ static void arguments(unsigned int id, XLOPER12 *a, const double *x, size_t n, s
 }
 static int matches(const XLOPER12 *got, const double *want, size_t n, int status) {
     if (got == NULL) { return 0; }
-    if (status != 0) { return got->xltype == xltypeErr && got->val.err == ((status & 255) <= 2 ? xlerrNum : xlerrValue); }
+    if (status != 0) { return got->xltype == xltypeErr && got->val.err == ((status & 255) == RM_ACOUSTICS_INVALID_INPUT || (status & 255) == RM_ACOUSTICS_NO_VALUE ? xlerrNum : xlerrValue); }
     if (got->xltype == xltypeNum) { return n == 1 && replay_bits(got->val.num) == replay_bits(want[0]); }
     if (got->xltype != xltypeMulti || got->val.array.rows != 1 || (size_t)got->val.array.columns != n) { return 0; }
     for (size_t i = 0; i < n; ++i) { if (got->val.array.lparray[i].xltype != xltypeNum || replay_bits(got->val.array.lparray[i].val.num) != replay_bits(want[i])) { return 0; } }
