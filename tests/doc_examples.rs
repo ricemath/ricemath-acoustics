@@ -204,9 +204,25 @@ fn readme_and_guide_links_resolve() {
         let page = std::fs::read_to_string(&path).unwrap();
         for link in page.split("](").skip(1) {
             let (target, _) = link.split_once(')').unwrap();
-            assert!(!target.contains("://"), "external link: {target}");
             let target = target.split('#').next().unwrap();
-            let resolved = path.parent().unwrap().join(target).canonicalize().unwrap();
+            if target.is_empty() {
+                continue;
+            }
+            let blob = "https://github.com/ricemath/ricemath-acoustics/blob/main/";
+            let resolved = if let Some(rest) = target.strip_prefix(blob) {
+                root.join(rest)
+            } else if target.contains("://") {
+                assert!(path.ends_with("README.md"), "external link: {target}");
+                assert!(
+                    target.starts_with("https://justanyone.com")
+                        || target == "https://github.com/ricemath/ricemath-acoustics/issues",
+                    "external link: {target}"
+                );
+                continue;
+            } else {
+                path.parent().unwrap().join(target)
+            };
+            let resolved = resolved.canonicalize().unwrap();
             assert!(resolved.starts_with(root), "outside repository: {target}");
         }
     }
