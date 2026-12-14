@@ -12,8 +12,7 @@
 #include <winnls.h>
 #include <errhandlingapi.h>
 
-#define REPLAY_SOURCE "replay.c"
-#include REPLAY_SOURCE
+#include "replay.c" // NOLINT(bugprone-suspicious-include): gate links replay through the harness translation unit.
 static unsigned int registrations[63];
 static int failures;
 static int reject_registration;
