@@ -94,7 +94,8 @@ function values = decode(text)
         values = [];
         return
     end
-    words = char(strsplit(text, ','));
+    words = reshape([text, ','], 17, []).';
+    words = words(:, 1:16);
     values = hex2num(words).';
 end
 

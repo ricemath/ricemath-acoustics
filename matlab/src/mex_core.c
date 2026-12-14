@@ -187,6 +187,37 @@ static mxArray *matrix_out(const double *values, size_t rows, size_t cols) {
     for (size_t k = 0; k < rows * cols; ++k) { mxGetPr(out)[(k % cols) * rows + k / cols] = values[k]; }
     return out;
 }
+static void widen(Vec *vecs, int count, const float *narrow, double *out, size_t length) {
+    for (size_t i = 0; i < length; ++i) { out[i] = (double)narrow[i]; }
+    for (int j = 0; j < count; ++j) {
+        for (size_t i = 0; i < vecs[j].n; ++i) { vecs[j].p[i] = (double)vecs[j].f[i]; }
+    }
+}
+static size_t buffer_capacity(const mxArray *options, size_t capacity) {
+    if (options == NULL) { return capacity; }
+    if (!mxIsDouble(options) || mxIsComplex(options) || mxGetNumberOfElements(options) != 1) {
+        invalid("invalid buffer capacity");
+    }
+    const double value = mxGetScalar(options);
+    if (!isfinite(value) || value < 0 || value > 16777216 || trunc(value) != value) {
+        invalid("invalid buffer capacity");
+    }
+    return (size_t)value;
+}
+static mxArray *slice_output(const SliceBinding *binding, const Vec *vecs, const double *out,
+                              size_t capacity, size_t written, mxArray **state) {
+    *state = NULL;
+    if (binding->output == 'S') { return matrix_out(out, written, 6); }
+    if (binding->output == 'V') {
+        mxArray *column = mxCreateDoubleMatrix((mwSize)capacity, 1, mxREAL);
+        if (capacity > 0) { memcpy(mxGetPr(column), out, capacity * sizeof(double)); }
+        for (int j = 0; (size_t)j < strlen(binding->args); ++j) {
+            if (binding->args[j] == 't') { *state = matrix_out(vecs[j].p, vecs[j].n / 2, 2); }
+        }
+        return column;
+    }
+    return mxCreateDoubleScalar(out[0]);
+}
 static mxArray *evaluate_slice(const SliceBinding *binding, int count, const mxArray **args, mxArray **state, mxArray **error, const mxArray *options) {
     Vec *vecs = mxCalloc((size_t)count + 1, sizeof(Vec));
     size_t length = 0;
@@ -200,11 +231,7 @@ static mxArray *evaluate_slice(const SliceBinding *binding, int count, const mxA
     size_t written = 0;
     size_t capacity = binding->output == 'S' ? 8 : length;
     if (strcmp(binding->name, "band_filter") == 0) { capacity += 2 * (size_t)fmin(vecs[2].p[0], 1024.0); }
-    if (options != NULL) {
-        const double value = mxGetScalar(options);
-        if (!isfinite(value) || value < 0 || value > 16777216 || trunc(value) != value) { invalid("invalid buffer capacity"); }
-        capacity = (size_t)value;
-    }
+    capacity = buffer_capacity(options, capacity);
     double *out = mxCalloc(capacity * 6 + 1, sizeof(double));
     float *narrow = mxCalloc(capacity * 6 + 1, sizeof(float));
     int32_t status = single ? binding->narrow(vecs, narrow, capacity, &written, &detail) : binding->call(vecs, out, capacity, &written, &detail);
@@ -216,23 +243,8 @@ static mxArray *evaluate_slice(const SliceBinding *binding, int count, const mxA
         status = single ? binding->narrow(vecs, narrow, capacity, &written, &detail) : binding->call(vecs, out, capacity, &written, &detail);
     }
     if (status != 0) { *error = error_detail(status, &detail); return mxCreateDoubleMatrix(0, 0, mxREAL); }
-    if (single) {
-        for (size_t i = 0; i < capacity * 6; ++i) { out[i] = (double)narrow[i]; }
-        for (int j = 0; j < count; ++j) {
-            for (size_t i = 0; i < vecs[j].n; ++i) { vecs[j].p[i] = (double)vecs[j].f[i]; }
-        }
-    }
-    *state = NULL;
-    if (binding->output == 'S') { return matrix_out(out, written, 6); }
-    if (binding->output == 'V') {
-        mxArray *column = mxCreateDoubleMatrix((mwSize)capacity, 1, mxREAL);
-        if (capacity > 0) { memcpy(mxGetPr(column), out, capacity * sizeof(double)); }
-        for (int j = 0; j < count; ++j) {
-            if (binding->args[j] == 't') { *state = matrix_out(vecs[j].p, vecs[j].n / 2, 2); }
-        }
-        return column;
-    }
-    return mxCreateDoubleScalar(out[0]);
+    if (single) { widen(vecs, count, narrow, out, capacity * 6 + 1); }
+    return slice_output(binding, vecs, out, capacity, written, state);
 }
 static mxArray *function_list(void) {
     const size_t plain = sizeof(bindings) / sizeof(bindings[0]);
