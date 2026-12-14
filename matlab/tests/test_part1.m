@@ -4,6 +4,7 @@ function value = test_part1(text)
     bits = bitor(bitshift(uint64(hex2dec(text(1:8))), 32), uint64(hex2dec(text(9:16))));
     value = typecast(bits, 'double');
 end
+
 %!test
 %! version = regexp(fileread('Cargo.toml'), 'version = "([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.acoustics.version(), version{1});
