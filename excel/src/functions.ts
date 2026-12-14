@@ -354,21 +354,21 @@ function scalar<Args extends number[]>(
  * @param criterionDuration Criterion duration in the desired time unit; finite and positive.
  * @param exchangeRate Exchange rate in dB; finite and positive.
  * @returns Duration in the criterion duration unit. */
-export const allowedDuration = scalar((api) => api.allowedDuration);
+export const allowedDuration = scalar((api) => api.allowedDuration.bind(api));
 /** Time weighted average from noise dose.
  * @customfunction DOSE_TO_TWA
  * @param dose Dose in percent; finite and nonnegative.
  * @param criterionLevel Criterion level in dB; finite.
  * @param exchangeRate Exchange rate in dB; finite and positive.
  * @returns Level in dB. */
-export const doseToTwa = scalar((api) => api.doseToTwa);
+export const doseToTwa = scalar((api) => api.doseToTwa.bind(api));
 /** Normal incidence mass law transmission loss.
  * @customfunction MASS_LAW_NORMAL
  * @param surfaceMass Surface mass in kg/m^2; finite and positive.
  * @param frequency Frequency in Hz; finite and positive.
  * @param impedance Fluid impedance in rayl; finite and positive.
  * @returns Loss in dB. */
-export const massLawNormal = scalar((api) => api.massLawNormal);
+export const massLawNormal = scalar((api) => api.massLawNormal.bind(api));
 /** Diffuse field mass law transmission loss.
  * @customfunction MASS_LAW_DIFFUSE
  * @param surfaceMass Surface mass in kg/m^2; finite and positive.
@@ -376,7 +376,7 @@ export const massLawNormal = scalar((api) => api.massLawNormal);
  * @param impedance Fluid impedance in rayl; finite and positive.
  * @param limitAngle Limit angle in radians; finite in (0, pi/2].
  * @returns Loss in dB. */
-export const massLawDiffuse = scalar((api) => api.massLawDiffuse);
+export const massLawDiffuse = scalar((api) => api.massLawDiffuse.bind(api));
 /** Plate coincidence frequency.
  * @customfunction CRITICAL_FREQUENCY
  * @param speed Sound speed in m/s; finite and positive.
@@ -385,7 +385,7 @@ export const massLawDiffuse = scalar((api) => api.massLawDiffuse);
  * @param density Density in kg/m^3; finite and positive.
  * @param poissonRatio Poisson ratio, dimensionless; finite in [0, 1).
  * @returns Frequency in Hz. */
-export const criticalFrequency = scalar((api) => api.criticalFrequency);
+export const criticalFrequency = scalar((api) => api.criticalFrequency.bind(api));
 /** Sum of surface absorption areas.
  * @customfunction ABSORPTION_AREA
  * @param areas Area range in m^2; nonempty, finite and nonnegative.
@@ -409,7 +409,7 @@ export function meanAbsorptionCoefficient(areas: Range, coefficients: Range): nu
  * @param speed Sound speed in m/s; finite and positive.
  * @param attenuation Air power attenuation in 1/m; finite and nonnegative.
  * @returns Time in s. */
-export const sabineReverberationTime = scalar((api) => api.sabineReverberationTime);
+export const sabineReverberationTime = scalar((api) => api.sabineReverberationTime.bind(api));
 /** Eyring reverberation time.
  * @customfunction EYRING_REVERBERATION_TIME
  * @param volume Volume in m^3; finite and positive.
@@ -418,7 +418,7 @@ export const sabineReverberationTime = scalar((api) => api.sabineReverberationTi
  * @param speed Sound speed in m/s; finite and positive.
  * @param attenuation Air power attenuation in 1/m; finite and nonnegative.
  * @returns Time in s. */
-export const eyringReverberationTime = scalar((api) => api.eyringReverberationTime);
+export const eyringReverberationTime = scalar((api) => api.eyringReverberationTime.bind(api));
 /** Absorption area for a target Sabine time.
  * @customfunction SABINE_ABSORPTION_AREA
  * @param volume Volume in m^3; finite and positive.
@@ -426,7 +426,7 @@ export const eyringReverberationTime = scalar((api) => api.eyringReverberationTi
  * @param speed Sound speed in m/s; finite and positive.
  * @param attenuation Air power attenuation in 1/m; finite and nonnegative.
  * @returns Absorption area in m^2. */
-export const sabineAbsorptionArea = scalar((api) => api.sabineAbsorptionArea);
+export const sabineAbsorptionArea = scalar((api) => api.sabineAbsorptionArea.bind(api));
 /** Mean coefficient for a target Eyring time.
  * @customfunction EYRING_MEAN_COEFFICIENT
  * @param volume Volume in m^3; finite and positive.
@@ -435,7 +435,7 @@ export const sabineAbsorptionArea = scalar((api) => api.sabineAbsorptionArea);
  * @param speed Sound speed in m/s; finite and positive.
  * @param attenuation Air power attenuation in 1/m; finite and nonnegative.
  * @returns Dimensionless mean coefficient. */
-export const eyringMeanCoefficient = scalar((api) => api.eyringMeanCoefficient);
+export const eyringMeanCoefficient = scalar((api) => api.eyringMeanCoefficient.bind(api));
 /** Millington reverberation time.
  * @customfunction MILLINGTON_REVERBERATION_TIME
  * @param volume Volume in m^3; finite and positive.
@@ -466,13 +466,13 @@ export function millingtonReverberationTime(
  * @param absorptionArea Absorption area in m^2; finite and positive.
  * @param meanCoefficient Mean coefficient, dimensionless; finite in [0, 1).
  * @returns Room constant in m^2. */
-export const roomConstant = scalar((api) => api.roomConstant);
+export const roomConstant = scalar((api) => api.roomConstant.bind(api));
 /** Distance of equal direct and reverberant energy.
  * @customfunction CRITICAL_DISTANCE
  * @param directivity Directivity factor, dimensionless; finite and positive.
  * @param roomConstant Room constant in m^2; finite and positive.
  * @returns Distance in m. */
-export const criticalDistance = scalar((api) => api.criticalDistance);
+export const criticalDistance = scalar((api) => api.criticalDistance.bind(api));
 /** Direct plus reverberant sound level.
  * @customfunction DIRECT_REVERBERANT_LEVEL
  * @param powerLevel Power level in dB; finite and positive.
@@ -480,14 +480,14 @@ export const criticalDistance = scalar((api) => api.criticalDistance);
  * @param distance Distance in m; finite and positive.
  * @param roomConstant Room constant in m^2; finite and positive.
  * @returns Level in dB. */
-export const directReverberantLevel = scalar((api) => api.directReverberantLevel);
+export const directReverberantLevel = scalar((api) => api.directReverberantLevel.bind(api));
 /** Schroeder transition frequency.
  * @customfunction SCHROEDER_FREQUENCY
  * @param reverberationTime Reverberation time in s; finite and positive.
  * @param volume Volume in m^3; finite and positive.
  * @param speed Sound speed in m/s; finite and positive.
  * @returns Frequency in Hz. */
-export const schroederFrequency = scalar((api) => api.schroederFrequency);
+export const schroederFrequency = scalar((api) => api.schroederFrequency.bind(api));
 /** Rectangular room mode frequency.
  * @customfunction RECTANGULAR_MODE_FREQUENCY
  * @param lengths Three lengths in m; finite and positive.
@@ -505,7 +505,7 @@ export function rectangularModeFrequency(lengths: Range, orders: Range, speed: n
  * @param frequency Frequency in Hz; finite and nonnegative.
  * @param speed Sound speed in m/s; finite and positive.
  * @returns Dimensionless mode count. */
-export const modeCount = scalar((api) => api.modeCount);
+export const modeCount = scalar((api) => api.modeCount.bind(api));
 /** Weyl room modal density.
  * @customfunction MODAL_DENSITY
  * @param volume Volume in m^3; finite and positive.
@@ -514,13 +514,13 @@ export const modeCount = scalar((api) => api.modeCount);
  * @param frequency Frequency in Hz; finite and nonnegative.
  * @param speed Sound speed in m/s; finite and positive.
  * @returns Modes per Hz. */
-export const modalDensity = scalar((api) => api.modalDensity);
+export const modalDensity = scalar((api) => api.modalDensity.bind(api));
 /** Mean free path between wall reflections.
  * @customfunction MEAN_FREE_PATH
  * @param volume Volume in m^3; finite and positive.
  * @param area Total surface area in m^2; finite and positive.
  * @returns Path in m. */
-export const meanFreePath = scalar((api) => api.meanFreePath);
+export const meanFreePath = scalar((api) => api.meanFreePath.bind(api));
 /** Fitzroy reverberation time.
  * @customfunction FITZROY_REVERBERATION_TIME
  * @param volume Volume in m^3; finite and positive.
@@ -542,18 +542,18 @@ export function fitzroyReverberationTime(
  * @customfunction A_WEIGHTING
  * @param frequency Frequency in Hz; finite and positive.
  * @returns Correction in dB. */
-export const aWeighting = scalar((api) => api.aWeighting);
+export const aWeighting = scalar((api) => api.aWeighting.bind(api));
 /** C frequency weighting correction.
  * @customfunction C_WEIGHTING
  * @param frequency Frequency in Hz; finite and positive.
  * @returns Correction in dB. */
-export const cWeighting = scalar((api) => api.cWeighting);
+export const cWeighting = scalar((api) => api.cWeighting.bind(api));
 /** Selected frequency weighting correction.
  * @customfunction FREQUENCY_WEIGHTING
  * @param weighting Weighting enum: 0 A, 1 C, 2 Z.
  * @param frequency Frequency in Hz; finite and positive.
  * @returns Correction in dB. */
-export const frequencyWeighting = scalar((api) => api.frequencyWeighting);
+export const frequencyWeighting = scalar((api) => api.frequencyWeighting.bind(api));
 /** Bilinear frequency weighting filter.
  * @customfunction WEIGHTING_FILTER
  * @param weighting Weighting enum: 0 A, 1 C, 2 Z.

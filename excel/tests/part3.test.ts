@@ -26,9 +26,7 @@ function check(
   const fn = bound[name];
   assert.ok(member, `missing wrapper member: ${name}`);
   assert.ok(fn, `missing custom function: ${name}`);
-  const expected = member(...native);
-  const got = fn(...args);
-  assert.deepEqual([got].flat(2).map(bits), [expected].flat().map(bits), name);
+  assert.deepEqual([fn(...args)].flat(2).map(bits), [member(...native)].flat().map(bits), name);
   assert.deepEqual(args, before, `${name} preserves caller ranges`);
 }
 await test("Given two valid inputs per part 3 function, Excel equals its wrapper member bit for bit", () => {
@@ -83,8 +81,6 @@ await test("Given an invalid input per module, Excel returns the numeric error",
     ["meanFreePath", [100, 0]],
     ["aWeighting", [0]],
   ] as const) {
-    const fn = bound[name];
-    assert.ok(fn, name);
-    assert.throws(() => fn(...args), /#NUM!/);
+    assert.throws(() => bound[name]?.(...args), /#NUM!/, name);
   }
 });
