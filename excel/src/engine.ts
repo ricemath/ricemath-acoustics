@@ -1,8 +1,8 @@
-import type { Acoustics } from '../../wasm/js/acoustics.d.ts';
-import { AcousticsError, STATUS } from '../../wasm/js/acoustics.js';
+import type { Acoustics } from "../../wasm/js/acoustics.d.ts";
+import { AcousticsError, STATUS } from "../../wasm/js/acoustics.js";
 
 /** Excel error codes the custom functions return. */
-export type ExcelErrorCode = '#NUM!' | '#N/A' | '#VALUE!';
+export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
 
 /** Builds an Excel error; part 4 passes `CustomFunctions.Error`. */
 export type ErrorFactory = (code: ExcelErrorCode, message: string) => Error;
@@ -19,7 +19,7 @@ export function setEngine(value: Acoustics): void {
 /** Returns the engine; throws before `setEngine`. */
 export function engine(): Acoustics {
   if (current === undefined) {
-    throw new Error('the acoustics engine is not loaded: call setEngine first');
+    throw new Error("the acoustics engine is not loaded: call setEngine first");
   }
   return current;
 }
@@ -35,9 +35,9 @@ export function call<T>(fn: () => T): T {
     return fn();
   } catch (error) {
     if (error instanceof AcousticsError) {
-      const named = error.input === '' ? error.reason : `${error.input}: ${error.reason}`;
+      const named = error.input === "" ? error.reason : `${error.input}: ${error.reason}`;
       const numeric = error.status === STATUS.INVALID_INPUT || error.status === STATUS.NO_VALUE;
-      throw makeError(numeric ? '#NUM!' : '#VALUE!', named);
+      throw makeError(numeric ? "#NUM!" : "#VALUE!", named);
     }
     throw error;
   }

@@ -1,30 +1,30 @@
 // ESLint flat config: typescript-eslint strict and stylistic, type checked.
 // The tools sit under one npm prefix on the host (RICEMATH_JS_TOOLS); the gate never installs them.
-import { createRequire } from 'node:module';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
+import { createRequire } from "node:module";
+import { homedir } from "node:os";
+import { join } from "node:path";
 
-const prefix = process.env.RICEMATH_JS_TOOLS ?? join(homedir(), '.local/share/ricemath-js-tools');
-const require = createRequire(join(prefix, 'package.json'));
-const tseslint = require('typescript-eslint');
-const here = new URL('.', import.meta.url).pathname;
+const prefix = process.env.RICEMATH_JS_TOOLS ?? join(homedir(), ".local/share/ricemath-js-tools");
+const require = createRequire(join(prefix, "package.json"));
+const tseslint = require("typescript-eslint");
+const here = new URL(".", import.meta.url).pathname;
 
 export default tseslint.config(
-  { files: ['src/**/*.ts', 'tests/**/*.ts'] },
+  { files: ["src/**/*.ts", "tests/**/*.ts"] },
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
   {
     languageOptions: {
       parserOptions: {
-        projectService: { allowDefaultProject: ['tests/*.ts'], defaultProject: 'tsconfig.json' },
+        projectService: { allowDefaultProject: ["tests/*.ts"], defaultProject: "tsconfig.json" },
         tsconfigRootDir: here,
       },
     },
     rules: {
-      'no-warning-comments': ['error', { terms: ['todo', 'fixme', 'xxx'], location: 'anywhere' }],
-      '@typescript-eslint/explicit-function-return-type': 'error',
-      'max-lines-per-function': ['error', 80],
-      complexity: ['error', 20],
+      "no-warning-comments": ["error", { terms: ["todo", "fixme", "xxx"], location: "anywhere" }],
+      "@typescript-eslint/explicit-function-return-type": "error",
+      "max-lines-per-function": ["error", 80],
+      complexity: ["error", 20],
     },
   },
 );
