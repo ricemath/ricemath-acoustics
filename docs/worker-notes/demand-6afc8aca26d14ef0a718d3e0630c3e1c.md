@@ -17,3 +17,4 @@ Full gate progress checked again; retaining the scoped XLL mapper fix and edge-c
 Full gate stopped at staticcheck attempting a read-only home cache, after Go build/vet passed. Restarted with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no source change needed for this sandbox constraint.
 Prepared an additional native execution of the same XLL and harness sources using a temporary POSIX loader shim, to exercise fixture replay despite the blocked Wine server. This supplements, and does not replace, the required Wine check.
 Supplemental native loader harness passed all 63 registrations and 2687 replayed rows with zero differences; 2678 rows were skipped by the existing f32/unregistered/exact-integer rule. Missing results file also fails as required. Required Wine execution remains blocked by read-only /run.
+Continued the full gate with writable caches; native XLL replay remains green with 2687 rows and no differences.
