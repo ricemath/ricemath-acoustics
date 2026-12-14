@@ -6,3 +6,4 @@ Added failing prerequisite/installer regressions, then made XLL requirements exp
 All 89 focused Node prerequisite regressions now pass, including missing compiler, Wine, Windows target, and installer removal. Full gate restarted after the mapping fix.
 Full gate passed all 89 prerequisite checks, workflow checks, fixture integrity and spec checks; Rust build/lint checks are running. Shell syntax checks passed.
 Full gate passed Rust formatting, Clippy and lint baseline checks; C lint is running before the remaining language gates and XLL harness.
+C, JavaScript, Python and shell lint checks passed; the gate is now compiling/running the Rust test suites.
