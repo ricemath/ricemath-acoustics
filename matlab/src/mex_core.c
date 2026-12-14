@@ -123,27 +123,27 @@ static Vec slice_input(const mxArray *arg, char kind) {
     if ((!mxIsDouble(arg) && !mxIsSingle(arg)) || mxIsComplex(arg) || mxIsSparse(arg)) {
         invalid("inputs must be full real double or single arrays");
     }
-    const mwSize count = mxGetNumberOfElements(arg);
-    const mwSize rows = mxGetM(arg);
-    const mwSize cols = mxGetN(arg);
-    const mwSize width = kind == 'm' ? 6 : kind == 't' ? 2 : 1;
+    const size_t count = mxGetNumberOfElements(arg);
+    const size_t rows = mxGetM(arg);
+    const size_t cols = mxGetN(arg);
+    const size_t width = kind == 'm' ? 6 : kind == 't' ? 2 : 1;
     const bool scalar = strchr("diu", kind) != NULL;
     if (mxGetNumberOfDimensions(arg) != 2 || (scalar && count != 1)) { invalid("scalar argument must have one element"); }
     if (width > 1 ? (count != 0 && cols != width) : (rows != 1 && cols != 1 && count != 0)) {
         invalid(width > 1 ? "matrix argument has the wrong column count" : "slice argument must be a vector");
     }
     Vec vec = {mxCalloc(count + 1, sizeof(double)), mxCalloc(count + 1, sizeof(uint32_t)), count};
-    for (mwSize k = 0; k < count; ++k) {
-        const mwSize at = width > 1 ? (k % cols) * rows + k / cols : k;
+    for (size_t k = 0; k < count; ++k) {
+        const size_t at = width > 1 ? (k % cols) * rows + k / cols : k;
         vec.p[k] = mxIsSingle(arg) ? (double)((const float *)mxGetData(arg))[at] : ((const double *)mxGetData(arg))[at];
         if (kind == 'o') { validate(vec.p[k], 'u'); vec.u[k] = (uint32_t)vec.p[k]; }
         else if (kind == 'i' || kind == 'u') { validate(vec.p[k], kind); }
     }
     return vec;
 }
-static mxArray *matrix_out(const double *values, mwSize rows, mwSize cols) {
-    mxArray *out = mxCreateDoubleMatrix(rows, cols, mxREAL);
-    for (mwSize k = 0; k < rows * cols; ++k) { mxGetPr(out)[(k % cols) * rows + k / cols] = values[k]; }
+static mxArray *matrix_out(const double *values, size_t rows, size_t cols) {
+    mxArray *out = mxCreateDoubleMatrix((mwSize)rows, (mwSize)cols, mxREAL);
+    for (size_t k = 0; k < rows * cols; ++k) { mxGetPr(out)[(k % cols) * rows + k / cols] = values[k]; }
     return out;
 }
 static mxArray *evaluate_slice(const SliceBinding *binding, int count, const mxArray **args, mxArray **state) {
@@ -167,12 +167,12 @@ static mxArray *evaluate_slice(const SliceBinding *binding, int count, const mxA
     }
     if (status != 0) { raise(status, &detail); }
     *state = NULL;
-    if (binding->output == 'S') { return matrix_out(out, (mwSize)written, 6); }
+    if (binding->output == 'S') { return matrix_out(out, written, 6); }
     if (binding->output == 'V') {
         mxArray *column = mxCreateDoubleMatrix((mwSize)length, 1, mxREAL);
         if (length > 0) { memcpy(mxGetPr(column), out, length * sizeof(double)); }
         for (int j = 0; j < count; ++j) {
-            if (binding->args[j] == 't') { *state = matrix_out(vecs[j].p, (mwSize)(vecs[j].n / 2), 2); }
+            if (binding->args[j] == 't') { *state = matrix_out(vecs[j].p, vecs[j].n / 2, 2); }
         }
         return column;
     }
@@ -184,19 +184,19 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     }
     char *name = mxArrayToString(prhs[0]);
     mxArray *result = NULL;
+    const SliceBinding *slice = slice_lookup(name);
     if (strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) {
         if (nrhs != 1) { invalid("command takes no arguments"); }
         if (strcmp(name, "version") == 0) { result = mxCreateString(rm_acoustics_version()); }
         else {
-            const mwSize plain = sizeof(bindings) / sizeof(bindings[0]);
-            const mwSize count = plain + sizeof(slice_bindings) / sizeof(slice_bindings[0]);
-            result = mxCreateCellMatrix(count, 1);
-            for (mwIndex i = 0; i < count; ++i) {
-                mxSetCell(result, i, mxCreateString(i < plain ? bindings[i].name : slice_bindings[i - plain].name));
+            const size_t plain = sizeof(bindings) / sizeof(bindings[0]);
+            const size_t count = plain + sizeof(slice_bindings) / sizeof(slice_bindings[0]);
+            result = mxCreateCellMatrix((mwSize)count, 1);
+            for (size_t i = 0; i < count; ++i) {
+                mxSetCell(result, (mwIndex)i, mxCreateString(i < plain ? bindings[i].name : slice_bindings[i - plain].name));
             }
         }
-    } else if (slice_lookup(name) != NULL) {
-        const SliceBinding *slice = slice_lookup(name);
+    } else if (slice != NULL) {
         if ((size_t)(nrhs - 1) != strlen(slice->args)) { invalid("wrong number of arguments"); }
         mxArray *state = NULL;
         result = evaluate_slice(slice, nrhs - 1, &prhs[1], &state);
