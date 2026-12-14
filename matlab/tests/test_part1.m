@@ -1,11 +1,9 @@
 function value = test_part1(text)
     % Decode exact Rust f64 hexadecimal bits for the gateway tests.
     % Copyright (c) 2026 Kevin J. Rice
-
     bits = bitor(bitshift(uint64(hex2dec(text(1:8))), 32), uint64(hex2dec(text(9:16))));
     value = typecast(bits, 'double');
 end
-
 %!test
 %! version = regexp(fileread('Cargo.toml'), 'version = "([^"]+)"', 'tokens', 'once');
 %! assert(ricemath.acoustics.version(), version{1});
@@ -31,7 +29,6 @@ end
 %!     assert(fault.identifier, 'ricemath:acoustics:invalid_input');
 %!     assert(~isempty(strfind(fault.message, 'temperature')));
 %! end
-
 %!test
 %! % Expected bits come from one native Rust fixture_results run in the gate.
 %! lines = strsplit(fileread(getenv('RICEMATH_ACOUSTICS_RESULTS')), '\n');
@@ -71,7 +68,6 @@ end
 %!error <integer argument> ricemath.acoustics.band_edges(3, 2^31)
 %!error <full real> ricemath.acoustics.wavelength(1i, 1)
 %!error <wrong number> ricemath_acoustics_mex('wavelength', 1)
-
 %!test
 %! % Exercise the generator in a scratch tree; checked-in output stays untouched.
 %! script = ["import contextlib,io,runpy,sys,tempfile; from pathlib import Path; " ...
