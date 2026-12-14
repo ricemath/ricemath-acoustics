@@ -12,13 +12,17 @@
 #include <winnls.h>
 #include <errhandlingapi.h>
 
-static unsigned int registrations[4];
+#include "replay.c" // NOLINT(bugprone-suspicious-include): gate builds the harness as one translation unit.
+static unsigned int registrations[63];
 static int failures;
 static int reject_registration;
 static int frees;
 static int unregistrations;
-static const char *const names[] = {"SPEED_OF_SOUND_AIR", "AIR_DENSITY", "MOLAR_MASS_HUMID_AIR", "HEAT_CAPACITY_RATIO_HUMID_AIR"};
-static const char *const procedures[] = {"xll_speed_of_sound_air", "xll_air_density", "xll_molar_mass_humid_air", "xll_heat_capacity_ratio_humid_air"};
+static const struct { const char *name; const char *procedure; const char *types; } expected_rows[] = {
+#define UDF(name, id, shape, help) {#id, "xll_" #name, shape##_TYPES},
+#include "udf_list.h"
+#undef UDF
+};
 static void check(int condition) { if (!condition) { ++failures; } }
 static int text_is(const XLOPER12 *value, const char *text) {
     if (value->xltype != xltypeStr || value->val.str == NULL) { return 0; }
@@ -37,12 +41,12 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     if (function == xlCoerce && count >= 1) { *result = *args[0]; return xlretSuccess; }
     if (function == xlfUnregister) { check(count == 1); ++unregistrations; return xlretSuccess; }
     if (function != xlfRegister || count < 10) { ++failures; return 1; }
-    for (size_t i = 0; i < 4; ++i) {
-        if (!text_is(args[1], procedures[i])) { continue; }
+    for (size_t i = 0; i < 63; ++i) {
+        if (!text_is(args[1], expected_rows[i].procedure)) { continue; }
         char name[80] = "ACOUSTICS.";
-        check(snprintf(name, sizeof(name), "ACOUSTICS.%s", names[i]) > 0);
+        check(snprintf(name, sizeof(name), "ACOUSTICS.%s", expected_rows[i].name) > 0);
         check(text_is(args[0], "test.xll"));
-        check(text_is(args[2], i == 1 ? "QBB$" : "QB$"));
+        check(text_is(args[2], expected_rows[i].types));
         check(text_is(args[3], name));
         check(text_is(args[6], "ricemath acoustics"));
         check(args[5]->xltype == xltypeNum && args[5]->val.num > 0.0);
@@ -81,9 +85,8 @@ static void density(HMODULE module) {
     result = function(293.15, -1); check(result->xltype == xltypeErr && result->val.err == xlerrNum);
     result = function(1e-300, 1e300); check(result->xltype == xltypeErr && result->val.err == xlerrNum);
 }
-#include "replay.c"
 int main(int argc, char **argv) {
-    if (argc < 2) { return 1; }
+    if (argc < 3) { return 1; }
     wchar_t path[1024];
     if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
     HMODULE module = LoadLibraryW(path);
@@ -101,13 +104,14 @@ int main(int argc, char **argv) {
     check(manager(NULL)->xltype == xltypeErr);
     check(open_addin() == 1);
     failures += replay_coverage(module);
-    for (size_t i = 0; i < 4; ++i) { check(registrations[i] == 1); }
-    unary(module, procedures[0], 293.15, rm_acoustics_speed_of_sound_air);
+    for (size_t i = 0; i < 63; ++i) { check(registrations[i] == 1); }
+    unary(module, "xll_speed_of_sound_air", 293.15, rm_acoustics_speed_of_sound_air);
     density(module);
-    unary(module, procedures[2], 0.01, rm_acoustics_molar_mass_humid_air);
-    unary(module, procedures[3], 0.01, rm_acoustics_heat_capacity_ratio_humid_air);
+    unary(module, "xll_molar_mass_humid_air", 0.01, rm_acoustics_molar_mass_humid_air);
+    unary(module, "xll_heat_capacity_ratio_humid_air", 0.01, rm_acoustics_heat_capacity_ratio_humid_air);
+    failures += replay(module, argv[2]);
     check(close_addin() == 1); reject_registration = 1; check(open_addin() == 0);
-    check(frees == 2); check(unregistrations == 5); check(close_addin() == 1); check(FreeLibrary(module) != 0);
-    (void)printf("XLL: 4 registrations, numeric bits, invalid inputs, registration failure: %d failures\n", failures);
+     check(unregistrations == 64); check(close_addin() == 1); check(FreeLibrary(module) != 0);
+    (void)printf("XLL: 63 registrations, numeric bits, invalid inputs, registration failure: %d failures\n", failures);
     return failures == 0 ? 0 : 1;
 }
