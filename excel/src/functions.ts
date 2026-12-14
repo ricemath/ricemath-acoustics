@@ -339,14 +339,12 @@ export function noiseDose(
     ),
   );
 }
-
 // Select at call time so engine initialization and replacement retain their semantics.
 function scalar<Args extends number[]>(
   select: (api: Functions) => (...args: Args) => number,
 ): (...args: Args) => number {
   return (...args) => call(() => select(engine().f64)(...args));
 }
-
 /** Allowed duration for a noise criterion.
  * @customfunction ALLOWED_DURATION
  * @param level Level in dB; finite.

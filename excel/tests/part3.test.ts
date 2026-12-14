@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/acoustics.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits } from "./lib/fixtures.ts";
-
 type Arg = number | number[][];
 const bound = functions as unknown as Record<string, (...args: Arg[]) => Arg>;
 const path = process.env.RICEMATH_ACOUSTICS_WASM;
