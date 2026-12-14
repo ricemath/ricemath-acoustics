@@ -10,6 +10,9 @@ interface Buffers {
   rm_acoustics_wasm_buffers: (out: number, state: number) => void;
 }
 const bound = functions as unknown as Record<string, (...args: Argument[]) => Argument>;
+function requireBinding(table: typeof bound, member: string): void {
+  assert.equal(typeof table[member], "function", `missing custom function: ${member}`);
+}
 const slices = [
   "db_sum db_mean schroeder_decay absorption_area mean_absorption_coefficient",
   "centre_time equivalent_level exceedance_level peak_level daily_exposure_level",
@@ -64,10 +67,13 @@ await test("Given native results, bound Excel functions replay equal bits and ma
   setEngine(wasm);
   const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
   for (const member of Object.keys(wasm.f64).filter((name) => name !== "call")) {
-    assert.equal(typeof bound[member], "function", `missing custom function: ${member}`);
+    requireBinding(bound, member);
     const id = member.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase();
     assert.equal(source.split(`@customfunction ${id}\n`).length - 1, 1, member);
   }
+  const missing = { ...bound };
+  delete missing["massLawNormal"];
+  assert.throws(() => requireBinding(missing, "massLawNormal"), /massLawNormal/);
   let replayed = 0;
   for (const [, , id, kase, input, output, status, detail, capacity] of rows) {
     const name = wasm.functionNames[Number(id)];
