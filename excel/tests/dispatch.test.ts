@@ -20,7 +20,7 @@ function same(actual: number, expected: number): void {
 }
 
 async function loadModule(): Promise<Acoustics> {
-  const path = process.env["RICEMATH_ACOUSTICS_WASM"];
+  const path = process.env.RICEMATH_ACOUSTICS_WASM;
   assert.ok(path !== undefined && path !== "", "RICEMATH_ACOUSTICS_WASM is not set");
   return load(await readFile(path));
 }
