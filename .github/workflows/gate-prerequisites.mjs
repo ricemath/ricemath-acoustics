@@ -578,6 +578,7 @@ test('Given each removed installer, when setup coverage is checked, then it fail
   const output = runSetup(t);
   for (const tool of checkSetup(output)) {
     const token = { tsc: 'typescript@', cpanm: '<cpanminus>',
+      'x86_64-w64-mingw32-gcc': '<gcc-mingw-w64-x86-64>',
       perlcritic: 'Perl::Critic@', perltidy: 'Perl::Tidy@',
       'Test2::V0': 'Test2::Suite@' }[tool] ?? tool;
     const removed = output.replaceAll(token, 'REMOVED');
