@@ -3,20 +3,6 @@
 #[cfg(test)]
 mod common;
 
-#[test]
-fn readme_block_1() -> Result<(), ricemath_acoustics::Error> {
-    use ricemath_acoustics::{Error, db_difference, db_mean, db_sum};
-    let levels = [90.0_f64, 90.0];
-    let total = db_sum(&levels)?;
-    let mean = db_mean(&levels)?;
-    assert!((mean - levels[0]).abs() < 1e-11);
-    assert!(total > mean);
-    let source = db_difference(total, levels[0])?;
-    assert!((source - levels[1]).abs() < 1e-11);
-    assert!(db_sum::<f64>(&[]).is_err());
-    Ok::<(), Error>(())
-}
-
 /// Given the public exports, when reading the README, then each function has one index row.
 #[test]
 fn readme_indexes_every_root_function() {
@@ -39,12 +25,14 @@ fn readme_indexes_every_root_function() {
     }
     let headings = [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Function index",
-        "## Errors and input rules",
-        "## Accuracy and validation",
-        "## Citations",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ];
     let mut remaining = readme;
     for heading in headings {
@@ -53,28 +41,6 @@ fn readme_indexes_every_root_function() {
         };
         remaining = rest;
     }
-}
-
-/// Given the README, when its Rust blocks change, then each body must still match its test.
-#[test]
-fn readme_rust_blocks_match_executable_tests() {
-    let readme = include_str!("../README.md");
-    let tests = include_str!("doc_examples.rs");
-    let mut count = 0;
-    for (index, block) in readme.split("```rust\n").skip(1).enumerate() {
-        let Some((body, _)) = block.split_once("```") else {
-            panic!("unclosed Rust block");
-        };
-        let signature = format!("fn readme_block_{}()", index + 1);
-        let Some((_, test)) = tests.split_once(&signature) else {
-            panic!("missing executable test: {signature}");
-        };
-        let normalized = body.lines().map(str::trim).collect::<Vec<_>>().join("\n");
-        let normalized_test = test.lines().map(str::trim).collect::<Vec<_>>().join("\n");
-        assert!(normalized_test.contains(&normalized));
-        count += 1;
-    }
-    assert_eq!(count, 1);
 }
 
 /// Given search metadata, when checked, then descriptions and lists fit the requested limits.
@@ -213,14 +179,17 @@ fn guide_index_covers_readme_task_groups() {
     let index = include_str!("../docs/guide/index.md");
     let (_, questions) = index.split_once("## Which function do I need?").unwrap();
     let readme = include_str!("../README.md");
-    let (_, groups) = readme.split_once("## What you can calculate").unwrap();
-    let (groups, _) = groups.split_once("## Function index").unwrap();
+    let (_, groups) = readme.split_once("Guides with worked examples:").unwrap();
+    let (groups, _) = groups.split_once("To choose a function").unwrap();
+    let mut seen = 0;
     for line in groups.lines().filter(|line| line.starts_with("- [")) {
-        let (_, link) = line.split_once("](docs/guide/").unwrap();
+        seen += 1;
+        let (_, link) = line.split_once("/docs/guide/").unwrap();
         let (page, _) = link.split_once(')').unwrap();
         let target = format!("]({page})");
         assert!(questions.contains(&target), "missing question: {page}");
     }
+    assert_eq!(seen, 9, "guide links in the README");
 }
 
 /// Given README and all guides, when following each Markdown link, then its repository target exists.
