@@ -317,7 +317,8 @@ function runPerl(t, { missing, pod = 'ok', exception = '' } = {}) {
   assert.ok(start >= 0);
   return spawnSync('/bin/bash', ['-c',
     'set -euo pipefail\nstep() { :; }\n' +
-    'fail() { printf "gate: ERROR: %s\\n" "$*" >&2; exit 1; }\nJ="-j 2"\n' + gate.slice(start)], {
+    'fail() { printf "gate: ERROR: %s\\n" "$*" >&2; exit 1; }\nJ="-j 2"\n' +
+    gate.slice(start, gate.indexOf('\nstep "MATLAB:', start)) + "\nprintf '\\nGATE GREEN\\n'\n"], {
     cwd: dir, env: { HOME: dir, PATH: bin }, encoding: 'utf8', timeout: 3000,
   });
 }
