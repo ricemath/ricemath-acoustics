@@ -292,7 +292,8 @@ for pair in 'linux arm64' 'darwin arm64' 'windows amd64' 'js wasm' 'linux s390x'
 done
 step "Go: the module alone (a copy of go/ outside the repository)"
 module_tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$module_tmp"
+git archive --format=tar HEAD go > "$module_tmp/go.tar"
+tar -xf "$module_tmp/go.tar" -C "$module_tmp"
 (
   cd "$module_tmp/go"
   unset RICEMATH_REPO_TESTS
@@ -362,7 +363,8 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2
   done
   cargo build --offline --locked $J --release -p ricemath-acoustics-capi
   python3 python/tools/copy_capi.py
-  (cd python && maturin build --release --locked --offline -o ../target/wheels)
+  # Reuse the checked pyo3 build directory and keep wheel compilation CPU-limited.
+  (cd python && maturin build --release --locked --offline $J --target-dir ../target/pyo3 -o ../target/wheels)
   find python/pyrmathacoustics/_lib -depth -delete
   mapfile -t wheels < <(find target/wheels -name 'pyrmathacoustics-0.1.1-cp311-abi3-*.whl')
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmathacoustics-0.1.1-cp311-abi3-*.whl: ${wheels[*]}"
@@ -394,7 +396,9 @@ fi
 
 PATH="$PATH:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-mapfile -d '' -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
+shopt -s globstar nullglob
+perl_files=(perl/**/Makefile.PL perl/**/*.pm perl/**/*.t perl/**/*.pl)
+shopt -u globstar nullglob
 
 step "Perl: perl -c and podchecker (perl/)"
 perl_test_syntax=true
@@ -506,5 +510,37 @@ if [ -f excel/tools/addin.mjs ]; then
 else
   echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
 fi
+
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+for tool in mh_style mh_lint mh_metric; do require_tool "$tool"; done
+mh_style matlab/
+mh_lint matlab/
+mh_metric --ci matlab/
+python3 -I - <<'PY_MATLAB'
+import pathlib
+import re
+for path in pathlib.Path("matlab").rglob("*.m"):
+    for line in path.read_text().splitlines():
+        if "mh:ignore_style" in line and not re.search(r"mh:ignore_style.* -- \S", line):
+            raise SystemExit(f"{path}: style exception needs a reason")
+        if "pragma Justify" in line and not re.search(r'Justify\([^,]+,\s*"[^"]+",\s*"[^"]+"\)', line):
+            raise SystemExit(f"{path}: metric exception needs a reason")
+PY_MATLAB
+step "MATLAB: MEX gateway C lint"
+require_tool mkoctfile
+MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+MATLAB_OCTAVE=$(mkoctfile -p OCTINCLUDEDIR)
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MATLAB_INC -isystem "$MATLAB_OCTAVE" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_INC -isystem "$MATLAB_OCTAVE"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC matlab/src/mex_core.c
+step "MATLAB: mkoctfile --mex build and Octave tests"
+require_tool octave
+cargo build --offline --locked $J --release -p ricemath-acoustics-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex $MATLAB_INC matlab/src/mex_core.c target/release/libricemath_acoustics_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_acoustics_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_ACOUSTICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
 printf '\nGATE GREEN\n'
