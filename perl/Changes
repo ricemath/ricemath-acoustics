@@ -1,0 +1,6 @@
+Revision history for Math-RiceMath-Acoustics
+
+v0.1.1 2026-12-14
+    - Find the native library on Linux, macOS and Windows.
+    - Use the strict version string v0.1.1.
+    - Add CPAN metadata and a standalone tarball test.
