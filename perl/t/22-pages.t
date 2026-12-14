@@ -18,7 +18,10 @@ close $file or croak "Cannot close $path: $!";
 my $lib   = abs_path("$Bin/../lib");
 my $count = 0;
 my %seen;
-while ( $document =~ /^\#\#\#[ ]`(\w+)`\n.*?^```perl\n(.*?)^```\n\n```text\n(.*?)^```$/xmsg ) {
+my $head   = qr/^\#\#\#[ ]`(\w+)`\n.*?/xms;
+my $code   = qr/^```perl\n(.*?)^```\n\n/xms;
+my $output = qr/```text\n(.*?)^```$/xms;
+while ( $document =~ /$head$code$output/xmsg ) {
     my ( $name, $source, $expected ) = ( $1, $2, $3 );
     $count++;
     $seen{$name} = 1;
