@@ -39,15 +39,10 @@ function argumentsFor(name: string, raw: number[]): Argument[] {
   const prefix = slices.findIndex((group) => group.split(" ").includes(name));
   if (prefix < 0) return raw;
   const args = raw.slice(0, prefix);
-  if (
-    prefix === 4 ||
-    [
-      "daily_exposure_level",
-      "absorption_area",
-      "mean_absorption_coefficient",
-      "millington_reverberation_time",
-    ].includes(name)
-  ) {
+  const pairs =
+    "daily_exposure_level noise_dose absorption_area " +
+    "mean_absorption_coefficient millington_reverberation_time";
+  if (pairs.split(" ").includes(name)) {
     const count = raw[prefix] ?? 0;
     const pair = [
       range(raw.slice(prefix + 1, prefix + 1 + count)),

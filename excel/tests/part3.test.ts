@@ -12,10 +12,8 @@ const path = process.env.RICEMATH_ACOUSTICS_WASM;
 assert.ok(path);
 const wasm = await load(readFileSync(path));
 setEngine(wasm);
-const members = wasm.f64 as unknown as Record<
-  string,
-  (...args: (number | number[])[]) => number | number[]
->;
+type Native = number | number[];
+const members = wasm.f64 as unknown as Record<string, (...args: Native[]) => Native>;
 function check(
   name: string,
   args: Arg[],
@@ -24,8 +22,7 @@ function check(
   const before = structuredClone(args);
   const member = members[name];
   const fn = bound[name];
-  assert.ok(member, `missing wrapper member: ${name}`);
-  assert.ok(fn, `missing custom function: ${name}`);
+  assert.ok(member && fn, `missing wrapper or custom function: ${name}`);
   assert.deepEqual([fn(...args)].flat(2).map(bits), [member(...native)].flat().map(bits), name);
   assert.deepEqual(args, before, `${name} preserves caller ranges`);
 }
