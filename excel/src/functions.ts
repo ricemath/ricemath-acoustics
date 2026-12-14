@@ -105,7 +105,7 @@ export function bandIndex(fraction: number, frequency: number): number {
  * @param fraction Octave denominator; integer in [1, 4294967295].
  * @param index Band index; integer in [-2147483648, 2147483647].
  * @param order Filter order; integer in [1, 4].
- * @param sampleRate Sample rate in Hz; finite and positive.
+ * @param sampleRate Sample rate in Hz; finite and above twice the upper band edge.
  * @returns Dimensionless coefficients as a column; b0,b1,b2,a0,a1,a2 per section. */
 export function bandFilter(
   fraction: number,
