@@ -139,9 +139,16 @@ static int valid_sos(HMODULE module) {
     int ok = matches(invoke(module, "sos_filter", a), want, 4, 0);
     for (size_t i = 0; i < 4; ++i) { free(a[i].val.array.lparray); } return ok;
 }
+/* Excel B arguments cannot preserve integer values beyond 2^53 exactly. */
+static int oversized_integer(unsigned long id, const double *x, size_t n) {
+    unsigned int mask = 0;
+    switch (id) { case 14: case 15: mask = 3; break; case 16: case 19: case 58: mask = 1; break; case 30: mask = 2; break; case 39: case 61: case 62: mask = 7; break; case 53: mask = 112; break; default: break; }
+    for (size_t i = 0; i < n && i < 8; ++i) { if ((mask & (1U << i)) != 0 && (x[i] > 9007199254740992.0 || x[i] < -9007199254740992.0)) { return 1; } } return 0;
+}
 static int replay_row(HMODULE module, char **fields, size_t nf, unsigned long id, double *x, double *want, unsigned int *valid, int previous) {
     int different = 0; char *cursor = NULL;
         size_t n = numbers(fields[4], x); size_t nw = numbers(fields[5], want); int status = (int)strtol(fields[6], NULL, 10);
+        if (oversized_integer(id, x, n)) { return -1; }
         size_t cap = SIZE_MAX; size_t state = 3; if (nf == 9 && fields[8][0] != '\n' && fields[8][0] != '\0') { cap = (size_t)strtoull(fields[8], &cursor, 10); if (*cursor == ',') { state = (size_t)strtoull(cursor + 1, NULL, 10); } }
         XLOPER12 a[8] = {0}; arguments((unsigned int)id, a, x, n, cap, state);
         XLOPER12 *got = invoke(module, replay_names[id], a); 
@@ -167,10 +174,11 @@ static int replay(HMODULE module, const char *path) {
         if (nf < 8) { ++differences; continue; }
         if (strcmp(fields[1], "f64") != 0) { ++skipped; continue; }
         unsigned long id = strtoul(fields[2], NULL, 10); if (id >= 63) { ++skipped; continue; }
-        differences += replay_row(module, fields, nf, id, x, want, valid, differences); ++count;
+        int difference = replay_row(module, fields, nf, id, x, want, valid, differences);
+        if (difference < 0) { ++skipped; continue; } differences += difference; ++count;
     }
     for (size_t i = 0; i < 63; ++i) { if (valid[i] == 0) { (void)fprintf(stderr, "no valid replay: %s\n", replay_names[i]); ++differences; } }
     if (end != total || ferror(file) != 0) { ++differences; }
     (void)fclose(file); free(line); free(x); free(want);
-    (void)printf("XLL replay: %llu rows, %llu skipped (f32/unregistered), %d differences\n", (unsigned long long)count, (unsigned long long)skipped, differences); return differences;
+    (void)printf("XLL replay: %llu rows, %llu skipped (f32/unregistered/integer >2^53), %d differences\n", (unsigned long long)count, (unsigned long long)skipped, differences); return differences;
 }

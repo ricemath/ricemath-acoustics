@@ -85,6 +85,12 @@ static void density(HMODULE module) {
     result = function(293.15, -1); check(result->xltype == xltypeErr && result->val.err == xlerrNum);
     result = function(1e-300, 1e300); check(result->xltype == xltypeErr && result->val.err == xlerrNum);
 }
+static void integer_limits(HMODULE module) {
+    XLOPER12 a[8] = {0}; scalar(a, 0, 3); scalar(a, 1, 9007199254740994.0);
+    const double large[] = {3, 9007199254740994.0}; const double edge[] = {3, 9007199254740992.0};
+    check(oversized_integer(14, large, 2)); check(!oversized_integer(14, edge, 2)); check(!oversized_integer(6, large, 2));
+    const XLOPER12 *r = invoke(module, "exact_centre_frequency", a); check(r != NULL && r->xltype == xltypeErr && r->val.err == xlerrNum);
+}
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
@@ -109,7 +115,7 @@ int main(int argc, char **argv) {
     density(module);
     unary(module, "xll_molar_mass_humid_air", 0.01, rm_acoustics_molar_mass_humid_air);
     unary(module, "xll_heat_capacity_ratio_humid_air", 0.01, rm_acoustics_heat_capacity_ratio_humid_air);
-    failures += replay(module, argv[2]);
+    integer_limits(module); failures += replay(module, argv[2]);
     check(close_addin() == 1); reject_registration = 1; check(open_addin() == 0);
      check(unregistrations == 64); check(close_addin() == 1); check(FreeLibrary(module) != 0);
     (void)printf("XLL: 63 registrations, numeric bits, invalid inputs, registration failure: %d failures\n", failures);
