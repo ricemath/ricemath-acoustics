@@ -565,6 +565,13 @@ test('Given a TypeScript target, when setup coverage is checked, then only Rust 
   checkSetup(runSetup(t), gate + '\ntsc --target ES2030 excel/src/functions.ts\n');
 });
 
+for (const command of ['build', 'rustc']) {
+  test(`Given an uninstalled cargo ${command} target, when setup coverage is checked, then it names the target`, (t) => {
+    const script = gate + `\ncargo ${command} --locked --target missing-rust-target\n`;
+    assert.throws(() => checkSetup(runSetup(t), script), /missing-rust-target/);
+  });
+}
+
 test('Given each removed installer, when setup coverage is checked, then it fails and names the tool', (t) => {
   const output = runSetup(t);
   for (const tool of checkSetup(output)) {
