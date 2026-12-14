@@ -1803,9 +1803,7 @@ print(f"{ra.eyring_reverberation_time(100.0, 130.0, 0.2, 343.0, 0.0):.3f} s")
 ```python
 import pyrmathacoustics as ra
 
-print(
-    f"{ra.millington_reverberation_time(100.0, [60.0, 40.0], [0.1, 0.5], 343.0, 0.0):.3f} s"
-)
+print(f"{ra.millington_reverberation_time(100.0, [60.0, 40.0], [0.1, 0.5], 343.0, 0.0):.3f} s")
 ```
 
 ```text
@@ -1840,9 +1838,7 @@ print(
 ```python
 import pyrmathacoustics as ra
 
-print(
-    f"{ra.fitzroy_reverberation_time(100.0, [40.0, 40.0, 50.0], [0.1, 0.3, 0.5], 343.0):.3f} s"
-)
+print(f"{ra.fitzroy_reverberation_time(100.0, [40.0, 40.0, 50.0], [0.1, 0.3, 0.5], 343.0):.3f} s")
 ```
 
 ```text
