@@ -15,11 +15,11 @@ fn same<T: Float>(a: &Result<T, Error>, b: &Result<T, Error>) -> bool {
 }
 
 fn inputs<T: Float>(n: usize) -> (Vec<T>, Vec<T>) {
-    let mut a: Vec<T> = (0..n)
-        .map(|i| T::from_f64(200.0 + 1.37 * i as f64))
+    let mut a: Vec<T> = (0..u32::try_from(n).unwrap())
+        .map(|i| T::from_f64(200.0 + 1.37 * f64::from(i)))
         .collect();
-    let b: Vec<T> = (0..n)
-        .map(|i| T::from_f64(90_000.0 + 53.1 * i as f64))
+    let b: Vec<T> = (0..u32::try_from(n).unwrap())
+        .map(|i| T::from_f64(90_000.0 + 53.1 * f64::from(i)))
         .collect();
     // One lane only is bad: NaN, infinity, invalid.
     if n > 2 {
