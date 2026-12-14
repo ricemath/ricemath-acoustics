@@ -62,7 +62,7 @@ test('the checker names a line with the old repository name or a link without ht
 });
 
 // Each js block of the page that is followed by a "Printed result:" text block must print that text.
-const pairs = [...readme.matchAll(/```js\n([\s\S]*?)```\n\n(?:Printed result|Printed result for [^\n]*):\n\n```text\n([\s\S]*?)```/g)]
+const pairs = [...readme.matchAll(/```js\n((?:(?!```)[\s\S])*?)```\n\nPrinted result[^\n]*:\n\n```text\n((?:(?!```)[\s\S])*?)```/g)]
   .map((m) => ({ code: m[1], expected: m[2].split('\n').filter((l) => l !== '') }));
 
 test('the page has Node examples with printed results', () => {
