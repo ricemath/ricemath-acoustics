@@ -2,14 +2,17 @@ import assert from "node:assert/strict";
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { spawnSync } from "node:child_process";
+import { spawnSync, type SpawnSyncReturns } from "node:child_process";
 import { test } from "node:test";
 
 const tool = join(import.meta.dirname, "../tools/addin.mjs");
 const excel = join(import.meta.dirname, "..");
 
 /** Runs the tool over a copy of excel/ in a temporary folder, after `edit` changed the copy. */
-function run(args: string[], edit: (dir: string) => void = () => undefined) {
+function run(
+  args: string[],
+  edit: (dir: string) => void = () => undefined,
+): SpawnSyncReturns<string> {
   const dir = mkdtempSync(join(tmpdir(), "addin-"));
   cpSync(excel, join(dir, "excel"), { recursive: true });
   edit(dir);
@@ -19,7 +22,7 @@ function run(args: string[], edit: (dir: string) => void = () => undefined) {
   });
 }
 
-test("functions-json --check passes on the committed file and it holds 63 functions", () => {
+await test("functions-json --check passes on the committed file and it holds 63 functions", () => {
   const done = run(["functions-json", "--check"]);
   assert.equal(done.status, 0, done.stderr);
   const json = JSON.parse(readFileSync(join(excel, "generated/functions.json"), "utf8")) as {
@@ -28,7 +31,7 @@ test("functions-json --check passes on the committed file and it holds 63 functi
   assert.equal(json.functions.length, 63);
 });
 
-test("one changed @param text fails --check and names the function", () => {
+await test("one changed @param text fails --check and names the function", () => {
   const done = run(["functions-json", "--check"], (dir) => {
     const path = join(dir, "excel/src/functions.ts");
     const text = readFileSync(path, "utf8");
@@ -38,7 +41,7 @@ test("one changed @param text fails --check and names the function", () => {
   assert.match(done.stderr, /SPEED_OF_SOUND_AIR/);
 });
 
-test("a @param without text fails and names the function", () => {
+await test("a @param without text fails and names the function", () => {
   const done = run(["functions-json"], (dir) => {
     const path = join(dir, "excel/src/functions.ts");
     const text = readFileSync(path, "utf8");
@@ -48,17 +51,22 @@ test("a @param without text fails and names the function", () => {
   assert.match(done.stderr, /AIR_DENSITY/);
 });
 
-test("check-manifest passes on the manifest", () => {
+await test("check-manifest passes on the manifest", () => {
   const done = run(["check-manifest"]);
   assert.equal(done.status, 0, done.stderr);
 });
 
-test("check-manifest fails for a wrong namespace and for a missing resource", () => {
-  const edit = (from: string, to: string) => (dir: string) => {
-    const path = join(dir, "excel/manifest.xml");
-    writeFileSync(path, readFileSync(path, "utf8").replace(from, to));
-  };
-  const namespace = run(["check-manifest"], edit('DefaultValue="ACOUSTICS"', 'DefaultValue="OTHER"'));
+await test("check-manifest fails for a wrong namespace and for a missing resource", () => {
+  const edit =
+    (from: string, to: string) =>
+    (dir: string): void => {
+      const path = join(dir, "excel/manifest.xml");
+      writeFileSync(path, readFileSync(path, "utf8").replace(from, to));
+    };
+  const namespace = run(
+    ["check-manifest"],
+    edit('DefaultValue="ACOUSTICS"', 'DefaultValue="OTHER"'),
+  );
   assert.notEqual(namespace.status, 0);
   assert.match(namespace.stderr, /namespace/);
   const resource = run(["check-manifest"], edit("functions.json", "missing.json"));
@@ -66,7 +74,7 @@ test("check-manifest fails for a wrong namespace and for a missing resource", ()
   assert.match(resource.stderr, /missing\.json/);
 });
 
-test("the map of register.ts holds every id of functions.json and no other", () => {
+await test("the map of register.ts holds every id of functions.json and no other", () => {
   const json = JSON.parse(readFileSync(join(excel, "generated/functions.json"), "utf8")) as {
     functions: { id: string }[];
   };

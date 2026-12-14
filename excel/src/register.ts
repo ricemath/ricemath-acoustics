@@ -4,7 +4,7 @@ import type { ExcelErrorCode } from "./engine.ts";
 import * as functions from "./functions.ts";
 
 // Ambient declarations for the few Office.js members used here (no typings package).
-declare const Office: { onReady(callback?: () => void): Promise<unknown> };
+declare const Office: { onReady(callback?: () => Promise<void>): Promise<unknown> };
 declare const CustomFunctions: {
   associate(id: string, implementation: (...args: never[]) => unknown): void;
   Error: new (code: unknown, message?: string) => Error;
@@ -80,8 +80,10 @@ export const FUNCTION_MAP = {
 
 /** Sets up the engine and the error factory, then associates every id. */
 export async function register(wasmUrl = "acoustics.wasm"): Promise<void> {
-  const fetcher = (globalThis as unknown as { fetch(url: string): Promise<Response> }).fetch;
-  const response = await fetcher(wasmUrl);
+  const host = globalThis as unknown as {
+    fetch: (url: string) => Promise<{ arrayBuffer: () => Promise<ArrayBuffer> }>;
+  };
+  const response = await host.fetch(wasmUrl);
   setEngine(await load(await response.arrayBuffer()));
   const codes = {
     "#NUM!": CustomFunctions.ErrorCode.invalidNumber,
@@ -90,8 +92,10 @@ export async function register(wasmUrl = "acoustics.wasm"): Promise<void> {
   } satisfies Record<ExcelErrorCode, unknown>;
   setErrorFactory((code, message) => new CustomFunctions.Error(codes[code], message));
   for (const [id, implementation] of Object.entries(FUNCTION_MAP)) {
-    CustomFunctions.associate(id, implementation as (...args: never[]) => unknown);
+    CustomFunctions.associate(id, implementation);
   }
 }
 
-await Office.onReady(() => register());
+await Office.onReady(async (): Promise<void> => {
+  await register();
+});
