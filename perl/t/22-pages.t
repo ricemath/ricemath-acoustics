@@ -9,7 +9,7 @@ use FindBin    qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Acoustics ();
 
-plan( skip_all => 'repository checkout required' ) if ! -e "$Bin/../../.git";
+plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
 
 # Given each function section of the guide, when its example runs, then the output equals the block after it.
 my $path = "$Bin/../../docs/perl.md";

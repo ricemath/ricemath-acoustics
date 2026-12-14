@@ -7,7 +7,8 @@ use FindBin qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Acoustics ();
 
-plan( skip_all => 'repository checkout required' ) if ! -e "$Bin/../../.git" && !length( $ENV{RICEMATH_ACOUSTICS_RESULTS} // q{} );
+plan( skip_all => 'repository checkout required' )
+    if !-e "$Bin/../../.git" && !length( $ENV{RICEMATH_ACOUSTICS_RESULTS} // q{} );
 
 # One run of the Rust core emits these bits via the gate's fixture_results example.
 my @names = qw(db_from_power_ratio db_from_amplitude_ratio power_ratio_from_db

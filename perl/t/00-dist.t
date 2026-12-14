@@ -9,7 +9,7 @@ use Test2::V0;
 use File::Find                qw(find);
 use FindBin                   qw($Bin);
 use Math::RiceMath::Acoustics ();
-use version ();
+use version                   ();
 
 my $dist = "$Bin/..";
 open my $manifest_file, '<', "$dist/MANIFEST" or croak "Cannot open MANIFEST: $!";
@@ -20,12 +20,13 @@ while ( my $line = <$manifest_file> ) {
 }
 close $manifest_file or croak "Cannot close MANIFEST: $!";
 
+my $generated = qr/(?:META[.](?:yml|json)|MYMETA[.].*|Makefile|pm_to_blib|MANIFEST[.]bak)/xms;
 my @files;
 find(
     {   no_chdir => 1,
         wanted   => sub {
             return if !-f $File::Find::name;
-            return if $File::Find::name =~ m{/(?:META[.](?:yml|json)|MYMETA[.].*|Makefile|pm_to_blib|MANIFEST[.]bak)\z}xms;
+            return if $File::Find::name =~ m{/$generated\z}xms;
             return if $File::Find::name =~ m{/blib/}xms;
             my $relative = substr $File::Find::name, length($dist) + 1;
             push @files, $relative;
@@ -54,7 +55,7 @@ if ( -f $cargo ) {
     is( $perl_version, $version, 'Perl and Rust versions agree' );
 }
 ok( version::is_strict($Math::RiceMath::Acoustics::VERSION), 'VERSION is a strict CPAN version' );
-ok( Math::RiceMath::Acoustics->can('import'), 'module loads with an exporter' );
+ok( Math::RiceMath::Acoustics->can('import'),                'module loads with an exporter' );
 
 done_testing;
 
