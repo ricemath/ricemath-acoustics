@@ -5,7 +5,6 @@ import { load } from "../../wasm/js/acoustics.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fields, numbers, results } from "./lib/fixtures.ts";
-
 type Argument = number | number[][];
 const bound = functions as unknown as Record<string, (...args: Argument[]) => Argument>;
 // Raw ABI prefixes precede slices; Excel uses the Rust argument order.
@@ -30,7 +29,6 @@ function argumentsFor(name: string, raw: number[]): Argument[] {
   }
   return [raw.slice(prefix).map((x) => [x]), ...args];
 }
-
 await test("Given native results, bound Excel functions replay equal bits and mapped errors", async () => {
   const rows = results();
   const path = process.env.RICEMATH_ACOUSTICS_WASM;
@@ -69,12 +67,10 @@ await test("Given native results, bound Excel functions replay equal bits and ma
     } else {
       const kind = Number(status) & 255;
       const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
+      const field = detail === "-" ? "" : ` ${detail ?? ""}:`;
       assert.throws(
         () => fn(...args),
-        (error: unknown) =>
-          error instanceof Error &&
-          error.message.startsWith(code) &&
-          (detail === "-" || error.message.includes(`${detail ?? ""}:`)),
+        new RegExp(`^Error: ${code}${field}`),
         `${name} ${kase ?? ""}`,
       );
     }
@@ -86,7 +82,6 @@ await test("Given native results, bound Excel functions replay equal bits and ma
     Object.fromEntries(unbound),
   );
 });
-
 await test("Given fixture tables, comments are skipped and absent bits remain absent", () => {
   assert.deepEqual(numbers("-"), []);
   assert.equal(bits(numbers("8000000000000000")[0] ?? 1), 0x8000000000000000n);

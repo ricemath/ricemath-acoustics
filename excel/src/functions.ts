@@ -51,7 +51,6 @@ export function heatCapacityRatioHumidAir(vapourFraction: number): number {
 export function speedOfSoundHumidAir(temperature: number, vapourFraction: number): number {
   return call(() => engine().f64.speedOfSoundHumidAir(temperature, vapourFraction));
 }
-
 /** Density of ideal humid air.
  * @customfunction HUMID_AIR_DENSITY
  * @param temperature Temperature in K; finite and positive.
@@ -65,7 +64,6 @@ export function humidAirDensity(
 ): number {
   return call(() => engine().f64.humidAirDensity(temperature, pressure, vapourFraction));
 }
-
 /** Characteristic impedance of dry air.
  * @customfunction CHARACTERISTIC_IMPEDANCE_AIR
  * @param temperature Temperature in K; finite and positive.
@@ -74,7 +72,6 @@ export function humidAirDensity(
 export function characteristicImpedanceAir(temperature: number, pressure: number): number {
   return call(() => engine().f64.characteristicImpedanceAir(temperature, pressure));
 }
-
 /** Wavelength from speed and frequency.
  * @customfunction WAVELENGTH
  * @param speed Sound speed in m/s; finite and positive.
@@ -83,7 +80,6 @@ export function characteristicImpedanceAir(temperature: number, pressure: number
 export function wavelength(speed: number, frequency: number): number {
   return call(() => engine().f64.wavelength(speed, frequency));
 }
-
 /** Exact fractional octave centre frequency.
  * @customfunction EXACT_CENTRE_FREQUENCY
  * @param fraction Octave denominator; integer in [1, 4294967295].
@@ -92,7 +88,6 @@ export function wavelength(speed: number, frequency: number): number {
 export function exactCentreFrequency(fraction: number, index: number): number {
   return call(() => engine().f64.exactCentreFrequency(fraction, index));
 }
-
 /** Exact fractional octave band edges.
  * @customfunction BAND_EDGES
  * @param fraction Octave denominator; integer in [1, 4294967295].
@@ -104,7 +99,6 @@ export function bandEdges(fraction: number, index: number): Range {
     return [[band.lower, band.centre, band.upper]];
   });
 }
-
 /** Index of the band containing a frequency.
  * @customfunction BAND_INDEX
  * @param fraction Octave denominator; integer in [1, 4294967295].
@@ -113,7 +107,6 @@ export function bandEdges(fraction: number, index: number): Range {
 export function bandIndex(fraction: number, frequency: number): number {
   return call(() => engine().f64.bandIndex(fraction, frequency));
 }
-
 /** Butterworth band-pass second order sections.
  * @customfunction BAND_FILTER
  * @param fraction Octave denominator; integer in [1, 4294967295].
@@ -131,7 +124,6 @@ export function bandFilter(
     value,
   ]);
 }
-
 /** Early to late impulse energy ratio.
  * @customfunction CLARITY
  * @param impulse Impulse range from direct sound; nonempty, finite samples.
@@ -141,7 +133,6 @@ export function bandFilter(
 export function clarity(impulse: Range, sampleRate: number, earlyTime: number): number {
   return call(() => engine().f64.clarity(sampleRate, earlyTime, impulse.flat()));
 }
-
 /** Early fraction of impulse energy.
  * @customfunction DEFINITION
  * @param impulse Impulse range from direct sound; nonempty, finite samples.
@@ -151,7 +142,6 @@ export function clarity(impulse: Range, sampleRate: number, earlyTime: number): 
 export function definition(impulse: Range, sampleRate: number, earlyTime: number): number {
   return call(() => engine().f64.definition(sampleRate, earlyTime, impulse.flat()));
 }
-
 /** Energy centre time of an impulse response.
  * @customfunction CENTRE_TIME
  * @param impulse Impulse range from direct sound; nonempty, finite samples.
@@ -160,7 +150,6 @@ export function definition(impulse: Range, sampleRate: number, earlyTime: number
 export function centreTime(impulse: Range, sampleRate: number): number {
   return call(() => engine().f64.centreTime(sampleRate, impulse.flat()));
 }
-
 /** Decibel level of a power ratio.
  * @customfunction DB_FROM_POWER_RATIO
  * @param ratio Dimensionless ratio; finite and nonnegative.
@@ -168,7 +157,6 @@ export function centreTime(impulse: Range, sampleRate: number): number {
 export function dbFromPowerRatio(ratio: number): number {
   return call(() => engine().f64.dbFromPowerRatio(ratio));
 }
-
 /** Decibel level of an amplitude ratio.
  * @customfunction DB_FROM_AMPLITUDE_RATIO
  * @param ratio Dimensionless ratio; finite and nonnegative.
@@ -176,7 +164,6 @@ export function dbFromPowerRatio(ratio: number): number {
 export function dbFromAmplitudeRatio(ratio: number): number {
   return call(() => engine().f64.dbFromAmplitudeRatio(ratio));
 }
-
 /** Power ratio from a decibel level.
  * @customfunction POWER_RATIO_FROM_DB
  * @param level Level in dB; finite.
@@ -184,7 +171,6 @@ export function dbFromAmplitudeRatio(ratio: number): number {
 export function powerRatioFromDb(level: number): number {
   return call(() => engine().f64.powerRatioFromDb(level));
 }
-
 /** Amplitude ratio from a decibel level.
  * @customfunction AMPLITUDE_RATIO_FROM_DB
  * @param level Level in dB; finite.
@@ -192,7 +178,6 @@ export function powerRatioFromDb(level: number): number {
 export function amplitudeRatioFromDb(level: number): number {
   return call(() => engine().f64.amplitudeRatioFromDb(level));
 }
-
 /** Energy sum of levels.
  * @customfunction DB_SUM
  * @param levels Level range in dB; nonempty and finite.
@@ -200,7 +185,6 @@ export function amplitudeRatioFromDb(level: number): number {
 export function dbSum(levels: Range): number {
   return call(() => engine().f64.dbSum(levels.flat()));
 }
-
 /** Energy mean of levels.
  * @customfunction DB_MEAN
  * @param levels Level range in dB; nonempty and finite.
@@ -208,7 +192,6 @@ export function dbSum(levels: Range): number {
 export function dbMean(levels: Range): number {
   return call(() => engine().f64.dbMean(levels.flat()));
 }
-
 /** Remove background energy from a total level.
  * @customfunction DB_DIFFERENCE
  * @param total Total level in dB; finite and above background.
@@ -217,7 +200,6 @@ export function dbMean(levels: Range): number {
 export function dbDifference(total: number, background: number): number {
   return call(() => engine().f64.dbDifference(total, background));
 }
-
 /** Backward integrated impulse energy decay.
  * @customfunction SCHROEDER_DECAY
  * @param impulse Impulse range from direct sound; nonempty, finite samples.
@@ -225,7 +207,6 @@ export function dbDifference(total: number, background: number): number {
 export function schroederDecay(impulse: Range): Range {
   return call(() => engine().f64.schroederDecay(impulse.flat())).map((value) => [value]);
 }
-
 /** Reverberation time over a standard decay range.
  * @customfunction DECAY_TIME
  * @param impulse Impulse range from direct sound; nonempty, finite samples.
@@ -235,7 +216,6 @@ export function schroederDecay(impulse: Range): Range {
 export function decayTime(impulse: Range, sampleRate: number, range: number): number {
   return call(() => engine().f64.decayTime(sampleRate, range, impulse.flat()));
 }
-
 /** Reverberation time between two decay levels.
  * @customfunction DECAY_TIME_BETWEEN
  * @param impulse Impulse range from direct sound; nonempty, finite samples.
@@ -251,7 +231,6 @@ export function decayTimeBetween(
 ): number {
   return call(() => engine().f64.decayTimeBetween(sampleRate, startDb, endDb, impulse.flat()));
 }
-
 /** Equivalent continuous pressure level.
  * @customfunction EQUIVALENT_LEVEL
  * @param pressures Pressure range in Pa; nonempty and finite.
@@ -260,7 +239,6 @@ export function decayTimeBetween(
 export function equivalentLevel(pressures: Range, reference: number): number {
   return call(() => engine().f64.equivalentLevel(reference, pressures.flat()));
 }
-
 /** Sound exposure level relative to one second.
  * @customfunction EXPOSURE_LEVEL
  * @param pressures Pressure range in Pa; nonempty and finite.
@@ -270,7 +248,6 @@ export function equivalentLevel(pressures: Range, reference: number): number {
 export function exposureLevel(pressures: Range, sampleRate: number, reference: number): number {
   return call(() => engine().f64.exposureLevel(sampleRate, reference, pressures.flat()));
 }
-
 /** Sound exposure level from Leq and duration.
  * @customfunction EXPOSURE_LEVEL_FROM_LEQ
  * @param leq Equivalent level in dB; finite.
@@ -279,7 +256,6 @@ export function exposureLevel(pressures: Range, sampleRate: number, reference: n
 export function exposureLevelFromLeq(leq: number, duration: number): number {
   return call(() => engine().f64.exposureLevelFromLeq(leq, duration));
 }
-
 /** Nearest rank exceedance level.
  * @customfunction EXCEEDANCE_LEVEL
  * @param levels Level range in dB; nonempty and finite.
@@ -288,7 +264,6 @@ export function exposureLevelFromLeq(leq: number, duration: number): number {
 export function exceedanceLevel(levels: Range, percent: number): number {
   return call(() => engine().f64.exceedanceLevel(percent, levels.flat()));
 }
-
 /** Exponential pressure mean square from zero initial state.
  * @customfunction EXPONENTIAL_MEAN_SQUARES
  * @param pressures Pressure range in Pa; nonempty and finite.
@@ -304,7 +279,6 @@ export function exponentialMeanSquares(
     engine().f64.exponentialMeanSquares(sampleRate, timeConstant, pressures.flat()),
   ).map((value) => [value]);
 }
-
 /** Maximum exponentially time weighted pressure level.
  * @customfunction MAX_TIME_WEIGHTED_LEVEL
  * @param pressures Pressure range in Pa; nonempty and finite.
@@ -322,7 +296,6 @@ export function maxTimeWeightedLevel(
     engine().f64.maxTimeWeightedLevel(sampleRate, timeConstant, reference, pressures.flat()),
   );
 }
-
 /** Peak instantaneous pressure level.
  * @customfunction PEAK_LEVEL
  * @param pressures Pressure range in Pa; nonempty and finite.
@@ -331,7 +304,6 @@ export function maxTimeWeightedLevel(
 export function peakLevel(pressures: Range, reference: number): number {
   return call(() => engine().f64.peakLevel(reference, pressures.flat()));
 }
-
 /** Exposure normalized to a reference duration.
  * @customfunction DAILY_EXPOSURE_LEVEL
  * @param levels Level range in dB; nonempty and finite.
@@ -347,7 +319,6 @@ export function dailyExposureLevel(
     engine().f64.dailyExposureLevel(referenceDuration, levels.flat(), durations.flat()),
   );
 }
-
 /** Noise dose above a threshold.
  * @customfunction NOISE_DOSE
  * @param levels Level range in dB; nonempty and finite.

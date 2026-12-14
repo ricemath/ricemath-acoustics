@@ -1,13 +1,11 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-
 export function fields(path: string | URL): string[][] {
   return readFileSync(path, "utf8")
     .split("\n")
     .filter((line) => line !== "" && !line.startsWith("#"))
     .map((line) => line.split("\t"));
 }
-
 export function numbers(field = "-"): number[] {
   if (field === "-") return [];
   const view = new DataView(new ArrayBuffer(8));
@@ -17,13 +15,9 @@ export function numbers(field = "-"): number[] {
     return view.getFloat64(0);
   });
 }
-
 export function bits(value: number): bigint {
-  const view = new DataView(new ArrayBuffer(8));
-  view.setFloat64(0, value);
-  return view.getBigUint64(0);
+  return new DataView(new Float64Array([value]).buffer).getBigUint64(0, true);
 }
-
 export function results(): string[][] {
   const path = process.env.RICEMATH_ACOUSTICS_RESULTS;
   assert.ok(path, "RICEMATH_ACOUSTICS_RESULTS is not set");
