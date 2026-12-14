@@ -5,3 +5,5 @@ Run tools/gate.sh and record its outcome; leave git writes to the launcher.
 Initial inspection found all 63 UDF rows and replay already present; started the full gate to identify remaining merged-source or validation failures.
 The gate requires bash; corrected the invocation after sh rejected its existing here-string syntax. Review found replay and argument shapes implemented; preparing the Windows C library for focused harness validation.
 Added focused C harness tests for two-row coercion, caller-cell preservation during sorting, invalid range cells, and fractional/out-of-range integer rejection; launched the Windows build and fixture replay.
+The first focused link omitted Rust native synchronization libraries; rerunning with cargo native-static-libs discovery, matching the gate. Full gate continues through Rust tests.
+Clang-tidy found the new tests require a direct stdlib.h include for free; added it. Focused link now uses the exact Rust native-library set.
