@@ -456,6 +456,7 @@ if "$perl_tests_ready"; then
   RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+<<<<<<< HEAD
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
@@ -487,5 +488,57 @@ mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex $MATLAB_INC matlab/src/mex_core.c target/release/libricemath_acoustics_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_acoustics_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_ACOUSTICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+=======
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+excel_files=$(find excel/src excel/tests -name '*.ts' | sort)
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then
+  node excel/tools/addin.mjs functions-json --check
+else
+  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+fi
+
+step "Excel: tsc --strict --noEmit"
+tsc -p excel/tsconfig.json --noEmit
+if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+  # shellcheck disable=SC2086
+  tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --strict --erasableSyntaxOnly \
+    --allowImportingTsExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck \
+    --types node --typeRoots "$JS_TOOLS/node_modules/@types" $excel_files wasm/js/acoustics.d.ts
+else
+  fail "required tool @types/node is not installed under $JS_TOOLS"
+fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+require_tool eslint
+require_tool prettier
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is not installed under $JS_TOOLS"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
+  | grep -vE 'eslint-disable(-next-line)? [@A-Za-z0-9/_-]+ -- .+'; then
+  fail "eslint-disable needs a rule and ' -- <reason>'"
+fi
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  node excel/tools/addin.mjs check-manifest
+else
+  echo "SKIPPED: excel/manifest.xml does not exist yet"
+fi
+
+step "Excel: custom functions under Node over the wasm module"
+[ -f target/wasm/acoustics.wasm ] || fail "required target target/wasm/acoustics.wasm is not built"
+[ -f target/wasm/fixture_results.tsv ] || fail "required target target/wasm/fixture_results.tsv is not built"
+RICEMATH_ACOUSTICS_WASM="$PWD/target/wasm/acoustics.wasm" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  node excel/tools/addin.mjs build target/excel/dist
+else
+  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+fi
+>>>>>>> origin/dev-002
 
 printf '\nGATE GREEN\n'

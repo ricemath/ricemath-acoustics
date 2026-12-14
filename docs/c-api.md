@@ -3174,6 +3174,26 @@ These results describe the tested inputs, not every possible input.
 See the [numerical report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json).
 The library does not certify a meter or a room model against a standard.
 
+## Prebuilt archives
+
+Prebuilt archives are on the [releases page](https://github.com/ricemath/ricemath-acoustics/releases).
+Each archive has the C99 header, the shared library, the static library and the licence files.
+
+The archive name is `ricemath-acoustics-capi-<version>-<target>.tar.gz`.
+On Windows the archive name ends in `.zip`.
+
+These targets are supported:
+
+- `x86_64-unknown-linux-gnu`
+- `aarch64-unknown-linux-gnu`
+- `x86_64-apple-darwin`
+- `aarch64-apple-darwin`
+- `x86_64-pc-windows-msvc`
+
+Each release has a `SHA256SUMS.txt` file.
+Download it into the same folder as the archive.
+Then run `sha256sum -c SHA256SUMS.txt`.
+
 ## Release notes
 
 ### Unreleased
