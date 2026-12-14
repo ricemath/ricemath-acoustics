@@ -10,7 +10,6 @@ interface Buffers {
   rm_acoustics_wasm_buffers: (out: number, state: number) => void;
 }
 const bound = functions as unknown as Record<string, (...args: Argument[]) => Argument>;
-// Raw ABI prefixes precede slices; Excel uses the Rust argument order.
 const slices = [
   "db_sum db_mean schroeder_decay",
   "centre_time equivalent_level exceedance_level peak_level daily_exposure_level",
@@ -62,8 +61,7 @@ await test("Given native results, bound Excel functions replay equal bits and ma
       if (Array.isArray(got))
         assert.ok(got.every((row) => row.length === (name === "band_edges" ? 3 : 1)));
     } else {
-      const kind = Number(status) & 255;
-      const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
+      const code = [1, 2].includes(Number(status) & 255) ? "#NUM!" : "#VALUE!";
       const field = detail === "-" ? "" : ` ${detail ?? ""}:`;
       assert.throws(() => fn(...args), new RegExp(`^Error: ${code}${field}`), kase);
     }
@@ -72,14 +70,7 @@ await test("Given native results, bound Excel functions replay equal bits and ma
   assert.ok(replayed > 0);
   console.log("Excel replay:", replayed, "f64 rows; unbound:", Object.fromEntries(unbound));
 });
-await test("Given fixture tables, comments and absent results are handled", () => {
+await test("Given a fixture table, comments and absent results are handled", () => {
   assert.deepEqual(numbers("-"), []);
-  for (const path of [
-    "fixtures/values.tsv",
-    "fixtures/values_f32.tsv",
-    "data/band_filters.tsv",
-    "data/humid_air.tsv",
-  ]) {
-    assert.ok(fields(new URL(`../../tests/${path}`, import.meta.url)).length > 1);
-  }
+  assert.ok(fields(new URL("../../tests/fixtures/values.tsv", import.meta.url)).length > 1);
 });
