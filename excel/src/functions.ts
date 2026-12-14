@@ -1,5 +1,7 @@
 import { call, engine } from "./engine.ts";
 
+type Range = number[][];
+
 /**
  * Speed of sound in dry air at a temperature.
  * @customfunction SPEED_OF_SOUND_AIR
@@ -96,7 +98,7 @@ export function exactCentreFrequency(fraction: number, index: number): number {
  * @param fraction Octave denominator; integer in [1, 4294967295].
  * @param index Band index; integer in [-2147483648, 2147483647].
  * @returns One row: lower, centre, upper in Hz. */
-export function bandEdges(fraction: number, index: number): number[][] {
+export function bandEdges(fraction: number, index: number): Range {
   return call(() => {
     const band = engine().f64.bandEdges(fraction, index);
     return [[band.lower, band.centre, band.upper]];
@@ -124,12 +126,10 @@ export function bandFilter(
   index: number,
   order: number,
   sampleRate: number,
-): number[][] {
-  return call(() =>
-    engine()
-      .f64.bandFilter(fraction, index, order, sampleRate)
-      .map((value) => [value]),
-  );
+): Range {
+  return call(() => engine().f64.bandFilter(fraction, index, order, sampleRate)).map((value) => [
+    value,
+  ]);
 }
 
 /** Early to late impulse energy ratio.
@@ -138,7 +138,7 @@ export function bandFilter(
  * @param sampleRate Sample rate in Hz; finite and positive.
  * @param earlyTime Early interval in s; finite and positive.
  * @returns Clarity in dB. */
-export function clarity(impulse: number[][], sampleRate: number, earlyTime: number): number {
+export function clarity(impulse: Range, sampleRate: number, earlyTime: number): number {
   return call(() => engine().f64.clarity(sampleRate, earlyTime, impulse.flat()));
 }
 
@@ -148,7 +148,7 @@ export function clarity(impulse: number[][], sampleRate: number, earlyTime: numb
  * @param sampleRate Sample rate in Hz; finite and positive.
  * @param earlyTime Early interval in s; finite and positive.
  * @returns Dimensionless fraction in [0, 1]. */
-export function definition(impulse: number[][], sampleRate: number, earlyTime: number): number {
+export function definition(impulse: Range, sampleRate: number, earlyTime: number): number {
   return call(() => engine().f64.definition(sampleRate, earlyTime, impulse.flat()));
 }
 
@@ -157,7 +157,7 @@ export function definition(impulse: number[][], sampleRate: number, earlyTime: n
  * @param impulse Impulse range from direct sound; nonempty, finite samples.
  * @param sampleRate Sample rate in Hz; finite and positive.
  * @returns Centre time in s. */
-export function centreTime(impulse: number[][], sampleRate: number): number {
+export function centreTime(impulse: Range, sampleRate: number): number {
   return call(() => engine().f64.centreTime(sampleRate, impulse.flat()));
 }
 
@@ -197,7 +197,7 @@ export function amplitudeRatioFromDb(level: number): number {
  * @customfunction DB_SUM
  * @param levels Level range in dB; nonempty and finite.
  * @returns Level in dB. */
-export function dbSum(levels: number[][]): number {
+export function dbSum(levels: Range): number {
   return call(() => engine().f64.dbSum(levels.flat()));
 }
 
@@ -205,7 +205,7 @@ export function dbSum(levels: number[][]): number {
  * @customfunction DB_MEAN
  * @param levels Level range in dB; nonempty and finite.
  * @returns Level in dB. */
-export function dbMean(levels: number[][]): number {
+export function dbMean(levels: Range): number {
   return call(() => engine().f64.dbMean(levels.flat()));
 }
 
@@ -222,12 +222,8 @@ export function dbDifference(total: number, background: number): number {
  * @customfunction SCHROEDER_DECAY
  * @param impulse Impulse range from direct sound; nonempty, finite samples.
  * @returns Decay in dB as a column; zero tails give negative infinity. */
-export function schroederDecay(impulse: number[][]): number[][] {
-  return call(() =>
-    engine()
-      .f64.schroederDecay(impulse.flat())
-      .map((value) => [value]),
-  );
+export function schroederDecay(impulse: Range): Range {
+  return call(() => engine().f64.schroederDecay(impulse.flat())).map((value) => [value]);
 }
 
 /** Reverberation time over a standard decay range.
@@ -236,7 +232,7 @@ export function schroederDecay(impulse: number[][]): number[][] {
  * @param sampleRate Sample rate in Hz; finite and positive.
  * @param range Decay enum: 0 EarlyDecay, 1 T20, 2 T30.
  * @returns Reverberation time in s. */
-export function decayTime(impulse: number[][], sampleRate: number, range: number): number {
+export function decayTime(impulse: Range, sampleRate: number, range: number): number {
   return call(() => engine().f64.decayTime(sampleRate, range, impulse.flat()));
 }
 
@@ -248,7 +244,7 @@ export function decayTime(impulse: number[][], sampleRate: number, range: number
  * @param endDb End level in dB; finite and below startDb.
  * @returns Reverberation time in s. */
 export function decayTimeBetween(
-  impulse: number[][],
+  impulse: Range,
   sampleRate: number,
   startDb: number,
   endDb: number,
@@ -261,7 +257,7 @@ export function decayTimeBetween(
  * @param pressures Pressure range in Pa; nonempty and finite.
  * @param reference Reference pressure in Pa; finite and positive.
  * @returns Level in dB. */
-export function equivalentLevel(pressures: number[][], reference: number): number {
+export function equivalentLevel(pressures: Range, reference: number): number {
   return call(() => engine().f64.equivalentLevel(reference, pressures.flat()));
 }
 
@@ -271,11 +267,7 @@ export function equivalentLevel(pressures: number[][], reference: number): numbe
  * @param sampleRate Sample rate in Hz; finite and positive.
  * @param reference Reference pressure in Pa; finite and positive.
  * @returns Exposure level in dB. */
-export function exposureLevel(
-  pressures: number[][],
-  sampleRate: number,
-  reference: number,
-): number {
+export function exposureLevel(pressures: Range, sampleRate: number, reference: number): number {
   return call(() => engine().f64.exposureLevel(sampleRate, reference, pressures.flat()));
 }
 
@@ -293,7 +285,7 @@ export function exposureLevelFromLeq(leq: number, duration: number): number {
  * @param levels Level range in dB; nonempty and finite.
  * @param percent Exceedance percentage; finite in [0, 100].
  * @returns Level in dB. */
-export function exceedanceLevel(levels: number[][], percent: number): number {
+export function exceedanceLevel(levels: Range, percent: number): number {
   return call(() => engine().f64.exceedanceLevel(percent, levels.flat()));
 }
 
@@ -304,15 +296,13 @@ export function exceedanceLevel(levels: number[][], percent: number): number {
  * @param timeConstant Averaging time in s; finite and positive.
  * @returns Mean squares in Pa^2 as a column. */
 export function exponentialMeanSquares(
-  pressures: number[][],
+  pressures: Range,
   sampleRate: number,
   timeConstant: number,
-): number[][] {
+): Range {
   return call(() =>
-    engine()
-      .f64.exponentialMeanSquares(sampleRate, timeConstant, pressures.flat())
-      .map((value) => [value]),
-  );
+    engine().f64.exponentialMeanSquares(sampleRate, timeConstant, pressures.flat()),
+  ).map((value) => [value]);
 }
 
 /** Maximum exponentially time weighted pressure level.
@@ -323,7 +313,7 @@ export function exponentialMeanSquares(
  * @param reference Reference pressure in Pa; finite and positive.
  * @returns Maximum level in dB. */
 export function maxTimeWeightedLevel(
-  pressures: number[][],
+  pressures: Range,
   sampleRate: number,
   timeConstant: number,
   reference: number,
@@ -338,7 +328,7 @@ export function maxTimeWeightedLevel(
  * @param pressures Pressure range in Pa; nonempty and finite.
  * @param reference Reference pressure in Pa; finite and positive.
  * @returns Peak level in dB. */
-export function peakLevel(pressures: number[][], reference: number): number {
+export function peakLevel(pressures: Range, reference: number): number {
   return call(() => engine().f64.peakLevel(reference, pressures.flat()));
 }
 
@@ -349,8 +339,8 @@ export function peakLevel(pressures: number[][], reference: number): number {
  * @param referenceDuration Reference duration in s; finite and positive.
  * @returns Exposure level in dB. */
 export function dailyExposureLevel(
-  levels: number[][],
-  durations: number[][],
+  levels: Range,
+  durations: Range,
   referenceDuration: number,
 ): number {
   return call(() =>
@@ -368,8 +358,8 @@ export function dailyExposureLevel(
  * @param threshold Threshold level in dB; finite.
  * @returns Dose in percent. */
 export function noiseDose(
-  levels: number[][],
-  durations: number[][],
+  levels: Range,
+  durations: Range,
   criterionLevel: number,
   criterionDuration: number,
   exchangeRate: number,

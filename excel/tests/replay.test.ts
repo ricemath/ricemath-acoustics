@@ -9,27 +9,16 @@ import { bits, fields, numbers, results } from "./lib/fixtures.ts";
 type Argument = number | number[][];
 const bound = functions as unknown as Record<string, (...args: Argument[]) => Argument>;
 // Raw ABI prefixes precede slices; Excel uses the Rust argument order.
-const slices: Record<string, number> = {
-  db_sum: 0,
-  db_mean: 0,
-  schroeder_decay: 0,
-  clarity: 2,
-  definition: 2,
-  centre_time: 1,
-  decay_time: 2,
-  decay_time_between: 3,
-  equivalent_level: 1,
-  exposure_level: 2,
-  exceedance_level: 1,
-  exponential_mean_squares: 2,
-  max_time_weighted_level: 3,
-  peak_level: 1,
-  daily_exposure_level: 1,
-  noise_dose: 4,
-};
+const slices = [
+  "db_sum db_mean schroeder_decay",
+  "centre_time equivalent_level exceedance_level peak_level daily_exposure_level",
+  "clarity definition decay_time exposure_level exponential_mean_squares",
+  "decay_time_between max_time_weighted_level",
+  "noise_dose",
+];
 function argumentsFor(name: string, raw: number[]): Argument[] {
-  const prefix = slices[name];
-  if (prefix === undefined) return raw;
+  const prefix = slices.findIndex((group) => group.split(" ").includes(name));
+  if (prefix < 0) return raw;
   const args = raw.slice(0, prefix);
   if (name === "daily_exposure_level" || name === "noise_dose") {
     const count = raw[prefix] ?? 0;
@@ -61,10 +50,11 @@ await test("Given native results, bound Excel functions replay equal bits and ma
       continue;
     }
     if (capacity) {
-      const buffers = wasm.exports.rm_acoustics_wasm_buffers as (
-        out: number,
-        state: number,
-      ) => void;
+      const { rm_acoustics_wasm_buffers: buffers } = wasm.exports as unknown as Record<
+        string,
+        (out: number, state: number) => void
+      >;
+      assert.ok(buffers);
       const [out = 0, state = 0] = capacity.split(",").map(Number);
       buffers(out, state);
     }
@@ -74,7 +64,7 @@ await test("Given native results, bound Excel functions replay equal bits and ma
       assert.deepEqual(
         (typeof got === "number" ? [got] : got.flat()).map(bits),
         numbers(output).map(bits),
-        `${name} ${kase}`,
+        `${name} ${kase ?? ""}`,
       );
     } else {
       const kind = Number(status) & 255;
@@ -85,7 +75,7 @@ await test("Given native results, bound Excel functions replay equal bits and ma
           error instanceof Error &&
           error.message.startsWith(code) &&
           (detail === "-" || error.message.includes(`${detail ?? ""}:`)),
-        `${name} ${kase}`,
+        `${name} ${kase ?? ""}`,
       );
     }
     replayed++;
