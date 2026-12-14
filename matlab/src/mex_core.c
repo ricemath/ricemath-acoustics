@@ -2,6 +2,7 @@
 #include <math.h>
 #include <stdbool.h>
 #include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 #include "mex.h"
 #include "ricemath_acoustics.h"
@@ -12,6 +13,7 @@ typedef struct { const char *name; const char *args; char output; Adapter wide; 
 
 static void invalid(const char *reason) {
     mexErrMsgIdAndTxt("ricemath:acoustics:invalid_input", "%s", reason);
+    abort();
 }
 
 static const Binding *lookup(const char *name) {
@@ -45,7 +47,7 @@ static mwSize *dimensions(int count, const mxArray **args, mwSize *rank, bool *s
         if (mxIsSingle(args[j])) { *single = true; }
         if (mxGetNumberOfDimensions(args[j]) > *rank) { *rank = mxGetNumberOfDimensions(args[j]); }
     }
-    mwSize *shape = mxCalloc(*rank, sizeof(mwSize));
+    mwSize *shape = mxCalloc((size_t)*rank, sizeof(mwSize));
     for (mwSize axis = 0; axis < *rank; ++axis) {
         shape[axis] = 1;
         for (int j = 0; j < count; ++j) {
@@ -62,10 +64,10 @@ static mxArray *output_array(const Binding *binding, bool single, mwSize rank, c
     const int count = binding->output == 'b' ? 3 : 1;
     const char *names[] = {"lower", "centre", "upper"};
     const mxClassID type = binding->output == 'i' ? mxINT32_CLASS : single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
-    for (int k = 0; k < count; ++k) { fields[k] = mxCreateNumericArray(rank, shape, type, mxREAL); }
+    for (int k = 0; k < count && k < 3; ++k) { fields[k] = mxCreateNumericArray(rank, shape, type, mxREAL); }
     if (count == 1) { return fields[0]; }
     mxArray *result = mxCreateStructMatrix(1, 1, count, names);
-    for (int k = 0; k < count; ++k) { mxSetFieldByNumber(result, 0, k, fields[k]); }
+    for (int k = 0; k < count && k < 3; ++k) { mxSetFieldByNumber(result, 0, k, fields[k]); }
     return result;
 }
 
@@ -84,9 +86,9 @@ static mxArray *evaluate(const Binding *binding, int count, const mxArray **args
     mwSize *shape = dimensions(count, args, &rank, &single);
     mxArray *fields[3] = {NULL, NULL, NULL};
     mxArray *result = output_array(binding, single, rank, shape, fields);
-    const mwSize length = mxGetNumberOfElements(fields[0]);
+    const size_t length = mxGetNumberOfElements(fields[0]);
     double *values = mxCalloc((size_t)count, sizeof(double));
-    for (mwIndex i = 0; i < length; ++i) {
+    for (mwIndex i = 0; (size_t)i < length; ++i) {
         for (int j = 0; j < count; ++j) {
             values[j] = element(args[j], i, rank, shape);
             validate(values[j], binding->args[j]);

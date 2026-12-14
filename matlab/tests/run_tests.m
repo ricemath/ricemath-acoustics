@@ -1,6 +1,6 @@
 function failures = run_tests()
-% Run all acoustics Octave tests and return the number of failures.
-% Copyright (c) 2026 Kevin J. Rice
+    % Run all acoustics Octave tests and return the number of failures.
+    % Copyright (c) 2026 Kevin J. Rice
 
     failures = 0;
     files = dir(fullfile(fileparts(mfilename('fullpath')), 'test_*.m'));

@@ -459,7 +459,10 @@ fi
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-for tool in mh_style mh_lint mh_metric; do require_tool "$tool"; "$tool" --ci matlab/; done
+for tool in mh_style mh_lint mh_metric; do require_tool "$tool"; done
+mh_style matlab/
+mh_lint matlab/
+mh_metric --ci matlab/
 python3 -I - <<'PY_MATLAB'
 import pathlib
 import re

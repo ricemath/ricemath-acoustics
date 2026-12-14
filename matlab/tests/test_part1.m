@@ -1,6 +1,6 @@
 function test_part1()
-% Test the generated scalar gateway, broadcasting and error identifiers.
-% Copyright (c) 2026 Kevin J. Rice
+    % Test the generated scalar gateway, broadcasting and error identifiers.
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test
