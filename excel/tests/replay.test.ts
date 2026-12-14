@@ -44,10 +44,8 @@ function argumentsFor(name: string, raw: number[]): Argument[] {
     "mean_absorption_coefficient millington_reverberation_time";
   if (pairs.split(" ").includes(name)) {
     const count = raw[prefix] ?? 0;
-    const pair = [
-      range(raw.slice(prefix + 1, prefix + 1 + count)),
-      range(raw.slice(prefix + 1 + count)),
-    ];
+    const end = prefix + 1 + count;
+    const pair = [range(raw.slice(prefix + 1, end)), range(raw.slice(end))];
     return name === "millington_reverberation_time"
       ? [raw[0] ?? 0, ...pair, ...raw.slice(1, 3)]
       : [...pair, ...args];
@@ -68,7 +66,9 @@ await test("Given native results, bound Excel functions replay equal bits and ma
   }
   const missing = { ...bound };
   delete missing.massLawNormal;
-  assert.throws(() => requireBinding(missing, "massLawNormal"), /massLawNormal/);
+  assert.throws(() => {
+    requireBinding(missing, "massLawNormal");
+  }, /massLawNormal/);
   let replayed = 0;
   for (const [, , id, kase, input, output, status, detail, capacity] of rows) {
     const name = wasm.functionNames[Number(id)];

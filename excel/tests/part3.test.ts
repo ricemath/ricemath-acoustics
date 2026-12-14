@@ -14,11 +14,8 @@ const wasm = await load(readFileSync(path));
 setEngine(wasm);
 type Native = number | number[];
 const members = wasm.f64 as unknown as Record<string, (...args: Native[]) => Native>;
-function check(
-  name: string,
-  args: Arg[],
-  native = args.map((x) => (typeof x === "number" ? x : x.flat())),
-): void {
+const flatten = (xs: Arg[]): Native[] => xs.map((x) => (typeof x === "number" ? x : x.flat()));
+function check(name: string, args: Arg[], native = flatten(args)): void {
   const before = structuredClone(args);
   const member = members[name];
   const fn = bound[name];
