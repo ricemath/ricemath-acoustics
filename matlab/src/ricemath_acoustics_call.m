@@ -4,7 +4,7 @@ function [result, err, state] = ricemath_acoustics_call(outputs, name, varargin)
 
     [result, err, state] = ricemath_acoustics_mex(name, varargin{:});
     if isempty(err)
-        return;
+        return
     end
     if strcmp(err.kind_name, 'invalid_input')
         err.message = ['invalid input ', err.field, ': ', err.reason];

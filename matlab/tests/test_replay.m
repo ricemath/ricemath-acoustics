@@ -12,7 +12,9 @@ function test_replay()
     assert(sort(names(:)), sort(bound(:)));
     lines = strsplit(fileread(path), '\n');
     seen = false(2, numel(names));
-    count = 0; differences = 0; expected_count = -1;
+    count = 0;
+    differences = 0;
+    expected_count = -1;
     started = tic();
     for line = 1:numel(lines)
         if strncmp(lines{line}, 'END ', 4)
@@ -21,7 +23,8 @@ function test_replay()
             fields = strsplit(lines{line}, '\t', 'collapsedelimiters', false);
             id = str2double(fields{3}) + 1;
             narrow = strcmp(fields{2}, 'f32');
-            seen(1 + narrow, id) = true; count = count + 1;
+            seen(1 + narrow, id) = true;
+            count = count + 1;
             try
                 same = replay_row(fields, names{id}, narrow);
             catch fault
@@ -57,7 +60,7 @@ function same = replay_row(fields, name, narrow)
             end
         end
     end
-    if numel(fields) > 8
+    if numel(fields) > 8 && ~isempty(fields{9})
         capacities = str2double(strsplit(fields{9}, ','));
         if strcmp(name, 'sos_filter')
             inputs{2} = inputs{2}(1:min(end, capacities(2)), :);
@@ -65,10 +68,13 @@ function same = replay_row(fields, name, narrow)
         inputs{end + 1} = capacities(1);
     end
     [result, err, state] = feval(['ricemath.acoustics.', name], inputs{:});
-    status = 0; detail = '-';
+    status = 0;
+    detail = '-';
     if ~isempty(err)
         status = err.status;
-        if ~isempty(err.field); detail = err.field; end
+        if ~isempty(err.field)
+            detail = err.field;
+        end
     end
     if isstruct(result)
         result = [result.lower, result.centre, result.upper];
@@ -79,19 +85,17 @@ function same = replay_row(fields, name, narrow)
     end
     actual = typecast(double(result(:)), 'uint64');
     expected = typecast(decode(fields{6})(:), 'uint64');
-    same = status == str2double(fields{7}) && strcmp(detail, fields{8}) ...
-           && isequal(actual(:), expected(:));
+    same = status == str2double(fields{7}) && strcmp(detail, fields{8}) && ...
+            isequal(actual(:), expected(:));
 end
 
 function values = decode(text)
     if strcmp(text, '-')
         values = [];
-        return;
+        return
     end
     words = char(strsplit(text, ','));
-    bits = bitor(bitshift(uint64(hex2dec(words(:, 1:8))), 32), ...
-                 uint64(hex2dec(words(:, 9:16))));
-    values = typecast(bits, 'double').';
+    values = hex2num(words).';
 end
 
 function inputs = arguments_for(name, args)
@@ -107,12 +111,14 @@ function inputs = arguments_for(name, args)
         case {'decay_time_between', 'max_time_weighted_level'}
             inputs = {args(4:end), args(1), args(2), args(3)};
         case {'absorption_area', 'mean_absorption_coefficient'}
-            count = args(1); inputs = {args(2:1 + count), args(2 + count:end)};
+            count = args(1);
+            inputs = {args(2:1 + count), args(2 + count:end)};
         case 'millington_reverberation_time'
             count = args(4);
             inputs = {args(1), args(5:4 + count), args(5 + count:end), args(2), args(3)};
         case 'daily_exposure_level'
-            count = args(2); inputs = {args(3:2 + count), args(3 + count:end), args(1)};
+            count = args(2);
+            inputs = {args(3:2 + count), args(3 + count:end), args(1)};
         case 'noise_dose'
             count = args(5);
             inputs = [{args(6:5 + count), args(6 + count:end)}, num2cell(args(1:4))];
