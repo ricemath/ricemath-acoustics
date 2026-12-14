@@ -1,6 +1,7 @@
 import { call, engine } from "./engine.ts";
 
 type Range = number[][];
+const column = (value: number): number[] => [value];
 
 /**
  * Speed of sound in dry air at a temperature.
@@ -120,9 +121,7 @@ export function bandFilter(
   order: number,
   sampleRate: number,
 ): Range {
-  return call(() => engine().f64.bandFilter(fraction, index, order, sampleRate)).map((value) => [
-    value,
-  ]);
+  return call(() => engine().f64.bandFilter(fraction, index, order, sampleRate)).map(column);
 }
 /** Early to late impulse energy ratio.
  * @customfunction CLARITY
@@ -205,7 +204,7 @@ export function dbDifference(total: number, background: number): number {
  * @param impulse Impulse range from direct sound; nonempty, finite samples.
  * @returns Decay in dB as a column; zero tails give negative infinity. */
 export function schroederDecay(impulse: Range): Range {
-  return call(() => engine().f64.schroederDecay(impulse.flat())).map((value) => [value]);
+  return call(() => engine().f64.schroederDecay(impulse.flat())).map(column);
 }
 /** Reverberation time over a standard decay range.
  * @customfunction DECAY_TIME
@@ -277,7 +276,7 @@ export function exponentialMeanSquares(
 ): Range {
   return call(() =>
     engine().f64.exponentialMeanSquares(sampleRate, timeConstant, pressures.flat()),
-  ).map((value) => [value]);
+  ).map(column);
 }
 /** Maximum exponentially time weighted pressure level.
  * @customfunction MAX_TIME_WEIGHTED_LEVEL

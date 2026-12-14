@@ -6,6 +6,7 @@ import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 import { bits, fields, numbers, results } from "./lib/fixtures.ts";
 type Argument = number | number[][];
+type Buffers = { rm_acoustics_wasm_buffers(out: number, state: number): void };
 const bound = functions as unknown as Record<string, (...args: Argument[]) => Argument>;
 // Raw ABI prefixes precede slices; Excel uses the Rust argument order.
 const slices = [
@@ -27,7 +28,7 @@ function argumentsFor(name: string, raw: number[]): Argument[] {
       ...args,
     ];
   }
-  return [raw.slice(prefix).map((x) => [x]), ...args];
+  return [[raw.slice(prefix, prefix + 2), raw.slice(prefix + 2)], ...args];
 }
 await test("Given native results, bound Excel functions replay equal bits and mapped errors", async () => {
   const rows = results();
@@ -48,31 +49,21 @@ await test("Given native results, bound Excel functions replay equal bits and ma
       continue;
     }
     if (capacity) {
-      const { rm_acoustics_wasm_buffers: buffers } = wasm.exports as unknown as Record<
-        string,
-        (out: number, state: number) => void
-      >;
-      assert.ok(buffers);
+      const buffers = (wasm.exports as unknown as Buffers).rm_acoustics_wasm_buffers;
       const [out = 0, state = 0] = capacity.split(",").map(Number);
       buffers(out, state);
     }
     const args = argumentsFor(name, numbers(input));
     if (Number(status) === 0) {
       const got = fn(...args);
-      assert.deepEqual(
-        (typeof got === "number" ? [got] : got.flat()).map(bits),
-        numbers(output).map(bits),
-        `${name} ${kase ?? ""}`,
-      );
+      assert.deepEqual([got].flat(2).map(bits), numbers(output).map(bits), kase);
+      if (Array.isArray(got))
+        assert.ok(got.every((row) => row.length === (name === "band_edges" ? 3 : 1)));
     } else {
       const kind = Number(status) & 255;
       const code = kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!";
       const field = detail === "-" ? "" : ` ${detail ?? ""}:`;
-      assert.throws(
-        () => fn(...args),
-        new RegExp(`^Error: ${code}${field}`),
-        `${name} ${kase ?? ""}`,
-      );
+      assert.throws(() => fn(...args), new RegExp(`^Error: ${code}${field}`), kase);
     }
     replayed++;
   }
