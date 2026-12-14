@@ -9,7 +9,7 @@ project Ricemath_Acoustics is
    package Compiler is
       for Default_Switches ("Ada") use
         ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
-         "-ffp-contract=off", "-O1", "-gnaty3aAbCdefhiklmnoOprstux", "-gnatyM110");
+         "-ffp-contract=off", "-O1", "-gnaty3aAbCdefhiklmnOprstux", "-gnatyM110");
    end Compiler;
 
    package Builder is

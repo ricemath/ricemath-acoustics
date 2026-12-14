@@ -1,0 +1,162 @@
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with AUnit.Assertions;
+with AUnit.Test_Cases;
+with Ricemath_Acoustics;
+with Ricemath_Acoustics.Float_Types;
+with Ricemath_Acoustics.Long_Float_Types;
+
+package body Ricemath_Tests is
+
+   use AUnit.Assertions;
+   use Ricemath_Acoustics;
+
+   type Case_Type is new AUnit.Test_Cases.Test_Case with null record;
+
+   overriding
+   function Name (T : Case_Type) return AUnit.Message_String is
+     (AUnit.Format ("ricemath_acoustics"));
+
+   overriding
+   procedure Register_Tests (T : in out Case_Type);
+
+   --  The Rust sources are read at run time, so no value is typed here.
+   function Find_Line (File, Key : String) return String is
+      F : Ada.Text_IO.File_Type;
+   begin
+      Ada.Text_IO.Open (F, Ada.Text_IO.In_File, File);
+      while not Ada.Text_IO.End_Of_File (F) loop
+         declare
+            L : constant String := Ada.Text_IO.Get_Line (F);
+         begin
+            if Ada.Strings.Fixed.Index (L, Key) > 0 then
+               Ada.Text_IO.Close (F);
+               return L;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (F);
+      return "";
+   end Find_Line;
+
+   --  The text between the first Open and the first Close after it.
+   function Between (L : String; Open, Close : Character) return String is
+      First : constant Natural := Ada.Strings.Fixed.Index (L, [1 => Open]);
+      Last  : constant Natural :=
+        (if First = 0 then 0
+         else Ada.Strings.Fixed.Index (L (First + 1 .. L'Last), [1 => Close]));
+   begin
+      if First = 0 or else Last = 0 then
+         return "";
+      end if;
+      return L (First + 1 .. Last - 1);
+   end Between;
+
+   function Rust_Const (File, Name : String) return Long_Float is
+      L   : constant String := Find_Line (File, "pub const " & Name & ":");
+      Eq  : constant Natural := Ada.Strings.Fixed.Index (L, "= ");
+      Raw : constant String := L (Eq + 2 .. Ada.Strings.Fixed.Index (L, ";") - 1);
+      Clean : String (1 .. Raw'Length);
+      N : Natural := 0;
+   begin
+      for C of Raw loop
+         if C /= '_' then
+            N := N + 1;
+            Clean (N) := C;
+         end if;
+      end loop;
+      return Long_Float'Value (Clean (1 .. N));
+   end Rust_Const;
+
+   procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      L : constant String := Find_Line ("Cargo.toml", "version = ");
+   begin
+      Assert (Version = Between (L, '"', '"'), "Version equals Cargo.toml");
+   end Test_Version;
+
+   procedure Test_Error_Text (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Rust : constant String := Find_Line ("src/error.rs", "Self::InvalidInput");
+      Rust2 : constant String := Find_Line ("src/error.rs", "Self::NoValue");
+   begin
+      Assert
+        (Ada.Strings.Fixed.Index (Rust, "invalid input {name}: {reason}") > 0,
+         "Rust format of InvalidInput changed");
+      Assert
+        (Ada.Strings.Fixed.Index (Rust2, "no value: {reason}") > 0,
+         "Rust format of NoValue changed");
+      Assert
+        (Display (Invalid ("ratio", "x")) = "invalid input ratio: x",
+         "invalid input text");
+      Assert (Display (No_Value_Error ("r")) = "no value: r", "no value text");
+      Assert
+        (Display (Invalid ("level", "must be finite"))
+         = "invalid input level: must be finite",
+         "invalid input text 2");
+   end Test_Error_Text;
+
+   generic
+      type Real is digits <>;
+      with function Conv (X : Long_Float) return Real;
+      Mass_Water, Ratio_Air, Gas, Mass_Air, Fast, Slow : Real;
+   procedure Check_Constants;
+
+   procedure Check_Constants is
+      A : constant String := "src/air.rs";
+      V : constant String := "src/levels.rs";
+   begin
+      Assert (Mass_Water = Conv (Rust_Const (A, "MOLAR_MASS_WATER")), "water");
+      Assert (Ratio_Air = Conv (Rust_Const (A, "HEAT_CAPACITY_RATIO_AIR")), "ratio");
+      Assert (Gas = Conv (Rust_Const (A, "MOLAR_GAS_CONSTANT")), "gas");
+      Assert (Mass_Air = Conv (Rust_Const (A, "MOLAR_MASS_AIR")), "air");
+      Assert (Fast = Conv (Rust_Const (V, "TIME_CONSTANT_FAST")), "fast");
+      Assert (Slow = Conv (Rust_Const (V, "TIME_CONSTANT_SLOW")), "slow");
+   end Check_Constants;
+
+   function To_F (X : Long_Float) return Float is (Float (X));
+   function To_L (X : Long_Float) return Long_Float is (X);
+
+   procedure Test_Constants_Float (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Ricemath_Acoustics.Float_Types;
+      procedure Run is new Check_Constants
+        (Float, To_F, Molar_Mass_Water, Heat_Capacity_Ratio_Air,
+         Molar_Gas_Constant, Molar_Mass_Air, Time_Constant_Fast, Time_Constant_Slow);
+   begin
+      Run;
+   end Test_Constants_Float;
+
+   procedure Test_Constants_Long (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      use Ricemath_Acoustics.Long_Float_Types;
+      procedure Run is new Check_Constants
+        (Long_Float, To_L, Molar_Mass_Water, Heat_Capacity_Ratio_Air,
+         Molar_Gas_Constant, Molar_Mass_Air, Time_Constant_Fast, Time_Constant_Slow);
+   begin
+      Run;
+   end Test_Constants_Long;
+
+   overriding
+   procedure Register_Tests (T : in out Case_Type) is
+   begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Version'Access, "Version equals Cargo.toml");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Error_Text'Access, "Error text equals Rust Display");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Constants_Float'Access, "Constants, Float");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Constants_Long'Access, "Constants, Long_Float");
+   end Register_Tests;
+
+   Result_Suite  : aliased AUnit.Test_Suites.Test_Suite;
+   Case_Instance : aliased Case_Type;
+
+   function Suite return AUnit.Test_Suites.Access_Test_Suite is
+   begin
+      Result_Suite.Add_Test (Case_Instance'Access);
+      return Result_Suite'Access;
+   end Suite;
+
+end Ricemath_Tests;
