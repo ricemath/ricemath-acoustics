@@ -11,7 +11,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
 const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc',
   'go', 'gofumpt', 'goimports', 'golangci-lint', 'nm', 'node', 'ruff',
-  'rustup', 'staticcheck', 'tsc'];
+  'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
 const target = 'thumbv7em-none-eabihf';
 
 function sandbox(t) {
@@ -20,7 +20,7 @@ function sandbox(t) {
   return dir;
 }
 
-function runPrerequisites(t, { missing, targets = target, rustupFails = false } = {}) {
+function runPrerequisites(t, { missing, targets = `${target}\nx86_64-pc-windows-gnu`, rustupFails = false } = {}) {
   const dir = sandbox(t);
   const bin = join(dir, 'bin');
   mkdirSync(bin);
@@ -523,6 +523,8 @@ function checkSetup(output, script = gate) {
     'python3-venv': /sudo <apt-get> <install>[^\n]*<python3-venv>/,
     'libffi-dev': /sudo <apt-get> <install>[^\n]*<libffi-dev>/,
     'pkg-config': /sudo <apt-get> <install>[^\n]*<pkg-config>/,
+    'x86_64-w64-mingw32-gcc': /sudo <apt-get> <install>[^\n]*<gcc-mingw-w64-x86-64>/,
+    wine: /sudo <apt-get> <install>[^\n]*<wine>/,
     cpanm: /sudo <apt-get> <install>[^\n]*<cpanminus>/,
     tsc: /sudo <npm> <install> <--global> <typescript@5\.9\.3>/,
     ruff: /python3 <-m> <pip> <install>[^\n]*<ruff==0\.17\.6>/,
@@ -604,7 +606,7 @@ test('Given maturin removed from setup, when coverage is checked, then it fails 
   assert.throws(() => checkSetup(output), /maturin/);
 });
 
-for (const target of ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown']) {
+for (const target of ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu']) {
   test(`Given ${target} removed from setup, when coverage is checked, then it fails and names the target`, (t) => {
     const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
     assert.throws(() => checkSetup(runSetup(t, setup.replace(target, ''))),
@@ -615,4 +617,9 @@ for (const target of ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown']) {
 test('Given the pyo3 build, when the wheel is built, then it reuses the target directory with two jobs', () => {
   assert.match(gate, /cargo build[^\n]*--manifest-path python\/pyo3\/Cargo\.toml --target-dir target\/pyo3/);
   assert.match(gate, /maturin build --release --locked --offline \$J --target-dir \.\.\/target\/pyo3 -o \.\.\/target\/wheels/);
+});
+
+test('Given the Windows target is absent, when the gate runs, then it fails before cargo', (t) => {
+  assertFailure(runPrerequisites(t, { targets: target }),
+    'required Rust target x86_64-pc-windows-gnu is not installed (rustup target add x86_64-pc-windows-gnu)');
 });
