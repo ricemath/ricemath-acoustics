@@ -1,4 +1,4 @@
-function result = band_edges(fraction, index)
+function [result, err, state] = band_edges(fraction, index, varargin)
 % Band edges and centre in Hz.
 % Usage: result = ricemath.acoustics.band_edges(fraction, index)
 % Input fraction: dimensionless.
@@ -8,5 +8,5 @@ function result = band_edges(fraction, index)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('band_edges', fraction, index);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'band_edges', fraction, index, varargin{:});
 end

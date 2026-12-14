@@ -1,4 +1,4 @@
-function result = decay_time_between(impulse, sample_rate, start_db, end_db)
+function [result, err, state] = decay_time_between(impulse, sample_rate, start_db, end_db, varargin)
 % Custom decay time in seconds; overwrites scratch.
 % Usage: result = ricemath.acoustics.decay_time_between(impulse, sample_rate, start_db, end_db)
 % Input impulse: real vector.
@@ -10,5 +10,5 @@ function result = decay_time_between(impulse, sample_rate, start_db, end_db)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('decay_time_between', impulse, sample_rate, start_db, end_db);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'decay_time_between', impulse, sample_rate, start_db, end_db, varargin{:});
 end

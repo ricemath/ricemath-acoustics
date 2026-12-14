@@ -1,4 +1,4 @@
-function result = centre_time(impulse, sample_rate)
+function [result, err, state] = centre_time(impulse, sample_rate, varargin)
 % Energy-weighted centre time in seconds at sample rate in Hz.
 % Usage: result = ricemath.acoustics.centre_time(impulse, sample_rate)
 % Input impulse: real vector.
@@ -8,5 +8,5 @@ function result = centre_time(impulse, sample_rate)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('centre_time', impulse, sample_rate);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'centre_time', impulse, sample_rate, varargin{:});
 end

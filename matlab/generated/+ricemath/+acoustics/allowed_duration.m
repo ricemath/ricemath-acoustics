@@ -1,4 +1,4 @@
-function result = allowed_duration(level, criterion_level, criterion_duration, exchange_rate)
+function [result, err, state] = allowed_duration(level, criterion_level, criterion_duration, exchange_rate, varargin)
 % Allowed duration.
 % Usage: result = ricemath.acoustics.allowed_duration(level, criterion_level, criterion_duration, exchange_rate)
 % Input level: dB.
@@ -10,5 +10,5 @@ function result = allowed_duration(level, criterion_level, criterion_duration, e
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('allowed_duration', level, criterion_level, criterion_duration, exchange_rate);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'allowed_duration', level, criterion_level, criterion_duration, exchange_rate, varargin{:});
 end

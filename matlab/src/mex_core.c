@@ -8,19 +8,38 @@
 #include "ricemath_acoustics.h"
 typedef int32_t (*Adapter)(const double *, double *, rm_acoustics_error_detail *);
 typedef struct { const char *name; const char *args; char output; Adapter wide; Adapter narrow; } Binding;
-typedef struct { double *p; uint32_t *u; size_t n; } Vec;
+typedef struct { double *p; float *f; uint32_t *u; size_t n; } Vec;
 typedef int32_t (*SliceAdapter)(const Vec *, double *, size_t, size_t *, rm_acoustics_error_detail *);
-typedef struct { const char *name; const char *args; char output; SliceAdapter call; } SliceBinding;
+typedef int32_t (*NarrowAdapter)(const Vec *, float *, size_t, size_t *, rm_acoustics_error_detail *);
+typedef struct { const char *name; const char *args; char output; SliceAdapter call; NarrowAdapter narrow; } SliceBinding;
 #include "ricemath_acoustics_mex_table.h"
 static void invalid(const char *reason) {
     mexErrMsgIdAndTxt("ricemath:acoustics:invalid_input", "%s", reason);
     abort();
 }
-static void raise(int32_t status, const rm_acoustics_error_detail *detail) {
-    char identifier[100];
-    (void)snprintf(identifier, sizeof(identifier), "ricemath:acoustics:%s", rm_acoustics_error_kind_name(status));
-    mexErrMsgIdAndTxt(identifier, "%s: %s (status %d)", detail->field, detail->reason, (int)status);
-    abort();
+static mxArray *error_detail(int32_t status, const rm_acoustics_error_detail *detail) {
+    if (status == 0) { return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    const char *names[] = {"status", "kind_name", "code", "set", "field", "reason"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 6, names);
+    mxSetField(result, 0, "status", mxCreateDoubleScalar((double)status));
+    mxSetField(result, 0, "kind_name", mxCreateString(rm_acoustics_error_kind_name(status)));
+    mxSetField(result, 0, "code", mxCreateDoubleScalar((double)detail->code));
+    mxSetField(result, 0, "set", mxCreateDoubleScalar((double)detail->set));
+    mxSetField(result, 0, "field", mxCreateString(detail->field));
+    mxSetField(result, 0, "reason", mxCreateString(detail->reason));
+    const char *numeric[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t counts[] = {detail->expected, detail->found, detail->index};
+    for (unsigned int i = 0; i < 5; ++i) {
+        if ((detail->set & (1U << i)) == 0) { continue; }
+        const int field = mxAddField(result, numeric[i]);
+        mxArray *value = NULL;
+        if (i < 3) {
+            value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+            *(uint64_t *)mxGetData(value) = counts[i];
+        } else { value = mxCreateDoubleScalar(i == 3 ? detail->expected_value : detail->found_value); }
+        mxSetFieldByNumber(result, 0, field, value);
+    }
+    return result;
 }
 static const SliceBinding *slice_lookup(const char *name) {
     for (size_t i = 0; i < sizeof(slice_bindings) / sizeof(slice_bindings[0]); ++i) {
@@ -90,7 +109,7 @@ static void validate(double value, char type) {
         invalid("integer argument is not representable in its C parameter type");
     }
 }
-static mxArray *evaluate(const Binding *binding, int count, const mxArray **args) {
+static mxArray *evaluate(const Binding *binding, int count, const mxArray **args, mxArray **error) {
     bool single = false;
     mwSize rank = 0;
     mwSize *shape = dimensions(count, args, &rank, &single);
@@ -107,7 +126,9 @@ static mxArray *evaluate(const Binding *binding, int count, const mxArray **args
         rm_acoustics_error_detail detail = {0};
         const int32_t status = (single ? binding->narrow : binding->wide)(values, out, &detail);
         if (status != 0) {
-            raise(status, &detail);
+            *error = error_detail(status, &detail);
+            mxDestroyArray(result); mxFree(values); mxFree(shape);
+            return mxCreateDoubleMatrix(0, 0, mxREAL);
         }
         const int count_out = binding->output == 'b' ? 3 : 1;
         for (int k = 0; k < count_out; ++k) {
@@ -149,11 +170,13 @@ static Vec slice_input(const mxArray *arg, char kind) {
     const size_t rows = mxGetM(arg);
     const size_t cols = mxGetN(arg);
     const bool matrix = kind_width(kind) > 1;
-    Vec vec = {mxCalloc(count + 1, sizeof(double)), mxCalloc(count + 1, sizeof(uint32_t)), count};
+    Vec vec = {mxCalloc(count + 1, sizeof(double)), mxCalloc(count + 1, sizeof(float)),
+               mxCalloc(count + 1, sizeof(uint32_t)), count};
     for (size_t k = 0; k < count; ++k) {
         const size_t at = matrix ? (k % cols) * rows + k / cols : k;
         vec.p[k] = mxIsSingle(arg) ? (double)((const float *)mxGetData(arg))[at]
                                    : ((const double *)mxGetData(arg))[at];
+        vec.f[k] = (float)vec.p[k];
         if (kind == 'o') { validate(vec.p[k], 'u'); vec.u[k] = (uint32_t)vec.p[k]; }
         else if (kind == 'i' || kind == 'u') { validate(vec.p[k], kind); }
     }
@@ -164,10 +187,12 @@ static mxArray *matrix_out(const double *values, size_t rows, size_t cols) {
     for (size_t k = 0; k < rows * cols; ++k) { mxGetPr(out)[(k % cols) * rows + k / cols] = values[k]; }
     return out;
 }
-static mxArray *evaluate_slice(const SliceBinding *binding, int count, const mxArray **args, mxArray **state) {
+static mxArray *evaluate_slice(const SliceBinding *binding, int count, const mxArray **args, mxArray **state, mxArray **error, const mxArray *options) {
     Vec *vecs = mxCalloc((size_t)count + 1, sizeof(Vec));
     size_t length = 0;
+    bool single = false;
     for (int j = 0; j < count; ++j) {
+        single = single || mxIsSingle(args[j]);
         vecs[j] = slice_input(args[j], binding->args[j]);
         if (binding->args[j] == 'v' && length == 0 && binding->output == 'V') { length = vecs[j].n; }
     }
@@ -176,19 +201,28 @@ static mxArray *evaluate_slice(const SliceBinding *binding, int count, const mxA
     size_t capacity = binding->output == 'S' ? 8 : length;
     if (strcmp(binding->name, "band_filter") == 0) { capacity += 2 * (size_t)fmin(vecs[2].p[0], 1024.0); }
     double *out = mxCalloc(capacity * 6 + 1, sizeof(double));
-    int32_t status = binding->call(vecs, out, capacity, &written, &detail);
-    if (status != 0 && binding->output == 'S' && detail.expected > capacity && detail.expected < 1048576) {
+    if (options != NULL) { capacity = (size_t)mxGetScalar(options); }
+    float *narrow = mxCalloc(capacity * 6 + 1, sizeof(float));
+    int32_t status = single ? binding->narrow(vecs, narrow, capacity, &written, &detail) : binding->call(vecs, out, capacity, &written, &detail);
+    if (status != 0 && options == NULL && binding->output == 'S' && detail.expected > capacity && detail.expected < 1048576) {
         capacity = (size_t)detail.expected;
         out = mxCalloc(capacity * 6 + 1, sizeof(double));
         detail = (rm_acoustics_error_detail){0};
-        status = binding->call(vecs, out, capacity, &written, &detail);
+        narrow = mxCalloc(capacity * 6 + 1, sizeof(float));
+        status = single ? binding->narrow(vecs, narrow, capacity, &written, &detail) : binding->call(vecs, out, capacity, &written, &detail);
     }
-    if (status != 0) { raise(status, &detail); }
+    if (status != 0) { *error = error_detail(status, &detail); return mxCreateDoubleMatrix(0, 0, mxREAL); }
+    if (single) {
+        for (size_t i = 0; i < capacity * 6; ++i) { out[i] = (double)narrow[i]; }
+        for (int j = 0; j < count; ++j) {
+            for (size_t i = 0; i < vecs[j].n; ++i) { vecs[j].p[i] = (double)vecs[j].f[i]; }
+        }
+    }
     *state = NULL;
     if (binding->output == 'S') { return matrix_out(out, written, 6); }
     if (binding->output == 'V') {
-        mxArray *column = mxCreateDoubleMatrix((mwSize)length, 1, mxREAL);
-        if (length > 0) { memcpy(mxGetPr(column), out, length * sizeof(double)); }
+        mxArray *column = mxCreateDoubleMatrix((mwSize)capacity, 1, mxREAL);
+        if (capacity > 0) { memcpy(mxGetPr(column), out, capacity * sizeof(double)); }
         for (int j = 0; j < count; ++j) {
             if (binding->args[j] == 't') { *state = matrix_out(vecs[j].p, vecs[j].n / 2, 2); }
         }
@@ -210,36 +244,34 @@ static mxArray *command(const char *name, int nrhs) {
     if (nrhs != 1) { invalid("command takes no arguments"); }
     return strcmp(name, "version") == 0 ? mxCreateString(rm_acoustics_version()) : function_list();
 }
-static mxArray *run_slice(const SliceBinding *slice, int nlhs, mxArray *plhs[], int nrhs,
-                          const mxArray *prhs[]) {
-    if ((size_t)(nrhs - 1) != strlen(slice->args)) { invalid("wrong number of arguments"); }
-    mxArray *state = NULL;
-    mxArray *result = evaluate_slice(slice, nrhs - 1, &prhs[1], &state);
-    if (nlhs == 2 && state == NULL) { invalid("only sos_filter returns a second output"); }
-    if (nlhs == 2) { plhs[1] = state; }
-    return result;
-}
-static mxArray *run_scalar(const char *name, int nlhs, int nrhs, const mxArray *prhs[]) {
-    const Binding *binding = lookup(name);
-    if (nlhs > 1) { invalid("use one function name, its inputs, and at most one output"); }
-    if ((size_t)(nrhs - 1) != strlen(binding->args)) { invalid("wrong number of arguments"); }
-    return evaluate(binding, nrhs - 1, &prhs[1]);
-}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
-    if (nrhs < 1 || nlhs > 2 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1) {
-        invalid("use one function name, its inputs, and at most one output");
+    if (nrhs < 1 || nlhs > 3 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1) {
+        invalid("use the public function wrappers");
     }
     char *name = mxArrayToString(prhs[0]);
     const SliceBinding *slice = slice_lookup(name);
     mxArray *result = NULL;
+    mxArray *outputs[3] = {NULL, NULL, NULL};
+    mxArray **saved = plhs; plhs = outputs;
+    plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
+    plhs[2] = mxCreateDoubleMatrix(0, 0, mxREAL);
     if (strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) {
         result = command(name, nrhs);
     } else if (slice != NULL) {
-        result = run_slice(slice, nlhs, plhs, nrhs, prhs);
+        const mxArray *options = NULL;
+        if ((size_t)(nrhs - 2) == strlen(slice->args)) { options = prhs[--nrhs]; }
+        if ((size_t)(nrhs - 1) != strlen(slice->args)) { invalid("wrong number of arguments"); }
+        mxArray *state = NULL;
+        result = evaluate_slice(slice, nrhs - 1, &prhs[1], &state, &plhs[1], options);
+        if (state != NULL) { mxDestroyArray(plhs[2]); plhs[2] = state; }
     } else {
-        result = run_scalar(name, nlhs, nrhs, prhs);
+        const Binding *binding = lookup(name);
+        if ((size_t)(nrhs - 1) != strlen(binding->args)) { invalid("wrong number of arguments"); }
+        result = evaluate(binding, nrhs - 1, &prhs[1], &plhs[1]);
     }
     mxFree(name);
-    if (nlhs == 0) { mxDestroyArray(result); }
-    else { plhs[0] = result; }
+    plhs[0] = result;
+    for (int i = 0; i < 3; ++i) {
+        if (i < nlhs) { saved[i] = plhs[i]; } else { mxDestroyArray(plhs[i]); }
+    }
 }

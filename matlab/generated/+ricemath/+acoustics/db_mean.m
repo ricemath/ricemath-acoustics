@@ -1,4 +1,4 @@
-function result = db_mean(levels)
+function [result, err, state] = db_mean(levels, varargin)
 % The energy mean of levels, in dB.
 % Usage: result = ricemath.acoustics.db_mean(levels)
 % Input levels: real vector.
@@ -7,5 +7,5 @@ function result = db_mean(levels)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('db_mean', levels);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'db_mean', levels, varargin{:});
 end

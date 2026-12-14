@@ -1,4 +1,4 @@
-function result = eyring_reverberation_time(volume, surface_area, mean_coefficient, speed, attenuation)
+function [result, err, state] = eyring_reverberation_time(volume, surface_area, mean_coefficient, speed, attenuation, varargin)
 % Eyring reverberation time in seconds for SI inputs.
 % Usage: result = ricemath.acoustics.eyring_reverberation_time(volume, surface_area, mean_coefficient, speed, attenuation)
 % Input volume: m^3.
@@ -11,5 +11,5 @@ function result = eyring_reverberation_time(volume, surface_area, mean_coefficie
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('eyring_reverberation_time', volume, surface_area, mean_coefficient, speed, attenuation);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'eyring_reverberation_time', volume, surface_area, mean_coefficient, speed, attenuation, varargin{:});
 end

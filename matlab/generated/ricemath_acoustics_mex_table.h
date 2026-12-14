@@ -60,10 +60,20 @@ static int32_t call_db_sum(const Vec *a, double *out, size_t out_len, size_t *wr
     const int32_t status = rm_acoustics_db_sum(a[0].p, a[0].n, out, detail);
     return status;
 }
+static int32_t call_db_sum_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_db_sum_f32(a[0].f, a[0].n, out, detail);
+    return status;
+}
 
 static int32_t call_db_mean(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
     (void)a; (void)out; (void)out_len; (void)written;
     const int32_t status = rm_acoustics_db_mean(a[0].p, a[0].n, out, detail);
+    return status;
+}
+static int32_t call_db_mean_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_db_mean_f32(a[0].f, a[0].n, out, detail);
     return status;
 }
 
@@ -272,10 +282,20 @@ static int32_t call_equivalent_level(const Vec *a, double *out, size_t out_len, 
     const int32_t status = rm_acoustics_equivalent_level(a[0].p, a[0].n, (double)a[1].p[0], out, detail);
     return status;
 }
+static int32_t call_equivalent_level_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_equivalent_level_f32(a[0].f, a[0].n, (float)a[1].p[0], out, detail);
+    return status;
+}
 
 static int32_t call_exposure_level(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
     (void)a; (void)out; (void)out_len; (void)written;
     const int32_t status = rm_acoustics_exposure_level(a[0].p, a[0].n, (double)a[1].p[0], (double)a[2].p[0], out, detail);
+    return status;
+}
+static int32_t call_exposure_level_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_exposure_level_f32(a[0].f, a[0].n, (float)a[1].p[0], (float)a[2].p[0], out, detail);
     return status;
 }
 
@@ -298,16 +318,31 @@ static int32_t call_exceedance_level(const Vec *a, double *out, size_t out_len, 
     const int32_t status = rm_acoustics_exceedance_level(a[0].p, a[0].n, (double)a[1].p[0], out, detail);
     return status;
 }
+static int32_t call_exceedance_level_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_exceedance_level_f32(a[0].f, a[0].n, (float)a[1].p[0], out, detail);
+    return status;
+}
 
 static int32_t call_absorption_area(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
     (void)a; (void)out; (void)out_len; (void)written;
     const int32_t status = rm_acoustics_absorption_area(a[0].p, a[0].n, a[1].p, a[1].n, out, detail);
     return status;
 }
+static int32_t call_absorption_area_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_absorption_area_f32(a[0].f, a[0].n, a[1].f, a[1].n, out, detail);
+    return status;
+}
 
 static int32_t call_mean_absorption_coefficient(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
     (void)a; (void)out; (void)out_len; (void)written;
     const int32_t status = rm_acoustics_mean_absorption_coefficient(a[0].p, a[0].n, a[1].p, a[1].n, out, detail);
+    return status;
+}
+static int32_t call_mean_absorption_coefficient_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_mean_absorption_coefficient_f32(a[0].f, a[0].n, a[1].f, a[1].n, out, detail);
     return status;
 }
 
@@ -344,10 +379,20 @@ static int32_t call_millington_reverberation_time(const Vec *a, double *out, siz
     const int32_t status = rm_acoustics_millington_reverberation_time((double)a[0].p[0], a[1].p, a[1].n, a[2].p, a[2].n, (double)a[3].p[0], (double)a[4].p[0], out, detail);
     return status;
 }
+static int32_t call_millington_reverberation_time_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_millington_reverberation_time_f32((float)a[0].p[0], a[1].f, a[1].n, a[2].f, a[2].n, (float)a[3].p[0], (float)a[4].p[0], out, detail);
+    return status;
+}
 
 static int32_t call_schroeder_decay(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
     (void)a; (void)out; (void)out_len; (void)written;
     const int32_t status = rm_acoustics_schroeder_decay(a[0].p, a[0].n, out, out_len, detail);
+    return status;
+}
+static int32_t call_schroeder_decay_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_schroeder_decay_f32(a[0].f, a[0].n, out, out_len, detail);
     return status;
 }
 
@@ -355,6 +400,13 @@ static int32_t call_decay_time(const Vec *a, double *out, size_t out_len, size_t
     (void)a; (void)out; (void)out_len; (void)written;
     double *scratch = mxCalloc(a[0].n + 1, sizeof(double));
     const int32_t status = rm_acoustics_decay_time(a[0].p, a[0].n, (double)a[1].p[0], (int32_t)a[2].p[0], scratch, a[0].n, out, detail);
+    mxFree(scratch);
+    return status;
+}
+static int32_t call_decay_time_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    float *scratch = mxCalloc(a[0].n + 1, sizeof(float));
+    const int32_t status = rm_acoustics_decay_time_f32(a[0].f, a[0].n, (float)a[1].p[0], (int32_t)a[2].p[0], scratch, a[0].n, out, detail);
     mxFree(scratch);
     return status;
 }
@@ -366,10 +418,22 @@ static int32_t call_decay_time_between(const Vec *a, double *out, size_t out_len
     mxFree(scratch);
     return status;
 }
+static int32_t call_decay_time_between_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    float *scratch = mxCalloc(a[0].n + 1, sizeof(float));
+    const int32_t status = rm_acoustics_decay_time_between_f32(a[0].f, a[0].n, (float)a[1].p[0], (float)a[2].p[0], (float)a[3].p[0], scratch, a[0].n, out, detail);
+    mxFree(scratch);
+    return status;
+}
 
 static int32_t call_clarity(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
     (void)a; (void)out; (void)out_len; (void)written;
     const int32_t status = rm_acoustics_clarity(a[0].p, a[0].n, (double)a[1].p[0], (double)a[2].p[0], out, detail);
+    return status;
+}
+static int32_t call_clarity_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_clarity_f32(a[0].f, a[0].n, (float)a[1].p[0], (float)a[2].p[0], out, detail);
     return status;
 }
 
@@ -378,10 +442,20 @@ static int32_t call_definition(const Vec *a, double *out, size_t out_len, size_t
     const int32_t status = rm_acoustics_definition(a[0].p, a[0].n, (double)a[1].p[0], (double)a[2].p[0], out, detail);
     return status;
 }
+static int32_t call_definition_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_definition_f32(a[0].f, a[0].n, (float)a[1].p[0], (float)a[2].p[0], out, detail);
+    return status;
+}
 
 static int32_t call_centre_time(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
     (void)a; (void)out; (void)out_len; (void)written;
     const int32_t status = rm_acoustics_centre_time(a[0].p, a[0].n, (double)a[1].p[0], out, detail);
+    return status;
+}
+static int32_t call_centre_time_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_centre_time_f32(a[0].f, a[0].n, (float)a[1].p[0], out, detail);
     return status;
 }
 
@@ -446,10 +520,20 @@ static int32_t call_band_filter(const Vec *a, double *out, size_t out_len, size_
     const int32_t status = rm_acoustics_band_filter((uint32_t)a[0].p[0], (int32_t)a[1].p[0], (uint32_t)a[2].p[0], (double)a[3].p[0], out, out_len, written, detail);
     return status;
 }
+static int32_t call_band_filter_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_band_filter_f32((uint32_t)a[0].p[0], (int32_t)a[1].p[0], (uint32_t)a[2].p[0], (float)a[3].p[0], out, out_len, written, detail);
+    return status;
+}
 
 static int32_t call_exponential_mean_squares(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
     (void)a; (void)out; (void)out_len; (void)written;
     const int32_t status = rm_acoustics_exponential_mean_squares(a[0].p, a[0].n, (double)a[1].p[0], (double)a[2].p[0], out, out_len, detail);
+    return status;
+}
+static int32_t call_exponential_mean_squares_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_exponential_mean_squares_f32(a[0].f, a[0].n, (float)a[1].p[0], (float)a[2].p[0], out, out_len, detail);
     return status;
 }
 
@@ -458,10 +542,20 @@ static int32_t call_max_time_weighted_level(const Vec *a, double *out, size_t ou
     const int32_t status = rm_acoustics_max_time_weighted_level(a[0].p, a[0].n, (double)a[1].p[0], (double)a[2].p[0], (double)a[3].p[0], out, detail);
     return status;
 }
+static int32_t call_max_time_weighted_level_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_max_time_weighted_level_f32(a[0].f, a[0].n, (float)a[1].p[0], (float)a[2].p[0], (float)a[3].p[0], out, detail);
+    return status;
+}
 
 static int32_t call_peak_level(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
     (void)a; (void)out; (void)out_len; (void)written;
     const int32_t status = rm_acoustics_peak_level(a[0].p, a[0].n, (double)a[1].p[0], out, detail);
+    return status;
+}
+static int32_t call_peak_level_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_peak_level_f32(a[0].f, a[0].n, (float)a[1].p[0], out, detail);
     return status;
 }
 
@@ -470,10 +564,20 @@ static int32_t call_daily_exposure_level(const Vec *a, double *out, size_t out_l
     const int32_t status = rm_acoustics_daily_exposure_level(a[0].p, a[0].n, a[1].p, a[1].n, (double)a[2].p[0], out, detail);
     return status;
 }
+static int32_t call_daily_exposure_level_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_daily_exposure_level_f32(a[0].f, a[0].n, a[1].f, a[1].n, (float)a[2].p[0], out, detail);
+    return status;
+}
 
 static int32_t call_noise_dose(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
     (void)a; (void)out; (void)out_len; (void)written;
     const int32_t status = rm_acoustics_noise_dose(a[0].p, a[0].n, a[1].p, a[1].n, (double)a[2].p[0], (double)a[3].p[0], (double)a[4].p[0], (double)a[5].p[0], out, detail);
+    return status;
+}
+static int32_t call_noise_dose_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_noise_dose_f32(a[0].f, a[0].n, a[1].f, a[1].n, (float)a[2].p[0], (float)a[3].p[0], (float)a[4].p[0], (float)a[5].p[0], out, detail);
     return status;
 }
 
@@ -594,6 +698,11 @@ static int32_t call_rectangular_mode_frequency(const Vec *a, double *out, size_t
     const int32_t status = rm_acoustics_rectangular_mode_frequency(a[0].p, a[0].n, a[1].u, a[1].n, (double)a[2].p[0], out, detail);
     return status;
 }
+static int32_t call_rectangular_mode_frequency_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_rectangular_mode_frequency_f32(a[0].f, a[0].n, a[1].u, a[1].n, (float)a[2].p[0], out, detail);
+    return status;
+}
 
 static int32_t call_mode_count(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
@@ -642,10 +751,20 @@ static int32_t call_fitzroy_reverberation_time(const Vec *a, double *out, size_t
     const int32_t status = rm_acoustics_fitzroy_reverberation_time((double)a[0].p[0], a[1].p, a[1].n, a[2].p, a[2].n, (double)a[3].p[0], out, detail);
     return status;
 }
+static int32_t call_fitzroy_reverberation_time_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_fitzroy_reverberation_time_f32((float)a[0].p[0], a[1].f, a[1].n, a[2].f, a[2].n, (float)a[3].p[0], out, detail);
+    return status;
+}
 
 static int32_t call_weighting_filter(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
     (void)a; (void)out; (void)out_len; (void)written;
     const int32_t status = rm_acoustics_weighting_filter((int32_t)a[0].p[0], (double)a[1].p[0], out, out_len, written, detail);
+    return status;
+}
+static int32_t call_weighting_filter_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_weighting_filter_f32((int32_t)a[0].p[0], (float)a[1].p[0], out, out_len, written, detail);
     return status;
 }
 
@@ -654,10 +773,20 @@ static int32_t call_sos_response_db(const Vec *a, double *out, size_t out_len, s
     const int32_t status = rm_acoustics_sos_response_db(a[0].p, a[0].n / 6, (double)a[1].p[0], (double)a[2].p[0], out, detail);
     return status;
 }
+static int32_t call_sos_response_db_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_sos_response_db_f32(a[0].f, a[0].n / 6, (float)a[1].p[0], (float)a[2].p[0], out, detail);
+    return status;
+}
 
 static int32_t call_sos_filter(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
     (void)a; (void)out; (void)out_len; (void)written;
     const int32_t status = rm_acoustics_sos_filter(a[0].p, a[0].n / 6, a[1].p, a[1].n / 2, a[2].p, a[2].n, out, out_len, detail);
+    return status;
+}
+static int32_t call_sos_filter_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_sos_filter_f32(a[0].f, a[0].n / 6, a[1].f, a[1].n / 2, a[2].f, a[2].n, out, out_len, detail);
     return status;
 }
 
@@ -666,10 +795,20 @@ static int32_t call_weighted_band_levels(const Vec *a, double *out, size_t out_l
     const int32_t status = rm_acoustics_weighted_band_levels((int32_t)a[0].p[0], (uint32_t)a[1].p[0], (int32_t)a[2].p[0], a[3].p, a[3].n, out, out_len, detail);
     return status;
 }
+static int32_t call_weighted_band_levels_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_weighted_band_levels_f32((int32_t)a[0].p[0], (uint32_t)a[1].p[0], (int32_t)a[2].p[0], a[3].f, a[3].n, out, out_len, detail);
+    return status;
+}
 
 static int32_t call_weighted_total_level(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
     (void)a; (void)out; (void)out_len; (void)written;
     const int32_t status = rm_acoustics_weighted_total_level((int32_t)a[0].p[0], (uint32_t)a[1].p[0], (int32_t)a[2].p[0], a[3].p, a[3].n, out, detail);
+    return status;
+}
+static int32_t call_weighted_total_level_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_weighted_total_level_f32((int32_t)a[0].p[0], (uint32_t)a[1].p[0], (int32_t)a[2].p[0], a[3].f, a[3].n, out, detail);
     return status;
 }
 static const Binding bindings[] = {
@@ -711,31 +850,31 @@ static const Binding bindings[] = {
     {"mean_free_path", "dd", 'd', call_mean_free_path, call_mean_free_path_f32},
 };
 static const SliceBinding slice_bindings[] = {
-    {"db_sum", "v", 's', call_db_sum},
-    {"db_mean", "v", 's', call_db_mean},
-    {"equivalent_level", "vd", 's', call_equivalent_level},
-    {"exposure_level", "vdd", 's', call_exposure_level},
-    {"exceedance_level", "vd", 's', call_exceedance_level},
-    {"absorption_area", "vv", 's', call_absorption_area},
-    {"mean_absorption_coefficient", "vv", 's', call_mean_absorption_coefficient},
-    {"millington_reverberation_time", "dvvdd", 's', call_millington_reverberation_time},
-    {"schroeder_decay", "v", 'V', call_schroeder_decay},
-    {"decay_time", "vdi", 's', call_decay_time},
-    {"decay_time_between", "vddd", 's', call_decay_time_between},
-    {"clarity", "vdd", 's', call_clarity},
-    {"definition", "vdd", 's', call_definition},
-    {"centre_time", "vd", 's', call_centre_time},
-    {"band_filter", "uiud", 'S', call_band_filter},
-    {"exponential_mean_squares", "vdd", 'V', call_exponential_mean_squares},
-    {"max_time_weighted_level", "vddd", 's', call_max_time_weighted_level},
-    {"peak_level", "vd", 's', call_peak_level},
-    {"daily_exposure_level", "vvd", 's', call_daily_exposure_level},
-    {"noise_dose", "vvdddd", 's', call_noise_dose},
-    {"rectangular_mode_frequency", "vod", 's', call_rectangular_mode_frequency},
-    {"fitzroy_reverberation_time", "dvvd", 's', call_fitzroy_reverberation_time},
-    {"weighting_filter", "id", 'S', call_weighting_filter},
-    {"sos_response_db", "mdd", 's', call_sos_response_db},
-    {"sos_filter", "mtv", 'V', call_sos_filter},
-    {"weighted_band_levels", "iuiv", 'V', call_weighted_band_levels},
-    {"weighted_total_level", "iuiv", 's', call_weighted_total_level},
+    {"db_sum", "v", 's', call_db_sum, call_db_sum_f32},
+    {"db_mean", "v", 's', call_db_mean, call_db_mean_f32},
+    {"equivalent_level", "vd", 's', call_equivalent_level, call_equivalent_level_f32},
+    {"exposure_level", "vdd", 's', call_exposure_level, call_exposure_level_f32},
+    {"exceedance_level", "vd", 's', call_exceedance_level, call_exceedance_level_f32},
+    {"absorption_area", "vv", 's', call_absorption_area, call_absorption_area_f32},
+    {"mean_absorption_coefficient", "vv", 's', call_mean_absorption_coefficient, call_mean_absorption_coefficient_f32},
+    {"millington_reverberation_time", "dvvdd", 's', call_millington_reverberation_time, call_millington_reverberation_time_f32},
+    {"schroeder_decay", "v", 'V', call_schroeder_decay, call_schroeder_decay_f32},
+    {"decay_time", "vdi", 's', call_decay_time, call_decay_time_f32},
+    {"decay_time_between", "vddd", 's', call_decay_time_between, call_decay_time_between_f32},
+    {"clarity", "vdd", 's', call_clarity, call_clarity_f32},
+    {"definition", "vdd", 's', call_definition, call_definition_f32},
+    {"centre_time", "vd", 's', call_centre_time, call_centre_time_f32},
+    {"band_filter", "uiud", 'S', call_band_filter, call_band_filter_f32},
+    {"exponential_mean_squares", "vdd", 'V', call_exponential_mean_squares, call_exponential_mean_squares_f32},
+    {"max_time_weighted_level", "vddd", 's', call_max_time_weighted_level, call_max_time_weighted_level_f32},
+    {"peak_level", "vd", 's', call_peak_level, call_peak_level_f32},
+    {"daily_exposure_level", "vvd", 's', call_daily_exposure_level, call_daily_exposure_level_f32},
+    {"noise_dose", "vvdddd", 's', call_noise_dose, call_noise_dose_f32},
+    {"rectangular_mode_frequency", "vod", 's', call_rectangular_mode_frequency, call_rectangular_mode_frequency_f32},
+    {"fitzroy_reverberation_time", "dvvd", 's', call_fitzroy_reverberation_time, call_fitzroy_reverberation_time_f32},
+    {"weighting_filter", "id", 'S', call_weighting_filter, call_weighting_filter_f32},
+    {"sos_response_db", "mdd", 's', call_sos_response_db, call_sos_response_db_f32},
+    {"sos_filter", "mtv", 'V', call_sos_filter, call_sos_filter_f32},
+    {"weighted_band_levels", "iuiv", 'V', call_weighted_band_levels, call_weighted_band_levels_f32},
+    {"weighted_total_level", "iuiv", 's', call_weighted_total_level, call_weighted_total_level_f32},
 };

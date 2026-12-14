@@ -1,4 +1,4 @@
-function result = sabine_reverberation_time(volume, absorption_area, speed, attenuation)
+function [result, err, state] = sabine_reverberation_time(volume, absorption_area, speed, attenuation, varargin)
 % Sabine reverberation time in seconds for SI inputs.
 % Usage: result = ricemath.acoustics.sabine_reverberation_time(volume, absorption_area, speed, attenuation)
 % Input volume: m^3.
@@ -10,5 +10,5 @@ function result = sabine_reverberation_time(volume, absorption_area, speed, atte
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('sabine_reverberation_time', volume, absorption_area, speed, attenuation);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'sabine_reverberation_time', volume, absorption_area, speed, attenuation, varargin{:});
 end

@@ -1,4 +1,4 @@
-function result = sabine_absorption_area(volume, reverberation_time, speed, attenuation)
+function [result, err, state] = sabine_absorption_area(volume, reverberation_time, speed, attenuation, varargin)
 % Sabine absorption area in square metres.
 % Usage: result = ricemath.acoustics.sabine_absorption_area(volume, reverberation_time, speed, attenuation)
 % Input volume: m^3.
@@ -10,5 +10,5 @@ function result = sabine_absorption_area(volume, reverberation_time, speed, atte
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('sabine_absorption_area', volume, reverberation_time, speed, attenuation);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'sabine_absorption_area', volume, reverberation_time, speed, attenuation, varargin{:});
 end

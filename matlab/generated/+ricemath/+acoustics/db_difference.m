@@ -1,4 +1,4 @@
-function result = db_difference(total, background)
+function [result, err, state] = db_difference(total, background, varargin)
 % The energy difference of levels, in dB.
 % Usage: result = ricemath.acoustics.db_difference(total, background)
 % Input total: dB.
@@ -8,5 +8,5 @@ function result = db_difference(total, background)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('db_difference', total, background);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'db_difference', total, background, varargin{:});
 end

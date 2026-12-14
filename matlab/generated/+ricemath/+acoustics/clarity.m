@@ -1,4 +1,4 @@
-function result = clarity(impulse, sample_rate, early_time)
+function [result, err, state] = clarity(impulse, sample_rate, early_time, varargin)
 % Clarity in dB at sample rate in Hz and early time in seconds.
 % Usage: result = ricemath.acoustics.clarity(impulse, sample_rate, early_time)
 % Input impulse: real vector.
@@ -9,5 +9,5 @@ function result = clarity(impulse, sample_rate, early_time)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('clarity', impulse, sample_rate, early_time);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'clarity', impulse, sample_rate, early_time, varargin{:});
 end

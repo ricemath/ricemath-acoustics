@@ -1,4 +1,4 @@
-function result = db_sum(levels)
+function [result, err, state] = db_sum(levels, varargin)
 % The energy sum of levels, in dB.
 % Usage: result = ricemath.acoustics.db_sum(levels)
 % Input levels: real vector.
@@ -7,5 +7,5 @@ function result = db_sum(levels)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('db_sum', levels);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'db_sum', levels, varargin{:});
 end

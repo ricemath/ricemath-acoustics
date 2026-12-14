@@ -1,4 +1,4 @@
-function result = weighted_band_levels(weighting, fraction, first_index, band_levels)
+function [result, err, state] = weighted_band_levels(weighting, fraction, first_index, band_levels, varargin)
 % Weighted band levels in dB; writes `band_levels_len` slots.
 % Usage: result = ricemath.acoustics.weighted_band_levels(weighting, fraction, first_index, band_levels)
 % Input weighting: dimensionless scalar.
@@ -10,5 +10,5 @@ function result = weighted_band_levels(weighting, fraction, first_index, band_le
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('weighted_band_levels', weighting, fraction, first_index, band_levels);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'weighted_band_levels', weighting, fraction, first_index, band_levels, varargin{:});
 end

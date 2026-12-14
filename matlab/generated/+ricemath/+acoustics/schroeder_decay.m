@@ -1,4 +1,4 @@
-function result = schroeder_decay(impulse)
+function [result, err, state] = schroeder_decay(impulse, varargin)
 % Decay curve in dB; writes `impulse_len` slots and preserves later slots.
 % Usage: result = ricemath.acoustics.schroeder_decay(impulse)
 % Input impulse: real vector.
@@ -7,5 +7,5 @@ function result = schroeder_decay(impulse)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('schroeder_decay', impulse);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'schroeder_decay', impulse, varargin{:});
 end

@@ -1,4 +1,4 @@
-function result = daily_exposure_level(levels, durations, reference_duration)
+function [result, err, state] = daily_exposure_level(levels, durations, reference_duration, varargin)
 % Daily exposure in dB; durations share one time unit.
 % Usage: result = ricemath.acoustics.daily_exposure_level(levels, durations, reference_duration)
 % Input levels: real vector.
@@ -9,5 +9,5 @@ function result = daily_exposure_level(levels, durations, reference_duration)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('daily_exposure_level', levels, durations, reference_duration);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'daily_exposure_level', levels, durations, reference_duration, varargin{:});
 end

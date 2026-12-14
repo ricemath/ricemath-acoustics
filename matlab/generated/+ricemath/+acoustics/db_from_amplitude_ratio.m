@@ -1,4 +1,4 @@
-function result = db_from_amplitude_ratio(ratio)
+function [result, err, state] = db_from_amplitude_ratio(ratio, varargin)
 % Amplitude-ratio level, in dB.
 % Usage: result = ricemath.acoustics.db_from_amplitude_ratio(ratio)
 % Input ratio: dimensionless.
@@ -7,5 +7,5 @@ function result = db_from_amplitude_ratio(ratio)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('db_from_amplitude_ratio', ratio);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'db_from_amplitude_ratio', ratio, varargin{:});
 end

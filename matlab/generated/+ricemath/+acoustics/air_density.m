@@ -1,4 +1,4 @@
-function result = air_density(temperature, pressure)
+function [result, err, state] = air_density(temperature, pressure, varargin)
 % Dry-air density at temperature in K and pressure in Pa, in kg/m^3.
 % Usage: result = ricemath.acoustics.air_density(temperature, pressure)
 % Input temperature: K.
@@ -8,5 +8,5 @@ function result = air_density(temperature, pressure)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('air_density', temperature, pressure);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'air_density', temperature, pressure, varargin{:});
 end

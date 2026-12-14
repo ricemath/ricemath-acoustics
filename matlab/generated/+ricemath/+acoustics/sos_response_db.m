@@ -1,4 +1,4 @@
-function result = sos_response_db(sos, frequency, sample_rate)
+function [result, err, state] = sos_response_db(sos, frequency, sample_rate, varargin)
 % SOS response in dB; `sos_len` counts six-scalar rows.
 % Usage: result = ricemath.acoustics.sos_response_db(sos, frequency, sample_rate)
 % Input sos: real matrix.
@@ -9,5 +9,5 @@ function result = sos_response_db(sos, frequency, sample_rate)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('sos_response_db', sos, frequency, sample_rate);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'sos_response_db', sos, frequency, sample_rate, varargin{:});
 end

@@ -1,4 +1,4 @@
-function result = critical_distance(directivity, room_constant)
+function [result, err, state] = critical_distance(directivity, room_constant, varargin)
 % Critical distance in metres.
 % Usage: result = ricemath.acoustics.critical_distance(directivity, room_constant)
 % Input directivity: dimensionless.
@@ -8,5 +8,5 @@ function result = critical_distance(directivity, room_constant)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('critical_distance', directivity, room_constant);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'critical_distance', directivity, room_constant, varargin{:});
 end

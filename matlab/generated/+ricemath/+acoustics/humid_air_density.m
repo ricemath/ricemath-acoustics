@@ -1,4 +1,4 @@
-function result = humid_air_density(temperature, pressure, vapour_fraction)
+function [result, err, state] = humid_air_density(temperature, pressure, vapour_fraction, varargin)
 % Humid-air density in kg/m^3 at temperature in K and pressure in Pa.
 % Usage: result = ricemath.acoustics.humid_air_density(temperature, pressure, vapour_fraction)
 % Input temperature: K.
@@ -9,5 +9,5 @@ function result = humid_air_density(temperature, pressure, vapour_fraction)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('humid_air_density', temperature, pressure, vapour_fraction);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'humid_air_density', temperature, pressure, vapour_fraction, varargin{:});
 end

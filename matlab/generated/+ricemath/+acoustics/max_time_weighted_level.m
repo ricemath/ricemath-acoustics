@@ -1,4 +1,4 @@
-function result = max_time_weighted_level(pressures, sample_rate, time_constant, reference)
+function [result, err, state] = max_time_weighted_level(pressures, sample_rate, time_constant, reference, varargin)
 % Maximum time-weighted level in dB; sample rate in Hz and time constant in seconds.
 % Usage: result = ricemath.acoustics.max_time_weighted_level(pressures, sample_rate, time_constant, reference)
 % Input pressures: real vector.
@@ -10,5 +10,5 @@ function result = max_time_weighted_level(pressures, sample_rate, time_constant,
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('max_time_weighted_level', pressures, sample_rate, time_constant, reference);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'max_time_weighted_level', pressures, sample_rate, time_constant, reference, varargin{:});
 end

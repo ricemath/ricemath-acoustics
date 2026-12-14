@@ -4,5 +4,5 @@ function result = version()
 % Inputs: none. Outputs: version text.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('version');
+    result = ricemath_acoustics_call(1, 'version');
 end

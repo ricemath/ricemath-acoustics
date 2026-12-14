@@ -1,4 +1,4 @@
-function result = band_filter(fraction, index, order, sample_rate)
+function [result, err, state] = band_filter(fraction, index, order, sample_rate, varargin)
 % Butterworth band-pass SOS; `sos_len` counts six-coefficient sections, out receives the written section count.
 % Usage: result = ricemath.acoustics.band_filter(fraction, index, order, sample_rate)
 % Input fraction: dimensionless scalar.
@@ -10,5 +10,5 @@ function result = band_filter(fraction, index, order, sample_rate)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('band_filter', fraction, index, order, sample_rate);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'band_filter', fraction, index, order, sample_rate, varargin{:});
 end

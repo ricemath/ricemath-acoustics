@@ -1,4 +1,4 @@
-function result = band_index(fraction, frequency)
+function [result, err, state] = band_index(fraction, frequency, varargin)
 % Band index at frequency in Hz.
 % Usage: result = ricemath.acoustics.band_index(fraction, frequency)
 % Input fraction: dimensionless.
@@ -8,5 +8,5 @@ function result = band_index(fraction, frequency)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('band_index', fraction, frequency);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'band_index', fraction, frequency, varargin{:});
 end

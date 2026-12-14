@@ -1,4 +1,4 @@
-function result = noise_dose(levels, durations, criterion_level, criterion_duration, exchange_rate, threshold)
+function [result, err, state] = noise_dose(levels, durations, criterion_level, criterion_duration, exchange_rate, threshold, varargin)
 % Noise dose in percent; durations share one time unit.
 % Usage: result = ricemath.acoustics.noise_dose(levels, durations, criterion_level, criterion_duration, exchange_rate, threshold)
 % Input levels: real vector.
@@ -12,5 +12,5 @@ function result = noise_dose(levels, durations, criterion_level, criterion_durat
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('noise_dose', levels, durations, criterion_level, criterion_duration, exchange_rate, threshold);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'noise_dose', levels, durations, criterion_level, criterion_duration, exchange_rate, threshold, varargin{:});
 end

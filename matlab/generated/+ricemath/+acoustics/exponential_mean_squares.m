@@ -1,4 +1,4 @@
-function result = exponential_mean_squares(pressures, sample_rate, time_constant)
+function [result, err, state] = exponential_mean_squares(pressures, sample_rate, time_constant, varargin)
 % Exponential mean squares; writes `pressures_len` slots, preserves later slots; time constant in seconds.
 % Usage: result = ricemath.acoustics.exponential_mean_squares(pressures, sample_rate, time_constant)
 % Input pressures: real vector.
@@ -9,5 +9,5 @@ function result = exponential_mean_squares(pressures, sample_rate, time_constant
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('exponential_mean_squares', pressures, sample_rate, time_constant);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'exponential_mean_squares', pressures, sample_rate, time_constant, varargin{:});
 end

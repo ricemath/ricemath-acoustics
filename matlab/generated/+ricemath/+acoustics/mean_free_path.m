@@ -1,4 +1,4 @@
-function result = mean_free_path(volume, area)
+function [result, err, state] = mean_free_path(volume, area, varargin)
 % Mean free path; SI units.
 % Usage: result = ricemath.acoustics.mean_free_path(volume, area)
 % Input volume: m^3.
@@ -8,5 +8,5 @@ function result = mean_free_path(volume, area)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('mean_free_path', volume, area);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'mean_free_path', volume, area, varargin{:});
 end

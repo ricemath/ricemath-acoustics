@@ -1,4 +1,4 @@
-function result = frequency_weighting(weighting, frequency)
+function [result, err, state] = frequency_weighting(weighting, frequency, varargin)
 % Selected frequency weighting in dB.
 % Usage: result = ricemath.acoustics.frequency_weighting(weighting, frequency)
 % Input weighting: dimensionless.
@@ -8,5 +8,5 @@ function result = frequency_weighting(weighting, frequency)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('frequency_weighting', weighting, frequency);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'frequency_weighting', weighting, frequency, varargin{:});
 end

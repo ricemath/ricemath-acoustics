@@ -1,4 +1,4 @@
-function result = characteristic_impedance_air(temperature, pressure)
+function [result, err, state] = characteristic_impedance_air(temperature, pressure, varargin)
 % Dry-air impedance at temperature in K and pressure in Pa, in rayl.
 % Usage: result = ricemath.acoustics.characteristic_impedance_air(temperature, pressure)
 % Input temperature: K.
@@ -8,5 +8,5 @@ function result = characteristic_impedance_air(temperature, pressure)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('characteristic_impedance_air', temperature, pressure);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'characteristic_impedance_air', temperature, pressure, varargin{:});
 end

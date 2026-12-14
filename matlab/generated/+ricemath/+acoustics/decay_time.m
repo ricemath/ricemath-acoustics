@@ -1,4 +1,4 @@
-function result = decay_time(impulse, sample_rate, range)
+function [result, err, state] = decay_time(impulse, sample_rate, range, varargin)
 % Standard decay time in seconds; overwrites scratch.
 % Usage: result = ricemath.acoustics.decay_time(impulse, sample_rate, range)
 % Input impulse: real vector.
@@ -9,5 +9,5 @@ function result = decay_time(impulse, sample_rate, range)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('decay_time', impulse, sample_rate, range);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'decay_time', impulse, sample_rate, range, varargin{:});
 end

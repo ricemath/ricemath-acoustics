@@ -1,4 +1,4 @@
-function result = equivalent_level(pressures, reference)
+function [result, err, state] = equivalent_level(pressures, reference, varargin)
 % Equivalent pressure level in dB.
 % Usage: result = ricemath.acoustics.equivalent_level(pressures, reference)
 % Input pressures: real vector.
@@ -8,5 +8,5 @@ function result = equivalent_level(pressures, reference)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('equivalent_level', pressures, reference);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'equivalent_level', pressures, reference, varargin{:});
 end

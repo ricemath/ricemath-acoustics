@@ -1,4 +1,4 @@
-function result = definition(impulse, sample_rate, early_time)
+function [result, err, state] = definition(impulse, sample_rate, early_time, varargin)
 % Early energy fraction at sample rate in Hz and early time in seconds.
 % Usage: result = ricemath.acoustics.definition(impulse, sample_rate, early_time)
 % Input impulse: real vector.
@@ -9,5 +9,5 @@ function result = definition(impulse, sample_rate, early_time)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('definition', impulse, sample_rate, early_time);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'definition', impulse, sample_rate, early_time, varargin{:});
 end

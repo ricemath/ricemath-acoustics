@@ -1,4 +1,4 @@
-function result = molar_mass_humid_air(vapour_fraction)
+function [result, err, state] = molar_mass_humid_air(vapour_fraction, varargin)
 % Humid-air molar mass in kg/mol.
 % Usage: result = ricemath.acoustics.molar_mass_humid_air(vapour_fraction)
 % Input vapour_fraction: dimensionless.
@@ -7,5 +7,5 @@ function result = molar_mass_humid_air(vapour_fraction)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('molar_mass_humid_air', vapour_fraction);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'molar_mass_humid_air', vapour_fraction, varargin{:});
 end

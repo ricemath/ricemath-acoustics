@@ -1,4 +1,4 @@
-function result = exceedance_level(levels, percent)
+function [result, err, state] = exceedance_level(levels, percent, varargin)
 % Exceedance level in dB; valid inputs sort levels largest first.
 % Usage: result = ricemath.acoustics.exceedance_level(levels, percent)
 % Input levels: real vector.
@@ -8,5 +8,5 @@ function result = exceedance_level(levels, percent)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('exceedance_level', levels, percent);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'exceedance_level', levels, percent, varargin{:});
 end

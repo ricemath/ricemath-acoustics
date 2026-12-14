@@ -1,4 +1,4 @@
-function result = millington_reverberation_time(volume, areas, coefficients, speed, attenuation)
+function [result, err, state] = millington_reverberation_time(volume, areas, coefficients, speed, attenuation, varargin)
 % Millington reverberation time in seconds for SI inputs.
 % Usage: result = ricemath.acoustics.millington_reverberation_time(volume, areas, coefficients, speed, attenuation)
 % Input volume: dimensionless scalar.
@@ -11,5 +11,5 @@ function result = millington_reverberation_time(volume, areas, coefficients, spe
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('millington_reverberation_time', volume, areas, coefficients, speed, attenuation);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'millington_reverberation_time', volume, areas, coefficients, speed, attenuation, varargin{:});
 end

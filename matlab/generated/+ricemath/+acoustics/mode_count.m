@@ -1,4 +1,4 @@
-function result = mode_count(volume, area, edge_length, frequency, speed)
+function [result, err, state] = mode_count(volume, area, edge_length, frequency, speed, varargin)
 % Cumulative room mode count, dimensionless.
 % Usage: result = ricemath.acoustics.mode_count(volume, area, edge_length, frequency, speed)
 % Input volume: m^3.
@@ -11,5 +11,5 @@ function result = mode_count(volume, area, edge_length, frequency, speed)
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('mode_count', volume, area, edge_length, frequency, speed);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'mode_count', volume, area, edge_length, frequency, speed, varargin{:});
 end
