@@ -11,3 +11,4 @@ C, JavaScript, Python and shell lint checks passed; the gate is now compiling/ru
 Gate continues through the remaining test/build stages; reviewing live command output for failures.
 Gate continues through the remaining test/build stages; reviewing live command output for failures.
 Gate stopped at Go staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME in an authorized temporary directory. Rust and C tests passed.
+Full gate rerun with writable temporary cache continues; checking streamed test results.
