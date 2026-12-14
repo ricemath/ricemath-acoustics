@@ -17,8 +17,8 @@ const root = join(here, '..', '..');
 const pkgDir = join(root, 'wasm', 'js');
 const readme = readFileSync(join(pkgDir, 'README.md'), 'utf8');
 
-const SECTIONS = ['# @ricemath/acoustics', '## Install', '## Example (Node)', '## Example (browser)', '## Functions',
-  '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const SECTIONS = ['# @ricemath/acoustics, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
+  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 const OLD_NAME = 'ricemath-acoustics-rust';
 
 // Returns the problems of a README text, each with its line number.
@@ -29,7 +29,7 @@ export function problems(text) {
     if (line.includes(OLD_NAME)) out.push(`line ${i + 1} names ${OLD_NAME}: ${line}`);
     for (const m of line.matchAll(/\]\(([^)]*)\)|<(\w+:[^>]*)>|\b(?:https?|ftp):\/\/\S+/g)) {
       const url = m[1] ?? m[2] ?? m[0];
-      if (!url.startsWith('https://')) out.push(`line ${i + 1} has a link that does not start with https://: ${url}`);
+      if (!url.startsWith('https://') && !url.startsWith('#')) out.push(`line ${i + 1} has a link that does not start with https://: ${url}`);
     }
   });
   return out;
@@ -51,7 +51,7 @@ test('sections are in the order of the row', () => {
 
 test('every link starts with https:// and no line names ricemath-acoustics-rust', () => {
   assert.deepEqual(problems(readme), []);
-  assert.ok(readme.includes('https://github.com/ricemath/ricemath-acoustics/blob/HEAD/docs/wasm.md'));
+  assert.ok(readme.includes('https://github.com/ricemath/ricemath-acoustics/blob/main/docs/wasm.md'));
 });
 
 test('the checker names a line with the old repository name or a link without https://', () => {
