@@ -12,6 +12,9 @@ end
 %! [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
 %! assert(sort(strsplit(strtrim(listing), '\n')), sort(names'));
+%! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
+%! assert(status, 0);
+%! assert(~any(ismember(strsplit(strtrim(skipped), '\n'), names)));
 %! for index = 1:numel(names)
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+acoustics', ...
 %!                           [names{index}, '.m']), 'file'), 2);
@@ -61,7 +64,7 @@ end
 %! assert(fieldnames(band), {'lower'; 'centre'; 'upper'});
 %! assert(size(band.centre), [1, 2]);
 %! assert(isa(band.centre, 'single'));
-%! assert(ricemath.acoustics.band_index(3, band.centre), int32([0, 1]));
+%! assert(ricemath.acoustics.band_index(3, band.centre), single([0, 1]));
 %! assert(size(ricemath.acoustics.wavelength(zeros(0, 2), 1)), [0, 2]);
 %!error <incompatible input shapes> ricemath.acoustics.wavelength(ones(2), ones(3))
 %!error <integer argument> ricemath.acoustics.band_edges(3.5, 0)

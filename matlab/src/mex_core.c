@@ -60,8 +60,7 @@ static mxArray *output_array(const Binding *binding, bool single, mwSize rank, c
                              mxArray **fields) {
     const int count = binding->output == 'b' ? 3 : 1;
     const char *names[] = {"lower", "centre", "upper"};
-    mxClassID type = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
-    if (binding->output == 'i') { type = mxINT32_CLASS; }
+    const mxClassID type = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
     for (int k = 0; k < count && k < 3; ++k) { fields[k] = mxCreateNumericArray(rank, shape, type, mxREAL); }
     if (count == 1) { return fields[0]; }
     mxArray *result = mxCreateStructMatrix(1, 1, count, names);
@@ -99,8 +98,7 @@ static mxArray *evaluate(const Binding *binding, int count, const mxArray **args
         }
         const int count_out = binding->output == 'b' ? 3 : 1;
         for (int k = 0; k < count_out; ++k) {
-            if (binding->output == 'i') { ((int32_t *)mxGetData(fields[k]))[i] = (int32_t)out[k]; }
-            else if (single) { ((float *)mxGetData(fields[k]))[i] = (float)out[k]; }
+            if (single) { ((float *)mxGetData(fields[k]))[i] = (float)out[k]; }
             else { ((double *)mxGetData(fields[k]))[i] = out[k]; }
         }
     }
