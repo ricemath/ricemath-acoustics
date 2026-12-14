@@ -278,7 +278,7 @@ test('Given the CI workflow, when inspected, then both events run setup, tests a
   assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24.04$/m);
   assert.equal((workflow.match(/uses:/g) ?? []).length, 4);
   for (const expected of ['toolchain: 1.100.1', 'components: clippy, rustfmt',
-    'node-version: 22', "go-version: '1.26.11'", 'cache: false']) {
+    'node-version: 22.22.1', "go-version: '1.26.11'", 'cache: false']) {
     assert.ok(workflow.includes(expected), expected);
   }
   const commands = [...workflow.matchAll(/^      - run: (.*)$/gm)].map((match) => match[1]);
@@ -484,3 +484,135 @@ for (const [name, crate, python] of [
     assert.match(result.stderr, /Python version:/);
   });
 }
+
+// Execute setup with inert installers. No network or system changes are needed.
+function runSetup(t, setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8'),
+  locks = ['Cargo.lock', 'python/pyo3/Cargo.lock']) {
+  const dir = sandbox(t);
+  const bin = join(dir, 'bin');
+  mkdirSync(bin);
+  mkdirSync(join(dir, '.github/workflows'), { recursive: true });
+  writeFileSync(join(dir, '.github/workflows/gate-setup.sh'), setup);
+  for (const name of ['dirname', 'awk', 'mkdir', 'ln']) symlinkSync(`/usr/bin/${name}`, join(bin, name));
+  for (const name of ['sudo', 'rustup', 'npm', 'python3', 'go', 'cargo', 'cpanm']) {
+    const path = join(bin, name);
+    writeFileSync(path, `#!/bin/bash\nprintf '%s' '${name}'\nprintf ' <%s>' "$@"\nprintf '\\n'\n`);
+    chmodSync(path, 0o755);
+  }
+  const git = join(bin, 'git');
+  writeFileSync(git, `#!/bin/bash\nprintf '%s\\0' ${locks.map((s) => `'${s}'`).join(' ')}\n`);
+  chmodSync(git, 0o755);
+  const apt = join(bin, 'apt-cache');
+  writeFileSync(apt, '#!/bin/bash\necho "cppcheck | 2.13.0-2 | packages"\n');
+  chmodSync(apt, 0o755);
+  const result = spawnSync('/bin/bash', [join(dir, '.github/workflows/gate-setup.sh')], {
+    cwd: dir, env: { HOME: dir, PATH: bin }, encoding: 'utf8', timeout: 3000,
+  });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stdout + result.stderr);
+  return result.stdout;
+}
+
+function checkSetup(output, script = gate) {
+  // Shell, C/C++, binutils, Git, Python, Perl and core utilities come with ubuntu-24.04.
+  // venv/dev and libffi-dev supply the Python and Perl build prerequisites.
+  const commands = {
+    'clang-tidy': /sudo <apt-get> <install>[^\n]*<clang-tidy-18>/,
+    cppcheck: /sudo <apt-get> <install>[^\n]*<cppcheck=2\.13\.0-[^>]+>/,
+    'python3-dev': /sudo <apt-get> <install>[^\n]*<python3-dev>/,
+    'python3-venv': /sudo <apt-get> <install>[^\n]*<python3-venv>/,
+    'libffi-dev': /sudo <apt-get> <install>[^\n]*<libffi-dev>/,
+    'pkg-config': /sudo <apt-get> <install>[^\n]*<pkg-config>/,
+    cpanm: /sudo <apt-get> <install>[^\n]*<cpanminus>/,
+    tsc: /sudo <npm> <install> <--global> <typescript@5\.9\.3>/,
+    ruff: /python3 <-m> <pip> <install>[^\n]*<ruff==0\.17\.6>/,
+    maturin: /python3 <-m> <pip> <install>[^\n]*<maturin==1\.16\.0>/,
+    pytest: /python3 <-m> <pip> <install>[^\n]*<pytest==9\.0\.2>/,
+    gofumpt: /go <install> <mvdan\.cc\/gofumpt@v0\.8\.0>/,
+    goimports: /go <install> <golang\.org\/x\/tools\/cmd\/goimports@v0\.31\.0>/,
+    staticcheck: /go <install> <honnef\.co\/go\/tools\/cmd\/staticcheck@v0\.8\.2>/,
+    'golangci-lint': /go <install> <github\.com\/golangci\/golangci-lint\/v2\/cmd\/golangci-lint@v2\.15\.0>/,
+    'FFI::Platypus': /cpanm [^\n]*<FFI::Platypus@2\.12>/,
+    'Test2::V0': /cpanm [^\n]*<Test2::Suite@0\.000162>/,
+    perlcritic: /cpanm [^\n]*<Perl::Critic@1\.156>/,
+    perltidy: /cpanm [^\n]*<Perl::Tidy@20260826>/,
+  };
+  for (const [tool, pattern] of Object.entries(commands)) assert.match(output, pattern, tool);
+  // TypeScript also uses --target; only Rust commands name installable targets.
+  for (const match of script.matchAll(/^(?:require_target |cargo (?:build|rustc)\b[^\n]*?--target )(\S+)/gm)) {
+    assert.ok(output.includes(`<${match[1]}>`), match[1]);
+  }
+  const imageTools = ['c++', 'cargo', 'cc', 'g++', 'gcc', 'go', 'nm', 'node', 'rustup'];
+  const declared = gate.match(/for tool in ([^;]+); do/);
+  assert.ok(declared, 'gate prerequisite list');
+  for (const tool of declared[1].split(' ')) {
+    assert.ok(imageTools.includes(tool) || Object.hasOwn(commands, tool), `setup coverage: ${tool}`);
+  }
+  for (const match of gate.matchAll(/python3 -c 'import (\w+)'/g)) {
+    assert.ok(Object.hasOwn(commands, match[1]), `Python module ${match[1]}`);
+  }
+  for (const module of gate.match(/for module in ([^;]+); do/)[1].split(' ')) {
+    assert.ok(Object.hasOwn(commands, module.split('=')[0]), `Perl module ${module}`);
+  }
+  return Object.keys(commands);
+}
+
+test('Given every gate prerequisite, when setup runs, then pinned installers cover each requirement', (t) => {
+  checkSetup(runSetup(t));
+});
+
+test('Given a TypeScript target, when setup coverage is checked, then only Rust targets require installation', (t) => {
+  checkSetup(runSetup(t), gate + '\ntsc --target ES2030 excel/src/functions.ts\n');
+});
+
+for (const command of ['build', 'rustc']) {
+  test(`Given an uninstalled cargo ${command} target, when setup coverage is checked, then it names the target`, (t) => {
+    const script = gate + `\ncargo ${command} --locked --target missing-rust-target\n`;
+    assert.throws(() => checkSetup(runSetup(t), script), /missing-rust-target/);
+  });
+}
+
+test('Given each removed installer, when setup coverage is checked, then it fails and names the tool', (t) => {
+  const output = runSetup(t);
+  for (const tool of checkSetup(output)) {
+    const token = { tsc: 'typescript@', cpanm: '<cpanminus>',
+      perlcritic: 'Perl::Critic@', perltidy: 'Perl::Tidy@',
+      'Test2::V0': 'Test2::Suite@' }[tool] ?? tool;
+    const removed = output.replaceAll(token, 'REMOVED');
+    assert.throws(() => checkSetup(removed), (error) => error.message.includes(tool), tool);
+  }
+});
+
+test('Given all repository lockfiles, when setup runs, then every manifest is fetched with --locked', (t) => {
+  const listed = spawnSync('git', ['ls-files', '-z', '--', 'Cargo.lock', '**/Cargo.lock'], {
+    cwd: root, encoding: 'utf8', timeout: 3000,
+  });
+  assert.ifError(listed.error);
+  assert.equal(listed.status, 0, listed.stderr);
+  const locks = listed.stdout.split('\0').filter(Boolean);
+  assert.ok(locks.includes('python/pyo3/Cargo.lock'));
+  locks.push('extra package/Cargo.lock');
+  const output = runSetup(t, undefined, locks);
+  const fetches = output.split('\n').filter((line) => line.startsWith('cargo '));
+  assert.deepEqual(fetches, locks.map((lock) =>
+    `cargo <fetch> <--locked> <--manifest-path> <${lock.replace(/Cargo\.lock$/, 'Cargo.toml')}>`));
+});
+
+test('Given maturin removed from setup, when coverage is checked, then it fails and names maturin', (t) => {
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  const output = runSetup(t, setup.replace('maturin==1.16.0', ''));
+  assert.throws(() => checkSetup(output), /maturin/);
+});
+
+for (const target of ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown']) {
+  test(`Given ${target} removed from setup, when coverage is checked, then it fails and names the target`, (t) => {
+    const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+    assert.throws(() => checkSetup(runSetup(t, setup.replace(target, ''))),
+      (error) => error.message.includes(target));
+  });
+}
+
+test('Given the pyo3 build, when the wheel is built, then it reuses the target directory with two jobs', () => {
+  assert.match(gate, /cargo build[^\n]*--manifest-path python\/pyo3\/Cargo\.toml --target-dir target\/pyo3/);
+  assert.match(gate, /maturin build --release --locked --offline \$J --target-dir \.\.\/target\/pyo3 -o \.\.\/target\/wheels/);
+});
