@@ -132,6 +132,9 @@ test('Given mandatory gate steps, when inspected, then only declared optional st
     'echo "SKIPPED: perlcritic is not installed"',
     'echo "SKIPPED: perltidy is not installed"',
     'echo "SKIPPED: $module is not installed; Perl tests"',
+    'echo "SKIPPED: excel/tools/addin.mjs does not exist yet"',
+    'echo "SKIPPED: excel/manifest.xml does not exist yet"',
+    'echo "SKIPPED: excel/tools/addin.mjs does not exist yet"',
   ]);
   const mandatory = gate.slice(0, pythonStart);
   for (const line of mandatory.split('\n').filter((line) => line.includes('SKIPPED:'))) {
@@ -315,9 +318,12 @@ function runPerl(t, { missing, pod = 'ok', exception = '' } = {}) {
   }
   const start = gate.indexOf('\nPATH="$PATH:$HOME/perl5/bin"');
   assert.ok(start >= 0);
+  const end = gate.indexOf('\nJS_TOOLS=', start);
+  assert.ok(end > start, 'Perl checks must end before Excel setup');
   return spawnSync('/bin/bash', ['-c',
     'set -euo pipefail\nstep() { :; }\n' +
-    'fail() { printf "gate: ERROR: %s\\n" "$*" >&2; exit 1; }\nJ="-j 2"\n' + gate.slice(start)], {
+    'fail() { printf "gate: ERROR: %s\\n" "$*" >&2; exit 1; }\nJ="-j 2"\n' +
+    gate.slice(start, end) + '\nprintf "GATE GREEN\\n"\n'], {
     cwd: dir, env: { HOME: dir, PATH: bin }, encoding: 'utf8', timeout: 3000,
   });
 }
