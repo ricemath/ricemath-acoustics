@@ -346,8 +346,15 @@ export function noiseDose(
  * @param criterionDuration Criterion duration in the desired time unit; finite and positive.
  * @param exchangeRate Exchange rate in dB; finite and positive.
  * @returns Duration in the criterion duration unit. */
-export function allowedDuration(level: number, criterionLevel: number, criterionDuration: number, exchangeRate: number): number {
-  return call(() => engine().f64.allowedDuration(level, criterionLevel, criterionDuration, exchangeRate));
+export function allowedDuration(
+  level: number,
+  criterionLevel: number,
+  criterionDuration: number,
+  exchangeRate: number,
+): number {
+  return call(() =>
+    engine().f64.allowedDuration(level, criterionLevel, criterionDuration, exchangeRate),
+  );
 }
 
 /** Time weighted average from noise dose.
@@ -377,7 +384,12 @@ export function massLawNormal(surfaceMass: number, frequency: number, impedance:
  * @param impedance Fluid impedance in rayl; finite and positive.
  * @param limitAngle Limit angle in radians; finite in (0, pi/2].
  * @returns Loss in dB. */
-export function massLawDiffuse(surfaceMass: number, frequency: number, impedance: number, limitAngle: number): number {
+export function massLawDiffuse(
+  surfaceMass: number,
+  frequency: number,
+  impedance: number,
+  limitAngle: number,
+): number {
   return call(() => engine().f64.massLawDiffuse(surfaceMass, frequency, impedance, limitAngle));
 }
 
@@ -389,8 +401,16 @@ export function massLawDiffuse(surfaceMass: number, frequency: number, impedance
  * @param density Density in kg/m^3; finite and positive.
  * @param poissonRatio Poisson ratio, dimensionless; finite in [0, 1).
  * @returns Frequency in Hz. */
-export function criticalFrequency(speed: number, thickness: number, youngModulus: number, density: number, poissonRatio: number): number {
-  return call(() => engine().f64.criticalFrequency(speed, thickness, youngModulus, density, poissonRatio));
+export function criticalFrequency(
+  speed: number,
+  thickness: number,
+  youngModulus: number,
+  density: number,
+  poissonRatio: number,
+): number {
+  return call(() =>
+    engine().f64.criticalFrequency(speed, thickness, youngModulus, density, poissonRatio),
+  );
 }
 
 /** Sum of surface absorption areas.
@@ -418,8 +438,15 @@ export function meanAbsorptionCoefficient(areas: Range, coefficients: Range): nu
  * @param speed Sound speed in m/s; finite and positive.
  * @param attenuation Air power attenuation in 1/m; finite and nonnegative.
  * @returns Time in s. */
-export function sabineReverberationTime(volume: number, absorptionArea: number, speed: number, attenuation: number): number {
-  return call(() => engine().f64.sabineReverberationTime(volume, absorptionArea, speed, attenuation));
+export function sabineReverberationTime(
+  volume: number,
+  absorptionArea: number,
+  speed: number,
+  attenuation: number,
+): number {
+  return call(() =>
+    engine().f64.sabineReverberationTime(volume, absorptionArea, speed, attenuation),
+  );
 }
 
 /** Eyring reverberation time.
@@ -430,8 +457,16 @@ export function sabineReverberationTime(volume: number, absorptionArea: number, 
  * @param speed Sound speed in m/s; finite and positive.
  * @param attenuation Air power attenuation in 1/m; finite and nonnegative.
  * @returns Time in s. */
-export function eyringReverberationTime(volume: number, surfaceArea: number, meanCoefficient: number, speed: number, attenuation: number): number {
-  return call(() => engine().f64.eyringReverberationTime(volume, surfaceArea, meanCoefficient, speed, attenuation));
+export function eyringReverberationTime(
+  volume: number,
+  surfaceArea: number,
+  meanCoefficient: number,
+  speed: number,
+  attenuation: number,
+): number {
+  return call(() =>
+    engine().f64.eyringReverberationTime(volume, surfaceArea, meanCoefficient, speed, attenuation),
+  );
 }
 
 /** Absorption area for a target Sabine time.
@@ -441,8 +476,15 @@ export function eyringReverberationTime(volume: number, surfaceArea: number, mea
  * @param speed Sound speed in m/s; finite and positive.
  * @param attenuation Air power attenuation in 1/m; finite and nonnegative.
  * @returns Absorption area in m^2. */
-export function sabineAbsorptionArea(volume: number, reverberationTime: number, speed: number, attenuation: number): number {
-  return call(() => engine().f64.sabineAbsorptionArea(volume, reverberationTime, speed, attenuation));
+export function sabineAbsorptionArea(
+  volume: number,
+  reverberationTime: number,
+  speed: number,
+  attenuation: number,
+): number {
+  return call(() =>
+    engine().f64.sabineAbsorptionArea(volume, reverberationTime, speed, attenuation),
+  );
 }
 
 /** Mean coefficient for a target Eyring time.
@@ -453,8 +495,16 @@ export function sabineAbsorptionArea(volume: number, reverberationTime: number, 
  * @param speed Sound speed in m/s; finite and positive.
  * @param attenuation Air power attenuation in 1/m; finite and nonnegative.
  * @returns Dimensionless mean coefficient. */
-export function eyringMeanCoefficient(volume: number, surfaceArea: number, reverberationTime: number, speed: number, attenuation: number): number {
-  return call(() => engine().f64.eyringMeanCoefficient(volume, surfaceArea, reverberationTime, speed, attenuation));
+export function eyringMeanCoefficient(
+  volume: number,
+  surfaceArea: number,
+  reverberationTime: number,
+  speed: number,
+  attenuation: number,
+): number {
+  return call(() =>
+    engine().f64.eyringMeanCoefficient(volume, surfaceArea, reverberationTime, speed, attenuation),
+  );
 }
 
 /** Millington reverberation time.
@@ -465,8 +515,22 @@ export function eyringMeanCoefficient(volume: number, surfaceArea: number, rever
  * @param speed Sound speed in m/s; finite and positive.
  * @param attenuation Air power attenuation in 1/m; finite and nonnegative.
  * @returns Time in s. */
-export function millingtonReverberationTime(volume: number, areas: Range, coefficients: Range, speed: number, attenuation: number): number {
-  return call(() => engine().f64.millingtonReverberationTime(volume, speed, attenuation, areas.flat(), coefficients.flat()));
+export function millingtonReverberationTime(
+  volume: number,
+  areas: Range,
+  coefficients: Range,
+  speed: number,
+  attenuation: number,
+): number {
+  return call(() =>
+    engine().f64.millingtonReverberationTime(
+      volume,
+      speed,
+      attenuation,
+      areas.flat(),
+      coefficients.flat(),
+    ),
+  );
 }
 
 /** Room constant from absorption.
@@ -494,8 +558,15 @@ export function criticalDistance(directivity: number, roomConstant: number): num
  * @param distance Distance in m; finite and positive.
  * @param roomConstant Room constant in m^2; finite and positive.
  * @returns Level in dB. */
-export function directReverberantLevel(powerLevel: number, directivity: number, distance: number, roomConstant: number): number {
-  return call(() => engine().f64.directReverberantLevel(powerLevel, directivity, distance, roomConstant));
+export function directReverberantLevel(
+  powerLevel: number,
+  directivity: number,
+  distance: number,
+  roomConstant: number,
+): number {
+  return call(() =>
+    engine().f64.directReverberantLevel(powerLevel, directivity, distance, roomConstant),
+  );
 }
 
 /** Schroeder transition frequency.
@@ -504,7 +575,11 @@ export function directReverberantLevel(powerLevel: number, directivity: number, 
  * @param volume Volume in m^3; finite and positive.
  * @param speed Sound speed in m/s; finite and positive.
  * @returns Frequency in Hz. */
-export function schroederFrequency(reverberationTime: number, volume: number, speed: number): number {
+export function schroederFrequency(
+  reverberationTime: number,
+  volume: number,
+  speed: number,
+): number {
   return call(() => engine().f64.schroederFrequency(reverberationTime, volume, speed));
 }
 
@@ -526,7 +601,13 @@ export function rectangularModeFrequency(lengths: Range, orders: Range, speed: n
  * @param frequency Frequency in Hz; finite and positive.
  * @param speed Sound speed in m/s; finite and positive.
  * @returns Dimensionless mode count. */
-export function modeCount(volume: number, area: number, edgeLength: number, frequency: number, speed: number): number {
+export function modeCount(
+  volume: number,
+  area: number,
+  edgeLength: number,
+  frequency: number,
+  speed: number,
+): number {
   return call(() => engine().f64.modeCount(volume, area, edgeLength, frequency, speed));
 }
 
@@ -538,7 +619,13 @@ export function modeCount(volume: number, area: number, edgeLength: number, freq
  * @param frequency Frequency in Hz; finite and positive.
  * @param speed Sound speed in m/s; finite and positive.
  * @returns Modes per Hz. */
-export function modalDensity(volume: number, area: number, edgeLength: number, frequency: number, speed: number): number {
+export function modalDensity(
+  volume: number,
+  area: number,
+  edgeLength: number,
+  frequency: number,
+  speed: number,
+): number {
   return call(() => engine().f64.modalDensity(volume, area, edgeLength, frequency, speed));
 }
 
@@ -558,8 +645,15 @@ export function meanFreePath(volume: number, area: number): number {
  * @param coefficients Three wall-pair coefficients, dimensionless; finite in (0, 1].
  * @param speed Sound speed in m/s; finite and positive.
  * @returns Time in s. */
-export function fitzroyReverberationTime(volume: number, areas: Range, coefficients: Range, speed: number): number {
-  return call(() => engine().f64.fitzroyReverberationTime(volume, speed, areas.flat(), coefficients.flat()));
+export function fitzroyReverberationTime(
+  volume: number,
+  areas: Range,
+  coefficients: Range,
+  speed: number,
+): number {
+  return call(() =>
+    engine().f64.fitzroyReverberationTime(volume, speed, areas.flat(), coefficients.flat()),
+  );
 }
 
 /** A frequency weighting correction.
@@ -623,8 +717,15 @@ export function sosFilter(sos: Range, state: Range, input: Range): Range {
  * @param firstIndex First band index; integer in [-2147483648, 2147483647].
  * @param bandLevels Nonempty finite level range in dB, ascending band indices.
  * @returns Levels in dB as a column. */
-export function weightedBandLevels(weighting: number, fraction: number, firstIndex: number, bandLevels: Range): Range {
-  return call(() => engine().f64.weightedBandLevels(weighting, fraction, firstIndex, bandLevels.flat())).map(column);
+export function weightedBandLevels(
+  weighting: number,
+  fraction: number,
+  firstIndex: number,
+  bandLevels: Range,
+): Range {
+  return call(() =>
+    engine().f64.weightedBandLevels(weighting, fraction, firstIndex, bandLevels.flat()),
+  ).map(column);
 }
 
 /** Energy total of frequency weighted bands.
@@ -634,6 +735,13 @@ export function weightedBandLevels(weighting: number, fraction: number, firstInd
  * @param firstIndex First band index; integer in [-2147483648, 2147483647].
  * @param bandLevels Nonempty finite level range in dB, ascending band indices.
  * @returns Level in dB. */
-export function weightedTotalLevel(weighting: number, fraction: number, firstIndex: number, bandLevels: Range): number {
-  return call(() => engine().f64.weightedTotalLevel(weighting, fraction, firstIndex, bandLevels.flat()));
+export function weightedTotalLevel(
+  weighting: number,
+  fraction: number,
+  firstIndex: number,
+  bandLevels: Range,
+): number {
+  return call(() =>
+    engine().f64.weightedTotalLevel(weighting, fraction, firstIndex, bandLevels.flat()),
+  );
 }

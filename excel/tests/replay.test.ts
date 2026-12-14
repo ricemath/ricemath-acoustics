@@ -11,23 +11,48 @@ interface Buffers {
 }
 const bound = functions as unknown as Record<string, (...args: Argument[]) => Argument>;
 const slices = [
-  "db_sum db_mean schroeder_decay",
+  "db_sum db_mean schroeder_decay absorption_area mean_absorption_coefficient",
   "centre_time equivalent_level exceedance_level peak_level daily_exposure_level",
   "clarity definition decay_time exposure_level exponential_mean_squares",
-  "decay_time_between max_time_weighted_level",
+  "decay_time_between max_time_weighted_level millington_reverberation_time weighted_band_levels weighted_total_level",
   "noise_dose",
 ];
 function argumentsFor(name: string, raw: number[]): Argument[] {
+  const range = (values: number[]): number[][] => [values.slice(0, 2), values.slice(2)];
+  if (name === "rectangular_mode_frequency")
+    return [range(raw.slice(1, 4)), range(raw.slice(4)), raw[0] ?? 0];
+  if (name === "fitzroy_reverberation_time")
+    return [raw[0] ?? 0, range(raw.slice(2, 5)), range(raw.slice(5)), raw[1] ?? 0];
+  if (name === "sos_response_db") return [range(raw.slice(2)), ...raw.slice(0, 2)];
+  if (name === "sos_filter") {
+    const rows = raw[0] ?? 0;
+    return [
+      range(raw.slice(1, 1 + 6 * rows)),
+      range(raw.slice(1 + 6 * rows, 1 + 8 * rows)),
+      range(raw.slice(1 + 8 * rows)),
+    ];
+  }
+  if (name.startsWith("weighted_")) return [...raw.slice(0, 3), range(raw.slice(3))];
   const prefix = slices.findIndex((group) => group.split(" ").includes(name));
   if (prefix < 0) return raw;
   const args = raw.slice(0, prefix);
-  if (name === "daily_exposure_level" || name === "noise_dose") {
+  if (
+    [
+      "daily_exposure_level",
+      "noise_dose",
+      "absorption_area",
+      "mean_absorption_coefficient",
+      "millington_reverberation_time",
+    ].includes(name)
+  ) {
     const count = raw[prefix] ?? 0;
-    return [
-      raw.slice(prefix + 1, prefix + 1 + count).map((x) => [x]),
-      raw.slice(prefix + 1 + count).map((x) => [x]),
-      ...args,
+    const pair = [
+      range(raw.slice(prefix + 1, prefix + 1 + count)),
+      range(raw.slice(prefix + 1 + count)),
     ];
+    return name === "millington_reverberation_time"
+      ? [raw[0] ?? 0, ...pair, ...raw.slice(1, 3)]
+      : [...pair, ...args];
   }
   return [[raw.slice(prefix, prefix + 2), raw.slice(prefix + 2)], ...args];
 }
