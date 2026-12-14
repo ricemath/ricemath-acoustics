@@ -5,9 +5,9 @@ function [result, err, state] = direct_reverberant_level(power_level, directivit
 % Input directivity: dimensionless.
 % Input distance: m.
 % Input room_constant: m^2.
-% Real arrays, with singleton expansion.
+% Singleton expansion; optional empty single selects f32 without rounding integer inputs.
 % Outputs: numeric array; units described in the first help line.
-% Errors: ricemath:acoustics:<C error kind>; message contains C detail.
+% [result, err, state]: C error struct (or []), updated SOS state; one output throws.
 % Copyright (c) 2026 Kevin J. Rice
 
     [result, err, state] = ricemath_acoustics_call(nargout, 'direct_reverberant_level', power_level, directivity, distance, room_constant, varargin{:});

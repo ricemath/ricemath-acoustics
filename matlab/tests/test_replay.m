@@ -51,25 +51,7 @@ end
 function same = replay_row(fields, name, narrow)
     args = decode(fields{5});
     inputs = arguments_for(name, args);
-    if narrow
-        % Integer arguments retain their exact C value, even with single real inputs.
-        integers = integer_positions(name);
-        for index = 1:numel(inputs)
-            if ~ismember(index, integers)
-                inputs{index} = single(inputs{index});
-            end
-        end
-    end
-    if narrow && ismember(name, {'exact_centre_frequency', 'band_edges'})
-        inputs{end + 1} = single([]);
-    end
-    if numel(fields) > 8 && ~isempty(fields{9})
-        capacities = str2double(strsplit(fields{9}, ','));
-        if strcmp(name, 'sos_filter')
-            inputs{2} = inputs{2}(1:min(end, capacities(2)), :);
-        end
-        inputs{end + 1} = capacities(1);
-    end
+    inputs = precision_and_buffers(inputs, fields, name, narrow);
     [result, err, state] = feval(['ricemath.acoustics.', name], inputs{:});
     status = 0;
     detail = '-';
@@ -91,6 +73,28 @@ function same = replay_row(fields, name, narrow)
     expected = typecast(expected_values(:), 'uint64');
     same = status == str2double(fields{7}) && strcmp(detail, fields{8}) && ...
             isequal(actual(:), expected(:));
+end
+
+function inputs = precision_and_buffers(inputs, fields, name, narrow)
+    if narrow
+        % Integer arguments retain their exact C value, even with single real inputs.
+        integers = integer_positions(name);
+        for index = 1:numel(inputs)
+            if ~ismember(index, integers)
+                inputs{index} = single(inputs{index});
+            end
+        end
+    end
+    if narrow && ismember(name, {'exact_centre_frequency', 'band_edges'})
+        inputs{end + 1} = single([]);
+    end
+    if numel(fields) > 8 && ~isempty(fields{9})
+        capacities = str2double(strsplit(fields{9}, ','));
+        if strcmp(name, 'sos_filter')
+            inputs{2} = inputs{2}(1:min(end, capacities(2)), :);
+        end
+        inputs{end + 1} = capacities(1);
+    end
 end
 
 function values = decode(text)

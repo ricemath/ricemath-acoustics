@@ -6,9 +6,9 @@ function [result, err, state] = modal_density(volume, area, edge_length, frequen
 % Input edge_length: m.
 % Input frequency: Hz.
 % Input speed: m/s.
-% Real arrays, with singleton expansion.
+% Singleton expansion; optional empty single selects f32 without rounding integer inputs.
 % Outputs: numeric array; units described in the first help line.
-% Errors: ricemath:acoustics:<C error kind>; message contains C detail.
+% [result, err, state]: C error struct (or []), updated SOS state; one output throws.
 % Copyright (c) 2026 Kevin J. Rice
 
     [result, err, state] = ricemath_acoustics_call(nargout, 'modal_density', volume, area, edge_length, frequency, speed, varargin{:});
