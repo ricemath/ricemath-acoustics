@@ -18,9 +18,7 @@ static XLOPER12 *finish(int32_t status, double value) {
     return &result;
 }
 /* Caller ranges are coerced and copied, preserving caller-owned cells. */
-static int whole(double x, double low, double high) {
-    return x >= low && x <= high && x == (double)(int64_t)x;
-}
+static int whole(double x, double low, double high) { return x >= low && x <= high && x == (double)(int64_t)x; }
 static int slice(XLOPER12 *input, double **values, size_t *length) {
     XLOPER12 converted = {0}; XLOPER12 type = {.val.integer = xltypeMulti, .xltype = xltypeInt};
     XLOPER12 *args[] = {input, &type};
