@@ -2,6 +2,9 @@
 #include "xll_abi.h"
 #include "ricemath_acoustics.h"
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 
 static xll_callback callback;
 static _Thread_local XLOPER12 result;
@@ -41,9 +44,10 @@ static int string(XLOPER12 *operand, XCHAR *buffer, size_t capacity, const char 
     buffer[0] = (XCHAR)length; operand->xltype = xltypeStr; operand->val.str = buffer; return 1;
 }
 static int register_row(size_t index, XLOPER12 *module) {
+    const char *const argument_names[] = {"temperature", "temperature,pressure", "vapourFraction", "vapourFraction"};
     XLOPER12 values[10] = {0}; XLOPER12 *args[10]; XCHAR texts[10][256];
     const char *const strings[10] = {"", rows[index].procedure, rows[index].types, rows[index].name,
-        index == 1 ? "temperature,pressure" : (index == 0 ? "temperature" : "vapourFraction"),
+        argument_names[index],
         "", "ricemath acoustics", "", "", rows[index].help};
     for (size_t i = 0; i < 10; ++i) {
         if (!string(&values[i], texts[i], 256, strings[i])) { return 0; }
@@ -62,7 +66,7 @@ int WINAPI xlAutoClose(void) {
 int WINAPI xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     if (address == NULL) { return 0; }
-    memcpy(&callback, &address, sizeof(callback));
+    memcpy((void *)&callback, (const void *)&address, sizeof(callback));
     (void)xlAutoClose();
     XLOPER12 module = {0};
     if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }

@@ -3,6 +3,9 @@
 #include "ricemath_acoustics.h"
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 
 static unsigned int registrations[4];
 static int failures;
@@ -49,7 +52,7 @@ static FARPROC symbol(HMODULE module, const char *name) {
 }
 static void unary(HMODULE module, const char *name, double valid, int32_t (*core)(double, double *, rm_acoustics_error_detail *)) {
     XLOPER12 *(WINAPI *function)(double) = NULL;
-    FARPROC address = symbol(module, name); memcpy(&function, &address, sizeof(function));
+    FARPROC address = symbol(module, name); memcpy((void *)&function, (const void *)&address, sizeof(function));
     if (function == NULL) { return; }
     double expected = 0; check(core(valid, &expected, NULL) == RM_ACOUSTICS_OK);
     XLOPER12 *result = function(valid);
@@ -60,7 +63,7 @@ static void unary(HMODULE module, const char *name, double valid, int32_t (*core
 }
 static void density(HMODULE module) {
     XLOPER12 *(WINAPI *function)(double, double) = NULL;
-    FARPROC address = symbol(module, "xll_air_density"); memcpy(&function, &address, sizeof(function));
+    FARPROC address = symbol(module, "xll_air_density"); memcpy((void *)&function, (const void *)&address, sizeof(function));
     if (function == NULL) { return; }
     double expected = 0; check(rm_acoustics_air_density(293.15, 101325, &expected, NULL) == RM_ACOUSTICS_OK);
     XLOPER12 *result = function(293.15, 101325);
@@ -77,8 +80,8 @@ int main(int argc, char **argv) {
     if (module == NULL) { (void)fprintf(stderr, "XLL load failed: %lu\n", GetLastError()); return 1; }
     int (WINAPI *open_addin)(void) = NULL;
     int (WINAPI *close_addin)(void) = NULL;
-    FARPROC address = symbol(module, "xlAutoOpen"); memcpy(&open_addin, &address, sizeof(open_addin));
-    address = symbol(module, "xlAutoClose"); memcpy(&close_addin, &address, sizeof(close_addin));
+    FARPROC address = symbol(module, "xlAutoOpen"); memcpy((void *)&open_addin, (const void *)&address, sizeof(open_addin));
+    address = symbol(module, "xlAutoClose"); memcpy((void *)&close_addin, (const void *)&address, sizeof(close_addin));
     if (open_addin == NULL || close_addin == NULL) { return 1; }
     check(open_addin() == 1);
     for (size_t i = 0; i < 4; ++i) { check(registrations[i] == 1); }

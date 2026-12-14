@@ -4,7 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <windows.h>
-#if !defined(_WIN64)
+#ifndef _WIN64
 #error This XLL requires 64-bit Windows
 #endif
 typedef uint16_t XCHAR;
@@ -20,7 +20,7 @@ struct XLOPER12 {
     } val;
     uint32_t xltype;
 };
-/* The largest reference member has a 4-byte count followed by a 16-byte
+/* The largest reference member has a 2-byte count followed by a 16-byte
  * rectangle aligned to 4, and rounds to 24 with union alignment 8. The type
  * follows at 24; trailing alignment rounds 28 to 32 bytes. */
 _Static_assert(sizeof(XCHAR) == 2, "Excel UTF-16 code unit");
