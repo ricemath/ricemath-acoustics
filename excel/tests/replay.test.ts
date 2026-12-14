@@ -68,9 +68,7 @@ await test("Given native results, bound Excel functions replay equal bits and ma
   }
   const missing = { ...bound };
   delete missing.massLawNormal;
-  assert.throws(() => {
-    requireBinding(missing, "massLawNormal");
-  }, /massLawNormal/);
+  assert.throws(() => requireBinding(missing, "massLawNormal"), /massLawNormal/);
   let replayed = 0;
   for (const [, , id, kase, input, output, status, detail, capacity] of rows) {
     const name = wasm.functionNames[Number(id)];
