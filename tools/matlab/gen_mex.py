@@ -19,7 +19,8 @@ def wrapper(name: str, help_text: str, usage: str, helps: tuple[str, str, str]) 
             f"% {COPYRIGHT}\n\n"
             f"    [result, err, state] = ricemath_acoustics_call(nargout, '{name}', "
             f"{usage}, varargin{{:}});\nend\n")
-def slice_binding(name: str, params: list[str], *, single: bool = False) -> tuple[str, str, list[str], str]:
+def slice_binding(name: str, params: list[str], *,
+                  single: bool = False) -> tuple[str, str, list[str], str]:
     """Return adapter text, table entry, MATLAB input names and the input kinds."""
     spec, usage, call, output, scratch = "", [], [], "s", ""
     items = [re.match(r"(.+?) ?(\*?)(\w+)$", p).groups() for p in params]

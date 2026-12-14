@@ -94,7 +94,7 @@ static mxArray *output_array(const Binding *binding, bool single, mwSize rank, c
                              mxArray **fields) {
     const int count = binding->output == 'b' ? 3 : 1;
     const char *names[] = {"lower", "centre", "upper"};
-    const mxClassID type = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
+    const mxClassID type = single && binding->output != 'i' ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
     for (int k = 0; k < count && k < 3; ++k) { fields[k] = mxCreateNumericArray(rank, shape, type, mxREAL); }
     if (count == 1) { return fields[0]; }
     mxArray *result = mxCreateStructMatrix(1, 1, count, names);
@@ -109,8 +109,7 @@ static void validate(double value, char type) {
         invalid("integer argument is not representable in its C parameter type");
     }
 }
-static mxArray *evaluate(const Binding *binding, int count, const mxArray **args, mxArray **error) {
-    bool single = false;
+static mxArray *evaluate(const Binding *binding, int count, const mxArray **args, mxArray **error, bool single) {
     mwSize rank = 0;
     mwSize *shape = dimensions(count, args, &rank, &single);
     mxArray *fields[3] = {NULL, NULL, NULL};
@@ -132,7 +131,7 @@ static mxArray *evaluate(const Binding *binding, int count, const mxArray **args
         }
         const int count_out = binding->output == 'b' ? 3 : 1;
         for (int k = 0; k < count_out; ++k) {
-            if (single) { ((float *)mxGetData(fields[k]))[i] = (float)out[k]; }
+            if (single && binding->output != 'i') { ((float *)mxGetData(fields[k]))[i] = (float)out[k]; }
             else { ((double *)mxGetData(fields[k]))[i] = out[k]; }
         }
     }
@@ -266,6 +265,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     }
     char *name = mxArrayToString(prhs[0]);
     const SliceBinding *slice = slice_lookup(name);
+    bool single = false;
+    if (slice == NULL && nrhs > 1 && mxIsSingle(prhs[nrhs - 1]) && mxGetNumberOfElements(prhs[nrhs - 1]) == 0) {
+        single = true; --nrhs;
+    }
     mxArray *result = NULL;
     mxArray *outputs[3] = {NULL, NULL, NULL};
     mxArray **saved = plhs; plhs = outputs;
@@ -283,7 +286,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     } else {
         const Binding *binding = lookup(name);
         if ((size_t)(nrhs - 1) != strlen(binding->args)) { invalid("wrong number of arguments"); }
-        result = evaluate(binding, nrhs - 1, &prhs[1], &plhs[1]);
+        result = evaluate(binding, nrhs - 1, &prhs[1], &plhs[1], single);
     }
     mxFree(name);
     plhs[0] = result;

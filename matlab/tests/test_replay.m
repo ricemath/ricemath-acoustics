@@ -60,6 +60,9 @@ function same = replay_row(fields, name, narrow)
             end
         end
     end
+    if narrow && ismember(name, {'exact_centre_frequency', 'band_edges'})
+        inputs{end + 1} = single([]);
+    end
     if numel(fields) > 8 && ~isempty(fields{9})
         capacities = str2double(strsplit(fields{9}, ','));
         if strcmp(name, 'sos_filter')
@@ -84,7 +87,8 @@ function same = replay_row(fields, name, narrow)
         result = reshape(result.', [], 1);
     end
     actual = typecast(double(result(:)), 'uint64');
-    expected = typecast(decode(fields{6})(:), 'uint64');
+    expected_values = decode(fields{6});
+    expected = typecast(expected_values(:), 'uint64');
     same = status == str2double(fields{7}) && strcmp(detail, fields{8}) && ...
             isequal(actual(:), expected(:));
 end
