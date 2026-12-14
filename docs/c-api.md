@@ -94,6 +94,8 @@ invalid_input: pressure: must be finite and greater than 0
 output unchanged: -1.0
 ```
 
+### Words to know
+
 - **Decibel (dB):** a unit for how strong a sound is, on a scale that grows slowly. Ten times more power adds 10 dB.
 - **Level:** a sound strength in decibels, compared to a reference value.
 - **Reference:** the fixed value that a level is compared to. For sound pressure in air it is 20 micropascals.
@@ -1918,12 +1920,12 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 | `index` | `int32_t` | 1 | index | INT32_MIN to INT32_MAX. |
 | `order` | `uint32_t` | 1 | order | 1 to 4. |
 | `sample_rate` | `double` | Hz | sample rate | Finite and greater than twice the upper band edge. |
-| `sos` | `double *` | 1 | sos | Writable caller-owned rows; at least order rows for band_filter; 3 for A, 2 for C, 0 for Z. Nonnull. |
+| `sos` | `double *` | 1 | sos | Writable caller-owned storage for at least order rows. Nonnull. |
 | `sos_len` | `size_t` | rows | Number of six-coefficient rows | Must fit the supplied storage. |
 | `out` | `size_t *` | section count | Caller-owned result storage | Required, writable and aligned; no overlap with other arguments. |
 | `detail` | `rm_acoustics_error_detail *` | 1 | Caller-owned error detail | NULL allowed; otherwise writable, aligned and separate from other arguments. |
 
-**Result:** `int32_t` status; 0 means success. Writes the band filter result in section count to `out`. The output type is `size_t *`. `out` gives the row count. Each SOS row holds `[b0, b1, b2, 1, a1, a2]`; later rows stay unchanged.
+**Result:** `int32_t` status; 0 means success. Writes filter coefficients to `sos` and their section count to `out`. The output type is `size_t *`. `out` gives the row count. Each SOS row holds `[b0, b1, b2, 1, a1, a2]`; later rows stay unchanged.
 
 **Errors:** `invalid_input`: fraction is zero, order is outside 1 to 4, sample_rate is not finite and positive or is at most twice the upper edge, or sos has fewer than order rows. Correct the band, rate or buffer. `no_value`: a band edge or coefficient cannot be represented; use a less extreme band or double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
@@ -1968,7 +1970,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 | `out_len` | `size_t` | elements | Number of out elements | At least pressures_len. |
 | `detail` | `rm_acoustics_error_detail *` | 1 | Caller-owned error detail | NULL allowed; otherwise writable, aligned and separate from other arguments. |
 
-**Result:** `int32_t` status; 0 means success. Writes the exponential mean squares result in Pa^2 to `out`. The output type is `double *`.
+**Result:** `int32_t` status; 0 means success. Writes the mean-square pressure after each sample to `out`, in Pa^2 for Pa inputs. The output type is `double *`.
 
 **Errors:** `invalid_input`: pressures is empty or not finite, sample_rate or time_constant is not finite and positive, or out is too short. Correct the named input or buffer. `no_value`: a mean square overflows; reduce the pressure scale or use double precision. Earlier output may already have changed. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
@@ -2751,12 +2753,12 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 |---|---|---|---|---|
 | `weighting` | `int32_t` | code | weighting | A = 0, C = 1, Z = 2. |
 | `sample_rate` | `double` | Hz | sample rate | Finite and greater than 2000 Hz for A or C; finite and positive for Z. |
-| `sos` | `double *` | 1 | sos | Writable caller-owned rows; at least order rows for band_filter; 3 for A, 2 for C, 0 for Z. Nonnull. |
+| `sos` | `double *` | 1 | sos | Writable caller-owned rows: 3 for A, 2 for C, 0 for Z. Nonnull. |
 | `sos_len` | `size_t` | rows | Number of six-coefficient rows | Must fit the supplied storage. |
 | `out` | `size_t *` | section count | Caller-owned result storage | Required, writable and aligned; no overlap with other arguments. |
 | `detail` | `rm_acoustics_error_detail *` | 1 | Caller-owned error detail | NULL allowed; otherwise writable, aligned and separate from other arguments. |
 
-**Result:** `int32_t` status; 0 means success. Writes the weighting filter result in section count to `out`. The output type is `size_t *`. `out` gives the row count. Each SOS row holds `[b0, b1, b2, 1, a1, a2]`; later rows stay unchanged.
+**Result:** `int32_t` status; 0 means success. Writes weighting coefficients to `sos` and their section count to `out`. The output type is `size_t *`. `out` gives the row count. Each SOS row holds `[b0, b1, b2, 1, a1, a2]`; later rows stay unchanged.
 
 **Errors:** `invalid_input`: weighting is not 0, 1 or 2, sample_rate is not finite and positive, A or C has a rate at most 2000 Hz, or sos has too few rows. Supply 3 rows for A or 2 for C. Z needs no rows. `no_value`: the design cannot be represented; change the rate or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
@@ -2800,7 +2802,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 | `out` | `double *` | dB | Caller-owned result storage | Required, writable and aligned; no overlap with other arguments. |
 | `detail` | `rm_acoustics_error_detail *` | 1 | Caller-owned error detail | NULL allowed; otherwise writable, aligned and separate from other arguments. |
 
-**Result:** `int32_t` status; 0 means success. Writes the sos response db result in dB to `out`. The output type is `double *`.
+**Result:** `int32_t` status; 0 means success. Writes the filter response in dB to `out`. The output type is `double *`.
 
 **Errors:** `invalid_input`: a section is not finite, normalized or stable, the rate or frequency is not finite and positive, or frequency is at least half the rate. Correct the sections or frequency. `no_value`: the response is zero or not finite; choose a frequency with a finite nonzero response. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
@@ -2847,7 +2849,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 | `out_len` | `size_t` | elements | Number of out elements | At least input_len. |
 | `detail` | `rm_acoustics_error_detail *` | 1 | Caller-owned error detail | NULL allowed; otherwise writable, aligned and separate from other arguments. |
 
-**Result:** `int32_t` status; 0 means success. Writes the sos filter result in sample unit to `out`. The output type is `double *`. Writes input_len samples and updates state; extra output slots stay unchanged.
+**Result:** `int32_t` status; 0 means success. Writes filtered samples to `out`, in the same unit as `input`. The output type is `double *`. Writes input_len samples and updates state; extra output slots stay unchanged.
 
 **Errors:** `invalid_input`: a section is invalid, state is too short or not finite, input is not finite, or out is too short. Correct the sections, state or storage. `no_value`: the filter calculation overflows; reduce the input or use double precision. Earlier output and state may already have changed. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
@@ -2895,7 +2897,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 | `out_len` | `size_t` | elements | Number of out elements | At least band_levels_len. |
 | `detail` | `rm_acoustics_error_detail *` | 1 | Caller-owned error detail | NULL allowed; otherwise writable, aligned and separate from other arguments. |
 
-**Result:** `int32_t` status; 0 means success. Writes the weighted band levels result in dB to `out`. The output type is `double *`.
+**Result:** `int32_t` status; 0 means success. Writes each corrected band level to `out`, in dB. The output type is `double *`.
 
 **Errors:** `invalid_input`: weighting is unknown, fraction is zero, band_levels is empty or not finite, or out is too short. Correct the code, band or storage. `no_value`: an index, centre frequency or result cannot be represented; reduce the band range or use double precision. Earlier output may already have changed. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
@@ -2940,7 +2942,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 | `out` | `double *` | dB | Caller-owned result storage | Required, writable and aligned; no overlap with other arguments. |
 | `detail` | `rm_acoustics_error_detail *` | 1 | Caller-owned error detail | NULL allowed; otherwise writable, aligned and separate from other arguments. |
 
-**Result:** `int32_t` status; 0 means success. Writes the weighted total level result in dB to `out`. The output type is `double *`.
+**Result:** `int32_t` status; 0 means success. Writes the combined weighted level to `out`, in dB. The output type is `double *`.
 
 **Errors:** `invalid_input`: weighting is unknown, fraction is zero, or band_levels is empty or not finite. Supply valid bands and a known weighting code. `no_value`: an index, centre frequency or total cannot be represented; reduce the band range or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
@@ -2974,7 +2976,7 @@ int32_t rm_acoustics_error_kind(int32_t code);
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `code` | `int32_t` | 1 | code | Finite; negative values are allowed. |
+| `code` | `int32_t` | 1 | Returned status code | Any int32_t value; only the low eight bits select the kind. |
 
 **Result:** `int32_t`: the low eight bits of `code`, without a unit.
 
@@ -3006,7 +3008,7 @@ const char *rm_acoustics_error_kind_name(int32_t code);
 
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `code` | `int32_t` | 1 | code | Finite; negative values are allowed. |
+| `code` | `int32_t` | 1 | Returned status code | Any int32_t value; only the low eight bits select the kind. |
 
 **Result:** `const char *`: static, nul-terminated kind name, or `unknown`. Do not modify or free it.
 
