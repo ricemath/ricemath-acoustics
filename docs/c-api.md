@@ -3206,7 +3206,7 @@ uses only the C standard library and the public header.
 Build it with an Install command in place of `prog.c`.
 The gate compares its double and float output with this block:
 
-
+<!-- expected output of capi/examples/example.c -->
 ```text
 db_sum: 93.0102999566398
 speed_of_sound_air: 343.236165598808
