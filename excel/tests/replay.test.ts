@@ -7,7 +7,7 @@ import * as functions from "../src/functions.ts";
 import { bits, fields, numbers, results } from "./lib/fixtures.ts";
 type Argument = number | number[][];
 interface Buffers {
-  rm_acoustics_wasm_buffers(this: void, out: number, state: number): void;
+  rm_acoustics_wasm_buffers: (out: number, state: number) => void;
 }
 const bound = functions as unknown as Record<string, (...args: Argument[]) => Argument>;
 // Raw ABI prefixes precede slices; Excel uses the Rust argument order.
