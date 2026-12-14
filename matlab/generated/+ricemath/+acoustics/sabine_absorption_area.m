@@ -1,7 +1,11 @@
 function result = sabine_absorption_area(volume, reverberation_time, speed, attenuation)
 % Sabine absorption area in square metres.
 % Usage: result = ricemath.acoustics.sabine_absorption_area(volume, reverberation_time, speed, attenuation)
-% Inputs: volume, reverberation_time, speed, attenuation. Real arrays, with singleton expansion.
+% Input volume: m^3.
+% Input reverberation_time: s.
+% Input speed: m/s.
+% Input attenuation: 1/m.
+% Real arrays, with singleton expansion.
 % Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units as above.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.

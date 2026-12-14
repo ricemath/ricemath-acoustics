@@ -1,7 +1,9 @@
 function result = critical_distance(directivity, room_constant)
 % Critical distance in metres.
 % Usage: result = ricemath.acoustics.critical_distance(directivity, room_constant)
-% Inputs: directivity, room_constant. Real arrays, with singleton expansion.
+% Input directivity: dimensionless.
+% Input room_constant: m^2.
+% Real arrays, with singleton expansion.
 % Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units as above.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.

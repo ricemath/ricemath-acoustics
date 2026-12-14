@@ -1,7 +1,9 @@
 function result = exact_centre_frequency(fraction, index)
 % Exact band centre in Hz.
 % Usage: result = ricemath.acoustics.exact_centre_frequency(fraction, index)
-% Inputs: fraction, index. Real arrays, with singleton expansion.
+% Input fraction: dimensionless.
+% Input index: dimensionless.
+% Real arrays, with singleton expansion.
 % Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units as above.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.

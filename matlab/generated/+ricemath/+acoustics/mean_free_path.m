@@ -1,7 +1,9 @@
 function result = mean_free_path(volume, area)
 % Mean free path; SI units.
 % Usage: result = ricemath.acoustics.mean_free_path(volume, area)
-% Inputs: volume, area. Real arrays, with singleton expansion.
+% Input volume: m^3.
+% Input area: m^2.
+% Real arrays, with singleton expansion.
 % Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units as above.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.

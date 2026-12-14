@@ -6,16 +6,13 @@
 #include <string.h>
 #include "mex.h"
 #include "ricemath_acoustics.h"
-
 typedef int32_t (*Adapter)(const double *, double *, rm_acoustics_error_detail *);
 typedef struct { const char *name; const char *args; char output; Adapter wide; Adapter narrow; } Binding;
 #include "ricemath_acoustics_mex_table.h"
-
 static void invalid(const char *reason) {
     mexErrMsgIdAndTxt("ricemath:acoustics:invalid_input", "%s", reason);
     abort();
 }
-
 static const Binding *lookup(const char *name) {
     for (size_t i = 0; i < sizeof(bindings) / sizeof(bindings[0]); ++i) {
         if (strcmp(name, bindings[i].name) == 0) { return &bindings[i]; }
@@ -23,7 +20,6 @@ static const Binding *lookup(const char *name) {
     invalid("unknown function name");
     return NULL;
 }
-
 static double element(const mxArray *arg, mwIndex index, mwSize rank, const mwSize *shape) {
     const mwSize *dims = mxGetDimensions(arg);
     mwIndex offset = 0;
@@ -37,11 +33,9 @@ static double element(const mxArray *arg, mwIndex index, mwSize rank, const mwSi
     if (mxIsSingle(arg)) { return (double)((const float *)mxGetData(arg))[offset]; }
     return ((const double *)mxGetData(arg))[offset];
 }
-
 static mwSize dimension(const mxArray *arg, mwSize axis) {
     return axis < mxGetNumberOfDimensions(arg) ? mxGetDimensions(arg)[axis] : 1;
 }
-
 static mwSize *dimensions(int count, const mxArray **args, mwSize *rank, bool *single) {
     *rank = 2;
     for (int j = 0; j < count; ++j) {
@@ -62,7 +56,6 @@ static mwSize *dimensions(int count, const mxArray **args, mwSize *rank, bool *s
     }
     return shape;
 }
-
 static mxArray *output_array(const Binding *binding, bool single, mwSize rank, const mwSize *shape,
                              mxArray **fields) {
     const int count = binding->output == 'b' ? 3 : 1;
@@ -75,7 +68,6 @@ static mxArray *output_array(const Binding *binding, bool single, mwSize rank, c
     for (int k = 0; k < count && k < 3; ++k) { mxSetFieldByNumber(result, 0, k, fields[k]); }
     return result;
 }
-
 static void validate(double value, char type) {
     if (type == 'd') { return; }
     const double low = type == 'u' ? 0.0 : -2147483648.0;
@@ -84,7 +76,6 @@ static void validate(double value, char type) {
         invalid("integer argument is not representable in its C parameter type");
     }
 }
-
 static mxArray *evaluate(const Binding *binding, int count, const mxArray **args) {
     bool single = false;
     mwSize rank = 0;
@@ -117,7 +108,6 @@ static mxArray *evaluate(const Binding *binding, int count, const mxArray **args
     mxFree(shape);
     return result;
 }
-
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (nrhs < 1 || nlhs > 1 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1) {
         invalid("use one function name, its inputs, and at most one output");

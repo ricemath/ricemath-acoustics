@@ -1,7 +1,9 @@
 function result = air_density(temperature, pressure)
 % Dry-air density at temperature in K and pressure in Pa, in kg/m^3.
 % Usage: result = ricemath.acoustics.air_density(temperature, pressure)
-% Inputs: temperature, pressure. Real arrays, with singleton expansion.
+% Input temperature: K.
+% Input pressure: Pa.
+% Real arrays, with singleton expansion.
 % Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units as above.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.

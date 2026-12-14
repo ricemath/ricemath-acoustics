@@ -1,7 +1,10 @@
 function result = humid_air_density(temperature, pressure, vapour_fraction)
 % Humid-air density in kg/m^3 at temperature in K and pressure in Pa.
 % Usage: result = ricemath.acoustics.humid_air_density(temperature, pressure, vapour_fraction)
-% Inputs: temperature, pressure, vapour_fraction. Real arrays, with singleton expansion.
+% Input temperature: K.
+% Input pressure: Pa.
+% Input vapour_fraction: dimensionless.
+% Real arrays, with singleton expansion.
 % Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units as above.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.

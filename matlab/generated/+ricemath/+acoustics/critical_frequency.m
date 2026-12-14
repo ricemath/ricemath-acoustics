@@ -1,7 +1,12 @@
 function result = critical_frequency(speed, thickness, young_modulus, density, poisson_ratio)
 % Plate critical frequency for m/s, m, Pa, kg/m^3 and dimensionless inputs, in Hz.
 % Usage: result = ricemath.acoustics.critical_frequency(speed, thickness, young_modulus, density, poisson_ratio)
-% Inputs: speed, thickness, young_modulus, density, poisson_ratio. Real arrays, with singleton expansion.
+% Input speed: m/s.
+% Input thickness: m.
+% Input young_modulus: Pa.
+% Input density: kg/m^3.
+% Input poisson_ratio: dimensionless.
+% Real arrays, with singleton expansion.
 % Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units as above.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.

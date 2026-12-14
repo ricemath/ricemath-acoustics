@@ -1,7 +1,9 @@
 function result = db_difference(total, background)
 % The energy difference of levels, in dB.
 % Usage: result = ricemath.acoustics.db_difference(total, background)
-% Inputs: total, background. Real arrays, with singleton expansion.
+% Input total: dB.
+% Input background: dB.
+% Real arrays, with singleton expansion.
 % Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units as above.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.

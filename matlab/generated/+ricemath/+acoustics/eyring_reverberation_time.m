@@ -1,7 +1,12 @@
 function result = eyring_reverberation_time(volume, surface_area, mean_coefficient, speed, attenuation)
 % Eyring reverberation time in seconds for SI inputs.
 % Usage: result = ricemath.acoustics.eyring_reverberation_time(volume, surface_area, mean_coefficient, speed, attenuation)
-% Inputs: volume, surface_area, mean_coefficient, speed, attenuation. Real arrays, with singleton expansion.
+% Input volume: m^3.
+% Input surface_area: m^2.
+% Input mean_coefficient: dimensionless.
+% Input speed: m/s.
+% Input attenuation: 1/m.
+% Real arrays, with singleton expansion.
 % Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units as above.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.

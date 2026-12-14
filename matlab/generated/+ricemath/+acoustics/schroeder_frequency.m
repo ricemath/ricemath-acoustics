@@ -1,7 +1,10 @@
 function result = schroeder_frequency(reverberation_time, volume, speed)
 % Schroeder frequency in Hz.
 % Usage: result = ricemath.acoustics.schroeder_frequency(reverberation_time, volume, speed)
-% Inputs: reverberation_time, volume, speed. Real arrays, with singleton expansion.
+% Input reverberation_time: s.
+% Input volume: m^3.
+% Input speed: m/s.
+% Real arrays, with singleton expansion.
 % Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units as above.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.

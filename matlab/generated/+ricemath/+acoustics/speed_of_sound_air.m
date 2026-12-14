@@ -1,7 +1,8 @@
 function result = speed_of_sound_air(temperature)
 % Dry-air sound speed at temperature in K, in m/s.
 % Usage: result = ricemath.acoustics.speed_of_sound_air(temperature)
-% Inputs: temperature. Real arrays, with singleton expansion.
+% Input temperature: K.
+% Real arrays, with singleton expansion.
 % Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units as above.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.

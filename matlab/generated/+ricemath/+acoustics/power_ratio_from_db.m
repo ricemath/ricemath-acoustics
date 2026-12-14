@@ -1,7 +1,8 @@
 function result = power_ratio_from_db(level)
 % Power ratio from a level in dB, dimensionless.
 % Usage: result = ricemath.acoustics.power_ratio_from_db(level)
-% Inputs: level. Real arrays, with singleton expansion.
+% Input level: dB.
+% Real arrays, with singleton expansion.
 % Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units as above.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.

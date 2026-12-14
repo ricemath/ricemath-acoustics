@@ -1,7 +1,9 @@
 function result = characteristic_impedance_air(temperature, pressure)
 % Dry-air impedance at temperature in K and pressure in Pa, in rayl.
 % Usage: result = ricemath.acoustics.characteristic_impedance_air(temperature, pressure)
-% Inputs: temperature, pressure. Real arrays, with singleton expansion.
+% Input temperature: K.
+% Input pressure: Pa.
+% Real arrays, with singleton expansion.
 % Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units as above.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.

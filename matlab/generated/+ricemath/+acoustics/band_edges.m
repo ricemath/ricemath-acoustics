@@ -1,7 +1,9 @@
 function result = band_edges(fraction, index)
 % Band edges and centre in Hz.
 % Usage: result = ricemath.acoustics.band_edges(fraction, index)
-% Inputs: fraction, index. Real arrays, with singleton expansion.
+% Input fraction: dimensionless.
+% Input index: dimensionless.
+% Real arrays, with singleton expansion.
 % Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: struct fields lower, centre, upper (Hz).
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.

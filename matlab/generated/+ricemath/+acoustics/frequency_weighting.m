@@ -1,7 +1,9 @@
 function result = frequency_weighting(weighting, frequency)
 % Selected frequency weighting in dB.
 % Usage: result = ricemath.acoustics.frequency_weighting(weighting, frequency)
-% Inputs: weighting, frequency. Real arrays, with singleton expansion.
+% Input weighting: dimensionless.
+% Input frequency: Hz.
+% Real arrays, with singleton expansion.
 % Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units as above.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
