@@ -265,10 +265,6 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     }
     char *name = mxArrayToString(prhs[0]);
     const SliceBinding *slice = slice_lookup(name);
-    bool single = false;
-    if (slice == NULL && nrhs > 1 && mxIsSingle(prhs[nrhs - 1]) && mxGetNumberOfElements(prhs[nrhs - 1]) == 0) {
-        single = true; --nrhs;
-    }
     mxArray *result = NULL;
     mxArray *outputs[3] = {NULL, NULL, NULL};
     mxArray **saved = plhs; plhs = outputs;
@@ -285,6 +281,9 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         if (state != NULL) { mxDestroyArray(plhs[2]); plhs[2] = state; }
     } else {
         const Binding *binding = lookup(name);
+        bool single = false;
+        if ((size_t)(nrhs - 2) == strlen(binding->args) && mxIsSingle(prhs[nrhs - 1])
+            && mxGetNumberOfElements(prhs[nrhs - 1]) == 0) { single = true; --nrhs; }
         if ((size_t)(nrhs - 1) != strlen(binding->args)) { invalid("wrong number of arguments"); }
         result = evaluate(binding, nrhs - 1, &prhs[1], &plhs[1], single);
     }
