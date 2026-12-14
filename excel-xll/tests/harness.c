@@ -81,6 +81,7 @@ static void density(HMODULE module) {
     result = function(293.15, -1); check(result->xltype == xltypeErr && result->val.err == xlerrNum);
     result = function(1e-300, 1e300); check(result->xltype == xltypeErr && result->val.err == xlerrNum);
 }
+#include "replay.c"
 int main(int argc, char **argv) {
     if (argc < 2) { return 1; }
     wchar_t path[1024];
@@ -99,6 +100,7 @@ int main(int argc, char **argv) {
     check(text_is(manager(&action), "ricemath acoustics"));
     check(manager(NULL)->xltype == xltypeErr);
     check(open_addin() == 1);
+    failures += replay_coverage(module);
     for (size_t i = 0; i < 4; ++i) { check(registrations[i] == 1); }
     unary(module, procedures[0], 293.15, rm_acoustics_speed_of_sound_air);
     density(module);
