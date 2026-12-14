@@ -1,5 +1,5 @@
 import type { Acoustics } from "../../wasm/js/acoustics.d.ts";
-import { AcousticsError, STATUS } from "../../wasm/js/acoustics.js";
+import { AcousticsError } from "../../wasm/js/acoustics.js";
 
 /** Excel error codes the custom functions return. */
 export type ExcelErrorCode = "#NUM!" | "#N/A" | "#VALUE!";
@@ -36,7 +36,7 @@ export function call<T>(fn: () => T): T {
   } catch (error) {
     if (error instanceof AcousticsError) {
       const named = error.input === "" ? error.reason : `${error.input}: ${error.reason}`;
-      const numeric = error.status === STATUS.INVALID_INPUT || error.status === STATUS.NO_VALUE;
+      const numeric = error.code === "invalid_input" || error.code === "no_value";
       throw makeError(numeric ? "#NUM!" : "#VALUE!", named);
     }
     throw error;
