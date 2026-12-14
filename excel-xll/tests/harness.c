@@ -123,6 +123,17 @@ static void checked_integers(HMODULE module) {
         }
     }
 }
+/* Given C status kinds, When replay compares errors, Then only input/no-value map to #NUM!. */
+static void error_mapping(void) {
+    XLOPER12 error = {.val.err = xlerrNum, .xltype = xltypeErr};
+    check(matches(&error, NULL, 0, RM_ACOUSTICS_INVALID_INPUT));
+    check(matches(&error, NULL, 0, RM_ACOUSTICS_NO_VALUE + 256));
+    error.val.err = xlerrValue;
+    const int statuses[] = {RM_ACOUSTICS_NULL_POINTER, RM_ACOUSTICS_PANIC, RM_ACOUSTICS_UNKNOWN_ERROR, 256, 511};
+    for (size_t i = 0; i < sizeof(statuses) / sizeof(statuses[0]); ++i) {
+        check(matches(&error, NULL, 0, statuses[i]));
+    }
+}
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
@@ -147,7 +158,7 @@ int main(int argc, char **argv) {
     density(module);
     unary(module, "xll_molar_mass_humid_air", 0.01, rm_acoustics_molar_mass_humid_air);
     unary(module, "xll_heat_capacity_ratio_humid_air", 0.01, rm_acoustics_heat_capacity_ratio_humid_air);
-    integer_limits(module); checked_integers(module); range_contracts(module); failures += replay(module, argv[2]);
+    error_mapping(); integer_limits(module); checked_integers(module); range_contracts(module); failures += replay(module, argv[2]);
     check(close_addin() == 1); reject_registration = 1; check(open_addin() == 0);
      check(unregistrations == 64); check(close_addin() == 1); check(FreeLibrary(module) != 0);
     (void)printf("XLL: 63 registrations, numeric bits, invalid inputs, registration failure: %d failures\n", failures);
