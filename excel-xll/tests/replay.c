@@ -127,11 +127,20 @@ static int matches(const XLOPER12 *got, const double *want, size_t n, int status
     for (size_t i = 0; i < n; ++i) { if (got->val.array.lparray[i].xltype != xltypeNum || replay_bits(got->val.array.lparray[i].val.num) != replay_bits(want[i])) { return 0; } }
     return 1;
 }
+static int valid_sos(HMODULE module) {
+    const double sos[] = {1, 0, 0, 1, 0, 0}, input[] = {1, 2}; double state[2] = {0}, out[2] = {0};
+    if (rm_acoustics_sos_filter(sos, 1, state, 1, input, 2, out, 2, NULL) != 0) { return 0; }
+    double want[] = {out[0], out[1], state[0], state[1]}; XLOPER12 a[8] = {0};
+    range(a, 0, sos, 6); range(a, 1, NULL, 2); range(a, 2, input, 2); range(a, 3, NULL, 2);
+    int ok = matches(invoke(module, "sos_filter", a), want, 4, 0);
+    for (size_t i = 0; i < 4; ++i) { free(a[i].val.array.lparray); } return ok;
+}
 static int replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r"); if (file == NULL) { (void)fprintf(stderr, "missing results file: %s\n", path); return 1; }
     char *line = malloc(16777216); double *x = malloc(8388608); double *want = malloc(8388608);
     if (line == NULL || x == NULL || want == NULL) { exit(1); }
     size_t total = 0, count = 0, skipped = 0, end = SIZE_MAX; int differences = 0; unsigned int valid[63] = {0};
+    valid[60] = (unsigned int)valid_sos(module);
     while (fgets(line, 16777216, file) != NULL) {
         if (strncmp(line, "END ", 4) == 0) { end = (size_t)strtoull(line + 4, NULL, 10); continue; }
         if (strncmp(line, "R\t", 2) != 0) { continue; }
