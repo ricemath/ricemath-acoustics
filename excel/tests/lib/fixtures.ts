@@ -15,7 +15,9 @@ export function numbers(field = "-"): number[] {
   });
 }
 export function bits(value: number): bigint {
-  return new DataView(new Float64Array([value]).buffer).getBigUint64(0, true);
+  const view = new DataView(new ArrayBuffer(8));
+  view.setFloat64(0, value);
+  return view.getBigUint64(0);
 }
 export function results(): string[][] {
   const path = process.env.RICEMATH_ACOUSTICS_RESULTS;
