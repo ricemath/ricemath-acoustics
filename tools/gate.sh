@@ -460,11 +460,21 @@ if "$perl_tests_ready"; then
   RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
   step "Perl: standalone CPAN tarball test"
-  cpan_src="${TMPDIR:-/tmp}/ricemath-cpan-src-$$"; cpan_out="${TMPDIR:-/tmp}/ricemath-cpan-out-$$"; mkdir -p "$cpan_src" "$cpan_out"
-  tar -C perl -cf - . | tar -xf - -C "$cpan_src"
-  (cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist)
-  tar -xzf "$cpan_src/Math-RiceMath-Acoustics-v0.1.1.tar.gz" -C "$cpan_out"
-  (cd "$cpan_out/Math-RiceMath-Acoustics-v0.1.1" && perl Makefile.PL && RICEMATH_ACOUSTICS_LIB="$OLDPWD/target/release/libricemath_acoustics_capi.so" make test)
+  cpan_missing=""
+  for tool in tar gzip make cp mkdir; do
+    command -v "$tool" >/dev/null 2>&1 || cpan_missing="$cpan_missing $tool"
+  done
+  if [ -n "$cpan_missing" ]; then
+    echo "SKIPPED: standalone CPAN tarball test needs$cpan_missing"
+  else
+    cpan_root="${TMPDIR:-/tmp}/ricemath-cpan-$$"
+    cpan_src="$cpan_root/src"; cpan_out="$cpan_root/out"; cpan_lib="$PWD/target/release/libricemath_acoustics_capi.so"
+    mkdir -p "$cpan_src" "$cpan_out"
+    tar -C perl -cf - . | tar -xf - -C "$cpan_src"
+    (cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist)
+    tar -xzf "$cpan_src/Math-RiceMath-Acoustics-v0.1.1.tar.gz" -C "$cpan_out"
+    (cd "$cpan_out/Math-RiceMath-Acoustics-v0.1.1" && perl Makefile.PL && RICEMATH_ACOUSTICS_LIB="$cpan_lib" make test)
+  fi
 fi
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
