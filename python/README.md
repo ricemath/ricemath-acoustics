@@ -29,7 +29,7 @@ Then add this line to your program:
 import pyrmathacoustics as ra
 ```
 
-For more data, read the [install guide](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python-install.md) and the [Python document](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python.md). The Python document also tells how the package works inside.
+For more data, read the [install guide](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python-notes.md). The [Python document](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python.md) also tells how the package works inside.
 
 ## Quick start
 
@@ -1126,7 +1126,7 @@ print(f"{ra.exposure_level_from_leq(90.0, 10.0):.2f} dB")
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `levels` | `Sequence[float]` | dB | a list of measured levels in dB | At least one value. Each value is finite. The function sorts this list in place, largest first. |
+| `levels` | `Sequence[float]` | dB | a list of measured levels in dB | At least one value. Each value is finite. The function does not change the list. |
 | `percent` | `float` | percent | the percent of time, from 0 to 100 | Finite. Give 10 for 10 percent, not 0.1. |
 
 - **Result:** `float`, the level in dB.
