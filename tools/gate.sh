@@ -23,10 +23,11 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
+require_target x86_64-pc-windows-gnu
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
@@ -545,14 +546,12 @@ RICEMATH_ACOUSTICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-
 
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu
-xll_prerequisites() { require_tool "$XLL_CC"; require_target "$XLL_TARGET"; }
 XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
 step "XLL: capi static library (windows-gnu)"
-xll_prerequisites
-cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-acoustics-capi
+cargo build --offline --locked $J --release --target x86_64-pc-windows-gnu -p ricemath-acoustics-capi
 step "XLL: cross build with -Werror"
 mkdir -p target/xll
-NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-acoustics-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1) || fail "XLL native library discovery failed"
+NATIVE=$(cargo rustc --offline --locked $J --release --target x86_64-pc-windows-gnu -p ricemath-acoustics-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1) || fail "XLL native library discovery failed"
 NATIVE=$(sed -n 's/.*native-static-libs: //p' <<< "$NATIVE" | tail -1)
 NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
 XLL_LIB="target/$XLL_TARGET/release/libricemath_acoustics_capi.a"
