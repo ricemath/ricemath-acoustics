@@ -1,5 +1,7 @@
 /* Native Excel registration and scalar adapters over the C ABI. */
 #include "xll_abi.h"
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include "ricemath_acoustics.h"
 #include <string.h>
 #include <stddef.h>

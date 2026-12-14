@@ -1,11 +1,16 @@
 /* Given the XLL, verify registration and C-result bits through the Windows loader. */
 #include "xll_abi.h"
+#include <minwindef.h>
+#include <libloaderapi.h>
 #include "ricemath_acoustics.h"
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <wchar.h>
+#include <stringapiset.h>
+#include <winnls.h>
+#include <errhandlingapi.h>
 
 static unsigned int registrations[4];
 static int failures;
