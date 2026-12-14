@@ -1,6 +1,9 @@
-function test_part1()
-    % Test the generated scalar gateway, broadcasting and error identifiers.
+function value = test_part1(text)
+    % Decode exact Rust f64 hexadecimal bits for the gateway tests.
     % Copyright (c) 2026 Kevin J. Rice
+
+    bits = bitor(bitshift(uint64(hex2dec(text(1:8))), 32), uint64(hex2dec(text(9:16))));
+    value = typecast(bits, 'double');
 end
 
 %!test
@@ -44,8 +47,8 @@ end
 %!     if isempty(column)
 %!         continue;
 %!     end
-%!     input = typecast(uint64(sscanf(fields{5}, '%lx')), 'double');
-%!     expected = typecast(uint64(sscanf(fields{6}, '%lx')), 'double');
+%!     input = test_part1(fields{5});
+%!     expected = test_part1(fields{6});
 %!     narrow = strcmp(fields{2}, 'f32');
 %!     if narrow
 %!         input = single(input);
