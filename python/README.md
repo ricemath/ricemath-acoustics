@@ -153,6 +153,7 @@ A `Band` result has three fields, all in Hz: `lower`, `centre` and `upper`. `Dec
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.db_from_power_ratio(2.0):.3f} dB")
 ```
 
@@ -184,6 +185,7 @@ print(f"{ra.db_from_power_ratio(2.0):.3f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.db_from_amplitude_ratio(2.0):.3f} dB")
 ```
 
@@ -215,6 +217,7 @@ print(f"{ra.db_from_amplitude_ratio(2.0):.3f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.power_ratio_from_db(3.0):.3f}")
 ```
 
@@ -246,6 +249,7 @@ print(f"{ra.power_ratio_from_db(3.0):.3f}")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.amplitude_ratio_from_db(6.0):.3f}")
 ```
 
@@ -277,6 +281,7 @@ print(f"{ra.amplitude_ratio_from_db(6.0):.3f}")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.db_sum([60.0, 60.0]):.2f} dB")
 ```
 
@@ -308,6 +313,7 @@ print(f"{ra.db_sum([60.0, 60.0]):.2f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.db_mean([60.0, 70.0]):.2f} dB")
 ```
 
@@ -340,6 +346,7 @@ print(f"{ra.db_mean([60.0, 70.0]):.2f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.db_difference(70.0, 60.0):.2f} dB")
 ```
 
@@ -371,6 +378,7 @@ print(f"{ra.db_difference(70.0, 60.0):.2f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.speed_of_sound_air(293.15):.2f} m/s")
 ```
 
@@ -403,6 +411,7 @@ print(f"{ra.speed_of_sound_air(293.15):.2f} m/s")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.air_density(293.15, 101325.0):.4f} kg/m^3")
 ```
 
@@ -435,6 +444,7 @@ print(f"{ra.air_density(293.15, 101325.0):.4f} kg/m^3")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.characteristic_impedance_air(293.15, 101325.0):.1f} rayl")
 ```
 
@@ -467,6 +477,7 @@ print(f"{ra.characteristic_impedance_air(293.15, 101325.0):.1f} rayl")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.wavelength(343.0, 1000.0):.3f} m")
 ```
 
@@ -498,6 +509,7 @@ print(f"{ra.wavelength(343.0, 1000.0):.3f} m")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.molar_mass_humid_air(0.01):.6f} kg/mol")
 ```
 
@@ -529,6 +541,7 @@ print(f"{ra.molar_mass_humid_air(0.01):.6f} kg/mol")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.heat_capacity_ratio_humid_air(0.01):.4f}")
 ```
 
@@ -561,6 +574,7 @@ print(f"{ra.heat_capacity_ratio_humid_air(0.01):.4f}")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.speed_of_sound_humid_air(293.15, 0.01):.2f} m/s")
 ```
 
@@ -594,6 +608,7 @@ print(f"{ra.speed_of_sound_humid_air(293.15, 0.01):.2f} m/s")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.humid_air_density(293.15, 101325.0, 0.01):.4f} kg/m^3")
 ```
 
@@ -626,6 +641,7 @@ print(f"{ra.humid_air_density(293.15, 101325.0, 0.01):.4f} kg/m^3")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.exact_centre_frequency(3, 3):.2f} Hz")
 ```
 
@@ -658,6 +674,7 @@ print(f"{ra.exact_centre_frequency(3, 3):.2f} Hz")
 
 ```python
 import pyrmathacoustics as ra
+
 band = ra.band_edges(3, 0)
 print(f"{band.lower:.1f} {band.centre:.1f} {band.upper:.1f}")
 ```
@@ -691,6 +708,7 @@ print(f"{band.lower:.1f} {band.centre:.1f} {band.upper:.1f}")
 
 ```python
 import pyrmathacoustics as ra
+
 print(ra.band_index(3, 1000.0))
 ```
 
@@ -727,6 +745,7 @@ print(ra.band_index(3, 1000.0))
 ```python
 import pyrmathacoustics as ra
 from array import array
+
 sos = array("d", [0.0] * 24)
 sections = ra.band_filter(3, 0, 2, 48000.0, sos)
 print(sections, f"{sos[0]:.6f}")
@@ -764,6 +783,7 @@ print(sections, f"{sos[0]:.6f}")
 ```python
 import pyrmathacoustics as ra
 from array import array
+
 sos = array("d", [0.0] * 12)
 ra.band_filter(3, 0, 2, 48000.0, sos)
 state = array("d", [0.0] * 4)
@@ -803,6 +823,7 @@ print([f"{v:.6f}" for v in out])
 ```python
 import pyrmathacoustics as ra
 from array import array
+
 sos = array("d", [0.0] * 12)
 ra.band_filter(3, 0, 2, 48000.0, sos)
 print(f"{ra.sos_response_db(sos, 1000.0, 48000.0):.3f} dB")
@@ -836,6 +857,7 @@ print(f"{ra.sos_response_db(sos, 1000.0, 48000.0):.3f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.a_weighting(1000.0):.3f} dB")
 ```
 
@@ -867,6 +889,7 @@ print(f"{ra.a_weighting(1000.0):.3f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.c_weighting(100.0):.3f} dB")
 ```
 
@@ -899,6 +922,7 @@ print(f"{ra.c_weighting(100.0):.3f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.frequency_weighting(0, 100.0):.2f} dB")
 ```
 
@@ -933,6 +957,7 @@ print(f"{ra.frequency_weighting(0, 100.0):.2f} dB")
 ```python
 import pyrmathacoustics as ra
 from array import array
+
 sos = array("d", [0.0] * 18)
 print(ra.weighting_filter(0, 48000.0, sos))
 ```
@@ -970,6 +995,7 @@ print(ra.weighting_filter(0, 48000.0, sos))
 ```python
 import pyrmathacoustics as ra
 from array import array
+
 out = array("d", [0.0] * 3)
 ra.weighted_band_levels(0, 3, -3, [60.0, 60.0, 60.0], out)
 print([f"{v:.2f}" for v in out])
@@ -1006,6 +1032,7 @@ print([f"{v:.2f}" for v in out])
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.weighted_total_level(0, 3, -3, [60.0, 60.0, 60.0]):.2f} dB")
 ```
 
@@ -1038,6 +1065,7 @@ print(f"{ra.weighted_total_level(0, 3, -3, [60.0, 60.0, 60.0]):.2f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.equivalent_level([1.0, -1.0, 1.0, -1.0], 2e-5):.2f} dB")
 ```
 
@@ -1071,6 +1099,7 @@ print(f"{ra.equivalent_level([1.0, -1.0, 1.0, -1.0], 2e-5):.2f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.exposure_level([1.0] * 48000, 48000.0, 2e-5):.2f} dB")
 ```
 
@@ -1103,6 +1132,7 @@ print(f"{ra.exposure_level([1.0] * 48000, 48000.0, 2e-5):.2f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.exposure_level_from_leq(90.0, 10.0):.2f} dB")
 ```
 
@@ -1134,6 +1164,7 @@ print(f"{ra.exposure_level_from_leq(90.0, 10.0):.2f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.exceedance_level([50.0, 60.0, 70.0, 80.0, 90.0], 20.0):.1f} dB")
 ```
 
@@ -1169,6 +1200,7 @@ print(f"{ra.exceedance_level([50.0, 60.0, 70.0, 80.0, 90.0], 20.0):.1f} dB")
 ```python
 import pyrmathacoustics as ra
 from array import array
+
 out = array("d", [0.0] * 4)
 ra.exponential_mean_squares([1.0, 0.0, 0.0, 0.0], 1000.0, 0.125, out)
 print([f"{v:.6f}" for v in out])
@@ -1205,6 +1237,7 @@ print([f"{v:.6f}" for v in out])
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.max_time_weighted_level([1.0] * 2000, 1000.0, 0.125, 2e-5):.2f} dB")
 ```
 
@@ -1237,6 +1270,7 @@ print(f"{ra.max_time_weighted_level([1.0] * 2000, 1000.0, 0.125, 2e-5):.2f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.peak_level([0.5, -2.0, 1.0], 2e-5):.2f} dB")
 ```
 
@@ -1270,6 +1304,7 @@ print(f"{ra.peak_level([0.5, -2.0, 1.0], 2e-5):.2f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.daily_exposure_level([85.0, 90.0], [4.0, 2.0], 8.0):.2f} dB")
 ```
 
@@ -1306,6 +1341,7 @@ print(f"{ra.daily_exposure_level([85.0, 90.0], [4.0, 2.0], 8.0):.2f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.noise_dose([85.0, 90.0], [4.0, 2.0], 85.0, 8.0, 3.0, 80.0):.2f} percent")
 ```
 
@@ -1340,6 +1376,7 @@ print(f"{ra.noise_dose([85.0, 90.0], [4.0, 2.0], 85.0, 8.0, 3.0, 80.0):.2f} perc
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.allowed_duration(94.0, 85.0, 8.0, 3.0):.2f} hours")
 ```
 
@@ -1373,6 +1410,7 @@ print(f"{ra.allowed_duration(94.0, 85.0, 8.0, 3.0):.2f} hours")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.dose_to_twa(100.0, 85.0, 3.0):.2f} dB")
 ```
 
@@ -1406,6 +1444,7 @@ print(f"{ra.dose_to_twa(100.0, 85.0, 3.0):.2f} dB")
 ```python
 import pyrmathacoustics as ra
 from array import array
+
 impulse = [0.9**n for n in range(50)]
 curve = ra.schroeder_decay(impulse, array("d", [0.0] * 50))
 print(f"{curve[0]:.1f} {curve[10]:.1f} {curve[40]:.1f}")
@@ -1443,6 +1482,7 @@ print(f"{curve[0]:.1f} {curve[10]:.1f} {curve[40]:.1f}")
 ```python
 import pyrmathacoustics as ra
 from array import array
+
 impulse = [0.99**n for n in range(1000)]
 scratch = array("d", [0.0] * 1000)
 time = ra.decay_time(impulse, 1000.0, ra.DecayRange.T20, scratch)
@@ -1482,6 +1522,7 @@ print(f"{time:.3f} s")
 ```python
 import pyrmathacoustics as ra
 from array import array
+
 impulse = [0.99**n for n in range(1000)]
 scratch = array("d", [0.0] * 1000)
 time = ra.decay_time_between(impulse, 1000.0, -5.0, -25.0, scratch)
@@ -1518,6 +1559,7 @@ print(f"{time:.3f} s")
 
 ```python
 import pyrmathacoustics as ra
+
 impulse = [0.99**n for n in range(1000)]
 print(f"{ra.clarity(impulse, 1000.0, 0.05):.2f} dB")
 ```
@@ -1552,6 +1594,7 @@ print(f"{ra.clarity(impulse, 1000.0, 0.05):.2f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 impulse = [0.99**n for n in range(1000)]
 print(f"{ra.definition(impulse, 1000.0, 0.05):.3f}")
 ```
@@ -1585,6 +1628,7 @@ print(f"{ra.definition(impulse, 1000.0, 0.05):.3f}")
 
 ```python
 import pyrmathacoustics as ra
+
 impulse = [0.99**n for n in range(1000)]
 print(f"{ra.centre_time(impulse, 1000.0):.4f} s")
 ```
@@ -1618,6 +1662,7 @@ print(f"{ra.centre_time(impulse, 1000.0):.4f} s")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.absorption_area([60.0, 40.0], [0.1, 0.5]):.2f} m^2")
 ```
 
@@ -1650,6 +1695,7 @@ print(f"{ra.absorption_area([60.0, 40.0], [0.1, 0.5]):.2f} m^2")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.mean_absorption_coefficient([60.0, 40.0], [0.1, 0.5]):.3f}")
 ```
 
@@ -1684,6 +1730,7 @@ print(f"{ra.mean_absorption_coefficient([60.0, 40.0], [0.1, 0.5]):.3f}")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.sabine_reverberation_time(100.0, 20.0, 343.0, 0.0):.3f} s")
 ```
 
@@ -1719,6 +1766,7 @@ print(f"{ra.sabine_reverberation_time(100.0, 20.0, 343.0, 0.0):.3f} s")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.eyring_reverberation_time(100.0, 130.0, 0.2, 343.0, 0.0):.3f} s")
 ```
 
@@ -1754,7 +1802,10 @@ print(f"{ra.eyring_reverberation_time(100.0, 130.0, 0.2, 343.0, 0.0):.3f} s")
 
 ```python
 import pyrmathacoustics as ra
-print(f"{ra.millington_reverberation_time(100.0, [60.0, 40.0], [0.1, 0.5], 343.0, 0.0):.3f} s")
+
+print(
+    f"{ra.millington_reverberation_time(100.0, [60.0, 40.0], [0.1, 0.5], 343.0, 0.0):.3f} s"
+)
 ```
 
 ```text
@@ -1788,7 +1839,10 @@ print(f"{ra.millington_reverberation_time(100.0, [60.0, 40.0], [0.1, 0.5], 343.0
 
 ```python
 import pyrmathacoustics as ra
-print(f"{ra.fitzroy_reverberation_time(100.0, [40.0, 40.0, 50.0], [0.1, 0.3, 0.5], 343.0):.3f} s")
+
+print(
+    f"{ra.fitzroy_reverberation_time(100.0, [40.0, 40.0, 50.0], [0.1, 0.3, 0.5], 343.0):.3f} s"
+)
 ```
 
 ```text
@@ -1822,6 +1876,7 @@ print(f"{ra.fitzroy_reverberation_time(100.0, [40.0, 40.0, 50.0], [0.1, 0.3, 0.5
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.sabine_absorption_area(100.0, 0.8, 343.0, 0.0):.2f} m^2")
 ```
 
@@ -1857,6 +1912,7 @@ print(f"{ra.sabine_absorption_area(100.0, 0.8, 343.0, 0.0):.2f} m^2")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.eyring_mean_coefficient(100.0, 130.0, 0.8, 343.0, 0.0):.4f}")
 ```
 
@@ -1889,6 +1945,7 @@ print(f"{ra.eyring_mean_coefficient(100.0, 130.0, 0.8, 343.0, 0.0):.4f}")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.room_constant(20.0, 0.2):.2f} m^2")
 ```
 
@@ -1921,6 +1978,7 @@ print(f"{ra.room_constant(20.0, 0.2):.2f} m^2")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.critical_distance(1.0, 25.0):.3f} m")
 ```
 
@@ -1955,6 +2013,7 @@ print(f"{ra.critical_distance(1.0, 25.0):.3f} m")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.direct_reverberant_level(90.0, 1.0, 3.0, 25.0):.2f} dB")
 ```
 
@@ -1988,6 +2047,7 @@ print(f"{ra.direct_reverberant_level(90.0, 1.0, 3.0, 25.0):.2f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.schroeder_frequency(0.8, 100.0, 343.0):.2f} Hz")
 ```
 
@@ -2021,6 +2081,7 @@ print(f"{ra.schroeder_frequency(0.8, 100.0, 343.0):.2f} Hz")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.rectangular_mode_frequency([5.0, 4.0, 3.0], [1, 0, 0], 343.0):.2f} Hz")
 ```
 
@@ -2056,6 +2117,7 @@ print(f"{ra.rectangular_mode_frequency([5.0, 4.0, 3.0], [1, 0, 0], 343.0):.2f} H
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.mode_count(60.0, 94.0, 48.0, 200.0, 343.0):.2f}")
 ```
 
@@ -2091,6 +2153,7 @@ print(f"{ra.mode_count(60.0, 94.0, 48.0, 200.0, 343.0):.2f}")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.modal_density(60.0, 94.0, 48.0, 200.0, 343.0):.3f} modes/Hz")
 ```
 
@@ -2123,6 +2186,7 @@ print(f"{ra.modal_density(60.0, 94.0, 48.0, 200.0, 343.0):.3f} modes/Hz")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.mean_free_path(60.0, 94.0):.3f} m")
 ```
 
@@ -2156,6 +2220,7 @@ print(f"{ra.mean_free_path(60.0, 94.0):.3f} m")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.mass_law_normal(10.0, 1000.0, 413.0):.2f} dB")
 ```
 
@@ -2190,6 +2255,7 @@ print(f"{ra.mass_law_normal(10.0, 1000.0, 413.0):.2f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.mass_law_diffuse(10.0, 1000.0, 413.0, 1.3):.2f} dB")
 ```
 
@@ -2225,6 +2291,7 @@ print(f"{ra.mass_law_diffuse(10.0, 1000.0, 413.0, 1.3):.2f} dB")
 
 ```python
 import pyrmathacoustics as ra
+
 print(f"{ra.critical_frequency(343.0, 0.012, 7.0e10, 2500.0, 0.22):.0f} Hz")
 ```
 
