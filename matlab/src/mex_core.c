@@ -119,23 +119,41 @@ static mxArray *evaluate(const Binding *binding, int count, const mxArray **args
     mxFree(shape);
     return result;
 }
+static size_t kind_width(char kind) {
+    if (kind == 'm') { return 6; }
+    if (kind == 't') { return 2; }
+    return 1;
+}
+static void check_shape(const mxArray *arg, char kind) {
+    const size_t count = mxGetNumberOfElements(arg);
+    const size_t rows = mxGetM(arg);
+    const size_t cols = mxGetN(arg);
+    const size_t width = kind_width(kind);
+    const bool scalar = strchr("diu", kind) != NULL;
+    if (mxGetNumberOfDimensions(arg) != 2 || (scalar && count != 1)) {
+        invalid("scalar argument must have one element");
+    }
+    if (width > 1 && count != 0 && cols != width) {
+        invalid("matrix argument has the wrong column count");
+    }
+    if (width == 1 && rows != 1 && cols != 1 && count != 0) {
+        invalid("slice argument must be a vector");
+    }
+}
 static Vec slice_input(const mxArray *arg, char kind) {
     if ((!mxIsDouble(arg) && !mxIsSingle(arg)) || mxIsComplex(arg) || mxIsSparse(arg)) {
         invalid("inputs must be full real double or single arrays");
     }
+    check_shape(arg, kind);
     const size_t count = mxGetNumberOfElements(arg);
     const size_t rows = mxGetM(arg);
     const size_t cols = mxGetN(arg);
-    const size_t width = kind == 'm' ? 6 : kind == 't' ? 2 : 1;
-    const bool scalar = strchr("diu", kind) != NULL;
-    if (mxGetNumberOfDimensions(arg) != 2 || (scalar && count != 1)) { invalid("scalar argument must have one element"); }
-    if (width > 1 ? (count != 0 && cols != width) : (rows != 1 && cols != 1 && count != 0)) {
-        invalid(width > 1 ? "matrix argument has the wrong column count" : "slice argument must be a vector");
-    }
+    const bool matrix = kind_width(kind) > 1;
     Vec vec = {mxCalloc(count + 1, sizeof(double)), mxCalloc(count + 1, sizeof(uint32_t)), count};
     for (size_t k = 0; k < count; ++k) {
-        const size_t at = width > 1 ? (k % cols) * rows + k / cols : k;
-        vec.p[k] = mxIsSingle(arg) ? (double)((const float *)mxGetData(arg))[at] : ((const double *)mxGetData(arg))[at];
+        const size_t at = matrix ? (k % cols) * rows + k / cols : k;
+        vec.p[k] = mxIsSingle(arg) ? (double)((const float *)mxGetData(arg))[at]
+                                   : ((const double *)mxGetData(arg))[at];
         if (kind == 'o') { validate(vec.p[k], 'u'); vec.u[k] = (uint32_t)vec.p[k]; }
         else if (kind == 'i' || kind == 'u') { validate(vec.p[k], kind); }
     }
@@ -178,35 +196,48 @@ static mxArray *evaluate_slice(const SliceBinding *binding, int count, const mxA
     }
     return mxCreateDoubleScalar(out[0]);
 }
+static mxArray *function_list(void) {
+    const size_t plain = sizeof(bindings) / sizeof(bindings[0]);
+    const size_t count = plain + sizeof(slice_bindings) / sizeof(slice_bindings[0]);
+    mxArray *result = mxCreateCellMatrix((mwSize)count, 1);
+    for (size_t i = 0; i < count; ++i) {
+        const char *label = i < plain ? bindings[i].name : slice_bindings[i - plain].name;
+        mxSetCell(result, (mwIndex)i, mxCreateString(label));
+    }
+    return result;
+}
+static mxArray *command(const char *name, int nrhs) {
+    if (nrhs != 1) { invalid("command takes no arguments"); }
+    return strcmp(name, "version") == 0 ? mxCreateString(rm_acoustics_version()) : function_list();
+}
+static mxArray *run_slice(const SliceBinding *slice, int nlhs, mxArray *plhs[], int nrhs,
+                          const mxArray *prhs[]) {
+    if ((size_t)(nrhs - 1) != strlen(slice->args)) { invalid("wrong number of arguments"); }
+    mxArray *state = NULL;
+    mxArray *result = evaluate_slice(slice, nrhs - 1, &prhs[1], &state);
+    if (nlhs == 2 && state == NULL) { invalid("only sos_filter returns a second output"); }
+    if (nlhs == 2) { plhs[1] = state; }
+    return result;
+}
+static mxArray *run_scalar(const char *name, int nlhs, int nrhs, const mxArray *prhs[]) {
+    const Binding *binding = lookup(name);
+    if (nlhs > 1) { invalid("use one function name, its inputs, and at most one output"); }
+    if ((size_t)(nrhs - 1) != strlen(binding->args)) { invalid("wrong number of arguments"); }
+    return evaluate(binding, nrhs - 1, &prhs[1]);
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (nrhs < 1 || nlhs > 2 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1) {
         invalid("use one function name, its inputs, and at most one output");
     }
     char *name = mxArrayToString(prhs[0]);
-    mxArray *result = NULL;
     const SliceBinding *slice = slice_lookup(name);
+    mxArray *result = NULL;
     if (strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) {
-        if (nrhs != 1) { invalid("command takes no arguments"); }
-        if (strcmp(name, "version") == 0) { result = mxCreateString(rm_acoustics_version()); }
-        else {
-            const size_t plain = sizeof(bindings) / sizeof(bindings[0]);
-            const size_t count = plain + sizeof(slice_bindings) / sizeof(slice_bindings[0]);
-            result = mxCreateCellMatrix((mwSize)count, 1);
-            for (size_t i = 0; i < count; ++i) {
-                mxSetCell(result, (mwIndex)i, mxCreateString(i < plain ? bindings[i].name : slice_bindings[i - plain].name));
-            }
-        }
+        result = command(name, nrhs);
     } else if (slice != NULL) {
-        if ((size_t)(nrhs - 1) != strlen(slice->args)) { invalid("wrong number of arguments"); }
-        mxArray *state = NULL;
-        result = evaluate_slice(slice, nrhs - 1, &prhs[1], &state);
-        if (nlhs == 2 && state != NULL) { plhs[1] = state; }
-        else if (nlhs == 2) { invalid("only sos_filter returns a second output"); }
+        result = run_slice(slice, nlhs, plhs, nrhs, prhs);
     } else {
-        const Binding *binding = lookup(name);
-        if (nlhs > 1) { invalid("use one function name, its inputs, and at most one output"); }
-        if ((size_t)(nrhs - 1) != strlen(binding->args)) { invalid("wrong number of arguments"); }
-        result = evaluate(binding, nrhs - 1, &prhs[1]);
+        result = run_scalar(name, nlhs, nrhs, prhs);
     }
     mxFree(name);
     if (nlhs == 0) { mxDestroyArray(result); }
