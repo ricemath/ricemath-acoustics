@@ -19,21 +19,22 @@ is
    function To_Text (S : String) return Text
    with Pre => S'Length <= Max_Text;
 
-   function Image (T : Text) return String;
+   function Image (T : Text) return String
+   with Post => Image'Result'First = 1 and then Image'Result'Length = T.Length;
 
    type Status_Kind is (Ok, Invalid_Input, No_Value);
 
    --  The Rust enum Error has two variants: Invalid_Input and No_Value.
    type Error (Kind : Status_Kind := Ok) is record
       case Kind is
-         when Ok            =>
+         when Ok =>
             null;
 
          when Invalid_Input =>
             Name   : Text;
             Reason : Text;
 
-         when No_Value      =>
+         when No_Value =>
             Why : Text;
       end case;
    end record;

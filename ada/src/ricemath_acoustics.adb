@@ -34,10 +34,10 @@ is
          when Invalid_Input =>
             return "invalid input " & Image (E.Name) & ": " & Image (E.Reason);
 
-         when No_Value =>
+         when No_Value      =>
             return "no value: " & Image (E.Why);
 
-         when Ok =>
+         when Ok            =>
             return "";
       end case;
    end Display;
