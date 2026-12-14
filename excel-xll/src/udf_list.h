@@ -59,6 +59,6 @@ UDF(mean_free_path, MEAN_FREE_PATH, S2, "Mean free path; SI units. Inputs: volum
 UDF(fitzroy_reverberation_time, FITZROY_REVERBERATION_TIME, S23, "Fitzroy time in seconds; areas and coefficients each require exactly three elements. Inputs: volume,areas,coefficients,speed. SI units, dB, Hz, s; ratios dimensionless.")
 UDF(weighting_filter, WEIGHTING_FILTER, S24, "Weighting SOS; `sos_len` counts six-scalar rows; out receives the written row count. Inputs: weighting,sample_rate,sos. SI units, dB, Hz, s; ratios dimensionless.")
 UDF(sos_response_db, SOS_RESPONSE_DB, S25, "SOS response in dB; `sos_len` counts six-scalar rows. Inputs: sos,frequency,sample_rate. SI units, dB, Hz, s; ratios dimensionless.")
-UDF(sos_filter, SOS_FILTER, S26, "SOS filter; `sos_len` and `state_len` count rows of six and two scalars; writes `input_len` output slots and updates state. Inputs: sos,state,input,out. SI units, dB, Hz, s; ratios dimensionless.")
+UDF(sos_filter, SOS_FILTER, S26, "Filter six-coefficient SOS rows and two-value state rows. Input/output in pressure units. Returns output followed by updated state in one row.")
 UDF(weighted_band_levels, WEIGHTED_BAND_LEVELS, S27, "Weighted band levels in dB; writes `band_levels_len` slots. Inputs: weighting,fraction,first_index,band_levels,out. SI units, dB, Hz, s; ratios dimensionless.")
 UDF(weighted_total_level, WEIGHTED_TOTAL_LEVEL, S28, "Weighted total level in dB. Inputs: weighting,fraction,first_index,band_levels. SI units, dB, Hz, s; ratios dimensionless.")
