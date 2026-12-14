@@ -17,8 +17,9 @@ def wrapper(name: str, help_text: str, usage: str, helps: tuple[str, str, str]) 
             + f"% Outputs: {output_help}; units described in the first help line.\n"
             "% Errors: ricemath:acoustics:<C error kind>; message contains C detail.\n"
             f"% {COPYRIGHT}\n\n"
-            f"    [result, err, state] = ricemath_acoustics_call(nargout, '{name}', {usage}, varargin{{:}});\nend\n")
-def slice_binding(name: str, params: list[str], single: bool = False) -> tuple[str, str, list[str], str]:
+            f"    [result, err, state] = ricemath_acoustics_call(nargout, '{name}', "
+            f"{usage}, varargin{{:}});\nend\n")
+def slice_binding(name: str, params: list[str], *, single: bool = False) -> tuple[str, str, list[str], str]:
     """Return adapter text, table entry, MATLAB input names and the input kinds."""
     spec, usage, call, output, scratch = "", [], [], "s", ""
     items = [re.match(r"(.+?) ?(\*?)(\w+)$", p).groups() for p in params]
@@ -80,7 +81,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         params = signature.split(", ")
         if any("*" in p or "size_t" in p for p in params[:-2]):
             adapter, entry, usage, spec = slice_binding(name, params[:-1])
-            narrow, _, _, _ = slice_binding(name, params[:-1], True)
+            narrow, _, _, _ = slice_binding(name, params[:-1], single=True)
             adapter += narrow
             entry = entry.replace(f"call_{name}}}", f"call_{name}, call_{name}_f32}}")
             adapters.append(adapter)

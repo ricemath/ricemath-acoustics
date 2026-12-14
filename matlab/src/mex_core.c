@@ -200,8 +200,12 @@ static mxArray *evaluate_slice(const SliceBinding *binding, int count, const mxA
     size_t written = 0;
     size_t capacity = binding->output == 'S' ? 8 : length;
     if (strcmp(binding->name, "band_filter") == 0) { capacity += 2 * (size_t)fmin(vecs[2].p[0], 1024.0); }
+    if (options != NULL) {
+        const double value = mxGetScalar(options);
+        if (!isfinite(value) || value < 0 || value > 16777216 || trunc(value) != value) { invalid("invalid buffer capacity"); }
+        capacity = (size_t)value;
+    }
     double *out = mxCalloc(capacity * 6 + 1, sizeof(double));
-    if (options != NULL) { capacity = (size_t)mxGetScalar(options); }
     float *narrow = mxCalloc(capacity * 6 + 1, sizeof(float));
     int32_t status = single ? binding->narrow(vecs, narrow, capacity, &written, &detail) : binding->call(vecs, out, capacity, &written, &detail);
     if (status != 0 && options == NULL && binding->output == 'S' && detail.expected > capacity && detail.expected < 1048576) {
