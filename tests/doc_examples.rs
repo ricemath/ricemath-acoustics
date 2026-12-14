@@ -8,6 +8,7 @@ mod common;
 fn readme_indexes_every_root_function() {
     let readme = include_str!("../README.md");
     let root = include_str!("../src/lib.rs");
+    let index = readme.split("\n### `").next().unwrap();
     for export in root.split("pub use ").skip(1) {
         let Some((module, names)) = export.split_once("::{") else {
             continue;
@@ -20,7 +21,7 @@ fn readme_indexes_every_root_function() {
         };
         for name in names.split(',').map(str::trim).filter(|n| !n.is_empty()) {
             let row = format!("| `{name}` |");
-            assert_eq!(readme.matches(&row).count(), 1, "index entry for {name}");
+            assert_eq!(index.matches(&row).count(), 1, "index entry for {name}");
         }
     }
     let headings = [
