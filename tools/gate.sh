@@ -561,7 +561,7 @@ $XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -
 step "XLL: clang-tidy and cppcheck"
 require_tool clang-tidy
 require_tool cppcheck
-XLL_INCLUDE=$($XLL_CC -print-sysroot)/usr/x86_64-w64-mingw32/include
+XLL_INCLUDE=$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include
 for source in excel-xll/src/xll.c excel-xll/tests/harness.c; do
   clang-tidy --config-file=excel-xll/.clang-tidy --quiet "$source" -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_INCLUDE"
   cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet --platform=win64 -Icapi/include -Iexcel-xll/src "$source"

@@ -13,7 +13,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | ISO 3382-1 (room acoustic parameters) | as published | standard (cite, no text copied) | text | EDT, T20, T30, C50, C80, D50, centre time; not read for the seed (`read: none`) |
 | Schroeder, M. R., New method of measuring reverberation time (1965) | as published | paper (cite) | text | backward integration; not read for the seed (`read: none`) |
 
-| Microsoft Excel C API reference (public documentation on Microsoft Learn) | public reference | documentation, interoperability facts only; no copied text | interface facts only; no SDK files | XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention. No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. |
+| Microsoft Excel C API reference (public documentation on Microsoft Learn) | public reference | Microsoft Learn documentation (CC BY 4.0); interface facts only | interface facts only; no SDK files | used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. |
 
 The Rust code is written new from the mathematical relations. The stable forms of the methods (for example
 the energy mean with `exp_m1` and `ln_1p`, the energy difference with `exp_m1`, the weighting terms

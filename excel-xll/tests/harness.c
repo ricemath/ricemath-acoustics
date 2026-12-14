@@ -92,6 +92,12 @@ int main(int argc, char **argv) {
     FARPROC address = symbol(module, "xlAutoOpen"); memcpy((void *)&open_addin, (const void *)&address, sizeof(open_addin));
     address = symbol(module, "xlAutoClose"); memcpy((void *)&close_addin, (const void *)&address, sizeof(close_addin));
     if (open_addin == NULL || close_addin == NULL) { return 1; }
+    XLOPER12 *(WINAPI *manager)(const XLOPER12 *) = NULL;
+    address = symbol(module, "xlAddInManagerInfo12"); memcpy((void *)&manager, (const void *)&address, sizeof(manager));
+    if (manager == NULL) { return 1; }
+    const XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
+    check(text_is(manager(&action), "ricemath acoustics"));
+    check(manager(NULL)->xltype == xltypeErr);
     check(open_addin() == 1);
     for (size_t i = 0; i < 4; ++i) { check(registrations[i] == 1); }
     unary(module, procedures[0], 293.15, rm_acoustics_speed_of_sound_air);
