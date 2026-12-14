@@ -22,8 +22,12 @@ function check(
   native = args.map((x) => (typeof x === "number" ? x : x.flat())),
 ): void {
   const before = structuredClone(args);
-  const expected = members[name](...native);
-  const got = bound[name](...args);
+  const member = members[name],
+    fn = bound[name];
+  assert.ok(member, `missing wrapper member: ${name}`);
+  assert.ok(fn, `missing custom function: ${name}`);
+  const expected = member(...native);
+  const got = fn(...args);
   assert.deepEqual([got].flat(2).map(bits), [expected].flat().map(bits), name);
   if (Array.isArray(got))
     assert.ok(
@@ -89,6 +93,9 @@ await test("Given an invalid input per module, Excel returns the numeric error",
     ["massLawNormal", [-1, 500, 400]],
     ["meanFreePath", [100, 0]],
     ["aWeighting", [0]],
-  ] as const)
-    assert.throws(() => bound[name](...args), /#NUM!/);
+  ] as const) {
+    const fn = bound[name];
+    assert.ok(fn, name);
+    assert.throws(() => fn(...args), /#NUM!/);
+  }
 });

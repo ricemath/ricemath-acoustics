@@ -82,7 +82,7 @@ await test("Given native results, bound Excel functions replay equal bits and ma
     assert.ok(name);
     const member = name.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
     const fn = bound[member];
-    assert.equal(typeof fn, "function", `missing custom function: ${member}`);
+    assert.ok(fn, `missing custom function: ${member}`);
     if (capacity) {
       const buffers = (wasm.exports as unknown as Buffers).rm_acoustics_wasm_buffers;
       const [out = 0, state = 0] = capacity.split(",").map(Number);
