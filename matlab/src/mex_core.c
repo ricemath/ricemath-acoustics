@@ -259,6 +259,14 @@ static mxArray *command(const char *name, int nrhs) {
     if (nrhs != 1) { invalid("command takes no arguments"); }
     return strcmp(name, "version") == 0 ? mxCreateString(rm_acoustics_version()) : function_list();
 }
+static mxArray *run_scalar(const char *name, int nrhs, const mxArray *prhs[], mxArray **error) {
+        const Binding *binding = lookup(name);
+        bool single = false;
+        if ((size_t)(nrhs - 2) == strlen(binding->args) && mxIsSingle(prhs[nrhs - 1])
+            && mxGetNumberOfElements(prhs[nrhs - 1]) == 0) { single = true; --nrhs; }
+        if ((size_t)(nrhs - 1) != strlen(binding->args)) { invalid("wrong number of arguments"); }
+        return evaluate(binding, nrhs - 1, &prhs[1], error, single);
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (nrhs < 1 || nlhs > 3 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1) {
         invalid("use the public function wrappers");
@@ -280,12 +288,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
         result = evaluate_slice(slice, nrhs - 1, &prhs[1], &state, &plhs[1], options);
         if (state != NULL) { mxDestroyArray(plhs[2]); plhs[2] = state; }
     } else {
-        const Binding *binding = lookup(name);
-        bool single = false;
-        if ((size_t)(nrhs - 2) == strlen(binding->args) && mxIsSingle(prhs[nrhs - 1])
-            && mxGetNumberOfElements(prhs[nrhs - 1]) == 0) { single = true; --nrhs; }
-        if ((size_t)(nrhs - 1) != strlen(binding->args)) { invalid("wrong number of arguments"); }
-        result = evaluate(binding, nrhs - 1, &prhs[1], &plhs[1], single);
+        result = run_scalar(name, nrhs, prhs, &plhs[1]);
     }
     mxFree(name);
     plhs[0] = result;

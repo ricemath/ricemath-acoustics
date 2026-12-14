@@ -15,7 +15,7 @@ def wrapper(name: str, help_text: str, usage: str, helps: tuple[str, str, str]) 
             f"% Usage: result = ricemath.acoustics.{name}({usage})\n"
             + input_help + shape_help
             + f"% Outputs: {output_help}; units described in the first help line.\n"
-            "% [result, err, state]: C error struct (or []), updated SOS state; one output throws.\n"
+            "% [result, err, state]: C error struct (or []), SOS state; one output throws.\n"
             f"% {COPYRIGHT}\n\n"
             f"    [result, err, state] = ricemath_acoustics_call(nargout, '{name}', "
             f"{usage}, varargin{{:}});\nend\n")
@@ -96,7 +96,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             files[f"+ricemath/+acoustics/{name}.m"] = wrapper(
                 name, help_text, ", ".join(usage),
                 (vectors, "real column vector, matrix or scalar",
-                 "% Real vectors (may be empty); optional final scalar selects output buffer capacity.\n"))
+                 "% Real vectors (may be empty); optional final scalar selects buffer capacity.\n"))
             continue
         if not params[-1].startswith("rm_acoustics_error_detail *"):
             raise ValueError(name)
@@ -138,7 +138,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         output_help = "struct fields lower, centre, upper (Hz)" if kind == "b" else "numeric array"
         files[f"+ricemath/+acoustics/{name}.m"] = wrapper(
             name, help_text, usage,
-            (input_help, output_help, "% Singleton expansion; optional empty single selects f32 without rounding integer inputs.\n"))
+            (input_help, output_help,
+             "% Singleton expansion; optional empty single selects f32 without rounding integers.\n"))
     files["+ricemath/+acoustics/version.m"] = (
         "function result = version()\n% Return the C library version string.\n"
         "% Usage: result = ricemath.acoustics.version()\n% Inputs: none. Outputs: version text.\n"
