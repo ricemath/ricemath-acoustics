@@ -17,8 +17,8 @@ const root = join(here, '..', '..');
 const pkgDir = join(root, 'wasm', 'js');
 const readme = readFileSync(join(pkgDir, 'README.md'), 'utf8');
 
-const SECTIONS = ['# @ricemath/acoustics', '## Install', '## Example (Node)', '## Example (browser)', '## Functions',
-  '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const SECTIONS = ['# @ricemath/acoustics, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
+  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 const OLD_NAME = 'ricemath-acoustics-rust';
 
 // Returns the problems of a README text, each with its line number.
@@ -29,7 +29,7 @@ export function problems(text) {
     if (line.includes(OLD_NAME)) out.push(`line ${i + 1} names ${OLD_NAME}: ${line}`);
     for (const m of line.matchAll(/\]\(([^)]*)\)|<(\w+:[^>]*)>|\b(?:https?|ftp):\/\/\S+/g)) {
       const url = m[1] ?? m[2] ?? m[0];
-      if (!url.startsWith('https://')) out.push(`line ${i + 1} has a link that does not start with https://: ${url}`);
+      if (!url.startsWith('https://') && !url.startsWith('#')) out.push(`line ${i + 1} has a link that does not start with https://: ${url}`);
     }
   });
   return out;
@@ -51,7 +51,7 @@ test('sections are in the order of the row', () => {
 
 test('every link starts with https:// and no line names ricemath-acoustics-rust', () => {
   assert.deepEqual(problems(readme), []);
-  assert.ok(readme.includes('https://github.com/ricemath/ricemath-acoustics/blob/HEAD/docs/wasm.md'));
+  assert.ok(readme.includes('https://github.com/ricemath/ricemath-acoustics/blob/main/docs/wasm.md'));
 });
 
 test('the checker names a line with the old repository name or a link without https://', () => {
@@ -61,14 +61,17 @@ test('the checker names a line with the old repository name or a link without ht
   assert.match(bad[1], /^line 4 /);
 });
 
-test('the first Node example runs on the built package and prints the output of its comments', () => {
-  const start = readme.indexOf('## Example (Node)');
-  assert.ok(start >= 0, 'README has the Node example section');
-  const block = readme.slice(start).match(/```js\n([\s\S]*?)```/);
-  assert.ok(block, 'the Node example section has a js code block');
-  const code = block[1];
-  const expected = [...code.matchAll(/console\.log\(.*\);\s*\/\/ (.+)$/gm)].map((m) => m[1].trim());
-  assert.ok(expected.length >= 2, 'the example has at least two output comments');
+// Each js block of the page that is followed by a "Printed result:" text block must print that text.
+const pairs = [...readme.matchAll(/```js\n((?:(?!```)[\s\S])*?)```\n\nPrinted result[^\n]*:\n\n```text\n((?:(?!```)[\s\S])*?)```/g)]
+  .map((m) => ({ code: m[1], expected: m[2].split('\n').filter((l) => l !== '') }));
+
+test('the page has Node examples with printed results', () => {
+  assert.ok(pairs.length >= 2, 'Quick start has a result example and an error example');
+});
+
+for (const [n, pair] of pairs.entries()) {
+test(`Node example ${n + 1} runs on the built package and prints the block after it`, () => {
+  const { code, expected } = pair;
 
   const wasm = [process.env.RICEMATH_ACOUSTICS_WASM, join(pkgDir, 'acoustics.wasm'), join(root, 'target', 'wasm', 'acoustics.wasm')]
     .find((p) => p && existsSync(p));
@@ -86,3 +89,4 @@ test('the first Node example runs on the built package and prints the output of 
     rmSync(tmp, { recursive: true });
   }
 });
+}
