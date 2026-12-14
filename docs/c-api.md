@@ -58,12 +58,18 @@ int main(void) {
     int32_t status = rm_acoustics_db_sum(levels, 2, &out, &detail);
     if (status != RM_ACOUSTICS_OK) return 1;
     printf("total %.2f dB\n", out);
+    float levels_f32[] = {90.0f, 90.0f};
+    float out_f32;
+    status = rm_acoustics_db_sum_f32(levels_f32, 2, &out_f32, &detail);
+    if (status != RM_ACOUSTICS_OK) return 1;
+    printf("total float %.2f dB\n", (double)out_f32);
     return 0;
 }
 ```
 
 ```text
 total 93.01 dB
+total float 93.01 dB
 ```
 
 This program reports an invalid pressure:
@@ -257,7 +263,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. the level in dB. The output type is `double *`.
 
-**Errors:** the ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** The ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -297,7 +303,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. the level in dB. The output type is `double *`.
 
-**Errors:** the ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** The ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -337,7 +343,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. the power ratio, no unit. The output type is `double *`.
 
-**Errors:** the level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** The level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -377,7 +383,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. the amplitude ratio, no unit. The output type is `double *`.
 
-**Errors:** the level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** The level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -418,7 +424,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. the total level in dB. The output type is `double *`.
 
-**Errors:** the list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** The list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -460,7 +466,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. the mean level in dB. The output type is `double *`.
 
-**Errors:** the list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** The list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -542,7 +548,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. speed of sound in metres per second (m/s). The output type is `double *`.
 
-**Errors:** the temperature is not a finite number or is 0 or less (invalid input). It also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** The temperature is not a finite number or is 0 or less (invalid input). It also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -583,7 +589,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. density in kilograms per cubic metre (kg/m^3). The output type is `double *`.
 
-**Errors:** the temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** The temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -624,7 +630,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. impedance in rayl (Pa s/m). The output type is `double *`.
 
-**Errors:** the temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** The temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -665,7 +671,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. wavelength in metres (m) when the inputs are in m/s and Hz. The output type is `double *`.
 
-**Errors:** the speed or the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** The speed or the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -957,7 +963,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. the A correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0. The output type is `double *`.
 
-**Errors:** the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** The frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -997,7 +1003,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. the C correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0. The output type is `double *`.
 
-**Errors:** the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** The frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -1038,7 +1044,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. the correction in dB. For Z it is exactly 0. The output type is `double *`.
 
-**Errors:** the frequency is not finite or is 0 or less, also for Z (invalid input). For A and C it also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** The frequency is not finite or is 0 or less, also for Z (invalid input). For A and C it also fails when the result is not a finite number (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -1751,7 +1757,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the molar mass humid air result in kg/mol to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: vapour_fraction is not finite or is outside 0 to 1. Supply a mole fraction in that range. `no_value`: the mixture result is not finite; use a representable input. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -1791,7 +1797,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the heat capacity ratio humid air result in 1 to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: vapour_fraction is not finite or is outside 0 to 1. Supply a mole fraction in that range. `no_value`: the heat-capacity ratio is not finite; use a representable input. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -1832,7 +1838,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the speed of sound humid air result in m/s to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: temperature is not finite and positive, or vapour_fraction is outside 0 to 1 or not finite. Correct the named value. `no_value`: the speed is not finite; reduce the temperature or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -1874,7 +1880,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the humid air density result in kg/m^3 to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: temperature or pressure is not finite and positive, or vapour_fraction is not finite or is outside 0 to 1. Correct the named value. `no_value`: the density is not finite; use less extreme pressure and temperature. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -1911,7 +1917,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 | `fraction` | `uint32_t` | 1 | fraction | 1 to UINT32_MAX. |
 | `index` | `int32_t` | 1 | index | INT32_MIN to INT32_MAX. |
 | `order` | `uint32_t` | 1 | order | 1 to 4. |
-| `sample_rate` | `double` | Hz | sample rate | Finite and greater than 0. |
+| `sample_rate` | `double` | Hz | sample rate | Finite and greater than twice the upper band edge. |
 | `sos` | `double *` | 1 | sos | Writable caller-owned rows; at least order rows for band_filter; 3 for A, 2 for C, 0 for Z. Nonnull. |
 | `sos_len` | `size_t` | rows | Number of six-coefficient rows | Must fit the supplied storage. |
 | `out` | `size_t *` | section count | Caller-owned result storage | Required, writable and aligned; no overlap with other arguments. |
@@ -1919,7 +1925,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the band filter result in section count to `out`. The output type is `size_t *`. `out` gives the row count. Each SOS row holds `[b0, b1, b2, 1, a1, a2]`; later rows stay unchanged.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: fraction is zero, order is outside 1 to 4, sample_rate is not finite and positive or is at most twice the upper edge, or sos has fewer than order rows. Correct the band, rate or buffer. `no_value`: a band edge or coefficient cannot be represented; use a less extreme band or double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -1958,13 +1964,13 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 | `pressures_len` | `size_t` | elements | Number of pressures elements | Must fit the supplied storage; see the buffer rules above. |
 | `sample_rate` | `double` | Hz | sample rate | Finite and greater than 0. |
 | `time_constant` | `double` | s | time constant | Finite and greater than 0. |
-| `out` | `double *` | Pa^2 | Caller-owned result storage | Required, writable and aligned; no overlap with other arguments. |
-| `out_len` | `size_t` | elements | Number of out elements | Must fit the supplied storage; see the buffer rules above. |
+| `out` | `double *` | Pa^2 | Caller-owned result storage | Required; at least pressures_len writable values; no overlap. |
+| `out_len` | `size_t` | elements | Number of out elements | At least pressures_len. |
 | `detail` | `rm_acoustics_error_detail *` | 1 | Caller-owned error detail | NULL allowed; otherwise writable, aligned and separate from other arguments. |
 
 **Result:** `int32_t` status; 0 means success. Writes the exponential mean squares result in Pa^2 to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: pressures is empty or not finite, sample_rate or time_constant is not finite and positive, or out is too short. Correct the named input or buffer. `no_value`: a mean square overflows; reduce the pressure scale or use double precision. Earlier output may already have changed. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2009,7 +2015,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the max time weighted level result in dB to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: pressures is empty or not finite, or sample_rate, time_constant or reference is not finite and positive. Correct the named input. `no_value`: the largest mean square is zero or the result is not finite. Supply a nonzero signal or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2052,7 +2058,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the peak level result in dB to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: pressures is empty or not finite, or reference is not finite and positive. Correct the signal or reference. `no_value`: all pressures are zero or the level is not finite. Supply a nonzero signal or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2097,7 +2103,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the daily exposure level result in dB to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: levels or durations is empty, their lengths differ, a level is not finite, a duration is negative or not finite, or reference_duration is not finite and positive. Supply matching lists and valid durations. `no_value`: all durations are zero or the result is not finite. Supply positive exposure or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2146,7 +2152,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the noise dose result in % to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: levels and durations are empty or unequal, levels or criterion_level or threshold is not finite, durations are negative or not finite, or criterion_duration or exchange_rate is not finite and positive. Correct the named input. `no_value`: no level reaches the threshold, selected durations give zero dose, or the result is not finite. Supply a nonzero selected exposure or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2191,7 +2197,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the allowed duration result in duration unit to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: level or criterion_level is not finite, or criterion_duration or exchange_rate is not finite and positive. Correct the named input. `no_value`: duration is zero or not finite. Use less extreme levels or double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2233,7 +2239,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the dose to twa result in dB to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: dose is negative or not finite, criterion_level is not finite, or exchange_rate is not finite and positive. Correct the named input. `no_value`: dose is zero or the level is not finite. Supply positive dose or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2276,7 +2282,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the sabine absorption area result in m^2 to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: volume, reverberation_time or speed is not finite and positive, or attenuation is negative or not finite. Correct the named input. `no_value`: air absorption alone exceeds the target decay, or the result is not finite. Choose a shorter target time or a representable model. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2320,7 +2326,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the eyring mean coefficient result in 1 to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: volume, surface_area, reverberation_time or speed is not finite and positive, or attenuation is negative or not finite. Correct the named input. `no_value`: air absorption alone exceeds the target decay, or the result is not finite. Choose a shorter target time or a representable model. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2361,7 +2367,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the room constant result in m^2 to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: absorption_area is not finite and positive, or mean_coefficient is not finite or is outside [0, 1). Supply a positive area and a coefficient below 1. `no_value`: the result overflows. Use a less extreme model or double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2402,7 +2408,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the critical distance result in m to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: directivity or room_constant is not finite and positive. Correct the named input. `no_value`: the result is not finite. Use less extreme inputs or double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2445,7 +2451,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the direct reverberant level result in dB to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: any input, including power_level, is not finite and positive. Correct the named input. `no_value`: the result is not finite. Use less extreme inputs or double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2487,7 +2493,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the schroeder frequency result in Hz to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: reverberation_time, volume or speed is not finite and positive. Correct the named input. `no_value`: the frequency is not finite. Use less extreme inputs or double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2531,7 +2537,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the rectangular mode frequency result in Hz to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: lengths or orders does not have exactly three elements, a length is not finite and positive, or speed is not finite and positive. Supply three valid dimensions and orders. `no_value`: all orders are zero or the result is not finite. Supply a nonzero order or use a representable model. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2577,7 +2583,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the mode count result in 1 to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: volume, area, edge_length or speed is not finite and positive, or frequency is negative or not finite. Correct the named geometry or frequency. `no_value`: the count is not finite. Use a less extreme frequency or double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2621,7 +2627,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the modal density result in 1/Hz to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: volume, area, edge_length or speed is not finite and positive, or frequency is negative or not finite. Correct the named geometry or frequency. `no_value`: the density is not finite. Use a less extreme frequency or double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2662,7 +2668,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the mean free path result in m to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: volume or area is not finite and positive. Correct the named input. `no_value`: the path is not finite. Use less extreme geometry or double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2707,7 +2713,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the fitzroy reverberation time result in s to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: volume or speed is not finite and positive, either array does not have three entries, a wall-pair area is not finite and positive, or a coefficient is not finite or is outside (0, 1]. Correct the named input. `no_value`: the time is not finite. Use a representable room model. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2744,7 +2750,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 | Name | C type | Unit | Meaning | Limits |
 |---|---|---|---|---|
 | `weighting` | `int32_t` | code | weighting | A = 0, C = 1, Z = 2. |
-| `sample_rate` | `double` | Hz | sample rate | Finite and greater than 0. |
+| `sample_rate` | `double` | Hz | sample rate | Finite and greater than 2000 Hz for A or C; finite and positive for Z. |
 | `sos` | `double *` | 1 | sos | Writable caller-owned rows; at least order rows for band_filter; 3 for A, 2 for C, 0 for Z. Nonnull. |
 | `sos_len` | `size_t` | rows | Number of six-coefficient rows | Must fit the supplied storage. |
 | `out` | `size_t *` | section count | Caller-owned result storage | Required, writable and aligned; no overlap with other arguments. |
@@ -2752,7 +2758,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the weighting filter result in section count to `out`. The output type is `size_t *`. `out` gives the row count. Each SOS row holds `[b0, b1, b2, 1, a1, a2]`; later rows stay unchanged.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: weighting is not 0, 1 or 2, sample_rate is not finite and positive, A or C has a rate at most 2000 Hz, or sos has too few rows. Supply 3 rows for A or 2 for C. Z needs no rows. `no_value`: the design cannot be represented; change the rate or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2796,7 +2802,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the sos response db result in dB to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: a section is not finite, normalized or stable, the rate or frequency is not finite and positive, or frequency is at least half the rate. Correct the sections or frequency. `no_value`: the response is zero or not finite; choose a frequency with a finite nonzero response. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2837,13 +2843,13 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 | `state_len` | `size_t` | rows | Number of two-value rows | Must fit the supplied storage. |
 | `input` | `const double *` | sample unit | input | Finite samples. Nonnull, aligned and valid for the stated length; caller keeps ownership. |
 | `input_len` | `size_t` | elements | Number of input elements | Must fit the supplied storage; see the buffer rules above. |
-| `out` | `double *` | sample unit | Caller-owned result storage | Required, writable and aligned; no overlap with other arguments. |
-| `out_len` | `size_t` | elements | Number of out elements | Must fit the supplied storage; see the buffer rules above. |
+| `out` | `double *` | sample unit | Caller-owned result storage | Required; at least input_len writable values; no overlap. |
+| `out_len` | `size_t` | elements | Number of out elements | At least input_len. |
 | `detail` | `rm_acoustics_error_detail *` | 1 | Caller-owned error detail | NULL allowed; otherwise writable, aligned and separate from other arguments. |
 
 **Result:** `int32_t` status; 0 means success. Writes the sos filter result in sample unit to `out`. The output type is `double *`. Writes input_len samples and updates state; extra output slots stay unchanged.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: a section is invalid, state is too short or not finite, input is not finite, or out is too short. Correct the sections, state or storage. `no_value`: the filter calculation overflows; reduce the input or use double precision. Earlier output and state may already have changed. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2885,13 +2891,13 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 | `first_index` | `int32_t` | 1 | first index | INT32_MIN to INT32_MAX; following indices must fit. |
 | `band_levels` | `const double *` | dB | band levels | Finite; nonempty; ascending band index. Nonnull, aligned and valid for the stated length; caller keeps ownership. |
 | `band_levels_len` | `size_t` | elements | Number of band_levels elements | Must fit the supplied storage; see the buffer rules above. |
-| `out` | `double *` | dB | Caller-owned result storage | Required, writable and aligned; no overlap with other arguments. |
-| `out_len` | `size_t` | elements | Number of out elements | Must fit the supplied storage; see the buffer rules above. |
+| `out` | `double *` | dB | Caller-owned result storage | Required; at least band_levels_len writable values; no overlap. |
+| `out_len` | `size_t` | elements | Number of out elements | At least band_levels_len. |
 | `detail` | `rm_acoustics_error_detail *` | 1 | Caller-owned error detail | NULL allowed; otherwise writable, aligned and separate from other arguments. |
 
 **Result:** `int32_t` status; 0 means success. Writes the weighted band levels result in dB to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: weighting is unknown, fraction is zero, band_levels is empty or not finite, or out is too short. Correct the code, band or storage. `no_value`: an index, centre frequency or result cannot be represented; reduce the band range or use double precision. Earlier output may already have changed. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -2936,7 +2942,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 
 **Result:** `int32_t` status; 0 means success. Writes the weighted total level result in dB to `out`. The output type is `double *`.
 
-**Errors:** `invalid_input`: an input or buffer is outside the limits above; correct `detail.field`. `no_value`: the result does not exist or cannot fit the number type; change the inputs or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
+**Errors:** `invalid_input`: weighting is unknown, fraction is zero, or band_levels is empty or not finite. Supply valid bands and a known weighting code. `no_value`: an index, centre frequency or total cannot be represented; reduce the band range or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
 **Example:**
 
@@ -3049,6 +3055,8 @@ printf("%s\n", rm_acoustics_version());
 ```
 
 **Method:** It returns the static core version string.
+
+<a id="stateless-codes-and-error-details"></a>
 
 ## Errors
 
