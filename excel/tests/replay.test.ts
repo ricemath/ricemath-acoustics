@@ -40,9 +40,9 @@ function argumentsFor(name: string, raw: number[]): Argument[] {
   if (prefix < 0) return raw;
   const args = raw.slice(0, prefix);
   if (
+    prefix === 4 ||
     [
       "daily_exposure_level",
-      "noise_dose",
       "absorption_area",
       "mean_absorption_coefficient",
       "millington_reverberation_time",
