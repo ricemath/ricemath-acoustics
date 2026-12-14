@@ -1,2 +1,3 @@
 Start: fix clippy errors in tests/doc_examples.rs (too many lines, type complexity, unnecessary return value).
 - 2026-12-14T00:55:41Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-9e1fb70f7e5a41c7a86d9f10c1fee578.md, go/README.md, go/docs_test.go, tests/doc_examples.rs.
+- 2026-12-14T00:57:44Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: docs/worker-notes/demand-9e1fb70f7e5a41c7a86d9f10c1fee578.md, go/README.md, go/docs_test.go, tests/doc_examples.rs, tests/readme_for_users.rs.
