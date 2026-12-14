@@ -71,8 +71,9 @@ my $validator = CPAN::Meta::Validator->new($metadata);
 ok( $validator->is_valid, 'CPAN metadata validates' );
 is( $metadata->{'meta-spec'}{version}, 2, 'meta-spec version 2' );
 is( $metadata->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
-is( $metadata->{license},              [qw(mit apache_2_0)],                  'dual license' );
-is( $metadata->{prereqs}{runtime}{requires}{'FFI::Platypus'}, '2.00',         'FFI prerequisite' );
+my %licenses = map { $_ => 1 } @{ $metadata->{license} };
+is( [ sort keys %licenses ], [qw(apache_2_0 mit)],                    'dual license' );
+is( $metadata->{prereqs}{runtime}{requires}{'FFI::Platypus'}, '2.00', 'FFI prerequisite' );
 is( $metadata->{resources},
     {   homepage   => 'https://github.com/ricemath/ricemath-acoustics/blob/HEAD/docs/perl.md',
         repository => {

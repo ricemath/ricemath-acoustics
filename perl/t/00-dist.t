@@ -11,16 +11,17 @@ use FindBin                   qw($Bin);
 use Math::RiceMath::Acoustics ();
 use version                   ();
 
-my $dist = "$Bin/..";
+my $dist     = "$Bin/..";
+my $metadata = qr/(?:META[.](?:yml|json)|MYMETA[.].*)/xms;
 open my $manifest_file, '<', "$dist/MANIFEST" or croak "Cannot open MANIFEST: $!";
 my @manifest;
 while ( my $line = <$manifest_file> ) {
     chomp $line;
-    push @manifest, $line;
+    $line =~ s/\s+.*\z//xms;
+    push @manifest, $line if length $line && $line !~ /\A$metadata\z/xms;
 }
 close $manifest_file or croak "Cannot close MANIFEST: $!";
 
-my $metadata  = qr/(?:META[.](?:yml|json)|MYMETA[.].*)/xms;
 my $generated = qr/(?:$metadata|Makefile|pm_to_blib|MANIFEST[.]bak)/xms;
 my @files;
 find(
