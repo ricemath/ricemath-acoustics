@@ -23,3 +23,5 @@ Full gate rerun with writable temporary cache continues; checking streamed test 
 Full gate rerun with writable temporary cache continues; checking streamed test results.
 Full gate rerun with writable temporary cache continues; checking streamed test results.
 Full gate rerun with writable temporary cache continues; checking streamed test results.
+XLL cross-build passed with -Werror; MATLAB and all earlier language gates passed; XLL lint and Wine harness are the final checks.
+Wine harness startup failed on a read-only /run/user/1000 server directory after XLL build and lint passed; investigating a temporary runtime override.
