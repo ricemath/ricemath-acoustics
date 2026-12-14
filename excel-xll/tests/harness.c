@@ -5,7 +5,7 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
+#include <wchar.h>
 
 static unsigned int registrations[4];
 static int failures;
@@ -34,7 +34,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     for (size_t i = 0; i < 4; ++i) {
         if (!text_is(args[1], procedures[i])) { continue; }
         char name[80] = "ACOUSTICS.";
-        (void)strcat(name, names[i]);
+        check(snprintf(name, sizeof(name), "ACOUSTICS.%s", names[i]) > 0);
         check(text_is(args[0], "test.xll"));
         check(text_is(args[2], i == 1 ? "QBB$" : "QB$"));
         check(text_is(args[3], name));
@@ -50,15 +50,18 @@ static FARPROC symbol(HMODULE module, const char *name) {
     FARPROC address = GetProcAddress(module, name);
     check(address != NULL); return address;
 }
+static uint64_t bits(double value) {
+    uint64_t representation = 0; memcpy(&representation, &value, sizeof(value)); return representation;
+}
 static void unary(HMODULE module, const char *name, double valid, int32_t (*core)(double, double *, rm_acoustics_error_detail *)) {
     XLOPER12 *(WINAPI *function)(double) = NULL;
     FARPROC address = symbol(module, name); memcpy((void *)&function, (const void *)&address, sizeof(function));
     if (function == NULL) { return; }
     double expected = 0; check(core(valid, &expected, NULL) == RM_ACOUSTICS_OK);
-    XLOPER12 *result = function(valid);
+    const XLOPER12 *result = function(valid);
     check(result != NULL);
     if (result == NULL) { return; }
-    check(result->xltype == xltypeNum && memcmp(&expected, &result->val.num, sizeof(expected)) == 0);
+    check(result->xltype == xltypeNum && bits(expected) == bits(result->val.num));
     result = function(-1); check(result->xltype == xltypeErr && result->val.err == xlerrNum);
 }
 static void density(HMODULE module) {
@@ -66,8 +69,8 @@ static void density(HMODULE module) {
     FARPROC address = symbol(module, "xll_air_density"); memcpy((void *)&function, (const void *)&address, sizeof(function));
     if (function == NULL) { return; }
     double expected = 0; check(rm_acoustics_air_density(293.15, 101325, &expected, NULL) == RM_ACOUSTICS_OK);
-    XLOPER12 *result = function(293.15, 101325);
-    check(result->xltype == xltypeNum && memcmp(&expected, &result->val.num, sizeof(expected)) == 0);
+    const XLOPER12 *result = function(293.15, 101325);
+    check(result->xltype == xltypeNum && bits(expected) == bits(result->val.num));
     result = function(0, 101325); check(result->xltype == xltypeErr && result->val.err == xlerrNum);
     result = function(293.15, -1); check(result->xltype == xltypeErr && result->val.err == xlerrNum);
     result = function(1e-300, 1e300); check(result->xltype == xltypeErr && result->val.err == xlerrNum);

@@ -4,7 +4,6 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
 
 static xll_callback callback;
 static _Thread_local XLOPER12 result;
@@ -53,7 +52,8 @@ static int register_row(size_t index, XLOPER12 *module) {
         if (!string(&values[i], texts[i], 256, strings[i])) { return 0; }
         args[i] = &values[i];
     }
-    args[0] = module; values[5].xltype = xltypeNum; values[5].val.num = 1;
+    XLOPER12 macro_type = {.val.num = 1, .xltype = xltypeNum};
+    args[0] = module; args[5] = &macro_type;
     return callback(xlfRegister, 10, args, &registration_ids[index]) == xlretSuccess && registration_ids[index].xltype == xltypeNum;
 }
 int WINAPI xlAutoClose(void) {
