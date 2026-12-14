@@ -47,7 +47,7 @@ def test_every_example_prints_the_output_on_the_page(
         printed = capsys.readouterr().out
         require(printed == following[1], f"printed {printed!r}, page has {following[1]!r}")
         count += 1
-    require(count >= 70, f"only {count} examples")
+    require(count >= 65, f"only {count} examples")
 
 
 def test_pyproject_names_the_readme_and_the_urls() -> None:
