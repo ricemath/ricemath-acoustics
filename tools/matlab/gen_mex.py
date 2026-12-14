@@ -7,6 +7,59 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
+SCALARS = {"double": ("d", "double"), "int32_t": ("i", "int32_t"), "uint32_t": ("u", "uint32_t")}
+def wrapper(name: str, help_text: str, usage: str, input_help: str, output_help: str,
+            shape_help: str) -> str:
+    """Return the text of one wrapper file."""
+    return (f"function result = {name}({usage})\n% {help_text}\n"
+            f"% Usage: result = ricemath.acoustics.{name}({usage})\n"
+            + input_help + shape_help
+            + f"% Outputs: {output_help}; units described in the first help line.\n"
+            "% Errors: ricemath:acoustics:<C error kind>; message contains C detail.\n"
+            f"% {COPYRIGHT}\n\n"
+            f"    result = ricemath_acoustics_call('{name}', {usage});\nend\n")
+def slice_binding(name: str, params: list[str]) -> tuple[str, str, list[str], str]:
+    """Return adapter text, table entry, MATLAB input names and the input kinds."""
+    spec, usage, call, output, scratch = "", [], [], "s", ""
+    items = [re.match(r"(.+?) ?(\*?)(\w+)$", p).groups() for p in params]
+    position = 0
+    while position < len(items):
+        kind, star, label = items[position]
+        position += 1
+        index = len(spec)
+        if label == "out" and kind == "size_t":
+            call.append("written")
+        elif label == "out":
+            vector = position < len(items) and items[position][2] == "out_len"
+            output = "V" if vector else "s"
+            call.append("out, out_len" if vector else "out")
+            position += vector
+        elif label == "scratch":
+            where = spec.index("v")
+            scratch = f"    double *scratch = mxCalloc(a[{where}].n + 1, sizeof(double));\n"
+            call.append(f"scratch, a[{where}].n")
+            position += 1
+        elif label == "sos" and not kind.startswith("const"):
+            output = "S"
+            call.append("out, out_len")
+            position += 1
+        elif star:
+            code = "m" if label == "sos" else "t" if label == "state" else "o" if "uint32" in kind else "v"
+            width = {"m": " / 6", "t": " / 2"}.get(code, "")
+            call.append(f"a[{index}].u, a[{index}].n" if code == "o" else f"a[{index}].p, a[{index}].n{width}")
+            spec += code
+            usage.append(label)
+            position += 1
+        else:
+            code, ctype = SCALARS[kind]
+            call.append(f"({ctype})a[{index}].p[0]")
+            spec += code
+            usage.append(label)
+    body = (f"static int32_t call_{name}(const Vec *a, double *out, size_t out_len, size_t *written, "
+            "rm_acoustics_error_detail *detail) {\n    (void)a; (void)out; (void)out_len; (void)written;\n"
+            + scratch + f"    const int32_t status = rm_acoustics_{name}({', '.join(call)}, detail);\n"
+            + ("    mxFree(scratch);\n" if scratch else "") + "    return status;\n}\n")
+    return body, f'    {{"{name}", "{spec}", \'{output}\', call_{name}}},', usage, spec
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Return generated paths and contents, bound names and deferred signatures."""
     header = (ROOT / "capi/include/ricemath_acoustics.h").read_text()
@@ -87,7 +140,9 @@ def main() -> int:
     args = parser.parse_args()
     files, names, skipped = generate()
     if args.list or args.list_skipped:
-        print("\n".join(skipped if args.list_skipped else names))
+        shown = skipped if args.list_skipped else names
+        if shown:
+            print("\n".join(shown))
         return 0
     stale = {str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()} - files.keys()
     bad = False
