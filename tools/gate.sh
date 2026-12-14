@@ -459,25 +459,40 @@ if "$perl_tests_ready"; then
   cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/perl/fixture_results.tsv
   RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
-  step "Perl: standalone CPAN tarball test"
-  cpan_missing=""
-  for tool in tar gzip make cp mkdir; do
-    command -v "$tool" >/dev/null 2>&1 || cpan_missing="$cpan_missing $tool"
-  done
-  if [ -n "$cpan_missing" ]; then
-    echo "SKIPPED: standalone CPAN tarball test needs$cpan_missing"
-  else
-    cpan_root="${TMPDIR:-/tmp}/ricemath-cpan-$$"
-    cpan_src="$cpan_root/src"; cpan_out="$cpan_root/out"; cpan_lib="$PWD/target/release/libricemath_acoustics_capi.so"
-    mkdir -p "$cpan_src" "$cpan_out"
-    tar -C perl -cf - . | tar -xf - -C "$cpan_src"
-    (cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist)
-    tar -xzf "$cpan_src/Math-RiceMath-Acoustics-v0.1.1.tar.gz" -C "$cpan_out"
-    (cd "$cpan_out/Math-RiceMath-Acoustics-v0.1.1" && perl Makefile.PL && RICEMATH_ACOUSTICS_LIB="$cpan_lib" make test)
-  fi
 fi
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+step "Perl: standalone CPAN tarball test"
+if "$perl_tests_ready"; then
+  python3 -I - <<'PY_CPAN'
+import os
+import pathlib
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+root = pathlib.Path.cwd()
+with tempfile.TemporaryDirectory(prefix="ricemath-cpan-") as temporary:
+    base = pathlib.Path(temporary)
+    source = base / "src"
+    shutil.copytree(root / "perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=source, check=True, timeout=50)
+    output = base / "out"
+    output.mkdir()
+    with tarfile.open(source / "Math-RiceMath-Acoustics-v0.1.1.tar.gz") as archive:
+        archive.extractall(output, filter="data")
+    unpacked = output / "Math-RiceMath-Acoustics-v0.1.1"
+    environment = dict(os.environ)
+    environment["RICEMATH_ACOUSTICS_LIB"] = str(root / "target/release/libricemath_acoustics_capi.so")
+    environment.pop("RICEMATH_ACOUSTICS_RESULTS", None)
+    for command in (["perl", "Makefile.PL"], ["make", "test"]):
+        subprocess.run(command, cwd=unpacked, env=environment, check=True, timeout=50)
+PY_CPAN
+fi
+
 excel_files=$(find excel/src excel/tests -name '*.ts' | sort)
 
 step "Excel: functions.json matches the JSDoc"

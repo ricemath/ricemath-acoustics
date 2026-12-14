@@ -38,7 +38,7 @@ is( [ $ffi->can('library_names')->('linux') ],  ['libricemath_acoustics_capi.so'
 # Given a native library, when core functions run, then results are right.
 my $lib = $ENV{RICEMATH_ACOUSTICS_LIB};
 if ( defined $lib && -f $lib ) {
-    my $speed = Math::RiceMath::Acoustics::speed_of_sound_air(20.0);
+    my $speed = Math::RiceMath::Acoustics::speed_of_sound_air(293.15);
     ok( $speed > 343 && $speed < 344, 'speed of sound near 343.2 m/s' );
     is( Math::RiceMath::Acoustics::db_from_power_ratio(100.0), 20.0, '100x power is 20 dB' );
     ok( Math::RiceMath::Acoustics::wavelength( 343.0, 1000.0 ) > 0.3, 'wavelength is positive' );

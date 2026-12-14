@@ -9,7 +9,7 @@ Set `RICEMATH_ACOUSTICS_LIB` to the path of the library file.
 
 ```perl
 use Math::RiceMath::Acoustics qw(speed_of_sound_air);
-printf "%.2f\n", speed_of_sound_air(20.0);
+printf "%.2f\n", speed_of_sound_air(293.15);
 ```
 
 See [docs/perl.md](https://github.com/ricemath/ricemath-acoustics/blob/HEAD/docs/perl.md) for the full guide.
