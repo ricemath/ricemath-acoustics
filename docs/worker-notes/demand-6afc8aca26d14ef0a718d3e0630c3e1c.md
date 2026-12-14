@@ -7,3 +7,5 @@ The gate requires bash; corrected the invocation after sh rejected its existing 
 Added focused C harness tests for two-row coercion, caller-cell preservation during sorting, invalid range cells, and fractional/out-of-range integer rejection; launched the Windows build and fixture replay.
 The first focused link omitted Rust native synchronization libraries; rerunning with cargo native-static-libs discovery, matching the gate. Full gate continues through Rust tests.
 Clang-tidy found the new tests require a direct stdlib.h include for free; added it. Focused link now uses the exact Rust native-library set.
+Focused checks remain in progress; new test source passes diff whitespace checks, and no implementation change has yet been needed for the existing UDF shapes.
+Windows XLL and harness build successfully with strict warnings. Clang-tidy and cppcheck pass. Wine cannot create its server directory under read-only /run/user/1000/wine; full gate remains running for other source failures.
