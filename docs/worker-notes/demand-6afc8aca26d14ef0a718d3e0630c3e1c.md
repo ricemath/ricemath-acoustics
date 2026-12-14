@@ -12,3 +12,4 @@ Windows XLL and harness build successfully with strict warnings. Clang-tidy and 
 Added replay error-kind checks: status 256 exposes an existing mapper inconsistency (kind zero on a nonzero status must map to VALUE, matching xll finish). Wine execution is unavailable due to sandbox runtime permissions.
 Corrected replay error mapping to recognize exactly INVALID_INPUT and NO_VALUE. The isolated host check cannot include the Windows-only ABI header; Windows compilation/lints and the gate remain the available checks here.
 Rust default-feature and no_std test suites have passed so far. Final replay mapper and harness changes are undergoing another focused clang-tidy/cppcheck pass.
+Isolated native execution of the actual replay comparison and new error-mapping test confirms one failure before the fix and zero after. Used the repository-owned operand declarations without Windows loader declarations; final clang-tidy/cppcheck pass.
