@@ -23,11 +23,7 @@ The wheels are for these platforms:
 - Windows AMD64.
 
 A wheel has no dependency. You do not need Rust.
-Then add this line to your program:
-
-```python
-import pyrmathacoustics as ra
-```
+Then add this line to your program: `import pyrmathacoustics as ra`.
 
 For more data, read the [install guide](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python-notes.md). The [Python document](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python.md) also tells how the package works inside.
 

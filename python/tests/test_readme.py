@@ -69,7 +69,7 @@ def test_readme_text() -> None:
     links = re.findall(r"\]\(\s*([^)\s]+)", README)
     links += re.findall(r"^\[[^\]]+\]:\s*(\S+)", README, re.MULTILINE)
     require(links, "no link")
-    relative = [link for link in links if not link.startswith("https://")]
+    relative = [link for link in links if not link.startswith(("https://", "#"))]
     require(not relative, f"links without https: {relative}")
     for name in re.findall(r"^### `(\w+)`$", README, re.MULTILINE):
         require(f"](#{name})" in README, f"no index link for {name}")
