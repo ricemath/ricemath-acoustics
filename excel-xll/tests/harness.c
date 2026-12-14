@@ -1,0 +1,93 @@
+/* Given the XLL, verify registration and C-result bits through the Windows loader. */
+#include "xll_abi.h"
+#include "ricemath_acoustics.h"
+#include <stdio.h>
+#include <string.h>
+
+static unsigned int registrations[4];
+static int failures;
+static int reject_registration;
+static int frees;
+static const char *const names[] = {"SPEED_OF_SOUND_AIR", "AIR_DENSITY", "MOLAR_MASS_HUMID_AIR", "HEAT_CAPACITY_RATIO_HUMID_AIR"};
+static const char *const procedures[] = {"xll_speed_of_sound_air", "xll_air_density", "xll_molar_mass_humid_air", "xll_heat_capacity_ratio_humid_air"};
+static void check(int condition) { if (!condition) { ++failures; } }
+static int text_is(const XLOPER12 *value, const char *text) {
+    if (value->xltype != xltypeStr || value->val.str == NULL) { return 0; }
+    const size_t length = strlen(text);
+    if (value->val.str[0] != length) { return 0; }
+    for (size_t i = 0; i < length; ++i) {
+        if (value->val.str[i + 1] != (XCHAR)(unsigned char)text[i]) { return 0; }
+    }
+    return 1;
+}
+__declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result);
+int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *result) {
+    static XCHAR filename[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
+    if (function == xlGetName) { check(count == 0); result->xltype = xltypeStr; result->val.str = filename; return xlretSuccess; }
+    if (function == xlFree) { check(count == 1); ++frees; return xlretSuccess; }
+    if (function == xlCoerce && count >= 1) { *result = *args[0]; return xlretSuccess; }
+    if (function == xlfUnregister) { check(count == 1); return xlretSuccess; }
+    if (function != xlfRegister || count < 10) { ++failures; return 1; }
+    for (size_t i = 0; i < 4; ++i) {
+        if (!text_is(args[1], procedures[i])) { continue; }
+        char name[80] = "ACOUSTICS.";
+        (void)strcat(name, names[i]);
+        check(text_is(args[0], "test.xll"));
+        check(text_is(args[2], i == 1 ? "QBB$" : "QB$"));
+        check(text_is(args[3], name));
+        check(text_is(args[6], "ricemath acoustics"));
+        check(args[5]->xltype == xltypeNum && args[5]->val.num > 0.0);
+        check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0);
+        ++registrations[i]; result->xltype = xltypeNum; result->val.num = (double)i + 1.0;
+        return reject_registration != 0 ? 1 : xlretSuccess;
+    }
+    ++failures; return 1;
+}
+static FARPROC symbol(HMODULE module, const char *name) {
+    FARPROC address = GetProcAddress(module, name);
+    check(address != NULL); return address;
+}
+static void unary(HMODULE module, const char *name, double valid, int32_t (*core)(double, double *, rm_acoustics_error_detail *)) {
+    XLOPER12 *(WINAPI *function)(double) = NULL;
+    FARPROC address = symbol(module, name); memcpy(&function, &address, sizeof(function));
+    if (function == NULL) { return; }
+    double expected = 0; check(core(valid, &expected, NULL) == RM_ACOUSTICS_OK);
+    XLOPER12 *result = function(valid);
+    check(result != NULL);
+    if (result == NULL) { return; }
+    check(result->xltype == xltypeNum && memcmp(&expected, &result->val.num, sizeof(expected)) == 0);
+    result = function(-1); check(result->xltype == xltypeErr && result->val.err == xlerrNum);
+}
+static void density(HMODULE module) {
+    XLOPER12 *(WINAPI *function)(double, double) = NULL;
+    FARPROC address = symbol(module, "xll_air_density"); memcpy(&function, &address, sizeof(function));
+    if (function == NULL) { return; }
+    double expected = 0; check(rm_acoustics_air_density(293.15, 101325, &expected, NULL) == RM_ACOUSTICS_OK);
+    XLOPER12 *result = function(293.15, 101325);
+    check(result->xltype == xltypeNum && memcmp(&expected, &result->val.num, sizeof(expected)) == 0);
+    result = function(0, 101325); check(result->xltype == xltypeErr && result->val.err == xlerrNum);
+    result = function(293.15, -1); check(result->xltype == xltypeErr && result->val.err == xlerrNum);
+    result = function(1e-300, 1e300); check(result->xltype == xltypeErr && result->val.err == xlerrNum);
+}
+int main(int argc, char **argv) {
+    if (argc < 2) { return 1; }
+    wchar_t path[1024];
+    if (MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
+    HMODULE module = LoadLibraryW(path);
+    if (module == NULL) { (void)fprintf(stderr, "XLL load failed: %lu\n", GetLastError()); return 1; }
+    int (WINAPI *open_addin)(void) = NULL;
+    int (WINAPI *close_addin)(void) = NULL;
+    FARPROC address = symbol(module, "xlAutoOpen"); memcpy(&open_addin, &address, sizeof(open_addin));
+    address = symbol(module, "xlAutoClose"); memcpy(&close_addin, &address, sizeof(close_addin));
+    if (open_addin == NULL || close_addin == NULL) { return 1; }
+    check(open_addin() == 1);
+    for (size_t i = 0; i < 4; ++i) { check(registrations[i] == 1); }
+    unary(module, procedures[0], 293.15, rm_acoustics_speed_of_sound_air);
+    density(module);
+    unary(module, procedures[2], 0.01, rm_acoustics_molar_mass_humid_air);
+    unary(module, procedures[3], 0.01, rm_acoustics_heat_capacity_ratio_humid_air);
+    check(close_addin() == 1); reject_registration = 1; check(open_addin() == 0);
+    check(frees == 2); check(close_addin() == 1); check(FreeLibrary(module) != 0);
+    (void)printf("XLL: 4 registrations, numeric bits, invalid inputs, registration failure: %d failures\n", failures);
+    return failures == 0 ? 0 : 1;
+}
