@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 
-def generate():
+def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Return generated paths and contents, bound names and deferred signatures."""
     header = (ROOT / "capi/include/ricemath_acoustics.h").read_text()
     files = {"miss_hit.cfg": "enable: false\n"}
@@ -20,7 +20,7 @@ def generate():
             skipped.append(name)
             continue
         if not params[-1].startswith("rm_acoustics_error_detail *"):
-            raise ValueError(f"unsupported signature: {name}")
+            raise ValueError(name)
         inputs = [p.rsplit(" ", 1) for p in params[:-2]]
         output = params[-2].split(" *")[0]
         kind = "b" if output == "rm_acoustics_band" else "i" if output == "int32_t" else "d"
@@ -32,31 +32,37 @@ def generate():
                 out_type += "_f32"
             args = [f"({('float' if single and t == 'double' else t)})a[{i}]"
                     for i, (t, _) in enumerate(inputs)]
-            values = ["result.lower", "result.centre", "result.upper"] if kind == "b" else ["result"]
+            values = [f"result.{p}" for p in ("lower", "centre", "upper")]
+            if kind != "b":
+                values = ["result"]
+            cast = "(double)" if single or kind == "i" else ""
             adapters.append(f"static int32_t call_{name}{suffix}(const double *a, double *out, "
                             "rm_acoustics_error_detail *detail) {\n"
                             f"    {out_type} result = {{0}};\n"
                             f"    const int32_t status = rm_acoustics_{name}{suffix}"
                             f"({', '.join(args)}, &result, detail);\n"
-                            + "".join(f"    out[{i}] = {'(double)' if single or kind == 'i' else ''}{v};\n" for i, v in enumerate(values))
+                            + "".join(f"    out[{i}] = {cast}{v};\n"
+                                      for i, v in enumerate(values))
                             + "    return status;\n}\n")
         entries.append(f'    {{"{name}", "{kinds}", \'{kind}\', call_{name}, call_{name}_f32}},')
         names.append(name)
         usage = ", ".join(p for _, p in inputs)
-        units = dict(temperature="K", pressure="Pa", speed="m/s", frequency="Hz", impedance="rayl",
-                     surface_mass="kg/m^2", limit_angle="radians", thickness="m", young_modulus="Pa",
-                     density="kg/m^3", volume="m^3", absorption_area="m^2", surface_area="m^2",
-                     room_constant="m^2", area="m^2", edge_length="m", distance="m", attenuation="1/m")
+        units = {"temperature": "K", "pressure": "Pa", "speed": "m/s", "frequency": "Hz",
+                 "impedance": "rayl", "surface_mass": "kg/m^2", "limit_angle": "radians",
+                 "thickness": "m", "young_modulus": "Pa", "density": "kg/m^3", "volume": "m^3",
+                 "absorption_area": "m^2", "surface_area": "m^2", "room_constant": "m^2",
+                 "area": "m^2", "edge_length": "m", "distance": "m", "attenuation": "1/m"}
         units.update(dict.fromkeys(("level", "total", "background", "leq", "criterion_level",
                                    "exchange_rate", "power_level"), "dB"))
         units.update(dict.fromkeys(("duration", "criterion_duration", "reverberation_time"), "s"))
         input_help = "".join(f"% Input {p}: {units.get(p, 'dimensionless')}.\n" for _, p in inputs)
+        output_help = "struct fields lower, centre, upper (Hz)" if kind == "b" else "numeric array"
         files[f"+ricemath/+acoustics/{name}.m"] = (
             f"function result = {name}({usage})\n% {help_text}\n"
             f"% Usage: result = ricemath.acoustics.{name}({usage})\n"
             + input_help + "% Real arrays, with singleton expansion.\n"
             "% Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.\n"
-            f"% Outputs: {'struct fields lower, centre, upper (Hz)' if kind == 'b' else 'numeric array; units as above'}.\n"
+            f"% Outputs: {output_help}; units described in the first help line.\n"
             "% Errors: ricemath:acoustics:<C error kind>; message contains C detail.\n"
             f"% {COPYRIGHT}\n\n"
             f"    result = ricemath_acoustics_call('{name}', {usage});\nend\n")
@@ -69,7 +75,7 @@ def generate():
         + "static const Binding bindings[] = {\n" + "\n".join(entries) + "\n};\n")
     return files, names, skipped
 
-def main():
+def main() -> int:
     """Write generated files, check their exact contents, or list the interface."""
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
@@ -90,7 +96,8 @@ def main():
         if old != new or name in stale or not path.exists():
             bad = True
             if args.check:
-                print("".join(difflib.unified_diff(old.splitlines(True), new.splitlines(True),
+                print("".join(difflib.unified_diff(old.splitlines(keepends=True),
+                                                 new.splitlines(keepends=True),
                                                  fromfile=str(path), tofile="generated/" + name)))
                 print(f"generated file mismatch: {name}")
             elif name in stale:

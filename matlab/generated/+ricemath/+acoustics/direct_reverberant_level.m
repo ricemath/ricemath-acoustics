@@ -7,7 +7,7 @@ function result = direct_reverberant_level(power_level, directivity, distance, r
 % Input room_constant: m^2.
 % Real arrays, with singleton expansion.
 % Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
-% Outputs: numeric array; units as above.
+% Outputs: numeric array; units described in the first help line.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
 
