@@ -37,18 +37,19 @@ await test("Given native results, bound Excel functions replay equal bits and ma
   assert.ok(path, "RICEMATH_ACOUSTICS_WASM is not set");
   const wasm = await load(readFileSync(path));
   setEngine(wasm);
-  assert.equal(Object.keys(functions).length, 34, "four existing and thirty new bindings");
+  const source = readFileSync(new URL("../src/functions.ts", import.meta.url), "utf8");
+  for (const member of Object.keys(wasm.f64).filter((name) => name !== "call")) {
+    assert.equal(typeof bound[member], "function", `missing custom function: ${member}`);
+    const id = member.replace(/[A-Z]/g, (letter) => `_${letter}`).toUpperCase();
+    assert.equal(source.split(`@customfunction ${id}\n`).length - 1, 1, member);
+  }
   let replayed = 0;
-  const unbound = new Map<string, number>();
   for (const [, , id, kase, input, output, status, detail, capacity] of rows) {
     const name = wasm.functionNames[Number(id)];
     assert.ok(name);
     const member = name.replace(/_([a-z])/g, (_, letter: string) => letter.toUpperCase());
     const fn = bound[member];
-    if (fn === undefined) {
-      unbound.set(name, (unbound.get(name) ?? 0) + 1);
-      continue;
-    }
+    assert.equal(typeof fn, "function", `missing custom function: ${member}`);
     if (capacity) {
       const buffers = (wasm.exports as unknown as Buffers).rm_acoustics_wasm_buffers;
       const [out = 0, state = 0] = capacity.split(",").map(Number);
@@ -67,8 +68,8 @@ await test("Given native results, bound Excel functions replay equal bits and ma
     }
     replayed++;
   }
-  assert.ok(replayed > 0);
-  console.log("Excel replay:", replayed, "f64 rows; unbound:", Object.fromEntries(unbound));
+  assert.equal(replayed, rows.length);
+  console.log("Excel replay:", replayed, "f64 rows");
 });
 await test("Given a fixture table, comments and absent results are handled", () => {
   assert.deepEqual(numbers("-"), []);
