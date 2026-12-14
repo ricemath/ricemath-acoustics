@@ -534,6 +534,18 @@ function checkSetup(output) {
   for (const match of gate.matchAll(/(?:require_target |--target )(\S+)/g)) {
     assert.ok(output.includes(`<${match[1]}>`), match[1]);
   }
+  const imageTools = ['c++', 'cargo', 'cc', 'g++', 'gcc', 'go', 'nm', 'node', 'rustup'];
+  const declared = gate.match(/for tool in ([^;]+); do/);
+  assert.ok(declared, 'gate prerequisite list');
+  for (const tool of declared[1].split(' ')) {
+    assert.ok(imageTools.includes(tool) || Object.hasOwn(commands, tool), `setup coverage: ${tool}`);
+  }
+  for (const match of gate.matchAll(/python3 -c 'import (\w+)'/g)) {
+    assert.ok(Object.hasOwn(commands, match[1]), `Python module ${match[1]}`);
+  }
+  for (const module of gate.match(/for module in ([^;]+); do/)[1].split(' ')) {
+    assert.ok(Object.hasOwn(commands, module.split('=')[0]), `Perl module ${module}`);
+  }
   return Object.keys(commands);
 }
 
@@ -544,12 +556,10 @@ test('Given every gate prerequisite, when setup runs, then pinned installers cov
 test('Given each removed installer, when setup coverage is checked, then it fails and names the tool', (t) => {
   const output = runSetup(t);
   for (const tool of checkSetup(output)) {
-    const removed = output.split('\n').filter((line) => {
-      const token = { tsc: 'typescript@', cpanm: '<cpanminus>',
-        perlcritic: 'Perl::Critic@', perltidy: 'Perl::Tidy@',
-        'Test2::V0': 'Test2::Suite@' }[tool] ?? tool;
-      return !line.includes(token);
-    }).join('\n');
+    const token = { tsc: 'typescript@', cpanm: '<cpanminus>',
+      perlcritic: 'Perl::Critic@', perltidy: 'Perl::Tidy@',
+      'Test2::V0': 'Test2::Suite@' }[tool] ?? tool;
+    const removed = output.replaceAll(token, 'REMOVED');
     assert.throws(() => checkSetup(removed), (error) => error.message.includes(tool), tool);
   }
 });
