@@ -543,4 +543,34 @@ CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex $MATLAB_INC matlab/src/m
 cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_ACOUSTICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+xll_prerequisites() { require_tool "$XLL_CC"; require_target "$XLL_TARGET"; }
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+step "XLL: capi static library (windows-gnu)"
+xll_prerequisites
+cargo build --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-acoustics-capi
+step "XLL: cross build with -Werror"
+mkdir -p target/xll
+NATIVE=$(cargo rustc --offline --locked $J --release --target "$XLL_TARGET" -p ricemath-acoustics-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1) || fail "XLL native library discovery failed"
+NATIVE=$(sed -n 's/.*native-static-libs: //p' <<< "$NATIVE" | tail -1)
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+XLL_LIB="target/$XLL_TARGET/release/libricemath_acoustics_capi.a"
+$XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_acoustics.xll
+$XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+step "XLL: clang-tidy and cppcheck"
+require_tool clang-tidy
+require_tool cppcheck
+XLL_INCLUDE=$($XLL_CC -print-file-name=include)
+for source in excel-xll/src/xll.c excel-xll/tests/harness.c; do
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet "$source" -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_INCLUDE" -isystem /usr/x86_64-w64-mingw32/include
+  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet --platform=win64 -Icapi/include -Iexcel-xll/src "$source"
+done
+step "XLL: UDF harness under wine"
+require_tool wine
+cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/xll/fixture_results.tsv
+mkdir -p target/xll/runtime target/xll/tmp
+chmod 700 target/xll/runtime
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$PWD/target/xll/runtime" TMPDIR="$PWD/target/xll/tmp" TEMP="$PWD/target/xll/tmp" TMP="$PWD/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_acoustics.xll target/xll/fixture_results.tsv tests/fixtures
+
 printf '\nGATE GREEN\n'
