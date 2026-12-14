@@ -597,8 +597,8 @@ export function rectangularModeFrequency(lengths: Range, orders: Range, speed: n
  * @customfunction MODE_COUNT
  * @param volume Volume in m^3; finite and positive.
  * @param area Total surface area in m^2; finite and positive.
- * @param edgeLength Total edge length in m; finite and nonnegative.
- * @param frequency Frequency in Hz; finite and positive.
+ * @param edgeLength Total edge length in m; finite and positive.
+ * @param frequency Frequency in Hz; finite and nonnegative.
  * @param speed Sound speed in m/s; finite and positive.
  * @returns Dimensionless mode count. */
 export function modeCount(
@@ -615,8 +615,8 @@ export function modeCount(
  * @customfunction MODAL_DENSITY
  * @param volume Volume in m^3; finite and positive.
  * @param area Total surface area in m^2; finite and positive.
- * @param edgeLength Total edge length in m; finite and nonnegative.
- * @param frequency Frequency in Hz; finite and positive.
+ * @param edgeLength Total edge length in m; finite and positive.
+ * @param frequency Frequency in Hz; finite and nonnegative.
  * @param speed Sound speed in m/s; finite and positive.
  * @returns Modes per Hz. */
 export function modalDensity(
