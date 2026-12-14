@@ -4,7 +4,8 @@ function test_part1()
 end
 
 %!test
-%! assert(strcmp(ricemath.acoustics.version(), '0.1.0'));
+%! version = regexp(fileread('Cargo.toml'), 'version = "([^"]+)"', 'tokens', 'once');
+%! assert(ricemath.acoustics.version(), version{1});
 %!test
 %! names = ricemath_acoustics_mex('functions');
 %! [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
@@ -27,3 +28,43 @@ end
 %!     assert(fault.identifier, 'ricemath:acoustics:invalid_input');
 %!     assert(~isempty(strfind(fault.message, 'temperature')));
 %! end
+
+%!test
+%! % Expected bits come from one native Rust fixture_results run in the gate.
+%! lines = strsplit(fileread(getenv('RICEMATH_ACOUSTICS_RESULTS')), '\n');
+%! names = {'db_from_power_ratio', 'speed_of_sound_air', 'a_weighting'};
+%! ids = [0, 7, 17];
+%! seen = zeros(2, 3);
+%! for index = 1:numel(lines)
+%!     fields = strsplit(lines{index}, '\t', 'collapsedelimiters', false);
+%!     if numel(fields) < 8 || ~strcmp(fields{1}, 'R') || ~strcmp(fields{7}, '0')
+%!         continue;
+%!     end
+%!     column = find(ids == str2double(fields{3}));
+%!     if isempty(column)
+%!         continue;
+%!     end
+%!     input = typecast(uint64(sscanf(fields{5}, '%lx')), 'double');
+%!     expected = typecast(uint64(sscanf(fields{6}, '%lx')), 'double');
+%!     narrow = strcmp(fields{2}, 'f32');
+%!     if narrow
+%!         input = single(input);
+%!         expected = single(expected);
+%!     end
+%!     actual = feval(['ricemath.acoustics.', names{column}], input);
+%!     assert(typecast(actual, 'uint8'), typecast(expected, 'uint8'));
+%!     seen(1 + narrow, column) = seen(1 + narrow, column) + 1;
+%! end
+%! assert(all(seen(:) > 0));
+%!test
+%! band = ricemath.acoustics.band_edges(3, single([0, 1]));
+%! assert(fieldnames(band), {'lower'; 'centre'; 'upper'});
+%! assert(size(band.centre), [1, 2]);
+%! assert(isa(band.centre, 'single'));
+%! assert(ricemath.acoustics.band_index(3, band.centre), int32([0, 1]));
+%! assert(size(ricemath.acoustics.wavelength(zeros(0, 2), 1)), [0, 2]);
+%!error <incompatible input shapes> ricemath.acoustics.wavelength(ones(2), ones(3))
+%!error <integer argument> ricemath.acoustics.band_edges(3.5, 0)
+%!error <integer argument> ricemath.acoustics.band_edges(3, 2^31)
+%!error <full real> ricemath.acoustics.wavelength(1i, 1)
+%!error <wrong number> ricemath_acoustics_mex('wavelength', 1)

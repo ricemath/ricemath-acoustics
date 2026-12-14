@@ -39,7 +39,7 @@ def generate():
                             f"    {out_type} result = {{0}};\n"
                             f"    const int32_t status = rm_acoustics_{name}{suffix}"
                             f"({', '.join(args)}, &result, detail);\n"
-                            + "".join(f"    out[{i}] = (double){v};\n" for i, v in enumerate(values))
+                            + "".join(f"    out[{i}] = {'(double)' if single or kind == 'i' else ''}{v};\n" for i, v in enumerate(values))
                             + "    return status;\n}\n")
         entries.append(f'    {{"{name}", "{kinds}", \'{kind}\', call_{name}, call_{name}_f32}},')
         names.append(name)

@@ -38,6 +38,10 @@ static double element(const mxArray *arg, mwIndex index, mwSize rank, const mwSi
     return ((const double *)mxGetData(arg))[offset];
 }
 
+static mwSize dimension(const mxArray *arg, mwSize axis) {
+    return axis < mxGetNumberOfDimensions(arg) ? mxGetDimensions(arg)[axis] : 1;
+}
+
 static mwSize *dimensions(int count, const mxArray **args, mwSize *rank, bool *single) {
     *rank = 2;
     for (int j = 0; j < count; ++j) {
@@ -51,7 +55,7 @@ static mwSize *dimensions(int count, const mxArray **args, mwSize *rank, bool *s
     for (mwSize axis = 0; axis < *rank; ++axis) {
         shape[axis] = 1;
         for (int j = 0; j < count; ++j) {
-            const mwSize dim = axis < mxGetNumberOfDimensions(args[j]) ? mxGetDimensions(args[j])[axis] : 1;
+            const mwSize dim = dimension(args[j], axis);
             if (shape[axis] != dim && shape[axis] != 1 && dim != 1) { invalid("incompatible input shapes"); }
             if (dim != 1) { shape[axis] = dim; }
         }
@@ -63,7 +67,8 @@ static mxArray *output_array(const Binding *binding, bool single, mwSize rank, c
                              mxArray **fields) {
     const int count = binding->output == 'b' ? 3 : 1;
     const char *names[] = {"lower", "centre", "upper"};
-    const mxClassID type = binding->output == 'i' ? mxINT32_CLASS : single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
+    mxClassID type = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
+    if (binding->output == 'i') { type = mxINT32_CLASS; }
     for (int k = 0; k < count && k < 3; ++k) { fields[k] = mxCreateNumericArray(rank, shape, type, mxREAL); }
     if (count == 1) { return fields[0]; }
     mxArray *result = mxCreateStructMatrix(1, 1, count, names);

@@ -2,7 +2,7 @@
 static int32_t call_db_from_power_ratio(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_db_from_power_ratio((double)a[0], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -16,7 +16,7 @@ static int32_t call_db_from_power_ratio_f32(const double *a, double *out, rm_aco
 static int32_t call_db_from_amplitude_ratio(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_db_from_amplitude_ratio((double)a[0], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -30,7 +30,7 @@ static int32_t call_db_from_amplitude_ratio_f32(const double *a, double *out, rm
 static int32_t call_power_ratio_from_db(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_power_ratio_from_db((double)a[0], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -44,7 +44,7 @@ static int32_t call_power_ratio_from_db_f32(const double *a, double *out, rm_aco
 static int32_t call_amplitude_ratio_from_db(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_amplitude_ratio_from_db((double)a[0], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -58,7 +58,7 @@ static int32_t call_amplitude_ratio_from_db_f32(const double *a, double *out, rm
 static int32_t call_db_difference(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_db_difference((double)a[0], (double)a[1], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -72,7 +72,7 @@ static int32_t call_db_difference_f32(const double *a, double *out, rm_acoustics
 static int32_t call_speed_of_sound_air(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_speed_of_sound_air((double)a[0], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -86,7 +86,7 @@ static int32_t call_speed_of_sound_air_f32(const double *a, double *out, rm_acou
 static int32_t call_air_density(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_air_density((double)a[0], (double)a[1], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -100,7 +100,7 @@ static int32_t call_air_density_f32(const double *a, double *out, rm_acoustics_e
 static int32_t call_characteristic_impedance_air(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_characteristic_impedance_air((double)a[0], (double)a[1], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -114,7 +114,7 @@ static int32_t call_characteristic_impedance_air_f32(const double *a, double *ou
 static int32_t call_wavelength(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_wavelength((double)a[0], (double)a[1], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -128,7 +128,7 @@ static int32_t call_wavelength_f32(const double *a, double *out, rm_acoustics_er
 static int32_t call_mass_law_normal(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_mass_law_normal((double)a[0], (double)a[1], (double)a[2], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -142,7 +142,7 @@ static int32_t call_mass_law_normal_f32(const double *a, double *out, rm_acousti
 static int32_t call_mass_law_diffuse(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_mass_law_diffuse((double)a[0], (double)a[1], (double)a[2], (double)a[3], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -156,7 +156,7 @@ static int32_t call_mass_law_diffuse_f32(const double *a, double *out, rm_acoust
 static int32_t call_critical_frequency(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_critical_frequency((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -170,7 +170,7 @@ static int32_t call_critical_frequency_f32(const double *a, double *out, rm_acou
 static int32_t call_exact_centre_frequency(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_exact_centre_frequency((uint32_t)a[0], (int32_t)a[1], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -184,9 +184,9 @@ static int32_t call_exact_centre_frequency_f32(const double *a, double *out, rm_
 static int32_t call_band_edges(const double *a, double *out, rm_acoustics_error_detail *detail) {
     rm_acoustics_band result = {0};
     const int32_t status = rm_acoustics_band_edges((uint32_t)a[0], (int32_t)a[1], &result, detail);
-    out[0] = (double)result.lower;
-    out[1] = (double)result.centre;
-    out[2] = (double)result.upper;
+    out[0] = result.lower;
+    out[1] = result.centre;
+    out[2] = result.upper;
     return status;
 }
 
@@ -216,7 +216,7 @@ static int32_t call_band_index_f32(const double *a, double *out, rm_acoustics_er
 static int32_t call_a_weighting(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_a_weighting((double)a[0], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -230,7 +230,7 @@ static int32_t call_a_weighting_f32(const double *a, double *out, rm_acoustics_e
 static int32_t call_c_weighting(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_c_weighting((double)a[0], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -244,7 +244,7 @@ static int32_t call_c_weighting_f32(const double *a, double *out, rm_acoustics_e
 static int32_t call_frequency_weighting(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_frequency_weighting((int32_t)a[0], (double)a[1], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -258,7 +258,7 @@ static int32_t call_frequency_weighting_f32(const double *a, double *out, rm_aco
 static int32_t call_exposure_level_from_leq(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_exposure_level_from_leq((double)a[0], (double)a[1], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -272,7 +272,7 @@ static int32_t call_exposure_level_from_leq_f32(const double *a, double *out, rm
 static int32_t call_sabine_reverberation_time(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_sabine_reverberation_time((double)a[0], (double)a[1], (double)a[2], (double)a[3], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -286,7 +286,7 @@ static int32_t call_sabine_reverberation_time_f32(const double *a, double *out, 
 static int32_t call_eyring_reverberation_time(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_eyring_reverberation_time((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -300,7 +300,7 @@ static int32_t call_eyring_reverberation_time_f32(const double *a, double *out, 
 static int32_t call_molar_mass_humid_air(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_molar_mass_humid_air((double)a[0], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -314,7 +314,7 @@ static int32_t call_molar_mass_humid_air_f32(const double *a, double *out, rm_ac
 static int32_t call_heat_capacity_ratio_humid_air(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_heat_capacity_ratio_humid_air((double)a[0], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -328,7 +328,7 @@ static int32_t call_heat_capacity_ratio_humid_air_f32(const double *a, double *o
 static int32_t call_speed_of_sound_humid_air(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_speed_of_sound_humid_air((double)a[0], (double)a[1], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -342,7 +342,7 @@ static int32_t call_speed_of_sound_humid_air_f32(const double *a, double *out, r
 static int32_t call_humid_air_density(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_humid_air_density((double)a[0], (double)a[1], (double)a[2], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -356,7 +356,7 @@ static int32_t call_humid_air_density_f32(const double *a, double *out, rm_acous
 static int32_t call_allowed_duration(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_allowed_duration((double)a[0], (double)a[1], (double)a[2], (double)a[3], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -370,7 +370,7 @@ static int32_t call_allowed_duration_f32(const double *a, double *out, rm_acoust
 static int32_t call_dose_to_twa(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_dose_to_twa((double)a[0], (double)a[1], (double)a[2], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -384,7 +384,7 @@ static int32_t call_dose_to_twa_f32(const double *a, double *out, rm_acoustics_e
 static int32_t call_sabine_absorption_area(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_sabine_absorption_area((double)a[0], (double)a[1], (double)a[2], (double)a[3], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -398,7 +398,7 @@ static int32_t call_sabine_absorption_area_f32(const double *a, double *out, rm_
 static int32_t call_eyring_mean_coefficient(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_eyring_mean_coefficient((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -412,7 +412,7 @@ static int32_t call_eyring_mean_coefficient_f32(const double *a, double *out, rm
 static int32_t call_room_constant(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_room_constant((double)a[0], (double)a[1], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -426,7 +426,7 @@ static int32_t call_room_constant_f32(const double *a, double *out, rm_acoustics
 static int32_t call_critical_distance(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_critical_distance((double)a[0], (double)a[1], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -440,7 +440,7 @@ static int32_t call_critical_distance_f32(const double *a, double *out, rm_acous
 static int32_t call_direct_reverberant_level(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_direct_reverberant_level((double)a[0], (double)a[1], (double)a[2], (double)a[3], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -454,7 +454,7 @@ static int32_t call_direct_reverberant_level_f32(const double *a, double *out, r
 static int32_t call_schroeder_frequency(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_schroeder_frequency((double)a[0], (double)a[1], (double)a[2], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -468,7 +468,7 @@ static int32_t call_schroeder_frequency_f32(const double *a, double *out, rm_aco
 static int32_t call_mode_count(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_mode_count((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -482,7 +482,7 @@ static int32_t call_mode_count_f32(const double *a, double *out, rm_acoustics_er
 static int32_t call_modal_density(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_modal_density((double)a[0], (double)a[1], (double)a[2], (double)a[3], (double)a[4], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
@@ -496,7 +496,7 @@ static int32_t call_modal_density_f32(const double *a, double *out, rm_acoustics
 static int32_t call_mean_free_path(const double *a, double *out, rm_acoustics_error_detail *detail) {
     double result = {0};
     const int32_t status = rm_acoustics_mean_free_path((double)a[0], (double)a[1], &result, detail);
-    out[0] = (double)result;
+    out[0] = result;
     return status;
 }
 
