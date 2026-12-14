@@ -516,6 +516,7 @@ function checkSetup(output) {
     'python3-dev': /sudo <apt-get> <install>[^\n]*<python3-dev>/,
     'python3-venv': /sudo <apt-get> <install>[^\n]*<python3-venv>/,
     'libffi-dev': /sudo <apt-get> <install>[^\n]*<libffi-dev>/,
+    'pkg-config': /sudo <apt-get> <install>[^\n]*<pkg-config>/,
     cpanm: /sudo <apt-get> <install>[^\n]*<cpanminus>/,
     tsc: /sudo <npm> <install> <--global> <typescript@5\.9\.3>/,
     ruff: /python3 <-m> <pip> <install>[^\n]*<ruff==0\.17\.6>/,
@@ -578,3 +579,17 @@ test('Given all repository lockfiles, when setup runs, then every manifest is fe
   assert.deepEqual(fetches, locks.map((lock) =>
     `cargo <fetch> <--locked> <--manifest-path> <${lock.replace(/Cargo\.lock$/, 'Cargo.toml')}>`));
 });
+
+test('Given maturin removed from setup, when coverage is checked, then it fails and names maturin', (t) => {
+  const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+  const output = runSetup(t, setup.replace('maturin==1.16.0', ''));
+  assert.throws(() => checkSetup(output), /maturin/);
+});
+
+for (const target of ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown']) {
+  test(`Given ${target} removed from setup, when coverage is checked, then it fails and names the target`, (t) => {
+    const setup = readFileSync(join(root, '.github/workflows/gate-setup.sh'), 'utf8');
+    assert.throws(() => checkSetup(runSetup(t, setup.replace(target, ''))),
+      (error) => error.message.includes(target));
+  });
+}
