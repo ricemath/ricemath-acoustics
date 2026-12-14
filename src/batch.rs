@@ -59,6 +59,10 @@ fn check2(a: usize, b: usize, out: usize) -> Result<(), BatchError> {
 
 /// [`air::speed_of_sound_air`] for each temperature.
 ///
+/// # Usage
+///
+/// Call it for many inputs in one step; each lane is the scalar result.
+///
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] if `out` is not as long as `temperature`; nothing is
@@ -72,6 +76,10 @@ fn check2(a: usize, b: usize, out: usize) -> Result<(), BatchError> {
 /// speed_of_sound_air_batch(&[293.15, -1.0], &mut out).unwrap();
 /// assert!(out[0].is_ok() && out[1].is_err());
 /// ```
+///
+/// # See also
+///
+/// [`air::speed_of_sound_air`]: the scalar function.
 pub fn speed_of_sound_air_batch<T: Float>(
     temperature: &[T],
     out: &mut [Result<T, Error>],
@@ -82,6 +90,10 @@ pub fn speed_of_sound_air_batch<T: Float>(
 }
 
 /// [`air::air_density`] for each pair of temperature and pressure.
+///
+/// # Usage
+///
+/// Call it for many inputs in one step; each lane is the scalar result.
 ///
 /// # Errors
 ///
@@ -96,6 +108,10 @@ pub fn speed_of_sound_air_batch<T: Float>(
 /// air_density_batch(&[293.15], &[101_325.0], &mut out).unwrap();
 /// assert!(out[0].is_ok());
 /// ```
+///
+/// # See also
+///
+/// [`air::air_density`]: the scalar function.
 pub fn air_density_batch<T: Float>(
     temperature: &[T],
     pressure: &[T],
@@ -107,6 +123,10 @@ pub fn air_density_batch<T: Float>(
 }
 
 /// [`air::characteristic_impedance_air`] for each pair of temperature and pressure.
+///
+/// # Usage
+///
+/// Call it for many inputs in one step; each lane is the scalar result.
 ///
 /// # Errors
 ///
@@ -121,6 +141,10 @@ pub fn air_density_batch<T: Float>(
 /// characteristic_impedance_air_batch(&[293.15], &[101_325.0], &mut out).unwrap();
 /// assert!(out[0].is_ok());
 /// ```
+///
+/// # See also
+///
+/// [`air::characteristic_impedance_air`]: the scalar function.
 pub fn characteristic_impedance_air_batch<T: Float>(
     temperature: &[T],
     pressure: &[T],
@@ -138,6 +162,10 @@ pub fn characteristic_impedance_air_batch<T: Float>(
 
 /// [`air::wavelength`] for each pair of speed and frequency.
 ///
+/// # Usage
+///
+/// Call it for many inputs in one step; each lane is the scalar result.
+///
 /// # Errors
 ///
 /// [`BatchError::LengthMismatch`] if the three slices differ in length; nothing is written
@@ -151,6 +179,10 @@ pub fn characteristic_impedance_air_batch<T: Float>(
 /// wavelength_batch(&[340.0], &[1000.0], &mut out).unwrap();
 /// assert_eq!(out[0].unwrap().to_bits(), 0.34_f64.to_bits());
 /// ```
+///
+/// # See also
+///
+/// [`air::wavelength`]: the scalar function.
 pub fn wavelength_batch<T: Float>(
     speed: &[T],
     frequency: &[T],

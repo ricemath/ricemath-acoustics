@@ -8,6 +8,20 @@ use crate::float::Float;
 pub(crate) const CHUNK: usize = 64;
 
 /// The name of the kernel that the batch functions use.
+///
+/// # Usage
+///
+/// Call it to learn which kernel runs. Today it is always `"scalar"`.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_acoustics::batch::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+///
+/// [`crate::batch`]: the batch functions.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"
