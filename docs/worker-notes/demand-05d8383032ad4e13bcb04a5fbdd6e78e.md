@@ -14,3 +14,4 @@ Gate stopped at Go staticcheck because its default cache is read-only; rerunning
 Full gate rerun with writable temporary cache continues; checking streamed test results.
 Full gate rerun with writable temporary cache continues; checking streamed test results.
 Full gate rerun with writable temporary cache continues; checking streamed test results.
+Full gate rerun with writable temporary cache continues; checking streamed test results.
