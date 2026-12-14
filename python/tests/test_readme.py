@@ -13,6 +13,7 @@ if TYPE_CHECKING:
     import pytest
 
 DESCRIPTION_LIMIT = 120
+MIN_EXAMPLES = 65
 PYTHON = Path(__file__).resolve().parents[1]
 README = (PYTHON / "README.md").read_text(encoding="utf-8")
 PROJECT = tomllib.loads((PYTHON / "pyproject.toml").read_text(encoding="utf-8"))["project"]
@@ -47,7 +48,7 @@ def test_every_example_prints_the_output_on_the_page(
         printed = capsys.readouterr().out
         require(printed == following[1], f"printed {printed!r}, page has {following[1]!r}")
         count += 1
-    require(count >= 65, f"only {count} examples")
+    require(count >= MIN_EXAMPLES, f"only {count} examples")
 
 
 def test_pyproject_names_the_readme_and_the_urls() -> None:
