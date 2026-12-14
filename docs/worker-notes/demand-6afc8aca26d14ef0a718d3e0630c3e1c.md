@@ -13,3 +13,5 @@ Added replay error-kind checks: status 256 exposes an existing mapper inconsiste
 Corrected replay error mapping to recognize exactly INVALID_INPUT and NO_VALUE. The isolated host check cannot include the Windows-only ABI header; Windows compilation/lints and the gate remain the available checks here.
 Rust default-feature and no_std test suites have passed so far. Final replay mapper and harness changes are undergoing another focused clang-tidy/cppcheck pass.
 Isolated native execution of the actual replay comparison and new error-mapping test confirms one failure before the fix and zero after. Used the repository-owned operand declarations without Windows loader declarations; final clang-tidy/cppcheck pass.
+Full gate progress checked again; retaining the scoped XLL mapper fix and edge-case tests while the remaining language binding checks run.
+Full gate stopped at staticcheck attempting a read-only home cache, after Go build/vet passed. Restarted with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/; no source change needed for this sandbox constraint.
