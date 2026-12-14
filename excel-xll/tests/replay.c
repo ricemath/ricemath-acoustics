@@ -10,6 +10,13 @@ static int replay_coverage(HMODULE module) {
         char name[128]; (void)snprintf(name, sizeof(name), "xll_%s", replay_names[i]);
         if (GetProcAddress(module, name) == NULL) { (void)fprintf(stderr, "missing C export UDF: rm_acoustics_%s\n", replay_names[i]); ++missing; }
     }
+    FILE *header = fopen("capi/include/ricemath_acoustics.h", "r"); if (header == NULL) { return missing + 1; }
+    char line[2048];
+    while (fgets(line, sizeof(line), header) != NULL) {
+        char name[128] = {0}; if (sscanf(line, "int32_t rm_acoustics_%127[^ (]", name) != 1 || strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
+        int found = 0; for (size_t i = 0; i < sizeof(replay_names) / sizeof(replay_names[0]); ++i) { if (strcmp(name, replay_names[i]) == 0) { found = 1; break; } }
+        if (!found) { (void)fprintf(stderr, "missing C export row: rm_acoustics_%s\n", name); ++missing; }
+    } (void)fclose(header);
     return missing;
 }
 #define S0_TYPES "QB$"
@@ -86,7 +93,7 @@ static uint64_t replay_bits(double x) { uint64_t b = 0; memcpy(&b, &x, sizeof(b)
 static size_t numbers(char *text, double *out) {
     size_t n = 0; if (strcmp(text, "-") == 0) { return 0; }
     char *next = NULL;
-    for (char *word = strtok_s(text, ",", &next); word != NULL; word = strtok_s(NULL, ",", &next)) {
+    for (const char *word = strtok_s(text, ",", &next); word != NULL; word = strtok_s(NULL, ",", &next)) {
         uint64_t b = strtoull(word, NULL, 16); memcpy(&out[n++], &b, sizeof(b));
     }
     return n;
@@ -134,7 +141,7 @@ static int matches(const XLOPER12 *got, const double *want, size_t n, int status
 static int valid_sos(HMODULE module) {
     const double sos[] = {1, 0, 0, 1, 0, 0}; const double input[] = {1, 2}; double state[2] = {0}; double out[2] = {0};
     if (rm_acoustics_sos_filter(sos, 1, state, 1, input, 2, out, 2, NULL) != 0) { return 0; }
-    double want[] = {out[0], out[1], state[0], state[1]}; XLOPER12 a[8] = {0};
+    const double want[] = {out[0], out[1], state[0], state[1]}; XLOPER12 a[8] = {0};
     range(a, 0, sos, 6); range(a, 1, NULL, 2); range(a, 2, input, 2); range(a, 3, NULL, 2);
     int ok = matches(invoke(module, "sos_filter", a), want, 4, 0);
     for (size_t i = 0; i < 4; ++i) { free(a[i].val.array.lparray); } return ok;
@@ -151,8 +158,8 @@ static int replay_row(HMODULE module, char **fields, size_t nf, unsigned long id
         if (oversized_integer(id, x, n)) { return -1; }
         size_t cap = SIZE_MAX; size_t state = 3; if (nf == 9 && fields[8][0] != '\n' && fields[8][0] != '\0') { cap = (size_t)strtoull(fields[8], &cursor, 10); if (*cursor == ',') { state = (size_t)strtoull(cursor + 1, NULL, 10); } }
         XLOPER12 a[8] = {0}; arguments((unsigned int)id, a, x, n, cap, state);
-        XLOPER12 *got = invoke(module, replay_names[id], a); 
-        if (!matches(got, want, nw, status)) { if (previous < 10) { (void)fprintf(stderr, "%s %s: status %d, result type %u\n", fields[3], replay_names[id], status, got == NULL ? 0 : got->xltype); } different = 1; }
+        const XLOPER12 *got = invoke(module, replay_names[id], a); 
+        if (!matches(got, want, nw, status)) { if (previous < 10) { (void)fprintf(stderr, "%s %s: status %d, result type %u\n", fields[3], replay_names[id], status, got == NULL ? 0U : got->xltype); } different = 1; }
         else if (status == 0) { valid[id] += 1; }
         for (size_t i = 0; i < 8; ++i) { if (a[i].xltype == xltypeMulti) { free(a[i].val.array.lparray); } }
     return different;
@@ -178,7 +185,7 @@ static int replay(HMODULE module, const char *path) {
         if (difference < 0) { ++skipped; continue; } differences += difference; ++count;
     }
     for (size_t i = 0; i < 63; ++i) { if (valid[i] == 0) { (void)fprintf(stderr, "no valid replay: %s\n", replay_names[i]); ++differences; } }
-    if (end != total || ferror(file) != 0) { ++differences; }
+    differences += (end != total); differences += (ferror(file) != 0);
     (void)fclose(file); free(line); free(x); free(want);
     (void)printf("XLL replay: %llu rows, %llu skipped (f32/unregistered/integer >2^53), %d differences\n", (unsigned long long)count, (unsigned long long)skipped, differences); return differences;
 }
