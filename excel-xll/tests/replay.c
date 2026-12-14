@@ -100,7 +100,7 @@ static size_t numbers(char *text, double *out) {
 }
 static void scalar(XLOPER12 *a, size_t i, double x) { a[i].xltype = xltypeNum; a[i].val.num = x; }
 static void range(XLOPER12 *a, size_t i, const double *x, size_t n) {
-    a[i].xltype = xltypeMulti; a[i].val.array.rows = 1; a[i].val.array.columns = (int32_t)n;
+    a[i].xltype = xltypeMulti; a[i].val.array.rows = n == 4 ? 2 : 1; a[i].val.array.columns = n == 4 ? 2 : (int32_t)n;
     a[i].val.array.lparray = calloc(n + 1, sizeof(XLOPER12));
     if (a[i].val.array.lparray == NULL) { exit(1); }
     for (size_t j = 0; j < n; ++j) { scalar(a[i].val.array.lparray, j, x == NULL ? 0 : x[j]); }

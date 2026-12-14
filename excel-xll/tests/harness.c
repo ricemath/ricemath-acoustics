@@ -38,7 +38,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     static XCHAR filename[] = {8, 't', 'e', 's', 't', '.', 'x', 'l', 'l'};
     if (function == xlGetName) { check(count == 0); result->xltype = xltypeStr; result->val.str = filename; return xlretSuccess; }
     if (function == xlFree) { check(count == 1); ++frees; return xlretSuccess; }
-    if (function == xlCoerce && count >= 1) { *result = *args[0]; return xlretSuccess; }
+    if (function == xlCoerce && count >= 1) { *result = *args[0]; result->xltype |= 0x1000U; return xlretSuccess; }
     if (function == xlfUnregister) { check(count == 1); ++unregistrations; return xlretSuccess; }
     if (function != xlfRegister || count < 10) { ++failures; return 1; }
     for (size_t i = 0; i < 63; ++i) {
