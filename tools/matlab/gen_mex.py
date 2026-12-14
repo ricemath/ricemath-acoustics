@@ -139,7 +139,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         files[f"+ricemath/+acoustics/{name}.m"] = wrapper(
             name, help_text, usage,
             (input_help, output_help,
-             "% Singleton expansion; optional empty single selects f32 without rounding integers.\n"))
+             "% Singleton expansion; empty single selects f32 without rounding integers.\n"))
     files["+ricemath/+acoustics/version.m"] = (
         "function result = version()\n% Return the C library version string.\n"
         "% Usage: result = ricemath.acoustics.version()\n% Inputs: none. Outputs: version text.\n"

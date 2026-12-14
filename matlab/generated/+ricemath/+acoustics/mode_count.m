@@ -6,7 +6,7 @@ function [result, err, state] = mode_count(volume, area, edge_length, frequency,
 % Input edge_length: m.
 % Input frequency: Hz.
 % Input speed: m/s.
-% Singleton expansion; optional empty single selects f32 without rounding integers.
+% Singleton expansion; empty single selects f32 without rounding integers.
 % Outputs: numeric array; units described in the first help line.
 % [result, err, state]: C error struct (or []), SOS state; one output throws.
 % Copyright (c) 2026 Kevin J. Rice

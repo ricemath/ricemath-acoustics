@@ -2,7 +2,7 @@ function [result, err, state] = a_weighting(frequency, varargin)
 % A frequency weighting in dB.
 % Usage: result = ricemath.acoustics.a_weighting(frequency)
 % Input frequency: Hz.
-% Singleton expansion; optional empty single selects f32 without rounding integers.
+% Singleton expansion; empty single selects f32 without rounding integers.
 % Outputs: numeric array; units described in the first help line.
 % [result, err, state]: C error struct (or []), SOS state; one output throws.
 % Copyright (c) 2026 Kevin J. Rice

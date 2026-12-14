@@ -2,7 +2,7 @@ function [result, err, state] = power_ratio_from_db(level, varargin)
 % Power ratio from a level in dB, dimensionless.
 % Usage: result = ricemath.acoustics.power_ratio_from_db(level)
 % Input level: dB.
-% Singleton expansion; optional empty single selects f32 without rounding integers.
+% Singleton expansion; empty single selects f32 without rounding integers.
 % Outputs: numeric array; units described in the first help line.
 % [result, err, state]: C error struct (or []), SOS state; one output throws.
 % Copyright (c) 2026 Kevin J. Rice

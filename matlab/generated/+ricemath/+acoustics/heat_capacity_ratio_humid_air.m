@@ -2,7 +2,7 @@ function [result, err, state] = heat_capacity_ratio_humid_air(vapour_fraction, v
 % Humid-air heat capacity ratio.
 % Usage: result = ricemath.acoustics.heat_capacity_ratio_humid_air(vapour_fraction)
 % Input vapour_fraction: dimensionless.
-% Singleton expansion; optional empty single selects f32 without rounding integers.
+% Singleton expansion; empty single selects f32 without rounding integers.
 % Outputs: numeric array; units described in the first help line.
 % [result, err, state]: C error struct (or []), SOS state; one output throws.
 % Copyright (c) 2026 Kevin J. Rice

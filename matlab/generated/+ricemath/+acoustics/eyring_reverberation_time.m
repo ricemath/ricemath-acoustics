@@ -6,7 +6,7 @@ function [result, err, state] = eyring_reverberation_time(volume, surface_area, 
 % Input mean_coefficient: dimensionless.
 % Input speed: m/s.
 % Input attenuation: 1/m.
-% Singleton expansion; optional empty single selects f32 without rounding integers.
+% Singleton expansion; empty single selects f32 without rounding integers.
 % Outputs: numeric array; units described in the first help line.
 % [result, err, state]: C error struct (or []), SOS state; one output throws.
 % Copyright (c) 2026 Kevin J. Rice

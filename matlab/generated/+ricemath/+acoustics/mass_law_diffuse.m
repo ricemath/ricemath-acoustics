@@ -5,7 +5,7 @@ function [result, err, state] = mass_law_diffuse(surface_mass, frequency, impeda
 % Input frequency: Hz.
 % Input impedance: rayl.
 % Input limit_angle: radians.
-% Singleton expansion; optional empty single selects f32 without rounding integers.
+% Singleton expansion; empty single selects f32 without rounding integers.
 % Outputs: numeric array; units described in the first help line.
 % [result, err, state]: C error struct (or []), SOS state; one output throws.
 % Copyright (c) 2026 Kevin J. Rice

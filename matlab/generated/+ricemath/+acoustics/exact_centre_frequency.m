@@ -3,7 +3,7 @@ function [result, err, state] = exact_centre_frequency(fraction, index, varargin
 % Usage: result = ricemath.acoustics.exact_centre_frequency(fraction, index)
 % Input fraction: dimensionless.
 % Input index: dimensionless.
-% Singleton expansion; optional empty single selects f32 without rounding integers.
+% Singleton expansion; empty single selects f32 without rounding integers.
 % Outputs: numeric array; units described in the first help line.
 % [result, err, state]: C error struct (or []), SOS state; one output throws.
 % Copyright (c) 2026 Kevin J. Rice
