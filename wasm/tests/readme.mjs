@@ -61,14 +61,17 @@ test('the checker names a line with the old repository name or a link without ht
   assert.match(bad[1], /^line 4 /);
 });
 
-test('the first Node example runs on the built package and prints the output of its comments', () => {
-  const start = readme.indexOf('## Example (Node)');
-  assert.ok(start >= 0, 'README has the Node example section');
-  const block = readme.slice(start).match(/```js\n([\s\S]*?)```/);
-  assert.ok(block, 'the Node example section has a js code block');
-  const code = block[1];
-  const expected = [...code.matchAll(/console\.log\(.*\);\s*\/\/ (.+)$/gm)].map((m) => m[1].trim());
-  assert.ok(expected.length >= 2, 'the example has at least two output comments');
+// Each js block of the page that is followed by a "Printed result:" text block must print that text.
+const pairs = [...readme.matchAll(/```js\n([\s\S]*?)```\n\n(?:Printed result|Printed result for [^\n]*):\n\n```text\n([\s\S]*?)```/g)]
+  .map((m) => ({ code: m[1], expected: m[2].split('\n').filter((l) => l !== '') }));
+
+test('the page has Node examples with printed results', () => {
+  assert.ok(pairs.length >= 2, 'Quick start has a result example and an error example');
+});
+
+for (const [n, pair] of pairs.entries()) {
+test(`Node example ${n + 1} runs on the built package and prints the block after it`, () => {
+  const { code, expected } = pair;
 
   const wasm = [process.env.RICEMATH_ACOUSTICS_WASM, join(pkgDir, 'acoustics.wasm'), join(root, 'target', 'wasm', 'acoustics.wasm')]
     .find((p) => p && existsSync(p));
@@ -86,3 +89,4 @@ test('the first Node example runs on the built package and prints the output of 
     rmSync(tmp, { recursive: true });
   }
 });
+}
