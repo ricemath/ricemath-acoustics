@@ -13,63 +13,63 @@ static int replay_coverage(HMODULE module) {
     return missing;
 }
 #define S0_TYPES "QB$"
-#define S0(address, a) do { XLOPER12 *(WINAPI *fn)(double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(a[0].val.num); } while (0)
+#define S0(address, a) do { XLOPER12 *(WINAPI *fn)(double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn((a)[0].val.num); } while (0)
 #define S1_TYPES "QQ$"
-#define S1(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&a[0]); } while (0)
+#define S1(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&(a)[0]); } while (0)
 #define S2_TYPES "QBB$"
-#define S2(address, a) do { XLOPER12 *(WINAPI *fn)(double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(a[0].val.num,a[1].val.num); } while (0)
+#define S2(address, a) do { XLOPER12 *(WINAPI *fn)(double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num); } while (0)
 #define S3_TYPES "QBBB$"
-#define S3(address, a) do { XLOPER12 *(WINAPI *fn)(double,double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(a[0].val.num,a[1].val.num,a[2].val.num); } while (0)
+#define S3(address, a) do { XLOPER12 *(WINAPI *fn)(double,double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num); } while (0)
 #define S4_TYPES "QBBBB$"
-#define S4(address, a) do { XLOPER12 *(WINAPI *fn)(double,double,double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(a[0].val.num,a[1].val.num,a[2].val.num,a[3].val.num); } while (0)
+#define S4(address, a) do { XLOPER12 *(WINAPI *fn)(double,double,double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,(a)[3].val.num); } while (0)
 #define S5_TYPES "QBBBBB$"
-#define S5(address, a) do { XLOPER12 *(WINAPI *fn)(double,double,double,double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(a[0].val.num,a[1].val.num,a[2].val.num,a[3].val.num,a[4].val.num); } while (0)
+#define S5(address, a) do { XLOPER12 *(WINAPI *fn)(double,double,double,double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,(a)[3].val.num,(a)[4].val.num); } while (0)
 #define S6_TYPES "QBB$"
-#define S6(address, a) do { XLOPER12 *(WINAPI *fn)(double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(a[0].val.num,a[1].val.num); } while (0)
+#define S6(address, a) do { XLOPER12 *(WINAPI *fn)(double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num); } while (0)
 #define S7_TYPES "QBB$"
-#define S7(address, a) do { XLOPER12 *(WINAPI *fn)(double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(a[0].val.num,a[1].val.num); } while (0)
+#define S7(address, a) do { XLOPER12 *(WINAPI *fn)(double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num); } while (0)
 #define S8_TYPES "QBB$"
-#define S8(address, a) do { XLOPER12 *(WINAPI *fn)(double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(a[0].val.num,a[1].val.num); } while (0)
+#define S8(address, a) do { XLOPER12 *(WINAPI *fn)(double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num); } while (0)
 #define S9_TYPES "QBB$"
-#define S9(address, a) do { XLOPER12 *(WINAPI *fn)(double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(a[0].val.num,a[1].val.num); } while (0)
+#define S9(address, a) do { XLOPER12 *(WINAPI *fn)(double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num); } while (0)
 #define S10_TYPES "QQB$"
-#define S10(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&a[0],a[1].val.num); } while (0)
+#define S10(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&(a)[0],(a)[1].val.num); } while (0)
 #define S11_TYPES "QQBB$"
-#define S11(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&a[0],a[1].val.num,a[2].val.num); } while (0)
+#define S11(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&(a)[0],(a)[1].val.num,(a)[2].val.num); } while (0)
 #define S12_TYPES "QQQ$"
-#define S12(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&a[0],&a[1]); } while (0)
+#define S12(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&(a)[0],&(a)[1]); } while (0)
 #define S13_TYPES "QBQQBB$"
-#define S13(address, a) do { XLOPER12 *(WINAPI *fn)(double,XLOPER12 *,XLOPER12 *,double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(a[0].val.num,&a[1],&a[2],a[3].val.num,a[4].val.num); } while (0)
+#define S13(address, a) do { XLOPER12 *(WINAPI *fn)(double,XLOPER12 *,XLOPER12 *,double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn((a)[0].val.num,&(a)[1],&(a)[2],(a)[3].val.num,(a)[4].val.num); } while (0)
 #define S14_TYPES "QQQ$"
-#define S14(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&a[0],&a[1]); } while (0)
+#define S14(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&(a)[0],&(a)[1]); } while (0)
 #define S15_TYPES "QQBBQ$"
-#define S15(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double,double,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&a[0],a[1].val.num,a[2].val.num,&a[3]); } while (0)
+#define S15(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double,double,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&(a)[0],(a)[1].val.num,(a)[2].val.num,&(a)[3]); } while (0)
 #define S16_TYPES "QQBBBQ$"
-#define S16(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double,double,double,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&a[0],a[1].val.num,a[2].val.num,a[3].val.num,&a[4]); } while (0)
+#define S16(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double,double,double,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&(a)[0],(a)[1].val.num,(a)[2].val.num,(a)[3].val.num,&(a)[4]); } while (0)
 #define S17_TYPES "QBBBBQ$"
-#define S17(address, a) do { XLOPER12 *(WINAPI *fn)(double,double,double,double,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(a[0].val.num,a[1].val.num,a[2].val.num,a[3].val.num,&a[4]); } while (0)
+#define S17(address, a) do { XLOPER12 *(WINAPI *fn)(double,double,double,double,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,(a)[3].val.num,&(a)[4]); } while (0)
 #define S18_TYPES "QQBBQ$"
-#define S18(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double,double,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&a[0],a[1].val.num,a[2].val.num,&a[3]); } while (0)
+#define S18(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double,double,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&(a)[0],(a)[1].val.num,(a)[2].val.num,&(a)[3]); } while (0)
 #define S19_TYPES "QQBBB$"
-#define S19(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double,double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&a[0],a[1].val.num,a[2].val.num,a[3].val.num); } while (0)
+#define S19(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double,double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&(a)[0],(a)[1].val.num,(a)[2].val.num,(a)[3].val.num); } while (0)
 #define S20_TYPES "QQQB$"
-#define S20(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,XLOPER12 *,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&a[0],&a[1],a[2].val.num); } while (0)
+#define S20(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,XLOPER12 *,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&(a)[0],&(a)[1],(a)[2].val.num); } while (0)
 #define S21_TYPES "QQQBBBB$"
-#define S21(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,XLOPER12 *,double,double,double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&a[0],&a[1],a[2].val.num,a[3].val.num,a[4].val.num,a[5].val.num); } while (0)
+#define S21(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,XLOPER12 *,double,double,double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&(a)[0],&(a)[1],(a)[2].val.num,(a)[3].val.num,(a)[4].val.num,(a)[5].val.num); } while (0)
 #define S22_TYPES "QQQB$"
-#define S22(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,XLOPER12 *,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&a[0],&a[1],a[2].val.num); } while (0)
+#define S22(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,XLOPER12 *,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&(a)[0],&(a)[1],(a)[2].val.num); } while (0)
 #define S23_TYPES "QBQQB$"
-#define S23(address, a) do { XLOPER12 *(WINAPI *fn)(double,XLOPER12 *,XLOPER12 *,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(a[0].val.num,&a[1],&a[2],a[3].val.num); } while (0)
+#define S23(address, a) do { XLOPER12 *(WINAPI *fn)(double,XLOPER12 *,XLOPER12 *,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn((a)[0].val.num,&(a)[1],&(a)[2],(a)[3].val.num); } while (0)
 #define S24_TYPES "QBBQ$"
-#define S24(address, a) do { XLOPER12 *(WINAPI *fn)(double,double,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(a[0].val.num,a[1].val.num,&a[2]); } while (0)
+#define S24(address, a) do { XLOPER12 *(WINAPI *fn)(double,double,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,&(a)[2]); } while (0)
 #define S25_TYPES "QQBB$"
-#define S25(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&a[0],a[1].val.num,a[2].val.num); } while (0)
+#define S25(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double,double) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&(a)[0],(a)[1].val.num,(a)[2].val.num); } while (0)
 #define S26_TYPES "QQQQQ$"
-#define S26(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,XLOPER12 *,XLOPER12 *,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&a[0],&a[1],&a[2],&a[3]); } while (0)
+#define S26(address, a) do { XLOPER12 *(WINAPI *fn)(XLOPER12 *,XLOPER12 *,XLOPER12 *,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(&(a)[0],&(a)[1],&(a)[2],&(a)[3]); } while (0)
 #define S27_TYPES "QBBBQQ$"
-#define S27(address, a) do { XLOPER12 *(WINAPI *fn)(double,double,double,XLOPER12 *,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(a[0].val.num,a[1].val.num,a[2].val.num,&a[3],&a[4]); } while (0)
+#define S27(address, a) do { XLOPER12 *(WINAPI *fn)(double,double,double,XLOPER12 *,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,&(a)[3],&(a)[4]); } while (0)
 #define S28_TYPES "QBBBQ$"
-#define S28(address, a) do { XLOPER12 *(WINAPI *fn)(double,double,double,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn(a[0].val.num,a[1].val.num,a[2].val.num,&a[3]); } while (0)
+#define S28(address, a) do { XLOPER12 *(WINAPI *fn)(double,double,double,XLOPER12 *) = NULL; memcpy(&fn, &(address), sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,&(a)[3]); } while (0)
 static XLOPER12 *invoke(HMODULE module, const char *name, XLOPER12 *a) {
     char export_name[128]; (void)snprintf(export_name, sizeof(export_name), "xll_%s", name);
     FARPROC address = GetProcAddress(module, export_name); if (address == NULL) { return NULL; }
