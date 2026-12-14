@@ -291,7 +291,7 @@ for pair in 'linux arm64' 'darwin arm64' 'windows amd64' 'js wasm' 'linux s390x'
   fi
 done
 step "Go: the module alone (a copy of go/ outside the repository)"
-module_tmp=$(mktemp -d)
+module_tmp="${TMPDIR:-/tmp}/ricemath-go-$$"; mkdir -p "$module_tmp"
 git archive --format=tar HEAD go | tar -xf - -C "$module_tmp"
 (
   cd "$module_tmp/go"
@@ -456,7 +456,7 @@ if "$perl_tests_ready"; then
   RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
   step "Perl: standalone CPAN tarball test"
-  cpan_src=$(mktemp -d); cpan_out=$(mktemp -d)
+  cpan_src="${TMPDIR:-/tmp}/ricemath-cpan-src-$$"; cpan_out="${TMPDIR:-/tmp}/ricemath-cpan-out-$$"; mkdir -p "$cpan_src" "$cpan_out"
   cp -r perl/. "$cpan_src/"
   (cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist)
   tar -xzf "$cpan_src/Math-RiceMath-Acoustics-v0.1.1.tar.gz" -C "$cpan_out"
