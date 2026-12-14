@@ -349,7 +349,6 @@ fn example_quick1() -> Result<(), ricemath_acoustics::Error> {
     main()
 }
 
-#[allow(clippy::unnecessary_wraps)]
 fn example_quick2() -> Result<(), ricemath_acoustics::Error> {
     use ricemath_acoustics::{Error, db_sum};
 
@@ -361,6 +360,7 @@ fn example_quick2() -> Result<(), ricemath_acoustics::Error> {
         }
     }
     main();
+    db_sum(&[90.0_f64])?;
     Ok(())
 }
 
@@ -670,22 +670,8 @@ fn example_frequency_weighting() -> Result<(), ricemath_acoustics::Error> {
 
 type Run = fn() -> Result<(), ricemath_acoustics::Error>;
 
-/// Given each README example, when it runs, then it prints the result that the README shows.
-#[test]
-#[allow(clippy::too_many_lines)]
-fn readme_examples_run_and_print_the_shown_result() {
-    fn trimmed(text: &str) -> String {
-        text.lines().map(str::trim).collect::<Vec<_>>().join("\n")
-    }
-    fn until_fence(text: &str) -> &str {
-        text.split_once("```").unwrap().0
-    }
-    fn after<'a>(text: &'a str, fence: &str) -> &'a str {
-        text.split_once(fence).unwrap().1
-    }
-    let readme = include_str!("../README.md");
-    let source = include_str!("doc_examples.rs");
-    let cases: [(&str, Run); 37] = [
+fn example_cases() -> [(&'static str, Run); 37] {
+    [
         ("quick1", example_quick1),
         ("quick2", example_quick2),
         ("air_density", example_air_density),
@@ -738,7 +724,24 @@ fn readme_examples_run_and_print_the_shown_result() {
         ("a_weighting", example_a_weighting),
         ("c_weighting", example_c_weighting),
         ("frequency_weighting", example_frequency_weighting),
-    ];
+    ]
+}
+
+/// Given each README example, when it runs, then it prints the result that the README shows.
+#[test]
+fn readme_examples_run_and_print_the_shown_result() {
+    fn trimmed(text: &str) -> String {
+        text.lines().map(str::trim).collect::<Vec<_>>().join("\n")
+    }
+    fn until_fence(text: &str) -> &str {
+        text.split_once("```").unwrap().0
+    }
+    fn after<'a>(text: &'a str, fence: &str) -> &'a str {
+        text.split_once(fence).unwrap().1
+    }
+    let readme = include_str!("../README.md");
+    let source = include_str!("doc_examples.rs");
+    let cases = example_cases();
     for (name, run) in cases {
         let (example, shown) = if let Some(number) = name.strip_prefix("quick") {
             let quick = after(readme, "## Quick start");
