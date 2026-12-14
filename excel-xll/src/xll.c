@@ -26,12 +26,12 @@ static int slice(XLOPER12 *input, double **values, size_t *length) {
     XLOPER12 *args[] = {input, &type};
     if (input == NULL || callback == NULL || callback(xlCoerce, 2, args, &converted) != xlretSuccess) { return 0; }
     int ok = 0;
-    if (converted.xltype == xltypeMulti && converted.val.array.rows >= 0 && converted.val.array.columns >= 0) {
+    if ((converted.xltype & 0x0FFFU) == xltypeMulti && converted.val.array.rows >= 0 && converted.val.array.columns >= 0) {
         *length = (size_t)converted.val.array.rows * (size_t)converted.val.array.columns;
         if (*length <= 16777216 && (converted.val.array.lparray != NULL || *length == 0)) {
             *values = malloc((*length + 1) * sizeof(**values));
             if (*values != NULL) { ok = 1; for (size_t i = 0; i < *length; ++i) {
-                if (converted.val.array.lparray[i].xltype != xltypeNum) { ok = 0; break; }
+                if ((converted.val.array.lparray[i].xltype & 0x0FFFU) != xltypeNum) { ok = 0; break; }
                 (*values)[i] = converted.val.array.lparray[i].val.num;
             } }
         }
