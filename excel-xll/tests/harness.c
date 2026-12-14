@@ -16,6 +16,7 @@ static unsigned int registrations[4];
 static int failures;
 static int reject_registration;
 static int frees;
+static int unregistrations;
 static const char *const names[] = {"SPEED_OF_SOUND_AIR", "AIR_DENSITY", "MOLAR_MASS_HUMID_AIR", "HEAT_CAPACITY_RATIO_HUMID_AIR"};
 static const char *const procedures[] = {"xll_speed_of_sound_air", "xll_air_density", "xll_molar_mass_humid_air", "xll_heat_capacity_ratio_humid_air"};
 static void check(int condition) { if (!condition) { ++failures; } }
@@ -34,7 +35,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
     if (function == xlGetName) { check(count == 0); result->xltype = xltypeStr; result->val.str = filename; return xlretSuccess; }
     if (function == xlFree) { check(count == 1); ++frees; return xlretSuccess; }
     if (function == xlCoerce && count >= 1) { *result = *args[0]; return xlretSuccess; }
-    if (function == xlfUnregister) { check(count == 1); return xlretSuccess; }
+    if (function == xlfUnregister) { check(count == 1); ++unregistrations; return xlretSuccess; }
     if (function != xlfRegister || count < 10) { ++failures; return 1; }
     for (size_t i = 0; i < 4; ++i) {
         if (!text_is(args[1], procedures[i])) { continue; }
@@ -47,7 +48,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *resu
         check(args[5]->xltype == xltypeNum && args[5]->val.num > 0.0);
         check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0);
         ++registrations[i]; result->xltype = xltypeNum; result->val.num = (double)i + 1.0;
-        return reject_registration != 0 ? 1 : xlretSuccess;
+        return reject_registration != 0 && i == 1 ? 1 : xlretSuccess;
     }
     ++failures; return 1;
 }
@@ -98,7 +99,7 @@ int main(int argc, char **argv) {
     unary(module, procedures[2], 0.01, rm_acoustics_molar_mass_humid_air);
     unary(module, procedures[3], 0.01, rm_acoustics_heat_capacity_ratio_humid_air);
     check(close_addin() == 1); reject_registration = 1; check(open_addin() == 0);
-    check(frees == 2); check(close_addin() == 1); check(FreeLibrary(module) != 0);
+    check(frees == 2); check(unregistrations == 5); check(close_addin() == 1); check(FreeLibrary(module) != 0);
     (void)printf("XLL: 4 registrations, numeric bits, invalid inputs, registration failure: %d failures\n", failures);
     return failures == 0 ? 0 : 1;
 }
