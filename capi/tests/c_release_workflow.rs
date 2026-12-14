@@ -61,9 +61,9 @@ fn workflow_is_valid() {
 fn removed_gate_or_pin_is_detected() {
     let wf = read(".github/workflows/c-release.yml");
     let ungated = wf.replace("github.event_name == 'push'", "true");
-    assert!(problems(&ungated).first().is_some());
+    assert_ne!(problems(&ungated).len(), 0);
     let sha = "3d3c42e5aac5ba805825da76410c181273ba90b1";
-    assert!(problems(&wf.replace(sha, "v7")).first().is_some());
+    assert_ne!(problems(&wf.replace(sha, "v7")).len(), 0);
 }
 
 #[test]
