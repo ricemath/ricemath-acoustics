@@ -25,3 +25,4 @@ Full gate rerun with writable temporary cache continues; checking streamed test 
 Full gate rerun with writable temporary cache continues; checking streamed test results.
 XLL cross-build passed with -Werror; MATLAB and all earlier language gates passed; XLL lint and Wine harness are the final checks.
 Wine harness startup failed on a read-only /run/user/1000 server directory after XLL build and lint passed; investigating a temporary runtime override.
+Final: fixed explicit XLL gate prerequisites and CI installation coverage; 89 Node regressions pass. Full gate passed through XLL build and lint, but Wine cannot create its server under read-only /run/user/1000; temporary environment overrides did not resolve this host restriction. No harness or numerical source change was needed.
