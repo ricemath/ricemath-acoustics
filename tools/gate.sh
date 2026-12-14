@@ -396,7 +396,9 @@ fi
 
 PATH="$PATH:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-mapfile -d '' -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
+shopt -s globstar nullglob
+perl_files=(perl/**/Makefile.PL perl/**/*.pm perl/**/*.t perl/**/*.pl)
+shopt -u globstar nullglob
 
 step "Perl: perl -c and podchecker (perl/)"
 perl_test_syntax=true
