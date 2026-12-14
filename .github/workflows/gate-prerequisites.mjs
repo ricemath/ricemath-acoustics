@@ -513,7 +513,7 @@ function runSetup(t, setup = readFileSync(join(root, '.github/workflows/gate-set
   return result.stdout;
 }
 
-function checkSetup(output) {
+function checkSetup(output, script = gate) {
   // Shell, C/C++, binutils, Git, Python, Perl and core utilities come with ubuntu-24.04.
   // venv/dev and libffi-dev supply the Python and Perl build prerequisites.
   const commands = {
@@ -538,7 +538,8 @@ function checkSetup(output) {
     perltidy: /cpanm [^\n]*<Perl::Tidy@20260826>/,
   };
   for (const [tool, pattern] of Object.entries(commands)) assert.match(output, pattern, tool);
-  for (const match of gate.matchAll(/(?:require_target |--target )(\S+)/g)) {
+  // TypeScript also uses --target; only Rust commands name installable targets.
+  for (const match of script.matchAll(/^(?:require_target |cargo (?:build|rustc)\b[^\n]*?--target )(\S+)/gm)) {
     assert.ok(output.includes(`<${match[1]}>`), match[1]);
   }
   const imageTools = ['c++', 'cargo', 'cc', 'g++', 'gcc', 'go', 'nm', 'node', 'rustup'];
@@ -558,6 +559,10 @@ function checkSetup(output) {
 
 test('Given every gate prerequisite, when setup runs, then pinned installers cover each requirement', (t) => {
   checkSetup(runSetup(t));
+});
+
+test('Given a TypeScript target, when setup coverage is checked, then only Rust targets require installation', (t) => {
+  checkSetup(runSetup(t), gate + '\ntsc --target ES2030 excel/src/functions.ts\n');
 });
 
 test('Given each removed installer, when setup coverage is checked, then it fails and names the tool', (t) => {
