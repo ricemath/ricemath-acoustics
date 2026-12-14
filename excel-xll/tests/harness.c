@@ -91,6 +91,37 @@ static void integer_limits(HMODULE module) {
     check(oversized_integer(14, large, 2)); check(!oversized_integer(14, edge, 2)); check(!oversized_integer(6, large, 2));
     const XLOPER12 *r = invoke(module, "exact_centre_frequency", a); check(r != NULL && r->xltype == xltypeErr && r->val.err == xlerrNum);
 }
+/* Given a two-row range, When slice UDFs run, Then C bits match and cells stay intact. */
+static void range_contracts(HMODULE module) {
+    const double levels[] = {40, 70, 50, 60};
+    XLOPER12 a[8] = {0}; range(a, 0, levels, 4); scalar(a, 1, 25);
+    double expected = 0; double sorted[4]; memcpy(sorted, levels, sizeof(sorted));
+    check(rm_acoustics_db_sum(levels, 4, &expected, NULL) == RM_ACOUSTICS_OK);
+    check(matches(invoke(module, "db_sum", a), &expected, 1, 0));
+    check(rm_acoustics_exceedance_level(sorted, 4, 25, &expected, NULL) == RM_ACOUSTICS_OK);
+    check(matches(invoke(module, "exceedance_level", a), &expected, 1, 0));
+    for (size_t i = 0; i < 4; ++i) {
+        check(a[0].val.array.lparray[i].xltype == xltypeNum);
+        check(bits(a[0].val.array.lparray[i].val.num) == bits(levels[i]));
+    }
+    a[0].val.array.lparray[1].xltype = xltypeErr;
+    const XLOPER12 *r = invoke(module, "db_sum", a);
+    check(r != NULL && r->xltype == xltypeErr && r->val.err == xlerrNum);
+    free(a[0].val.array.lparray);
+}
+/* Given fractional or out-of-range integers, When converted, Then Excel gets #NUM!. */
+static void checked_integers(HMODULE module) {
+    const char *const names[] = {"exact_centre_frequency", "band_edges", "band_index", "frequency_weighting"};
+    const double invalid[] = {-1, 0.5, 4294967296.0, 9007199254740994.0};
+    XLOPER12 a[8] = {0}; scalar(a, 1, 1000);
+    for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
+        for (size_t j = 0; j < sizeof(invalid) / sizeof(invalid[0]); ++j) {
+            scalar(a, 0, invalid[j]);
+            const XLOPER12 *r = invoke(module, names[i], a);
+            check(r != NULL && r->xltype == xltypeErr && r->val.err == xlerrNum);
+        }
+    }
+}
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
@@ -115,7 +146,7 @@ int main(int argc, char **argv) {
     density(module);
     unary(module, "xll_molar_mass_humid_air", 0.01, rm_acoustics_molar_mass_humid_air);
     unary(module, "xll_heat_capacity_ratio_humid_air", 0.01, rm_acoustics_heat_capacity_ratio_humid_air);
-    integer_limits(module); failures += replay(module, argv[2]);
+    integer_limits(module); checked_integers(module); range_contracts(module); failures += replay(module, argv[2]);
     check(close_addin() == 1); reject_registration = 1; check(open_addin() == 0);
      check(unregistrations == 64); check(close_addin() == 1); check(FreeLibrary(module) != 0);
     (void)printf("XLL: 63 registrations, numeric bits, invalid inputs, registration failure: %d failures\n", failures);
