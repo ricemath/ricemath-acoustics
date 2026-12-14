@@ -456,39 +456,6 @@ if "$perl_tests_ready"; then
   RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
-<<<<<<< HEAD
-step "MATLAB: generated files match the C header"
-python3 -I tools/matlab/gen_mex.py --check
-step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-for tool in mh_style mh_lint mh_metric; do require_tool "$tool"; done
-mh_style matlab/
-mh_lint matlab/
-mh_metric --ci matlab/
-python3 -I - <<'PY_MATLAB'
-import pathlib
-import re
-for path in pathlib.Path("matlab").rglob("*.m"):
-    for line in path.read_text().splitlines():
-        if "mh:ignore_style" in line and not re.search(r"mh:ignore_style.* -- \S", line):
-            raise SystemExit(f"{path}: style exception needs a reason")
-        if "pragma Justify" in line and not re.search(r'Justify\([^,]+,\s*"[^"]+",\s*"[^"]+"\)', line):
-            raise SystemExit(f"{path}: metric exception needs a reason")
-PY_MATLAB
-step "MATLAB: MEX gateway C lint"
-require_tool mkoctfile
-MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
-MATLAB_OCTAVE=$(mkoctfile -p OCTINCLUDEDIR)
-gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MATLAB_INC -isystem "$MATLAB_OCTAVE" -c matlab/src/mex_core.c -o /dev/null
-clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_INC -isystem "$MATLAB_OCTAVE"
-cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC matlab/src/mex_core.c
-step "MATLAB: mkoctfile --mex build and Octave tests"
-require_tool octave
-cargo build --offline --locked $J --release -p ricemath-acoustics-capi
-mkdir -p target/matlab
-CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex $MATLAB_INC matlab/src/mex_core.c target/release/libricemath_acoustics_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_acoustics_mex.mex
-cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/matlab/fixture_results.tsv
-RICEMATH_ACOUSTICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-=======
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 excel_files=$(find excel/src excel/tests -name '*.ts' | sort)
 
@@ -539,6 +506,37 @@ if [ -f excel/tools/addin.mjs ]; then
 else
   echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
 fi
->>>>>>> origin/dev-002
+
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+for tool in mh_style mh_lint mh_metric; do require_tool "$tool"; done
+mh_style matlab/
+mh_lint matlab/
+mh_metric --ci matlab/
+python3 -I - <<'PY_MATLAB'
+import pathlib
+import re
+for path in pathlib.Path("matlab").rglob("*.m"):
+    for line in path.read_text().splitlines():
+        if "mh:ignore_style" in line and not re.search(r"mh:ignore_style.* -- \S", line):
+            raise SystemExit(f"{path}: style exception needs a reason")
+        if "pragma Justify" in line and not re.search(r'Justify\([^,]+,\s*"[^"]+",\s*"[^"]+"\)', line):
+            raise SystemExit(f"{path}: metric exception needs a reason")
+PY_MATLAB
+step "MATLAB: MEX gateway C lint"
+require_tool mkoctfile
+MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+MATLAB_OCTAVE=$(mkoctfile -p OCTINCLUDEDIR)
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MATLAB_INC -isystem "$MATLAB_OCTAVE" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_INC -isystem "$MATLAB_OCTAVE"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC matlab/src/mex_core.c
+step "MATLAB: mkoctfile --mex build and Octave tests"
+require_tool octave
+cargo build --offline --locked $J --release -p ricemath-acoustics-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex $MATLAB_INC matlab/src/mex_core.c target/release/libricemath_acoustics_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_acoustics_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_ACOUSTICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
 printf '\nGATE GREEN\n'
