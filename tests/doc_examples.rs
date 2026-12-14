@@ -349,6 +349,7 @@ fn example_quick1() -> Result<(), ricemath_acoustics::Error> {
     main()
 }
 
+#[allow(clippy::unnecessary_wraps)]
 fn example_quick2() -> Result<(), ricemath_acoustics::Error> {
     use ricemath_acoustics::{Error, db_sum};
 
@@ -667,8 +668,11 @@ fn example_frequency_weighting() -> Result<(), ricemath_acoustics::Error> {
     Ok(())
 }
 
+type Run = fn() -> Result<(), ricemath_acoustics::Error>;
+
 /// Given each README example, when it runs, then it prints the result that the README shows.
 #[test]
+#[allow(clippy::too_many_lines)]
 fn readme_examples_run_and_print_the_shown_result() {
     fn trimmed(text: &str) -> String {
         text.lines().map(str::trim).collect::<Vec<_>>().join("\n")
@@ -681,7 +685,7 @@ fn readme_examples_run_and_print_the_shown_result() {
     }
     let readme = include_str!("../README.md");
     let source = include_str!("doc_examples.rs");
-    let cases: [(&str, fn() -> Result<(), ricemath_acoustics::Error>); 37] = [
+    let cases: [(&str, Run); 37] = [
         ("quick1", example_quick1),
         ("quick2", example_quick2),
         ("air_density", example_air_density),
