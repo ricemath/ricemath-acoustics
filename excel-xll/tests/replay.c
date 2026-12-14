@@ -158,7 +158,7 @@ static int replay_row(HMODULE module, char **fields, size_t nf, unsigned long id
         if (oversized_integer(id, x, n)) { return -1; }
         size_t cap = SIZE_MAX; size_t state = 3; if (nf == 9 && fields[8][0] != '\n' && fields[8][0] != '\0') { cap = (size_t)strtoull(fields[8], &cursor, 10); if (*cursor == ',') { state = (size_t)strtoull(cursor + 1, NULL, 10); } }
         XLOPER12 a[8] = {0}; arguments((unsigned int)id, a, x, n, cap, state);
-        const XLOPER12 *got = invoke(module, replay_names[id], a); 
+        const XLOPER12 *got = invoke(module, replay_names[id], a);
         if (!matches(got, want, nw, status)) { if (previous < 10) { (void)fprintf(stderr, "%s %s: status %d, result type %u\n", fields[3], replay_names[id], status, got == NULL ? 0U : got->xltype); } different = 1; }
         else if (status == 0) { valid[id] += 1; }
         for (size_t i = 0; i < 8; ++i) { if (a[i].xltype == xltypeMulti) { free(a[i].val.array.lparray); } }

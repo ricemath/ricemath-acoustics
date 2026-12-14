@@ -33,9 +33,7 @@ static int slice(XLOPER12 *input, double **values, size_t *length) {
             if (*values != NULL) { ok = 1; for (size_t i = 0; i < *length; ++i) {
                 if ((converted.val.array.lparray[i].xltype & 0x0FFFU) != xltypeNum) { ok = 0; break; }
                 (*values)[i] = converted.val.array.lparray[i].val.num;
-            } }
-        }
-    }
+            } } } }
     XLOPER12 *release[] = {&converted}; (void)callback(xlFree, 1, release, NULL); return ok;
 }
 static _Thread_local XLOPER12 *cells;
@@ -44,8 +42,7 @@ static void array_result(const double *values, size_t length) {
     if (length > cell_capacity) {
         XLOPER12 *grown = realloc(cells, length * sizeof(*cells));
         if (grown == NULL) { (void)finish(RM_ACOUSTICS_UNKNOWN_ERROR, 0); return; }
-        cells = grown; cell_capacity = length;
-    }
+        cells = grown; cell_capacity = length; }
     for (size_t i = 0; i < length; ++i) { cells[i].xltype = xltypeNum; cells[i].val.num = values[i]; }
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
     result.val.array.rows = 1; result.val.array.columns = (int32_t)length;
