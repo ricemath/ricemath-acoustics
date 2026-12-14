@@ -454,6 +454,13 @@ if "$perl_tests_ready"; then
   mkdir -p target/perl
   cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/perl/fixture_results.tsv
   RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+  step "Perl: standalone CPAN tarball test"
+  cpan_src=$(mktemp -d); cpan_out=$(mktemp -d)
+  cp -r perl/. "$cpan_src/"
+  (cd "$cpan_src" && perl Makefile.PL && make distcheck && make dist)
+  tar -xzf "$cpan_src/Math-RiceMath-Acoustics-v0.1.1.tar.gz" -C "$cpan_out"
+  (cd "$cpan_out/Math-RiceMath-Acoustics-v0.1.1" && perl Makefile.PL && RICEMATH_ACOUSTICS_LIB="$OLDPWD/target/release/libricemath_acoustics_capi.so" make test)
 fi
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"

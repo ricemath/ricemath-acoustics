@@ -13,6 +13,8 @@ use File::Temp         qw(tempdir);
 use FindBin            qw($Bin);
 use Test2::V0;
 
+plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
+
 my $make = 'make';
 my ($executable) = grep { -f $_ && -x $_ }
     map { File::Spec->catfile( $_, $make ) } File::Spec->path();
@@ -53,7 +55,7 @@ chdir $temporary or croak "Cannot enter temporary dist: $!";
     }
     alarm 0;
 }
-my @archives = glob 'Math-RiceMath-Acoustics-*.tar.gz';
+my @archives = glob 'Math-RiceMath-Acoustics-v0.1.1.tar.gz';
 is( scalar @archives, 1, 'make dist creates one tarball' );
 ok( @archives && -s $archives[0], 'distribution tarball is nonempty' );
 chdir $original or croak "Cannot restore working directory: $!";
