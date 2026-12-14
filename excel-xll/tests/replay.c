@@ -132,7 +132,7 @@ static int matches(const XLOPER12 *got, const double *want, size_t n, int status
     return 1;
 }
 static int valid_sos(HMODULE module) {
-    const double sos[] = {1, 0, 0, 1, 0, 0}, input[] = {1, 2}; double state[2] = {0}, out[2] = {0};
+    const double sos[] = {1, 0, 0, 1, 0, 0}; const double input[] = {1, 2}; double state[2] = {0}; double out[2] = {0};
     if (rm_acoustics_sos_filter(sos, 1, state, 1, input, 2, out, 2, NULL) != 0) { return 0; }
     double want[] = {out[0], out[1], state[0], state[1]}; XLOPER12 a[8] = {0};
     range(a, 0, sos, 6); range(a, 1, NULL, 2); range(a, 2, input, 2); range(a, 3, NULL, 2);
