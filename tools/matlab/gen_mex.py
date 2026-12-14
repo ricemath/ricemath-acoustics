@@ -8,9 +8,9 @@ ROOT = Path(__file__).resolve().parents[2]
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 SCALARS = {"double": ("d", "double"), "int32_t": ("i", "int32_t"), "uint32_t": ("u", "uint32_t")}
-def wrapper(name: str, help_text: str, usage: str, input_help: str, output_help: str,
-            shape_help: str) -> str:
-    """Return the text of one wrapper file."""
+def wrapper(name: str, help_text: str, usage: str, helps: tuple[str, str, str]) -> str:
+    """Return the text of one wrapper file; helps is input, output and shape help."""
+    input_help, output_help, shape_help = helps
     return (f"function result = {name}({usage})\n% {help_text}\n"
             f"% Usage: result = ricemath.acoustics.{name}({usage})\n"
             + input_help + shape_help
@@ -44,9 +44,11 @@ def slice_binding(name: str, params: list[str]) -> tuple[str, str, list[str], st
             call.append("out, out_len")
             position += 1
         elif star:
-            code = "m" if label == "sos" else "t" if label == "state" else "o" if "uint32" in kind else "v"
+            code = ("m" if label == "sos" else "t" if label == "state"
+                    else "o" if "uint32" in kind else "v")
             width = {"m": " / 6", "t": " / 2"}.get(code, "")
-            call.append(f"a[{index}].u, a[{index}].n" if code == "o" else f"a[{index}].p, a[{index}].n{width}")
+            data = "u" if code == "o" else "p"
+            call.append(f"a[{index}].{data}, a[{index}].n{'' if code == 'o' else width}")
             spec += code
             usage.append(label)
             position += 1
@@ -55,9 +57,12 @@ def slice_binding(name: str, params: list[str]) -> tuple[str, str, list[str], st
             call.append(f"({ctype})a[{index}].p[0]")
             spec += code
             usage.append(label)
-    body = (f"static int32_t call_{name}(const Vec *a, double *out, size_t out_len, size_t *written, "
-            "rm_acoustics_error_detail *detail) {\n    (void)a; (void)out; (void)out_len; (void)written;\n"
-            + scratch + f"    const int32_t status = rm_acoustics_{name}({', '.join(call)}, detail);\n"
+    body = (f"static int32_t call_{name}(const Vec *a, double *out, size_t out_len, "
+            "size_t *written, "
+            "rm_acoustics_error_detail *detail) {\n"
+            "    (void)a; (void)out; (void)out_len; (void)written;\n"
+            + scratch + f"    const int32_t status = rm_acoustics_{name}("
+            f"{', '.join(call)}, detail);\n"
             + ("    mxFree(scratch);\n" if scratch else "") + "    return status;\n}\n")
     return body, f'    {{"{name}", "{spec}", \'{output}\', call_{name}}},', usage, spec
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
@@ -75,10 +80,11 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             names.append(name)
             vectors = "".join(f"% Input {p}: real {'matrix' if k in 'mt' else 'vector'}.\n"
                               if k in "vmto" else f"% Input {p}: dimensionless scalar.\n"
-                              for p, k in zip(usage, spec))
+                              for p, k in zip(usage, spec, strict=True))
             files[f"+ricemath/+acoustics/{name}.m"] = wrapper(
-                name, help_text, ", ".join(usage), vectors, "real column vector, matrix or scalar",
-                "% Real vectors; an empty vector is allowed where the C library allows it.\n")
+                name, help_text, ", ".join(usage),
+                (vectors, "real column vector, matrix or scalar",
+                 "% Real vectors; an empty vector is allowed where the C library allows it.\n"))
             continue
         if not params[-1].startswith("rm_acoustics_error_detail *"):
             raise ValueError(name)
@@ -119,8 +125,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         input_help = "".join(f"% Input {p}: {units.get(p, 'dimensionless')}.\n" for _, p in inputs)
         output_help = "struct fields lower, centre, upper (Hz)" if kind == "b" else "numeric array"
         files[f"+ricemath/+acoustics/{name}.m"] = wrapper(
-            name, help_text, usage, input_help, output_help,
-            "% Real arrays, with singleton expansion.\n")
+            name, help_text, usage,
+            (input_help, output_help, "% Real arrays, with singleton expansion.\n"))
     files["+ricemath/+acoustics/version.m"] = (
         "function result = version()\n% Return the C library version string.\n"
         "% Usage: result = ricemath.acoustics.version()\n% Inputs: none. Outputs: version text.\n"
