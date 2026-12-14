@@ -484,3 +484,8 @@ for (const [name, crate, python] of [
     assert.match(result.stderr, /Python version:/);
   });
 }
+
+test('Given the pyo3 build, when the wheel is built, then it reuses the target directory with two jobs', () => {
+  assert.match(gate, /cargo build[^\n]*--manifest-path python\/pyo3\/Cargo\.toml --target-dir target\/pyo3/);
+  assert.match(gate, /maturin build --release --locked --offline \$J --target-dir \.\.\/target\/pyo3 -o \.\.\/target\/wheels/);
+});

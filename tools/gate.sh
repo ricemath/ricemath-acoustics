@@ -362,7 +362,8 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2
   done
   cargo build --offline --locked $J --release -p ricemath-acoustics-capi
   python3 python/tools/copy_capi.py
-  (cd python && maturin build --release --locked --offline -o ../target/wheels)
+  # Reuse the checked pyo3 build directory and keep wheel compilation CPU-limited.
+  (cd python && maturin build --release --locked --offline $J --target-dir ../target/pyo3 -o ../target/wheels)
   find python/pyrmathacoustics/_lib -depth -delete
   mapfile -t wheels < <(find target/wheels -name 'pyrmathacoustics-0.1.1-cp311-abi3-*.whl')
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmathacoustics-0.1.1-cp311-abi3-*.whl: ${wheels[*]}"
