@@ -1,8 +1,16 @@
 //! Executable C user-page examples and function-reference acceptance checks.
 
 #[cfg(test)]
-#[path = "../../tests/common/mod.rs"]
-mod common;
+mod common {
+    /// Check process success and show compiler or runtime diagnostics on failure.
+    pub(super) fn succeeded(output: &std::process::Output) {
+        assert!(
+            output.status.success(),
+            "{}",
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}
 
 use std::fmt::Write as _;
 use std::path::Path;
@@ -24,8 +32,19 @@ fn every_c_function_has_a_user_section() {
         let stem = format!("### {name}\n");
         let section = PAGE.split(&stem).nth(1).unwrap_or_else(|| panic!("{name}"));
         let section = section.split("\n### ").next().expect("body");
-        for field in ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"] {
-            assert!(section.contains(&format!("**{field}:**")), "{name}: {field}");
+        for field in [
+            "In plain words",
+            "Call",
+            "Inputs",
+            "Result",
+            "Errors",
+            "Example",
+            "Method",
+        ] {
+            assert!(
+                section.contains(&format!("**{field}:**")),
+                "{name}: {field}"
+            );
         }
         assert!(section.contains(declaration), "exact declaration of {name}");
         assert!(PAGE.contains(&format!("](#{name})")), "index of {name}");
@@ -38,8 +57,21 @@ fn every_c_function_has_a_user_section() {
 #[test]
 fn user_sections_are_in_order() {
     let mut rest = PAGE;
-    for heading in ["## Install", "## Quick start", "## Functions", "## Errors", "## Number types", "## Accuracy", "## Release notes", "## Help", "## Technical notes"] {
-        rest = rest.split_once(heading).unwrap_or_else(|| panic!("{heading}")).1;
+    for heading in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Release notes",
+        "## Help",
+        "## Technical notes",
+    ] {
+        rest = rest
+            .split_once(heading)
+            .unwrap_or_else(|| panic!("{heading}"))
+            .1;
     }
     assert!(PAGE.trim_end().ends_with("<!-- user-page -->"));
     assert!(!PAGE.contains("](../"));
@@ -48,18 +80,27 @@ fn user_sections_are_in_order() {
 /// Given each C example, when compiled and run, then its output equals the following text block.
 #[test]
 fn c_examples_print_the_documented_results() {
-    let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("root");
-    let mut source = String::from("#include <stdio.h>\n#include <math.h>\n#include \"ricemath_acoustics.h\"\n");
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("root");
+    let mut source =
+        String::from("#include <stdio.h>\n#include <math.h>\n#include \"ricemath_acoustics.h\"\n");
     let mut expected = String::new();
     let mut count = 0;
     for block in PAGE.split("```c\n").skip(1) {
         let (body, tail) = block.split_once("```").expect("closed example");
-        let output = tail.strip_prefix("\n\n```text\n").expect("output after example");
+        let output = tail
+            .strip_prefix("\n\n```text\n")
+            .expect("output after example");
         expected.push_str(output.split_once("```").expect("closed output").0);
         if body.contains("int main(void)") {
             writeln!(source, "#define main example_{count}\n{body}\n#undef main").expect("source");
         } else {
-            writeln!(source, "static int example_{count}(void) {{\n{body}\nreturn 0;\n}}").expect("source");
+            writeln!(
+                source,
+                "static int example_{count}(void) {{\n{body}\nreturn 0;\n}}"
+            )
+            .expect("source");
         }
         count += 1;
     }
@@ -74,12 +115,20 @@ fn c_examples_print_the_documented_results() {
     let program = directory.join("examples.c");
     let binary = directory.join("examples");
     std::fs::write(&program, source).expect("example source");
-    let compiled = Command::new("cc").args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
-        .arg(root.join("capi/include")).arg(&program)
+    let compiled = Command::new("cc")
+        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
+        .arg(root.join("capi/include"))
+        .arg(&program)
         .arg(root.join("target/release/libricemath_acoustics_capi.a"))
-        .args(["-ldl", "-lpthread", "-lm", "-o"]).arg(&binary).output().expect("C compiler");
-    assert!(compiled.status.success(), "{}", String::from_utf8_lossy(&compiled.stderr));
+        .args(["-ldl", "-lpthread", "-lm", "-o"])
+        .arg(&binary)
+        .output()
+        .expect("C compiler");
+    common::succeeded(&compiled);
     let run = Command::new(&binary).output().expect("run C examples");
-    assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
-    assert_eq!(String::from_utf8(run.stdout).expect("UTF-8 output"), expected);
+    common::succeeded(&run);
+    assert_eq!(
+        String::from_utf8(run.stdout).expect("UTF-8 output"),
+        expected
+    );
 }
