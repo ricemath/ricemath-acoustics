@@ -4,7 +4,6 @@ function result = critical_distance(directivity, room_constant)
 % Input directivity: dimensionless.
 % Input room_constant: m^2.
 % Real arrays, with singleton expansion.
-% Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units described in the first help line.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice

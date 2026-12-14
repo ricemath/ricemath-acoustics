@@ -45,16 +45,10 @@ end
 %!         continue;
 %!     end
 %!     column = find(ids == str2double(fields{3}));
-%!     if isempty(column)
-%!         continue;
-%!     end
-%!     input = test_part1(fields{5});
-%!     expected = test_part1(fields{6});
+%!     if isempty(column); continue; end
+%!     input = test_part1(fields{5}); expected = test_part1(fields{6});
 %!     narrow = strcmp(fields{2}, 'f32');
-%!     if narrow
-%!         input = single(input);
-%!         expected = single(expected);
-%!     end
+%!     if narrow; input = single(input); expected = single(expected); end
 %!     actual = feval(['ricemath.acoustics.', names{column}], input);
 %!     assert(typecast(actual, 'uint8'), typecast(expected, 'uint8'));
 %!     seen(1 + narrow, column) = seen(1 + narrow, column) + 1;

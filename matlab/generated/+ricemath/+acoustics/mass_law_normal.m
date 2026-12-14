@@ -5,7 +5,6 @@ function result = mass_law_normal(surface_mass, frequency, impedance)
 % Input frequency: Hz.
 % Input impedance: rayl.
 % Real arrays, with singleton expansion.
-% Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units described in the first help line.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice

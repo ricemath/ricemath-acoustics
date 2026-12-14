@@ -6,7 +6,6 @@ function result = sabine_reverberation_time(volume, absorption_area, speed, atte
 % Input speed: m/s.
 % Input attenuation: 1/m.
 % Real arrays, with singleton expansion.
-% Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units described in the first help line.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice

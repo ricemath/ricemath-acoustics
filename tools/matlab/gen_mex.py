@@ -60,7 +60,6 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             f"function result = {name}({usage})\n% {help_text}\n"
             f"% Usage: result = ricemath.acoustics.{name}({usage})\n"
             + input_help + "% Real arrays, with singleton expansion.\n"
-            "% Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.\n"
             f"% Outputs: {output_help}; units described in the first help line.\n"
             "% Errors: ricemath:acoustics:<C error kind>; message contains C detail.\n"
             f"% {COPYRIGHT}\n\n"

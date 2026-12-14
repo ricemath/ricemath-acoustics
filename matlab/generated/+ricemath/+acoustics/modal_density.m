@@ -7,7 +7,6 @@ function result = modal_density(volume, area, edge_length, frequency, speed)
 % Input frequency: Hz.
 % Input speed: m/s.
 % Real arrays, with singleton expansion.
-% Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
 % Outputs: numeric array; units described in the first help line.
 % Errors: ricemath:acoustics:<C error kind>; message contains C detail.
 % Copyright (c) 2026 Kevin J. Rice
