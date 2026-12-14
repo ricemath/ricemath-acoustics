@@ -64,7 +64,7 @@ ok( @archives && -s $archives[0], 'distribution tarball is nonempty' );
 chdir $original or croak "Cannot restore working directory: $!";
 
 # Given a release archive, when metadata is read, then meta-spec 2 validates.
-my $archive   = Archive::Tar->new( $archives[0], 1 );
+my $archive   = Archive::Tar->new( "$temporary/$archives[0]", 1 );
 my $json      = $archive->get_content('Math-RiceMath-Acoustics-v0.1.1/META.json');
 my $metadata  = CPAN::Meta->load_json_string($json)->as_struct;
 my $validator = CPAN::Meta::Validator->new($metadata);

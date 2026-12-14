@@ -27,7 +27,7 @@ is( [ $ffi->can('library_names')->('linux') ], ['libricemath_acoustics_capi.so']
     isa_ok( $error, ['Math::RiceMath::Acoustics::Error::LibraryNotFound'] );
     like( "$error", qr/RICEMATH_ACOUSTICS_LIB/xms, 'message names the variable' );
     like(
-        $found->{message},
+        "$error",
         qr{https://github[.]com/ricemath/ricemath-acoustics/releases}xms,
         'message names the release URL'
     );
