@@ -315,3 +315,450 @@ fn mass_law_and_critical_frequency_block_1() -> Result<(), ricemath_acoustics::E
     assert!(mass_law_diffuse(surface_mass, 1000.0, impedance, 0.0).is_err());
     Ok::<(), Error>(())
 }
+
+// The examples of the README run here. `println!` writes into a buffer, so that a test can compare
+// the printed result with the result that the README shows.
+thread_local! {
+    static CAPTURE: core::cell::RefCell<String> = const { core::cell::RefCell::new(String::new()) };
+}
+
+macro_rules! println {
+    ($($arg:tt)*) => {
+        CAPTURE.with(|buffer| {
+            let mut buffer = buffer.borrow_mut();
+            buffer.push_str(&format!($($arg)*));
+            buffer.push('\n');
+        })
+    };
+}
+
+fn captured(run: impl FnOnce() -> Result<(), ricemath_acoustics::Error>) -> String {
+    CAPTURE.with(|buffer| buffer.borrow_mut().clear());
+    run().unwrap();
+    CAPTURE.with(|buffer| core::mem::take(&mut *buffer.borrow_mut()))
+}
+
+fn example_quick1() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::{Error, db_sum};
+
+    fn main() -> Result<(), Error> {
+        let total = db_sum(&[90.0_f64, 90.0])?;
+        println!("{total:.2} dB");
+        Ok(())
+    }
+    main()
+}
+
+fn example_quick2() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::{Error, db_sum};
+
+    fn main() {
+        match db_sum::<f64>(&[]) {
+            Ok(total) => println!("{total} dB"),
+            Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+            Err(other) => println!("{other}"),
+        }
+    }
+    main();
+    Ok(())
+}
+
+fn example_air_density() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::air_density;
+    let rho = air_density(293.15_f64, 101_325.0)?;
+    println!("{rho:.4} kg/m3");
+    Ok(())
+}
+
+fn example_characteristic_impedance_air() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::characteristic_impedance_air;
+    let z = characteristic_impedance_air(293.15_f64, 101_325.0)?;
+    println!("{z:.2} rayl");
+    Ok(())
+}
+
+fn example_speed_of_sound_air() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::speed_of_sound_air;
+    let c = speed_of_sound_air(293.15_f64)?;
+    println!("{c:.2} m/s");
+    Ok(())
+}
+
+fn example_wavelength() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::wavelength;
+    let lambda = wavelength(343.0_f64, 1000.0)?;
+    println!("{lambda:.3} m");
+    Ok(())
+}
+
+fn example_band_edges() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::band_edges;
+    let band = band_edges::<f64>(3, 0)?;
+    println!("{:.2} {:.2} {:.2}", band.lower, band.centre, band.upper);
+    Ok(())
+}
+
+fn example_band_index() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::band_index;
+    let index = band_index::<f64>(3, 1000.0)?;
+    println!("{index}");
+    Ok(())
+}
+
+fn example_exact_centre_frequency() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::exact_centre_frequency;
+    let centre = exact_centre_frequency::<f64>(3, 1)?;
+    println!("{centre:.2} Hz");
+    Ok(())
+}
+
+fn example_centre_time() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::centre_time;
+    let rate = 1000.0_f64;
+    let rate_of_fall = 3.0 * core::f64::consts::LN_10 / 0.5;
+    let mut impulse = [0.0_f64; 1000];
+    let mut time = 0.0_f64;
+    for sample in &mut impulse {
+        *sample = (-rate_of_fall * time).exp();
+        time += 1.0 / rate;
+    }
+    let ts = centre_time(&impulse, rate)?;
+    println!("{ts:.4} s");
+    Ok(())
+}
+
+fn example_clarity() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::clarity;
+    let rate = 1000.0_f64;
+    let rate_of_fall = 3.0 * core::f64::consts::LN_10 / 0.5;
+    let mut impulse = [0.0_f64; 1000];
+    let mut time = 0.0_f64;
+    for sample in &mut impulse {
+        *sample = (-rate_of_fall * time).exp();
+        time += 1.0 / rate;
+    }
+    let c50 = clarity(&impulse, rate, 0.05)?;
+    println!("{c50:.2} dB");
+    Ok(())
+}
+
+fn example_definition() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::definition;
+    let rate = 1000.0_f64;
+    let rate_of_fall = 3.0 * core::f64::consts::LN_10 / 0.5;
+    let mut impulse = [0.0_f64; 1000];
+    let mut time = 0.0_f64;
+    for sample in &mut impulse {
+        *sample = (-rate_of_fall * time).exp();
+        time += 1.0 / rate;
+    }
+    let d50 = definition(&impulse, rate, 0.05)?;
+    println!("{d50:.4}");
+    Ok(())
+}
+
+fn example_amplitude_ratio_from_db() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::amplitude_ratio_from_db;
+    let ratio = amplitude_ratio_from_db(6.0_f64)?;
+    println!("{ratio:.3}");
+    Ok(())
+}
+
+fn example_db_difference() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::db_difference;
+    let source = db_difference(93.0_f64, 85.0)?;
+    println!("{source:.2} dB");
+    Ok(())
+}
+
+fn example_db_from_amplitude_ratio() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::db_from_amplitude_ratio;
+    let level = db_from_amplitude_ratio(2.0_f64)?;
+    println!("{level:.3} dB");
+    Ok(())
+}
+
+fn example_db_from_power_ratio() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::db_from_power_ratio;
+    let level = db_from_power_ratio(2.0_f64)?;
+    println!("{level:.3} dB");
+    Ok(())
+}
+
+fn example_db_mean() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::db_mean;
+    let mean = db_mean(&[80.0_f64, 90.0])?;
+    println!("{mean:.2} dB");
+    Ok(())
+}
+
+fn example_db_sum() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::db_sum;
+    let total = db_sum(&[90.0_f64, 90.0])?;
+    println!("{total:.2} dB");
+    Ok(())
+}
+
+fn example_power_ratio_from_db() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::power_ratio_from_db;
+    let ratio = power_ratio_from_db(3.0_f64)?;
+    println!("{ratio:.3}");
+    Ok(())
+}
+
+fn example_decay_time() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::{DecayRange, decay_time};
+    let rate = 1000.0_f64;
+    let rate_of_fall = 3.0 * core::f64::consts::LN_10 / 0.5;
+    let mut impulse = [0.0_f64; 1000];
+    let mut time = 0.0_f64;
+    for sample in &mut impulse {
+        *sample = (-rate_of_fall * time).exp();
+        time += 1.0 / rate;
+    }
+    let mut scratch = [0.0_f64; 1000];
+    let t30 = decay_time(&impulse, rate, DecayRange::T30, &mut scratch)?;
+    println!("{t30:.3} s");
+    Ok(())
+}
+
+fn example_decay_time_between() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::decay_time_between;
+    let rate = 1000.0_f64;
+    let rate_of_fall = 3.0 * core::f64::consts::LN_10 / 0.5;
+    let mut impulse = [0.0_f64; 1000];
+    let mut time = 0.0_f64;
+    for sample in &mut impulse {
+        *sample = (-rate_of_fall * time).exp();
+        time += 1.0 / rate;
+    }
+    let mut scratch = [0.0_f64; 1000];
+    let t = decay_time_between(&impulse, rate, -5.0, -25.0, &mut scratch)?;
+    println!("{t:.3} s");
+    Ok(())
+}
+
+fn example_schroeder_decay() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::schroeder_decay;
+    let impulse = [1.0_f64, 0.5, 0.25, 0.125];
+    let mut curve = [0.0_f64; 4];
+    schroeder_decay(&impulse, &mut curve)?;
+    println!(
+        "{:.2} {:.2} {:.2} {:.2}",
+        curve[0], curve[1], curve[2], curve[3]
+    );
+    Ok(())
+}
+
+fn example_equivalent_level() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::equivalent_level;
+    let pressures = [0.02_f64, -0.02, 0.02, -0.02];
+    let leq = equivalent_level(&pressures, 0.00002)?;
+    println!("{leq:.2} dB");
+    Ok(())
+}
+
+fn example_exceedance_level() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::exceedance_level;
+    let mut levels = [
+        60.0_f64, 72.0, 65.0, 80.0, 55.0, 70.0, 62.0, 68.0, 75.0, 58.0,
+    ];
+    let l10 = exceedance_level(&mut levels, 10.0)?;
+    println!("{l10:.1} dB");
+    Ok(())
+}
+
+fn example_exposure_level() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::exposure_level;
+    let pressures = [0.02_f64, -0.02, 0.02, -0.02];
+    let sel = exposure_level(&pressures, 4.0, 0.00002)?;
+    println!("{sel:.2} dB");
+    Ok(())
+}
+
+fn example_exposure_level_from_leq() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::exposure_level_from_leq;
+    let sel = exposure_level_from_leq(70.0_f64, 60.0)?;
+    println!("{sel:.2} dB");
+    Ok(())
+}
+
+fn example_critical_frequency() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::critical_frequency;
+    let fc = critical_frequency(343.0_f64, 0.012, 3.0e9, 800.0, 0.3)?;
+    println!("{fc:.1} Hz");
+    Ok(())
+}
+
+fn example_mass_law_diffuse() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::mass_law_diffuse;
+    let tl = mass_law_diffuse(10.0_f64, 500.0, 413.0, 1.2)?;
+    println!("{tl:.2} dB");
+    Ok(())
+}
+
+fn example_mass_law_normal() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::mass_law_normal;
+    let tl = mass_law_normal(10.0_f64, 500.0, 413.0)?;
+    println!("{tl:.2} dB");
+    Ok(())
+}
+
+fn example_absorption_area() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::absorption_area;
+    let area = absorption_area(&[40.0_f64, 30.0, 30.0], &[0.1, 0.3, 0.05])?;
+    println!("{area:.2} m2");
+    Ok(())
+}
+
+fn example_eyring_reverberation_time() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::eyring_reverberation_time;
+    let t = eyring_reverberation_time(200.0_f64, 100.0, 0.145, 343.0, 0.0)?;
+    println!("{t:.3} s");
+    Ok(())
+}
+
+fn example_mean_absorption_coefficient() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::mean_absorption_coefficient;
+    let mean = mean_absorption_coefficient(&[40.0_f64, 30.0, 30.0], &[0.1, 0.3, 0.05])?;
+    println!("{mean:.4}");
+    Ok(())
+}
+
+fn example_millington_reverberation_time() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::millington_reverberation_time;
+    let t = millington_reverberation_time(
+        200.0_f64,
+        &[40.0, 30.0, 30.0],
+        &[0.1, 0.3, 0.05],
+        343.0,
+        0.0,
+    )?;
+    println!("{t:.3} s");
+    Ok(())
+}
+
+fn example_sabine_reverberation_time() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::sabine_reverberation_time;
+    let t = sabine_reverberation_time(200.0_f64, 14.5, 343.0, 0.0)?;
+    println!("{t:.3} s");
+    Ok(())
+}
+
+fn example_a_weighting() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::a_weighting;
+    let a = a_weighting(100.0_f64)?;
+    println!("{a:.2} dB");
+    Ok(())
+}
+
+fn example_c_weighting() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::c_weighting;
+    let c = c_weighting(100.0_f64)?;
+    println!("{c:.2} dB");
+    Ok(())
+}
+
+fn example_frequency_weighting() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::{Weighting, frequency_weighting};
+    let z = frequency_weighting(Weighting::Z, 100.0_f64)?;
+    let a = frequency_weighting(Weighting::A, 100.0_f64)?;
+    println!("{z:.1} {a:.2}");
+    Ok(())
+}
+
+/// Given each README example, when it runs, then it prints the result that the README shows.
+#[test]
+fn readme_examples_run_and_print_the_shown_result() {
+    fn trimmed(text: &str) -> String {
+        text.lines().map(str::trim).collect::<Vec<_>>().join("\n")
+    }
+    fn until_fence(text: &str) -> &str {
+        text.split_once("```").unwrap().0
+    }
+    fn after<'a>(text: &'a str, fence: &str) -> &'a str {
+        text.split_once(fence).unwrap().1
+    }
+    let readme = include_str!("../README.md");
+    let source = include_str!("doc_examples.rs");
+    let cases: [(&str, fn() -> Result<(), ricemath_acoustics::Error>); 37] = [
+        ("quick1", example_quick1),
+        ("quick2", example_quick2),
+        ("air_density", example_air_density),
+        (
+            "characteristic_impedance_air",
+            example_characteristic_impedance_air,
+        ),
+        ("speed_of_sound_air", example_speed_of_sound_air),
+        ("wavelength", example_wavelength),
+        ("band_edges", example_band_edges),
+        ("band_index", example_band_index),
+        ("exact_centre_frequency", example_exact_centre_frequency),
+        ("centre_time", example_centre_time),
+        ("clarity", example_clarity),
+        ("definition", example_definition),
+        ("amplitude_ratio_from_db", example_amplitude_ratio_from_db),
+        ("db_difference", example_db_difference),
+        ("db_from_amplitude_ratio", example_db_from_amplitude_ratio),
+        ("db_from_power_ratio", example_db_from_power_ratio),
+        ("db_mean", example_db_mean),
+        ("db_sum", example_db_sum),
+        ("power_ratio_from_db", example_power_ratio_from_db),
+        ("decay_time", example_decay_time),
+        ("decay_time_between", example_decay_time_between),
+        ("schroeder_decay", example_schroeder_decay),
+        ("equivalent_level", example_equivalent_level),
+        ("exceedance_level", example_exceedance_level),
+        ("exposure_level", example_exposure_level),
+        ("exposure_level_from_leq", example_exposure_level_from_leq),
+        ("critical_frequency", example_critical_frequency),
+        ("mass_law_diffuse", example_mass_law_diffuse),
+        ("mass_law_normal", example_mass_law_normal),
+        ("absorption_area", example_absorption_area),
+        (
+            "eyring_reverberation_time",
+            example_eyring_reverberation_time,
+        ),
+        (
+            "mean_absorption_coefficient",
+            example_mean_absorption_coefficient,
+        ),
+        (
+            "millington_reverberation_time",
+            example_millington_reverberation_time,
+        ),
+        (
+            "sabine_reverberation_time",
+            example_sabine_reverberation_time,
+        ),
+        ("a_weighting", example_a_weighting),
+        ("c_weighting", example_c_weighting),
+        ("frequency_weighting", example_frequency_weighting),
+    ];
+    for (name, run) in cases {
+        let (example, shown) = if let Some(number) = name.strip_prefix("quick") {
+            let quick = after(readme, "## Quick start");
+            let quick = quick.split_once("## Functions").unwrap().0;
+            let at = number.parse::<usize>().unwrap();
+            let rust: Vec<&str> = quick.split("```rust\n").skip(1).collect();
+            let text: Vec<&str> = quick.split("```text\n").skip(1).collect();
+            (until_fence(rust[at - 1]), until_fence(text[at - 1]))
+        } else {
+            let section = after(readme, &format!("### `{name}`\n"));
+            let section = section.split("\n### ").next().unwrap();
+            let section = after(section, "- **Example:**");
+            (
+                until_fence(after(section, "```rust\n")),
+                until_fence(after(section, "```text\n")),
+            )
+        };
+        let signature = format!("fn example_{name}()");
+        let test = after(source, &signature);
+        let test = test.split("\n}").next().unwrap();
+        assert!(
+            trimmed(test).contains(&trimmed(example)),
+            "{name}: the example differs from its test"
+        );
+        assert_eq!(captured(run), shown, "{name}: printed result");
+    }
+}
