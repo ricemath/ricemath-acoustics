@@ -1,0 +1,97 @@
+import { load } from "../../wasm/js/acoustics.js";
+import { setEngine, setErrorFactory } from "./engine.ts";
+import type { ExcelErrorCode } from "./engine.ts";
+import * as functions from "./functions.ts";
+
+// Ambient declarations for the few Office.js members used here (no typings package).
+declare const Office: { onReady(callback?: () => void): Promise<unknown> };
+declare const CustomFunctions: {
+  associate(id: string, implementation: (...args: never[]) => unknown): void;
+  Error: new (code: unknown, message?: string) => Error;
+  ErrorCode: { invalidNumber: unknown; notAvailable: unknown; invalidValue: unknown };
+};
+
+/** Every custom function id of functions.json and its implementation. */
+export const FUNCTION_MAP = {
+  SPEED_OF_SOUND_AIR: functions.speedOfSoundAir,
+  AIR_DENSITY: functions.airDensity,
+  MOLAR_MASS_HUMID_AIR: functions.molarMassHumidAir,
+  HEAT_CAPACITY_RATIO_HUMID_AIR: functions.heatCapacityRatioHumidAir,
+  SPEED_OF_SOUND_HUMID_AIR: functions.speedOfSoundHumidAir,
+  HUMID_AIR_DENSITY: functions.humidAirDensity,
+  CHARACTERISTIC_IMPEDANCE_AIR: functions.characteristicImpedanceAir,
+  WAVELENGTH: functions.wavelength,
+  EXACT_CENTRE_FREQUENCY: functions.exactCentreFrequency,
+  BAND_EDGES: functions.bandEdges,
+  BAND_INDEX: functions.bandIndex,
+  BAND_FILTER: functions.bandFilter,
+  CLARITY: functions.clarity,
+  DEFINITION: functions.definition,
+  CENTRE_TIME: functions.centreTime,
+  DB_FROM_POWER_RATIO: functions.dbFromPowerRatio,
+  DB_FROM_AMPLITUDE_RATIO: functions.dbFromAmplitudeRatio,
+  POWER_RATIO_FROM_DB: functions.powerRatioFromDb,
+  AMPLITUDE_RATIO_FROM_DB: functions.amplitudeRatioFromDb,
+  DB_SUM: functions.dbSum,
+  DB_MEAN: functions.dbMean,
+  DB_DIFFERENCE: functions.dbDifference,
+  SCHROEDER_DECAY: functions.schroederDecay,
+  DECAY_TIME: functions.decayTime,
+  DECAY_TIME_BETWEEN: functions.decayTimeBetween,
+  EQUIVALENT_LEVEL: functions.equivalentLevel,
+  EXPOSURE_LEVEL: functions.exposureLevel,
+  EXPOSURE_LEVEL_FROM_LEQ: functions.exposureLevelFromLeq,
+  EXCEEDANCE_LEVEL: functions.exceedanceLevel,
+  EXPONENTIAL_MEAN_SQUARES: functions.exponentialMeanSquares,
+  MAX_TIME_WEIGHTED_LEVEL: functions.maxTimeWeightedLevel,
+  PEAK_LEVEL: functions.peakLevel,
+  DAILY_EXPOSURE_LEVEL: functions.dailyExposureLevel,
+  NOISE_DOSE: functions.noiseDose,
+  ALLOWED_DURATION: functions.allowedDuration,
+  DOSE_TO_TWA: functions.doseToTwa,
+  MASS_LAW_NORMAL: functions.massLawNormal,
+  MASS_LAW_DIFFUSE: functions.massLawDiffuse,
+  CRITICAL_FREQUENCY: functions.criticalFrequency,
+  ABSORPTION_AREA: functions.absorptionArea,
+  MEAN_ABSORPTION_COEFFICIENT: functions.meanAbsorptionCoefficient,
+  SABINE_REVERBERATION_TIME: functions.sabineReverberationTime,
+  EYRING_REVERBERATION_TIME: functions.eyringReverberationTime,
+  SABINE_ABSORPTION_AREA: functions.sabineAbsorptionArea,
+  EYRING_MEAN_COEFFICIENT: functions.eyringMeanCoefficient,
+  MILLINGTON_REVERBERATION_TIME: functions.millingtonReverberationTime,
+  ROOM_CONSTANT: functions.roomConstant,
+  CRITICAL_DISTANCE: functions.criticalDistance,
+  DIRECT_REVERBERANT_LEVEL: functions.directReverberantLevel,
+  SCHROEDER_FREQUENCY: functions.schroederFrequency,
+  RECTANGULAR_MODE_FREQUENCY: functions.rectangularModeFrequency,
+  MODE_COUNT: functions.modeCount,
+  MODAL_DENSITY: functions.modalDensity,
+  MEAN_FREE_PATH: functions.meanFreePath,
+  FITZROY_REVERBERATION_TIME: functions.fitzroyReverberationTime,
+  A_WEIGHTING: functions.aWeighting,
+  C_WEIGHTING: functions.cWeighting,
+  FREQUENCY_WEIGHTING: functions.frequencyWeighting,
+  WEIGHTING_FILTER: functions.weightingFilter,
+  SOS_RESPONSE_DB: functions.sosResponseDb,
+  SOS_FILTER: functions.sosFilter,
+  WEIGHTED_BAND_LEVELS: functions.weightedBandLevels,
+  WEIGHTED_TOTAL_LEVEL: functions.weightedTotalLevel,
+};
+
+/** Sets up the engine and the error factory, then associates every id. */
+export async function register(wasmUrl = "acoustics.wasm"): Promise<void> {
+  const fetcher = (globalThis as unknown as { fetch(url: string): Promise<Response> }).fetch;
+  const response = await fetcher(wasmUrl);
+  setEngine(await load(await response.arrayBuffer()));
+  const codes = {
+    "#NUM!": CustomFunctions.ErrorCode.invalidNumber,
+    "#N/A": CustomFunctions.ErrorCode.notAvailable,
+    "#VALUE!": CustomFunctions.ErrorCode.invalidValue,
+  } satisfies Record<ExcelErrorCode, unknown>;
+  setErrorFactory((code, message) => new CustomFunctions.Error(codes[code], message));
+  for (const [id, implementation] of Object.entries(FUNCTION_MAP)) {
+    CustomFunctions.associate(id, implementation as (...args: never[]) => unknown);
+  }
+}
+
+await Office.onReady(() => register());

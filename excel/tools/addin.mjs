@@ -5,7 +5,7 @@ import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const root = process.env.ADDIN_ROOT ?? resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const SOURCE = join(root, "excel/src/functions.ts");
 const GENERATED = join(root, "excel/generated/functions.json");
 const MANIFEST = join(root, "excel/manifest.xml");
@@ -26,14 +26,18 @@ const fail = (message) => {
 
 /** Parses the @customfunction blocks of the source text into the metadata object. */
 export function parseFunctions(text) {
-  const pattern = /\/\*\*([\s\S]*?)\*\/\s*export (?:function (\w+)\(([\s\S]*?)\)\s*:\s*([\w[\]]+)\s*\{|const (\w+) = scalar\()/g;
+  const pattern =
+    /\/\*\*([\s\S]*?)\*\/\s*export (?:function (\w+)\(([\s\S]*?)\)\s*:\s*([\w[\]]+)\s*\{|const (\w+) = scalar\()/g;
   const functions = [];
   for (const match of text.matchAll(pattern)) {
     const lines = match[1].split("\n").map((line) => line.replace(/^\s*\*?\s?/, "").trim());
     const id = lines.find((line) => line.startsWith("@customfunction "))?.split(/\s+/)[1];
     if (id === undefined) continue;
     const description = lines
-      .slice(0, lines.findIndex((line) => line.startsWith("@")))
+      .slice(
+        0,
+        lines.findIndex((line) => line.startsWith("@")),
+      )
       .join(" ")
       .trim();
     if (description === "") fail(`${id} has no description`);
@@ -102,7 +106,8 @@ function checkManifest(path) {
   if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
     fail(`manifest Id is not a GUID: ${id}`);
   }
-  if (!/id="Namespace"\s+DefaultValue="ACOUSTICS"/.test(xml)) fail("manifest namespace is not ACOUSTICS");
+  if (!/id="Functions.Namespace"\s+DefaultValue="ACOUSTICS"/.test(xml))
+    fail("manifest namespace is not ACOUSTICS");
   const version = /<Version>([^<]*)<\/Version>/.exec(xml)?.[1];
   const pkg = JSON.parse(readFileSync(join(root, "excel/package.json"), "utf8"));
   if (version !== `${pkg.version}.0`) fail(`manifest Version ${version} is not ${pkg.version}.0`);
@@ -121,7 +126,14 @@ function build(out) {
   if (!existsSync(MANIFEST)) fail("excel/manifest.xml is missing");
   const target = resolve(out);
   run("tsc", [
-    "-p", "excel/tsconfig.json", "--noEmit", "false", "--outDir", target, "--rootDir", ".",
+    "-p",
+    "excel/tsconfig.json",
+    "--noEmit",
+    "false",
+    "--outDir",
+    target,
+    "--rootDir",
+    ".",
   ]);
   const copies = [
     ["wasm/js/acoustics.js", "wasm/js/acoustics.js"],
