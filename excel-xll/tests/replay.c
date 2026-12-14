@@ -151,5 +151,5 @@ static int replay(HMODULE module, const char *path) {
     for (size_t i = 0; i < 63; ++i) { if (valid[i] == 0) { (void)fprintf(stderr, "no valid replay: %s\n", replay_names[i]); ++differences; } }
     if (end != total || ferror(file) != 0) { ++differences; }
     (void)fclose(file); free(line); free(x); free(want);
-    (void)printf("XLL replay: %zu rows, %zu skipped (f32/unregistered), %d differences\n", count, skipped, differences); return differences;
+    (void)printf("XLL replay: %llu rows, %llu skipped (f32/unregistered), %d differences\n", (unsigned long long)count, (unsigned long long)skipped, differences); return differences;
 }
