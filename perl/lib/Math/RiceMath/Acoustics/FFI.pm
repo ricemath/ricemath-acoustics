@@ -27,12 +27,12 @@ use File::Spec     ();
 use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer            qw(scalar_to_buffer);
 use Math::RiceMath::Acoustics::Error ();
-my $root  = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
-my $url   = 'https://github.com/ricemath/ricemath-acoustics/releases';
-my $found = find_library();
+my $root    = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
+my $url     = 'https://github.com/ricemath/ricemath-acoustics/releases';
+my $found   = find_library();
 my $library = $found->{path} // q{};
 my $missing = $found->{message};
-my $ffi = FFI::Platypus->new( api => 2 );
+my $ffi     = FFI::Platypus->new( api => 2 );
 $ffi->lib($library) if -f $library;
 $ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Detail)*' => 'detail' );
 $ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Band)*'   => 'band' );
@@ -52,7 +52,7 @@ sub search_directories {
     my $separator = $os eq 'MSWin32' ? q{;} : q{:};
     my @variables = qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
     push @variables, 'PATH' if $os eq 'MSWin32';
-    my @directories = grep { length } map { split /\Q$separator\E/xms, $ENV{$_} // q{} } @variables;
+    my @directories = grep {length} map { split /\Q$separator\E/xms, $ENV{$_} // q{} } @variables;
     return ( @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
 }
 
@@ -86,8 +86,7 @@ sub checklib_library {
 
 sub not_found_message {
     my ( $names, $detail ) = @_;
-    return
-          "Library not found: set RICEMATH_ACOUSTICS_LIB to the native library ($names->[0]); "
+    return "Library not found: set RICEMATH_ACOUSTICS_LIB to the native library ($names->[0]); "
         . "$detail; prebuilt archives: $url";
 }
 
@@ -98,18 +97,23 @@ sub find_library {
     my $override = $ENV{RICEMATH_ACOUSTICS_LIB};
     if ( defined $override && length $override ) {
         return { path => $override } if -f $override;
-        return {
-            message => not_found_message( \@names, "RICEMATH_ACOUSTICS_LIB=$override does not exist" ) };
+        Math::RiceMath::Acoustics::Error->library_not_found(
+            not_found_message( \@names, "RICEMATH_ACOUSTICS_LIB=$override does not exist" ) );
     }
     my $path = alien_library();
     return { path => $path } if $path;
-    my $share = first_file( [ map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Acoustics' ) } @INC ],
-        \@names );
+    my $share = first_file(
+        [   map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Acoustics' ) }
+                @INC
+        ],
+        \@names
+    );
     return { path => $share } if $share;
     $path = checklib_library() // first_file( [ search_directories($os) ], \@names );
     return { path => $path } if $path;
-    my $release = first_file( [ File::Spec->catdir( $base // $root, 'target', 'release' ) ], \@names );
-    return { path => $release } if $release;
+    my $release
+        = first_file( [ File::Spec->catdir( $base // $root, 'target', 'release' ) ], \@names );
+    return { path    => $release } if $release;
     return { message => not_found_message( \@names, 'RICEMATH_ACOUSTICS_LIB=(unset)' ) };
 }
 

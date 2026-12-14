@@ -23,9 +23,9 @@ is( [ $ffi->can('library_names')->('linux') ], ['libricemath_acoustics_capi.so']
 # Given a missing override path, when the library is sought, then the message names the variable.
 {
     local $ENV{RICEMATH_ACOUSTICS_LIB} = '/nonexistent/ricemath/lib.so';
-    my $found = $ffi->can('find_library')->();
-    ok( !defined $found->{path}, 'missing override gives no path' );
-    like( $found->{message}, qr/RICEMATH_ACOUSTICS_LIB/xms, 'message names the variable' );
+    my $error = dies { $ffi->can('find_library')->() };
+    isa_ok( $error, ['Math::RiceMath::Acoustics::Error::LibraryNotFound'] );
+    like( "$error", qr/RICEMATH_ACOUSTICS_LIB/xms, 'message names the variable' );
     like(
         $found->{message},
         qr{https://github[.]com/ricemath/ricemath-acoustics/releases}xms,
@@ -41,6 +41,37 @@ is( [ $ffi->can('library_names')->('linux') ], ['libricemath_acoustics_capi.so']
     close $handle or croak "Cannot close $file: $!";
     local $ENV{RICEMATH_ACOUSTICS_LIB} = $file;
     is( $ffi->can('find_library')->()->{path}, $file, 'override file is used' );
+}
+
+# Given several discovery routes, when searched, then the first existing file wins.
+{
+    my $dir     = tempdir( CLEANUP => 1 );
+    my @names   = $ffi->can('library_names')->();
+    my $share   = "$dir/inc/auto/share/dist/Math-RiceMath-Acoustics";
+    my $system  = "$dir/system";
+    my $release = "$dir/target/release";
+    make_path( $share, $system, $release );
+    my @paths = map {"$_/$names[0]"} ( $share, $system, $release );
+    for my $path (@paths) {
+        open my $handle, '>', $path or croak "Cannot write $path: $!";
+        close $handle or croak "Cannot close $path: $!";
+    }
+    local $ENV{RICEMATH_ACOUSTICS_LIB} = q{};
+    local $ENV{LD_LIBRARY_PATH}        = $system;
+    local $ENV{DYLD_LIBRARY_PATH}      = q{};
+    local @INC                         = ( "$dir/inc", @INC );
+    my $optional = mock $ffi =>
+        ( override => [ alien_library => sub { return; }, checklib_library => sub { return; } ] );
+    is( $ffi->can('find_library')->( undef, $dir )->{path},
+        $paths[0], 'share before system and repo' );
+    unlink $paths[0] or croak "Cannot unlink share library: $!";
+    is( $ffi->can('find_library')->( undef, $dir )->{path},
+        $paths[1], 'environment path before repo' );
+    my $directories = mock $ffi => ( override => [ search_directories => sub { return; } ] );
+    is( $ffi->can('find_library')->( undef, $dir )->{path}, $paths[2], 'repo fallback' );
+    unlink $paths[2] or croak "Cannot unlink repo library: $!";
+    my $missing = $ffi->can('find_library')->( undef, $dir );
+    like( $missing->{message}, qr/\Q$names[0]\E/xms, 'missing message names platform library' );
 }
 
 # Given a native library, when core functions run, then results are right.

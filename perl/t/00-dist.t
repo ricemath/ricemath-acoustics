@@ -20,7 +20,8 @@ while ( my $line = <$manifest_file> ) {
 }
 close $manifest_file or croak "Cannot close MANIFEST: $!";
 
-my $generated = qr/(?:META[.](?:yml|json)|MYMETA[.].*|Makefile|pm_to_blib|MANIFEST[.]bak)/xms;
+my $metadata  = qr/(?:META[.](?:yml|json)|MYMETA[.].*)/xms;
+my $generated = qr/(?:$metadata|Makefile|pm_to_blib|MANIFEST[.]bak)/xms;
 my @files;
 find(
     {   no_chdir => 1,
