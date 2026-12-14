@@ -1,0 +1,11 @@
+function result = mode_count(volume, area, edge_length, frequency, speed)
+% Cumulative room mode count, dimensionless.
+% Usage: result = ricemath.acoustics.mode_count(volume, area, edge_length, frequency, speed)
+% Inputs: volume, area, edge_length, frequency, speed. Real arrays, with singleton expansion.
+% Units: SI (K, Pa, m, kg, s), Hz, radians, dB; ratios dimensionless.
+% Outputs: numeric array; units as above.
+% Errors: ricemath:acoustics:<C error kind>; message contains C detail.
+% Copyright (c) 2026 Kevin J. Rice
+
+    result = ricemath_acoustics_call('mode_count', volume, area, edge_length, frequency, speed);
+end
