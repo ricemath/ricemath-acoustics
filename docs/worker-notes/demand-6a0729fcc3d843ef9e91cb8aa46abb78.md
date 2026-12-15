@@ -35,3 +35,5 @@ Gate validation is active with verified tools and writable cache/configuration d
 Gate validation is active with verified tools and writable cache/configuration directories under target. All page and Excel checks have passed; waiting for the remaining platform checks.
 Gate validation is active with verified tools and writable cache/configuration directories under target. All page and Excel checks have passed; waiting for the remaining platform checks.
 Gate validation is active with verified tools and writable cache/configuration directories under target. All page and Excel checks have passed; waiting for the remaining platform checks.
+Gate validation is active with verified tools and writable cache/configuration directories under target. All page and Excel checks have passed; waiting for the remaining platform checks.
+The gate passed Octave and XLL build/lint, then Wine could not write its server directory under /run/user/1000. Redirecting XDG_RUNTIME_DIR to target/runtime for one final unchanged-gate run.
