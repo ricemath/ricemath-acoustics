@@ -23,7 +23,7 @@ is
       Total : constant Real := S.Sum + Y;
    begin
       S.Compensation := (Total - S.Sum) - Y;
-      S.Sum := Total;
+      S.Sum := Total; null;
    end Add;
    function Metric
      (Impulse : Real_Array; Sample_Rate, Early_Time : Real; Mode : Natural)
