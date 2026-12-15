@@ -1,0 +1,95 @@
+name: cpan
+# Builds the Perl distribution Math-RiceMath-Acoustics (perl/) and tests the unpacked tarball
+# against the C library of capi/. A push of a tag v* or perl-v* uploads the tarball to CPAN with
+# cpan-upload, in the GitHub environment cpan, after the tarball passes the test job.
+# The manual run (workflow_dispatch) tests only and never uploads.
+# The upload uses the org secrets PAUSE_USER and PAUSE_PASSWORD. No other token is used.
+on:
+  push:
+    tags: ['v*', 'perl-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    name: test the unpacked tarball
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: C library
+        run: cargo build --locked --release -p ricemath-acoustics-capi
+      - name: Perl modules for the build and the tests
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build the tarball
+        working-directory: perl
+        run: |
+          perl Makefile.PL
+          make distcheck
+          make dist
+      - name: Unpack the tarball outside the repository and test it
+        env:
+          RICEMATH_ACOUSTICS_LIB: ${{ github.workspace }}/target/release/libricemath_acoustics_capi.so
+        run: |
+          work=$(mktemp -d "$RUNNER_TEMP/cpan-dist.XXXXXX")
+          tar -xzf "$(ls "$GITHUB_WORKSPACE"/perl/Math-RiceMath-Acoustics-*.tar.gz)" -C "$work"
+          cd "$work"/Math-RiceMath-Acoustics-*
+          perl Makefile.PL
+          make test
+      - name: Upload the tarball
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: cpan-dist
+          path: perl/Math-RiceMath-Acoustics-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    name: publish to CPAN
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: cpan-dist
+          path: dist
+      - name: Verify the tag version matches the tarball
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          ver="$TAG"
+          ver="${ver#perl-}"
+          ver="${ver#v}"
+          files=(dist/Math-RiceMath-Acoustics-*.tar.gz)
+          if [ "${#files[@]}" -ne 1 ]; then
+            echo "expected one tarball in dist, found ${#files[@]}" >&2
+            exit 1
+          fi
+          file=$(basename "${files[0]}")
+          tarver="${file#Math-RiceMath-Acoustics-}"
+          tarver="${tarver%.tar.gz}"
+          if [ "$ver" != "$tarver" ]; then
+            echo "tag version '$ver' differs from tarball version '$tarver'" >&2
+            exit 1
+          fi
+          echo "VERSION=$ver" >> "$GITHUB_ENV"
+      - name: Check MetaCPAN for this release
+        id: check
+        run: |
+          code=$(curl -s -o /dev/null -w '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Acoustics-$VERSION")
+          if [ "$code" = "200" ]; then
+            echo "Math-RiceMath-Acoustics-$VERSION is already on MetaCPAN. Nothing to upload."
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Install CPAN::Uploader
+        if: steps.check.outputs.exists != 'true'
+        run: cpanm --notest CPAN::Uploader
+      - name: Upload to CPAN
+        if: steps.check.outputs.exists != 'true'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: |
+          cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-Acoustics-*.tar.gz

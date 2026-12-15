@@ -11,7 +11,7 @@ _LANGS = re.split(
     ";",
     "Rust|README.md;Go|go/README.md;Python|python/README.md;"
     "JavaScript and TypeScript|wasm/js/README.md;C|docs/c-api.md;R|#r;Perl|docs/perl.md;"
-    "Java|#java;Ada|#ada;Kotlin|#kotlin;Fortran|#fortran;MATLAB and Octave|#matlab;"
+    "Java|#java;Ada|#ada;Kotlin|#kotlin;Fortran|#fortran;MATLAB and Octave|docs/matlab.md;"
     "C# and .NET|#csharp;Excel|#excel;PHP|#php;Swift|#swift;Visual Basic|#vb",
 )
 
@@ -25,6 +25,9 @@ def _link(item: str) -> str:
 
 
 LANGUAGES = "**Languages:** " + " | ".join(_link(i) for i in _LANGS)
+EXCEL_LANGUAGES = LANGUAGES.replace(
+    _link("Excel|#excel"), _link("Excel|docs/excel.md")
+)
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice,"
@@ -76,7 +79,7 @@ def check_page(name: str, text: str, ref: dict[str, str], names: list[str]) -> l
     """Check one page with the user-page line; ref maps a function to its plain words."""
     body = text.partition("\n## Technical notes")[0]
     errors = [f"{name}: banned text '{b}'" for b in BANNED if b in body]
-    if LANGUAGES not in text:
+    if LANGUAGES not in text and EXCEL_LANGUAGES not in text:
         errors += [f"{name}: Languages line is missing or changed"]
     if FOOTER not in text:
         errors += [f"{name}: footer is missing or changed"]
@@ -147,6 +150,7 @@ def self_test_page() -> None:
     """Self-test of the page checks."""
     page = f"## Release notes\n\n{GOOD}\nNot in this language: x\n\n{LANGUAGES}\n\n{FOOTER}\n"
     assert faults(page, NAMES) == ""
+    assert faults(page.replace(LANGUAGES, EXCEL_LANGUAGES), NAMES) == ""
     assert "differ" in faults(page.replace("Two.", "Changed."), NAMES)
     other = page.replace("### baz", "### other")
     assert "no section" in faults(other, NAMES)

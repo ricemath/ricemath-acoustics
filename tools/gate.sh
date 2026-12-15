@@ -230,6 +230,12 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "SIMD: tests, scalar test hook, no_std fallback and clippy"
+cargo test --offline --locked $J --features simd
+cargo test --offline --locked $J --features simd --test batch forced_scalar
+cargo test --offline --locked $J --no-default-features --features simd --test batch
+cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+
 step "validation report is current"
 cargo run --offline --locked $J --example validation_report | diff - docs/validation-report.json
 
@@ -293,7 +299,9 @@ for pair in 'linux arm64' 'darwin arm64' 'windows amd64' 'js wasm' 'linux s390x'
 done
 step "Go: the module alone (a copy of go/ outside the repository)"
 module_tmp="${TMPDIR:-/tmp}/ricemath-go-$$"; mkdir -p "$module_tmp"
-git archive --format=tar HEAD go | tar -xf - -C "$module_tmp"
+module_archive="$module_tmp/repository.tar"
+git archive --format=tar HEAD go > "$module_archive"
+tar -xf "$module_archive" -C "$module_tmp"
 (
   cd "$module_tmp/go"
   unset RICEMATH_REPO_TESTS
