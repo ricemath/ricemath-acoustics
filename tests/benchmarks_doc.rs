@@ -3,13 +3,7 @@
 mod common;
 const DOC: &str = include_str!("../docs/benchmarks.md");
 const README: &str = include_str!("../README.md");
-const FUNCTIONS: [&str; 4] = [
-    "speed_of_sound_air",
-    "air_density",
-    "characteristic_impedance_air",
-    "wavelength",
-];
-const SIZES: [&str; 3] = ["64", "1000", "100000"];
+
 /// Given the document, when the table rows are read, then each function has the three sizes with numbers.
 #[test]
 fn table_has_three_measurements_for_each_function() {
@@ -18,9 +12,14 @@ fn table_has_three_measurements_for_each_function() {
         .filter(|l| l.starts_with("| ") && !l.starts_with("| function") && !l.starts_with("| ---"))
         .map(|l| l.trim_matches('|').split('|').map(str::trim).collect())
         .collect();
-    assert_eq!(rows.len(), FUNCTIONS.len() * SIZES.len());
-    for name in FUNCTIONS {
-        for size in SIZES {
+    assert_eq!(rows.len(), 12);
+    for name in [
+        "speed_of_sound_air",
+        "air_density",
+        "characteristic_impedance_air",
+        "wavelength",
+    ] {
+        for size in ["64", "1000", "100000"] {
             let row = rows
                 .iter()
                 .find(|r| r[0] == name && r[1] == size)

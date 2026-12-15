@@ -55,28 +55,26 @@ fn main() -> io::Result<()> {
         io::stdout(),
         "| function | elements | scalar loop | batch scalar | batch simd |\n| --- | --- | --- | --- | --- |"
     )?;
-    let functions: [(&str, Scalar, Batch); 4] = [
-        (
+    for n in [64, 1_000, 100_000] {
+        measure(
             "speed_of_sound_air",
+            n,
             |x, _| air::speed_of_sound_air(x),
             |x, _, o| batch::speed_of_sound_air_batch(x, o).is_ok(),
-        ),
-        ("air_density", air::air_density, |x, y, o| {
-            batch::air_density_batch(x, y, o).is_ok()
-        }),
-        (
-            "characteristic_impedance_air",
-            air::characteristic_impedance_air,
-            |x, y, o| batch::characteristic_impedance_air_batch(x, y, o).is_ok(),
-        ),
-        ("wavelength", air::wavelength, |x, y, o| {
-            batch::wavelength_batch(x, y, o).is_ok()
-        }),
-    ];
-    for n in [64, 1_000, 100_000] {
-        for (name, scalar, batch) in functions {
-            measure(name, n, scalar, batch)?;
+        )?;
+        macro_rules! run {
+            ($scalar:ident, $batch:ident) => {
+                measure(stringify!($scalar), n, air::$scalar, |x, y, o| {
+                    batch::$batch(x, y, o).is_ok()
+                })?;
+            };
         }
+        run!(air_density, air_density_batch);
+        run!(
+            characteristic_impedance_air,
+            characteristic_impedance_air_batch
+        );
+        run!(wavelength, wavelength_batch);
     }
     Ok(())
 }

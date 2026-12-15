@@ -1544,15 +1544,12 @@ The tests check this mode on the host. The build for `thumbv7em-none-eabihf` run
 ## Feature `simd`
 
 The feature `simd` is off by default. Turn it on in `Cargo.toml`:
-
 ```toml
 ricemath-acoustics = { version = "0.1", features = ["simd"] }
 ```
-
-It adds vector code (AVX2 on x86-64 with `std`, NEON on ARM64) to the batch functions of `ricemath_acoustics::batch`.
-The vector code is the only place with `unsafe` code. Without the feature, the crate forbids `unsafe` code.
-The results do not change: each element has the same bits as the scalar function.
-The feature does not always make the code faster. See [the measurements](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/benchmarks.md).
+It adds AVX2 on x86-64 with `std`, and NEON on ARM64, to `ricemath_acoustics::batch`.
+Each element has the same bits as the scalar function. Only the vector code uses `unsafe`.
+Without `simd`, the crate forbids `unsafe`. Speed varies; see [the measurements](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/benchmarks.md).
 
 ## Accuracy
 
