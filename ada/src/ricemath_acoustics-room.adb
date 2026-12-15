@@ -358,7 +358,7 @@ is
          C := (Speed / Length) * (O * 0.5);
       exception
          when Constraint_Error =>
-            C := Real'Last * 2.0;
+            C := 0.0;  --  an overflow takes the log-domain path below
       end;
       if not Finite (C) or else C <= 0.0 then
          C := Fn.Exp (Fn.Log (Speed) - Fn.Log (Length) + Fn.Log (O) - Fn.Log (2.0));

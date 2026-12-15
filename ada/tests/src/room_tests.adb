@@ -6,7 +6,6 @@ with Ricemath_Acoustics.Room;
 package body Room_Tests is
    use Ricemath_Acoustics;
    package R is new Ricemath_Acoustics.Room (Real);
-   use type R.Vector;
    package Fn renames R.Math.Fn;
 
    procedure Check (E : Error; Want : String) is
