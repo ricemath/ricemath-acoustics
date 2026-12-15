@@ -259,7 +259,6 @@ procedure Run_Tests is
       Air32.Unit_Tests;
    end Test_Air;
 
-   overriding
    package BC64 is new Bands_Clarity_Tests (Long_Float, "tests/fixtures/values.tsv", 2.0 ** (-52));
    package BC32 is new Bands_Clarity_Tests (Float, "tests/fixtures/values_f32.tsv", 2.0 ** (-23));
    procedure Test_Bands_Clarity (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -269,6 +268,7 @@ procedure Run_Tests is
       BC64.Properties; BC32.Properties;
    end Test_Bands_Clarity;
 
+   overriding
    procedure Register_Tests (T : in out Case_Type) is
    begin
       AUnit.Test_Cases.Registration.Register_Routine
@@ -290,7 +290,7 @@ procedure Run_Tests is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Constants_Long'Unrestricted_Access, "Constants, Long_Float");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Bands_Clarity'Access, "bands and clarity fixtures and properties");
+        (T, Test_Bands_Clarity'Unrestricted_Access, "bands and clarity fixtures and properties");
    end Register_Tests;
 
    Result_Suite  : aliased AUnit.Test_Suites.Test_Suite;

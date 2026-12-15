@@ -1,4 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
 with Interfaces;
@@ -7,7 +8,7 @@ with Ricemath_Acoustics.Bands;
 with Ricemath_Acoustics.Clarity;
 package body Bands_Clarity_Tests is
    use Ricemath_Acoustics;
-   use type Interfaces.Unsigned_32;
+   use type Interfaces.Integer_32;
    package B is new Ricemath_Acoustics.Bands (Real);
    package C is new Ricemath_Acoustics.Clarity (Real);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
@@ -16,8 +17,10 @@ package body Bands_Clarity_Tests is
       H : C.Real_Array (0 .. Integer (V (4)) - 1);
    begin
       for I in H'Range loop
-         H (I) := Fn.Exp (-(Real'Min (Real (I), V (3)) / V (1)
-                       + Real'Max (Real (I) - V (3), 0.0) / V (2)));
+         H (I) := Real (Ada.Numerics.Long_Elementary_Functions.Sqrt
+           (Ada.Numerics.Long_Elementary_Functions."**" (10.0, -6.0 * Long_Float (I) / Long_Float (V (1)))
+            + Long_Float (V (3)) * Ada.Numerics.Long_Elementary_Functions."**"
+              (10.0, -6.0 * Long_Float (I) / Long_Float (V (2)))));
       end loop;
       return H;
    end Signal;
