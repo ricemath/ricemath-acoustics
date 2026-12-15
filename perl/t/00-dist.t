@@ -74,23 +74,25 @@ sub check_release_workflow {
     my ($test_job)    = $yml =~ /^\x20{2}test:\n(.*?)^\x20{2}publish:/xms;
     my ($publish_job) = $yml =~ /^\x20{2}publish:\n(.*)\z/xms;
     ok( defined $test_job && defined $publish_job, 'cpan.yml has a test job and a publish job' );
-    like( $yml, qr/'v[*]'/xms,                 'cpan.yml triggers on tags v*' );
-    like( $yml, qr/'perl-v[*]'/xms,            'cpan.yml triggers on tags perl-v*' );
-    like( $yml, qr/^\s+workflow_dispatch:/xms, 'cpan.yml triggers on workflow_dispatch' );
+    like( $yml, qr/'v[*]'/xms,                  'cpan.yml triggers on tags v*' );
+    like( $yml, qr/'perl-v[*]'/xms,             'cpan.yml triggers on tags perl-v*' );
+    like( $yml, qr/^\s+workflow_dispatch:/xms,  'cpan.yml triggers on workflow_dispatch' );
     like( $yml, qr/ricemath-acoustics-capi/xms, 'cpan.yml builds the C library' );
     like( $yml, qr/RICEMATH_ACOUSTICS_LIB/xms,  'cpan.yml tests against the C library' );
-    like( $yml, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Acoustics-}xms,
-        'cpan.yml checks MetaCPAN for duplicates' );
+    like(
+        $yml,
+        qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Acoustics-}xms,
+        'cpan.yml checks MetaCPAN for duplicates'
+    );
     like( $yml, qr/environment:\s*cpan\s*$/xms, 'cpan.yml uses environment cpan' );
-    ok(
-        defined $publish_job
+    ok( defined $publish_job
             && $publish_job =~ /if:\s*github[.]event_name\s*==\s*'push'/xms
             && $publish_job =~ /startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/xms
             && $publish_job =~ /startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/xms,
         'publish job runs only on tag pushes'
     );
     ok( defined $publish_job && $publish_job =~ /cpan-upload/xms, 'publish job runs cpan-upload' );
-    ok( defined $test_job && $test_job !~ /cpan-upload/xms, 'test job never uploads' );
+    ok( defined $test_job    && $test_job    !~ /cpan-upload/xms, 'test job never uploads' );
     return;
 }
 
