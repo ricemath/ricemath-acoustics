@@ -16,6 +16,7 @@ with Ada.Strings.Unbounded;
 with Air_Tests;
 with Bands_Tests;
 with Db_Decay_Tests;
+with Doc_Tests;
 with Levels_Partition_Tests;
 with Room_Tests;
 with Weighting_Tests;
@@ -278,6 +279,16 @@ procedure Run_Tests is
       BC64.Replay; BC32.Replay;
       BC64.Properties; BC32.Properties;
    end Test_Bands;
+   procedure Test_Doc_Functions (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Doc_Tests.Functions_Documented;
+   end Test_Doc_Functions;
+   procedure Test_Doc_Example (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Doc_Tests.Example_Matches_Page;
+   end Test_Doc_Example;
 
    package LP64 is new Levels_Partition_Tests (Long_Float, "tests/fixtures/values.tsv", 2.0 ** (-52));
    package LP32 is new Levels_Partition_Tests (Float, "tests/fixtures/values_f32.tsv", 2.0 ** (-23));
@@ -327,6 +338,10 @@ procedure Run_Tests is
         (T, Test_Constants_Long'Unrestricted_Access, "Constants, Long_Float");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Bands'Unrestricted_Access, "band fixtures and properties");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Doc_Functions'Unrestricted_Access, "docs/ada.md has every function");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Doc_Example'Unrestricted_Access, "docs/ada.md equals the example");
    end Register_Tests;
 
    Result_Suite  : aliased AUnit.Test_Suites.Test_Suite;
