@@ -5,9 +5,24 @@ package body Ricemath_Acoustics.Weighting_Curves
   with SPARK_Mode => Off
 is
    use Math;
-   use type Interfaces.Integer_32;
+   use type Band_Math.Fraction_Type;
    package Math64 is new Ricemath_Acoustics.Numeric (Long_Float);
    package LF renames Ada.Numerics.Long_Elementary_Functions;
+
+   function L_Term (X : Long_Float) return Long_Float;
+   function Round (X : Long_Float) return Result;
+   function Check_Frequency (Frequency : Real) return Error;
+   function Section_Of (P, Q, Z : Real) return Section;
+   function Bad_Rows (Sos : Sections) return Error;
+   function Band_Value
+     (Kind        : Weighting;
+      Fraction    : Band_Math.Fraction_Type;
+      First_Index : Band_Math.Index_Type;
+      I           : Natural;
+      Level       : Real;
+      Raw         : out Real) return Error;
+   function Spectrum_Error
+     (Fraction : Band_Math.Fraction_Type; Band_Levels : Vector) return Error;
 
    --  The f64 values nearest to the exact poles, as in src/weighting.rs.
    C64_F1 : constant Long_Float := 20.598_997_057_568_145;
@@ -136,6 +151,7 @@ is
          S  : constant Real := Fn.Sin (W);
          Db : Real := 0.0;
 
+         function Norm (B0, B1, B2 : Real) return Real;
          function Norm (B0, B1, B2 : Real) return Real is
             Re : constant Real := (B0 + B2) * C + B1;
             Im : constant Real := (B0 - B2) * S;
@@ -172,8 +188,10 @@ is
       E : Error;
 
       function Pole (F : Long_Float) return Real
-      is (let Q : constant Real := Pi * Real (F) / Sample_Rate
-          in (1.0 - Q) / (1.0 + Q));
+      is (declare
+            Q : constant Real := Pi * Real (F) / Sample_Rate;
+          begin
+            (1.0 - Q) / (1.0 + Q));
    begin
       Count := 0;
       Check ("sample_rate", Sample_Rate, E);
@@ -218,7 +236,7 @@ is
                X  : constant Real := Db / 20.0;
                G  : Result;
             begin
-               if abs X > Real (Fn.Log (Long_Float'Last, 10.0)) / 2.0 then
+               if abs X > Real (LF.Log (Long_Float (Real'Last), 10.0)) / 2.0 then
                   G := Missing;
                else
                   G := Make (Fn."**" (10.0, X));
