@@ -11,6 +11,8 @@ is
    is (if E.Kind = Invalid_Input
        then (Kind => Invalid_Input, Err => E)
        else (Kind => No_Value, Err => E));
+   No_Finite : constant Result :=
+     Failure (No_Value_Error ("the result is not a finite value of the type"));
    type Acc is record
       Sum          : Real := 0.0;
       Compensation : Real := 0.0;
@@ -87,10 +89,7 @@ is
             if Finite (V) and then V > 0.0 then
                V := 10.0 * Fn.Log (V, 10.0);
             else
-               return
-                 Failure
-                   (No_Value_Error
-                      ("the result is not a finite value of the type"));
+               return No_Finite;
             end if;
 
          when 1      =>
@@ -100,9 +99,7 @@ is
             V := Moment.Sum / (Energy.Sum * Sample_Rate);
       end case;
       if not Finite (V) then
-         return
-           Failure
-             (No_Value_Error ("the result is not a finite value of the type"));
+         return No_Finite;
       end if;
       return (Kind => Ok, Value => V);
    end Metric;

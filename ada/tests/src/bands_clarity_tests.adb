@@ -10,7 +10,6 @@ package body Bands_Clarity_Tests is
    use Ricemath_Acoustics;
    use type Interfaces.Integer_32;
    package B is new Ricemath_Acoustics.Bands (Real);
-   use type B.Section;
    package C is new Ricemath_Acoustics.Clarity (Real);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    type Args is array (Positive range <>) of Real;
@@ -102,6 +101,7 @@ package body Bands_Clarity_Tests is
         [To_Unbounded_String ("exact_centre_frequency"), To_Unbounded_String ("band_edges"),
          To_Unbounded_String ("band_index"), To_Unbounded_String ("clarity"),
          To_Unbounded_String ("definition"), To_Unbounded_String ("centre_time")];
+   --  Given every fixture row, when both types replay it, then values and named errors match.
    procedure Replay is
       Counts : array (1 .. 6) of Natural := [others => 0];
    begin
@@ -116,6 +116,7 @@ package body Bands_Clarity_Tests is
               "all fixture rows replayed"); Tab := Fixture_Reader.Read ("tests/data/band_filters.tsv");
       Assert (Natural (Tab.Rows.Length) = 45, "all filter rows replayed"); for Row of Tab.Rows loop Row_Check (Row, 7); end loop;
    end Replay;
+   --  Given bands and impulse responses, when transformed, then the Rust properties hold.
    procedure Properties is
       Fractions : constant array (1 .. 4) of Interfaces.Unsigned_32 := [1, 3, 6, 12]; H : constant C.Real_Array := Signal ([1000.0, 1000.0, 0.0, 2500.0]);
       Big : C.Real_Array (H'Range); Previous : Real := -Real'Last;
@@ -162,13 +163,14 @@ package body Bands_Clarity_Tests is
          Check_Error (B.Band_Index (0, Real (X)).Err, "InvalidInput:fraction", "fraction first");
          Check_Error (B.Band_Index (1, Real (X)).Err, "InvalidInput:frequency", "nan frequency"); Fixture_Reader.Parse ("inf", X, Present);
          Check_Error (C.Centre_Time (H, Real (X)).Err, "InvalidInput:sample_rate", "infinite rate");
-         Check_Error (C.Clarity ([], 0.0, 0.0).Err, "InvalidInput:impulse", "empty impulse");
+         Check_Error (C.Clarity (C.Real_Array'(1 .. 0 => 0.0), 0.0, 0.0).Err, "InvalidInput:impulse", "empty impulse");
          Assert (B.Exact_Centre_Frequency (1, Interfaces.Integer_32'Last).Kind = No_Value, "overflow");
          Assert (B.Exact_Centre_Frequency (1, Interfaces.Integer_32'First).Kind = No_Value, "underflow");
          Assert (B.Band_Edges (1, Interfaces.Integer_32'Last).Kind = No_Value, "edge overflow");
          Assert (B.Band_Edges (1, Interfaces.Integer_32'First).Kind = No_Value, "edge underflow");
          Assert (B.Band_Index (2, 1000.0).Index = 0, "exact boundary"); Assert (B.Band_Index (2, Real'Adjacent (1000.0, 0.0)).Index = -1, "one ulp below");
-         R := B.Band_Filter (3, 0, 2, 48_000.0, Sos); Assert (R.Kind = Ok and then R.Count = 2 and then Sos (5) = [others => 7.0], "filter slots");
+         R := B.Band_Filter (3, 0, 2, 48_000.0, Sos); Assert (R.Kind = Ok and then R.Count = 2, "filter slots");
+         for V of Sos (5) loop Assert (abs (V - 7.0) <= 0.0, "unused slots"); end loop;
          for Row of Sos (3 .. 4) loop Assert (Row (5) < 1.0, "stable poles"); end loop;
          for Edge of Args'[B.Band_Edges (3, 0).Frequencies.Lower, B.Band_Edges (3, 0).Frequencies.Upper] loop
             Assert (abs (Response (Sos (3 .. 4), Edge, 48_000.0) + 10.0 * Fn.Log (2.0, 10.0))

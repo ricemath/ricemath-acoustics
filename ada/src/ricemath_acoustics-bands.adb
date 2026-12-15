@@ -299,12 +299,10 @@ is
       Two_Fs, W1, W2, W0, Half_Bw, T, C, S, Gain : Real;
       Angle, A1, A2, Re, Im                      : Real;
       Q, D, V, S1, S2, Pole, Z                   : Cx;
-      function Warp (F : Real) return Real;
-      function Warp (F : Real) return Real is
-         X : constant Real := Pi * (F / Sample_Rate);
-      begin
-         return Two_Fs * Fn.Sin (X) / Fn.Cos (X);
-      end Warp;
+      function Warp (F : Real) return Real
+      is (Two_Fs
+          * Fn.Sin (Pi * (F / Sample_Rate))
+          / Fn.Cos (Pi * (F / Sample_Rate)));
    begin
       if Fraction = 0 then
          return Failure (Invalid ("fraction", "must be at least 1"));
