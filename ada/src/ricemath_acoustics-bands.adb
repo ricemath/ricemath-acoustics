@@ -263,9 +263,13 @@ is
    --  Keep the Rust complex root arithmetic, including intermediate overflow.
    function Root (A : Cx) return Cx;
    function Root (A : Cx) return Cx is
-      M : constant Real := Fn.Sqrt (A.Re * A.Re + A.Im * A.Im);
-      R : Real;
+      Norm : constant Real := A.Re * A.Re + A.Im * A.Im;
+      M, R : Real;
    begin
+      if not Finite (Norm) then
+         return (Norm, Norm);
+      end if;
+      M := Fn.Sqrt (Norm);
       if M <= 0.0 then
          return (0.0, 0.0);
       elsif A.Re >= 0.0 then
@@ -277,11 +281,17 @@ is
       end if;
    end Root;
    function Filter_Inputs
-     (Fraction : Fraction_Type; Index : Index_Type; Order : Fraction_Type;
-      Sample_Rate : Real; Capacity : Natural) return Result;
+     (Fraction    : Fraction_Type;
+      Index       : Index_Type;
+      Order       : Fraction_Type;
+      Sample_Rate : Real;
+      Capacity    : Natural) return Result;
    function Filter_Inputs
-     (Fraction : Fraction_Type; Index : Index_Type; Order : Fraction_Type;
-      Sample_Rate : Real; Capacity : Natural) return Result
+     (Fraction    : Fraction_Type;
+      Index       : Index_Type;
+      Order       : Fraction_Type;
+      Sample_Rate : Real;
+      Capacity    : Natural) return Result
    is
       R : Result;
    begin
@@ -318,7 +328,7 @@ is
       Sample_Rate : Real;
       Sos         : in out Sections) return Result
    is
-      R : constant Result :=
+      R                                          : constant Result :=
         Filter_Inputs (Fraction, Index, Order, Sample_Rate, Sos'Length);
       Two_Fs, W1, W2, W0, Half_Bw, T, C, S, Gain : Real;
       Angle, A1, A2, Re, Im                      : Real;
@@ -334,8 +344,14 @@ is
       Two_Fs := 2.0 * Sample_Rate;
       W1 := Warp (R.Frequencies.Lower);
       W2 := Warp (R.Frequencies.Upper);
+      if not Finite (W1 * W2) then
+         return No_Finite;
+      end if;
       W0 := Fn.Sqrt (W1 * W2);
       Half_Bw := (W2 - W1) * 0.5;
+      if not Finite (Two_Fs) or else W0 <= 0.0 then
+         return No_Finite;
+      end if;
       T := W0 / Two_Fs;
       C := (1.0 - T * T) / (1.0 + T * T);
       S := 2.0 * T / (1.0 + T * T);
@@ -346,6 +362,9 @@ is
          Q := (Fn.Cos (Angle) * Half_Bw, Fn.Sin (Angle) * Half_Bw);
          D := Q * Q;
          V := Root ((D.Re - W0 * W0, D.Im));
+         if not Finite (V.Re) or else not Finite (V.Im) then
+            return No_Finite;
+         end if;
          S1 := (Q.Re + V.Re, Q.Im + V.Im);
          S2 := (Q.Re - V.Re, Q.Im - V.Im);
          Pole := (if S1.Im > S2.Im then S1 else S2);

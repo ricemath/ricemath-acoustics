@@ -38,13 +38,11 @@ is
          return Invalid ("impulse", "each value must be finite");
       end if;
       if not Finite (Sample_Rate) or else Sample_Rate <= 0.0 then
-         return
-           Invalid ("sample_rate", "must be finite and greater than 0");
+         return Invalid ("sample_rate", "must be finite and greater than 0");
       end if;
       if Mode /= 2 and then (not Finite (Early_Time) or else Early_Time <= 0.0)
       then
-         return
-           Invalid ("early_time", "must be finite and greater than 0");
+         return Invalid ("early_time", "must be finite and greater than 0");
       end if;
       return (Kind => Ok);
    end Check_Inputs;
@@ -55,7 +53,8 @@ is
      (Impulse : Real_Array; Sample_Rate, Early_Time : Real; Mode : Natural)
       return Result
    is
-      E : constant Error := Check_Inputs (Impulse, Sample_Rate, Early_Time, Mode);
+      E                           : constant Error :=
+        Check_Inputs (Impulse, Sample_Rate, Early_Time, Mode);
       Early, Late, Energy, Moment : Acc;
       Peak, Index                 : Real := 0.0;
       Limit, V                    : Real;
