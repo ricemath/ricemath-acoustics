@@ -1,11 +1,8 @@
-with Ada.Numerics.Generic_Elementary_Functions;
-with Ada.Numerics.Long_Elementary_Functions;
+with Ada.Numerics.Generic_Elementary_Functions; with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
-with Interfaces;
-with Fixture_Reader;
-with Ricemath_Acoustics.Bands;
-with Ricemath_Acoustics.Clarity;
+with Interfaces; with Fixture_Reader;
+with Ricemath_Acoustics.Bands; with Ricemath_Acoustics.Clarity;
 package body Bands_Clarity_Tests is
    use Ricemath_Acoustics;
    use type Interfaces.Integer_32;
