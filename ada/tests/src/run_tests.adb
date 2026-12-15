@@ -244,11 +244,16 @@ procedure Run_Tests is
    package Air64 is new Air_Tests (Long_Float, "tests/fixtures/values.tsv", 2.0 ** (-52));
    package Air32 is new Air_Tests (Float, "tests/fixtures/values_f32.tsv", 2.0 ** (-23));
 
+   package Humid64 is new Air_Tests (Long_Float, "tests/data/humid_air.tsv", 2.0 ** (-52));
+   package Humid32 is new Air_Tests (Float, "tests/data/humid_air_f32.tsv", 2.0 ** (-23));
+
    procedure Test_Air (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Air64.Replay > 50, "f64 replay rows");
-      Assert (Air32.Replay > 50, "f32 replay rows");
+      Assert (Air64.Replay = 89, "f64 replay rows");
+      Assert (Air32.Replay = 89, "f32 replay rows");
+      Assert (Humid64.Replay = 128, "f64 humid replay rows");
+      Assert (Humid32.Replay = 128, "f32 humid replay rows");
       Assert (Air64.Unit_Tests = "", Air64.Unit_Tests);
       Assert (Air32.Unit_Tests = "", Air32.Unit_Tests);
    end Test_Air;
