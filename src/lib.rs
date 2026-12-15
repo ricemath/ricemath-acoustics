@@ -61,6 +61,7 @@ mod types;
 
 pub mod air;
 pub mod bands;
+pub mod batch;
 pub mod clarity;
 pub mod db;
 pub mod decay;
