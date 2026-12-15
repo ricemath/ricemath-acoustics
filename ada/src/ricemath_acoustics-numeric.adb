@@ -1,7 +1,6 @@
 package body Ricemath_Acoustics.Numeric
   with SPARK_Mode => Off
 is
-   --  SPARK_Mode is Off: float arithmetic uses elementary functions.
    procedure Check
      (Name : String; X : Real; E : in out Error; Positive : Boolean := True) is
    begin

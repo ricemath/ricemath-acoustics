@@ -3,7 +3,6 @@ with Ada.Numerics;
 package body Ricemath_Acoustics.Partition
   with SPARK_Mode => Off
 is
-   --  SPARK_Mode is Off: float arithmetic uses elementary functions.
    use Math;
    function Inputs (M, F, Z : Real) return Error;
    function Inputs (M, F, Z : Real) return Error is

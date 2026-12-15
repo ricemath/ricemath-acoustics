@@ -3,7 +3,6 @@ with Ada.Numerics;
 package body Ricemath_Acoustics.Levels
   with SPARK_Mode => Off
 is
-   --  SPARK_Mode is Off: float arithmetic uses elementary functions.
    use Math;
    function Sample_Level
      (Pressures : Vector; Reference, Rate : Real; Exposure : Boolean)
