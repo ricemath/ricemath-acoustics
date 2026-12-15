@@ -2,7 +2,6 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;
 with Ricemath_Acoustics.Air;
-
 package body Air_Tests is
    use Ricemath_Acoustics;
    package A is new Ricemath_Acoustics.Air (Real);
@@ -24,7 +23,6 @@ package body Air_Tests is
       To_Unbounded_String ("characteristic_impedance_air"), To_Unbounded_String ("wavelength"),
       To_Unbounded_String ("molar_mass_humid_air"), To_Unbounded_String ("heat_capacity_ratio_humid_air"),
       To_Unbounded_String ("speed_of_sound_humid_air"), To_Unbounded_String ("humid_air_density")];
-
    function Replay return Natural is
       Tab : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
       Count : Natural := 0;
@@ -97,7 +95,6 @@ package body Air_Tests is
       end loop;
       return Count;
    end Replay;
-
    procedure Near (Got, Want : Real; K : Long_Float := 8.0) is
    begin
       Assert (Fixture_Reader.Matches (Long_Float (Got), Long_Float (Want),
