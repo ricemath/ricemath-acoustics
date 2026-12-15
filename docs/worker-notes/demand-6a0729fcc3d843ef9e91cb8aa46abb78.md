@@ -21,3 +21,4 @@ System Git produces a readable archive for the same read-only command. Rerunning
 The unchanged gate is running with system Git and local caches. All 16 Excel tests and the add-in build passed in the direct run.
 The unchanged gate is running with system Git and local caches. All 16 Excel tests and the add-in build passed in the direct run.
 The unchanged gate is running with system Git and local caches. All 16 Excel tests and the add-in build passed in the direct run.
+The unchanged gate is running with system Git and local caches. All 16 Excel tests and the add-in build passed in the direct run.
