@@ -9,3 +9,5 @@ Focused Excel doc tests pass: all 63 formulas and spill layouts match to six dec
 Checked edge behavior through the real adapter: zero ratios produce #NUM!, wrong fixed-size ranges produce #VALUE!, and Z weighting returns no filter sections. Refined each related error note and added regression assertions; focused tests remain green.
 Refined band underflow/index limits, paired-range counts, decay intervals and filter state usage. Added zero-dose-style and shape edge checks; Rust workspace tests are passing in the full gate.
 - 2026-12-15T01:52:13Z launcher: no commit for 60 s; 456 s elapsed. Files changed so far: docs/excel.md, docs/pages/under-construction.md, docs/worker-notes/demand-6a0729fcc3d843ef9e91cb8aa46abb78.md, excel/tests/docs.test.ts, excel/tests/lib/doc-examples.ts, tools/check_pages.py.
+The gate passed Rust workspace tests and the validation report; no_std checks are running. Page examples, eslint and prettier remain green after the final input guidance edits.
+Full gate continues through the remaining language bindings; no task files changed during validation.
