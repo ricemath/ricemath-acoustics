@@ -6,15 +6,16 @@ import {
   dbSum,
   eyringReverberationTime,
   massLawNormal,
+  rectangularModeFrequency,
   speedOfSoundAir,
 } from "../src/functions.ts";
 
 /** One cell as an Excel user sees it: a number with 12 significant digits, or an error text. */
 function show(formula: string, run: () => number): string {
   try {
-    return `${formula.padEnd(52)} ${run().toPrecision(12)}`;
+    return `${formula.padEnd(60)} ${run().toPrecision(12)}`;
   } catch (error) {
-    return `${formula.padEnd(52)} ${error instanceof Error ? error.message : String(error)}`;
+    return `${formula.padEnd(60)} ${error instanceof Error ? error.message : String(error)}`;
   }
 }
 
@@ -33,8 +34,8 @@ const lines = [
     eyringReverberationTime(200, 190, 0.2, 343, 0),
   ),
   show("=ACOUSTICS.SPEED_OF_SOUND_AIR(-5)", () => speedOfSoundAir(-5)),
-  show("=ACOUSTICS.EYRING_REVERBERATION_TIME(200, 190, 1.5, 343, 0)", () =>
-    eyringReverberationTime(200, 190, 1.5, 343, 0),
+  show("=ACOUSTICS.RECTANGULAR_MODE_FREQUENCY(A1:B1, C1:E1, 343)", () =>
+    rectangularModeFrequency([[5, 4]], [[1, 0, 0]], 343),
   ),
 ];
 console.log(lines.join("\n"));
