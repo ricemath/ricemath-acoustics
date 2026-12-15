@@ -27,3 +27,5 @@ The system-Git run passed through Excel lint and type checks, but /usr/bin also 
 Final gate run uses the verified Node, system Git and writable caches. Validation is ongoing; documentation and all 16 direct Excel tests are complete.
 Final gate run uses the verified Node, system Git and writable caches. Validation is ongoing; documentation and all 16 direct Excel tests are complete.
 Final gate run uses the verified Node, system Git and writable caches. Validation is ongoing; documentation and all 16 direct Excel tests are complete.
+Final gate run uses the verified Node, system Git and writable caches. Validation is ongoing; documentation and all 16 direct Excel tests are complete.
+The full gate passed Excel tests and build, then Octave package installation tried to write its read-only default configuration directory. Will redirect XDG_CONFIG_HOME under target as well, preserving the gate and source files.
