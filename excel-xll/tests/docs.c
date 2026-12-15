@@ -28,51 +28,62 @@ static int docs_output_line(const char *actual, const char *expected, size_t num
     (void)fprintf(stderr, "XLL document example line %zu: expected [%s], found [%s]\n", number, expected, actual);
     return 1;
 }
-static int docs_check(HMODULE module) {
-    char expected[4][256] = {{0}};
-    if (docs_example(module, expected) != 0) { return 1; }
-    FILE *document = fopen("docs/excel-xll.md", "r");
-    if (document == NULL) { (void)fprintf(stderr, "XLL document: cannot open docs/excel-xll.md\n"); return 1; }
+static int docs_names(const char *document) {
     static const char *const names[] = {
 #define UDF(name, id, shape, help) "| `ACOUSTICS." #id "` |",
 #include "udf_list.h"
 #undef UDF
     };
-    static const char *const required[] = {"not signed", "Unblock", "SmartScreen", "owner steps", "public reference", "no Microsoft SDK", "CC BY 4.0", "size checks"};
-    unsigned int found[sizeof(names) / sizeof(names[0])] = {0};
-    unsigned int present[sizeof(required) / sizeof(required[0])] = {0};
-    char line[4096];
-    size_t output_line = 0;
-    int state = 0; int errors = 0; int differing = 0;
-    while (fgets(line, sizeof(line), document) != NULL) {
-        line[strcspn(line, "\r\n")] = '\0';
-        for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
-            if (strstr(line, names[i]) == line) { ++found[i]; }
-        }
-        for (size_t i = 0; i < sizeof(required) / sizeof(required[0]); ++i) {
-            if (strstr(line, required[i]) != NULL) { present[i] = 1; }
-        }
-        if (strstr(line, "TODO") != NULL) { (void)fprintf(stderr, "XLL document: unfinished line: %s\n", line); ++errors; }
-        if (state == 0 && strcmp(line, "<!-- expected output of the XLL harness example -->") == 0) { state = 1; }
-        else if (state == 1) {
-            if (strcmp(line, "```text") != 0) { (void)fprintf(stderr, "XLL document: expected text fence, found [%s]\n", line); ++errors; }
-            state = 2;
-        } else if (state == 2) {
-            if (strcmp(line, "```") == 0) { state = 3; }
-            else {
-                if (!differing) { differing = docs_output_line(line, output_line < 4 ? expected[output_line] : "<end of example>", output_line + 1); }
-                ++output_line;
-            }
-        }
-    }
-    if (ferror(document)) { ++errors; }
-    if (fclose(document) != 0) { ++errors; }
-    if (state != 3 || output_line != 4) { (void)fprintf(stderr, "XLL document: incomplete example (%zu lines, state %d)\n", output_line, state); ++errors; }
+    int errors = 0;
     for (size_t i = 0; i < sizeof(names) / sizeof(names[0]); ++i) {
-        if (found[i] != 1) { (void)fprintf(stderr, "XLL document: expected one function row %s, found %u\n", names[i], found[i]); ++errors; }
+        const char *row = strstr(document, names[i]);
+        if (row == NULL || strstr(row + strlen(names[i]), names[i]) != NULL) {
+            (void)fprintf(stderr, "XLL document: expected one function row %s\n", names[i]); ++errors;
+        }
     }
+    return errors;
+}
+static int docs_requirements(const char *document) {
+    static const char *const required[] = {"not signed", "Unblock", "SmartScreen", "owner steps", "public reference", "no Microsoft SDK", "CC BY 4.0", "size checks"};
+    int errors = 0;
     for (size_t i = 0; i < sizeof(required) / sizeof(required[0]); ++i) {
-        if (present[i] == 0) { (void)fprintf(stderr, "XLL document: missing %s\n", required[i]); ++errors; }
+        if (strstr(document, required[i]) == NULL) {
+            (void)fprintf(stderr, "XLL document: missing %s\n", required[i]); ++errors;
+        }
     }
-    return errors + differing;
+    if (strstr(document, "TODO") != NULL) { (void)fprintf(stderr, "XLL document: unfinished text\n"); ++errors; }
+    return errors;
+}
+static int docs_output(const char *document, char expected[4][256]) {
+    const char marker[] = "<!-- expected output of the XLL harness example -->\n```text\n";
+    const char *cursor = strstr(document, marker);
+    if (cursor == NULL) { (void)fprintf(stderr, "XLL document: missing example marker and text fence\n"); return 1; }
+    cursor += strlen(marker);
+    for (size_t i = 0; i < 5; ++i) {
+        const char *end = strchr(cursor, '\n');
+        if (end == NULL || (size_t)(end - cursor) >= 4096) {
+            (void)fprintf(stderr, "XLL document example line %zu: missing or too long\n", i + 1); return 1;
+        }
+        char actual[4096];
+        const size_t length = (size_t)(end - cursor);
+        memcpy(actual, cursor, length); actual[length] = '\0';
+        if (docs_output_line(actual, i < 4 ? expected[i] : "```", i + 1) != 0) { return 1; }
+        cursor = end + 1;
+    }
+    return 0;
+}
+static int docs_check(HMODULE module) {
+    char expected[4][256] = {{0}};
+    if (docs_example(module, expected) != 0) { return 1; }
+    FILE *document = fopen("docs/excel-xll.md", "r");
+    if (document == NULL) { (void)fprintf(stderr, "XLL document: cannot open docs/excel-xll.md\n"); return 1; }
+    char *text = calloc(65536, 1);
+    if (text == NULL) { (void)fclose(document); return 1; }
+    const size_t length = fread(text, 1, 65535, document);
+    int errors = 0;
+    if (length == 65535 || ferror(document)) { ++errors; }
+    if (fclose(document) != 0) { ++errors; }
+    errors += docs_names(text) + docs_requirements(text) + docs_output(text, expected);
+    free(text);
+    return errors;
 }
