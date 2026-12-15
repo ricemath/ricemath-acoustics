@@ -76,7 +76,7 @@ fn main() {
     match db_sum::<f64>(&[]) {
         Ok(total) => println!("{total} dB"),
         Err(Error::InvalidInput { name, reason }) => {
-            println!("bad input {name}: {reason}")
+            println!("bad input {name}: {reason}");
         }
         Err(other) => println!("{other}"),
     }
