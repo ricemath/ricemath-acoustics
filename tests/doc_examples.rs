@@ -151,7 +151,8 @@ fn a_c_z_frequency_weightings_block_1() -> Result<(), ricemath_acoustics::Error>
 #[test]
 fn guide_rust_blocks_match_executable_tests() {
     fn trimmed(text: &str) -> String {
-        text.lines().map(str::trim).collect::<Vec<_>>().join("\n")
+        // README lines are broken at 72 characters, the test source at rustfmt width.
+        text.split_whitespace().collect::<String>()
     }
     let tests = include_str!("doc_examples.rs");
     let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
@@ -624,10 +625,7 @@ fn example_eyring_reverberation_time() -> Result<(), ricemath_acoustics::Error> 
 
 fn example_mean_absorption_coefficient() -> Result<(), ricemath_acoustics::Error> {
     use ricemath_acoustics::mean_absorption_coefficient;
-    let mean = mean_absorption_coefficient(
-        &[40.0_f64, 30.0, 30.0],
-        &[0.1, 0.3, 0.05],
-    )?;
+    let mean = mean_absorption_coefficient(&[40.0_f64, 30.0, 30.0], &[0.1, 0.3, 0.05])?;
     println!("{mean:.4}");
     Ok(())
 }
@@ -737,7 +735,8 @@ fn example_cases() -> [(&'static str, Run); 37] {
 #[test]
 fn readme_examples_run_and_print_the_shown_result() {
     fn trimmed(text: &str) -> String {
-        text.lines().map(str::trim).collect::<Vec<_>>().join("\n")
+        // README lines are broken at 72 characters, the test source at rustfmt width.
+        text.split_whitespace().collect::<String>()
     }
     fn until_fence(text: &str) -> &str {
         text.split_once("```").unwrap().0
