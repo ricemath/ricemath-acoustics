@@ -49,10 +49,12 @@ package Ricemath_Acoustics.Room with SPARK_Mode => Off is
       return Result;
    --  R = A / (1 - alpha); m2. Invalid_Input in order: absorption_area (above 0),
    --  mean_coefficient ([0, 1] and below 1). No_Value: nonfinite result.
-   function Room_Constant (Absorption_Area, Mean_Coefficient : Real) return Result;
+   function Room_Constant
+     (Absorption_Area, Mean_Coefficient : Real) return Result;
    --  d = sqrt(Q) / (4 sqrt(pi)) sqrt(R); m. Invalid_Input in order: directivity,
    --  room_constant (above 0). No_Value: nonfinite result.
-   function Critical_Distance (Directivity, Room_Constant : Real) return Result;
+   function Critical_Distance
+     (Directivity, Room_Constant : Real) return Result;
    --  L = Lw + 10 / ln 10 ln(Q / (4 pi r2) + 4 / R), dB, summed in the log domain.
    --  Invalid_Input in order: power_level, directivity, distance, room_constant
    --  (each above 0). No_Value: nonfinite result.
@@ -81,6 +83,5 @@ package Ricemath_Acoustics.Room with SPARK_Mode => Off is
    --  Terms with alpha = 1 are skipped. Invalid_Input in order: volume, areas,
    --  coefficients (above 0 and at most 1), speed. No_Value: nonfinite.
    function Fitzroy_Reverberation_Time
-     (Volume : Real; Areas, Coefficients : Triple; Speed : Real)
-      return Result;
+     (Volume : Real; Areas, Coefficients : Triple; Speed : Real) return Result;
 end Ricemath_Acoustics.Room;

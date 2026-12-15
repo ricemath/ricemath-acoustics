@@ -15,10 +15,8 @@ is
    function Surfaces (Areas, Coefficients : Vector) return Error;
    function Time (Volume, Area, Speed, Attenuation : Real) return Result;
    function Target_Term
-     (Volume, Time, Speed, Attenuation : Real; E : in out Error)
-      return Real;
-   function Mode_Component
-     (Length, Speed : Real; Order : Natural) return Real;
+     (Volume, Time, Speed, Attenuation : Real; E : in out Error) return Real;
+   function Mode_Component (Length, Speed : Real; Order : Natural) return Real;
    function Modal_Error
      (Volume, Area, Edge_Length, Frequency, Speed : Real) return Error;
 
@@ -31,8 +29,7 @@ is
 
    procedure Coefficient (Name : String; X : Real; E : in out Error) is
    begin
-      if E.Kind = Ok
-        and then (not Finite (X) or else X < 0.0 or else X > 1.0)
+      if E.Kind = Ok and then (not Finite (X) or else X < 0.0 or else X > 1.0)
       then
          E := Invalid (Name, "must be finite and in [0, 1]");
       end if;
@@ -91,7 +88,8 @@ is
       end if;
       for I in Areas'Range loop
          Total :=
-           Total + Areas (I) * Coefficients (Coefficients'First + I - Areas'First);
+           Total
+           + Areas (I) * Coefficients (Coefficients'First + I - Areas'First);
       end loop;
       return Make (Total);
    end Absorption_Area;
@@ -99,7 +97,7 @@ is
    function Mean_Absorption_Coefficient
      (Areas, Coefficients : Vector) return Result
    is
-      E                : constant Error := Surfaces (Areas, Coefficients);
+      E               : constant Error := Surfaces (Areas, Coefficients);
       Absorbed, Total : Real := 0.0;
    begin
       if E.Kind /= Ok then
@@ -212,7 +210,9 @@ is
       end if;
       Q := Target_Term (Volume, Reverberation_Time, Speed, Attenuation, E);
       return
-        (if E.Kind /= Ok then Failure (E) else Make (-Expm1 (-Q / Surface_Area)));
+        (if E.Kind /= Ok
+         then Failure (E)
+         else Make (-Expm1 (-Q / Surface_Area)));
    exception
       when Constraint_Error =>
          return Missing;
@@ -246,7 +246,8 @@ is
          return Missing;
    end Millington_Reverberation_Time;
 
-   function Room_Constant (Absorption_Area, Mean_Coefficient : Real) return Result
+   function Room_Constant
+     (Absorption_Area, Mean_Coefficient : Real) return Result
    is
       E : Error;
    begin
@@ -285,7 +286,7 @@ is
    function Direct_Reverberant_Level
      (Power_Level, Directivity, Distance, Room_Constant : Real) return Result
    is
-      E                      : Error;
+      E                     : Error;
       Direct, Diffuse, High : Real;
    begin
       Check ("power_level", Power_Level, E);
@@ -326,7 +327,9 @@ is
       end if;
       begin
          R :=
-           Speed * Fn.Sqrt (Speed) * Fn.Sqrt (Reverberation_Time)
+           Speed
+           * Fn.Sqrt (Speed)
+           * Fn.Sqrt (Reverberation_Time)
            / Fn.Sqrt (Volume)
            / (2.0 * Fn.Sqrt (Ln10));
          if Finite (R) and then R > 0.0 then
@@ -339,7 +342,8 @@ is
       return
         Make
           (Fn.Exp
-             ((3.0 * Fn.Log (Speed)
+             ((3.0
+               * Fn.Log (Speed)
                + Fn.Log (Reverberation_Time)
                - Fn.Log (Volume)
                - Fn.Log (4.0 * Ln10))
@@ -361,7 +365,9 @@ is
             C := 0.0;  --  an overflow takes the log-domain path below
       end;
       if not Finite (C) or else C <= 0.0 then
-         C := Fn.Exp (Fn.Log (Speed) - Fn.Log (Length) + Fn.Log (O) - Fn.Log (2.0));
+         C :=
+           Fn.Exp
+             (Fn.Log (Speed) - Fn.Log (Length) + Fn.Log (O) - Fn.Log (2.0));
       end if;
       return C;
    end Mode_Component;
@@ -428,7 +434,8 @@ is
       return
         Make
           (Q
-           * ((Real (C64_43) * Pi * Volume * Q + Pi * Area / 4.0) * Q
+           * ((Real (C64_43) * Pi * Volume * Q + Pi * Area / 4.0)
+              * Q
               + Edge_Length / 8.0));
    exception
       when Constraint_Error =>
