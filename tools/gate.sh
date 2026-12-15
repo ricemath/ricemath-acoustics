@@ -293,7 +293,9 @@ for pair in 'linux arm64' 'darwin arm64' 'windows amd64' 'js wasm' 'linux s390x'
 done
 step "Go: the module alone (a copy of go/ outside the repository)"
 module_tmp="${TMPDIR:-/tmp}/ricemath-go-$$"; mkdir -p "$module_tmp"
-git archive --format=tar HEAD go | tar -xf - -C "$module_tmp"
+module_archive="$module_tmp/repository.tar"
+git archive --format=tar HEAD go > "$module_archive"
+tar -xf "$module_archive" -C "$module_tmp"
 (
   cd "$module_tmp/go"
   unset RICEMATH_REPO_TESTS
