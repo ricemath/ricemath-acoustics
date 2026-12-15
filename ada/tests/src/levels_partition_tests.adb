@@ -8,6 +8,7 @@ package body Levels_Partition_Tests is
    use Ricemath_Acoustics;
    package L is new Ricemath_Acoustics.Levels (Real);
    package W is new Ricemath_Acoustics.Partition (Real);
+   use type L.Vector;
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    procedure Check (E : Error; Want : String) is
    begin
