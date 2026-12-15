@@ -10,7 +10,10 @@ function argumentsOf(text: string): Value[] {
   return parts.map((part) => {
     const value = part.trim();
     if (value.startsWith("{")) {
-      return value.slice(1, -1).split(";").map((row) => row.split(",").map(Number));
+      return value
+        .slice(1, -1)
+        .split(";")
+        .map((row) => row.split(",").map(Number));
     }
     const number = Number(value);
     assert.ok(Number.isFinite(number), `invalid example argument ${value}`);

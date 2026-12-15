@@ -12,32 +12,53 @@ const metadata = JSON.parse(
   readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
 ) as { functions: { id: string; parameters: { name: string }[] }[] };
 const sections = new Map(
-  [...doc.matchAll(/^### `([A-Z_]+)`\n([\s\S]*?)(?=^## |^### |$(?![\s\S]))/gm)].map(
-    (match) => [match[1], match[2] ?? ""],
-  ),
+  [...doc.matchAll(/^### `([A-Z_]+)`\n([\s\S]*?)(?=^## |^### |$(?![\s\S]))/gm)].map((match) => [
+    match[1],
+    match[2] ?? "",
+  ]),
 );
 
 await test("Given the Excel page, its user sections and footer appear in order", (): void => {
   assert.match(doc, /^# Excel[^\n]*\n\n\*\*Languages:\*\*/);
   let previous = 0;
   for (const heading of [
-    "Install", "Quick start", "Functions", "Errors", "Number types", "Accuracy",
-    "Release notes", "Help", "Technical notes",
+    "Install",
+    "Quick start",
+    "Functions",
+    "Errors",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     const at = doc.indexOf(`\n## ${heading}\n`);
     assert.ok(at > previous, `${heading} missing or out of order`);
     previous = at;
   }
-  assert.match(doc, /\[Excel\]\(https:\/\/github.com\/ricemath\/ricemath-acoustics\/blob\/main\/docs\/excel.md\)/);
+  assert.match(
+    doc,
+    /\[Excel\]\(https:\/\/github.com\/ricemath\/ricemath-acoustics\/blob\/main\/docs\/excel.md\)/,
+  );
   assert.match(doc, /\*\*\[justanyone.com\]\(https:\/\/justanyone.com\)/);
   assert.ok(doc.trimEnd().endsWith("<!-- user-page -->"));
   assert.match(doc, /Copyright \(c\) 2026 Kevin J. Rice/);
   assert.match(doc, /MIT licence/);
   assert.match(doc, /Apache Licence 2.0/);
   for (const term of [
-    "## Status", "## Why this route", "## Lint and tests", "PLAN.md", "dev-0",
-    "mutants", "fixture", "route O", "route X", "route O/X", "names no overlap",
-  ]) assert.ok(!doc.includes(term), `internal text: ${term}`);
+    "## Status",
+    "## Why this route",
+    "## Lint and tests",
+    "PLAN.md",
+    "dev-0",
+    "mutants",
+    "fixture",
+    "route O",
+    "route X",
+    "route O/X",
+    "names no overlap",
+  ])
+    assert.ok(!doc.includes(term), `internal text: ${term}`);
 });
 
 await test("Given every public function, each has seven fields and an input table", (): void => {
@@ -47,12 +68,23 @@ await test("Given every public function, each has seven fields and an input tabl
     const section = sections.get(id);
     assert.ok(section, `missing section ${id}`);
     assert.ok(doc.includes(`](#${id.toLowerCase()})`), `missing index link ${id}`);
-    for (const field of ["In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method"]) {
+    for (const field of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
       assert.ok(section.includes(`**${field}:**`), `${id}: missing ${field}`);
     }
     assert.match(section, /\| Name \| Type \| Unit \| Meaning \| Limits \|/);
     for (const { name } of parameters) assert.ok(section.includes(`\`${name}\``));
-    const plain = new RegExp(`^### ${id.toLowerCase()}\\n[\\s\\S]*?\\*\\*In plain words:\\*\\* ([^\\n]+)`, "m").exec(reference);
+    const plain = new RegExp(
+      `^### ${id.toLowerCase()}\\n[\\s\\S]*?\\*\\*In plain words:\\*\\* ([^\\n]+)`,
+      "m",
+    ).exec(reference);
     if (plain) assert.ok(section.includes(`**In plain words:** ${plain[1] ?? ""}`));
     assert.match(section, /\*\*Errors:\*\* [\s\S]*?#NUM!/);
   }
@@ -64,7 +96,10 @@ await test("Given worksheet examples, the real adapter returns every displayed c
   setEngine(await load(await readFile(wasm)));
   for (const { id } of metadata.functions) {
     const section = sections.get(id) ?? "";
-    const example = /\*\*Example:\*\*[\s\S]*?```excel\n([^\n]+)\n```[\s\S]*?```text\n([\s\S]*?)\n```/.exec(section);
+    const example =
+      /\*\*Example:\*\*[\s\S]*?```excel\n([^\n]+)\n```[\s\S]*?```text\n([\s\S]*?)\n```/.exec(
+        section,
+      );
     assert.ok(example, `missing executable example ${id}`);
     assert.ok(example[1]?.startsWith(`=ACOUSTICS.${id}(`));
     assert.equal(display(calculate(example[1] ?? "")), example[2], `${id} cells differ`);

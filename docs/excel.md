@@ -170,7 +170,7 @@ They illustrate the calculation; use the full measured response for a room.
 ```
 
 ```text
-PENDING
+343.236166
 ```
 
 **Method:** It uses the ideal-gas rule for dry air.
@@ -199,7 +199,7 @@ PENDING
 ```
 
 ```text
-PENDING
+1.204089
 ```
 
 **Method:** It uses the ideal-gas rule for dry air.
@@ -227,7 +227,7 @@ PENDING
 ```
 
 ```text
-PENDING
+0.028855
 ```
 
 **Method:** It takes the mole-weighted mean of the dry-air and water molar masses.
@@ -255,7 +255,7 @@ PENDING
 ```
 
 ```text
-PENDING
+1.399202
 ```
 
 **Method:** It computes 1 + 2 / (5 + vapour fraction).
@@ -284,7 +284,7 @@ PENDING
 ```
 
 ```text
-PENDING
+343.788694
 ```
 
 **Method:** It uses the ideal-gas sound speed with the mixture molar mass and heat capacity ratio.
@@ -314,7 +314,7 @@ PENDING
 ```
 
 ```text
-PENDING
+1.199537
 ```
 
 **Method:** It uses the ideal-gas density with the mixture molar mass.
@@ -343,7 +343,7 @@ PENDING
 ```
 
 ```text
-PENDING
+413.286868
 ```
 
 **Method:** It multiplies the air density by the speed of sound.
@@ -372,7 +372,7 @@ PENDING
 ```
 
 ```text
-PENDING
+0.343000
 ```
 
 **Method:** It divides the speed by the frequency.
@@ -401,7 +401,7 @@ PENDING
 ```
 
 ```text
-PENDING
+1000.000000
 ```
 
 **Method:** It uses the base-10 octave ratio from 1000 Hz.
@@ -430,7 +430,7 @@ PENDING
 ```
 
 ```text
-PENDING
+891.250938	1000.000000	1122.018454
 ```
 
 **Method:** It puts the edges half a band below and above the exact centre frequency.
@@ -459,7 +459,7 @@ PENDING
 ```
 
 ```text
-PENDING
+0.000000
 ```
 
 **Method:** It estimates the band with a logarithm and checks the estimate against the band edges.
@@ -490,7 +490,12 @@ PENDING
 ```
 
 ```text
-PENDING
+0.014880
+0.000000
+-0.014880
+1.000000
+-1.953383
+0.970240
 ```
 
 **Method:** It uses a Butterworth band-pass design and a bilinear transform.
@@ -521,7 +526,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+11.761973
 ```
 
 **Method:** It computes 10 times the base-10 logarithm of the early energy divided by the late energy.
@@ -552,7 +557,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+0.937514
 ```
 
 **Method:** It divides the early energy by the total energy.
@@ -582,7 +587,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+0.000333
 ```
 
 **Method:** It weights each sample time by the sample energy and divides by the total energy.
@@ -610,7 +615,7 @@ PENDING
 ```
 
 ```text
-PENDING
+20.000000
 ```
 
 **Method:** It computes 10 times the base-10 logarithm of the ratio.
@@ -638,7 +643,7 @@ PENDING
 ```
 
 ```text
-PENDING
+20.000000
 ```
 
 **Method:** It computes 20 times the base-10 logarithm of the ratio.
@@ -666,7 +671,7 @@ PENDING
 ```
 
 ```text
-PENDING
+100.000000
 ```
 
 **Method:** It computes 10 to the power of the level divided by 10.
@@ -694,7 +699,7 @@ PENDING
 ```
 
 ```text
-PENDING
+10.000000
 ```
 
 **Method:** It computes 10 to the power of the level divided by 20.
@@ -723,7 +728,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+65.594541
 ```
 
 **Method:** It adds the energies of the levels and turns the sum back into dB.
@@ -752,7 +757,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+60.823329
 ```
 
 **Method:** It takes the mean of the energies of the levels and turns it back into dB.
@@ -781,7 +786,7 @@ PENDING
 ```
 
 ```text
-PENDING
+64.542425
 ```
 
 **Method:** It subtracts the energy of the background from the energy of the total.
@@ -810,7 +815,14 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+0.000000
+-6.020799
+-12.042194
+-18.065977
+-24.099331
+-30.171328
+-36.403820
+-43.393520
 ```
 
 **Method:** It adds the squared samples from the end to the start and divides by the total (backward integration).
@@ -841,7 +853,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+0.009941
 ```
 
 **Method:** It fits a straight line to the decay curve over the range and scales its slope to 60 dB.
@@ -873,7 +885,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+0.009957
 ```
 
 **Method:** It fits a straight line to the decay curve between the two levels and scales its slope to 60 dB.
@@ -903,7 +915,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+57.958800
 ```
 
 **Method:** It takes the mean of the squared pressures and compares it to the squared reference.
@@ -934,7 +946,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+17.166988
 ```
 
 **Method:** It adds the squared pressures, divides by the sample rate and compares the result to the squared reference.
@@ -963,7 +975,7 @@ PENDING
 ```
 
 ```text
-PENDING
+82.781513
 ```
 
 **Method:** It adds 10 times the base-10 logarithm of the duration in seconds to the level.
@@ -993,7 +1005,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+68.000000
 ```
 
 **Method:** It sorts the levels and picks the one at the nearest rank.
@@ -1024,7 +1036,10 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+0.000000
+0.000000
+0.000000
+0.000000
 ```
 
 **Method:** It uses exponential averaging from a zero initial mean square.
@@ -1056,7 +1071,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+26.196006
 ```
 
 **Method:** It takes the largest exponential mean square and converts it to a pressure level.
@@ -1086,7 +1101,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+60.000000
 ```
 
 **Method:** It converts the largest absolute pressure to a level relative to the reference pressure.
@@ -1117,7 +1132,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+86.754049
 ```
 
 **Method:** It sums duration-weighted energies and divides by the reference duration.
@@ -1151,7 +1166,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+150.000000
 ```
 
 **Method:** It sums each included duration divided by its allowed duration and multiplies by 100.
@@ -1182,7 +1197,7 @@ PENDING
 ```
 
 ```text
-PENDING
+14400.000000
 ```
 
 **Method:** It multiplies the criterion duration by 2 raised to the negative level difference divided by the exchange rate.
@@ -1212,7 +1227,7 @@ PENDING
 ```
 
 ```text
-PENDING
+86.754888
 ```
 
 **Method:** It adds the exchange rate times log2(dose / 100) to the criterion level.
@@ -1242,7 +1257,7 @@ PENDING
 ```
 
 ```text
-PENDING
+37.618441
 ```
 
 **Method:** It uses the mass law for a limp wall at normal incidence.
@@ -1273,7 +1288,7 @@ PENDING
 ```
 
 ```text
-PENDING
+32.002187
 ```
 
 **Method:** It uses the mass law for a limp wall and averages it over all angles up to the limit angle.
@@ -1305,7 +1320,7 @@ PENDING
 ```
 
 ```text
-PENDING
+1988.230112
 ```
 
 **Method:** It uses the plate bending formula for the frequency where the plate wave and the air wave match.
@@ -1335,7 +1350,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+40.000000
 ```
 
 **Method:** It multiplies each area by its coefficient and adds the results.
@@ -1365,7 +1380,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+0.210526
 ```
 
 **Method:** It divides the absorption area by the total area.
@@ -1396,7 +1411,7 @@ PENDING
 ```
 
 ```text
-PENDING
+0.805569
 ```
 
 **Method:** It uses the Sabine formula.
@@ -1428,7 +1443,7 @@ PENDING
 ```
 
 ```text
-PENDING
+0.760020
 ```
 
 **Method:** It uses the Eyring formula.
@@ -1459,7 +1474,7 @@ PENDING
 ```
 
 ```text
-PENDING
+40.278456
 ```
 
 **Method:** It solves the Sabine time formula for absorption area and removes air absorption.
@@ -1491,7 +1506,7 @@ PENDING
 ```
 
 ```text
-PENDING
+0.191029
 ```
 
 **Method:** It solves the Eyring time formula for the mean absorption coefficient.
@@ -1524,7 +1539,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+0.680397
 ```
 
 **Method:** It uses the Millington formula, which adds one logarithm term for each surface.
@@ -1553,7 +1568,7 @@ PENDING
 ```
 
 ```text
-PENDING
+50.000000
 ```
 
 **Method:** It divides absorption area by one minus the mean absorption coefficient.
@@ -1582,7 +1597,7 @@ PENDING
 ```
 
 ```text
-PENDING
+1.410474
 ```
 
 **Method:** It takes the square root of directivity times room constant divided by 16 pi.
@@ -1613,7 +1628,7 @@ PENDING
 ```
 
 ```text
-PENDING
+79.898229
 ```
 
 **Method:** It adds the direct and diffuse-field energy terms and converts the sum to a level.
@@ -1643,7 +1658,7 @@ PENDING
 ```
 
 ```text
-PENDING
+132.383341
 ```
 
 **Method:** It computes the square root of speed cubed times reverberation time divided by 4 ln(10) times volume.
@@ -1674,7 +1689,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+34.300000
 ```
 
 **Method:** It uses half the sound speed times the length of the vector of order-to-length ratios.
@@ -1706,7 +1721,7 @@ PENDING
 ```
 
 ```text
-PENDING
+944.142996
 ```
 
 **Method:** It uses the Weyl volume, surface and edge terms.
@@ -1738,7 +1753,7 @@ PENDING
 ```
 
 ```text
-PENDING
+5.316111
 ```
 
 **Method:** It differentiates the Weyl mode count with respect to frequency.
@@ -1767,7 +1782,7 @@ PENDING
 ```
 
 ```text
-PENDING
+2.553191
 ```
 
 **Method:** It divides four times the room volume by the total surface area.
@@ -1799,7 +1814,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+0.518984
 ```
 
 **Method:** It uses the Fitzroy formula with a separate logarithmic absorption term for each wall pair.
@@ -1827,7 +1842,7 @@ PENDING
 ```
 
 ```text
-PENDING
+0.000344
 ```
 
 **Method:** It uses the standard A curve with four fixed pole frequencies.
@@ -1855,7 +1870,7 @@ PENDING
 ```
 
 ```text
-PENDING
+0.000098
 ```
 
 **Method:** It uses the standard C curve with two fixed pole frequencies.
@@ -1885,7 +1900,7 @@ Choose 0 for A, 1 for C or 2 for Z weighting.
 ```
 
 ```text
-PENDING
+0.000344
 ```
 
 **Method:** It calls the A function, the C function or returns 0 for Z.
@@ -1915,7 +1930,18 @@ Choose 0 for A, 1 for C or 2 for Z weighting.
 ```
 
 ```text
-PENDING
+0.197893
+-0.395786
+0.197893
+1.000000
+-1.994614
+0.994622
+1.000000
+2.000000
+1.000000
+1.000000
+-0.224558
+0.012607
 ```
 
 **Method:** It applies a bilinear transform to the weighting poles and normalizes at 1000 Hz.
@@ -1946,7 +1972,7 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+-0.018617
 ```
 
 **Method:** It evaluates the normalized second-order sections on the unit circle and adds their gains in dB.
@@ -1977,7 +2003,12 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-PENDING
+0.010000
+0.000000
+-0.005000
+0.000000
+-0.005000
+0.000000
 ```
 
 **Method:** It uses transposed direct form II for each second-order section.
@@ -2010,7 +2041,9 @@ Choose 0 for A, 1 for C or 2 for Z weighting.
 ```
 
 ```text
-PENDING
+59.176488
+63.000344
+58.591508
 ```
 
 **Method:** It adds the selected weighting at each exact band centre.
@@ -2043,7 +2076,7 @@ Choose 0 for A, 1 for C or 2 for Z weighting.
 ```
 
 ```text
-PENDING
+65.497037
 ```
 
 **Method:** It sums the energies after weighting at the exact band centres.
