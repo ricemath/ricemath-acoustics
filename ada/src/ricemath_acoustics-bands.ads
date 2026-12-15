@@ -34,7 +34,8 @@ package Ricemath_Acoustics.Bands with SPARK_Mode => Off is
    --  Hz input. Invalid_Input: fraction then frequency; No_Value: range or edges.
    function Band_Index
      (Fraction : Fraction_Type; Frequency : Real) return Result;
-   --  Butterworth poles with prewarped Hz edges and bilinear transform to SOS.
+   --  Butterworth poles: angle=pi*(2k+n-1)/(2n); w=2fs*tan(pi*f/fs), Hz.
+   --  Band-pass poles s map to z=(2fs+s)/(2fs-s); normalize SOS gain at centre.
    --  Invalid_Input: fraction, order, sample_rate, Nyquist, sos; No_Value: edges or coefficients.
    function Band_Filter
      (Fraction    : Fraction_Type;

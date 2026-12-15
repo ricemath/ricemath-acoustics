@@ -20,9 +20,7 @@ package body Bands_Clarity_Tests is
          H (I) := Real (Ada.Numerics.Long_Elementary_Functions.Sqrt
            (Ada.Numerics.Long_Elementary_Functions."**" (10.0, -6.0 * Long_Float (I) / Long_Float (V (1)))
             + Long_Float (V (3)) * Ada.Numerics.Long_Elementary_Functions."**"
-              (10.0, -6.0 * Long_Float (I) / Long_Float (V (2)))));
-      end loop; return H;
-   end Signal;
+              (10.0, -6.0 * Long_Float (I) / Long_Float (V (2))))); end loop; return H; end Signal;
    function Response (Sos : B.Sections; Frequency, Rate : Real) return Real is
       C64_Pi : constant Long_Float := 3.141_592_653_589_793; W : constant Real := 2.0 * Real (C64_Pi) * (Frequency / Rate);
       Co : constant Real := Fn.Cos (W); Si : constant Real := Fn.Sin (W); Db : Real := 0.0;
@@ -31,9 +29,7 @@ package body Bands_Clarity_Tests is
    begin
       for Row of Sos loop
          Db := Db + 10.0 * (Fn.Log (Norm (Row (0), Row (1), Row (2)), 10.0)
-                          - Fn.Log (Norm (Row (3), Row (4), Row (5)), 10.0));
-      end loop; return Db;
-   end Response;
+                          - Fn.Log (Norm (Row (3), Row (4), Row (5)), 10.0)); end loop; return Db; end Response;
    procedure Check_Error (E : Error; Want, Context : String) is
    begin
       if Want = "-" then
@@ -42,9 +38,7 @@ package body Bands_Clarity_Tests is
          Assert (E.Kind = No_Value, Context & " expected NoValue");
       else
          Assert (E.Kind = Invalid_Input and then "InvalidInput:" & Image (E.Name) = Want,
-                 Context & " expected " & Want);
-      end if;
-   end Check_Error; Tab : Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
+                 Context & " expected " & Want); end if; end Check_Error; Tab : Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
       function Field (Row : Fixture_Reader.Fields_Vectors.Vector; Name : String) return String
       is (To_String (Row (Fixture_Reader.Col (Tab, Name))));
       procedure Row_Check (Row : Fixture_Reader.Fields_Vectors.Vector; Op : Positive) is
@@ -53,8 +47,7 @@ package body Bands_Clarity_Tests is
       begin
          for I in Raw'First .. Raw'Last + 1 loop
             if I = Raw'Last + 1 or else Raw (I) = ';' then
-               Fixture_Reader.Parse (Raw (Start .. I - 1), X, Present); Assert (Present, "argument"); N := N + 1; V (N) := Real (X); Start := I + 1;
-            end if;
+               Fixture_Reader.Parse (Raw (Start .. I - 1), X, Present); Assert (Present, "argument"); N := N + 1; V (N) := Real (X); Start := I + 1; end if;
          end loop;
          if Op <= 3 then
             declare
@@ -68,8 +61,7 @@ package body Bands_Clarity_Tests is
                else
                   Got := (if Field (Row, "variant") = "lower" then R.Frequencies.Lower
                           elsif Field (Row, "variant") = "upper" then R.Frequencies.Upper
-                          else R.Frequencies.Centre);
-               end if; end;
+                          else R.Frequencies.Centre); end if; end;
          elsif Op = 7 then
             declare
                Sos : B.Sections (0 .. Integer (V (6)) - 1) := [others => [others => 7.0]];
@@ -86,17 +78,14 @@ package body Bands_Clarity_Tests is
                     when 5 => C.Definition (H, V (5), V (6)),
                     when others => C.Centre_Time (H, V (5)));
             begin
-               if R.Kind /= Ok then E := R.Err; else Got := R.Value; end if; end;
-         end if; Check_Error (E, Want, Field (Row, "function") & " " & Raw);
+               if R.Kind /= Ok then E := R.Err; else Got := R.Value; end if; end; end if; Check_Error (E, Want, Field (Row, "function") & " " & Raw);
          if Want = "-" then
             Fixture_Reader.Parse (Field (Row, "o"), O, Present); Fixture_Reader.Parse (Field (Row, "scale"), Scale, Present);
             Fixture_Reader.Parse (Field (Row, (if Op /= 7 then "k" elsif Real'Machine_Mantissa = 24 then "k32" else "k64")), K, Present);
             Assert (Fixture_Reader.Matches (Long_Float (Got), O, K * Eps * Scale),
                     "route O " & Field (Row, "function") & " " & Raw & Real'Image (Got)); Fixture_Reader.Parse (Field (Row, "x"), X, Present);
             Assert (not Present or else Fixture_Reader.Matches (Long_Float (Got), X,
-                    K * Eps * Scale + abs (X - O)), "route X " & Raw);
-         end if;
-      end Row_Check;
+                    K * Eps * Scale + abs (X - O)), "route X " & Raw); end if; end Row_Check;
       Names : constant array (1 .. 6) of Unbounded_String :=
         [To_Unbounded_String ("exact_centre_frequency"), To_Unbounded_String ("band_edges"),
          To_Unbounded_String ("band_index"), To_Unbounded_String ("clarity"),
@@ -108,20 +97,14 @@ package body Bands_Clarity_Tests is
       for Row of Tab.Rows loop
          for Op in Names'Range loop
             if Field (Row, "function") = To_String (Names (Op)) then
-               Row_Check (Row, Op); Counts (Op) := Counts (Op) + 1;
-            end if;
-         end loop;
-      end loop;
+               Row_Check (Row, Op); Counts (Op) := Counts (Op) + 1; end if; end loop; end loop;
       Assert (Counts = [56, 168, (if Real'Machine_Mantissa = 24 then 78 else 82), 39, 39, 11],
               "all fixture rows replayed"); Tab := Fixture_Reader.Read ("tests/data/band_filters.tsv");
-      Assert (Natural (Tab.Rows.Length) = 45, "all filter rows replayed"); for Row of Tab.Rows loop Row_Check (Row, 7); end loop;
-   end Replay;
+      Assert (Natural (Tab.Rows.Length) = 45, "all filter rows replayed"); for Row of Tab.Rows loop Row_Check (Row, 7); end loop; end Replay;
    procedure Filter_Properties is
       Cases : constant array (1 .. 4) of Args (1 .. 4) :=
         [[1.0, -5.0, 1.0, 44_100.0], [1.0, 3.0, 4.0, 48_000.0],
-         [3.0, -15.0, 3.0, 44_100.0], [3.0, 9.0, 2.0, 44_100.0]];
-      Pi64 : constant Long_Float := 3.141_592_653_589_793;
-      Pi : constant Real := Real (Pi64);
+         [3.0, -15.0, 3.0, 44_100.0], [3.0, 9.0, 2.0, 44_100.0]]; Pi64 : constant Long_Float := 3.141_592_653_589_793; Pi : constant Real := Real (Pi64);
       Tol : constant Real := (if Real'Machine_Mantissa = 24 then 0.15 else 1.0E-6);
    begin
       for V of Cases loop
@@ -137,24 +120,18 @@ package body Bands_Clarity_Tests is
             Assert (R.Kind = Ok and then R.Count = Natural (V (3)), "section count");
             for Row of Sos (0 .. R.Count - 1) loop Assert (Row (5) < 1.0, "stable poles"); end loop;
             for Edge of Args'[Band.Frequencies.Lower, Band.Frequencies.Upper] loop
-               Assert (abs (Response (Sos (0 .. R.Count - 1), Edge, V (4)) + 10.0 * Fn.Log (2.0, 10.0)) < Tol, "edge");
-            end loop;
+               Assert (abs (Response (Sos (0 .. R.Count - 1), Edge, V (4)) + 10.0 * Fn.Log (2.0, 10.0)) < Tol, "edge"); end loop;
             Assert (abs (Response (Sos (0 .. R.Count - 1), Peak, V (4))) < Tol, "peak");
             for I in 1 .. 59 loop
                Assert (Response (Sos (0 .. R.Count - 1),
-                 10.0 * Fn."**" (0.45 * V (4) / 10.0, Real (I) / 60.0), V (4)) < Tol, "stopband");
-            end loop;
-         end;
-      end loop;
-   end Filter_Properties;
+                 10.0 * Fn."**" (0.45 * V (4) / 10.0, Real (I) / 60.0), V (4)) < Tol, "stopband"); end loop; end; end loop; end Filter_Properties;
    --  Given bands and impulse responses, when transformed, then the Rust properties hold.
    procedure Properties is
       Fractions : constant array (1 .. 4) of Interfaces.Unsigned_32 := [1, 3, 6, 12]; H : constant C.Real_Array := Signal ([1000.0, 1000.0, 0.0, 2500.0]);
       Big : C.Real_Array (H'Range); Previous : Real := -Real'Last;
       procedure Near (Got, Want : Real; K : Real := 64.0) is
       begin
-         Assert (abs (Got - Want) <= K * Real (Eps) * Real'Max (1.0, abs Want), "property value");
-      end Near;
+         Assert (abs (Got - Want) <= K * Real (Eps) * Real'Max (1.0, abs Want), "property value"); end Near;
    begin
       Filter_Properties;
       for F of Fractions loop
@@ -170,9 +147,7 @@ package body Bands_Clarity_Tests is
                Assert (B.Band_Index (F, R.Frequencies.Upper * (1.0 + Step)).Index = I + 1, "above upper");
                Near (Fn.Sqrt (R.Frequencies.Lower * R.Frequencies.Upper), R.Frequencies.Centre);
                Near (B.Exact_Centre_Frequency (F, I + Interfaces.Integer_32 (F)).Value / Centre.Value,
-                     Fn."**" (10.0, 0.3)); end;
-         end loop;
-      end loop; for I in H'Range loop Big (I) := H (I) * 1.0E10; end loop;
+                     Fn."**" (10.0, 0.3)); end; end loop; end loop; for I in H'Range loop Big (I) := H (I) * 1.0E10; end loop;
       for T of Args'[0.002, 0.05, 0.08] loop
          declare
             Cl : constant Real := C.Clarity (H, 1000.0, T).Value; D : constant Real := C.Definition (H, 1000.0, T).Value;
@@ -184,8 +159,7 @@ package body Bands_Clarity_Tests is
          declare
             T : constant Real := C.Centre_Time (Signal ([M, M, 0.0, 8000.0]), 48_000.0).Value;
          begin
-            Assert (T > Previous, "slower decay"); Previous := T; end;
-      end loop;
+            Assert (T > Previous, "slower decay"); Previous := T; end; end loop;
       declare
          X : Long_Float; Present : Boolean; Sos : B.Sections (3 .. 7) := [others => [others => 7.0]]; R : B.Result;
       begin
@@ -206,9 +180,6 @@ package body Bands_Clarity_Tests is
          for Row of Sos (3 .. 4) loop Assert (Row (5) < 1.0, "stable poles"); end loop;
  end; Assert (C.Clarity ([0.0, 0.0], 1000.0, 0.05).Kind = No_Value, "zero clarity");
       Assert (C.Definition ([0.0, 0.0], 1000.0, 0.05).Kind = No_Value, "zero definition");
-      Assert (C.Centre_Time ([0.0, 0.0], 1000.0).Kind = No_Value, "zero centre");
-      Check_Error (C.Clarity (H, 0.0, 0.0).Err, "InvalidInput:sample_rate", "order");
+      Assert (C.Centre_Time ([0.0, 0.0], 1000.0).Kind = No_Value, "zero centre"); Check_Error (C.Clarity (H, 0.0, 0.0).Err, "InvalidInput:sample_rate", "order");
       Check_Error (C.Definition (H, 1000.0, 0.0).Err, "InvalidInput:early_time", "early time");
-      Check_Error (B.Band_Index (0, 0.0).Err, "InvalidInput:fraction", "fraction first");
-   end Properties;
-end Bands_Clarity_Tests;
+      Check_Error (B.Band_Index (0, 0.0).Err, "InvalidInput:fraction", "fraction first"); end Properties; end Bands_Clarity_Tests;
