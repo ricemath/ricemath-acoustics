@@ -7,6 +7,20 @@ is
    C64_K  : constant Long_Float := 55.262_042_231_857_095;
    C64_43 : constant Long_Float := 4.0 / 3.0;
    K      : constant Real := Real (C64_K);
+   use type Interfaces.Unsigned_32;
+
+   procedure Nonneg (Name : String; X : Real; E : in out Error);
+   procedure Coefficient (Name : String; X : Real; E : in out Error);
+   function Expm1 (X : Real) return Real;
+   function Surfaces (Areas, Coefficients : Vector) return Error;
+   function Time (Volume, Area, Speed, Attenuation : Real) return Result;
+   function Target_Term
+     (Volume, Time, Speed, Attenuation : Real; E : in out Error)
+      return Real;
+   function Mode_Component
+     (Length, Speed : Real; Order : Natural) return Real;
+   function Modal_Error
+     (Volume, Area, Edge_Length, Frequency, Speed : Real) return Error;
 
    procedure Nonneg (Name : String; X : Real; E : in out Error) is
    begin
