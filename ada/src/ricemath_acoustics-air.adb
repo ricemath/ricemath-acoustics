@@ -25,21 +25,15 @@ is
    function Fail (Name : String; Reason : String) return Result
    is (Kind => Invalid_Input, Err => Invalid (Name, Reason));
 
-   function Positive (Name : String; V : Real) return Result is
-   begin
-      if Finite (V) and then V > 0.0 then
-         return (Kind => Ok, Value => V);
-      end if;
-      return Fail (Name, "must be finite and greater than 0");
-   end Positive;
+   function Positive (Name : String; V : Real) return Result
+   is (if Finite (V) and then V > 0.0
+       then (Kind => Ok, Value => V)
+       else Fail (Name, "must be finite and greater than 0"));
 
-   function Fraction (V : Real) return Result is
-   begin
-      if Finite (V) and then V >= 0.0 and then V <= 1.0 then
-         return (Kind => Ok, Value => V);
-      end if;
-      return Fail ("vapour_fraction", "must be finite and in [0, 1]");
-   end Fraction;
+   function Fraction (V : Real) return Result
+   is (if Finite (V) and then V >= 0.0 and then V <= 1.0
+       then (Kind => Ok, Value => V)
+       else Fail ("vapour_fraction", "must be finite and in [0, 1]"));
 
    function No_Finite return Result
    is (Kind => No_Value,
