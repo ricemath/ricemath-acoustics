@@ -11,6 +11,11 @@ end
 %!endfunction
 %!test
 %! addpath('matlab/pkg');
+%! entries = strsplit(path(), pathsep());
+%! for index = 1:numel(entries)
+%!     entries{index} = make_absolute_filename(entries{index});
+%! end
+%! path(strjoin(entries, pathsep()));
 %! work = tempname(); mkdir(work);
 %! old_confirm = confirm_recursive_rmdir(false);
 %! old_prefix = pkg('prefix');
