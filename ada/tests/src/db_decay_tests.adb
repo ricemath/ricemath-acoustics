@@ -19,10 +19,10 @@ package body Db_Decay_Tests is
       end loop;
       return H;
    end Signal;
-   procedure Check (E : Error; Want : String) is
+   procedure Check (E : Error; Want : String; Context : String := "") is
    begin
       Assert ((if Want = "-" then E.Kind = Ok elsif Want = "NoValue" then E.Kind = No_Value
-               else E.Kind = Invalid_Input and then "InvalidInput:" & Image (E.Name) = Want), "error " & Want);
+               else E.Kind = Invalid_Input and then "InvalidInput:" & Image (E.Name) = Want), "error " & Want & " " & Context);
    end Check;
    --  Given every fixture, when replayed, then O/X values and named errors meet the row bounds.
    procedure Replay is
@@ -42,7 +42,7 @@ package body Db_Decay_Tests is
       begin
          for I in Raw'First .. Raw'Last + 1 loop
             if I = Raw'Last + 1 or else Raw (I) = ';' then
-               if I > Start then Fixture_Reader.Parse (Raw (Start .. I - 1), X, P); N := N + 1; A (N) := Real (X); end if;
+               if I > Start and then Raw (Start .. I - 1) /= "-" then Fixture_Reader.Parse (Raw (Start .. I - 1), X, P); N := N + 1; A (N) := Real (X); end if;
                Start := I + 1; end if;
          end loop;
          if Op <= 7 then
@@ -58,7 +58,7 @@ package body Db_Decay_Tests is
                C.Schroeder_Decay (H, Outp, E); if E.Kind = Ok then Got := Outp (Integer (A (5))); end if;
             end;
          end if;
-         Counts (Op) := Counts (Op) + 1; Check (E, Field (R, "error"));
+         Counts (Op) := Counts (Op) + 1; Check (E, Field (R, "error"), To_String (Names (Op)) & " " & Raw);
          if E.Kind /= Ok then Bad (Op) := Bad (Op) + 1; else
             Fixture_Reader.Parse (Field (R, "o"), O, P); Fixture_Reader.Parse (Field (R, "scale"), S, P);
             Fixture_Reader.Parse (Field (R, "k"), K, P);
