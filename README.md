@@ -107,6 +107,7 @@ Guides with worked examples:
 - [Compute C50, C80, D50 and centre time](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/guide/clarity-definition-and-centre-time.md): early and late impulse-response energy.
 - [Estimate partition transmission loss and critical frequency](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/guide/mass-law-and-critical-frequency.md): normal and diffuse mass law, plate coincidence frequency.
 - [Excel add-in](docs/excel.md)
+- [Excel add-in](docs/excel.md)
 
 To choose a function, use the [guide index and question map](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/guide/index.md).
 The index below lists every public function. Use the module path for a function that the crate root does not re-export.
