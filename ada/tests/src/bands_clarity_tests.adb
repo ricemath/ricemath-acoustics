@@ -137,12 +137,18 @@ package body Bands_Clarity_Tests is
       begin
          Assert (B.Band_Filter (3, I, 1, Rate, Sos).Kind = No_Value,
                  "overflow in complex pole magnitude");
+         Assert (B.Band_Filter (3, -I - 200, 1, Rate, Sos).Kind = No_Value,
+                 "underflow in prewarped band product");
       end;
       for F of Fractions loop
          for I in Interfaces.Integer_32 range -20 .. 20 loop
             declare R : constant B.Result := B.Band_Edges (F, I); Next : constant B.Result := B.Band_Edges (F, I + 1);
                Centre : constant B.Result := B.Exact_Centre_Frequency (F, I); Step : constant Real := 64.0 * Real (Eps);
             begin
+               Assert (B.Band_Index (F, R.Frequencies.Lower).Index in I - 1 .. I,
+                       "rounded lower boundary");
+               Assert (B.Band_Index (F, R.Frequencies.Upper).Index in I .. I + 1,
+                       "rounded upper boundary");
                Near (R.Frequencies.Upper, Next.Frequencies.Lower); Assert (B.Band_Index (F, Centre.Value).Index = I, "centre round trip");
                Assert (B.Band_Index (F, R.Frequencies.Lower * (1.0 + Step)).Index = I, "above lower");
                Assert (B.Band_Index (F, R.Frequencies.Lower * (1.0 - Step)).Index = I - 1, "below lower");
