@@ -39,7 +39,7 @@ for target in aarch64-unknown-linux-gnu; do
 done
 
 step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs
+node --test .github/workflows/gate-prerequisites.mjs tests/simd-gate.mjs
 
 step "workflow actions are pinned by full commit hash"
 uses_line='^[[:space:]]*(-[[:space:]]+)?uses:'

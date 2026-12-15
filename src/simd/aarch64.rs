@@ -82,7 +82,7 @@ pub(crate) fn run<T: Float>(
     if T::MANTISSA_DIGITS == 24 && matches!(op, Operation::Wavelength) {
         return run_wavelength32(a, b, out);
     }
-    // f32 air functions widen to f64. Two vectors form an four-input chunk.
+    // f32 air functions widen to f64. Two vectors form a four-input chunk.
     let width = if T::MANTISSA_DIGITS == 24 { 4 } else { 2 };
     let done = a.len() / width * width;
     for ((ca, cb), co) in a
