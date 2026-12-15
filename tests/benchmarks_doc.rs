@@ -1,5 +1,6 @@
 //! Checks the table format of docs/benchmarks.md and the `simd` lines of README.md.
-
+#[cfg(test)]
+mod common;
 const DOC: &str = include_str!("../docs/benchmarks.md");
 const README: &str = include_str!("../README.md");
 const FUNCTIONS: [&str; 4] = [
@@ -9,7 +10,6 @@ const FUNCTIONS: [&str; 4] = [
     "wavelength",
 ];
 const SIZES: [&str; 3] = ["64", "1000", "100000"];
-
 /// Given the document, when the table rows are read, then each function has the three sizes with numbers.
 #[test]
 fn table_has_three_measurements_for_each_function() {
@@ -29,17 +29,11 @@ fn table_has_three_measurements_for_each_function() {
             assert!(row[2..].iter().all(|c| c.parse::<f64>().is_ok()));
         }
     }
-}
-
-/// Given the document, when it is read, then it names the command, the compiler and the processor family.
-#[test]
-fn document_has_command_compiler_and_processor() {
     assert!(DOC.contains("cargo bench --features simd --bench batch"));
     assert!(DOC.contains("rustc "));
     assert!(DOC.contains("Processor family"));
     assert!(DOC.contains("| function | elements | scalar loop | batch scalar | batch simd |"));
 }
-
 /// Given the README, when it is read, then it shows the feature and says the bits do not change.
 #[test]
 fn readme_shows_feature_simd() {
