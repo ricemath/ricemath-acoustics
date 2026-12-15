@@ -49,7 +49,8 @@ is
 
    function No_Finite return Result
    is (Kind => No_Value,
-       Err  => No_Value_Error ("the result is not a finite value of the type"));
+       Err  =>
+         No_Value_Error ("the result is not a finite value of the type"));
 
    function Make (V : Real) return Result
    is (if Finite (V) then (Kind => Ok, Value => V) else No_Finite);
@@ -57,12 +58,16 @@ is
    --  The dry functions evaluate in Long_Float and round once to Real.
    function Make64 (V : Long_Float) return Result
    is (if Finite64 (V) and then abs V <= Long_Float (Real'Last)
-       then Make (Real (V)) else No_Finite);
+       then Make (Real (V))
+       else No_Finite);
 
-   function Bad (R : Result) return Boolean is (R.Kind /= Ok);
+   function Bad (R : Result) return Boolean
+   is (R.Kind /= Ok);
 
-   function Mass (X : Real) return Real is (Mass_Air + X * Mass_Diff);
-   function Gamma (X : Real) return Real is (1.0 + 2.0 / (Real (5.0) + X));
+   function Mass (X : Real) return Real
+   is (Mass_Air + X * Mass_Diff);
+   function Gamma (X : Real) return Real
+   is (1.0 + 2.0 / (Real (5.0) + X));
 
    function Speed_Of_Sound_Air (Temperature : Real) return Result is
       R : constant Result := Positive ("temperature", Temperature);
@@ -82,7 +87,8 @@ is
       elsif Bad (P) then
          return P;
       end if;
-      return Make64 (Long_Float (Pressure) * C64_K_Rho / Long_Float (Temperature));
+      return
+        Make64 (Long_Float (Pressure) * C64_K_Rho / Long_Float (Temperature));
    end Air_Density;
 
    function Molar_Mass_Humid_Air (Vapour_Fraction : Real) return Result is
@@ -91,7 +97,9 @@ is
       return (if Bad (F) then F else Make (Mass (Vapour_Fraction)));
    end Molar_Mass_Humid_Air;
 
-   function Heat_Capacity_Ratio_Humid_Air (Vapour_Fraction : Real) return Result is
+   function Heat_Capacity_Ratio_Humid_Air
+     (Vapour_Fraction : Real) return Result
+   is
       F : constant Result := Fraction (Vapour_Fraction);
    begin
       return (if Bad (F) then F else Make (Gamma (Vapour_Fraction)));
@@ -111,7 +119,10 @@ is
       return
         Make
           (Fn.Sqrt
-             (Gamma (Vapour_Fraction) * Gas * Temperature / Mass (Vapour_Fraction)));
+             (Gamma (Vapour_Fraction)
+              * Gas
+              * Temperature
+              / Mass (Vapour_Fraction)));
    end Speed_Of_Sound_Humid_Air;
 
    function Humid_Air_Density
@@ -131,7 +142,8 @@ is
       return Make (Pressure * Mass (Vapour_Fraction) / (Gas * Temperature));
    end Humid_Air_Density;
 
-   function Characteristic_Impedance_Air (Temperature, Pressure : Real) return Result
+   function Characteristic_Impedance_Air
+     (Temperature, Pressure : Real) return Result
    is
       T : constant Result := Positive ("temperature", Temperature);
       P : constant Result := Positive ("pressure", Pressure);
@@ -143,7 +155,8 @@ is
       end if;
       return
         Make64
-          (Long_Float (Pressure) * Fn64.Sqrt (C64_K_Z / Long_Float (Temperature)));
+          (Long_Float (Pressure)
+           * Fn64.Sqrt (C64_K_Z / Long_Float (Temperature)));
    end Characteristic_Impedance_Air;
 
    function Wavelength (Speed, Frequency : Real) return Result is

@@ -3,9 +3,7 @@
 
 generic
    type Real is digits <>;
-package Ricemath_Acoustics.Air
-  with SPARK_Mode => Off
-is
+package Ricemath_Acoustics.Air with SPARK_Mode => Off is
    --  SPARK_Mode is Off: the unit does float arithmetic and uses elementary functions.
 
    type Result (Kind : Status_Kind := Ok) is record
@@ -32,7 +30,8 @@ is
 
    --  gamma = 1 + 2 / (5 + x), dimensionless.
    --  Errors: Invalid_Input "vapour_fraction"; No_Value.
-   function Heat_Capacity_Ratio_Humid_Air (Vapour_Fraction : Real) return Result;
+   function Heat_Capacity_Ratio_Humid_Air
+     (Vapour_Fraction : Real) return Result;
 
    --  c = sqrt (gamma R T / M) for humid air, kelvin, result in m/s.
    --  Errors: Invalid_Input "temperature", then "vapour_fraction"; No_Value.
@@ -46,7 +45,8 @@ is
 
    --  Z = rho c = p sqrt (K_Z / T), result in rayl (Pa s/m).
    --  Errors: Invalid_Input "temperature", then "pressure"; No_Value.
-   function Characteristic_Impedance_Air (Temperature, Pressure : Real) return Result;
+   function Characteristic_Impedance_Air
+     (Temperature, Pressure : Real) return Result;
 
    --  lambda = speed / frequency, m/s and Hz give metres.
    --  Errors: Invalid_Input "speed", then "frequency"; No_Value.
