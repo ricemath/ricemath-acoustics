@@ -57,6 +57,8 @@ is
 
    function Bad (R : Result) return Boolean
    is (R.Kind /= Ok);
+   function First_Error (Left, Right : Result) return Result
+   is (if Bad (Left) then Left else Right);
    function Mass (X : Real) return Real
    is (Mass_Air + X * Mass_Diff);
    function Gamma (X : Real) return Real
@@ -72,16 +74,17 @@ is
    end Speed_Of_Sound_Air;
 
    function Air_Density (Temperature, Pressure : Real) return Result is
-      T : constant Result := Positive ("temperature", Temperature);
-      P : constant Result := Positive ("pressure", Pressure);
+      R : constant Result :=
+        First_Error
+          (Positive ("temperature", Temperature),
+           Positive ("pressure", Pressure));
    begin
-      if Bad (T) then
-         return T;
-      elsif Bad (P) then
-         return P;
-      end if;
       return
-        Make64 (Long_Float (Pressure) * C64_K_Rho / Long_Float (Temperature));
+        (if Bad (R)
+         then R
+         else
+           Make64
+             (Long_Float (Pressure) * C64_K_Rho / Long_Float (Temperature)));
    end Air_Density;
 
    function Molar_Mass_Humid_Air (Vapour_Fraction : Real) return Result is
@@ -101,67 +104,61 @@ is
    function Speed_Of_Sound_Humid_Air
      (Temperature, Vapour_Fraction : Real) return Result
    is
-      T : constant Result := Positive ("temperature", Temperature);
-      F : constant Result := Fraction (Vapour_Fraction);
+      R : constant Result :=
+        First_Error
+          (Positive ("temperature", Temperature), Fraction (Vapour_Fraction));
    begin
-      if Bad (T) then
-         return T;
-      elsif Bad (F) then
-         return F;
-      end if;
       return
-        Make
-          (Fn.Sqrt
-             (Gamma (Vapour_Fraction)
-              * Gas
-              * Temperature
-              / Mass (Vapour_Fraction)));
+        (if Bad (R)
+         then R
+         else
+           Make
+             (Fn.Sqrt
+                (Gamma (Vapour_Fraction)
+                 * Gas
+                 * Temperature
+                 / Mass (Vapour_Fraction))));
    end Speed_Of_Sound_Humid_Air;
 
    function Humid_Air_Density
      (Temperature, Pressure, Vapour_Fraction : Real) return Result
    is
-      T : constant Result := Positive ("temperature", Temperature);
-      P : constant Result := Positive ("pressure", Pressure);
-      F : constant Result := Fraction (Vapour_Fraction);
+      R : constant Result :=
+        First_Error
+          (First_Error
+             (Positive ("temperature", Temperature),
+              Positive ("pressure", Pressure)),
+           Fraction (Vapour_Fraction));
    begin
-      if Bad (T) then
-         return T;
-      elsif Bad (P) then
-         return P;
-      elsif Bad (F) then
-         return F;
-      end if;
-      return Make (Pressure * Mass (Vapour_Fraction) / (Gas * Temperature));
+      return
+        (if Bad (R)
+         then R
+         else Make (Pressure * Mass (Vapour_Fraction) / (Gas * Temperature)));
    end Humid_Air_Density;
 
    function Characteristic_Impedance_Air
      (Temperature, Pressure : Real) return Result
    is
-      T : constant Result := Positive ("temperature", Temperature);
-      P : constant Result := Positive ("pressure", Pressure);
+      R : constant Result :=
+        First_Error
+          (Positive ("temperature", Temperature),
+           Positive ("pressure", Pressure));
    begin
-      if Bad (T) then
-         return T;
-      elsif Bad (P) then
-         return P;
-      end if;
       return
-        Make64
-          (Long_Float (Pressure)
-           * Fn64.Sqrt (C64_K_Z / Long_Float (Temperature)));
+        (if Bad (R)
+         then R
+         else
+           Make64
+             (Long_Float (Pressure)
+              * Fn64.Sqrt (C64_K_Z / Long_Float (Temperature))));
    end Characteristic_Impedance_Air;
 
    function Wavelength (Speed, Frequency : Real) return Result is
-      S : constant Result := Positive ("speed", Speed);
-      F : constant Result := Positive ("frequency", Frequency);
+      R : constant Result :=
+        First_Error
+          (Positive ("speed", Speed), Positive ("frequency", Frequency));
    begin
-      if Bad (S) then
-         return S;
-      elsif Bad (F) then
-         return F;
-      end if;
-      return Make (Speed / Frequency);
+      return (if Bad (R) then R else Make (Speed / Frequency));
    end Wavelength;
 
 end Ricemath_Acoustics.Air;
