@@ -1,4 +1,5 @@
 --  Decibel arithmetic. Ratios are dimensionless; levels are in dB.
+
 generic
    type Real is digits <>;
 package Ricemath_Acoustics.Db with SPARK_Mode => Off is
@@ -6,8 +7,11 @@ package Ricemath_Acoustics.Db with SPARK_Mode => Off is
    type Vector is array (Integer range <>) of Real;
    type Result (Kind : Status_Kind := Ok) is record
       case Kind is
-         when Ok => Value : Real := 0.0;
-         when others => Err : Error;
+         when Ok =>
+            Value : Real := 0.0;
+
+         when others =>
+            Err : Error;
       end case;
    end record;
    --  10 log10(ratio); Invalid_Input for negative/nonfinite ratio; No_Value for zero.
