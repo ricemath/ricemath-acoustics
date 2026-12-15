@@ -3,7 +3,7 @@ with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
 with Interfaces; with Fixture_Reader;
 with Ricemath_Acoustics.Bands;
-package body Bands_Clarity_Tests is
+package body Bands_Tests is
    use Ricemath_Acoustics;
    use type Interfaces.Integer_32;
    package B is new Ricemath_Acoustics.Bands (Real);
@@ -99,4 +99,4 @@ package body Bands_Clarity_Tests is
       end;
       Check_Error (B.Band_Index (0, 0.0).Err, "InvalidInput:fraction", "fraction first");
    end Properties;
-end Bands_Clarity_Tests;
+end Bands_Tests;

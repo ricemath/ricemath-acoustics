@@ -49,6 +49,7 @@ is
          P : constant Dd := Product (Q, D);
        begin
          Two_Sum (Q, (((A.Hi - P.Hi) - P.Lo) + A.Lo) / D));
+   function Exp_Series (R : Dd) return Dd;
    function Exp_Series (R : Dd) return Dd is
       Sum, Term : Dd := (1.0, 0.0);
    begin
@@ -70,6 +71,12 @@ is
    Ln2       : constant Dd := Log_Constant (Real (C64_Ln2), 2.0);
    function From_Integer (V : Long_Long_Integer) return Dd
    is (Two_Sum (Real (V / 2**32) * Real (2**32), Real (V rem 2**32)));
+   procedure Power
+     (Fraction : Fraction_Type;
+      Index    : Index_Type;
+      Edge     : Boolean;
+      K        : out Integer;
+      Y        : out Dd);
    procedure Power
      (Fraction : Fraction_Type;
       Index    : Index_Type;
@@ -176,6 +183,9 @@ is
          Frequencies => (Values (0), Values (1), Values (2)),
          others      => <>);
    end Band_Edges;
+   function Below
+     (Fraction : Fraction_Type; Index : Index_Type; Frequency : Real)
+      return Boolean;
    function Below
      (Fraction : Fraction_Type; Index : Index_Type; Frequency : Real)
       return Boolean
