@@ -76,14 +76,26 @@ package body Db_Decay_Tests is
       Assert (Bad = (if Real'Machine_Mantissa = 24 then [5, 5, 7, 5, 3, 3, 6, 1]
                     else [4, 4, 4, 3, 3, 3, 5, 1]), "error counts");
    end Replay;
-   --  Given Rust property inputs, when converted and fitted, then their invariants hold.
+   --  Given Rust property inputs, when converted and integrated, then their invariants hold.
    procedure Properties is
       procedure Near (A, B : Real; Bound : Real := Real'Max (1.0e-12, 64.0 * Real (Eps))) is
       begin Assert (abs (A - B) <= Bound * Real'Max (1.0, abs B), "property"); end Near;
       Levels : constant D.Vector := [-120.0, -3.0, 0.0, 0.5, 20.0, 94.0, 140.0];
       H : constant C.Vector := Signal ([1000.0, 1000.0, 0.0, 2500.0]); S : C.Vector (0 .. H'Last + 1) := [others => 7.5];
-      E : Error;
+      E : Error; X : Long_Float; Present : Boolean;
    begin
+      Near (D.Db_From_Power_Ratio (1.0).Value, 0.0, 0.0);
+      Near (D.Db_From_Power_Ratio (100.0).Value, 20.0, 0.0);
+      Near (D.Db_From_Amplitude_Ratio (10.0).Value, 20.0, 0.0);
+      Near (D.Power_Ratio_From_Db (0.0).Value, 1.0, 0.0);
+      Near (D.Amplitude_Ratio_From_Db (0.0).Value, 1.0, 0.0);
+      Near (D.Db_Sum ([42.5]).Value, 42.5, 0.0);
+      Fixture_Reader.Parse ("nan", X, Present);
+      Check (D.Db_Difference (Real (X), Real (X)).Err, "InvalidInput:total");
+      Check (D.Db_Difference (90.0, Real (X)).Err, "InvalidInput:background");
+      Check (D.Db_Mean ([1.0, Real (X)]).Err, "InvalidInput:levels");
+      C.Schroeder_Decay ([Real (X)], S (0 .. -1), E); Check (E, "InvalidInput:impulse");
+      C.Schroeder_Decay (H (1 .. 0), S, E); Check (E, "InvalidInput:impulse");
       for L of Levels loop Near (D.Db_From_Power_Ratio (D.Power_Ratio_From_Db (L).Value).Value, L);
          Near (D.Db_From_Amplitude_Ratio (D.Amplitude_Ratio_From_Db (L).Value).Value, L); end loop;
       Near (D.Db_Sum ([70.0, 80.0, 75.0]).Value, D.Db_Sum ([75.0, 70.0, 80.0]).Value);
@@ -96,5 +108,10 @@ package body Db_Decay_Tests is
       C.Schroeder_Decay ([1.0, 0.5, 0.0], S, E); Check (E, "-"); Assert (S (2) < -Real'Last, "negative infinity tail");
       C.Schroeder_Decay (H, S (0 .. 1), E); Check (E, "InvalidInput:out");
       C.Schroeder_Decay ([0.0, -0.0], S, E); Check (E, "NoValue");
+      Assert (Display (E) = "no value: the impulse is zero", "zero impulse text");
+      declare Shifted : C.Vector (10 .. 13) := [others => 7.5]; begin
+         C.Schroeder_Decay ([4.0, 2.0, 1.0], Shifted, E); Check (E, "-");
+         Near (Shifted (10), 0.0, 0.0); Near (Shifted (13), 7.5, 0.0);
+      end;
    end Properties;
 end Db_Decay_Tests;
