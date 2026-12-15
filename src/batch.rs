@@ -8,6 +8,7 @@
 //! modules stop early or are ordered sums, so they are not batch functions.
 //!
 //! With `simd` and `std`, AVX2 is selected when the processor supports it.
+//! With `simd` on ARM64, NEON is selected in both `std` and `no_std` builds.
 //! Otherwise [`batch_kernel`] returns `"scalar"`.
 
 pub(crate) mod kernel;

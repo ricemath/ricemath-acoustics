@@ -107,6 +107,7 @@ fn length_errors_write_nothing() {
 
 #[test]
 fn kernel_matches_runtime_dispatch() {
+    #[cfg(not(all(feature = "simd", target_arch = "aarch64")))]
     let expected = "scalar";
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     let expected = if std::is_x86_feature_detected!("avx2") {

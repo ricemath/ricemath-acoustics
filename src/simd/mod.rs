@@ -1,4 +1,7 @@
-//! SIMD dispatch. Kernels are called only after the processor check.
+//! SIMD dispatch. AVX2 needs a processor check; NEON is part of ARM64.
+
+#[cfg(target_arch = "aarch64")]
+pub(crate) mod aarch64;
 
 #[cfg(target_arch = "x86_64")]
 pub(crate) mod x86_64;
@@ -38,6 +41,17 @@ pub(crate) fn available() -> bool {
     {
         !FORCE_SCALAR.get() && std::is_x86_feature_detected!("avx2")
     }
-    #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
+    #[cfg(target_arch = "aarch64")]
+    {
+        #[cfg(feature = "std")]
+        {
+            !FORCE_SCALAR.get()
+        }
+        #[cfg(not(feature = "std"))]
+        {
+            true
+        }
+    }
+    #[cfg(not(any(target_arch = "aarch64", all(feature = "std", target_arch = "x86_64"))))]
     false
 }
