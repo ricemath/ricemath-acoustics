@@ -1,13 +1,9 @@
 # Benchmarks of the batch functions
 
-Times are ns per element for valid `f64` inputs. Lower is better.
-Each cell is the best of five runs of at least 2,000,000 elements.
-Input creation and output allocation are outside the timed loop.
-The benchmark uses `black_box` on inputs and outputs.
-Processor family: x86-64 Broadwell server processor, with AVX2.
-Compiler: rustc 1.100.1 (20ddd0171 2026-11-25), release profile.
-Repeat with `cargo bench --features simd --bench batch`.
-The columns measure a scalar function loop, the scalar batch kernel, and the AVX2 batch kernel.
+Times are ns per element for valid `f64` inputs. Lower is better. Each cell is the best of five runs of at least 2,000,000 elements.
+Input creation and output allocation are outside the timed loop; inputs and outputs use `black_box`.
+Processor family: x86-64 Broadwell server processor, with AVX2. Compiler: rustc 1.100.1 (20ddd0171 2026-11-25), release profile.
+Repeat with `cargo bench --features simd --bench batch`. The columns measure a scalar function loop, the scalar batch kernel, and the AVX2 batch kernel.
 
 | function | elements | scalar loop | batch scalar | batch simd |
 | --- | --- | --- | --- | --- |
@@ -25,7 +21,5 @@ The columns measure a scalar function loop, the scalar batch kernel, and the AVX
 | wavelength | 100000 | 13.73 | 15.54 | 12.05 |
 
 
-The SIMD kernel is slower than the scalar batch kernel in most rows on this processor.
-The gain is smaller than expected. Times vary by a few ns between runs.
-Each lane writes a `Result` and keeps the scalar bits, with no fused multiply-add or reordered sum.
-Results have the same bits with and without `simd`.
+The SIMD kernel is slower than the scalar batch kernel in most rows on this processor. The gain is smaller than expected. Times vary by a few ns between runs.
+Each lane writes a `Result` and keeps the scalar bits, with no fused multiply-add or reordered sum. Results have the same bits with and without `simd`.

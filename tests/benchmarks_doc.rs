@@ -2,7 +2,6 @@
 #[cfg(test)]
 mod common;
 const DOC: &str = include_str!("../docs/benchmarks.md");
-const README: &str = include_str!("../README.md");
 
 /// Given the document, when the table rows are read, then each function has the three sizes with numbers.
 #[test]
@@ -13,12 +12,9 @@ fn table_has_three_measurements_for_each_function() {
         .map(|l| l.trim_matches('|').split('|').map(str::trim).collect())
         .collect();
     assert_eq!(rows.len(), 12);
-    for name in [
-        "speed_of_sound_air",
-        "air_density",
-        "characteristic_impedance_air",
-        "wavelength",
-    ] {
+    for name in
+        "speed_of_sound_air air_density characteristic_impedance_air wavelength".split_whitespace()
+    {
         for size in ["64", "1000", "100000"] {
             let row = rows
                 .iter()
@@ -36,6 +32,6 @@ fn table_has_three_measurements_for_each_function() {
 /// Given the README, when it is read, then it shows the feature and says the bits do not change.
 #[test]
 fn readme_shows_feature_simd() {
-    assert!(README.contains("features = [\"simd\"]"));
-    assert!(README.contains("same bits as the scalar function"));
+    assert!(include_str!("../README.md").contains("features = [\"simd\"]"));
+    assert!(include_str!("../README.md").contains("same bits as the scalar function"));
 }
