@@ -1,6 +1,9 @@
-package body Ricemath_Acoustics.Numeric with SPARK_Mode => Off is
+package body Ricemath_Acoustics.Numeric
+  with SPARK_Mode => Off
+is
    --  SPARK_Mode is Off: float arithmetic uses elementary functions.
-   procedure Check (Name : String; X : Real; E : in out Error; Positive : Boolean := True) is
+   procedure Check
+     (Name : String; X : Real; E : in out Error; Positive : Boolean := True) is
    begin
       if E.Kind = Ok then
          if Positive and then (not Finite (X) or else X <= 0.0) then
@@ -12,9 +15,13 @@ package body Ricemath_Acoustics.Numeric with SPARK_Mode => Off is
    end Check;
    function Slice_Error (Name : String; V : Vector) return Error is
    begin
-      if V'Length = 0 then return Invalid (Name, "must not be empty"); end if;
+      if V'Length = 0 then
+         return Invalid (Name, "must not be empty");
+      end if;
       for X of V loop
-         if not Finite (X) then return Invalid (Name, "each value must be finite"); end if;
+         if not Finite (X) then
+            return Invalid (Name, "each value must be finite");
+         end if;
       end loop;
       return (Kind => Ok);
    end Slice_Error;
