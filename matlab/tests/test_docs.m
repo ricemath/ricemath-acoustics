@@ -24,6 +24,36 @@ end
 %! end
 %!test
 %! text = fileread('docs/matlab.md');
+%! assert(~isempty(strfind(text, '<!-- user-page -->')));
+%! assert(strncmp(text, '# ', 2));
+%! cut = strfind(text, '## Technical notes');
+%! body = text(1:cut(1) - 1);
+%! banned = {'## Status', '## Why this route', '## Lint and tests', 'PLAN.md', 'dev-0', 'mutants'};
+%! for index = 1:numel(banned)
+%!     assert(isempty(strfind(body, banned{index})), banned{index});
+%! end
+%!test
+%! text = fileread('docs/matlab.md');
+%! fields = {'**In plain words:**', '**Call:**', '**Inputs:**', '**Result:**', ...
+%!           '**Errors:**', '**Example:**', '**Method:**'};
+%! parts = strsplit(text, [char(10) '### `']);
+%! assert(numel(parts) > 35);
+%! for index = 2:numel(parts)
+%!     body = parts{index};
+%!     section = strtok(body, char(10));
+%!     stop = strfind(body, [char(10) '## ']);
+%!     if ~isempty(stop)
+%!         body = body(1:stop(1));
+%!     end
+%!     if strcmp(section, 'Other functions')
+%!         continue
+%!     end
+%!     for field = 1:numel(fields)
+%!         assert(~isempty(strfind(body, fields{field})), [section ' ' fields{field}]);
+%!     end
+%! end
+%!test
+%! text = fileread('docs/matlab.md');
 %! [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
 %! names = strsplit(strtrim(listing), '\n');
