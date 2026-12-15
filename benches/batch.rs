@@ -40,11 +40,9 @@ fn measure(name: &str, n: u32, scalar: Scalar, batch: Batch) -> io::Result<()> {
         }
     }
     let [scalar, batch, vector] = times;
-    let vector = if simd {
-        format!("{vector:.2}")
-    } else {
-        "n/a".to_owned()
-    };
+    let vector = simd
+        .then(|| format!("{vector:.2}"))
+        .unwrap_or_else(|| "n/a".into());
     writeln!(
         io::stdout(),
         "| {name} | {n} | {scalar:.2} | {batch:.2} | {vector} |"
