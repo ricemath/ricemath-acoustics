@@ -1,4 +1,6 @@
+with Ada.Command_Line;
 with Ada.Strings.Fixed;
+with AUnit;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
@@ -162,8 +164,11 @@ procedure Run_Tests is
       return Result_Suite'Unchecked_Access;
    end Suite;
 
-   procedure Runner is new AUnit.Run.Test_Runner (Suite);
+   function Runner is new AUnit.Run.Test_Runner_With_Status (Suite);
+   use type AUnit.Status;
    Reporter : AUnit.Reporter.Text.Text_Reporter;
 begin
-   Runner (Reporter);
+   if Runner (Reporter) /= AUnit.Success then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
 end Run_Tests;
