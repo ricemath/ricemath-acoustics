@@ -356,7 +356,9 @@ fn example_quick2() -> Result<(), ricemath_acoustics::Error> {
     fn main() {
         match db_sum::<f64>(&[]) {
             Ok(total) => println!("{total} dB"),
-            Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+            Err(Error::InvalidInput { name, reason }) => {
+                println!("bad input {name}: {reason}")
+            }
             Err(other) => println!("{other}"),
         }
     }
