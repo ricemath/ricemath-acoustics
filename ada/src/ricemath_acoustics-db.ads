@@ -4,7 +4,7 @@ generic
    type Real is digits <>;
 package Ricemath_Acoustics.Db with SPARK_Mode => Off is
    --  SPARK_Mode is Off: float arithmetic uses elementary functions.
-   type Vector is array (Integer range <>) of Real;
+   type Vector is array (Positive range <>) of Real;
    type Result (Kind : Status_Kind := Ok) is record
       case Kind is
          when Ok =>
