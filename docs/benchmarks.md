@@ -7,19 +7,18 @@ Repeat with `cargo bench --features simd --bench batch`. The columns measure a s
 
 | function | elements | scalar loop | batch scalar | batch simd |
 | --- | --- | --- | --- | --- |
-| speed_of_sound_air | 64 | 8.47 | 6.09 | 13.69 |
-| air_density | 64 | 10.50 | 12.53 | 13.46 |
-| characteristic_impedance_air | 64 | 9.02 | 15.76 | 14.21 |
-| wavelength | 64 | 7.49 | 9.11 | 11.98 |
-| speed_of_sound_air | 1000 | 8.31 | 4.74 | 14.30 |
-| air_density | 1000 | 8.84 | 12.07 | 14.82 |
-| characteristic_impedance_air | 1000 | 7.85 | 14.82 | 14.62 |
-| wavelength | 1000 | 7.44 | 12.96 | 12.75 |
-| speed_of_sound_air | 100000 | 10.39 | 5.18 | 12.97 |
-| air_density | 100000 | 10.31 | 7.65 | 15.44 |
-| characteristic_impedance_air | 100000 | 13.98 | 10.84 | 20.28 |
-| wavelength | 100000 | 13.73 | 15.54 | 12.05 |
+| speed_of_sound_air | 64 | 4.53 | 4.80 | 10.68 |
+| air_density | 64 | 5.97 | 7.79 | 10.29 |
+| characteristic_impedance_air | 64 | 9.98 | 10.87 | 15.26 |
+| wavelength | 64 | 8.11 | 7.79 | 8.73 |
+| speed_of_sound_air | 1000 | 5.93 | 4.38 | 12.14 |
+| air_density | 1000 | 6.48 | 11.05 | 11.22 |
+| characteristic_impedance_air | 1000 | 9.17 | 8.46 | 14.41 |
+| wavelength | 1000 | 6.28 | 7.73 | 10.91 |
+| speed_of_sound_air | 100000 | 6.56 | 4.52 | 12.34 |
+| air_density | 100000 | 6.83 | 7.82 | 11.72 |
+| characteristic_impedance_air | 100000 | 8.38 | 9.00 | 14.77 |
+| wavelength | 100000 | 6.83 | 7.61 | 10.41 |
 
-
-The SIMD kernel is slower than the scalar batch kernel in most rows on this processor. The gain is smaller than expected. Times vary by a few ns between runs.
+The SIMD kernel is slower than the scalar batch kernel in all rows on this processor. The gain is smaller than expected. Times vary by a few ns between runs.
 Each lane writes a `Result` and keeps the scalar bits, with no fused multiply-add or reordered sum. Results have the same bits with and without `simd`.
