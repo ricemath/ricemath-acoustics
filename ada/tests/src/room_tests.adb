@@ -82,6 +82,9 @@ package body Room_Tests is
             E := Res.Err;
          end if;
          Counts (Op) := Counts (Op) + 1;
+         Assert
+           (Field (Rw, "error") /= "-" or else E.Kind = Ok,
+            "row " & To_String (Names (Op)) & " " & Raw & " got error");
          Check (E, Field (Rw, "error"));
          if E.Kind /= Ok then
             Bad (Op) := Bad (Op) + 1;
