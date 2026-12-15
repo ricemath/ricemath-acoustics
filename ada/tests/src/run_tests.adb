@@ -13,6 +13,7 @@ with Ricemath_Acoustics.Libm;
 with Ada.Exceptions;
 with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings.Unbounded;
+with Air_Tests;
 
 procedure Run_Tests is
 
@@ -240,9 +241,23 @@ procedure Run_Tests is
       Assert (Fixture_Reader.Is_Nan (Ricemath_Acoustics.Libm.Log (-1.0)), "neg");
    end Test_Log;
 
+   package Air64 is new Air_Tests (Long_Float, "tests/fixtures/values.tsv", 2.0 ** (-52));
+   package Air32 is new Air_Tests (Float, "tests/fixtures/values_f32.tsv", 2.0 ** (-23));
+
+   procedure Test_Air (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Assert (Air64.Replay > 100, "f64 replay rows");
+      Assert (Air32.Replay > 100, "f32 replay rows");
+      Assert (Air64.Unit_Tests = "", Air64.Unit_Tests);
+      Assert (Air32.Unit_Tests = "", Air32.Unit_Tests);
+   end Test_Air;
+
    overriding
    procedure Register_Tests (T : in out Case_Type) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Air'Unrestricted_Access, "Air replay and unit tests");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Log'Unrestricted_Access, "Log port");
       AUnit.Test_Cases.Registration.Register_Routine
