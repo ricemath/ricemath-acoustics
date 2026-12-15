@@ -15,6 +15,7 @@ with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings.Unbounded;
 with Air_Tests;
 with Bands_Tests;
+with Db_Decay_Tests;
 
 procedure Run_Tests is
 
@@ -261,6 +262,13 @@ procedure Run_Tests is
 
    package BC64 is new Bands_Tests (Long_Float, "tests/fixtures/values.tsv", 2.0 ** (-52));
    package BC32 is new Bands_Tests (Float, "tests/fixtures/values_f32.tsv", 2.0 ** (-23));
+   package DC64 is new Db_Decay_Tests (Long_Float, "tests/fixtures/values.tsv", 2.0 ** (-52));
+   package DC32 is new Db_Decay_Tests (Float, "tests/fixtures/values_f32.tsv", 2.0 ** (-23));
+   procedure Test_Db_Decay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      DC64.Replay; DC32.Replay; DC64.Properties; DC32.Properties;
+   end Test_Db_Decay;
    procedure Test_Bands (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -271,6 +279,7 @@ procedure Run_Tests is
    overriding
    procedure Register_Tests (T : in out Case_Type) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Db_Decay'Unrestricted_Access, "decibel and decay fixtures and properties");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Air'Unrestricted_Access, "Air replay and unit tests");
       AUnit.Test_Cases.Registration.Register_Routine

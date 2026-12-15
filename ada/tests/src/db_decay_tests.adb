@@ -101,8 +101,11 @@ package body Db_Decay_Tests is
       C.Schroeder_Decay (H, S, E); Check (E, "-"); Near (S (0), 0.0, 0.0);
       for I in 1 .. H'Last loop Assert (S (I) <= S (I - 1), "monotone"); end loop; Near (S (S'Last), 7.5, 0.0);
       for R in T20 .. T30 loop
-         V := C.Decay_Time (H, 1000.0, R, S); Check (V.Err, "-"); Near (V.Value, 1.0, 1.0e-3);
-         declare Scaled : constant C.Vector := H * 1.0; begin null; end;
+         V := C.Decay_Time (H, 1000.0, R, S); Assert (V.Kind = Ok, "time success"); Near (V.Value, 1.0, 1.0e-3);
+         declare Scaled : C.Vector := H; begin
+            for X of Scaled loop X := X * 1.0e10; end loop;
+            W := C.Decay_Time (Scaled, 1000.0, R, S); Near (W.Value, V.Value);
+         end;
       end loop;
       H := Signal ([1000.0, 1000.0, 0.0, 2500.0]);
       C.Schroeder_Decay ([1.0, 0.5, 0.0], S, E); Check (E, "-"); Assert (S (2) < -Real'Last, "negative infinity tail");
