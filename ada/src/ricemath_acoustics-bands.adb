@@ -1,6 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 with Ada.Numerics.Generic_Complex_Types;
-with Ada.Numerics.Generic_Complex_Elementary_Functions;
 
 package body Ricemath_Acoustics.Bands
   with SPARK_Mode => Off
@@ -251,8 +250,6 @@ is
    Pi        : constant Real := Real (C64_Pi);
    package Complex_Numbers is new Ada.Numerics.Generic_Complex_Types (Real);
    subtype Cx is Complex_Numbers.Complex;
-   package Complex_Math is new
-     Ada.Numerics.Generic_Complex_Elementary_Functions (Complex_Numbers);
    --  Keep the Rust products and division order; only sqrt uses elementary math.
    function "*" (A, B : Cx) return Cx
    is (A.Re * B.Re - A.Im * B.Im, A.Re * B.Im + A.Im * B.Re);
@@ -263,21 +260,30 @@ is
       return
         ((A.Re * B.Re + A.Im * B.Im) / D, (A.Im * B.Re - A.Re * B.Im) / D);
    end "/";
-   function Band_Filter
-     (Fraction    : Fraction_Type;
-      Index       : Index_Type;
-      Order       : Fraction_Type;
-      Sample_Rate : Real;
-      Sos         : in out Sections) return Result
+   --  Keep the Rust complex root arithmetic, including intermediate overflow.
+   function Root (A : Cx) return Cx;
+   function Root (A : Cx) return Cx is
+      M : constant Real := Fn.Sqrt (A.Re * A.Re + A.Im * A.Im);
+      R : Real;
+   begin
+      if M <= 0.0 then
+         return (0.0, 0.0);
+      elsif A.Re >= 0.0 then
+         R := Fn.Sqrt ((M + A.Re) * 0.5);
+         return (R, A.Im / (2.0 * R));
+      else
+         R := Fn.Sqrt ((M - A.Re) * 0.5);
+         return (A.Im / (2.0 * R), R);
+      end if;
+   end Root;
+   function Filter_Inputs
+     (Fraction : Fraction_Type; Index : Index_Type; Order : Fraction_Type;
+      Sample_Rate : Real; Capacity : Natural) return Result;
+   function Filter_Inputs
+     (Fraction : Fraction_Type; Index : Index_Type; Order : Fraction_Type;
+      Sample_Rate : Real; Capacity : Natural) return Result
    is
-      R                                          : Result;
-      Two_Fs, W1, W2, W0, Half_Bw, T, C, S, Gain : Real;
-      Angle, A1, A2, Re, Im                      : Real;
-      Q, D, V, S1, S2, Pole, Z                   : Cx;
-      function Warp (F : Real) return Real
-      is (Two_Fs
-          * Fn.Sin (Pi * (F / Sample_Rate))
-          / Fn.Cos (Pi * (F / Sample_Rate)));
+      R : Result;
    begin
       if Fraction = 0 then
          return Failure (Invalid ("fraction", "must be at least 1"));
@@ -300,8 +306,30 @@ is
              (Invalid
                 ("sample_rate", "must exceed twice the upper band edge"));
       end if;
-      if Sos'Length < Natural (Order) then
+      if Capacity < Natural (Order) then
          return Failure (Invalid ("sos", "must hold order sections"));
+      end if;
+      return R;
+   end Filter_Inputs;
+   function Band_Filter
+     (Fraction    : Fraction_Type;
+      Index       : Index_Type;
+      Order       : Fraction_Type;
+      Sample_Rate : Real;
+      Sos         : in out Sections) return Result
+   is
+      R : constant Result :=
+        Filter_Inputs (Fraction, Index, Order, Sample_Rate, Sos'Length);
+      Two_Fs, W1, W2, W0, Half_Bw, T, C, S, Gain : Real;
+      Angle, A1, A2, Re, Im                      : Real;
+      Q, D, V, S1, S2, Pole, Z                   : Cx;
+      function Warp (F : Real) return Real
+      is (Two_Fs
+          * Fn.Sin (Pi * (F / Sample_Rate))
+          / Fn.Cos (Pi * (F / Sample_Rate)));
+   begin
+      if R.Kind /= Ok then
+         return R;
       end if;
       Two_Fs := 2.0 * Sample_Rate;
       W1 := Warp (R.Frequencies.Lower);
@@ -317,7 +345,7 @@ is
            Pi * Real (2 * K + Natural (Order) - 1) / (2.0 * Real (Order));
          Q := (Fn.Cos (Angle) * Half_Bw, Fn.Sin (Angle) * Half_Bw);
          D := Q * Q;
-         V := Complex_Math.Sqrt ((D.Re - W0 * W0, D.Im));
+         V := Root ((D.Re - W0 * W0, D.Im));
          S1 := (Q.Re + V.Re, Q.Im + V.Im);
          S2 := (Q.Re - V.Re, Q.Im - V.Im);
          Pole := (if S1.Im > S2.Im then S1 else S2);

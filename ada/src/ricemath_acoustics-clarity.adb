@@ -24,6 +24,30 @@ is
       S.Compensation := (Total - S.Sum) - Y;
       S.Sum := Total;
    end Add;
+   function Check_Inputs
+     (Impulse : Real_Array; Sample_Rate, Early_Time : Real; Mode : Natural)
+      return Error;
+   function Check_Inputs
+     (Impulse : Real_Array; Sample_Rate, Early_Time : Real; Mode : Natural)
+      return Error is
+   begin
+      if Impulse'Length = 0 then
+         return Invalid ("impulse", "must not be empty");
+      end if;
+      if (for some H of Impulse => not Finite (H)) then
+         return Invalid ("impulse", "each value must be finite");
+      end if;
+      if not Finite (Sample_Rate) or else Sample_Rate <= 0.0 then
+         return
+           Invalid ("sample_rate", "must be finite and greater than 0");
+      end if;
+      if Mode /= 2 and then (not Finite (Early_Time) or else Early_Time <= 0.0)
+      then
+         return
+           Invalid ("early_time", "must be finite and greater than 0");
+      end if;
+      return (Kind => Ok);
+   end Check_Inputs;
    function Metric
      (Impulse : Real_Array; Sample_Rate, Early_Time : Real; Mode : Natural)
       return Result;
@@ -31,26 +55,13 @@ is
      (Impulse : Real_Array; Sample_Rate, Early_Time : Real; Mode : Natural)
       return Result
    is
+      E : constant Error := Check_Inputs (Impulse, Sample_Rate, Early_Time, Mode);
       Early, Late, Energy, Moment : Acc;
       Peak, Index                 : Real := 0.0;
       Limit, V                    : Real;
    begin
-      if Impulse'Length = 0 then
-         return Failure (Invalid ("impulse", "must not be empty"));
-      end if;
-      if (for some H of Impulse => not Finite (H)) then
-         return Failure (Invalid ("impulse", "each value must be finite"));
-      end if;
-      if not Finite (Sample_Rate) or else Sample_Rate <= 0.0 then
-         return
-           Failure
-             (Invalid ("sample_rate", "must be finite and greater than 0"));
-      end if;
-      if Mode /= 2 and then (not Finite (Early_Time) or else Early_Time <= 0.0)
-      then
-         return
-           Failure
-             (Invalid ("early_time", "must be finite and greater than 0"));
+      if E.Kind /= Ok then
+         return Failure (E);
       end if;
       for H of Impulse loop
          Peak := Real'Max (Peak, abs H);
