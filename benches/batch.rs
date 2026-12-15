@@ -2,13 +2,10 @@
 //! Run with `cargo bench --features simd --bench batch`.
 use core::hint::black_box;
 use ricemath_acoustics::{Error, air, batch};
-use std::{
-    io::{self, Write},
-    time::Instant,
-};
-type Output = [Result<f64, Error>];
+use std::io::{self, Write};
+use std::time::Instant;
 type Scalar = fn(f64, f64) -> Result<f64, Error>;
-type Batch = fn(&[f64], &[f64], &mut Output) -> bool;
+type Batch = fn(&[f64], &[f64], &mut [Result<f64, Error>]) -> bool;
 fn measure(name: &str, n: u32, scalar: Scalar, batch: Batch) -> io::Result<()> {
     let a: Vec<_> = (0..n).map(|i| 250.0 + f64::from(i % 1000) / 10.0).collect();
     let b: Vec<_> = (0..n)
