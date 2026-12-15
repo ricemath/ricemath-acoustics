@@ -40,6 +40,7 @@ ricemath-acoustics = "0.1"
 - Releases on crates.io: 0.1.0 (2026-12-07) and 0.1.1 (2026-12-08).
 - For `no_std`, set `default-features = false` on the dependency.
 - The only dependency is `libm`.
+- Perl users: run `cpanm Math::RiceMath::Acoustics`. See [docs/perl.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/perl.md).
 - MATLAB and Octave functions: [docs/matlab.md](docs/matlab.md).
 
 Rust code imports the crate as `ricemath_acoustics`. For example:

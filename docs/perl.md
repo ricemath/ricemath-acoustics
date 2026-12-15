@@ -13,7 +13,21 @@ This page is for the Perl module `Math::RiceMath::Acoustics`. It has 63 function
 
 ## Install
 
-The module is in no package registry (it is not on CPAN). Build it from a checkout of the repository.
+Install the Perl module from CPAN with `cpanm`:
+
+```sh
+cpanm Math::RiceMath::Acoustics
+```
+
+The CPAN page is [https://metacpan.org/pod/Math::RiceMath::Acoustics](https://metacpan.org/pod/Math::RiceMath::Acoustics).
+
+The module needs the C library. Download a prebuilt shared library from the [releases page](https://github.com/ricemath/ricemath-acoustics/releases). Then set `RICEMATH_ACOUSTICS_LIB` to its absolute path. You can also install the library in a system folder.
+
+```sh
+RICEMATH_ACOUSTICS_LIB=/absolute/path/libricemath_acoustics_capi.so perl -MMath::RiceMath::Acoustics -e 'print "ok\n"'
+```
+
+To build the module from source, follow the steps below.
 
 - **Perl:** version 5.20 or later.
 - **Platforms:** Linux and macOS. The shared library is a `.so` file on Linux and a `.dylib` file on macOS.
