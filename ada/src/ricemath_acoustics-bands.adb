@@ -352,11 +352,11 @@ is
          Re := (1.0 + A2) * C + A1;
          Im := (1.0 - A2) * S;
          Gain := Gain * Fn.Sqrt (Re * Re + Im * Im) / (2.0 * S);
-         Sos (Sos'First + K - 1) := [1.0, 0.0, -1.0, 1.0, A1, A2];
+         Sos (Sos'First + (K - 1)) := [1.0, 0.0, -1.0, 1.0, A1, A2];
       end loop;
       Sos (Sos'First) (0) := Gain;
       Sos (Sos'First) (2) := -Gain;
-      for Row of Sos (Sos'First .. Sos'First + Natural (Order) - 1) loop
+      for Row of Sos (Sos'First .. Sos'First + (Natural (Order) - 1)) loop
          for V of Row loop
             if not Finite (V) then
                return No_Finite;

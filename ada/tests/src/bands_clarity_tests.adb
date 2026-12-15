@@ -163,6 +163,7 @@ package body Bands_Clarity_Tests is
          Assert (B.Band_Edges (1, Interfaces.Integer_32'Last).Kind = No_Value, "edge overflow");
          Assert (B.Band_Edges (1, Interfaces.Integer_32'First).Kind = No_Value, "edge underflow");
          Assert (B.Band_Index (2, 1000.0).Index = 0, "exact boundary"); Assert (B.Band_Index (2, Real'Adjacent (1000.0, 0.0)).Index = -1, "one ulp below");
+         Assert (B.Band_Filter (3, 0, 1, 48_000.0, Last_Slot).Kind = Ok, "last legal array index");
          R := B.Band_Filter (3, 0, 2, 48_000.0, Sos); Assert (R.Kind = Ok and then R.Count = 2, "filter slots");
          for V of Sos (5) loop Assert (abs (V - 7.0) <= 0.0, "unused slots"); end loop;
          for Row of Sos (3 .. 4) loop Assert (Row (5) < 1.0, "stable poles"); end loop;
