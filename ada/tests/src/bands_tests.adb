@@ -8,20 +8,18 @@ package body Bands_Tests is
    use type Interfaces.Integer_32;
    package B is new Ricemath_Acoustics.Bands (Real);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
-   type Args is array (Positive range <>) of Real;
    procedure Check_Error (E : Error; Want, Context : String) is
    begin
-      if Want = "-" then
-         Assert (E.Kind = Ok, Context & " precision" & Integer'Image (Real'Machine_Mantissa) & " " & (if E.Kind = Ok then "OK" else Display (E)));
-      elsif Want = "NoValue" then
-         Assert (E.Kind = No_Value, Context & " expected NoValue");
-      else
-         Assert (E.Kind = Invalid_Input and then "InvalidInput:" & Image (E.Name) = Want,
-                 Context & " expected " & Want); end if; end Check_Error; Tab : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
+      Assert ((if Want = "-" then E.Kind = Ok
+               elsif Want = "NoValue" then E.Kind = No_Value
+               else E.Kind = Invalid_Input and then "InvalidInput:" & Image (E.Name) = Want),
+              Context & " expected " & Want);
+   end Check_Error;
+   Tab : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
       function Field (Row : Fixture_Reader.Fields_Vectors.Vector; Name : String) return String
       is (To_String (Row (Fixture_Reader.Col (Tab, Name))));
       procedure Row_Check (Row : Fixture_Reader.Fields_Vectors.Vector; Op : Positive) is
-         Raw : constant String := Field (Row, "args"); Want : constant String := Field (Row, "error"); V : Args (1 .. 2) := [others => 0.0];
+         Raw : constant String := Field (Row, "args"); Want : constant String := Field (Row, "error"); V : array (1 .. 2) of Real := [others => 0.0];
          Start : Positive := Raw'First; N : Natural := 0; X, O, Scale, K : Long_Float; Present : Boolean; Got : Real := 0.0; E : Error;
       begin
          for I in Raw'First .. Raw'Last + 1 loop

@@ -2,33 +2,35 @@ with Ada.Numerics.Generic_Elementary_Functions;
 package body Ricemath_Acoustics.Bands
   with SPARK_Mode => Off
 is
-   --  SPARK_Mode is Off: the unit uses real and complex elementary functions.
+   --  SPARK_Mode is Off: the unit uses float arithmetic and elementary functions.
    use type Fraction_Type;
    use type Index_Type;
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    type Dd is record
       Hi, Lo : Real;
    end record;
+   function Pair (Hi, Lo : Real) return Dd
+   is (Hi, Lo);
    function Two_Sum (A, B : Real) return Dd
    is (declare
          S  : constant Real := A + B;
          Bb : constant Real := S - A;
        begin
-         Dd'(S, (A - (S - Bb)) + (B - Bb)));
+         Pair (S, (A - (S - Bb)) + (B - Bb)));
    function Split (A : Real) return Dd
    is (declare
          T  : constant Real :=
            (Real (2**((Real'Machine_Mantissa + 1) / 2)) + 1.0) * A;
          Hi : constant Real := T - (T - A);
        begin
-         Dd'(Hi, A - Hi));
+         Pair (Hi, A - Hi));
    function Product (A, B : Real) return Dd
    is (declare
          P : constant Real := A * B;
          X : constant Dd := Split (A);
          Y : constant Dd := Split (B);
        begin
-         Dd'
+         Pair
            (P, ((X.Hi * Y.Hi - P) + X.Hi * Y.Lo + X.Lo * Y.Hi) + X.Lo * Y.Lo));
    function "+" (A, B : Dd) return Dd
    is (declare
