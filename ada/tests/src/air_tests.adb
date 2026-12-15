@@ -135,6 +135,88 @@ package body Air_Tests is
    function Near (A1, B : Real; Bound : Long_Float) return Boolean
    is (abs (Long_Float (A1) - Long_Float (B)) <= Bound * abs Long_Float (B));
 
+   --  Given the Rust ideal-gas properties, when both precisions run, then scaling holds.
+   function Scaling_Tests return String is
+      C1 : constant A.Result := A.Speed_Of_Sound_Air (250.0);
+      C4 : constant A.Result := A.Speed_Of_Sound_Air (1000.0);
+      D1 : constant A.Result := A.Air_Density (300.0, 1.0E5);
+      D2 : constant A.Result := A.Air_Density (300.0, 2.0E5);
+      C  : constant A.Result := A.Speed_Of_Sound_Air (293.15);
+      W  : constant A.Result := A.Wavelength (C.Value, C.Value / 4.0);
+   begin
+      if not Near (C4.Value, 2.0 * C1.Value, 4.0 * Eps)
+        or else not Near (D2.Value / D1.Value, 2.0, 4.0 * Eps)
+        or else abs (C.Value - 343.236) >= 1.0E-3
+        or else not Near (W.Value, 4.0, 2.0 * Eps)
+      then
+         return "ideal gas scaling";
+      end if;
+      return "";
+   end Scaling_Tests;
+
+   --  Given the Rust mixture tests, when humidity rises, then speed rises and density falls.
+   function Mixture_Tests return String is
+      Temps : constant array (1 .. 3) of Real := [200.0, 293.15, 400.0];
+      Pressures : constant array (1 .. 3) of Real := [50_000.0, 101_325.0, 200_000.0];
+   begin
+      for T of Temps loop
+         declare
+            Dry : constant A.Result := A.Speed_Of_Sound_Air (T);
+            C0 : constant A.Result := A.Speed_Of_Sound_Humid_Air (T, 0.0);
+            C1 : constant A.Result := A.Speed_Of_Sound_Humid_Air (T, 1.0);
+         begin
+            if not Near (C0.Value, Dry.Value, 8.0 * Eps) or else C1.Value <= C0.Value then
+               return "mixture speed and dry limit";
+            end if;
+            for P of Pressures loop
+               declare
+                  D : constant A.Result := A.Air_Density (T, P);
+                  R0 : constant A.Result := A.Humid_Air_Density (T, P, 0.0);
+                  R1 : constant A.Result := A.Humid_Air_Density (T, P, 1.0);
+               begin
+                  if not Near (R0.Value, D.Value, 8.0 * Eps) or else R1.Value >= R0.Value then
+                     return "mixture density and dry limit";
+                  end if;
+               end;
+            end loop;
+         end;
+      end loop;
+      return "";
+   end Mixture_Tests;
+
+   --  Given invalid inputs, when checked together, then the first argument supplies the error.
+   function Validation_Tests return String is
+      function Invalid_Result (R : A.Result; Name, Reason : String) return Boolean
+      is (R.Kind = Invalid_Input and then Image (R.Err.Name) = Name
+          and then Image (R.Err.Reason) = Reason);
+      Positive_Reason : constant String := "must be finite and greater than 0";
+      Fraction_Reason : constant String := "must be finite and in [0, 1]";
+      Bad_Fractions : constant array (1 .. 2) of Real := [-0.01, 1.01];
+   begin
+      if not Invalid_Result (A.Humid_Air_Density (0.0, 0.0, -1.0), "temperature", Positive_Reason)
+        or else not Invalid_Result (A.Humid_Air_Density (300.0, 0.0, -1.0), "pressure", Positive_Reason)
+        or else not Invalid_Result (A.Speed_Of_Sound_Humid_Air (0.0, -1.0), "temperature", Positive_Reason)
+        or else not Invalid_Result (A.Wavelength (0.0, 0.0), "speed", Positive_Reason)
+      then
+         return "input error order";
+      end if;
+      for F of Bad_Fractions loop
+         if not Invalid_Result (A.Molar_Mass_Humid_Air (F), "vapour_fraction", Fraction_Reason)
+           or else not Invalid_Result (A.Heat_Capacity_Ratio_Humid_Air (F), "vapour_fraction", Fraction_Reason)
+           or else not Invalid_Result (A.Speed_Of_Sound_Humid_Air (300.0, F), "vapour_fraction", Fraction_Reason)
+           or else not Invalid_Result (A.Humid_Air_Density (300.0, 101_325.0, F),
+                                       "vapour_fraction", Fraction_Reason)
+         then
+            return "fraction error text";
+         end if;
+      end loop;
+      --  The Rust arithmetic overflows before sqrt; an error value must cross the API.
+      if A.Speed_Of_Sound_Humid_Air (Real'Last, 0.0).Kind /= No_Value then
+         return "humid speed overflow";
+      end if;
+      return "";
+   end Validation_Tests;
+
    function Ident (X : Real) return Real is (X);
    function Unit_Tests return String is
       Ge  : constant Real := G.Heat_Capacity_Ratio_Air * G.Molar_Gas_Constant;
@@ -180,6 +262,11 @@ package body Air_Tests is
             return "errors: no value";
          end if;
       end;
-      return "";
+      if Scaling_Tests /= "" then
+         return Scaling_Tests;
+      elsif Mixture_Tests /= "" then
+         return Mixture_Tests;
+      end if;
+      return Validation_Tests;
    end Unit_Tests;
 end Air_Tests;
