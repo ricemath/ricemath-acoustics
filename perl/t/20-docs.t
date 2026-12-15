@@ -8,6 +8,8 @@ use FindBin qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Acoustics ();
 
+plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
+
 sub contents {
     my ($path) = @_;
     open my $file, '<', $path or croak "Cannot open $path: $!";

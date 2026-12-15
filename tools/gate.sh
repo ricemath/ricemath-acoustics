@@ -292,9 +292,8 @@ for pair in 'linux arm64' 'darwin arm64' 'windows amd64' 'js wasm' 'linux s390x'
   fi
 done
 step "Go: the module alone (a copy of go/ outside the repository)"
-module_tmp=$(mktemp -d)
-git archive --format=tar HEAD go > "$module_tmp/go.tar"
-tar -xf "$module_tmp/go.tar" -C "$module_tmp"
+module_tmp="${TMPDIR:-/tmp}/ricemath-go-$$"; mkdir -p "$module_tmp"
+git archive --format=tar HEAD go | tar -xf - -C "$module_tmp"
 (
   cd "$module_tmp/go"
   unset RICEMATH_REPO_TESTS
@@ -459,9 +458,41 @@ if "$perl_tests_ready"; then
   mkdir -p target/perl
   cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/perl/fixture_results.tsv
   RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
 fi
 
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+step "Perl: standalone CPAN tarball test"
+if "$perl_tests_ready"; then
+  python3 -I - <<'PY_CPAN'
+import os
+import pathlib
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+root = pathlib.Path.cwd()
+with tempfile.TemporaryDirectory(prefix="ricemath-cpan-") as temporary:
+    base = pathlib.Path(temporary)
+    source = base / "src"
+    shutil.copytree(root / "perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=source, check=True, timeout=50)
+    output = base / "out"
+    output.mkdir()
+    with tarfile.open(source / "Math-RiceMath-Acoustics-v0.1.1.tar.gz") as archive:
+        archive.extractall(output, filter="data")
+    unpacked = output / "Math-RiceMath-Acoustics-v0.1.1"
+    environment = dict(os.environ)
+    environment["RICEMATH_ACOUSTICS_LIB"] = str(root / "target/release/libricemath_acoustics_capi.so")
+    environment.pop("RICEMATH_ACOUSTICS_RESULTS", None)
+    for command in (["perl", "Makefile.PL"], ["make", "test"]):
+        subprocess.run(command, cwd=unpacked, env=environment, check=True, timeout=50)
+PY_CPAN
+fi
+
 excel_files=$(find excel/src excel/tests -name '*.ts' | sort)
 
 step "Excel: functions.json matches the JSDoc"

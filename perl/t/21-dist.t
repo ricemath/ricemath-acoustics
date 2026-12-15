@@ -2,16 +2,21 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp               qw(croak);
-use Cwd                qw(getcwd);
-use ExtUtils::Manifest qw(manicheck filecheck);
-use File::Copy         qw(copy);
-use File::Find         qw(find);
-use File::Path         qw(make_path);
-use File::Spec         ();
-use File::Temp         qw(tempdir);
-use FindBin            qw($Bin);
+use Carp                  qw(croak);
+use Archive::Tar          ();
+use CPAN::Meta            ();
+use CPAN::Meta::Validator ();
+use Cwd                   qw(getcwd);
+use ExtUtils::Manifest    qw(manicheck filecheck);
+use File::Copy            qw(copy);
+use File::Find            qw(find);
+use File::Path            qw(make_path);
+use File::Spec            ();
+use File::Temp            qw(tempdir);
+use FindBin               qw($Bin);
 use Test2::V0;
+
+plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
 
 my $make = 'make';
 my ($executable) = grep { -f $_ && -x $_ }
@@ -53,9 +58,32 @@ chdir $temporary or croak "Cannot enter temporary dist: $!";
     }
     alarm 0;
 }
-my @archives = glob 'Math-RiceMath-Acoustics-*.tar.gz';
+my @archives = glob 'Math-RiceMath-Acoustics-v0.1.1.tar.gz';
 is( scalar @archives, 1, 'make dist creates one tarball' );
 ok( @archives && -s $archives[0], 'distribution tarball is nonempty' );
 chdir $original or croak "Cannot restore working directory: $!";
+
+# Given a release archive, when metadata is read, then meta-spec 2 validates.
+my $archive   = Archive::Tar->new( "$temporary/$archives[0]", 1 );
+my $json      = $archive->get_content('Math-RiceMath-Acoustics-v0.1.1/META.json');
+my $metadata  = CPAN::Meta->load_json_string($json)->as_struct;
+my $validator = CPAN::Meta::Validator->new($metadata);
+ok( $validator->is_valid, 'CPAN metadata validates' );
+is( $metadata->{'meta-spec'}{version}, 2, 'meta-spec version 2' );
+is( $metadata->{author},               ['Kevin J. Rice <info@ricemath.com>'], 'author' );
+my %licenses = map { $_ => 1 } @{ $metadata->{license} };
+is( [ sort keys %licenses ], [qw(apache_2_0 mit)],                    'dual license' );
+is( $metadata->{prereqs}{runtime}{requires}{'FFI::Platypus'}, '2.00', 'FFI prerequisite' );
+is( $metadata->{resources},
+    {   homepage   => 'https://github.com/ricemath/ricemath-acoustics/blob/HEAD/docs/perl.md',
+        repository => {
+            type => 'git',
+            url  => 'https://github.com/ricemath/ricemath-acoustics.git',
+            web  => 'https://github.com/ricemath/ricemath-acoustics',
+        },
+        bugtracker => { web => 'https://github.com/ricemath/ricemath-acoustics/issues' },
+    },
+    'CPAN resources'
+);
 done_testing;
 1;
