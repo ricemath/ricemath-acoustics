@@ -1,0 +1,10 @@
+Name: ricemath-acoustics
+Version: 0.1.1
+Date: 2026-12-14
+Title: ricemath acoustics
+Author: Kevin J. Rice
+Maintainer: Kevin J. Rice
+Description: Acoustics functions that call the ricemath-acoustics C library.
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
+Autoload: no
