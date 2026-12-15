@@ -22,14 +22,8 @@ is
    function Finite (X : Real) return Boolean
    is (X = X and then abs X <= Real'Last);
 
-   function Finite64 (X : Long_Float) return Boolean
-   is (X = X and then abs X <= Long_Float'Last);
-
    function Fail (Name : String; Reason : String) return Result
    is (Kind => Invalid_Input, Err => Invalid (Name, Reason));
-
-   function Positive (Name : String; V : Real) return Result;
-   function Fraction (V : Real) return Result;
 
    function Positive (Name : String; V : Real) return Result is
    begin
@@ -57,13 +51,10 @@ is
 
    --  The dry functions evaluate in Long_Float and round once to Real.
    function Make64 (V : Long_Float) return Result
-   is (if Finite64 (V) and then abs V <= Long_Float (Real'Last)
-       then Make (Real (V))
-       else No_Finite);
+   is (if abs V <= Long_Float (Real'Last) then Make (Real (V)) else No_Finite);
 
    function Bad (R : Result) return Boolean
    is (R.Kind /= Ok);
-
    function Mass (X : Real) return Real
    is (Mass_Air + X * Mass_Diff);
    function Gamma (X : Real) return Real

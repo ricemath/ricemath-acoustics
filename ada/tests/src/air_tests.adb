@@ -12,7 +12,6 @@ package body Air_Tests is
    function Field (Row : Fixture_Reader.Fields_Vectors.Vector; C : Natural) return String
    is (To_String (Row (C)));
 
-   --  The numeric arguments of an args field, split at ';'.
    type Args is array (1 .. 3) of Real;
 
    procedure Split (S : String; V : out Args; N : out Natural) is
@@ -104,7 +103,6 @@ package body Air_Tests is
    is (abs (Long_Float (A1) - Long_Float (B)) <= Bound * abs Long_Float (B));
 
    function Ident (X : Real) return Real is (X);
-
    function Unit_Tests return String is
       Ge  : constant Real := G.Heat_Capacity_Ratio_Air * G.Molar_Gas_Constant;
       C1  : constant A.Result := A.Speed_Of_Sound_Air (1.0);
@@ -113,7 +111,6 @@ package body Air_Tests is
       Bd  : constant Long_Float := 8.0 * Eps;
       Temps : constant array (1 .. 3) of Real := [200.0, 293.15, 400.0];
    begin
-      --  The constants follow from the model (c^2 at 1 K is gamma R / M).
       if C1.Kind /= Ok or else R1.Kind /= Ok or else Z1.Kind /= Ok then
          return "constants: error";
       elsif not Near (C1.Value * C1.Value, Ge / G.Molar_Mass_Air, Bd) then
@@ -126,7 +123,6 @@ package body Air_Tests is
       then
          return "K_Z";
       end if;
-      --  The impedance is the density times the speed.
       for T of Temps loop
          declare
             Z : constant A.Result := A.Characteristic_Impedance_Air (T, 101_325.0);
@@ -138,7 +134,6 @@ package body Air_Tests is
             end if;
          end;
       end loop;
-      --  Errors, by kind and input name.
       declare
          E1 : constant A.Result := A.Speed_Of_Sound_Air (0.0);
          E2 : constant A.Result := A.Air_Density (300.0, Ident (-1.0));
