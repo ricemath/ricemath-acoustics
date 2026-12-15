@@ -151,10 +151,7 @@ fn a_c_z_frequency_weightings_block_1() -> Result<(), ricemath_acoustics::Error>
 #[test]
 fn guide_rust_blocks_match_executable_tests() {
     fn trimmed(text: &str) -> String {
-        // README lines are broken at 72 characters, the test source at rustfmt width.
-        text.split_whitespace()
-            .collect::<String>()
-            .replace(",)", ")")
+        text.lines().map(str::trim).collect::<Vec<_>>().join("\n")
     }
     let tests = include_str!("doc_examples.rs");
     let directory = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/guide");
@@ -738,7 +735,9 @@ fn example_cases() -> [(&'static str, Run); 37] {
 fn readme_examples_run_and_print_the_shown_result() {
     fn trimmed(text: &str) -> String {
         // README lines are broken at 72 characters, the test source at rustfmt width.
-        text.split_whitespace().collect::<String>()
+        text.split_whitespace()
+            .collect::<String>()
+            .replace(",)", ")")
     }
     fn until_fence(text: &str) -> &str {
         text.split_once("```").unwrap().0
