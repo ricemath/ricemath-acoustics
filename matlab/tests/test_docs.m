@@ -7,7 +7,7 @@ end
 %! text = fileread('docs/matlab.md');
 %! script = fileread('matlab/examples/example.m');
 %! blocks = regexp(text, '```matlab\n(.*?)```', 'tokens');
-%! assert(any(cellfun(@(b) strcmp(b{1}, script), blocks)));
+%! assert(any(cellfun(@(b) strcmp(strtrim(b{1}), strtrim(script)), blocks)));
 %!test
 %! text = fileread('docs/matlab.md');
 %! marker = '<!-- expected output of matlab/examples/example.m -->';

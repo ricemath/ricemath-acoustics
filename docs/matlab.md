@@ -150,5 +150,10 @@ fprintf('empty %d status %d %s\n', isempty(value), err.status, err.message);
 
 <!-- expected output of matlab/examples/example.m -->
 ```text
-
+wavelength 0.343
+db_sum 63.0102999566
+speed_of_sound_air 343.236165599
+a_weighting 0.000344464332758
+sabine_reverberation_time 0.322227651498
+empty 1 status 257 invalid input ratio: must be finite and at least 0
 ```
