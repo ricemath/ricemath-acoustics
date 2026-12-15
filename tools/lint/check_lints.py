@@ -341,7 +341,7 @@ def self_test() -> list[str]:
             (copy / "src" / "air.rs", lambda t: t +
              '\n#[expect(unsafe_code, reason = "x")]\nconst _X: u8 = 0;\n',
              "unsafe exception in another file"),
-            (lib, lambda t: t.replace(UNSAFE_POLICY, '#![deny(unsafe_code)]'),
+            (lib, lambda t: t.replace(UNSAFE_POLICY, "#![deny(unsafe_code)]"),
              "old unsafe deny policy"),
             (lib, lambda t: t.replace('#[cfg(feature = "simd")]\n', ""),
              "missing SIMD feature guard"),
