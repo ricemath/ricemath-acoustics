@@ -9,14 +9,15 @@ package body Bands_Clarity_Tests is
    package B is new Ricemath_Acoustics.Bands (Real);
    package C is new Ricemath_Acoustics.Clarity (Real);
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   package Long_Math renames Ada.Numerics.Long_Elementary_Functions;
    type Args is array (Positive range <>) of Real;
    function Signal (V : Args) return C.Real_Array is
       H : C.Real_Array (0 .. Integer (V (4)) - 1);
    begin
       for I in H'Range loop
-         H (I) := Real (Ada.Numerics.Long_Elementary_Functions.Sqrt
-           (Ada.Numerics.Long_Elementary_Functions."**" (10.0, -6.0 * Long_Float (I) / Long_Float (V (1)))
-            + Long_Float (V (3)) * Ada.Numerics.Long_Elementary_Functions."**"
+         H (I) := Real (Long_Math.Sqrt
+           (Long_Math."**" (10.0, -6.0 * Long_Float (I) / Long_Float (V (1)))
+            + Long_Float (V (3)) * Long_Math."**"
               (10.0, -6.0 * Long_Float (I) / Long_Float (V (2))))); end loop; return H; end Signal;
    function Response (Sos : B.Sections; Frequency, Rate : Real) return Real is
       C64_Pi : constant Long_Float := 3.141_592_653_589_793; W : constant Real := 2.0 * Real (C64_Pi) * (Frequency / Rate);

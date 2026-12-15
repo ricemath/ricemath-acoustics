@@ -1,9 +1,11 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ada.Numerics.Generic_Complex_Types;
+with Ada.Numerics.Generic_Complex_Elementary_Functions;
 
 package body Ricemath_Acoustics.Bands
   with SPARK_Mode => Off
 is
-   --  SPARK_Mode is Off: compensated arithmetic preserves exact boundary decisions.
+   --  SPARK_Mode is Off: the unit uses real and complex elementary functions.
    use type Fraction_Type;
    use type Index_Type;
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
@@ -153,33 +155,11 @@ is
    end Band_Index;
    C64_Pi    : constant Long_Float := 3.141_592_653_589_793;
    Pi        : constant Real := Real (C64_Pi);
-   type Cx is record
-      Re, Im : Real;
-   end record;
-   function "*" (A, B : Cx) return Cx
-   is (A.Re * B.Re - A.Im * B.Im, A.Re * B.Im + A.Im * B.Re);
-   function "/" (A, B : Cx) return Cx;
-   function "/" (A, B : Cx) return Cx is
-      D : constant Real := B.Re * B.Re + B.Im * B.Im;
-   begin
-      return
-        ((A.Re * B.Re + A.Im * B.Im) / D, (A.Im * B.Re - A.Re * B.Im) / D);
-   end "/";
-   function Root (A : Cx) return Cx;
-   function Root (A : Cx) return Cx is
-      M : constant Real := Fn.Sqrt (A.Re * A.Re + A.Im * A.Im);
-      V : Real;
-   begin
-      if M <= 0.0 then
-         return (0.0, 0.0);
-      elsif A.Re >= 0.0 then
-         V := Fn.Sqrt ((M + A.Re) * 0.5);
-         return (V, A.Im / (2.0 * V));
-      else
-         V := Fn.Sqrt ((M - A.Re) * 0.5);
-         return (A.Im / (2.0 * V), V);
-      end if;
-   end Root;
+   package Complex_Numbers is new Ada.Numerics.Generic_Complex_Types (Real);
+   use Complex_Numbers;
+   subtype Cx is Complex;
+   package Complex_Math is new
+     Ada.Numerics.Generic_Complex_Elementary_Functions (Complex_Numbers);
    function Band_Filter
      (Fraction    : Fraction_Type;
       Index       : Index_Type;
@@ -234,7 +214,7 @@ is
            Pi * Real (2 * K + Natural (Order) - 1) / (2.0 * Real (Order));
          Q := (Fn.Cos (Angle) * Half_Bw, Fn.Sin (Angle) * Half_Bw);
          D := Q * Q;
-         V := Root ((D.Re - W0 * W0, D.Im));
+         V := Complex_Math.Sqrt ((D.Re - W0 * W0, D.Im));
          S1 := (Q.Re + V.Re, Q.Im + V.Im);
          S2 := (Q.Re - V.Re, Q.Im - V.Im);
          Pole := (if S1.Im > S2.Im then S1 else S2);
