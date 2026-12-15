@@ -1,4 +1,3 @@
-with Ada.Text_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;
@@ -11,7 +10,6 @@ package body Room_Tests is
 
    procedure Check (E : Error; Want : String) is
    begin
-      Ada.Text_IO.Put_Line ("CHK " & Want);
       Assert
         ((if Want = "-"
           then E.Kind = Ok
@@ -186,8 +184,8 @@ package body Room_Tests is
    begin
       Near (R.Sabine_Reverberation_Time (V, Area, C, 0.0).Value, 1.0, Bound);
       Near (R.Eyring_Reverberation_Time (V, 300.0, Alpha, C, 0.0).Value, 1.0, Bound);
-      Check (R.Sabine_Absorption_Area (V, 1.0e-3, C, 1.0).Err, "NoValue");
-      Check (R.Eyring_Mean_Coefficient (V, 300.0, 1.0e-3, C, 1.0).Err, "NoValue");
+      Check (R.Sabine_Absorption_Area (V, 1.0, C, 1.0).Err, "NoValue");
+      Check (R.Eyring_Mean_Coefficient (V, 300.0, 1.0, C, 1.0).Err, "NoValue");
       Check (R.Sabine_Absorption_Area (V, 1.0, C, -1.0).Err, "InvalidInput:attenuation");
       Check (R.Eyring_Mean_Coefficient (V, 0.0, 1.0, C, 0.0).Err, "InvalidInput:surface_area");
       Near (R.Room_Constant (10.0, 0.5).Value, 20.0, Bound);
