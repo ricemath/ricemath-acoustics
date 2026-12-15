@@ -49,9 +49,10 @@ is
       Xx, Y     : Long_Float;
       K         : Integer;
       Neg       : constant Boolean := (High_Word (X) / 2**31) = 1;
-      Hx        : constant Interfaces.Unsigned_32 :=
-        High_Word (X) and 16#7FFF_FFFF#;
+      Hx        : Interfaces.Unsigned_32;
+      Half      : Long_Float;
    begin
+      Hx := High_Word (X) and 16#7FFF_FFFF#;
       if Hx >= 16#4086_232B# then
          if X /= X then
             return X;
@@ -65,10 +66,8 @@ is
       end if;
       if Hx > 16#3FD6_2E42# then
          if Hx >= 16#3FF0_A2B2# then
-            K :=
-              Integer
-                (Long_Float'Truncation
-                   (Inv_Ln2 * Arg + (if Neg then -0.5 else 0.5)));
+            Half := (if Neg then -0.5 else 0.5);
+            K := Integer (Long_Float'Truncation (Inv_Ln2 * Arg + Half));
          else
             K := (if Neg then -1 else 1);
          end if;
@@ -132,8 +131,8 @@ is
          Z    : constant Long_Float := S * S;
          W    : constant Long_Float := Z * Z;
          T1   : constant Long_Float := W * (Lg2 + W * (Lg4 + W * Lg6));
-         T2   : constant Long_Float :=
-           Z * (Lg1 + W * (Lg3 + W * (Lg5 + W * Lg7)));
+         T3   : constant Long_Float := Lg3 + W * (Lg5 + W * Lg7);
+         T2   : constant Long_Float := Z * (Lg1 + W * T3);
          R    : constant Long_Float := T2 + T1;
          Dk   : constant Long_Float := Long_Float (K);
       begin
