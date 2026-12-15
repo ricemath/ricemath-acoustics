@@ -123,7 +123,7 @@ package body Bands_Clarity_Tests is
    --  Given bands and impulse responses, when transformed, then the Rust properties hold.
    procedure Properties is
       Fractions : constant array (1 .. 4) of Interfaces.Unsigned_32 := [1, 3, 6, 12]; H : constant C.Real_Array := Signal ([1000.0, 1000.0, 0.0, 2500.0]);
-      Big : C.Real_Array (H'Range); Previous : Real := -Real'Last;
+      Last_Slot : B.Sections (Natural'Last .. Natural'Last); Big : C.Real_Array (H'Range); Previous : Real := -Real'Last;
       procedure Near (Got, Want : Real; K : Real := 64.0) is
       begin Assert (abs (Got - Want) <= K * Real (Eps) * Real'Max (1.0, abs Want), "property value"); end Near;
    begin
