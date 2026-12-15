@@ -422,28 +422,47 @@ test('Given a failing cargo, when the package is checked, then it fails', (t) =>
   assert.match(result.stderr, /crates\.io package: cargo package --list failed/);
 });
 
-test('Given the release workflow, when read, then tag trigger, scoped OIDC and pinned actions hold', () => {
+function releaseTokenProblems(release) {
+  const problems = [];
+  if (/id-token/.test(release)) problems.push('id-token');
+  if (/crates-io-auth-action/.test(release)) problems.push('crates-io-auth-action');
+  const count = (release.match(/secrets\./g) || []).length;
+  if (count !== 1) problems.push('secrets. count ' + count);
+  const publish = release.slice(release.indexOf('\n  publish-crate:'));
+  const step = /\n {6}- if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/;
+  if (!step.test(publish)) problems.push('cargo publish step');
+  return problems;
+}
+
+test('Given the release workflow, when read, then tag trigger, organisation token and pinned actions hold', () => {
   const release = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
   assert.match(release, /^name: release$/m);
   const on = release.slice(release.indexOf('\non:'), release.indexOf('\npermissions:'));
   assert.equal(on.trim(), 'on:\n  push:\n    tags: ["v*"]');
   assert.match(release, /^permissions:\n {2}contents: read$/m);
-  assert.doesNotMatch(release, /secrets\./);
-  assert.equal(release.match(/id-token: write/g).length, 1);
+  assert.deepEqual(releaseTokenProblems(release), []);
   const publish = release.slice(release.indexOf('\n  publish-crate:'));
   const check = release.slice(release.indexOf('\n  check:'), release.indexOf('\n  publish-crate:'));
   assert.ok(check.length > 0 && publish.length > 0, 'jobs check and publish-crate must exist');
-  assert.match(publish, /id-token: write/);
   assert.match(publish, /\n {4}needs: check\n/);
   assert.match(publish, /\n {4}environment: crates-io\n/);
-  assert.match(publish, /rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6/);
-  assert.match(publish, /CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
   assert.match(check, /nice -n 10 tools\/gate\.sh/);
   assert.match(check, /cargo publish --dry-run --locked/);
   assert.match(check, /test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"/);
   for (const line of release.split('\n').filter((line) => /^\s*(-\s+)?uses:/.test(line))) {
     assert.match(line, /@[0-9a-f]{40} # \S+/, line);
   }
+});
+
+test('Given the token at job level or in a second step, when the release workflow is checked, then it fails', () => {
+  const release = readFileSync(join(root, '.github/workflows/release.yml'), 'utf8');
+  const tokenLine = '          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}';
+  const jobLevel = release.replace('    environment: crates-io\n',
+    '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
+  assert.notDeepEqual(releaseTokenProblems(jobLevel), []);
+  const secondStep = release.replace(tokenLine, tokenLine) +
+    "      - run: echo\n        env:\n          X: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n";
+  assert.notDeepEqual(releaseTokenProblems(secondStep), []);
 });
 
 function runPythonVersion(t, crate, python) {
