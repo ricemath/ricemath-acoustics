@@ -1,4 +1,3 @@
-with Interfaces;
 with Ada.Numerics.Long_Elementary_Functions;
 
 package body Ricemath_Acoustics.Weighting_Curves
