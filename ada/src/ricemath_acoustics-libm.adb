@@ -105,13 +105,15 @@ is
    X1p54 : constant Long_Float := From_Bits (16#4350_0000_0000_0000#);
 
    function Log (X : Long_Float) return Long_Float is
-      Arg : Long_Float := X;
-      Ui  : Interfaces.Unsigned_64 := To_Bits (Arg);
-      Hx  : Interfaces.Unsigned_32 := High_Word (Arg);
-      K   : Integer := 0;
+      Arg      : Long_Float := X;
+      Ui       : Interfaces.Unsigned_64 := To_Bits (Arg);
+      Hx       : Interfaces.Unsigned_32 := High_Word (Arg);
+      K        : Integer := 0;
+      Is_Zero  : constant Boolean := Interfaces.Shift_Left (Ui, 1) = 0;
+      Low_Zero : constant Boolean := Interfaces.Shift_Left (Ui, 32) = 0;
    begin
       if Hx < 16#0010_0000# or else Hx >= 16#8000_0000# then
-         if Interfaces.Shift_Left (Ui, 1) = 0 then
+         if Is_Zero then
             return -1.0 / (Arg * Arg);
          end if;
          if Hx >= 16#8000_0000# then
@@ -123,15 +125,14 @@ is
          Hx := High_Word (Arg);
       elsif Hx >= 16#7FF0_0000# then
          return Arg;
-      elsif Hx = 16#3FF0_0000# and then Interfaces.Shift_Left (Ui, 32) = 0 then
+      elsif Hx = 16#3FF0_0000# and then Low_Zero then
          return 0.0;
       end if;
       Hx := Hx + (16#3FF0_0000# - 16#3FE6_A09E#);
       K := K + Integer (Hx / 2**20) - 16#3FF#;
       Hx := (Hx and 16#000F_FFFF#) + 16#3FE6_A09E#;
-      Ui :=
-        Interfaces.Shift_Left (Interfaces.Unsigned_64 (Hx), 32)
-        or (Ui and 16#FFFF_FFFF#);
+      Ui := Ui and 16#FFFF_FFFF#;
+      Ui := Ui or Interfaces.Shift_Left (Interfaces.Unsigned_64 (Hx), 32);
       Arg := From_Bits (Ui);
       declare
          F    : constant Long_Float := Arg - 1.0;
