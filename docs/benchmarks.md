@@ -3,6 +3,10 @@
 This page shows the time of the four batch functions of `ricemath_acoustics::batch`.
 The numbers are nanoseconds for each element. Lower is better.
 Each cell is the best of five runs.
+The inputs and outputs use `f64`. All inputs are valid.
+Each run processes at least 2,000,000 elements by repeating the call.
+Input creation and output allocation are outside the timed loop.
+The benchmark uses `black_box` on inputs and outputs.
 
 - Processor family: x86-64 server processor of the Broadwell generation, with AVX2.
 - Compiler: rustc 1.100.1 (20ddd0171 2026-11-25), release profile.
