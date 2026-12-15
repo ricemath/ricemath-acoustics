@@ -155,9 +155,7 @@ procedure Run_Tests is
         Ada.Strings.Fixed.Index (L, "; ", Ada.Strings.Backward);
       T    : constant Fixture_Reader.Table := Fixture_Reader.Read (File);
    begin
-      Assert
-        (Natural (T.Rows.Length) = Natural'Value (L (Semi + 2 .. Stop - 1)),
-         "row count of " & File);
+      Assert (Natural (T.Rows.Length) = Natural'Value (L (Semi + 2 .. Stop - 1)), File);
    end Check_Rows;
 
    procedure Test_Fixture_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -228,23 +226,18 @@ procedure Run_Tests is
    procedure Test_Exp (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert
-        (Check_Fn ("exp", Ricemath_Acoustics.Libm.Exp'Access,
-           Ada.Numerics.Long_Elementary_Functions.Exp'Access, -700.0, 700.0)
-         > 100, "exp points");
+      Assert (Check_Fn ("exp", Ricemath_Acoustics.Libm.Exp'Access,
+           Ada.Numerics.Long_Elementary_Functions.Exp'Access, -700.0, 700.0) > 100, "n");
       Assert (Ricemath_Acoustics.Libm.Exp (0.0) = 1.0, "exp 0");
    end Test_Exp;
 
    procedure Test_Log (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert
-        (Check_Fn ("log", Ricemath_Acoustics.Libm.Log'Access,
-           Ada.Numerics.Long_Elementary_Functions.Log'Access, 0.0, 1.0e300)
-         > 50, "log points");
+      Assert (Check_Fn ("log", Ricemath_Acoustics.Libm.Log'Access,
+           Ada.Numerics.Long_Elementary_Functions.Log'Access, 0.0, 1.0e300) > 50, "n");
       Assert (Ricemath_Acoustics.Libm.Log (1.0) = 0.0, "log 1");
-      Assert
-        (Fixture_Reader.Is_Nan (Ricemath_Acoustics.Libm.Log (-1.0)), "log neg");
+      Assert (Fixture_Reader.Is_Nan (Ricemath_Acoustics.Libm.Log (-1.0)), "neg");
    end Test_Log;
 
    overriding

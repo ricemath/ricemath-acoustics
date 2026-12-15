@@ -41,7 +41,7 @@ package body Fixture_Reader is
                null;
             elsif Result.Columns.Is_Empty then
                Result.Columns := Fields;
-            elsif Fields.Length /= Result.Columns.Length then
+            elsif Natural (Fields.Length) /= Natural (Result.Columns.Length) then
                Ada.Text_IO.Close (F);
                raise Fixture_Error
                  with "fixture line " & Img (Line_No) & ": got "
