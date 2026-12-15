@@ -1,5 +1,8 @@
 //! Tests of the batch functions: each lane has the bits or the error of the scalar function.
 
+#[cfg(test)]
+mod common;
+
 use ricemath_acoustics::batch::{
     BatchError, air_density_batch, batch_kernel, characteristic_impedance_air_batch,
     speed_of_sound_air_batch, wavelength_batch,
@@ -98,6 +101,13 @@ fn length_errors_write_nothing() {
 }
 
 #[test]
-fn kernel_is_scalar() {
-    assert_eq!(batch_kernel(), "scalar");
+fn kernel_matches_runtime_dispatch() {
+    let expected = "scalar";
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    let expected = if std::is_x86_feature_detected!("avx2") {
+        "avx2"
+    } else {
+        expected
+    };
+    assert_eq!(batch_kernel(), expected);
 }
