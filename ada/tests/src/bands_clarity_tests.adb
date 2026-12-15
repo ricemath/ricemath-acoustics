@@ -116,6 +116,37 @@ package body Bands_Clarity_Tests is
               "all fixture rows replayed"); Tab := Fixture_Reader.Read ("tests/data/band_filters.tsv");
       Assert (Natural (Tab.Rows.Length) = 45, "all filter rows replayed"); for Row of Tab.Rows loop Row_Check (Row, 7); end loop;
    end Replay;
+   procedure Filter_Properties is
+      Cases : constant array (1 .. 4) of Args (1 .. 4) :=
+        [[1.0, -5.0, 1.0, 44_100.0], [1.0, 3.0, 4.0, 48_000.0],
+         [3.0, -15.0, 3.0, 44_100.0], [3.0, 9.0, 2.0, 44_100.0]];
+      Pi64 : constant Long_Float := 3.141_592_653_589_793;
+      Pi : constant Real := Real (Pi64);
+      Tol : constant Real := (if Real'Machine_Mantissa = 24 then 0.15 else 1.0E-6);
+   begin
+      for V of Cases loop
+         declare
+            Sos : B.Sections (0 .. 4) := [others => [others => 7.0]];
+            R : constant B.Result := B.Band_Filter (Interfaces.Unsigned_32 (V (1)),
+              Interfaces.Integer_32 (V (2)), Interfaces.Unsigned_32 (V (3)), V (4), Sos);
+            Band : constant B.Result := B.Band_Edges (Interfaces.Unsigned_32 (V (1)), Interfaces.Integer_32 (V (2)));
+            Lo : constant Real := 2.0 * V (4) * Fn.Tan (Pi * (Band.Frequencies.Lower / V (4)));
+            Hi : constant Real := 2.0 * V (4) * Fn.Tan (Pi * (Band.Frequencies.Upper / V (4)));
+            Peak : constant Real := V (4) * Fn.Arctan (Fn.Sqrt (Lo * Hi) / (2.0 * V (4))) / Pi;
+         begin
+            Assert (R.Kind = Ok and then R.Count = Natural (V (3)), "section count");
+            for Row of Sos (0 .. R.Count - 1) loop Assert (Row (5) < 1.0, "stable poles"); end loop;
+            for Edge of Args'[Band.Frequencies.Lower, Band.Frequencies.Upper] loop
+               Assert (abs (Response (Sos (0 .. R.Count - 1), Edge, V (4)) + 10.0 * Fn.Log (2.0, 10.0)) < Tol, "edge");
+            end loop;
+            Assert (abs (Response (Sos (0 .. R.Count - 1), Peak, V (4))) < Tol, "peak");
+            for I in 1 .. 59 loop
+               Assert (Response (Sos (0 .. R.Count - 1),
+                 10.0 * Fn."**" (0.45 * V (4) / 10.0, Real (I) / 60.0), V (4)) < Tol, "stopband");
+            end loop;
+         end;
+      end loop;
+   end Filter_Properties;
    --  Given bands and impulse responses, when transformed, then the Rust properties hold.
    procedure Properties is
       Fractions : constant array (1 .. 4) of Interfaces.Unsigned_32 := [1, 3, 6, 12]; H : constant C.Real_Array := Signal ([1000.0, 1000.0, 0.0, 2500.0]);
@@ -125,6 +156,7 @@ package body Bands_Clarity_Tests is
          Assert (abs (Got - Want) <= K * Real (Eps) * Real'Max (1.0, abs Want), "property value");
       end Near;
    begin
+      Filter_Properties;
       for F of Fractions loop
          for I in Interfaces.Integer_32 range -20 .. 20 loop
             declare
@@ -172,10 +204,7 @@ package body Bands_Clarity_Tests is
          R := B.Band_Filter (3, 0, 2, 48_000.0, Sos); Assert (R.Kind = Ok and then R.Count = 2, "filter slots");
          for V of Sos (5) loop Assert (abs (V - 7.0) <= 0.0, "unused slots"); end loop;
          for Row of Sos (3 .. 4) loop Assert (Row (5) < 1.0, "stable poles"); end loop;
-         for Edge of Args'[B.Band_Edges (3, 0).Frequencies.Lower, B.Band_Edges (3, 0).Frequencies.Upper] loop
-            Assert (abs (Response (Sos (3 .. 4), Edge, 48_000.0) + 10.0 * Fn.Log (2.0, 10.0))
-                    < (if Real'Machine_Mantissa = 24 then 0.15 else 1.0E-6), "half power edges");
-         end loop; end; Assert (C.Clarity ([0.0, 0.0], 1000.0, 0.05).Kind = No_Value, "zero clarity");
+ end; Assert (C.Clarity ([0.0, 0.0], 1000.0, 0.05).Kind = No_Value, "zero clarity");
       Assert (C.Definition ([0.0, 0.0], 1000.0, 0.05).Kind = No_Value, "zero definition");
       Assert (C.Centre_Time ([0.0, 0.0], 1000.0).Kind = No_Value, "zero centre");
       Check_Error (C.Clarity (H, 0.0, 0.0).Err, "InvalidInput:sample_rate", "order");
