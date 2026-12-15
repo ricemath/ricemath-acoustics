@@ -41,6 +41,15 @@ test('Given no Ada tools, when the Ada gate runs, then every step skips and ends
   assert.match(result.stdout, /GATE GREEN\n$/);
 });
 
+test('Given no gprbuild but other Ada tools, when the Ada gate runs, then every step skips', () => {
+  const result = run({ installed: tools.filter((name) => name !== 'gprbuild') });
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.stdout.match(/^SKIPPED:/gm)?.length, 5);
+  assert.doesNotMatch(result.stdout, / ran/);
+  assert.match(result.stdout, /GATE GREEN\n$/);
+});
+
 test('Given all Ada tools, when the Ada gate runs, then every tool and AUnit run', () => {
   const result = run({ installed: tools, output: 'AUnit passed' });
   assert.ifError(result.error);

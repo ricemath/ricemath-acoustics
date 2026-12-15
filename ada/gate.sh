@@ -15,21 +15,21 @@ step "Ada: gnatformat --check"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
   (cd ada && gnatformat --check -P ricemath_acoustics.gpr)
 else
-  echo "SKIPPED: gnatformat is not installed; Ada format"
+  echo "SKIPPED: gprbuild or gnatformat is not installed; Ada format"
 fi
 
 step "Ada: gnatcheck"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
   (cd ada && gnatcheck -q -P ricemath_acoustics.gpr -rules -from=gnatcheck.rules)
 else
-  echo "SKIPPED: gnatcheck is not installed; Ada rules"
+  echo "SKIPPED: gprbuild or gnatcheck is not installed; Ada rules"
 fi
 
 step "Ada: gnatprove level 2, silver"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatprove >/dev/null 2>&1; then
   (cd ada && gnatprove -P ricemath_acoustics.gpr --level=2 --mode=silver -j2)
 else
-  echo "SKIPPED: gnatprove is not installed; Ada SPARK proof"
+  echo "SKIPPED: gprbuild or gnatprove is not installed; Ada SPARK proof"
 fi
 
 step "Ada: AUnit tests (Float and Long_Float)"
