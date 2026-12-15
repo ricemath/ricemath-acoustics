@@ -267,6 +267,8 @@ is
       end if;
       return (Kind => Ok, Index => I, others => <>);
    end Band_Index;
+   C64_Pi   : constant Long_Float := 3.141_592_653_589_793;
+   Pi       : constant Real := Real (C64_Pi);
    type Cx is record
       Re, Im : Real;
    end record;
@@ -301,14 +303,10 @@ is
       Sample_Rate : Real;
       Sos         : in out Sections) return Result
    is
-      R                                                                 :
-        Result;
-      C64_Pi                                                            :
-        constant Long_Float := 3.141_592_653_589_793;
-      Pi                                                                :
-        constant Real := Real (C64_Pi);
-      Two_Fs, W1, W2, W0, Half_Bw, T, C, S, Gain, Angle, A1, A2, Re, Im : Real;
-      Q, D, V, S1, S2, Pole, Z                                          : Cx;
+      R                                          : Result;
+      Two_Fs, W1, W2, W0, Half_Bw, T, C, S, Gain : Real;
+      Angle, A1, A2, Re, Im                      : Real;
+      Q, D, V, S1, S2, Pole, Z                   : Cx;
       function Warp (F : Real) return Real;
       function Warp (F : Real) return Real is
          X : constant Real := Pi * (F / Sample_Rate);

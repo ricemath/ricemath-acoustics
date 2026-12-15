@@ -50,21 +50,16 @@ package body Bands_Clarity_Tests is
                  Context & " expected " & Want);
       end if;
    end Check_Error;
-   procedure Replay is
-      Tab : Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
-      Counts : array (1 .. 6) of Natural := [others => 0];
+   Tab : Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
       function Field (Row : Fixture_Reader.Fields_Vectors.Vector; Name : String) return String
       is (To_String (Row (Fixture_Reader.Col (Tab, Name))));
       procedure Row_Check (Row : Fixture_Reader.Fields_Vectors.Vector; Op : Positive) is
          Raw : constant String := Field (Row, "args");
          Want : constant String := Field (Row, "error");
          V : Args (1 .. 6) := [others => 0.0];
-         Start : Positive := Raw'First;
-         N : Natural := 0;
-         X, O, Scale, K : Long_Float;
-         Present : Boolean;
-         Got : Real := 0.0;
-         E : Error;
+         Start : Positive := Raw'First; N : Natural := 0;
+         X, O, Scale, K : Long_Float; Present : Boolean;
+         Got : Real := 0.0; E : Error;
       begin
          for I in Raw'First .. Raw'Last + 1 loop
             if I = Raw'Last + 1 or else Raw (I) = ';' then
@@ -129,6 +124,8 @@ package body Bands_Clarity_Tests is
         [To_Unbounded_String ("exact_centre_frequency"), To_Unbounded_String ("band_edges"),
          To_Unbounded_String ("band_index"), To_Unbounded_String ("clarity"),
          To_Unbounded_String ("definition"), To_Unbounded_String ("centre_time")];
+   procedure Replay is
+      Counts : array (1 .. 6) of Natural := [others => 0];
    begin
       for Row of Tab.Rows loop
          for Op in Names'Range loop
