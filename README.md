@@ -150,6 +150,7 @@ The index below lists every public function. Use the module path for a function 
 
 Each example below is the body of a function that returns `Result<(), Error>`. The text block after each example is its printed result.
 
+- [Excel XLL](docs/excel-xll.md)
 
 ### `air_density`
 
