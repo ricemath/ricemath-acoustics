@@ -85,8 +85,12 @@ package body Room_Tests is
          Assert
            (Field (Rw, "error") /= "-" or else E.Kind = Ok,
             "row " & To_String (Names (Op)) & " " & Raw & " got error");
-         Assert (Field (Rw, "error") = "-" or else E.Kind /= Invalid_Input or else E.Name.Length <= 64, "dbg " & Raw);
-         Check (E, Field (Rw, "error"));
+         begin
+            Check (E, Field (Rw, "error"));
+         exception
+            when others =>
+               Assert (False, "row " & Raw & " want " & Field (Rw, "error") & " kind " & Res.Kind'Image);
+         end;
          if E.Kind /= Ok then
             Bad (Op) := Bad (Op) + 1;
          else
