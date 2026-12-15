@@ -164,8 +164,10 @@ is
                N2 : constant Real := Norm (R (4), R (5), R (6));
             begin
                --  Rust gives a nonfinite sum for a zero or nonfinite norm.
-               if not Finite (N1) or else not Finite (N2)
-                 or else N1 <= 0.0 or else N2 <= 0.0
+               if not Finite (N1)
+                 or else not Finite (N2)
+                 or else N1 <= 0.0
+                 or else N2 <= 0.0
                then
                   return Missing;
                end if;
@@ -183,7 +185,11 @@ is
       Count       : out Natural;
       Err         : out Error)
    is
-      N : constant Natural := (case Kind is when A => 3, when C => 2, when Z => 0);
+      N : constant Natural :=
+        (case Kind is
+           when A => 3,
+           when C => 2,
+           when Z => 0);
       E : Error;
 
       function Pole (F : Long_Float) return Real
@@ -218,8 +224,9 @@ is
          end if;
          declare
             Reference : constant Real := 1000.0;
-            Fw  : constant Result := Frequency_Weighting (Kind, Reference);
-            Srd : Result;
+            Fw        : constant Result :=
+              Frequency_Weighting (Kind, Reference);
+            Srd       : Result;
          begin
             if Fw.Kind /= Ok then
                Err := Fw.Err;
@@ -235,7 +242,8 @@ is
                X  : constant Real := Db / 20.0;
                G  : Result;
             begin
-               if abs X > Real (LF.Log (Long_Float (Real'Last), 10.0)) / 2.0 then
+               if abs X > Real (LF.Log (Long_Float (Real'Last), 10.0)) / 2.0
+               then
                   G := Missing;
                else
                   G := Make (Fn."**" (10.0, X));
@@ -311,8 +319,9 @@ is
                begin
                   if not (Finite (Y) and then Finite (S0) and then Finite (S1))
                   then
-                     Err := No_Value_Error
-                       ("the result is not a finite value of the type");
+                     Err :=
+                       No_Value_Error
+                         ("the result is not a finite value of the type");
                      return;
                   end if;
                   St := [S0, S1];
@@ -388,11 +397,18 @@ is
          declare
             Raw : Real;
          begin
-            Err := Band_Value
-              (Kind, Fraction, First_Index, I, Band_Levels (Band_Levels'First + I), Raw);
+            Err :=
+              Band_Value
+                (Kind,
+                 Fraction,
+                 First_Index,
+                 I,
+                 Band_Levels (Band_Levels'First + I),
+                 Raw);
             if Err.Kind = Ok and then not Finite (Raw) then
-               Err := No_Value_Error
-                 ("the result is not a finite value of the type");
+               Err :=
+                 No_Value_Error
+                   ("the result is not a finite value of the type");
             end if;
             if Err.Kind /= Ok then
                return;
@@ -419,8 +435,14 @@ is
          return Failure (E);
       end if;
       for I in 0 .. Band_Levels'Length - 1 loop
-         Err := Band_Value
-           (Kind, Fraction, First_Index, I, Band_Levels (Band_Levels'First + I), Raw);
+         Err :=
+           Band_Value
+             (Kind,
+              Fraction,
+              First_Index,
+              I,
+              Band_Levels (Band_Levels'First + I),
+              Raw);
          if Err.Kind /= Ok then
             return Failure (Err);
          end if;
@@ -434,8 +456,14 @@ is
          return Missing;
       end if;
       for I in 0 .. Band_Levels'Length - 1 loop
-         Err := Band_Value
-           (Kind, Fraction, First_Index, I, Band_Levels (Band_Levels'First + I), Raw);
+         Err :=
+           Band_Value
+             (Kind,
+              Fraction,
+              First_Index,
+              I,
+              Band_Levels (Band_Levels'First + I),
+              Raw);
          Sum := Sum + Fn."**" (10.0, (Raw - Maximum) / 10.0);
       end loop;
       return Make (Maximum + 10.0 * Fn.Log (Sum, 10.0));
