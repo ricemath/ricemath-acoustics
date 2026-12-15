@@ -1,4 +1,4 @@
---  Schroeder energy decay and least-squares reverberation times.
+--  Schroeder energy decay with compensated backward integration.
 
 generic
    type Real is digits <>;
