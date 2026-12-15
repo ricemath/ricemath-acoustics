@@ -14,3 +14,6 @@ Full gate continues through the remaining language bindings; no task files chang
 The gate stopped in Go staticcheck because its default cache is read-only. Will rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target; no source or gate workaround is needed.
 Validation rerun is active with writable caches under target; checking all gate steps without changing the gate.
 Validation rerun is active with writable caches under target; checking all gate steps without changing the gate.
+Validation rerun is active with writable caches under target; checking all gate steps without changing the gate.
+Writable-cache rerun passed Go lint, race tests and cross builds, then stopped at the gate tar copy with an invalid archive error. Investigating the execution environment before retrying; task tests are green.
+The full gate cannot proceed past git archive in this managed checkout. Checking archive bytes and running all authorized Excel checks directly, without changing gate or Git state.
