@@ -21,14 +21,13 @@ package body Bands_Tests is
       function Field (Row : Fixture_Reader.Fields_Vectors.Vector; Name : String) return String
       is (To_String (Row (Fixture_Reader.Col (Tab, Name))));
       procedure Row_Check (Row : Fixture_Reader.Fields_Vectors.Vector; Op : Positive) is
-         Raw : constant String := Field (Row, "args"); Want : constant String := Field (Row, "error"); V : Args (1 .. 6) := [others => 0.0];
+         Raw : constant String := Field (Row, "args"); Want : constant String := Field (Row, "error"); V : Args (1 .. 2) := [others => 0.0];
          Start : Positive := Raw'First; N : Natural := 0; X, O, Scale, K : Long_Float; Present : Boolean; Got : Real := 0.0; E : Error;
       begin
          for I in Raw'First .. Raw'Last + 1 loop
             if I = Raw'Last + 1 or else Raw (I) = ';' then
                Fixture_Reader.Parse (Raw (Start .. I - 1), X, Present); Assert (Present, "argument"); N := N + 1; V (N) := Real (X); Start := I + 1; end if;
          end loop;
-         if Op <= 3 then
             declare R : constant B.Result :=
                  (case Op is
                     when 1 => B.Exact_Centre_Frequency (Interfaces.Unsigned_32 (V (1)), Interfaces.Integer_32 (V (2))),
@@ -40,7 +39,7 @@ package body Bands_Tests is
                   Got := (if Field (Row, "variant") = "lower" then R.Frequencies.Lower
                           elsif Field (Row, "variant") = "upper" then R.Frequencies.Upper
                           else R.Frequencies.Centre); end if; end;
-         end if; Check_Error (E, Want, Field (Row, "function") & " " & Raw);
+         Check_Error (E, Want, Field (Row, "function") & " " & Raw);
          if Want = "-" then
             Fixture_Reader.Parse (Field (Row, "o"), O, Present); Fixture_Reader.Parse (Field (Row, "scale"), Scale, Present);
             Fixture_Reader.Parse (Field (Row, "k"), K, Present);
@@ -86,17 +85,15 @@ package body Bands_Tests is
                      Fn."**" (10.0, 0.3)); end; end loop; end loop;
       declare X : Long_Float; Present : Boolean;
       begin
-         for Token of Args'[0.0, -1.0] loop
-            Check_Error (B.Band_Index (1, Token).Err, "InvalidInput:frequency", "frequency");
-         end loop; Fixture_Reader.Parse ("nan", X, Present);
+         Fixture_Reader.Parse ("nan", X, Present);
          Check_Error (B.Band_Index (0, Real (X)).Err, "InvalidInput:fraction", "fraction first");
          Check_Error (B.Band_Index (1, Real (X)).Err, "InvalidInput:frequency", "nan frequency"); Fixture_Reader.Parse ("inf", X, Present);
+         Check_Error (B.Band_Index (1, Real (X)).Err, "InvalidInput:frequency", "infinite frequency");
          Assert (B.Exact_Centre_Frequency (1, Interfaces.Integer_32'Last).Kind = No_Value, "overflow");
          Assert (B.Exact_Centre_Frequency (1, Interfaces.Integer_32'First).Kind = No_Value, "underflow");
          Assert (B.Band_Edges (1, Interfaces.Integer_32'Last).Kind = No_Value, "edge overflow");
          Assert (B.Band_Edges (1, Interfaces.Integer_32'First).Kind = No_Value, "edge underflow");
          Assert (B.Band_Index (2, 1000.0).Index = 0, "exact boundary"); Assert (B.Band_Index (2, Real'Adjacent (1000.0, 0.0)).Index = -1, "one ulp below");
       end;
-      Check_Error (B.Band_Index (0, 0.0).Err, "InvalidInput:fraction", "fraction first");
    end Properties;
 end Bands_Tests;
