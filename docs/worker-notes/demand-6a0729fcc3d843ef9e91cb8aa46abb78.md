@@ -22,3 +22,5 @@ The unchanged gate is running with system Git and local caches. All 16 Excel tes
 The unchanged gate is running with system Git and local caches. All 16 Excel tests and the add-in build passed in the direct run.
 The unchanged gate is running with system Git and local caches. All 16 Excel tests and the add-in build passed in the direct run.
 The unchanged gate is running with system Git and local caches. All 16 Excel tests and the add-in build passed in the direct run.
+The unchanged gate is running with system Git and local caches. All 16 Excel tests and the add-in build passed in the direct run.
+The system-Git run passed through Excel lint and type checks, but /usr/bin also selected a Node build without TypeScript support. Direct Excel tests used the working Node and passed. Will put that Node directory before /usr/bin for the final gate run.
