@@ -20,7 +20,7 @@ fn readme_indexes_every_root_function() {
             continue;
         };
         for name in names.split(',').map(str::trim).filter(|n| !n.is_empty()) {
-            let row = format!("| `{name}` |");
+            let row = format!("- [`{name}`](#{name}):");
             assert_eq!(index.matches(&row).count(), 1, "index entry for {name}");
         }
     }
@@ -356,7 +356,9 @@ fn example_quick2() -> Result<(), ricemath_acoustics::Error> {
     fn main() {
         match db_sum::<f64>(&[]) {
             Ok(total) => println!("{total} dB"),
-            Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+            Err(Error::InvalidInput { name, reason }) => {
+                println!("bad input {name}: {reason}");
+            }
             Err(other) => println!("{other}"),
         }
     }
@@ -732,7 +734,10 @@ fn example_cases() -> [(&'static str, Run); 37] {
 #[test]
 fn readme_examples_run_and_print_the_shown_result() {
     fn trimmed(text: &str) -> String {
-        text.lines().map(str::trim).collect::<Vec<_>>().join("\n")
+        // README lines are broken at 72 characters, the test source at rustfmt width.
+        text.split_whitespace()
+            .collect::<String>()
+            .replace(",)", ")")
     }
     fn until_fence(text: &str) -> &str {
         text.split_once("```").unwrap().0
