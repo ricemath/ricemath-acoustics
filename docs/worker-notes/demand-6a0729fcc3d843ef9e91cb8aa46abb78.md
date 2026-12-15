@@ -30,3 +30,4 @@ Final gate run uses the verified Node, system Git and writable caches. Validatio
 Final gate run uses the verified Node, system Git and writable caches. Validation is ongoing; documentation and all 16 direct Excel tests are complete.
 The full gate passed Excel tests and build, then Octave package installation tried to write its read-only default configuration directory. Will redirect XDG_CONFIG_HOME under target as well, preserving the gate and source files.
 Gate validation is active with verified tools and writable cache/configuration directories under target. All page and Excel checks have passed; waiting for the remaining platform checks.
+Gate validation is active with verified tools and writable cache/configuration directories under target. All page and Excel checks have passed; waiting for the remaining platform checks.
