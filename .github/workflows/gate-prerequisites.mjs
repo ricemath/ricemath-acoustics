@@ -544,6 +544,8 @@ function checkSetup(output, script = gate) {
     'pkg-config': /sudo <apt-get> <install>[^\n]*<pkg-config>/,
     'x86_64-w64-mingw32-gcc': /sudo <apt-get> <install>[^\n]*<gcc-mingw-w64-x86-64>/,
     wine: /sudo <apt-get> <install>[^\n]*<wine>/,
+    'aarch64-linux-gnu-gcc': /sudo <apt-get> <install>[^\n]*<gcc-aarch64-linux-gnu>/,
+    'qemu-aarch64': /sudo <apt-get> <install>[^\n]*<qemu-user>/,
     cpanm: /sudo <apt-get> <install>[^\n]*<cpanminus>/,
     tsc: /sudo <npm> <install> <--global> <typescript@5\.9\.3>/,
     ruff: /python3 <-m> <pip> <install>[^\n]*<ruff==0\.17\.6>/,
