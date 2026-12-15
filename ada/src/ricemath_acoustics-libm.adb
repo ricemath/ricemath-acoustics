@@ -105,10 +105,10 @@ is
    X1p54 : constant Long_Float := From_Bits (16#4350_0000_0000_0000#);
 
    function Log (X : Long_Float) return Long_Float is
-      Arg  : Long_Float := X;
-      Ui   : Interfaces.Unsigned_64 := To_Bits (Arg);
-      Hx   : Interfaces.Unsigned_32 := High_Word (Arg);
-      K    : Integer := 0;
+      Arg : Long_Float := X;
+      Ui  : Interfaces.Unsigned_64 := To_Bits (Arg);
+      Hx  : Interfaces.Unsigned_32 := High_Word (Arg);
+      K   : Integer := 0;
    begin
       if Hx < 16#0010_0000# or else Hx >= 16#8000_0000# then
          if Interfaces.Shift_Left (Ui, 1) = 0 then
