@@ -20,7 +20,7 @@ fn readme_indexes_every_root_function() {
             continue;
         };
         for name in names.split(',').map(str::trim).filter(|n| !n.is_empty()) {
-            let row = format!("| `{name}` |");
+            let row = format!("- [`{name}`](#{name}):");
             assert_eq!(index.matches(&row).count(), 1, "index entry for {name}");
         }
     }
