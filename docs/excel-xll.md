@@ -226,3 +226,10 @@ wavelength APIs, then a `#NUM!` case. Numeric output uses 12 significant digits
 (`%.12g`), which may omit trailing zeros. The harness also prints replay and
 registration summaries outside this checked block.
 
+<!-- expected output of the XLL harness example -->
+```text
+ACOUSTICS.DB_FROM_POWER_RATIO(2) = 3.01029995664
+ACOUSTICS.SPEED_OF_SOUND_AIR(293.15) = 343.236165599
+ACOUSTICS.WAVELENGTH(343;1000) = 0.343
+ACOUSTICS.DB_FROM_POWER_RATIO(-1) = #NUM!
+```
