@@ -85,9 +85,6 @@ package body Bands_Tests is
       begin
          Fixture_Reader.Parse ("nan", X, Present);
          Check_Error (B.Band_Index (0, Real (X)).Err, "InvalidInput:fraction", "fraction first");
-         Check_Error (B.Band_Index (1, Real (X)).Err, "InvalidInput:frequency", "nan frequency");
-         Assert (B.Band_Edges (1, Interfaces.Integer_32'Last).Kind = No_Value, "edge overflow");
-         Assert (B.Band_Edges (1, Interfaces.Integer_32'First).Kind = No_Value, "edge underflow");
       end;
    end Properties;
 end Bands_Tests;

@@ -1,5 +1,6 @@
 --  Base-10 fractional-octave bands.
 with Interfaces;
+
 generic
    type Real is digits <>;
 package Ricemath_Acoustics.Bands with SPARK_Mode => Off is
@@ -14,6 +15,7 @@ package Ricemath_Acoustics.Bands with SPARK_Mode => Off is
             Value       : Real := 0.0;
             Frequencies : Band := (0.0, 0.0, 0.0);
             Index       : Index_Type := 0;
+
          when Invalid_Input | No_Value =>
             Err : Error;
       end case;

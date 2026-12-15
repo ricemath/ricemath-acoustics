@@ -1,4 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+
 package body Ricemath_Acoustics.Bands
   with SPARK_Mode => Off
 is
