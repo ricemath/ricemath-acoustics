@@ -7,7 +7,12 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
+with Fixture_Reader;
 with Ricemath_Acoustics;
+with Ricemath_Acoustics.Libm;
+with Ada.Exceptions;
+with Ada.Numerics.Long_Elementary_Functions;
+with Ada.Strings.Unbounded;
 
 procedure Run_Tests is
 
@@ -142,9 +147,110 @@ procedure Run_Tests is
       Run;
    end Test_Constants_Long;
 
+   --  The row count is in the header line "# file: ...; N rows" (the Go reader gives it too).
+   procedure Check_Rows (File : String) is
+      L    : constant String := Find_Line (File, "# file:");
+      Stop : constant Natural := Ada.Strings.Fixed.Index (L, " rows");
+      Semi : constant Natural :=
+        Ada.Strings.Fixed.Index (L, "; ", Ada.Strings.Backward);
+      T    : constant Fixture_Reader.Table := Fixture_Reader.Read (File);
+   begin
+      Assert (Natural (T.Rows.Length) = Natural'Value (L (Semi + 2 .. Stop - 1)), File);
+   end Check_Rows;
+
+   procedure Test_Fixture_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Check_Rows ("tests/fixtures/values.tsv");
+      Check_Rows ("tests/fixtures/values_f32.tsv");
+   end Test_Fixture_Rows;
+
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      F    : Ada.Text_IO.File_Type;
+      Path : constant String := "target/ada/bad_row.tsv";
+   begin
+      Ada.Text_IO.Create (F, Ada.Text_IO.Out_File, Path);
+      Ada.Text_IO.Put_Line (F, "# c" & ASCII.LF & "a" & ASCII.HT & "b");
+      Ada.Text_IO.Put_Line (F, "1" & ASCII.HT & "2" & ASCII.LF & "3");
+      Ada.Text_IO.Close (F);
+      declare
+         T2 : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+      begin
+         Assert (False, "no error" & Natural'Image (Natural (T2.Rows.Length)));
+      end;
+   exception
+      when E : Fixture_Reader.Fixture_Error =>
+         Assert
+           (Ada.Exceptions.Exception_Message (E)
+            = "fixture line 4: got 1 fields, want 2",
+            Ada.Exceptions.Exception_Message (E));
+   end Test_Bad_Row;
+
+   type Fn is access function (X : Long_Float) return Long_Float;
+
+   --  Check Got against Want on the first numeric argument of each f64 fixture row.
+   function Check_Fn
+     (Name : String; Got, Want : Fn; Lo, Hi : Long_Float) return Natural
+   is
+      Tab : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read ("tests/fixtures/values.tsv");
+      C   : constant Natural := Fixture_Reader.Col (Tab, "args");
+      V   : Long_Float;
+      P   : Boolean;
+      N   : Natural := 0;
+   begin
+      for Row of Tab.Rows loop
+         declare
+            Arg : constant String := Ada.Strings.Unbounded.To_String (Row (C));
+            Cut : constant Natural := Ada.Strings.Fixed.Index (Arg, ";");
+         begin
+            Fixture_Reader.Parse
+              ((if Cut = 0 then Arg else Arg (Arg'First .. Cut - 1)), V, P);
+            if P and then V > Lo and then V < Hi then
+               declare
+                  W : constant Long_Float := Want (V);
+               begin
+                  Assert
+                    (Fixture_Reader.Matches
+                       (Got (V), W, abs W * 4.0 * Long_Float'Epsilon),
+                     Name & " of " & Long_Float'Image (V));
+                  N := N + 1;
+               end;
+            end if;
+         end;
+      end loop;
+      return N;
+   end Check_Fn;
+
+   procedure Test_Exp (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Assert (Check_Fn ("exp", Ricemath_Acoustics.Libm.Exp'Access,
+           Ada.Numerics.Long_Elementary_Functions.Exp'Access, -700.0, 700.0) > 100, "n");
+      Assert (Ricemath_Acoustics.Libm.Exp (0.0) = 1.0, "exp 0");
+   end Test_Exp;
+
+   procedure Test_Log (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Assert (Check_Fn ("log", Ricemath_Acoustics.Libm.Log'Access,
+           Ada.Numerics.Long_Elementary_Functions.Log'Access, 0.0, 1.0e300) > 50, "n");
+      Assert (Ricemath_Acoustics.Libm.Log (1.0) = 0.0, "log 1");
+      Assert (Fixture_Reader.Is_Nan (Ricemath_Acoustics.Libm.Log (-1.0)), "neg");
+   end Test_Log;
+
    overriding
    procedure Register_Tests (T : in out Case_Type) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Log'Unrestricted_Access, "Log port");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Fixture_Rows'Unrestricted_Access, "Fixture row counts");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Bad_Row'Unrestricted_Access, "Bad row names the line");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Exp'Unrestricted_Access, "Exp port");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       AUnit.Test_Cases.Registration.Register_Routine
