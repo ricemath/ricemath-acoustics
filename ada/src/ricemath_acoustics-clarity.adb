@@ -37,8 +37,7 @@ is
       Limit, V                    : Real;
    begin
       if Impulse'Length = 0 then
-         return Failure (Invalid ("impulse", "must not be empty"));
-      end if;
+         return Failure (Invalid ("impulse", "must not be empty")); end if;
       for H of Impulse loop
          if not Finite (H) then
             return Failure (Invalid ("impulse", "each value must be finite"));
