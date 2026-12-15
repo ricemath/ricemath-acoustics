@@ -85,8 +85,8 @@ sub check_release_workflow {
     ok(
         defined $publish_job
             && $publish_job =~ /if:\s*github[.]event_name\s*==\s*'push'/xms
-            && $publish_job =~ /startsWith\(github[.]ref, 'refs\/tags\/v'\)/xms
-            && $publish_job =~ /startsWith\(github[.]ref, 'refs\/tags\/perl-v'\)/xms,
+            && $publish_job =~ /startsWith\(github[.]ref,\s*'refs\/tags\/v'\)/xms
+            && $publish_job =~ /startsWith\(github[.]ref,\s*'refs\/tags\/perl-v'\)/xms,
         'publish job runs only on tag pushes'
     );
     ok( defined $publish_job && $publish_job =~ /cpan-upload/xms, 'publish job runs cpan-upload' );
