@@ -134,6 +134,7 @@ static void error_mapping(void) {
         check(matches(&error, NULL, 0, statuses[i]));
     }
 }
+#include "docs.c" // NOLINT(bugprone-suspicious-include): gate links document checks through the harness translation unit.
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
@@ -153,6 +154,7 @@ int main(int argc, char **argv) {
     check(manager(NULL)->xltype == xltypeErr);
     check(open_addin() == 1);
     failures += replay_coverage(module);
+    failures += docs_check(module);
     for (size_t i = 0; i < 63; ++i) { check(registrations[i] == 1); }
     unary(module, "xll_speed_of_sound_air", 293.15, rm_acoustics_speed_of_sound_air);
     density(module);

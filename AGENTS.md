@@ -118,3 +118,11 @@ Use compact `Fault` errors and `finish` to write the whole detail once, after pa
 Order: null checks, conversions, core call, outputs on success, detail, return.
 The code identifies the C parameter; `field` preserves the core name (the C name for null pointers).
 Each call uses caller-owned storage; the library stores no error state.
+
+## Ada library rows
+
+An Ada row edits only `ada/` and its own files. `tools/gate.sh` holds every Ada step; a row does not edit it.
+Build output goes to `target/ada` (the variable `RICEMATH_ADA_OBJ`): leave no file under `ada/`.
+A lint exception is one pragma `Warnings (Off, ...)` or `Annotate (GNATcheck, Exempt_On, ...)` around the
+smallest code, with a one-line reason in the same place. Never change `ada/gnatcheck.rules` or the switches
+of `ada/ricemath_acoustics.gpr` to pass a check.

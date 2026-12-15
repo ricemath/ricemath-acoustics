@@ -1,0 +1,8 @@
+name = "ricemath_acoustics"
+description = "Acoustics functions with checked inputs, ported from the Rust crate ricemath-acoustics"
+version = "0.1.1"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_acoustics.gpr"]
+
+[build-switches]
+"*".ada_version = "Ada2022"
