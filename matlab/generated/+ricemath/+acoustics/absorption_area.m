@@ -1,12 +1,12 @@
-function result = absorption_area(areas, coefficients)
+function [result, err, state] = absorption_area(areas, coefficients, varargin)
 % Absorption area in square metres.
 % Usage: result = ricemath.acoustics.absorption_area(areas, coefficients)
 % Input areas: real vector.
 % Input coefficients: real vector.
-% Real vectors; an empty vector is allowed where the C library allows it.
+% Real vectors (may be empty); optional final scalar selects buffer capacity.
 % Outputs: real column vector, matrix or scalar; units described in the first help line.
-% Errors: ricemath:acoustics:<C error kind>; message contains C detail.
+% [result, err, state]: C error struct (or []), SOS state; one output throws.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('absorption_area', areas, coefficients);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'absorption_area', areas, coefficients, varargin{:});
 end

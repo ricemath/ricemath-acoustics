@@ -1,13 +1,13 @@
-function result = exposure_level(pressures, sample_rate, reference)
+function [result, err, state] = exposure_level(pressures, sample_rate, reference, varargin)
 % Exposure level in dB at sample rate in Hz.
 % Usage: result = ricemath.acoustics.exposure_level(pressures, sample_rate, reference)
 % Input pressures: real vector.
 % Input sample_rate: dimensionless scalar.
 % Input reference: dimensionless scalar.
-% Real vectors; an empty vector is allowed where the C library allows it.
+% Real vectors (may be empty); optional final scalar selects buffer capacity.
 % Outputs: real column vector, matrix or scalar; units described in the first help line.
-% Errors: ricemath:acoustics:<C error kind>; message contains C detail.
+% [result, err, state]: C error struct (or []), SOS state; one output throws.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('exposure_level', pressures, sample_rate, reference);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'exposure_level', pressures, sample_rate, reference, varargin{:});
 end
