@@ -1,4 +1,4 @@
---  Sampled pressure levels and nearest-rank exceedance levels.
+--  Sampled pressure levels and exposure levels.
 with Ricemath_Acoustics.Numeric;
 
 generic
@@ -20,8 +20,4 @@ package Ricemath_Acoustics.Levels with SPARK_Mode => Off is
    --  leq + 10 log10(duration), dB; duration in seconds.
    --  Invalid_Input: nonfinite leq, nonpositive/nonfinite duration; No_Value: nonfinite output.
    function Exposure_Level_From_Leq (Leq, Duration : Real) return Result;
-   --  Rank max(1,ceil(percent*n/100)), dB; sorts the caller's levels descending.
-   --  Invalid_Input: empty/nonfinite levels or percent outside [0,100]; no mutation on error.
-   procedure Exceedance_Level
-     (Levels : in out Vector; Percent : Real; Value : out Result);
 end Ricemath_Acoustics.Levels;

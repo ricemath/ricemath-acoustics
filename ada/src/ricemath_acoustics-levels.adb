@@ -1,5 +1,4 @@
 with Ada.Numerics;
-with Ada.Containers.Generic_Array_Sort;
 
 package body Ricemath_Acoustics.Levels
   with SPARK_Mode => Off
@@ -62,35 +61,4 @@ is
       when Constraint_Error =>
          return Missing;
    end Exposure_Level_From_Leq;
-   function Before (A, B : Real) return Boolean
-   is (A > B
-       or else (A = B
-                and then Real'Copy_Sign (1.0, A) > Real'Copy_Sign (1.0, B)));
-   procedure Sort is new
-     Ada.Containers.Generic_Array_Sort (Positive, Real, Vector, Before);
-   procedure Exceedance_Level
-     (Levels : in out Vector; Percent : Real; Value : out Result)
-   is
-      E               : Error := Slice_Error ("levels", Levels);
-      N, Rank, Target : Real := 0.0;
-   begin
-      Check ("percent", Percent, E, False);
-      if E.Kind = Ok and then (Percent < 0.0 or else Percent > 100.0) then
-         E := Invalid ("percent", "must be between 0 and 100");
-      end if;
-      if E.Kind /= Ok then
-         Value := Failure (E);
-         return;
-      end if;
-      Sort (Levels);
-      for L of Levels loop
-         N := N + 1.0;
-      end loop;
-      Target := Percent * N;
-      for L of Levels loop
-         Rank := Rank + 1.0;
-         Value := Make (L);
-         exit when 100.0 * Rank >= Target;
-      end loop;
-   end Exceedance_Level;
 end Ricemath_Acoustics.Levels;

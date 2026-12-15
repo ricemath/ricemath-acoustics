@@ -20,9 +20,9 @@ package body Levels_Partition_Tests is
       T : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
       function Field (R : Fixture_Reader.Fields_Vectors.Vector; N : String) return String
       is (To_String (R (Fixture_Reader.Col (T, N))));
-      Names : constant array (1 .. 7) of Unbounded_String :=
+      Names : constant array (1 .. 6) of Unbounded_String :=
         [To_Unbounded_String ("equivalent_level"), To_Unbounded_String ("exposure_level"),
-         To_Unbounded_String ("exposure_level_from_leq"), To_Unbounded_String ("exceedance_level"),
+         To_Unbounded_String ("exposure_level_from_leq"),
          To_Unbounded_String ("mass_law_normal"), To_Unbounded_String ("mass_law_diffuse"),
          To_Unbounded_String ("critical_frequency")];
       Counts, Bad : array (Names'Range) of Natural := [others => 0];
@@ -39,18 +39,17 @@ package body Levels_Partition_Tests is
                Start := I + 1;
             end if;
          end loop;
-         if Op <= 4 then
+         if Op <= 3 then
             case Op is
                when 1 => LR := L.Equivalent_Level (A (1 .. N - 1), A (N));
                when 2 => LR := L.Exposure_Level (A (1 .. N - 2), A (N - 1), A (N));
-               when 3 => LR := L.Exposure_Level_From_Leq (A (1), A (2));
-               when others => L.Exceedance_Level (A (1 .. N - 1), A (N), LR);
+               when others => LR := L.Exposure_Level_From_Leq (A (1), A (2));
             end case;
             if LR.Kind = Ok then Got := LR.Value; else E := LR.Err; end if;
          else
             WR := (case Op is
-              when 5 => W.Mass_Law_Normal (A (1), A (2), A (3)),
-              when 6 => W.Mass_Law_Diffuse (A (1), A (2), A (3), A (4)),
+              when 4 => W.Mass_Law_Normal (A (1), A (2), A (3)),
+              when 5 => W.Mass_Law_Diffuse (A (1), A (2), A (3), A (4)),
               when others => W.Critical_Frequency (A (1), A (2), A (3), A (4), A (5)));
             if WR.Kind = Ok then Got := WR.Value; else E := WR.Err; end if;
          end if;
@@ -67,15 +66,15 @@ package body Levels_Partition_Tests is
       for R of T.Rows loop for Op in Names'Range loop
          if Field (R, "function") = To_String (Names (Op)) then Row (R, Op); end if;
       end loop; end loop;
-      Assert (Counts = [24, 45, 10, 23, 29, 67, 25], "row counts");
-      Assert (Bad = [8, 13, 6, 5, 12, 16, 19], "error counts");
+      Assert (Counts = [24, 45, 10, 29, 67, 25], "row counts");
+      Assert (Bad = [8, 13, 6, 12, 16, 19], "error counts");
    end Replay;
    --  Given Rust property inputs, when evaluated in both precisions, then the invariants hold.
    procedure Properties is
       procedure Near (A, B : Real; Bound : Real := Real'Max (1.0e-12, 64.0 * Real (Eps))) is
       begin Assert (abs (A - B) <= Bound * Real'Max (1.0, abs B), "property"); end Near;
-      P : constant L.Vector := [0.1, -0.3, 0.2, -0.5]; V : L.Vector := [20.0, -10.0, 80.0, 40.0, 40.0];
-      R : L.Result; Prev : Real := Real'Last; X : Long_Float; Present : Boolean;
+      P : constant L.Vector := [0.1, -0.3, 0.2, -0.5];
+      X : Long_Float; Present : Boolean;
       C64_Pi : constant Long_Float := 3.141592653589793; Pi : constant Real := Real (C64_Pi);
       Base : constant Real := W.Mass_Law_Normal (1.0e6, 1000.0, 400.0).Value;
    begin
@@ -86,22 +85,13 @@ package body Levels_Partition_Tests is
       for Rate of L.Vector'[1.0, 8.0, 48_000.0] loop
          Near (L.Exposure_Level (P, Rate, 2.0e-5).Value, L.Exposure_Level_From_Leq (L.Equivalent_Level (P, 2.0e-5).Value, 4.0 / Rate).Value);
       end loop;
-      for I in 0 .. 10 loop L.Exceedance_Level (V, Real (I * 10), R);
-         Assert (R.Value <= Prev, "monotone ranks"); Prev := R.Value; end loop;
-      Near (Prev, -10.0); L.Exceedance_Level (V, 0.0, R); Near (R.Value, 80.0);
-      for I in V'First + 1 .. V'Last loop Assert (V (I - 1) >= V (I), "sorted"); end loop;
-      L.Exceedance_Level (V, 20.0, R); Near (R.Value, 80.0);
-      L.Exceedance_Level (V, 20.01, R); Near (R.Value, 40.0);
       Check (L.Equivalent_Level ([0.0, 0.0], 2.0e-5).Err, "NoValue");
       Check (L.Exposure_Level ([0.0, 0.0], 48_000.0, 2.0e-5).Err, "NoValue");
-      L.Exceedance_Level (V (1 .. 0), 50.0, R); Check (R.Err, "InvalidInput:levels");
       Fixture_Reader.Parse ("nan", X, Present);
       Check (L.Exposure_Level ([Real (X)], 0.0, 0.0).Err, "InvalidInput:pressures");
       Check (L.Exposure_Level ([0.0], 0.0, 0.0).Err, "InvalidInput:sample_rate");
       Check (L.Equivalent_Level ([0.0], 0.0).Err, "InvalidInput:reference");
       Check (L.Exposure_Level_From_Leq (Real (X), 0.0).Err, "InvalidInput:leq");
-      V := [1.0, 3.0, 2.0, 4.0, 5.0]; L.Exceedance_Level (V, Real (X), R);
-      Check (R.Err, "InvalidInput:percent"); Assert (V = [1.0, 3.0, 2.0, 4.0, 5.0], "unchanged");
       Near (W.Mass_Law_Normal (2.0e6, 1000.0, 400.0).Value - Base, 20.0 * Fn.Log (2.0, 10.0), 1.0e-5);
       Near (W.Mass_Law_Normal (1.0e6, 2000.0, 400.0).Value - Base, 20.0 * Fn.Log (2.0, 10.0), 1.0e-5);
       for Angle of L.Vector'[0.5, 1.0, Pi * 0.5] loop
