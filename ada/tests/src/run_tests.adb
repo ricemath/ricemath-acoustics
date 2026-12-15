@@ -7,7 +7,19 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
+with Fixture_Reader;
 with Ricemath_Acoustics;
+with Ricemath_Acoustics.Libm;
+with Ada.Exceptions;
+with Ada.Numerics.Long_Elementary_Functions;
+with Ada.Strings.Unbounded;
+with Air_Tests;
+with Bands_Tests;
+with Db_Decay_Tests;
+with Doc_Tests;
+with Levels_Partition_Tests;
+with Room_Tests;
+with Weighting_Tests;
 
 procedure Run_Tests is
 
@@ -142,9 +154,180 @@ procedure Run_Tests is
       Run;
    end Test_Constants_Long;
 
+   --  The row count is in the header line "# file: ...; N rows" (the Go reader gives it too).
+   procedure Check_Rows (File : String) is
+      L    : constant String := Find_Line (File, "# file:");
+      Stop : constant Natural := Ada.Strings.Fixed.Index (L, " rows");
+      Semi : constant Natural :=
+        Ada.Strings.Fixed.Index (L, "; ", Ada.Strings.Backward);
+      T    : constant Fixture_Reader.Table := Fixture_Reader.Read (File);
+   begin
+      Assert (Natural (T.Rows.Length) = Natural'Value (L (Semi + 2 .. Stop - 1)), File);
+   end Check_Rows;
+
+   procedure Test_Fixture_Rows (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Check_Rows ("tests/fixtures/values.tsv");
+      Check_Rows ("tests/fixtures/values_f32.tsv");
+   end Test_Fixture_Rows;
+
+   procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      F    : Ada.Text_IO.File_Type;
+      Path : constant String := "target/ada/bad_row.tsv";
+   begin
+      Ada.Text_IO.Create (F, Ada.Text_IO.Out_File, Path);
+      Ada.Text_IO.Put_Line (F, "# c" & ASCII.LF & "a" & ASCII.HT & "b");
+      Ada.Text_IO.Put_Line (F, "1" & ASCII.HT & "2" & ASCII.LF & "3");
+      Ada.Text_IO.Close (F);
+      declare
+         T2 : constant Fixture_Reader.Table := Fixture_Reader.Read (Path);
+      begin
+         Assert (False, "no error" & Natural'Image (Natural (T2.Rows.Length)));
+      end;
+   exception
+      when E : Fixture_Reader.Fixture_Error =>
+         Assert
+           (Ada.Exceptions.Exception_Message (E)
+            = "fixture line 4: got 1 fields, want 2",
+            Ada.Exceptions.Exception_Message (E));
+   end Test_Bad_Row;
+
+   type Fn is access function (X : Long_Float) return Long_Float;
+
+   --  Check Got against Want on the first numeric argument of each f64 fixture row.
+   function Check_Fn
+     (Name : String; Got, Want : Fn; Lo, Hi : Long_Float) return Natural
+   is
+      Tab : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read ("tests/fixtures/values.tsv");
+      C   : constant Natural := Fixture_Reader.Col (Tab, "args");
+      V   : Long_Float;
+      P   : Boolean;
+      N   : Natural := 0;
+   begin
+      for Row of Tab.Rows loop
+         declare
+            Arg : constant String := Ada.Strings.Unbounded.To_String (Row (C));
+            Cut : constant Natural := Ada.Strings.Fixed.Index (Arg, ";");
+         begin
+            Fixture_Reader.Parse
+              ((if Cut = 0 then Arg else Arg (Arg'First .. Cut - 1)), V, P);
+            if P and then V > Lo and then V < Hi then
+               declare
+                  W : constant Long_Float := Want (V);
+               begin
+                  Assert
+                    (Fixture_Reader.Matches
+                       (Got (V), W, abs W * 4.0 * Long_Float'Epsilon),
+                     Name & " of " & Long_Float'Image (V));
+                  N := N + 1;
+               end;
+            end if;
+         end;
+      end loop;
+      return N;
+   end Check_Fn;
+
+   procedure Test_Exp (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Assert (Check_Fn ("exp", Ricemath_Acoustics.Libm.Exp'Access,
+           Ada.Numerics.Long_Elementary_Functions.Exp'Access, -700.0, 700.0) > 100, "n");
+      Assert (Ricemath_Acoustics.Libm.Exp (0.0) = 1.0, "exp 0");
+   end Test_Exp;
+
+   procedure Test_Log (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Assert (Check_Fn ("log", Ricemath_Acoustics.Libm.Log'Access,
+           Ada.Numerics.Long_Elementary_Functions.Log'Access, 0.0, 1.0e300) > 50, "n");
+      Assert (Ricemath_Acoustics.Libm.Log (1.0) = 0.0, "log 1");
+      Assert (Fixture_Reader.Is_Nan (Ricemath_Acoustics.Libm.Log (-1.0)), "neg");
+   end Test_Log;
+
+   package Air64 is new Air_Tests (Long_Float, "tests/fixtures/values.tsv", 2.0 ** (-52));
+   package Air32 is new Air_Tests (Float, "tests/fixtures/values_f32.tsv", 2.0 ** (-23));
+
+   package Humid64 is new Air_Tests (Long_Float, "tests/data/humid_air.tsv", 2.0 ** (-52));
+   package Humid32 is new Air_Tests (Float, "tests/data/humid_air_f32.tsv", 2.0 ** (-23));
+
+   procedure Test_Air (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Assert (Air64.Replay = 89, "f64 replay rows");
+      Assert (Air32.Replay = 89, "f32 replay rows");
+      Assert (Humid64.Replay = 128, "f64 humid replay rows");
+      Assert (Humid32.Replay = 128, "f32 humid replay rows");
+      Air64.Unit_Tests;
+      Air32.Unit_Tests;
+   end Test_Air;
+
+   package BC64 is new Bands_Tests (Long_Float, "tests/fixtures/values.tsv", 2.0 ** (-52));
+   package BC32 is new Bands_Tests (Float, "tests/fixtures/values_f32.tsv", 2.0 ** (-23));
+   package DC64 is new Db_Decay_Tests (Long_Float, "tests/fixtures/values.tsv", 2.0 ** (-52));
+   package DC32 is new Db_Decay_Tests (Float, "tests/fixtures/values_f32.tsv", 2.0 ** (-23));
+   procedure Test_Db_Decay (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      DC64.Replay; DC32.Replay; DC64.Properties; DC32.Properties;
+   end Test_Db_Decay;
+   procedure Test_Bands (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      BC64.Replay; BC32.Replay;
+      BC64.Properties; BC32.Properties;
+   end Test_Bands;
+   procedure Test_Doc_Functions (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Doc_Tests.Functions_Documented;
+   end Test_Doc_Functions;
+   procedure Test_Doc_Example (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Doc_Tests.Example_Matches_Page;
+   end Test_Doc_Example;
+
+   package LP64 is new Levels_Partition_Tests (Long_Float, "tests/fixtures/values.tsv", 2.0 ** (-52));
+   package LP32 is new Levels_Partition_Tests (Float, "tests/fixtures/values_f32.tsv", 2.0 ** (-23));
+   procedure Test_Levels_Partition (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      LP64.Replay; LP32.Replay; LP64.Properties; LP32.Properties;
+   end Test_Levels_Partition;
+   package RM64 is new Room_Tests (Long_Float, "tests/fixtures/values.tsv", 2.0 ** (-52));
+   package RM32 is new Room_Tests (Float, "tests/fixtures/values_f32.tsv", 2.0 ** (-23));
+   procedure Test_Room (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      RM64.Replay; RM32.Replay; RM64.Properties; RM32.Properties;
+   end Test_Room;
+   package WT64 is new Weighting_Tests (Long_Float, "tests/fixtures/values.tsv", 2.0 ** (-52));
+   package WT32 is new Weighting_Tests (Float, "tests/fixtures/values_f32.tsv", 2.0 ** (-23));
+   procedure Test_Weighting (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      WT64.Replay; WT32.Replay; WT64.Properties; WT32.Properties;
+   end Test_Weighting;
    overriding
    procedure Register_Tests (T : in out Case_Type) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Weighting'Unrestricted_Access, "weighting fixtures and properties");
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Room'Unrestricted_Access, "room fixtures and properties");
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Levels_Partition'Unrestricted_Access, "levels and partition fixtures and properties");
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Db_Decay'Unrestricted_Access, "decibel and decay fixtures and properties");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Air'Unrestricted_Access, "Air replay and unit tests");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Log'Unrestricted_Access, "Log port");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Fixture_Rows'Unrestricted_Access, "Fixture row counts");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Bad_Row'Unrestricted_Access, "Bad row names the line");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Exp'Unrestricted_Access, "Exp port");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       AUnit.Test_Cases.Registration.Register_Routine
@@ -153,6 +336,12 @@ procedure Run_Tests is
         (T, Test_Constants_Float'Unrestricted_Access, "Constants, Float");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Constants_Long'Unrestricted_Access, "Constants, Long_Float");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Bands'Unrestricted_Access, "band fixtures and properties");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Doc_Functions'Unrestricted_Access, "docs/ada.md has every function");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Doc_Example'Unrestricted_Access, "docs/ada.md equals the example");
    end Register_Tests;
 
    Result_Suite  : aliased AUnit.Test_Suites.Test_Suite;
