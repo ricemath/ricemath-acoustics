@@ -1,11 +1,11 @@
-function result = power_ratio_from_db(level)
+function [result, err, state] = power_ratio_from_db(level, varargin)
 % Power ratio from a level in dB, dimensionless.
 % Usage: result = ricemath.acoustics.power_ratio_from_db(level)
 % Input level: dB.
-% Real arrays, with singleton expansion.
+% Singleton expansion; empty single selects f32 without rounding integers.
 % Outputs: numeric array; units described in the first help line.
-% Errors: ricemath:acoustics:<C error kind>; message contains C detail.
+% [result, err, state]: C error struct (or []), SOS state; one output throws.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('power_ratio_from_db', level);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'power_ratio_from_db', level, varargin{:});
 end

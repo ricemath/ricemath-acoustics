@@ -1,0 +1,1724 @@
+{
+  "allowCustomDataForDataTypeAny": false,
+  "functions": [
+    {
+      "id": "SPEED_OF_SOUND_AIR",
+      "name": "SPEED_OF_SOUND_AIR",
+      "description": "Speed of sound in dry air at a temperature. Speed of sound in m/s.",
+      "parameters": [
+        {
+          "name": "temperature",
+          "description": "Temperature in kelvin; finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIR_DENSITY",
+      "name": "AIR_DENSITY",
+      "description": "Density of dry air at a temperature and a pressure. Density in kg/m^3.",
+      "parameters": [
+        {
+          "name": "temperature",
+          "description": "Temperature in kelvin; finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Absolute pressure in pascal; finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MOLAR_MASS_HUMID_AIR",
+      "name": "MOLAR_MASS_HUMID_AIR",
+      "description": "Molar mass of humid air for a water vapour mole fraction. Molar mass in kg/mol.",
+      "parameters": [
+        {
+          "name": "vapourFraction",
+          "description": "Water vapour mole fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HEAT_CAPACITY_RATIO_HUMID_AIR",
+      "name": "HEAT_CAPACITY_RATIO_HUMID_AIR",
+      "description": "Heat capacity ratio of the ideal humid air mixture. Heat capacity ratio, dimensionless.",
+      "parameters": [
+        {
+          "name": "vapourFraction",
+          "description": "Water vapour mole fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPEED_OF_SOUND_HUMID_AIR",
+      "name": "SPEED_OF_SOUND_HUMID_AIR",
+      "description": "Speed of sound in ideal humid air. Speed in m/s.",
+      "parameters": [
+        {
+          "name": "temperature",
+          "description": "Temperature in K; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vapourFraction",
+          "description": "Vapour mole fraction; finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HUMID_AIR_DENSITY",
+      "name": "HUMID_AIR_DENSITY",
+      "description": "Density of ideal humid air. Density in kg/m^3.",
+      "parameters": [
+        {
+          "name": "temperature",
+          "description": "Temperature in K; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Absolute pressure in Pa; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vapourFraction",
+          "description": "Vapour mole fraction; finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CHARACTERISTIC_IMPEDANCE_AIR",
+      "name": "CHARACTERISTIC_IMPEDANCE_AIR",
+      "description": "Characteristic impedance of dry air. Impedance in rayl.",
+      "parameters": [
+        {
+          "name": "temperature",
+          "description": "Temperature in K; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Absolute pressure in Pa; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WAVELENGTH",
+      "name": "WAVELENGTH",
+      "description": "Wavelength from speed and frequency. Wavelength in m.",
+      "parameters": [
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXACT_CENTRE_FREQUENCY",
+      "name": "EXACT_CENTRE_FREQUENCY",
+      "description": "Exact fractional octave centre frequency. Centre frequency in Hz.",
+      "parameters": [
+        {
+          "name": "fraction",
+          "description": "Octave denominator; integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Band index; integer in [-2147483648, 2147483647].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BAND_EDGES",
+      "name": "BAND_EDGES",
+      "description": "Exact fractional octave band edges. One row: lower, centre, upper in Hz.",
+      "parameters": [
+        {
+          "name": "fraction",
+          "description": "Octave denominator; integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Band index; integer in [-2147483648, 2147483647].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BAND_INDEX",
+      "name": "BAND_INDEX",
+      "description": "Index of the band containing a frequency. Dimensionless integer band index.",
+      "parameters": [
+        {
+          "name": "fraction",
+          "description": "Octave denominator; integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BAND_FILTER",
+      "name": "BAND_FILTER",
+      "description": "Butterworth band-pass second order sections. Dimensionless coefficients as a column; b0,b1,b2,a0,a1,a2 per section.",
+      "parameters": [
+        {
+          "name": "fraction",
+          "description": "Octave denominator; integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "index",
+          "description": "Band index; integer in [-2147483648, 2147483647].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order",
+          "description": "Filter order; integer in [1, 4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate in Hz; finite and above twice the upper band edge.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CLARITY",
+      "name": "CLARITY",
+      "description": "Early to late impulse energy ratio. Clarity in dB.",
+      "parameters": [
+        {
+          "name": "impulse",
+          "description": "Impulse range from direct sound; nonempty, finite samples.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "earlyTime",
+          "description": "Early interval in s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DEFINITION",
+      "name": "DEFINITION",
+      "description": "Early fraction of impulse energy. Dimensionless fraction in [0, 1].",
+      "parameters": [
+        {
+          "name": "impulse",
+          "description": "Impulse range from direct sound; nonempty, finite samples.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "earlyTime",
+          "description": "Early interval in s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CENTRE_TIME",
+      "name": "CENTRE_TIME",
+      "description": "Energy centre time of an impulse response. Centre time in s.",
+      "parameters": [
+        {
+          "name": "impulse",
+          "description": "Impulse range from direct sound; nonempty, finite samples.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DB_FROM_POWER_RATIO",
+      "name": "DB_FROM_POWER_RATIO",
+      "description": "Decibel level of a power ratio. Level in dB.",
+      "parameters": [
+        {
+          "name": "ratio",
+          "description": "Dimensionless ratio; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DB_FROM_AMPLITUDE_RATIO",
+      "name": "DB_FROM_AMPLITUDE_RATIO",
+      "description": "Decibel level of an amplitude ratio. Level in dB.",
+      "parameters": [
+        {
+          "name": "ratio",
+          "description": "Dimensionless ratio; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POWER_RATIO_FROM_DB",
+      "name": "POWER_RATIO_FROM_DB",
+      "description": "Power ratio from a decibel level. Dimensionless power ratio.",
+      "parameters": [
+        {
+          "name": "level",
+          "description": "Level in dB; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AMPLITUDE_RATIO_FROM_DB",
+      "name": "AMPLITUDE_RATIO_FROM_DB",
+      "description": "Amplitude ratio from a decibel level. Dimensionless amplitude ratio.",
+      "parameters": [
+        {
+          "name": "level",
+          "description": "Level in dB; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DB_SUM",
+      "name": "DB_SUM",
+      "description": "Energy sum of levels. Level in dB.",
+      "parameters": [
+        {
+          "name": "levels",
+          "description": "Level range in dB; nonempty and finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DB_MEAN",
+      "name": "DB_MEAN",
+      "description": "Energy mean of levels. Level in dB.",
+      "parameters": [
+        {
+          "name": "levels",
+          "description": "Level range in dB; nonempty and finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DB_DIFFERENCE",
+      "name": "DB_DIFFERENCE",
+      "description": "Remove background energy from a total level. Level in dB.",
+      "parameters": [
+        {
+          "name": "total",
+          "description": "Total level in dB; finite and above background.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "background",
+          "description": "Background level in dB; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SCHROEDER_DECAY",
+      "name": "SCHROEDER_DECAY",
+      "description": "Backward integrated impulse energy decay. Decay in dB as a column; zero tails give negative infinity.",
+      "parameters": [
+        {
+          "name": "impulse",
+          "description": "Impulse range from direct sound; nonempty, finite samples.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DECAY_TIME",
+      "name": "DECAY_TIME",
+      "description": "Reverberation time over a standard decay range. Reverberation time in s.",
+      "parameters": [
+        {
+          "name": "impulse",
+          "description": "Impulse range from direct sound; nonempty, finite samples.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "range",
+          "description": "Decay enum: 0 EarlyDecay, 1 T20, 2 T30.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DECAY_TIME_BETWEEN",
+      "name": "DECAY_TIME_BETWEEN",
+      "description": "Reverberation time between two decay levels. Reverberation time in s.",
+      "parameters": [
+        {
+          "name": "impulse",
+          "description": "Impulse range from direct sound; nonempty, finite samples.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "startDb",
+          "description": "Start level in dB; finite and at most zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "endDb",
+          "description": "End level in dB; finite and below startDb.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EQUIVALENT_LEVEL",
+      "name": "EQUIVALENT_LEVEL",
+      "description": "Equivalent continuous pressure level. Level in dB.",
+      "parameters": [
+        {
+          "name": "pressures",
+          "description": "Pressure range in Pa; nonempty and finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "reference",
+          "description": "Reference pressure in Pa; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPOSURE_LEVEL",
+      "name": "EXPOSURE_LEVEL",
+      "description": "Sound exposure level relative to one second. Exposure level in dB.",
+      "parameters": [
+        {
+          "name": "pressures",
+          "description": "Pressure range in Pa; nonempty and finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reference",
+          "description": "Reference pressure in Pa; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPOSURE_LEVEL_FROM_LEQ",
+      "name": "EXPOSURE_LEVEL_FROM_LEQ",
+      "description": "Sound exposure level from Leq and duration. Exposure level in dB.",
+      "parameters": [
+        {
+          "name": "leq",
+          "description": "Equivalent level in dB; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "duration",
+          "description": "Duration in s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXCEEDANCE_LEVEL",
+      "name": "EXCEEDANCE_LEVEL",
+      "description": "Nearest rank exceedance level. Level in dB.",
+      "parameters": [
+        {
+          "name": "levels",
+          "description": "Level range in dB; nonempty and finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "percent",
+          "description": "Exceedance percentage; finite in [0, 100].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EXPONENTIAL_MEAN_SQUARES",
+      "name": "EXPONENTIAL_MEAN_SQUARES",
+      "description": "Exponential pressure mean square from zero initial state. Mean squares in Pa^2 as a column.",
+      "parameters": [
+        {
+          "name": "pressures",
+          "description": "Pressure range in Pa; nonempty and finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "timeConstant",
+          "description": "Averaging time in s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MAX_TIME_WEIGHTED_LEVEL",
+      "name": "MAX_TIME_WEIGHTED_LEVEL",
+      "description": "Maximum exponentially time weighted pressure level. Maximum level in dB.",
+      "parameters": [
+        {
+          "name": "pressures",
+          "description": "Pressure range in Pa; nonempty and finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "timeConstant",
+          "description": "Averaging time in s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reference",
+          "description": "Reference pressure in Pa; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "PEAK_LEVEL",
+      "name": "PEAK_LEVEL",
+      "description": "Peak instantaneous pressure level. Peak level in dB.",
+      "parameters": [
+        {
+          "name": "pressures",
+          "description": "Pressure range in Pa; nonempty and finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "reference",
+          "description": "Reference pressure in Pa; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DAILY_EXPOSURE_LEVEL",
+      "name": "DAILY_EXPOSURE_LEVEL",
+      "description": "Exposure normalized to a reference duration. Exposure level in dB.",
+      "parameters": [
+        {
+          "name": "levels",
+          "description": "Level range in dB; nonempty and finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "durations",
+          "description": "Duration range in s; finite, nonnegative, same count as levels.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "referenceDuration",
+          "description": "Reference duration in s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NOISE_DOSE",
+      "name": "NOISE_DOSE",
+      "description": "Noise dose above a threshold. Dose in percent.",
+      "parameters": [
+        {
+          "name": "levels",
+          "description": "Level range in dB; nonempty and finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "durations",
+          "description": "Duration range in s; finite, nonnegative, same count as levels.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "criterionLevel",
+          "description": "Criterion level in dB; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "criterionDuration",
+          "description": "Criterion duration in s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exchangeRate",
+          "description": "Exchange rate in dB; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "threshold",
+          "description": "Threshold level in dB; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ALLOWED_DURATION",
+      "name": "ALLOWED_DURATION",
+      "description": "Allowed duration for a noise criterion. Duration in the criterion duration unit.",
+      "parameters": [
+        {
+          "name": "level",
+          "description": "Level in dB; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "criterionLevel",
+          "description": "Criterion level in dB; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "criterionDuration",
+          "description": "Criterion duration in the desired time unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exchangeRate",
+          "description": "Exchange rate in dB; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DOSE_TO_TWA",
+      "name": "DOSE_TO_TWA",
+      "description": "Time weighted average from noise dose. Level in dB.",
+      "parameters": [
+        {
+          "name": "dose",
+          "description": "Dose in percent; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "criterionLevel",
+          "description": "Criterion level in dB; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exchangeRate",
+          "description": "Exchange rate in dB; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MASS_LAW_NORMAL",
+      "name": "MASS_LAW_NORMAL",
+      "description": "Normal incidence mass law transmission loss. Loss in dB.",
+      "parameters": [
+        {
+          "name": "surfaceMass",
+          "description": "Surface mass in kg/m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "impedance",
+          "description": "Fluid impedance in rayl; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MASS_LAW_DIFFUSE",
+      "name": "MASS_LAW_DIFFUSE",
+      "description": "Diffuse field mass law transmission loss. Loss in dB.",
+      "parameters": [
+        {
+          "name": "surfaceMass",
+          "description": "Surface mass in kg/m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "impedance",
+          "description": "Fluid impedance in rayl; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "limitAngle",
+          "description": "Limit angle in radians; finite in (0, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CRITICAL_FREQUENCY",
+      "name": "CRITICAL_FREQUENCY",
+      "description": "Plate coincidence frequency. Frequency in Hz.",
+      "parameters": [
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Plate thickness in m; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "youngModulus",
+          "description": "Young modulus in Pa; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density",
+          "description": "Density in kg/m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "poissonRatio",
+          "description": "Poisson ratio, dimensionless; finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ABSORPTION_AREA",
+      "name": "ABSORPTION_AREA",
+      "description": "Sum of surface absorption areas. Absorption area in m^2.",
+      "parameters": [
+        {
+          "name": "areas",
+          "description": "Area range in m^2; nonempty, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "coefficients",
+          "description": "Coefficient range, dimensionless; finite in [0, 1], matching areas.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MEAN_ABSORPTION_COEFFICIENT",
+      "name": "MEAN_ABSORPTION_COEFFICIENT",
+      "description": "Area weighted mean absorption coefficient; total area must be positive. Dimensionless mean coefficient.",
+      "parameters": [
+        {
+          "name": "areas",
+          "description": "Area range in m^2; nonempty, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "coefficients",
+          "description": "Coefficient range, dimensionless; finite in [0, 1], matching areas.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SABINE_REVERBERATION_TIME",
+      "name": "SABINE_REVERBERATION_TIME",
+      "description": "Sabine reverberation time. Time in s.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "absorptionArea",
+          "description": "Absorption area in m^2; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "attenuation",
+          "description": "Air power attenuation in 1/m; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EYRING_REVERBERATION_TIME",
+      "name": "EYRING_REVERBERATION_TIME",
+      "description": "Eyring reverberation time. Time in s.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surfaceArea",
+          "description": "Surface area in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "meanCoefficient",
+          "description": "Mean coefficient, dimensionless; finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "attenuation",
+          "description": "Air power attenuation in 1/m; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SABINE_ABSORPTION_AREA",
+      "name": "SABINE_ABSORPTION_AREA",
+      "description": "Absorption area for a target Sabine time. Absorption area in m^2.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reverberationTime",
+          "description": "Reverberation time in s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "attenuation",
+          "description": "Air power attenuation in 1/m; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "EYRING_MEAN_COEFFICIENT",
+      "name": "EYRING_MEAN_COEFFICIENT",
+      "description": "Mean coefficient for a target Eyring time. Dimensionless mean coefficient.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surfaceArea",
+          "description": "Surface area in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reverberationTime",
+          "description": "Reverberation time in s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "attenuation",
+          "description": "Air power attenuation in 1/m; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MILLINGTON_REVERBERATION_TIME",
+      "name": "MILLINGTON_REVERBERATION_TIME",
+      "description": "Millington reverberation time. Time in s.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "areas",
+          "description": "Area range in m^2; nonempty, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "coefficients",
+          "description": "Coefficient range, dimensionless; finite in [0, 1], matching areas.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "attenuation",
+          "description": "Air power attenuation in 1/m; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ROOM_CONSTANT",
+      "name": "ROOM_CONSTANT",
+      "description": "Room constant from absorption. Room constant in m^2.",
+      "parameters": [
+        {
+          "name": "absorptionArea",
+          "description": "Absorption area in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "meanCoefficient",
+          "description": "Mean coefficient, dimensionless; finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CRITICAL_DISTANCE",
+      "name": "CRITICAL_DISTANCE",
+      "description": "Distance of equal direct and reverberant energy. Distance in m.",
+      "parameters": [
+        {
+          "name": "directivity",
+          "description": "Directivity factor, dimensionless; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roomConstant",
+          "description": "Room constant in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DIRECT_REVERBERANT_LEVEL",
+      "name": "DIRECT_REVERBERANT_LEVEL",
+      "description": "Direct plus reverberant sound level. Level in dB.",
+      "parameters": [
+        {
+          "name": "powerLevel",
+          "description": "Power level in dB; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "directivity",
+          "description": "Directivity factor, dimensionless; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Distance in m; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roomConstant",
+          "description": "Room constant in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SCHROEDER_FREQUENCY",
+      "name": "SCHROEDER_FREQUENCY",
+      "description": "Schroeder transition frequency. Frequency in Hz.",
+      "parameters": [
+        {
+          "name": "reverberationTime",
+          "description": "Reverberation time in s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RECTANGULAR_MODE_FREQUENCY",
+      "name": "RECTANGULAR_MODE_FREQUENCY",
+      "description": "Rectangular room mode frequency. Frequency in Hz.",
+      "parameters": [
+        {
+          "name": "lengths",
+          "description": "Three lengths in m; finite and positive.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "orders",
+          "description": "Three mode orders; integers in [0, 4294967295], not all zero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MODE_COUNT",
+      "name": "MODE_COUNT",
+      "description": "Weyl room mode count. Dimensionless mode count.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area",
+          "description": "Total surface area in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edgeLength",
+          "description": "Total edge length in m; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MODAL_DENSITY",
+      "name": "MODAL_DENSITY",
+      "description": "Weyl room modal density. Modes per Hz.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area",
+          "description": "Total surface area in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edgeLength",
+          "description": "Total edge length in m; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MEAN_FREE_PATH",
+      "name": "MEAN_FREE_PATH",
+      "description": "Mean free path between wall reflections. Path in m.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area",
+          "description": "Total surface area in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FITZROY_REVERBERATION_TIME",
+      "name": "FITZROY_REVERBERATION_TIME",
+      "description": "Fitzroy reverberation time. Time in s.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "areas",
+          "description": "Three wall-pair areas in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "coefficients",
+          "description": "Three wall-pair coefficients, dimensionless; finite in (0, 1].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "A_WEIGHTING",
+      "name": "A_WEIGHTING",
+      "description": "A frequency weighting correction. Correction in dB.",
+      "parameters": [
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "C_WEIGHTING",
+      "name": "C_WEIGHTING",
+      "description": "C frequency weighting correction. Correction in dB.",
+      "parameters": [
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "FREQUENCY_WEIGHTING",
+      "name": "FREQUENCY_WEIGHTING",
+      "description": "Selected frequency weighting correction. Correction in dB.",
+      "parameters": [
+        {
+          "name": "weighting",
+          "description": "Weighting enum: 0 A, 1 C, 2 Z.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WEIGHTING_FILTER",
+      "name": "WEIGHTING_FILTER",
+      "description": "Bilinear frequency weighting filter. Dimensionless column: b0,b1,b2,a0,a1,a2 per active section.",
+      "parameters": [
+        {
+          "name": "weighting",
+          "description": "Weighting enum: 0 A, 1 C, 2 Z.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate in Hz; finite and positive, above 2000 for A/C.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SOS_RESPONSE_DB",
+      "name": "SOS_RESPONSE_DB",
+      "description": "Magnitude response of a normalized SOS cascade. Response in dB.",
+      "parameters": [
+        {
+          "name": "sos",
+          "description": "Finite normalized SOS range; b0,b1,b2,1,a1,a2 per section.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite, positive and below half the sample rate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SOS_FILTER",
+      "name": "SOS_FILTER",
+      "description": "Filter a sample block with a normalized SOS cascade. Column of filtered samples followed by updated state, in the signal unit.",
+      "parameters": [
+        {
+          "name": "sos",
+          "description": "Finite normalized SOS range; b0,b1,b2,1,a1,a2 per section.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "state",
+          "description": "Finite initial state range; two values per SOS section.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "input",
+          "description": "Finite input sample range in the signal unit.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WEIGHTED_BAND_LEVELS",
+      "name": "WEIGHTED_BAND_LEVELS",
+      "description": "Frequency weighted fractional octave band levels. Levels in dB as a column.",
+      "parameters": [
+        {
+          "name": "weighting",
+          "description": "Weighting enum: 0 A, 1 C, 2 Z.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fraction",
+          "description": "Octave denominator; integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "firstIndex",
+          "description": "First band index; integer in [-2147483648, 2147483647].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bandLevels",
+          "description": "Nonempty finite level range in dB, ascending band indices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WEIGHTED_TOTAL_LEVEL",
+      "name": "WEIGHTED_TOTAL_LEVEL",
+      "description": "Energy total of frequency weighted bands. Level in dB.",
+      "parameters": [
+        {
+          "name": "weighting",
+          "description": "Weighting enum: 0 A, 1 C, 2 Z.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "fraction",
+          "description": "Octave denominator; integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "firstIndex",
+          "description": "First band index; integer in [-2147483648, 2147483647].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bandLevels",
+          "description": "Nonempty finite level range in dB, ascending band indices.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
