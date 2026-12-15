@@ -16,7 +16,7 @@ use core::fmt;
 
 pub use kernel::batch_kernel;
 
-
+use crate::air;
 use crate::error::Error;
 use crate::float::Float;
 
@@ -152,12 +152,7 @@ pub fn characteristic_impedance_air_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check2(temperature.len(), pressure.len(), out.len())?;
-    kernel::lanes2(
-        temperature,
-        pressure,
-        out,
-        kernel::Operation::Impedance,
-    );
+    kernel::lanes2(temperature, pressure, out, kernel::Operation::Impedance);
     Ok(())
 }
 

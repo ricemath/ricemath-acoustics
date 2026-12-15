@@ -38,7 +38,7 @@ fn inputs<T: Float>(n: usize) -> (Vec<T>, Vec<T>) {
 }
 
 fn run<T: Float>() {
-    for n in [0_usize, 1, 63, 64, 65, 200] {
+    for n in [0_usize, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let (a, b) = inputs::<T>(n);
         let mut out = vec![Ok(T::ZERO); n];
         speed_of_sound_air_batch(&a, &mut out).unwrap();
@@ -104,7 +104,9 @@ fn length_errors_write_nothing() {
 fn kernel_matches_runtime_dispatch() {
     let expected = "scalar";
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
-    let expected = if std::is_x86_feature_detected!("avx2") {
+    let expected = if std::env::var_os("RICEMATH_ACOUSTICS_FORCE_SCALAR").is_none()
+        && std::is_x86_feature_detected!("avx2")
+    {
         "avx2"
     } else {
         expected
