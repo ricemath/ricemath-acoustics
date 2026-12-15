@@ -7,3 +7,4 @@ The new doc tests fail on the old page as expected. Wrote separate sections for 
 All 63 worksheet examples now execute through the real wasm-backed adapter. Running the focused tests, page checks and full gate next.
 Focused Excel doc tests pass: all 63 formulas and spill layouts match to six decimal places, and the page checker/self-test pass. The full gate has passed its prerequisite and page checks and is building the crate.
 Checked edge behavior through the real adapter: zero ratios produce #NUM!, wrong fixed-size ranges produce #VALUE!, and Z weighting returns no filter sections. Refined each related error note and added regression assertions; focused tests remain green.
+Refined band underflow/index limits, paired-range counts, decay intervals and filter state usage. Added zero-dose-style and shape edge checks; Rust workspace tests are passing in the full gate.
