@@ -57,7 +57,7 @@ like( $pod, qr{https://justanyone[.]com}xms, 'author home page is present' );
 my %coverage;
 while ( $pod =~ /^=head2[ ]([^\n]+)\n(.*?)(?=^=head[12]|^=cut|\z)/xmsg ) {
     my ( $heading, $body ) = ( $1, $2 );
-    $coverage{$_} = $body for split m{[ ]/[ ]}xms, $heading;
+    $coverage{$heading} = $body;
 }
 for my $name (@Math::RiceMath::Acoustics::EXPORT_OK) {
     ok( defined $coverage{$name} && $coverage{$name} =~ /\S/xms,
