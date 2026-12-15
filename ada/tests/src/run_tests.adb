@@ -14,6 +14,7 @@ with Ada.Exceptions;
 with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings.Unbounded;
 with Air_Tests;
+with Bands_Tests;
 
 procedure Run_Tests is
 
@@ -258,6 +259,15 @@ procedure Run_Tests is
       Air32.Unit_Tests;
    end Test_Air;
 
+   package BC64 is new Bands_Tests (Long_Float, "tests/fixtures/values.tsv", 2.0 ** (-52));
+   package BC32 is new Bands_Tests (Float, "tests/fixtures/values_f32.tsv", 2.0 ** (-23));
+   procedure Test_Bands (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      BC64.Replay; BC32.Replay;
+      BC64.Properties; BC32.Properties;
+   end Test_Bands;
+
    overriding
    procedure Register_Tests (T : in out Case_Type) is
    begin
@@ -279,6 +289,8 @@ procedure Run_Tests is
         (T, Test_Constants_Float'Unrestricted_Access, "Constants, Float");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Constants_Long'Unrestricted_Access, "Constants, Long_Float");
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Bands'Unrestricted_Access, "band fixtures and properties");
    end Register_Tests;
 
    Result_Suite  : aliased AUnit.Test_Suites.Test_Suite;
