@@ -196,7 +196,7 @@ package body Room_Tests is
       Near (R.Direct_Reverberant_Level (90.0, 2.0, 3.0, 40.0).Value,
             90.0 + 10.0 * Fn.Log (2.0 / (4.0 * Pi * 9.0) + 4.0 / 40.0, 10.0), 1.0e-5);
       Check (R.Direct_Reverberant_Level (90.0, 2.0, 0.0, 40.0).Err, "InvalidInput:distance");
-      Near (R.Schroeder_Frequency (2.0, 200.0, C).Value, 2000.0 * Fn.Sqrt (2.0 / 200.0), 1.0e-3);
+      Near (R.Schroeder_Frequency (2.0, 200.0, C).Value, Fn.Sqrt (C * C * C * 2.0 / (4.0 * Fn.Log (10.0) * 200.0)), 1.0e-3);
       Check (R.Schroeder_Frequency (0.0, 200.0, C).Err, "InvalidInput:reverberation_time");
       Near (R.Rectangular_Mode_Frequency ([5.0, 4.0, 3.0], [1, 0, 0], C).Value, 34.3, 1.0e-5);
       Near (R.Rectangular_Mode_Frequency ([5.0, 4.0, 3.0], [1, 1, 0], C).Value,
