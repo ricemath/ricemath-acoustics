@@ -10,7 +10,7 @@ const marker = "<!-- expected output of excel/examples/example.ts -->";
 /** Returns the body of the first fenced block with `lang` after `from`. */
 function block(text: string, lang: string, from: number): string {
   const open = text.indexOf("```" + lang + "\n", from);
-  assert.ok(open >= 0, `no ${lang} block after offset ${from}`);
+  assert.ok(open >= 0, `no ${lang} block after offset ${String(from)}`);
   const start = open + lang.length + 4;
   return text.slice(start, text.indexOf("\n```", start));
 }
@@ -29,7 +29,7 @@ await test("the example output equals the text block after the marker", (): void
   assert.equal(run.status, 0, run.stderr);
   const actual = run.stdout.trimEnd().split("\n");
   for (let i = 0; i < Math.max(expected.length, actual.length); i += 1) {
-    assert.equal(actual[i], expected[i], `docs/excel.md output line ${i + 1} differs`);
+    assert.equal(actual[i], expected[i], `docs/excel.md output line ${String(i + 1)} differs`);
   }
 });
 
