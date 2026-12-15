@@ -24,6 +24,21 @@ package body Bands_Clarity_Tests is
       end loop;
       return H;
    end Signal;
+   function Response (Sos : B.Sections; Frequency, Rate : Real) return Real is
+      C64_Pi : constant Long_Float := 3.141_592_653_589_793;
+      W : constant Real := 2.0 * Real (C64_Pi) * (Frequency / Rate);
+      Co : constant Real := Fn.Cos (W);
+      Si : constant Real := Fn.Sin (W);
+      Db : Real := 0.0;
+      function Norm (B0, B1, B2 : Real) return Real is
+        (((B0 + B2) * Co + B1) ** 2 + ((B0 - B2) * Si) ** 2);
+   begin
+      for Row of Sos loop
+         Db := Db + 10.0 * (Fn.Log (Norm (Row (0), Row (1), Row (2)), 10.0)
+                          - Fn.Log (Norm (Row (3), Row (4), Row (5)), 10.0));
+      end loop;
+      return Db;
+   end Response;
    procedure Check_Error (E : Error; Want, Context : String) is
    begin
       if Want = "-" then
@@ -36,7 +51,7 @@ package body Bands_Clarity_Tests is
       end if;
    end Check_Error;
    procedure Replay is
-      Tab : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
+      Tab : Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
       Counts : array (1 .. 6) of Natural := [others => 0];
       function Field (Row : Fixture_Reader.Fields_Vectors.Vector; Name : String) return String
       is (To_String (Row (Fixture_Reader.Col (Tab, Name))));
@@ -77,6 +92,15 @@ package body Bands_Clarity_Tests is
                           else R.Frequencies.Centre);
                end if;
             end;
+         elsif Op = 7 then
+            declare
+               Sos : B.Sections (0 .. Integer (V (6)) - 1) := [others => [others => 7.0]];
+               R : constant B.Result := B.Band_Filter (Interfaces.Unsigned_32 (V (1)),
+                 Interfaces.Integer_32 (V (2)), Interfaces.Unsigned_32 (V (3)), V (4), Sos);
+            begin
+               if R.Kind /= Ok then E := R.Err;
+               else Got := Response (Sos (0 .. R.Count - 1), V (5), V (4)); end if;
+            end;
          else
             declare
                H : constant C.Real_Array := Signal (V);
@@ -93,7 +117,7 @@ package body Bands_Clarity_Tests is
          if Want = "-" then
             Fixture_Reader.Parse (Field (Row, "o"), O, Present);
             Fixture_Reader.Parse (Field (Row, "scale"), Scale, Present);
-            Fixture_Reader.Parse (Field (Row, "k"), K, Present);
+            Fixture_Reader.Parse (Field (Row, (if Op /= 7 then "k" elsif Real'Machine_Mantissa = 24 then "k32" else "k64")), K, Present);
             Assert (Fixture_Reader.Matches (Long_Float (Got), O, K * Eps * Scale),
                     "route O " & Field (Row, "function") & " " & Raw & Real'Image (Got));
             Fixture_Reader.Parse (Field (Row, "x"), X, Present);
@@ -116,6 +140,9 @@ package body Bands_Clarity_Tests is
       end loop;
       Assert (Counts = [56, 168, (if Real'Machine_Mantissa = 24 then 78 else 82), 39, 39, 11],
               "all fixture rows replayed");
+      Tab := Fixture_Reader.Read ("tests/data/band_filters.tsv");
+      Assert (Natural (Tab.Rows.Length) = 45, "all filter rows replayed");
+      for Row of Tab.Rows loop Row_Check (Row, 7); end loop;
    end Replay;
    procedure Properties is
       Fractions : constant array (1 .. 4) of Interfaces.Unsigned_32 := [1, 3, 6, 12];
