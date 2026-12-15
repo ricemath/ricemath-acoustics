@@ -1,5 +1,6 @@
 with Ada.Unchecked_Conversion;
 with Interfaces;
+
 package body Ricemath_Acoustics.Libm
   with SPARK_Mode => Off
 is
@@ -35,14 +36,14 @@ is
       end if;
       return Y * From_Bits (Interfaces.Unsigned_64 (K + 16#3FF#) * 2**52);
    end Scalbn;
-   Ln2_Hi  : constant Long_Float := 6.931_471_803_691_238_164_90e-01;
-   Ln2_Lo  : constant Long_Float := 1.908_214_929_270_587_700_02e-10;
-   Inv_Ln2 : constant Long_Float := 1.442_695_040_888_963_387_00;
-   P1      : constant Long_Float := 1.666_666_666_666_660_190_37e-01;
-   P2      : constant Long_Float := -2.777_777_777_701_559_338_42e-03;
-   P3      : constant Long_Float := 6.613_756_321_437_934_361_17e-05;
-   P4      : constant Long_Float := -1.653_390_220_546_525_153_90e-06;
-   P5      : constant Long_Float := 4.138_136_797_057_238_460_39e-08;
+   Ln2_Hi   : constant Long_Float := 6.931_471_803_691_238_164_90e-01;
+   Ln2_Lo   : constant Long_Float := 1.908_214_929_270_587_700_02e-10;
+   Inv_Ln2  : constant Long_Float := 1.442_695_040_888_963_387_00;
+   P1       : constant Long_Float := 1.666_666_666_666_660_190_37e-01;
+   P2       : constant Long_Float := -2.777_777_777_701_559_338_42e-03;
+   P3       : constant Long_Float := 6.613_756_321_437_934_361_17e-05;
+   P4       : constant Long_Float := -1.653_390_220_546_525_153_90e-06;
+   P5       : constant Long_Float := 4.138_136_797_057_238_460_39e-08;
    function Exp (X : Long_Float) return Long_Float is
       Arg       : Long_Float := X;
       Hi, Lo, C : Long_Float;
@@ -86,14 +87,14 @@ is
       Y := 1.0 + (Arg * C / (2.0 - C) - Lo + Hi);
       return (if K = 0 then Y else Scalbn (Y, K));
    end Exp;
-   Lg1   : constant Long_Float := 6.666_666_666_666_735_130e-01;
-   Lg2   : constant Long_Float := 3.999_999_999_940_941_908e-01;
-   Lg3   : constant Long_Float := 2.857_142_874_366_239_149e-01;
-   Lg4   : constant Long_Float := 2.222_219_843_214_978_396e-01;
-   Lg5   : constant Long_Float := 1.818_357_216_161_805_012e-01;
-   Lg6   : constant Long_Float := 1.531_383_769_920_937_332e-01;
-   Lg7   : constant Long_Float := 1.479_819_860_511_658_591e-01;
-   X1p54 : constant Long_Float := From_Bits (16#4350_0000_0000_0000#);
+   Lg1      : constant Long_Float := 6.666_666_666_666_735_130e-01;
+   Lg2      : constant Long_Float := 3.999_999_999_940_941_908e-01;
+   Lg3      : constant Long_Float := 2.857_142_874_366_239_149e-01;
+   Lg4      : constant Long_Float := 2.222_219_843_214_978_396e-01;
+   Lg5      : constant Long_Float := 1.818_357_216_161_805_012e-01;
+   Lg6      : constant Long_Float := 1.531_383_769_920_937_332e-01;
+   Lg7      : constant Long_Float := 1.479_819_860_511_658_591e-01;
+   X1p54    : constant Long_Float := From_Bits (16#4350_0000_0000_0000#);
    function Log (X : Long_Float) return Long_Float is
       Arg      : Long_Float := X;
       Ui       : Interfaces.Unsigned_64 := To_Bits (Arg);
