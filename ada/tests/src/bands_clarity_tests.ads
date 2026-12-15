@@ -1,4 +1,4 @@
---  Fixture replay and properties for bands and impulse energy metrics.
+--  Fixture replay and properties for fractional-octave bands.
 generic
    type Real is digits <>; Fixture : String; Eps : Long_Float;
 package Bands_Clarity_Tests is
