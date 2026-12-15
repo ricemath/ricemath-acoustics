@@ -59,6 +59,28 @@ if ( -f $cargo ) {
 ok( version::is_strict($Math::RiceMath::Acoustics::VERSION), 'VERSION is a strict CPAN version' );
 ok( Math::RiceMath::Acoustics->can('import'),                'module loads with an exporter' );
 
+my $workflow = "$dist/../.github/workflows/cpan.yml";
+if ( -f $workflow ) {
+    open my $workflow_file, '<', $workflow or croak "Cannot open cpan.yml: $!";
+    my $yml = do { local $/ = undef; <$workflow_file> };
+    close $workflow_file or croak "Cannot close cpan.yml: $!";
+    my ($test_job)    = $yml =~ /^  test:\n(.*?)^  publish:/xms;
+    my ($publish_job) = $yml =~ /^  publish:\n(.*)\z/xms;
+    ok( defined $test_job && defined $publish_job, 'cpan.yml has a test job and a publish job' );
+    like( $yml, qr/'v[*]'/xms,                 'cpan.yml triggers on tags v*' );
+    like( $yml, qr/'perl-v[*]'/xms,            'cpan.yml triggers on tags perl-v*' );
+    like( $yml, qr/^\s+workflow_dispatch:/xms, 'cpan.yml triggers on workflow_dispatch' );
+    like( $yml, qr/ricemath-acoustics-capi/xms, 'cpan.yml builds the C library' );
+    like( $yml, qr/RICEMATH_ACOUSTICS_LIB/xms,  'cpan.yml tests against the C library' );
+    like( $yml, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-Acoustics-}xms,
+        'cpan.yml checks MetaCPAN for duplicates' );
+    like( $yml, qr/environment:\s*cpan\s*$/xms, 'cpan.yml uses environment cpan' );
+    ok( defined $publish_job && $publish_job =~ /if:\s*github[.]event_name == 'push'/xms,
+        'publish job runs only on push' );
+    ok( defined $publish_job && $publish_job =~ /cpan-upload/xms, 'publish job runs cpan-upload' );
+    ok( defined $test_job && $test_job !~ /cpan-upload/xms, 'test job never uploads' );
+}
+
 done_testing;
 
 1;
