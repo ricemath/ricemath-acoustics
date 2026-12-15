@@ -1,15 +1,12 @@
-with Ada.Numerics.Generic_Elementary_Functions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
-with Fixture_Reader;
-with Ricemath_Acoustics.Levels;
-with Ricemath_Acoustics.Partition;
+with Fixture_Reader, Ricemath_Acoustics.Levels, Ricemath_Acoustics.Partition;
 package body Levels_Partition_Tests is
    use Ricemath_Acoustics;
    package L is new Ricemath_Acoustics.Levels (Real);
    package W is new Ricemath_Acoustics.Partition (Real);
    use type L.Vector;
-   package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   package Fn renames L.Math.Fn;
    procedure Check (E : Error; Want : String) is
    begin
       Assert ((if Want = "-" then E.Kind = Ok elsif Want = "NoValue" then E.Kind = No_Value else E.Kind = Invalid_Input and then "InvalidInput:" & Image (E.Name) = Want), "error " & Want);
@@ -55,7 +52,7 @@ package body Levels_Partition_Tests is
    procedure Properties is
       procedure Near (A, B : Real; Bound : Real := Real'Max (1.0e-12, 64.0 * Real (Eps))) is
       begin Assert (abs (A - B) <= Bound * Real'Max (1.0, abs B), "property"); end Near; P : constant L.Vector := [0.1, -0.3, 0.2, -0.5]; X : Long_Float; Present : Boolean;
-      C64_Pi : constant Long_Float := 3.141592653589793; Pi : constant Real := Real (C64_Pi); Base : constant Real := W.Mass_Law_Normal (1.0e6, 1000.0, 400.0).Value;
+      Pi : constant Real := L.Math.Pi; Base : constant Real := W.Mass_Law_Normal (1.0e6, 1000.0, 400.0).Value;
    begin
       for Pressure of L.Vector'[-0.2, 0.01, 2.0] loop Near (L.Equivalent_Level ([Pressure, Pressure, Pressure, Pressure], 2.0e-5).Value, 20.0 * Fn.Log (abs Pressure / 2.0e-5, 10.0));
       end loop;
