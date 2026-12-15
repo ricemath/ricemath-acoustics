@@ -3,7 +3,8 @@ package body Ricemath_Acoustics.Clarity with SPARK_Mode => Off is
    --  SPARK_Mode is Off: scaled Kahan sums use floating point.
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    function Finite (X : Real) return Boolean is (X = X and then abs X <= Real'Last);
-   function Failure (E : Error) return Result is (Kind => E.Kind, Err => E);
+   function Failure (E : Error) return Result is (if E.Kind = Invalid_Input then (Kind => Invalid_Input, Err => E)
+       else (Kind => No_Value, Err => E));
    type Acc is record
       Sum : Real := 0.0;
       Compensation : Real := 0.0;
