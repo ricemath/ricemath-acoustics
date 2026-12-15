@@ -25,7 +25,11 @@ is
             + 60.0 * B)
            / (20.0 * B);
        begin
-         Wide."**" (10.0, P));
+         (if P < -400.0
+          then 0.0
+          elsif P > 400.0
+          then Long_Long_Float'Last
+          else Wide."**" (10.0, P)));
    function Finite (X : Real) return Boolean
    is (X = X and then abs X <= Real'Last);
    function Failure (E : Error) return Result

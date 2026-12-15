@@ -16,6 +16,7 @@ is
    type Acc is record
       Sum, Compensation : Real := 0.0;
    end record;
+   procedure Add (S : in out Acc; Term : Real);
    procedure Add (S : in out Acc; Term : Real) is
       Y     : constant Real := Term - S.Compensation;
       Total : constant Real := S.Sum + Y;
@@ -23,6 +24,9 @@ is
       S.Compensation := (Total - S.Sum) - Y;
       S.Sum := Total;
    end Add;
+   function Metric
+     (Impulse : Real_Array; Sample_Rate, Early_Time : Real; Mode : Natural)
+      return Result;
    function Metric
      (Impulse : Real_Array; Sample_Rate, Early_Time : Real; Mode : Natural)
       return Result
