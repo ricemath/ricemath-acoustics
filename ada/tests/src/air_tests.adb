@@ -197,6 +197,34 @@ package body Air_Tests is
       return "";
    end Rounding_Test;
 
+   --  Given nonfinite fractions, when each humid API runs, then the error names the fraction.
+   function Nonfinite_Tests return String is
+      Tokens : constant array (1 .. 3) of Unbounded_String :=
+        [To_Unbounded_String ("nan"), To_Unbounded_String ("inf"), To_Unbounded_String ("-inf")];
+      X : Long_Float;
+      Present : Boolean;
+   begin
+      for Token of Tokens loop
+         Fixture_Reader.Parse (To_String (Token), X, Present);
+         declare
+            V : constant Real := Real (X);
+            Results : constant array (1 .. 4) of A.Result :=
+              [A.Molar_Mass_Humid_Air (V), A.Heat_Capacity_Ratio_Humid_Air (V),
+               A.Speed_Of_Sound_Humid_Air (300.0, V), A.Humid_Air_Density (300.0, 101_325.0, V)];
+         begin
+            for R of Results loop
+               if R.Kind /= Invalid_Input
+                 or else Image (R.Err.Name) /= "vapour_fraction"
+                 or else Image (R.Err.Reason) /= "must be finite and in [0, 1]"
+               then
+                  return "nonfinite fraction " & To_String (Token);
+               end if;
+            end loop;
+         end;
+      end loop;
+      return "";
+   end Nonfinite_Tests;
+
    --  Given invalid inputs, when checked together, then the first argument supplies the error.
    function Validation_Tests return String is
       function Invalid_Result (R : A.Result; Name, Reason : String) return Boolean
@@ -271,7 +299,9 @@ package body Air_Tests is
             return "errors: temperature";
          elsif E2.Kind /= Invalid_Input or else Image (E2.Err.Name) /= "pressure" then
             return "errors: pressure";
-         elsif E3.Kind /= No_Value then
+         elsif E3.Kind /= No_Value
+           or else Image (E3.Err.Why) /= "the result is not a finite value of the type"
+         then
             return "errors: no value";
          end if;
       end;
@@ -282,6 +312,9 @@ package body Air_Tests is
       end if;
       if Rounding_Test /= "" then
          return Rounding_Test;
+      end if;
+      if Nonfinite_Tests /= "" then
+         return Nonfinite_Tests;
       end if;
       return Validation_Tests;
    end Unit_Tests;
