@@ -1,3 +1,4 @@
+with Ada.Text_IO;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Reader;
@@ -10,6 +11,7 @@ package body Room_Tests is
 
    procedure Check (E : Error; Want : String) is
    begin
+      Ada.Text_IO.Put_Line ("CHK " & Want);
       Assert
         ((if Want = "-"
           then E.Kind = Ok
