@@ -11,13 +11,11 @@ is
    C64_K_C   : constant Long_Float := 401.879_806_839_406_85;
    C64_K_Rho : constant Long_Float := 0.003_483_628_627_699_243_6;
    C64_K_Z   : constant Long_Float := 0.004_877_080_078_778_941;
-   C64_Gas   : constant Long_Float := 8.314_462_618;
-   C64_Air   : constant Long_Float := 0.028_964_5;
-   C64_Water : constant Long_Float := 0.018_015_28;
-
-   Gas       : constant Real := Real (C64_Gas);
-   Mass_Air  : constant Real := Real (C64_Air);
-   Mass_Diff : constant Real := Real (C64_Water - C64_Air);
+   package G is new Generic_Types (Real);
+   Gas       : constant Real := G.Molar_Gas_Constant;
+   Mass_Air  : constant Real := G.Molar_Mass_Air;
+   Mass_Diff : constant Real :=
+     Real (G.C64_Molar_Mass_Water - G.C64_Molar_Mass_Air);
 
    function Finite (X : Real) return Boolean
    is (X = X and then abs X <= Real'Last);
@@ -44,8 +42,6 @@ is
    is (if Finite (V) then (Kind => Ok, Value => V) else No_Finite);
 
    --  The dry functions evaluate in Long_Float and round once to Real.
-   function Make64 (V : Long_Float) return Result;
-
    function Make64 (V : Long_Float) return Result is
    begin
       --  Round first: a value just above Real'Last can still round to Real'Last.
@@ -67,10 +63,10 @@ is
    function Speed_Of_Sound_Air (Temperature : Real) return Result is
       R : constant Result := Positive ("temperature", Temperature);
    begin
-      if Bad (R) then
-         return R;
-      end if;
-      return Make64 (Fn64.Sqrt (C64_K_C * Long_Float (Temperature)));
+      return
+        (if Bad (R)
+         then R
+         else Make64 (Fn64.Sqrt (C64_K_C * Long_Float (Temperature))));
    end Speed_Of_Sound_Air;
 
    function Air_Density (Temperature, Pressure : Real) return Result is

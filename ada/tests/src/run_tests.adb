@@ -254,8 +254,8 @@ procedure Run_Tests is
       Assert (Air32.Replay = 89, "f32 replay rows");
       Assert (Humid64.Replay = 128, "f64 humid replay rows");
       Assert (Humid32.Replay = 128, "f32 humid replay rows");
-      Assert (Air64.Unit_Tests = "", Air64.Unit_Tests);
-      Assert (Air32.Unit_Tests = "", Air32.Unit_Tests);
+      Air64.Unit_Tests;
+      Air32.Unit_Tests;
    end Test_Air;
 
    overriding
