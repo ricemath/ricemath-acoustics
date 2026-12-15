@@ -34,3 +34,11 @@ validation:
     what: "c goes with sqrt(T) and not with p; rho goes with p / T; Z = rho c; wavelength of c(293.15 K) at that frequency is 1"
     test: tests/air.rs
 types: [f32, f64]
+
+batch_policy: |
+  The optional simd feature uses AVX2 after a run-time check with std.
+  Speed, density and impedance keep f64 evaluation and round once to T.
+  Wavelength divides in T. No operation uses fused multiply-add.
+  The tail and invalid lanes use the scalar function. no_std uses scalar kernels.
+  RICEMATH_ACOUSTICS_FORCE_SCALAR selects scalar dispatch for process tests.
+  tests/batch.rs checks both types, vector boundaries, errors and result bits.

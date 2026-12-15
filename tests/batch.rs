@@ -62,7 +62,7 @@ fn check<T: Float>(a: &[T], b: &[T]) {
             &air::characteristic_impedance_air(a[i], b[i])
         ));
     }
-    wavelength_batch(b, &a, &mut out).unwrap();
+    wavelength_batch(b, a, &mut out).unwrap();
     for i in 0..n {
         assert!(same(&out[i], &air::wavelength(b[i], a[i])));
     }
