@@ -290,7 +290,7 @@ procedure Run_Tests is
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Constants_Long'Unrestricted_Access, "Constants, Long_Float");
       AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Bands_Clarity'Unrestricted_Access, "bands and clarity fixtures and properties");
+        (T, Test_Bands_Clarity'Unrestricted_Access, "band fixtures and properties");
    end Register_Tests;
 
    Result_Suite  : aliased AUnit.Test_Suites.Test_Suite;

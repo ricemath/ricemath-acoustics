@@ -17,7 +17,7 @@ package body Bands_Clarity_Tests is
          Assert (E.Kind = No_Value, Context & " expected NoValue");
       else
          Assert (E.Kind = Invalid_Input and then "InvalidInput:" & Image (E.Name) = Want,
-                 Context & " expected " & Want); end if; end Check_Error; Tab : Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
+                 Context & " expected " & Want); end if; end Check_Error; Tab : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
       function Field (Row : Fixture_Reader.Fields_Vectors.Vector; Name : String) return String
       is (To_String (Row (Fixture_Reader.Col (Tab, Name))));
       procedure Row_Check (Row : Fixture_Reader.Fields_Vectors.Vector; Op : Positive) is

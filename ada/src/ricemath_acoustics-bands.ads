@@ -1,4 +1,4 @@
---  Base-10 fractional-octave bands and Butterworth sections.
+--  Base-10 fractional-octave bands.
 with Interfaces;
 
 generic
@@ -9,15 +9,12 @@ package Ricemath_Acoustics.Bands with SPARK_Mode => Off is
    subtype Index_Type is Interfaces.Integer_32;
    package Types is new Generic_Types (Real);
    subtype Band is Types.Band;
-   type Section is array (0 .. 5) of Real;
-   type Sections is array (Natural range <>) of Section;
    type Result (Kind : Status_Kind := Ok) is record
       case Kind is
          when Ok =>
             Value       : Real := 0.0;
             Frequencies : Band := (0.0, 0.0, 0.0);
             Index       : Index_Type := 0;
-            Count       : Natural := 0;
 
          when Invalid_Input | No_Value =>
             Err : Error;
@@ -34,13 +31,4 @@ package Ricemath_Acoustics.Bands with SPARK_Mode => Off is
    --  Hz input. Invalid_Input: fraction then frequency; No_Value: range or edges.
    function Band_Index
      (Fraction : Fraction_Type; Frequency : Real) return Result;
-   --  Butterworth poles: angle=pi*(2k+n-1)/(2n); w=2fs*tan(pi*f/fs), Hz.
-   --  Band-pass poles s map to z=(2fs+s)/(2fs-s); normalize SOS gain at centre.
-   --  Invalid_Input: fraction, order, sample_rate, Nyquist, sos; No_Value: edges or coefficients.
-   function Band_Filter
-     (Fraction    : Fraction_Type;
-      Index       : Index_Type;
-      Order       : Fraction_Type;
-      Sample_Rate : Real;
-      Sos         : in out Sections) return Result;
 end Ricemath_Acoustics.Bands;

@@ -1,5 +1,4 @@
 with Ada.Numerics.Generic_Elementary_Functions;
-with Ada.Numerics.Generic_Complex_Types;
 
 package body Ricemath_Acoustics.Bands
   with SPARK_Mode => Off
@@ -50,7 +49,6 @@ is
          P : constant Dd := Product (Q, D);
        begin
          Two_Sum (Q, (((A.Hi - P.Hi) - P.Lo) + A.Lo) / D));
-   function Exp_Series (R : Dd) return Dd;
    function Exp_Series (R : Dd) return Dd is
       Sum, Term : Dd := (1.0, 0.0);
    begin
@@ -72,12 +70,6 @@ is
    Ln2       : constant Dd := Log_Constant (Real (C64_Ln2), 2.0);
    function From_Integer (V : Long_Long_Integer) return Dd
    is (Two_Sum (Real (V / 2**32) * Real (2**32), Real (V rem 2**32)));
-   procedure Power
-     (Fraction : Fraction_Type;
-      Index    : Index_Type;
-      Edge     : Boolean;
-      K        : out Integer;
-      Y        : out Dd);
    procedure Power
      (Fraction : Fraction_Type;
       Index    : Index_Type;
@@ -186,9 +178,6 @@ is
    end Band_Edges;
    function Below
      (Fraction : Fraction_Type; Index : Index_Type; Frequency : Real)
-      return Boolean;
-   function Below
-     (Fraction : Fraction_Type; Index : Index_Type; Frequency : Real)
       return Boolean
    is
       K : Integer;
@@ -246,148 +235,4 @@ is
       end if;
       return (Kind => Ok, Index => I, others => <>);
    end Band_Index;
-   C64_Pi    : constant Long_Float := 3.141_592_653_589_793;
-   Pi        : constant Real := Real (C64_Pi);
-   package Complex_Numbers is new Ada.Numerics.Generic_Complex_Types (Real);
-   subtype Cx is Complex_Numbers.Complex;
-   --  Keep the Rust products and division order; only sqrt uses elementary math.
-   function "*" (A, B : Cx) return Cx
-   is (A.Re * B.Re - A.Im * B.Im, A.Re * B.Im + A.Im * B.Re);
-   function "/" (A, B : Cx) return Cx;
-   function "/" (A, B : Cx) return Cx is
-      D : constant Real := B.Re * B.Re + B.Im * B.Im;
-   begin
-      return
-        ((A.Re * B.Re + A.Im * B.Im) / D, (A.Im * B.Re - A.Re * B.Im) / D);
-   end "/";
-   --  Keep the Rust complex root arithmetic, including intermediate overflow.
-   function Root (A : Cx) return Cx;
-   function Root (A : Cx) return Cx is
-      Norm : constant Real := A.Re * A.Re + A.Im * A.Im;
-      M, R : Real;
-   begin
-      if not Finite (Norm) then
-         return (Norm, Norm);
-      end if;
-      M := Fn.Sqrt (Norm);
-      if M <= 0.0 then
-         return (0.0, 0.0);
-      elsif A.Re >= 0.0 then
-         R := Fn.Sqrt ((M + A.Re) * 0.5);
-         return (R, A.Im / (2.0 * R));
-      else
-         R := Fn.Sqrt ((M - A.Re) * 0.5);
-         return (A.Im / (2.0 * R), R);
-      end if;
-   end Root;
-   function Filter_Inputs
-     (Fraction    : Fraction_Type;
-      Index       : Index_Type;
-      Order       : Fraction_Type;
-      Sample_Rate : Real;
-      Capacity    : Natural) return Result;
-   function Filter_Inputs
-     (Fraction    : Fraction_Type;
-      Index       : Index_Type;
-      Order       : Fraction_Type;
-      Sample_Rate : Real;
-      Capacity    : Natural) return Result
-   is
-      R : Result;
-   begin
-      if Fraction = 0 then
-         return Failure (Invalid ("fraction", "must be at least 1"));
-      end if;
-      if Order not in 1 .. 4 then
-         return Failure (Invalid ("order", "must be 1 to 4"));
-      end if;
-      if not Finite (Sample_Rate) or else Sample_Rate <= 0.0 then
-         return
-           Failure
-             (Invalid ("sample_rate", "must be finite and greater than 0"));
-      end if;
-      R := Band_Edges (Fraction, Index);
-      if R.Kind /= Ok then
-         return R;
-      end if;
-      if R.Frequencies.Upper >= Sample_Rate * 0.5 then
-         return
-           Failure
-             (Invalid
-                ("sample_rate", "must exceed twice the upper band edge"));
-      end if;
-      if Capacity < Natural (Order) then
-         return Failure (Invalid ("sos", "must hold order sections"));
-      end if;
-      return R;
-   end Filter_Inputs;
-   function Band_Filter
-     (Fraction    : Fraction_Type;
-      Index       : Index_Type;
-      Order       : Fraction_Type;
-      Sample_Rate : Real;
-      Sos         : in out Sections) return Result
-   is
-      R                                          : constant Result :=
-        Filter_Inputs (Fraction, Index, Order, Sample_Rate, Sos'Length);
-      Two_Fs, W1, W2, W0, Half_Bw, T, C, S, Gain : Real;
-      Angle, A1, A2, Re, Im                      : Real;
-      Q, D, V, S1, S2, Pole, Z                   : Cx;
-      function Warp (F : Real) return Real
-      is (Two_Fs
-          * Fn.Sin (Pi * (F / Sample_Rate))
-          / Fn.Cos (Pi * (F / Sample_Rate)));
-   begin
-      if R.Kind /= Ok then
-         return R;
-      end if;
-      Two_Fs := 2.0 * Sample_Rate;
-      W1 := Warp (R.Frequencies.Lower);
-      W2 := Warp (R.Frequencies.Upper);
-      if not Finite (W1 * W2) then
-         return No_Finite;
-      end if;
-      W0 := Fn.Sqrt (W1 * W2);
-      Half_Bw := (W2 - W1) * 0.5;
-      if not Finite (Two_Fs) or else W0 <= 0.0 then
-         return No_Finite;
-      end if;
-      T := W0 / Two_Fs;
-      C := (1.0 - T * T) / (1.0 + T * T);
-      S := 2.0 * T / (1.0 + T * T);
-      Gain := 1.0;
-      for K in 1 .. Natural (Order) loop
-         Angle :=
-           Pi * Real (2 * K + Natural (Order) - 1) / (2.0 * Real (Order));
-         Q := (Fn.Cos (Angle) * Half_Bw, Fn.Sin (Angle) * Half_Bw);
-         D := Q * Q;
-         V := Root ((D.Re - W0 * W0, D.Im));
-         if not Finite (V.Re) or else not Finite (V.Im) then
-            return No_Finite;
-         end if;
-         S1 := (Q.Re + V.Re, Q.Im + V.Im);
-         S2 := (Q.Re - V.Re, Q.Im - V.Im);
-         Pole := (if S1.Im > S2.Im then S1 else S2);
-         Z := Cx'(Two_Fs + Pole.Re, Pole.Im) / Cx'(Two_Fs - Pole.Re, -Pole.Im);
-         A1 := -2.0 * Z.Re;
-         A2 := Z.Re * Z.Re + Z.Im * Z.Im;
-         Re := (1.0 + A2) * C + A1;
-         Im := (1.0 - A2) * S;
-         Gain := Gain * Fn.Sqrt (Re * Re + Im * Im) / (2.0 * S);
-         Sos (Sos'First + (K - 1)) := [1.0, 0.0, -1.0, 1.0, A1, A2];
-      end loop;
-      Sos (Sos'First) (0) := Gain;
-      Sos (Sos'First) (2) := -Gain;
-      for Row of Sos (Sos'First .. Sos'First + (Natural (Order) - 1)) loop
-         for V of Row loop
-            if not Finite (V) then
-               return No_Finite;
-            end if;
-         end loop;
-      end loop;
-      return (Kind => Ok, Count => Natural (Order), others => <>);
-   exception
-      when Constraint_Error | Ada.Numerics.Argument_Error =>
-         return No_Finite;
-   end Band_Filter;
 end Ricemath_Acoustics.Bands;
