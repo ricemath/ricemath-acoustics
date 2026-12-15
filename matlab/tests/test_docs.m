@@ -16,7 +16,7 @@ end
 %! rest = text(position + numel(marker):end);
 %! block = regexp(rest, '```text\n(.*?)```', 'tokens', 'once');
 %! expected = strsplit(strtrim(block{1}), '\n');
-%! actual = strsplit(strtrim(evalc("run('matlab/examples/example.m')")), '\n');
+%! actual = strsplit(strtrim(evalc(fileread('matlab/examples/example.m'))), '\n');
 %! assert(numel(actual), numel(expected));
 %! for index = 1:numel(actual)
 %!     assert(actual{index}, expected{index}, ...
