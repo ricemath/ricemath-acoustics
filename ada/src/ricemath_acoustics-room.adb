@@ -147,6 +147,10 @@ is
       if E.Kind /= Ok then
          return Failure (E);
       end if;
+      if Mean_Coefficient = 1.0 then
+         --  Infinite equivalent area: the time is 0, as in Rust.
+         return Make (0.0);
+      end if;
       return
         Time
           (Volume,
@@ -222,8 +226,9 @@ is
      (Volume : Real; Areas, Coefficients : Vector; Speed, Attenuation : Real)
       return Result
    is
-      E    : Error;
-      Area : Real := 0.0;
+      E        : Error;
+      Area     : Real := 0.0;
+      Infinite : Boolean := False;
    begin
       Check ("volume", Volume, E);
       if E.Kind = Ok then
@@ -235,11 +240,22 @@ is
          return Failure (E);
       end if;
       for I in Areas'Range loop
-         Area :=
-           Area
-           + (-Areas (I))
-             * Log1p (-Coefficients (Coefficients'First + I - Areas'First));
+         if Coefficients (Coefficients'First + I - Areas'First) = 1.0 then
+            --  Rust: 0 * infinity is NaN (no value); else the area is infinite.
+            if Areas (I) = 0.0 then
+               return Missing;
+            end if;
+            Infinite := True;
+         elsif not Infinite then
+            Area :=
+              Area
+              + (-Areas (I))
+                * Log1p (-Coefficients (Coefficients'First + I - Areas'First));
+         end if;
       end loop;
+      if Infinite then
+         return Make (0.0);
+      end if;
       return Time (Volume, Area, Speed, Attenuation);
    exception
       when Constraint_Error =>
