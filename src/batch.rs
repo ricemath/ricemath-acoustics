@@ -7,15 +7,16 @@
 //! partitions are mostly `exp`, `log` and `pow`, and the sums and the searches of the other
 //! modules stop early or are ordered sums, so they are not batch functions.
 //!
-//! The kernel is scalar: [`batch_kernel`] returns `"scalar"`.
+//! With `simd` and `std`, AVX2 is selected when the processor supports it.
+//! Otherwise [`batch_kernel`] returns `"scalar"`.
 
-mod kernel;
+pub(crate) mod kernel;
 
 use core::fmt;
 
 pub use kernel::batch_kernel;
 
-use crate::air;
+
 use crate::error::Error;
 use crate::float::Float;
 
@@ -85,7 +86,7 @@ pub fn speed_of_sound_air_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check1(temperature.len(), out.len())?;
-    kernel::lanes1(temperature, out, air::speed_of_sound_air::<T>);
+    kernel::lanes2(temperature, temperature, out, kernel::Operation::Speed);
     Ok(())
 }
 
@@ -118,7 +119,7 @@ pub fn air_density_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check2(temperature.len(), pressure.len(), out.len())?;
-    kernel::lanes2(temperature, pressure, out, air::air_density::<T>);
+    kernel::lanes2(temperature, pressure, out, kernel::Operation::Density);
     Ok(())
 }
 
@@ -155,7 +156,7 @@ pub fn characteristic_impedance_air_batch<T: Float>(
         temperature,
         pressure,
         out,
-        air::characteristic_impedance_air::<T>,
+        kernel::Operation::Impedance,
     );
     Ok(())
 }
@@ -189,6 +190,6 @@ pub fn wavelength_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check2(speed.len(), frequency.len(), out.len())?;
-    kernel::lanes2(speed, frequency, out, air::wavelength::<T>);
+    kernel::lanes2(speed, frequency, out, kernel::Operation::Wavelength);
     Ok(())
 }
