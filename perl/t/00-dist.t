@@ -71,8 +71,8 @@ sub check_release_workflow {
     open my $workflow_file, '<', $workflow or croak "Cannot open cpan.yml: $!";
     my $yml = do { local $/ = undef; <$workflow_file> };
     close $workflow_file or croak "Cannot close cpan.yml: $!";
-    my ($test_job)    = $yml =~ /^  test:\n(.*?)^  publish:/xms;
-    my ($publish_job) = $yml =~ /^  publish:\n(.*)\z/xms;
+    my ($test_job)    = $yml =~ /^\x20{2}test:\n(.*?)^\x20{2}publish:/xms;
+    my ($publish_job) = $yml =~ /^\x20{2}publish:\n(.*)\z/xms;
     ok( defined $test_job && defined $publish_job, 'cpan.yml has a test job and a publish job' );
     like( $yml, qr/'v[*]'/xms,                 'cpan.yml triggers on tags v*' );
     like( $yml, qr/'perl-v[*]'/xms,            'cpan.yml triggers on tags perl-v*' );
@@ -86,6 +86,7 @@ sub check_release_workflow {
         'publish job runs only on push' );
     ok( defined $publish_job && $publish_job =~ /cpan-upload/xms, 'publish job runs cpan-upload' );
     ok( defined $test_job && $test_job !~ /cpan-upload/xms, 'test job never uploads' );
+    return;
 }
 
 1;
