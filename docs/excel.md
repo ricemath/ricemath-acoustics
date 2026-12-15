@@ -28,7 +28,14 @@ Use its own install steps and function names.
 
 There is no AppSource listing or npm package for this add-in.
 To build a local copy, use a repository checkout with Node.js, TypeScript and the built WebAssembly module.
-Build that module first if it is absent:
+For a source build, the existing Node tool install command is:
+
+```sh
+npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
+```
+
+Build the WebAssembly module first if it is absent:
 
 ```sh
 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-acoustics-wasm
