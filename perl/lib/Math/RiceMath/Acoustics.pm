@@ -154,9 +154,7 @@ Examples assume that you import the named function. Their numbers are inputs.
 
 =head2 speed_of_sound_air
 
-Tells you how fast sound moves through dry air at a given temperature. You need it to find wavelengths or echo delays. Return: Perl number. Speed of sound in metres per second (m/s). Call: C<speed_of_sound_air($temperature)>. Inputs: C<temperature> (K): Finite and greater than 0. Add 273.15 to a Celsius value. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f m/s\n", speed_of_sound_air(293.15); >>
+Tells you how fast sound moves through dry air at a given temperature. You need it to find wavelengths or echo delays. Return: Perl number. Speed of sound in metres per second (m/s). Call: C<speed_of_sound_air($temperature)>. Inputs: C<temperature> (K): Finite and greater than 0. Add 273.15 to a Celsius value. Errors follow L</ERRORS>. Example: C<< printf "%.3f m/s\n", speed_of_sound_air(293.15); >>
 
 =head2 speed_of_sound_air_f32
 
@@ -164,9 +162,7 @@ Single-precision form of L</speed_of_sound_air>. It has the same arguments, doma
 
 =head2 air_density
 
-Tells you how heavy a cubic metre of dry air is, when you know the temperature and the pressure. You need it for impedance and for sound models. Return: Perl number. Density in kilograms per cubic metre (kg/m^3). Call: C<air_density($temperature, $pressure)>. Inputs: C<temperature> (K): Finite and greater than 0. C<pressure> (Pa): Finite and greater than 0. Do not use gauge pressure. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.4f kg/m3\n", air_density( 293.15, 101325 ); >>
+Tells you how heavy a cubic metre of dry air is, when you know the temperature and the pressure. You need it for impedance and for sound models. Return: Perl number. Density in kilograms per cubic metre (kg/m^3). Call: C<air_density($temperature, $pressure)>. Inputs: C<temperature> (K): Finite and greater than 0. C<pressure> (Pa): Finite and greater than 0. Do not use gauge pressure. Errors follow L</ERRORS>. Example: C<< printf "%.4f kg/m3\n", air_density( 293.15, 101325 ); >>
 
 =head2 air_density_f32
 
@@ -174,9 +170,7 @@ Single-precision form of L</air_density>. It has the same arguments, domains, re
 
 =head2 molar_mass_humid_air
 
-Finds the molar mass of humid air. Return: Molar mass in kg/mol. Call: C<molar_mass_humid_air($vapour_fraction)>. Inputs: Vapour mole fraction is finite in [0, 1]. Errors follow L</ERRORS>.
-
-Example: C<< print molar_mass_humid_air(0.02), "\n"; >>
+Finds the molar mass of humid air. Return: Molar mass in kg/mol. Call: C<molar_mass_humid_air($vapour_fraction)>. Inputs: Vapour mole fraction is finite in [0, 1]. Errors follow L</ERRORS>. Example: C<< print molar_mass_humid_air(0.02), "\n"; >>
 
 =head2 molar_mass_humid_air_f32
 
@@ -184,9 +178,7 @@ Single-precision form of L</molar_mass_humid_air>. It has the same arguments, do
 
 =head2 heat_capacity_ratio_humid_air
 
-Finds the heat capacity ratio of humid air. Return: Dimensionless heat capacity ratio. Call: C<heat_capacity_ratio_humid_air($vapour_fraction)>. Inputs: Vapour mole fraction is finite in [0, 1]. Errors follow L</ERRORS>.
-
-Example: C<< print heat_capacity_ratio_humid_air(0.02), "\n"; >>
+Finds the heat capacity ratio of humid air. Return: Dimensionless heat capacity ratio. Call: C<heat_capacity_ratio_humid_air($vapour_fraction)>. Inputs: Vapour mole fraction is finite in [0, 1]. Errors follow L</ERRORS>. Example: C<< print heat_capacity_ratio_humid_air(0.02), "\n"; >>
 
 =head2 heat_capacity_ratio_humid_air_f32
 
@@ -194,9 +186,7 @@ Single-precision form of L</heat_capacity_ratio_humid_air>. It has the same argu
 
 =head2 speed_of_sound_humid_air
 
-Finds the sound speed of an ideal-gas mixture of air and water vapour. Return: Speed in m/s. Call: C<speed_of_sound_humid_air($temperature, $vapour_fraction)>. Inputs: Temperature is finite and positive (K). Vapour mole fraction is finite in [0, 1]. Errors follow L</ERRORS>.
-
-Example: C<< print speed_of_sound_humid_air(293.15, 0.02), "\n"; >>
+Finds the sound speed of an ideal-gas mixture of air and water vapour. Return: Speed in m/s. Call: C<speed_of_sound_humid_air($temperature, $vapour_fraction)>. Inputs: Temperature is finite and positive (K). Vapour mole fraction is finite in [0, 1]. Errors follow L</ERRORS>. Example: C<< print speed_of_sound_humid_air(293.15, 0.02), "\n"; >>
 
 =head2 speed_of_sound_humid_air_f32
 
@@ -204,9 +194,7 @@ Single-precision form of L</speed_of_sound_humid_air>. It has the same arguments
 
 =head2 humid_air_density
 
-Finds the density of an ideal-gas mixture of air and water vapour. Return: Density in kg/m^3. Call: C<humid_air_density($temperature, $pressure, $vapour_fraction)>. Inputs: Temperature (K) and pressure (Pa) are finite and positive. Vapour mole fraction is finite in [0, 1]. Errors follow L</ERRORS>.
-
-Example: C<< print humid_air_density(293.15, 101325, 0.02), "\n"; >>
+Finds the density of an ideal-gas mixture of air and water vapour. Return: Density in kg/m^3. Call: C<humid_air_density($temperature, $pressure, $vapour_fraction)>. Inputs: Temperature (K) and pressure (Pa) are finite and positive. Vapour mole fraction is finite in [0, 1]. Errors follow L</ERRORS>. Example: C<< print humid_air_density(293.15, 101325, 0.02), "\n"; >>
 
 =head2 humid_air_density_f32
 
@@ -214,9 +202,7 @@ Single-precision form of L</humid_air_density>. It has the same arguments, domai
 
 =head2 characteristic_impedance_air
 
-Tells you how much the air resists a sound wave. You need it when you compare sound in air with sound in a wall or a device. Return: Perl number. Impedance in rayl (Pa s/m). Call: C<characteristic_impedance_air($temperature, $pressure)>. Inputs: C<temperature> (K): Finite and greater than 0. C<pressure> (Pa): Finite and greater than 0. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f Pa s/m\n", characteristic_impedance_air( 293.15, 101325 ); >>
+Tells you how much the air resists a sound wave. You need it when you compare sound in air with sound in a wall or a device. Return: Perl number. Impedance in rayl (Pa s/m). Call: C<characteristic_impedance_air($temperature, $pressure)>. Inputs: C<temperature> (K): Finite and greater than 0. C<pressure> (Pa): Finite and greater than 0. Errors follow L</ERRORS>. Example: C<< printf "%.3f Pa s/m\n", characteristic_impedance_air( 293.15, 101325 ); >>
 
 =head2 characteristic_impedance_air_f32
 
@@ -224,9 +210,7 @@ Single-precision form of L</characteristic_impedance_air>. It has the same argum
 
 =head2 wavelength
 
-Tells you how long one sound wave is, when you know the speed of sound and the frequency. You need it to size absorbers and to find where room problems start. Return: Perl number. Wavelength in metres (m) when the inputs are in m/s and Hz. Call: C<wavelength($speed, $frequency)>. Inputs: C<speed> (none): Finite and greater than 0. C<frequency> (Hz): Finite and greater than 0. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.4f m\n", wavelength( 343, 1000 ); >>
+Tells you how long one sound wave is, when you know the speed of sound and the frequency. You need it to size absorbers and to find where room problems start. Return: Perl number. Wavelength in metres (m) when the inputs are in m/s and Hz. Call: C<wavelength($speed, $frequency)>. Inputs: C<speed> (none): Finite and greater than 0. C<frequency> (Hz): Finite and greater than 0. Errors follow L</ERRORS>. Example: C<< printf "%.4f m\n", wavelength( 343, 1000 ); >>
 
 =head2 wavelength_f32
 
@@ -234,9 +218,7 @@ Single-precision form of L</wavelength>. It has the same arguments, domains, ret
 
 =head2 exact_centre_frequency
 
-Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum. Return: Perl number. The exact centre frequency in Hz. Call: C<exact_centre_frequency($fraction, $index)>. Inputs: C<fraction> (none): 1 is an octave, 3 is a third octave. A whole number of 1 or more. C<index> (none): Any whole number. Band 0 is at or near 1000 Hz. Fraction fits unsigned 32-bit; index fits signed 32-bit. NoValue means a frequency is nonfinite or below the smallest normal value. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f Hz\n", exact_centre_frequency( 3, 0 ); >>
+Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum. Return: Perl number. The exact centre frequency in Hz. Call: C<exact_centre_frequency($fraction, $index)>. Inputs: C<fraction> (none): 1 is an octave, 3 is a third octave. A whole number of 1 or more. C<index> (none): Any whole number. Band 0 is at or near 1000 Hz. Fraction fits unsigned 32-bit; index fits signed 32-bit. NoValue means a frequency is nonfinite or below the smallest normal value. Errors follow L</ERRORS>. Example: C<< printf "%.3f Hz\n", exact_centre_frequency( 3, 0 ); >>
 
 =head2 exact_centre_frequency_f32
 
@@ -244,9 +226,7 @@ Single-precision form of L</exact_centre_frequency>. It has the same arguments, 
 
 =head2 band_edges
 
-Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers. Return: A hash reference with the keys C<lower>, C<centre> and C<upper>. Each value is a number in Hz. a band with three values in Hz: C<lower>, C<centre> and C<upper>. Call: C<band_edges($fraction, $index)>. Inputs: C<fraction> (none): A whole number of 1 or more. C<index> (none): Any whole number. Fraction fits unsigned 32-bit; index fits signed 32-bit. NoValue means an edge or centre is nonfinite or below the smallest normal value. Errors follow L</ERRORS>.
-
-Example: C<< my $band = band_edges( 3, 0 ); printf "%.3f %.3f %.3f Hz\n", @{$band}{qw(lower centre upper)}; >>
+Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers. Return: A hash reference with the keys C<lower>, C<centre> and C<upper>. Each value is a number in Hz. a band with three values in Hz: C<lower>, C<centre> and C<upper>. Call: C<band_edges($fraction, $index)>. Inputs: C<fraction> (none): A whole number of 1 or more. C<index> (none): Any whole number. Fraction fits unsigned 32-bit; index fits signed 32-bit. NoValue means an edge or centre is nonfinite or below the smallest normal value. Errors follow L</ERRORS>. Example: C<< my $band = band_edges( 3, 0 ); printf "%.3f %.3f %.3f Hz\n", @{$band}{qw(lower centre upper)}; >>
 
 =head2 band_edges_f32
 
@@ -254,9 +234,7 @@ Single-precision form of L</band_edges>. It has the same arguments, domains, ret
 
 =head2 band_index
 
-Tells you which band a frequency is in. You need it to sort measured frequencies into bands. Return: Perl number. The band number, a whole number. Call: C<band_index($fraction, $frequency)>. Inputs: C<fraction> (none): A whole number of 1 or more. C<frequency> (Hz): Finite and greater than 0. Fraction fits unsigned 32-bit. Bands include their lower edge. NoValue means an index or required edge cannot be represented. Errors follow L</ERRORS>.
-
-Example: C<< printf "%d\n", band_index( 3, 1000 ); >>
+Tells you which band a frequency is in. You need it to sort measured frequencies into bands. Return: Perl number. The band number, a whole number. Call: C<band_index($fraction, $frequency)>. Inputs: C<fraction> (none): A whole number of 1 or more. C<frequency> (Hz): Finite and greater than 0. Fraction fits unsigned 32-bit. Bands include their lower edge. NoValue means an index or required edge cannot be represented. Errors follow L</ERRORS>. Example: C<< printf "%d\n", band_index( 3, 1000 ); >>
 
 =head2 band_index_f32
 
@@ -264,9 +242,7 @@ Single-precision form of L</band_index>. It has the same arguments, domains, ret
 
 =head2 band_filter
 
-Builds a Butterworth band-pass filter for an exact fractional-octave band. Return: Integer section count; writes sos. Call: C<band_filter($fraction, $index, $order, $sample_rate, $sos)>. Inputs: Fraction is at least 1. Index is signed 32-bit. Order is 1 to 4. Sample rate is finite and greater than twice the upper band edge. Preallocate order SOS rows. Errors follow L</ERRORS>.
-
-Example: C<< my $sos = [ map { [ (0) x 6 ] } 1 .. 2 ]; band_filter(3, 0, 2, 48000, $sos); >>
+Builds a Butterworth band-pass filter for an exact fractional-octave band. Return: Integer section count; writes sos. Call: C<band_filter($fraction, $index, $order, $sample_rate, $sos)>. Inputs: Fraction is at least 1. Index is signed 32-bit. Order is 1 to 4. Sample rate is finite and greater than twice the upper band edge. Preallocate order SOS rows. Errors follow L</ERRORS>. Example: C<< my $sos = [ map { [ (0) x 6 ] } 1 .. 2 ]; band_filter(3, 0, 2, 48000, $sos); >>
 
 =head2 band_filter_f32
 
@@ -274,9 +250,7 @@ Single-precision form of L</band_filter>. It has the same arguments, domains, re
 
 =head2 clarity
 
-Tells you how clear a room sounds. It compares the early sound with the late sound. A high number means clear speech or music. Use 0.05 s for speech (C50) and 0.08 s for music (C80). Return: Perl number. The clarity in dB. Call: C<clarity($impulse, $sample_rate, $early_time)>. Inputs: C<impulse> (none): At least one value. Each value is finite. The first sample is the direct sound. C<sample_rate> (Hz): Finite and greater than 0. C<early_time> (not milliseconds): Finite and greater than 0. Missing early or late energy gives NoValue. Errors follow L</ERRORS>.
-
-Example: C<< my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ]; printf "%.3f dB\n", clarity( $impulse, 1000, 0.05 ); >>
+Tells you how clear a room sounds. It compares the early sound with the late sound. A high number means clear speech or music. Use 0.05 s for speech (C50) and 0.08 s for music (C80). Return: Perl number. The clarity in dB. Call: C<clarity($impulse, $sample_rate, $early_time)>. Inputs: C<impulse> (none): At least one value. Each value is finite. The first sample is the direct sound. C<sample_rate> (Hz): Finite and greater than 0. C<early_time> (not milliseconds): Finite and greater than 0. Missing early or late energy gives NoValue. Errors follow L</ERRORS>. Example: C<< my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ]; printf "%.3f dB\n", clarity( $impulse, 1000, 0.05 ); >>
 
 =head2 clarity_f32
 
@@ -284,9 +258,7 @@ Single-precision form of L</clarity>. It has the same arguments, domains, return
 
 =head2 definition
 
-Tells you what part of the sound energy comes early. A value near 1 means that most energy comes early. Use 0.05 s for D50. Return: Perl number. A fraction from 0 to 1. It is not a percent. Call: C<definition($impulse, $sample_rate, $early_time)>. Inputs: C<impulse> (none): At least one value. Each value is finite. The first sample is the direct sound. C<sample_rate> (Hz): Finite and greater than 0. C<early_time> (seconds): Finite and greater than 0. All-zero impulse gives NoValue. Errors follow L</ERRORS>.
-
-Example: C<< my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ]; printf "%.4f\n", definition( $impulse, 1000, 0.05 ); >>
+Tells you what part of the sound energy comes early. A value near 1 means that most energy comes early. Use 0.05 s for D50. Return: Perl number. A fraction from 0 to 1. It is not a percent. Call: C<definition($impulse, $sample_rate, $early_time)>. Inputs: C<impulse> (none): At least one value. Each value is finite. The first sample is the direct sound. C<sample_rate> (Hz): Finite and greater than 0. C<early_time> (seconds): Finite and greater than 0. All-zero impulse gives NoValue. Errors follow L</ERRORS>. Example: C<< my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ]; printf "%.4f\n", definition( $impulse, 1000, 0.05 ); >>
 
 =head2 definition_f32
 
@@ -294,9 +266,7 @@ Single-precision form of L</definition>. It has the same arguments, domains, ret
 
 =head2 centre_time
 
-Tells you the average time at which the sound energy arrives. A small time means a clear, direct sound. You do not need to choose an early time. Return: Perl number. The centre time in seconds. Call: C<centre_time($impulse, $sample_rate)>. Inputs: C<impulse> (none): At least one value. Each value is finite. The first sample is the direct sound. C<sample_rate> (Hz): Finite and greater than 0. All-zero impulse gives NoValue. Errors follow L</ERRORS>.
-
-Example: C<< my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ]; printf "%.4f s\n", centre_time( $impulse, 1000 ); >>
+Tells you the average time at which the sound energy arrives. A small time means a clear, direct sound. You do not need to choose an early time. Return: Perl number. The centre time in seconds. Call: C<centre_time($impulse, $sample_rate)>. Inputs: C<impulse> (none): At least one value. Each value is finite. The first sample is the direct sound. C<sample_rate> (Hz): Finite and greater than 0. All-zero impulse gives NoValue. Errors follow L</ERRORS>. Example: C<< my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ]; printf "%.4f s\n", centre_time( $impulse, 1000 ); >>
 
 =head2 centre_time_f32
 
@@ -304,9 +274,7 @@ Single-precision form of L</centre_time>. It has the same arguments, domains, re
 
 =head2 db_from_power_ratio
 
-Turns a power ratio into decibels. You need it when you compare two powers, for example the power after and before an amplifier. Return: Perl number. The level in dB. Call: C<db_from_power_ratio($ratio)>. Inputs: C<ratio> (none): No unit. Finite and 0 or more. 0 gives no value. Zero ratio gives NoValue. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f dB\n", db_from_power_ratio(100); >>
+Turns a power ratio into decibels. You need it when you compare two powers, for example the power after and before an amplifier. Return: Perl number. The level in dB. Call: C<db_from_power_ratio($ratio)>. Inputs: C<ratio> (none): No unit. Finite and 0 or more. 0 gives no value. Zero ratio gives NoValue. Errors follow L</ERRORS>. Example: C<< printf "%.3f dB\n", db_from_power_ratio(100); >>
 
 =head2 db_from_power_ratio_f32
 
@@ -314,9 +282,7 @@ Single-precision form of L</db_from_power_ratio>. It has the same arguments, dom
 
 =head2 db_from_amplitude_ratio
 
-Turns a pressure ratio or a voltage ratio into decibels. You need it to show a sound pressure as a level. Return: Perl number. The level in dB. Call: C<db_from_amplitude_ratio($ratio)>. Inputs: C<ratio> (none): No unit. Finite and 0 or more. 0 gives no value. Zero ratio gives NoValue. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f dB\n", db_from_amplitude_ratio(10); >>
+Turns a pressure ratio or a voltage ratio into decibels. You need it to show a sound pressure as a level. Return: Perl number. The level in dB. Call: C<db_from_amplitude_ratio($ratio)>. Inputs: C<ratio> (none): No unit. Finite and 0 or more. 0 gives no value. Zero ratio gives NoValue. Errors follow L</ERRORS>. Example: C<< printf "%.3f dB\n", db_from_amplitude_ratio(10); >>
 
 =head2 db_from_amplitude_ratio_f32
 
@@ -324,9 +290,7 @@ Single-precision form of L</db_from_amplitude_ratio>. It has the same arguments,
 
 =head2 power_ratio_from_db
 
-Turns decibels back into a power ratio. You need it when you must work with real power values again. Return: Perl number. The power ratio, no unit. Call: C<power_ratio_from_db($level)>. Inputs: C<level> (dB): Finite. A negative level is allowed. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f\n", power_ratio_from_db(30); >>
+Turns decibels back into a power ratio. You need it when you must work with real power values again. Return: Perl number. The power ratio, no unit. Call: C<power_ratio_from_db($level)>. Inputs: C<level> (dB): Finite. A negative level is allowed. Errors follow L</ERRORS>. Example: C<< printf "%.3f\n", power_ratio_from_db(30); >>
 
 =head2 power_ratio_from_db_f32
 
@@ -334,9 +298,7 @@ Single-precision form of L</power_ratio_from_db>. It has the same arguments, dom
 
 =head2 amplitude_ratio_from_db
 
-Turns decibels back into a pressure ratio or a voltage ratio. You need it to find a pressure from a level. Return: Perl number. The amplitude ratio, no unit. Call: C<amplitude_ratio_from_db($level)>. Inputs: C<level> (dB): Finite. A negative level is allowed. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f\n", amplitude_ratio_from_db(40); >>
+Turns decibels back into a pressure ratio or a voltage ratio. You need it to find a pressure from a level. Return: Perl number. The amplitude ratio, no unit. Call: C<amplitude_ratio_from_db($level)>. Inputs: C<level> (dB): Finite. A negative level is allowed. Errors follow L</ERRORS>. Example: C<< printf "%.3f\n", amplitude_ratio_from_db(40); >>
 
 =head2 amplitude_ratio_from_db_f32
 
@@ -344,9 +306,7 @@ Single-precision form of L</amplitude_ratio_from_db>. It has the same arguments,
 
 =head2 db_sum
 
-Tells you the total level of several sounds that play at the same time. Two equal sounds of 60 dB give 63 dB, not 120 dB. Return: Perl number. The total level in dB. Call: C<db_sum($levels)>. Inputs: C<levels> (dB): At least one value. Each value is finite. A negative level is allowed. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f dB\n", db_sum( [ 60, 60 ] ); >>
+Tells you the total level of several sounds that play at the same time. Two equal sounds of 60 dB give 63 dB, not 120 dB. Return: Perl number. The total level in dB. Call: C<db_sum($levels)>. Inputs: C<levels> (dB): At least one value. Each value is finite. A negative level is allowed. Errors follow L</ERRORS>. Example: C<< printf "%.3f dB\n", db_sum( [ 60, 60 ] ); >>
 
 =head2 db_sum_f32
 
@@ -354,9 +314,7 @@ Single-precision form of L</db_sum>. It has the same arguments, domains, return 
 
 =head2 db_mean
 
-Tells you the average level of several sounds of equal length. It is not the plain average of the dB numbers. Return: Perl number. The mean level in dB. Call: C<db_mean($levels)>. Inputs: C<levels> (dB): At least one value. Each value is finite. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f dB\n", db_mean( [ 60, 70 ] ); >>
+Tells you the average level of several sounds of equal length. It is not the plain average of the dB numbers. Return: Perl number. The mean level in dB. Call: C<db_mean($levels)>. Inputs: C<levels> (dB): At least one value. Each value is finite. Errors follow L</ERRORS>. Example: C<< printf "%.3f dB\n", db_mean( [ 60, 70 ] ); >>
 
 =head2 db_mean_f32
 
@@ -364,9 +322,7 @@ Single-precision form of L</db_mean>. It has the same arguments, domains, return
 
 =head2 db_difference
 
-Tells you the level of a sound source when you know the total level and the level of the background noise. You need it to remove the noise from a measurement. Return: Perl number. The level of the source alone, in dB. Call: C<db_difference($total, $background)>. Inputs: C<total> (dB): Finite. C<background> (dB): Finite. It must be lower than C<total>. A total at or below background gives InvalidInput. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f dB\n", db_difference( 70, 60 ); >>
+Tells you the level of a sound source when you know the total level and the level of the background noise. You need it to remove the noise from a measurement. Return: Perl number. The level of the source alone, in dB. Call: C<db_difference($total, $background)>. Inputs: C<total> (dB): Finite. C<background> (dB): Finite. It must be lower than C<total>. A total at or below background gives InvalidInput. Errors follow L</ERRORS>. Example: C<< printf "%.3f dB\n", db_difference( 70, 60 ); >>
 
 =head2 db_difference_f32
 
@@ -374,9 +330,7 @@ Single-precision form of L</db_difference>. It has the same arguments, domains, 
 
 =head2 schroeder_decay
 
-Turns the response of a room into a decay curve. The curve shows how the sound energy falls with time. You need it to see the echo of a room. Return: The call returns C<undef>. It writes the curve (dB) into the array that C<out> refers to. The curve starts at 0 dB and does not rise. Call: C<schroeder_decay($impulse, $out)>. Inputs: C<impulse> (none): At least one value. Each value is finite. At least one value is not 0. The first sample is the direct sound. C<out> (none): It must be as long as C<impulse> or longer. All-zero impulse gives NoValue. A tail of zeros writes negative infinity to the corresponding decay entries. Errors follow L</ERRORS>.
-
-Example: C<< my @out = (0) x 4; schroeder_decay( [ 1, 0.5, 0.25, 0.125 ], \@out ); printf "%.3f\n", $_ for @out; >>
+Turns the response of a room into a decay curve. The curve shows how the sound energy falls with time. You need it to see the echo of a room. Return: The call returns C<undef>. It writes the curve (dB) into the array that C<out> refers to. The curve starts at 0 dB and does not rise. Call: C<schroeder_decay($impulse, $out)>. Inputs: C<impulse> (none): At least one value. Each value is finite. At least one value is not 0. The first sample is the direct sound. C<out> (none): It must be as long as C<impulse> or longer. All-zero impulse gives NoValue. A tail of zeros writes negative infinity to the corresponding decay entries. Errors follow L</ERRORS>. Example: C<< my @out = (0) x 4; schroeder_decay( [ 1, 0.5, 0.25, 0.125 ], \@out ); printf "%.3f\n", $_ for @out; >>
 
 =head2 schroeder_decay_f32
 
@@ -384,9 +338,7 @@ Single-precision form of L</schroeder_decay>. It has the same arguments, domains
 
 =head2 decay_time
 
-Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30. Return: Perl number. The reverberation time in seconds. Call: C<decay_time($impulse, $sample_rate, $range, $scratch)>. Inputs: C<impulse> (none): At least one value. Each value is finite. The first sample is the direct sound. C<sample_rate> (Hz): Finite and greater than 0. C<range> (none): 0, 1 or 2. C<scratch> (none): It must be as long as C<impulse> or longer. The time extrapolates the fitted slope to a 60 dB drop. NoValue means all-zero impulse, an unreached end level, fewer than two fit samples, or a nonnegative slope. Errors follow L</ERRORS>.
-
-Example: C<< my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ]; my @scratch = (0) x 1000; printf "%.4f s\n", decay_time( $impulse, 1000, 1, \@scratch ); >>
+Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30. Return: Perl number. The reverberation time in seconds. Call: C<decay_time($impulse, $sample_rate, $range, $scratch)>. Inputs: C<impulse> (none): At least one value. Each value is finite. The first sample is the direct sound. C<sample_rate> (Hz): Finite and greater than 0. C<range> (none): 0, 1 or 2. C<scratch> (none): It must be as long as C<impulse> or longer. The time extrapolates the fitted slope to a 60 dB drop. NoValue means all-zero impulse, an unreached end level, fewer than two fit samples, or a nonnegative slope. Errors follow L</ERRORS>. Example: C<< my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ]; my @scratch = (0) x 1000; printf "%.4f s\n", decay_time( $impulse, 1000, 1, \@scratch ); >>
 
 =head2 decay_time_f32
 
@@ -394,9 +346,7 @@ Single-precision form of L</decay_time>. It has the same arguments, domains, ret
 
 =head2 decay_time_between
 
-Tells you the reverberation time of a room from its impulse response, for a range of levels that you choose. Use it when EDT, T20 and T30 do not fit. Return: Perl number. The reverberation time in seconds. Call: C<decay_time_between($impulse, $sample_rate, $start_db, $end_db, $scratch)>. Inputs: C<impulse> (none): At least one value. Each value is finite. C<sample_rate> (Hz): Finite and greater than 0. C<start_db> (dB): Finite and 0 or less. C<end_db> (dB): Finite and lower than C<start_db>. C<scratch> (none): It must be as long as C<impulse> or longer. The time extrapolates the fitted slope to a 60 dB drop. NoValue means all-zero impulse, an unreached end level, fewer than two fit samples, or a nonnegative slope. Errors follow L</ERRORS>.
-
-Example: C<< my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ]; my @scratch = (0) x 1000; printf "%.4f s\n", decay_time_between( $impulse, 1000, -5, -25, \@scratch ); >>
+Tells you the reverberation time of a room from its impulse response, for a range of levels that you choose. Use it when EDT, T20 and T30 do not fit. Return: Perl number. The reverberation time in seconds. Call: C<decay_time_between($impulse, $sample_rate, $start_db, $end_db, $scratch)>. Inputs: C<impulse> (none): At least one value. Each value is finite. C<sample_rate> (Hz): Finite and greater than 0. C<start_db> (dB): Finite and 0 or less. C<end_db> (dB): Finite and lower than C<start_db>. C<scratch> (none): It must be as long as C<impulse> or longer. The time extrapolates the fitted slope to a 60 dB drop. NoValue means all-zero impulse, an unreached end level, fewer than two fit samples, or a nonnegative slope. Errors follow L</ERRORS>. Example: C<< my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ]; my @scratch = (0) x 1000; printf "%.4f s\n", decay_time_between( $impulse, 1000, -5, -25, \@scratch ); >>
 
 =head2 decay_time_between_f32
 
@@ -404,9 +354,7 @@ Single-precision form of L</decay_time_between>. It has the same arguments, doma
 
 =head2 equivalent_level
 
-Tells you the steady level that has the same energy as a sound that changes. Use it to give one number for a noisy hour. Return: Perl number. The level (Leq) in dB. Call: C<equivalent_level($pressures, $reference)>. Inputs: C<pressures> (for example Pa): At least one value. Each value is finite. A negative sample is allowed. C<reference> (none): Finite and greater than 0. All-zero pressures give NoValue. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f dB\n", equivalent_level( [ 0.1, -0.1, 0.1, -0.1 ], 0.00002 ); >>
+Tells you the steady level that has the same energy as a sound that changes. Use it to give one number for a noisy hour. Return: Perl number. The level (Leq) in dB. Call: C<equivalent_level($pressures, $reference)>. Inputs: C<pressures> (for example Pa): At least one value. Each value is finite. A negative sample is allowed. C<reference> (none): Finite and greater than 0. All-zero pressures give NoValue. Errors follow L</ERRORS>. Example: C<< printf "%.3f dB\n", equivalent_level( [ 0.1, -0.1, 0.1, -0.1 ], 0.00002 ); >>
 
 =head2 equivalent_level_f32
 
@@ -414,9 +362,7 @@ Single-precision form of L</equivalent_level>. It has the same arguments, domain
 
 =head2 exposure_level
 
-Tells you the total sound energy of an event. It is shown as the level of a sound that lasts one second. A long event gives a higher number than a short one. Return: Perl number. The sound exposure level (SEL) in dB. Call: C<exposure_level($pressures, $sample_rate, $reference)>. Inputs: C<pressures> (for example Pa): At least one value. Each value is finite. C<sample_rate> (Hz): Finite and greater than 0. C<reference> (none): Finite and greater than 0. All-zero pressures give NoValue. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f dB\n", exposure_level( [ 0.1, -0.1, 0.1, -0.1 ], 4, 0.00002 ); >>
+Tells you the total sound energy of an event. It is shown as the level of a sound that lasts one second. A long event gives a higher number than a short one. Return: Perl number. The sound exposure level (SEL) in dB. Call: C<exposure_level($pressures, $sample_rate, $reference)>. Inputs: C<pressures> (for example Pa): At least one value. Each value is finite. C<sample_rate> (Hz): Finite and greater than 0. C<reference> (none): Finite and greater than 0. All-zero pressures give NoValue. Errors follow L</ERRORS>. Example: C<< printf "%.3f dB\n", exposure_level( [ 0.1, -0.1, 0.1, -0.1 ], 4, 0.00002 ); >>
 
 =head2 exposure_level_f32
 
@@ -424,9 +370,7 @@ Single-precision form of L</exposure_level>. It has the same arguments, domains,
 
 =head2 exposure_level_from_leq
 
-Turns a known average level and a duration into the exposure level. Use it when you do not have the pressure samples. Return: Perl number. The sound exposure level in dB. Call: C<exposure_level_from_leq($leq, $duration)>. Inputs: C<leq> (dB): Finite. C<duration> (seconds): Finite and greater than 0. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f dB\n", exposure_level_from_leq( 70, 3600 ); >>
+Turns a known average level and a duration into the exposure level. Use it when you do not have the pressure samples. Return: Perl number. The sound exposure level in dB. Call: C<exposure_level_from_leq($leq, $duration)>. Inputs: C<leq> (dB): Finite. C<duration> (seconds): Finite and greater than 0. Errors follow L</ERRORS>. Example: C<< printf "%.3f dB\n", exposure_level_from_leq( 70, 3600 ); >>
 
 =head2 exposure_level_from_leq_f32
 
@@ -434,9 +378,7 @@ Single-precision form of L</exposure_level_from_leq>. It has the same arguments,
 
 =head2 exceedance_level
 
-Tells you the level that a sound is louder than for a chosen percent of the time. For example, L10 is the level that is exceeded for 10 percent of the time. It shows the loud peaks of a noise. Return: Perl number. The level in dB. Call: C<exceedance_level($levels, $percent)>. Inputs: C<levels> (dB): At least one value. Each value is finite. The function sorts this list in place, largest first. C<percent> (none): Finite. Give 10 for 10 percent, not 0.1. Errors follow L</ERRORS>.
-
-Example: C<< my @levels = ( 50, 60, 70, 80 ); printf "%.3f dB\n", exceedance_level( \@levels, 10 ); >>
+Tells you the level that a sound is louder than for a chosen percent of the time. For example, L10 is the level that is exceeded for 10 percent of the time. It shows the loud peaks of a noise. Return: Perl number. The level in dB. Call: C<exceedance_level($levels, $percent)>. Inputs: C<levels> (dB): At least one value. Each value is finite. The function sorts this list in place, largest first. C<percent> (none): Finite. Give 10 for 10 percent, not 0.1. Errors follow L</ERRORS>. Example: C<< my @levels = ( 50, 60, 70, 80 ); printf "%.3f dB\n", exceedance_level( \@levels, 10 ); >>
 
 =head2 exceedance_level_f32
 
@@ -444,9 +386,7 @@ Single-precision form of L</exceedance_level>. It has the same arguments, domain
 
 =head2 exponential_mean_squares
 
-Averages squared pressures with an exponential time weighting, starting at zero. Return: undef; writes mean-square pressures to out. Call: C<exponential_mean_squares($pressures, $sample_rate, $time_constant, $out)>. Inputs: Pressures are nonempty and finite. Sample rate and time constant are finite and positive. Out is at least as long as pressures. Fast uses 0.125 s; Slow uses 1 s. Errors follow L</ERRORS>.
-
-Example: C<< my $out = [0, 0]; exponential_mean_squares([0.1, 0.2], 48000, 0.125, $out); >>
+Averages squared pressures with an exponential time weighting, starting at zero. Return: undef; writes mean-square pressures to out. Call: C<exponential_mean_squares($pressures, $sample_rate, $time_constant, $out)>. Inputs: Pressures are nonempty and finite. Sample rate and time constant are finite and positive. Out is at least as long as pressures. Fast uses 0.125 s; Slow uses 1 s. Errors follow L</ERRORS>. Example: C<< my $out = [0, 0]; exponential_mean_squares([0.1, 0.2], 48000, 0.125, $out); >>
 
 =head2 exponential_mean_squares_f32
 
@@ -454,9 +394,7 @@ Single-precision form of L</exponential_mean_squares>. It has the same arguments
 
 =head2 max_time_weighted_level
 
-Finds the maximum exponentially averaged pressure level. Return: Level in dB relative to reference. Call: C<max_time_weighted_level($pressures, $sample_rate, $time_constant, $reference)>. Inputs: Pressures are nonempty and finite. Sample rate, time constant and reference are finite and positive. Zero maximum mean square gives NoValue. Errors follow L</ERRORS>.
-
-Example: C<< print max_time_weighted_level([0.1, 0.2], 48000, 0.125, 0.00002), "\n"; >>
+Finds the maximum exponentially averaged pressure level. Return: Level in dB relative to reference. Call: C<max_time_weighted_level($pressures, $sample_rate, $time_constant, $reference)>. Inputs: Pressures are nonempty and finite. Sample rate, time constant and reference are finite and positive. Zero maximum mean square gives NoValue. Errors follow L</ERRORS>. Example: C<< print max_time_weighted_level([0.1, 0.2], 48000, 0.125, 0.00002), "\n"; >>
 
 =head2 max_time_weighted_level_f32
 
@@ -464,9 +402,7 @@ Single-precision form of L</max_time_weighted_level>. It has the same arguments,
 
 =head2 peak_level
 
-Finds the level of the largest absolute pressure. Return: Peak level in dB relative to reference. Call: C<peak_level($pressures, $reference)>. Inputs: Pressures are nonempty and finite. Reference is finite and positive. Zero peak pressure gives NoValue. Errors follow L</ERRORS>.
-
-Example: C<< print peak_level([0.1, -0.2], 0.00002), "\n"; >>
+Finds the level of the largest absolute pressure. Return: Peak level in dB relative to reference. Call: C<peak_level($pressures, $reference)>. Inputs: Pressures are nonempty and finite. Reference is finite and positive. Zero peak pressure gives NoValue. Errors follow L</ERRORS>. Example: C<< print peak_level([0.1, -0.2], 0.00002), "\n"; >>
 
 =head2 peak_level_f32
 
@@ -474,9 +410,7 @@ Single-precision form of L</peak_level>. It has the same arguments, domains, ret
 
 =head2 daily_exposure_level
 
-Finds an energy-equivalent daily exposure level. Return: Level in dB. Call: C<daily_exposure_level($levels, $durations, $reference_duration)>. Inputs: Levels are nonempty and finite. Durations have the same length and are finite and nonnegative. Reference duration is finite and positive. All-zero durations give NoValue. Errors follow L</ERRORS>.
-
-Example: C<< print daily_exposure_level([80, 85], [3600, 3600], 28800), "\n"; >>
+Finds an energy-equivalent daily exposure level. Return: Level in dB. Call: C<daily_exposure_level($levels, $durations, $reference_duration)>. Inputs: Levels are nonempty and finite. Durations have the same length and are finite and nonnegative. Reference duration is finite and positive. All-zero durations give NoValue. Errors follow L</ERRORS>. Example: C<< print daily_exposure_level([80, 85], [3600, 3600], 28800), "\n"; >>
 
 =head2 daily_exposure_level_f32
 
@@ -484,9 +418,7 @@ Single-precision form of L</daily_exposure_level>. It has the same arguments, do
 
 =head2 noise_dose
 
-Finds noise dose from exposure durations and an exchange rate. Return: Dose in percent. Call: C<noise_dose($levels, $durations, $criterion_level, $criterion_duration, $exchange_rate, $threshold)>. Inputs: Levels are nonempty and finite. Durations have equal length and are finite and nonnegative. Criterion level and threshold are finite dB levels. Criterion duration and exchange rate are finite and positive. No selected exposure gives NoValue. Threshold is a required number. Errors follow L</ERRORS>.
-
-Example: C<< print noise_dose([85], [28800], 85, 28800, 3, 80), "\n"; >>
+Finds noise dose from exposure durations and an exchange rate. Return: Dose in percent. Call: C<noise_dose($levels, $durations, $criterion_level, $criterion_duration, $exchange_rate, $threshold)>. Inputs: Levels are nonempty and finite. Durations have equal length and are finite and nonnegative. Criterion level and threshold are finite dB levels. Criterion duration and exchange rate are finite and positive. No selected exposure gives NoValue. Threshold is a required number. Errors follow L</ERRORS>. Example: C<< print noise_dose([85], [28800], 85, 28800, 3, 80), "\n"; >>
 
 =head2 noise_dose_f32
 
@@ -494,9 +426,7 @@ Single-precision form of L</noise_dose>. It has the same arguments, domains, ret
 
 =head2 allowed_duration
 
-Finds the allowed exposure duration at a level. Return: Duration in seconds. Call: C<allowed_duration($level, $criterion_level, $criterion_duration, $exchange_rate)>. Inputs: Level and criterion level are finite. Criterion duration and exchange rate are finite and positive. Errors follow L</ERRORS>.
-
-Example: C<< print allowed_duration(88, 85, 28800, 3), "\n"; >>
+Finds the allowed exposure duration at a level. Return: Duration in seconds. Call: C<allowed_duration($level, $criterion_level, $criterion_duration, $exchange_rate)>. Inputs: Level and criterion level are finite. Criterion duration and exchange rate are finite and positive. Errors follow L</ERRORS>. Example: C<< print allowed_duration(88, 85, 28800, 3), "\n"; >>
 
 =head2 allowed_duration_f32
 
@@ -504,9 +434,7 @@ Single-precision form of L</allowed_duration>. It has the same arguments, domain
 
 =head2 dose_to_twa
 
-Converts a noise dose to a time-weighted average level. Return: Level in dB. Call: C<dose_to_twa($dose, $criterion_level, $exchange_rate)>. Inputs: Dose is finite and nonnegative (percent). Criterion level is finite. Exchange rate is finite and positive. Zero dose gives NoValue. Errors follow L</ERRORS>.
-
-Example: C<< print dose_to_twa(100, 85, 3), "\n"; >>
+Converts a noise dose to a time-weighted average level. Return: Level in dB. Call: C<dose_to_twa($dose, $criterion_level, $exchange_rate)>. Inputs: Dose is finite and nonnegative (percent). Criterion level is finite. Exchange rate is finite and positive. Zero dose gives NoValue. Errors follow L</ERRORS>. Example: C<< print dose_to_twa(100, 85, 3), "\n"; >>
 
 =head2 dose_to_twa_f32
 
@@ -514,9 +442,7 @@ Single-precision form of L</dose_to_twa>. It has the same arguments, domains, re
 
 =head2 mass_law_normal
 
-Tells you how much sound a heavy, thin wall stops when the sound hits it straight on. A heavier wall and a higher frequency give a higher number. Return: Perl number. Transmission loss in dB. Call: C<mass_law_normal($surface_mass, $frequency, $impedance)>. Inputs: C<surface_mass> (none): Finite and greater than 0. C<frequency> (Hz): Finite and greater than 0. C<impedance> (none): Finite and greater than 0. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f dB\n", mass_law_normal( 10, 1000, 413.3 ); >>
+Tells you how much sound a heavy, thin wall stops when the sound hits it straight on. A heavier wall and a higher frequency give a higher number. Return: Perl number. Transmission loss in dB. Call: C<mass_law_normal($surface_mass, $frequency, $impedance)>. Inputs: C<surface_mass> (none): Finite and greater than 0. C<frequency> (Hz): Finite and greater than 0. C<impedance> (none): Finite and greater than 0. Errors follow L</ERRORS>. Example: C<< printf "%.3f dB\n", mass_law_normal( 10, 1000, 413.3 ); >>
 
 =head2 mass_law_normal_f32
 
@@ -524,9 +450,7 @@ Single-precision form of L</mass_law_normal>. It has the same arguments, domains
 
 =head2 mass_law_diffuse
 
-Tells you how much sound a heavy, thin wall stops when the sound comes from all directions, as in a room. Return: Perl number. Transmission loss in dB. Call: C<mass_law_diffuse($surface_mass, $frequency, $impedance, $limit_angle)>. Inputs: C<surface_mass> (none): Finite and greater than 0. C<frequency> (Hz): Finite and greater than 0. C<impedance> (none): Finite and greater than 0. C<limit_angle> (not degrees): Finite, greater than 0 and at most pi/2. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f dB\n", mass_law_diffuse( 10, 1000, 413.3, 1.3 ); >>
+Tells you how much sound a heavy, thin wall stops when the sound comes from all directions, as in a room. Return: Perl number. Transmission loss in dB. Call: C<mass_law_diffuse($surface_mass, $frequency, $impedance, $limit_angle)>. Inputs: C<surface_mass> (none): Finite and greater than 0. C<frequency> (Hz): Finite and greater than 0. C<impedance> (none): Finite and greater than 0. C<limit_angle> (not degrees): Finite, greater than 0 and at most pi/2. Errors follow L</ERRORS>. Example: C<< printf "%.3f dB\n", mass_law_diffuse( 10, 1000, 413.3, 1.3 ); >>
 
 =head2 mass_law_diffuse_f32
 
@@ -534,9 +458,7 @@ Single-precision form of L</mass_law_diffuse>. It has the same arguments, domain
 
 =head2 critical_frequency
 
-Tells you the frequency where a plate, such as glass or a board, lets much more sound through. You need it to avoid weak spots in a wall. Return: Perl number. The critical frequency in Hz. Call: C<critical_frequency($speed, $thickness, $young_modulus, $density, $poisson_ratio)>. Inputs: C<speed> (none): Finite and greater than 0. C<thickness> (not millimetres): Finite and greater than 0. C<young_modulus> (Pa): Finite and greater than 0. C<density> (none): Finite and greater than 0. C<poisson_ratio> (none): No unit. Finite, from 0 up to but not including 1. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.1f Hz\n", critical_frequency( 343, 0.01, 70e9, 2500, 0.22 ); >>
+Tells you the frequency where a plate, such as glass or a board, lets much more sound through. You need it to avoid weak spots in a wall. Return: Perl number. The critical frequency in Hz. Call: C<critical_frequency($speed, $thickness, $young_modulus, $density, $poisson_ratio)>. Inputs: C<speed> (none): Finite and greater than 0. C<thickness> (not millimetres): Finite and greater than 0. C<young_modulus> (Pa): Finite and greater than 0. C<density> (none): Finite and greater than 0. C<poisson_ratio> (none): No unit. Finite, from 0 up to but not including 1. Errors follow L</ERRORS>. Example: C<< printf "%.1f Hz\n", critical_frequency( 343, 0.01, 70e9, 2500, 0.22 ); >>
 
 =head2 critical_frequency_f32
 
@@ -544,9 +466,7 @@ Single-precision form of L</critical_frequency>. It has the same arguments, doma
 
 =head2 absorption_area
 
-Tells you how much sound all the surfaces of a room take in, as one number. You need it for the Sabine reverberation time. Return: Perl number. The absorption area in the same unit as the areas (for example m^2). Call: C<absorption_area($areas, $coefficients)>. Inputs: C<areas> (none): At least one value. Each value is finite and 0 or more. C<coefficients> (none): The list has the same length as C<areas>. Each value is finite and from 0 to 1. Do not use percent. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f m2\n", absorption_area( [ 10, 20 ], [ 0.2, 0.5 ] ); >>
+Tells you how much sound all the surfaces of a room take in, as one number. You need it for the Sabine reverberation time. Return: Perl number. The absorption area in the same unit as the areas (for example m^2). Call: C<absorption_area($areas, $coefficients)>. Inputs: C<areas> (none): At least one value. Each value is finite and 0 or more. C<coefficients> (none): The list has the same length as C<areas>. Each value is finite and from 0 to 1. Do not use percent. Errors follow L</ERRORS>. Example: C<< printf "%.3f m2\n", absorption_area( [ 10, 20 ], [ 0.2, 0.5 ] ); >>
 
 =head2 absorption_area_f32
 
@@ -554,9 +474,7 @@ Single-precision form of L</absorption_area>. It has the same arguments, domains
 
 =head2 mean_absorption_coefficient
 
-Tells you the average absorption of a room, when large surfaces count more than small ones. You need it for the Eyring reverberation time. Return: Perl number. The mean coefficient, from 0 to 1, no unit. Call: C<mean_absorption_coefficient($areas, $coefficients)>. Inputs: C<areas> (none): At least one value. Each value is finite and 0 or more. C<coefficients> (none): Same length as C<areas>. Each value is finite and from 0 to 1. Zero total surface area gives NoValue. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.4f\n", mean_absorption_coefficient( [ 10, 20 ], [ 0.2, 0.5 ] ); >>
+Tells you the average absorption of a room, when large surfaces count more than small ones. You need it for the Eyring reverberation time. Return: Perl number. The mean coefficient, from 0 to 1, no unit. Call: C<mean_absorption_coefficient($areas, $coefficients)>. Inputs: C<areas> (none): At least one value. Each value is finite and 0 or more. C<coefficients> (none): Same length as C<areas>. Each value is finite and from 0 to 1. Zero total surface area gives NoValue. Errors follow L</ERRORS>. Example: C<< printf "%.4f\n", mean_absorption_coefficient( [ 10, 20 ], [ 0.2, 0.5 ] ); >>
 
 =head2 mean_absorption_coefficient_f32
 
@@ -564,9 +482,7 @@ Single-precision form of L</mean_absorption_coefficient>. It has the same argume
 
 =head2 sabine_reverberation_time
 
-Tells you how long sound rings in a room, when you know the room volume and its absorption area. It works best in rooms with little absorption. Return: Perl number. Reverberation time in seconds. Call: C<sabine_reverberation_time($volume, $absorption_area, $speed, $attenuation)>. Inputs: C<volume> (none): Finite and greater than 0. C<absorption_area> (none): Finite and 0 or more. C<speed> (none): Finite and greater than 0. C<attenuation> (none): Finite and 0 or more. Give 0 to ignore the air. Zero total absorption, including the air term, gives NoValue. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f s\n", sabine_reverberation_time( 200, 20, 343, 0 ); >>
+Tells you how long sound rings in a room, when you know the room volume and its absorption area. It works best in rooms with little absorption. Return: Perl number. Reverberation time in seconds. Call: C<sabine_reverberation_time($volume, $absorption_area, $speed, $attenuation)>. Inputs: C<volume> (none): Finite and greater than 0. C<absorption_area> (none): Finite and 0 or more. C<speed> (none): Finite and greater than 0. C<attenuation> (none): Finite and 0 or more. Give 0 to ignore the air. Zero total absorption, including the air term, gives NoValue. Errors follow L</ERRORS>. Example: C<< printf "%.3f s\n", sabine_reverberation_time( 200, 20, 343, 0 ); >>
 
 =head2 sabine_reverberation_time_f32
 
@@ -574,9 +490,7 @@ Single-precision form of L</sabine_reverberation_time>. It has the same argument
 
 =head2 eyring_reverberation_time
 
-Tells you how long sound rings in a room, when you know the room volume, the total surface area and the mean absorption. It is better than Sabine for rooms with much absorption. Return: Perl number. Reverberation time in seconds. A coefficient of 1 gives 0. Call: C<eyring_reverberation_time($volume, $surface_area, $mean_coefficient, $speed, $attenuation)>. Inputs: C<volume> (none): Finite and greater than 0. C<surface_area> (none): Finite and greater than 0. C<mean_coefficient> (none): Finite and from 0 to 1. C<speed> (none): Finite and greater than 0. C<attenuation> (none): Finite and 0 or more. Give 0 to ignore the air. Zero total absorption, including the air term, gives NoValue. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f s\n", eyring_reverberation_time( 200, 220, 0.1, 343, 0 ); >>
+Tells you how long sound rings in a room, when you know the room volume, the total surface area and the mean absorption. It is better than Sabine for rooms with much absorption. Return: Perl number. Reverberation time in seconds. A coefficient of 1 gives 0. Call: C<eyring_reverberation_time($volume, $surface_area, $mean_coefficient, $speed, $attenuation)>. Inputs: C<volume> (none): Finite and greater than 0. C<surface_area> (none): Finite and greater than 0. C<mean_coefficient> (none): Finite and from 0 to 1. C<speed> (none): Finite and greater than 0. C<attenuation> (none): Finite and 0 or more. Give 0 to ignore the air. Zero total absorption, including the air term, gives NoValue. Errors follow L</ERRORS>. Example: C<< printf "%.3f s\n", eyring_reverberation_time( 200, 220, 0.1, 343, 0 ); >>
 
 =head2 eyring_reverberation_time_f32
 
@@ -584,9 +498,7 @@ Single-precision form of L</eyring_reverberation_time>. It has the same argument
 
 =head2 sabine_absorption_area
 
-Finds the Sabine absorption area for a target reverberation time. Return: Area in m^2. Call: C<sabine_absorption_area($volume, $reverberation_time, $speed, $attenuation)>. Inputs: Volume, reverberation time and speed are finite and positive. Attenuation is finite and nonnegative. A target that needs negative absorption gives NoValue. Errors follow L</ERRORS>.
-
-Example: C<< print sabine_absorption_area(100, 0.5, 343, 0), "\n"; >>
+Finds the Sabine absorption area for a target reverberation time. Return: Area in m^2. Call: C<sabine_absorption_area($volume, $reverberation_time, $speed, $attenuation)>. Inputs: Volume, reverberation time and speed are finite and positive. Attenuation is finite and nonnegative. A target that needs negative absorption gives NoValue. Errors follow L</ERRORS>. Example: C<< print sabine_absorption_area(100, 0.5, 343, 0), "\n"; >>
 
 =head2 sabine_absorption_area_f32
 
@@ -594,9 +506,7 @@ Single-precision form of L</sabine_absorption_area>. It has the same arguments, 
 
 =head2 eyring_mean_coefficient
 
-Finds the Eyring mean absorption coefficient for a target time. Return: Dimensionless mean coefficient. Call: C<eyring_mean_coefficient($volume, $surface_area, $reverberation_time, $speed, $attenuation)>. Inputs: Volume, surface area, reverberation time and speed are finite and positive. Attenuation is finite and nonnegative. A target that needs negative absorption gives NoValue. Errors follow L</ERRORS>.
-
-Example: C<< print eyring_mean_coefficient(100, 150, 0.5, 343, 0), "\n"; >>
+Finds the Eyring mean absorption coefficient for a target time. Return: Dimensionless mean coefficient. Call: C<eyring_mean_coefficient($volume, $surface_area, $reverberation_time, $speed, $attenuation)>. Inputs: Volume, surface area, reverberation time and speed are finite and positive. Attenuation is finite and nonnegative. A target that needs negative absorption gives NoValue. Errors follow L</ERRORS>. Example: C<< print eyring_mean_coefficient(100, 150, 0.5, 343, 0), "\n"; >>
 
 =head2 eyring_mean_coefficient_f32
 
@@ -604,9 +514,7 @@ Single-precision form of L</eyring_mean_coefficient>. It has the same arguments,
 
 =head2 millington_reverberation_time
 
-Tells you how long sound rings in a room, with the absorption of each surface counted on its own. Use it when the surfaces are very different. Return: Perl number. Reverberation time in seconds. Call: C<millington_reverberation_time($volume, $areas, $coefficients, $speed, $attenuation)>. Inputs: C<volume> (none): Finite and greater than 0. C<areas> (none): At least one value. Each value is finite and 0 or more. C<coefficients> (none): Same length as C<areas>. Each value is finite and from 0 to 1. C<speed> (none): Finite and greater than 0. C<attenuation> (none): Finite and 0 or more. Give 0 to ignore the air. Zero total absorption, including the air term, gives NoValue. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f s\n", millington_reverberation_time( 200, [ 100, 120 ], [ 0.1, 0.2 ], 343, 0 ); >>
+Tells you how long sound rings in a room, with the absorption of each surface counted on its own. Use it when the surfaces are very different. Return: Perl number. Reverberation time in seconds. Call: C<millington_reverberation_time($volume, $areas, $coefficients, $speed, $attenuation)>. Inputs: C<volume> (none): Finite and greater than 0. C<areas> (none): At least one value. Each value is finite and 0 or more. C<coefficients> (none): Same length as C<areas>. Each value is finite and from 0 to 1. C<speed> (none): Finite and greater than 0. C<attenuation> (none): Finite and 0 or more. Give 0 to ignore the air. Zero total absorption, including the air term, gives NoValue. Errors follow L</ERRORS>. Example: C<< printf "%.3f s\n", millington_reverberation_time( 200, [ 100, 120 ], [ 0.1, 0.2 ], 343, 0 ); >>
 
 =head2 millington_reverberation_time_f32
 
@@ -614,9 +522,7 @@ Single-precision form of L</millington_reverberation_time>. It has the same argu
 
 =head2 room_constant
 
-Finds the room constant from absorption area and mean coefficient. Return: Room constant in m^2. Call: C<room_constant($absorption_area, $mean_coefficient)>. Inputs: Absorption area is finite and positive. Mean coefficient is finite in [0, 1). Errors follow L</ERRORS>.
-
-Example: C<< print room_constant(20, 0.2), "\n"; >>
+Finds the room constant from absorption area and mean coefficient. Return: Room constant in m^2. Call: C<room_constant($absorption_area, $mean_coefficient)>. Inputs: Absorption area is finite and positive. Mean coefficient is finite in [0, 1). Errors follow L</ERRORS>. Example: C<< print room_constant(20, 0.2), "\n"; >>
 
 =head2 room_constant_f32
 
@@ -624,9 +530,7 @@ Single-precision form of L</room_constant>. It has the same arguments, domains, 
 
 =head2 critical_distance
 
-Finds the distance where direct and reverberant sound energies are equal. Return: Distance in metres. Call: C<critical_distance($directivity, $room_constant)>. Inputs: Directivity and room constant are finite and positive. Errors follow L</ERRORS>.
-
-Example: C<< print critical_distance(1, 25), "\n"; >>
+Finds the distance where direct and reverberant sound energies are equal. Return: Distance in metres. Call: C<critical_distance($directivity, $room_constant)>. Inputs: Directivity and room constant are finite and positive. Errors follow L</ERRORS>. Example: C<< print critical_distance(1, 25), "\n"; >>
 
 =head2 critical_distance_f32
 
@@ -634,9 +538,7 @@ Single-precision form of L</critical_distance>. It has the same arguments, domai
 
 =head2 direct_reverberant_level
 
-Combines direct and reverberant sound from a sound power level. Return: Pressure level in dB. Call: C<direct_reverberant_level($power_level, $directivity, $distance, $room_constant)>. Inputs: Power level, directivity, distance and room constant are finite and positive. Errors follow L</ERRORS>.
-
-Example: C<< print direct_reverberant_level(80, 1, 2, 25), "\n"; >>
+Combines direct and reverberant sound from a sound power level. Return: Pressure level in dB. Call: C<direct_reverberant_level($power_level, $directivity, $distance, $room_constant)>. Inputs: Power level, directivity, distance and room constant are finite and positive. Errors follow L</ERRORS>. Example: C<< print direct_reverberant_level(80, 1, 2, 25), "\n"; >>
 
 =head2 direct_reverberant_level_f32
 
@@ -644,9 +546,7 @@ Single-precision form of L</direct_reverberant_level>. It has the same arguments
 
 =head2 schroeder_frequency
 
-Estimates the transition frequency for a room. Return: Frequency in Hz. Call: C<schroeder_frequency($reverberation_time, $volume, $speed)>. Inputs: Reverberation time, volume and speed are finite and positive. Errors follow L</ERRORS>.
-
-Example: C<< print schroeder_frequency(0.5, 100, 343), "\n"; >>
+Estimates the transition frequency for a room. Return: Frequency in Hz. Call: C<schroeder_frequency($reverberation_time, $volume, $speed)>. Inputs: Reverberation time, volume and speed are finite and positive. Errors follow L</ERRORS>. Example: C<< print schroeder_frequency(0.5, 100, 343), "\n"; >>
 
 =head2 schroeder_frequency_f32
 
@@ -654,9 +554,7 @@ Single-precision form of L</schroeder_frequency>. It has the same arguments, dom
 
 =head2 rectangular_mode_frequency
 
-Finds the frequency of a rectangular-room mode. Return: Frequency in Hz. Call: C<rectangular_mode_frequency($lengths, $orders, $speed)>. Inputs: Lengths and orders each hold three values. Lengths and speed are finite and positive. Orders are unsigned 32-bit integers. All-zero orders give NoValue. Errors follow L</ERRORS>.
-
-Example: C<< print rectangular_mode_frequency([5, 4, 3], [1, 0, 0], 343), "\n"; >>
+Finds the frequency of a rectangular-room mode. Return: Frequency in Hz. Call: C<rectangular_mode_frequency($lengths, $orders, $speed)>. Inputs: Lengths and orders each hold three values. Lengths and speed are finite and positive. Orders are unsigned 32-bit integers. All-zero orders give NoValue. Errors follow L</ERRORS>. Example: C<< print rectangular_mode_frequency([5, 4, 3], [1, 0, 0], 343), "\n"; >>
 
 =head2 rectangular_mode_frequency_f32
 
@@ -664,9 +562,7 @@ Single-precision form of L</rectangular_mode_frequency>. It has the same argumen
 
 =head2 mode_count
 
-Estimates the number of modes up to a frequency with the Weyl relation. Return: Mode count as a Perl number. Call: C<mode_count($volume, $area, $edge_length, $frequency, $speed)>. Inputs: Volume, area, total edge length and speed are finite and positive. Frequency is finite and nonnegative. Errors follow L</ERRORS>.
-
-Example: C<< print mode_count(60, 94, 48, 500, 343), "\n"; >>
+Estimates the number of modes up to a frequency with the Weyl relation. Return: Mode count as a Perl number. Call: C<mode_count($volume, $area, $edge_length, $frequency, $speed)>. Inputs: Volume, area, total edge length and speed are finite and positive. Frequency is finite and nonnegative. Errors follow L</ERRORS>. Example: C<< print mode_count(60, 94, 48, 500, 343), "\n"; >>
 
 =head2 mode_count_f32
 
@@ -674,9 +570,7 @@ Single-precision form of L</mode_count>. It has the same arguments, domains, ret
 
 =head2 modal_density
 
-Estimates the number of modes per unit frequency. Return: Modes per Hz as a Perl number. Call: C<modal_density($volume, $area, $edge_length, $frequency, $speed)>. Inputs: Volume, area, total edge length and speed are finite and positive. Frequency is finite and nonnegative. Errors follow L</ERRORS>.
-
-Example: C<< print modal_density(60, 94, 48, 500, 343), "\n"; >>
+Estimates the number of modes per unit frequency. Return: Modes per Hz as a Perl number. Call: C<modal_density($volume, $area, $edge_length, $frequency, $speed)>. Inputs: Volume, area, total edge length and speed are finite and positive. Frequency is finite and nonnegative. Errors follow L</ERRORS>. Example: C<< print modal_density(60, 94, 48, 500, 343), "\n"; >>
 
 =head2 modal_density_f32
 
@@ -684,9 +578,7 @@ Single-precision form of L</modal_density>. It has the same arguments, domains, 
 
 =head2 mean_free_path
 
-Finds the mean distance between surface reflections. Return: Length in metres. Call: C<mean_free_path($volume, $area)>. Inputs: Volume and area are finite and positive. Errors follow L</ERRORS>.
-
-Example: C<< print mean_free_path(60, 94), "\n"; >>
+Finds the mean distance between surface reflections. Return: Length in metres. Call: C<mean_free_path($volume, $area)>. Inputs: Volume and area are finite and positive. Errors follow L</ERRORS>. Example: C<< print mean_free_path(60, 94), "\n"; >>
 
 =head2 mean_free_path_f32
 
@@ -694,9 +586,7 @@ Single-precision form of L</mean_free_path>. It has the same arguments, domains,
 
 =head2 fitzroy_reverberation_time
 
-Estimates reverberation time for absorption that differs by room axis. Return: Time in seconds. Call: C<fitzroy_reverberation_time($volume, $areas, $coefficients, $speed)>. Inputs: Volume and speed are finite and positive. Areas and coefficients each have three values, one per axis. Areas are finite and positive. Coefficients are finite in (0, 1]. Each area is the combined area of the two walls normal to one axis. A coefficient of 1 contributes zero to the time. Errors follow L</ERRORS>.
-
-Example: C<< print fitzroy_reverberation_time(60, [24, 30, 40], [0.2, 0.3, 0.4], 343), "\n"; >>
+Estimates reverberation time for absorption that differs by room axis. Return: Time in seconds. Call: C<fitzroy_reverberation_time($volume, $areas, $coefficients, $speed)>. Inputs: Volume and speed are finite and positive. Areas and coefficients each have three values, one per axis. Areas are finite and positive. Coefficients are finite in (0, 1]. Each area is the combined area of the two walls normal to one axis. A coefficient of 1 contributes zero to the time. Errors follow L</ERRORS>. Example: C<< print fitzroy_reverberation_time(60, [24, 30, 40], [0.2, 0.3, 0.4], 343), "\n"; >>
 
 =head2 fitzroy_reverberation_time_f32
 
@@ -704,9 +594,7 @@ Single-precision form of L</fitzroy_reverberation_time>. It has the same argumen
 
 =head2 a_weighting
 
-Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street. Return: Perl number. The A correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0. Call: C<a_weighting($frequency)>. Inputs: C<frequency> (not radians for each second): Finite and greater than 0. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f dB\n", a_weighting(100); >>
+Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street. Return: Perl number. The A correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0. Call: C<a_weighting($frequency)>. Inputs: C<frequency> (not radians for each second): Finite and greater than 0. Errors follow L</ERRORS>. Example: C<< printf "%.3f dB\n", a_weighting(100); >>
 
 =head2 a_weighting_f32
 
@@ -714,9 +602,7 @@ Single-precision form of L</a_weighting>. It has the same arguments, domains, re
 
 =head2 c_weighting
 
-Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise. Return: Perl number. The C correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0. Call: C<c_weighting($frequency)>. Inputs: C<frequency> (not radians for each second): Finite and greater than 0. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f dB\n", c_weighting(100); >>
+Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise. Return: Perl number. The C correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0. Call: C<c_weighting($frequency)>. Inputs: C<frequency> (not radians for each second): Finite and greater than 0. Errors follow L</ERRORS>. Example: C<< printf "%.3f dB\n", c_weighting(100); >>
 
 =head2 c_weighting_f32
 
@@ -724,9 +610,7 @@ Single-precision form of L</c_weighting>. It has the same arguments, domains, re
 
 =head2 frequency_weighting
 
-Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings. Return: Perl number. The correction in dB. For Z it is exactly 0. Call: C<frequency_weighting($weighting, $frequency)>. Inputs: C<weighting> (none): 0, 1 or 2. C<frequency> (Hz): Finite and greater than 0. This is also true for Z. Errors follow L</ERRORS>.
-
-Example: C<< printf "%.3f dB\n", frequency_weighting( 0, 100 ); >>
+Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings. Return: Perl number. The correction in dB. For Z it is exactly 0. Call: C<frequency_weighting($weighting, $frequency)>. Inputs: C<weighting> (none): 0, 1 or 2. C<frequency> (Hz): Finite and greater than 0. This is also true for Z. Errors follow L</ERRORS>. Example: C<< printf "%.3f dB\n", frequency_weighting( 0, 100 ); >>
 
 =head2 frequency_weighting_f32
 
@@ -734,9 +618,7 @@ Single-precision form of L</frequency_weighting>. It has the same arguments, dom
 
 =head2 weighting_filter
 
-Builds a digital A, C or Z frequency-weighting filter. Return: Integer section count; writes sos. Call: C<weighting_filter($weighting, $sample_rate, $sos)>. Inputs: Weighting is 0, 1 or 2. Sample rate is finite and positive. A and C require sample rate greater than 2000 Hz. SOS needs three rows for A, two for C and none for Z. Errors follow L</ERRORS>.
-
-Example: C<< my $sos = [ map { [ (0) x 6 ] } 1 .. 3 ]; weighting_filter(0, 48000, $sos); >>
+Builds a digital A, C or Z frequency-weighting filter. Return: Integer section count; writes sos. Call: C<weighting_filter($weighting, $sample_rate, $sos)>. Inputs: Weighting is 0, 1 or 2. Sample rate is finite and positive. A and C require sample rate greater than 2000 Hz. SOS needs three rows for A, two for C and none for Z. Errors follow L</ERRORS>. Example: C<< my $sos = [ map { [ (0) x 6 ] } 1 .. 3 ]; weighting_filter(0, 48000, $sos); >>
 
 =head2 weighting_filter_f32
 
@@ -744,9 +626,7 @@ Single-precision form of L</weighting_filter>. It has the same arguments, domain
 
 =head2 sos_response_db
 
-Finds the magnitude response of a series of second-order sections. Return: Response in dB. Call: C<sos_response_db($sos, $frequency, $sample_rate)>. Inputs: SOS coefficients are finite and a0 is 1. Sample rate is finite and positive. Frequency is finite, positive and below half the sample rate. Zero response gives NoValue. Errors follow L</ERRORS>.
-
-Example: C<< print sos_response_db([[1, 0, 0, 1, 0, 0]], 1000, 48000), "\n"; >>
+Finds the magnitude response of a series of second-order sections. Return: Response in dB. Call: C<sos_response_db($sos, $frequency, $sample_rate)>. Inputs: SOS coefficients are finite and a0 is 1. Sample rate is finite and positive. Frequency is finite, positive and below half the sample rate. Zero response gives NoValue. Errors follow L</ERRORS>. Example: C<< print sos_response_db([[1, 0, 0, 1, 0, 0]], 1000, 48000), "\n"; >>
 
 =head2 sos_response_db_f32
 
@@ -754,9 +634,7 @@ Single-precision form of L</sos_response_db>. It has the same arguments, domains
 
 =head2 sos_filter
 
-Filters samples through second-order sections and updates stream state. Return: undef; writes out and state. Call: C<sos_filter($sos, $state, $input, $out)>. Inputs: SOS coefficients and input samples are finite. Each a0 is 1. State has at least one two-value row per section. Out is at least as long as input. Initialize state to zeros for a new stream. Active state values must be finite. An empty SOS cascade copies input to out. Errors follow L</ERRORS>.
-
-Example: C<< my $out = [0, 0]; sos_filter([[1, 0, 0, 1, 0, 0]], [[0, 0]], [0.1, 0.2], $out); >>
+Filters samples through second-order sections and updates stream state. Return: undef; writes out and state. Call: C<sos_filter($sos, $state, $input, $out)>. Inputs: SOS coefficients and input samples are finite. Each a0 is 1. State has at least one two-value row per section. Out is at least as long as input. Initialize state to zeros for a new stream. Active state values must be finite. An empty SOS cascade copies input to out. Errors follow L</ERRORS>. Example: C<< my $out = [0, 0]; sos_filter([[1, 0, 0, 1, 0, 0]], [[0, 0]], [0.1, 0.2], $out); >>
 
 =head2 sos_filter_f32
 
@@ -764,9 +642,7 @@ Single-precision form of L</sos_filter>. It has the same arguments, domains, ret
 
 =head2 weighted_band_levels
 
-Adds A, C or Z corrections at exact band centres. Return: undef; writes weighted levels in dB to out. Call: C<weighted_band_levels($weighting, $fraction, $first_index, $band_levels, $out)>. Inputs: Weighting is 0, 1 or 2. Fraction is at least 1. First index and all subsequent band indices fit signed 32-bit integers. Band levels are nonempty and finite. Out is at least as long as band levels. Errors follow L</ERRORS>.
-
-Example: C<< my $out = [0, 0]; weighted_band_levels(0, 3, 0, [60, 60], $out); >>
+Adds A, C or Z corrections at exact band centres. Return: undef; writes weighted levels in dB to out. Call: C<weighted_band_levels($weighting, $fraction, $first_index, $band_levels, $out)>. Inputs: Weighting is 0, 1 or 2. Fraction is at least 1. First index and all subsequent band indices fit signed 32-bit integers. Band levels are nonempty and finite. Out is at least as long as band levels. Errors follow L</ERRORS>. Example: C<< my $out = [0, 0]; weighted_band_levels(0, 3, 0, [60, 60], $out); >>
 
 =head2 weighted_band_levels_f32
 
@@ -774,9 +650,7 @@ Single-precision form of L</weighted_band_levels>. It has the same arguments, do
 
 =head2 weighted_total_level
 
-Sums band energies after applying A, C or Z corrections. Return: Total weighted level in dB. Call: C<weighted_total_level($weighting, $fraction, $first_index, $band_levels)>. Inputs: Weighting is 0, 1 or 2. Fraction is at least 1. First index and all subsequent band indices fit signed 32-bit integers. Band levels are nonempty and finite. Errors follow L</ERRORS>.
-
-Example: C<< print weighted_total_level(0, 3, 0, [60, 60]), "\n"; >>
+Sums band energies after applying A, C or Z corrections. Return: Total weighted level in dB. Call: C<weighted_total_level($weighting, $fraction, $first_index, $band_levels)>. Inputs: Weighting is 0, 1 or 2. Fraction is at least 1. First index and all subsequent band indices fit signed 32-bit integers. Band levels are nonempty and finite. Errors follow L</ERRORS>. Example: C<< print weighted_total_level(0, 3, 0, [60, 60]), "\n"; >>
 
 =head2 weighted_total_level_f32
 
