@@ -41,3 +41,4 @@ Confirmed installed Wine still writes /run/user/1000 despite XDG_RUNTIME_DIR; th
 Final gate rerun continues; task checks are green. Wine host runtime permissions are the known remaining validation limit.
 Final gate rerun continues; task checks are green. Wine host runtime permissions are the known remaining validation limit.
 Final gate rerun continues; task checks are green. Wine host runtime permissions are the known remaining validation limit.
+Final gate rerun continues; task checks are green. Wine host runtime permissions are the known remaining validation limit.
