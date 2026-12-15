@@ -16,6 +16,7 @@ with Ada.Strings.Unbounded;
 with Air_Tests;
 with Bands_Tests;
 with Db_Decay_Tests;
+with Levels_Partition_Tests;
 
 procedure Run_Tests is
 
@@ -276,9 +277,17 @@ procedure Run_Tests is
       BC64.Properties; BC32.Properties;
    end Test_Bands;
 
+   package LP64 is new Levels_Partition_Tests (Long_Float, "tests/fixtures/values.tsv", 2.0 ** (-52));
+   package LP32 is new Levels_Partition_Tests (Float, "tests/fixtures/values_f32.tsv", 2.0 ** (-23));
+   procedure Test_Levels_Partition (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      LP64.Replay; LP32.Replay; LP64.Properties; LP32.Properties;
+   end Test_Levels_Partition;
    overriding
    procedure Register_Tests (T : in out Case_Type) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Levels_Partition'Unrestricted_Access, "levels and partition fixtures and properties");
       AUnit.Test_Cases.Registration.Register_Routine (T, Test_Db_Decay'Unrestricted_Access, "decibel and decay fixtures and properties");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Air'Unrestricted_Access, "Air replay and unit tests");
