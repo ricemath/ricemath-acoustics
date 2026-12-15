@@ -624,7 +624,10 @@ fn example_eyring_reverberation_time() -> Result<(), ricemath_acoustics::Error> 
 
 fn example_mean_absorption_coefficient() -> Result<(), ricemath_acoustics::Error> {
     use ricemath_acoustics::mean_absorption_coefficient;
-    let mean = mean_absorption_coefficient(&[40.0_f64, 30.0, 30.0], &[0.1, 0.3, 0.05])?;
+    let mean = mean_absorption_coefficient(
+        &[40.0_f64, 30.0, 30.0],
+        &[0.1, 0.3, 0.05],
+    )?;
     println!("{mean:.4}");
     Ok(())
 }
