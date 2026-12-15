@@ -18,6 +18,7 @@ with Bands_Tests;
 with Db_Decay_Tests;
 with Levels_Partition_Tests;
 with Room_Tests;
+with Weighting_Tests;
 
 procedure Run_Tests is
 
@@ -292,9 +293,17 @@ procedure Run_Tests is
    begin
       RM64.Replay; RM32.Replay; RM64.Properties; RM32.Properties;
    end Test_Room;
+   package WT64 is new Weighting_Tests (Long_Float, "tests/fixtures/values.tsv", 2.0 ** (-52));
+   package WT32 is new Weighting_Tests (Float, "tests/fixtures/values_f32.tsv", 2.0 ** (-23));
+   procedure Test_Weighting (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      WT64.Replay; WT32.Replay; WT64.Properties; WT32.Properties;
+   end Test_Weighting;
    overriding
    procedure Register_Tests (T : in out Case_Type) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Weighting'Unrestricted_Access, "weighting fixtures and properties");
       AUnit.Test_Cases.Registration.Register_Routine (T, Test_Room'Unrestricted_Access, "room fixtures and properties");
       AUnit.Test_Cases.Registration.Register_Routine (T, Test_Levels_Partition'Unrestricted_Access, "levels and partition fixtures and properties");
       AUnit.Test_Cases.Registration.Register_Routine (T, Test_Db_Decay'Unrestricted_Access, "decibel and decay fixtures and properties");
