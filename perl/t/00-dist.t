@@ -59,8 +59,15 @@ if ( -f $cargo ) {
 ok( version::is_strict($Math::RiceMath::Acoustics::VERSION), 'VERSION is a strict CPAN version' );
 ok( Math::RiceMath::Acoustics->can('import'),                'module loads with an exporter' );
 
-my $workflow = "$dist/../.github/workflows/cpan.yml";
-if ( -f $workflow ) {
+check_release_workflow($dist);
+
+done_testing;
+
+sub check_release_workflow {
+    my ($distribution) = @_;
+    my $workflow = "$distribution/../.github/workflows/cpan.yml";
+    return if !-f $workflow;
+
     open my $workflow_file, '<', $workflow or croak "Cannot open cpan.yml: $!";
     my $yml = do { local $/ = undef; <$workflow_file> };
     close $workflow_file or croak "Cannot close cpan.yml: $!";
@@ -80,7 +87,5 @@ if ( -f $workflow ) {
     ok( defined $publish_job && $publish_job =~ /cpan-upload/xms, 'publish job runs cpan-upload' );
     ok( defined $test_job && $test_job !~ /cpan-upload/xms, 'test job never uploads' );
 }
-
-done_testing;
 
 1;
