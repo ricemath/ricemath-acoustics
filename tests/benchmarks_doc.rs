@@ -26,10 +26,7 @@ fn table_has_three_measurements_for_each_function() {
     assert!(DOC.contains("rustc "));
     assert!(DOC.contains("Processor family"));
     assert!(DOC.contains("| function | elements | scalar loop | batch scalar | batch simd |"));
-}
-/// Given the README, when it is read, then it shows the feature and says the bits do not change.
-#[test]
-fn readme_shows_feature_simd() {
+    // Given the README, when read, then it shows the feature and the scalar bit guarantee.
     assert!(include_str!("../README.md").contains("features = [\"simd\"]"));
     assert!(include_str!("../README.md").contains("same bits as the scalar function"));
 }
