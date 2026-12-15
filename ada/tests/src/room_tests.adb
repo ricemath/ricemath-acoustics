@@ -118,7 +118,7 @@ package body Room_Tests is
 
    procedure Near (A, B : Real; Bound : Real := Real'Max (1.0e-12, 64.0 * Real (Eps))) is
    begin
-      Assert (abs (A - B) <= Bound * Real'Max (1.0, abs B), "property");
+      Assert (abs (A - B) <= Bound * Real'Max (1.0, abs B), "property " & Real'Image (A) & " vs " & Real'Image (B));
    end Near;
 
    --  Given the Rust property inputs, when evaluated, then Eyring and Millington approach Sabine.
