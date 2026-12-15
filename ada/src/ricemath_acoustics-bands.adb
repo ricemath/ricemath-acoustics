@@ -7,12 +7,14 @@ package body Ricemath_Acoustics.Bands with SPARK_Mode => Off is
    type Dd is record
       Hi, Lo : Real;
    end record;
+   function Two_Sum (A, B : Real) return Dd;
    function Two_Sum (A, B : Real) return Dd is
       S : constant Real := A + B;
       Bb : constant Real := S - A;
    begin
       return (S, (A - (S - Bb)) + (B - Bb));
    end Two_Sum;
+   function Split (A : Real) return Dd;
    function Split (A : Real) return Dd is
       Factor : constant Real := Real (2 ** ((Real'Machine_Mantissa + 1) / 2)) + 1.0;
       T : constant Real := Factor * A;
@@ -20,6 +22,7 @@ package body Ricemath_Acoustics.Bands with SPARK_Mode => Off is
    begin
       return (Hi, A - Hi);
    end Split;
+   function Product (A, B : Real) return Dd;
    function Product (A, B : Real) return Dd is
       P : constant Real := A * B;
       X : constant Dd := Split (A);
@@ -27,22 +30,26 @@ package body Ricemath_Acoustics.Bands with SPARK_Mode => Off is
    begin
       return (P, ((X.Hi * Y.Hi - P) + X.Hi * Y.Lo + X.Lo * Y.Hi) + X.Lo * Y.Lo);
    end Product;
+   function "+" (A, B : Dd) return Dd;
    function "+" (A, B : Dd) return Dd is
       S : constant Dd := Two_Sum (A.Hi, B.Hi);
    begin
       return Two_Sum (S.Hi, S.Lo + A.Lo + B.Lo);
    end "+";
+   function "*" (A, B : Dd) return Dd;
    function "*" (A, B : Dd) return Dd is
       P : constant Dd := Product (A.Hi, B.Hi);
    begin
       return Two_Sum (P.Hi, P.Lo + (A.Hi * B.Lo + A.Lo * B.Hi));
    end "*";
+   function "/" (A : Dd; D : Real) return Dd;
    function "/" (A : Dd; D : Real) return Dd is
       Q : constant Real := A.Hi / D;
       P : constant Dd := Product (Q, D);
    begin
       return Two_Sum (Q, (((A.Hi - P.Hi) - P.Lo) + A.Lo) / D);
    end "/";
+   function Exp_Series (R : Dd) return Dd;
    function Exp_Series (R : Dd) return Dd is
       Sum, Term : Dd := (1.0, 0.0);
    begin
@@ -52,6 +59,7 @@ package body Ricemath_Acoustics.Bands with SPARK_Mode => Off is
       end loop;
       return Sum;
    end Exp_Series;
+   function Log_Constant (Hi, C : Real) return Dd;
    function Log_Constant (Hi, C : Real) return Dd is
       V : constant Dd := Exp_Series ((Hi, 0.0));
       D : constant Dd := Dd'(C, 0.0) + Dd'(-V.Hi, -V.Lo);
@@ -62,11 +70,14 @@ package body Ricemath_Acoustics.Bands with SPARK_Mode => Off is
    C64_Ln2 : constant Long_Float := 0.693_147_180_559_945_3;
    Ln10 : constant Dd := Log_Constant (Real (C64_Ln10), 10.0);
    Ln2 : constant Dd := Log_Constant (Real (C64_Ln2), 2.0);
+   function From_Integer (V : Long_Long_Integer) return Dd;
    function From_Integer (V : Long_Long_Integer) return Dd is
       Shift : constant Long_Long_Integer := 2 ** 32;
    begin
       return Two_Sum (Real (V / Shift) * Real (Shift), Real (V rem Shift));
    end From_Integer;
+   procedure Power (Fraction : Fraction_Type; Index : Index_Type; Edge : Boolean;
+                    K : out Integer; Y : out Dd);
    procedure Power (Fraction : Fraction_Type; Index : Index_Type; Edge : Boolean;
                     K : out Integer; Y : out Dd) is
       B : constant Long_Long_Integer := Long_Long_Integer (Fraction);
@@ -90,6 +101,7 @@ package body Ricemath_Acoustics.Bands with SPARK_Mode => Off is
    function Finite (X : Real) return Boolean is (X = X and then abs X <= Real'Last);
    function Failure (E : Error) return Result is (if E.Kind = Invalid_Input then (Kind => Invalid_Input, Err => E)
        else (Kind => No_Value, Err => E));
+   function Normal (X : Real) return Result;
    function Normal (X : Real) return Result is
    begin
       if not Finite (X) then
@@ -133,6 +145,7 @@ package body Ricemath_Acoustics.Bands with SPARK_Mode => Off is
       end loop;
       return (Kind => Ok, Frequencies => (Values (0), Values (1), Values (2)), others => <>);
    end Band_Edges;
+   function Below (Fraction : Fraction_Type; Index : Index_Type; Frequency : Real) return Boolean;
    function Below (Fraction : Fraction_Type; Index : Index_Type; Frequency : Real) return Boolean is
       K : Integer;
       Y : Dd;
@@ -170,11 +183,19 @@ package body Ricemath_Acoustics.Bands with SPARK_Mode => Off is
    end record;
    function "*" (A, B : Cx) return Cx
    is (A.Re * B.Re - A.Im * B.Im, A.Re * B.Im + A.Im * B.Re);
+   function "/" (A, B : Cx) return Cx;
+   function "*" (A, B : Cx) return Cx
+   is (A.Re * B.Re - A.Im * B.Im, A.Re * B.Im + A.Im * B.Re);
+   function "/" (A, B : Cx) return Cx;
+   function "/" (A, B : Cx) return Cx;
+   function "*" (A, B : Cx) return Cx
+   is (A.Re * B.Re - A.Im * B.Im, A.Re * B.Im + A.Im * B.Re);
    function "/" (A, B : Cx) return Cx is
       D : constant Real := B.Re * B.Re + B.Im * B.Im;
    begin
       return ((A.Re * B.Re + A.Im * B.Im) / D, (A.Im * B.Re - A.Re * B.Im) / D);
    end "/";
+   function Root (A : Cx) return Cx;
    function Root (A : Cx) return Cx is
       M : constant Real := Fn.Sqrt (A.Re * A.Re + A.Im * A.Im);
       V : Real;
@@ -195,6 +216,7 @@ package body Ricemath_Acoustics.Bands with SPARK_Mode => Off is
       Pi : constant Real := Real (C64_Pi);
       Two_Fs, W1, W2, W0, Half_Bw, T, C, S, Gain, Angle, A1, A2, Re, Im : Real;
       Q, D, V, S1, S2, Pole, Z : Cx;
+      function Warp (F : Real) return Real;
       function Warp (F : Real) return Real is
          X : constant Real := Pi * (F / Sample_Rate);
       begin
