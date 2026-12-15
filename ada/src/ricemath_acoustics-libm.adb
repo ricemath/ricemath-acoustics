@@ -110,14 +110,13 @@ is
       Hx   : Interfaces.Unsigned_32 :=
         Interfaces.Unsigned_32 (Interfaces.Shift_Right (Ui, 32));
       K    : Integer := 0;
-      Zero : constant Long_Float := 0.0;
    begin
       if Hx < 16#0010_0000# or else Hx >= 16#8000_0000# then
          if Interfaces.Shift_Left (Ui, 1) = 0 then
             return -1.0 / (Arg * Arg);
          end if;
          if Hx >= 16#8000_0000# then
-            return (Arg - Arg) / Zero;
+            return (Arg - Arg) / (Arg - Arg);
          end if;
          K := K - 54;
          Arg := Arg * X1p54;
