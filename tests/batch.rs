@@ -38,7 +38,7 @@ fn inputs<T: Float>(n: usize) -> (Vec<T>, Vec<T>) {
 }
 
 fn run<T: Float>() {
-    for n in [0_usize, 1, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
+    for n in [0_usize, 1, 2, 3, 4, 5, 7, 8, 9, 63, 64, 65, 200] {
         let (a, b) = inputs::<T>(n);
         check(&a, &b);
     }
@@ -114,6 +114,8 @@ fn kernel_matches_runtime_dispatch() {
     } else {
         expected
     };
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    let expected = "neon";
     assert_eq!(batch_kernel(), expected);
 }
 
@@ -170,4 +172,18 @@ fn forced_scalar() {
     edge_lanes_and_rounding_both_types();
     force_scalar_for_current_thread(false);
     kernel_matches_runtime_dispatch();
+}
+
+// Given ARM64 SIMD, when dispatch and vector boundaries run, then NEON matches scalar bits.
+#[cfg(all(feature = "simd", target_arch = "aarch64"))]
+#[test]
+fn neon_dispatch_and_lane_boundaries() {
+    assert_eq!(batch_kernel(), "neon");
+    for n in 0..=17 {
+        let (a, b) = inputs::<f64>(n);
+        check(&a, &b);
+        let (a, b) = inputs::<f32>(n);
+        check(&a, &b);
+    }
+    edge_lanes_and_rounding_both_types();
 }
