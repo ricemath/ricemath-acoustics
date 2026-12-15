@@ -306,6 +306,10 @@ git archive --format=tar HEAD go | tar -xf - -C "$module_tmp"
 )
 rm -rf "$module_tmp"
 
+step "Ada: gate regression tests"
+node --test ada/tests/gate.mjs
+bash ada/gate.sh
+
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_acoustics_capi.a -ldl -lpthread -lm -o target/capi/example
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_acoustics_capi -lm -o target/capi/example-shared
