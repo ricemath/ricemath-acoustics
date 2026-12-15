@@ -42,6 +42,7 @@ is
    is (if Finite (V) then (Kind => Ok, Value => V) else No_Finite);
 
    --  The dry functions evaluate in Long_Float and round once to Real.
+   function Make64 (V : Long_Float) return Result;
    function Make64 (V : Long_Float) return Result is
    begin
       --  Round first: a value just above Real'Last can still round to Real'Last.

@@ -106,7 +106,6 @@ package body Air_Tests is
               Image (R.Err.Reason) = (if Name = "vapour_fraction" then "must be finite and in [0, 1]"
                                      else "must be finite and greater than 0"), "error " & Name);
    end Invalid_Result;
-   --  Given the Rust properties, when both precisions run, then models and checks agree.
    procedure Unit_Tests is
       Temps : constant array (1 .. 3) of Real := [200.0, 293.15, 400.0];
       Pressures : constant array (1 .. 3) of Real := [50_000.0, 101_325.0, 200_000.0];
