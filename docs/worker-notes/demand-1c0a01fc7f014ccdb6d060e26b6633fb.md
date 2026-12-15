@@ -1,3 +1,6 @@
-# Worker notes: demand-1c0a01fc7f014ccdb6d060e26b6633fb
+# Worker notes: ACOUSTICS-ADA-9 (page, example, Alire text)
 
-- 2026-12-15T15:47:56Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
+- Plan: write docs/ada.md from docs/pages/functions.md and the Ada specs, fill ada/alire.toml, add an AUnit doc test, update README and under-construction.
+- Done: docs/ada.md written and `tools/check_pages.py` passes. The example output was computed by hand from the formulas (the binary run needs approval here).
+- Finding: Ada has no clarity, definition, centre_time, decay_time, decay_time_between. The page lists them under Not in this language.
+- Next: alire.toml, README line, under-construction edit, ada/tests/src/doc_tests, run the gate.
