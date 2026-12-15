@@ -95,6 +95,8 @@ Units are SI. The wavelength, room and partition formulas also accept other cons
 Ratios, coefficients, band fractions and indices have no unit.
 Pressure levels use a reference that you choose, in the same units as the pressures.
 
+- [Excel XLL](docs/excel-xll.md)
+
 Guides with worked examples:
 
 - [Combine decibel levels and remove background noise](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/guide/combine-decibel-levels.md): power and amplitude ratios, energy sum, mean and difference.
