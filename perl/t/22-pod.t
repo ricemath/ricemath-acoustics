@@ -54,9 +54,14 @@ my @heads = $pod =~ /^=head1[ ]([^\n]+)$/xmsg;
 is( \@heads, \@required, 'all 13 standard sections occur in order' );
 like( $pod, qr{https://justanyone[.]com}xms, 'author home page is present' );
 
+my %coverage;
+while ( $pod =~ /^=head2[ ]([^\n]+)\n(.*?)(?=^=head[12]|^=cut|\z)/xmsg ) {
+    my ( $heading, $body ) = ( $1, $2 );
+    $coverage{$_} = $body for split m{[ ]/[ ]}xms, $heading;
+}
 for my $name (@Math::RiceMath::Acoustics::EXPORT_OK) {
-    my ($body) = $pod =~ /^=head2[ ]\Q$name\E\n(.*?)(?=^=head[12]|^=cut|\z)/xms;
-    ok( defined $body && $body =~ /\S/xms, "$name has nonempty function POD" );
+    ok( defined $coverage{$name} && $coverage{$name} =~ /\S/xms,
+        "$name has nonempty function POD" );
 }
 
 # Given the SYNOPSIS, when extracted and run, then it prints calculated results.
