@@ -127,4 +127,5 @@ fn main() -> io::Result<()> {
             wavelength_batch(x, y, o).is_ok()
         })?;
     }
+    Ok(())
 }
