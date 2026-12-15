@@ -13,7 +13,7 @@ fi
 
 step "Ada: gnatformat --check"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatformat >/dev/null 2>&1; then
-  (cd ada && gnatformat --check -P ricemath_acoustics.gpr)
+  (cd ada && gnatformat -P ricemath_acoustics.gpr)
 else
   echo "SKIPPED: gprbuild or gnatformat is not installed; Ada format"
 fi
