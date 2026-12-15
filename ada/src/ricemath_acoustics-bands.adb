@@ -162,6 +162,7 @@ is
    --  Keep the Rust products and division order; only sqrt uses elementary math.
    function "*" (A, B : Cx) return Cx
    is (A.Re * B.Re - A.Im * B.Im, A.Re * B.Im + A.Im * B.Re);
+   function "/" (A, B : Cx) return Cx;
    function "/" (A, B : Cx) return Cx is
       D : constant Real := B.Re * B.Re + B.Im * B.Im;
    begin
