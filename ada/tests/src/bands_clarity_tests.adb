@@ -27,7 +27,7 @@ package body Bands_Clarity_Tests is
    procedure Check_Error (E : Error; Want, Context : String) is
    begin
       if Want = "-" then
-         Assert (E.Kind = Ok, Context & " unexpected error " & Status_Kind'Image (E.Kind));
+         Assert (E.Kind = Ok, Context & " precision" & Integer'Image (Real'Machine_Mantissa) & " " & (if E.Kind = Ok then "OK" else Display (E)));
       elsif Want = "NoValue" then
          Assert (E.Kind = No_Value, Context & " expected NoValue");
       else
