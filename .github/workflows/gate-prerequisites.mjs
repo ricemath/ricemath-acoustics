@@ -544,6 +544,8 @@ function checkSetup(output, script = gate) {
     'pkg-config': /sudo <apt-get> <install>[^\n]*<pkg-config>/,
     'x86_64-w64-mingw32-gcc': /sudo <apt-get> <install>[^\n]*<gcc-mingw-w64-x86-64>/,
     wine: /sudo <apt-get> <install>[^\n]*<wine>/,
+    'aarch64-linux-gnu-gcc': /sudo <apt-get> <install>[^\n]*<gcc-aarch64-linux-gnu>/,
+    'qemu-aarch64': /sudo <apt-get> <install>[^\n]*<qemu-user>/,
     cpanm: /sudo <apt-get> <install>[^\n]*<cpanminus>/,
     tsc: /sudo <npm> <install> <--global> <typescript@5\.9\.3>/,
     ruff: /python3 <-m> <pip> <install>[^\n]*<ruff==0\.17\.6>/,
@@ -598,6 +600,7 @@ test('Given each removed installer, when setup coverage is checked, then it fail
   for (const tool of checkSetup(output)) {
     const token = { tsc: 'typescript@', cpanm: '<cpanminus>',
       'x86_64-w64-mingw32-gcc': '<gcc-mingw-w64-x86-64>',
+      'aarch64-linux-gnu-gcc': '<gcc-aarch64-linux-gnu>', 'qemu-aarch64': '<qemu-user>',
       perlcritic: 'Perl::Critic@', perltidy: 'Perl::Tidy@',
       'Test2::V0': 'Test2::Suite@' }[tool] ?? tool;
     const removed = output.replaceAll(token, 'REMOVED');
