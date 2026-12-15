@@ -55,14 +55,9 @@ is( \@heads, \@required, 'all 13 standard sections occur in order' );
 like( $pod, qr{https://justanyone[.]com}xms, 'author home page is present' );
 
 my %coverage;
-my @aliases;
 while ( $pod =~ /^=head2[ ]([^\n]+)\n(.*?)(?=^=head[12]|^=cut|\z)/xmsg ) {
     my ( $heading, $body ) = ( $1, $2 );
-    push @aliases, $heading;
-    if ( $body =~ /\S/xms ) {
-        @coverage{@aliases} = ($body) x @aliases;
-        @aliases = ();
-    }
+    $coverage{$_} = $body for split m{[ ]/[ ]}xms, $heading;
 }
 for my $name (@Math::RiceMath::Acoustics::EXPORT_OK) {
     ok( defined $coverage{$name} && $coverage{$name} =~ /\S/xms,
