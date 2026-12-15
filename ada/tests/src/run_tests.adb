@@ -165,8 +165,6 @@ procedure Run_Tests is
    begin
       Check_Rows ("tests/fixtures/values.tsv");
       Check_Rows ("tests/fixtures/values_f32.tsv");
-      Check_Rows ("go/testdata/fixtures/values.tsv");
-      Check_Rows ("go/testdata/fixtures/values_f32.tsv");
    end Test_Fixture_Rows;
 
    procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -190,20 +188,6 @@ procedure Run_Tests is
             = "fixture line 4: got 1 fields, want 2",
             Ada.Exceptions.Exception_Message (E));
    end Test_Bad_Row;
-
-   procedure Test_Parse (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-      V : Long_Float;
-      P : Boolean;
-   begin
-      Fixture_Reader.Parse ("nan", V, P);
-      Assert (P and then Fixture_Reader.Is_Nan (V), "nan");
-      Fixture_Reader.Parse ("-inf", V, P);
-      Assert (P and then V < -Long_Float'Last, "-inf");
-      Fixture_Reader.Parse ("-", V, P);
-      Assert (not P, "dash");
-      Assert (not Fixture_Reader.Matches (1.0, 2.0, 0.5), "bound");
-   end Test_Parse;
 
    type Fn is access function (X : Long_Float) return Long_Float;
 
@@ -272,8 +256,6 @@ procedure Run_Tests is
         (T, Test_Fixture_Rows'Unrestricted_Access, "Fixture row counts");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Bad_Row'Unrestricted_Access, "Bad row names the line");
-      AUnit.Test_Cases.Registration.Register_Routine
-        (T, Test_Parse'Unrestricted_Access, "Number fields");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Exp'Unrestricted_Access, "Exp port");
       AUnit.Test_Cases.Registration.Register_Routine

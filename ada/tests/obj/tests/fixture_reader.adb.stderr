@@ -1,0 +1,2 @@
+fixture_reader.adb:44:33: error: operator for type "Ada.Containers.Count_Type" is not directly visible
+fixture_reader.adb:44:33: error: use clause would make operation legal

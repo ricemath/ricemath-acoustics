@@ -2,11 +2,8 @@ with Ada.Strings.Fixed;
 with Ada.Unchecked_Conversion;
 with Interfaces;
 with Ada.Text_IO;
-
 package body Fixture_Reader is
-
    use Ada.Strings.Unbounded;
-
    function Split (Line : String; Sep : Character) return Fields_Vectors.Vector
    is
       Result : Fields_Vectors.Vector;
@@ -21,13 +18,11 @@ package body Fixture_Reader is
       Result.Append (To_Unbounded_String (Line (Start .. Line'Last)));
       return Result;
    end Split;
-
    function Img (N : Natural) return String
    is (Ada.Strings.Fixed.Trim (Natural'Image (N), Ada.Strings.Left));
-
    function Read (Path : String) return Table is
-      F      : Ada.Text_IO.File_Type;
-      Result : Table;
+      F       : Ada.Text_IO.File_Type;
+      Result  : Table;
       Line_No : Natural := 0;
    begin
       begin
@@ -39,26 +34,21 @@ package body Fixture_Reader is
       while not Ada.Text_IO.End_Of_File (F) loop
          Line_No := Line_No + 1;
          declare
-            Text : constant String := Ada.Text_IO.Get_Line (F);
+            Text   : constant String := Ada.Text_IO.Get_Line (F);
+            Fields : constant Fields_Vectors.Vector := Split (Text, ASCII.HT);
          begin
             if Text'Length > 0 and then Text (Text'First) = '#' then
                null;
+            elsif Result.Columns.Is_Empty then
+               Result.Columns := Fields;
+            elsif Fields.Length /= Result.Columns.Length then
+               Ada.Text_IO.Close (F);
+               raise Fixture_Error
+                 with "fixture line " & Img (Line_No) & ": got "
+                      & Img (Natural (Fields.Length)) & " fields, want "
+                      & Img (Natural (Result.Columns.Length));
             else
-               declare
-                  Fields : constant Fields_Vectors.Vector := Split (Text, ASCII.HT);
-               begin
-                  if Result.Columns.Is_Empty then
-                     Result.Columns := Fields;
-                  elsif Natural (Fields.Length) /= Natural (Result.Columns.Length) then
-                     Ada.Text_IO.Close (F);
-                     raise Fixture_Error
-                       with "fixture line " & Img (Line_No) & ": got "
-                            & Img (Natural (Fields.Length)) & " fields, want "
-                            & Img (Natural (Result.Columns.Length));
-                  else
-                     Result.Rows.Append (Fields);
-                  end if;
-               end;
+               Result.Rows.Append (Fields);
             end if;
          end;
       end loop;
@@ -68,7 +58,6 @@ package body Fixture_Reader is
       end if;
       return Result;
    end Read;
-
    function Col (T : Table; Name : String) return Natural is
    begin
       for I in 1 .. Natural (T.Columns.Length) loop
@@ -78,9 +67,7 @@ package body Fixture_Reader is
       end loop;
       return 0;
    end Col;
-
    function Is_Nan (X : Long_Float) return Boolean is (X /= X);
-
    function Matches (Got, Want, Bound : Long_Float) return Boolean is
    begin
       if Is_Nan (Got) or else Is_Nan (Want) then
@@ -90,7 +77,6 @@ package body Fixture_Reader is
       end if;
       return abs (Got - Want) <= Bound;
    end Matches;
-
    procedure Parse
      (Field : String; Value : out Long_Float; Present : out Boolean)
    is
@@ -114,5 +100,4 @@ package body Fixture_Reader is
       when Constraint_Error =>
          raise Fixture_Error with "bad number: " & Field;
    end Parse;
-
 end Fixture_Reader;

@@ -1,0 +1,129 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnaty3
+A -gnatya
+A -gnatyA
+A -gnatyb
+A -gnatyC
+A -gnatyd
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatym
+A -gnatyn
+A -gnatyO
+A -gnatyp
+A -gnatyr
+A -gnatys
+A -gnatyt
+A -gnatyu
+A -gnatyx
+A -gnatyM110
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_acoustics%b	ricemath_acoustics.adb	e9b0060d NE OO PK
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_acoustics%s	ricemath_acoustics.ads	7eeaed59 NE OO PU PK
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_acoustics.ads  20261215011220 7eeaed59 ricemath_acoustics%s
+D ricemath_acoustics.adb  20261215011220 975aeb54 ricemath_acoustics%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+G a e
+G c Z s b [to_text ricemath_acoustics 19 13 none]
+G c Z s b [image ricemath_acoustics 22 13 none]
+G c Z s b [invalid ricemath_acoustics 42 13 none]
+G c Z s b [no_value_error ricemath_acoustics 45 13 none]
+G c Z s b [display ricemath_acoustics 49 13 none]
+G c Z s s [textIP ricemath_acoustics 14 9 none]
+G c Z s s [errorIP ricemath_acoustics 28 9 none]
+X 4 ricemath_acoustics.ads
+4K9*Ricemath_Acoustics 85l5 85e23 5|1b14 45l5 45t23
+8a4*Version{string}
+10N4*Max_Text 12r46 16r29 20r28 43r31 43r66 46r33
+12I12*Text_Length{natural} 15r16
+14R9*Text 17e14 19r41 22r24 34r22 35r22 38r19 5|5r41 6r16 13r24
+15i7*Length{12I12} 23r73 5|8m14 15r29
+16a7*Data{string} 5|9m14 15r16
+19V13*To_Text{14R9} 19>22 5|5b13 11l8 11t15 22s20 23s20 28s40
+19a22 S{string} 20r16 5|5b22 8r24 9r25 9r38
+22V13*Image{string} 22>20 23r17 23r49 5|13b13 35s39 35s63 38s35
+22r20 T{14R9} 23r71 5|13b20 15r14 15r27
+25E9*Status_Kind 25e53 28r23
+25n25*Ok{25E9} 28r38 30r15 50r26 5|40r15
+25n29*Invalid_Input{25E9} 33r15 5|21r20 34r15
+25n44*No_Value{25E9} 37r15 5|28r23 37r15
+28R9*Error 28d16 40e14 42r52 45r53 49r26 5|18r52 26r53 31r26
+28e16*Kind{25E9} 29r12 50r18 5|21m10 28m15 33r14
+34r13*Name{14R9} 5|22m10 35r48
+35r13*Reason{14R9} 5|23m10 35r72
+38r13*Why{14R9} 5|28m33 38r44
+42V13*Invalid{28R9} 42>22 42>28 5|18b13 24l8 24t15
+42a22 Name{string} 43r16 5|18b22 22r29
+42a28 Reason{string} 43r49 5|18b28 23r29
+45V13*No_Value_Error{28R9} 45>29 5|26b13 29l8 29t22
+45a29 Reason{string} 46r16 5|26b29 28r49
+49V13*Display{string} 49>22 5|31b13 43l8 43t15
+49r22 E{28R9} 50r16 5|31b22 33r12 35r46 35r70 38r42
+52E9*Weighting 52e31
+52n23*A{52E9}
+52n26*C{52E9}
+52n29*Z{52E9}
+54E9*Decay_Range 54e47
+54n25*Early_Decay{54E9}
+54n38*T20{54E9}
+54n43*T30{54E9}
+59F12 Real 69r42 69r50 70r42 71r9 72r42 72r50 73r42 73r50 74r42 74r50 75r42
+. 75r50 78r19 79r19 80r19
+60k12*Generic_Types 59z12 83l8 83e21
+62f7*C64_Molar_Mass_Water{long_float} 69r56
+63f7*C64_Heat_Capacity_Ratio_Air{long_float} 71r15
+64f7*C64_Molar_Gas_Constant{long_float} 72r56
+65f7*C64_Molar_Mass_Air{long_float} 73r56
+66f7*C64_Time_Constant_Fast{long_float} 74r56
+67f7*C64_Time_Constant_Slow{long_float} 75r56
+69*7*Molar_Mass_Water{59F12}
+70*7*Heat_Capacity_Ratio_Air{59F12}
+72*7*Molar_Gas_Constant{59F12}
+73*7*Molar_Mass_Air{59F12}
+74*7*Time_Constant_Fast{59F12}
+75*7*Time_Constant_Slow{59F12}
+77R12*Band 81e17
+78*10 Lower{59F12}
+79*10 Centre{59F12}
+80*10 Upper{59F12}
+X 5 ricemath_acoustics.adb
+6r7 Result{4|14R9} 8m7 9m7 10r14
+
