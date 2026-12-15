@@ -7,6 +7,7 @@ package body Weighting_Tests is
    use Ricemath_Acoustics;
    package W is new Ricemath_Acoustics.Weighting_Curves (Real);
    package Fn renames W.Math.Fn;
+   use type W.Vector;
 
    procedure Check (E : Error; Want : String) is
    begin
@@ -19,13 +20,12 @@ package body Weighting_Tests is
          "error " & Want);
    end Check;
 
-   function Near (A, B, Bound : Long_Float) return Boolean is (abs (A - B) <= Bound);
 
    --  Given each fixture row of the three functions, when replayed, then the value or the
    --  named error meets the bound of the row (route O and route X).
    procedure Replay is
       T : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
-      C : array (1 .. 3) of Natural := [others => 0];
+      Cnt : array (1 .. 3) of Natural := [others => 0];
       Bad : array (1 .. 3) of Natural := [others => 0];
 
       function Field (Row : Fixture_Reader.Fields_Vectors.Vector; N : String) return String
@@ -54,7 +54,7 @@ package body Weighting_Tests is
                              when 1 => W.A_Weighting (Real (F)),
                              when 2 => W.C_Weighting (Real (F)),
                              when others => W.Frequency_Weighting (Kind, Real (F)));
-                  C (Op) := C (Op) + 1;
+                  Cnt (Op) := Cnt (Op) + 1;
                   if Res.Kind = Ok then
                      Check ((Kind => Ok), Field (Rw, "error"));
                      Fixture_Reader.Parse (Field (Rw, "o"), O, P);
@@ -74,12 +74,12 @@ package body Weighting_Tests is
             end if;
          end;
       end loop;
-      Assert (C = [28, 28, 14], "row counts");
+      Assert (Cnt = [28, 28, 14], "row counts");
       Assert (Bad = [4, 4, 2], "error counts");
    end Replay;
 
    function Freq (I : Natural) return Real is
-     (Real (10.0 * 2000.0 ** (Long_Float (I) / 39.0)));
+     (10.0 * Fn."**" (2000.0, Real (I) / 39.0));
 
    --  Given the filter and spectrum functions, when evaluated, then designs, errors and
    --  values match the Rust behaviour.
@@ -163,13 +163,13 @@ package body Weighting_Tests is
       for I in 0 .. 39 loop
          declare
             F : constant Real := (if I = 0 then 10.0 elsif I = 39 then 20_000.0 else Freq (I));
-            A : constant Real := W.A_Weighting (F).Value;
+            Aw : constant Real := W.A_Weighting (F).Value;
             Cw : constant Real := W.C_Weighting (F).Value;
          begin
-            Assert (W.Frequency_Weighting (A, F).Value = A, "A selects A");
+            Assert (W.Frequency_Weighting (A, F).Value = Aw, "A selects A");
             Assert (W.Frequency_Weighting (C, F).Value = Cw, "C selects C");
             Assert (W.Frequency_Weighting (Z, F).Value = 0.0, "Z is zero");
-            Assert ((if F < 999.9 then Cw >= A - 1.0e-4 else A >= Cw - 1.0e-4), "order of C and A");
+            Assert ((if F < 999.9 then Cw >= Aw - 1.0e-4 else Aw >= Cw - 1.0e-4), "order of C and A");
          end;
       end loop;
       Assert (abs (W.A_Weighting (1.0e-2).Value - W.A_Weighting (1.0e-3).Value - 80.0) < 0.01, "A slope low");
