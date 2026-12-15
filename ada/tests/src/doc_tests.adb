@@ -99,9 +99,11 @@ package body Doc_Tests is
       for N in Units'Range loop
          for L of Read ("ada/src/ricemath_acoustics-" & Unit_File (N) & ".ads")
          loop
-            for Key of [1 => "   function ", 2 => "   procedure "] loop
-               if Starts (L, Key) then
+            for K in 1 .. 2 loop
+               if Starts (L, (if K = 1 then "   function " else "   procedure ")) then
                   declare
+                     Key  : constant String :=
+                       (if K = 1 then "   function " else "   procedure ");
                      Rest : constant String :=
                        L (L'First + Key'Length .. L'Last);
                      Stop : constant Natural :=
