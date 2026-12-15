@@ -20,3 +20,4 @@ The full gate cannot proceed past git archive in this managed checkout. Checking
 System Git produces a readable archive for the same read-only command. Rerunning the unchanged gate with /usr/bin first on PATH and writable caches; direct Excel suite is also running.
 The unchanged gate is running with system Git and local caches. All 16 Excel tests and the add-in build passed in the direct run.
 The unchanged gate is running with system Git and local caches. All 16 Excel tests and the add-in build passed in the direct run.
+The unchanged gate is running with system Git and local caches. All 16 Excel tests and the add-in build passed in the direct run.
