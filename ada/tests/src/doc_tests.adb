@@ -77,7 +77,7 @@ package body Doc_Tests is
             & Page_Lines (I) & "', program gives '" & Got (I) & "'");
       end loop;
       Assert
-        (Page_Lines.Length = Got.Length, What & ": number of lines differs");
+        (Natural (Page_Lines.Length) = Natural (Got.Length), What & ": number of lines differs");
    end Same;
 
    function Has_Section (Doc : Lines; Name : String) return Boolean is
