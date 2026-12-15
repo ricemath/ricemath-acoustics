@@ -15,21 +15,21 @@ is
          S  : constant Real := A + B;
          Bb : constant Real := S - A;
        begin
-         (S, (A - (S - Bb)) + (B - Bb)));
+         Dd'(S, (A - (S - Bb)) + (B - Bb)));
    function Split (A : Real) return Dd
    is (declare
          T  : constant Real :=
            (Real (2**((Real'Machine_Mantissa + 1) / 2)) + 1.0) * A;
          Hi : constant Real := T - (T - A);
        begin
-         (Hi, A - Hi));
+         Dd'(Hi, A - Hi));
    function Product (A, B : Real) return Dd
    is (declare
          P : constant Real := A * B;
          X : constant Dd := Split (A);
          Y : constant Dd := Split (B);
        begin
-         (P, ((X.Hi * Y.Hi - P) + X.Hi * Y.Lo + X.Lo * Y.Hi) + X.Lo * Y.Lo));
+         Dd'(P, ((X.Hi * Y.Hi - P) + X.Hi * Y.Lo + X.Lo * Y.Hi) + X.Lo * Y.Lo));
    function "+" (A, B : Dd) return Dd
    is (declare
          S : constant Dd := Two_Sum (A.Hi, B.Hi);
