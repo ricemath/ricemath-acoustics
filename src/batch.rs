@@ -16,7 +16,6 @@ use core::fmt;
 
 pub use kernel::batch_kernel;
 
-use crate::air;
 use crate::error::Error;
 use crate::float::Float;
 
@@ -58,7 +57,7 @@ fn check2(a: usize, b: usize, out: usize) -> Result<(), BatchError> {
     check1(a, out)
 }
 
-/// [`air::speed_of_sound_air`] for each temperature.
+/// [`crate::air::speed_of_sound_air`] for each temperature.
 ///
 /// # Usage
 ///
@@ -80,7 +79,7 @@ fn check2(a: usize, b: usize, out: usize) -> Result<(), BatchError> {
 ///
 /// # See also
 ///
-/// [`air::speed_of_sound_air`]: the scalar function.
+/// [`crate::air::speed_of_sound_air`]: the scalar function.
 pub fn speed_of_sound_air_batch<T: Float>(
     temperature: &[T],
     out: &mut [Result<T, Error>],
@@ -90,7 +89,7 @@ pub fn speed_of_sound_air_batch<T: Float>(
     Ok(())
 }
 
-/// [`air::air_density`] for each pair of temperature and pressure.
+/// [`crate::air::air_density`] for each pair of temperature and pressure.
 ///
 /// # Usage
 ///
@@ -112,7 +111,7 @@ pub fn speed_of_sound_air_batch<T: Float>(
 ///
 /// # See also
 ///
-/// [`air::air_density`]: the scalar function.
+/// [`crate::air::air_density`]: the scalar function.
 pub fn air_density_batch<T: Float>(
     temperature: &[T],
     pressure: &[T],
@@ -123,7 +122,7 @@ pub fn air_density_batch<T: Float>(
     Ok(())
 }
 
-/// [`air::characteristic_impedance_air`] for each pair of temperature and pressure.
+/// [`crate::air::characteristic_impedance_air`] for each pair of temperature and pressure.
 ///
 /// # Usage
 ///
@@ -145,7 +144,7 @@ pub fn air_density_batch<T: Float>(
 ///
 /// # See also
 ///
-/// [`air::characteristic_impedance_air`]: the scalar function.
+/// [`crate::air::characteristic_impedance_air`]: the scalar function.
 pub fn characteristic_impedance_air_batch<T: Float>(
     temperature: &[T],
     pressure: &[T],
@@ -156,7 +155,7 @@ pub fn characteristic_impedance_air_batch<T: Float>(
     Ok(())
 }
 
-/// [`air::wavelength`] for each pair of speed and frequency.
+/// [`crate::air::wavelength`] for each pair of speed and frequency.
 ///
 /// # Usage
 ///
@@ -178,7 +177,7 @@ pub fn characteristic_impedance_air_batch<T: Float>(
 ///
 /// # See also
 ///
-/// [`air::wavelength`]: the scalar function.
+/// [`crate::air::wavelength`]: the scalar function.
 pub fn wavelength_batch<T: Float>(
     speed: &[T],
     frequency: &[T],
