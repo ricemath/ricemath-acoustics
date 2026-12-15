@@ -44,8 +44,14 @@ is
    is (if Finite (V) then (Kind => Ok, Value => V) else No_Finite);
 
    --  The dry functions evaluate in Long_Float and round once to Real.
-   function Make64 (V : Long_Float) return Result
-   is (if abs V <= Long_Float (Real'Last) then Make (Real (V)) else No_Finite);
+   function Make64 (V : Long_Float) return Result is
+   begin
+      --  Round first: a value just above Real'Last can still round to Real'Last.
+      return Make (Real (V));
+   exception
+      when Constraint_Error =>
+         return No_Finite;
+   end Make64;
 
    function Bad (R : Result) return Boolean
    is (R.Kind /= Ok);

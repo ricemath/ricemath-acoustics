@@ -28,7 +28,7 @@ package Ricemath_Acoustics.Air with SPARK_Mode => Off is
    --  Errors: Invalid_Input "vapour_fraction"; No_Value.
    function Molar_Mass_Humid_Air (Vapour_Fraction : Real) return Result;
 
-   --  gamma = 1 + 2 / (5 + x), dimensionless.
+   --  gamma = 1 + 2 / (5 + x), dimensionless; x is the vapour mole fraction.
    --  Errors: Invalid_Input "vapour_fraction"; No_Value.
    function Heat_Capacity_Ratio_Humid_Air
      (Vapour_Fraction : Real) return Result;
@@ -38,12 +38,12 @@ package Ricemath_Acoustics.Air with SPARK_Mode => Off is
    function Speed_Of_Sound_Humid_Air
      (Temperature, Vapour_Fraction : Real) return Result;
 
-   --  rho = p M / (R T) for humid air, result in kg/m^3.
+   --  rho = p M / (R T) for humid air, kelvin and pascal, result in kg/m^3.
    --  Errors: Invalid_Input "temperature", "pressure", "vapour_fraction"; No_Value.
    function Humid_Air_Density
      (Temperature, Pressure, Vapour_Fraction : Real) return Result;
 
-   --  Z = rho c = p sqrt (K_Z / T), result in rayl (Pa s/m).
+   --  Z = rho c = p sqrt (K_Z / T), kelvin and pascal, result in rayl (Pa s/m).
    --  Errors: Invalid_Input "temperature", then "pressure"; No_Value.
    function Characteristic_Impedance_Air
      (Temperature, Pressure : Real) return Result;

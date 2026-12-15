@@ -5,9 +5,10 @@ generic
    Fixture : String;
    Eps : Long_Float;
 package Air_Tests is
-   --  Replays every fixture row of the four dry-air functions. Returns the number of rows.
+   --  Replays every fixture row of the selected air functions, with routes O and X. Returns the number of rows.
    function Replay return Natural;
    --  Ports of the Rust tests constants_follow_from_the_model, impedance_is_density_times_speed
-   --  and errors. Returns an empty string, or the first failure.
+   --  and errors, ideal_gas_scaling and mixture_properties_and_dry_limit.
+   --  Returns an empty string, or the first failure.
    function Unit_Tests return String;
 end Air_Tests;
