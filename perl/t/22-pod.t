@@ -67,6 +67,8 @@ like( $source, qr/use[ ]strict;/xms,                        'SYNOPSIS enables st
 like( $source, qr/use[ ]warnings;/xms,                      'SYNOPSIS enables warnings' );
 like( $source, qr/use[ ]Math::RiceMath::Acoustics[ ]qw/xms, 'SYNOPSIS imports functions' );
 unlike( $source, qr/\$VERSION/xms, 'SYNOPSIS calculates results instead of printing VERSION' );
+my @calls = grep { $source =~ /\b\Q$_\E\s*[(]/xms } @Math::RiceMath::Acoustics::EXPORT_OK;
+ok( @calls >= 2 && @calls <= 3, 'SYNOPSIS calls two or three public functions' );
 SKIP: {
     my $found = Math::RiceMath::Acoustics::FFI::find_library();
     skip 'native library is absent on this machine', 2 if !$found->{path};
