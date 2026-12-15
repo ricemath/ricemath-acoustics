@@ -126,6 +126,18 @@ package body Bands_Clarity_Tests is
       begin Assert (abs (Got - Want) <= K * Real (Eps) * Real'Max (1.0, abs Want), "property value"); end Near;
    begin
       Filter_Properties;
+      --  Given large finite bands, when pole arithmetic overflows as in Rust,
+      --  then the filter returns No_Value instead of finite coefficients.
+      declare
+         Sos : B.Sections (0 .. 0);
+         I : constant Interfaces.Integer_32 :=
+           (if Real'Machine_Mantissa = 24 then 100 else 770);
+         Rate : constant Real :=
+           (if Real'Machine_Mantissa = 24 then Real (1.0E15) else Real'Value ("1.0E82"));
+      begin
+         Assert (B.Band_Filter (3, I, 1, Rate, Sos).Kind = No_Value,
+                 "overflow in complex pole magnitude");
+      end;
       for F of Fractions loop
          for I in Interfaces.Integer_32 range -20 .. 20 loop
             declare R : constant B.Result := B.Band_Edges (F, I); Next : constant B.Result := B.Band_Edges (F, I + 1);
