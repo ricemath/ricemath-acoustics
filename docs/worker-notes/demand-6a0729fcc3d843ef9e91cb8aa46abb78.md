@@ -38,3 +38,4 @@ Gate validation is active with verified tools and writable cache/configuration d
 Gate validation is active with verified tools and writable cache/configuration directories under target. All page and Excel checks have passed; waiting for the remaining platform checks.
 The gate passed Octave and XLL build/lint, then Wine could not write its server directory under /run/user/1000. Redirecting XDG_RUNTIME_DIR to target/runtime for one final unchanged-gate run.
 Confirmed installed Wine still writes /run/user/1000 despite XDG_RUNTIME_DIR; the gate itself already redirects the runtime. This is a host sandbox limit, not a task-code failure. Retained the original npm prerequisite install command in Install; page checks and all doc examples pass.
+Final gate rerun continues; task checks are green. Wine host runtime permissions are the known remaining validation limit.
