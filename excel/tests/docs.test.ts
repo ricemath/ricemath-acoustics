@@ -1,55 +1,117 @@
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { readFile } from "node:fs/promises";
+import { load } from "../../wasm/js/acoustics.js";
+import { setEngine } from "../src/engine.ts";
+import { calculate, display } from "./lib/doc-examples.ts";
 
 const root = new URL("../../", import.meta.url);
 const doc = readFileSync(new URL("docs/excel.md", root), "utf8");
-const marker = "<!-- expected output of excel/examples/example.ts -->";
+const metadata = JSON.parse(
+  readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
+) as { functions: { id: string; parameters: { name: string }[] }[] };
+const sections = new Map(
+  [...doc.matchAll(/^### `([A-Z_]+)`\n([\s\S]*?)(?=^## |^### |$(?![\s\S]))/gm)].map((match) => [
+    match[1],
+    match[2] ?? "",
+  ]),
+);
 
-/** Returns the body of the first fenced block with `lang` after `from`. */
-function block(text: string, lang: string, from: number): string {
-  const open = text.indexOf("```" + lang + "\n", from);
-  assert.ok(open >= 0, `no ${lang} block after offset ${String(from)}`);
-  const start = open + lang.length + 4;
-  return text.slice(start, text.indexOf("\n```", start));
-}
-
-await test("the example output equals the text block after the marker", (): void => {
-  const wasm = process.env.RICEMATH_ACOUSTICS_WASM;
-  assert.ok(wasm !== undefined && wasm !== "", "RICEMATH_ACOUSTICS_WASM is not set");
-  const at = doc.indexOf(marker);
-  assert.ok(at >= 0, "the marker line is missing from docs/excel.md");
-  const expected = block(doc, "text", at).split("\n");
-  const run = spawnSync(
-    process.execPath,
-    ["--experimental-strip-types", new URL("excel/examples/example.ts", root).pathname, wasm],
-    { encoding: "utf8" },
+await test("Given the Excel page, its user sections and footer appear in order", (): void => {
+  assert.match(doc, /^# Excel[^\n]*\n\n\*\*Languages:\*\*/);
+  let previous = 0;
+  for (const heading of [
+    "Install",
+    "Quick start",
+    "Functions",
+    "Errors",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
+  ]) {
+    const at = doc.indexOf(`\n## ${heading}\n`);
+    assert.ok(at > previous, `${heading} missing or out of order`);
+    previous = at;
+  }
+  assert.match(
+    doc,
+    /\[Excel\]\(https:\/\/github.com\/ricemath\/ricemath-acoustics\/blob\/main\/docs\/excel.md\)/,
   );
-  assert.equal(run.status, 0, run.stderr);
-  const actual = run.stdout.trimEnd().split("\n");
-  for (let i = 0; i < Math.max(expected.length, actual.length); i += 1) {
-    assert.equal(actual[i], expected[i], `docs/excel.md output line ${String(i + 1)} differs`);
+  assert.match(doc, /\*\*\[justanyone.com\]\(https:\/\/justanyone.com\)/);
+  assert.ok(doc.trimEnd().endsWith("<!-- user-page -->"));
+  assert.match(doc, /Copyright \(c\) 2026 Kevin J. Rice/);
+  assert.match(doc, /MIT licence/);
+  assert.match(doc, /Apache Licence 2.0/);
+  for (const term of [
+    "## Status",
+    "## Why this route",
+    "## Lint and tests",
+    "PLAN.md",
+    "dev-0",
+    "mutants",
+    "fixture",
+    "route O",
+    "route X",
+    "route O/X",
+    "names no overlap",
+  ])
+    assert.ok(!doc.includes(term), `internal text: ${term}`);
+});
+
+await test("Given every public function, each has seven fields and an input table", (): void => {
+  assert.equal(sections.size, metadata.functions.length);
+  const reference = readFileSync(new URL("docs/pages/functions.md", root), "utf8");
+  for (const { id, parameters } of metadata.functions) {
+    const section = sections.get(id);
+    assert.ok(section, `missing section ${id}`);
+    assert.ok(doc.includes(`](#${id.toLowerCase()})`), `missing index link ${id}`);
+    for (const field of [
+      "In plain words",
+      "Call",
+      "Inputs",
+      "Result",
+      "Errors",
+      "Example",
+      "Method",
+    ]) {
+      assert.ok(section.includes(`**${field}:**`), `${id}: missing ${field}`);
+    }
+    assert.match(section, /\| Name \| Type \| Unit \| Meaning \| Limits \|/);
+    for (const { name } of parameters) assert.ok(section.includes(`\`${name}\``));
+    const plain = new RegExp(
+      `^### ${id.toLowerCase()}\\n[\\s\\S]*?\\*\\*In plain words:\\*\\* ([^\\n]+)`,
+      "m",
+    ).exec(reference);
+    if (plain) assert.ok(section.includes(`**In plain words:** ${plain[1] ?? ""}`));
+    assert.match(section, /\*\*Errors:\*\* [\s\S]*?#NUM!/);
   }
 });
 
-await test("the ts block equals excel/examples/example.ts", (): void => {
-  const source = readFileSync(new URL("excel/examples/example.ts", root), "utf8");
-  assert.equal(block(doc, "ts", doc.indexOf(marker)), source.trimEnd());
-});
-
-await test("the document names every id of functions.json and has no TODO", (): void => {
-  const json = JSON.parse(
-    readFileSync(new URL("excel/generated/functions.json", root), "utf8"),
-  ) as { functions: { id: string }[] };
-  assert.ok(json.functions.length > 0);
-  for (const { id } of json.functions) {
-    assert.ok(doc.includes(`ACOUSTICS.${id}\``), `docs/excel.md does not name ${id}`);
+await test("Given worksheet examples, the real adapter returns every displayed cell", async (): Promise<void> => {
+  const wasm = process.env.RICEMATH_ACOUSTICS_WASM;
+  assert.ok(wasm, "RICEMATH_ACOUSTICS_WASM is not set");
+  setEngine(await load(await readFile(wasm)));
+  for (const { id } of metadata.functions) {
+    const section = sections.get(id) ?? "";
+    const example =
+      /\*\*Example:\*\*[\s\S]*?```excel\n([^\n]+)\n```[\s\S]*?```text\n([\s\S]*?)\n```/.exec(
+        section,
+      );
+    assert.ok(example, `missing executable example ${id}`);
+    assert.ok(example[1]?.startsWith(`=ACOUSTICS.${id}(`));
+    assert.equal(display(calculate(example[1] ?? "")), example[2], `${id} cells differ`);
   }
-  for (const heading of ["Status", "Functions", "Errors", "How it works", "Build and sideload"]) {
-    assert.ok(doc.includes(`\n## ${heading}\n`), `missing section ${heading}`);
-  }
-  assert.ok(doc.includes("\n## Lint and tests\n") && doc.includes("\n## Example\n"));
-  assert.ok(!doc.includes("TODO"));
-  assert.match(doc, /owner steps/);
+  assert.equal(display(calculate("=ACOUSTICS.SPEED_OF_SOUND_AIR(293.15)")), "343.236166");
+  assert.throws(() => calculate("=ACOUSTICS.SPEED_OF_SOUND_AIR(-5)"), /#NUM! temperature:/);
+  assert.throws(() => calculate("=ACOUSTICS.DB_FROM_POWER_RATIO(0)"), /#NUM!/);
+  assert.throws(
+    () => calculate("=ACOUSTICS.RECTANGULAR_MODE_FREQUENCY({5,4},{1,0,0},343)"),
+    /#VALUE! expected three elements/,
+  );
+  assert.throws(() => calculate("=ACOUSTICS.ABSORPTION_AREA({80;60},{0.1})"), /#NUM!/);
+  assert.deepEqual(calculate("=ACOUSTICS.WEIGHTING_FILTER(2,48000)"), []);
+  assert.match(doc, /=IFERROR\(ACOUSTICS\.SPEED_OF_SOUND_AIR\(-5\),"Check temperature"\)/);
 });
