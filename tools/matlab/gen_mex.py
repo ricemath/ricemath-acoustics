@@ -1,0 +1,186 @@
+"""Generate scalar MATLAB wrappers and MEX adapters from the public C header."""
+import argparse
+import difflib
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+DEST = ROOT / "matlab/generated"
+COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
+SCALARS = {"double": ("d", "double"), "int32_t": ("i", "int32_t"), "uint32_t": ("u", "uint32_t")}
+def wrapper(name: str, help_text: str, usage: str, helps: tuple[str, str, str]) -> str:
+    """Return the text of one wrapper file; helps is input, output and shape help."""
+    input_help, output_help, shape_help = helps
+    return (f"function [result, err, state] = {name}({usage}, varargin)\n% {help_text}\n"
+            f"% Usage: result = ricemath.acoustics.{name}({usage})\n"
+            + input_help + shape_help
+            + f"% Outputs: {output_help}; units described in the first help line.\n"
+            "% [result, err, state]: C error struct (or []), SOS state; one output throws.\n"
+            f"% {COPYRIGHT}\n\n"
+            f"    [result, err, state] = ricemath_acoustics_call(nargout, '{name}', "
+            f"{usage}, varargin{{:}});\nend\n")
+def slice_binding(name: str, params: list[str], *,
+                  single: bool = False) -> tuple[str, str, list[str], str]:
+    """Return adapter text, table entry, MATLAB input names and the input kinds."""
+    spec, usage, call, output, scratch = "", [], [], "s", ""
+    items = [re.match(r"(.+?) ?(\*?)(\w+)$", p).groups() for p in params]
+    real = "float" if single else "double"
+    data_field = "f" if single else "p"
+    position = 0
+    while position < len(items):
+        kind, star, label = items[position]
+        position += 1
+        index = len(spec)
+        if label == "out" and kind == "size_t":
+            call.append("written")
+        elif label == "out":
+            vector = position < len(items) and items[position][2] == "out_len"
+            output = "V" if vector else "s"
+            call.append("out, out_len" if vector else "out")
+            position += vector
+        elif label == "scratch":
+            where = spec.index("v")
+            scratch = f"    {real} *scratch = mxCalloc(a[{where}].n + 1, sizeof({real}));\n"
+            call.append(f"scratch, a[{where}].n")
+            position += 1
+        elif label == "sos" and not kind.startswith("const"):
+            output = "S"
+            call.append("out, out_len")
+            position += 1
+        elif star:
+            code = ("m" if label == "sos" else "t" if label == "state"
+                    else "o" if "uint32" in kind else "v")
+            width = {"m": " / 6", "t": " / 2"}.get(code, "")
+            data = "u" if code == "o" else data_field
+            call.append(f"a[{index}].{data}, a[{index}].n{'' if code == 'o' else width}")
+            spec += code
+            usage.append(label)
+            position += 1
+        else:
+            code, ctype = SCALARS[kind]
+            call.append(f"({ctype})a[{index}].p[0]")
+            if single and ctype == "double":
+                call[-1] = call[-1].replace("(double)", "(float)")
+            spec += code
+            usage.append(label)
+    suffix = "_f32" if single else ""
+    body = (f"static int32_t call_{name}{suffix}(const Vec *a, {real} *out, size_t out_len, "
+            "size_t *written, "
+            "rm_acoustics_error_detail *detail) {\n"
+            "    (void)a; (void)out; (void)out_len; (void)written;\n"
+            + scratch + f"    const int32_t status = rm_acoustics_{name}{suffix}("
+            f"{', '.join(call)}, detail);\n"
+            + ("    mxFree(scratch);\n" if scratch else "") + "    return status;\n}\n")
+    if single:
+        body = body.replace("\n", " ").rstrip() + "\n"
+    return body, f'    {{"{name}", "{spec}", \'{output}\', call_{name}}},', usage, spec
+def generate() -> tuple[dict[str, str], list[str], list[str]]:
+    """Return generated paths and contents, bound names and deferred signatures."""
+    header = (ROOT / "capi/include/ricemath_acoustics.h").read_text()
+    files = {"miss_hit.cfg": "enable: false\n"}
+    adapters, entries, skipped, names, slices = [], [], [], [], []
+    pattern = r"/\* ([^\n]+) \*/\nint32_t rm_acoustics_(\w+)\(([^;]+)\);"
+    for help_text, name, signature in re.findall(pattern, header):
+        params = signature.split(", ")
+        if any("*" in p or "size_t" in p for p in params[:-2]):
+            adapter, entry, usage, spec = slice_binding(name, params[:-1])
+            narrow, _, _, _ = slice_binding(name, params[:-1], single=True)
+            adapter += narrow
+            entry = entry.replace(f"call_{name}}}", f"call_{name}, call_{name}_f32}}")
+            adapters.append(adapter)
+            slices.append(entry)
+            names.append(name)
+            vectors = "".join(f"% Input {p}: real {'matrix' if k in 'mt' else 'vector'}.\n"
+                              if k in "vmto" else f"% Input {p}: dimensionless scalar.\n"
+                              for p, k in zip(usage, spec, strict=True))
+            files[f"+ricemath/+acoustics/{name}.m"] = wrapper(
+                name, help_text, ", ".join(usage),
+                (vectors, "real column vector, matrix or scalar",
+                 "% Real vectors (may be empty); optional final scalar selects buffer capacity.\n"))
+            continue
+        if not params[-1].startswith("rm_acoustics_error_detail *"):
+            raise ValueError(name)
+        inputs = [p.rsplit(" ", 1) for p in params[:-2]]
+        output = params[-2].split(" *")[0]
+        kind = "b" if output == "rm_acoustics_band" else "i" if output == "int32_t" else "d"
+        kinds = "".join({"double": "d", "int32_t": "i", "uint32_t": "u"}[t] for t, _ in inputs)
+        for single in (False, True):
+            suffix = "_f32" if single else ""
+            out_type = output.replace("double", "float") if single else output
+            if single and kind == "b":
+                out_type += "_f32"
+            args = [f"({('float' if single and t == 'double' else t)})a[{i}]"
+                    for i, (t, _) in enumerate(inputs)]
+            values = [f"result.{p}" for p in ("lower", "centre", "upper")]
+            if kind != "b":
+                values = ["result"]
+            cast = "(double)" if single or kind == "i" else ""
+            adapters.append(f"static int32_t call_{name}{suffix}(const double *a, double *out, "
+                            "rm_acoustics_error_detail *detail) {\n"
+                            f"    {out_type} result = {{0}};\n"
+                            f"    const int32_t status = rm_acoustics_{name}{suffix}"
+                            f"({', '.join(args)}, &result, detail);\n"
+                            + "".join(f"    out[{i}] = {cast}{v};\n"
+                                      for i, v in enumerate(values))
+                            + "    return status;\n}\n")
+        entries.append(f'    {{"{name}", "{kinds}", \'{kind}\', call_{name}, call_{name}_f32}},')
+        names.append(name)
+        usage = ", ".join(p for _, p in inputs)
+        units = {"temperature": "K", "pressure": "Pa", "speed": "m/s", "frequency": "Hz",
+                 "impedance": "rayl", "surface_mass": "kg/m^2", "limit_angle": "radians",
+                 "thickness": "m", "young_modulus": "Pa", "density": "kg/m^3", "volume": "m^3",
+                 "absorption_area": "m^2", "surface_area": "m^2", "room_constant": "m^2",
+                 "area": "m^2", "edge_length": "m", "distance": "m", "attenuation": "1/m"}
+        units.update(dict.fromkeys(("level", "total", "background", "leq", "criterion_level",
+                                   "exchange_rate", "power_level"), "dB"))
+        units.update(dict.fromkeys(("duration", "criterion_duration", "reverberation_time"), "s"))
+        input_help = "".join(f"% Input {p}: {units.get(p, 'dimensionless')}.\n" for _, p in inputs)
+        output_help = "struct fields lower, centre, upper (Hz)" if kind == "b" else "numeric array"
+        files[f"+ricemath/+acoustics/{name}.m"] = wrapper(
+            name, help_text, usage,
+            (input_help, output_help,
+             "% Singleton expansion; empty single selects f32 without rounding integers.\n"))
+    files["+ricemath/+acoustics/version.m"] = (
+        "function result = version()\n% Return the C library version string.\n"
+        "% Usage: result = ricemath.acoustics.version()\n% Inputs: none. Outputs: version text.\n"
+        f"% {COPYRIGHT}\n\n    result = ricemath_acoustics_call(1, 'version');\nend\n")
+    files["ricemath_acoustics_mex_table.h"] = (
+        "/* Generated by tools/matlab/gen_mex.py; do not edit. */\n" + "\n".join(adapters)
+        + "static const Binding bindings[] = {\n" + "\n".join(entries) + "\n};\n"
+        + "static const SliceBinding slice_bindings[] = {\n" + "\n".join(slices) + "\n};\n")
+    return files, names, skipped
+def main() -> int:
+    """Write generated files, check their exact contents, or list the interface."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--check", action="store_true")
+    mode.add_argument("--list", action="store_true")
+    mode.add_argument("--list-skipped", action="store_true")
+    args = parser.parse_args()
+    files, names, skipped = generate()
+    if args.list or args.list_skipped:
+        shown = skipped if args.list_skipped else names
+        if shown:
+            print("\n".join(shown))
+        return 0
+    stale = {str(p.relative_to(DEST)) for p in DEST.rglob("*") if p.is_file()} - files.keys()
+    bad = False
+    for name in sorted(files.keys() | stale):
+        path = DEST / name
+        old = path.read_text() if path.exists() else ""
+        new = files.get(name, "")
+        if old != new or name in stale or not path.exists():
+            bad = True
+            if args.check:
+                print("".join(difflib.unified_diff(old.splitlines(keepends=True),
+                                                 new.splitlines(keepends=True),
+                                                 fromfile=str(path), tofile="generated/" + name)))
+                print(f"generated file mismatch: {name}")
+            elif name in stale:
+                path.unlink()
+            else:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(new)
+    return int(args.check and bad)
+if __name__ == "__main__":
+    raise SystemExit(main())

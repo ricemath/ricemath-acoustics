@@ -23,10 +23,11 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node ruff rustup staticcheck tsc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
+require_target x86_64-pc-windows-gnu
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
@@ -181,6 +182,10 @@ python3 -I tools/check_fixtures.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "user pages: function sections, plain words, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "cargo fmt --check"
 cargo fmt --all --check
 
@@ -287,7 +292,7 @@ for pair in 'linux arm64' 'darwin arm64' 'windows amd64' 'js wasm' 'linux s390x'
   fi
 done
 step "Go: the module alone (a copy of go/ outside the repository)"
-module_tmp=$(mktemp -d)
+module_tmp="${TMPDIR:-/tmp}/ricemath-go-$$"; mkdir -p "$module_tmp"
 git archive --format=tar HEAD go | tar -xf - -C "$module_tmp"
 (
   cd "$module_tmp/go"
@@ -300,6 +305,10 @@ git archive --format=tar HEAD go | tar -xf - -C "$module_tmp"
   go mod tidy -diff
 )
 rm -rf "$module_tmp"
+
+step "Ada: gate regression tests"
+node --test ada/tests/gate.mjs
+bash ada/gate.sh
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_acoustics_capi.a -ldl -lpthread -lm -o target/capi/example
@@ -358,10 +367,11 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2
   done
   cargo build --offline --locked $J --release -p ricemath-acoustics-capi
   python3 python/tools/copy_capi.py
-  (cd python && maturin build --release --locked --offline -o ../target/wheels)
+  # Reuse the checked pyo3 build directory and keep wheel compilation CPU-limited.
+  (cd python && maturin build --release --locked --offline $J --target-dir ../target/pyo3 -o ../target/wheels)
   find python/pyrmathacoustics/_lib -depth -delete
-  mapfile -t wheels < <(find target/wheels -name 'pyrmathacoustics-0.1.1-cp311-abi3-*.whl')
-  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmathacoustics-0.1.1-cp311-abi3-*.whl: ${wheels[*]}"
+  mapfile -t wheels < <(find target/wheels -name 'pyrmathacoustics-0.1.2-cp311-abi3-*.whl')
+  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmathacoustics-0.1.2-cp311-abi3-*.whl: ${wheels[*]}"
   # No pipe into grep -q: it exits at the first match, and pipefail then reports the writer's
   # broken pipe as a missing file.
   wheel_files=$(python3 -m zipfile -l "${wheels[0]}")
@@ -390,7 +400,9 @@ fi
 
 PATH="$PATH:$HOME/perl5/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-mapfile -d '' -t perl_files < <(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) -print0)
+shopt -s globstar nullglob
+perl_files=(perl/**/Makefile.PL perl/**/*.pm perl/**/*.t perl/**/*.pl)
+shopt -u globstar nullglob
 
 step "Perl: perl -c and podchecker (perl/)"
 perl_test_syntax=true
@@ -450,6 +462,149 @@ if "$perl_tests_ready"; then
   mkdir -p target/perl
   cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/perl/fixture_results.tsv
   RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
 fi
+
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"; PATH="$JS_TOOLS/node_modules/.bin:$PATH"
+
+step "Perl: standalone CPAN tarball test"
+if "$perl_tests_ready"; then
+  python3 -I - <<'PY_CPAN'
+import os
+import pathlib
+import shutil
+import subprocess
+import tarfile
+import tempfile
+
+root = pathlib.Path.cwd()
+with tempfile.TemporaryDirectory(prefix="ricemath-cpan-") as temporary:
+    base = pathlib.Path(temporary)
+    source = base / "src"
+    shutil.copytree(root / "perl", source)
+    for command in (["perl", "Makefile.PL"], ["make", "distcheck"], ["make", "dist"]):
+        subprocess.run(command, cwd=source, check=True, timeout=50)
+    output = base / "out"
+    output.mkdir()
+    with tarfile.open(source / "Math-RiceMath-Acoustics-v0.1.2.tar.gz") as archive:
+        archive.extractall(output, filter="data")
+    unpacked = output / "Math-RiceMath-Acoustics-v0.1.2"
+    environment = dict(os.environ)
+    environment["RICEMATH_ACOUSTICS_LIB"] = str(root / "target/release/libricemath_acoustics_capi.so")
+    environment.pop("RICEMATH_ACOUSTICS_RESULTS", None)
+    for command in (["perl", "Makefile.PL"], ["make", "test"]):
+        subprocess.run(command, cwd=unpacked, env=environment, check=True, timeout=50)
+PY_CPAN
+fi
+
+excel_files=$(find excel/src excel/tests -name '*.ts' | sort)
+
+step "Excel: functions.json matches the JSDoc"
+if [ -f excel/tools/addin.mjs ]; then
+  node excel/tools/addin.mjs functions-json --check
+else
+  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+fi
+
+step "Excel: tsc --strict --noEmit"
+tsc -p excel/tsconfig.json --noEmit
+if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
+  # shellcheck disable=SC2086
+  tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --strict --erasableSyntaxOnly \
+    --allowImportingTsExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck \
+    --types node --typeRoots "$JS_TOOLS/node_modules/@types" $excel_files wasm/js/acoustics.d.ts
+else
+  fail "required tool @types/node is not installed under $JS_TOOLS"
+fi
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+require_tool eslint
+require_tool prettier
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is not installed under $JS_TOOLS"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
+  | grep -vE 'eslint-disable(-next-line)? [@A-Za-z0-9/_-]+ -- .+'; then
+  fail "eslint-disable needs a rule and ' -- <reason>'"
+fi
+
+step "Excel: manifest check"
+if [ -f excel/manifest.xml ]; then
+  node excel/tools/addin.mjs check-manifest
+else
+  echo "SKIPPED: excel/manifest.xml does not exist yet"
+fi
+
+step "Excel: custom functions under Node over the wasm module"
+[ -f target/wasm/acoustics.wasm ] || fail "required target target/wasm/acoustics.wasm is not built"
+[ -f target/wasm/fixture_results.tsv ] || fail "required target target/wasm/fixture_results.tsv is not built"
+RICEMATH_ACOUSTICS_WASM="$PWD/target/wasm/acoustics.wasm" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
+
+step "Excel: add-in build"
+if [ -f excel/tools/addin.mjs ]; then
+  node excel/tools/addin.mjs build target/excel/dist
+else
+  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
+fi
+
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+for tool in mh_style mh_lint mh_metric; do require_tool "$tool"; done
+mh_style matlab/
+mh_lint matlab/
+mh_metric --ci matlab/
+python3 -I - <<'PY_MATLAB'
+import pathlib
+import re
+for path in pathlib.Path("matlab").rglob("*.m"):
+    for line in path.read_text().splitlines():
+        if "mh:ignore_style" in line and not re.search(r"mh:ignore_style.* -- \S", line):
+            raise SystemExit(f"{path}: style exception needs a reason")
+        if "pragma Justify" in line and not re.search(r'Justify\([^,]+,\s*"[^"]+",\s*"[^"]+"\)', line):
+            raise SystemExit(f"{path}: metric exception needs a reason")
+PY_MATLAB
+step "MATLAB: MEX gateway C lint"
+require_tool mkoctfile
+MATLAB_INC="-Icapi/include -Imatlab/src -Imatlab/generated"
+MATLAB_OCTAVE=$(mkoctfile -p OCTINCLUDEDIR)
+gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $MATLAB_INC -isystem "$MATLAB_OCTAVE" -c matlab/src/mex_core.c -o /dev/null
+clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $MATLAB_INC -isystem "$MATLAB_OCTAVE"
+cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet $MATLAB_INC matlab/src/mex_core.c
+step "MATLAB: mkoctfile --mex build and Octave tests"
+require_tool octave
+cargo build --offline --locked $J --release -p ricemath-acoustics-capi
+mkdir -p target/matlab
+CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex $MATLAB_INC matlab/src/mex_core.c target/release/libricemath_acoustics_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_acoustics_mex.mex
+cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/matlab/fixture_results.tsv
+RICEMATH_ACOUSTICS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_TARGET=x86_64-pc-windows-gnu
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+step "XLL: capi static library (windows-gnu)"
+cargo build --offline --locked $J --release --target x86_64-pc-windows-gnu -p ricemath-acoustics-capi
+step "XLL: cross build with -Werror"
+mkdir -p target/xll
+NATIVE=$(cargo rustc --offline --locked $J --release --target x86_64-pc-windows-gnu -p ricemath-acoustics-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1) || fail "XLL native library discovery failed"
+NATIVE=$(sed -n 's/.*native-static-libs: //p' <<< "$NATIVE" | tail -1)
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+XLL_LIB="target/$XLL_TARGET/release/libricemath_acoustics_capi.a"
+$XLL_CC $XLL_FLAGS -shared -static-libgcc excel-xll/src/xll.c "$XLL_LIB" $NATIVE -o target/xll/ricemath_acoustics.xll
+$XLL_CC $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c "$XLL_LIB" $NATIVE -o target/xll/harness.exe
+step "XLL: clang-tidy and cppcheck"
+require_tool clang-tidy
+require_tool cppcheck
+XLL_INCLUDE=$(dirname "$($XLL_CC -print-file-name=libkernel32.a)")/../include
+for source in excel-xll/src/xll.c excel-xll/tests/harness.c; do
+  clang-tidy --config-file=excel-xll/.clang-tidy --quiet "$source" -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_INCLUDE"
+  cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet --platform=win64 -Icapi/include -Iexcel-xll/src "$source"
+done
+step "XLL: UDF harness under wine"
+require_tool wine
+cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/xll/fixture_results.tsv
+mkdir -p target/xll/runtime target/xll/tmp
+chmod 700 target/xll/runtime
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$PWD/target/xll/runtime" TMPDIR="$PWD/target/xll/tmp" TEMP="$PWD/target/xll/tmp" TMP="$PWD/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_acoustics.xll target/xll/fixture_results.tsv tests/fixtures
 
 printf '\nGATE GREEN\n'

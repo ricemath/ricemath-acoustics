@@ -16,7 +16,7 @@ go get ricemath.com/acoustics@latest
 Get a fixed version:
 
 ```sh
-go get ricemath.com/acoustics@v0.1.1
+go get ricemath.com/acoustics@v0.1.2
 ```
 
 Import the package with the line `import "ricemath.com/acoustics"`.

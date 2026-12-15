@@ -67,7 +67,7 @@ func signal[T Float](p []T) []T {
 	}
 	return out
 }
-func halves[T Float](a []T) ([]T, []T) { return a[:len(a)/2], a[len(a)/2:] }
+func halves[T Float](a []T) (first, second []T) { return a[:len(a)/2], a[len(a)/2:] }
 
 func variantIndex(v string, names ...string) int {
 	i := slices.Index(names, v)

@@ -61,6 +61,7 @@ mod types;
 
 pub mod air;
 pub mod bands;
+pub mod batch;
 pub mod clarity;
 pub mod db;
 pub mod decay;
@@ -97,6 +98,6 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert_eq!(super::VERSION, "0.1.1");
+        assert_eq!(super::VERSION, "0.1.2");
     }
 }

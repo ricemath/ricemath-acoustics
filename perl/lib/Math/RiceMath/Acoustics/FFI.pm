@@ -27,21 +27,95 @@ use File::Spec     ();
 use FFI::Platypus 2.00;
 use FFI::Platypus::Buffer            qw(scalar_to_buffer);
 use Math::RiceMath::Acoustics::Error ();
-my $root      = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
-my $extension = $^O eq 'darwin' ? 'dylib' : 'so';
-my $fallback  = File::Spec->rel2abs("$root/target/release/libricemath_acoustics_capi.$extension");
-my $override  = $ENV{RICEMATH_ACOUSTICS_LIB};
-my $library   = defined $override ? $override : $fallback;
-
-my $missing
-    = 'Library not found: RICEMATH_ACOUSTICS_LIB='
-    . ( $override // '(unset)' )
-    . "; fallback=$fallback";
-my $ffi = FFI::Platypus->new( api => 2 );
+my $root    = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
+my $url     = 'https://github.com/ricemath/ricemath-acoustics/releases';
+my $found   = find_library();
+my $library = $found->{path} // q{};
+my $missing = $found->{message};
+my $ffi     = FFI::Platypus->new( api => 2 );
 $ffi->lib($library) if -f $library;
 $ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Detail)*' => 'detail' );
 $ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Band)*'   => 'band' );
 $ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Band32)*' => 'band32' );
+
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return qw(ricemath_acoustics_capi.dll libricemath_acoustics_capi.dll) if $os eq 'MSWin32';
+    return 'libricemath_acoustics_capi.dylib'                             if $os eq 'darwin';
+    return 'libricemath_acoustics_capi.so';
+}
+
+sub search_directories {
+    my ($os) = @_;
+    $os //= $^O;
+    my $separator = $os eq 'MSWin32' ? q{;} : q{:};
+    my @variables = qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    push @variables, 'PATH' if $os eq 'MSWin32';
+    my @directories = grep {length} map { split /\Q$separator\E/xms, $ENV{$_} // q{} } @variables;
+    return ( @directories, qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
+}
+
+sub first_file {
+    my ( $directories, $names ) = @_;
+    for my $directory ( @{$directories} ) {
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $directory, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub alien_library {
+    my $path = eval {
+        require Alien::RiceMath;
+        my @dirs = Alien::RiceMath->dynamic_libs;
+        $dirs[0];
+    };
+    return $path && -f $path ? $path : undef;
+}
+
+sub checklib_library {
+    my $path = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_acoustics_capi' );
+    };
+    return $path && -f $path ? $path : undef;
+}
+
+sub not_found_message {
+    my ( $names, $detail ) = @_;
+    return "Library not found: set RICEMATH_ACOUSTICS_LIB to the native library ($names->[0]); "
+        . "$detail; prebuilt archives: $url";
+}
+
+sub find_library {
+    my ( $os, $base ) = @_;
+    $os //= $^O;
+    my @names    = library_names($os);
+    my $override = $ENV{RICEMATH_ACOUSTICS_LIB};
+    if ( defined $override && length $override ) {
+        return { path => $override } if -f $override;
+        Math::RiceMath::Acoustics::Error->library_not_found(
+            not_found_message( \@names, "RICEMATH_ACOUSTICS_LIB=$override does not exist" ) );
+    }
+    my $path = alien_library();
+    return { path => $path } if $path;
+    my $share = first_file(
+        [   map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Acoustics' ) }
+                @INC
+        ],
+        \@names
+    );
+    return { path => $share } if $share;
+    $path = checklib_library() // first_file( [ search_directories($os) ], \@names );
+    return { path => $path } if $path;
+    my $release
+        = first_file( [ File::Spec->catdir( $base // $root, 'target', 'release' ) ], \@names );
+    return { path    => $release } if $release;
+    return { message => not_found_message( \@names, 'RICEMATH_ACOUSTICS_LIB=(unset)' ) };
+}
 
 sub opaque_name {
     my ($name) = @_;

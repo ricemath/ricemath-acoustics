@@ -7,6 +7,9 @@ use lib "$Bin/lib";
 use Test2::V0;
 use Replay ();
 
+plan( skip_all => 'repository checkout and RICEMATH_ACOUSTICS_RESULTS required' )
+    if !-e "$Bin/../../.git" && !length( $ENV{RICEMATH_ACOUSTICS_RESULTS} // q{} );
+
 my ( $rows, $end ) = Replay::fixture_rows();
 my ( %seen, @differences );
 my $count = 0;
