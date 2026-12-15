@@ -1,11 +1,11 @@
-function result = speed_of_sound_air(temperature)
+function [result, err, state] = speed_of_sound_air(temperature, varargin)
 % Dry-air sound speed at temperature in K, in m/s.
 % Usage: result = ricemath.acoustics.speed_of_sound_air(temperature)
 % Input temperature: K.
-% Real arrays, with singleton expansion.
+% Singleton expansion; empty single selects f32 without rounding integers.
 % Outputs: numeric array; units described in the first help line.
-% Errors: ricemath:acoustics:<C error kind>; message contains C detail.
+% [result, err, state]: C error struct (or []), SOS state; one output throws.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('speed_of_sound_air', temperature);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'speed_of_sound_air', temperature, varargin{:});
 end

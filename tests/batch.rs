@@ -1,0 +1,103 @@
+//! Tests of the batch functions: each lane has the bits or the error of the scalar function.
+
+use ricemath_acoustics::batch::{
+    BatchError, air_density_batch, batch_kernel, characteristic_impedance_air_batch,
+    speed_of_sound_air_batch, wavelength_batch,
+};
+use ricemath_acoustics::{Error, Float, air};
+
+fn same<T: Float>(a: &Result<T, Error>, b: &Result<T, Error>) -> bool {
+    match (a, b) {
+        (Ok(x), Ok(y)) => x.to_f64().to_bits() == y.to_f64().to_bits(),
+        (Err(x), Err(y)) => x == y,
+        _ => false,
+    }
+}
+
+fn inputs<T: Float>(n: usize) -> (Vec<T>, Vec<T>) {
+    let mut a: Vec<T> = (0..u32::try_from(n).unwrap())
+        .map(|i| T::from_f64(200.0 + 1.37 * f64::from(i)))
+        .collect();
+    let b: Vec<T> = (0..u32::try_from(n).unwrap())
+        .map(|i| T::from_f64(90_000.0 + 53.1 * f64::from(i)))
+        .collect();
+    // One lane only is bad: NaN, infinity, invalid.
+    if n > 2 {
+        a[1] = T::from_f64(f64::NAN);
+    }
+    if n > 63 {
+        a[63] = T::from_f64(f64::INFINITY);
+    }
+    if n > 64 {
+        a[64] = T::from_f64(-5.0);
+    }
+    (a, b)
+}
+
+fn run<T: Float>() {
+    for n in [0_usize, 1, 63, 64, 65, 200] {
+        let (a, b) = inputs::<T>(n);
+        let mut out = vec![Ok(T::ZERO); n];
+        speed_of_sound_air_batch(&a, &mut out).unwrap();
+        for i in 0..n {
+            assert!(same(&out[i], &air::speed_of_sound_air(a[i])));
+        }
+        air_density_batch(&a, &b, &mut out).unwrap();
+        for i in 0..n {
+            assert!(same(&out[i], &air::air_density(a[i], b[i])));
+        }
+        characteristic_impedance_air_batch(&a, &b, &mut out).unwrap();
+        for i in 0..n {
+            assert!(same(
+                &out[i],
+                &air::characteristic_impedance_air(a[i], b[i])
+            ));
+        }
+        wavelength_batch(&b, &a, &mut out).unwrap();
+        for i in 0..n {
+            assert!(same(&out[i], &air::wavelength(b[i], a[i])));
+        }
+    }
+}
+
+#[test]
+fn lanes_match_scalar_f64() {
+    run::<f64>();
+}
+
+#[test]
+fn lanes_match_scalar_f32() {
+    run::<f32>();
+}
+
+#[test]
+fn length_errors_write_nothing() {
+    let a = [300.0_f64; 3];
+    let mut out = [Ok(7.0_f64); 3];
+    let mut short = [Ok(7.0_f64); 2];
+    let e = BatchError::LengthMismatch {
+        expected: 3,
+        found: 2,
+    };
+    assert_eq!(speed_of_sound_air_batch(&a, &mut short), Err(e));
+    assert_eq!(air_density_batch(&a, &a, &mut short), Err(e));
+    assert_eq!(
+        characteristic_impedance_air_batch(&a, &a, &mut short),
+        Err(e)
+    );
+    assert_eq!(wavelength_batch(&a, &a, &mut short), Err(e));
+    assert_eq!(air_density_batch(&a, &a[..2], &mut out), Err(e));
+    assert_eq!(
+        wavelength_batch(&a[..2], &a, &mut out),
+        Err(BatchError::LengthMismatch {
+            expected: 2,
+            found: 3
+        })
+    );
+    assert!(short.iter().chain(out.iter()).all(|r| *r == Ok(7.0)));
+}
+
+#[test]
+fn kernel_is_scalar() {
+    assert_eq!(batch_kernel(), "scalar");
+}

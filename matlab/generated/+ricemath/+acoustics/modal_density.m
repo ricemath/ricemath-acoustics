@@ -1,4 +1,4 @@
-function result = modal_density(volume, area, edge_length, frequency, speed)
+function [result, err, state] = modal_density(volume, area, edge_length, frequency, speed, varargin)
 % Modal density; SI units.
 % Usage: result = ricemath.acoustics.modal_density(volume, area, edge_length, frequency, speed)
 % Input volume: m^3.
@@ -6,10 +6,10 @@ function result = modal_density(volume, area, edge_length, frequency, speed)
 % Input edge_length: m.
 % Input frequency: Hz.
 % Input speed: m/s.
-% Real arrays, with singleton expansion.
+% Singleton expansion; empty single selects f32 without rounding integers.
 % Outputs: numeric array; units described in the first help line.
-% Errors: ricemath:acoustics:<C error kind>; message contains C detail.
+% [result, err, state]: C error struct (or []), SOS state; one output throws.
 % Copyright (c) 2026 Kevin J. Rice
 
-    result = ricemath_acoustics_call('modal_density', volume, area, edge_length, frequency, speed);
+    [result, err, state] = ricemath_acoustics_call(nargout, 'modal_density', volume, area, edge_length, frequency, speed, varargin{:});
 end
