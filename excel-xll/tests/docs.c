@@ -25,7 +25,7 @@ static int docs_example(HMODULE module, char lines[4][256]) {
 /* Given an edited output line, When checked, Then report the first differing line. */
 static int docs_output_line(const char *actual, const char *expected, size_t number) {
     if (strcmp(actual, expected) == 0) { return 0; }
-    (void)fprintf(stderr, "XLL document example line %zu: expected [%s], found [%s]\n", number, expected, actual);
+    (void)fprintf(stderr, "XLL document example line %llu: expected [%s], found [%s]\n", (unsigned long long)number, expected, actual);
     return 1;
 }
 static int docs_names(const char *document) {
@@ -62,7 +62,7 @@ static int docs_output(const char *document, char expected[4][256]) {
     for (size_t i = 0; i < 5; ++i) {
         const char *end = strchr(cursor, '\n');
         if (end == NULL || (size_t)(end - cursor) >= 4096) {
-            (void)fprintf(stderr, "XLL document example line %zu: missing or too long\n", i + 1); return 1;
+            (void)fprintf(stderr, "XLL document example line %llu: missing or too long\n", (unsigned long long)(i + 1)); return 1;
         }
         char actual[4096];
         const size_t length = (size_t)(end - cursor);
