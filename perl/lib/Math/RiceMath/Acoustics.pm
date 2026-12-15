@@ -103,6 +103,9 @@ Version v0.1.1.
 
 Calculate sound levels, frequency bands, A/C/Z weightings, air properties, noise exposure, room reverberation, impulse-response metrics and wall sound loss. The module calls the verified Rust core through the C shared library C<ricemath-acoustics-capi> with L<FFI::Platypus>. It works with numbers and arrays. It does not read audio files.
 
+Prebuilt C libraries are at L<https://github.com/ricemath/ricemath-acoustics/releases>.
+Set C<RICEMATH_ACOUSTICS_LIB> to select a shared library.
+
 =head1 INSTALLATION
 
 Use Perl 5.20 or later and FFI::Platypus 2.00 or later. Install a prebuilt C shared library from L<https://github.com/ricemath/ricemath-acoustics/releases>. Set C<RICEMATH_ACOUSTICS_LIB> to its absolute path before loading the module. Then install the Perl module:
