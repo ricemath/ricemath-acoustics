@@ -162,11 +162,12 @@ is
    --  Keep the Rust products and division order; only sqrt uses elementary math.
    function "*" (A, B : Cx) return Cx
    is (A.Re * B.Re - A.Im * B.Im, A.Re * B.Im + A.Im * B.Re);
-   function "/" (A, B : Cx) return Cx
-   is (declare
-         D : constant Real := B.Re * B.Re + B.Im * B.Im;
-       begin
-         ((A.Re * B.Re + A.Im * B.Im) / D, (A.Im * B.Re - A.Re * B.Im) / D));
+   function "/" (A, B : Cx) return Cx is
+      D : constant Real := B.Re * B.Re + B.Im * B.Im;
+   begin
+      return
+        ((A.Re * B.Re + A.Im * B.Im) / D, (A.Im * B.Re - A.Re * B.Im) / D);
+   end "/";
    function Band_Filter
      (Fraction    : Fraction_Type;
       Index       : Index_Type;
