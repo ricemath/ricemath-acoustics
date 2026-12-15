@@ -28,6 +28,9 @@ is
    function Fail (Name : String; Reason : String) return Result
    is (Kind => Invalid_Input, Err => Invalid (Name, Reason));
 
+   function Positive (Name : String; V : Real) return Result;
+   function Fraction (V : Real) return Result;
+
    function Positive (Name : String; V : Real) return Result is
    begin
       if Finite (V) and then V > 0.0 then

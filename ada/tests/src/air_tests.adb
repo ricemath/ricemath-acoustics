@@ -1,8 +1,6 @@
 with Ada.Strings.Unbounded;
-with Ada.Strings.Fixed;
 with Fixture_Reader;
 with Ricemath_Acoustics.Air;
-with Ricemath_Acoustics.Generic_Types;
 
 package body Air_Tests is
    use Ricemath_Acoustics;
@@ -105,12 +103,15 @@ package body Air_Tests is
    function Near (A1, B : Real; Bound : Long_Float) return Boolean
    is (abs (Long_Float (A1) - Long_Float (B)) <= Bound * abs Long_Float (B));
 
+   function Ident (X : Real) return Real is (X);
+
    function Unit_Tests return String is
       Ge  : constant Real := G.Heat_Capacity_Ratio_Air * G.Molar_Gas_Constant;
       C1  : constant A.Result := A.Speed_Of_Sound_Air (1.0);
       R1  : constant A.Result := A.Air_Density (1.0, 1.0);
       Z1  : constant A.Result := A.Characteristic_Impedance_Air (1.0, 1.0);
       Bd  : constant Long_Float := 8.0 * Eps;
+      Temps : constant array (1 .. 3) of Real := [200.0, 293.15, 400.0];
    begin
       --  The constants follow from the model (c^2 at 1 K is gamma R / M).
       if C1.Kind /= Ok or else R1.Kind /= Ok or else Z1.Kind /= Ok then
@@ -126,7 +127,7 @@ package body Air_Tests is
          return "K_Z";
       end if;
       --  The impedance is the density times the speed.
-      for T of [Real (200.0), Real (293.15), Real (400.0)] loop
+      for T of Temps loop
          declare
             Z : constant A.Result := A.Characteristic_Impedance_Air (T, 101_325.0);
             D : constant A.Result := A.Air_Density (T, 101_325.0);
@@ -140,8 +141,8 @@ package body Air_Tests is
       --  Errors, by kind and input name.
       declare
          E1 : constant A.Result := A.Speed_Of_Sound_Air (0.0);
-         E2 : constant A.Result := A.Air_Density (300.0, Real'Last * 0.0 - Real'Last * 0.0 / 0.0 + 0.0);
-         E3 : constant A.Result := A.Wavelength (Real'Last, Real'Model_Small * 0.5 + Real'Model_Small);
+         E2 : constant A.Result := A.Air_Density (300.0, Ident (-1.0));
+         E3 : constant A.Result := A.Wavelength (Ident (Real'Last), Ident (Real'Model_Epsilon));
       begin
          if E1.Kind /= Invalid_Input or else Image (E1.Err.Name) /= "temperature" then
             return "errors: temperature";

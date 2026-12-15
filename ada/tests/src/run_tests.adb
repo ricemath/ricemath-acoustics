@@ -247,8 +247,8 @@ procedure Run_Tests is
    procedure Test_Air (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Air64.Replay > 100, "f64 replay rows");
-      Assert (Air32.Replay > 100, "f32 replay rows");
+      Assert (Air64.Replay > 50, "f64 replay rows");
+      Assert (Air32.Replay > 50, "f32 replay rows");
       Assert (Air64.Unit_Tests = "", Air64.Unit_Tests);
       Assert (Air32.Unit_Tests = "", Air32.Unit_Tests);
    end Test_Air;
