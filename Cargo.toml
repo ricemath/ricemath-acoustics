@@ -72,3 +72,8 @@ undocumented_unsafe_blocks = "deny"
 unimplemented = "deny"
 unreachable = "deny"
 unwrap_used = "deny"
+
+# The benchmark program has its own main and no dependency (no criterion).
+[[bench]]
+name = "batch"
+harness = false

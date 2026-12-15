@@ -25,12 +25,13 @@ impl Operation {
 ///
 /// # Usage
 ///
-/// Returns `"avx2"` with `simd`, `std` and AVX2 support, else `"scalar"`.
+/// Returns `"neon"` with `simd` on ARM64, or `"avx2"` with `simd`, `std` and
+/// AVX2 support. Otherwise returns `"scalar"`.
 ///
 /// # Examples
 ///
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_acoustics::batch::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_acoustics::batch::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -40,7 +41,11 @@ impl Operation {
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::available() {
-        return "avx2";
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
     }
     "scalar"
 }
@@ -50,6 +55,12 @@ pub(crate) fn lanes2<T: Float>(a: &[T], b: &[T], out: &mut [Result<T, Error>], o
     #[cfg(all(feature = "simd", target_arch = "x86_64"))]
     let done = if crate::simd::available() {
         crate::simd::x86_64::run(a, b, out, op)
+    } else {
+        done
+    };
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    let done = if crate::simd::available() {
+        crate::simd::aarch64::run(a, b, out, op)
     } else {
         done
     };

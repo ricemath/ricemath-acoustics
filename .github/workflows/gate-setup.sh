@@ -8,11 +8,11 @@ sudo apt-get update
 cppcheck_version=$(apt-cache madison cppcheck | awk '$3 ~ /^2[.]13[.]0-/ { print $3; exit }')
 [ -n "$cppcheck_version" ] || { echo 'cppcheck 2.13.0 is not available' >&2; exit 1; }
 sudo apt-get install -y binutils build-essential clang-tidy-18 "cppcheck=$cppcheck_version" \
-  python3-dev python3-venv libffi-dev pkg-config cpanminus gcc-mingw-w64-x86-64 wine
+  python3-dev python3-venv libffi-dev pkg-config cpanminus gcc-mingw-w64-x86-64 wine gcc-aarch64-linux-gnu qemu-user
 # Use LLVM 18 even if another LLVM version is on PATH.
 mkdir -p "$HOME/.local/bin"
 ln -sf /usr/bin/clang-tidy-18 "$HOME/.local/bin/clang-tidy"
-rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
+rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages ruff==0.17.6 maturin==1.16.0 pytest==9.0.2
 cpanm --local-lib "$HOME/perl5" --notest \

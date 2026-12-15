@@ -1541,6 +1541,14 @@ Band and weighting functions return values. They are not digital filters.
 For `no_std`, set `default-features = false` on the dependency. All transcendental math uses `libm`.
 The tests check this mode on the host. The build for `thumbv7em-none-eabihf` runs when that target is installed.
 
+## Feature `simd`
+
+The feature `simd` is off by default. Turn it on in `Cargo.toml`:
+```toml
+ricemath-acoustics = { version = "0.1", features = ["simd"] }
+```
+It adds AVX2 on x86-64 with `std`, and NEON on ARM64, to `ricemath_acoustics::batch`. Each element has the same bits as the scalar function. Only the vector code uses `unsafe`. Without `simd`, the crate forbids `unsafe`. Speed varies; see [the measurements](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/benchmarks.md).
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) covers the 35 release functions.
