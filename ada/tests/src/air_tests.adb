@@ -184,6 +184,19 @@ package body Air_Tests is
       return "";
    end Mixture_Tests;
 
+   --  Given a wide result just above Float'Last, when rounded, then it is still finite.
+   function Rounding_Test return String is
+      T : constant Real := Real (0.003_483_628_627_699_243_6);
+      R : constant A.Result := A.Air_Density (T, Real'Last);
+   begin
+      if Real'Machine_Mantissa = 24
+        and then (R.Kind /= Ok or else not Near (R.Value, Real'Last, Eps))
+      then
+         return "density must round before the finite check";
+      end if;
+      return "";
+   end Rounding_Test;
+
    --  Given invalid inputs, when checked together, then the first argument supplies the error.
    function Validation_Tests return String is
       function Invalid_Result (R : A.Result; Name, Reason : String) return Boolean
@@ -266,6 +279,9 @@ package body Air_Tests is
          return Scaling_Tests;
       elsif Mixture_Tests /= "" then
          return Mixture_Tests;
+      end if;
+      if Rounding_Test /= "" then
+         return Rounding_Test;
       end if;
       return Validation_Tests;
    end Unit_Tests;
