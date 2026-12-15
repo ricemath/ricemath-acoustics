@@ -95,4 +95,60 @@ is
       return (if K = 0 then Y else Scalbn (Y, K));
    end Exp;
 
+   Lg1   : constant Long_Float := 6.666_666_666_666_735_130e-01;
+   Lg2   : constant Long_Float := 3.999_999_999_940_941_908e-01;
+   Lg3   : constant Long_Float := 2.857_142_874_366_239_149e-01;
+   Lg4   : constant Long_Float := 2.222_219_843_214_978_396e-01;
+   Lg5   : constant Long_Float := 1.818_357_216_161_805_012e-01;
+   Lg6   : constant Long_Float := 1.531_383_769_920_937_332e-01;
+   Lg7   : constant Long_Float := 1.479_819_860_511_658_591e-01;
+   X1p54 : constant Long_Float := From_Bits (16#4350_0000_0000_0000#);
+
+   function Log (X : Long_Float) return Long_Float is
+      Arg  : Long_Float := X;
+      Ui   : Interfaces.Unsigned_64 := To_Bits (Arg);
+      Hx   : Interfaces.Unsigned_32 :=
+        Interfaces.Unsigned_32 (Interfaces.Shift_Right (Ui, 32));
+      K    : Integer := 0;
+      Zero : constant Long_Float := 0.0;
+   begin
+      if Hx < 16#0010_0000# or else Hx >= 16#8000_0000# then
+         if Interfaces.Shift_Left (Ui, 1) = 0 then
+            return -1.0 / (Arg * Arg);
+         end if;
+         if Hx >= 16#8000_0000# then
+            return (Arg - Arg) / Zero;
+         end if;
+         K := K - 54;
+         Arg := Arg * X1p54;
+         Ui := To_Bits (Arg);
+         Hx := Interfaces.Unsigned_32 (Interfaces.Shift_Right (Ui, 32));
+      elsif Hx >= 16#7FF0_0000# then
+         return Arg;
+      elsif Hx = 16#3FF0_0000# and then Interfaces.Shift_Left (Ui, 32) = 0 then
+         return 0.0;
+      end if;
+      Hx := Hx + (16#3FF0_0000# - 16#3FE6_A09E#);
+      K := K + Integer (Hx / 2**20) - 16#3FF#;
+      Hx := (Hx and 16#000F_FFFF#) + 16#3FE6_A09E#;
+      Ui :=
+        Interfaces.Shift_Left (Interfaces.Unsigned_64 (Hx), 32)
+        or (Ui and 16#FFFF_FFFF#);
+      Arg := From_Bits (Ui);
+      declare
+         F    : constant Long_Float := Arg - 1.0;
+         Hfsq : constant Long_Float := 0.5 * F * F;
+         S    : constant Long_Float := F / (2.0 + F);
+         Z    : constant Long_Float := S * S;
+         W    : constant Long_Float := Z * Z;
+         T1   : constant Long_Float := W * (Lg2 + W * (Lg4 + W * Lg6));
+         T2   : constant Long_Float :=
+           Z * (Lg1 + W * (Lg3 + W * (Lg5 + W * Lg7)));
+         R    : constant Long_Float := T2 + T1;
+         Dk   : constant Long_Float := Long_Float (K);
+      begin
+         return S * (Hfsq + R) + Dk * Ln2_Lo - Hfsq + F + Dk * Ln2_Hi;
+      end;
+   end Log;
+
 end Ricemath_Acoustics.Libm;

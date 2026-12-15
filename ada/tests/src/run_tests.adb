@@ -250,9 +250,50 @@ procedure Run_Tests is
       Assert (Ricemath_Acoustics.Libm.Exp (0.0) = 1.0, "exp 0");
    end Test_Exp;
 
+   procedure Test_Log (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+      Tab : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read ("tests/fixtures/values.tsv");
+      C   : constant Natural := Fixture_Reader.Col (Tab, "args");
+      V   : Long_Float;
+      P   : Boolean;
+      N   : Natural := 0;
+   begin
+      for Row of Tab.Rows loop
+         declare
+            Arg   : constant String :=
+              Ada.Strings.Unbounded.To_String (Row (C));
+            Cut   : constant Natural := Ada.Strings.Fixed.Index (Arg, ";");
+            First : constant String :=
+              (if Cut = 0 then Arg else Arg (Arg'First .. Cut - 1));
+         begin
+            Fixture_Reader.Parse (First, V, P);
+            if P and then V > 0.0 and then V < 1.0e300 then
+               declare
+                  Want : constant Long_Float :=
+                    Ada.Numerics.Long_Elementary_Functions.Log (V);
+                  Got  : constant Long_Float := Ricemath_Acoustics.Libm.Log (V);
+               begin
+                  Assert
+                    (Fixture_Reader.Matches
+                       (Got, Want, abs Want * 4.0 * Long_Float'Epsilon),
+                     "log of " & First);
+                  N := N + 1;
+               end;
+            end if;
+         end;
+      end loop;
+      Assert (N > 50, "log points");
+      Assert (Ricemath_Acoustics.Libm.Log (1.0) = 0.0, "log 1");
+      Assert
+        (Fixture_Reader.Is_Nan (Ricemath_Acoustics.Libm.Log (-1.0)), "log neg");
+   end Test_Log;
+
    overriding
    procedure Register_Tests (T : in out Case_Type) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine
+        (T, Test_Log'Unrestricted_Access, "Log port");
       AUnit.Test_Cases.Registration.Register_Routine
         (T, Test_Fixture_Rows'Unrestricted_Access, "Fixture row counts");
       AUnit.Test_Cases.Registration.Register_Routine

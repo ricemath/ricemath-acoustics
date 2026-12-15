@@ -12,4 +12,8 @@ is
 
    function Exp (X : Long_Float) return Long_Float;
 
+   --  Origin of Log: FreeBSD e_log.c, Copyright (C) 1993 by Sun Microsystems, Inc.
+   --  Same permission notice as for Exp.
+   function Log (X : Long_Float) return Long_Float;
+
 end Ricemath_Acoustics.Libm;
