@@ -40,5 +40,5 @@ batch_policy: |
   Speed, density and impedance keep f64 evaluation and round once to T.
   Wavelength divides in T. No operation uses fused multiply-add.
   The tail and invalid lanes use the scalar function. no_std uses scalar kernels.
-  RICEMATH_ACOUSTICS_FORCE_SCALAR selects scalar dispatch for process tests.
+  The hidden force_scalar_for_current_thread hook selects scalar dispatch in tests.
   tests/batch.rs checks both types, vector boundaries, errors and result bits.

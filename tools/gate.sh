@@ -232,7 +232,7 @@ cargo test --offline --locked $J --workspace
 
 step "SIMD: tests, scalar test hook, no_std fallback and clippy"
 cargo test --offline --locked $J --features simd
-RICEMATH_ACOUSTICS_FORCE_SCALAR=1 cargo test --offline --locked $J --features simd --test batch
+cargo test --offline --locked $J --features simd --test batch forced_scalar
 cargo test --offline --locked $J --no-default-features --features simd --test batch
 cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
 

@@ -3,12 +3,40 @@
 #[cfg(target_arch = "x86_64")]
 pub(crate) mod x86_64;
 
+#[cfg(feature = "std")]
+std::thread_local! {
+    static FORCE_SCALAR: core::cell::Cell<bool> = const { core::cell::Cell::new(false) };
+}
+
+/// Forces scalar dispatch on this thread for tests.
+///
+/// # Usage
+///
+/// Pass true before checking scalar dispatch and false to restore detection.
+///
+/// # Examples
+///
+/// ```
+/// # #[cfg(all(feature = "simd", feature = "std"))] {
+/// ricemath_acoustics::batch::force_scalar_for_current_thread(true);
+/// assert_eq!(ricemath_acoustics::batch::batch_kernel(), "scalar");
+/// ricemath_acoustics::batch::force_scalar_for_current_thread(false);
+/// # }
+/// ```
+///
+/// # See also
+///
+/// [`crate::batch::batch_kernel`]: the selected kernel.
+#[cfg(feature = "std")]
+#[doc(hidden)]
+pub fn force_scalar_for_current_thread(force: bool) {
+    FORCE_SCALAR.set(force);
+}
+
 pub(crate) fn available() -> bool {
     #[cfg(all(feature = "std", target_arch = "x86_64"))]
     {
-        // Process test hook: the gate runs the batch tests again with scalar dispatch.
-        std::env::var_os("RICEMATH_ACOUSTICS_FORCE_SCALAR").is_none()
-            && std::is_x86_feature_detected!("avx2")
+        !FORCE_SCALAR.get() && std::is_x86_feature_detected!("avx2")
     }
     #[cfg(not(all(feature = "std", target_arch = "x86_64")))]
     false

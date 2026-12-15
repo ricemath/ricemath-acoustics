@@ -109,9 +109,7 @@ fn length_errors_write_nothing() {
 fn kernel_matches_runtime_dispatch() {
     let expected = "scalar";
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
-    let expected = if std::env::var_os("RICEMATH_ACOUSTICS_FORCE_SCALAR").is_none()
-        && std::is_x86_feature_detected!("avx2")
-    {
+    let expected = if std::is_x86_feature_detected!("avx2") {
         "avx2"
     } else {
         expected
@@ -158,4 +156,18 @@ fn edge_lanes_and_rounding_both_types() {
     }
     edges::<f32>();
     edges::<f64>();
+}
+
+// Given a thread-local scalar override, when the batch cases run, then scalar bits agree.
+#[cfg(all(feature = "simd", feature = "std"))]
+#[test]
+fn forced_scalar() {
+    use ricemath_acoustics::batch::force_scalar_for_current_thread;
+    force_scalar_for_current_thread(true);
+    assert_eq!(batch_kernel(), "scalar");
+    run::<f32>();
+    run::<f64>();
+    edge_lanes_and_rounding_both_types();
+    force_scalar_for_current_thread(false);
+    kernel_matches_runtime_dispatch();
 }

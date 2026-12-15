@@ -14,6 +14,9 @@ pub(crate) mod kernel;
 
 use core::fmt;
 
+#[cfg(all(feature = "simd", feature = "std"))]
+#[doc(hidden)]
+pub use crate::simd::force_scalar_for_current_thread;
 pub use kernel::batch_kernel;
 
 use crate::error::Error;
