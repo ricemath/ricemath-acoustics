@@ -36,4 +36,8 @@ package Fixture_Reader is
 
    function Is_Nan (X : Long_Float) return Boolean;
 
+   --  The comparison of the replay helper: equal bits (two NaN are equal), or an error of at
+   --  most Bound (route O of tests/common: Bound = K * Eps * Scale).
+   function Matches (Got, Want, Bound : Long_Float) return Boolean;
+
 end Fixture_Reader;

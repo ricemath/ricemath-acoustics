@@ -79,6 +79,16 @@ package body Fixture_Reader is
 
    function Is_Nan (X : Long_Float) return Boolean is (X /= X);
 
+   function Matches (Got, Want, Bound : Long_Float) return Boolean is
+   begin
+      if Is_Nan (Got) or else Is_Nan (Want) then
+         return Is_Nan (Got) and then Is_Nan (Want);
+      elsif Got = Want then
+         return True;
+      end if;
+      return abs (Got - Want) <= Bound;
+   end Matches;
+
    procedure Parse
      (Field : String; Value : out Long_Float; Present : out Boolean)
    is

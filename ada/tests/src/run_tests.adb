@@ -7,7 +7,12 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Cases;
 with AUnit.Test_Suites;
+with Fixture_Reader;
 with Ricemath_Acoustics;
+with Ricemath_Acoustics.Libm;
+with Ada.Exceptions;
+with Ada.Numerics.Long_Elementary_Functions;
+with Ada.Strings.Unbounded;
 
 procedure Run_Tests is
 
