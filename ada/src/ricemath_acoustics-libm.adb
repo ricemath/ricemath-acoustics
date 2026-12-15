@@ -107,8 +107,7 @@ is
    function Log (X : Long_Float) return Long_Float is
       Arg  : Long_Float := X;
       Ui   : Interfaces.Unsigned_64 := To_Bits (Arg);
-      Hx   : Interfaces.Unsigned_32 :=
-        Interfaces.Unsigned_32 (Interfaces.Shift_Right (Ui, 32));
+      Hx   : Interfaces.Unsigned_32 := High_Word (Arg);
       K    : Integer := 0;
    begin
       if Hx < 16#0010_0000# or else Hx >= 16#8000_0000# then
@@ -121,7 +120,7 @@ is
          K := K - 54;
          Arg := Arg * X1p54;
          Ui := To_Bits (Arg);
-         Hx := Interfaces.Unsigned_32 (Interfaces.Shift_Right (Ui, 32));
+         Hx := High_Word (Arg);
       elsif Hx >= 16#7FF0_0000# then
          return Arg;
       elsif Hx = 16#3FF0_0000# and then Interfaces.Shift_Left (Ui, 32) = 0 then
