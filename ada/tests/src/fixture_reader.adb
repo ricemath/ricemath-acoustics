@@ -1,4 +1,6 @@
 with Ada.Strings.Fixed;
+with Ada.Unchecked_Conversion;
+with Interfaces;
 with Ada.Text_IO;
 
 package body Fixture_Reader is
@@ -47,7 +49,7 @@ package body Fixture_Reader is
                begin
                   if Result.Columns.Is_Empty then
                      Result.Columns := Fields;
-                  elsif Fields.Length /= Result.Columns.Length then
+                  elsif Natural (Fields.Length) /= Natural (Result.Columns.Length) then
                      Ada.Text_IO.Close (F);
                      raise Fixture_Error
                        with "fixture line " & Img (Line_No) & ": got "
@@ -92,19 +94,19 @@ package body Fixture_Reader is
    procedure Parse
      (Field : String; Value : out Long_Float; Present : out Boolean)
    is
-      Big : constant Long_Float := Long_Float'Last;
+      function From_Bits is new
+        Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
    begin
       Value := 0.0;
       Present := not (Field = "-" or else Field = "");
       if not Present then
          return;
       elsif Field = "nan" then
-         Value := Big * 0.0;
-         Value := Value / Value;
+         Value := From_Bits (16#7FF8_0000_0000_0000#);
       elsif Field = "inf" then
-         Value := Big * 2.0;
+         Value := From_Bits (16#7FF0_0000_0000_0000#);
       elsif Field = "-inf" then
-         Value := -Big * 2.0;
+         Value := From_Bits (16#FFF0_0000_0000_0000#);
       else
          Value := Long_Float'Value (Field);
       end if;
