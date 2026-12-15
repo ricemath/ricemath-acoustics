@@ -50,8 +50,7 @@ package body Bands_Clarity_Tests is
                Fixture_Reader.Parse (Raw (Start .. I - 1), X, Present); Assert (Present, "argument"); N := N + 1; V (N) := Real (X); Start := I + 1; end if;
          end loop;
          if Op <= 3 then
-            declare
-               R : constant B.Result :=
+            declare R : constant B.Result :=
                  (case Op is
                     when 1 => B.Exact_Centre_Frequency (Interfaces.Unsigned_32 (V (1)), Interfaces.Integer_32 (V (2))),
                     when 2 => B.Band_Edges (Interfaces.Unsigned_32 (V (1)), Interfaces.Integer_32 (V (2))),
@@ -63,15 +62,13 @@ package body Bands_Clarity_Tests is
                           elsif Field (Row, "variant") = "upper" then R.Frequencies.Upper
                           else R.Frequencies.Centre); end if; end;
          elsif Op = 7 then
-            declare
-               Sos : B.Sections (0 .. Integer (V (6)) - 1) := [others => [others => 7.0]];
+            declare Sos : B.Sections (0 .. Integer (V (6)) - 1) := [others => [others => 7.0]];
                R : constant B.Result := B.Band_Filter (Interfaces.Unsigned_32 (V (1)),
                  Interfaces.Integer_32 (V (2)), Interfaces.Unsigned_32 (V (3)), V (4), Sos);
             begin
                if R.Kind /= Ok then E := R.Err; else Got := Response (Sos (0 .. R.Count - 1), V (5), V (4)); end if; end;
          else
-            declare
-               H : constant C.Real_Array := Signal (V);
+            declare H : constant C.Real_Array := Signal (V);
                R : constant C.Result :=
                  (case Op is
                     when 4 => C.Clarity (H, V (5), V (6)),
@@ -108,16 +105,14 @@ package body Bands_Clarity_Tests is
       Tol : constant Real := (if Real'Machine_Mantissa = 24 then 0.15 else 1.0E-6);
    begin
       for V of Cases loop
-         declare
-            Sos : B.Sections (0 .. 4) := [others => [others => 7.0]];
+         declare Sos : B.Sections (0 .. 4) := [others => [others => 7.0]];
             R : constant B.Result := B.Band_Filter (Interfaces.Unsigned_32 (V (1)),
               Interfaces.Integer_32 (V (2)), Interfaces.Unsigned_32 (V (3)), V (4), Sos);
             Band : constant B.Result := B.Band_Edges (Interfaces.Unsigned_32 (V (1)), Interfaces.Integer_32 (V (2)));
             Lo : constant Real := 2.0 * V (4) * Fn.Tan (Pi * (Band.Frequencies.Lower / V (4)));
             Hi : constant Real := 2.0 * V (4) * Fn.Tan (Pi * (Band.Frequencies.Upper / V (4)));
             Peak : constant Real := V (4) * Fn.Arctan (Fn.Sqrt (Lo * Hi) / (2.0 * V (4))) / Pi;
-         begin
-            Assert (R.Kind = Ok and then R.Count = Natural (V (3)), "section count");
+         begin Assert (R.Kind = Ok and then R.Count = Natural (V (3)), "section count");
             for Row of Sos (0 .. R.Count - 1) loop Assert (Row (5) < 1.0, "stable poles"); end loop;
             for Edge of Args'[Band.Frequencies.Lower, Band.Frequencies.Upper] loop
                Assert (abs (Response (Sos (0 .. R.Count - 1), Edge, V (4)) + 10.0 * Fn.Log (2.0, 10.0)) < Tol, "edge"); end loop;
@@ -130,14 +125,12 @@ package body Bands_Clarity_Tests is
       Fractions : constant array (1 .. 4) of Interfaces.Unsigned_32 := [1, 3, 6, 12]; H : constant C.Real_Array := Signal ([1000.0, 1000.0, 0.0, 2500.0]);
       Big : C.Real_Array (H'Range); Previous : Real := -Real'Last;
       procedure Near (Got, Want : Real; K : Real := 64.0) is
-      begin
-         Assert (abs (Got - Want) <= K * Real (Eps) * Real'Max (1.0, abs Want), "property value"); end Near;
+      begin Assert (abs (Got - Want) <= K * Real (Eps) * Real'Max (1.0, abs Want), "property value"); end Near;
    begin
       Filter_Properties;
       for F of Fractions loop
          for I in Interfaces.Integer_32 range -20 .. 20 loop
-            declare
-               R : constant B.Result := B.Band_Edges (F, I); Next : constant B.Result := B.Band_Edges (F, I + 1);
+            declare R : constant B.Result := B.Band_Edges (F, I); Next : constant B.Result := B.Band_Edges (F, I + 1);
                Centre : constant B.Result := B.Exact_Centre_Frequency (F, I); Step : constant Real := 64.0 * Real (Eps);
             begin
                Near (R.Frequencies.Upper, Next.Frequencies.Lower); Assert (B.Band_Index (F, Centre.Value).Index = I, "centre round trip");
@@ -149,19 +142,14 @@ package body Bands_Clarity_Tests is
                Near (B.Exact_Centre_Frequency (F, I + Interfaces.Integer_32 (F)).Value / Centre.Value,
                      Fn."**" (10.0, 0.3)); end; end loop; end loop; for I in H'Range loop Big (I) := H (I) * 1.0E10; end loop;
       for T of Args'[0.002, 0.05, 0.08] loop
-         declare
-            Cl : constant Real := C.Clarity (H, 1000.0, T).Value; D : constant Real := C.Definition (H, 1000.0, T).Value;
-         begin
-            Assert (D >= 0.0 and then D <= 1.0 and then Cl > Previous, "clarity rises"); Near (Cl, 10.0 * Fn.Log (D / (1.0 - D), 10.0));
+         declare Cl : constant Real := C.Clarity (H, 1000.0, T).Value; D : constant Real := C.Definition (H, 1000.0, T).Value;
+         begin Assert (D >= 0.0 and then D <= 1.0 and then Cl > Previous, "clarity rises"); Near (Cl, 10.0 * Fn.Log (D / (1.0 - D), 10.0));
             Near (C.Clarity (Big, 1000.0, T).Value, Cl); Near (C.Definition (Big, 1000.0, T).Value, D); Previous := Cl; end;
       end loop; Near (C.Centre_Time (Big, 1000.0).Value, C.Centre_Time (H, 1000.0).Value); Previous := 0.0;
       for M of Args'[500.0, 1000.0, 2000.0] loop
-         declare
-            T : constant Real := C.Centre_Time (Signal ([M, M, 0.0, 8000.0]), 48_000.0).Value;
-         begin
-            Assert (T > Previous, "slower decay"); Previous := T; end; end loop;
-      declare
-         X : Long_Float; Present : Boolean; Sos : B.Sections (3 .. 7) := [others => [others => 7.0]]; R : B.Result;
+         declare T : constant Real := C.Centre_Time (Signal ([M, M, 0.0, 8000.0]), 48_000.0).Value;
+         begin Assert (T > Previous, "slower decay"); Previous := T; end; end loop;
+      declare X : Long_Float; Present : Boolean; Sos : B.Sections (3 .. 7) := [others => [others => 7.0]]; R : B.Result;
       begin
          for Token of Args'[0.0, -1.0] loop
             Check_Error (B.Band_Index (1, Token).Err, "InvalidInput:frequency", "frequency");
