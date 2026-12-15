@@ -156,10 +156,17 @@ is
    C64_Pi    : constant Long_Float := 3.141_592_653_589_793;
    Pi        : constant Real := Real (C64_Pi);
    package Complex_Numbers is new Ada.Numerics.Generic_Complex_Types (Real);
-   use Complex_Numbers;
-   subtype Cx is Complex;
+   subtype Cx is Complex_Numbers.Complex;
    package Complex_Math is new
      Ada.Numerics.Generic_Complex_Elementary_Functions (Complex_Numbers);
+   --  Keep the Rust products and division order; only sqrt uses elementary math.
+   function "*" (A, B : Cx) return Cx
+   is (A.Re * B.Re - A.Im * B.Im, A.Re * B.Im + A.Im * B.Re);
+   function "/" (A, B : Cx) return Cx
+   is (declare
+         D : constant Real := B.Re * B.Re + B.Im * B.Im;
+       begin
+         ((A.Re * B.Re + A.Im * B.Im) / D, (A.Im * B.Re - A.Re * B.Im) / D));
    function Band_Filter
      (Fraction    : Fraction_Type;
       Index       : Index_Type;

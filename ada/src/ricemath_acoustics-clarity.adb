@@ -14,10 +14,8 @@ is
    No_Finite : constant Result :=
      Failure (No_Value_Error ("the result is not a finite value of the type"));
    type Acc is record
-      Sum          : Real := 0.0;
-      Compensation : Real := 0.0;
+      Sum, Compensation : Real := 0.0;
    end record;
-   procedure Add (S : in out Acc; Term : Real);
    procedure Add (S : in out Acc; Term : Real) is
       Y     : constant Real := Term - S.Compensation;
       Total : constant Real := S.Sum + Y;
@@ -25,9 +23,6 @@ is
       S.Compensation := (Total - S.Sum) - Y;
       S.Sum := Total;
    end Add;
-   function Metric
-     (Impulse : Real_Array; Sample_Rate, Early_Time : Real; Mode : Natural)
-      return Result;
    function Metric
      (Impulse : Real_Array; Sample_Rate, Early_Time : Real; Mode : Natural)
       return Result
@@ -39,11 +34,9 @@ is
       if Impulse'Length = 0 then
          return Failure (Invalid ("impulse", "must not be empty"));
       end if;
-      for H of Impulse loop
-         if not Finite (H) then
-            return Failure (Invalid ("impulse", "each value must be finite"));
-         end if;
-      end loop;
+      if (for some H of Impulse => not Finite (H)) then
+         return Failure (Invalid ("impulse", "each value must be finite"));
+      end if;
       if not Finite (Sample_Rate) or else Sample_Rate <= 0.0 then
          return
            Failure
@@ -98,10 +91,7 @@ is
          when others =>
             V := Moment.Sum / (Energy.Sum * Sample_Rate);
       end case;
-      if not Finite (V) then
-         return No_Finite;
-      end if;
-      return (Kind => Ok, Value => V);
+      return (if Finite (V) then (Kind => Ok, Value => V) else No_Finite);
    end Metric;
    function Clarity
      (Impulse : Real_Array; Sample_Rate, Early_Time : Real) return Result
