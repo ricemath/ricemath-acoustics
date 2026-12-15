@@ -83,7 +83,15 @@ is
                    (No_Value_Error
                       ("the early energy or the late energy is zero"));
             end if;
-            V := 10.0 * Fn.Log (Early.Sum / Late.Sum, 10.0);
+            V := Early.Sum / Late.Sum;
+            if Finite (V) and then V > 0.0 then
+               V := 10.0 * Fn.Log (V, 10.0);
+            else
+               return
+                 Failure
+                   (No_Value_Error
+                      ("the result is not a finite value of the type"));
+            end if;
 
          when 1      =>
             V := Early.Sum / (Early.Sum + Late.Sum);

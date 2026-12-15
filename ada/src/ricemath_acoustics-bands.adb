@@ -71,10 +71,10 @@ is
    begin
       return Two_Sum (Hi, (D.Hi + D.Lo) / C);
    end Log_Constant;
-   C64_Ln10 : constant Long_Float := 2.302_585_092_994_046;
-   C64_Ln2  : constant Long_Float := 0.693_147_180_559_945_3;
-   Ln10     : constant Dd := Log_Constant (Real (C64_Ln10), 10.0);
-   Ln2      : constant Dd := Log_Constant (Real (C64_Ln2), 2.0);
+   C64_Ln10  : constant Long_Float := 2.302_585_092_994_046;
+   C64_Ln2   : constant Long_Float := 0.693_147_180_559_945_3;
+   Ln10      : constant Dd := Log_Constant (Real (C64_Ln10), 10.0);
+   Ln2       : constant Dd := Log_Constant (Real (C64_Ln2), 2.0);
    function From_Integer (V : Long_Long_Integer) return Dd;
    function From_Integer (V : Long_Long_Integer) return Dd is
       Shift : constant Long_Long_Integer := 2**32;
@@ -125,13 +125,13 @@ is
    is (if E.Kind = Invalid_Input
        then (Kind => Invalid_Input, Err => E)
        else (Kind => No_Value, Err => E));
+   No_Finite : constant Result :=
+     Failure (No_Value_Error ("the result is not a finite value of the type"));
    function Normal (X : Real) return Result;
    function Normal (X : Real) return Result is
    begin
       if not Finite (X) then
-         return
-           Failure
-             (No_Value_Error ("the result is not a finite value of the type"));
+         return No_Finite;
       elsif X < Real'Model_Small then
          return
            Failure
@@ -151,9 +151,7 @@ is
       end if;
       Power (Fraction, Index, False, K, Y);
       if K > Real'Machine_Emax then
-         return
-           Failure
-             (No_Value_Error ("the result is not a finite value of the type"));
+         return No_Finite;
       elsif K < Real'Machine_Emin - Real'Machine_Mantissa then
          return Normal (0.0);
       end if;
@@ -180,13 +178,7 @@ is
             if V > Real (Real'Machine_Emax)
               or else V < Real (Real'Machine_Emin)
             then
-               return
-                 (if V > 0.0
-                  then
-                    Failure
-                      (No_Value_Error
-                         ("the result is not a finite value of the type"))
-                  else Normal (0.0));
+               return (if V > 0.0 then No_Finite else Normal (0.0));
             end if;
             --  Ada power can flush subnormal outputs. Two half powers retain them.
             if V < Real (Real'Machine_Emin) * 0.3 then
@@ -267,8 +259,8 @@ is
       end if;
       return (Kind => Ok, Index => I, others => <>);
    end Band_Index;
-   C64_Pi   : constant Long_Float := 3.141_592_653_589_793;
-   Pi       : constant Real := Real (C64_Pi);
+   C64_Pi    : constant Long_Float := 3.141_592_653_589_793;
+   Pi        : constant Real := Real (C64_Pi);
    type Cx is record
       Re, Im : Real;
    end record;
@@ -369,13 +361,13 @@ is
       for Row of Sos (Sos'First .. Sos'First + Natural (Order) - 1) loop
          for V of Row loop
             if not Finite (V) then
-               return
-                 Failure
-                   (No_Value_Error
-                      ("the result is not a finite value of the type"));
+               return No_Finite;
             end if;
          end loop;
       end loop;
       return (Kind => Ok, Count => Natural (Order), others => <>);
+   exception
+      when Constraint_Error | Ada.Numerics.Argument_Error =>
+         return No_Finite;
    end Band_Filter;
 end Ricemath_Acoustics.Bands;
