@@ -188,7 +188,13 @@ is
                          ("the result is not a finite value of the type"))
                   else Normal (0.0));
             end if;
-            Values (I) := 1000.0 * Fn."**" (10.0, V);
+            --  Ada power can flush subnormal outputs. Two half powers retain them.
+            if V < Real (Real'Machine_Emin) * 0.3 then
+               Values (I) := Fn."**" (10.0, V * 0.5);
+               Values (I) := 1000.0 * (Values (I) * Values (I));
+            else
+               Values (I) := 1000.0 * Fn."**" (10.0, V);
+            end if;
             if Normal (Values (I)).Kind /= Ok then
                return Normal (Values (I));
             end if;
