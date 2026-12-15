@@ -18,6 +18,7 @@ is
    function Make (X : Real) return Result
    is (if Finite (X) then (Kind => Ok, Value => X) else Missing);
    --  Taylor sum avoids subtraction of nearly equal numbers. No external math code is used.
+   function Expm1 (X : Real) return Real;
    function Expm1 (X : Real) return Real is
       Term : Real := X;
       Sum  : Real := X;
@@ -34,11 +35,13 @@ is
       end loop;
       return Sum;
    end Expm1;
+   function Log1p (X : Real) return Real;
    function Log1p (X : Real) return Real is
       Y : constant Real := 1.0 + X;
    begin
       return (if Y = 1.0 then X else Fn.Log (Y) * (X / (Y - 1.0)));
    end Log1p;
+   function From_Ratio (Ratio, Factor : Real) return Result;
    function From_Ratio (Ratio, Factor : Real) return Result is
    begin
       if not Finite (Ratio) or else Ratio < 0.0 then
@@ -52,6 +55,7 @@ is
    is (From_Ratio (Ratio, 10.0));
    function Db_From_Amplitude_Ratio (Ratio : Real) return Result
    is (From_Ratio (Ratio, 10.0 * 2.0));
+   function From_Level (Level, Factor : Real) return Result;
    function From_Level (Level, Factor : Real) return Result is
    begin
       if not Finite (Level) then
@@ -66,6 +70,7 @@ is
    is (From_Level (Level, 10.0));
    function Amplitude_Ratio_From_Db (Level : Real) return Result
    is (From_Level (Level, 10.0 * 2.0));
+   function Combine (Levels : Vector; Mean : Boolean) return Result;
    function Combine (Levels : Vector; Mean : Boolean) return Result is
       M    : Real := -Real'Last;
       S, N : Real := 0.0;

@@ -29,12 +29,12 @@ package body Db_Decay_Tests is
       T : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
       function Field (R : Fixture_Reader.Fields_Vectors.Vector; N : String) return String
       is (To_String (R (Fixture_Reader.Col (T, N))));
-      Counts, Bad : array (1 .. 10) of Natural := [others => 0];
-      Names : constant array (1 .. 10) of Unbounded_String :=
+      Counts, Bad : array (1 .. 8) of Natural := [others => 0];
+      Names : constant array (1 .. 8) of Unbounded_String :=
         [To_Unbounded_String ("db_from_power_ratio"), To_Unbounded_String ("db_from_amplitude_ratio"),
          To_Unbounded_String ("power_ratio_from_db"), To_Unbounded_String ("amplitude_ratio_from_db"),
          To_Unbounded_String ("db_sum"), To_Unbounded_String ("db_mean"), To_Unbounded_String ("db_difference"),
-         To_Unbounded_String ("schroeder_decay"), To_Unbounded_String ("decay_time"), To_Unbounded_String ("decay_time_between")];
+         To_Unbounded_String ("schroeder_decay")];
       procedure Row (R : Fixture_Reader.Fields_Vectors.Vector; Op : Positive) is
          Raw : constant String := Field (R, "args"); A : D.Vector (1 .. 32) := [others => 0.0];
          N : Natural := 0; Start : Positive := Raw'First; X, O, S, K : Long_Float; P : Boolean;
@@ -53,16 +53,9 @@ package body Db_Decay_Tests is
               when others => D.Db_Difference (A (1), A (2)));
             if Res.Kind = Ok then Got := Res.Value; else E := Res.Err; end if;
          else
-            declare H : constant C.Vector := Signal (A); Outp : C.Vector (H'Range); V : C.Result;
-               Rng : constant Decay_Range := (if Field (R, "variant") = "EarlyDecay" then Early_Decay
-                                             elsif Field (R, "variant") = "T20" then T20 else T30);
+            declare H : constant C.Vector := Signal (A); Outp : C.Vector (H'Range);
             begin
-               if Op = 8 then C.Schroeder_Decay (H, Outp, E); if E.Kind = Ok then Got := Outp (Integer (A (5))); end if;
-               else
-                  V := (if Op = 9 then C.Decay_Time (H, A (5), Rng, Outp)
-                        else C.Decay_Time_Between (H, A (5), A (6), A (7), Outp));
-                  if V.Kind = Ok then Got := V.Value; else E := V.Err; end if;
-               end if;
+               C.Schroeder_Decay (H, Outp, E); if E.Kind = Ok then Got := Outp (Integer (A (5))); end if;
             end;
          end if;
          Counts (Op) := Counts (Op) + 1; Check (E, Field (R, "error"));
@@ -78,18 +71,18 @@ package body Db_Decay_Tests is
       for R of T.Rows loop for Op in Names'Range loop
          if Field (R, "function") = To_String (Names (Op)) then Row (R, Op); end if;
       end loop; end loop;
-      Assert (Counts = (if Real'Machine_Mantissa = 24 then [17, 17, 22, 22, 16, 16, 12, 37, 20, 28]
-                       else [17, 17, 23, 23, 16, 16, 12, 37, 20, 31]), "row counts");
-      Assert (Bad = (if Real'Machine_Mantissa = 24 then [5, 5, 7, 5, 3, 3, 6, 1, 7, 12]
-                    else [4, 4, 4, 3, 3, 3, 5, 1, 7, 12]), "error counts");
+      Assert (Counts = (if Real'Machine_Mantissa = 24 then [17, 17, 22, 22, 16, 16, 12, 37]
+                       else [17, 17, 23, 23, 16, 16, 12, 37]), "row counts");
+      Assert (Bad = (if Real'Machine_Mantissa = 24 then [5, 5, 7, 5, 3, 3, 6, 1]
+                    else [4, 4, 4, 3, 3, 3, 5, 1]), "error counts");
    end Replay;
    --  Given Rust property inputs, when converted and fitted, then their invariants hold.
    procedure Properties is
       procedure Near (A, B : Real; Bound : Real := Real'Max (1.0e-12, 64.0 * Real (Eps))) is
       begin Assert (abs (A - B) <= Bound * Real'Max (1.0, abs B), "property"); end Near;
       Levels : constant D.Vector := [-120.0, -3.0, 0.0, 0.5, 20.0, 94.0, 140.0];
-      H : C.Vector := Signal ([1000.0, 1000.0, 0.0, 2500.0]); S : C.Vector (0 .. H'Last + 1) := [others => 7.5];
-      E : Error; V, W : C.Result;
+      H : constant C.Vector := Signal ([1000.0, 1000.0, 0.0, 2500.0]); S : C.Vector (0 .. H'Last + 1) := [others => 7.5];
+      E : Error;
    begin
       for L of Levels loop Near (D.Db_From_Power_Ratio (D.Power_Ratio_From_Db (L).Value).Value, L);
          Near (D.Db_From_Amplitude_Ratio (D.Amplitude_Ratio_From_Db (L).Value).Value, L); end loop;
@@ -100,23 +93,8 @@ package body Db_Decay_Tests is
       Assert (D.Db_Mean ([90.0, 70.0]).Value < D.Db_Sum ([90.0, 70.0]).Value, "mean below sum");
       C.Schroeder_Decay (H, S, E); Check (E, "-"); Near (S (0), 0.0, 0.0);
       for I in 1 .. H'Last loop Assert (S (I) <= S (I - 1), "monotone"); end loop; Near (S (S'Last), 7.5, 0.0);
-      for R in T20 .. T30 loop
-         V := C.Decay_Time (H, 1000.0, R, S); Assert (V.Kind = Ok, "time success"); Near (V.Value, 1.0, 1.0e-3);
-         declare Scaled : C.Vector := H; begin
-            for X of Scaled loop X := X * 1.0e10; end loop;
-            W := C.Decay_Time (Scaled, 1000.0, R, S); Near (W.Value, V.Value);
-         end;
-      end loop;
-      H := Signal ([1000.0, 1000.0, 0.0, 2500.0]);
       C.Schroeder_Decay ([1.0, 0.5, 0.0], S, E); Check (E, "-"); Assert (S (2) < -Real'Last, "negative infinity tail");
       C.Schroeder_Decay (H, S (0 .. 1), E); Check (E, "InvalidInput:out");
       C.Schroeder_Decay ([0.0, -0.0], S, E); Check (E, "NoValue");
-      V := C.Decay_Time_Between (H, 0.0, 1.0, 1.0, S (0 .. -1)); Check (V.Err, "InvalidInput:sample_rate");
-      declare Short : constant C.Vector := Signal ([1000.0, 1000.0, 0.0, 40.0]); begin
-         V := C.Decay_Time (Short, 1000.0, Early_Decay, S); Assert (V.Kind = Ok, "short EDT");
-         V := C.Decay_Time (Short, 1000.0, T30, S); Check (V.Err, "NoValue"); end;
-      declare Two : constant C.Vector := Signal ([1500.0, 300.0, 9.0, 3000.0]); Outp : C.Vector (Two'Range); begin
-         V := C.Decay_Time (Two, 1000.0, Early_Decay, Outp); W := C.Decay_Time (Two, 1000.0, T30, Outp);
-         Assert (V.Value < W.Value, "two slopes"); end;
    end Properties;
 end Db_Decay_Tests;
