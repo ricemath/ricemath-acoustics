@@ -18,3 +18,4 @@ Validation rerun is active with writable caches under target; checking all gate 
 Writable-cache rerun passed Go lint, race tests and cross builds, then stopped at the gate tar copy with an invalid archive error. Investigating the execution environment before retrying; task tests are green.
 The full gate cannot proceed past git archive in this managed checkout. Checking archive bytes and running all authorized Excel checks directly, without changing gate or Git state.
 System Git produces a readable archive for the same read-only command. Rerunning the unchanged gate with /usr/bin first on PATH and writable caches; direct Excel suite is also running.
+The unchanged gate is running with system Git and local caches. All 16 Excel tests and the add-in build passed in the direct run.
