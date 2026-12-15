@@ -137,7 +137,8 @@ package body Bands_Clarity_Tests is
       begin
          Assert (B.Band_Filter (3, I, 1, Rate, Sos).Kind = No_Value,
                  "overflow in complex pole magnitude");
-         Assert (B.Band_Filter (3, -I - 200, 1, Rate, Sos).Kind = No_Value,
+         Assert (B.Band_Filter
+           (3, (if Real'Machine_Mantissa = 24 then -300 else -3000), 1, 48_000.0, Sos).Kind = No_Value,
                  "underflow in prewarped band product");
       end;
       for F of Fractions loop
