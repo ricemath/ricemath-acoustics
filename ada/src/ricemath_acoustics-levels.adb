@@ -64,19 +64,24 @@ is
    function Peak (Pressures : Vector) return Real;
    function Interval_Error (Values, Durations : Vector) return Error;
    function Log_Sum
-     (Values, Times : Vector; Origin, Step, Threshold : Real; Found : out Boolean)
-      return Real;
+     (Values, Times           : Vector;
+      Origin, Step, Threshold : Real;
+      Found                   : out Boolean) return Real;
    Hundred : constant Real := 100.0;
-   function Lg (X : Real) return Real is (Fn.Log (X, 10.0));
-   function Pow10 (X : Real) return Real is (Fn."**" (10.0, X));
+   function Lg (X : Real) return Real
+   is (Fn.Log (X, 10.0));
+   function Pow10 (X : Real) return Real
+   is (Fn."**" (10.0, X));
    function Gain (Rate, Constant_Time : Real) return Real is
       X : constant Real := -1.0 / (Rate * Constant_Time);
       U : constant Real := Fn.Exp (X);
    begin
       --  -expm1(x) without cancellation.
       return
-        -(if U = 1.0 then X
-          elsif U - 1.0 = -1.0 then -1.0
+        -(if U = 1.0
+          then X
+          elsif U - 1.0 = -1.0
+          then -1.0
           else (U - 1.0) * X / Fn.Log (U));
    end Gain;
    function Peak (Pressures : Vector) return Real is
@@ -90,10 +95,10 @@ is
    function Exceedance_Level
      (Values : in out Vector; Percent : Real) return Result
    is
-      E : Error := Slice_Error ("levels", Values);
+      E            : Error := Slice_Error ("levels", Values);
       T, Rank, Sel : Real := 0.0;
-      Key : Real;
-      J : Integer;
+      Key          : Real;
+      J            : Integer;
    begin
       Check ("percent", Percent, E, False);
       if E.Kind = Ok and then (Percent < 0.0 or else Percent > Hundred) then
@@ -120,8 +125,10 @@ is
       return Make (Sel);
    end Exceedance_Level;
    procedure Exponential_Mean_Squares
-     (Pressures : Vector; Sample_Rate, Time_Constant : Real;
-      Output : in out Vector; Status : out Error)
+     (Pressures                  : Vector;
+      Sample_Rate, Time_Constant : Real;
+      Output                     : in out Vector;
+      Status                     : out Error)
    is
       G : Real;
       Y : Real := 0.0;
@@ -140,7 +147,8 @@ is
       for P of Pressures loop
          Y := Y + G * (P * P - Y);
          if not Finite (Y) then
-            Status := No_Value_Error ("the result is not a finite value of the type");
+            Status :=
+              No_Value_Error ("the result is not a finite value of the type");
             return;
          end if;
          Output (O) := Y;
@@ -148,13 +156,14 @@ is
       end loop;
    exception
       when Constraint_Error =>
-         Status := No_Value_Error ("the result is not a finite value of the type");
+         Status :=
+           No_Value_Error ("the result is not a finite value of the type");
    end Exponential_Mean_Squares;
    function Max_Time_Weighted_Level
      (Pressures : Vector; Sample_Rate, Time_Constant, Reference : Real)
       return Result
    is
-      E : Error := Slice_Error ("pressures", Pressures);
+      E                        : Error := Slice_Error ("pressures", Pressures);
       M, G, Y, Largest, Scaled : Real;
    begin
       Check ("sample_rate", Sample_Rate, E);
@@ -198,7 +207,10 @@ is
    function Interval_Error (Values, Durations : Vector) return Error is
       E : Error := Slice_Error ("levels", Values);
    begin
-      if E.Kind = Ok and then (Durations'Length = 0 or else Durations'Length /= Values'Length) then
+      if E.Kind = Ok
+        and then (Durations'Length = 0
+                  or else Durations'Length /= Values'Length)
+      then
          return Invalid ("durations", "must be nonempty and match levels");
       end if;
       for T of Durations loop
@@ -211,11 +223,12 @@ is
    --  Log10 of sum t 10**((l-origin)/step), shifted by the largest term; Found is False
    --  when no interval contributes.
    function Log_Sum
-     (Values, Times : Vector; Origin, Step, Threshold : Real; Found : out Boolean)
-      return Real
+     (Values, Times           : Vector;
+      Origin, Step, Threshold : Real;
+      Found                   : out Boolean) return Real
    is
       Largest, Sum : Real := 0.0;
-      K : Integer;
+      K            : Integer;
    begin
       Found := False;
       for Pass in 1 .. 2 loop
@@ -226,7 +239,8 @@ is
                   Term : constant Real := (L - Origin) / Step + Lg (Times (K));
                begin
                   if Pass = 1 then
-                     Largest := (if Found then Real'Max (Largest, Term) else Term);
+                     Largest :=
+                       (if Found then Real'Max (Largest, Term) else Term);
                      Found := True;
                   else
                      Sum := Sum + Pow10 (Term - Largest);
@@ -241,31 +255,37 @@ is
    function Daily_Exposure_Level
      (Values, Durations : Vector; Reference_Duration : Real) return Result
    is
-      E : Error := Interval_Error (Values, Durations);
+      E     : Error := Interval_Error (Values, Durations);
       Found : Boolean;
-      Log : Real;
+      Log   : Real;
    begin
       Check ("reference_duration", Reference_Duration, E);
       if E.Kind /= Ok then
          return Failure (E);
       end if;
       Log := Log_Sum (Values, Durations, 0.0, 10.0, Real'First, Found);
-      return (if Found then Make (10.0 * (Log - Lg (Reference_Duration))) else Missing);
+      return
+        (if Found
+         then Make (10.0 * (Log - Lg (Reference_Duration)))
+         else Missing);
    exception
       when Constraint_Error | Ada.Numerics.Argument_Error =>
          return Missing;
    end Daily_Exposure_Level;
    function Positive_Result (X : Real) return Result
-   is (if Finite (X) and then X > 0.0 then Make (X)
-       else Failure (No_Value_Error ("the positive result is not representable")));
+   is (if Finite (X) and then X > 0.0
+       then Make (X)
+       else
+         Failure
+           (No_Value_Error ("the positive result is not representable")));
    function Noise_Dose
-     (Values, Durations : Vector;
+     (Values, Durations                                             : Vector;
       Criterion_Level, Criterion_Duration, Exchange_Rate, Threshold : Real)
       return Result
    is
-      E : Error := Interval_Error (Values, Durations);
+      E     : Error := Interval_Error (Values, Durations);
       Found : Boolean;
-      Log : Real;
+      Log   : Real;
    begin
       Check ("criterion_level", Criterion_Level, E, False);
       Check ("criterion_duration", Criterion_Duration, E);
@@ -274,7 +294,14 @@ is
       if E.Kind /= Ok then
          return Failure (E);
       end if;
-      Log := Log_Sum (Values, Durations, Criterion_Level, Exchange_Rate / Lg (2.0), Threshold, Found);
+      Log :=
+        Log_Sum
+          (Values,
+           Durations,
+           Criterion_Level,
+           Exchange_Rate / Lg (2.0),
+           Threshold,
+           Found);
       if not Found then
          return Positive_Result (0.0);
       end if;
@@ -298,7 +325,9 @@ is
       end if;
       return
         Positive_Result
-          (Pow10 (Lg (Criterion_Duration) - (Level - Criterion_Level) / Exchange_Rate * Lg (2.0)));
+          (Pow10
+             (Lg (Criterion_Duration)
+              - (Level - Criterion_Level) / Exchange_Rate * Lg (2.0)));
    exception
       when Constraint_Error | Ada.Numerics.Argument_Error =>
          return Missing;
@@ -316,7 +345,8 @@ is
       if E.Kind /= Ok then
          return Failure (E);
       end if;
-      return Make (Criterion_Level + Exchange_Rate * (Lg (Dose) - 2.0) / Lg (2.0));
+      return
+        Make (Criterion_Level + Exchange_Rate * (Lg (Dose) - 2.0) / Lg (2.0));
    exception
       when Constraint_Error | Ada.Numerics.Argument_Error =>
          return Missing;

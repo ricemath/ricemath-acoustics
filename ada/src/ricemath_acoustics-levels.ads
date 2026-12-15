@@ -27,8 +27,10 @@ package Ricemath_Acoustics.Levels with SPARK_Mode => Off is
    --  y(i) = y(i-1) + g (p(i)**2 - y(i-1)), g = -expm1(-1/(rate tc)); Pa**2, rate in Hz, tc in s.
    --  Invalid_Input: pressures, sample_rate, time_constant, out (shorter); No_Value: nonfinite y.
    procedure Exponential_Mean_Squares
-     (Pressures : Vector; Sample_Rate, Time_Constant : Real;
-      Output : in out Vector; Status : out Error);
+     (Pressures                  : Vector;
+      Sample_Rate, Time_Constant : Real;
+      Output                     : in out Vector;
+      Status                     : out Error);
    --  20 log10(max|p|/ref) + 10 log10(max y), dB; same time-weighting as above.
    --  Invalid_Input in order: pressures, sample_rate, time_constant, reference; No_Value: zeros.
    function Max_Time_Weighted_Level
@@ -43,7 +45,7 @@ package Ricemath_Acoustics.Levels with SPARK_Mode => Off is
    --  100 sum(t/T) with T = Tc 2**((Lc-L)/q), only L >= threshold; percent. q = exchange rate in dB.
    --  Invalid_Input: levels, durations, criterion_level, criterion_duration, exchange_rate, threshold.
    function Noise_Dose
-     (Values, Durations : Vector;
+     (Values, Durations                                             : Vector;
       Criterion_Level, Criterion_Duration, Exchange_Rate, Threshold : Real)
       return Result;
    --  Tc 2**((Lc-L)/q), same unit as the criterion duration.
