@@ -26,23 +26,23 @@ The columns:
 
 | function | elements | scalar loop | batch scalar | batch simd |
 | --- | --- | --- | --- | --- |
-| speed_of_sound_air | 64 | 8.14 | 5.64 | 14.02 |
-| air_density | 64 | 8.77 | 9.55 | 10.97 |
-| characteristic_impedance_air | 64 | 7.94 | 11.11 | 16.25 |
-| wavelength | 64 | 9.53 | 12.24 | 11.84 |
-| speed_of_sound_air | 1000 | 6.97 | 6.20 | 13.06 |
-| air_density | 1000 | 11.17 | 16.91 | 16.32 |
-| characteristic_impedance_air | 1000 | 13.02 | 11.66 | 17.43 |
-| wavelength | 1000 | 8.92 | 12.04 | 12.23 |
-| speed_of_sound_air | 100000 | 6.64 | 7.31 | 15.25 |
-| air_density | 100000 | 8.18 | 8.15 | 14.26 |
-| characteristic_impedance_air | 100000 | 7.99 | 15.54 | 17.81 |
-| wavelength | 100000 | 9.51 | 9.71 | 11.47 |
+| speed_of_sound_air | 64 | 8.47 | 6.09 | 13.69 |
+| air_density | 64 | 10.50 | 12.53 | 13.46 |
+| characteristic_impedance_air | 64 | 9.02 | 15.76 | 14.21 |
+| wavelength | 64 | 7.49 | 9.11 | 11.98 |
+| speed_of_sound_air | 1000 | 8.31 | 4.74 | 14.30 |
+| air_density | 1000 | 8.84 | 12.07 | 14.82 |
+| characteristic_impedance_air | 1000 | 7.85 | 14.82 | 14.62 |
+| wavelength | 1000 | 7.44 | 12.96 | 12.75 |
+| speed_of_sound_air | 100000 | 10.39 | 5.18 | 12.97 |
+| air_density | 100000 | 10.31 | 7.65 | 15.44 |
+| characteristic_impedance_air | 100000 | 13.98 | 10.84 | 20.28 |
+| wavelength | 100000 | 13.73 | 15.54 | 12.05 |
 
 ## Result
 
-The SIMD kernel is not faster on this processor. It is slower in most rows.
-The gain is smaller than expected. It is below zero.
+The SIMD kernel is slower than the scalar batch kernel in most rows on this processor.
+The gain is smaller than expected.
 
 Each element returns a `Result`. The kernel must write the value or the error for each lane.
 It must also keep the bits of the scalar function, so it uses no fused multiply-add and no reordered sum.
