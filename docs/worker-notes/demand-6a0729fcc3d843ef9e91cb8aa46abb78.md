@@ -12,3 +12,4 @@ Refined band underflow/index limits, paired-range counts, decay intervals and fi
 The gate passed Rust workspace tests and the validation report; no_std checks are running. Page examples, eslint and prettier remain green after the final input guidance edits.
 Full gate continues through the remaining language bindings; no task files changed during validation.
 The gate stopped in Go staticcheck because its default cache is read-only. Will rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target; no source or gate workaround is needed.
+Validation rerun is active with writable caches under target; checking all gate steps without changing the gate.
