@@ -40,6 +40,7 @@ ricemath-acoustics = "0.1"
 - Releases on crates.io: 0.1.0 (2026-12-07) and 0.1.1 (2026-12-08).
 - For `no_std`, set `default-features = false` on the dependency.
 - The only dependency is `libm`.
+- MATLAB and Octave functions: [docs/matlab.md](docs/matlab.md).
 
 Rust code imports the crate as `ricemath_acoustics`. For example:
 
@@ -108,6 +109,9 @@ Guides with worked examples:
 - [Estimate partition transmission loss and critical frequency](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/guide/mass-law-and-critical-frequency.md): normal and diffuse mass law, plate coincidence frequency.
 
 To choose a function, use the [guide index and question map](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/guide/index.md).
+
+- [Excel add-in](docs/excel.md)
+
 The index below lists every public function. Use the module path for a function that the crate root does not re-export.
 
 | Function | Returns (units) | Main inputs (units) | Note / specification | Details |
@@ -150,6 +154,7 @@ The index below lists every public function. Use the module path for a function 
 
 Each example below is the body of a function that returns `Result<(), Error>`. The text block after each example is its printed result.
 
+- [Excel XLL](docs/excel-xll.md)
 
 ### `air_density`
 
