@@ -6,3 +6,4 @@ Read the 63-function metadata and existing error mapping. The page checker also 
 The new doc tests fail on the old page as expected. Wrote separate sections for all 63 functions, with worksheet calls, cell types, units, errors and methods; next calculate example outputs.
 All 63 worksheet examples now execute through the real wasm-backed adapter. Running the focused tests, page checks and full gate next.
 Focused Excel doc tests pass: all 63 formulas and spill layouts match to six decimal places, and the page checker/self-test pass. The full gate has passed its prerequisite and page checks and is building the crate.
+Checked edge behavior through the real adapter: zero ratios produce #NUM!, wrong fixed-size ranges produce #VALUE!, and Z weighting returns no filter sections. Refined each related error note and added regression assertions; focused tests remain green.

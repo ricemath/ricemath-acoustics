@@ -106,5 +106,12 @@ await test("Given worksheet examples, the real adapter returns every displayed c
   }
   assert.equal(display(calculate("=ACOUSTICS.SPEED_OF_SOUND_AIR(293.15)")), "343.236166");
   assert.throws(() => calculate("=ACOUSTICS.SPEED_OF_SOUND_AIR(-5)"), /#NUM! temperature:/);
+  assert.throws(() => calculate("=ACOUSTICS.DB_FROM_POWER_RATIO(0)"), /#NUM!/);
+  assert.throws(
+    () => calculate("=ACOUSTICS.RECTANGULAR_MODE_FREQUENCY({5,4},{1,0,0},343)"),
+    /#VALUE! expected three elements/,
+  );
+  assert.throws(() => calculate("=ACOUSTICS.ABSORPTION_AREA({80;60},{0.1})"), /#NUM!/);
+  assert.deepEqual(calculate("=ACOUSTICS.WEIGHTING_FILTER(2,48000)"), []);
   assert.match(doc, /=IFERROR\(ACOUSTICS\.SPEED_OF_SOUND_AIR\(-5\),"Check temperature"\)/);
 });

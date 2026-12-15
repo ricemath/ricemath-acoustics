@@ -159,7 +159,7 @@ They illustrate the calculation; use the full measured response for a room.
 | --- | --- | --- | --- | --- |
 | `temperature` | Number or numeric cell | K | Temperature in kelvin | finite and above zero |
 
-**Result:** Number. Speed of sound in m/s. 
+**Result:** Number. Speed of sound in m/s.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -188,7 +188,7 @@ They illustrate the calculation; use the full measured response for a room.
 | `temperature` | Number or numeric cell | K | Temperature in kelvin | finite and above zero |
 | `pressure` | Number or numeric cell | Pa | Absolute pressure in pascal | finite and above zero |
 
-**Result:** Number. Density in kg/m^3. 
+**Result:** Number. Density in kg/m^3.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -216,7 +216,7 @@ They illustrate the calculation; use the full measured response for a room.
 | --- | --- | --- | --- | --- |
 | `vapourFraction` | Number or numeric cell | 1 | Water vapour mole fraction in [0, 1] | Finite, from 0 to 1 |
 
-**Result:** Number. Molar mass in kg/mol. 
+**Result:** Number. Molar mass in kg/mol.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -244,7 +244,7 @@ They illustrate the calculation; use the full measured response for a room.
 | --- | --- | --- | --- | --- |
 | `vapourFraction` | Number or numeric cell | 1 | Water vapour mole fraction in [0, 1] | Finite, from 0 to 1 |
 
-**Result:** Number. Heat capacity ratio, dimensionless. 
+**Result:** Number. Heat capacity ratio, dimensionless.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -273,7 +273,7 @@ They illustrate the calculation; use the full measured response for a room.
 | `temperature` | Number or numeric cell | K | Temperature in K | finite and positive |
 | `vapourFraction` | Number or numeric cell | 1 | Vapour mole fraction | finite in [0, 1] |
 
-**Result:** Number. Speed in m/s. 
+**Result:** Number. Speed in m/s.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -303,7 +303,7 @@ They illustrate the calculation; use the full measured response for a room.
 | `pressure` | Number or numeric cell | Pa | Absolute pressure in Pa | finite and positive |
 | `vapourFraction` | Number or numeric cell | 1 | Vapour mole fraction | finite in [0, 1] |
 
-**Result:** Number. Density in kg/m^3. 
+**Result:** Number. Density in kg/m^3.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -332,7 +332,7 @@ They illustrate the calculation; use the full measured response for a room.
 | `temperature` | Number or numeric cell | K | Temperature in K | finite and positive |
 | `pressure` | Number or numeric cell | Pa | Absolute pressure in Pa | finite and positive |
 
-**Result:** Number. Impedance in rayl. 
+**Result:** Number. Impedance in rayl.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -361,7 +361,7 @@ They illustrate the calculation; use the full measured response for a room.
 | `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
 | `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite and positive |
 
-**Result:** Number. Wavelength in m. 
+**Result:** Number. Wavelength in m.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -390,9 +390,9 @@ They illustrate the calculation; use the full measured response for a room.
 | `fraction` | Number or numeric cell | 1 | Octave denominator | integer in [1, 4294967295] |
 | `index` | Number or numeric cell | 1 | Band index | integer in [-2147483648, 2147483647] |
 
-**Result:** Number. Centre frequency in Hz. 
+**Result:** Number. Centre frequency in Hz.
 
-**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if a required band frequency is below the smallest normal number or is too large. Use less extreme band indices or fractions. `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -411,6 +411,7 @@ They illustrate the calculation; use the full measured response for a room.
 **In plain words:** Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers.
 
 **Call:** `=ACOUSTICS.BAND_EDGES(fraction, index)`.
+The result is one row with lower edge, centre and upper edge, in that order.
 
 **Inputs:**
 
@@ -419,9 +420,9 @@ They illustrate the calculation; use the full measured response for a room.
 | `fraction` | Number or numeric cell | 1 | Octave denominator | integer in [1, 4294967295] |
 | `index` | Number or numeric cell | 1 | Band index | integer in [-2147483648, 2147483647] |
 
-**Result:** Numeric array. One row: lower, centre, upper in Hz. 
+**Result:** Numeric array. One row: lower, centre, upper in Hz.
 
-**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if a required band frequency is below the smallest normal number or is too large. Use less extreme band indices or fractions. `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -440,6 +441,7 @@ They illustrate the calculation; use the full measured response for a room.
 **In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
 
 **Call:** `=ACOUSTICS.BAND_INDEX(fraction, frequency)`.
+The lower edge belongs to the band. The upper edge belongs to the next band.
 
 **Inputs:**
 
@@ -448,9 +450,9 @@ They illustrate the calculation; use the full measured response for a room.
 | `fraction` | Number or numeric cell | 1 | Octave denominator | integer in [1, 4294967295] |
 | `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite and positive |
 
-**Result:** Number. Dimensionless integer band index. 
+**Result:** Number. Dimensionless integer band index.
 
-**Errors:** `#NUM!` if an input violates a limit above. The band index must fit a signed 32-bit integer. Change the frequency or band fraction. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if a required band frequency is below the smallest normal number or is too large. Use less extreme band indices or fractions. `#NUM!` if an input violates a limit above. The band index must fit a signed 32-bit integer. Change the frequency or band fraction. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -469,6 +471,7 @@ They illustrate the calculation; use the full measured response for a room.
 **In plain words:** Gives you filter numbers that keep sound in one frequency band. Use them with SOS_FILTER to process samples.
 
 **Call:** `=ACOUSTICS.BAND_FILTER(fraction, index, order, sampleRate)`.
+Each group of six output cells is one filter section. Pass the full column to SOS_FILTER.
 
 **Inputs:**
 
@@ -479,9 +482,9 @@ They illustrate the calculation; use the full measured response for a room.
 | `order` | Number or numeric cell | 1 | Filter order | integer in [1, 4] |
 | `sampleRate` | Number or numeric cell | Hz | Sample rate in Hz | finite and above twice the upper band edge |
 
-**Result:** Numeric array. Dimensionless coefficients as a column; b0,b1,b2,a0,a1,a2 per section. 
+**Result:** Numeric array. Dimensionless coefficients as a column; b0,b1,b2,a0,a1,a2 per section.
 
-**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if a required band frequency is below the smallest normal number or is too large. Use less extreme band indices or fractions. `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -515,9 +518,9 @@ Use numeric cells or array constants for each range.
 | `sampleRate` | Number or numeric cell | Hz | Sample rate in Hz | finite and positive |
 | `earlyTime` | Number or numeric cell | s | Early interval in s | finite and positive |
 
-**Result:** Number. Clarity in dB. 
+**Result:** Number. Clarity in dB.
 
-**Errors:** `#NUM!` if an input violates a limit above. Early and late energy must both be positive. Change the split time or supply a longer response. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. Early and late energy must both be positive. Change the split time or supply a longer response. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -546,9 +549,9 @@ Use numeric cells or array constants for each range.
 | `sampleRate` | Number or numeric cell | Hz | Sample rate in Hz | finite and positive |
 | `earlyTime` | Number or numeric cell | s | Early interval in s | finite and positive |
 
-**Result:** Number. Dimensionless fraction in [0, 1]. 
+**Result:** Number. Dimensionless fraction in [0, 1].
 
-**Errors:** `#NUM!` if an input violates a limit above. Total response energy must be positive. Supply a response with sound energy. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. Total response energy must be positive. Supply a response with sound energy. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -576,9 +579,9 @@ Use numeric cells or array constants for each range.
 | `impulse` | Numeric range | relative amplitude | Impulse range from direct sound | nonempty, finite samples |
 | `sampleRate` | Number or numeric cell | Hz | Sample rate in Hz | finite and positive |
 
-**Result:** Number. Centre time in s. 
+**Result:** Number. Centre time in s.
 
-**Errors:** `#NUM!` if an input violates a limit above. Total response energy must be positive. Supply a response with sound energy. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. Total response energy must be positive. Supply a response with sound energy. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -604,7 +607,7 @@ Use numeric cells or array constants for each range.
 | --- | --- | --- | --- | --- |
 | `ratio` | Number or numeric cell | 1 | Dimensionless ratio | finite and nonnegative |
 
-**Result:** Number. Level in dB. 
+**Result:** Number. Level in dB.
 
 **Errors:** `#NUM!` if an input violates a limit above. A zero ratio has no finite level. Use a positive ratio. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -632,7 +635,7 @@ Use numeric cells or array constants for each range.
 | --- | --- | --- | --- | --- |
 | `ratio` | Number or numeric cell | 1 | Dimensionless ratio | finite and nonnegative |
 
-**Result:** Number. Level in dB. 
+**Result:** Number. Level in dB.
 
 **Errors:** `#NUM!` if an input violates a limit above. A zero ratio has no finite level. Use a positive ratio. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -660,7 +663,7 @@ Use numeric cells or array constants for each range.
 | --- | --- | --- | --- | --- |
 | `level` | Number or numeric cell | dB | Level in dB | finite |
 
-**Result:** Number. Dimensionless power ratio. 
+**Result:** Number. Dimensionless power ratio.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -688,7 +691,7 @@ Use numeric cells or array constants for each range.
 | --- | --- | --- | --- | --- |
 | `level` | Number or numeric cell | dB | Level in dB | finite |
 
-**Result:** Number. Dimensionless amplitude ratio. 
+**Result:** Number. Dimensionless amplitude ratio.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -717,9 +720,9 @@ Use numeric cells or array constants for each range.
 | --- | --- | --- | --- | --- |
 | `levels` | Numeric range | dB | Level range in dB | nonempty and finite |
 
-**Result:** Number. Level in dB. 
+**Result:** Number. Level in dB.
 
-**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -746,9 +749,9 @@ Use numeric cells or array constants for each range.
 | --- | --- | --- | --- | --- |
 | `levels` | Numeric range | dB | Level range in dB | nonempty and finite |
 
-**Result:** Number. Level in dB. 
+**Result:** Number. Level in dB.
 
-**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -775,7 +778,7 @@ Use numeric cells or array constants for each range.
 | `total` | Number or numeric cell | dB | Total level in dB | finite and above background |
 | `background` | Number or numeric cell | dB | Background level in dB | finite |
 
-**Result:** Number. Level in dB. 
+**Result:** Number. Level in dB.
 
 **Errors:** `#NUM!` if an input violates a limit above. The total must exceed the background. Check the two levels. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -804,9 +807,9 @@ Use numeric cells or array constants for each range.
 | --- | --- | --- | --- | --- |
 | `impulse` | Numeric range | relative amplitude | Impulse range from direct sound | nonempty, finite samples |
 
-**Result:** Numeric array. Decay in dB as a column; zero tails give negative infinity. 
+**Result:** Numeric array. Decay in dB as a column; zero tails give negative infinity.
 
-**Errors:** `#NUM!` if an input violates a limit above. An all-zero response has no decay curve. Supply a response with sound energy. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. An all-zero response has no decay curve. Supply a response with sound energy. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -833,6 +836,7 @@ Use numeric cells or array constants for each range.
 
 **Call:** `=ACOUSTICS.DECAY_TIME(impulse, sampleRate, range)`.
 Use numeric cells or array constants for each range.
+Choose 0 for EDT (0 to -10 dB), 1 for T20 (-5 to -25 dB) or 2 for T30 (-5 to -35 dB). Each result is scaled to a 60 dB fall.
 
 **Inputs:**
 
@@ -842,9 +846,9 @@ Use numeric cells or array constants for each range.
 | `sampleRate` | Number or numeric cell | Hz | Sample rate in Hz | finite and positive |
 | `range` | Number or numeric cell | 1 | Decay enum: 0 EarlyDecay, 1 T20, 2 T30 | Integer: 0 EDT, 1 T20, 2 T30 |
 
-**Result:** Number. Reverberation time in s. 
+**Result:** Number. Reverberation time in s.
 
-**Errors:** `#NUM!` if an input violates a limit above. The response must contain the chosen decay interval and at least two fit points with a falling slope. Use a longer response or another interval. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. The response must contain the chosen decay interval and at least two fit points with a falling slope. Use a longer response or another interval. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -864,6 +868,7 @@ Use numeric cells or array constants for each range.
 
 **Call:** `=ACOUSTICS.DECAY_TIME_BETWEEN(impulse, sampleRate, startDb, endDb)`.
 Use numeric cells or array constants for each range.
+Both limits refer to the decay curve relative to its start. The result is scaled to a 60 dB fall.
 
 **Inputs:**
 
@@ -874,9 +879,9 @@ Use numeric cells or array constants for each range.
 | `startDb` | Number or numeric cell | dB | Start level in dB | finite and at most zero |
 | `endDb` | Number or numeric cell | dB | End level in dB | finite and below startDb |
 
-**Result:** Number. Reverberation time in s. 
+**Result:** Number. Reverberation time in s.
 
-**Errors:** `#NUM!` if an input violates a limit above. The response must contain the chosen interval and at least two fit points with a falling slope. Use a longer response or a narrower interval. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. The response must contain the chosen interval and at least two fit points with a falling slope. Use a longer response or a narrower interval. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -904,9 +909,9 @@ Use numeric cells or array constants for each range.
 | `pressures` | Numeric range | Pa | Pressure range in Pa | nonempty and finite |
 | `reference` | Number or numeric cell | Pa | Reference pressure in Pa | finite and positive |
 
-**Result:** Number. Level in dB. 
+**Result:** Number. Level in dB.
 
-**Errors:** `#NUM!` if an input violates a limit above. All-zero pressures have no finite level. Supply samples with sound energy. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. All-zero pressures have no finite level. Supply samples with sound energy. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -935,9 +940,9 @@ Use numeric cells or array constants for each range.
 | `sampleRate` | Number or numeric cell | Hz | Sample rate in Hz | finite and positive |
 | `reference` | Number or numeric cell | Pa | Reference pressure in Pa | finite and positive |
 
-**Result:** Number. Exposure level in dB. 
+**Result:** Number. Exposure level in dB.
 
-**Errors:** `#NUM!` if an input violates a limit above. All-zero pressures have no finite level. Supply samples with sound energy. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. All-zero pressures have no finite level. Supply samples with sound energy. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -964,7 +969,7 @@ Use numeric cells or array constants for each range.
 | `leq` | Number or numeric cell | dB | Equivalent level in dB | finite |
 | `duration` | Number or numeric cell | s | Duration in s | finite and positive |
 
-**Result:** Number. Exposure level in dB. 
+**Result:** Number. Exposure level in dB.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -994,9 +999,9 @@ Use numeric cells or array constants for each range.
 | `levels` | Numeric range | dB | Level range in dB | nonempty and finite |
 | `percent` | Number or numeric cell | % | Exceedance percentage | finite in [0, 100] |
 
-**Result:** Number. Level in dB. 
+**Result:** Number. Level in dB.
 
-**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -1016,6 +1021,7 @@ Use numeric cells or array constants for each range.
 
 **Call:** `=ACOUSTICS.EXPONENTIAL_MEAN_SQUARES(pressures, sampleRate, timeConstant)`.
 Use numeric cells or array constants for each range.
+Use 0.125 s for Fast averaging or 1 s for Slow averaging. Each call starts from zero.
 
 **Inputs:**
 
@@ -1025,9 +1031,9 @@ Use numeric cells or array constants for each range.
 | `sampleRate` | Number or numeric cell | Hz | Sample rate in Hz | finite and positive |
 | `timeConstant` | Number or numeric cell | s | Averaging time in s | finite and positive |
 
-**Result:** Numeric array. Mean squares in Pa^2 as a column. 
+**Result:** Numeric array. Mean squares in Pa^2 as a column.
 
-**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -1050,6 +1056,7 @@ Use numeric cells or array constants for each range.
 
 **Call:** `=ACOUSTICS.MAX_TIME_WEIGHTED_LEVEL(pressures, sampleRate, timeConstant, reference)`.
 Use numeric cells or array constants for each range.
+Use 0.125 s for Fast averaging or 1 s for Slow averaging. Each call starts from zero.
 
 **Inputs:**
 
@@ -1060,9 +1067,9 @@ Use numeric cells or array constants for each range.
 | `timeConstant` | Number or numeric cell | s | Averaging time in s | finite and positive |
 | `reference` | Number or numeric cell | Pa | Reference pressure in Pa | finite and positive |
 
-**Result:** Number. Maximum level in dB. 
+**Result:** Number. Maximum level in dB.
 
-**Errors:** `#NUM!` if an input violates a limit above. All-zero pressures have no finite level. Supply samples with sound energy. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. All-zero pressures have no finite level. Supply samples with sound energy. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -1090,9 +1097,9 @@ Use numeric cells or array constants for each range.
 | `pressures` | Numeric range | Pa | Pressure range in Pa | nonempty and finite |
 | `reference` | Number or numeric cell | Pa | Reference pressure in Pa | finite and positive |
 
-**Result:** Number. Peak level in dB. 
+**Result:** Number. Peak level in dB.
 
-**Errors:** `#NUM!` if an input violates a limit above. All-zero pressures have no finite peak level. Supply a nonzero pressure. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. All-zero pressures have no finite peak level. Supply a nonzero pressure. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -1121,9 +1128,9 @@ Use numeric cells or array constants for each range.
 | `durations` | Numeric range | s | Duration range in s | finite, nonnegative, same count as levels |
 | `referenceDuration` | Number or numeric cell | s | Reference duration in s | finite and positive |
 
-**Result:** Number. Exposure level in dB. 
+**Result:** Number. Exposure level in dB.
 
-**Errors:** `#NUM!` if an input violates a limit above. At least one duration must be positive. Supply a nonzero exposure period. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if the level and duration counts differ. Use one duration for each level. `#NUM!` if an input violates a limit above. At least one duration must be positive. Supply a nonzero exposure period. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -1155,9 +1162,9 @@ Use numeric cells or array constants for each range.
 | `exchangeRate` | Number or numeric cell | dB | Exchange rate in dB | finite and positive |
 | `threshold` | Number or numeric cell | dB | Threshold level in dB | finite |
 
-**Result:** Number. Dose in percent. 
+**Result:** Number. Dose in percent.
 
-**Errors:** `#NUM!` if an input violates a limit above. No positive exposure at or above the threshold has no dose result. Check the periods and threshold. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if the level and duration counts differ. Use one duration for each level. `#NUM!` if an input violates a limit above. No positive exposure at or above the threshold has no dose result. Check the periods and threshold. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -1186,9 +1193,9 @@ Use numeric cells or array constants for each range.
 | `criterionDuration` | Number or numeric cell | s (or chosen time unit for ALLOWED_DURATION) | Criterion duration in the desired time unit | finite and positive |
 | `exchangeRate` | Number or numeric cell | dB | Exchange rate in dB | finite and positive |
 
-**Result:** Number. Duration in the criterion duration unit. 
+**Result:** Number. Duration in the criterion duration unit.
 
-**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if the duration rounds to zero. Use a less extreme level difference. `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -1216,7 +1223,7 @@ Use numeric cells or array constants for each range.
 | `criterionLevel` | Number or numeric cell | dB | Criterion level in dB | finite |
 | `exchangeRate` | Number or numeric cell | dB | Exchange rate in dB | finite and positive |
 
-**Result:** Number. Level in dB. 
+**Result:** Number. Level in dB.
 
 **Errors:** `#NUM!` if an input violates a limit above. A zero dose has no finite level. Supply a positive dose. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1246,7 +1253,7 @@ Use numeric cells or array constants for each range.
 | `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite and positive |
 | `impedance` | Number or numeric cell | rayl | Fluid impedance in rayl | finite and positive |
 
-**Result:** Number. Loss in dB. 
+**Result:** Number. Loss in dB.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1277,7 +1284,7 @@ Use numeric cells or array constants for each range.
 | `impedance` | Number or numeric cell | rayl | Fluid impedance in rayl | finite and positive |
 | `limitAngle` | Number or numeric cell | rad | Limit angle in radians | finite in (0, pi/2] |
 
-**Result:** Number. Loss in dB. 
+**Result:** Number. Loss in dB.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1309,7 +1316,7 @@ Use numeric cells or array constants for each range.
 | `density` | Number or numeric cell | kg/m³ | Density in kg/m^3 | finite and positive |
 | `poissonRatio` | Number or numeric cell | 1 | Poisson ratio, dimensionless | finite in [0, 1) |
 
-**Result:** Number. Frequency in Hz. 
+**Result:** Number. Frequency in Hz.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1339,9 +1346,9 @@ Use numeric cells or array constants for each range.
 | `areas` | Numeric range | m² | Area range in m^2 | nonempty, finite and nonnegative |
 | `coefficients` | Numeric range | 1 | Coefficient range, dimensionless | finite in [0, 1], matching areas |
 
-**Result:** Number. Absorption area in m^2. 
+**Result:** Number. Absorption area in m^2.
 
-**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if the area and coefficient counts differ. Use one coefficient for each area. `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -1369,9 +1376,9 @@ Use numeric cells or array constants for each range.
 | `areas` | Numeric range | m² | Area range in m^2 | nonempty, finite and nonnegative |
 | `coefficients` | Numeric range | 1 | Coefficient range, dimensionless | finite in [0, 1], matching areas |
 
-**Result:** Number. Dimensionless mean coefficient. 
+**Result:** Number. Dimensionless mean coefficient.
 
-**Errors:** `#NUM!` if an input violates a limit above. The total area must be positive. Supply at least one positive area. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if the area and coefficient counts differ. Use one coefficient for each area. `#NUM!` if an input violates a limit above. The total area must be positive. Supply at least one positive area. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -1400,7 +1407,7 @@ Use numeric cells or array constants for each range.
 | `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
 | `attenuation` | Number or numeric cell | 1/m | Air power attenuation in 1/m | finite and nonnegative |
 
-**Result:** Number. Time in s. 
+**Result:** Number. Time in s.
 
 **Errors:** `#NUM!` if an input violates a limit above. Zero surface and air absorption gives no finite time. Supply positive absorption. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1432,7 +1439,7 @@ Use numeric cells or array constants for each range.
 | `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
 | `attenuation` | Number or numeric cell | 1/m | Air power attenuation in 1/m | finite and nonnegative |
 
-**Result:** Number. Time in s. 
+**Result:** Number. Time in s.
 
 **Errors:** `#NUM!` if an input violates a limit above. Zero surface and air absorption gives no finite time. Supply positive absorption. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1463,7 +1470,7 @@ Use numeric cells or array constants for each range.
 | `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
 | `attenuation` | Number or numeric cell | 1/m | Air power attenuation in 1/m | finite and nonnegative |
 
-**Result:** Number. Absorption area in m^2. 
+**Result:** Number. Absorption area in m^2.
 
 **Errors:** `#NUM!` if an input violates a limit above. A target that needs negative surface absorption is not possible. Reduce the target time or check air attenuation. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1495,7 +1502,7 @@ Use numeric cells or array constants for each range.
 | `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
 | `attenuation` | Number or numeric cell | 1/m | Air power attenuation in 1/m | finite and nonnegative |
 
-**Result:** Number. Dimensionless mean coefficient. 
+**Result:** Number. Dimensionless mean coefficient.
 
 **Errors:** `#NUM!` if an input violates a limit above. A target that needs negative surface absorption is not possible. Reduce the target time or check air attenuation. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1528,9 +1535,9 @@ Use numeric cells or array constants for each range.
 | `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
 | `attenuation` | Number or numeric cell | 1/m | Air power attenuation in 1/m | finite and nonnegative |
 
-**Result:** Number. Time in s. 
+**Result:** Number. Time in s.
 
-**Errors:** `#NUM!` if an input violates a limit above. Zero surface and air absorption gives no finite time. Supply positive absorption. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if the area and coefficient counts differ. Use one coefficient for each area. `#NUM!` if an input violates a limit above. Zero surface and air absorption gives no finite time. Supply positive absorption. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -1557,7 +1564,7 @@ Use numeric cells or array constants for each range.
 | `absorptionArea` | Number or numeric cell | m² | Absorption area in m^2 | finite and positive |
 | `meanCoefficient` | Number or numeric cell | 1 | Mean coefficient, dimensionless | finite in [0, 1) |
 
-**Result:** Number. Room constant in m^2. 
+**Result:** Number. Room constant in m^2.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1586,7 +1593,7 @@ Use numeric cells or array constants for each range.
 | `directivity` | Number or numeric cell | 1 | Directivity factor, dimensionless | finite and positive |
 | `roomConstant` | Number or numeric cell | m² | Room constant in m^2 | finite and positive |
 
-**Result:** Number. Distance in m. 
+**Result:** Number. Distance in m.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1617,7 +1624,7 @@ Use numeric cells or array constants for each range.
 | `distance` | Number or numeric cell | m | Distance in m | finite and positive |
 | `roomConstant` | Number or numeric cell | m² | Room constant in m^2 | finite and positive |
 
-**Result:** Number. Level in dB. 
+**Result:** Number. Level in dB.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1647,7 +1654,7 @@ Use numeric cells or array constants for each range.
 | `volume` | Number or numeric cell | m³ | Volume in m^3 | finite and positive |
 | `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
 
-**Result:** Number. Frequency in Hz. 
+**Result:** Number. Frequency in Hz.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1678,9 +1685,9 @@ Use numeric cells or array constants for each range.
 | `orders` | Numeric range | 1 | Three mode orders | integers in [0, 4294967295], not all zero |
 | `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
 
-**Result:** Number. Frequency in Hz. 
+**Result:** Number. Frequency in Hz.
 
-**Errors:** `#NUM!` if an input violates a limit above. The three orders cannot all be zero. Set at least one order above zero. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. The three orders cannot all be zero. Set at least one order above zero. If the result exceeds the number range, use less extreme values. `#VALUE!` if a three-value range has a different cell count. Use exactly three values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -1710,7 +1717,7 @@ Use numeric cells or array constants for each range.
 | `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite and nonnegative |
 | `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
 
-**Result:** Number. Dimensionless mode count. 
+**Result:** Number. Dimensionless mode count.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1742,7 +1749,7 @@ Use numeric cells or array constants for each range.
 | `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite and nonnegative |
 | `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
 
-**Result:** Number. Modes per Hz. 
+**Result:** Number. Modes per Hz.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1771,7 +1778,7 @@ Use numeric cells or array constants for each range.
 | `volume` | Number or numeric cell | m³ | Volume in m^3 | finite and positive |
 | `area` | Number or numeric cell | m² | Total surface area in m^2 | finite and positive |
 
-**Result:** Number. Path in m. 
+**Result:** Number. Path in m.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1803,9 +1810,9 @@ Use numeric cells or array constants for each range.
 | `coefficients` | Numeric range | 1 | Three wall-pair coefficients, dimensionless | finite in (0, 1]; exactly three values |
 | `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
 
-**Result:** Number. Time in s. 
+**Result:** Number. Time in s.
 
-**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. `#VALUE!` if a three-value range has a different cell count. Use exactly three values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -1831,7 +1838,7 @@ Use numeric cells or array constants for each range.
 | --- | --- | --- | --- | --- |
 | `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite and positive |
 
-**Result:** Number. Correction in dB. 
+**Result:** Number. Correction in dB.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1859,7 +1866,7 @@ Use numeric cells or array constants for each range.
 | --- | --- | --- | --- | --- |
 | `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite and positive |
 
-**Result:** Number. Correction in dB. 
+**Result:** Number. Correction in dB.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1889,7 +1896,7 @@ Choose 0 for A, 1 for C or 2 for Z weighting.
 | `weighting` | Number or numeric cell | 1 | Weighting enum: 0 A, 1 C, 2 Z | Integer: 0 A, 1 C, 2 Z |
 | `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite and positive |
 
-**Result:** Number. Correction in dB. 
+**Result:** Number. Correction in dB.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1911,6 +1918,7 @@ Choose 0 for A, 1 for C or 2 for Z weighting.
 
 **Call:** `=ACOUSTICS.WEIGHTING_FILTER(weighting, sampleRate)`.
 Choose 0 for A, 1 for C or 2 for Z weighting.
+The output is a column of six coefficients per active section. A uses three sections; C uses two; Z returns an empty column for an identity filter.
 
 **Inputs:**
 
@@ -1919,7 +1927,7 @@ Choose 0 for A, 1 for C or 2 for Z weighting.
 | `weighting` | Number or numeric cell | 1 | Weighting enum: 0 A, 1 C, 2 Z | Integer: 0 A, 1 C, 2 Z |
 | `sampleRate` | Number or numeric cell | Hz | Sample rate in Hz | finite and positive, above 2000 for A/C |
 
-**Result:** Numeric array. Dimensionless column: b0,b1,b2,a0,a1,a2 per active section. 
+**Result:** Numeric array. Dimensionless column: b0,b1,b2,a0,a1,a2 per active section.
 
 **Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
@@ -1961,9 +1969,9 @@ Use numeric cells or array constants for each range.
 | `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite, positive and below half the sample rate |
 | `sampleRate` | Number or numeric cell | Hz | Sample rate in Hz | finite and positive |
 
-**Result:** Number. Response in dB. 
+**Result:** Number. Response in dB.
 
-**Errors:** `#NUM!` if an input violates a limit above. A zero filter response has no finite level. Choose another frequency or filter. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Keep each group in b0, b1, b2, 1, a1, a2 order. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. A zero filter response has no finite level. Choose another frequency or filter. If the result exceeds the number range, use less extreme values. Keep each group in b0, b1, b2, 1, a1, a2 order. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -1983,6 +1991,7 @@ Use numeric cells or array constants for each range.
 
 **Call:** `=ACOUSTICS.SOS_FILTER(sos, state, input)`.
 Use numeric cells or array constants for each range.
+The first output cells are the filtered samples. The final two cells per section are the new state. Use that state for the next block.
 
 **Inputs:**
 
@@ -1992,9 +2001,9 @@ Use numeric cells or array constants for each range.
 | `state` | Numeric range | signal unit | Finite initial state range | two values per SOS section |
 | `input` | Numeric range | signal unit | Finite input sample range in the signal unit | Finite input sample range in the signal unit |
 
-**Result:** Numeric array. Column of filtered samples followed by updated state, in the signal unit. 
+**Result:** Numeric array. Column of filtered samples followed by updated state, in the signal unit.
 
-**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Keep each group in b0, b1, b2, 1, a1, a2 order. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. `#VALUE!` if the coefficient count is not a multiple of six or the state count is not twice the section count. Correct the range lengths. Keep each group in b0, b1, b2, 1, a1, a2 order. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -2020,6 +2029,7 @@ Use numeric cells or array constants for each range.
 **Call:** `=ACOUSTICS.WEIGHTED_BAND_LEVELS(weighting, fraction, firstIndex, bandLevels)`.
 Use numeric cells or array constants for each range.
 Choose 0 for A, 1 for C or 2 for Z weighting.
+firstIndex labels the first input band. Each next value advances the band index by one.
 
 **Inputs:**
 
@@ -2030,9 +2040,9 @@ Choose 0 for A, 1 for C or 2 for Z weighting.
 | `firstIndex` | Number or numeric cell | 1 | First band index | integer in [-2147483648, 2147483647] |
 | `bandLevels` | Numeric range | dB | Nonempty finite level range in dB, ascending band indices | Nonempty finite level range in dB, ascending band indices |
 
-**Result:** Numeric array. Levels in dB as a column. 
+**Result:** Numeric array. Levels in dB as a column.
 
-**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if the final band index exceeds 2147483647. Reduce firstIndex or the number of levels. `#NUM!` if a required band frequency is below the smallest normal number or is too large. Use less extreme band indices or fractions. `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
@@ -2055,6 +2065,7 @@ Choose 0 for A, 1 for C or 2 for Z weighting.
 **Call:** `=ACOUSTICS.WEIGHTED_TOTAL_LEVEL(weighting, fraction, firstIndex, bandLevels)`.
 Use numeric cells or array constants for each range.
 Choose 0 for A, 1 for C or 2 for Z weighting.
+firstIndex labels the first input band. Each next value advances the band index by one.
 
 **Inputs:**
 
@@ -2065,9 +2076,9 @@ Choose 0 for A, 1 for C or 2 for Z weighting.
 | `firstIndex` | Number or numeric cell | 1 | First band index | integer in [-2147483648, 2147483647] |
 | `bandLevels` | Numeric range | dB | Nonempty finite level range in dB, ascending band indices | Nonempty finite level range in dB, ascending band indices |
 
-**Result:** Number. Level in dB. 
+**Result:** Number. Level in dB.
 
-**Errors:** `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. `#VALUE!` if a range has an invalid shape; use the stated cell count and layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+**Errors:** `#NUM!` if the final band index exceeds 2147483647. Reduce firstIndex or the number of levels. `#NUM!` if a required band frequency is below the smallest normal number or is too large. Use less extreme band indices or fractions. `#NUM!` if an input violates a limit above. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
 
 **Example:** Enter this formula in an empty cell.
 
