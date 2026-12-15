@@ -44,12 +44,12 @@ is
    P4      : constant Long_Float := -1.653_390_220_546_525_153_90e-06;
    P5      : constant Long_Float := 4.138_136_797_057_238_460_39e-08;
    function Exp (X : Long_Float) return Long_Float is
-      Arg        : Long_Float := X;
-      Hi, Lo, C  : Long_Float;
-      Xx, Y      : Long_Float;
-      K          : Integer;
-      Neg        : constant Boolean := (High_Word (X) / 2**31) = 1;
-      Hx         : constant Interfaces.Unsigned_32 :=
+      Arg       : Long_Float := X;
+      Hi, Lo, C : Long_Float;
+      Xx, Y     : Long_Float;
+      K         : Integer;
+      Neg       : constant Boolean := (High_Word (X) / 2**31) = 1;
+      Hx        : constant Interfaces.Unsigned_32 :=
         High_Word (X) and 16#7FFF_FFFF#;
    begin
       if Hx >= 16#4086_232B# then
