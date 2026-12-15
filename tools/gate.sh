@@ -230,6 +230,12 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "SIMD: tests, scalar test hook, no_std fallback and clippy"
+cargo test --offline --locked $J --features simd
+cargo test --offline --locked $J --features simd --test batch forced_scalar
+cargo test --offline --locked $J --no-default-features --features simd --test batch
+cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+
 step "validation report is current"
 cargo run --offline --locked $J --example validation_report | diff - docs/validation-report.json
 
