@@ -18,7 +18,7 @@
 // # Types
 //
 // [Float] is the set of supported types: float32, float64 and defined types
-// with those underlying types. [Band] holds the lower, centre and upper
+// with those underlying types. [Band] holds the lower, center and upper
 // frequency of a band in Hz. [Weighting] selects a frequency weighting.
 // [DecayRange] selects a decay fit. [Version] is the version of the Rust crate.
 //
