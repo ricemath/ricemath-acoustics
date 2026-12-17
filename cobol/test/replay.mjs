@@ -53,7 +53,10 @@ const DEFAULTS = {
   levels: [80, 85, 90], band_levels: [80, 85, 90], durations: [2, 2, 1], areas: [10, 20, 30],
   coefficients: [0.1, 0.2, 0.3], lengths: [5, 4, 3], orders: [1, 0, 0],
   pressures: [0.1, -0.2, 0.3, 0.05], input: [1, 0.5, -0.25], state: [0, 0],
-  sos: [1, 0, 0, 1, 0, 0], impulse: signal(0.5, 1, 0.1, 400),
+  sos: [1, 0, 0, 1, 0, 0], impulse: signal(200, 400, 0.1, 400),
+  total: 90, background: 80, surface_mass: 10, impedance: 413, limit_angle: 1.36, thickness: 0.01,
+  young_modulus: 7e10, density: 2500, poisson_ratio: 0.22, leq: 80, duration: 100, percent: 10,
+  start_db: -5, end_db: -25, early_time: 0.002,
 };
 const CAPACITY = { sos_len: 8 };
 
@@ -369,9 +372,12 @@ run('cc', ['-std=c99', '-I', join(root, 'capi/include'), 'calls.c',
   join(lib, 'libricemath_acoustics_capi.a'), ...system, '-o', 'calls-c']);
 const cText = run('./calls-c', []);
 const expected = readFileSync(join(out, 'c.bin'));
-const cobc = ['-x', '-free', '-fstatic-call', '-I', join(root, 'cobol/copy'), 'calls.cob'];
+// The header gives the C compiler the prototypes: without them a float goes as a double.
+const cobc = ['-x', '-free', '-fstatic-call', '-fno-gen-c-decl-static-call',
+  '-A', `-include ricemath_acoustics.h -I${join(root, 'capi/include')} -Wno-incompatible-pointer-types`,
+  '-I', join(root, 'cobol/copy'), 'calls.cob'];
 const builds = [
-  ['static', [...cobc, join(lib, 'libricemath_acoustics_capi.a'), ...system.map((l) => l), '-o', 'calls-static'], {}],
+  ['static', [...cobc, join(lib, 'libricemath_acoustics_capi.a'), ...system, '-o', 'calls-static'], {}],
   ['shared', [...cobc, '-L', lib, '-lricemath_acoustics_capi', '-o', 'calls-shared'], { LD_LIBRARY_PATH: lib }],
 ];
 for (const [kind, args, env] of builds) {
