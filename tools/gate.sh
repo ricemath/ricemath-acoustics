@@ -23,7 +23,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint nm node ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 require_target thumbv7em-none-eabihf
@@ -333,6 +333,7 @@ step "Ada: gate regression tests"
 node --test ada/tests/gate.mjs
 bash ada/gate.sh
 
+require_tool cobc
 bash cobol/gate.sh
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
