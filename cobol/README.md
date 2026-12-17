@@ -1,0 +1,953 @@
+# ricemath-acoustics for COBOL
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-acoustics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-acoustics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-acoustics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-acoustics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-acoustics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-acoustics/blob/main/cobol/README.md)
+
+This library does sound math for your GnuCOBOL programs. Examples are the total level of several noise sources, the echo time of a room, octave band frequencies and the sound that a wall stops.
+
+Your program calls the C library with `CALL`. Two copybooks give you the structs, the status codes and the constants.
+
+## Install
+
+You need GnuCOBOL (`cobc`; tested with 3.2), a C compiler and Rust (`cargo`).
+
+```sh
+git clone https://github.com/ricemath/ricemath-acoustics
+cd ricemath-acoustics
+cargo build --release -p ricemath-acoustics-capi
+```
+
+Then compile your program. Run this from the folder `ricemath-acoustics`:
+
+```sh
+cobc -x -fstatic-call -fno-gen-c-decl-static-call \
+  -A "-include ricemath_acoustics.h -I$PWD/capi/include -Wno-incompatible-pointer-types" \
+  -I cobol/copy cobol/examples/example.cob target/release/libricemath_acoustics_capi.a \
+  -ldl -lpthread -lm -o example
+./example
+```
+
+Use all of these options. Without the header, GnuCOBOL passes a COMP-1 value in the wrong way, and the result is wrong with no message.
+
+To use the shared library, replace `target/release/libricemath_acoustics_capi.a -ldl -lpthread -lm` with `-L target/release -lricemath_acoustics_capi`. Set `LD_LIBRARY_PATH=target/release` when you run the program.
+
+## Example
+
+<!-- source of cobol/examples/example.cob -->
+```cobol
+      *> The sound level of two sources and the echo time of a room.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. example.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY "ricemath-constants.cpy".
+       COPY "ricemath-types.cpy".
+       01  LEVELS.
+           05  LEVEL-DB        COMP-2 OCCURS 2.
+       01  LEVEL-COUNT         BINARY-DOUBLE UNSIGNED VALUE 2.
+       01  TOTAL-DB            COMP-2.
+       01  ROOM-VOLUME         COMP-2.
+       01  ABSORPTION          COMP-2.
+       01  SOUND-SPEED         COMP-2.
+       01  AIR-LOSS            COMP-2.
+       01  ECHO-TIME           COMP-2.
+       01  RESULT-CODE         BINARY-LONG SIGNED.
+       01  SHOWN               PIC ZZ9.99.
+       01  SHOWN-CODE          PIC ZZZ9.
+       01  REASON-TEXT         PIC X(128).
+       PROCEDURE DIVISION.
+           MOVE 80 TO LEVEL-DB(1)
+           MOVE 80 TO LEVEL-DB(2)
+           CALL "rm_acoustics_db_sum" USING
+               BY REFERENCE LEVELS
+               BY VALUE LEVEL-COUNT
+               BY REFERENCE TOTAL-DB
+               BY REFERENCE RM-ACOUSTICS-ERROR-DETAIL
+               RETURNING RESULT-CODE
+           END-CALL
+           PERFORM CHECK-RESULT
+           MOVE TOTAL-DB TO SHOWN
+           DISPLAY "Two sources of 80 dB: " FUNCTION TRIM(SHOWN) " dB"
+
+           MOVE 200 TO ROOM-VOLUME
+           MOVE 40 TO ABSORPTION
+           MOVE 343 TO SOUND-SPEED
+           MOVE 0 TO AIR-LOSS
+           CALL "rm_acoustics_sabine_reverberation_time" USING
+               BY VALUE ROOM-VOLUME ABSORPTION SOUND-SPEED AIR-LOSS
+               BY REFERENCE ECHO-TIME
+               BY REFERENCE RM-ACOUSTICS-ERROR-DETAIL
+               RETURNING RESULT-CODE
+           END-CALL
+           PERFORM CHECK-RESULT
+           MOVE ECHO-TIME TO SHOWN
+           DISPLAY "Reverberation time: " FUNCTION TRIM(SHOWN) " s"
+
+      *>   A room volume below zero is rejected. The program goes on.
+           MOVE -1 TO ROOM-VOLUME
+           CALL "rm_acoustics_sabine_reverberation_time" USING
+               BY VALUE ROOM-VOLUME ABSORPTION SOUND-SPEED AIR-LOSS
+               BY REFERENCE ECHO-TIME
+               BY REFERENCE RM-ACOUSTICS-ERROR-DETAIL
+               RETURNING RESULT-CODE
+           END-CALL
+           MOVE RESULT-CODE TO SHOWN-CODE
+           MOVE SPACES TO REASON-TEXT
+           UNSTRING RM-DETAIL-REASON DELIMITED BY LOW-VALUE
+               INTO REASON-TEXT
+           DISPLAY "Status " FUNCTION TRIM(SHOWN-CODE) ": "
+               FUNCTION TRIM(REASON-TEXT)
+           STOP RUN.
+
+       CHECK-RESULT.
+           IF RESULT-CODE NOT = RM-ACOUSTICS-OK
+               MOVE RESULT-CODE TO SHOWN-CODE
+               DISPLAY "Error " SHOWN-CODE
+               STOP RUN RETURNING 1
+           END-IF.
+```
+
+It prints:
+
+<!-- expected output of cobol/examples/example.cob -->
+```text
+Two sources of 80 dB: 83.01 dB
+Reverberation time: 0.80 s
+Status 257: must be finite and greater than 0
+```
+
+## How to pass values
+
+| C type | COBOL type |
+|---|---|
+| `double` | COMP-2 |
+| `float` | COMP-1 |
+| `size_t`, `uint64_t` | BINARY-DOUBLE UNSIGNED |
+| `int32_t` | BINARY-LONG SIGNED |
+| `uint32_t` | BINARY-LONG UNSIGNED |
+
+- A single input number is passed BY VALUE.
+- A table and a result are passed BY REFERENCE.
+- The status is in the `RETURNING` item, a BINARY-LONG SIGNED.
+- A length is the number of items in the table. For `sos` it is the number of rows of 6 numbers. For `state` it is the number of rows of 2 numbers.
+- Put `COPY "ricemath-constants.cpy".` and `COPY "ricemath-types.cpy".` in WORKING-STORAGE.
+
+No function takes a callback. You can call every function of the header from COBOL.
+
+## How to read an error
+
+A status of 0 (`RM-ACOUSTICS-OK`) means success. Any other status means that there is no result. The program goes on; the library does not stop it.
+
+The status is `kind + 256 * (position + 1)`. The position counts the C arguments from 0. To get the kind alone, call `rm_acoustics_error_kind`.
+
+| Kind | Constant | Meaning |
+|---|---|---|
+| 1 | RM-ACOUSTICS-INVALID-INPUT | An input is wrong. |
+| 2 | RM-ACOUSTICS-NO-VALUE | There is no result for these inputs. |
+| 3 | RM-ACOUSTICS-NULL-POINTER | A required argument is missing. |
+| 4 | RM-ACOUSTICS-PANIC | A fault inside the library. |
+| 5 | RM-ACOUSTICS-UNKNOWN-ERROR | An error with no other kind. |
+
+`RM-ACOUSTICS-ERROR-DETAIL` gives more. `RM-DETAIL-FIELD` names the wrong input and `RM-DETAIL-REASON` says why. These texts end at the first LOW-VALUE byte.
+
+Three more functions have no status:
+
+- `rm_acoustics_error_kind` takes a status BY VALUE and returns its kind.
+- `rm_acoustics_error_kind_name` takes a status BY VALUE and returns a pointer (USAGE POINTER) to its name.
+- `rm_acoustics_version` returns a pointer to the version text.
+
+## Functions
+
+### speed_of_sound_air
+
+**In plain words:** Tells you how fast sound moves through dry air at a given temperature. You need it to find wavelengths or echo delays.
+
+**Inputs:**
+- `temperature`: air temperature in kelvin (K). Finite and greater than 0. Add 273.15 to a Celsius value.
+
+**Result:** speed of sound in metres per second (m/s).
+
+**It fails when:** the temperature is not a finite number or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+
+**Call:** `rm_acoustics_speed_of_sound_air` and `rm_acoustics_speed_of_sound_air_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `temperature` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### air_density
+
+**In plain words:** Tells you how heavy a cubic metre of dry air is, when you know the temperature and the pressure. You need it for impedance and for sound models.
+
+**Inputs:**
+- `temperature`: air temperature in kelvin (K). Finite and greater than 0.
+- `pressure`: absolute air pressure in pascal (Pa). Finite and greater than 0. Do not use gauge pressure.
+
+**Result:** density in kilograms per cubic metre (kg/m^3).
+
+**It fails when:** the temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+
+**Call:** `rm_acoustics_air_density` and `rm_acoustics_air_density_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `temperature` | BY VALUE | COMP-2 |
+| `pressure` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### characteristic_impedance_air
+
+**In plain words:** Tells you how much the air resists a sound wave. You need it when you compare sound in air with sound in a wall or a device.
+
+**Inputs:**
+- `temperature`: air temperature in kelvin (K). Finite and greater than 0.
+- `pressure`: absolute air pressure in pascal (Pa). Finite and greater than 0.
+
+**Result:** impedance in rayl (Pa s/m).
+
+**It fails when:** the temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+
+**Call:** `rm_acoustics_characteristic_impedance_air` and `rm_acoustics_characteristic_impedance_air_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `temperature` | BY VALUE | COMP-2 |
+| `pressure` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### wavelength
+
+**In plain words:** Tells you how long one sound wave is, when you know the speed of sound and the frequency. You need it to size absorbers and to find where room problems start.
+
+**Inputs:**
+- `speed`: speed of sound in m/s. Finite and greater than 0.
+- `frequency`: frequency in Hz. Finite and greater than 0.
+
+**Result:** wavelength in metres (m) when the inputs are in m/s and Hz.
+
+**It fails when:** the speed or the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+
+**Call:** `rm_acoustics_wavelength` and `rm_acoustics_wavelength_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `speed` | BY VALUE | COMP-2 |
+| `frequency` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### exact_centre_frequency
+
+**In plain words:** Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum.
+
+**Inputs:**
+- `fraction`: the band size as a part of an octave. 1 is an octave, 3 is a third octave. A whole number of 1 or more.
+- `index`: the band number. Any whole number. Band 0 is at or near 1000 Hz.
+
+**Result:** the exact centre frequency in Hz.
+
+**It fails when:** `fraction` is 0 (invalid input). It also fails when the frequency is not finite or is too small for the float type (no value).
+
+**Call:** `rm_acoustics_exact_centre_frequency` and `rm_acoustics_exact_centre_frequency_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `fraction` | BY VALUE | BINARY-LONG UNSIGNED |
+| `index` | BY VALUE | BINARY-LONG SIGNED |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### band_edges
+
+**In plain words:** Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers.
+
+**Inputs:**
+- `fraction`: the band size as a part of an octave. A whole number of 1 or more.
+- `index`: the band number. Any whole number.
+
+**Result:** a band with three values in Hz: `lower`, `centre` and `upper`.
+
+**It fails when:** `fraction` is 0 (invalid input). It also fails when one value is not finite or is too small for the float type (no value).
+
+**Call:** `rm_acoustics_band_edges` and `rm_acoustics_band_edges_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `fraction` | BY VALUE | BINARY-LONG UNSIGNED |
+| `index` | BY VALUE | BINARY-LONG SIGNED |
+| `out` | BY REFERENCE | RM-ACOUSTICS-BAND |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### band_index
+
+**In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
+
+**Inputs:**
+- `fraction`: the band size as a part of an octave. A whole number of 1 or more.
+- `frequency`: the frequency in Hz. Finite and greater than 0.
+
+**Result:** the band number, a whole number.
+
+**It fails when:** `fraction` is 0, or the frequency is not finite or is 0 or less (invalid input). It also fails when the band number does not fit in a 32-bit whole number or an edge is not usable (no value).
+
+**Call:** `rm_acoustics_band_index` and `rm_acoustics_band_index_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `fraction` | BY VALUE | BINARY-LONG UNSIGNED |
+| `frequency` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | BINARY-LONG SIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### db_from_power_ratio
+
+**In plain words:** Turns a power ratio into decibels. You need it when you compare two powers, for example the power after and before an amplifier.
+
+**Inputs:**
+- `ratio`: power divided by the reference power. No unit. Finite and 0 or more. 0 gives no value.
+
+**Result:** the level in dB.
+
+**It fails when:** the ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value).
+
+**Call:** `rm_acoustics_db_from_power_ratio` and `rm_acoustics_db_from_power_ratio_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `ratio` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### db_from_amplitude_ratio
+
+**In plain words:** Turns a pressure ratio or a voltage ratio into decibels. You need it to show a sound pressure as a level.
+
+**Inputs:**
+- `ratio`: amplitude divided by the reference amplitude. No unit. Finite and 0 or more. 0 gives no value.
+
+**Result:** the level in dB.
+
+**It fails when:** the ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value).
+
+**Call:** `rm_acoustics_db_from_amplitude_ratio` and `rm_acoustics_db_from_amplitude_ratio_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `ratio` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### power_ratio_from_db
+
+**In plain words:** Turns decibels back into a power ratio. You need it when you must work with real power values again.
+
+**Inputs:**
+- `level`: a level in dB. Finite. A negative level is allowed.
+
+**Result:** the power ratio, no unit.
+
+**It fails when:** the level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value).
+
+**Call:** `rm_acoustics_power_ratio_from_db` and `rm_acoustics_power_ratio_from_db_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `level` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### amplitude_ratio_from_db
+
+**In plain words:** Turns decibels back into a pressure ratio or a voltage ratio. You need it to find a pressure from a level.
+
+**Inputs:**
+- `level`: a level in dB. Finite. A negative level is allowed.
+
+**Result:** the amplitude ratio, no unit.
+
+**It fails when:** the level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value).
+
+**Call:** `rm_acoustics_amplitude_ratio_from_db` and `rm_acoustics_amplitude_ratio_from_db_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `level` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### db_sum
+
+**In plain words:** Tells you the total level of several sounds that play at the same time. Two equal sounds of 60 dB give 63 dB, not 120 dB.
+
+**Inputs:**
+- `levels`: a list of levels in dB with the same reference. At least one value. Each value is finite. A negative level is allowed.
+
+**Result:** the total level in dB.
+
+**It fails when:** the list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value).
+
+**Call:** `rm_acoustics_db_sum` and `rm_acoustics_db_sum_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `levels` | BY REFERENCE | COMP-2 table |
+| `levels_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### db_mean
+
+**In plain words:** Tells you the average level of several sounds of equal length. It is not the plain average of the dB numbers.
+
+**Inputs:**
+- `levels`: a list of levels in dB with the same reference. At least one value. Each value is finite.
+
+**Result:** the mean level in dB.
+
+**It fails when:** the list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value).
+
+**Call:** `rm_acoustics_db_mean` and `rm_acoustics_db_mean_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `levels` | BY REFERENCE | COMP-2 table |
+| `levels_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### db_difference
+
+**In plain words:** Tells you the level of a sound source when you know the total level and the level of the background noise. You need it to remove the noise from a measurement.
+
+**Inputs:**
+- `total`: the level of source and background together, in dB. Finite.
+- `background`: the level of the background alone, in dB. Finite. It must be lower than `total`.
+
+**Result:** the level of the source alone, in dB.
+
+**It fails when:** an input is not finite (invalid input). It also fails when `total` is not greater than `background` (no value).
+
+**Call:** `rm_acoustics_db_difference` and `rm_acoustics_db_difference_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `total` | BY VALUE | COMP-2 |
+| `background` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### schroeder_decay
+
+**In plain words:** Turns the response of a room into a decay curve. The curve shows how the sound energy falls with time. You need it to see the echo of a room.
+
+**Inputs:**
+- `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. At least one value is not 0. The first sample is the direct sound.
+- `out`: an empty list for the result. It must be as long as `impulse` or longer.
+
+**Result:** nothing is returned. The curve is written in `out`, in dB. It starts at 0 dB and does not rise.
+
+**It fails when:** `impulse` is empty or has a value that is not finite, or `out` is too short (invalid input). It also fails when all samples are 0 (no value).
+
+**Call:** `rm_acoustics_schroeder_decay` and `rm_acoustics_schroeder_decay_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `impulse` | BY REFERENCE | COMP-2 table |
+| `impulse_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 table |
+| `out_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### decay_time
+
+**In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
+
+**Inputs:**
+- `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
+- `sample_rate`: samples each second, in Hz. Finite and greater than 0.
+- `range`: `EarlyDecay` (0 to -10 dB), `T20` (-5 to -25 dB) or `T30` (-5 to -35 dB).
+- `scratch`: a working list. It must be as long as `impulse` or longer.
+
+**Result:** the reverberation time in seconds.
+
+**It fails when:** `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, or `scratch` is too short (invalid input). It also fails when all samples are 0, the curve does not reach the end of the range, fewer than two samples are in the range, or the slope does not fall (no value).
+
+**Call:** `rm_acoustics_decay_time` and `rm_acoustics_decay_time_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `impulse` | BY REFERENCE | COMP-2 table |
+| `impulse_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `range` | BY VALUE | BINARY-LONG SIGNED |
+| `scratch` | BY REFERENCE | COMP-2 table |
+| `scratch_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### decay_time_between
+
+**In plain words:** Tells you the reverberation time of a room from its impulse response, for a range of levels that you choose. Use it when EDT, T20 and T30 do not fit.
+
+**Inputs:**
+- `impulse`: the impulse response, a list of samples. At least one value. Each value is finite.
+- `sample_rate`: samples each second, in Hz. Finite and greater than 0.
+- `start_db`: the level where the fit starts, in dB. Finite and 0 or less.
+- `end_db`: the level where the fit ends, in dB. Finite and lower than `start_db`.
+- `scratch`: a working list. It must be as long as `impulse` or longer.
+
+**Result:** the reverberation time in seconds.
+
+**It fails when:** `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, `scratch` is too short, a level is not finite, `start_db` is above 0, or `end_db` is not below `start_db` (invalid input). It also fails when all samples are 0, the curve does not reach `end_db`, fewer than two samples are in the range, or the slope does not fall (no value).
+
+**Call:** `rm_acoustics_decay_time_between` and `rm_acoustics_decay_time_between_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `impulse` | BY REFERENCE | COMP-2 table |
+| `impulse_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `start_db` | BY VALUE | COMP-2 |
+| `end_db` | BY VALUE | COMP-2 |
+| `scratch` | BY REFERENCE | COMP-2 table |
+| `scratch_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### equivalent_level
+
+**In plain words:** Tells you the steady level that has the same energy as a sound that changes. Use it to give one number for a noisy hour.
+
+**Inputs:**
+- `pressures`: sound pressure samples, equally spaced in time, in the same unit as `reference` (for example Pa). At least one value. Each value is finite. A negative sample is allowed.
+- `reference`: the reference pressure, in the same unit. Finite and greater than 0.
+
+**Result:** the level (Leq) in dB.
+
+**It fails when:** `pressures` is empty or not finite, or `reference` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
+
+**Call:** `rm_acoustics_equivalent_level` and `rm_acoustics_equivalent_level_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `pressures` | BY REFERENCE | COMP-2 table |
+| `pressures_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `reference` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### exposure_level
+
+**In plain words:** Tells you the total sound energy of an event. It is shown as the level of a sound that lasts one second. A long event gives a higher number than a short one.
+
+**Inputs:**
+- `pressures`: sound pressure samples, in the same unit as `reference` (for example Pa). At least one value. Each value is finite.
+- `sample_rate`: samples each second, in Hz. Finite and greater than 0.
+- `reference`: the reference pressure, in the same unit. Finite and greater than 0.
+
+**Result:** the sound exposure level (SEL) in dB.
+
+**It fails when:** `pressures` is empty or not finite, or `sample_rate` or `reference` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
+
+**Call:** `rm_acoustics_exposure_level` and `rm_acoustics_exposure_level_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `pressures` | BY REFERENCE | COMP-2 table |
+| `pressures_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `reference` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### exposure_level_from_leq
+
+**In plain words:** Turns a known average level and a duration into the exposure level. Use it when you do not have the pressure samples.
+
+**Inputs:**
+- `leq`: the average level in dB. Finite.
+- `duration`: the time of the event in seconds. Finite and greater than 0.
+
+**Result:** the sound exposure level in dB.
+
+**It fails when:** `leq` is not finite, or `duration` is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+
+**Call:** `rm_acoustics_exposure_level_from_leq` and `rm_acoustics_exposure_level_from_leq_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `leq` | BY VALUE | COMP-2 |
+| `duration` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### exceedance_level
+
+**In plain words:** Tells you the level that a sound is louder than for a chosen percent of the time. For example, L10 is the level that is exceeded for 10 percent of the time. It shows the loud peaks of a noise.
+
+**Inputs:**
+- `levels`: a list of measured levels in dB. At least one value. Each value is finite. The function sorts this list in place, largest first.
+- `percent`: the percent of time, from 0 to 100. Finite. Give 10 for 10 percent, not 0.1.
+
+**Result:** the level in dB.
+
+**It fails when:** `levels` is empty or not finite, or `percent` is not finite or is outside 0 to 100 (invalid input). The list is not changed in that case.
+
+**Call:** `rm_acoustics_exceedance_level` and `rm_acoustics_exceedance_level_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `levels` | BY REFERENCE | COMP-2 table |
+| `levels_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `percent` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### mass_law_normal
+
+**In plain words:** Tells you how much sound a heavy, thin wall stops when the sound hits it straight on. A heavier wall and a higher frequency give a higher number.
+
+**Inputs:**
+- `surface_mass`: mass of the wall for each square metre, in kg/m^2. Finite and greater than 0.
+- `frequency`: frequency in Hz. Finite and greater than 0.
+- `impedance`: impedance of the air in rayl. Finite and greater than 0.
+
+**Result:** transmission loss in dB.
+
+**It fails when:** an input is not finite or is 0 or less (invalid input). It also fails when an inner value or the result is not a finite number (no value).
+
+**Call:** `rm_acoustics_mass_law_normal` and `rm_acoustics_mass_law_normal_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `surface_mass` | BY VALUE | COMP-2 |
+| `frequency` | BY VALUE | COMP-2 |
+| `impedance` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### mass_law_diffuse
+
+**In plain words:** Tells you how much sound a heavy, thin wall stops when the sound comes from all directions, as in a room.
+
+**Inputs:**
+- `surface_mass`: mass of the wall for each square metre, in kg/m^2. Finite and greater than 0.
+- `frequency`: frequency in Hz. Finite and greater than 0.
+- `impedance`: impedance of the air in rayl. Finite and greater than 0.
+- `limit_angle`: the largest angle of the sound to the wall, in radians (not degrees). Finite, greater than 0 and at most pi/2.
+
+**Result:** transmission loss in dB.
+
+**It fails when:** an input is not finite or is 0 or less, or the angle is above pi/2 (invalid input). It also fails when an inner value or the result is not a finite number (no value).
+
+**Call:** `rm_acoustics_mass_law_diffuse` and `rm_acoustics_mass_law_diffuse_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `surface_mass` | BY VALUE | COMP-2 |
+| `frequency` | BY VALUE | COMP-2 |
+| `impedance` | BY VALUE | COMP-2 |
+| `limit_angle` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### critical_frequency
+
+**In plain words:** Tells you the frequency where a plate, such as glass or a board, lets much more sound through. You need it to avoid weak spots in a wall.
+
+**Inputs:**
+- `speed`: speed of sound in the air, in m/s. Finite and greater than 0.
+- `thickness`: plate thickness in metres (not millimetres). Finite and greater than 0.
+- `young_modulus`: stiffness of the material in pascal (Pa). Finite and greater than 0.
+- `density`: density of the material in kg/m^3. Finite and greater than 0.
+- `poisson_ratio`: how much the material gets thinner when you stretch it. No unit. Finite, from 0 up to but not including 1.
+
+**Result:** the critical frequency in Hz.
+
+**It fails when:** an input is not finite, one of the first four inputs is 0 or less, or the Poisson ratio is outside 0 to 1 (invalid input). It also fails when the result is not a finite number (no value).
+
+**Call:** `rm_acoustics_critical_frequency` and `rm_acoustics_critical_frequency_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `speed` | BY VALUE | COMP-2 |
+| `thickness` | BY VALUE | COMP-2 |
+| `young_modulus` | BY VALUE | COMP-2 |
+| `density` | BY VALUE | COMP-2 |
+| `poisson_ratio` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### absorption_area
+
+**In plain words:** Tells you how much sound all the surfaces of a room take in, as one number. You need it for the Sabine reverberation time.
+
+**Inputs:**
+- `areas`: the area of each surface, for example in m^2. At least one value. Each value is finite and 0 or more.
+- `coefficients`: the absorption coefficient of each surface. The list has the same length as `areas`. Each value is finite and from 0 to 1. Do not use percent.
+
+**Result:** the absorption area in the same unit as the areas (for example m^2).
+
+**It fails when:** a list is empty or not finite, an area is negative, the lists have different lengths, or a coefficient is outside 0 to 1 (invalid input). It also fails when the sum is not finite (no value).
+
+**Call:** `rm_acoustics_absorption_area` and `rm_acoustics_absorption_area_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `areas` | BY REFERENCE | COMP-2 table |
+| `areas_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `coefficients` | BY REFERENCE | COMP-2 table |
+| `coefficients_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### mean_absorption_coefficient
+
+**In plain words:** Tells you the average absorption of a room, when large surfaces count more than small ones. You need it for the Eyring reverberation time.
+
+**Inputs:**
+- `areas`: the area of each surface, in one unit. At least one value. Each value is finite and 0 or more.
+- `coefficients`: the absorption coefficient of each surface. Same length as `areas`. Each value is finite and from 0 to 1.
+
+**Result:** the mean coefficient, from 0 to 1, no unit.
+
+**It fails when:** a list is empty or not finite, an area is negative, the lists have different lengths, or a coefficient is outside 0 to 1 (invalid input). It also fails when the total area is 0 or the result is not finite (no value).
+
+**Call:** `rm_acoustics_mean_absorption_coefficient` and `rm_acoustics_mean_absorption_coefficient_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `areas` | BY REFERENCE | COMP-2 table |
+| `areas_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `coefficients` | BY REFERENCE | COMP-2 table |
+| `coefficients_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### sabine_reverberation_time
+
+**In plain words:** Tells you how long sound rings in a room, when you know the room volume and its absorption area. It works best in rooms with little absorption.
+
+**Inputs:**
+- `volume`: room volume in m^3. Finite and greater than 0.
+- `absorption_area`: absorption area in m^2. Finite and 0 or more.
+- `speed`: speed of sound in m/s. Finite and greater than 0.
+- `attenuation`: how much the air takes in, in 1/m. Finite and 0 or more. Give 0 to ignore the air.
+
+**Result:** reverberation time in seconds.
+
+**It fails when:** an input is not finite, the volume or the speed is 0 or less, or the absorption area or the attenuation is negative (invalid input). It also fails when there is no absorption at all or the result is not finite (no value).
+
+**Call:** `rm_acoustics_sabine_reverberation_time` and `rm_acoustics_sabine_reverberation_time_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `volume` | BY VALUE | COMP-2 |
+| `absorption_area` | BY VALUE | COMP-2 |
+| `speed` | BY VALUE | COMP-2 |
+| `attenuation` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### eyring_reverberation_time
+
+**In plain words:** Tells you how long sound rings in a room, when you know the room volume, the total surface area and the mean absorption. It is better than Sabine for rooms with much absorption.
+
+**Inputs:**
+- `volume`: room volume in m^3. Finite and greater than 0.
+- `surface_area`: total area of all room surfaces in m^2. Finite and greater than 0.
+- `mean_coefficient`: mean absorption coefficient. Finite and from 0 to 1.
+- `speed`: speed of sound in m/s. Finite and greater than 0.
+- `attenuation`: how much the air takes in, in 1/m. Finite and 0 or more. Give 0 to ignore the air.
+
+**Result:** reverberation time in seconds. A coefficient of 1 gives 0.
+
+**It fails when:** an input is not finite, the volume, the surface area or the speed is 0 or less, the coefficient is outside 0 to 1, or the attenuation is negative (invalid input). It also fails when there is no absorption at all or the result is not finite (no value).
+
+**Call:** `rm_acoustics_eyring_reverberation_time` and `rm_acoustics_eyring_reverberation_time_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `volume` | BY VALUE | COMP-2 |
+| `surface_area` | BY VALUE | COMP-2 |
+| `mean_coefficient` | BY VALUE | COMP-2 |
+| `speed` | BY VALUE | COMP-2 |
+| `attenuation` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### millington_reverberation_time
+
+**In plain words:** Tells you how long sound rings in a room, with the absorption of each surface counted on its own. Use it when the surfaces are very different.
+
+**Inputs:**
+- `volume`: room volume in m^3. Finite and greater than 0.
+- `areas`: the area of each surface in m^2. At least one value. Each value is finite and 0 or more.
+- `coefficients`: the absorption coefficient of each surface. Same length as `areas`. Each value is finite and from 0 to 1.
+- `speed`: speed of sound in m/s. Finite and greater than 0.
+- `attenuation`: how much the air takes in, in 1/m. Finite and 0 or more. Give 0 to ignore the air.
+
+**Result:** reverberation time in seconds.
+
+**It fails when:** an input is not finite, the volume or the speed is 0 or less, an area or the attenuation is negative, a list is empty, the lists have different lengths, or a coefficient is outside 0 to 1 (invalid input). It also fails when there is no absorption, when a surface of area 0 has coefficient 1, or when the result is not finite (no value).
+
+**Call:** `rm_acoustics_millington_reverberation_time` and `rm_acoustics_millington_reverberation_time_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `volume` | BY VALUE | COMP-2 |
+| `areas` | BY REFERENCE | COMP-2 table |
+| `areas_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `coefficients` | BY REFERENCE | COMP-2 table |
+| `coefficients_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `speed` | BY VALUE | COMP-2 |
+| `attenuation` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### clarity
+
+**In plain words:** Tells you how clear a room sounds. It compares the early sound with the late sound. A high number means clear speech or music. Use 0.05 s for speech (C50) and 0.08 s for music (C80).
+
+**Inputs:**
+- `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
+- `sample_rate`: samples each second, in Hz. Finite and greater than 0.
+- `early_time`: the end of the early part, in seconds (not milliseconds). Finite and greater than 0.
+
+**Result:** the clarity in dB.
+
+**It fails when:** `impulse` is empty or not finite, or `sample_rate` or `early_time` is not finite or is 0 or less (invalid input). It also fails when all samples are 0, or the early or late part has no energy (no value).
+
+**Call:** `rm_acoustics_clarity` and `rm_acoustics_clarity_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `impulse` | BY REFERENCE | COMP-2 table |
+| `impulse_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `early_time` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### definition
+
+**In plain words:** Tells you what part of the sound energy comes early. A value near 1 means that most energy comes early. Use 0.05 s for D50.
+
+**Inputs:**
+- `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
+- `sample_rate`: samples each second, in Hz. Finite and greater than 0.
+- `early_time`: the end of the early part, in seconds. Finite and greater than 0.
+
+**Result:** a fraction from 0 to 1. It is not a percent.
+
+**It fails when:** `impulse` is empty or not finite, or `sample_rate` or `early_time` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
+
+**Call:** `rm_acoustics_definition` and `rm_acoustics_definition_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `impulse` | BY REFERENCE | COMP-2 table |
+| `impulse_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `early_time` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### centre_time
+
+**In plain words:** Tells you the average time at which the sound energy arrives. A small time means a clear, direct sound. You do not need to choose an early time.
+
+**Inputs:**
+- `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
+- `sample_rate`: samples each second, in Hz. Finite and greater than 0.
+
+**Result:** the centre time in seconds.
+
+**It fails when:** `impulse` is empty or not finite, or `sample_rate` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
+
+**Call:** `rm_acoustics_centre_time` and `rm_acoustics_centre_time_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `impulse` | BY REFERENCE | COMP-2 table |
+| `impulse_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### a_weighting
+
+**In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street.
+
+**Inputs:**
+- `frequency`: frequency in Hz (not radians for each second). Finite and greater than 0.
+
+**Result:** the A correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
+
+**It fails when:** the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+
+**Call:** `rm_acoustics_a_weighting` and `rm_acoustics_a_weighting_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `frequency` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### c_weighting
+
+**In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise.
+
+**Inputs:**
+- `frequency`: frequency in Hz (not radians for each second). Finite and greater than 0.
+
+**Result:** the C correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
+
+**It fails when:** the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+
+**Call:** `rm_acoustics_c_weighting` and `rm_acoustics_c_weighting_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `frequency` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### frequency_weighting
+
+**In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings.
+
+**Inputs:**
+- `weighting`: `A`, `C` or `Z`.
+- `frequency`: frequency in Hz. Finite and greater than 0. This is also true for Z.
+
+**Result:** the correction in dB. For Z it is exactly 0.
+
+**It fails when:** the frequency is not finite or is 0 or less, also for Z (invalid input). For A and C it also fails when the result is not a finite number (no value).
+
+**Call:** `rm_acoustics_frequency_weighting` and `rm_acoustics_frequency_weighting_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `weighting` | BY VALUE | BINARY-LONG SIGNED |
+| `frequency` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+## Release notes
+
+### 0.1.1
+
+First COBOL copybooks and example.
+
+Source folder: [cobol](https://github.com/ricemath/ricemath-acoustics/tree/main/cobol)
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
