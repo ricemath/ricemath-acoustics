@@ -37,7 +37,7 @@ call_row <- function(name, variant, a, single) {
   switch(name,
     db_sum = , db_mean = run(a),
     equivalent_level = , exceedance_level = run(a[-n], a[n]),
-    exposure_level = run(a[1:(n - 2)], a[n - 1], a[n]),
+    exposure_level = run(head(a, n - 2), a[n - 1], a[n]),
     absorption_area = , mean_absorption_coefficient = {
       p <- halves(a)
       run(p[[1]], p[[2]])
@@ -45,14 +45,6 @@ call_row <- function(name, variant, a, single) {
     millington_reverberation_time = {
       p <- halves(a[2:(n - 2)])
       run(a[1], p[[1]], p[[2]], a[n - 1], a[n])
-    },
-    daily_exposure_level = {
-      p <- halves(a[-n])
-      run(p[[1]], p[[2]], a[n])
-    },
-    noise_dose = {
-      p <- halves(a[1:(n - 4)])
-      run(p[[1]], p[[2]], a[n - 3], a[n - 2], a[n - 1], a[n])
     },
     rectangular_mode_frequency = run(a[1:3], a[4:6], a[7]),
     fitzroy_reverberation_time = run(a[1], a[2:4], a[5:7], a[8]),
@@ -80,10 +72,19 @@ replay <- function(table, single) {
     name <- row[["function"]]
     text <- row$args
     if (text == "-" && name %in% names(defaults)) text <- defaults[[name]]
-    a <- as.numeric(strsplit(text, ";", fixed = TRUE)[[1L]])
-    if (single) a <- to_single(a)
-    y <- tryCatch(call_row(name, row$variant, a, single),
-                  ricemath_acoustics_error = function(e) e)
+    # The noise-dose tables have ";" between arguments and "," in a slice.
+    groups <- lapply(strsplit(text, ";", fixed = TRUE)[[1L]], function(g) {
+      x <- strsplit(g, ",", fixed = TRUE)[[1L]]
+      v <- as.numeric(x[x != "_"])
+      if (single) to_single(v) else v
+    })
+    y <- tryCatch(
+      if (name %in% c("daily_exposure_level", "noise_dose")) {
+        do.call(name, c(groups, single = single))
+      } else {
+        call_row(name, row$variant, as.double(unlist(groups)), single)
+      },
+      ricemath_acoustics_error = function(e) e)
     ok <- if (row$error == "-") {
       !inherits(y, "condition") &&
         (y == as.numeric(row$o) ||
