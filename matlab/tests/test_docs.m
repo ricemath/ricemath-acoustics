@@ -54,6 +54,11 @@ end
 %! end
 %!test
 %! text = fileread('docs/matlab.md');
+%! [found, ~] = system('python3 -c "" 2>&1');
+%! if found ~= 0
+%!     disp('SKIP: python3 is not installed');
+%!     return;
+%! end
 %! [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
 %! names = strsplit(strtrim(listing), '\n');

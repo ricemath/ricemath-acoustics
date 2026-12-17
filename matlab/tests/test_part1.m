@@ -10,16 +10,21 @@ end
 %! assert(ricemath.acoustics.version(), version{1});
 %!test
 %! names = ricemath_acoustics_mex('functions');
+%! for index = 1:numel(names)
+%!     assert(exist(fullfile('matlab/generated/+ricemath/+acoustics', ...
+%!                           [names{index}, '.m']), 'file'), 2);
+%! end
+%! [found, ~] = system('python3 -c "" 2>&1');
+%! if found ~= 0
+%!     disp('SKIP: python3 is not installed');
+%!     return;
+%! end
 %! [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list');
 %! assert(status, 0);
 %! assert(sort(strsplit(strtrim(listing), '\n')), sort(names'));
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
 %! assert(~any(ismember(strsplit(strtrim(skipped), '\n'), names)));
-%! for index = 1:numel(names)
-%!     assert(exist(fullfile('matlab/generated/+ricemath/+acoustics', ...
-%!                           [names{index}, '.m']), 'file'), 2);
-%! end
 %!test
 %! values = ricemath.acoustics.wavelength([300; 320], [100, 200, 400]);
 %! assert(size(values), [2, 3]);
@@ -68,6 +73,11 @@ end
 %!error <wrong number> ricemath_acoustics_mex('wavelength', 1)
 %!test
 %! % Exercise the generator in a scratch tree; checked-in output stays untouched.
+%! [found, ~] = system('python3 -c "" 2>&1');
+%! if found ~= 0
+%!     disp('SKIP: python3 is not installed');
+%!     return;
+%! end
 %! script = ["import contextlib,io,runpy,sys,tempfile; from pathlib import Path; " ...
 %!     "m=runpy.run_path('tools/matlab/gen_mex.py'); " ...
 %!     "d=tempfile.TemporaryDirectory(dir='target/matlab'); p=Path(d.name); " ...

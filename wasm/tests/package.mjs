@@ -5,7 +5,7 @@
 // (RICEMATH_ACOUSTICS_RESULTS, default target/wasm/fixture_results.tsv).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -41,7 +41,11 @@ test('package.json repository, homepage, bugs and keywords name the root Cargo.t
     'field keywords includes webassembly and wasm');
 });
 
-test('build-npm.sh output is in wasm/js and git-ignored', () => {
+test('build-npm.sh output is in wasm/js and git-ignored', (t) => {
+  if (spawnSync('git', ['--version']).status !== 0) {
+    t.skip('git is not installed');
+    return;
+  }
   for (const f of ['acoustics.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
     assert.ok(existsSync(join(pkgDir, f)), `wasm/js/${f} exists (run wasm/build-npm.sh)`);
     // git check-ignore exits 0 when the path is ignored.

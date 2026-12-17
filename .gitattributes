@@ -1,0 +1,8 @@
+# LF line ends on every system, so that the document tests pass on Windows.
+* text=auto eol=lf
+*.wasm binary
+*.whl binary
+*.gz binary
+*.zip binary
+*.png binary
+*.xll binary
