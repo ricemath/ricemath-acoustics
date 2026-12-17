@@ -157,8 +157,8 @@ func goRun(t *testing.T, source string) string {
 		"main.go": source,
 	}
 	for name, text := range files {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); err != nil {
-			t.Fatal(err)
+		if werr := os.WriteFile(filepath.Join(dir, name), []byte(text), 0o600); werr != nil {
+			t.Fatal(werr)
 		}
 	}
 	cmd := exec.Command("go", "run", ".")

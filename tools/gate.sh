@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -31,8 +31,15 @@ require_target x86_64-pc-windows-gnu
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+for tool in aarch64-linux-gnu-gcc qemu-aarch64; do
+  require_tool "$tool"
+done
+for target in aarch64-unknown-linux-gnu; do
+  require_target "$target"
+done
+
 step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs
+node --test .github/workflows/gate-prerequisites.mjs tests/simd-gate.mjs
 
 step "workflow actions are pinned by full commit hash"
 uses_line='^[[:space:]]*(-[[:space:]]+)?uses:'
@@ -230,6 +237,20 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "SIMD: tests, scalar test hook, no_std fallback and clippy"
+cargo test --offline --locked $J --features simd
+cargo test --offline --locked $J --features simd --test batch forced_scalar
+cargo test --offline --locked $J --no-default-features --features simd --test batch
+cargo clippy --offline --locked $J --features simd --all-targets -- -D warnings
+
+step "ARM64 SIMD: clippy and batch tests under QEMU"
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --all-targets -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
+
 step "validation report is current"
 cargo run --offline --locked $J --example validation_report | diff - docs/validation-report.json
 
@@ -293,7 +314,9 @@ for pair in 'linux arm64' 'darwin arm64' 'windows amd64' 'js wasm' 'linux s390x'
 done
 step "Go: the module alone (a copy of go/ outside the repository)"
 module_tmp="${TMPDIR:-/tmp}/ricemath-go-$$"; mkdir -p "$module_tmp"
-git archive --format=tar HEAD go | tar -xf - -C "$module_tmp"
+module_archive="$module_tmp/repository.tar"
+git archive --format=tar HEAD go > "$module_archive"
+tar -xf "$module_archive" -C "$module_tmp"
 (
   cd "$module_tmp/go"
   unset RICEMATH_REPO_TESTS
@@ -606,5 +629,14 @@ cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fix
 mkdir -p target/xll/runtime target/xll/tmp
 chmod 700 target/xll/runtime
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$PWD/target/xll/runtime" TMPDIR="$PWD/target/xll/tmp" TEMP="$PWD/target/xll/tmp" TMP="$PWD/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_acoustics.xll target/xll/fixture_results.tsv tests/fixtures
+
+step "R: required tools"
+require_tool R
+require_tool Rscript
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is not installed"
+step "R: generated files are current"
+python3 -I r/tools/gen_r.py --check
+step "R: build the package (r/) and run its tests"
+bash r/tools/run.sh
 
 printf '\nGATE GREEN\n'

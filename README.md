@@ -1,6 +1,6 @@
 # ricemath-acoustics
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-acoustics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-acoustics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-acoustics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-acoustics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#matlab) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-acoustics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-acoustics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-acoustics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-acoustics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-acoustics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#csharp) | [Excel (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#vb)
 
 Acoustics is the study of sound. This library does the sound math for you.
 It turns numbers about sound into answers. Examples are how loud a sound is, how long an echo lasts in a room, and how much sound a wall stops.
@@ -40,6 +40,7 @@ ricemath-acoustics = "0.1"
 - Releases on crates.io: 0.1.0 (2026-12-07), 0.1.1 (2026-12-08) and 0.1.2 (2026-12-14).
 - For `no_std`, set `default-features = false` on the dependency.
 - The only dependency is `libm`.
+- Perl users: run `cpanm Math::RiceMath::Acoustics`. See [docs/perl.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/perl.md).
 - MATLAB and Octave functions: [docs/matlab.md](docs/matlab.md).
 
 Rust code imports the crate as `ricemath_acoustics`. For example:
@@ -74,7 +75,9 @@ use ricemath_acoustics::{Error, db_sum};
 fn main() {
     match db_sum::<f64>(&[]) {
         Ok(total) => println!("{total} dB"),
-        Err(Error::InvalidInput { name, reason }) => println!("bad input {name}: {reason}"),
+        Err(Error::InvalidInput { name, reason }) => {
+            println!("bad input {name}: {reason}");
+        }
         Err(other) => println!("{other}"),
     }
 }
@@ -114,43 +117,41 @@ To choose a function, use the [guide index and question map](https://github.com/
 
 The index below lists every public function. Use the module path for a function that the crate root does not re-export.
 
-| Function | Returns (units) | Main inputs (units) | Note / specification | Details |
-|---|---|---|---|---|
-| `air_density` | Dry-air density (kg/m³) | Temperature (K), pressure (Pa) | [Ideal gas](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/air.yaml); no humidity. | [Section](#air_density) |
-| `characteristic_impedance_air` | Impedance (rayl = Pa s/m) | Temperature (K), pressure (Pa) | [Dry-air density × sound speed](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/air.yaml). | [Section](#characteristic_impedance_air) |
-| `speed_of_sound_air` | Sound speed (m/s) | Temperature (K) | [Dry ideal gas](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/air.yaml). | [Section](#speed_of_sound_air) |
-| `wavelength` | Wavelength (m) | Speed (m/s), frequency (Hz) | [Speed / frequency](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/air.yaml). | [Section](#wavelength) |
-| `band_edges` | `Band<T>`: lower, centre, upper (Hz) | Fraction b, band index | [Exact base-10 1/b-octave band](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/bands.yaml). | [Section](#band_edges) |
-| `band_index` | Band index (`i32`) | Fraction b, frequency (Hz) | [Lower edge inclusive, upper exclusive](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/bands.yaml). | [Section](#band_index) |
-| `exact_centre_frequency` | Band centre (Hz) | Fraction b, band index | [Reference 1000 Hz](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/bands.yaml); no nominal-frequency table. | [Section](#exact_centre_frequency) |
-| `centre_time` | Energy-weighted time (s) | Impulse samples (relative amplitude), sample rate (Hz) | [Time origin at direct sound](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/clarity.yaml). | [Section](#centre_time) |
-| `clarity` | C50 / C80 (dB) | Impulse samples (relative amplitude), sample rate (Hz), early time (s) | [Early/late energy ratio](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/clarity.yaml). | [Section](#clarity) |
-| `definition` | D50 (fraction) | Impulse samples (relative amplitude), sample rate (Hz), early time (s) | [Early / total energy](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/clarity.yaml); not percent. | [Section](#definition) |
-| `amplitude_ratio_from_db` | Amplitude ratio | Level (dB) | [Inverse of 20 log10](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/db.yaml). | [Section](#amplitude_ratio_from_db) |
-| `db_difference` | Source level (dB) | Total, background (dB) | [Energy subtraction](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/db.yaml); total must exceed background. | [Section](#db_difference) |
-| `db_from_amplitude_ratio` | Level (dB) | Amplitude ratio | [20 log10](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/db.yaml); positive ratio. | [Section](#db_from_amplitude_ratio) |
-| `db_from_power_ratio` | Level (dB) | Power ratio | [10 log10](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/db.yaml); positive ratio. | [Section](#db_from_power_ratio) |
-| `db_mean` | Energy mean (dB) | Levels (dB) | [Energy average](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/db.yaml), not arithmetic mean of dB. | [Section](#db_mean) |
-| `db_sum` | Combined level (dB) | Levels (dB) | [Energy sum](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/db.yaml) of incoherent sources. | [Section](#db_sum) |
-| `power_ratio_from_db` | Power ratio | Level (dB) | [Inverse of 10 log10](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/db.yaml). | [Section](#power_ratio_from_db) |
-| `decay_time` | Reverberation time (s) | Impulse samples (relative amplitude), sample rate (Hz), `DecayRange`, scratch | [EDT, T20 or T30](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/decay.yaml), extrapolated to 60 dB. | [Section](#decay_time) |
-| `decay_time_between` | Reverberation time (s) | Impulse samples (relative amplitude), sample rate (Hz), start/end (dB), scratch | [Chosen fit range](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/decay.yaml), extrapolated to 60 dB. | [Section](#decay_time_between) |
-| `schroeder_decay` | `()`; writes decay curve (dB) | Impulse samples (relative amplitude), mutable output | [Backward energy integration](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/decay.yaml); output at least as long as impulse. | [Section](#schroeder_decay) |
-| `equivalent_level` | Leq (dB re reference) | Pressures, reference (Pa) | [Mean-square pressure level](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/levels.yaml); equally spaced samples. | [Section](#equivalent_level) |
-| `exceedance_level` | Ln (dB) | Mutable levels (dB), exceedance (%) | [Nearest rank](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/levels.yaml); sorts largest first in place. | [Section](#exceedance_level) |
-| `exposure_level` | SEL (dB re reference² × 1 s) | Pressures (Pa), sample rate (Hz), reference (Pa) | [Integrated sound exposure](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/levels.yaml). | [Section](#exposure_level) |
-| `exposure_level_from_leq` | SEL (dB re reference² × 1 s) | Leq (dB), duration (s) | [Leq + duration correction](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/levels.yaml). | [Section](#exposure_level_from_leq) |
-| `critical_frequency` | Coincidence frequency (Hz) | Sound speed (m/s), thickness (m), Young modulus (Pa), density (kg/m³), Poisson ratio | [Thin-plate bending wave relation](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/partition.yaml). | [Section](#critical_frequency) |
-| `mass_law_diffuse` | Transmission loss (dB) | Surface mass (kg/m²), frequency (Hz), impedance (rayl), limit angle (rad) | [Diffuse field](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/partition.yaml) up to the limit angle. | [Section](#mass_law_diffuse) |
-| `mass_law_normal` | Transmission loss (dB) | Surface mass (kg/m²), frequency (Hz), impedance (rayl) | [Limp wall at normal incidence](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/partition.yaml). | [Section](#mass_law_normal) |
-| `absorption_area` | Equivalent absorption area (m²) | Surface areas (m²), absorption coefficients | [Sum of area × coefficient](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/room.yaml). | [Section](#absorption_area) |
-| `eyring_reverberation_time` | Reverberation time (s) | Volume (m³), surface area (m²), mean coefficient, speed (m/s), attenuation (m⁻¹) | [Eyring](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/room.yaml); logarithmic absorption area. | [Section](#eyring_reverberation_time) |
-| `mean_absorption_coefficient` | Mean coefficient | Surface areas (m²), absorption coefficients | [Area-weighted mean](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/room.yaml). | [Section](#mean_absorption_coefficient) |
-| `millington_reverberation_time` | Reverberation time (s) | Volume (m³), areas (m²), coefficients, speed (m/s), attenuation (m⁻¹) | [Millington](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/room.yaml); individual surface logarithms. | [Section](#millington_reverberation_time) |
-| `sabine_reverberation_time` | Reverberation time (s) | Volume (m³), absorption area (m²), speed (m/s), attenuation (m⁻¹) | [Sabine](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/room.yaml); air term is 4 × attenuation × volume. | [Section](#sabine_reverberation_time) |
-| `a_weighting` | A correction (dB) | Frequency (Hz) | [IEC 61672-1 equations](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/weighting.yaml); frequency-domain value. | [Section](#a_weighting) |
-| `c_weighting` | C correction (dB) | Frequency (Hz) | [IEC 61672-1 equations](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/weighting.yaml); frequency-domain value. | [Section](#c_weighting) |
-| `frequency_weighting` | A, C or Z correction (dB) | `Weighting`, frequency (Hz) | [Z returns zero](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/weighting.yaml); frequency still checked. | [Section](#frequency_weighting) |
+- [`air_density`](#air_density): returns dry-air density (kg/m³); inputs temperature (K), pressure (Pa). [Ideal gas](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/air.yaml); no humidity.
+- [`characteristic_impedance_air`](#characteristic_impedance_air): returns impedance (rayl = Pa s/m); inputs temperature (K), pressure (Pa). [Dry-air density × sound speed](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/air.yaml).
+- [`speed_of_sound_air`](#speed_of_sound_air): returns sound speed (m/s); inputs temperature (K). [Dry ideal gas](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/air.yaml).
+- [`wavelength`](#wavelength): returns wavelength (m); inputs speed (m/s), frequency (Hz). [Speed / frequency](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/air.yaml).
+- [`band_edges`](#band_edges): returns `Band<T>`: lower, centre, upper (Hz); inputs fraction b, band index. [Exact base-10 1/b-octave band](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/bands.yaml).
+- [`band_index`](#band_index): returns band index (`i32`); inputs fraction b, frequency (Hz). [Lower edge inclusive, upper exclusive](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/bands.yaml).
+- [`exact_centre_frequency`](#exact_centre_frequency): returns band centre (Hz); inputs fraction b, band index. [Reference 1000 Hz](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/bands.yaml); no nominal-frequency table.
+- [`centre_time`](#centre_time): returns energy-weighted time (s); inputs impulse samples (relative amplitude), sample rate (Hz). [Time origin at direct sound](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/clarity.yaml).
+- [`clarity`](#clarity): returns C50 / C80 (dB); inputs impulse samples (relative amplitude), sample rate (Hz), early time (s). [Early/late energy ratio](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/clarity.yaml).
+- [`definition`](#definition): returns D50 (fraction); inputs impulse samples (relative amplitude), sample rate (Hz), early time (s). [Early / total energy](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/clarity.yaml); not percent.
+- [`amplitude_ratio_from_db`](#amplitude_ratio_from_db): returns amplitude ratio; inputs level (dB). [Inverse of 20 log10](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/db.yaml).
+- [`db_difference`](#db_difference): returns source level (dB); inputs total, background (dB). [Energy subtraction](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/db.yaml); total must exceed background.
+- [`db_from_amplitude_ratio`](#db_from_amplitude_ratio): returns level (dB); inputs amplitude ratio. [20 log10](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/db.yaml); positive ratio.
+- [`db_from_power_ratio`](#db_from_power_ratio): returns level (dB); inputs power ratio. [10 log10](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/db.yaml); positive ratio.
+- [`db_mean`](#db_mean): returns energy mean (dB); inputs levels (dB). [Energy average](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/db.yaml), not arithmetic mean of dB.
+- [`db_sum`](#db_sum): returns combined level (dB); inputs levels (dB). [Energy sum](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/db.yaml) of incoherent sources.
+- [`power_ratio_from_db`](#power_ratio_from_db): returns power ratio; inputs level (dB). [Inverse of 10 log10](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/db.yaml).
+- [`decay_time`](#decay_time): returns reverberation time (s); inputs impulse samples (relative amplitude), sample rate (Hz), `DecayRange`, scratch. [EDT, T20 or T30](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/decay.yaml), extrapolated to 60 dB.
+- [`decay_time_between`](#decay_time_between): returns reverberation time (s); inputs impulse samples (relative amplitude), sample rate (Hz), start/end (dB), scratch. [Chosen fit range](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/decay.yaml), extrapolated to 60 dB.
+- [`schroeder_decay`](#schroeder_decay): returns `()`; writes decay curve (dB); inputs impulse samples (relative amplitude), mutable output. [Backward energy integration](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/decay.yaml); output at least as long as impulse.
+- [`equivalent_level`](#equivalent_level): returns Leq (dB re reference); inputs pressures, reference (Pa). [Mean-square pressure level](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/levels.yaml); equally spaced samples.
+- [`exceedance_level`](#exceedance_level): returns Ln (dB); inputs mutable levels (dB), exceedance (%). [Nearest rank](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/levels.yaml); sorts largest first in place.
+- [`exposure_level`](#exposure_level): returns SEL (dB re reference² × 1 s); inputs pressures (Pa), sample rate (Hz), reference (Pa). [Integrated sound exposure](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/levels.yaml).
+- [`exposure_level_from_leq`](#exposure_level_from_leq): returns SEL (dB re reference² × 1 s); inputs Leq (dB), duration (s). [Leq + duration correction](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/levels.yaml).
+- [`critical_frequency`](#critical_frequency): returns coincidence frequency (Hz); inputs sound speed (m/s), thickness (m), Young modulus (Pa), density (kg/m³), Poisson ratio. [Thin-plate bending wave relation](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/partition.yaml).
+- [`mass_law_diffuse`](#mass_law_diffuse): returns transmission loss (dB); inputs surface mass (kg/m²), frequency (Hz), impedance (rayl), limit angle (rad). [Diffuse field](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/partition.yaml) up to the limit angle.
+- [`mass_law_normal`](#mass_law_normal): returns transmission loss (dB); inputs surface mass (kg/m²), frequency (Hz), impedance (rayl). [Limp wall at normal incidence](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/partition.yaml).
+- [`absorption_area`](#absorption_area): returns equivalent absorption area (m²); inputs surface areas (m²), absorption coefficients. [Sum of area × coefficient](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/room.yaml).
+- [`eyring_reverberation_time`](#eyring_reverberation_time): returns reverberation time (s); inputs volume (m³), surface area (m²), mean coefficient, speed (m/s), attenuation (m⁻¹). [Eyring](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/room.yaml); logarithmic absorption area.
+- [`mean_absorption_coefficient`](#mean_absorption_coefficient): returns mean coefficient; inputs surface areas (m²), absorption coefficients. [Area-weighted mean](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/room.yaml).
+- [`millington_reverberation_time`](#millington_reverberation_time): returns reverberation time (s); inputs volume (m³), areas (m²), coefficients, speed (m/s), attenuation (m⁻¹). [Millington](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/room.yaml); individual surface logarithms.
+- [`sabine_reverberation_time`](#sabine_reverberation_time): returns reverberation time (s); inputs volume (m³), absorption area (m²), speed (m/s), attenuation (m⁻¹). [Sabine](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/room.yaml); air term is 4 × attenuation × volume.
+- [`a_weighting`](#a_weighting): returns A correction (dB); inputs frequency (Hz). [IEC 61672-1 equations](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/weighting.yaml); frequency-domain value.
+- [`c_weighting`](#c_weighting): returns C correction (dB); inputs frequency (Hz). [IEC 61672-1 equations](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/weighting.yaml); frequency-domain value.
+- [`frequency_weighting`](#frequency_weighting): returns A, C or Z correction (dB); inputs `Weighting`, frequency (Hz). [Z returns zero](https://github.com/ricemath/ricemath-acoustics/blob/main/spec/weighting.yaml); frequency still checked.
 
 Each example below is the body of a function that returns `Result<(), Error>`. The text block after each example is its printed result.
 
@@ -162,7 +163,10 @@ Each example below is the body of a function that returns `Result<(), Error>`. T
 - **Call:**
 
 ```rust
-pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error>
+pub fn air_density<T: Float>(
+    temperature: T,
+    pressure: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -198,7 +202,10 @@ println!("{rho:.4} kg/m3");
 - **Call:**
 
 ```rust
-pub fn characteristic_impedance_air<T: Float>(temperature: T, pressure: T) -> Result<T, Error>
+pub fn characteristic_impedance_air<T: Float>(
+    temperature: T,
+    pressure: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -305,7 +312,10 @@ println!("{lambda:.3} m");
 - **Call:**
 
 ```rust
-pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error>
+pub fn band_edges<T: Float>(
+    fraction: u32,
+    index: i32,
+) -> Result<Band<T>, Error>
 ```
 
 `Band<T>` is a public struct with three public fields: `lower`, `centre` and `upper`. Each field is a frequency in Hz of type `T`.
@@ -343,7 +353,10 @@ println!("{:.2} {:.2} {:.2}", band.lower, band.centre, band.upper);
 - **Call:**
 
 ```rust
-pub fn band_index<T: Float>(fraction: u32, frequency: T) -> Result<i32, Error>
+pub fn band_index<T: Float>(
+    fraction: u32,
+    frequency: T,
+) -> Result<i32, Error>
 ```
 
 - **Inputs:**
@@ -379,7 +392,10 @@ println!("{index}");
 - **Call:**
 
 ```rust
-pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, Error>
+pub fn exact_centre_frequency<T: Float>(
+    fraction: u32,
+    index: i32,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -415,7 +431,10 @@ println!("{centre:.2} Hz");
 - **Call:**
 
 ```rust
-pub fn centre_time<T: Float>(impulse: &[T], sample_rate: T) -> Result<T, Error>
+pub fn centre_time<T: Float>(
+    impulse: &[T],
+    sample_rate: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -459,7 +478,11 @@ println!("{ts:.4} s");
 - **Call:**
 
 ```rust
-pub fn clarity<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Result<T, Error>
+pub fn clarity<T: Float>(
+    impulse: &[T],
+    sample_rate: T,
+    early_time: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -504,7 +527,11 @@ println!("{c50:.2} dB");
 - **Call:**
 
 ```rust
-pub fn definition<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Result<T, Error>
+pub fn definition<T: Float>(
+    impulse: &[T],
+    sample_rate: T,
+    early_time: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -584,7 +611,10 @@ println!("{ratio:.3}");
 - **Call:**
 
 ```rust
-pub fn db_difference<T: Float>(total: T, background: T) -> Result<T, Error>
+pub fn db_difference<T: Float>(
+    total: T,
+    background: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -795,7 +825,12 @@ println!("{ratio:.3}");
 - **Call:**
 
 ```rust
-pub fn decay_time<T: Float>(impulse: &[T], sample_rate: T, range: DecayRange, scratch: &mut [T]) -> Result<T, Error>
+pub fn decay_time<T: Float>(
+    impulse: &[T],
+    sample_rate: T,
+    range: DecayRange,
+    scratch: &mut [T],
+) -> Result<T, Error>
 ```
 
 `DecayRange` is a public enum. Its values are `EarlyDecay` (fit from 0 to -10 dB), `T20` (-5 to -25 dB) and `T30` (-5 to -35 dB). The enum can get more values in a later release. The method `levels_db()` gives the start and end levels in dB.
@@ -844,7 +879,13 @@ println!("{t30:.3} s");
 - **Call:**
 
 ```rust
-pub fn decay_time_between<T: Float>(impulse: &[T], sample_rate: T, start_db: T, end_db: T, scratch: &mut [T]) -> Result<T, Error>
+pub fn decay_time_between<T: Float>(
+    impulse: &[T],
+    sample_rate: T,
+    start_db: T,
+    end_db: T,
+    scratch: &mut [T],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -892,7 +933,10 @@ println!("{t:.3} s");
 - **Call:**
 
 ```rust
-pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Error>
+pub fn schroeder_decay<T: Float>(
+    impulse: &[T],
+    out: &mut [T],
+) -> Result<(), Error>
 ```
 
 - **Inputs:**
@@ -933,7 +977,10 @@ println!(
 - **Call:**
 
 ```rust
-pub fn equivalent_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Error>
+pub fn equivalent_level<T: Float>(
+    pressures: &[T],
+    reference: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -970,7 +1017,10 @@ println!("{leq:.2} dB");
 - **Call:**
 
 ```rust
-pub fn exceedance_level<T: Float>(levels: &mut [T], percent: T) -> Result<T, Error>
+pub fn exceedance_level<T: Float>(
+    levels: &mut [T],
+    percent: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1009,7 +1059,11 @@ println!("{l10:.1} dB");
 - **Call:**
 
 ```rust
-pub fn exposure_level<T: Float>(pressures: &[T], sample_rate: T, reference: T) -> Result<T, Error>
+pub fn exposure_level<T: Float>(
+    pressures: &[T],
+    sample_rate: T,
+    reference: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1047,7 +1101,10 @@ println!("{sel:.2} dB");
 - **Call:**
 
 ```rust
-pub fn exposure_level_from_leq<T: Float>(leq: T, duration: T) -> Result<T, Error>
+pub fn exposure_level_from_leq<T: Float>(
+    leq: T,
+    duration: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1083,7 +1140,13 @@ println!("{sel:.2} dB");
 - **Call:**
 
 ```rust
-pub fn critical_frequency<T: Float>(speed: T, thickness: T, young_modulus: T, density: T, poisson_ratio: T) -> Result<T, Error>
+pub fn critical_frequency<T: Float>(
+    speed: T,
+    thickness: T,
+    young_modulus: T,
+    density: T,
+    poisson_ratio: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1122,7 +1185,12 @@ println!("{fc:.1} Hz");
 - **Call:**
 
 ```rust
-pub fn mass_law_diffuse<T: Float>(surface_mass: T, frequency: T, impedance: T, limit_angle: T) -> Result<T, Error>
+pub fn mass_law_diffuse<T: Float>(
+    surface_mass: T,
+    frequency: T,
+    impedance: T,
+    limit_angle: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1160,7 +1228,11 @@ println!("{tl:.2} dB");
 - **Call:**
 
 ```rust
-pub fn mass_law_normal<T: Float>(surface_mass: T, frequency: T, impedance: T) -> Result<T, Error>
+pub fn mass_law_normal<T: Float>(
+    surface_mass: T,
+    frequency: T,
+    impedance: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1197,7 +1269,10 @@ println!("{tl:.2} dB");
 - **Call:**
 
 ```rust
-pub fn absorption_area<T: Float>(areas: &[T], coefficients: &[T]) -> Result<T, Error>
+pub fn absorption_area<T: Float>(
+    areas: &[T],
+    coefficients: &[T],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1233,7 +1308,13 @@ println!("{area:.2} m2");
 - **Call:**
 
 ```rust
-pub fn eyring_reverberation_time<T: Float>(volume: T, surface_area: T, mean_coefficient: T, speed: T, attenuation: T) -> Result<T, Error>
+pub fn eyring_reverberation_time<T: Float>(
+    volume: T,
+    surface_area: T,
+    mean_coefficient: T,
+    speed: T,
+    attenuation: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1272,7 +1353,10 @@ println!("{t:.3} s");
 - **Call:**
 
 ```rust
-pub fn mean_absorption_coefficient<T: Float>(areas: &[T], coefficients: &[T]) -> Result<T, Error>
+pub fn mean_absorption_coefficient<T: Float>(
+    areas: &[T],
+    coefficients: &[T],
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1292,7 +1376,10 @@ pub fn mean_absorption_coefficient<T: Float>(areas: &[T], coefficients: &[T]) ->
 
 ```rust
 use ricemath_acoustics::mean_absorption_coefficient;
-let mean = mean_absorption_coefficient(&[40.0_f64, 30.0, 30.0], &[0.1, 0.3, 0.05])?;
+let mean = mean_absorption_coefficient(
+    &[40.0_f64, 30.0, 30.0],
+    &[0.1, 0.3, 0.05],
+)?;
 println!("{mean:.4}");
 ```
 
@@ -1308,7 +1395,13 @@ println!("{mean:.4}");
 - **Call:**
 
 ```rust
-pub fn millington_reverberation_time<T: Float>(volume: T, areas: &[T], coefficients: &[T], speed: T, attenuation: T) -> Result<T, Error>
+pub fn millington_reverberation_time<T: Float>(
+    volume: T,
+    areas: &[T],
+    coefficients: &[T],
+    speed: T,
+    attenuation: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1353,7 +1446,12 @@ println!("{t:.3} s");
 - **Call:**
 
 ```rust
-pub fn sabine_reverberation_time<T: Float>(volume: T, absorption_area: T, speed: T, attenuation: T) -> Result<T, Error>
+pub fn sabine_reverberation_time<T: Float>(
+    volume: T,
+    absorption_area: T,
+    speed: T,
+    attenuation: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1461,7 +1559,10 @@ println!("{c:.2} dB");
 - **Call:**
 
 ```rust
-pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Result<T, Error>
+pub fn frequency_weighting<T: Float>(
+    weighting: Weighting,
+    frequency: T,
+) -> Result<T, Error>
 ```
 
 `Weighting` is a public enum with the values `A`, `C` and `Z`. The enum can get more values in a later release.
@@ -1539,6 +1640,14 @@ Band and weighting functions return values. They are not digital filters.
 
 For `no_std`, set `default-features = false` on the dependency. All transcendental math uses `libm`.
 The tests check this mode on the host. The build for `thumbv7em-none-eabihf` runs when that target is installed.
+
+## Feature `simd`
+
+The feature `simd` is off by default. Turn it on in `Cargo.toml`:
+```toml
+ricemath-acoustics = { version = "0.1", features = ["simd"] }
+```
+It adds AVX2 on x86-64 with `std`, and NEON on ARM64, to `ricemath_acoustics::batch`. Each element has the same bits as the scalar function. Only the vector code uses `unsafe`. Without `simd`, the crate forbids `unsafe`. Speed varies; see [the measurements](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/benchmarks.md).
 
 ## Accuracy
 

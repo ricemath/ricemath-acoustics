@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The optional `simd` feature selects AVX2 batch kernels at run time with `std`. On ARM64 it selects NEON kernels with or without `std`. Results keep the scalar bits. Other builds use scalar kernels.
+
+- Rust library: batch functions `speed_of_sound_air_batch`, `air_density_batch`, `characteristic_impedance_air_batch` and `wavelength_batch` in `ricemath_acoustics::batch`. Each lane has the bits of the scalar function. The batch functions are in the Rust library only.
 - C library: 35 functions in `f64` and `f32`, a header file, and error codes with details. Build it from a checkout. It is in no package registry. See `docs/c-api.md`.
 - Perl module on top of the C library. Build it from a checkout. See `docs/perl.md`.
 - Go package. `go get` does not work yet. Build it from a checkout. See `docs/go.md`.

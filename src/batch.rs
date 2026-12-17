@@ -7,15 +7,19 @@
 //! partitions are mostly `exp`, `log` and `pow`, and the sums and the searches of the other
 //! modules stop early or are ordered sums, so they are not batch functions.
 //!
-//! The kernel is scalar: [`batch_kernel`] returns `"scalar"`.
+//! With `simd` and `std`, AVX2 is selected when the processor supports it.
+//! With `simd` on ARM64, NEON is selected in both `std` and `no_std` builds.
+//! Otherwise [`batch_kernel`] returns `"scalar"`.
 
-mod kernel;
+pub(crate) mod kernel;
 
 use core::fmt;
 
+#[cfg(all(feature = "simd", feature = "std"))]
+#[doc(hidden)]
+pub use crate::simd::force_scalar_for_current_thread;
 pub use kernel::batch_kernel;
 
-use crate::air;
 use crate::error::Error;
 use crate::float::Float;
 
@@ -57,7 +61,7 @@ fn check2(a: usize, b: usize, out: usize) -> Result<(), BatchError> {
     check1(a, out)
 }
 
-/// [`air::speed_of_sound_air`] for each temperature.
+/// [`crate::air::speed_of_sound_air`] for each temperature.
 ///
 /// # Usage
 ///
@@ -79,17 +83,17 @@ fn check2(a: usize, b: usize, out: usize) -> Result<(), BatchError> {
 ///
 /// # See also
 ///
-/// [`air::speed_of_sound_air`]: the scalar function.
+/// [`crate::air::speed_of_sound_air`]: the scalar function.
 pub fn speed_of_sound_air_batch<T: Float>(
     temperature: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check1(temperature.len(), out.len())?;
-    kernel::lanes1(temperature, out, air::speed_of_sound_air::<T>);
+    kernel::lanes2(temperature, temperature, out, kernel::Operation::Speed);
     Ok(())
 }
 
-/// [`air::air_density`] for each pair of temperature and pressure.
+/// [`crate::air::air_density`] for each pair of temperature and pressure.
 ///
 /// # Usage
 ///
@@ -111,18 +115,18 @@ pub fn speed_of_sound_air_batch<T: Float>(
 ///
 /// # See also
 ///
-/// [`air::air_density`]: the scalar function.
+/// [`crate::air::air_density`]: the scalar function.
 pub fn air_density_batch<T: Float>(
     temperature: &[T],
     pressure: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check2(temperature.len(), pressure.len(), out.len())?;
-    kernel::lanes2(temperature, pressure, out, air::air_density::<T>);
+    kernel::lanes2(temperature, pressure, out, kernel::Operation::Density);
     Ok(())
 }
 
-/// [`air::characteristic_impedance_air`] for each pair of temperature and pressure.
+/// [`crate::air::characteristic_impedance_air`] for each pair of temperature and pressure.
 ///
 /// # Usage
 ///
@@ -144,23 +148,18 @@ pub fn air_density_batch<T: Float>(
 ///
 /// # See also
 ///
-/// [`air::characteristic_impedance_air`]: the scalar function.
+/// [`crate::air::characteristic_impedance_air`]: the scalar function.
 pub fn characteristic_impedance_air_batch<T: Float>(
     temperature: &[T],
     pressure: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check2(temperature.len(), pressure.len(), out.len())?;
-    kernel::lanes2(
-        temperature,
-        pressure,
-        out,
-        air::characteristic_impedance_air::<T>,
-    );
+    kernel::lanes2(temperature, pressure, out, kernel::Operation::Impedance);
     Ok(())
 }
 
-/// [`air::wavelength`] for each pair of speed and frequency.
+/// [`crate::air::wavelength`] for each pair of speed and frequency.
 ///
 /// # Usage
 ///
@@ -182,13 +181,13 @@ pub fn characteristic_impedance_air_batch<T: Float>(
 ///
 /// # See also
 ///
-/// [`air::wavelength`]: the scalar function.
+/// [`crate::air::wavelength`]: the scalar function.
 pub fn wavelength_batch<T: Float>(
     speed: &[T],
     frequency: &[T],
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     check2(speed.len(), frequency.len(), out.len())?;
-    kernel::lanes2(speed, frequency, out, air::wavelength::<T>);
+    kernel::lanes2(speed, frequency, out, kernel::Operation::Wavelength);
     Ok(())
 }

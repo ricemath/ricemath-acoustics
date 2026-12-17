@@ -1,22 +1,37 @@
-//! The lane kernels of the batch functions. This kernel is scalar: each lane calls the scalar
-//! function, so each result has the bits of the scalar function.
+//! Scalar reference kernels and optional run-time dispatch.
 
-use crate::error::Error;
-use crate::float::Float;
+use crate::{Error, Float, air};
 
-/// The most lanes that one chunk holds.
-pub(crate) const CHUNK: usize = 64;
+#[derive(Clone, Copy)]
+pub(crate) enum Operation {
+    Speed,
+    Density,
+    Impedance,
+    Wavelength,
+}
+
+impl Operation {
+    pub(crate) fn scalar<T: Float>(self, a: T, b: T) -> Result<T, Error> {
+        match self {
+            Self::Speed => air::speed_of_sound_air(a),
+            Self::Density => air::air_density(a, b),
+            Self::Impedance => air::characteristic_impedance_air(a, b),
+            Self::Wavelength => air::wavelength(a, b),
+        }
+    }
+}
 
 /// The name of the kernel that the batch functions use.
 ///
 /// # Usage
 ///
-/// Call it to learn which kernel runs. Today it is always `"scalar"`.
+/// Returns `"neon"` with `simd` on ARM64, or `"avx2"` with `simd`, `std` and
+/// AVX2 support. Otherwise returns `"scalar"`.
 ///
 /// # Examples
 ///
 /// ```
-/// assert_eq!(ricemath_acoustics::batch::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_acoustics::batch::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -24,36 +39,32 @@ pub(crate) const CHUNK: usize = 64;
 /// [`crate::batch`]: the batch functions.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
+    #[cfg(feature = "simd")]
+    if crate::simd::available() {
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
+    }
     "scalar"
 }
 
-/// Applies `f` to each lane of `a`, in chunks of at most [`CHUNK`] lanes.
-pub(crate) fn lanes1<T: Float>(
-    a: &[T],
-    out: &mut [Result<T, Error>],
-    f: fn(T) -> Result<T, Error>,
-) {
-    for (ca, co) in a.chunks(CHUNK).zip(out.chunks_mut(CHUNK)) {
-        for (x, o) in ca.iter().zip(co.iter_mut()) {
-            *o = f(*x);
-        }
-    }
-}
-
-/// Applies `f` to each lane of `a` and `b`, in chunks of at most [`CHUNK`] lanes.
-pub(crate) fn lanes2<T: Float>(
-    a: &[T],
-    b: &[T],
-    out: &mut [Result<T, Error>],
-    f: fn(T, T) -> Result<T, Error>,
-) {
-    for ((ca, cb), co) in a
-        .chunks(CHUNK)
-        .zip(b.chunks(CHUNK))
-        .zip(out.chunks_mut(CHUNK))
-    {
-        for ((x, y), o) in ca.iter().zip(cb.iter()).zip(co.iter_mut()) {
-            *o = f(*x, *y);
-        }
+pub(crate) fn lanes2<T: Float>(a: &[T], b: &[T], out: &mut [Result<T, Error>], op: Operation) {
+    let done = 0;
+    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+    let done = if crate::simd::available() {
+        crate::simd::x86_64::run(a, b, out, op)
+    } else {
+        done
+    };
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    let done = if crate::simd::available() {
+        crate::simd::aarch64::run(a, b, out, op)
+    } else {
+        done
+    };
+    for ((x, y), o) in a.iter().zip(b).zip(out).skip(done) {
+        *o = op.scalar(*x, *y);
     }
 }

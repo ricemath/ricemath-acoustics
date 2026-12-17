@@ -104,7 +104,12 @@ TSCONFIG_OPTIONS = {
 # Marker texts are built from parts, so that this file does not hold them itself.
 MARKERS = ["NO" + "LINTNEXTLINE", "NO" + "LINT", "cppcheck" + "-suppress", "//" + "nolint:"]
 NOQA = "#" + " noqa"
-FORBID = "#![forbid(" + "unsafe_code)]"
+UNSAFE_POLICY = ('#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+                 '#![cfg_attr(feature = "simd", deny(unsafe_code))]')
+SIMD_MODULE = ('#[cfg(feature = "simd")]\n'
+               '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+               'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, '
+               'scalar kernels are the reference"))]\nmod simd;')
 ATTR = re.compile(r'#!?\[(?:[^\]"]|"(?:\\.|[^"\\])*")*\]', re.DOTALL)
 STRING = re.compile(r'"(?:\\.|[^"\\])*"')
 LINT = re.compile(r"\b(allow|expect)\s*\(")
@@ -154,8 +159,17 @@ def rule_1(root: pathlib.Path, faults: list[str]) -> None:
         if re.search(r"^\[lints\.", text, re.MULTILINE):
             faults.append(f"{rel}: has its own [lints.*] table")
     lib = root / "src" / "lib.rs"
-    if FORBID not in lib.read_text(encoding="utf-8"):
-        faults.append("src/lib.rs: needs " + FORBID)
+    text = lib.read_text(encoding="utf-8")
+    if UNSAFE_POLICY not in text:
+        faults.append("src/lib.rs: needs the feature-gated unsafe policy")
+    compact = re.sub(r"\s+", "", text)
+    if re.sub(r"\s+", "", SIMD_MODULE) not in compact:
+        faults.append("src/lib.rs: needs the single feature-gated SIMD exception")
+    exceptions = [path for path in files(root / "src", {".rs"})
+                  for kind, body in attributes(path.read_text(encoding="utf-8"))
+                  if kind == "expect" and "unsafe_code" in body.split("reason", 1)[0]]
+    if exceptions != [lib]:
+        faults.append("src/: unsafe_code exception must occur only once, on mod simd")
 
 
 def rule_2(root: pathlib.Path, faults: list[str]) -> None:
@@ -324,6 +338,15 @@ def self_test() -> list[str]:
             out.append("self-test: the copy of the repository does not pass")
         lib, cargo = copy / "src" / "lib.rs", copy / "Cargo.toml"
         changes = [
+            (copy / "src" / "air.rs", lambda t: t +
+             '\n#[expect(unsafe_code, reason = "x")]\nconst _X: u8 = 0;\n',
+             "unsafe exception in another file"),
+            (lib, lambda t: t.replace(UNSAFE_POLICY, "#![deny(unsafe_code)]"),
+             "old unsafe deny policy"),
+            (lib, lambda t: t.replace('#[cfg(feature = "simd")]\n', ""),
+             "missing SIMD feature guard"),
+            (lib, lambda t: t.replace(UNSAFE_POLICY.splitlines()[1], ""),
+             "missing SIMD deny line"),
             (lib, lambda t: t + "\n#[allow(dead_code)]\nconst _X: u8 = 0;\n", "an allow"),
             (cargo, lambda t: t.replace('pedantic = { level = "deny"',
                                         'pedantic = { level = "warn"'), "pedantic set to warn"),
@@ -333,7 +356,9 @@ def self_test() -> list[str]:
         for path, change, what in changes:
             before = path.read_text(encoding="utf-8")
             path.write_text(change(before), encoding="utf-8")
-            if not check(copy)[0]:
+            policy_faults: list[str] = []
+            rule_1(copy, policy_faults)
+            if not (policy_faults if "unsafe" in what or "SIMD" in what else check(copy)[0]):
                 out.append(f"self-test: {what} is not found")
             path.write_text(before, encoding="utf-8")
     return out
