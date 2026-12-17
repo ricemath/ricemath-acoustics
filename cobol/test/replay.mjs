@@ -56,7 +56,7 @@ const DEFAULTS = {
   sos: [1, 0, 0, 1, 0, 0], impulse: signal(200, 400, 0.1, 400),
   total: 90, background: 80, surface_mass: 10, impedance: 413, limit_angle: 1.36, thickness: 0.01,
   young_modulus: 7e10, density: 2500, poisson_ratio: 0.22, leq: 80, duration: 100, percent: 10,
-  start_db: -5, end_db: -25, early_time: 0.002,
+  ratio: 2, start_db: -5, end_db: -25, early_time: 0.002,
 };
 const CAPACITY = { sos_len: 8 };
 
@@ -367,7 +367,7 @@ writeFileSync(join(out, 'calls.c'), c);
 const lib = join(root, 'target/release');
 const system = ['-ldl', '-lpthread', '-lm'];
 const run = (command, args, env = {}) => execFileSync(command, args,
-  { cwd: out, encoding: 'utf8', env: { ...process.env, ...env }, maxBuffer: 1 << 26 });
+  { cwd: out, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], env: { ...process.env, ...env }, maxBuffer: 1 << 26 });
 run('cc', ['-std=c99', '-I', join(root, 'capi/include'), 'calls.c',
   join(lib, 'libricemath_acoustics_capi.a'), ...system, '-o', 'calls-c']);
 const cText = run('./calls-c', []);
