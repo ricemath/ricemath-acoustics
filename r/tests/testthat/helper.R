@@ -72,6 +72,7 @@ replay <- function(table, single) {
     name <- row[["function"]]
     text <- row$args
     if (text == "-" && name %in% names(defaults)) text <- defaults[[name]]
+    if (text == "-") text <- ""  # an empty list
     # The noise-dose tables have ";" between arguments and "," in a slice.
     groups <- lapply(strsplit(text, ";", fixed = TRUE)[[1L]], function(g) {
       x <- strsplit(g, ",", fixed = TRUE)[[1L]]
