@@ -164,7 +164,9 @@ module ricemath_acoustics
       implicit none
       type(c_ptr) :: p
     end function
-    function c_db_from_power_ratio(ratio, out, detail) &
+    function c_db_from_power_ratio(ratio, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_db_from_power_ratio") &
         result(status)
       import
@@ -174,7 +176,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_db_from_power_ratio_f32(ratio, out, detail) &
+    function c_db_from_power_ratio_f32(ratio, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_db_from_power_ratio_f32") &
         result(status)
       import
@@ -184,7 +188,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_db_from_amplitude_ratio(ratio, out, detail) &
+    function c_db_from_amplitude_ratio(ratio, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_db_from_amplitude_ratio") &
         result(status)
       import
@@ -194,7 +200,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_db_from_amplitude_ratio_f32(ratio, out, detail) &
+    function c_db_from_amplitude_ratio_f32(ratio, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_db_from_amplitude_ratio_f32") &
         result(status)
       import
@@ -204,7 +212,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_power_ratio_from_db(level, out, detail) &
+    function c_power_ratio_from_db(level, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_power_ratio_from_db") &
         result(status)
       import
@@ -214,7 +224,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_power_ratio_from_db_f32(level, out, detail) &
+    function c_power_ratio_from_db_f32(level, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_power_ratio_from_db_f32") &
         result(status)
       import
@@ -224,7 +236,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_amplitude_ratio_from_db(level, out, detail) &
+    function c_amplitude_ratio_from_db(level, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_amplitude_ratio_from_db") &
         result(status)
       import
@@ -234,7 +248,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_amplitude_ratio_from_db_f32(level, out, detail) &
+    function c_amplitude_ratio_from_db_f32(level, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_amplitude_ratio_from_db_f32") &
         result(status)
       import
@@ -244,7 +260,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_db_sum(levels, levels_len, out, detail) &
+    function c_db_sum(levels, &
+        levels_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_db_sum") &
         result(status)
       import
@@ -255,7 +274,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_db_sum_f32(levels, levels_len, out, detail) &
+    function c_db_sum_f32(levels, &
+        levels_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_db_sum_f32") &
         result(status)
       import
@@ -266,7 +288,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_db_mean(levels, levels_len, out, detail) &
+    function c_db_mean(levels, &
+        levels_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_db_mean") &
         result(status)
       import
@@ -277,7 +302,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_db_mean_f32(levels, levels_len, out, detail) &
+    function c_db_mean_f32(levels, &
+        levels_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_db_mean_f32") &
         result(status)
       import
@@ -288,7 +316,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_db_difference(total, background, out, detail) &
+    function c_db_difference(total, &
+        background, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_db_difference") &
         result(status)
       import
@@ -299,7 +330,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_db_difference_f32(total, background, out, detail) &
+    function c_db_difference_f32(total, &
+        background, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_db_difference_f32") &
         result(status)
       import
@@ -310,7 +344,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_speed_of_sound_air(temperature, out, detail) &
+    function c_speed_of_sound_air(temperature, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_speed_of_sound_air") &
         result(status)
       import
@@ -320,7 +356,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_speed_of_sound_air_f32(temperature, out, detail) &
+    function c_speed_of_sound_air_f32(temperature, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_speed_of_sound_air_f32") &
         result(status)
       import
@@ -330,7 +368,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_air_density(temperature, pressure, out, detail) &
+    function c_air_density(temperature, &
+        pressure, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_air_density") &
         result(status)
       import
@@ -341,7 +382,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_air_density_f32(temperature, pressure, out, detail) &
+    function c_air_density_f32(temperature, &
+        pressure, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_air_density_f32") &
         result(status)
       import
@@ -352,7 +396,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_characteristic_impedance_air(temperature, pressure, out, detail) &
+    function c_characteristic_impedance_air(temperature, &
+        pressure, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_characteristic_impedance_air") &
         result(status)
       import
@@ -363,7 +410,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_characteristic_impedance_air_f32(temperature, pressure, out, detail) &
+    function c_characteristic_impedance_air_f32(temperature, &
+        pressure, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_characteristic_impedance_air_f32") &
         result(status)
       import
@@ -374,7 +424,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_wavelength(speed, frequency, out, detail) &
+    function c_wavelength(speed, &
+        frequency, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_wavelength") &
         result(status)
       import
@@ -385,7 +438,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_wavelength_f32(speed, frequency, out, detail) &
+    function c_wavelength_f32(speed, &
+        frequency, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_wavelength_f32") &
         result(status)
       import
@@ -396,7 +452,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_mass_law_normal(surface_mass, frequency, impedance, out, detail) &
+    function c_mass_law_normal(surface_mass, &
+        frequency, &
+        impedance, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_mass_law_normal") &
         result(status)
       import
@@ -408,7 +468,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_mass_law_normal_f32(surface_mass, frequency, impedance, out, detail) &
+    function c_mass_law_normal_f32(surface_mass, &
+        frequency, &
+        impedance, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_mass_law_normal_f32") &
         result(status)
       import
@@ -420,7 +484,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_mass_law_diffuse(surface_mass, frequency, impedance, limit_angle, out, detail) &
+    function c_mass_law_diffuse(surface_mass, &
+        frequency, &
+        impedance, &
+        limit_angle, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_mass_law_diffuse") &
         result(status)
       import
@@ -433,7 +502,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_mass_law_diffuse_f32(surface_mass, frequency, impedance, limit_angle, out, detail) &
+    function c_mass_law_diffuse_f32(surface_mass, &
+        frequency, &
+        impedance, &
+        limit_angle, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_mass_law_diffuse_f32") &
         result(status)
       import
@@ -446,7 +520,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_critical_frequency(speed, thickness, young_modulus, density, poisson_ratio, out, detail) &
+    function c_critical_frequency(speed, &
+        thickness, &
+        young_modulus, &
+        density, &
+        poisson_ratio, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_critical_frequency") &
         result(status)
       import
@@ -460,7 +540,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_critical_frequency_f32(speed, thickness, young_modulus, density, poisson_ratio, out, detail) &
+    function c_critical_frequency_f32(speed, &
+        thickness, &
+        young_modulus, &
+        density, &
+        poisson_ratio, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_critical_frequency_f32") &
         result(status)
       import
@@ -474,7 +560,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_exact_centre_frequency(fraction, index, out, detail) &
+    function c_exact_centre_frequency(fraction, &
+        index, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_exact_centre_frequency") &
         result(status)
       import
@@ -485,7 +574,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_exact_centre_frequency_f32(fraction, index, out, detail) &
+    function c_exact_centre_frequency_f32(fraction, &
+        index, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_exact_centre_frequency_f32") &
         result(status)
       import
@@ -496,7 +588,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_band_edges(fraction, index, out, detail) &
+    function c_band_edges(fraction, &
+        index, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_band_edges") &
         result(status)
       import
@@ -507,7 +602,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_band_edges_f32(fraction, index, out, detail) &
+    function c_band_edges_f32(fraction, &
+        index, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_band_edges_f32") &
         result(status)
       import
@@ -518,7 +616,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_band_index(fraction, frequency, out, detail) &
+    function c_band_index(fraction, &
+        frequency, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_band_index") &
         result(status)
       import
@@ -529,7 +630,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_band_index_f32(fraction, frequency, out, detail) &
+    function c_band_index_f32(fraction, &
+        frequency, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_band_index_f32") &
         result(status)
       import
@@ -540,7 +644,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_a_weighting(frequency, out, detail) &
+    function c_a_weighting(frequency, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_a_weighting") &
         result(status)
       import
@@ -550,7 +656,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_a_weighting_f32(frequency, out, detail) &
+    function c_a_weighting_f32(frequency, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_a_weighting_f32") &
         result(status)
       import
@@ -560,7 +668,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_c_weighting(frequency, out, detail) &
+    function c_c_weighting(frequency, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_c_weighting") &
         result(status)
       import
@@ -570,7 +680,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_c_weighting_f32(frequency, out, detail) &
+    function c_c_weighting_f32(frequency, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_c_weighting_f32") &
         result(status)
       import
@@ -580,7 +692,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_frequency_weighting(weighting, frequency, out, detail) &
+    function c_frequency_weighting(weighting, &
+        frequency, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_frequency_weighting") &
         result(status)
       import
@@ -591,7 +706,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_frequency_weighting_f32(weighting, frequency, out, detail) &
+    function c_frequency_weighting_f32(weighting, &
+        frequency, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_frequency_weighting_f32") &
         result(status)
       import
@@ -602,7 +720,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_equivalent_level(pressures, pressures_len, reference, out, detail) &
+    function c_equivalent_level(pressures, &
+        pressures_len, &
+        reference, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_equivalent_level") &
         result(status)
       import
@@ -614,7 +736,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_equivalent_level_f32(pressures, pressures_len, reference, out, detail) &
+    function c_equivalent_level_f32(pressures, &
+        pressures_len, &
+        reference, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_equivalent_level_f32") &
         result(status)
       import
@@ -626,7 +752,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_exposure_level(pressures, pressures_len, sample_rate, reference, out, detail) &
+    function c_exposure_level(pressures, &
+        pressures_len, &
+        sample_rate, &
+        reference, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_exposure_level") &
         result(status)
       import
@@ -639,7 +770,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_exposure_level_f32(pressures, pressures_len, sample_rate, reference, out, detail) &
+    function c_exposure_level_f32(pressures, &
+        pressures_len, &
+        sample_rate, &
+        reference, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_exposure_level_f32") &
         result(status)
       import
@@ -652,7 +788,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_exposure_level_from_leq(leq, duration, out, detail) &
+    function c_exposure_level_from_leq(leq, &
+        duration, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_exposure_level_from_leq") &
         result(status)
       import
@@ -663,7 +802,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_exposure_level_from_leq_f32(leq, duration, out, detail) &
+    function c_exposure_level_from_leq_f32(leq, &
+        duration, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_exposure_level_from_leq_f32") &
         result(status)
       import
@@ -674,7 +816,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_exceedance_level(levels, levels_len, percent, out, detail) &
+    function c_exceedance_level(levels, &
+        levels_len, &
+        percent, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_exceedance_level") &
         result(status)
       import
@@ -686,7 +832,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_exceedance_level_f32(levels, levels_len, percent, out, detail) &
+    function c_exceedance_level_f32(levels, &
+        levels_len, &
+        percent, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_exceedance_level_f32") &
         result(status)
       import
@@ -698,7 +848,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_absorption_area(areas, areas_len, coefficients, coefficients_len, out, detail) &
+    function c_absorption_area(areas, &
+        areas_len, &
+        coefficients, &
+        coefficients_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_absorption_area") &
         result(status)
       import
@@ -711,7 +866,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_absorption_area_f32(areas, areas_len, coefficients, coefficients_len, out, detail) &
+    function c_absorption_area_f32(areas, &
+        areas_len, &
+        coefficients, &
+        coefficients_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_absorption_area_f32") &
         result(status)
       import
@@ -724,7 +884,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_mean_absorption_coefficient(areas, areas_len, coefficients, coefficients_len, out, detail) &
+    function c_mean_absorption_coefficient(areas, &
+        areas_len, &
+        coefficients, &
+        coefficients_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_mean_absorption_coefficient") &
         result(status)
       import
@@ -737,7 +902,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_mean_absorption_coefficient_f32(areas, areas_len, coefficients, coefficients_len, out, detail) &
+    function c_mean_absorption_coefficient_f32(areas, &
+        areas_len, &
+        coefficients, &
+        coefficients_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_mean_absorption_coefficient_f32") &
         result(status)
       import
@@ -750,7 +920,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_sabine_reverberation_time(volume, absorption_area, speed, attenuation, out, detail) &
+    function c_sabine_reverberation_time(volume, &
+        absorption_area, &
+        speed, &
+        attenuation, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_sabine_reverberation_time") &
         result(status)
       import
@@ -763,7 +938,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_sabine_reverberation_time_f32(volume, absorption_area, speed, attenuation, out, detail) &
+    function c_sabine_reverberation_time_f32(volume, &
+        absorption_area, &
+        speed, &
+        attenuation, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_sabine_reverberation_time_f32") &
         result(status)
       import
@@ -776,7 +956,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_eyring_reverberation_time(volume, surface_area, mean_coefficient, speed, attenuation, out, detail) &
+    function c_eyring_reverberation_time(volume, &
+        surface_area, &
+        mean_coefficient, &
+        speed, &
+        attenuation, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_eyring_reverberation_time") &
         result(status)
       import
@@ -790,7 +976,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_eyring_reverberation_time_f32(volume, surface_area, mean_coefficient, speed, attenuation, out, detail) &
+    function c_eyring_reverberation_time_f32(volume, &
+        surface_area, &
+        mean_coefficient, &
+        speed, &
+        attenuation, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_eyring_reverberation_time_f32") &
         result(status)
       import
@@ -804,7 +996,15 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_millington_reverberation_time(volume, areas, areas_len, coefficients, coefficients_len, speed, attenuation, out, detail) &
+    function c_millington_reverberation_time(volume, &
+        areas, &
+        areas_len, &
+        coefficients, &
+        coefficients_len, &
+        speed, &
+        attenuation, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_millington_reverberation_time") &
         result(status)
       import
@@ -820,7 +1020,15 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_millington_reverberation_time_f32(volume, areas, areas_len, coefficients, coefficients_len, speed, attenuation, out, detail) &
+    function c_millington_reverberation_time_f32(volume, &
+        areas, &
+        areas_len, &
+        coefficients, &
+        coefficients_len, &
+        speed, &
+        attenuation, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_millington_reverberation_time_f32") &
         result(status)
       import
@@ -836,7 +1044,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_schroeder_decay(impulse, impulse_len, out, out_len, detail) &
+    function c_schroeder_decay(impulse, &
+        impulse_len, &
+        out, &
+        out_len, &
+        detail) &
         bind(C, name="rm_acoustics_schroeder_decay") &
         result(status)
       import
@@ -848,7 +1060,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_schroeder_decay_f32(impulse, impulse_len, out, out_len, detail) &
+    function c_schroeder_decay_f32(impulse, &
+        impulse_len, &
+        out, &
+        out_len, &
+        detail) &
         bind(C, name="rm_acoustics_schroeder_decay_f32") &
         result(status)
       import
@@ -860,7 +1076,14 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_decay_time(impulse, impulse_len, sample_rate, range, scratch, scratch_len, out, detail) &
+    function c_decay_time(impulse, &
+        impulse_len, &
+        sample_rate, &
+        range, &
+        scratch, &
+        scratch_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_decay_time") &
         result(status)
       import
@@ -875,7 +1098,14 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_decay_time_f32(impulse, impulse_len, sample_rate, range, scratch, scratch_len, out, detail) &
+    function c_decay_time_f32(impulse, &
+        impulse_len, &
+        sample_rate, &
+        range, &
+        scratch, &
+        scratch_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_decay_time_f32") &
         result(status)
       import
@@ -890,7 +1120,15 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_decay_time_between(impulse, impulse_len, sample_rate, start_db, end_db, scratch, scratch_len, out, detail) &
+    function c_decay_time_between(impulse, &
+        impulse_len, &
+        sample_rate, &
+        start_db, &
+        end_db, &
+        scratch, &
+        scratch_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_decay_time_between") &
         result(status)
       import
@@ -906,7 +1144,15 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_decay_time_between_f32(impulse, impulse_len, sample_rate, start_db, end_db, scratch, scratch_len, out, detail) &
+    function c_decay_time_between_f32(impulse, &
+        impulse_len, &
+        sample_rate, &
+        start_db, &
+        end_db, &
+        scratch, &
+        scratch_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_decay_time_between_f32") &
         result(status)
       import
@@ -922,7 +1168,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_clarity(impulse, impulse_len, sample_rate, early_time, out, detail) &
+    function c_clarity(impulse, &
+        impulse_len, &
+        sample_rate, &
+        early_time, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_clarity") &
         result(status)
       import
@@ -935,7 +1186,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_clarity_f32(impulse, impulse_len, sample_rate, early_time, out, detail) &
+    function c_clarity_f32(impulse, &
+        impulse_len, &
+        sample_rate, &
+        early_time, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_clarity_f32") &
         result(status)
       import
@@ -948,7 +1204,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_definition(impulse, impulse_len, sample_rate, early_time, out, detail) &
+    function c_definition(impulse, &
+        impulse_len, &
+        sample_rate, &
+        early_time, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_definition") &
         result(status)
       import
@@ -961,7 +1222,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_definition_f32(impulse, impulse_len, sample_rate, early_time, out, detail) &
+    function c_definition_f32(impulse, &
+        impulse_len, &
+        sample_rate, &
+        early_time, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_definition_f32") &
         result(status)
       import
@@ -974,7 +1240,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_centre_time(impulse, impulse_len, sample_rate, out, detail) &
+    function c_centre_time(impulse, &
+        impulse_len, &
+        sample_rate, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_centre_time") &
         result(status)
       import
@@ -986,7 +1256,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_centre_time_f32(impulse, impulse_len, sample_rate, out, detail) &
+    function c_centre_time_f32(impulse, &
+        impulse_len, &
+        sample_rate, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_centre_time_f32") &
         result(status)
       import
@@ -998,7 +1272,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_molar_mass_humid_air(vapour_fraction, out, detail) &
+    function c_molar_mass_humid_air(vapour_fraction, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_molar_mass_humid_air") &
         result(status)
       import
@@ -1008,7 +1284,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_molar_mass_humid_air_f32(vapour_fraction, out, detail) &
+    function c_molar_mass_humid_air_f32(vapour_fraction, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_molar_mass_humid_air_f32") &
         result(status)
       import
@@ -1018,7 +1296,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_heat_capacity_ratio_humid_air(vapour_fraction, out, detail) &
+    function c_heat_capacity_ratio_humid_air(vapour_fraction, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_heat_capacity_ratio_humid_air") &
         result(status)
       import
@@ -1028,7 +1308,9 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_heat_capacity_ratio_humid_air_f32(vapour_fraction, out, detail) &
+    function c_heat_capacity_ratio_humid_air_f32(vapour_fraction, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_heat_capacity_ratio_humid_air_f32") &
         result(status)
       import
@@ -1038,7 +1320,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_speed_of_sound_humid_air(temperature, vapour_fraction, out, detail) &
+    function c_speed_of_sound_humid_air(temperature, &
+        vapour_fraction, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_speed_of_sound_humid_air") &
         result(status)
       import
@@ -1049,7 +1334,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_speed_of_sound_humid_air_f32(temperature, vapour_fraction, out, detail) &
+    function c_speed_of_sound_humid_air_f32(temperature, &
+        vapour_fraction, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_speed_of_sound_humid_air_f32") &
         result(status)
       import
@@ -1060,7 +1348,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_humid_air_density(temperature, pressure, vapour_fraction, out, detail) &
+    function c_humid_air_density(temperature, &
+        pressure, &
+        vapour_fraction, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_humid_air_density") &
         result(status)
       import
@@ -1072,7 +1364,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_humid_air_density_f32(temperature, pressure, vapour_fraction, out, detail) &
+    function c_humid_air_density_f32(temperature, &
+        pressure, &
+        vapour_fraction, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_humid_air_density_f32") &
         result(status)
       import
@@ -1084,7 +1380,14 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_band_filter(fraction, index, order, sample_rate, sos, sos_len, out, detail) &
+    function c_band_filter(fraction, &
+        index, &
+        order, &
+        sample_rate, &
+        sos, &
+        sos_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_band_filter") &
         result(status)
       import
@@ -1099,7 +1402,14 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_band_filter_f32(fraction, index, order, sample_rate, sos, sos_len, out, detail) &
+    function c_band_filter_f32(fraction, &
+        index, &
+        order, &
+        sample_rate, &
+        sos, &
+        sos_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_band_filter_f32") &
         result(status)
       import
@@ -1114,7 +1424,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_exponential_mean_squares(pressures, pressures_len, sample_rate, time_constant, out, out_len, detail) &
+    function c_exponential_mean_squares(pressures, &
+        pressures_len, &
+        sample_rate, &
+        time_constant, &
+        out, &
+        out_len, &
+        detail) &
         bind(C, name="rm_acoustics_exponential_mean_squares") &
         result(status)
       import
@@ -1128,7 +1444,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_exponential_mean_squares_f32(pressures, pressures_len, sample_rate, time_constant, out, out_len, detail) &
+    function c_exponential_mean_squares_f32(pressures, &
+        pressures_len, &
+        sample_rate, &
+        time_constant, &
+        out, &
+        out_len, &
+        detail) &
         bind(C, name="rm_acoustics_exponential_mean_squares_f32") &
         result(status)
       import
@@ -1142,7 +1464,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_max_time_weighted_level(pressures, pressures_len, sample_rate, time_constant, reference, out, detail) &
+    function c_max_time_weighted_level(pressures, &
+        pressures_len, &
+        sample_rate, &
+        time_constant, &
+        reference, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_max_time_weighted_level") &
         result(status)
       import
@@ -1156,7 +1484,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_max_time_weighted_level_f32(pressures, pressures_len, sample_rate, time_constant, reference, out, detail) &
+    function c_max_time_weighted_level_f32(pressures, &
+        pressures_len, &
+        sample_rate, &
+        time_constant, &
+        reference, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_max_time_weighted_level_f32") &
         result(status)
       import
@@ -1170,7 +1504,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_peak_level(pressures, pressures_len, reference, out, detail) &
+    function c_peak_level(pressures, &
+        pressures_len, &
+        reference, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_peak_level") &
         result(status)
       import
@@ -1182,7 +1520,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_peak_level_f32(pressures, pressures_len, reference, out, detail) &
+    function c_peak_level_f32(pressures, &
+        pressures_len, &
+        reference, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_peak_level_f32") &
         result(status)
       import
@@ -1194,7 +1536,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_daily_exposure_level(levels, levels_len, durations, durations_len, reference_duration, out, detail) &
+    function c_daily_exposure_level(levels, &
+        levels_len, &
+        durations, &
+        durations_len, &
+        reference_duration, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_daily_exposure_level") &
         result(status)
       import
@@ -1208,7 +1556,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_daily_exposure_level_f32(levels, levels_len, durations, durations_len, reference_duration, out, detail) &
+    function c_daily_exposure_level_f32(levels, &
+        levels_len, &
+        durations, &
+        durations_len, &
+        reference_duration, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_daily_exposure_level_f32") &
         result(status)
       import
@@ -1222,7 +1576,16 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_noise_dose(levels, levels_len, durations, durations_len, criterion_level, criterion_duration, exchange_rate, threshold, out, detail) &
+    function c_noise_dose(levels, &
+        levels_len, &
+        durations, &
+        durations_len, &
+        criterion_level, &
+        criterion_duration, &
+        exchange_rate, &
+        threshold, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_noise_dose") &
         result(status)
       import
@@ -1239,7 +1602,16 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_noise_dose_f32(levels, levels_len, durations, durations_len, criterion_level, criterion_duration, exchange_rate, threshold, out, detail) &
+    function c_noise_dose_f32(levels, &
+        levels_len, &
+        durations, &
+        durations_len, &
+        criterion_level, &
+        criterion_duration, &
+        exchange_rate, &
+        threshold, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_noise_dose_f32") &
         result(status)
       import
@@ -1256,7 +1628,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_allowed_duration(level, criterion_level, criterion_duration, exchange_rate, out, detail) &
+    function c_allowed_duration(level, &
+        criterion_level, &
+        criterion_duration, &
+        exchange_rate, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_allowed_duration") &
         result(status)
       import
@@ -1269,7 +1646,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_allowed_duration_f32(level, criterion_level, criterion_duration, exchange_rate, out, detail) &
+    function c_allowed_duration_f32(level, &
+        criterion_level, &
+        criterion_duration, &
+        exchange_rate, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_allowed_duration_f32") &
         result(status)
       import
@@ -1282,7 +1664,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_dose_to_twa(dose, criterion_level, exchange_rate, out, detail) &
+    function c_dose_to_twa(dose, &
+        criterion_level, &
+        exchange_rate, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_dose_to_twa") &
         result(status)
       import
@@ -1294,7 +1680,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_dose_to_twa_f32(dose, criterion_level, exchange_rate, out, detail) &
+    function c_dose_to_twa_f32(dose, &
+        criterion_level, &
+        exchange_rate, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_dose_to_twa_f32") &
         result(status)
       import
@@ -1306,7 +1696,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_sabine_absorption_area(volume, reverberation_time, speed, attenuation, out, detail) &
+    function c_sabine_absorption_area(volume, &
+        reverberation_time, &
+        speed, &
+        attenuation, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_sabine_absorption_area") &
         result(status)
       import
@@ -1319,7 +1714,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_sabine_absorption_area_f32(volume, reverberation_time, speed, attenuation, out, detail) &
+    function c_sabine_absorption_area_f32(volume, &
+        reverberation_time, &
+        speed, &
+        attenuation, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_sabine_absorption_area_f32") &
         result(status)
       import
@@ -1332,7 +1732,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_eyring_mean_coefficient(volume, surface_area, reverberation_time, speed, attenuation, out, detail) &
+    function c_eyring_mean_coefficient(volume, &
+        surface_area, &
+        reverberation_time, &
+        speed, &
+        attenuation, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_eyring_mean_coefficient") &
         result(status)
       import
@@ -1346,7 +1752,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_eyring_mean_coefficient_f32(volume, surface_area, reverberation_time, speed, attenuation, out, detail) &
+    function c_eyring_mean_coefficient_f32(volume, &
+        surface_area, &
+        reverberation_time, &
+        speed, &
+        attenuation, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_eyring_mean_coefficient_f32") &
         result(status)
       import
@@ -1360,7 +1772,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_room_constant(absorption_area, mean_coefficient, out, detail) &
+    function c_room_constant(absorption_area, &
+        mean_coefficient, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_room_constant") &
         result(status)
       import
@@ -1371,7 +1786,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_room_constant_f32(absorption_area, mean_coefficient, out, detail) &
+    function c_room_constant_f32(absorption_area, &
+        mean_coefficient, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_room_constant_f32") &
         result(status)
       import
@@ -1382,7 +1800,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_critical_distance(directivity, room_constant, out, detail) &
+    function c_critical_distance(directivity, &
+        room_constant, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_critical_distance") &
         result(status)
       import
@@ -1393,7 +1814,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_critical_distance_f32(directivity, room_constant, out, detail) &
+    function c_critical_distance_f32(directivity, &
+        room_constant, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_critical_distance_f32") &
         result(status)
       import
@@ -1404,7 +1828,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_direct_reverberant_level(power_level, directivity, distance, room_constant, out, detail) &
+    function c_direct_reverberant_level(power_level, &
+        directivity, &
+        distance, &
+        room_constant, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_direct_reverberant_level") &
         result(status)
       import
@@ -1417,7 +1846,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_direct_reverberant_level_f32(power_level, directivity, distance, room_constant, out, detail) &
+    function c_direct_reverberant_level_f32(power_level, &
+        directivity, &
+        distance, &
+        room_constant, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_direct_reverberant_level_f32") &
         result(status)
       import
@@ -1430,7 +1864,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_schroeder_frequency(reverberation_time, volume, speed, out, detail) &
+    function c_schroeder_frequency(reverberation_time, &
+        volume, &
+        speed, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_schroeder_frequency") &
         result(status)
       import
@@ -1442,7 +1880,11 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_schroeder_frequency_f32(reverberation_time, volume, speed, out, detail) &
+    function c_schroeder_frequency_f32(reverberation_time, &
+        volume, &
+        speed, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_schroeder_frequency_f32") &
         result(status)
       import
@@ -1454,7 +1896,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_rectangular_mode_frequency(lengths, lengths_len, orders, orders_len, speed, out, detail) &
+    function c_rectangular_mode_frequency(lengths, &
+        lengths_len, &
+        orders, &
+        orders_len, &
+        speed, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_rectangular_mode_frequency") &
         result(status)
       import
@@ -1468,7 +1916,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_rectangular_mode_frequency_f32(lengths, lengths_len, orders, orders_len, speed, out, detail) &
+    function c_rectangular_mode_frequency_f32(lengths, &
+        lengths_len, &
+        orders, &
+        orders_len, &
+        speed, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_rectangular_mode_frequency_f32") &
         result(status)
       import
@@ -1482,7 +1936,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_mode_count(volume, area, edge_length, frequency, speed, out, detail) &
+    function c_mode_count(volume, &
+        area, &
+        edge_length, &
+        frequency, &
+        speed, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_mode_count") &
         result(status)
       import
@@ -1496,7 +1956,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_mode_count_f32(volume, area, edge_length, frequency, speed, out, detail) &
+    function c_mode_count_f32(volume, &
+        area, &
+        edge_length, &
+        frequency, &
+        speed, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_mode_count_f32") &
         result(status)
       import
@@ -1510,7 +1976,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_modal_density(volume, area, edge_length, frequency, speed, out, detail) &
+    function c_modal_density(volume, &
+        area, &
+        edge_length, &
+        frequency, &
+        speed, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_modal_density") &
         result(status)
       import
@@ -1524,7 +1996,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_modal_density_f32(volume, area, edge_length, frequency, speed, out, detail) &
+    function c_modal_density_f32(volume, &
+        area, &
+        edge_length, &
+        frequency, &
+        speed, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_modal_density_f32") &
         result(status)
       import
@@ -1538,7 +2016,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_mean_free_path(volume, area, out, detail) &
+    function c_mean_free_path(volume, &
+        area, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_mean_free_path") &
         result(status)
       import
@@ -1549,7 +2030,10 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_mean_free_path_f32(volume, area, out, detail) &
+    function c_mean_free_path_f32(volume, &
+        area, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_mean_free_path_f32") &
         result(status)
       import
@@ -1560,7 +2044,14 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_fitzroy_reverberation_time(volume, areas, areas_len, coefficients, coefficients_len, speed, out, detail) &
+    function c_fitzroy_reverberation_time(volume, &
+        areas, &
+        areas_len, &
+        coefficients, &
+        coefficients_len, &
+        speed, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_fitzroy_reverberation_time") &
         result(status)
       import
@@ -1575,7 +2066,14 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_fitzroy_reverberation_time_f32(volume, areas, areas_len, coefficients, coefficients_len, speed, out, detail) &
+    function c_fitzroy_reverberation_time_f32(volume, &
+        areas, &
+        areas_len, &
+        coefficients, &
+        coefficients_len, &
+        speed, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_fitzroy_reverberation_time_f32") &
         result(status)
       import
@@ -1590,7 +2088,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_weighting_filter(weighting, sample_rate, sos, sos_len, out, detail) &
+    function c_weighting_filter(weighting, &
+        sample_rate, &
+        sos, &
+        sos_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_weighting_filter") &
         result(status)
       import
@@ -1603,7 +2106,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_weighting_filter_f32(weighting, sample_rate, sos, sos_len, out, detail) &
+    function c_weighting_filter_f32(weighting, &
+        sample_rate, &
+        sos, &
+        sos_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_weighting_filter_f32") &
         result(status)
       import
@@ -1616,7 +2124,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_sos_response_db(sos, sos_len, frequency, sample_rate, out, detail) &
+    function c_sos_response_db(sos, &
+        sos_len, &
+        frequency, &
+        sample_rate, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_sos_response_db") &
         result(status)
       import
@@ -1629,7 +2142,12 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_sos_response_db_f32(sos, sos_len, frequency, sample_rate, out, detail) &
+    function c_sos_response_db_f32(sos, &
+        sos_len, &
+        frequency, &
+        sample_rate, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_sos_response_db_f32") &
         result(status)
       import
@@ -1642,7 +2160,15 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_sos_filter(sos, sos_len, state, state_len, input, input_len, out, out_len, detail) &
+    function c_sos_filter(sos, &
+        sos_len, &
+        state, &
+        state_len, &
+        input, &
+        input_len, &
+        out, &
+        out_len, &
+        detail) &
         bind(C, name="rm_acoustics_sos_filter") &
         result(status)
       import
@@ -1658,7 +2184,15 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_sos_filter_f32(sos, sos_len, state, state_len, input, input_len, out, out_len, detail) &
+    function c_sos_filter_f32(sos, &
+        sos_len, &
+        state, &
+        state_len, &
+        input, &
+        input_len, &
+        out, &
+        out_len, &
+        detail) &
         bind(C, name="rm_acoustics_sos_filter_f32") &
         result(status)
       import
@@ -1674,7 +2208,14 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_weighted_band_levels(weighting, fraction, first_index, band_levels, band_levels_len, out, out_len, detail) &
+    function c_weighted_band_levels(weighting, &
+        fraction, &
+        first_index, &
+        band_levels, &
+        band_levels_len, &
+        out, &
+        out_len, &
+        detail) &
         bind(C, name="rm_acoustics_weighted_band_levels") &
         result(status)
       import
@@ -1689,7 +2230,14 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_weighted_band_levels_f32(weighting, fraction, first_index, band_levels, band_levels_len, out, out_len, detail) &
+    function c_weighted_band_levels_f32(weighting, &
+        fraction, &
+        first_index, &
+        band_levels, &
+        band_levels_len, &
+        out, &
+        out_len, &
+        detail) &
         bind(C, name="rm_acoustics_weighted_band_levels_f32") &
         result(status)
       import
@@ -1704,7 +2252,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_weighted_total_level(weighting, fraction, first_index, band_levels, band_levels_len, out, detail) &
+    function c_weighted_total_level(weighting, &
+        fraction, &
+        first_index, &
+        band_levels, &
+        band_levels_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_weighted_total_level") &
         result(status)
       import
@@ -1718,7 +2272,13 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
-    function c_weighted_total_level_f32(weighting, fraction, first_index, band_levels, band_levels_len, out, detail) &
+    function c_weighted_total_level_f32(weighting, &
+        fraction, &
+        first_index, &
+        band_levels, &
+        band_levels_len, &
+        out, &
+        detail) &
         bind(C, name="rm_acoustics_weighted_total_level_f32") &
         result(status)
       import
@@ -1770,181 +2330,331 @@ contains
     s = c_text(c_version())
   end function
 
-  subroutine db_from_power_ratio(ratio, out, status)
+  subroutine db_from_power_ratio(ratio, &
+        out, &
+        status)
     real(c_double), intent(in) :: ratio
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_db_from_power_ratio(ratio, out, c_null_ptr)
+    status = c_db_from_power_ratio(ratio, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine db_from_power_ratio_f32(ratio, out, status)
+  subroutine db_from_power_ratio_f32(ratio, &
+        out, &
+        status)
     real(c_float), intent(in) :: ratio
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_db_from_power_ratio_f32(ratio, out, c_null_ptr)
+    status = c_db_from_power_ratio_f32(ratio, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine db_from_amplitude_ratio(ratio, out, status)
+  subroutine db_from_amplitude_ratio(ratio, &
+        out, &
+        status)
     real(c_double), intent(in) :: ratio
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_db_from_amplitude_ratio(ratio, out, c_null_ptr)
+    status = c_db_from_amplitude_ratio(ratio, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine db_from_amplitude_ratio_f32(ratio, out, status)
+  subroutine db_from_amplitude_ratio_f32(ratio, &
+        out, &
+        status)
     real(c_float), intent(in) :: ratio
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_db_from_amplitude_ratio_f32(ratio, out, c_null_ptr)
+    status = c_db_from_amplitude_ratio_f32(ratio, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine power_ratio_from_db(level, out, status)
+  subroutine power_ratio_from_db(level, &
+        out, &
+        status)
     real(c_double), intent(in) :: level
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_power_ratio_from_db(level, out, c_null_ptr)
+    status = c_power_ratio_from_db(level, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine power_ratio_from_db_f32(level, out, status)
+  subroutine power_ratio_from_db_f32(level, &
+        out, &
+        status)
     real(c_float), intent(in) :: level
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_power_ratio_from_db_f32(level, out, c_null_ptr)
+    status = c_power_ratio_from_db_f32(level, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine amplitude_ratio_from_db(level, out, status)
+  subroutine amplitude_ratio_from_db(level, &
+        out, &
+        status)
     real(c_double), intent(in) :: level
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_amplitude_ratio_from_db(level, out, c_null_ptr)
+    status = c_amplitude_ratio_from_db(level, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine amplitude_ratio_from_db_f32(level, out, status)
+  subroutine amplitude_ratio_from_db_f32(level, &
+        out, &
+        status)
     real(c_float), intent(in) :: level
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_amplitude_ratio_from_db_f32(level, out, c_null_ptr)
+    status = c_amplitude_ratio_from_db_f32(level, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine db_sum(levels, out, status)
+  subroutine db_sum(levels, &
+        out, &
+        status)
     real(c_double), intent(in) :: levels(:)
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_db_sum(levels, int(size(levels), c_size_t), out, c_null_ptr)
+    status = c_db_sum(levels, &
+        int(size(levels), c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine db_sum_f32(levels, out, status)
+  subroutine db_sum_f32(levels, &
+        out, &
+        status)
     real(c_float), intent(in) :: levels(:)
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_db_sum_f32(levels, int(size(levels), c_size_t), out, c_null_ptr)
+    status = c_db_sum_f32(levels, &
+        int(size(levels), c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine db_mean(levels, out, status)
+  subroutine db_mean(levels, &
+        out, &
+        status)
     real(c_double), intent(in) :: levels(:)
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_db_mean(levels, int(size(levels), c_size_t), out, c_null_ptr)
+    status = c_db_mean(levels, &
+        int(size(levels), c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine db_mean_f32(levels, out, status)
+  subroutine db_mean_f32(levels, &
+        out, &
+        status)
     real(c_float), intent(in) :: levels(:)
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_db_mean_f32(levels, int(size(levels), c_size_t), out, c_null_ptr)
+    status = c_db_mean_f32(levels, &
+        int(size(levels), c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine db_difference(total, background, out, status)
+  subroutine db_difference(total, &
+        background, &
+        out, &
+        status)
     real(c_double), intent(in) :: total
     real(c_double), intent(in) :: background
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_db_difference(total, background, out, c_null_ptr)
+    status = c_db_difference(total, &
+        background, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine db_difference_f32(total, background, out, status)
+  subroutine db_difference_f32(total, &
+        background, &
+        out, &
+        status)
     real(c_float), intent(in) :: total
     real(c_float), intent(in) :: background
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_db_difference_f32(total, background, out, c_null_ptr)
+    status = c_db_difference_f32(total, &
+        background, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine speed_of_sound_air(temperature, out, status)
+  subroutine speed_of_sound_air(temperature, &
+        out, &
+        status)
     real(c_double), intent(in) :: temperature
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_speed_of_sound_air(temperature, out, c_null_ptr)
+    status = c_speed_of_sound_air(temperature, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine speed_of_sound_air_f32(temperature, out, status)
+  subroutine speed_of_sound_air_f32(temperature, &
+        out, &
+        status)
     real(c_float), intent(in) :: temperature
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_speed_of_sound_air_f32(temperature, out, c_null_ptr)
+    status = c_speed_of_sound_air_f32(temperature, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine air_density(temperature, pressure, out, status)
+  subroutine air_density(temperature, &
+        pressure, &
+        out, &
+        status)
     real(c_double), intent(in) :: temperature
     real(c_double), intent(in) :: pressure
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_air_density(temperature, pressure, out, c_null_ptr)
+    status = c_air_density(temperature, &
+        pressure, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine air_density_f32(temperature, pressure, out, status)
+  subroutine air_density_f32(temperature, &
+        pressure, &
+        out, &
+        status)
     real(c_float), intent(in) :: temperature
     real(c_float), intent(in) :: pressure
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_air_density_f32(temperature, pressure, out, c_null_ptr)
+    status = c_air_density_f32(temperature, &
+        pressure, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine characteristic_impedance_air(temperature, pressure, out, status)
+  subroutine characteristic_impedance_air(temperature, &
+        pressure, &
+        out, &
+        status)
     real(c_double), intent(in) :: temperature
     real(c_double), intent(in) :: pressure
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_characteristic_impedance_air(temperature, pressure, out, c_null_ptr)
+    status = c_characteristic_impedance_air(temperature, &
+        pressure, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine characteristic_impedance_air_f32(temperature, pressure, out, status)
+  subroutine characteristic_impedance_air_f32(temperature, &
+        pressure, &
+        out, &
+        status)
     real(c_float), intent(in) :: temperature
     real(c_float), intent(in) :: pressure
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_characteristic_impedance_air_f32(temperature, pressure, out, c_null_ptr)
+    status = c_characteristic_impedance_air_f32(temperature, &
+        pressure, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine wavelength(speed, frequency, out, status)
+  subroutine wavelength(speed, &
+        frequency, &
+        out, &
+        status)
     real(c_double), intent(in) :: speed
     real(c_double), intent(in) :: frequency
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_wavelength(speed, frequency, out, c_null_ptr)
+    status = c_wavelength(speed, &
+        frequency, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine wavelength_f32(speed, frequency, out, status)
+  subroutine wavelength_f32(speed, &
+        frequency, &
+        out, &
+        status)
     real(c_float), intent(in) :: speed
     real(c_float), intent(in) :: frequency
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_wavelength_f32(speed, frequency, out, c_null_ptr)
+    status = c_wavelength_f32(speed, &
+        frequency, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine mass_law_normal(surface_mass, frequency, impedance, out, status)
+  subroutine mass_law_normal(surface_mass, &
+        frequency, &
+        impedance, &
+        out, &
+        status)
     real(c_double), intent(in) :: surface_mass
     real(c_double), intent(in) :: frequency
     real(c_double), intent(in) :: impedance
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_mass_law_normal(surface_mass, frequency, impedance, out, c_null_ptr)
+    status = c_mass_law_normal(surface_mass, &
+        frequency, &
+        impedance, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine mass_law_normal_f32(surface_mass, frequency, impedance, out, status)
+  subroutine mass_law_normal_f32(surface_mass, &
+        frequency, &
+        impedance, &
+        out, &
+        status)
     real(c_float), intent(in) :: surface_mass
     real(c_float), intent(in) :: frequency
     real(c_float), intent(in) :: impedance
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_mass_law_normal_f32(surface_mass, frequency, impedance, out, c_null_ptr)
+    status = c_mass_law_normal_f32(surface_mass, &
+        frequency, &
+        impedance, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine mass_law_diffuse(surface_mass, frequency, impedance, limit_angle, out, status)
+  subroutine mass_law_diffuse(surface_mass, &
+        frequency, &
+        impedance, &
+        limit_angle, &
+        out, &
+        status)
     real(c_double), intent(in) :: surface_mass
     real(c_double), intent(in) :: frequency
     real(c_double), intent(in) :: impedance
     real(c_double), intent(in) :: limit_angle
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_mass_law_diffuse(surface_mass, frequency, impedance, limit_angle, out, c_null_ptr)
+    status = c_mass_law_diffuse(surface_mass, &
+        frequency, &
+        impedance, &
+        limit_angle, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine mass_law_diffuse_f32(surface_mass, frequency, impedance, limit_angle, out, status)
+  subroutine mass_law_diffuse_f32(surface_mass, &
+        frequency, &
+        impedance, &
+        limit_angle, &
+        out, &
+        status)
     real(c_float), intent(in) :: surface_mass
     real(c_float), intent(in) :: frequency
     real(c_float), intent(in) :: impedance
     real(c_float), intent(in) :: limit_angle
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_mass_law_diffuse_f32(surface_mass, frequency, impedance, limit_angle, out, c_null_ptr)
+    status = c_mass_law_diffuse_f32(surface_mass, &
+        frequency, &
+        impedance, &
+        limit_angle, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine critical_frequency(speed, thickness, young_modulus, density, poisson_ratio, out, status)
+  subroutine critical_frequency(speed, &
+        thickness, &
+        young_modulus, &
+        density, &
+        poisson_ratio, &
+        out, &
+        status)
     real(c_double), intent(in) :: speed
     real(c_double), intent(in) :: thickness
     real(c_double), intent(in) :: young_modulus
@@ -1952,9 +2662,21 @@ contains
     real(c_double), intent(in) :: poisson_ratio
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_critical_frequency(speed, thickness, young_modulus, density, poisson_ratio, out, c_null_ptr)
+    status = c_critical_frequency(speed, &
+        thickness, &
+        young_modulus, &
+        density, &
+        poisson_ratio, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine critical_frequency_f32(speed, thickness, young_modulus, density, poisson_ratio, out, status)
+  subroutine critical_frequency_f32(speed, &
+        thickness, &
+        young_modulus, &
+        density, &
+        poisson_ratio, &
+        out, &
+        status)
     real(c_float), intent(in) :: speed
     real(c_float), intent(in) :: thickness
     real(c_float), intent(in) :: young_modulus
@@ -1962,193 +2684,379 @@ contains
     real(c_float), intent(in) :: poisson_ratio
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_critical_frequency_f32(speed, thickness, young_modulus, density, poisson_ratio, out, c_null_ptr)
+    status = c_critical_frequency_f32(speed, &
+        thickness, &
+        young_modulus, &
+        density, &
+        poisson_ratio, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine exact_centre_frequency(fraction, index, out, status)
+  subroutine exact_centre_frequency(fraction, &
+        index, &
+        out, &
+        status)
     integer(c_int32_t), intent(in) :: fraction
     integer(c_int32_t), intent(in) :: index
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_exact_centre_frequency(fraction, index, out, c_null_ptr)
+    status = c_exact_centre_frequency(fraction, &
+        index, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine exact_centre_frequency_f32(fraction, index, out, status)
+  subroutine exact_centre_frequency_f32(fraction, &
+        index, &
+        out, &
+        status)
     integer(c_int32_t), intent(in) :: fraction
     integer(c_int32_t), intent(in) :: index
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_exact_centre_frequency_f32(fraction, index, out, c_null_ptr)
+    status = c_exact_centre_frequency_f32(fraction, &
+        index, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine band_edges(fraction, index, out, status)
+  subroutine band_edges(fraction, &
+        index, &
+        out, &
+        status)
     integer(c_int32_t), intent(in) :: fraction
     integer(c_int32_t), intent(in) :: index
     type(ra_band), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_band_edges(fraction, index, out, c_null_ptr)
+    status = c_band_edges(fraction, &
+        index, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine band_edges_f32(fraction, index, out, status)
+  subroutine band_edges_f32(fraction, &
+        index, &
+        out, &
+        status)
     integer(c_int32_t), intent(in) :: fraction
     integer(c_int32_t), intent(in) :: index
     type(ra_band_f32), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_band_edges_f32(fraction, index, out, c_null_ptr)
+    status = c_band_edges_f32(fraction, &
+        index, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine band_index(fraction, frequency, out, status)
+  subroutine band_index(fraction, &
+        frequency, &
+        out, &
+        status)
     integer(c_int32_t), intent(in) :: fraction
     real(c_double), intent(in) :: frequency
     integer(c_int32_t), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_band_index(fraction, frequency, out, c_null_ptr)
+    status = c_band_index(fraction, &
+        frequency, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine band_index_f32(fraction, frequency, out, status)
+  subroutine band_index_f32(fraction, &
+        frequency, &
+        out, &
+        status)
     integer(c_int32_t), intent(in) :: fraction
     real(c_float), intent(in) :: frequency
     integer(c_int32_t), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_band_index_f32(fraction, frequency, out, c_null_ptr)
+    status = c_band_index_f32(fraction, &
+        frequency, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine a_weighting(frequency, out, status)
+  subroutine a_weighting(frequency, &
+        out, &
+        status)
     real(c_double), intent(in) :: frequency
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_a_weighting(frequency, out, c_null_ptr)
+    status = c_a_weighting(frequency, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine a_weighting_f32(frequency, out, status)
+  subroutine a_weighting_f32(frequency, &
+        out, &
+        status)
     real(c_float), intent(in) :: frequency
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_a_weighting_f32(frequency, out, c_null_ptr)
+    status = c_a_weighting_f32(frequency, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine c_weighting(frequency, out, status)
+  subroutine c_weighting(frequency, &
+        out, &
+        status)
     real(c_double), intent(in) :: frequency
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_c_weighting(frequency, out, c_null_ptr)
+    status = c_c_weighting(frequency, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine c_weighting_f32(frequency, out, status)
+  subroutine c_weighting_f32(frequency, &
+        out, &
+        status)
     real(c_float), intent(in) :: frequency
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_c_weighting_f32(frequency, out, c_null_ptr)
+    status = c_c_weighting_f32(frequency, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine frequency_weighting(weighting, frequency, out, status)
+  subroutine frequency_weighting(weighting, &
+        frequency, &
+        out, &
+        status)
     integer(c_int32_t), intent(in) :: weighting
     real(c_double), intent(in) :: frequency
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_frequency_weighting(weighting, frequency, out, c_null_ptr)
+    status = c_frequency_weighting(weighting, &
+        frequency, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine frequency_weighting_f32(weighting, frequency, out, status)
+  subroutine frequency_weighting_f32(weighting, &
+        frequency, &
+        out, &
+        status)
     integer(c_int32_t), intent(in) :: weighting
     real(c_float), intent(in) :: frequency
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_frequency_weighting_f32(weighting, frequency, out, c_null_ptr)
+    status = c_frequency_weighting_f32(weighting, &
+        frequency, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine equivalent_level(pressures, reference, out, status)
+  subroutine equivalent_level(pressures, &
+        reference, &
+        out, &
+        status)
     real(c_double), intent(in) :: pressures(:)
     real(c_double), intent(in) :: reference
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_equivalent_level(pressures, int(size(pressures), c_size_t), reference, out, c_null_ptr)
+    status = c_equivalent_level(pressures, &
+        int(size(pressures), c_size_t), &
+        reference, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine equivalent_level_f32(pressures, reference, out, status)
+  subroutine equivalent_level_f32(pressures, &
+        reference, &
+        out, &
+        status)
     real(c_float), intent(in) :: pressures(:)
     real(c_float), intent(in) :: reference
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_equivalent_level_f32(pressures, int(size(pressures), c_size_t), reference, out, c_null_ptr)
+    status = c_equivalent_level_f32(pressures, &
+        int(size(pressures), c_size_t), &
+        reference, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine exposure_level(pressures, sample_rate, reference, out, status)
+  subroutine exposure_level(pressures, &
+        sample_rate, &
+        reference, &
+        out, &
+        status)
     real(c_double), intent(in) :: pressures(:)
     real(c_double), intent(in) :: sample_rate
     real(c_double), intent(in) :: reference
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_exposure_level(pressures, int(size(pressures), c_size_t), sample_rate, reference, out, c_null_ptr)
+    status = c_exposure_level(pressures, &
+        int(size(pressures), c_size_t), &
+        sample_rate, &
+        reference, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine exposure_level_f32(pressures, sample_rate, reference, out, status)
+  subroutine exposure_level_f32(pressures, &
+        sample_rate, &
+        reference, &
+        out, &
+        status)
     real(c_float), intent(in) :: pressures(:)
     real(c_float), intent(in) :: sample_rate
     real(c_float), intent(in) :: reference
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_exposure_level_f32(pressures, int(size(pressures), c_size_t), sample_rate, reference, out, c_null_ptr)
+    status = c_exposure_level_f32(pressures, &
+        int(size(pressures), c_size_t), &
+        sample_rate, &
+        reference, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine exposure_level_from_leq(leq, duration, out, status)
+  subroutine exposure_level_from_leq(leq, &
+        duration, &
+        out, &
+        status)
     real(c_double), intent(in) :: leq
     real(c_double), intent(in) :: duration
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_exposure_level_from_leq(leq, duration, out, c_null_ptr)
+    status = c_exposure_level_from_leq(leq, &
+        duration, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine exposure_level_from_leq_f32(leq, duration, out, status)
+  subroutine exposure_level_from_leq_f32(leq, &
+        duration, &
+        out, &
+        status)
     real(c_float), intent(in) :: leq
     real(c_float), intent(in) :: duration
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_exposure_level_from_leq_f32(leq, duration, out, c_null_ptr)
+    status = c_exposure_level_from_leq_f32(leq, &
+        duration, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine exceedance_level(levels, percent, out, status)
+  subroutine exceedance_level(levels, &
+        percent, &
+        out, &
+        status)
     real(c_double), intent(inout) :: levels(:)
     real(c_double), intent(in) :: percent
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_exceedance_level(levels, int(size(levels), c_size_t), percent, out, c_null_ptr)
+    status = c_exceedance_level(levels, &
+        int(size(levels), c_size_t), &
+        percent, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine exceedance_level_f32(levels, percent, out, status)
+  subroutine exceedance_level_f32(levels, &
+        percent, &
+        out, &
+        status)
     real(c_float), intent(inout) :: levels(:)
     real(c_float), intent(in) :: percent
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_exceedance_level_f32(levels, int(size(levels), c_size_t), percent, out, c_null_ptr)
+    status = c_exceedance_level_f32(levels, &
+        int(size(levels), c_size_t), &
+        percent, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine absorption_area(areas, coefficients, out, status)
+  subroutine absorption_area(areas, &
+        coefficients, &
+        out, &
+        status)
     real(c_double), intent(in) :: areas(:)
     real(c_double), intent(in) :: coefficients(:)
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_absorption_area(areas, int(size(areas), c_size_t), coefficients, int(size(coefficients), c_size_t), out, c_null_ptr)
+    status = c_absorption_area(areas, &
+        int(size(areas), c_size_t), &
+        coefficients, &
+        int(size(coefficients), c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine absorption_area_f32(areas, coefficients, out, status)
+  subroutine absorption_area_f32(areas, &
+        coefficients, &
+        out, &
+        status)
     real(c_float), intent(in) :: areas(:)
     real(c_float), intent(in) :: coefficients(:)
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_absorption_area_f32(areas, int(size(areas), c_size_t), coefficients, int(size(coefficients), c_size_t), out, c_null_ptr)
+    status = c_absorption_area_f32(areas, &
+        int(size(areas), c_size_t), &
+        coefficients, &
+        int(size(coefficients), c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine mean_absorption_coefficient(areas, coefficients, out, status)
+  subroutine mean_absorption_coefficient(areas, &
+        coefficients, &
+        out, &
+        status)
     real(c_double), intent(in) :: areas(:)
     real(c_double), intent(in) :: coefficients(:)
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_mean_absorption_coefficient(areas, int(size(areas), c_size_t), coefficients, int(size(coefficients), c_size_t), out, c_null_ptr)
+    status = c_mean_absorption_coefficient(areas, &
+        int(size(areas), c_size_t), &
+        coefficients, &
+        int(size(coefficients), c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine mean_absorption_coefficient_f32(areas, coefficients, out, status)
+  subroutine mean_absorption_coefficient_f32(areas, &
+        coefficients, &
+        out, &
+        status)
     real(c_float), intent(in) :: areas(:)
     real(c_float), intent(in) :: coefficients(:)
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_mean_absorption_coefficient_f32(areas, int(size(areas), c_size_t), coefficients, int(size(coefficients), c_size_t), out, c_null_ptr)
+    status = c_mean_absorption_coefficient_f32(areas, &
+        int(size(areas), c_size_t), &
+        coefficients, &
+        int(size(coefficients), c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine sabine_reverberation_time(volume, absorption_area, speed, attenuation, out, status)
+  subroutine sabine_reverberation_time(volume, &
+        absorption_area, &
+        speed, &
+        attenuation, &
+        out, &
+        status)
     real(c_double), intent(in) :: volume
     real(c_double), intent(in) :: absorption_area
     real(c_double), intent(in) :: speed
     real(c_double), intent(in) :: attenuation
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_sabine_reverberation_time(volume, absorption_area, speed, attenuation, out, c_null_ptr)
+    status = c_sabine_reverberation_time(volume, &
+        absorption_area, &
+        speed, &
+        attenuation, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine sabine_reverberation_time_f32(volume, absorption_area, speed, attenuation, out, status)
+  subroutine sabine_reverberation_time_f32(volume, &
+        absorption_area, &
+        speed, &
+        attenuation, &
+        out, &
+        status)
     real(c_float), intent(in) :: volume
     real(c_float), intent(in) :: absorption_area
     real(c_float), intent(in) :: speed
     real(c_float), intent(in) :: attenuation
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_sabine_reverberation_time_f32(volume, absorption_area, speed, attenuation, out, c_null_ptr)
+    status = c_sabine_reverberation_time_f32(volume, &
+        absorption_area, &
+        speed, &
+        attenuation, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine eyring_reverberation_time(volume, surface_area, mean_coefficient, speed, attenuation, out, status)
+  subroutine eyring_reverberation_time(volume, &
+        surface_area, &
+        mean_coefficient, &
+        speed, &
+        attenuation, &
+        out, &
+        status)
     real(c_double), intent(in) :: volume
     real(c_double), intent(in) :: surface_area
     real(c_double), intent(in) :: mean_coefficient
@@ -2156,9 +3064,21 @@ contains
     real(c_double), intent(in) :: attenuation
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_eyring_reverberation_time(volume, surface_area, mean_coefficient, speed, attenuation, out, c_null_ptr)
+    status = c_eyring_reverberation_time(volume, &
+        surface_area, &
+        mean_coefficient, &
+        speed, &
+        attenuation, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine eyring_reverberation_time_f32(volume, surface_area, mean_coefficient, speed, attenuation, out, status)
+  subroutine eyring_reverberation_time_f32(volume, &
+        surface_area, &
+        mean_coefficient, &
+        speed, &
+        attenuation, &
+        out, &
+        status)
     real(c_float), intent(in) :: volume
     real(c_float), intent(in) :: surface_area
     real(c_float), intent(in) :: mean_coefficient
@@ -2166,9 +3086,21 @@ contains
     real(c_float), intent(in) :: attenuation
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_eyring_reverberation_time_f32(volume, surface_area, mean_coefficient, speed, attenuation, out, c_null_ptr)
+    status = c_eyring_reverberation_time_f32(volume, &
+        surface_area, &
+        mean_coefficient, &
+        speed, &
+        attenuation, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine millington_reverberation_time(volume, areas, coefficients, speed, attenuation, out, status)
+  subroutine millington_reverberation_time(volume, &
+        areas, &
+        coefficients, &
+        speed, &
+        attenuation, &
+        out, &
+        status)
     real(c_double), intent(in) :: volume
     real(c_double), intent(in) :: areas(:)
     real(c_double), intent(in) :: coefficients(:)
@@ -2176,9 +3108,23 @@ contains
     real(c_double), intent(in) :: attenuation
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_millington_reverberation_time(volume, areas, int(size(areas), c_size_t), coefficients, int(size(coefficients), c_size_t), speed, attenuation, out, c_null_ptr)
+    status = c_millington_reverberation_time(volume, &
+        areas, &
+        int(size(areas), c_size_t), &
+        coefficients, &
+        int(size(coefficients), c_size_t), &
+        speed, &
+        attenuation, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine millington_reverberation_time_f32(volume, areas, coefficients, speed, attenuation, out, status)
+  subroutine millington_reverberation_time_f32(volume, &
+        areas, &
+        coefficients, &
+        speed, &
+        attenuation, &
+        out, &
+        status)
     real(c_float), intent(in) :: volume
     real(c_float), intent(in) :: areas(:)
     real(c_float), intent(in) :: coefficients(:)
@@ -2186,39 +3132,89 @@ contains
     real(c_float), intent(in) :: attenuation
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_millington_reverberation_time_f32(volume, areas, int(size(areas), c_size_t), coefficients, int(size(coefficients), c_size_t), speed, attenuation, out, c_null_ptr)
+    status = c_millington_reverberation_time_f32(volume, &
+        areas, &
+        int(size(areas), c_size_t), &
+        coefficients, &
+        int(size(coefficients), c_size_t), &
+        speed, &
+        attenuation, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine schroeder_decay(impulse, out, status)
+  subroutine schroeder_decay(impulse, &
+        out, &
+        status)
     real(c_double), intent(in) :: impulse(:)
     real(c_double), intent(out) :: out(:)
     integer(c_int32_t), intent(out) :: status
-    status = c_schroeder_decay(impulse, int(size(impulse), c_size_t), out, int(size(out), c_size_t), c_null_ptr)
+    status = c_schroeder_decay(impulse, &
+        int(size(impulse), c_size_t), &
+        out, &
+        int(size(out), c_size_t), &
+        c_null_ptr)
   end subroutine
-  subroutine schroeder_decay_f32(impulse, out, status)
+  subroutine schroeder_decay_f32(impulse, &
+        out, &
+        status)
     real(c_float), intent(in) :: impulse(:)
     real(c_float), intent(out) :: out(:)
     integer(c_int32_t), intent(out) :: status
-    status = c_schroeder_decay_f32(impulse, int(size(impulse), c_size_t), out, int(size(out), c_size_t), c_null_ptr)
+    status = c_schroeder_decay_f32(impulse, &
+        int(size(impulse), c_size_t), &
+        out, &
+        int(size(out), c_size_t), &
+        c_null_ptr)
   end subroutine
-  subroutine decay_time(impulse, sample_rate, range, scratch, out, status)
+  subroutine decay_time(impulse, &
+        sample_rate, &
+        range, &
+        scratch, &
+        out, &
+        status)
     real(c_double), intent(in) :: impulse(:)
     real(c_double), intent(in) :: sample_rate
     integer(c_int32_t), intent(in) :: range
     real(c_double), intent(out) :: scratch(:)
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_decay_time(impulse, int(size(impulse), c_size_t), sample_rate, range, scratch, int(size(scratch), c_size_t), out, c_null_ptr)
+    status = c_decay_time(impulse, &
+        int(size(impulse), c_size_t), &
+        sample_rate, &
+        range, &
+        scratch, &
+        int(size(scratch), c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine decay_time_f32(impulse, sample_rate, range, scratch, out, status)
+  subroutine decay_time_f32(impulse, &
+        sample_rate, &
+        range, &
+        scratch, &
+        out, &
+        status)
     real(c_float), intent(in) :: impulse(:)
     real(c_float), intent(in) :: sample_rate
     integer(c_int32_t), intent(in) :: range
     real(c_float), intent(out) :: scratch(:)
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_decay_time_f32(impulse, int(size(impulse), c_size_t), sample_rate, range, scratch, int(size(scratch), c_size_t), out, c_null_ptr)
+    status = c_decay_time_f32(impulse, &
+        int(size(impulse), c_size_t), &
+        sample_rate, &
+        range, &
+        scratch, &
+        int(size(scratch), c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine decay_time_between(impulse, sample_rate, start_db, end_db, scratch, out, status)
+  subroutine decay_time_between(impulse, &
+        sample_rate, &
+        start_db, &
+        end_db, &
+        scratch, &
+        out, &
+        status)
     real(c_double), intent(in) :: impulse(:)
     real(c_double), intent(in) :: sample_rate
     real(c_double), intent(in) :: start_db
@@ -2226,9 +3222,23 @@ contains
     real(c_double), intent(out) :: scratch(:)
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_decay_time_between(impulse, int(size(impulse), c_size_t), sample_rate, start_db, end_db, scratch, int(size(scratch), c_size_t), out, c_null_ptr)
+    status = c_decay_time_between(impulse, &
+        int(size(impulse), c_size_t), &
+        sample_rate, &
+        start_db, &
+        end_db, &
+        scratch, &
+        int(size(scratch), c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine decay_time_between_f32(impulse, sample_rate, start_db, end_db, scratch, out, status)
+  subroutine decay_time_between_f32(impulse, &
+        sample_rate, &
+        start_db, &
+        end_db, &
+        scratch, &
+        out, &
+        status)
     real(c_float), intent(in) :: impulse(:)
     real(c_float), intent(in) :: sample_rate
     real(c_float), intent(in) :: start_db
@@ -2236,109 +3246,217 @@ contains
     real(c_float), intent(out) :: scratch(:)
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_decay_time_between_f32(impulse, int(size(impulse), c_size_t), sample_rate, start_db, end_db, scratch, int(size(scratch), c_size_t), out, c_null_ptr)
+    status = c_decay_time_between_f32(impulse, &
+        int(size(impulse), c_size_t), &
+        sample_rate, &
+        start_db, &
+        end_db, &
+        scratch, &
+        int(size(scratch), c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine clarity(impulse, sample_rate, early_time, out, status)
+  subroutine clarity(impulse, &
+        sample_rate, &
+        early_time, &
+        out, &
+        status)
     real(c_double), intent(in) :: impulse(:)
     real(c_double), intent(in) :: sample_rate
     real(c_double), intent(in) :: early_time
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_clarity(impulse, int(size(impulse), c_size_t), sample_rate, early_time, out, c_null_ptr)
+    status = c_clarity(impulse, &
+        int(size(impulse), c_size_t), &
+        sample_rate, &
+        early_time, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine clarity_f32(impulse, sample_rate, early_time, out, status)
+  subroutine clarity_f32(impulse, &
+        sample_rate, &
+        early_time, &
+        out, &
+        status)
     real(c_float), intent(in) :: impulse(:)
     real(c_float), intent(in) :: sample_rate
     real(c_float), intent(in) :: early_time
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_clarity_f32(impulse, int(size(impulse), c_size_t), sample_rate, early_time, out, c_null_ptr)
+    status = c_clarity_f32(impulse, &
+        int(size(impulse), c_size_t), &
+        sample_rate, &
+        early_time, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine definition(impulse, sample_rate, early_time, out, status)
+  subroutine definition(impulse, &
+        sample_rate, &
+        early_time, &
+        out, &
+        status)
     real(c_double), intent(in) :: impulse(:)
     real(c_double), intent(in) :: sample_rate
     real(c_double), intent(in) :: early_time
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_definition(impulse, int(size(impulse), c_size_t), sample_rate, early_time, out, c_null_ptr)
+    status = c_definition(impulse, &
+        int(size(impulse), c_size_t), &
+        sample_rate, &
+        early_time, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine definition_f32(impulse, sample_rate, early_time, out, status)
+  subroutine definition_f32(impulse, &
+        sample_rate, &
+        early_time, &
+        out, &
+        status)
     real(c_float), intent(in) :: impulse(:)
     real(c_float), intent(in) :: sample_rate
     real(c_float), intent(in) :: early_time
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_definition_f32(impulse, int(size(impulse), c_size_t), sample_rate, early_time, out, c_null_ptr)
+    status = c_definition_f32(impulse, &
+        int(size(impulse), c_size_t), &
+        sample_rate, &
+        early_time, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine centre_time(impulse, sample_rate, out, status)
+  subroutine centre_time(impulse, &
+        sample_rate, &
+        out, &
+        status)
     real(c_double), intent(in) :: impulse(:)
     real(c_double), intent(in) :: sample_rate
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_centre_time(impulse, int(size(impulse), c_size_t), sample_rate, out, c_null_ptr)
+    status = c_centre_time(impulse, &
+        int(size(impulse), c_size_t), &
+        sample_rate, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine centre_time_f32(impulse, sample_rate, out, status)
+  subroutine centre_time_f32(impulse, &
+        sample_rate, &
+        out, &
+        status)
     real(c_float), intent(in) :: impulse(:)
     real(c_float), intent(in) :: sample_rate
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_centre_time_f32(impulse, int(size(impulse), c_size_t), sample_rate, out, c_null_ptr)
+    status = c_centre_time_f32(impulse, &
+        int(size(impulse), c_size_t), &
+        sample_rate, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine molar_mass_humid_air(vapour_fraction, out, status)
+  subroutine molar_mass_humid_air(vapour_fraction, &
+        out, &
+        status)
     real(c_double), intent(in) :: vapour_fraction
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_molar_mass_humid_air(vapour_fraction, out, c_null_ptr)
+    status = c_molar_mass_humid_air(vapour_fraction, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine molar_mass_humid_air_f32(vapour_fraction, out, status)
+  subroutine molar_mass_humid_air_f32(vapour_fraction, &
+        out, &
+        status)
     real(c_float), intent(in) :: vapour_fraction
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_molar_mass_humid_air_f32(vapour_fraction, out, c_null_ptr)
+    status = c_molar_mass_humid_air_f32(vapour_fraction, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine heat_capacity_ratio_humid_air(vapour_fraction, out, status)
+  subroutine heat_capacity_ratio_humid_air(vapour_fraction, &
+        out, &
+        status)
     real(c_double), intent(in) :: vapour_fraction
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_heat_capacity_ratio_humid_air(vapour_fraction, out, c_null_ptr)
+    status = c_heat_capacity_ratio_humid_air(vapour_fraction, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine heat_capacity_ratio_humid_air_f32(vapour_fraction, out, status)
+  subroutine heat_capacity_ratio_humid_air_f32(vapour_fraction, &
+        out, &
+        status)
     real(c_float), intent(in) :: vapour_fraction
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_heat_capacity_ratio_humid_air_f32(vapour_fraction, out, c_null_ptr)
+    status = c_heat_capacity_ratio_humid_air_f32(vapour_fraction, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine speed_of_sound_humid_air(temperature, vapour_fraction, out, status)
+  subroutine speed_of_sound_humid_air(temperature, &
+        vapour_fraction, &
+        out, &
+        status)
     real(c_double), intent(in) :: temperature
     real(c_double), intent(in) :: vapour_fraction
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_speed_of_sound_humid_air(temperature, vapour_fraction, out, c_null_ptr)
+    status = c_speed_of_sound_humid_air(temperature, &
+        vapour_fraction, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine speed_of_sound_humid_air_f32(temperature, vapour_fraction, out, status)
+  subroutine speed_of_sound_humid_air_f32(temperature, &
+        vapour_fraction, &
+        out, &
+        status)
     real(c_float), intent(in) :: temperature
     real(c_float), intent(in) :: vapour_fraction
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_speed_of_sound_humid_air_f32(temperature, vapour_fraction, out, c_null_ptr)
+    status = c_speed_of_sound_humid_air_f32(temperature, &
+        vapour_fraction, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine humid_air_density(temperature, pressure, vapour_fraction, out, status)
+  subroutine humid_air_density(temperature, &
+        pressure, &
+        vapour_fraction, &
+        out, &
+        status)
     real(c_double), intent(in) :: temperature
     real(c_double), intent(in) :: pressure
     real(c_double), intent(in) :: vapour_fraction
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_humid_air_density(temperature, pressure, vapour_fraction, out, c_null_ptr)
+    status = c_humid_air_density(temperature, &
+        pressure, &
+        vapour_fraction, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine humid_air_density_f32(temperature, pressure, vapour_fraction, out, status)
+  subroutine humid_air_density_f32(temperature, &
+        pressure, &
+        vapour_fraction, &
+        out, &
+        status)
     real(c_float), intent(in) :: temperature
     real(c_float), intent(in) :: pressure
     real(c_float), intent(in) :: vapour_fraction
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_humid_air_density_f32(temperature, pressure, vapour_fraction, out, c_null_ptr)
+    status = c_humid_air_density_f32(temperature, &
+        pressure, &
+        vapour_fraction, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine band_filter(fraction, index, order, sample_rate, sos, out, status)
+  subroutine band_filter(fraction, &
+        index, &
+        order, &
+        sample_rate, &
+        sos, &
+        out, &
+        status)
     integer(c_int32_t), intent(in) :: fraction
     integer(c_int32_t), intent(in) :: index
     integer(c_int32_t), intent(in) :: order
@@ -2346,9 +3464,22 @@ contains
     real(c_double), intent(out) :: sos(:)
     integer(c_size_t), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_band_filter(fraction, index, order, sample_rate, sos, int(size(sos) / 6, c_size_t), out, c_null_ptr)
+    status = c_band_filter(fraction, &
+        index, &
+        order, &
+        sample_rate, &
+        sos, &
+        int(size(sos) / 6, c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine band_filter_f32(fraction, index, order, sample_rate, sos, out, status)
+  subroutine band_filter_f32(fraction, &
+        index, &
+        order, &
+        sample_rate, &
+        sos, &
+        out, &
+        status)
     integer(c_int32_t), intent(in) :: fraction
     integer(c_int32_t), intent(in) :: index
     integer(c_int32_t), intent(in) :: order
@@ -2356,73 +3487,163 @@ contains
     real(c_float), intent(out) :: sos(:)
     integer(c_size_t), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_band_filter_f32(fraction, index, order, sample_rate, sos, int(size(sos) / 6, c_size_t), out, c_null_ptr)
+    status = c_band_filter_f32(fraction, &
+        index, &
+        order, &
+        sample_rate, &
+        sos, &
+        int(size(sos) / 6, c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine exponential_mean_squares(pressures, sample_rate, time_constant, out, status)
+  subroutine exponential_mean_squares(pressures, &
+        sample_rate, &
+        time_constant, &
+        out, &
+        status)
     real(c_double), intent(in) :: pressures(:)
     real(c_double), intent(in) :: sample_rate
     real(c_double), intent(in) :: time_constant
     real(c_double), intent(out) :: out(:)
     integer(c_int32_t), intent(out) :: status
-    status = c_exponential_mean_squares(pressures, int(size(pressures), c_size_t), sample_rate, time_constant, out, int(size(out), c_size_t), c_null_ptr)
+    status = c_exponential_mean_squares(pressures, &
+        int(size(pressures), c_size_t), &
+        sample_rate, &
+        time_constant, &
+        out, &
+        int(size(out), c_size_t), &
+        c_null_ptr)
   end subroutine
-  subroutine exponential_mean_squares_f32(pressures, sample_rate, time_constant, out, status)
+  subroutine exponential_mean_squares_f32(pressures, &
+        sample_rate, &
+        time_constant, &
+        out, &
+        status)
     real(c_float), intent(in) :: pressures(:)
     real(c_float), intent(in) :: sample_rate
     real(c_float), intent(in) :: time_constant
     real(c_float), intent(out) :: out(:)
     integer(c_int32_t), intent(out) :: status
-    status = c_exponential_mean_squares_f32(pressures, int(size(pressures), c_size_t), sample_rate, time_constant, out, int(size(out), c_size_t), c_null_ptr)
+    status = c_exponential_mean_squares_f32(pressures, &
+        int(size(pressures), c_size_t), &
+        sample_rate, &
+        time_constant, &
+        out, &
+        int(size(out), c_size_t), &
+        c_null_ptr)
   end subroutine
-  subroutine max_time_weighted_level(pressures, sample_rate, time_constant, reference, out, status)
+  subroutine max_time_weighted_level(pressures, &
+        sample_rate, &
+        time_constant, &
+        reference, &
+        out, &
+        status)
     real(c_double), intent(in) :: pressures(:)
     real(c_double), intent(in) :: sample_rate
     real(c_double), intent(in) :: time_constant
     real(c_double), intent(in) :: reference
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_max_time_weighted_level(pressures, int(size(pressures), c_size_t), sample_rate, time_constant, reference, out, c_null_ptr)
+    status = c_max_time_weighted_level(pressures, &
+        int(size(pressures), c_size_t), &
+        sample_rate, &
+        time_constant, &
+        reference, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine max_time_weighted_level_f32(pressures, sample_rate, time_constant, reference, out, status)
+  subroutine max_time_weighted_level_f32(pressures, &
+        sample_rate, &
+        time_constant, &
+        reference, &
+        out, &
+        status)
     real(c_float), intent(in) :: pressures(:)
     real(c_float), intent(in) :: sample_rate
     real(c_float), intent(in) :: time_constant
     real(c_float), intent(in) :: reference
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_max_time_weighted_level_f32(pressures, int(size(pressures), c_size_t), sample_rate, time_constant, reference, out, c_null_ptr)
+    status = c_max_time_weighted_level_f32(pressures, &
+        int(size(pressures), c_size_t), &
+        sample_rate, &
+        time_constant, &
+        reference, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine peak_level(pressures, reference, out, status)
+  subroutine peak_level(pressures, &
+        reference, &
+        out, &
+        status)
     real(c_double), intent(in) :: pressures(:)
     real(c_double), intent(in) :: reference
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_peak_level(pressures, int(size(pressures), c_size_t), reference, out, c_null_ptr)
+    status = c_peak_level(pressures, &
+        int(size(pressures), c_size_t), &
+        reference, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine peak_level_f32(pressures, reference, out, status)
+  subroutine peak_level_f32(pressures, &
+        reference, &
+        out, &
+        status)
     real(c_float), intent(in) :: pressures(:)
     real(c_float), intent(in) :: reference
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_peak_level_f32(pressures, int(size(pressures), c_size_t), reference, out, c_null_ptr)
+    status = c_peak_level_f32(pressures, &
+        int(size(pressures), c_size_t), &
+        reference, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine daily_exposure_level(levels, durations, reference_duration, out, status)
+  subroutine daily_exposure_level(levels, &
+        durations, &
+        reference_duration, &
+        out, &
+        status)
     real(c_double), intent(in) :: levels(:)
     real(c_double), intent(in) :: durations(:)
     real(c_double), intent(in) :: reference_duration
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_daily_exposure_level(levels, int(size(levels), c_size_t), durations, int(size(durations), c_size_t), reference_duration, out, c_null_ptr)
+    status = c_daily_exposure_level(levels, &
+        int(size(levels), c_size_t), &
+        durations, &
+        int(size(durations), c_size_t), &
+        reference_duration, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine daily_exposure_level_f32(levels, durations, reference_duration, out, status)
+  subroutine daily_exposure_level_f32(levels, &
+        durations, &
+        reference_duration, &
+        out, &
+        status)
     real(c_float), intent(in) :: levels(:)
     real(c_float), intent(in) :: durations(:)
     real(c_float), intent(in) :: reference_duration
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_daily_exposure_level_f32(levels, int(size(levels), c_size_t), durations, int(size(durations), c_size_t), reference_duration, out, c_null_ptr)
+    status = c_daily_exposure_level_f32(levels, &
+        int(size(levels), c_size_t), &
+        durations, &
+        int(size(durations), c_size_t), &
+        reference_duration, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine noise_dose(levels, durations, criterion_level, criterion_duration, exchange_rate, threshold, out, status)
+  subroutine noise_dose(levels, &
+        durations, &
+        criterion_level, &
+        criterion_duration, &
+        exchange_rate, &
+        threshold, &
+        out, &
+        status)
     real(c_double), intent(in) :: levels(:)
     real(c_double), intent(in) :: durations(:)
     real(c_double), intent(in) :: criterion_level
@@ -2431,9 +3652,25 @@ contains
     real(c_double), intent(in) :: threshold
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_noise_dose(levels, int(size(levels), c_size_t), durations, int(size(durations), c_size_t), criterion_level, criterion_duration, exchange_rate, threshold, out, c_null_ptr)
+    status = c_noise_dose(levels, &
+        int(size(levels), c_size_t), &
+        durations, &
+        int(size(durations), c_size_t), &
+        criterion_level, &
+        criterion_duration, &
+        exchange_rate, &
+        threshold, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine noise_dose_f32(levels, durations, criterion_level, criterion_duration, exchange_rate, threshold, out, status)
+  subroutine noise_dose_f32(levels, &
+        durations, &
+        criterion_level, &
+        criterion_duration, &
+        exchange_rate, &
+        threshold, &
+        out, &
+        status)
     real(c_float), intent(in) :: levels(:)
     real(c_float), intent(in) :: durations(:)
     real(c_float), intent(in) :: criterion_level
@@ -2442,61 +3679,132 @@ contains
     real(c_float), intent(in) :: threshold
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_noise_dose_f32(levels, int(size(levels), c_size_t), durations, int(size(durations), c_size_t), criterion_level, criterion_duration, exchange_rate, threshold, out, c_null_ptr)
+    status = c_noise_dose_f32(levels, &
+        int(size(levels), c_size_t), &
+        durations, &
+        int(size(durations), c_size_t), &
+        criterion_level, &
+        criterion_duration, &
+        exchange_rate, &
+        threshold, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine allowed_duration(level, criterion_level, criterion_duration, exchange_rate, out, status)
+  subroutine allowed_duration(level, &
+        criterion_level, &
+        criterion_duration, &
+        exchange_rate, &
+        out, &
+        status)
     real(c_double), intent(in) :: level
     real(c_double), intent(in) :: criterion_level
     real(c_double), intent(in) :: criterion_duration
     real(c_double), intent(in) :: exchange_rate
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_allowed_duration(level, criterion_level, criterion_duration, exchange_rate, out, c_null_ptr)
+    status = c_allowed_duration(level, &
+        criterion_level, &
+        criterion_duration, &
+        exchange_rate, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine allowed_duration_f32(level, criterion_level, criterion_duration, exchange_rate, out, status)
+  subroutine allowed_duration_f32(level, &
+        criterion_level, &
+        criterion_duration, &
+        exchange_rate, &
+        out, &
+        status)
     real(c_float), intent(in) :: level
     real(c_float), intent(in) :: criterion_level
     real(c_float), intent(in) :: criterion_duration
     real(c_float), intent(in) :: exchange_rate
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_allowed_duration_f32(level, criterion_level, criterion_duration, exchange_rate, out, c_null_ptr)
+    status = c_allowed_duration_f32(level, &
+        criterion_level, &
+        criterion_duration, &
+        exchange_rate, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine dose_to_twa(dose, criterion_level, exchange_rate, out, status)
+  subroutine dose_to_twa(dose, &
+        criterion_level, &
+        exchange_rate, &
+        out, &
+        status)
     real(c_double), intent(in) :: dose
     real(c_double), intent(in) :: criterion_level
     real(c_double), intent(in) :: exchange_rate
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_dose_to_twa(dose, criterion_level, exchange_rate, out, c_null_ptr)
+    status = c_dose_to_twa(dose, &
+        criterion_level, &
+        exchange_rate, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine dose_to_twa_f32(dose, criterion_level, exchange_rate, out, status)
+  subroutine dose_to_twa_f32(dose, &
+        criterion_level, &
+        exchange_rate, &
+        out, &
+        status)
     real(c_float), intent(in) :: dose
     real(c_float), intent(in) :: criterion_level
     real(c_float), intent(in) :: exchange_rate
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_dose_to_twa_f32(dose, criterion_level, exchange_rate, out, c_null_ptr)
+    status = c_dose_to_twa_f32(dose, &
+        criterion_level, &
+        exchange_rate, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine sabine_absorption_area(volume, reverberation_time, speed, attenuation, out, status)
+  subroutine sabine_absorption_area(volume, &
+        reverberation_time, &
+        speed, &
+        attenuation, &
+        out, &
+        status)
     real(c_double), intent(in) :: volume
     real(c_double), intent(in) :: reverberation_time
     real(c_double), intent(in) :: speed
     real(c_double), intent(in) :: attenuation
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_sabine_absorption_area(volume, reverberation_time, speed, attenuation, out, c_null_ptr)
+    status = c_sabine_absorption_area(volume, &
+        reverberation_time, &
+        speed, &
+        attenuation, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine sabine_absorption_area_f32(volume, reverberation_time, speed, attenuation, out, status)
+  subroutine sabine_absorption_area_f32(volume, &
+        reverberation_time, &
+        speed, &
+        attenuation, &
+        out, &
+        status)
     real(c_float), intent(in) :: volume
     real(c_float), intent(in) :: reverberation_time
     real(c_float), intent(in) :: speed
     real(c_float), intent(in) :: attenuation
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_sabine_absorption_area_f32(volume, reverberation_time, speed, attenuation, out, c_null_ptr)
+    status = c_sabine_absorption_area_f32(volume, &
+        reverberation_time, &
+        speed, &
+        attenuation, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine eyring_mean_coefficient(volume, surface_area, reverberation_time, speed, attenuation, out, status)
+  subroutine eyring_mean_coefficient(volume, &
+        surface_area, &
+        reverberation_time, &
+        speed, &
+        attenuation, &
+        out, &
+        status)
     real(c_double), intent(in) :: volume
     real(c_double), intent(in) :: surface_area
     real(c_double), intent(in) :: reverberation_time
@@ -2504,9 +3812,21 @@ contains
     real(c_double), intent(in) :: attenuation
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_eyring_mean_coefficient(volume, surface_area, reverberation_time, speed, attenuation, out, c_null_ptr)
+    status = c_eyring_mean_coefficient(volume, &
+        surface_area, &
+        reverberation_time, &
+        speed, &
+        attenuation, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine eyring_mean_coefficient_f32(volume, surface_area, reverberation_time, speed, attenuation, out, status)
+  subroutine eyring_mean_coefficient_f32(volume, &
+        surface_area, &
+        reverberation_time, &
+        speed, &
+        attenuation, &
+        out, &
+        status)
     real(c_float), intent(in) :: volume
     real(c_float), intent(in) :: surface_area
     real(c_float), intent(in) :: reverberation_time
@@ -2514,87 +3834,179 @@ contains
     real(c_float), intent(in) :: attenuation
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_eyring_mean_coefficient_f32(volume, surface_area, reverberation_time, speed, attenuation, out, c_null_ptr)
+    status = c_eyring_mean_coefficient_f32(volume, &
+        surface_area, &
+        reverberation_time, &
+        speed, &
+        attenuation, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine room_constant(absorption_area, mean_coefficient, out, status)
+  subroutine room_constant(absorption_area, &
+        mean_coefficient, &
+        out, &
+        status)
     real(c_double), intent(in) :: absorption_area
     real(c_double), intent(in) :: mean_coefficient
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_room_constant(absorption_area, mean_coefficient, out, c_null_ptr)
+    status = c_room_constant(absorption_area, &
+        mean_coefficient, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine room_constant_f32(absorption_area, mean_coefficient, out, status)
+  subroutine room_constant_f32(absorption_area, &
+        mean_coefficient, &
+        out, &
+        status)
     real(c_float), intent(in) :: absorption_area
     real(c_float), intent(in) :: mean_coefficient
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_room_constant_f32(absorption_area, mean_coefficient, out, c_null_ptr)
+    status = c_room_constant_f32(absorption_area, &
+        mean_coefficient, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine critical_distance(directivity, room_constant, out, status)
+  subroutine critical_distance(directivity, &
+        room_constant, &
+        out, &
+        status)
     real(c_double), intent(in) :: directivity
     real(c_double), intent(in) :: room_constant
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_critical_distance(directivity, room_constant, out, c_null_ptr)
+    status = c_critical_distance(directivity, &
+        room_constant, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine critical_distance_f32(directivity, room_constant, out, status)
+  subroutine critical_distance_f32(directivity, &
+        room_constant, &
+        out, &
+        status)
     real(c_float), intent(in) :: directivity
     real(c_float), intent(in) :: room_constant
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_critical_distance_f32(directivity, room_constant, out, c_null_ptr)
+    status = c_critical_distance_f32(directivity, &
+        room_constant, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine direct_reverberant_level(power_level, directivity, distance, room_constant, out, status)
+  subroutine direct_reverberant_level(power_level, &
+        directivity, &
+        distance, &
+        room_constant, &
+        out, &
+        status)
     real(c_double), intent(in) :: power_level
     real(c_double), intent(in) :: directivity
     real(c_double), intent(in) :: distance
     real(c_double), intent(in) :: room_constant
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_direct_reverberant_level(power_level, directivity, distance, room_constant, out, c_null_ptr)
+    status = c_direct_reverberant_level(power_level, &
+        directivity, &
+        distance, &
+        room_constant, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine direct_reverberant_level_f32(power_level, directivity, distance, room_constant, out, status)
+  subroutine direct_reverberant_level_f32(power_level, &
+        directivity, &
+        distance, &
+        room_constant, &
+        out, &
+        status)
     real(c_float), intent(in) :: power_level
     real(c_float), intent(in) :: directivity
     real(c_float), intent(in) :: distance
     real(c_float), intent(in) :: room_constant
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_direct_reverberant_level_f32(power_level, directivity, distance, room_constant, out, c_null_ptr)
+    status = c_direct_reverberant_level_f32(power_level, &
+        directivity, &
+        distance, &
+        room_constant, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine schroeder_frequency(reverberation_time, volume, speed, out, status)
+  subroutine schroeder_frequency(reverberation_time, &
+        volume, &
+        speed, &
+        out, &
+        status)
     real(c_double), intent(in) :: reverberation_time
     real(c_double), intent(in) :: volume
     real(c_double), intent(in) :: speed
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_schroeder_frequency(reverberation_time, volume, speed, out, c_null_ptr)
+    status = c_schroeder_frequency(reverberation_time, &
+        volume, &
+        speed, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine schroeder_frequency_f32(reverberation_time, volume, speed, out, status)
+  subroutine schroeder_frequency_f32(reverberation_time, &
+        volume, &
+        speed, &
+        out, &
+        status)
     real(c_float), intent(in) :: reverberation_time
     real(c_float), intent(in) :: volume
     real(c_float), intent(in) :: speed
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_schroeder_frequency_f32(reverberation_time, volume, speed, out, c_null_ptr)
+    status = c_schroeder_frequency_f32(reverberation_time, &
+        volume, &
+        speed, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine rectangular_mode_frequency(lengths, orders, speed, out, status)
+  subroutine rectangular_mode_frequency(lengths, &
+        orders, &
+        speed, &
+        out, &
+        status)
     real(c_double), intent(in) :: lengths(:)
     integer(c_int32_t), intent(in) :: orders(:)
     real(c_double), intent(in) :: speed
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_rectangular_mode_frequency(lengths, int(size(lengths), c_size_t), orders, int(size(orders), c_size_t), speed, out, c_null_ptr)
+    status = c_rectangular_mode_frequency(lengths, &
+        int(size(lengths), c_size_t), &
+        orders, &
+        int(size(orders), c_size_t), &
+        speed, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine rectangular_mode_frequency_f32(lengths, orders, speed, out, status)
+  subroutine rectangular_mode_frequency_f32(lengths, &
+        orders, &
+        speed, &
+        out, &
+        status)
     real(c_float), intent(in) :: lengths(:)
     integer(c_int32_t), intent(in) :: orders(:)
     real(c_float), intent(in) :: speed
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_rectangular_mode_frequency_f32(lengths, int(size(lengths), c_size_t), orders, int(size(orders), c_size_t), speed, out, c_null_ptr)
+    status = c_rectangular_mode_frequency_f32(lengths, &
+        int(size(lengths), c_size_t), &
+        orders, &
+        int(size(orders), c_size_t), &
+        speed, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine mode_count(volume, area, edge_length, frequency, speed, out, status)
+  subroutine mode_count(volume, &
+        area, &
+        edge_length, &
+        frequency, &
+        speed, &
+        out, &
+        status)
     real(c_double), intent(in) :: volume
     real(c_double), intent(in) :: area
     real(c_double), intent(in) :: edge_length
@@ -2602,9 +4014,21 @@ contains
     real(c_double), intent(in) :: speed
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_mode_count(volume, area, edge_length, frequency, speed, out, c_null_ptr)
+    status = c_mode_count(volume, &
+        area, &
+        edge_length, &
+        frequency, &
+        speed, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine mode_count_f32(volume, area, edge_length, frequency, speed, out, status)
+  subroutine mode_count_f32(volume, &
+        area, &
+        edge_length, &
+        frequency, &
+        speed, &
+        out, &
+        status)
     real(c_float), intent(in) :: volume
     real(c_float), intent(in) :: area
     real(c_float), intent(in) :: edge_length
@@ -2612,9 +4036,21 @@ contains
     real(c_float), intent(in) :: speed
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_mode_count_f32(volume, area, edge_length, frequency, speed, out, c_null_ptr)
+    status = c_mode_count_f32(volume, &
+        area, &
+        edge_length, &
+        frequency, &
+        speed, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine modal_density(volume, area, edge_length, frequency, speed, out, status)
+  subroutine modal_density(volume, &
+        area, &
+        edge_length, &
+        frequency, &
+        speed, &
+        out, &
+        status)
     real(c_double), intent(in) :: volume
     real(c_double), intent(in) :: area
     real(c_double), intent(in) :: edge_length
@@ -2622,9 +4058,21 @@ contains
     real(c_double), intent(in) :: speed
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_modal_density(volume, area, edge_length, frequency, speed, out, c_null_ptr)
+    status = c_modal_density(volume, &
+        area, &
+        edge_length, &
+        frequency, &
+        speed, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine modal_density_f32(volume, area, edge_length, frequency, speed, out, status)
+  subroutine modal_density_f32(volume, &
+        area, &
+        edge_length, &
+        frequency, &
+        speed, &
+        out, &
+        status)
     real(c_float), intent(in) :: volume
     real(c_float), intent(in) :: area
     real(c_float), intent(in) :: edge_length
@@ -2632,122 +4080,270 @@ contains
     real(c_float), intent(in) :: speed
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_modal_density_f32(volume, area, edge_length, frequency, speed, out, c_null_ptr)
+    status = c_modal_density_f32(volume, &
+        area, &
+        edge_length, &
+        frequency, &
+        speed, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine mean_free_path(volume, area, out, status)
+  subroutine mean_free_path(volume, &
+        area, &
+        out, &
+        status)
     real(c_double), intent(in) :: volume
     real(c_double), intent(in) :: area
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_mean_free_path(volume, area, out, c_null_ptr)
+    status = c_mean_free_path(volume, &
+        area, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine mean_free_path_f32(volume, area, out, status)
+  subroutine mean_free_path_f32(volume, &
+        area, &
+        out, &
+        status)
     real(c_float), intent(in) :: volume
     real(c_float), intent(in) :: area
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_mean_free_path_f32(volume, area, out, c_null_ptr)
+    status = c_mean_free_path_f32(volume, &
+        area, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine fitzroy_reverberation_time(volume, areas, coefficients, speed, out, status)
+  subroutine fitzroy_reverberation_time(volume, &
+        areas, &
+        coefficients, &
+        speed, &
+        out, &
+        status)
     real(c_double), intent(in) :: volume
     real(c_double), intent(in) :: areas(:)
     real(c_double), intent(in) :: coefficients(:)
     real(c_double), intent(in) :: speed
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_fitzroy_reverberation_time(volume, areas, int(size(areas), c_size_t), coefficients, int(size(coefficients), c_size_t), speed, out, c_null_ptr)
+    status = c_fitzroy_reverberation_time(volume, &
+        areas, &
+        int(size(areas), c_size_t), &
+        coefficients, &
+        int(size(coefficients), c_size_t), &
+        speed, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine fitzroy_reverberation_time_f32(volume, areas, coefficients, speed, out, status)
+  subroutine fitzroy_reverberation_time_f32(volume, &
+        areas, &
+        coefficients, &
+        speed, &
+        out, &
+        status)
     real(c_float), intent(in) :: volume
     real(c_float), intent(in) :: areas(:)
     real(c_float), intent(in) :: coefficients(:)
     real(c_float), intent(in) :: speed
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_fitzroy_reverberation_time_f32(volume, areas, int(size(areas), c_size_t), coefficients, int(size(coefficients), c_size_t), speed, out, c_null_ptr)
+    status = c_fitzroy_reverberation_time_f32(volume, &
+        areas, &
+        int(size(areas), c_size_t), &
+        coefficients, &
+        int(size(coefficients), c_size_t), &
+        speed, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine weighting_filter(weighting, sample_rate, sos, out, status)
+  subroutine weighting_filter(weighting, &
+        sample_rate, &
+        sos, &
+        out, &
+        status)
     integer(c_int32_t), intent(in) :: weighting
     real(c_double), intent(in) :: sample_rate
     real(c_double), intent(out) :: sos(:)
     integer(c_size_t), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_weighting_filter(weighting, sample_rate, sos, int(size(sos) / 6, c_size_t), out, c_null_ptr)
+    status = c_weighting_filter(weighting, &
+        sample_rate, &
+        sos, &
+        int(size(sos) / 6, c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine weighting_filter_f32(weighting, sample_rate, sos, out, status)
+  subroutine weighting_filter_f32(weighting, &
+        sample_rate, &
+        sos, &
+        out, &
+        status)
     integer(c_int32_t), intent(in) :: weighting
     real(c_float), intent(in) :: sample_rate
     real(c_float), intent(out) :: sos(:)
     integer(c_size_t), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_weighting_filter_f32(weighting, sample_rate, sos, int(size(sos) / 6, c_size_t), out, c_null_ptr)
+    status = c_weighting_filter_f32(weighting, &
+        sample_rate, &
+        sos, &
+        int(size(sos) / 6, c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine sos_response_db(sos, frequency, sample_rate, out, status)
+  subroutine sos_response_db(sos, &
+        frequency, &
+        sample_rate, &
+        out, &
+        status)
     real(c_double), intent(in) :: sos(:)
     real(c_double), intent(in) :: frequency
     real(c_double), intent(in) :: sample_rate
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_sos_response_db(sos, int(size(sos) / 6, c_size_t), frequency, sample_rate, out, c_null_ptr)
+    status = c_sos_response_db(sos, &
+        int(size(sos) / 6, c_size_t), &
+        frequency, &
+        sample_rate, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine sos_response_db_f32(sos, frequency, sample_rate, out, status)
+  subroutine sos_response_db_f32(sos, &
+        frequency, &
+        sample_rate, &
+        out, &
+        status)
     real(c_float), intent(in) :: sos(:)
     real(c_float), intent(in) :: frequency
     real(c_float), intent(in) :: sample_rate
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_sos_response_db_f32(sos, int(size(sos) / 6, c_size_t), frequency, sample_rate, out, c_null_ptr)
+    status = c_sos_response_db_f32(sos, &
+        int(size(sos) / 6, c_size_t), &
+        frequency, &
+        sample_rate, &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine sos_filter(sos, state, input, out, status)
+  subroutine sos_filter(sos, &
+        state, &
+        input, &
+        out, &
+        status)
     real(c_double), intent(in) :: sos(:)
     real(c_double), intent(inout) :: state(:)
     real(c_double), intent(in) :: input(:)
     real(c_double), intent(out) :: out(:)
     integer(c_int32_t), intent(out) :: status
-    status = c_sos_filter(sos, int(size(sos) / 6, c_size_t), state, int(size(state) / 2, c_size_t), input, int(size(input), c_size_t), out, int(size(out), c_size_t), c_null_ptr)
+    status = c_sos_filter(sos, &
+        int(size(sos) / 6, c_size_t), &
+        state, &
+        int(size(state) / 2, c_size_t), &
+        input, &
+        int(size(input), c_size_t), &
+        out, &
+        int(size(out), c_size_t), &
+        c_null_ptr)
   end subroutine
-  subroutine sos_filter_f32(sos, state, input, out, status)
+  subroutine sos_filter_f32(sos, &
+        state, &
+        input, &
+        out, &
+        status)
     real(c_float), intent(in) :: sos(:)
     real(c_float), intent(inout) :: state(:)
     real(c_float), intent(in) :: input(:)
     real(c_float), intent(out) :: out(:)
     integer(c_int32_t), intent(out) :: status
-    status = c_sos_filter_f32(sos, int(size(sos) / 6, c_size_t), state, int(size(state) / 2, c_size_t), input, int(size(input), c_size_t), out, int(size(out), c_size_t), c_null_ptr)
+    status = c_sos_filter_f32(sos, &
+        int(size(sos) / 6, c_size_t), &
+        state, &
+        int(size(state) / 2, c_size_t), &
+        input, &
+        int(size(input), c_size_t), &
+        out, &
+        int(size(out), c_size_t), &
+        c_null_ptr)
   end subroutine
-  subroutine weighted_band_levels(weighting, fraction, first_index, band_levels, out, status)
+  subroutine weighted_band_levels(weighting, &
+        fraction, &
+        first_index, &
+        band_levels, &
+        out, &
+        status)
     integer(c_int32_t), intent(in) :: weighting
     integer(c_int32_t), intent(in) :: fraction
     integer(c_int32_t), intent(in) :: first_index
     real(c_double), intent(in) :: band_levels(:)
     real(c_double), intent(out) :: out(:)
     integer(c_int32_t), intent(out) :: status
-    status = c_weighted_band_levels(weighting, fraction, first_index, band_levels, int(size(band_levels), c_size_t), out, int(size(out), c_size_t), c_null_ptr)
+    status = c_weighted_band_levels(weighting, &
+        fraction, &
+        first_index, &
+        band_levels, &
+        int(size(band_levels), c_size_t), &
+        out, &
+        int(size(out), c_size_t), &
+        c_null_ptr)
   end subroutine
-  subroutine weighted_band_levels_f32(weighting, fraction, first_index, band_levels, out, status)
+  subroutine weighted_band_levels_f32(weighting, &
+        fraction, &
+        first_index, &
+        band_levels, &
+        out, &
+        status)
     integer(c_int32_t), intent(in) :: weighting
     integer(c_int32_t), intent(in) :: fraction
     integer(c_int32_t), intent(in) :: first_index
     real(c_float), intent(in) :: band_levels(:)
     real(c_float), intent(out) :: out(:)
     integer(c_int32_t), intent(out) :: status
-    status = c_weighted_band_levels_f32(weighting, fraction, first_index, band_levels, int(size(band_levels), c_size_t), out, int(size(out), c_size_t), c_null_ptr)
+    status = c_weighted_band_levels_f32(weighting, &
+        fraction, &
+        first_index, &
+        band_levels, &
+        int(size(band_levels), c_size_t), &
+        out, &
+        int(size(out), c_size_t), &
+        c_null_ptr)
   end subroutine
-  subroutine weighted_total_level(weighting, fraction, first_index, band_levels, out, status)
+  subroutine weighted_total_level(weighting, &
+        fraction, &
+        first_index, &
+        band_levels, &
+        out, &
+        status)
     integer(c_int32_t), intent(in) :: weighting
     integer(c_int32_t), intent(in) :: fraction
     integer(c_int32_t), intent(in) :: first_index
     real(c_double), intent(in) :: band_levels(:)
     real(c_double), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_weighted_total_level(weighting, fraction, first_index, band_levels, int(size(band_levels), c_size_t), out, c_null_ptr)
+    status = c_weighted_total_level(weighting, &
+        fraction, &
+        first_index, &
+        band_levels, &
+        int(size(band_levels), c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
-  subroutine weighted_total_level_f32(weighting, fraction, first_index, band_levels, out, status)
+  subroutine weighted_total_level_f32(weighting, &
+        fraction, &
+        first_index, &
+        band_levels, &
+        out, &
+        status)
     integer(c_int32_t), intent(in) :: weighting
     integer(c_int32_t), intent(in) :: fraction
     integer(c_int32_t), intent(in) :: first_index
     real(c_float), intent(in) :: band_levels(:)
     real(c_float), intent(out) :: out
     integer(c_int32_t), intent(out) :: status
-    status = c_weighted_total_level_f32(weighting, fraction, first_index, band_levels, int(size(band_levels), c_size_t), out, c_null_ptr)
+    status = c_weighted_total_level_f32(weighting, &
+        fraction, &
+        first_index, &
+        band_levels, &
+        int(size(band_levels), c_size_t), &
+        out, &
+        c_null_ptr)
   end subroutine
 end module ricemath_acoustics
