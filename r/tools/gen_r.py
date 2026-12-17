@@ -51,7 +51,7 @@ def inputs(fn: dict) -> list[dict]:
 
 def c_wrapper(fn: dict, single: bool) -> str:
     """The .Call wrapper of one C function."""
-    name, real = fn["name"] + ("_f32" if single else ""), "float" if single else "double"
+    name = fn["name"] + ("_f32" if single else "")
     given = [a["name"] for a in inputs(fn)]
     body, call, result = [], [], None
     lengths = {}
@@ -61,10 +61,7 @@ def c_wrapper(fn: dict, single: bool) -> str:
         if base and any(x["name"] == base for x in fn["args"]):
             call.append(lengths[base])
         elif n in given and not a["ptr"]:
-            if t in ("double", "float"):
-                body.append(f"    {t} {n} = ({t})Rf_asReal(r_{n});")
-            else:
-                body.append(f"    {t} {n} = ({t})Rf_asReal(r_{n});")
+            body.append(f"    {t} {n} = ({t})Rf_asReal(r_{n});")
             call.append(n)
         elif n in given:
             row = ROW.get(n, 1)
@@ -107,7 +104,6 @@ def c_wrapper(fn: dict, single: bool) -> str:
              f"    int32_t code = rm_acoustics_{name}({', '.join(call)}, &detail);",
              "    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);",
              f"    return rm_success({result});", "}"]
-    assert real
     return "\n".join(lines) + "\n"
 
 
@@ -222,11 +218,15 @@ def r_source(fns: list[dict]) -> str:
         name, given = fn["name"], inputs(fn)
         sig = ", ".join([a["name"] for a in given] + ["single = FALSE"])
         args = ", ".join(convert(a) for a in given)
+        target, after = "", ""
+        if name == "sos_filter":
+            target = "res <- "
+            after = "  res$state <- matrix(res$state, ncol = 2L, byrow = TRUE)\n  res\n"
         out.append(
             f"\n{name} <- function({sig}) {{\n"
             f"  args <- list({args})\n"
-            f"  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_{name}_f32), args))\n"
-            f"            else do.call(.Call, c(list(C_{name}), args)))\n}}\n"
+            f"  {target}.rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_{name}_f32), args))\n"
+            f"            else do.call(.Call, c(list(C_{name}), args)))\n{after}}}\n"
         )
     return "".join(out)
 

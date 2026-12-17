@@ -362,8 +362,10 @@ sos_response_db <- function(sos, frequency, sample_rate, single = FALSE) {
 
 sos_filter <- function(sos, state, input, single = FALSE) {
   args <- list(.rm_rows(sos, 6L, "sos"), .rm_rows(state, 2L, "state"), .rm_vector(input, "input"))
-  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_sos_filter_f32), args))
+  res <- .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_sos_filter_f32), args))
             else do.call(.Call, c(list(C_sos_filter), args)))
+  res$state <- matrix(res$state, ncol = 2L, byrow = TRUE)
+  res
 }
 
 weighted_band_levels <- function(weighting, fraction, first_index, band_levels, single = FALSE) {
