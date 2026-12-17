@@ -57,6 +57,8 @@ def c_wrapper(fn: dict, single: bool) -> str:
     lengths = {}
     for a in fn["args"]:
         n, t = a["name"], a["type"]
+        if single:
+            t = {"double": "float", "rm_acoustics_band": "rm_acoustics_band_f32"}.get(t, t)
         base = n[:-4] if n.endswith("_len") else None
         if base and any(x["name"] == base for x in fn["args"]):
             call.append(lengths[base])
@@ -73,7 +75,7 @@ def c_wrapper(fn: dict, single: bool) -> str:
         else:
             row = ROW.get(n, 1)
             length = OUT_LEN.get(fn["name"], "1").replace("_len", "_n")
-            if t == "rm_acoustics_band" or t == "rm_acoustics_band_f32":
+            if t.startswith("rm_acoustics_band"):
                 body.append(f"    {t} out = {{0, 0, 0}};")
                 call.append("&out")
                 result = "rm_band(out.lower, out.centre, out.upper)"

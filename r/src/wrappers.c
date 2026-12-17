@@ -82,8 +82,8 @@ static SEXP w_db_from_power_ratio(SEXP r_ratio) {
 }
 
 static SEXP w_db_from_power_ratio_f32(SEXP r_ratio) {
-    double ratio = (double)Rf_asReal(r_ratio);
-    double out = 0;
+    float ratio = (float)Rf_asReal(r_ratio);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_db_from_power_ratio_f32(ratio, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -100,8 +100,8 @@ static SEXP w_db_from_amplitude_ratio(SEXP r_ratio) {
 }
 
 static SEXP w_db_from_amplitude_ratio_f32(SEXP r_ratio) {
-    double ratio = (double)Rf_asReal(r_ratio);
-    double out = 0;
+    float ratio = (float)Rf_asReal(r_ratio);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_db_from_amplitude_ratio_f32(ratio, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -118,8 +118,8 @@ static SEXP w_power_ratio_from_db(SEXP r_level) {
 }
 
 static SEXP w_power_ratio_from_db_f32(SEXP r_level) {
-    double level = (double)Rf_asReal(r_level);
-    double out = 0;
+    float level = (float)Rf_asReal(r_level);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_power_ratio_from_db_f32(level, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -136,8 +136,8 @@ static SEXP w_amplitude_ratio_from_db(SEXP r_level) {
 }
 
 static SEXP w_amplitude_ratio_from_db_f32(SEXP r_level) {
-    double level = (double)Rf_asReal(r_level);
-    double out = 0;
+    float level = (float)Rf_asReal(r_level);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_amplitude_ratio_from_db_f32(level, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -157,9 +157,9 @@ static SEXP w_db_sum(SEXP r_levels) {
 
 static SEXP w_db_sum_f32(SEXP r_levels) {
     size_t levels_n = (size_t)XLENGTH(r_levels);
-    double *levels = (double *)R_alloc(levels_n + 1, sizeof(double));
-    for (size_t i = 0; i < levels_n; i++) levels[i] = (double)REAL(r_levels)[i];
-    double out = 0;
+    float *levels = (float *)R_alloc(levels_n + 1, sizeof(float));
+    for (size_t i = 0; i < levels_n; i++) levels[i] = (float)REAL(r_levels)[i];
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_db_sum_f32(levels, levels_n, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -179,9 +179,9 @@ static SEXP w_db_mean(SEXP r_levels) {
 
 static SEXP w_db_mean_f32(SEXP r_levels) {
     size_t levels_n = (size_t)XLENGTH(r_levels);
-    double *levels = (double *)R_alloc(levels_n + 1, sizeof(double));
-    for (size_t i = 0; i < levels_n; i++) levels[i] = (double)REAL(r_levels)[i];
-    double out = 0;
+    float *levels = (float *)R_alloc(levels_n + 1, sizeof(float));
+    for (size_t i = 0; i < levels_n; i++) levels[i] = (float)REAL(r_levels)[i];
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_db_mean_f32(levels, levels_n, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -199,9 +199,9 @@ static SEXP w_db_difference(SEXP r_total, SEXP r_background) {
 }
 
 static SEXP w_db_difference_f32(SEXP r_total, SEXP r_background) {
-    double total = (double)Rf_asReal(r_total);
-    double background = (double)Rf_asReal(r_background);
-    double out = 0;
+    float total = (float)Rf_asReal(r_total);
+    float background = (float)Rf_asReal(r_background);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_db_difference_f32(total, background, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -218,8 +218,8 @@ static SEXP w_speed_of_sound_air(SEXP r_temperature) {
 }
 
 static SEXP w_speed_of_sound_air_f32(SEXP r_temperature) {
-    double temperature = (double)Rf_asReal(r_temperature);
-    double out = 0;
+    float temperature = (float)Rf_asReal(r_temperature);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_speed_of_sound_air_f32(temperature, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -237,9 +237,9 @@ static SEXP w_air_density(SEXP r_temperature, SEXP r_pressure) {
 }
 
 static SEXP w_air_density_f32(SEXP r_temperature, SEXP r_pressure) {
-    double temperature = (double)Rf_asReal(r_temperature);
-    double pressure = (double)Rf_asReal(r_pressure);
-    double out = 0;
+    float temperature = (float)Rf_asReal(r_temperature);
+    float pressure = (float)Rf_asReal(r_pressure);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_air_density_f32(temperature, pressure, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -257,9 +257,9 @@ static SEXP w_characteristic_impedance_air(SEXP r_temperature, SEXP r_pressure) 
 }
 
 static SEXP w_characteristic_impedance_air_f32(SEXP r_temperature, SEXP r_pressure) {
-    double temperature = (double)Rf_asReal(r_temperature);
-    double pressure = (double)Rf_asReal(r_pressure);
-    double out = 0;
+    float temperature = (float)Rf_asReal(r_temperature);
+    float pressure = (float)Rf_asReal(r_pressure);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_characteristic_impedance_air_f32(temperature, pressure, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -277,9 +277,9 @@ static SEXP w_wavelength(SEXP r_speed, SEXP r_frequency) {
 }
 
 static SEXP w_wavelength_f32(SEXP r_speed, SEXP r_frequency) {
-    double speed = (double)Rf_asReal(r_speed);
-    double frequency = (double)Rf_asReal(r_frequency);
-    double out = 0;
+    float speed = (float)Rf_asReal(r_speed);
+    float frequency = (float)Rf_asReal(r_frequency);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_wavelength_f32(speed, frequency, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -298,10 +298,10 @@ static SEXP w_mass_law_normal(SEXP r_surface_mass, SEXP r_frequency, SEXP r_impe
 }
 
 static SEXP w_mass_law_normal_f32(SEXP r_surface_mass, SEXP r_frequency, SEXP r_impedance) {
-    double surface_mass = (double)Rf_asReal(r_surface_mass);
-    double frequency = (double)Rf_asReal(r_frequency);
-    double impedance = (double)Rf_asReal(r_impedance);
-    double out = 0;
+    float surface_mass = (float)Rf_asReal(r_surface_mass);
+    float frequency = (float)Rf_asReal(r_frequency);
+    float impedance = (float)Rf_asReal(r_impedance);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_mass_law_normal_f32(surface_mass, frequency, impedance, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -321,11 +321,11 @@ static SEXP w_mass_law_diffuse(SEXP r_surface_mass, SEXP r_frequency, SEXP r_imp
 }
 
 static SEXP w_mass_law_diffuse_f32(SEXP r_surface_mass, SEXP r_frequency, SEXP r_impedance, SEXP r_limit_angle) {
-    double surface_mass = (double)Rf_asReal(r_surface_mass);
-    double frequency = (double)Rf_asReal(r_frequency);
-    double impedance = (double)Rf_asReal(r_impedance);
-    double limit_angle = (double)Rf_asReal(r_limit_angle);
-    double out = 0;
+    float surface_mass = (float)Rf_asReal(r_surface_mass);
+    float frequency = (float)Rf_asReal(r_frequency);
+    float impedance = (float)Rf_asReal(r_impedance);
+    float limit_angle = (float)Rf_asReal(r_limit_angle);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_mass_law_diffuse_f32(surface_mass, frequency, impedance, limit_angle, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -346,12 +346,12 @@ static SEXP w_critical_frequency(SEXP r_speed, SEXP r_thickness, SEXP r_young_mo
 }
 
 static SEXP w_critical_frequency_f32(SEXP r_speed, SEXP r_thickness, SEXP r_young_modulus, SEXP r_density, SEXP r_poisson_ratio) {
-    double speed = (double)Rf_asReal(r_speed);
-    double thickness = (double)Rf_asReal(r_thickness);
-    double young_modulus = (double)Rf_asReal(r_young_modulus);
-    double density = (double)Rf_asReal(r_density);
-    double poisson_ratio = (double)Rf_asReal(r_poisson_ratio);
-    double out = 0;
+    float speed = (float)Rf_asReal(r_speed);
+    float thickness = (float)Rf_asReal(r_thickness);
+    float young_modulus = (float)Rf_asReal(r_young_modulus);
+    float density = (float)Rf_asReal(r_density);
+    float poisson_ratio = (float)Rf_asReal(r_poisson_ratio);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_critical_frequency_f32(speed, thickness, young_modulus, density, poisson_ratio, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -371,7 +371,7 @@ static SEXP w_exact_centre_frequency(SEXP r_fraction, SEXP r_index) {
 static SEXP w_exact_centre_frequency_f32(SEXP r_fraction, SEXP r_index) {
     uint32_t fraction = (uint32_t)Rf_asReal(r_fraction);
     int32_t index = (int32_t)Rf_asReal(r_index);
-    double out = 0;
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_exact_centre_frequency_f32(fraction, index, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -391,7 +391,7 @@ static SEXP w_band_edges(SEXP r_fraction, SEXP r_index) {
 static SEXP w_band_edges_f32(SEXP r_fraction, SEXP r_index) {
     uint32_t fraction = (uint32_t)Rf_asReal(r_fraction);
     int32_t index = (int32_t)Rf_asReal(r_index);
-    rm_acoustics_band out = {0, 0, 0};
+    rm_acoustics_band_f32 out = {0, 0, 0};
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_band_edges_f32(fraction, index, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -410,7 +410,7 @@ static SEXP w_band_index(SEXP r_fraction, SEXP r_frequency) {
 
 static SEXP w_band_index_f32(SEXP r_fraction, SEXP r_frequency) {
     uint32_t fraction = (uint32_t)Rf_asReal(r_fraction);
-    double frequency = (double)Rf_asReal(r_frequency);
+    float frequency = (float)Rf_asReal(r_frequency);
     int32_t out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_band_index_f32(fraction, frequency, &out, &detail);
@@ -428,8 +428,8 @@ static SEXP w_a_weighting(SEXP r_frequency) {
 }
 
 static SEXP w_a_weighting_f32(SEXP r_frequency) {
-    double frequency = (double)Rf_asReal(r_frequency);
-    double out = 0;
+    float frequency = (float)Rf_asReal(r_frequency);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_a_weighting_f32(frequency, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -446,8 +446,8 @@ static SEXP w_c_weighting(SEXP r_frequency) {
 }
 
 static SEXP w_c_weighting_f32(SEXP r_frequency) {
-    double frequency = (double)Rf_asReal(r_frequency);
-    double out = 0;
+    float frequency = (float)Rf_asReal(r_frequency);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_c_weighting_f32(frequency, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -466,8 +466,8 @@ static SEXP w_frequency_weighting(SEXP r_weighting, SEXP r_frequency) {
 
 static SEXP w_frequency_weighting_f32(SEXP r_weighting, SEXP r_frequency) {
     int32_t weighting = (int32_t)Rf_asReal(r_weighting);
-    double frequency = (double)Rf_asReal(r_frequency);
-    double out = 0;
+    float frequency = (float)Rf_asReal(r_frequency);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_frequency_weighting_f32(weighting, frequency, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -488,10 +488,10 @@ static SEXP w_equivalent_level(SEXP r_pressures, SEXP r_reference) {
 
 static SEXP w_equivalent_level_f32(SEXP r_pressures, SEXP r_reference) {
     size_t pressures_n = (size_t)XLENGTH(r_pressures);
-    double *pressures = (double *)R_alloc(pressures_n + 1, sizeof(double));
-    for (size_t i = 0; i < pressures_n; i++) pressures[i] = (double)REAL(r_pressures)[i];
-    double reference = (double)Rf_asReal(r_reference);
-    double out = 0;
+    float *pressures = (float *)R_alloc(pressures_n + 1, sizeof(float));
+    for (size_t i = 0; i < pressures_n; i++) pressures[i] = (float)REAL(r_pressures)[i];
+    float reference = (float)Rf_asReal(r_reference);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_equivalent_level_f32(pressures, pressures_n, reference, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -513,11 +513,11 @@ static SEXP w_exposure_level(SEXP r_pressures, SEXP r_sample_rate, SEXP r_refere
 
 static SEXP w_exposure_level_f32(SEXP r_pressures, SEXP r_sample_rate, SEXP r_reference) {
     size_t pressures_n = (size_t)XLENGTH(r_pressures);
-    double *pressures = (double *)R_alloc(pressures_n + 1, sizeof(double));
-    for (size_t i = 0; i < pressures_n; i++) pressures[i] = (double)REAL(r_pressures)[i];
-    double sample_rate = (double)Rf_asReal(r_sample_rate);
-    double reference = (double)Rf_asReal(r_reference);
-    double out = 0;
+    float *pressures = (float *)R_alloc(pressures_n + 1, sizeof(float));
+    for (size_t i = 0; i < pressures_n; i++) pressures[i] = (float)REAL(r_pressures)[i];
+    float sample_rate = (float)Rf_asReal(r_sample_rate);
+    float reference = (float)Rf_asReal(r_reference);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_exposure_level_f32(pressures, pressures_n, sample_rate, reference, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -535,9 +535,9 @@ static SEXP w_exposure_level_from_leq(SEXP r_leq, SEXP r_duration) {
 }
 
 static SEXP w_exposure_level_from_leq_f32(SEXP r_leq, SEXP r_duration) {
-    double leq = (double)Rf_asReal(r_leq);
-    double duration = (double)Rf_asReal(r_duration);
-    double out = 0;
+    float leq = (float)Rf_asReal(r_leq);
+    float duration = (float)Rf_asReal(r_duration);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_exposure_level_from_leq_f32(leq, duration, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -558,10 +558,10 @@ static SEXP w_exceedance_level(SEXP r_levels, SEXP r_percent) {
 
 static SEXP w_exceedance_level_f32(SEXP r_levels, SEXP r_percent) {
     size_t levels_n = (size_t)XLENGTH(r_levels);
-    double *levels = (double *)R_alloc(levels_n + 1, sizeof(double));
-    for (size_t i = 0; i < levels_n; i++) levels[i] = (double)REAL(r_levels)[i];
-    double percent = (double)Rf_asReal(r_percent);
-    double out = 0;
+    float *levels = (float *)R_alloc(levels_n + 1, sizeof(float));
+    for (size_t i = 0; i < levels_n; i++) levels[i] = (float)REAL(r_levels)[i];
+    float percent = (float)Rf_asReal(r_percent);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_exceedance_level_f32(levels, levels_n, percent, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -584,12 +584,12 @@ static SEXP w_absorption_area(SEXP r_areas, SEXP r_coefficients) {
 
 static SEXP w_absorption_area_f32(SEXP r_areas, SEXP r_coefficients) {
     size_t areas_n = (size_t)XLENGTH(r_areas);
-    double *areas = (double *)R_alloc(areas_n + 1, sizeof(double));
-    for (size_t i = 0; i < areas_n; i++) areas[i] = (double)REAL(r_areas)[i];
+    float *areas = (float *)R_alloc(areas_n + 1, sizeof(float));
+    for (size_t i = 0; i < areas_n; i++) areas[i] = (float)REAL(r_areas)[i];
     size_t coefficients_n = (size_t)XLENGTH(r_coefficients);
-    double *coefficients = (double *)R_alloc(coefficients_n + 1, sizeof(double));
-    for (size_t i = 0; i < coefficients_n; i++) coefficients[i] = (double)REAL(r_coefficients)[i];
-    double out = 0;
+    float *coefficients = (float *)R_alloc(coefficients_n + 1, sizeof(float));
+    for (size_t i = 0; i < coefficients_n; i++) coefficients[i] = (float)REAL(r_coefficients)[i];
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_absorption_area_f32(areas, areas_n, coefficients, coefficients_n, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -612,12 +612,12 @@ static SEXP w_mean_absorption_coefficient(SEXP r_areas, SEXP r_coefficients) {
 
 static SEXP w_mean_absorption_coefficient_f32(SEXP r_areas, SEXP r_coefficients) {
     size_t areas_n = (size_t)XLENGTH(r_areas);
-    double *areas = (double *)R_alloc(areas_n + 1, sizeof(double));
-    for (size_t i = 0; i < areas_n; i++) areas[i] = (double)REAL(r_areas)[i];
+    float *areas = (float *)R_alloc(areas_n + 1, sizeof(float));
+    for (size_t i = 0; i < areas_n; i++) areas[i] = (float)REAL(r_areas)[i];
     size_t coefficients_n = (size_t)XLENGTH(r_coefficients);
-    double *coefficients = (double *)R_alloc(coefficients_n + 1, sizeof(double));
-    for (size_t i = 0; i < coefficients_n; i++) coefficients[i] = (double)REAL(r_coefficients)[i];
-    double out = 0;
+    float *coefficients = (float *)R_alloc(coefficients_n + 1, sizeof(float));
+    for (size_t i = 0; i < coefficients_n; i++) coefficients[i] = (float)REAL(r_coefficients)[i];
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_mean_absorption_coefficient_f32(areas, areas_n, coefficients, coefficients_n, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -637,11 +637,11 @@ static SEXP w_sabine_reverberation_time(SEXP r_volume, SEXP r_absorption_area, S
 }
 
 static SEXP w_sabine_reverberation_time_f32(SEXP r_volume, SEXP r_absorption_area, SEXP r_speed, SEXP r_attenuation) {
-    double volume = (double)Rf_asReal(r_volume);
-    double absorption_area = (double)Rf_asReal(r_absorption_area);
-    double speed = (double)Rf_asReal(r_speed);
-    double attenuation = (double)Rf_asReal(r_attenuation);
-    double out = 0;
+    float volume = (float)Rf_asReal(r_volume);
+    float absorption_area = (float)Rf_asReal(r_absorption_area);
+    float speed = (float)Rf_asReal(r_speed);
+    float attenuation = (float)Rf_asReal(r_attenuation);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_sabine_reverberation_time_f32(volume, absorption_area, speed, attenuation, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -662,12 +662,12 @@ static SEXP w_eyring_reverberation_time(SEXP r_volume, SEXP r_surface_area, SEXP
 }
 
 static SEXP w_eyring_reverberation_time_f32(SEXP r_volume, SEXP r_surface_area, SEXP r_mean_coefficient, SEXP r_speed, SEXP r_attenuation) {
-    double volume = (double)Rf_asReal(r_volume);
-    double surface_area = (double)Rf_asReal(r_surface_area);
-    double mean_coefficient = (double)Rf_asReal(r_mean_coefficient);
-    double speed = (double)Rf_asReal(r_speed);
-    double attenuation = (double)Rf_asReal(r_attenuation);
-    double out = 0;
+    float volume = (float)Rf_asReal(r_volume);
+    float surface_area = (float)Rf_asReal(r_surface_area);
+    float mean_coefficient = (float)Rf_asReal(r_mean_coefficient);
+    float speed = (float)Rf_asReal(r_speed);
+    float attenuation = (float)Rf_asReal(r_attenuation);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_eyring_reverberation_time_f32(volume, surface_area, mean_coefficient, speed, attenuation, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -692,16 +692,16 @@ static SEXP w_millington_reverberation_time(SEXP r_volume, SEXP r_areas, SEXP r_
 }
 
 static SEXP w_millington_reverberation_time_f32(SEXP r_volume, SEXP r_areas, SEXP r_coefficients, SEXP r_speed, SEXP r_attenuation) {
-    double volume = (double)Rf_asReal(r_volume);
+    float volume = (float)Rf_asReal(r_volume);
     size_t areas_n = (size_t)XLENGTH(r_areas);
-    double *areas = (double *)R_alloc(areas_n + 1, sizeof(double));
-    for (size_t i = 0; i < areas_n; i++) areas[i] = (double)REAL(r_areas)[i];
+    float *areas = (float *)R_alloc(areas_n + 1, sizeof(float));
+    for (size_t i = 0; i < areas_n; i++) areas[i] = (float)REAL(r_areas)[i];
     size_t coefficients_n = (size_t)XLENGTH(r_coefficients);
-    double *coefficients = (double *)R_alloc(coefficients_n + 1, sizeof(double));
-    for (size_t i = 0; i < coefficients_n; i++) coefficients[i] = (double)REAL(r_coefficients)[i];
-    double speed = (double)Rf_asReal(r_speed);
-    double attenuation = (double)Rf_asReal(r_attenuation);
-    double out = 0;
+    float *coefficients = (float *)R_alloc(coefficients_n + 1, sizeof(float));
+    for (size_t i = 0; i < coefficients_n; i++) coefficients[i] = (float)REAL(r_coefficients)[i];
+    float speed = (float)Rf_asReal(r_speed);
+    float attenuation = (float)Rf_asReal(r_attenuation);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_millington_reverberation_time_f32(volume, areas, areas_n, coefficients, coefficients_n, speed, attenuation, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -722,10 +722,10 @@ static SEXP w_schroeder_decay(SEXP r_impulse) {
 
 static SEXP w_schroeder_decay_f32(SEXP r_impulse) {
     size_t impulse_n = (size_t)XLENGTH(r_impulse);
-    double *impulse = (double *)R_alloc(impulse_n + 1, sizeof(double));
-    for (size_t i = 0; i < impulse_n; i++) impulse[i] = (double)REAL(r_impulse)[i];
+    float *impulse = (float *)R_alloc(impulse_n + 1, sizeof(float));
+    for (size_t i = 0; i < impulse_n; i++) impulse[i] = (float)REAL(r_impulse)[i];
     size_t out_n = (size_t)(impulse_n);
-    double *out = (double *)R_alloc(out_n * 1 + 1, sizeof(double));
+    float *out = (float *)R_alloc(out_n * 1 + 1, sizeof(float));
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_schroeder_decay_f32(impulse, impulse_n, out, out_n, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -749,13 +749,13 @@ static SEXP w_decay_time(SEXP r_impulse, SEXP r_sample_rate, SEXP r_range) {
 
 static SEXP w_decay_time_f32(SEXP r_impulse, SEXP r_sample_rate, SEXP r_range) {
     size_t impulse_n = (size_t)XLENGTH(r_impulse);
-    double *impulse = (double *)R_alloc(impulse_n + 1, sizeof(double));
-    for (size_t i = 0; i < impulse_n; i++) impulse[i] = (double)REAL(r_impulse)[i];
-    double sample_rate = (double)Rf_asReal(r_sample_rate);
+    float *impulse = (float *)R_alloc(impulse_n + 1, sizeof(float));
+    for (size_t i = 0; i < impulse_n; i++) impulse[i] = (float)REAL(r_impulse)[i];
+    float sample_rate = (float)Rf_asReal(r_sample_rate);
     int32_t range = (int32_t)Rf_asReal(r_range);
     size_t scratch_n = (size_t)(impulse_n);
-    double *scratch = (double *)R_alloc(scratch_n * 1 + 1, sizeof(double));
-    double out = 0;
+    float *scratch = (float *)R_alloc(scratch_n * 1 + 1, sizeof(float));
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_decay_time_f32(impulse, impulse_n, sample_rate, range, scratch, scratch_n, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -780,14 +780,14 @@ static SEXP w_decay_time_between(SEXP r_impulse, SEXP r_sample_rate, SEXP r_star
 
 static SEXP w_decay_time_between_f32(SEXP r_impulse, SEXP r_sample_rate, SEXP r_start_db, SEXP r_end_db) {
     size_t impulse_n = (size_t)XLENGTH(r_impulse);
-    double *impulse = (double *)R_alloc(impulse_n + 1, sizeof(double));
-    for (size_t i = 0; i < impulse_n; i++) impulse[i] = (double)REAL(r_impulse)[i];
-    double sample_rate = (double)Rf_asReal(r_sample_rate);
-    double start_db = (double)Rf_asReal(r_start_db);
-    double end_db = (double)Rf_asReal(r_end_db);
+    float *impulse = (float *)R_alloc(impulse_n + 1, sizeof(float));
+    for (size_t i = 0; i < impulse_n; i++) impulse[i] = (float)REAL(r_impulse)[i];
+    float sample_rate = (float)Rf_asReal(r_sample_rate);
+    float start_db = (float)Rf_asReal(r_start_db);
+    float end_db = (float)Rf_asReal(r_end_db);
     size_t scratch_n = (size_t)(impulse_n);
-    double *scratch = (double *)R_alloc(scratch_n * 1 + 1, sizeof(double));
-    double out = 0;
+    float *scratch = (float *)R_alloc(scratch_n * 1 + 1, sizeof(float));
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_decay_time_between_f32(impulse, impulse_n, sample_rate, start_db, end_db, scratch, scratch_n, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -809,11 +809,11 @@ static SEXP w_clarity(SEXP r_impulse, SEXP r_sample_rate, SEXP r_early_time) {
 
 static SEXP w_clarity_f32(SEXP r_impulse, SEXP r_sample_rate, SEXP r_early_time) {
     size_t impulse_n = (size_t)XLENGTH(r_impulse);
-    double *impulse = (double *)R_alloc(impulse_n + 1, sizeof(double));
-    for (size_t i = 0; i < impulse_n; i++) impulse[i] = (double)REAL(r_impulse)[i];
-    double sample_rate = (double)Rf_asReal(r_sample_rate);
-    double early_time = (double)Rf_asReal(r_early_time);
-    double out = 0;
+    float *impulse = (float *)R_alloc(impulse_n + 1, sizeof(float));
+    for (size_t i = 0; i < impulse_n; i++) impulse[i] = (float)REAL(r_impulse)[i];
+    float sample_rate = (float)Rf_asReal(r_sample_rate);
+    float early_time = (float)Rf_asReal(r_early_time);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_clarity_f32(impulse, impulse_n, sample_rate, early_time, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -835,11 +835,11 @@ static SEXP w_definition(SEXP r_impulse, SEXP r_sample_rate, SEXP r_early_time) 
 
 static SEXP w_definition_f32(SEXP r_impulse, SEXP r_sample_rate, SEXP r_early_time) {
     size_t impulse_n = (size_t)XLENGTH(r_impulse);
-    double *impulse = (double *)R_alloc(impulse_n + 1, sizeof(double));
-    for (size_t i = 0; i < impulse_n; i++) impulse[i] = (double)REAL(r_impulse)[i];
-    double sample_rate = (double)Rf_asReal(r_sample_rate);
-    double early_time = (double)Rf_asReal(r_early_time);
-    double out = 0;
+    float *impulse = (float *)R_alloc(impulse_n + 1, sizeof(float));
+    for (size_t i = 0; i < impulse_n; i++) impulse[i] = (float)REAL(r_impulse)[i];
+    float sample_rate = (float)Rf_asReal(r_sample_rate);
+    float early_time = (float)Rf_asReal(r_early_time);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_definition_f32(impulse, impulse_n, sample_rate, early_time, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -860,10 +860,10 @@ static SEXP w_centre_time(SEXP r_impulse, SEXP r_sample_rate) {
 
 static SEXP w_centre_time_f32(SEXP r_impulse, SEXP r_sample_rate) {
     size_t impulse_n = (size_t)XLENGTH(r_impulse);
-    double *impulse = (double *)R_alloc(impulse_n + 1, sizeof(double));
-    for (size_t i = 0; i < impulse_n; i++) impulse[i] = (double)REAL(r_impulse)[i];
-    double sample_rate = (double)Rf_asReal(r_sample_rate);
-    double out = 0;
+    float *impulse = (float *)R_alloc(impulse_n + 1, sizeof(float));
+    for (size_t i = 0; i < impulse_n; i++) impulse[i] = (float)REAL(r_impulse)[i];
+    float sample_rate = (float)Rf_asReal(r_sample_rate);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_centre_time_f32(impulse, impulse_n, sample_rate, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -880,8 +880,8 @@ static SEXP w_molar_mass_humid_air(SEXP r_vapour_fraction) {
 }
 
 static SEXP w_molar_mass_humid_air_f32(SEXP r_vapour_fraction) {
-    double vapour_fraction = (double)Rf_asReal(r_vapour_fraction);
-    double out = 0;
+    float vapour_fraction = (float)Rf_asReal(r_vapour_fraction);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_molar_mass_humid_air_f32(vapour_fraction, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -898,8 +898,8 @@ static SEXP w_heat_capacity_ratio_humid_air(SEXP r_vapour_fraction) {
 }
 
 static SEXP w_heat_capacity_ratio_humid_air_f32(SEXP r_vapour_fraction) {
-    double vapour_fraction = (double)Rf_asReal(r_vapour_fraction);
-    double out = 0;
+    float vapour_fraction = (float)Rf_asReal(r_vapour_fraction);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_heat_capacity_ratio_humid_air_f32(vapour_fraction, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -917,9 +917,9 @@ static SEXP w_speed_of_sound_humid_air(SEXP r_temperature, SEXP r_vapour_fractio
 }
 
 static SEXP w_speed_of_sound_humid_air_f32(SEXP r_temperature, SEXP r_vapour_fraction) {
-    double temperature = (double)Rf_asReal(r_temperature);
-    double vapour_fraction = (double)Rf_asReal(r_vapour_fraction);
-    double out = 0;
+    float temperature = (float)Rf_asReal(r_temperature);
+    float vapour_fraction = (float)Rf_asReal(r_vapour_fraction);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_speed_of_sound_humid_air_f32(temperature, vapour_fraction, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -938,10 +938,10 @@ static SEXP w_humid_air_density(SEXP r_temperature, SEXP r_pressure, SEXP r_vapo
 }
 
 static SEXP w_humid_air_density_f32(SEXP r_temperature, SEXP r_pressure, SEXP r_vapour_fraction) {
-    double temperature = (double)Rf_asReal(r_temperature);
-    double pressure = (double)Rf_asReal(r_pressure);
-    double vapour_fraction = (double)Rf_asReal(r_vapour_fraction);
-    double out = 0;
+    float temperature = (float)Rf_asReal(r_temperature);
+    float pressure = (float)Rf_asReal(r_pressure);
+    float vapour_fraction = (float)Rf_asReal(r_vapour_fraction);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_humid_air_density_f32(temperature, pressure, vapour_fraction, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -966,9 +966,9 @@ static SEXP w_band_filter_f32(SEXP r_fraction, SEXP r_index, SEXP r_order, SEXP 
     uint32_t fraction = (uint32_t)Rf_asReal(r_fraction);
     int32_t index = (int32_t)Rf_asReal(r_index);
     uint32_t order = (uint32_t)Rf_asReal(r_order);
-    double sample_rate = (double)Rf_asReal(r_sample_rate);
+    float sample_rate = (float)Rf_asReal(r_sample_rate);
     size_t sos_n = (size_t)((order > 0 && order <= 1024 ? order : 1));
-    double *sos = (double *)R_alloc(sos_n * 6 + 1, sizeof(double));
+    float *sos = (float *)R_alloc(sos_n * 6 + 1, sizeof(float));
     size_t out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_band_filter_f32(fraction, index, order, sample_rate, sos, sos_n, &out, &detail);
@@ -992,12 +992,12 @@ static SEXP w_exponential_mean_squares(SEXP r_pressures, SEXP r_sample_rate, SEX
 
 static SEXP w_exponential_mean_squares_f32(SEXP r_pressures, SEXP r_sample_rate, SEXP r_time_constant) {
     size_t pressures_n = (size_t)XLENGTH(r_pressures);
-    double *pressures = (double *)R_alloc(pressures_n + 1, sizeof(double));
-    for (size_t i = 0; i < pressures_n; i++) pressures[i] = (double)REAL(r_pressures)[i];
-    double sample_rate = (double)Rf_asReal(r_sample_rate);
-    double time_constant = (double)Rf_asReal(r_time_constant);
+    float *pressures = (float *)R_alloc(pressures_n + 1, sizeof(float));
+    for (size_t i = 0; i < pressures_n; i++) pressures[i] = (float)REAL(r_pressures)[i];
+    float sample_rate = (float)Rf_asReal(r_sample_rate);
+    float time_constant = (float)Rf_asReal(r_time_constant);
     size_t out_n = (size_t)(pressures_n);
-    double *out = (double *)R_alloc(out_n * 1 + 1, sizeof(double));
+    float *out = (float *)R_alloc(out_n * 1 + 1, sizeof(float));
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_exponential_mean_squares_f32(pressures, pressures_n, sample_rate, time_constant, out, out_n, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1020,12 +1020,12 @@ static SEXP w_max_time_weighted_level(SEXP r_pressures, SEXP r_sample_rate, SEXP
 
 static SEXP w_max_time_weighted_level_f32(SEXP r_pressures, SEXP r_sample_rate, SEXP r_time_constant, SEXP r_reference) {
     size_t pressures_n = (size_t)XLENGTH(r_pressures);
-    double *pressures = (double *)R_alloc(pressures_n + 1, sizeof(double));
-    for (size_t i = 0; i < pressures_n; i++) pressures[i] = (double)REAL(r_pressures)[i];
-    double sample_rate = (double)Rf_asReal(r_sample_rate);
-    double time_constant = (double)Rf_asReal(r_time_constant);
-    double reference = (double)Rf_asReal(r_reference);
-    double out = 0;
+    float *pressures = (float *)R_alloc(pressures_n + 1, sizeof(float));
+    for (size_t i = 0; i < pressures_n; i++) pressures[i] = (float)REAL(r_pressures)[i];
+    float sample_rate = (float)Rf_asReal(r_sample_rate);
+    float time_constant = (float)Rf_asReal(r_time_constant);
+    float reference = (float)Rf_asReal(r_reference);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_max_time_weighted_level_f32(pressures, pressures_n, sample_rate, time_constant, reference, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1046,10 +1046,10 @@ static SEXP w_peak_level(SEXP r_pressures, SEXP r_reference) {
 
 static SEXP w_peak_level_f32(SEXP r_pressures, SEXP r_reference) {
     size_t pressures_n = (size_t)XLENGTH(r_pressures);
-    double *pressures = (double *)R_alloc(pressures_n + 1, sizeof(double));
-    for (size_t i = 0; i < pressures_n; i++) pressures[i] = (double)REAL(r_pressures)[i];
-    double reference = (double)Rf_asReal(r_reference);
-    double out = 0;
+    float *pressures = (float *)R_alloc(pressures_n + 1, sizeof(float));
+    for (size_t i = 0; i < pressures_n; i++) pressures[i] = (float)REAL(r_pressures)[i];
+    float reference = (float)Rf_asReal(r_reference);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_peak_level_f32(pressures, pressures_n, reference, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1073,13 +1073,13 @@ static SEXP w_daily_exposure_level(SEXP r_levels, SEXP r_durations, SEXP r_refer
 
 static SEXP w_daily_exposure_level_f32(SEXP r_levels, SEXP r_durations, SEXP r_reference_duration) {
     size_t levels_n = (size_t)XLENGTH(r_levels);
-    double *levels = (double *)R_alloc(levels_n + 1, sizeof(double));
-    for (size_t i = 0; i < levels_n; i++) levels[i] = (double)REAL(r_levels)[i];
+    float *levels = (float *)R_alloc(levels_n + 1, sizeof(float));
+    for (size_t i = 0; i < levels_n; i++) levels[i] = (float)REAL(r_levels)[i];
     size_t durations_n = (size_t)XLENGTH(r_durations);
-    double *durations = (double *)R_alloc(durations_n + 1, sizeof(double));
-    for (size_t i = 0; i < durations_n; i++) durations[i] = (double)REAL(r_durations)[i];
-    double reference_duration = (double)Rf_asReal(r_reference_duration);
-    double out = 0;
+    float *durations = (float *)R_alloc(durations_n + 1, sizeof(float));
+    for (size_t i = 0; i < durations_n; i++) durations[i] = (float)REAL(r_durations)[i];
+    float reference_duration = (float)Rf_asReal(r_reference_duration);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_daily_exposure_level_f32(levels, levels_n, durations, durations_n, reference_duration, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1106,16 +1106,16 @@ static SEXP w_noise_dose(SEXP r_levels, SEXP r_durations, SEXP r_criterion_level
 
 static SEXP w_noise_dose_f32(SEXP r_levels, SEXP r_durations, SEXP r_criterion_level, SEXP r_criterion_duration, SEXP r_exchange_rate, SEXP r_threshold) {
     size_t levels_n = (size_t)XLENGTH(r_levels);
-    double *levels = (double *)R_alloc(levels_n + 1, sizeof(double));
-    for (size_t i = 0; i < levels_n; i++) levels[i] = (double)REAL(r_levels)[i];
+    float *levels = (float *)R_alloc(levels_n + 1, sizeof(float));
+    for (size_t i = 0; i < levels_n; i++) levels[i] = (float)REAL(r_levels)[i];
     size_t durations_n = (size_t)XLENGTH(r_durations);
-    double *durations = (double *)R_alloc(durations_n + 1, sizeof(double));
-    for (size_t i = 0; i < durations_n; i++) durations[i] = (double)REAL(r_durations)[i];
-    double criterion_level = (double)Rf_asReal(r_criterion_level);
-    double criterion_duration = (double)Rf_asReal(r_criterion_duration);
-    double exchange_rate = (double)Rf_asReal(r_exchange_rate);
-    double threshold = (double)Rf_asReal(r_threshold);
-    double out = 0;
+    float *durations = (float *)R_alloc(durations_n + 1, sizeof(float));
+    for (size_t i = 0; i < durations_n; i++) durations[i] = (float)REAL(r_durations)[i];
+    float criterion_level = (float)Rf_asReal(r_criterion_level);
+    float criterion_duration = (float)Rf_asReal(r_criterion_duration);
+    float exchange_rate = (float)Rf_asReal(r_exchange_rate);
+    float threshold = (float)Rf_asReal(r_threshold);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_noise_dose_f32(levels, levels_n, durations, durations_n, criterion_level, criterion_duration, exchange_rate, threshold, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1135,11 +1135,11 @@ static SEXP w_allowed_duration(SEXP r_level, SEXP r_criterion_level, SEXP r_crit
 }
 
 static SEXP w_allowed_duration_f32(SEXP r_level, SEXP r_criterion_level, SEXP r_criterion_duration, SEXP r_exchange_rate) {
-    double level = (double)Rf_asReal(r_level);
-    double criterion_level = (double)Rf_asReal(r_criterion_level);
-    double criterion_duration = (double)Rf_asReal(r_criterion_duration);
-    double exchange_rate = (double)Rf_asReal(r_exchange_rate);
-    double out = 0;
+    float level = (float)Rf_asReal(r_level);
+    float criterion_level = (float)Rf_asReal(r_criterion_level);
+    float criterion_duration = (float)Rf_asReal(r_criterion_duration);
+    float exchange_rate = (float)Rf_asReal(r_exchange_rate);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_allowed_duration_f32(level, criterion_level, criterion_duration, exchange_rate, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1158,10 +1158,10 @@ static SEXP w_dose_to_twa(SEXP r_dose, SEXP r_criterion_level, SEXP r_exchange_r
 }
 
 static SEXP w_dose_to_twa_f32(SEXP r_dose, SEXP r_criterion_level, SEXP r_exchange_rate) {
-    double dose = (double)Rf_asReal(r_dose);
-    double criterion_level = (double)Rf_asReal(r_criterion_level);
-    double exchange_rate = (double)Rf_asReal(r_exchange_rate);
-    double out = 0;
+    float dose = (float)Rf_asReal(r_dose);
+    float criterion_level = (float)Rf_asReal(r_criterion_level);
+    float exchange_rate = (float)Rf_asReal(r_exchange_rate);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_dose_to_twa_f32(dose, criterion_level, exchange_rate, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1181,11 +1181,11 @@ static SEXP w_sabine_absorption_area(SEXP r_volume, SEXP r_reverberation_time, S
 }
 
 static SEXP w_sabine_absorption_area_f32(SEXP r_volume, SEXP r_reverberation_time, SEXP r_speed, SEXP r_attenuation) {
-    double volume = (double)Rf_asReal(r_volume);
-    double reverberation_time = (double)Rf_asReal(r_reverberation_time);
-    double speed = (double)Rf_asReal(r_speed);
-    double attenuation = (double)Rf_asReal(r_attenuation);
-    double out = 0;
+    float volume = (float)Rf_asReal(r_volume);
+    float reverberation_time = (float)Rf_asReal(r_reverberation_time);
+    float speed = (float)Rf_asReal(r_speed);
+    float attenuation = (float)Rf_asReal(r_attenuation);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_sabine_absorption_area_f32(volume, reverberation_time, speed, attenuation, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1206,12 +1206,12 @@ static SEXP w_eyring_mean_coefficient(SEXP r_volume, SEXP r_surface_area, SEXP r
 }
 
 static SEXP w_eyring_mean_coefficient_f32(SEXP r_volume, SEXP r_surface_area, SEXP r_reverberation_time, SEXP r_speed, SEXP r_attenuation) {
-    double volume = (double)Rf_asReal(r_volume);
-    double surface_area = (double)Rf_asReal(r_surface_area);
-    double reverberation_time = (double)Rf_asReal(r_reverberation_time);
-    double speed = (double)Rf_asReal(r_speed);
-    double attenuation = (double)Rf_asReal(r_attenuation);
-    double out = 0;
+    float volume = (float)Rf_asReal(r_volume);
+    float surface_area = (float)Rf_asReal(r_surface_area);
+    float reverberation_time = (float)Rf_asReal(r_reverberation_time);
+    float speed = (float)Rf_asReal(r_speed);
+    float attenuation = (float)Rf_asReal(r_attenuation);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_eyring_mean_coefficient_f32(volume, surface_area, reverberation_time, speed, attenuation, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1229,9 +1229,9 @@ static SEXP w_room_constant(SEXP r_absorption_area, SEXP r_mean_coefficient) {
 }
 
 static SEXP w_room_constant_f32(SEXP r_absorption_area, SEXP r_mean_coefficient) {
-    double absorption_area = (double)Rf_asReal(r_absorption_area);
-    double mean_coefficient = (double)Rf_asReal(r_mean_coefficient);
-    double out = 0;
+    float absorption_area = (float)Rf_asReal(r_absorption_area);
+    float mean_coefficient = (float)Rf_asReal(r_mean_coefficient);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_room_constant_f32(absorption_area, mean_coefficient, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1249,9 +1249,9 @@ static SEXP w_critical_distance(SEXP r_directivity, SEXP r_room_constant) {
 }
 
 static SEXP w_critical_distance_f32(SEXP r_directivity, SEXP r_room_constant) {
-    double directivity = (double)Rf_asReal(r_directivity);
-    double room_constant = (double)Rf_asReal(r_room_constant);
-    double out = 0;
+    float directivity = (float)Rf_asReal(r_directivity);
+    float room_constant = (float)Rf_asReal(r_room_constant);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_critical_distance_f32(directivity, room_constant, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1271,11 +1271,11 @@ static SEXP w_direct_reverberant_level(SEXP r_power_level, SEXP r_directivity, S
 }
 
 static SEXP w_direct_reverberant_level_f32(SEXP r_power_level, SEXP r_directivity, SEXP r_distance, SEXP r_room_constant) {
-    double power_level = (double)Rf_asReal(r_power_level);
-    double directivity = (double)Rf_asReal(r_directivity);
-    double distance = (double)Rf_asReal(r_distance);
-    double room_constant = (double)Rf_asReal(r_room_constant);
-    double out = 0;
+    float power_level = (float)Rf_asReal(r_power_level);
+    float directivity = (float)Rf_asReal(r_directivity);
+    float distance = (float)Rf_asReal(r_distance);
+    float room_constant = (float)Rf_asReal(r_room_constant);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_direct_reverberant_level_f32(power_level, directivity, distance, room_constant, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1294,10 +1294,10 @@ static SEXP w_schroeder_frequency(SEXP r_reverberation_time, SEXP r_volume, SEXP
 }
 
 static SEXP w_schroeder_frequency_f32(SEXP r_reverberation_time, SEXP r_volume, SEXP r_speed) {
-    double reverberation_time = (double)Rf_asReal(r_reverberation_time);
-    double volume = (double)Rf_asReal(r_volume);
-    double speed = (double)Rf_asReal(r_speed);
-    double out = 0;
+    float reverberation_time = (float)Rf_asReal(r_reverberation_time);
+    float volume = (float)Rf_asReal(r_volume);
+    float speed = (float)Rf_asReal(r_speed);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_schroeder_frequency_f32(reverberation_time, volume, speed, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1321,13 +1321,13 @@ static SEXP w_rectangular_mode_frequency(SEXP r_lengths, SEXP r_orders, SEXP r_s
 
 static SEXP w_rectangular_mode_frequency_f32(SEXP r_lengths, SEXP r_orders, SEXP r_speed) {
     size_t lengths_n = (size_t)XLENGTH(r_lengths);
-    double *lengths = (double *)R_alloc(lengths_n + 1, sizeof(double));
-    for (size_t i = 0; i < lengths_n; i++) lengths[i] = (double)REAL(r_lengths)[i];
+    float *lengths = (float *)R_alloc(lengths_n + 1, sizeof(float));
+    for (size_t i = 0; i < lengths_n; i++) lengths[i] = (float)REAL(r_lengths)[i];
     size_t orders_n = (size_t)XLENGTH(r_orders);
     uint32_t *orders = (uint32_t *)R_alloc(orders_n + 1, sizeof(uint32_t));
     for (size_t i = 0; i < orders_n; i++) orders[i] = (uint32_t)REAL(r_orders)[i];
-    double speed = (double)Rf_asReal(r_speed);
-    double out = 0;
+    float speed = (float)Rf_asReal(r_speed);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_rectangular_mode_frequency_f32(lengths, lengths_n, orders, orders_n, speed, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1348,12 +1348,12 @@ static SEXP w_mode_count(SEXP r_volume, SEXP r_area, SEXP r_edge_length, SEXP r_
 }
 
 static SEXP w_mode_count_f32(SEXP r_volume, SEXP r_area, SEXP r_edge_length, SEXP r_frequency, SEXP r_speed) {
-    double volume = (double)Rf_asReal(r_volume);
-    double area = (double)Rf_asReal(r_area);
-    double edge_length = (double)Rf_asReal(r_edge_length);
-    double frequency = (double)Rf_asReal(r_frequency);
-    double speed = (double)Rf_asReal(r_speed);
-    double out = 0;
+    float volume = (float)Rf_asReal(r_volume);
+    float area = (float)Rf_asReal(r_area);
+    float edge_length = (float)Rf_asReal(r_edge_length);
+    float frequency = (float)Rf_asReal(r_frequency);
+    float speed = (float)Rf_asReal(r_speed);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_mode_count_f32(volume, area, edge_length, frequency, speed, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1374,12 +1374,12 @@ static SEXP w_modal_density(SEXP r_volume, SEXP r_area, SEXP r_edge_length, SEXP
 }
 
 static SEXP w_modal_density_f32(SEXP r_volume, SEXP r_area, SEXP r_edge_length, SEXP r_frequency, SEXP r_speed) {
-    double volume = (double)Rf_asReal(r_volume);
-    double area = (double)Rf_asReal(r_area);
-    double edge_length = (double)Rf_asReal(r_edge_length);
-    double frequency = (double)Rf_asReal(r_frequency);
-    double speed = (double)Rf_asReal(r_speed);
-    double out = 0;
+    float volume = (float)Rf_asReal(r_volume);
+    float area = (float)Rf_asReal(r_area);
+    float edge_length = (float)Rf_asReal(r_edge_length);
+    float frequency = (float)Rf_asReal(r_frequency);
+    float speed = (float)Rf_asReal(r_speed);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_modal_density_f32(volume, area, edge_length, frequency, speed, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1397,9 +1397,9 @@ static SEXP w_mean_free_path(SEXP r_volume, SEXP r_area) {
 }
 
 static SEXP w_mean_free_path_f32(SEXP r_volume, SEXP r_area) {
-    double volume = (double)Rf_asReal(r_volume);
-    double area = (double)Rf_asReal(r_area);
-    double out = 0;
+    float volume = (float)Rf_asReal(r_volume);
+    float area = (float)Rf_asReal(r_area);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_mean_free_path_f32(volume, area, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1423,15 +1423,15 @@ static SEXP w_fitzroy_reverberation_time(SEXP r_volume, SEXP r_areas, SEXP r_coe
 }
 
 static SEXP w_fitzroy_reverberation_time_f32(SEXP r_volume, SEXP r_areas, SEXP r_coefficients, SEXP r_speed) {
-    double volume = (double)Rf_asReal(r_volume);
+    float volume = (float)Rf_asReal(r_volume);
     size_t areas_n = (size_t)XLENGTH(r_areas);
-    double *areas = (double *)R_alloc(areas_n + 1, sizeof(double));
-    for (size_t i = 0; i < areas_n; i++) areas[i] = (double)REAL(r_areas)[i];
+    float *areas = (float *)R_alloc(areas_n + 1, sizeof(float));
+    for (size_t i = 0; i < areas_n; i++) areas[i] = (float)REAL(r_areas)[i];
     size_t coefficients_n = (size_t)XLENGTH(r_coefficients);
-    double *coefficients = (double *)R_alloc(coefficients_n + 1, sizeof(double));
-    for (size_t i = 0; i < coefficients_n; i++) coefficients[i] = (double)REAL(r_coefficients)[i];
-    double speed = (double)Rf_asReal(r_speed);
-    double out = 0;
+    float *coefficients = (float *)R_alloc(coefficients_n + 1, sizeof(float));
+    for (size_t i = 0; i < coefficients_n; i++) coefficients[i] = (float)REAL(r_coefficients)[i];
+    float speed = (float)Rf_asReal(r_speed);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_fitzroy_reverberation_time_f32(volume, areas, areas_n, coefficients, coefficients_n, speed, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1452,9 +1452,9 @@ static SEXP w_weighting_filter(SEXP r_weighting, SEXP r_sample_rate) {
 
 static SEXP w_weighting_filter_f32(SEXP r_weighting, SEXP r_sample_rate) {
     int32_t weighting = (int32_t)Rf_asReal(r_weighting);
-    double sample_rate = (double)Rf_asReal(r_sample_rate);
+    float sample_rate = (float)Rf_asReal(r_sample_rate);
     size_t sos_n = (size_t)(16);
-    double *sos = (double *)R_alloc(sos_n * 6 + 1, sizeof(double));
+    float *sos = (float *)R_alloc(sos_n * 6 + 1, sizeof(float));
     size_t out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_weighting_filter_f32(weighting, sample_rate, sos, sos_n, &out, &detail);
@@ -1477,11 +1477,11 @@ static SEXP w_sos_response_db(SEXP r_sos, SEXP r_frequency, SEXP r_sample_rate) 
 
 static SEXP w_sos_response_db_f32(SEXP r_sos, SEXP r_frequency, SEXP r_sample_rate) {
     size_t sos_n = (size_t)XLENGTH(r_sos);
-    double *sos = (double *)R_alloc(sos_n + 1, sizeof(double));
-    for (size_t i = 0; i < sos_n; i++) sos[i] = (double)REAL(r_sos)[i];
-    double frequency = (double)Rf_asReal(r_frequency);
-    double sample_rate = (double)Rf_asReal(r_sample_rate);
-    double out = 0;
+    float *sos = (float *)R_alloc(sos_n + 1, sizeof(float));
+    for (size_t i = 0; i < sos_n; i++) sos[i] = (float)REAL(r_sos)[i];
+    float frequency = (float)Rf_asReal(r_frequency);
+    float sample_rate = (float)Rf_asReal(r_sample_rate);
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_sos_response_db_f32(sos, sos_n / 6, frequency, sample_rate, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1508,16 +1508,16 @@ static SEXP w_sos_filter(SEXP r_sos, SEXP r_state, SEXP r_input) {
 
 static SEXP w_sos_filter_f32(SEXP r_sos, SEXP r_state, SEXP r_input) {
     size_t sos_n = (size_t)XLENGTH(r_sos);
-    double *sos = (double *)R_alloc(sos_n + 1, sizeof(double));
-    for (size_t i = 0; i < sos_n; i++) sos[i] = (double)REAL(r_sos)[i];
+    float *sos = (float *)R_alloc(sos_n + 1, sizeof(float));
+    for (size_t i = 0; i < sos_n; i++) sos[i] = (float)REAL(r_sos)[i];
     size_t state_n = (size_t)XLENGTH(r_state);
-    double *state = (double *)R_alloc(state_n + 1, sizeof(double));
-    for (size_t i = 0; i < state_n; i++) state[i] = (double)REAL(r_state)[i];
+    float *state = (float *)R_alloc(state_n + 1, sizeof(float));
+    for (size_t i = 0; i < state_n; i++) state[i] = (float)REAL(r_state)[i];
     size_t input_n = (size_t)XLENGTH(r_input);
-    double *input = (double *)R_alloc(input_n + 1, sizeof(double));
-    for (size_t i = 0; i < input_n; i++) input[i] = (double)REAL(r_input)[i];
+    float *input = (float *)R_alloc(input_n + 1, sizeof(float));
+    for (size_t i = 0; i < input_n; i++) input[i] = (float)REAL(r_input)[i];
     size_t out_n = (size_t)(input_n);
-    double *out = (double *)R_alloc(out_n * 1 + 1, sizeof(double));
+    float *out = (float *)R_alloc(out_n * 1 + 1, sizeof(float));
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_sos_filter_f32(sos, sos_n / 6, state, state_n / 2, input, input_n, out, out_n, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1544,10 +1544,10 @@ static SEXP w_weighted_band_levels_f32(SEXP r_weighting, SEXP r_fraction, SEXP r
     uint32_t fraction = (uint32_t)Rf_asReal(r_fraction);
     int32_t first_index = (int32_t)Rf_asReal(r_first_index);
     size_t band_levels_n = (size_t)XLENGTH(r_band_levels);
-    double *band_levels = (double *)R_alloc(band_levels_n + 1, sizeof(double));
-    for (size_t i = 0; i < band_levels_n; i++) band_levels[i] = (double)REAL(r_band_levels)[i];
+    float *band_levels = (float *)R_alloc(band_levels_n + 1, sizeof(float));
+    for (size_t i = 0; i < band_levels_n; i++) band_levels[i] = (float)REAL(r_band_levels)[i];
     size_t out_n = (size_t)(band_levels_n);
-    double *out = (double *)R_alloc(out_n * 1 + 1, sizeof(double));
+    float *out = (float *)R_alloc(out_n * 1 + 1, sizeof(float));
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_weighted_band_levels_f32(weighting, fraction, first_index, band_levels, band_levels_n, out, out_n, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
@@ -1573,9 +1573,9 @@ static SEXP w_weighted_total_level_f32(SEXP r_weighting, SEXP r_fraction, SEXP r
     uint32_t fraction = (uint32_t)Rf_asReal(r_fraction);
     int32_t first_index = (int32_t)Rf_asReal(r_first_index);
     size_t band_levels_n = (size_t)XLENGTH(r_band_levels);
-    double *band_levels = (double *)R_alloc(band_levels_n + 1, sizeof(double));
-    for (size_t i = 0; i < band_levels_n; i++) band_levels[i] = (double)REAL(r_band_levels)[i];
-    double out = 0;
+    float *band_levels = (float *)R_alloc(band_levels_n + 1, sizeof(float));
+    for (size_t i = 0; i < band_levels_n; i++) band_levels[i] = (float)REAL(r_band_levels)[i];
+    float out = 0;
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_weighted_total_level_f32(weighting, fraction, first_index, band_levels, band_levels_n, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
