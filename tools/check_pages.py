@@ -12,7 +12,7 @@ _LANGS = re.split(
     "Rust|README.md;Go|go/README.md;Python|python/README.md;"
     "JavaScript and TypeScript|wasm/js/README.md;C|docs/c-api.md;R|r/README.md;Perl|docs/perl.md;"
     "Java|#java;Ada|docs/ada.md;Kotlin|#kotlin;Fortran|#fortran;MATLAB and Octave|docs/matlab.md;"
-    "C# and .NET|#csharp;Excel|#excel;PHP|#php;Swift|#swift;Visual Basic|#vb",
+    "C# and .NET|#csharp;Excel|#excel;PHP|#php;Swift|#swift;Visual Basic|#vb;COBOL|cobol/README.md",
 )
 
 
@@ -41,7 +41,7 @@ BANNED = [
     *("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"),
     *("route O", "route X", "not yet published", "names no overlap"),
 ]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md", "cobol/README.md"]
 PAGES += ["docs/*.md", "docs/pages/*.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)")
