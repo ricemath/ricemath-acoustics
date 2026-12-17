@@ -41,7 +41,8 @@ BANNED = [
     *("factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture"),
     *("route O", "route X", "not yet published", "names no overlap"),
 ]
-PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md", "cobol/README.md"]
+PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
+PAGES += ["cobol/README.md"]
 PAGES += ["docs/*.md", "docs/pages/*.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)")
