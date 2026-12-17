@@ -1,0 +1,14 @@
+Package: ricemathacoustics
+Title: Sound Level, Room and Frequency Band Calculations
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"),
+    email = "kevin@justanyone.com")
+Description: R functions for acoustics: decibel levels, air properties,
+    frequency bands, weightings, reverberation time, decay and clarity. They
+    call the ricemath-acoustics C library.
+License: MIT + file LICENSE | Apache License 2.0
+Encoding: UTF-8
+SystemRequirements: the static C library of ricemath-acoustics (built with cargo)
+Suggests: testthat (>= 3.0.0)
+Config/testthat/edition: 3
+NeedsCompilation: yes
