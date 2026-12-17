@@ -304,11 +304,10 @@ schroeder_decay(impulse)
 
 **Inputs:**
 - `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. At least one value is not 0. The first sample is the direct sound.
-- `out`: an empty list for the result. It must be as long as `impulse` or longer.
 
-**Result:** nothing is returned. The curve is written in `out`, in dB. It starts at 0 dB and does not rise.
+**Result:** the curve, a vector as long as `impulse`, in dB. It starts at 0 dB and does not rise.
 
-**It fails when:** `impulse` is empty or has a value that is not finite, or `out` is too short (invalid input). It also fails when all samples are 0 (no value).
+**It fails when:** `impulse` is empty or has a value that is not finite (invalid input). It also fails when all samples are 0 (no value).
 
 ### decay_time
 
@@ -322,11 +321,10 @@ decay_time(impulse, sample_rate, range)
 - `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
 - `sample_rate`: samples each second, in Hz. Finite and greater than 0.
 - `range`: `EarlyDecay` (0 to -10 dB), `T20` (-5 to -25 dB) or `T30` (-5 to -35 dB).
-- `scratch`: a working list. It must be as long as `impulse` or longer.
 
 **Result:** the reverberation time in seconds.
 
-**It fails when:** `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, or `scratch` is too short (invalid input). It also fails when all samples are 0, the curve does not reach the end of the range, fewer than two samples are in the range, or the slope does not fall (no value).
+**It fails when:** `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less (invalid input). It also fails when all samples are 0, the curve does not reach the end of the range, fewer than two samples are in the range, or the slope does not fall (no value).
 
 ### decay_time_between
 
@@ -341,11 +339,10 @@ decay_time_between(impulse, sample_rate, start_db, end_db)
 - `sample_rate`: samples each second, in Hz. Finite and greater than 0.
 - `start_db`: the level where the fit starts, in dB. Finite and 0 or less.
 - `end_db`: the level where the fit ends, in dB. Finite and lower than `start_db`.
-- `scratch`: a working list. It must be as long as `impulse` or longer.
 
 **Result:** the reverberation time in seconds.
 
-**It fails when:** `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, `scratch` is too short, a level is not finite, `start_db` is above 0, or `end_db` is not below `start_db` (invalid input). It also fails when all samples are 0, the curve does not reach `end_db`, fewer than two samples are in the range, or the slope does not fall (no value).
+**It fails when:** `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, a level is not finite, `start_db` is above 0, or `end_db` is not below `start_db` (invalid input). It also fails when all samples are 0, the curve does not reach `end_db`, fewer than two samples are in the range, or the slope does not fall (no value).
 
 ## Sound levels over time
 
@@ -702,7 +699,7 @@ Humid-air density in kg/m^3 at temperature in K and pressure in Pa.
 band_filter(fraction, index, order, sample_rate)
 ```
 
-Butterworth band-pass SOS; `sos_len` counts six-coefficient sections, out receives the written section count.
+Butterworth band-pass filter for one band. The result is a matrix of sections with 6 columns.
 
 ### exponential_mean_squares
 
@@ -710,7 +707,7 @@ Butterworth band-pass SOS; `sos_len` counts six-coefficient sections, out receiv
 exponential_mean_squares(pressures, sample_rate, time_constant)
 ```
 
-Exponential mean squares; writes `pressures_len` slots, preserves later slots; time constant in seconds.
+Exponential mean squares, one for each pressure. The time constant is in seconds.
 
 ### max_time_weighted_level
 
@@ -854,7 +851,7 @@ Fitzroy time in seconds; areas and coefficients each require exactly three eleme
 weighting_filter(weighting, sample_rate)
 ```
 
-Weighting SOS; `sos_len` counts six-scalar rows; out receives the written row count.
+Weighting filter. The result is a matrix of sections with 6 columns.
 
 ### sos_response_db
 
@@ -862,7 +859,7 @@ Weighting SOS; `sos_len` counts six-scalar rows; out receives the written row co
 sos_response_db(sos, frequency, sample_rate)
 ```
 
-SOS response in dB; `sos_len` counts six-scalar rows.
+Response of a filter at one frequency, in dB.
 
 ### sos_filter
 
@@ -870,7 +867,7 @@ SOS response in dB; `sos_len` counts six-scalar rows.
 sos_filter(sos, state, input)
 ```
 
-SOS filter; `sos_len` and `state_len` count rows of six and two scalars; writes `input_len` output slots and updates state.
+Filters a signal. The result is a list: `out` is the filtered signal and `state` is the new filter state.
 
 ### weighted_band_levels
 
@@ -878,7 +875,7 @@ SOS filter; `sos_len` and `state_len` count rows of six and two scalars; writes 
 weighted_band_levels(weighting, fraction, first_index, band_levels)
 ```
 
-Weighted band levels in dB; writes `band_levels_len` slots.
+Weighted band levels in dB, one for each band.
 
 ### weighted_total_level
 
