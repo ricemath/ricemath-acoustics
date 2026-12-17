@@ -142,9 +142,13 @@ const slot = (b) => Buffer.concat([b, Buffer.alloc(8 - b.length)]);
 const int = (value) => slot(bytes('int32_t', value));
 writeFileSync(join(out, 'cases.bin'), Buffer.concat(cases.flatMap((c) => {
   const parts = [int(c.id + 1)];
-  functions[c.id].params.forEach((p, i) => {
+  // All scalars first (in parameter order), then the input arrays.
+  const { params } = functions[c.id];
+  params.forEach((p, i) => {
     if (p.kind === 'scalar') parts.push(slot(bytes(p.type, c.values[i])));
-    else if (p.kind !== 'out' && p.id !== 'scratch') {
+  });
+  params.forEach((p, i) => {
+    if (p.kind !== 'scalar' && p.kind !== 'out') {
       parts.push(int(c.values[i].length * SIZE[p.type]), ...c.values[i].map((v) => bytes(p.type, v)));
     }
   });
@@ -220,7 +224,7 @@ ${range(slots).map((i) => [`01 SL-${i} PIC X(8).`,
 01 ACCESS-WRITE PIC X COMP-X VALUE 2.
 01 NONE-FLAG PIC X COMP-X VALUE 0.
 01 N-BYTES BINARY-LONG UNSIGNED.
-01 FUNCTION-ID BINARY-LONG SIGNED.
+01 FUNC-NO BINARY-LONG SIGNED.
 01 STATUS-CODE BINARY-LONG SIGNED.
 01 AT-END-FLAG PIC X VALUE "N".
 01 SHOWN PIC -(9)9.
@@ -241,7 +245,7 @@ PROCEDURE DIVISION.
     ELSE
       ADD 8 TO IN-AT
       MOVE IN-BUF(1:8) TO SL-1
-      MOVE SL-1-I TO FUNCTION-ID
+      MOVE SL-1-I TO FUNC-NO
       PERFORM ONE-CASE
     END-IF
   END-PERFORM
@@ -258,7 +262,7 @@ PROCEDURE DIVISION.
   MOVE 0 TO RETURN-CODE
   STOP RUN.
 ONE-CASE.
-  EVALUATE FUNCTION-ID
+  EVALUATE FUNC-NO
 ${functions.map(cobolCase).join('\n')}
     WHEN OTHER
       DISPLAY "unknown function id" STOP RUN RETURNING 1
