@@ -1,0 +1,2 @@
+PKG_CPPFLAGS = -I"$(RICEMATH_ACOUSTICS_ROOT)/capi/include"
+PKG_LIBS = "$(RICEMATH_ACOUSTICS_ROOT)/target/release/libricemath_acoustics_capi.a" -lpthread -ldl -lm

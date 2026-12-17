@@ -3,7 +3,7 @@
 # Offline on purpose: nothing here may reach the network. The last line of a green run is
 # "GATE GREEN".
 set -euo pipefail
-export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
+export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
 J="-j 2"
@@ -629,5 +629,14 @@ cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fix
 mkdir -p target/xll/runtime target/xll/tmp
 chmod 700 target/xll/runtime
 WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" XDG_RUNTIME_DIR="$PWD/target/xll/runtime" TMPDIR="$PWD/target/xll/tmp" TEMP="$PWD/target/xll/tmp" TMP="$PWD/target/xll/tmp" wine target/xll/harness.exe target/xll/ricemath_acoustics.xll target/xll/fixture_results.tsv tests/fixtures
+
+step "R: required tools"
+require_tool R
+require_tool Rscript
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is not installed"
+step "R: generated files are current"
+python3 -I r/tools/gen_r.py --check
+step "R: build the package (r/) and run its tests"
+bash r/tools/run.sh
 
 printf '\nGATE GREEN\n'
