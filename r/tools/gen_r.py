@@ -68,13 +68,14 @@ def c_wrapper(fn: dict, *, single: bool) -> str:
     body, call, result = [], [], None
     lengths = {}
     for a in fn["args"]:
-        n, t = a["name"], a["type"]
+        n: str = a["name"]
+        t: str = a["type"]
         if single:
             renames: dict[str, str] = {
                 "double": "float",
                 "rm_acoustics_band": "rm_acoustics_band_f32",
             }
-            t = renames.get(t, t)
+            t = renames.get(t) or t
         base = n[:-4] if n.endswith("_len") else None
         if base and any(x["name"] == base for x in fn["args"]):
             call.append(lengths[base])
