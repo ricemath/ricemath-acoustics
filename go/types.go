@@ -4,7 +4,7 @@ package acoustics
 type Band[T Float] struct {
 	// Lower is the lower band edge in Hz.
 	Lower T
-	// Centre is the exact mid-band frequency in Hz.
+	// Exact mid-band frequency in Hz.
 	Centre T
 	// Upper is the upper band edge in Hz.
 	Upper T
