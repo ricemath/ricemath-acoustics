@@ -4,7 +4,7 @@ All notable changes to this module are in this file. The form follows https://ke
 
 Each release is the git tag `go/v<version>`.
 
-## [0.1.1]
+## [0.1.2]
 
 - First Go release.
 - The release holds the 63 functions of the Rust crate in these groups: Air, Bands, Db, Levels, Room, Decay, Clarity, Partition, Weighting.

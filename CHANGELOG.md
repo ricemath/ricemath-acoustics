@@ -9,6 +9,12 @@
 - Perl module on top of the C library. Build it from a checkout. See `docs/perl.md`.
 - Go package. `go get` does not work yet. Build it from a checkout. See `docs/go.md`.
 
+## Rust and Python 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- Rust library: batch functions `speed_of_sound_air_batch`, `air_density_batch`, `characteristic_impedance_air_batch` and `wavelength_batch` in `ricemath_acoustics::batch`, and `batch_kernel`. Each lane has the bits of the scalar function. The batch functions are in the Rust library only.
+- No change to the other functions or their results.
+
 ## JavaScript and TypeScript 0.1.1 (2026-12-11)
 
 First release on npm as `@ricemath/acoustics`.

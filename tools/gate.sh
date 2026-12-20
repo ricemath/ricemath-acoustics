@@ -396,8 +396,8 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2
   # Reuse the checked pyo3 build directory and keep wheel compilation CPU-limited.
   (cd python && maturin build --release --locked --offline $J --target-dir ../target/pyo3 -o ../target/wheels)
   find python/pyrmathacoustics/_lib -depth -delete
-  mapfile -t wheels < <(find target/wheels -name 'pyrmathacoustics-0.1.1-cp311-abi3-*.whl')
-  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmathacoustics-0.1.1-cp311-abi3-*.whl: ${wheels[*]}"
+  mapfile -t wheels < <(find target/wheels -name 'pyrmathacoustics-0.1.2-cp311-abi3-*.whl')
+  [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmathacoustics-0.1.2-cp311-abi3-*.whl: ${wheels[*]}"
   # No pipe into grep -q: it exits at the first match, and pipefail then reports the writer's
   # broken pipe as a missing file.
   wheel_files=$(python3 -m zipfile -l "${wheels[0]}")
@@ -512,9 +512,9 @@ with tempfile.TemporaryDirectory(prefix="ricemath-cpan-") as temporary:
         subprocess.run(command, cwd=source, check=True, timeout=50)
     output = base / "out"
     output.mkdir()
-    with tarfile.open(source / "Math-RiceMath-Acoustics-v0.1.1.tar.gz") as archive:
+    with tarfile.open(source / "Math-RiceMath-Acoustics-v0.1.2.tar.gz") as archive:
         archive.extractall(output, filter="data")
-    unpacked = output / "Math-RiceMath-Acoustics-v0.1.1"
+    unpacked = output / "Math-RiceMath-Acoustics-v0.1.2"
     environment = dict(os.environ)
     environment["RICEMATH_ACOUSTICS_LIB"] = str(root / "target/release/libricemath_acoustics_capi.so")
     environment.pop("RICEMATH_ACOUSTICS_RESULTS", None)

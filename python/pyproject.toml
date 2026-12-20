@@ -7,7 +7,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathacoustics"
-version = "0.1.1"
+version = "0.1.2"
 description = "Sound and room acoustics maths for Python: decibels, noise levels, frequency bands and reverberation time."
 keywords = ["acoustics", "sound", "noise", "decibel", "reverberation", "room-acoustics", "audio", "octave-band", "weighting"]
 license = "MIT OR Apache-2.0"

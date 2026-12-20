@@ -1363,7 +1363,7 @@ These checks describe the test data. They do not promise the same accuracy for e
 
 Only changes that a user of the Perl module can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-acoustics/blob/main/CHANGELOG.md).
 
-- **Unreleased (module version 0.1.1):** the Perl module `Math::RiceMath::Acoustics` calls the C library. It has 63 functions in double precision and 63 `_f32` twins. It is in no package registry. Build it from a checkout, as the Install section shows.
+- **Unreleased (module version 0.1.2):** the Perl module `Math::RiceMath::Acoustics` calls the C library. It has 63 functions in double precision and 63 `_f32` twins. It is in no package registry. Build it from a checkout, as the Install section shows.
 - The Rust crate `ricemath-acoustics` has the same functions. Its releases are 0.1.1 (2026-12-08) and 0.1.0 (2026-12-07) on crates.io. The Perl module has no release of its own yet.
 
 ## Help
