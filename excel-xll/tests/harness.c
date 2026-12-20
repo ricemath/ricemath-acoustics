@@ -13,7 +13,7 @@
 #include <winnls.h>
 #include <errhandlingapi.h>
 
-#include "replay.c" // NOLINT(bugprone-suspicious-include): gate links replay through the harness translation unit.
+#include "replay.h"
 static unsigned int registrations[63];
 static int failures;
 static int reject_registration;
@@ -134,7 +134,7 @@ static void error_mapping(void) {
         check(matches(&error, NULL, 0, statuses[i]));
     }
 }
-#include "docs.c" // NOLINT(bugprone-suspicious-include): gate links document checks through the harness translation unit.
+#include "docs.h"
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
