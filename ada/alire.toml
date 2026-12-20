@@ -7,7 +7,7 @@ The main functions cover the speed of sound and density of air, fractional-octav
 Each function checks its inputs and returns an error as a value, never a wrong number without a warning. It is a native Ada 2022 port of the Rust crate ricemath-acoustics.
 
 More at https://ricemath.com/acoustics"""
-version = "0.1.1"
+version = "0.1.2"
 website = "https://ricemath.com/acoustics"
 authors = ["Kevin J. Rice"]
 maintainers = ["Kevin J. Rice <info@ricemath.com>"]
