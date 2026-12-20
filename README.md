@@ -37,7 +37,7 @@ ricemath-acoustics = "0.1"
 
 - Supported Rust: 1.85 or newer (edition 2024).
 - Platforms: the crate is plain Rust with no system calls. It builds on each platform that Rust 1.85 supports.
-- Releases on crates.io: 0.1.0 (2026-12-07) and 0.1.1 (2026-12-08).
+- Releases on crates.io: 0.1.0 (2026-12-07), 0.1.1 (2026-12-08) and 0.1.2 (2026-12-14).
 - For `no_std`, set `default-features = false` on the dependency.
 - The only dependency is `libm`.
 - Perl users: run `cpanm Math::RiceMath::Acoustics`. See [docs/perl.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/perl.md).
@@ -1679,6 +1679,12 @@ Licence of this crate: MIT OR Apache-2.0, as declared in [Cargo.toml](https://gi
 ## Release notes
 
 Newest first. This list shows what a Rust user can see. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-acoustics/blob/main/CHANGELOG.md) has the notes for all languages.
+
+### Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New module `batch` with `speed_of_sound_air_batch`, `air_density_batch`, `characteristic_impedance_air_batch` and `wavelength_batch`. Each one runs its function for many inputs in one call. Each result has the same bits as one call of the function. `batch_kernel` tells you which kernel runs.
+- No change to the other functions or their results.
 
 ### Rust 0.1.1 (2026-12-08)
 

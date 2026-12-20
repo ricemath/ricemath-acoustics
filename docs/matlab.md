@@ -45,7 +45,7 @@ To make an Octave package, call `build_pkg` with an output folder and the MEX fi
 ```matlab
 addpath('matlab/pkg');
 archive = build_pkg('/tmp/ricemath-pkg', 'target/matlab/ricemath_acoustics_mex.mex');
-pkg install -local /tmp/ricemath-pkg/ricemath-acoustics-0.1.1.tar.gz
+pkg install -local /tmp/ricemath-pkg/ricemath-acoustics-0.1.2.tar.gz
 pkg load ricemath-acoustics
 ```
 

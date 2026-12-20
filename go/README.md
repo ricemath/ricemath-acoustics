@@ -1462,7 +1462,7 @@ A result passes when `|result - reference| <= k * eps * scale`. Here `eps` is 2^
 
 ## Release notes
 
-- **0.1.1:** the first Go release. It has the 63 functions of the library in these groups: Air, Bands, Db, Levels, Room, Decay, Clarity, Partition and Weighting. It has the types `Float`, `Band`, `Weighting` and `DecayRange`, and the errors `ErrInvalidInput` and `ErrNoValue`. The Go module is not on a module proxy today, and the tag form is `go/v0.1.1`.
+- **0.1.2:** the first Go release. It has the 63 functions of the library in these groups: Air, Bands, Db, Levels, Room, Decay, Clarity, Partition and Weighting. It has the types `Float`, `Band`, `Weighting` and `DecayRange`, and the errors `ErrInvalidInput` and `ErrNoValue`. The Go module is not on a module proxy today, and the tag form is `go/v0.1.2`.
 
 See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-acoustics/blob/main/go/CHANGELOG.md). Version v0 makes no promise of a stable API.
 
