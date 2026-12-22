@@ -23,17 +23,15 @@ from .test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE = "pyrmathacoustics._native_pyo3"
-# Platform names of the wheels matrix (CI template): Linux (glibc, musl), macOS, Windows.
+# The platforms of the cibuildwheel workflow before: Linux (glibc and musl), macOS and Windows.
 PLATFORMS = (
-    "linux-x86_64",
-    "linux-aarch64",
-    "linux-i686",
-    "musllinux-x86_64",
-    "musllinux-aarch64",
-    "macos-x86_64",
-    "macos-arm64",
-    "windows-x64",
-    "windows-arm64",
+    "x86_64-unknown-linux-gnu",
+    "aarch64-unknown-linux-gnu",
+    "x86_64-unknown-linux-musl",
+    "aarch64-unknown-linux-musl",
+    "x86_64-apple-darwin",
+    "aarch64-apple-darwin",
+    "x86_64-pc-windows-msvc",
 )
 
 
@@ -137,9 +135,9 @@ def test_maturin_build_settings() -> None:
 
 
 def test_wheels_workflow_builds_and_publishes_by_trusted_publishing() -> None:
-    """Given wheels.yml, when read, then maturin builds and publish uses no token."""
+    """Given wheels.yml, when read, then maturin-action builds and publish uses no token."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
-    require("maturin build" in text, "no maturin build")
+    require("PyO3/maturin-action@" in text, "no maturin-action")
     require("cibuildwheel" not in text, "cibuildwheel is still used")
     for platform in PLATFORMS:
         require(platform in text, f"platform {platform} is missing")
