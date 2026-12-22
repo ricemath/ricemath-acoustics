@@ -95,6 +95,13 @@
 
 10. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
+11. Java rows bind the C library under `java/` with the Java 22 Foreign Function and Memory API,
+    no JNI and no third-party dependency. Binding rows may also edit the Java steps in `tools/gate.sh`;
+    page rows may update `tools/check_pages.py`, the shared Languages lines and the Java entry in
+    `docs/pages/under-construction.md`. Compile with `--release 22`, `-Xlint:all -Werror`, run plain Java
+    test programs with native access enabled, and check Javadoc with all documentation lint checks.
+    Each call owns a confined arena; no call argument memory survives the call.
+
 ## 7. Where things are
 
 | Path | Content |
