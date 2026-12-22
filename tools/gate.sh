@@ -31,9 +31,6 @@ require_target x86_64-pc-windows-gnu
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
-require_tool javac
-require_tool java
-require_tool javadoc
 
 for tool in aarch64-linux-gnu-gcc qemu-aarch64; do
   require_tool "$tool"
@@ -269,6 +266,10 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
+require_tool javac
+require_tool java
+require_tool javadoc
+
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-acoustics-capi
 mkdir -p target/capi
