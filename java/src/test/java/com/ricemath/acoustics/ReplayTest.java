@@ -99,7 +99,7 @@ public final class ReplayTest {
         String name = names.get(Integer.parseInt(row[2]));
         covered.add(name + row[1]);
         Map<String, double[]> values = arguments(name, decode(row[4]));
-        int[] capacity = row.length > 8 ? Arrays.stream(row[8].split(",")).mapToInt(Integer::parseInt).toArray()
+        int[] capacity = row.length > 8 && !row[8].isEmpty() ? Arrays.stream(row[8].split(",")).mapToInt(Integer::parseInt).toArray()
                                         : new int[0];
         int outputSize = switch (name) {
             case "schroeder_decay" -> values.get("impulse").length;
