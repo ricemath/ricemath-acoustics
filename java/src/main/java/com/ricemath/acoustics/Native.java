@@ -27,6 +27,8 @@ final class Native {
 
     private Native() {}
 
+    // Restricted FFM operations are confined to this checked native boundary.
+    @SuppressWarnings("restricted")
     private static SymbolLookup load() {
         String filename = System.mapLibraryName("ricemath_acoustics_capi");
         List<Throwable> failures = new ArrayList<>();
@@ -78,6 +80,8 @@ final class Native {
         };
     }
 
+    // Restricted FFM operations are confined to this checked native boundary.
+    @SuppressWarnings("restricted")
     private static MethodHandle handle(String name, String signature, boolean text) {
         return HANDLES.computeIfAbsent(name, key -> {
             MemoryLayout[] arguments = signature.chars().mapToObj(c -> layout((char)c))
@@ -88,6 +92,8 @@ final class Native {
         });
     }
 
+    // Restricted FFM operations are confined to this checked native boundary.
+    @SuppressWarnings("restricted")
     static Object utility(String name, boolean text, Object... args) {
         try {
             Object value = handle(name, args.length == 0 ? "" : "i", text).invokeWithArguments(args);

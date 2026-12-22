@@ -23,15 +23,20 @@ public final class Acoustics {
      */
     public record BandF32(float lower, float centre, float upper) {}
 
-    /** Library version. @return native version string */
+    /** Library version.
+     * @return native version string */
     public static String version() { return (String)Native.utility("version", true); }
 
-    /** Decode an error code. @param code encoded C error @return error category */
+    /** Decode an error code.
+     * @param code encoded C error
+     * @return error category */
     public static AcousticsException.Kind errorKind(int code) {
         return AcousticsException.kindOf((Integer)Native.utility("error_kind", false, code));
     }
 
-    /** Describe an error code. @param code encoded C error @return native category name */
+    /** Describe an error code.
+     * @param code encoded C error
+     * @return native category name */
     public static String errorKindName(int code) {
         return (String)Native.utility("error_kind_name", true, code);
     }
