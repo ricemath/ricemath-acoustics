@@ -42,10 +42,10 @@ public final class ReplayTest {
         }
         if (type == int[].class) {
             int[] result = new int[values.length];
-            for (int i = 0; i < result.length; i++) result[i] = (int)values[i];
+            for (int i = 0; i < result.length; i++) result[i] = (int)(long)values[i];
             return result;
         }
-        if (type == int.class) return Integer.valueOf((int)values[0]);
+        if (type == int.class) return Integer.valueOf((int)(long)values[0]);
         if (type == float.class) return Float.valueOf((float)values[0]);
         return Double.valueOf(values[0]);
     }
