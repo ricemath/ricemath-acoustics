@@ -31,6 +31,7 @@ require_target x86_64-pc-windows-gnu
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+
 for tool in aarch64-linux-gnu-gcc qemu-aarch64; do
   require_tool "$tool"
 done
@@ -265,6 +266,10 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 
 step "C library: header is generated"
 python3 -I tools/gen_capi.py --check
+require_tool javac
+require_tool java
+require_tool javadoc
+
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-acoustics-capi
 mkdir -p target/capi
@@ -279,6 +284,15 @@ echo '#include "ricemath_acoustics.h"' | c++ -std=c++11 -Wall -Wextra -Werror -p
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_acoustics_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "Java: required JDK, Java 22 compile, replay, contracts and documentation"
+mkdir -p target/java
+javac --release 22 -parameters -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/acoustics/*.java java/src/test/java/com/ricemath/acoustics/*.java
+cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/java/fixture_results.tsv
+java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.BindingTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.ReplayTest target/java/fixture_results.tsv
+java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.LoaderTest
+javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java-doc java/src/main/java/com/ricemath/acoustics/*.java
+
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-acoustics-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_acoustics_capi.a
