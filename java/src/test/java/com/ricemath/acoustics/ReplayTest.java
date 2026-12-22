@@ -68,7 +68,7 @@ public final class ReplayTest {
             } else if (parameter.endsWith("[]") || parameter.endsWith(":3")) {
                 int size = parameter.endsWith(":3") ? 3 : count == null ? flat.length - offset : count;
                 String key = parameter.substring(0, parameter.length() - 2);
-                result.put(camel(key), Arrays.copyOfRange(flat, offset, offset + size));
+                result.put(camel(key), Arrays.copyOfRange(flat, Math.min(offset, flat.length), Math.min(offset + size, flat.length)));
                 offset += size;
             } else result.put(camel(parameter), new double[]{flat[offset++]});
         }
