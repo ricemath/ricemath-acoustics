@@ -39,7 +39,7 @@ public final class BindingTest {
             boolean single = nativeName.endsWith("_f32");
             List<Class<?>> parameters = new ArrayList<>();
             for (String p : functions.group(2).split(", ")) {
-                if (p.equals("void") || p.endsWith("*detail") || p.equals("size_t " + p.substring(p.lastIndexOf(' ') + 1))) continue;
+                if (p.equals("void") || p.endsWith("*detail") || p.startsWith("size_t ")) continue;
                 boolean array = p.contains("*");
                 if (array && p.endsWith("*out") && !functions.group(2).contains("size_t out_len")) continue;
                 if (p.startsWith("double") || p.startsWith("const double")) parameters.add(array ? double[].class : double.class);
@@ -89,6 +89,18 @@ public final class BindingTest {
         double[] out = {123, 123, 123};
         Acoustics.schroederDecay(new double[]{1, 0.5}, out);
         check(Double.doubleToLongBits(out[2]) == Double.doubleToLongBits(123), "output tail");
+        try {
+            Acoustics.sosFilter(new double[6], new double[1], new double[0], new double[0]);
+            throw new AssertionError("Expected incomplete state row rejection");
+        } catch (IllegalArgumentException error) {
+            check(error.getMessage().contains("complete rows"), "state shape diagnostic");
+        }
+        try {
+            Acoustics.sosResponseDb(new float[5], 1000.0f, 48000.0f);
+            throw new AssertionError("Expected incomplete SOS row rejection");
+        } catch (IllegalArgumentException error) {
+            check(error.getMessage().contains("complete rows"), "SOS shape diagnostic");
+        }
         check(!Acoustics.version().isBlank(), "version");
     }
 
