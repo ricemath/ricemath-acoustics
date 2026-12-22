@@ -23,7 +23,7 @@ from .test_replay import require
 
 ROOT = Path(__file__).resolve().parents[2]
 MODULE = "pyrmathacoustics._native_pyo3"
-# The platform names of the wheels matrix (from the CI template): Linux (glibc, musl), macOS, Windows.
+# Platform names of the wheels matrix (CI template): Linux (glibc, musl), macOS, Windows.
 PLATFORMS = (
     "linux-x86_64",
     "linux-aarch64",
