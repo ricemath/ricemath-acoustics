@@ -31,6 +31,10 @@ require_target x86_64-pc-windows-gnu
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+require_tool javac
+require_tool java
+require_tool javadoc
+
 for tool in aarch64-linux-gnu-gcc qemu-aarch64; do
   require_tool "$tool"
 done
@@ -280,9 +284,6 @@ step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_acoustics_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
 step "Java: required JDK, Java 22 compile, replay, contracts and documentation"
-require_tool javac
-require_tool java
-require_tool javadoc
 mkdir -p target/java
 javac --release 22 -parameters -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/acoustics/*.java java/src/test/java/com/ricemath/acoustics/*.java
 cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/java/fixture_results.tsv

@@ -25,13 +25,13 @@ public final class LoaderTest {
         if (environment != null) builder.environment().put("RICEMATH_ACOUSTICS_LIB", environment);
         Process process = builder.start();
         // Child output is bounded (a version, diagnostic, or two-line example).
-        String output;
-        try (InputStream stream = process.getInputStream()) {
-            output = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        }
         if (!process.waitFor(10, TimeUnit.SECONDS)) {
             process.destroyForcibly();
             throw new AssertionError("Java child timeout");
+        }
+        String output;
+        try (InputStream stream = process.getInputStream()) {
+            output = new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
         }
         if ((process.exitValue() == 0) != success) throw new AssertionError(output);
         return output;

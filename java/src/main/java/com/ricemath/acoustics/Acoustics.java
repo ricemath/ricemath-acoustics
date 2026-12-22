@@ -1352,6 +1352,7 @@ public final class Acoustics {
      * @throws AcousticsException if the C library rejects the call
      */
     public static double[] sosFilter(double[] sos, double[] state, double[] input, double[] out) {
+        if (sos.length % 6 != 0 || state.length % 2 != 0) throw new IllegalArgumentException("sos/state must contain complete rows");
         Native.call("sos_filter", "DlvlDlvl", '0', sos, (long)sos.length / 6, state, (long)state.length / 2, input, (long)input.length, out, (long)out.length);
         return out;
     }
@@ -1365,6 +1366,7 @@ public final class Acoustics {
      * @throws AcousticsException if the C library rejects the call
      */
     public static float[] sosFilter(float[] sos, float[] state, float[] input, float[] out) {
+        if (sos.length % 6 != 0 || state.length % 2 != 0) throw new IllegalArgumentException("sos/state must contain complete rows");
         Native.call("sos_filter_f32", "FlwlFlwl", '0', sos, (long)sos.length / 6, state, (long)state.length / 2, input, (long)input.length, out, (long)out.length);
         return out;
     }
