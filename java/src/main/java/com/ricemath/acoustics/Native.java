@@ -95,9 +95,9 @@ final class Native {
     // Restricted FFM operations are confined to this checked native boundary.
     @SuppressWarnings("restricted")
     static Object utility(String name, boolean text, Object... args) {
-        try {
+        try (Arena arena = Arena.ofConfined()) {
             Object value = handle(name, args.length == 0 ? "" : "i", text).invokeWithArguments(args);
-            return text ? ((MemorySegment)value).reinterpret(256).getString(0) : value;
+            return text ? ((MemorySegment)value).reinterpret(256, arena, null).getString(0) : value;
         } catch (RuntimeException | Error error) {
             throw error;
         } catch (Throwable error) {
