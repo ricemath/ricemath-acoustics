@@ -71,7 +71,10 @@ public final class BindingTest {
             Acoustics.absorptionArea(new double[]{1, 2}, new double[]{0.5});
             throw new AssertionError("Expected length mismatch");
         } catch (AcousticsException error) {
-            check((error.set & 3) == 3 && error.expected == 2 && error.found == 1, "length detail: set=" + error.set + " expected=" + error.expected + " found=" + error.found);
+            check(error.field.equals("coefficients") && error.reason.contains("length"), "length detail");
+            check(error.set == 0 && error.expected == 0 && error.found == 0 && error.index == 0
+                    && Double.doubleToLongBits(error.expectedValue) == 0
+                    && Double.doubleToLongBits(error.foundValue) == 0, "unset numeric detail");
         }
         try {
             Acoustics.dbFromPowerRatio(0.0);

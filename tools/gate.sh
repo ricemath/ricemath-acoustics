@@ -288,6 +288,7 @@ javac --release 22 -parameters -Xlint:all -Werror -d target/java java/src/main/j
 cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/java/fixture_results.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.BindingTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.ReplayTest target/java/fixture_results.tsv
+java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.LoaderTest
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java-doc java/src/main/java/com/ricemath/acoustics/*.java
 
 step "C library: no_std static library for thumbv7em-none-eabihf"

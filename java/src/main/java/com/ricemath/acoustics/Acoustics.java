@@ -857,6 +857,7 @@ public final class Acoustics {
      * @throws AcousticsException if the C library rejects the call
      */
     public static int bandFilter(int fraction, int index, int order, double sampleRate, double[] sos) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
         return (Integer)Native.call("band_filter", "iiidvlp", 'l', fraction, index, order, sampleRate, sos, (long)sos.length / 6, null);
     }
 
@@ -870,6 +871,7 @@ public final class Acoustics {
      * @throws AcousticsException if the C library rejects the call
      */
     public static int bandFilter(int fraction, int index, int order, float sampleRate, float[] sos) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
         return (Integer)Native.call("band_filter_f32", "iiifwlp", 'l', fraction, index, order, sampleRate, sos, (long)sos.length / 6, null);
     }
 
@@ -1301,6 +1303,7 @@ public final class Acoustics {
      * @throws AcousticsException if the C library rejects the call
      */
     public static int weightingFilter(int weighting, double sampleRate, double[] sos) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
         return (Integer)Native.call("weighting_filter", "idvlp", 'l', weighting, sampleRate, sos, (long)sos.length / 6, null);
     }
 
@@ -1312,6 +1315,7 @@ public final class Acoustics {
      * @throws AcousticsException if the C library rejects the call
      */
     public static int weightingFilter(int weighting, float sampleRate, float[] sos) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
         return (Integer)Native.call("weighting_filter_f32", "ifwlp", 'l', weighting, sampleRate, sos, (long)sos.length / 6, null);
     }
 
@@ -1323,6 +1327,7 @@ public final class Acoustics {
      * @throws AcousticsException if the C library rejects the call
      */
     public static double sosResponseDb(double[] sos, double frequency, double sampleRate) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
         return (Double)Native.call("sos_response_db", "Dlddp", 'd', sos, (long)sos.length / 6, frequency, sampleRate, null);
     }
 
@@ -1334,6 +1339,7 @@ public final class Acoustics {
      * @throws AcousticsException if the C library rejects the call
      */
     public static float sosResponseDb(float[] sos, float frequency, float sampleRate) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
         return (Float)Native.call("sos_response_db_f32", "Flffp", 'f', sos, (long)sos.length / 6, frequency, sampleRate, null);
     }
 
