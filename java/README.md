@@ -90,7 +90,7 @@ Weighting codes are A=0, C=1, Z=2. Decay range codes are EarlyDecay=0, T20=1, T3
 
 Slices are Java arrays. Lengths come from the arrays. `out`, `scratch`, `state` and
 filter-design `sos` arrays are caller-owned. SOS arrays are flat rows of six coefficients;
-state arrays are rows of two values. Their lengths must be multiples of six and two.
+state arrays are rows of two values. A section stores b0, b1, b2, a0, a1, a2. Their lengths must be multiples of six and two.
 Filter design returns the number of sections written. Array-output methods return `out`.
 `exceedanceLevel` sorts its `levels` array. Mutable arrays are copied back even on a native
 error; scratch may have changed. Output tails beyond the written values are preserved.
@@ -691,225 +691,349 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 `double molarMassHumidAir(double vapourFraction)`
 
-Humid-air molar mass in kg/mol.
+**Inputs:**
 
-Inputs: `double vapourFraction`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `vapourFraction`: water-vapour mole fraction, dimensionless, from 0 to 1.
+
+**Result:** Molar mass in kg/mol.
 
 ### heatCapacityRatioHumidAir
 
 `double heatCapacityRatioHumidAir(double vapourFraction)`
 
-Humid-air heat capacity ratio.
+**Inputs:**
 
-Inputs: `double vapourFraction`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `vapourFraction`: water-vapour mole fraction, dimensionless, from 0 to 1.
+
+**Result:** Dimensionless heat capacity ratio.
 
 ### speedOfSoundHumidAir
 
 `double speedOfSoundHumidAir(double temperature, double vapourFraction)`
 
-Humid-air speed in m/s at temperature in K.
+**Inputs:**
 
-Inputs: `double temperature`, `double vapourFraction`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `temperature`: absolute temperature in K.
+- `vapourFraction`: water-vapour mole fraction, dimensionless, from 0 to 1.
+
+**Result:** Sound speed in m/s.
 
 ### humidAirDensity
 
 `double humidAirDensity(double temperature, double pressure, double vapourFraction)`
 
-Humid-air density in kg/m^3 at temperature in K and pressure in Pa.
+**Inputs:**
 
-Inputs: `double temperature`, `double pressure`, `double vapourFraction`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `temperature`: absolute temperature in K.
+- `pressure`: absolute pressure in Pa.
+- `vapourFraction`: water-vapour mole fraction, dimensionless, from 0 to 1.
+
+**Result:** Density in kg/m³.
 
 ### bandFilter
 
 `int bandFilter(int fraction, int index, int order, double sampleRate, double[] sos)`
 
-Butterworth band-pass SOS; sos_len counts six-coefficient sections, out receives the written section count.
+**Inputs:**
 
-Inputs: `int fraction`, `int index`, `int order`, `double sampleRate`, `double[] sos`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `fraction`: positive integer bands per octave.
+- `index`: signed band index relative to 1000 Hz.
+- `order`: positive integer filter order.
+- `sampleRate`: sample rate in Hz.
+- `sos`: flat SOS coefficient array, six dimensionless values per section; output buffer for filter design.
+
+**Result:** Number of Butterworth band-pass sections written to `sos`.
 
 ### exponentialMeanSquares
 
 `double[] exponentialMeanSquares(double[] pressures, double sampleRate, double timeConstant, double[] out)`
 
-Exponential mean squares; writes pressures_len slots, preserves later slots; time constant in seconds.
+**Inputs:**
 
-Inputs: `double[] pressures`, `double sampleRate`, `double timeConstant`, `double[] out`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `pressures`: pressure samples in Pa.
+- `sampleRate`: sample rate in Hz.
+- `timeConstant`: positive averaging time constant in s.
+- `out`: caller-owned output buffer, at least as long as the input sample or band array.
+
+**Result:** The `out` array of exponentially averaged squared pressures in Pa², one value per pressure sample.
 
 ### maxTimeWeightedLevel
 
 `double maxTimeWeightedLevel(double[] pressures, double sampleRate, double timeConstant, double reference)`
 
-Maximum time-weighted level in dB; sample rate in Hz and time constant in seconds.
+**Inputs:**
 
-Inputs: `double[] pressures`, `double sampleRate`, `double timeConstant`, `double reference`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `pressures`: pressure samples in Pa.
+- `sampleRate`: sample rate in Hz.
+- `timeConstant`: positive averaging time constant in s.
+- `reference`: positive reference pressure in Pa.
+
+**Result:** Largest exponentially time-weighted level in dB relative to `reference`.
 
 ### peakLevel
 
 `double peakLevel(double[] pressures, double reference)`
 
-Peak pressure level in dB.
+**Inputs:**
 
-Inputs: `double[] pressures`, `double reference`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `pressures`: pressure samples in Pa.
+- `reference`: positive reference pressure in Pa.
+
+**Result:** Peak pressure level in dB relative to `reference`.
 
 ### dailyExposureLevel
 
 `double dailyExposureLevel(double[] levels, double[] durations, double referenceDuration)`
 
-Daily exposure in dB; durations share one time unit.
+**Inputs:**
 
-Inputs: `double[] levels`, `double[] durations`, `double referenceDuration`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `levels`: sound levels in dB.
+- `durations`: durations in a common time unit.
+- `referenceDuration`: positive reference duration in that time unit.
+
+**Result:** Exposure level in dB, normalized to `referenceDuration`.
 
 ### noiseDose
 
 `double noiseDose(double[] levels, double[] durations, double criterionLevel, double criterionDuration, double exchangeRate, double threshold)`
 
-Noise dose in percent; durations share one time unit.
+**Inputs:**
 
-Inputs: `double[] levels`, `double[] durations`, `double criterionLevel`, `double criterionDuration`, `double exchangeRate`, `double threshold`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `levels`: sound levels in dB.
+- `durations`: durations in a common time unit.
+- `criterionLevel`: criterion sound level in dB.
+- `criterionDuration`: positive criterion duration in the chosen time unit.
+- `exchangeRate`: positive change in level in dB that halves the allowed duration.
+- `threshold`: sound level threshold in dB.
+
+**Result:** Noise dose in percent; 100 means the criterion exposure. Levels below threshold do not contribute.
 
 ### allowedDuration
 
 `double allowedDuration(double level, double criterionLevel, double criterionDuration, double exchangeRate)`
 
-Allowed duration.
+**Inputs:**
 
-Inputs: `double level`, `double criterionLevel`, `double criterionDuration`, `double exchangeRate`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `level`: sound level in dB.
+- `criterionLevel`: criterion sound level in dB.
+- `criterionDuration`: positive criterion duration in the chosen time unit.
+- `exchangeRate`: positive change in level in dB that halves the allowed duration.
+
+**Result:** Allowed time in the same unit as `criterionDuration`.
 
 ### doseToTwa
 
 `double doseToTwa(double dose, double criterionLevel, double exchangeRate)`
 
-Dose to twa.
+**Inputs:**
 
-Inputs: `double dose`, `double criterionLevel`, `double exchangeRate`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `dose`: noise dose in percent.
+- `criterionLevel`: criterion sound level in dB.
+- `exchangeRate`: positive change in level in dB that halves the allowed duration.
+
+**Result:** Time-weighted average level in dB.
 
 ### sabineAbsorptionArea
 
 `double sabineAbsorptionArea(double volume, double reverberationTime, double speed, double attenuation)`
 
-Sabine absorption area in square metres.
+**Inputs:**
 
-Inputs: `double volume`, `double reverberationTime`, `double speed`, `double attenuation`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `volume`: room volume in m³.
+- `reverberationTime`: reverberation time in s.
+- `speed`: sound speed in m/s.
+- `attenuation`: air energy attenuation coefficient in 1/m.
+
+**Result:** Required Sabine absorption area in m².
 
 ### eyringMeanCoefficient
 
 `double eyringMeanCoefficient(double volume, double surfaceArea, double reverberationTime, double speed, double attenuation)`
 
-Eyring mean absorption coefficient, dimensionless.
+**Inputs:**
 
-Inputs: `double volume`, `double surfaceArea`, `double reverberationTime`, `double speed`, `double attenuation`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `volume`: room volume in m³.
+- `surfaceArea`: surface area in m².
+- `reverberationTime`: reverberation time in s.
+- `speed`: sound speed in m/s.
+- `attenuation`: air energy attenuation coefficient in 1/m.
+
+**Result:** Required Eyring mean absorption coefficient, dimensionless.
 
 ### roomConstant
 
 `double roomConstant(double absorptionArea, double meanCoefficient)`
 
-Room constant in square metres.
+**Inputs:**
 
-Inputs: `double absorptionArea`, `double meanCoefficient`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `absorptionArea`: equivalent absorption area in m².
+- `meanCoefficient`: mean absorption coefficient, dimensionless.
+
+**Result:** Room constant in m².
 
 ### criticalDistance
 
 `double criticalDistance(double directivity, double roomConstant)`
 
-Critical distance in metres.
+**Inputs:**
 
-Inputs: `double directivity`, `double roomConstant`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `directivity`: source directivity factor, dimensionless.
+- `roomConstant`: room constant in m².
+
+**Result:** Distance in m where direct and reverberant sound energies are equal.
 
 ### directReverberantLevel
 
 `double directReverberantLevel(double powerLevel, double directivity, double distance, double roomConstant)`
 
-Direct and reverberant sound level in dB.
+**Inputs:**
 
-Inputs: `double powerLevel`, `double directivity`, `double distance`, `double roomConstant`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `powerLevel`: source sound power level in dB.
+- `directivity`: source directivity factor, dimensionless.
+- `distance`: source distance in m.
+- `roomConstant`: room constant in m².
+
+**Result:** Combined direct and reverberant sound level in dB.
 
 ### schroederFrequency
 
 `double schroederFrequency(double reverberationTime, double volume, double speed)`
 
-Schroeder frequency in Hz.
+**Inputs:**
 
-Inputs: `double reverberationTime`, `double volume`, `double speed`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `reverberationTime`: reverberation time in s.
+- `volume`: room volume in m³.
+- `speed`: sound speed in m/s.
+
+**Result:** Schroeder frequency in Hz.
 
 ### rectangularModeFrequency
 
 `double rectangularModeFrequency(double[] lengths, int[] orders, double speed)`
 
-Rectangular mode frequency in Hz; lengths in metres and orders each require exactly three elements.
+**Inputs:**
 
-Inputs: `double[] lengths`, `int[] orders`, `double speed`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `lengths`: three positive room dimensions in m.
+- `orders`: three unsigned mode orders, dimensionless.
+- `speed`: sound speed in m/s.
+
+**Result:** One rectangular room mode frequency in Hz. Both input arrays require exactly three values.
 
 ### modeCount
 
 `double modeCount(double volume, double area, double edgeLength, double frequency, double speed)`
 
-Cumulative room mode count, dimensionless.
+**Inputs:**
 
-Inputs: `double volume`, `double area`, `double edgeLength`, `double frequency`, `double speed`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `volume`: room volume in m³.
+- `area`: total surface area in m².
+- `edgeLength`: total room edge length in m.
+- `frequency`: frequency in Hz.
+- `speed`: sound speed in m/s.
+
+**Result:** Dimensionless cumulative room mode count below the frequency.
 
 ### modalDensity
 
 `double modalDensity(double volume, double area, double edgeLength, double frequency, double speed)`
 
-Modal density; SI units.
+**Inputs:**
 
-Inputs: `double volume`, `double area`, `double edgeLength`, `double frequency`, `double speed`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `volume`: room volume in m³.
+- `area`: total surface area in m².
+- `edgeLength`: total room edge length in m.
+- `frequency`: frequency in Hz.
+- `speed`: sound speed in m/s.
+
+**Result:** Mode density in modes per Hz.
 
 ### meanFreePath
 
 `double meanFreePath(double volume, double area)`
 
-Mean free path; SI units.
+**Inputs:**
 
-Inputs: `double volume`, `double area`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `volume`: room volume in m³.
+- `area`: total surface area in m².
+
+**Result:** Mean distance in m between reflections.
 
 ### fitzroyReverberationTime
 
 `double fitzroyReverberationTime(double volume, double[] areas, double[] coefficients, double speed)`
 
-Fitzroy time in seconds; areas and coefficients each require exactly three elements.
+**Inputs:**
 
-Inputs: `double volume`, `double[] areas`, `double[] coefficients`, `double speed`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `volume`: room volume in m³.
+- `areas`: three surface areas in m².
+- `coefficients`: three dimensionless absorption coefficients from 0 to 1.
+- `speed`: sound speed in m/s.
+
+**Result:** Fitzroy reverberation time in s. Arrays have one value per pair of opposite surfaces.
 
 ### weightingFilter
 
 `int weightingFilter(int weighting, double sampleRate, double[] sos)`
 
-Weighting SOS; sos_len counts six-scalar rows; out receives the written row count.
+**Inputs:**
 
-Inputs: `int weighting`, `double sampleRate`, `double[] sos`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `weighting`: weighting code: A=0, C=1, Z=2.
+- `sampleRate`: sample rate in Hz.
+- `sos`: flat SOS coefficient array, six dimensionless values per section; output buffer for filter design.
+
+**Result:** Number of A, C or Z weighting sections written to `sos`.
 
 ### sosResponseDb
 
 `double sosResponseDb(double[] sos, double frequency, double sampleRate)`
 
-SOS response in dB; sos_len counts six-scalar rows.
+**Inputs:**
 
-Inputs: `double[] sos`, `double frequency`, `double sampleRate`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `sos`: flat SOS coefficient array, six dimensionless values per section; output buffer for filter design.
+- `frequency`: frequency in Hz.
+- `sampleRate`: sample rate in Hz.
+
+**Result:** Response of the SOS cascade in dB at the given frequency.
 
 ### sosFilter
 
 `double[] sosFilter(double[] sos, double[] state, double[] input, double[] out)`
 
-SOS filter; sos_len and state_len count rows of six and two scalars; writes input_len output slots and updates state.
+**Inputs:**
 
-Inputs: `double[] sos`, `double[] state`, `double[] input`, `double[] out`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `sos`: flat SOS coefficient array, six dimensionless values per section; output buffer for filter design.
+- `state`: mutable filter delays, two per section, in the input amplitude unit.
+- `input`: input samples in any consistent amplitude unit.
+- `out`: caller-owned output buffer, at least as long as the input sample or band array.
+
+**Result:** The `out` array of filtered samples, one per input. Updates `state`.
 
 ### weightedBandLevels
 
 `double[] weightedBandLevels(int weighting, int fraction, int firstIndex, double[] bandLevels, double[] out)`
 
-Weighted band levels in dB; writes band_levels_len slots.
+**Inputs:**
 
-Inputs: `int weighting`, `int fraction`, `int firstIndex`, `double[] bandLevels`, `double[] out`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `weighting`: weighting code: A=0, C=1, Z=2.
+- `fraction`: positive integer bands per octave.
+- `firstIndex`: signed index of the first frequency band.
+- `bandLevels`: band levels in dB.
+- `out`: caller-owned output buffer, at least as long as the input sample or band array.
+
+**Result:** The `out` array of weighted band levels in dB, one per input band.
 
 ### weightedTotalLevel
 
 `double weightedTotalLevel(int weighting, int fraction, int firstIndex, double[] bandLevels)`
 
-Weighted total level in dB.
+**Inputs:**
 
-Inputs: `int weighting`, `int fraction`, `int firstIndex`, `double[] bandLevels`. Units are SI: lengths in m, areas in m², volumes in m³, frequencies and sample rates in Hz, times in s, levels in dB, pressures and references in Pa, temperature in K, molar mass in kg/mol. Fractions, coefficients, orders and filter coefficients are dimensionless.
+- `weighting`: weighting code: A=0, C=1, Z=2.
+- `fraction`: positive integer bands per octave.
+- `firstIndex`: signed index of the first frequency band.
+- `bandLevels`: band levels in dB.
+
+**Result:** Energy sum of weighted band levels in dB.
 
 ### errorKind
 
