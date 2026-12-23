@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- C# and .NET: the NuGet package `RiceMath.Acoustics` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The workflow `nuget.yml` builds, tests and publishes it on a `v*` tag. See `csharp/README.md`.
+
 - Pin plain Rust and C signatures and scalar result bits; add a scalar-call benchmark and the uncertainty scope survey.
 
 - The optional `simd` feature selects AVX2 batch kernels at run time with `std`. On ARM64 it selects NEON kernels with or without `std`. Results keep the scalar bits. Other builds use scalar kernels.
