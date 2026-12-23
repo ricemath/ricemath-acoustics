@@ -61,12 +61,6 @@ var smoothCases = []smoothCase{
 // Scenarios: Plain and measured calls agree; Replay smooth reference rows; Measurement units and
 // correlations; Smooth function diagnostics match Rust.
 func TestSmoothUncertainForms(t *testing.T) {
-	parseList := func(s string) (out []float64) {
-		for _, f := range strings.Split(s, ",") {
-			out = append(out, num(f))
-		}
-		return out
-	}
 	byName := map[string]smoothCase{}
 	for _, c := range smoothCases {
 		byName[c.name] = c
@@ -80,40 +74,68 @@ func TestSmoothUncertainForms(t *testing.T) {
 			continue
 		}
 		rows[c.name]++
-		x, want := parseList(cols[1]), parseList(cols[2])
-		sds, exact, linked := make([]float64, len(x)), make([]Measured[float64], len(x)), make([]Measured[float64], len(x))
-		corr := make([][]float64, len(x))
-		for i := range x {
-			sds[i] = 0.001 * math.Abs(x[i])
-			exact[i], linked[i] = Exact(x[i]), Measured[float64]{x[i], sds[i]}
-			corr[i] = make([]float64, len(x))
-			for j := range x {
-				corr[i][j] = pick(i == j, 1.0, 0.3)
-			}
+		checkSmoothRow(t, c, parseSmoothList(cols[1]), parseSmoothList(cols[2]))
+	}
+	for _, c := range smoothCases {
+		if rows[c.name] == 0 {
+			t.Fatalf("no reference row for %s", c.name)
 		}
-		plain, err := c.plain(x)
-		if err != nil {
-			t.Fatalf("%s %v: %v", c.name, x, err)
+	}
+	checkSmoothPlainError(t)
+	checkSmoothWarnings(t)
+	checkSmoothFloat32(t)
+}
+
+func parseSmoothList(s string) (out []float64) {
+	for _, f := range strings.Split(s, ",") {
+		out = append(out, num(f))
+	}
+	return out
+}
+
+// checkSmoothRow runs the replay, correlation and diagnostic checks for one reference row.
+func checkSmoothRow(t *testing.T, c smoothCase, x, want []float64) {
+	t.Helper()
+	sds, exact, linked := make([]float64, len(x)), make([]Measured[float64], len(x)), make([]Measured[float64], len(x))
+	corr := make([][]float64, len(x))
+	for i := range x {
+		sds[i] = 0.001 * math.Abs(x[i])
+		exact[i], linked[i] = Exact(x[i]), Measured[float64]{x[i], sds[i]}
+		corr[i] = make([]float64, len(x))
+		for j := range x {
+			corr[i][j] = pick(i == j, 1.0, 0.3)
 		}
-		// Plain and measured calls agree: bit-identical nominal value in plain-call order.
-		u, err := c.u(linked)
-		if err != nil || math.Float64bits(u.Value) != math.Float64bits(plain) {
-			t.Fatalf("%s %v: U %v, plain %v, %v", c.name, x, u.Value, plain, err)
+	}
+	plain, err := c.plain(x)
+	if err != nil {
+		t.Fatalf("%s %v: %v", c.name, x, err)
+	}
+	// Plain and measured calls agree: bit-identical nominal value in plain-call order.
+	u, err := c.u(linked)
+	if err != nil || math.Float64bits(u.Value) != math.Float64bits(plain) {
+		t.Fatalf("%s %v: U %v, plain %v, %v", c.name, x, u.Value, plain, err)
+	}
+	// Replay: every gradient component agrees with the reference; all-exact inputs give zero.
+	p, err := c.prop(x, make([]float64, len(x)), nil)
+	if err != nil || len(p.Gradient) != len(want) || p.Output.StdDev != 0 {
+		t.Fatalf("%s %v: %v %v", c.name, x, p, err)
+	}
+	for i, w := range want {
+		if math.Abs(p.Gradient[i]-w) > 1e-9*math.Max(math.Abs(w), 1e-300) {
+			t.Fatalf("%s %v: gradient %d is %g, want %g", c.name, x, i, p.Gradient[i], w)
 		}
-		// Replay: every gradient component agrees with the reference; all-exact inputs give zero.
-		p, err := c.prop(x, make([]float64, len(x)), nil)
-		if err != nil || len(p.Gradient) != len(want) || p.Output.StdDev != 0 {
-			t.Fatalf("%s %v: %v %v", c.name, x, p, err)
-		}
-		for i, w := range want {
-			if math.Abs(p.Gradient[i]-w) > 1e-9*math.Max(math.Abs(w), 1e-300) {
-				t.Fatalf("%s %v: gradient %d is %g, want %g", c.name, x, i, p.Gradient[i], w)
-			}
-		}
-		if e, _ := c.u(exact); e.StdDev != 0 || math.Float64bits(e.Value) != math.Float64bits(plain) {
-			t.Fatalf("%s: exact inputs give std_dev %v", c.name, e.StdDev)
-		}
-		// Units and correlations: omitted matrix equals identity; a supplied one follows g^T C g.
+	}
+	if e, _ := c.u(exact); e.StdDev != 0 || math.Float64bits(e.Value) != math.Float64bits(plain) {
+		t.Fatalf("%s: exact inputs give std_dev %v", c.name, e.StdDev)
+	}
+	checkSmoothCorrelation(t, c, x, sds, corr, p, u)
+	checkSmoothShapeErrors(t, c, x, sds)
+}
+
+// checkSmoothCorrelation: omitted matrix equals identity; a supplied one follows g^T C g.
+func checkSmoothCorrelation(t *testing.T, c smoothCase, x, sds []float64, corr [][]float64, p Propagated[float64], u Uncertain[float64]) {
+	t.Helper()
+	{
 		ind, err1 := c.prop(x, sds, nil)
 		id := make([][]float64, len(x))
 		variance := 0.0
