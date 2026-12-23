@@ -16,12 +16,6 @@ Under construction. The package will give Kotlin programs the same sound functio
 
 Under construction. The package will give Fortran programs the same sound functions, for science and engineering code. Use the [C](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/c-api.md) page now. Fortran can call C code.
 
-<a id="csharp"></a>
-
-## C# and .NET
-
-Under construction. The package will give C# and .NET programs the same sound functions, as a NuGet package. Use the [C](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/c-api.md) page now. .NET can call C code.
-
 <a id="excel"></a>
 
 ## Excel
