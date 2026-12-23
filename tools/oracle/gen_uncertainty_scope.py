@@ -108,7 +108,7 @@ def seam_row(label: str, point: mp.mpf, left: object, right: object) -> str:
     step = right(point) - left(point)
     slopes = mp.diff(left, point), mp.diff(right, point)
     # A roundoff residual at 50 decimal digits is not a physical step.
-    if abs(step) < mp.mpf("1e-45"):
+    if abs(step) < mp.mpf("1e-45") * max(1, abs(left(point)), abs(right(point))):
         step = mp.mpf(0)
     assert abs(step) <= mp.mpf("0.0001")
     return (f"| {label} | {fmt(point)} | {fmt(step)} | {fmt(slopes[0])} | "

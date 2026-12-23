@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Pin plain Rust and C signatures and scalar result bits; add a scalar-call benchmark and the uncertainty scope survey.
+
 - The optional `simd` feature selects AVX2 batch kernels at run time with `std`. On ARM64 it selects NEON kernels with or without `std`. Results keep the scalar bits. Other builds use scalar kernels.
 
 - Rust library: batch functions `speed_of_sound_air_batch`, `air_density_batch`, `characteristic_impedance_air_batch` and `wavelength_batch` in `ricemath_acoustics::batch`. Each lane has the bits of the scalar function. The batch functions are in the Rust library only.
