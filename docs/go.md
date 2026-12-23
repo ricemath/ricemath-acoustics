@@ -154,6 +154,40 @@ and `Err`. Typed errors (`BadStdDevError`, `BadCorrelationError`, `UnavailableEr
 | `ApplySeams` | Applies the corner and jump rule to every nearby seam. |
 | `CheckOutputs` | Returns an error when a sole or every output is unavailable. |
 
+### Uncertainty forms of the smooth functions
+
+Each function below has no formula seam in `docs/uncertainty-scope.md`. Its `U` form takes one `Measured` per numeric input in the
+order of the plain call and returns an `Uncertain` and an error; the nominal value has the bits of the plain call. Its `Propagate` form takes
+`values`, `stdDevs` and an optional correlation matrix (nil means independent) and returns `Propagated` with the full gradient, also for
+exact inputs. The derivatives come from `src/*.rs` and use the units of the plain inputs; a temperature standard deviation is a difference.
+Plain errors keep their types. A `near_limit` warning is returned with a nil error and a complete result.
+
+| Plain call | `U` form | `Propagate` form |
+|---|---|---|
+| `SpeedOfSoundAir` | `SpeedOfSoundAirU` | `SpeedOfSoundAirPropagate` |
+| `AirDensity` | `AirDensityU` | `AirDensityPropagate` |
+| `MolarMassHumidAir` | `MolarMassHumidAirU` | `MolarMassHumidAirPropagate` |
+| `HeatCapacityRatioHumidAir` | `HeatCapacityRatioHumidAirU` | `HeatCapacityRatioHumidAirPropagate` |
+| `SpeedOfSoundHumidAir` | `SpeedOfSoundHumidAirU` | `SpeedOfSoundHumidAirPropagate` |
+| `HumidAirDensity` | `HumidAirDensityU` | `HumidAirDensityPropagate` |
+| `CharacteristicImpedanceAir` | `CharacteristicImpedanceAirU` | `CharacteristicImpedanceAirPropagate` |
+| `Wavelength` | `WavelengthU` | `WavelengthPropagate` |
+| `DbFromPowerRatio` | `DbFromPowerRatioU` | `DbFromPowerRatioPropagate` |
+| `DbFromAmplitudeRatio` | `DbFromAmplitudeRatioU` | `DbFromAmplitudeRatioPropagate` |
+| `PowerRatioFromDb` | `PowerRatioFromDbU` | `PowerRatioFromDbPropagate` |
+| `AmplitudeRatioFromDb` | `AmplitudeRatioFromDbU` | `AmplitudeRatioFromDbPropagate` |
+| `DbDifference` | `DbDifferenceU` | `DbDifferencePropagate` |
+| `ExposureLevelFromLeq` | `ExposureLevelFromLeqU` | `ExposureLevelFromLeqPropagate` |
+| `AllowedDuration` | `AllowedDurationU` | `AllowedDurationPropagate` |
+| `DoseToTwa` | `DoseToTwaU` | `DoseToTwaPropagate` |
+| `CriticalFrequency` | `CriticalFrequencyU` | `CriticalFrequencyPropagate` |
+| `SabineReverberationTime` | `SabineReverberationTimeU` | `SabineReverberationTimePropagate` |
+| `RoomConstant` | `RoomConstantU` | `RoomConstantPropagate` |
+| `CriticalDistance` | `CriticalDistanceU` | `CriticalDistancePropagate` |
+| `ModeCount` | `ModeCountU` | `ModeCountPropagate` |
+| `ModalDensity` | `ModalDensityU` | `ModalDensityPropagate` |
+| `MeanFreePath` | `MeanFreePathU` | `MeanFreePathPropagate` |
+
 ## Errors
 
 Use `errors.Is` with `ErrInvalidInput` for nonfinite or out-of-domain inputs, or `ErrNoValue` for valid inputs without a finite result.

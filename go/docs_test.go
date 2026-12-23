@@ -89,8 +89,8 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 			}
 		}
 	}
-	if count != 69 {
-		t.Errorf("want 69 public functions, found %d", count)
+	if count != 115 {
+		t.Errorf("want 115 public functions, found %d", count)
 	}
 }
 
