@@ -18,7 +18,10 @@ fn plain_signatures_and_result_bits_are_unchanged() {
 #[test]
 fn changed_and_missing_pins_fail_but_additions_are_allowed() {
     let baseline = std::fs::read_to_string("tests/data/plain_api.txt").unwrap();
-    let data: Vec<_> = baseline.lines().filter(|line| !line.starts_with('#')).collect();
+    let data: Vec<_> = baseline
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .collect();
     for (index, line) in data.iter().enumerate() {
         let (key, value) = line.split_once('\t').unwrap();
         for replacement in [format!("{key}\t{value}changed"), String::new()] {
@@ -30,7 +33,10 @@ fn changed_and_missing_pins_fail_but_additions_are_allowed() {
         }
     }
     let added = format!("{baseline}rust/air/new_function\tpubfnnew_function()\n");
-    assert!(differences(&baseline, &added).is_empty(), "additional functions must remain allowed");
+    assert!(
+        differences(&baseline, &added).is_empty(),
+        "additional functions must remain allowed"
+    );
 }
 
 // Given the scope table, when compared with public functions, then each has a scope or reason.

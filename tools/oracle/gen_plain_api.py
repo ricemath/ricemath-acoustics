@@ -1,6 +1,5 @@
 """Explicitly regenerate compatibility pins from the current plain implementation."""
 
-import shutil
 import subprocess
 from pathlib import Path
 
@@ -8,13 +7,10 @@ from pathlib import Path
 def main() -> None:
     """Run the read-only collector and save its stdout, never a hand-entered value."""
     root = Path(__file__).resolve().parents[2]
-    nice = shutil.which("nice")
-    if nice is None:
-        msg = "nice is required to limit build priority"
-        raise RuntimeError(msg)
     run = subprocess.run(
         [
-            nice,
+            "/usr/bin/env",
+            "nice",
             "-n",
             "10",
             "cargo",
