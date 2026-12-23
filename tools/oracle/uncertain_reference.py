@@ -6,23 +6,25 @@ read the Rust code. Output: tests/data/uncertain_reference.tsv, one row per func
 point: name, the inputs, the partial derivatives (all separated by a tab; the numbers of one
 group are separated by a comma). Run: python3 -I tools/oracle/uncertain_reference.py
 """
+import operator
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 
-mp.mp.dps = 50
+mp.mp.prec = 170  # about 50 decimal digits
 MW = mp.mpf("0.01801528")
 MA = mp.mpf("0.0289645")
 R = mp.mpf("8.314462618")
 G = mp.mpf("1.4")
 
 
-def humid_mass(x: mp.mpf) -> mp.mpf:
+def humid_mass(x: Any) -> Any:
     """Molar mass of humid air for the water mole fraction x."""
     return MA + x * (MW - MA)
 
 
-def humid_gamma(x: mp.mpf) -> mp.mpf:
+def humid_gamma(x: Any) -> Any:
     """Heat capacity ratio of humid air."""
     return 1 + 2 / (5 + x)
 
@@ -44,7 +46,7 @@ FUNCTIONS = {
         lambda t, p: p * mp.sqrt(G * MA / R / t),
         [(293.15, 101325.0), (260.0, 90000.0)],
     ),
-    "wavelength": (lambda s, f: s / f, [(343.0, 1000.0), (1500.0, 20.0)]),
+    "wavelength": (operator.truediv, [(343.0, 1000.0), (1500.0, 20.0)]),
     "db_from_power_ratio": (lambda r: 10 * mp.log10(r), [(100.0,), (0.3,)]),
     "db_from_amplitude_ratio": (lambda r: 20 * mp.log10(r), [(100.0,), (0.3,)]),
     "power_ratio_from_db": (lambda x: mp.power(10, x / 10), [(60.0,), (-12.0,)]),
@@ -80,7 +82,7 @@ def main() -> None:
                     [
                         name,
                         ",".join(repr(v) for v in point),
-                        ",".join(mp.nstr(g, 40) for g in grad),
+                        ",".join(str(mp.nstr(g, 40)) for g in grad),
                     ]
                 )
             )
