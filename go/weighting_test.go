@@ -96,34 +96,64 @@ var pendingGo = map[string]bool{}
 
 func init() {
 	for _, name := range []string{
-		"a_weighting_propagate", "a_weighting_u", "air_density_propagate", "air_density_u",
-		"allowed_duration_propagate", "allowed_duration_u", "amplitude_ratio_from_db_propagate",
-		"amplitude_ratio_from_db_u", "c_weighting_propagate", "c_weighting_u",
-		"characteristic_impedance_air_propagate", "characteristic_impedance_air_u", "critical_distance_propagate",
-		"critical_distance_u", "critical_frequency_propagate", "critical_frequency_u", "db_difference_propagate",
-		"db_difference_u", "db_from_amplitude_ratio_propagate", "db_from_amplitude_ratio_u",
-		"db_from_power_ratio_propagate", "db_from_power_ratio_u", "direct_reverberant_level_propagate",
-		"direct_reverberant_level_u", "dose_to_twa_propagate", "dose_to_twa_u", "exposure_level_from_leq_propagate",
-		"exposure_level_from_leq_u", "eyring_mean_coefficient_propagate", "eyring_mean_coefficient_u",
+		"a_weighting_propagate", "a_weighting_u",
+		"c_weighting_propagate", "c_weighting_u",
+		"direct_reverberant_level_propagate",
+		"direct_reverberant_level_u",
+		"eyring_mean_coefficient_propagate", "eyring_mean_coefficient_u",
 		"eyring_reverberation_time_propagate", "eyring_reverberation_time_u", "frequency_weighting_propagate",
-		"frequency_weighting_u", "heat_capacity_ratio_humid_air_propagate", "heat_capacity_ratio_humid_air_u",
-		"humid_air_density_propagate", "humid_air_density_u", "mass_law_diffuse_propagate", "mass_law_diffuse_u",
-		"mass_law_normal_propagate", "mass_law_normal_u", "mean_free_path_propagate", "mean_free_path_u",
-		"modal_density_propagate", "modal_density_u", "mode_count_propagate", "mode_count_u",
-		"molar_mass_humid_air_propagate", "molar_mass_humid_air_u", "power_ratio_from_db_propagate",
-		"power_ratio_from_db_u", "room_constant_propagate", "room_constant_u", "sabine_absorption_area_propagate",
-		"sabine_absorption_area_u", "sabine_reverberation_time_propagate", "sabine_reverberation_time_u",
-		"schroeder_frequency_propagate", "schroeder_frequency_u", "speed_of_sound_air_propagate",
-		"speed_of_sound_air_u", "speed_of_sound_humid_air_propagate", "speed_of_sound_humid_air_u",
-		"wavelength_propagate", "wavelength_u",
+		"frequency_weighting_u",
+		"mass_law_diffuse_propagate", "mass_law_diffuse_u",
+		"mass_law_normal_propagate", "mass_law_normal_u",
+		"sabine_absorption_area_propagate",
+		"sabine_absorption_area_u",
+		"schroeder_frequency_propagate", "schroeder_frequency_u",
 	} {
 		pendingGo[name] = true
 	}
 }
 
+var portBoundary = regexp.MustCompile(`([a-z0-9])([A-Z])`)
+
+// goPortName gives the Rust snake_case name of a Go function value.
+func goPortName(call any) string {
+	name := runtime.FuncForPC(reflect.ValueOf(call).Pointer()).Name()
+	name, _, _ = strings.Cut(name, "[")
+	name = name[strings.LastIndex(name, ".")+1:]
+	return strings.ToLower(portBoundary.ReplaceAllString(name, "${1}_${2}"))
+}
+
+// smoothUncertainCalls lists the U and Propagate forms of the smooth function group.
+func smoothUncertainCalls() []any {
+	return []any{
+		AirDensityU[float64], AirDensityPropagate[float64],
+		AllowedDurationU[float64], AllowedDurationPropagate[float64],
+		AmplitudeRatioFromDbU[float64], AmplitudeRatioFromDbPropagate[float64],
+		CharacteristicImpedanceAirU[float64], CharacteristicImpedanceAirPropagate[float64],
+		CriticalDistanceU[float64], CriticalDistancePropagate[float64],
+		CriticalFrequencyU[float64], CriticalFrequencyPropagate[float64],
+		DbDifferenceU[float64], DbDifferencePropagate[float64],
+		DbFromAmplitudeRatioU[float64], DbFromAmplitudeRatioPropagate[float64],
+		DbFromPowerRatioU[float64], DbFromPowerRatioPropagate[float64],
+		DoseToTwaU[float64], DoseToTwaPropagate[float64],
+		ExposureLevelFromLeqU[float64], ExposureLevelFromLeqPropagate[float64],
+		HeatCapacityRatioHumidAirU[float64], HeatCapacityRatioHumidAirPropagate[float64],
+		HumidAirDensityU[float64], HumidAirDensityPropagate[float64],
+		MeanFreePathU[float64], MeanFreePathPropagate[float64],
+		ModalDensityU[float64], ModalDensityPropagate[float64],
+		ModeCountU[float64], ModeCountPropagate[float64],
+		MolarMassHumidAirU[float64], MolarMassHumidAirPropagate[float64],
+		PowerRatioFromDbU[float64], PowerRatioFromDbPropagate[float64],
+		RoomConstantU[float64], RoomConstantPropagate[float64],
+		SabineReverberationTimeU[float64], SabineReverberationTimePropagate[float64],
+		SpeedOfSoundAirU[float64], SpeedOfSoundAirPropagate[float64],
+		SpeedOfSoundHumidAirU[float64], SpeedOfSoundHumidAirPropagate[float64],
+		WavelengthU[float64], WavelengthPropagate[float64],
+	}
+}
+
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{}
-	boundary := regexp.MustCompile(`([a-z0-9])([A-Z])`)
 	for _, call := range []any{
 		SpeedOfSoundAir[float64], AirDensity[float64], MolarMassHumidAir[float64], HeatCapacityRatioHumidAir[float64],
 		SpeedOfSoundHumidAir[float64], HumidAirDensity[float64], CharacteristicImpedanceAir[float64], Wavelength[float64],
@@ -136,10 +166,10 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		DailyExposureLevel[float64], NoiseDose[float64], AllowedDuration[float64], DoseToTwa[float64],
 		MassLawNormal[float64], MassLawDiffuse[float64], CriticalFrequency[float64],
 	} {
-		name := runtime.FuncForPC(reflect.ValueOf(call).Pointer()).Name()
-		name, _, _ = strings.Cut(name, "[")
-		name = name[strings.LastIndex(name, ".")+1:]
-		ports[strings.ToLower(boundary.ReplaceAllString(name, "${1}_${2}"))] = call
+		ports[goPortName(call)] = call
+	}
+	for _, call := range smoothUncertainCalls() {
+		ports[goPortName(call)] = call
 	}
 	for name, call := range roomCalls[float64]() {
 		ports[name] = call
@@ -167,7 +197,13 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			found[match[1]] = true
 		}
 	}
-	require(t, len(found) == 63 && len(ports) == len(found), "Rust=%d Go=%d", len(found), len(ports))
+	plainPorts := 0
+	for name := range ports {
+		if !strings.HasSuffix(name, "_u") && !strings.HasSuffix(name, "_propagate") {
+			plainPorts++
+		}
+	}
+	require(t, len(found) == 63 && plainPorts == len(found), "Rust=%d Go=%d", len(found), plainPorts)
 	for name := range found {
 		require(t, ports[name] != nil && reflect.TypeOf(ports[name]).Kind() == reflect.Func, "missing Go function %s", name)
 	}
