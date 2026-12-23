@@ -7,3 +7,4 @@ Fix clippy too_many_lines (81/80) in ricemath-acoustics-capi; rerun gate.
 - 2026-12-23T21:59:01Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: capi/src/uncertain.rs, docs/worker-notes/demand-05867ed7e5f4433fb55fdebde41ed705.md.
 Extracted validate() to fix clippy; Go inject test used kind 6 now bad_std_dev -> kind 9. Rerun gate.
 - 2026-12-23T22:00:31Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: capi/src/uncertain.rs, docs/worker-notes/demand-05867ed7e5f4433fb55fdebde41ed705.md, go/cgo/inject_test.go.
+- 2026-12-23T22:01:32Z launcher: no commit for 60 s; 543 s elapsed. Files changed so far: capi/src/uncertain.rs, docs/worker-notes/demand-05867ed7e5f4433fb55fdebde41ed705.md, go/cgo/inject_test.go.
