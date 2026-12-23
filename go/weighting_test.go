@@ -89,6 +89,38 @@ func TestFrequencyWeightingReplays(t *testing.T) {
 	weightingReplays[float32](t)
 }
 
+// pendingGo lists the uncertain forms of Rust (the suffixes _u and _propagate) that Go does not have yet.
+// The Go row for uncertain numbers empties it. The test fails when a Rust function is missing in Go
+// and not in the list, and when a name in the list has a Go function or is no longer in Rust.
+var pendingGo = map[string]bool{}
+
+func init() {
+	for _, name := range []string{
+		"a_weighting_propagate", "a_weighting_u", "air_density_propagate", "air_density_u",
+		"allowed_duration_propagate", "allowed_duration_u", "amplitude_ratio_from_db_propagate",
+		"amplitude_ratio_from_db_u", "c_weighting_propagate", "c_weighting_u",
+		"characteristic_impedance_air_propagate", "characteristic_impedance_air_u", "critical_distance_propagate",
+		"critical_distance_u", "critical_frequency_propagate", "critical_frequency_u", "db_difference_propagate",
+		"db_difference_u", "db_from_amplitude_ratio_propagate", "db_from_amplitude_ratio_u",
+		"db_from_power_ratio_propagate", "db_from_power_ratio_u", "direct_reverberant_level_propagate",
+		"direct_reverberant_level_u", "dose_to_twa_propagate", "dose_to_twa_u", "exposure_level_from_leq_propagate",
+		"exposure_level_from_leq_u", "eyring_mean_coefficient_propagate", "eyring_mean_coefficient_u",
+		"eyring_reverberation_time_propagate", "eyring_reverberation_time_u", "frequency_weighting_propagate",
+		"frequency_weighting_u", "heat_capacity_ratio_humid_air_propagate", "heat_capacity_ratio_humid_air_u",
+		"humid_air_density_propagate", "humid_air_density_u", "mass_law_diffuse_propagate", "mass_law_diffuse_u",
+		"mass_law_normal_propagate", "mass_law_normal_u", "mean_free_path_propagate", "mean_free_path_u",
+		"modal_density_propagate", "modal_density_u", "mode_count_propagate", "mode_count_u",
+		"molar_mass_humid_air_propagate", "molar_mass_humid_air_u", "power_ratio_from_db_propagate",
+		"power_ratio_from_db_u", "room_constant_propagate", "room_constant_u", "sabine_absorption_area_propagate",
+		"sabine_absorption_area_u", "sabine_reverberation_time_propagate", "sabine_reverberation_time_u",
+		"schroeder_frequency_propagate", "schroeder_frequency_u", "speed_of_sound_air_propagate",
+		"speed_of_sound_air_u", "speed_of_sound_humid_air_propagate", "speed_of_sound_humid_air_u",
+		"wavelength_propagate", "wavelength_u",
+	} {
+		pendingGo[name] = true
+	}
+}
+
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{}
 	boundary := regexp.MustCompile(`([a-z0-9])([A-Z])`)
@@ -116,14 +148,20 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		ports[name] = call
 	}
 	found := map[string]bool{}
-	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
+	rustUncertain := map[string]bool{}
+	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
+	macroForms := regexp.MustCompile(`(?m)^u_forms!\(\n\s+"[a-z]+",\n\s+[a-z0-9_]+,\n\s+([a-z0-9_]+),\n\s+([a-z0-9_]+),`)
 	for _, module := range []string{"air", "bands", "clarity", "db", "decay", "levels", "partition", "room", "weighting"} {
 		source := string(must(fs.ReadFile(repoDir(t, "src"), module+".rs")))
 		source, _, _ = strings.Cut(source, "#[cfg(test)]")
+		// A macro `u_forms!` writes the `_u` and `_propagate` forms of a function: its call names them.
+		for _, match := range macroForms.FindAllStringSubmatch(source, -1) {
+			rustUncertain[match[1]] = true
+			rustUncertain[match[2]] = true
+		}
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
-			// The uncertain forms of Rust are not in this language yet.
-			if strings.HasSuffix(match[1], "_u") || strings.HasSuffix(match[1], "_u_f") ||
-				strings.HasSuffix(match[1], "_propagate") || strings.HasSuffix(match[1], "_propagate_f") {
+			if strings.HasSuffix(match[1], "_u") || strings.HasSuffix(match[1], "_propagate") {
+				rustUncertain[match[1]] = true
 				continue
 			}
 			found[match[1]] = true
@@ -132,5 +170,14 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	require(t, len(found) == 63 && len(ports) == len(found), "Rust=%d Go=%d", len(found), len(ports))
 	for name := range found {
 		require(t, ports[name] != nil && reflect.TypeOf(ports[name]).Kind() == reflect.Func, "missing Go function %s", name)
+	}
+	// Every Rust function with uncertainty must have a Go function or be named in pendingGo.
+	for name := range rustUncertain {
+		_, inGo := ports[name]
+		require(t, inGo || pendingGo[name], "missing Go function %s", name)
+	}
+	for name := range pendingGo {
+		_, inGo := ports[name]
+		require(t, rustUncertain[name] && !inGo, "pendingGo has %s, which Go has or Rust has not", name)
 	}
 }

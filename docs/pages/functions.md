@@ -799,6 +799,21 @@ Functions: `speed_of_sound_air_u`, `air_density_u`, `molar_mass_humid_air_u`, `h
 
 **Corners and jumps:** none of these functions has a place where the formula changes, so no output is unavailable. A result whose derivative or standard deviation is not finite is an error.
 
+## Uncertainty of room, partition and weighting functions
+
+The functions of the partition, room and weighting groups that take real numbers have an uncertain form too, with the same rules. A weighting selection (A, C or Z), an integer and the lists of surfaces stay plain.
+
+| Plain call | Uncertain call |
+| --- | --- |
+| `mass_law_normal(10.0, 500.0, 413.0)` | `mass_law_normal_u(Measured::new(10.0, 0.5)?, Measured::new(500.0, 5.0)?, Measured::new(413.0, 4.0)?)` |
+| `a_weighting(1000.0)` | `a_weighting_u(Measured::new(1000.0, 10.0)?)` |
+
+Functions: `mass_law_normal_u`, `mass_law_diffuse_u`, `critical_frequency_u`, `sabine_reverberation_time_u`, `eyring_reverberation_time_u`, `sabine_absorption_area_u`, `eyring_mean_coefficient_u`, `room_constant_u`, `critical_distance_u`, `direct_reverberant_level_u`, `schroeder_frequency_u`, `mode_count_u`, `modal_density_u`, `mean_free_path_u`, `a_weighting_u`, `c_weighting_u` and `frequency_weighting_u`. Each has a `_propagate` form with arrays, an optional correlation matrix and the full gradient.
+
+**Limits that give a warning:** a `near_limit` warning names the input when its value plus or minus 2 standard deviations leaves its range: a positive input of 0 or less, a frequency below 0, a mean or absorption coefficient outside 0 to 1 (below 1 for `room_constant_u`), a Poisson ratio outside 0 to 1 and a limit angle above a right angle. `sabine_absorption_area_u` and `eyring_mean_coefficient_u` warn (the warning names `reverberation_time`) when the target time is within 2 standard deviations of the shortest time that air absorption alone allows.
+
+**Corners and jumps:** the pole joins of the weighting curves, the switch at `a` = 1 of the normal-incidence mass law, the swap of the direct and reverberant energy and the logarithmic form of the Schroeder frequency are smooth: they give no warning and no unavailable output. `mass_law_diffuse_u` has one seam, where the formula clamps the loss to 0 for a tiny angle (the warning names `limit_angle`): a corner gives the result with a standard deviation that includes the step, and a jump gives an error. `eyring_reverberation_time_u` at a mean coefficient of exactly 1 has an infinite slope for that input: with a standard deviation above 0 for it the call gives an error that names the input, and with an exact coefficient it gives the plain value 0 with standard deviation 0.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
