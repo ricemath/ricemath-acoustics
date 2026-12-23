@@ -315,7 +315,7 @@ mkdir -p target/csharp/nosrc
 cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/csharp/fixture_results.tsv
 dotnet build csharp/tests/RiceMath.Acoustics.Tests.csproj -p:RestoreSources="$PWD/target/csharp/nosrc" --nologo -v q
 dotnet format csharp/tests/RiceMath.Acoustics.Tests.csproj --verify-no-changes --no-restore
-csharp/tests/run.sh
+bash csharp/tests/run.sh
 
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-acoustics-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
