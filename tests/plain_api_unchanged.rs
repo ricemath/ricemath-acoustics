@@ -91,6 +91,16 @@ fn uncertainty_table_covers_every_public_function() {
         .filter(|key| key.starts_with("rust/"))
     {
         let name = key.trim_start_matches("rust/").replace('/', "::");
+        // An uncertain form shares the scope row of its plain function; the uncertain module has none.
+        if name.starts_with("uncertain::") {
+            continue;
+        }
+        if ["_u", "_u_f32", "_propagate", "_propagate_f32"]
+            .iter()
+            .any(|suffix| name.ends_with(suffix))
+        {
+            continue;
+        }
         let prefix = format!("| `{name}` |");
         let rows: Vec<_> = doc
             .lines()
