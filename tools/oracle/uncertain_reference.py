@@ -8,23 +8,25 @@ group are separated by a comma). Run: python3 -I tools/oracle/uncertain_referenc
 """
 
 import operator
+from typing import Any
 from pathlib import Path
 
 import mpmath as mp
 
 mp.mp.dps = 50  # 50 decimal digits
+Num = Any  # an mpmath number (mp.mpf is a factory, not a type)
 MW = mp.mpf("0.01801528")
 MA = mp.mpf("0.0289645")
 R = mp.mpf("8.314462618")
 G = mp.mpf("1.4")
 
 
-def humid_mass(x: mp.mpf) -> mp.mpf:
+def humid_mass(x: Num) -> Num:
     """Molar mass of humid air for the water mole fraction x."""
     return MA + x * (MW - MA)
 
 
-def humid_gamma(x: mp.mpf) -> mp.mpf:
+def humid_gamma(x: Num) -> Num:
     """Heat capacity ratio of humid air."""
     return 1 + 2 / (5 + x)
 
@@ -34,35 +36,35 @@ F1, F2 = mp.mpf("20.598997057568145"), mp.mpf("107.65264864304628")
 F3, F4 = mp.mpf("737.8622307362899"), mp.mpf("12194.21714799801")
 
 
-def level_term(x: mp.mpf) -> mp.mpf:
+def level_term(x: Num) -> Num:
     """L(x) = 10 log10(1 + x^2), the term of one pole of a weighting curve."""
     return 10 * mp.log10(1 + x * x)
 
 
-def diffuse_loss(m: mp.mpf, f: mp.mpf, z: mp.mpf, theta: mp.mpf) -> mp.mpf:
+def diffuse_loss(m: Num, f: Num, z: Num, theta: Num) -> Num:
     """Diffuse-field mass law: -10 log10 of the mean transmission of angles up to theta."""
     a2 = (mp.pi * f * m / z) ** 2
     tau = mp.log((1 + a2) / (1 + a2 * mp.cos(theta) ** 2)) / (a2 * mp.sin(theta) ** 2)
     return -10 * mp.log10(tau)
 
 
-def eyring_time(v: mp.mpf, s: mp.mpf, alpha: mp.mpf, c: mp.mpf, att: mp.mpf) -> mp.mpf:
+def eyring_time(v: Num, s: Num, alpha: Num, c: Num, att: Num) -> Num:
     """Return the Eyring reverberation time."""
     return TIME_K * v / (c * (-s * mp.log(1 - alpha) + 4 * att * v))
 
 
-def inverse_q(v: mp.mpf, t: mp.mpf, c: mp.mpf, att: mp.mpf) -> mp.mpf:
+def inverse_q(v: Num, t: Num, c: Num, att: Num) -> Num:
     """Return the air-corrected absorption term of the inverse room formulas."""
     return TIME_K * v / (c * t) - 4 * att * v
 
 
-def mode_count(v: mp.mpf, s: mp.mpf, edge: mp.mpf, f: mp.mpf, c: mp.mpf) -> mp.mpf:
+def mode_count(v: Num, s: Num, edge: Num, f: Num, c: Num) -> Num:
     """Return the number of modes below f."""
     q = f / c
     return (4 * mp.pi / 3) * v * q**3 + mp.pi * s * q**2 / 4 + edge * q / 8
 
 
-def modal_density(v: mp.mpf, s: mp.mpf, edge: mp.mpf, f: mp.mpf, c: mp.mpf) -> mp.mpf:
+def modal_density(v: Num, s: Num, edge: Num, f: Num, c: Num) -> Num:
     """Return the modal density: the derivative of the mode count for the frequency."""
     q = f / c
     return (4 * mp.pi * v * q**2 + mp.pi * s * q / 2 + edge / 8) / c
