@@ -293,6 +293,22 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/re
 java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.LoaderTest
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java-doc java/src/main/java/com/ricemath/acoustics/*.java
 
+step "Java: pom.xml fields and version, jar with the library for this platform, replay from the jar"
+python3 -I java/ci/check_pom.py java/pom.xml Cargo.toml
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) java_platform=linux-x86_64 ;;
+  Linux-aarch64|Linux-arm64) java_platform=linux-aarch64 ;;
+  *) fail "Java jar step: unsupported gate platform $(uname -s)-$(uname -m)" ;;
+esac
+rm -rf target/java-jar target/java-jar-tests
+mkdir -p target/java-jar/native/$java_platform target/java-jar-tests
+javac --release 22 -parameters -Xlint:all -Werror -d target/java-jar java/src/main/java/com/ricemath/acoustics/*.java
+cp target/release/libricemath_acoustics_capi.so target/java-jar/native/$java_platform/
+jar --create --file target/ricemath-acoustics.jar -C target/java-jar .
+javac --release 22 -parameters -Xlint:all -Werror -cp target/ricemath-acoustics.jar -d target/java-jar-tests java/src/test/java/com/ricemath/acoustics/BindingTest.java java/src/test/java/com/ricemath/acoustics/ReplayTest.java
+env -u RICEMATH_ACOUSTICS_LIB java --enable-native-access=ALL-UNNAMED -cp target/ricemath-acoustics.jar:target/java-jar-tests com.ricemath.acoustics.BindingTest
+env -u RICEMATH_ACOUSTICS_LIB java --enable-native-access=ALL-UNNAMED -cp target/ricemath-acoustics.jar:target/java-jar-tests com.ricemath.acoustics.ReplayTest target/java/fixture_results.tsv
+
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-acoustics-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_acoustics_capi.a
