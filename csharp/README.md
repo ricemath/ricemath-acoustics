@@ -8,17 +8,35 @@ RiceMath.Acoustics gives C#, F# and Visual Basic programs the sound functions of
 
 ## Install
 
-Build the C library and the assembly on Linux:
+```sh
+dotnet add package RiceMath.Acoustics
+```
+
+The package holds the C library. You install no other library. It has no package dependency and targets `net10.0`.
+
+The package has the C library for these platforms, in `runtimes/<rid>/native/`:
+
+| Platform | Folder | File |
+| --- | --- | --- |
+| Linux x64 | `linux-x64` | `libricemath_acoustics_capi.so` |
+| Linux arm64 | `linux-arm64` | `libricemath_acoustics_capi.so` |
+| macOS x64 | `osx-x64` | `libricemath_acoustics_capi.dylib` |
+| macOS arm64 | `osx-arm64` | `libricemath_acoustics_capi.dylib` |
+| Windows x64 | `win-x64` | `ricemath_acoustics_capi.dll` |
+
+Windows arm64 (`win-arm64`) is not built: the release workflows have no runner for it. On that platform, build the C library yourself and set `RICEMATH_ACOUSTICS_LIB`.
+
+To build from the source on Linux instead:
 
 ```sh
 cargo build --release -p ricemath-acoustics-capi
 dotnet build csharp/src/RiceMath.Acoustics.csproj
 ```
 
-Add a reference to `RiceMath.Acoustics.dll` in your project. The assembly looks for the C library in this order:
+The assembly looks for the C library in this order:
 
 1. The file named by the environment variable `RICEMATH_ACOUSTICS_LIB`.
-2. The library of the package, next to the assembly.
+2. The library of the package, in `runtimes/<rid>/native/` next to the assembly.
 3. The system search path.
 
 When none works, the error names `RICEMATH_ACOUSTICS_LIB` and the expected file name (`libricemath_acoustics_capi.so` on Linux, `libricemath_acoustics_capi.dylib` on macOS, `ricemath_acoustics_capi.dll` on Windows).

@@ -6,6 +6,12 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="*.cs" />
-    <ProjectReference Include="../src/RiceMath.Acoustics.csproj" />
+    <ProjectReference Condition="'$(PackageFolder)' == ''" Include="../src/RiceMath.Acoustics.csproj" />
+    <PackageReference Condition="'$(PackageFolder)' != ''" Include="RiceMath.Acoustics" Version="$(PackageVersion)" />
   </ItemGroup>
+  <PropertyGroup Condition="'$(PackageFolder)' != ''">
+    <DefineConstants>$(DefineConstants);FROM_PACKAGE</DefineConstants>
+    <RestorePackagesPath>$(MSBuildThisFileDirectory)../../target/csharp/pkg-cache</RestorePackagesPath>
+    <RestoreSources>$(PackageFolder)</RestoreSources>
+  </PropertyGroup>
 </Project>
