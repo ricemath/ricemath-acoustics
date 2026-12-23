@@ -68,7 +68,7 @@ def main():
             grad = []
             for i in range(len(x)):
                 orders = [1 if j == i else 0 for j in range(len(x))]
-                grad.append(mp.diff(func, x, tuple(orders)))
+                grad.append(mp.diff(func, tuple(x), tuple(orders)))
             rows.append(
                 "\t".join(
                     [
