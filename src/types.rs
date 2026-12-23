@@ -41,6 +41,9 @@ pub enum DecayRange {
 }
 
 impl DecayRange {
+    /// Tells you the start level and the end level in dB of a standard decay range (EDT, T20 or
+    /// T30). Use it to see which part of the decay curve a range fits.
+    ///
     /// The start and the end level of the range in decibels (for example `(-5.0, -35.0)` for
     /// [`DecayRange::T30`]).
     ///
@@ -61,6 +64,12 @@ impl DecayRange {
     /// assert_eq!(start.to_bits(), (-5.0_f64).to_bits());
     /// assert_eq!(end.to_bits(), (-35.0_f64).to_bits());
     /// ```
+    ///
+    /// # How it fits
+    ///
+    /// [`crate::decay_time`] fits a standard range with these levels.
+    /// [`crate::decay_time_between`] takes levels of your own. See
+    /// [reverberation](https://en.wikipedia.org/wiki/Reverberation).
     ///
     /// # See also
     ///

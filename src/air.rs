@@ -39,6 +39,9 @@ const K_RHO: f64 = 0.003_483_628_627_699_243_6;
 /// `gamma M / R` in kg K / J.
 const K_Z: f64 = 0.004_877_080_078_778_941;
 
+/// Tells you how fast sound travels through dry air at a given temperature. Use it before you
+/// compute a wavelength or a room echo time.
+///
 /// The speed of sound in dry air at the temperature `temperature` in kelvin, in m/s.
 ///
 /// # Usage
@@ -62,6 +65,14 @@ const K_Z: f64 = 0.004_877_080_078_778_941;
 /// assert!((c - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
+/// # How it fits
+///
+/// Pass the result as the speed to [`wavelength`], to [`crate::room::sabine_reverberation_time`]
+/// and to [`crate::critical_frequency`]. The method is the [ideal
+/// gas](https://en.wikipedia.org/wiki/Ideal_gas_law) model of the [speed of
+/// sound](https://en.wikipedia.org/wiki/Speed_of_sound). [`speed_of_sound_humid_air`] adds
+/// humidity.
+///
 /// # See also
 ///
 /// - [`wavelength`]: wavelength from sound speed and frequency.
@@ -75,6 +86,9 @@ pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error> {
     value(T::from_f64(libm::sqrt(K_C * temperature.to_f64())))
 }
 
+/// Tells you the mass of one cubic metre of dry air at a given temperature and absolute pressure.
+/// Use it for impedance and for sound models.
+///
 /// The density of dry air in kg/m^3 at the temperature `temperature` in kelvin and the
 /// pressure `pressure` in pascal.
 ///
@@ -99,6 +113,12 @@ pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error> {
 /// assert!((rho - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
+/// # How it fits
+///
+/// [`characteristic_impedance_air`] multiplies this density by the sound speed from
+/// [`speed_of_sound_air`]. The method is the [ideal gas
+/// law](https://en.wikipedia.org/wiki/Ideal_gas_law). [`humid_air_density`] adds humidity.
+///
 /// # See also
 ///
 /// - [`speed_of_sound_air`]: sound speed from temperature alone.
@@ -114,6 +134,9 @@ pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
     ))
 }
 
+/// Tells you the average molar mass of air that holds some water vapour. Use it as a step towards
+/// the speed of sound or the density of humid air.
+///
 /// Molar mass of humid air for water vapour mole fraction `vapour_fraction`.
 ///
 /// # Usage
@@ -133,6 +156,12 @@ pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
 /// assert!(molar_mass_humid_air(0.0_f64).is_ok());
 /// ```
 ///
+/// # How it fits
+///
+/// [`speed_of_sound_humid_air`] and [`humid_air_density`] use this value. A mixture of [ideal
+/// gases](https://en.wikipedia.org/wiki/Ideal_gas) has a molar mass that is the mole-fraction
+/// average of its parts.
+///
 /// # See also
 ///
 /// - [`heat_capacity_ratio_humid_air`]: the other mixture property used for sound speed.
@@ -148,6 +177,9 @@ pub fn molar_mass_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error> {
     )
 }
 
+/// Tells you the ratio of specific heats of air that holds some water vapour. Use it as a step
+/// towards the speed of sound in humid air.
+///
 /// Heat capacity ratio of the ideal humid air mixture.
 ///
 /// # Usage
@@ -167,6 +199,11 @@ pub fn molar_mass_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error> {
 /// assert!(heat_capacity_ratio_humid_air(0.0_f64).is_ok());
 /// ```
 ///
+/// # How it fits
+///
+/// [`speed_of_sound_humid_air`] uses this ratio with [`molar_mass_humid_air`]. See [heat capacity
+/// ratio](https://en.wikipedia.org/wiki/Heat_capacity_ratio) for the meaning of the ratio.
+///
 /// # See also
 ///
 /// - [`molar_mass_humid_air`]: the mixture molar mass.
@@ -179,6 +216,9 @@ pub fn heat_capacity_ratio_humid_air<T: Float>(vapour_fraction: T) -> Result<T, 
     value(T::ONE + T::TWO / (T::from_f64(5.0) + vapour_fraction))
 }
 
+/// Tells you how fast sound travels in air that holds some water vapour. Use it instead of
+/// [`speed_of_sound_air`] when humidity matters.
+///
 /// Speed of sound in humid air at `temperature` kelvin and vapour mole fraction.
 ///
 /// # Usage
@@ -198,6 +238,12 @@ pub fn heat_capacity_ratio_humid_air<T: Float>(vapour_fraction: T) -> Result<T, 
 /// assert!(speed_of_sound_humid_air(293.15_f64, 0.01).is_ok());
 /// ```
 ///
+/// # How it fits
+///
+/// It uses [`molar_mass_humid_air`] and [`heat_capacity_ratio_humid_air`]. With a vapour fraction
+/// of 0 it matches the dry-air model of [`speed_of_sound_air`] for the same gas constants. See
+/// [speed of sound](https://en.wikipedia.org/wiki/Speed_of_sound).
+///
 /// # See also
 ///
 /// - [`speed_of_sound_air`]: the dry-air speed from temperature alone.
@@ -214,6 +260,9 @@ pub fn speed_of_sound_humid_air<T: Float>(temperature: T, vapour_fraction: T) ->
     value((gamma * T::from_f64(MOLAR_GAS_CONSTANT) * temperature / mass).sqrt())
 }
 
+/// Tells you the mass of one cubic metre of humid air at a given temperature, absolute pressure and
+/// vapour fraction. Use it instead of [`air_density`] when humidity matters.
+///
 /// Density of humid air at `temperature` kelvin, `pressure` pascal and vapour mole fraction.
 ///
 /// # Usage
@@ -232,6 +281,12 @@ pub fn speed_of_sound_humid_air<T: Float>(temperature: T, vapour_fraction: T) ->
 /// use ricemath_acoustics::air::humid_air_density;
 /// assert!(humid_air_density(293.15_f64, 101_325.0, 0.01).is_ok());
 /// ```
+///
+/// # How it fits
+///
+/// It uses [`molar_mass_humid_air`] and the [ideal gas
+/// law](https://en.wikipedia.org/wiki/Ideal_gas_law). [`speed_of_sound_humid_air`] is the matching
+/// sound speed.
 ///
 /// # See also
 ///
@@ -264,6 +319,9 @@ fn check_fraction<T: Float>(vapour_fraction: T) -> Result<(), Error> {
     }
 }
 
+/// Tells you how strongly dry air resists a sound wave, as the product of its density and the speed
+/// of sound. Use it to compare sound in air with sound in a wall or a device.
+///
 /// The characteristic impedance `rho c` of dry air in rayl (Pa s/m) at the temperature
 /// `temperature` in kelvin and the pressure `pressure` in pascal.
 ///
@@ -289,6 +347,12 @@ fn check_fraction<T: Float>(vapour_fraction: T) -> Result<(), Error> {
 /// assert!((z - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
+/// # How it fits
+///
+/// Pass the result as the impedance to [`crate::partition::mass_law_normal`] and
+/// [`crate::partition::mass_law_diffuse`]. It combines [`air_density`] and [`speed_of_sound_air`].
+/// See [acoustic impedance](https://en.wikipedia.org/wiki/Acoustic_impedance).
+///
 /// # See also
 ///
 /// - [`air_density`]: the density factor in impedance.
@@ -304,6 +368,9 @@ pub fn characteristic_impedance_air<T: Float>(temperature: T, pressure: T) -> Re
     ))
 }
 
+/// Tells you the length of one sound wave from its speed and its frequency. Use it to size
+/// absorbers and to see which room effects start where.
+///
 /// The wavelength `speed / frequency` of a frequency at a speed of sound (any consistent
 /// units, for example m/s and Hz give metres).
 ///
@@ -326,6 +393,11 @@ pub fn characteristic_impedance_air<T: Float>(temperature: T, pressure: T) -> Re
 /// let lambda = wavelength(340.0_f64, 1000.0).unwrap();
 /// assert_eq!(lambda.to_bits(), 0.34_f64.to_bits());
 /// ```
+///
+/// # How it fits
+///
+/// Take the speed from [`speed_of_sound_air`]. The relation is the one of the
+/// [wavelength](https://en.wikipedia.org/wiki/Wavelength): speed divided by frequency.
 ///
 /// # See also
 ///

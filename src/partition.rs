@@ -48,6 +48,9 @@
 use crate::error::{Error, check_non_negative, check_positive, invalid, value};
 use crate::float::Float;
 
+/// Tells you how much sound a limp wall stops when the sound hits it straight on, in dB. A heavier
+/// wall and a higher frequency give more loss.
+///
 /// Normal-incidence transmission loss of a limp wall, in decibels.
 ///
 /// # Usage
@@ -74,6 +77,12 @@ use crate::float::Float;
 /// assert!((loss - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
+/// # How it fits
+///
+/// [`mass_law_diffuse`] is the version for sound from all directions. Take the impedance from
+/// [`crate::air::characteristic_impedance_air`]. [`critical_frequency`] shows where a real plate
+/// does worse. See [soundproofing](https://en.wikipedia.org/wiki/Soundproofing).
+///
 /// # See also
 ///
 /// [`mass_law_diffuse`] averages incidence angles; [`critical_frequency`] estimates plate coincidence;
@@ -96,6 +105,9 @@ pub fn mass_law_normal<T: Float>(surface_mass: T, frequency: T, impedance: T) ->
     value(loss)
 }
 
+/// Tells you how much sound a limp wall stops when the sound comes from all directions, as in a
+/// room, in dB. The angle limit is in radians.
+///
 /// Diffuse-field transmission loss of a limp wall, in decibels.
 ///
 /// # Usage
@@ -123,6 +135,12 @@ pub fn mass_law_normal<T: Float>(surface_mass: T, frequency: T, impedance: T) ->
 /// let expected = -10.0 * ((1.0 + a * a).ln() / (a * a)).log10();
 /// assert!((loss - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # How it fits
+///
+/// [`mass_law_normal`] is the straight-on case. Take the impedance from
+/// [`crate::air::characteristic_impedance_air`]. See
+/// [soundproofing](https://en.wikipedia.org/wiki/Soundproofing).
 ///
 /// # See also
 ///
@@ -156,6 +174,9 @@ pub fn mass_law_diffuse<T: Float>(
     value(-T::TEN * tau.log10())
 }
 
+/// Tells you the frequency at which a thin plate lets much more sound through, in Hz. Use it to
+/// avoid weak spots in a wall.
+///
 /// Critical (coincidence) frequency of a plate, in Hz for SI inputs.
 ///
 /// # Usage
@@ -182,6 +203,14 @@ pub fn mass_law_diffuse<T: Float>(
 ///     * (12.0_f64 * 7800.0 * (1.0 - 0.3 * 0.3) / 2.0e11).sqrt();
 /// assert!((fc - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # How it fits
+///
+/// Take the speed from [`crate::air::speed_of_sound_air`]. The mass-law functions
+/// [`mass_law_normal`] and [`mass_law_diffuse`] do not show this weak spot. The method is [plate
+/// theory](https://en.wikipedia.org/wiki/Plate_theory) with [Young's
+/// modulus](https://en.wikipedia.org/wiki/Young%27s_modulus) and [Poisson's
+/// ratio](https://en.wikipedia.org/wiki/Poisson%27s_ratio).
 ///
 /// # See also
 ///

@@ -201,6 +201,9 @@ fn normal_frequency<T: Float>(frequency: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you the exact middle frequency of one octave or fractional-octave band. Use it to label
+/// the bands of a spectrum.
+///
 /// The exact mid-band frequency in hertz of band `index` of a `1/fraction` octave.
 ///
 /// # Usage
@@ -226,6 +229,11 @@ fn normal_frequency<T: Float>(frequency: T) -> Result<T, Error> {
 /// assert_eq!(f.to_bits(), 1000.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`band_edges`] returns this value together with the two edges. [`band_index`] finds the band of
+/// a measured frequency. See [octave band](https://en.wikipedia.org/wiki/Octave_band).
+///
 /// # See also
 ///
 /// - [`band_edges`]: lower edge, centre and upper edge together.
@@ -243,6 +251,9 @@ pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, 
     }
 }
 
+/// Tells you the lowest, the middle and the highest frequency of one octave or fractional-octave
+/// band. Use it to know which sounds the band covers.
+///
 /// The lower edge, centre and upper edge in hertz of a `1/fraction`-octave band.
 ///
 /// # Usage
@@ -269,6 +280,12 @@ pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, 
 /// assert_eq!(band.centre.to_bits(), 1000.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// Find the band number with [`band_index`]. [`exact_centre_frequency`] gives only the middle.
+/// [`band_filter`] designs a filter for the same band. See [octave
+/// band](https://en.wikipedia.org/wiki/Octave_band).
+///
 /// # See also
 ///
 /// - [`exact_centre_frequency`]: just the exact mid-band frequency.
@@ -288,6 +305,9 @@ pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error>
     })
 }
 
+/// Tells you which octave or fractional-octave band holds a frequency. Use it to sort measured
+/// frequencies into bands.
+///
 /// The index of the `1/fraction`-octave band holding `frequency` in hertz.
 ///
 /// # Usage
@@ -313,6 +333,11 @@ pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error>
 /// let index = band_index(3, 1000.0_f64).unwrap();
 /// assert_eq!(index, 0);
 /// ```
+///
+/// # How it fits
+///
+/// Pass the result to [`band_edges`] or [`exact_centre_frequency`]. It is their inverse. See
+/// [octave band](https://en.wikipedia.org/wiki/Octave_band).
 ///
 /// # See also
 ///
@@ -372,6 +397,9 @@ fn csqrt<T: Float>(a: Cx<T>) -> Cx<T> {
     }
 }
 
+/// Designs a band-pass filter for one octave or fractional-octave band. Use it to cut one band out
+/// of a sampled signal.
+///
 /// Designs a Butterworth band-pass filter of a fractional-octave band as second-order sections.
 ///
 /// # Usage
@@ -399,6 +427,13 @@ fn csqrt<T: Float>(a: Cx<T>) -> Cx<T> {
 /// assert_eq!(n, 2);
 /// assert!(sos[0][5] < 1.0);
 /// ```
+///
+/// # How it fits
+///
+/// The band edges are the ones of [`band_edges`]. Check the design with
+/// [`crate::weighting::sos_response_db`] and apply it with [`crate::weighting::sos_filter`]. The
+/// method is a [Butterworth filter](https://en.wikipedia.org/wiki/Butterworth_filter) with the
+/// [bilinear transform](https://en.wikipedia.org/wiki/Bilinear_transform).
 ///
 /// # See also
 ///

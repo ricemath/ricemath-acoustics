@@ -73,6 +73,9 @@ impl<T: Float> Kahan<T> {
     }
 }
 
+/// Turns the impulse response of a room into its decay curve in dB. Use it to see how the sound
+/// energy falls with time.
+///
 /// The Schroeder decay curve `EDC_i = 10 log10(sum_{j >= i} h_j^2 / sum_j h_j^2)`.
 ///
 /// # Usage
@@ -98,6 +101,12 @@ impl<T: Float> Kahan<T> {
 /// assert_eq!(out[0].to_bits(), 0.0_f64.to_bits());
 /// assert_eq!(out[3], f64::NEG_INFINITY);
 /// ```
+///
+/// # How it fits
+///
+/// [`decay_time`] and [`decay_time_between`] read a reverberation time from this curve. The method
+/// is a backward sum of the squared samples (the Schroeder integration), see
+/// [reverberation](https://en.wikipedia.org/wiki/Reverberation).
 ///
 /// # See also
 ///
@@ -133,6 +142,9 @@ pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Err
     Ok(())
 }
 
+/// Tells you the reverberation time of a room from its measured impulse response, in seconds.
+/// Choose the early decay time, T20 or T30.
+///
 /// The reverberation time `-60 / slope` over one [`DecayRange`], in seconds.
 ///
 /// # Usage
@@ -165,6 +177,13 @@ pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Err
 /// assert!((t - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
+/// # How it fits
+///
+/// It uses the curve of [`schroeder_decay`]. Use [`decay_time_between`] for another range. Compare
+/// the result with [`crate::room::sabine_reverberation_time`]. The fit is a [least-squares
+/// line](https://en.wikipedia.org/wiki/Linear_regression); see
+/// [reverberation](https://en.wikipedia.org/wiki/Reverberation).
+///
 /// # See also
 ///
 /// [`decay_time_between`] accepts custom bounds; [`schroeder_decay`] returns the curve;
@@ -188,6 +207,9 @@ pub fn decay_time<T: Float>(
     )
 }
 
+/// Tells you the reverberation time of a room from its impulse response, for a range of levels that
+/// you choose. Use it when the standard ranges do not fit.
+///
 /// The reverberation time `-60 / slope` from `start_db` to `end_db`, in seconds.
 ///
 /// # Usage
@@ -220,6 +242,12 @@ pub fn decay_time<T: Float>(
 /// let expected = 6.0 / ((21.0_f64 / 5.0).log10() * 48_000.0);
 /// assert!((t - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # How it fits
+///
+/// [`decay_time`] does the same for the standard ranges. The decay curve is the one of
+/// [`schroeder_decay`]. The fit is a [least-squares
+/// line](https://en.wikipedia.org/wiki/Linear_regression).
 ///
 /// # See also
 ///
