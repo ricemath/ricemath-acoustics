@@ -347,7 +347,7 @@ for field, pattern in (
     ("license", r"<license type=\"expression\">MIT OR Apache-2\.0</license>"),
     ("readme", r"<readme>README\.md</readme>"),
     ("repository", r"<repository [^>]*url=\"https://github\.com/ricemath/ricemath-acoustics\""),
-    ("projectUrl", r"<projectUrl>https://ricemath\.com</projectUrl>"),
+    ("projectUrl", r"<projectUrl>https://ricemath\.com/?</projectUrl>"),
     ("description", r"<description>[^<]+</description>"),
 ):
     if not re.search(pattern, nuspec):
