@@ -80,7 +80,7 @@ Each function has a `double` method, and a `float` method where the C library ha
 ## Functions
 
 The signatures use the double form; the float form has the same name.
-Every function of the C header has a method. No C function is left out, and the header has no callback.
+Every function of the C header has a method, except two that have no method of their own. `rm_acoustics_error_kind` and `rm_acoustics_error_kind_name` turn a status code into an error kind and its name. The library calls them for you and puts the result in `AcousticsException.Kind`, because a status code never comes back as a number. The header has no callback.
 
 ### DbFromPowerRatio
 
