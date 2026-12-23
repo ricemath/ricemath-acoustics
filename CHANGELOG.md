@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Rust library: uncertain forms (`_u` and `_propagate`) of the partition, room and weighting functions.
+
 - Pin plain Rust and C signatures and scalar result bits; add a scalar-call benchmark and the uncertainty scope survey.
 
 - The optional `simd` feature selects AVX2 batch kernels at run time with `std`. On ARM64 it selects NEON kernels with or without `std`. Results keep the scalar bits. Other builds use scalar kernels.
