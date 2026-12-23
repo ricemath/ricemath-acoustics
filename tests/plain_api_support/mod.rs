@@ -67,8 +67,8 @@ pub(crate) fn inventory() -> Result<Pins, Failure> {
         .next()
         .ok_or("missing trait body")?;
     signatures(&mut out, "Float", trait_text, "fn ")?;
-    signatures(&mut out, "batch", &read("src/batch/kernel.rs")?, "pub fn ");
-    signatures(&mut out, "batch", &read("src/simd/mod.rs")?, "pub fn ");
+    signatures(&mut out, "batch", &read("src/batch/kernel.rs")?, "pub fn ")?;
+    signatures(&mut out, "batch", &read("src/simd/mod.rs")?, "pub fn ")?;
     let mut exports = lib.lines();
     while let Some(line) = exports.next() {
         if let Some(rest) = line.strip_prefix("pub use ") {
@@ -76,8 +76,15 @@ pub(crate) fn inventory() -> Result<Pins, Failure> {
             while !signature.contains(';') {
                 signature.push_str(exports.next().ok_or("unterminated export")?);
             }
-            let module = signature.split("::").next().ok_or("missing export name")?;
-            out.insert(format!("export/{module}"), compact(&signature));
+            let (module, names) = signature.split_once("::").ok_or("missing export module")?;
+            for name in names
+                .trim_matches(['{', '}', ';'])
+                .split(',')
+                .map(str::trim)
+                .filter(|s| !s.is_empty())
+            {
+                out.insert(format!("export/{name}"), format!("{module}::{name}"));
+            }
         }
     }
     let header = read("capi/include/ricemath_acoustics.h")?;
