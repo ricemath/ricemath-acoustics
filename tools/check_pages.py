@@ -13,7 +13,8 @@ _LANGS = re.split(
     "JavaScript and TypeScript|wasm/js/README.md;C|docs/c-api.md;R|r/README.md;Perl|docs/perl.md;"
     "Java|java/README.md;Ada|docs/ada.md;Kotlin|#kotlin;Fortran|#fortran;"
     "MATLAB and Octave|docs/matlab.md;"
-    "C# and .NET|csharp/README.md;Excel|#excel;PHP|#php;Swift|#swift;Visual Basic|#vb;COBOL|cobol/README.md",
+    "C# and .NET|csharp/README.md;Excel|#excel;PHP|#php;Swift|#swift;"
+    "Visual Basic|#vb;COBOL|cobol/README.md",
 )
 
 
