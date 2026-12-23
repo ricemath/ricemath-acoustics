@@ -450,7 +450,7 @@ macro_rules! u_forms {
         ///
         #[doc = concat!("Citation: `spec/", $module, ".yaml` (derivatives of the formula of the plain function; read: none, locator: missing).")]
         /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
-        pub fn $u<T: Float>($($arg: Measured<T>),+) -> Result<Uncertain<T>, UncertainError> {
+        #[inline] pub fn $u<T: Float>($($arg: Measured<T>),+) -> Result<Uncertain<T>, UncertainError> {
             $core([$($arg.value()),+], [$($arg.std_dev()),+], None).map(|p| p.output)
         }
 
@@ -484,7 +484,7 @@ macro_rules! u_forms {
         ///
         #[doc = concat!("Citation: `spec/", $module, ".yaml` (derivatives of the formula of the plain function; read: none, locator: missing).")]
         /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
-        pub fn $p<T: Float>(
+        #[inline] pub fn $p<T: Float>(
             values: [T; $n],
             std_devs: [T; $n],
             correlation: Option<&[[T; $n]; $n]>,
