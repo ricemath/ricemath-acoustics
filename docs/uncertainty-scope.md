@@ -146,8 +146,8 @@ identities are reported as zero; F uses the same algebraic identity for its limi
 | W C, f4; dB/Hz | 12194.217147998 | 0.0 | -0.00071229173317837 | -0.00071229173317837 | corner (smooth) |
 | N; dB per a | 1.0 | 0.0 | 4.3429448190325 | 4.3429448190325 | corner (smooth) |
 | R; dB/m, Q=2, R=50, Lw=90 | 1.4104739588694 | 0.0 | -3.0790677075057 | -3.0790677075057 | corner (smooth) |
-| F f32; dHz/dspeed, T=V=1 | 4.8740832875817e+25 | 0.0 | 3450641915904.0 | 3450642505728.0 | corner (smooth) |
-| F f64; dHz/dspeed, T=V=1 | 3.1852513365225e+205 | 0.0 | 0.0 | 0.0 | corner (smooth) |
+| F f32; dHz/dspeed, T=V=1 | 4.8740832875817e+25 | 0.0 | 3450641904523.2 | 3450641904523.2 | corner (smooth) |
+| F f64; dHz/dspeed, T=V=1 | 3.1852513365225e+205 | 0.0 | 2.7894929770413e+102 | 2.7894929770413e+102 | corner (smooth) |
 | D f32; dB per q, theta=1.2 rad | 1.1754943508223e-38 | 3.3241882094909e-38 | 0 | 2.8279065800406 | corner |
 | D f64; dB per q, theta=1.2 rad | 2.2250738585072e-308 | 6.2923010055489e-308 | 0 | 2.8279065800406 | corner |
 | D f32; dB per q, a=1, theta=asin(sqrt(q)) | 1.1754943508223e-38 | 3.0102999566398 | 0 | -1.0857362047581 | jump |

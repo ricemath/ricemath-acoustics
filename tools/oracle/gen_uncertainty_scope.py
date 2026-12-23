@@ -129,7 +129,13 @@ def seam_row(
 ) -> str:
     """Calculate branch values and derivatives at the same join, avoiding finite differences."""
     step = right(point) - left(point)
-    slopes = mp.diff(left, point, relative=True), mp.diff(right, point, relative=True)
+    # Differentiate in a dimensionless coordinate near one: adding an absolute
+    # differentiation step to a 1e205 coordinate would lose the perturbation.
+    slopes = (
+        mp.diff(lambda u: left(point * u), mp.mpf(1)) / point,
+        mp.diff(lambda u: right(point * u), mp.mpf(1)) / point,
+    )
+    assert abs(slopes[0] - slopes[1]) < mp.mpf("1e-45") * max(1, abs(slopes[0]))
     # A roundoff residual at 50 decimal digits is not a physical step.
     if abs(step) < mp.mpf("1e-45") * max(1, abs(left(point)), abs(right(point))):
         step = mp.mpf(0)
