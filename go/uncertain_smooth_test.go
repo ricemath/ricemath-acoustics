@@ -135,96 +135,78 @@ func checkSmoothRow(t *testing.T, c smoothCase, x, want []float64) {
 // checkSmoothCorrelation: omitted matrix equals identity; a supplied one follows g^T C g.
 func checkSmoothCorrelation(t *testing.T, c smoothCase, x, sds []float64, corr [][]float64, p Propagated[float64], u Uncertain[float64]) {
 	t.Helper()
-	{
-		ind, err1 := c.prop(x, sds, nil)
-		id := make([][]float64, len(x))
-		variance := 0.0
-		for i := range x {
-			id[i] = make([]float64, len(x))
-			id[i][i] = 1
-			for j := range x {
-				variance += p.Gradient[i] * p.Gradient[j] * sds[i] * sds[j] * corr[i][j]
-			}
-		}
-		ide, err2 := c.prop(x, sds, id)
-		lin, err3 := c.prop(x, sds, corr)
-		if err1 != nil || err2 != nil || err3 != nil || ind.Output.StdDev != ide.Output.StdDev || ind.Output.StdDev != u.StdDev {
-			t.Fatalf("%s: identity differs: %v %v %v %v", c.name, err1, err2, err3, ide.Output.StdDev)
-		}
-		if math.Abs(lin.Output.StdDev-math.Sqrt(variance)) > 1e-12*math.Sqrt(variance) {
-			t.Fatalf("%s: correlated std_dev %g, want %g", c.name, lin.Output.StdDev, math.Sqrt(variance))
-		}
-		// Diagnostics: typed errors name the input; a bad shape is rejected.
-		bad := append([]float64(nil), sds...)
-		bad[len(bad)-1] = math.NaN()
-		var be *BadStdDevError
-		if _, err := c.prop(x, bad, nil); !errors.As(err, &be) || be.Input == "" {
-			t.Fatalf("%s: bad std_dev: %v", c.name, err)
-		}
-		var ie *InvalidInputError
-		if _, err := c.prop(x[:1], sds[:1], nil); len(x) > 1 && !errors.As(err, &ie) {
-			t.Fatalf("%s: lengths: %v", c.name, err)
-		}
-		if len(x) > 1 {
-			var bc *BadCorrelationError
-			if _, err := c.prop(x, sds, [][]float64{{1}}); !errors.As(err, &bc) {
-				t.Fatalf("%s: matrix: %v", c.name, err)
-			}
+	ind, err1 := c.prop(x, sds, nil)
+	id := make([][]float64, len(x))
+	variance := 0.0
+	for i := range x {
+		id[i] = make([]float64, len(x))
+		id[i][i] = 1
+		for j := range x {
+			variance += p.Gradient[i] * p.Gradient[j] * sds[i] * sds[j] * corr[i][j]
 		}
 	}
-	for _, c := range smoothCases {
-		if rows[c.name] == 0 {
-			t.Fatalf("no reference row for %s", c.name)
-		}
+	ide, err2 := c.prop(x, sds, id)
+	lin, err3 := c.prop(x, sds, corr)
+	if err1 != nil || err2 != nil || err3 != nil || ind.Output.StdDev != ide.Output.StdDev || ind.Output.StdDev != u.StdDev {
+		t.Fatalf("%s: identity differs: %v %v %v %v", c.name, err1, err2, err3, ide.Output.StdDev)
 	}
-	// Plain errors come back as typed errors; the U form also sets Err and NaN.
+	if math.Abs(lin.Output.StdDev-math.Sqrt(variance)) > 1e-12*math.Sqrt(variance) {
+		t.Fatalf("%s: correlated std_dev %g, want %g", c.name, lin.Output.StdDev, math.Sqrt(variance))
+	}
+}
+
+// checkSmoothShapeErrors: typed errors name the input; a bad shape is rejected.
+func checkSmoothShapeErrors(t *testing.T, c smoothCase, x, sds []float64) {
+	t.Helper()
+	bad := append([]float64(nil), sds...)
+	bad[len(bad)-1] = math.NaN()
+	var be *BadStdDevError
+	if _, err := c.prop(x, bad, nil); !errors.As(err, &be) || be.Input == "" {
+		t.Fatalf("%s: bad std_dev: %v", c.name, err)
+	}
+	if len(x) < 2 {
+		return
+	}
+	var ie *InvalidInputError
+	if _, err := c.prop(x[:1], sds[:1], nil); !errors.As(err, &ie) {
+		t.Fatalf("%s: lengths: %v", c.name, err)
+	}
+	var bc *BadCorrelationError
+	if _, err := c.prop(x, sds, [][]float64{{1}}); !errors.As(err, &bc) {
+		t.Fatalf("%s: matrix: %v", c.name, err)
+	}
+}
+
+// checkSmoothPlainError: plain errors come back as typed errors; the U form also sets Err and NaN.
+func checkSmoothPlainError(t *testing.T) {
+	t.Helper()
 	var ie *InvalidInputError
 	r, err := SpeedOfSoundAirU(Measured[float64]{-1, 0.1})
 	if !errors.As(err, &ie) || ie.Name != "temperature" || r.Err == nil || !math.IsNaN(r.Value) {
 		t.Fatalf("plain error: %v %v", r, err)
 	}
-	// near_limit is a visible warning with a nil error and a complete result.
+}
+
+// checkSmoothWarnings: near_limit is a visible warning with a nil error and a complete result.
+func checkSmoothWarnings(t *testing.T) {
+	t.Helper()
+	a, errA := SpeedOfSoundAirU(Measured[float64]{1, 0.6})
+	b, errB := MolarMassHumidAirU(Measured[float64]{0.99, 0.01})
+	d, errD := DbDifferenceU(Measured[float64]{65, 1}, Measured[float64]{64, 0.5})
 	for _, w := range []struct {
 		u    Uncertain[float64]
 		err  error
 		name string
-	}{
-		func() (w struct {
-			u    Uncertain[float64]
-			err  error
-			name string
-		},
-		) {
-			w.u, w.err = SpeedOfSoundAirU(Measured[float64]{1, 0.6})
-			w.name = "temperature"
-			return
-		}(),
-		func() (w struct {
-			u    Uncertain[float64]
-			err  error
-			name string
-		},
-		) {
-			w.u, w.err = MolarMassHumidAirU(Measured[float64]{0.99, 0.01})
-			w.name = "vapour_fraction"
-			return
-		}(),
-		func() (w struct {
-			u    Uncertain[float64]
-			err  error
-			name string
-		},
-		) {
-			w.u, w.err = DbDifferenceU(Measured[float64]{65, 1}, Measured[float64]{64, 0.5})
-			w.name = "total"
-			return
-		}(),
-	} {
+	}{{a, errA, "temperature"}, {b, errB, "vapour_fraction"}, {d, errD, "total"}} {
 		if w.err != nil || w.u.Warning == nil || w.u.Warning.Kind != WarningNearLimit || w.u.Warning.Input != w.name || w.u.StdDev <= 0 || math.IsNaN(w.u.Value) {
 			t.Fatalf("warning %s: %+v %v", w.name, w.u, w.err)
 		}
 	}
-	// A float32 call gives the bits of the plain float32 call.
+}
+
+// checkSmoothFloat32: a float32 call gives the bits of the plain float32 call.
+func checkSmoothFloat32(t *testing.T) {
+	t.Helper()
 	f, err := AirDensityU(Measured[float32]{293.15, 0.5}, Measured[float32]{101325, 200})
 	want := must(AirDensity(float32(293.15), float32(101325)))
 	if err != nil || math.Float32bits(f.Value) != math.Float32bits(want) || f.StdDev <= 0 {
