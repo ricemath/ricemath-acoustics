@@ -139,6 +139,21 @@ Callers supply output, scratch and SOS state slices. `ExceedanceLevel` sorts its
 `SchroederDecay` can write negative infinity for a zero-energy tail. Impulses start at the direct sound.
 Function comments specify validation order, buffer sizes and updates retained after errors.
 
+## Uncertainty
+
+`go/uncertain.go` adds measured numbers and uncertainty propagation, ported from `src/uncertain.rs`. Go only: the plain
+calls and the cgo package do not change. `Measured` holds `Value` and `StdDev`; `Uncertain` holds the result, `Warning`
+and `Err`. Typed errors (`BadStdDevError`, `BadCorrelationError`, `UnavailableError`) work with `errors.As`.
+
+| Function | Use |
+|---|---|
+| `NewMeasured` | Makes a `Measured` and rejects a negative, infinite or NaN `StdDev`. |
+| `Exact` | Makes a `Measured` with `StdDev` 0. |
+| `NoLimit` | Makes an input range with no bounds. |
+| `Propagate` | Combines a gradient, the `StdDev` values and an optional correlation matrix; checks ranges. |
+| `ApplySeams` | Applies the corner and jump rule to every nearby seam. |
+| `CheckOutputs` | Returns an error when a sole or every output is unavailable. |
+
 ## Errors
 
 Use `errors.Is` with `ErrInvalidInput` for nonfinite or out-of-domain inputs, or `ErrNoValue` for valid inputs without a finite result.
