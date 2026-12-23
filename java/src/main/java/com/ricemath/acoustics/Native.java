@@ -42,19 +42,19 @@ final class Native {
                 failures.add(error);
             }
         }
-        String platform = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT)
-                .replaceAll("[^a-z0-9]", "") + "-" + System.getProperty("os.arch");
-        for (String resource : new String[]{"/com/ricemath/acoustics/native/" + platform + "/" + filename,
-                                            "/com/ricemath/acoustics/native/" + filename}) {
-            try (InputStream stream = Native.class.getResourceAsStream(resource)) {
-                if (stream == null) continue;
-                Path extracted = Files.createTempFile("ricemath-acoustics-", "-" + filename);
+        String platform = platform();
+        String resource = "/native/" + platform + "/" + filename;
+        try (InputStream stream = Native.class.getResourceAsStream(resource)) {
+            if (stream != null) {
+                Path folder = Files.createTempDirectory("ricemath-acoustics-");
+                Path extracted = folder.resolve(filename);
+                folder.toFile().deleteOnExit();
                 extracted.toFile().deleteOnExit();
-                Files.copy(stream, extracted, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                Files.copy(stream, extracted);
                 return SymbolLookup.libraryLookup(extracted, LIBRARY);
-            } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError error) {
-                failures.add(error);
             }
+        } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError error) {
+            failures.add(error);
         }
         for (String directory : System.getProperty("java.library.path", "").split(java.io.File.pathSeparator)) {
             try {
@@ -63,11 +63,35 @@ final class Native {
                 failures.add(error);
             }
         }
+        throw failure(filename, platform, failures);
+    }
+
+    /** Build the loader error; it names the platform, the file and the property. */
+    static UnsatisfiedLinkError failure(String filename, String platform, List<Throwable> failures) {
         UnsatisfiedLinkError error = new UnsatisfiedLinkError("Cannot load " + filename
-                + "; set -Dricemath.acoustics.lib=/path/to/" + filename
+                + " for platform " + platform + ": the jar holds no native/" + platform + "/" + filename
+                + "; set the property -Dricemath.acoustics.lib=/path/to/" + filename
                 + " or RICEMATH_ACOUSTICS_LIB");
         failures.forEach(error::addSuppressed);
-        throw error;
+        return error;
+    }
+
+    /** Return the platform name used in the jar: linux, macos or windows, then x86_64 or aarch64. */
+    static String platform() {
+        return platform(System.getProperty("os.name"), System.getProperty("os.arch"));
+    }
+
+    /** Map Java os.name and os.arch values to the jar platform name. */
+    static String platform(String osName, String osArch) {
+        String os = osName.toLowerCase(java.util.Locale.ROOT);
+        String arch = osArch.toLowerCase(java.util.Locale.ROOT);
+        if (os.startsWith("mac") || os.startsWith("darwin")) os = "macos";
+        else if (os.startsWith("win")) os = "windows";
+        else if (os.startsWith("linux")) os = "linux";
+        else os = os.replaceAll("[^a-z0-9]", "");
+        if (arch.equals("amd64") || arch.equals("x86_64")) arch = "x86_64";
+        else if (arch.equals("arm64") || arch.equals("aarch64")) arch = "aarch64";
+        return os + "-" + arch;
     }
 
     private static MemoryLayout layout(char code) {
