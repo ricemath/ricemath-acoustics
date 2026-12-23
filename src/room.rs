@@ -80,6 +80,9 @@ fn time<T: Float>(volume: T, area: T, speed: T, attenuation: T) -> Result<T, Err
     value((T::from_f64(55.262_042_231_857_095) * volume) / denominator)
 }
 
+/// Tells you how much sound all the surfaces of a room take in, as one area. You need it for the
+/// Sabine reverberation time.
+///
 /// The absorption area `sum S_i alpha_i`, summed in slice order.
 ///
 /// # Usage
@@ -105,6 +108,11 @@ fn time<T: Float>(volume: T, area: T, speed: T, attenuation: T) -> Result<T, Err
 /// assert_eq!(area.to_bits(), 5.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// Pass the result to [`sabine_reverberation_time`]. [`mean_absorption_coefficient`] divides it by
+/// the total area. See [absorption](https://en.wikipedia.org/wiki/Absorption_(acoustics)).
+///
 /// # See also
 ///
 /// [`mean_absorption_coefficient`] divides by total surface area;
@@ -121,6 +129,9 @@ pub fn absorption_area<T: Float>(areas: &[T], coefficients: &[T]) -> Result<T, E
     value(area)
 }
 
+/// Tells you the average absorption of a room, where large surfaces count more than small ones. You
+/// need it for the Eyring reverberation time.
+///
 /// The mean absorption coefficient `(sum S_i alpha_i) / (sum S_i)`.
 ///
 /// # Usage
@@ -146,6 +157,11 @@ pub fn absorption_area<T: Float>(areas: &[T], coefficients: &[T]) -> Result<T, E
 /// assert_eq!(mean.to_bits(), 0.375_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// Pass the result to [`eyring_reverberation_time`]. It builds on [`absorption_area`]. See
+/// [absorption](https://en.wikipedia.org/wiki/Absorption_(acoustics)).
+///
 /// # See also
 ///
 /// [`absorption_area`] returns an area; [`eyring_reverberation_time`] uses the mean;
@@ -168,6 +184,9 @@ pub fn mean_absorption_coefficient<T: Float>(areas: &[T], coefficients: &[T]) ->
     value(absorption / total)
 }
 
+/// Tells you how long sound rings in a room, from its volume and its absorption area. It works best
+/// in a room with little absorption.
+///
 /// Sabine time `(24 ln 10 V) / (c (A + (4 m) V))` in consistent units.
 ///
 /// # Usage
@@ -194,6 +213,14 @@ pub fn mean_absorption_coefficient<T: Float>(areas: &[T], coefficients: &[T]) ->
 /// assert!((t - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
+/// # How it fits
+///
+/// Get the absorption area from [`absorption_area`]. For a room with much absorption use
+/// [`eyring_reverberation_time`]; for very different surfaces use
+/// [`millington_reverberation_time`]. See
+/// [reverberation](https://en.wikipedia.org/wiki/Reverberation) and [Wallace Clement
+/// Sabine](https://en.wikipedia.org/wiki/Wallace_Clement_Sabine).
+///
 /// # See also
 ///
 /// [`absorption_area`] combines surfaces; [`eyring_reverberation_time`] uses a mean coefficient;
@@ -214,6 +241,9 @@ pub fn sabine_reverberation_time<T: Float>(
     time(volume, absorption_area, speed, attenuation)
 }
 
+/// Tells you how long sound rings in a room, from its volume, its surface area and its mean
+/// absorption. It is better than Sabine for a room with much absorption.
+///
 /// Eyring time `(24 ln 10 V) / (c (-S ln_1p(-alpha) + (4 m) V))`.
 ///
 /// # Usage
@@ -240,6 +270,11 @@ pub fn sabine_reverberation_time<T: Float>(
 /// let expected = 55.262_042_231_857_095 * 100.0 / (343.0 * -100.0 * (-0.2_f64).ln_1p());
 /// assert!((t - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
+///
+/// # How it fits
+///
+/// Get the mean coefficient from [`mean_absorption_coefficient`]. [`sabine_reverberation_time`] is
+/// the simpler formula. See [reverberation](https://en.wikipedia.org/wiki/Reverberation).
 ///
 /// # See also
 ///
@@ -269,6 +304,9 @@ pub fn eyring_reverberation_time<T: Float>(
     )
 }
 
+/// Tells you how much absorption area a room needs for a target Sabine reverberation time. Use it
+/// to plan the treatment of a room.
+///
 /// Absorption area required for a target Sabine reverberation time.
 ///
 /// # Usage
@@ -287,6 +325,11 @@ pub fn eyring_reverberation_time<T: Float>(
 /// let area = sabine_absorption_area(100.0_f64, 1.0, 343.0, 0.0).unwrap();
 /// assert!(area > 0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`sabine_reverberation_time`] is the forward calculation. [`absorption_area`] adds up the area
+/// of the surfaces that you have. See [reverberation](https://en.wikipedia.org/wiki/Reverberation).
 ///
 /// # See also
 ///
@@ -314,6 +357,9 @@ pub fn sabine_absorption_area<T: Float>(
     value(q)
 }
 
+/// Tells you what mean absorption coefficient a room needs for a target Eyring reverberation time.
+/// Use it to plan the treatment of a room.
+///
 /// Mean Eyring absorption coefficient required for a target reverberation time.
 ///
 /// # Usage
@@ -332,6 +378,12 @@ pub fn sabine_absorption_area<T: Float>(
 /// let coefficient = eyring_mean_coefficient(100.0_f64, 300.0, 1.0, 343.0, 0.0).unwrap();
 /// assert!(coefficient > 0.0 && coefficient < 1.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`eyring_reverberation_time`] is the forward calculation. [`mean_absorption_coefficient`] gives
+/// the value of the surfaces that you have. See
+/// [reverberation](https://en.wikipedia.org/wiki/Reverberation).
 ///
 /// # See also
 ///
@@ -361,6 +413,9 @@ pub fn eyring_mean_coefficient<T: Float>(
     value(-(-q / surface_area).exp_m1())
 }
 
+/// Tells you how long sound rings in a room when the absorption of each surface is counted on its
+/// own. Use it when the surfaces are very different.
+///
 /// Millington time `(24 ln 10 V) / (c (sum -S_i ln_1p(-alpha_i) + (4 m) V))`.
 ///
 /// # Usage
@@ -389,6 +444,12 @@ pub fn eyring_mean_coefficient<T: Float>(
 /// assert!((t - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
+/// # How it fits
+///
+/// It takes the same lists as [`absorption_area`]. With equal coefficients it matches
+/// [`eyring_reverberation_time`]. Compare it with [`sabine_reverberation_time`]. See
+/// [reverberation](https://en.wikipedia.org/wiki/Reverberation).
+///
 /// # See also
 ///
 /// [`eyring_reverberation_time`] uses one mean coefficient;
@@ -414,6 +475,9 @@ pub fn millington_reverberation_time<T: Float>(
     time(volume, area, speed, attenuation)
 }
 
+/// Tells you the room constant, a measure of how much a room absorbs sound in the diffuse field.
+/// Use it with the critical distance.
+///
 /// Room constant `A / (1 - alpha)` in square metres for SI inputs.
 ///
 /// # Usage
@@ -431,6 +495,11 @@ pub fn millington_reverberation_time<T: Float>(
 /// assert!((room_constant(40.0_f64, 0.5).unwrap() - 80.0).abs() < 1e-12);
 /// ```
 ///
+/// # How it fits
+///
+/// [`critical_distance`] and [`direct_reverberant_level`] use this value. Get the absorption area
+/// from [`absorption_area`]. See [room acoustics](https://en.wikipedia.org/wiki/Room_acoustics).
+///
 /// # See also
 ///
 /// - [`critical_distance`]: uses the room constant.
@@ -447,6 +516,9 @@ pub fn room_constant<T: Float>(absorption_area: T, mean_coefficient: T) -> Resul
     value(absorption_area / (T::ONE - mean_coefficient))
 }
 
+/// Tells you how far from a source the reverberant sound is as strong as the direct sound, in
+/// metres. Use it to see where a listener hears mostly the room.
+///
 /// Distance where direct and diffuse reverberant energies are equal:
 /// `sqrt(Q R / (16 pi))`, in metres for SI inputs.
 ///
@@ -465,6 +537,12 @@ pub fn room_constant<T: Float>(absorption_area: T, mean_coefficient: T) -> Resul
 /// assert!(critical_distance(2.0_f64, 80.0).unwrap() > 1.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Get the room constant from [`room_constant`]. [`direct_reverberant_level`] gives the level at
+/// any distance. See [architectural
+/// acoustics](https://en.wikipedia.org/wiki/Architectural_acoustics).
+///
 /// # See also
 ///
 /// - [`room_constant`]: computes the `R` input.
@@ -478,6 +556,9 @@ pub fn critical_distance<T: Float>(directivity: T, room_constant: T) -> Result<T
     value((directivity.sqrt() / (T::from_f64(4.0) * T::PI.sqrt())) * room_constant.sqrt())
 }
 
+/// Tells you the sound pressure level at a distance from a source in a room, from direct and
+/// reverberant sound together. Use it to predict the level at a listener.
+///
 /// Hopkins-Stryker level `Lw + 10 log10(Q / (4 pi r²) + 4 / R)` in dB.
 /// The two energy terms are added in logarithmic form to avoid overflow.
 ///
@@ -495,6 +576,11 @@ pub fn critical_distance<T: Float>(directivity: T, room_constant: T) -> Result<T
 /// use ricemath_acoustics::room::direct_reverberant_level;
 /// assert!(direct_reverberant_level(90.0_f64, 2.0, 2.0, 80.0).unwrap().is_finite());
 /// ```
+///
+/// # How it fits
+///
+/// Get the room constant from [`room_constant`]. [`critical_distance`] is where the two parts are
+/// equal. See [sound power](https://en.wikipedia.org/wiki/Sound_power).
 ///
 /// # See also
 ///
@@ -521,6 +607,9 @@ pub fn direct_reverberant_level<T: Float>(
     value(power_level + (T::TEN / T::LN_10) * energy_log)
 }
 
+/// Tells you the frequency above which a room acts as a diffuse sound field, in Hz. Use it to know
+/// where the room formulas fit.
+///
 /// Schroeder frequency `sqrt(c³ T60 / (4 ln(10) V))` in hertz for SI inputs.
 /// Square root factors avoid cubing the speed. A logarithmic fallback handles
 /// intermediate overflow or underflow.
@@ -539,6 +628,12 @@ pub fn direct_reverberant_level<T: Float>(
 /// use ricemath_acoustics::room::schroeder_frequency;
 /// assert!(schroeder_frequency(1.0_f64, 100.0, 343.0).unwrap() > 200.0);
 /// ```
+///
+/// # How it fits
+///
+/// Use the reverberation time from [`sabine_reverberation_time`] or from
+/// [`crate::decay::decay_time`]. [`mode_count`] shows how many modes the room has by a frequency.
+/// See [room modes](https://en.wikipedia.org/wiki/Room_modes).
 ///
 /// # See also
 ///
@@ -570,6 +665,9 @@ pub fn schroeder_frequency<T: Float>(
     )
 }
 
+/// Tells you the frequency of one standing-wave mode of a box-shaped room, in Hz. Use it to find
+/// the low-frequency problems of a room.
+///
 /// Rectangular mode frequency `(c/2) sqrt(sum (n_i/L_i)^2)`.
 /// # Usage
 /// Pass positive lengths in metres, unsigned orders and speed in m/s for hertz.
@@ -579,6 +677,12 @@ pub fn schroeder_frequency<T: Float>(
 /// ```
 /// assert!((ricemath_acoustics::room::rectangular_mode_frequency([5.0_f64; 3], [1,0,0], 340.0).unwrap()-34.0).abs()<1e-12);
 /// ```
+///
+/// # How it fits
+///
+/// [`mode_count`] counts the modes up to a frequency, and [`modal_density`] gives how close they
+/// are. See [room modes](https://en.wikipedia.org/wiki/Room_modes).
+///
 /// # See also
 /// [`mode_count`] estimates the cumulative number of modes.
 ///
@@ -624,6 +728,9 @@ fn check_modal<T: Float>(v: T, s: T, edge: T, f: T, c: T) -> Result<(), Error> {
     check_non_negative("frequency", f)?;
     check_positive("speed", c)
 }
+/// Tells you the estimated number of room modes up to a frequency. Use it to see how crowded the
+/// spectrum of a room is.
+///
 /// Weyl mode count `4 pi V (f/c)^3/3 + pi S (f/c)^2/4 + L f/(8c)`.
 /// # Usage
 /// Use volume in m³, surface area in m², total edge length in m and frequency in Hz.
@@ -633,6 +740,12 @@ fn check_modal<T: Float>(v: T, s: T, edge: T, f: T, c: T) -> Result<(), Error> {
 /// ```
 /// assert!(ricemath_acoustics::room::mode_count(105.0_f64, 142.0, 60.0, 500.0, 343.0).unwrap()>1000.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`modal_density`] is its derivative. [`rectangular_mode_frequency`] gives single modes of a box.
+/// See [room modes](https://en.wikipedia.org/wiki/Room_modes).
+///
 /// # See also
 /// [`modal_density`] is its frequency derivative.
 ///
@@ -652,6 +765,9 @@ pub fn mode_count<T: Float>(
             + edge_length / T::from_f64(8.0)),
     )
 }
+/// Tells you the estimated number of room modes for each hertz at a frequency. Use it to see how
+/// close the modes lie.
+///
 /// Weyl modal density `4 pi V f²/c³ + pi S f/(2c²) + L/(8c)`.
 /// # Usage
 /// Use the same geometry as [`mode_count`]; the result is modes per hertz.
@@ -661,6 +777,12 @@ pub fn mode_count<T: Float>(
 /// ```
 /// assert!(ricemath_acoustics::room::modal_density(105.0_f64, 142.0, 60.0, 500.0, 343.0).unwrap()>0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`mode_count`] is its integral. [`schroeder_frequency`] marks where the modes overlap. See [room
+/// modes](https://en.wikipedia.org/wiki/Room_modes).
+///
 /// # See also
 /// [`mode_count`] integrates this density.
 ///
@@ -681,6 +803,9 @@ pub fn modal_density<T: Float>(
             / speed,
     )
 }
+/// Tells you the average distance that a sound ray travels between two wall reflections, in metres.
+/// Use it for a rough picture of a room.
+///
 /// Mean free path `4 V/S` between wall reflections.
 /// # Usage
 /// Pass positive volume in m³ and total area in m² for a path in metres.
@@ -690,6 +815,12 @@ pub fn modal_density<T: Float>(
 /// ```
 /// assert!((ricemath_acoustics::room::mean_free_path(100.0_f64, 80.0).unwrap()-5.0).abs()<1e-12);
 /// ```
+///
+/// # How it fits
+///
+/// Use [`fitzroy_reverberation_time`] to predict the decay of a room whose walls absorb differently
+/// in each direction. See [mean free path](https://en.wikipedia.org/wiki/Mean_free_path).
+///
 /// # See also
 /// [`fitzroy_reverberation_time`] predicts decay with directional absorption.
 ///
@@ -700,6 +831,9 @@ pub fn mean_free_path<T: Float>(volume: T, area: T) -> Result<T, Error> {
     check_positive("area", area)?;
     value((volume / area) * T::from_f64(4.0))
 }
+/// Tells you how long sound rings in a box-shaped room where the pairs of opposite walls differ in
+/// absorption. Use it when the three directions of the room differ.
+///
 /// Fitzroy time `(24 ln 10 V/(c S²)) sum S_i/(-ln(1-a_i))`.
 /// # Usage
 /// Each positive `areas` entry is the pair of walls normal to one axis, in m².
@@ -710,6 +844,13 @@ pub fn mean_free_path<T: Float>(volume: T, area: T) -> Result<T, Error> {
 /// ```
 /// assert!(ricemath_acoustics::room::fitzroy_reverberation_time(100.0_f64, [40.0;3], [0.2;3], 343.0).unwrap()>0.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`eyring_reverberation_time`] gives the same time when all coefficients are equal.
+/// [`mean_free_path`] describes the same room. See
+/// [reverberation](https://en.wikipedia.org/wiki/Reverberation).
+///
 /// # See also
 /// [`eyring_reverberation_time`] agrees when all coefficients are equal.
 ///

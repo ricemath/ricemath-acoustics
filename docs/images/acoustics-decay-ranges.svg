@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 470" width="760" height="470" role="img" font-family="sans-serif" font-size="14" fill="currentColor">
+<title>Decay curve and the ranges for EDT, T20 and T30</title>
+<desc>Illustration, not to scale. A falling straight line shows the decay curve of a room from 0 dB to -60 dB. Three bars mark the parts of the curve that decay_time fits: EDT from 0 to -10 dB, T20 from -5 to -25 dB and T30 from -5 to -35 dB. The reverberation time is the time for the full fall of 60 dB.</desc>
+<line x1="80" x2="720" y1="40.0" y2="40.0" stroke="#8a8f98" stroke-opacity="0.5" stroke-dasharray="4 4"/>
+<text x="72" y="45.0" text-anchor="end">0</text>
+<line x1="80" x2="720" y1="63.8" y2="63.8" stroke="#8a8f98" stroke-opacity="0.5" stroke-dasharray="4 4"/>
+<text x="72" y="68.8" text-anchor="end">-5</text>
+<line x1="80" x2="720" y1="87.7" y2="87.7" stroke="#8a8f98" stroke-opacity="0.5" stroke-dasharray="4 4"/>
+<text x="72" y="92.7" text-anchor="end">-10</text>
+<line x1="80" x2="720" y1="159.2" y2="159.2" stroke="#8a8f98" stroke-opacity="0.5" stroke-dasharray="4 4"/>
+<text x="72" y="164.2" text-anchor="end">-25</text>
+<line x1="80" x2="720" y1="206.9" y2="206.9" stroke="#8a8f98" stroke-opacity="0.5" stroke-dasharray="4 4"/>
+<text x="72" y="211.9" text-anchor="end">-35</text>
+<line x1="80" x2="720" y1="326.2" y2="326.2" stroke="#8a8f98" stroke-opacity="0.5" stroke-dasharray="4 4"/>
+<text x="72" y="331.2" text-anchor="end">-60</text>
+<rect x="80" y="40" width="640" height="310" fill="none" stroke="currentColor"/>
+<line x1="80.0" y1="40.0" x2="660.0" y2="326.2" stroke="currentColor" stroke-width="3"/>
+<line x1="630" x2="630" y1="40.0" y2="87.7" stroke="#d9822b" stroke-width="8" stroke-opacity="0.85"/>
+<line x1="658" x2="658" y1="63.8" y2="159.2" stroke="#3b82c4" stroke-width="8" stroke-opacity="0.85"/>
+<line x1="686" x2="686" y1="63.8" y2="206.9" stroke="#3a9d6e" stroke-width="8" stroke-opacity="0.85"/>
+<text x="94" y="254.6">each coloured bar shows the dB range</text>
+<text x="94" y="274.6">that one fit uses on the curve</text>
+<rect x="320" y="50" width="24" height="10" fill="#d9822b"/><text x="352" y="60">EDT (EarlyDecay): 0 to -10 dB</text>
+<rect x="320" y="74" width="24" height="10" fill="#3b82c4"/><text x="352" y="84">T20: -5 to -25 dB</text>
+<rect x="320" y="98" width="24" height="10" fill="#3a9d6e"/><text x="352" y="108">T30: -5 to -35 dB</text>
+<text x="400.0" y="384" text-anchor="middle">Time (illustration, not to scale)</text>
+<text x="20" y="195.0" text-anchor="middle" transform="rotate(-90 20 195.0)">Decay curve (dB)</text>
+<text x="660.0" y="348.2" text-anchor="end">T = -60 / slope</text>
+<text x="80" y="412">The three ranges are those of DecayRange. The decay time is the time for a fall of 60 dB.</text>
+</svg>

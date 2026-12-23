@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 690" width="880" height="690" role="img" font-family="sans-serif" font-size="14" fill="currentColor">
+<title>Map of the function groups of ricemath-acoustics</title>
+<desc>Boxes for the function groups. Air functions feed the room prediction and the wall insulation functions. A recorded impulse response feeds the decay curve and decay time functions, and the clarity functions. Pressure samples and levels, and the band and weighting functions, feed the decibel arithmetic.</desc>
+<defs><marker id="ar" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="currentColor"/></marker></defs>
+<rect x="20" y="20" width="270" height="130" rx="8" fill="#d9822b" fill-opacity="0.18" stroke="#d9822b" stroke-width="2"/>
+<text x="30" y="42" font-weight="bold">Air</text>
+<text x="30" y="63">speed_of_sound_air</text>
+<text x="30" y="82">air_density</text>
+<text x="30" y="101">characteristic_impedance_air</text>
+<text x="30" y="120">wavelength</text>
+<rect x="350" y="20" width="510" height="92" rx="8" fill="#3b82c4" fill-opacity="0.18" stroke="#3b82c4" stroke-width="2"/>
+<text x="360" y="42" font-weight="bold">Room prediction</text>
+<text x="360" y="63">absorption_area, mean_absorption_coefficient, then</text>
+<text x="360" y="82">sabine_, eyring_ or millington_reverberation_time</text>
+<rect x="350" y="130" width="510" height="92" rx="8" fill="#3a9d6e" fill-opacity="0.18" stroke="#3a9d6e" stroke-width="2"/>
+<text x="360" y="152" font-weight="bold">Wall insulation</text>
+<text x="360" y="173">mass_law_normal, mass_law_diffuse</text>
+<text x="360" y="192">critical_frequency</text>
+<line x1="290" y1="60" x2="348" y2="60" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="290" y1="120" x2="348" y2="170" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>
+<text x="20" y="176">speed feeds the room and wall boxes;</text><text x="20" y="196">impedance feeds the mass law.</text>
+<rect x="20" y="260" width="270" height="92" rx="8" fill="#8a8f98" fill-opacity="0.18" stroke="#8a8f98" stroke-width="2"/>
+<text x="30" y="282" font-weight="bold">Recorded impulse response</text>
+<text x="30" y="303">a list of samples</text>
+<text x="30" y="322">and its sample rate</text>
+<rect x="350" y="260" width="510" height="92" rx="8" fill="#3b82c4" fill-opacity="0.18" stroke="#3b82c4" stroke-width="2"/>
+<text x="360" y="282" font-weight="bold">Decay curve and decay time</text>
+<text x="360" y="303">schroeder_decay, then</text>
+<text x="360" y="322">decay_time or decay_time_between</text>
+<rect x="350" y="370" width="510" height="92" rx="8" fill="#3a9d6e" fill-opacity="0.18" stroke="#3a9d6e" stroke-width="2"/>
+<text x="360" y="392" font-weight="bold">Clarity</text>
+<text x="360" y="413">clarity, definition, centre_time</text>
+<line x1="290" y1="306" x2="348" y2="306" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="290" y1="330" x2="348" y2="410" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>
+<rect x="20" y="500" width="270" height="92" rx="8" fill="#d9822b" fill-opacity="0.18" stroke="#d9822b" stroke-width="2"/>
+<text x="30" y="522" font-weight="bold">Pressure samples or levels</text>
+<text x="30" y="543">equivalent_level, exposure_level</text>
+<text x="30" y="562">exceedance_level</text>
+<rect x="350" y="500" width="250" height="130" rx="8" fill="#3b82c4" fill-opacity="0.18" stroke="#3b82c4" stroke-width="2"/>
+<text x="360" y="522" font-weight="bold">Decibel arithmetic</text>
+<text x="360" y="543">db_sum, db_mean, db_difference</text>
+<text x="360" y="562">db_from_power_ratio</text>
+<text x="360" y="581">db_from_amplitude_ratio</text>
+<text x="360" y="600">and the two inverses</text>
+<rect x="630" y="500" width="230" height="130" rx="8" fill="#3a9d6e" fill-opacity="0.18" stroke="#3a9d6e" stroke-width="2"/>
+<text x="640" y="522" font-weight="bold">Bands and weighting</text>
+<text x="640" y="543">band_index, band_edges</text>
+<text x="640" y="562">exact_centre_frequency</text>
+<text x="640" y="581">a_weighting, c_weighting</text>
+<text x="640" y="600">frequency_weighting</text>
+<line x1="290" y1="546" x2="348" y2="546" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>
+<line x1="628" y1="565" x2="602" y2="565" stroke="currentColor" stroke-width="2" marker-end="url(#ar)"/>
+<text x="20" y="662">Arrows show the usual order of calls. Illustration, not to scale.</text>
+</svg>

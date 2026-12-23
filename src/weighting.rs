@@ -68,6 +68,9 @@ fn l_term(x: f64) -> f64 {
     }
 }
 
+/// Tells you the A-weighting correction in dB at one frequency. A is the common weighting for noise
+/// at work and in the street.
+///
 /// The A frequency weighting in decibels at `frequency` in hertz.
 ///
 /// ```text
@@ -107,6 +110,12 @@ fn l_term(x: f64) -> f64 {
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// [`frequency_weighting`] picks A, C or Z at run time. Add the correction to the level of a band,
+/// then add the bands with [`crate::db::db_sum`]. [`c_weighting`] is the flatter curve. See
+/// [A-weighting](https://en.wikipedia.org/wiki/A-weighting).
+///
 /// # See also
 ///
 /// - [`c_weighting`]: the C correction at one frequency.
@@ -124,6 +133,9 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     value(T::from_f64((((2.0 - 2.0 * l1) - l2) - l3) - 2.0 * l4))
 }
 
+/// Tells you the C-weighting correction in dB at one frequency. C changes loud, low sounds less
+/// than A does.
+///
 /// The C frequency weighting in decibels at `frequency` in hertz.
 ///
 /// ```text
@@ -162,6 +174,11 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// [`a_weighting`] is the common curve for noise. [`frequency_weighting`] picks the curve at run
+/// time. See [weighting filter](https://en.wikipedia.org/wiki/Weighting_filter).
+///
 /// # See also
 ///
 /// - [`a_weighting`]: the A correction at one frequency.
@@ -177,6 +194,9 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     value(T::from_f64((0.062 - 2.0 * l1) - 2.0 * l4))
 }
 
+/// Gives you the A, C or Z correction in dB at one frequency, and you choose the weighting when you
+/// call it.
+///
 /// The frequency weighting that `weighting` names, in decibels, at `frequency` in hertz.
 ///
 /// [`Weighting::A`] is [`a_weighting`], [`Weighting::C`] is [`c_weighting`], and
@@ -211,6 +231,12 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// }
 /// ```
 ///
+/// # How it fits
+///
+/// It calls [`a_weighting`] or [`c_weighting`], or returns 0 for Z. [`weighted_band_levels`]
+/// applies it to a whole spectrum. See [weighting
+/// filter](https://en.wikipedia.org/wiki/Weighting_filter).
+///
 /// # See also
 ///
 /// - [`a_weighting`]: use the A curve directly.
@@ -230,6 +256,9 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
     }
 }
 
+/// Designs a digital A or C weighting filter as second-order sections. Use it to weight a sampled
+/// signal in the time domain.
+///
 /// Apply frequency weighting to a fractional-octave spectrum and calculate its energy total.
 ///
 /// The spectrum functions are `weighted_band_levels` and `weighted_total_level`.
@@ -246,6 +275,13 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
 /// let mut sos = [[0.0_f64; 6]; 3];
 /// assert_eq!(weighting_filter(Weighting::A, 48000.0, &mut sos).unwrap(), 3);
 /// ```
+///
+/// # How it fits
+///
+/// Check the design with [`sos_response_db`] and apply it with [`sos_filter`]. [`a_weighting`]
+/// gives the ideal curve that the design follows. See [weighting
+/// filter](https://en.wikipedia.org/wiki/Weighting_filter).
+///
 /// # See also
 /// [`sos_response_db`], [`sos_filter`].
 ///
@@ -293,6 +329,9 @@ pub fn weighting_filter<T: Float>(
     Ok(n)
 }
 
+/// Tells you the magnitude response in dB of a filter that is given as second-order sections, at
+/// one frequency. Use it to check a filter design.
+///
 /// Magnitude response of a normalized SOS cascade in decibels.
 /// # Usage
 /// Frequency and sample rate are in Hz; an empty cascade gives 0 dB.
@@ -304,6 +343,13 @@ pub fn weighting_filter<T: Float>(
 /// use ricemath_acoustics::weighting::sos_response_db;
 /// assert!(sos_response_db::<f64>(&[], 1000.0, 48000.0).unwrap().abs() < 1e-12);
 /// ```
+///
+/// # How it fits
+///
+/// It checks the rows of [`weighting_filter`] and of [`crate::bands::band_filter`]. [`sos_filter`]
+/// applies the same rows to a signal. See [frequency
+/// response](https://en.wikipedia.org/wiki/Frequency_response).
+///
 /// # See also
 /// [`weighting_filter`], [`sos_filter`].
 ///
@@ -336,6 +382,9 @@ pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -
     value(db)
 }
 
+/// Filters a block of samples with second-order sections and keeps the filter state between calls.
+/// Use it to process a signal in blocks.
+///
 /// Filters a block with transposed direct form II sections, retaining state across calls.
 /// # Usage
 /// Zero-initialize state; provide `input.len()` output slots. Extra slots stay; empty SOS copies input.
@@ -348,6 +397,12 @@ pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -
 /// let mut out = [0.0_f32; 2];
 /// sos_filter(&[], &mut [], &[1.0, -1.0], &mut out).unwrap();
 /// ```
+///
+/// # How it fits
+///
+/// Get the rows from [`weighting_filter`] or [`crate::bands::band_filter`]. Check them with
+/// [`sos_response_db`]. See [digital filter](https://en.wikipedia.org/wiki/Digital_filter).
+///
 /// # See also
 /// [`weighting_filter`], [`sos_response_db`].
 ///
@@ -391,6 +446,9 @@ pub fn sos_filter<T: Float>(
     Ok(())
 }
 
+/// Adds the A, C or Z correction to each band level of an octave or fractional-octave spectrum. Use
+/// it to weight a spectrum.
+///
 /// Add the selected frequency weighting to each fractional-octave band level.
 ///
 /// `out` receives `band_levels[i] + frequency_weighting(weighting, exact_centre_frequency(...))`.
@@ -402,6 +460,12 @@ pub fn sos_filter<T: Float>(
 /// # Usage
 ///
 /// Supply levels in ascending band-index order and provide an output slice with enough space.
+///
+/// # How it fits
+///
+/// Combine the weighted bands with [`weighted_total_level`]. The corrections come from
+/// [`frequency_weighting`] at the centre of each band. See [weighting
+/// filter](https://en.wikipedia.org/wiki/Weighting_filter).
 ///
 /// # See also
 ///
@@ -450,6 +514,9 @@ pub fn weighted_band_levels<T: Float>(
     Ok(())
 }
 
+/// Tells you the total level in dB of a weighted octave or fractional-octave spectrum. Use it to
+/// get one number from a spectrum.
+///
 /// Energy sum of a frequency-weighted fractional-octave spectrum, in decibels.
 ///
 /// Uses the maximum weighted band level as the reference in a two-pass sum.
@@ -461,6 +528,11 @@ pub fn weighted_band_levels<T: Float>(
 /// # Usage
 ///
 /// Use this to combine a spectrum into one weighted level in decibels.
+///
+/// # How it fits
+///
+/// [`weighted_band_levels`] gives the weighted level of each band. The sum is the energy sum of
+/// [`crate::db::db_sum`]. See [A-weighting](https://en.wikipedia.org/wiki/A-weighting).
 ///
 /// # See also
 ///

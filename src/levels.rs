@@ -46,6 +46,9 @@
 use crate::error::{Error, check_finite, check_positive, check_slice, invalid, value};
 use crate::float::Float;
 
+/// Tells you the steady level that has the same sound energy as a changing sound (Leq). Use it to
+/// give one number for a noisy period.
+///
 /// Returns `10 log10(mean(p²) / reference²)` in decibels.
 ///
 /// # Usage
@@ -71,6 +74,12 @@ use crate::float::Float;
 /// assert!((leq - 60.0).abs() <= 16.0 * f64::EPSILON * 60.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`exposure_level`] gives the total energy instead of the average. [`crate::db::db_mean`]
+/// averages levels that you already have. See [sound
+/// exposure](https://en.wikipedia.org/wiki/Sound_exposure).
+///
 /// # See also
 ///
 /// [`exposure_level`] includes duration; [`exposure_level_from_leq`] uses an existing Leq;
@@ -85,6 +94,9 @@ pub fn equivalent_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Er
     value(T::from_f64(20.0) * (maximum / reference).log10() + T::TEN * (sum / count).log10())
 }
 
+/// Tells you the total sound energy of an event, as the level of a one-second sound (SEL). A longer
+/// event of the same loudness gives a higher value.
+///
 /// Returns `10 log10(sum(p²) / sample_rate / reference²)` in decibels,
 /// with a reference duration of one second and `sample_rate` in hertz.
 ///
@@ -112,6 +124,12 @@ pub fn equivalent_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Er
 /// assert!((sel - 60.0).abs() <= 16.0 * f64::EPSILON * 60.0);
 /// ```
 ///
+/// # How it fits
+///
+/// [`exposure_level_from_leq`] gives the same number from an average level and a duration.
+/// [`equivalent_level`] is the average. See [sound
+/// exposure](https://en.wikipedia.org/wiki/Sound_exposure).
+///
 /// # See also
 ///
 /// [`equivalent_level`] returns Leq; [`exposure_level_from_leq`] uses Leq and duration.
@@ -126,6 +144,9 @@ pub fn exposure_level<T: Float>(pressures: &[T], sample_rate: T, reference: T) -
     value(T::from_f64(20.0) * (maximum / reference).log10() + T::TEN * (sum / sample_rate).log10())
 }
 
+/// Turns a known average level and a duration into the sound exposure level. Use it when you do not
+/// have the pressure samples.
+///
 /// Returns the sound exposure level `leq + 10 log10(duration / T0)`,
 /// where `T0 = 1` second and `duration` is in seconds.
 ///
@@ -150,6 +171,11 @@ pub fn exposure_level<T: Float>(pressures: &[T], sample_rate: T, reference: T) -
 /// assert!((sel - 70.0).abs() <= 16.0 * f64::EPSILON * 70.0);
 /// ```
 ///
+/// # How it fits
+///
+/// Get the average level from [`equivalent_level`]. [`exposure_level`] works from the samples. See
+/// [sound exposure](https://en.wikipedia.org/wiki/Sound_exposure).
+///
 /// # See also
 ///
 /// [`equivalent_level`] computes Leq from pressures; [`exposure_level`] computes SEL directly.
@@ -162,6 +188,9 @@ pub fn exposure_level_from_leq<T: Float>(leq: T, duration: T) -> Result<T, Error
     value(leq + T::TEN * duration.log10())
 }
 
+/// Tells you the level that a sound is louder than for a chosen percent of the time (Ln). L10 shows
+/// the loud peaks.
+///
 /// Returns the level at rank `max(1, ceil(percent * count / 100))` after
 /// sorting `levels` largest first in place, without allocation.
 ///
@@ -187,6 +216,12 @@ pub fn exposure_level_from_leq<T: Float>(leq: T, duration: T) -> Result<T, Error
 /// let l50 = exceedance_level(&mut levels, 50.0).unwrap();
 /// assert_eq!(l50.to_bits(), 70.0_f64.to_bits());
 /// ```
+///
+/// # How it fits
+///
+/// Feed it levels that you measured in short steps. [`equivalent_level`] gives the energy average
+/// of the same data. The method is a [percentile](https://en.wikipedia.org/wiki/Percentile) by the
+/// nearest rank.
 ///
 /// # See also
 ///
@@ -222,6 +257,9 @@ pub const TIME_CONSTANT_FAST: f64 = 0.125;
 /// The Slow time constant in seconds.
 pub const TIME_CONSTANT_SLOW: f64 = 1.0;
 
+/// Writes the time-weighted mean square of a pressure signal, as a sound level meter with Fast or
+/// Slow response does. Use it to follow how the level changes with time.
+///
 /// Writes the exponentially time-weighted mean square of each sample to `out`:
 /// `y_n = y_(n-1) + g (p_n² - y_(n-1))`, `y_-1 = 0`, `g = 1 - exp(-1 / (sample_rate time_constant))`.
 ///
@@ -247,6 +285,12 @@ pub const TIME_CONSTANT_SLOW: f64 = 1.0;
 /// exponential_mean_squares(&[1.0; 4], 8000.0, TIME_CONSTANT_FAST, &mut out).unwrap();
 /// assert!(out[0] > 0.0 && out[3] > out[0] && out[3] < 1.0);
 /// ```
+///
+/// # How it fits
+///
+/// [`max_time_weighted_level`] takes the largest value of this series as a level. [`peak_level`]
+/// uses no time weighting. See [time constant](https://en.wikipedia.org/wiki/Time_constant) for the
+/// exponential average.
 ///
 /// # See also
 ///
@@ -277,6 +321,9 @@ pub fn exponential_mean_squares<T: Float>(
     Ok(())
 }
 
+/// Tells you the largest time-weighted level of a pressure signal (Lmax), in dB. Use it for the
+/// loudest moment with Fast or Slow response.
+///
 /// Returns the maximum time-weighted level `10 log10(max y_n / reference²)` in
 /// decibels, with `y_n` as in [`exponential_mean_squares`] (Lmax).
 ///
@@ -299,6 +346,11 @@ pub fn exponential_mean_squares<T: Float>(
 /// let l = max_time_weighted_level(&[1.0_f64; 8], 8.0, TIME_CONSTANT_SLOW, 1.0).unwrap();
 /// assert!(l < 0.0); // One second of unit pressure does not reach the final level.
 /// ```
+///
+/// # How it fits
+///
+/// It takes the maximum of the series of [`exponential_mean_squares`]. [`peak_level`] gives the
+/// highest instantaneous pressure instead.
 ///
 /// # See also
 ///
@@ -330,6 +382,9 @@ pub fn max_time_weighted_level<T: Float>(
     value(T::from_f64(20.0) * (maximum / reference).log10() + T::TEN * largest.log10())
 }
 
+/// Tells you the level of the highest instantaneous pressure of a signal (Lpeak), in dB. Use it for
+/// short, sharp sounds.
+///
 /// Returns the peak level `20 log10(max |p| / reference)` in decibels (Lpeak).
 ///
 /// Pressures must be nonempty and finite; `reference` finite and positive.
@@ -350,6 +405,11 @@ pub fn max_time_weighted_level<T: Float>(
 /// let l = ricemath_acoustics::levels::peak_level(&[0.5_f64, -10.0], 1.0).unwrap();
 /// assert!((l - 20.0).abs() < 1e-12);
 /// ```
+///
+/// # How it fits
+///
+/// It applies no time weighting. [`max_time_weighted_level`] gives the loudest time-weighted level.
+/// See [sound pressure](https://en.wikipedia.org/wiki/Sound_pressure).
 ///
 /// # See also
 ///
@@ -390,6 +450,9 @@ fn scaled_squares<T: Float>(pressures: &[T]) -> Result<(T, T, T), Error> {
     Ok((maximum, sum, count))
 }
 
+/// Tells you the exposure level of a day from the levels and the durations of its parts, scaled to
+/// a reference duration. Use it for a work shift with different noise periods.
+///
 /// Returns daily exposure `10 log10(sum(t_i 10^(L_i/10)) / reference_duration)`.
 /// # Errors
 /// [`Error::InvalidInput`] names invalid inputs (`durations` for empty/unequal slices).
@@ -400,6 +463,12 @@ fn scaled_squares<T: Float>(pressures: &[T]) -> Result<(T, T, T), Error> {
 /// ```
 /// # Usage
 /// Finite dB levels, nonnegative durations, positive reference duration; same time unit.
+///
+/// # How it fits
+///
+/// [`noise_dose`] gives the dose in percent for the same parts of the day. See [occupational
+/// noise](https://en.wikipedia.org/wiki/Occupational_noise).
+///
 /// # See also
 /// [`noise_dose`].
 ///
@@ -416,6 +485,9 @@ pub fn daily_exposure_level<T: Float>(
     value(T::TEN * (log - reference_duration.log10()))
 }
 
+/// Tells you the noise dose in percent from the levels and the durations of the parts of a day. Use
+/// it to compare an exposure with a criterion.
+///
 /// Returns noise dose in percent: `100 sum(t_i / T_i)` for `L_i >= threshold`.
 /// `T_i = criterion_duration 2^(-(L_i - criterion_level) / exchange_rate)`.
 /// # Errors
@@ -427,6 +499,13 @@ pub fn daily_exposure_level<T: Float>(
 /// ```
 /// # Usage
 /// Finite dB levels/threshold, nonnegative durations, positive criterion duration and exchange rate.
+///
+/// # How it fits
+///
+/// [`allowed_duration`] gives the time that a level is allowed. [`dose_to_twa`] turns the dose into
+/// a time-weighted average level. See [occupational
+/// noise](https://en.wikipedia.org/wiki/Occupational_noise).
+///
 /// # See also
 /// [`dose_to_twa`].
 ///
@@ -450,6 +529,9 @@ pub fn noise_dose<T: Float>(
     positive_result((T::TWO + log - criterion_duration.log10()).exp10())
 }
 
+/// Tells you how long a level is allowed for a criterion, in the unit of the criterion duration.
+/// Use it to see how fast the allowed time falls as the level rises.
+///
 /// Returns the allowed duration at a finite dB `level` for a supplied criterion.
 /// Duration is `criterion_duration 2^(-(level - criterion_level) / exchange_rate)`.
 /// # Errors
@@ -461,6 +543,12 @@ pub fn noise_dose<T: Float>(
 /// ```
 /// # Usage
 /// Supply criterion values; increasing level by the exchange rate halves time.
+///
+/// # How it fits
+///
+/// [`noise_dose`] adds up the shares of the allowed times. Each increase by the exchange rate
+/// halves the time. See [occupational noise](https://en.wikipedia.org/wiki/Occupational_noise).
+///
 /// # See also
 /// [`noise_dose`].
 ///
@@ -482,6 +570,9 @@ pub fn allowed_duration<T: Float>(
     )
 }
 
+/// Turns a noise dose in percent into a time-weighted average level in dB. Use it to report a dose
+/// as a level.
+///
 /// Returns `criterion_level + exchange_rate log2(dose / 100)` in dB.
 /// # Errors
 /// [`Error::InvalidInput`] names invalid inputs; [`Error::NoValue`]: zero dose or nonfinite result.
@@ -491,6 +582,12 @@ pub fn allowed_duration<T: Float>(
 /// ```
 /// # Usage
 /// Nonnegative percent dose, finite criterion level, positive finite exchange rate.
+///
+/// # How it fits
+///
+/// Get the dose from [`noise_dose`]. See [occupational
+/// noise](https://en.wikipedia.org/wiki/Occupational_noise).
+///
 /// # See also
 /// [`noise_dose`].
 ///

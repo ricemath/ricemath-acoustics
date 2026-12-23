@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 430" width="760" height="430" role="img" font-family="sans-serif" font-size="14" fill="currentColor">
+<title>A and C frequency weighting curves</title>
+<desc>Two curves of the correction in decibels against frequency from 20 Hz to 20000 Hz. The A curve is about -50 dB at 20 Hz, -19 dB at 100 Hz and near 0 dB at 1000 Hz. The C curve is close to 0 dB in the middle of the range and falls at both ends.</desc>
+<line x1="70" x2="730" y1="333.3" y2="333.3" stroke="#8a8f98" stroke-opacity="0.45"/>
+<text x="62" y="338.3" text-anchor="end">-50</text>
+<line x1="70" x2="730" y1="280.0" y2="280.0" stroke="#8a8f98" stroke-opacity="0.45"/>
+<text x="62" y="285.0" text-anchor="end">-40</text>
+<line x1="70" x2="730" y1="226.7" y2="226.7" stroke="#8a8f98" stroke-opacity="0.45"/>
+<text x="62" y="231.7" text-anchor="end">-30</text>
+<line x1="70" x2="730" y1="173.3" y2="173.3" stroke="#8a8f98" stroke-opacity="0.45"/>
+<text x="62" y="178.3" text-anchor="end">-20</text>
+<line x1="70" x2="730" y1="120.0" y2="120.0" stroke="#8a8f98" stroke-opacity="0.45"/>
+<text x="62" y="125.0" text-anchor="end">-10</text>
+<line x1="70" x2="730" y1="66.7" y2="66.7" stroke="#8a8f98" stroke-opacity="0.45"/>
+<text x="62" y="71.7" text-anchor="end">0</text>
+<line x1="70.0" x2="70.0" y1="40" y2="360" stroke="#8a8f98" stroke-opacity="0.45"/>
+<text x="70.0" y="380" text-anchor="middle">20</text>
+<line x1="157.5" x2="157.5" y1="40" y2="360" stroke="#8a8f98" stroke-opacity="0.45"/>
+<text x="157.5" y="380" text-anchor="middle">50</text>
+<line x1="223.8" x2="223.8" y1="40" y2="360" stroke="#8a8f98" stroke-opacity="0.45"/>
+<text x="223.8" y="380" text-anchor="middle">100</text>
+<line x1="290.0" x2="290.0" y1="40" y2="360" stroke="#8a8f98" stroke-opacity="0.45"/>
+<text x="290.0" y="380" text-anchor="middle">200</text>
+<line x1="377.5" x2="377.5" y1="40" y2="360" stroke="#8a8f98" stroke-opacity="0.45"/>
+<text x="377.5" y="380" text-anchor="middle">500</text>
+<line x1="443.8" x2="443.8" y1="40" y2="360" stroke="#8a8f98" stroke-opacity="0.45"/>
+<text x="443.8" y="380" text-anchor="middle">1000</text>
+<line x1="510.0" x2="510.0" y1="40" y2="360" stroke="#8a8f98" stroke-opacity="0.45"/>
+<text x="510.0" y="380" text-anchor="middle">2000</text>
+<line x1="597.5" x2="597.5" y1="40" y2="360" stroke="#8a8f98" stroke-opacity="0.45"/>
+<text x="597.5" y="380" text-anchor="middle">5000</text>
+<line x1="663.8" x2="663.8" y1="40" y2="360" stroke="#8a8f98" stroke-opacity="0.45"/>
+<text x="663.8" y="380" text-anchor="middle">10000</text>
+<line x1="730.0" x2="730.0" y1="40" y2="360" stroke="#8a8f98" stroke-opacity="0.45"/>
+<text x="730.0" y="380" text-anchor="middle">20000</text>
+<rect x="70" y="40" width="660" height="320" fill="none" stroke="currentColor"/>
+<polyline fill="none" stroke="#d9822b" stroke-width="3" points="70.0,335.4 81.0,319.8 92.0,304.8 103.0,290.4 114.0,276.7 125.0,263.6 136.0,251.1 147.0,239.1 158.0,227.7 169.0,216.7 180.0,206.2 191.0,196.1 202.0,186.5 213.0,177.3 224.0,168.6 235.0,160.3 246.0,152.4 257.0,144.9 268.0,137.7 279.0,130.9 290.0,124.5 301.0,118.4 312.0,112.6 323.0,107.1 334.0,101.8 345.0,96.9 356.0,92.2 367.0,87.9 378.0,83.8 389.0,80.1 400.0,76.7 411.0,73.7 422.0,71.0 433.0,68.7 444.0,66.6 455.0,64.9 466.0,63.5 477.0,62.3 488.0,61.4 499.0,60.7 510.0,60.3 521.0,60.0 532.0,59.9 543.0,60.0 554.0,60.3 565.0,60.8 576.0,61.5 587.0,62.5 598.0,63.8 609.0,65.4 620.0,67.4 631.0,69.8 642.0,72.7 653.0,76.1 664.0,80.0 675.0,84.6 686.0,89.8 697.0,95.6 708.0,102.0 719.0,109.0 730.0,116.5"/>
+<polyline fill="none" stroke="#3b82c4" stroke-width="3" points="70.0,99.8 81.0,94.6 92.0,90.1 103.0,86.1 114.0,82.7 125.0,79.7 136.0,77.3 147.0,75.2 158.0,73.5 169.0,72.1 180.0,71.0 191.0,70.1 202.0,69.3 213.0,68.7 224.0,68.3 235.0,67.9 246.0,67.6 257.0,67.3 268.0,67.1 279.0,67.0 290.0,66.8 301.0,66.7 312.0,66.7 323.0,66.6 334.0,66.6 345.0,66.5 356.0,66.5 367.0,66.5 378.0,66.5 389.0,66.5 400.0,66.5 411.0,66.5 422.0,66.6 433.0,66.6 444.0,66.7 455.0,66.7 466.0,66.8 477.0,67.0 488.0,67.1 499.0,67.3 510.0,67.6 521.0,67.9 532.0,68.3 543.0,68.8 554.0,69.4 565.0,70.1 576.0,71.1 587.0,72.2 598.0,73.6 609.0,75.3 620.0,77.4 631.0,79.8 642.0,82.8 653.0,86.2 664.0,90.3 675.0,94.9 686.0,100.1 697.0,105.9 708.0,112.3 719.0,119.3 730.0,126.8"/>
+<text x="400.0" y="406" text-anchor="middle">Frequency (Hz, logarithmic scale)</text>
+<text x="20" y="200.0" text-anchor="middle" transform="rotate(-90 20 200.0)">Correction (dB)</text>
+<line x1="90" x2="125" y1="290" y2="290" stroke="#d9822b" stroke-width="3"/><text x="132" y="295">A weighting (a_weighting)</text>
+<line x1="90" x2="125" y1="315" y2="315" stroke="#3b82c4" stroke-width="3"/><text x="132" y="320">C weighting (c_weighting)</text>
+<text x="90" y="345">Values computed by the library from 20 Hz to 20 kHz.</text>
+</svg>

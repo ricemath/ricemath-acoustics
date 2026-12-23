@@ -61,6 +61,9 @@ fn check2(a: usize, b: usize, out: usize) -> Result<(), BatchError> {
     check1(a, out)
 }
 
+/// Computes the speed of sound in air for a whole list of temperatures in one call. Use it when you
+/// have many values and want one loop in the library.
+///
 /// [`crate::air::speed_of_sound_air`] for each temperature.
 ///
 /// # Usage
@@ -81,6 +84,11 @@ fn check2(a: usize, b: usize, out: usize) -> Result<(), BatchError> {
 /// assert!(out[0].is_ok() && out[1].is_err());
 /// ```
 ///
+/// # How it fits
+///
+/// Each lane gives the same result as the scalar function [`crate::air::speed_of_sound_air`]. Use
+/// that function for one value.
+///
 /// # See also
 ///
 /// [`crate::air::speed_of_sound_air`]: the scalar function.
@@ -93,6 +101,9 @@ pub fn speed_of_sound_air_batch<T: Float>(
     Ok(())
 }
 
+/// Computes the air density for a whole list of temperature and pressure pairs in one call. Use it
+/// when you have many values and want one loop in the library.
+///
 /// [`crate::air::air_density`] for each pair of temperature and pressure.
 ///
 /// # Usage
@@ -113,6 +124,11 @@ pub fn speed_of_sound_air_batch<T: Float>(
 /// assert!(out[0].is_ok());
 /// ```
 ///
+/// # How it fits
+///
+/// Each lane gives the same result as the scalar function [`crate::air::air_density`]. Use that
+/// function for one value.
+///
 /// # See also
 ///
 /// [`crate::air::air_density`]: the scalar function.
@@ -126,6 +142,9 @@ pub fn air_density_batch<T: Float>(
     Ok(())
 }
 
+/// Computes the air impedance for a whole list of temperature and pressure pairs in one call. Use
+/// it when you have many values and want one loop in the library.
+///
 /// [`crate::air::characteristic_impedance_air`] for each pair of temperature and pressure.
 ///
 /// # Usage
@@ -146,6 +165,11 @@ pub fn air_density_batch<T: Float>(
 /// assert!(out[0].is_ok());
 /// ```
 ///
+/// # How it fits
+///
+/// Each lane gives the same result as the scalar function
+/// [`crate::air::characteristic_impedance_air`]. Use that function for one value.
+///
 /// # See also
 ///
 /// [`crate::air::characteristic_impedance_air`]: the scalar function.
@@ -159,6 +183,9 @@ pub fn characteristic_impedance_air_batch<T: Float>(
     Ok(())
 }
 
+/// Computes the wavelength for a whole list of speed and frequency pairs in one call. Use it when
+/// you have many values and want one loop in the library.
+///
 /// [`crate::air::wavelength`] for each pair of speed and frequency.
 ///
 /// # Usage
@@ -178,6 +205,11 @@ pub fn characteristic_impedance_air_batch<T: Float>(
 /// wavelength_batch(&[340.0], &[1000.0], &mut out).unwrap();
 /// assert_eq!(out[0].unwrap().to_bits(), 0.34_f64.to_bits());
 /// ```
+///
+/// # How it fits
+///
+/// Each lane gives the same result as the scalar function [`crate::air::wavelength`]. Use that
+/// function for one value.
 ///
 /// # See also
 ///

@@ -4,49 +4,122 @@
 
 ## In plain words
 
-Acoustics is the study of sound. This library does the sound math for you.
-It turns numbers about sound into answers. Examples are how loud a sound is, how long an echo lasts in a room, and how much sound a wall stops.
-People who build rooms, measure noise or write audio software use it. So do students.
-For example, you want to know how long sound rings in a classroom. You give the library the room volume and the surface areas with their absorption values. The library tells you the reverberation time in seconds.
-The library works with plain numbers. It does not read audio files or draw graphs.
-Each function checks its inputs. It gives an error when an input is wrong. It never gives a wrong number without a warning.
+ricemath-acoustics is a small library for the math of [sound](https://en.wikipedia.org/wiki/Sound). You give it numbers about air, rooms, walls or recordings, and it gives you numbers such as a loudness in [decibels](https://en.wikipedia.org/wiki/Decibel) or an echo time in seconds.
+
+**What you can do with it:**
+- Find the speed of sound, the density of air and the wavelength of a tone from the temperature: [speed_of_sound_air](#speed_of_sound_air), [air_density](#air_density), [wavelength](#wavelength).
+- Add, average and subtract sound levels in decibels in the right way: [db_sum](#db_sum), [db_mean](#db_mean), [db_difference](#db_difference), with [db_from_power_ratio](#db_from_power_ratio) and [power_ratio_from_db](#power_ratio_from_db) for the conversions.
+- Turn a recorded sound pressure into one number for a noisy hour or a single event: [equivalent_level](#equivalent_level), [exposure_level](#exposure_level), [exceedance_level](#exceedance_level).
+- Sort frequencies into [octave bands](https://en.wikipedia.org/wiki/Octave_band) and give a level the way a person hears it: [band_index](#band_index), [band_edges](#band_edges), [a_weighting](#a_weighting), [frequency_weighting](#frequency_weighting).
+- Predict how long sound rings in a room from its size and its surfaces: [absorption_area](#absorption_area), [sabine_reverberation_time](#sabine_reverberation_time), [eyring_reverberation_time](#eyring_reverberation_time).
+- Measure that echo time from a recorded <abbr title="the recording of a room's answer to one short, loud click">impulse response</abbr>: [schroeder_decay](#schroeder_decay), [decay_time](#decay_time).
+- Judge how clear speech or music sounds in a room: [clarity](#clarity), [definition](#definition), [centre_time](#centre_time).
+- Estimate how much sound a wall stops, and the pitch where a thin plate is weak: [mass_law_normal](#mass_law_normal), [mass_law_diffuse](#mass_law_diffuse), [critical_frequency](#critical_frequency).
+
+**Who uses it:**
+- Acoustic consultants predict the echo of a classroom or a hall before it is built.
+- Occupational-health engineers turn a noisy shift of pressure measurements into one steady level.
+- Building engineers compare walls and glass panels for sound insulation.
+- Audio and software developers measure rooms, filter signals in bands and write sound meters.
+- Students check their hand calculations in a course on [acoustics](https://en.wikipedia.org/wiki/Acoustics).
+
+**Main topics:**
+- [Decibels](https://en.wikipedia.org/wiki/Decibel): a scale that grows slowly, so that ten times more power adds 10 dB.
+- [Speed of sound](https://en.wikipedia.org/wiki/Speed_of_sound) in air: how fast a wave travels, from the temperature and the [ideal-gas law](https://en.wikipedia.org/wiki/Ideal_gas_law).
+- [Octave bands](https://en.wikipedia.org/wiki/Octave_band): the standard way to split the pitch range into groups.
+- [A-weighting](https://en.wikipedia.org/wiki/A-weighting): a correction that makes a meter hear like a person.
+- [Sound exposure](https://en.wikipedia.org/wiki/Sound_exposure): the energy of sound over time, as Leq, SEL and Ln (see Words to know).
+- [Reverberation](https://en.wikipedia.org/wiki/Reverberation): the echo that stays in a room after the source stops.
+- [Impulse response](https://en.wikipedia.org/wiki/Impulse_response): the recording that tells you what a room does to sound.
+- [Architectural acoustics](https://en.wikipedia.org/wiki/Architectural_acoustics): clarity, definition and other measures of how a room sounds.
+- [Soundproofing](https://en.wikipedia.org/wiki/Soundproofing): how much sound a wall stops, from the mass law to the critical frequency.
+
+**A small example.** Two machines of 60 dB each run together, and a room of 200 m³ has an absorption area of 14.5 m²:
+
+```rust
+use ricemath_acoustics::{db_sum, sabine_reverberation_time};
+let level = db_sum(&[60.0_f64, 60.0])?;
+println!("{level:.2} dB");
+let t = sabine_reverberation_time(200.0_f64, 14.5, 343.0, 0.0)?;
+println!("{t:.3} s");
+```
+
+```text
+63.01 dB
+2.222 s
+```
+
+Two equal sounds add 3 dB, not 60 dB. The room rings for about 2.2 seconds.
+
+The library works with plain numbers. It does not read audio files or draw graphs. Each function checks its inputs. It gives an error when an input is wrong. It never gives a wrong number without a warning.
 
 ## Words to know
 
-- **Decibel (dB):** a unit for how strong a sound is, on a scale that grows slowly. Ten times more power adds 10 dB.
+- **[Decibel](https://en.wikipedia.org/wiki/Decibel) (dB):** a unit for how strong a sound is, on a scale that grows slowly. Ten times more power adds 10 dB.
 - **Level:** a sound strength in decibels, compared to a reference value.
-- **Reference:** the fixed value that a level is compared to. For sound pressure in air it is 20 micropascals.
-- **Pressure:** the small push of the air that your ear senses. Its unit is the pascal (Pa).
-- **Frequency:** how many times each second a sound wave repeats. Its unit is the hertz (Hz). A high frequency sounds high.
-- **Wavelength:** the distance in metres between two equal points of a sound wave.
-- **Octave band:** a group of frequencies from one frequency to double that frequency. A third-octave band is narrower: three of them fill one octave.
+- **Reference:** the fixed value that a level is compared to. For [sound pressure](https://en.wikipedia.org/wiki/Sound_pressure) in air it is 20 micropascals.
+- **[Pressure](https://en.wikipedia.org/wiki/Sound_pressure):** the small push of the air that your ear senses. Its unit is the [pascal](https://en.wikipedia.org/wiki/Pascal_(unit)) (Pa).
+- **[Absolute pressure](https://en.wikipedia.org/wiki/Absolute_pressure):** the pressure measured from a perfect vacuum, not from the air around you. Use it for `air_density`.
+- **[Kelvin](https://en.wikipedia.org/wiki/Kelvin) (K):** the temperature scale that starts at absolute zero. Add 273.15 to a Celsius value.
+- **[Ideal gas](https://en.wikipedia.org/wiki/Ideal_gas):** a simple model of a gas, where pressure, volume and temperature follow one rule. Dry air follows it well.
+- **[Frequency](https://en.wikipedia.org/wiki/Frequency):** how many times each second a sound wave repeats. Its unit is the [hertz](https://en.wikipedia.org/wiki/Hertz) (Hz). A high frequency sounds high.
+- **[Wavelength](https://en.wikipedia.org/wiki/Wavelength):** the distance in metres between two equal points of a sound wave.
+- **[Octave band](https://en.wikipedia.org/wiki/Octave_band):** a group of frequencies from one frequency to about double that frequency. A third-octave band is narrower: three of them fill one octave.
 - **Band edge:** the lowest or the highest frequency of a band.
 - **Centre frequency:** the frequency in the middle of a band.
-- **Frequency weighting (A, C, Z):** a correction in dB that makes a meter hear like a person. A follows quiet hearing. C follows loud hearing. Z adds nothing.
-- **Leq (equivalent level):** the steady level that has the same sound energy as a changing sound.
-- **SEL (sound exposure level):** the total sound energy of an event, shown as the level of a one-second sound.
-- **Exceedance level (Ln):** the level that the sound is louder than for n percent of the time.
-- **Impulse response:** the list of numbers that a room gives back after a short loud click.
-- **Sample rate:** how many numbers each second an audio signal has. Its unit is Hz.
-- **Reverberation time:** the time that a sound needs to fall by 60 dB in a room. It is the length of the echo.
+- **[Frequency weighting](https://en.wikipedia.org/wiki/Weighting_filter) (A, C, Z):** a correction in dB that makes a meter hear like a person. [A](https://en.wikipedia.org/wiki/A-weighting) follows quiet hearing. C follows loud hearing. Z adds nothing.
+- **<abbr title="equivalent continuous level: the steady level that has the same sound energy as the changing sound">Leq</abbr> (equivalent level):** the steady level that has the same sound energy as a changing sound.
+- **<abbr title="sound exposure level: the total energy of an event, written as the level of a one-second sound">SEL</abbr> (sound exposure level):** the total sound energy of an event, shown as the level of a one-second sound. See [sound exposure](https://en.wikipedia.org/wiki/Sound_exposure).
+- **<abbr title="exceedance level: the level that the sound is louder than for n percent of the time">Ln</abbr> (exceedance level):** the level that the sound is louder than for n percent of the time. It is a [percentile](https://en.wikipedia.org/wiki/Percentile) of the levels.
+- **[Impulse response](https://en.wikipedia.org/wiki/Impulse_response):** the list of numbers that a room gives back after a short loud click.
+- **[Sample rate](https://en.wikipedia.org/wiki/Sampling_(signal_processing)):** how many numbers each second an audio signal has. Its unit is Hz.
+- **[Reverberation](https://en.wikipedia.org/wiki/Reverberation) time:** the time that a sound needs to fall by 60 dB in a room. It is the length of the echo.
 - **Decay curve:** a line that shows how fast the sound energy in a room falls.
-- **EDT, T20, T30:** three ways to measure reverberation time, from different parts of the decay curve.
-- **Absorption coefficient:** a number from 0 to 1 for a surface. 0 means it reflects all sound. 1 means it takes in all sound.
+- **<abbr title="early decay time: the reverberation time from the first 10 dB of the decay curve">EDT</abbr>, <abbr title="the reverberation time from the part of the decay curve between -5 dB and -25 dB">T20</abbr>, <abbr title="the reverberation time from the part of the decay curve between -5 dB and -35 dB">T30</abbr>:** three ways to measure reverberation time, from different parts of the decay curve.
+- **[Least-squares line](https://en.wikipedia.org/wiki/Linear_regression):** the straight line that fits a set of points best. `decay_time` fits one to the decay curve.
+- **[Absorption coefficient](https://en.wikipedia.org/wiki/Absorption_(acoustics)):** a number from 0 to 1 for a surface. 0 means it reflects all sound. 1 means it takes in all sound.
 - **Absorption area:** the surface area times its absorption coefficient, added for all surfaces.
-- **Sabine, Eyring, Millington:** three methods to find the reverberation time of a room from its absorption.
-- **Clarity (C50, C80):** how much early sound there is compared to late sound. It shows how clear speech or music is.
+- **Air attenuation:** how much the air itself takes in, in 1/m. Give 0 to ignore it.
+- **Sabine, Eyring, Millington:** three methods to find the reverberation time of a room from its absorption. See [Reverberation](https://en.wikipedia.org/wiki/Reverberation) for the first two.
+- **[Clarity](https://en.wikipedia.org/wiki/Architectural_acoustics) (C50, C80):** how much early sound there is compared to late sound. It shows how clear speech or music is.
 - **Definition (D50):** the part of the sound energy that comes early, as a fraction from 0 to 1.
 - **Centre time:** the average arrival time of the sound energy.
-- **Transmission loss:** how many dB a wall removes from the sound that goes through it.
-- **Mass law:** the rule that a heavier wall stops more sound.
+- **<abbr title="transmission loss: how many dB a wall removes from the sound that goes through it">Transmission loss</abbr>:** how many dB a wall removes from the sound that goes through it. A related measure is the [sound reduction index](https://en.wikipedia.org/wiki/Sound_reduction_index).
+- **Mass law:** the rule that a heavier wall stops more sound. See [soundproofing](https://en.wikipedia.org/wiki/Soundproofing).
+- **<abbr title="a wall with no stiffness: it moves like a heavy curtain">Limp wall</abbr>:** the wall model of the mass law. Its only property is its mass.
+- **[Surface mass](https://en.wikipedia.org/wiki/Area_density):** the mass of a wall for each square metre, in kg/m^2.
+- **<abbr title="sound that hits the wall straight on, at right angles to its face">Normal incidence</abbr>:** sound that hits the wall straight on. A <abbr title="sound that comes from all directions with the same strength, as in a room">diffuse field</abbr> comes from all directions.
 - **Critical frequency:** the frequency where a thin plate lets more sound through than the mass law says.
-- **Impedance:** how much the air resists the movement of sound. Its unit is the rayl.
+- **[Young's modulus](https://en.wikipedia.org/wiki/Young%27s_modulus):** how stiff a material is, in pascal.
+- **[Poisson's ratio](https://en.wikipedia.org/wiki/Poisson%27s_ratio):** how much a material gets thinner when you stretch it. It has no unit.
+- **[Impedance](https://en.wikipedia.org/wiki/Acoustic_impedance):** how much the air resists the movement of sound. Its unit is the [rayl](https://en.wikipedia.org/wiki/Rayl).
+- **<abbr title="a pole frequency is a fixed frequency in the weighting equation, where the curve bends">Pole frequency</abbr>:** one of the fixed frequencies in the A and C weighting equations.
+
+## How the parts fit together
+
+![Map of the function groups: air feeds wavelength, room times and wall insulation; a measured impulse response feeds the decay curve, the reverberation time and the clarity values; decibel, band and weighting functions combine levels.](../images/acoustics-map.svg)
+
+- **Air** ([speed_of_sound_air](#speed_of_sound_air), [air_density](#air_density), [characteristic_impedance_air](#characteristic_impedance_air), [wavelength](#wavelength)) comes first. Its speed feeds [wavelength](#wavelength), the room times and [critical_frequency](#critical_frequency). Its impedance feeds the two mass-law functions.
+- **Frequency bands** ([exact_centre_frequency](#exact_centre_frequency), [band_edges](#band_edges), [band_index](#band_index)) give the bands in which you report levels. Use [band_index](#band_index) to find the band of a frequency, then [band_edges](#band_edges) for its limits.
+- **Decibel arithmetic** ([db_sum](#db_sum), [db_mean](#db_mean), [db_difference](#db_difference), and the four ratio conversions) combines levels. Use it after you have levels for each band, each source or each hour.
+- **Sound levels over time** ([equivalent_level](#equivalent_level), [exposure_level](#exposure_level), [exposure_level_from_leq](#exposure_level_from_leq), [exceedance_level](#exceedance_level)) starts from pressure samples or from a list of levels. Use [exposure_level_from_leq](#exposure_level_from_leq) when you know the average level and the time, but not the samples.
+- **Frequency weighting** ([a_weighting](#a_weighting), [c_weighting](#c_weighting), [frequency_weighting](#frequency_weighting)) gives a correction for each frequency. Add it to the level of a band, then combine the bands with [db_sum](#db_sum).
+- **Room absorption and reverberation time** works from the room: first [absorption_area](#absorption_area) or [mean_absorption_coefficient](#mean_absorption_coefficient), then one of [sabine_reverberation_time](#sabine_reverberation_time), [eyring_reverberation_time](#eyring_reverberation_time) or [millington_reverberation_time](#millington_reverberation_time). Use Sabine for a room with little absorption, Eyring for much absorption, and Millington when the surfaces differ a lot.
+- **Reverberation from a measured decay** works from a recording: [schroeder_decay](#schroeder_decay) makes the decay curve, and [decay_time](#decay_time) or [decay_time_between](#decay_time_between) reads the time from it. Compare the result with the predicted time of the room group.
+- **Clarity and definition** ([clarity](#clarity), [definition](#definition), [centre_time](#centre_time)) also work from the impulse response. They do not need the decay curve.
+- **Wall sound insulation** ([mass_law_normal](#mass_law_normal), [mass_law_diffuse](#mass_law_diffuse), [critical_frequency](#critical_frequency)) is separate from the room group. Use the mass law for the loss of a limp wall, and the critical frequency to find where a real plate does worse.
+
+The usual order of calls for a room is: air, then absorption, then reverberation time. The usual order for a recording is: impulse response, then decay curve, then reverberation time or clarity.
 
 ## Air
 
 ### speed_of_sound_air
 
 **In plain words:** Tells you how fast sound moves through dry air at a given temperature. You need it to find wavelengths or echo delays.
+
+**More detail:** The result is how fast a sound wave travels through dry air at that temperature. The speed grows with the square root of the temperature: `c = sqrt(gamma R T / M)`, with `gamma = 1.4`, `R = 8.314462618 J/(mol K)` and `M = 0.0289645 kg/mol`. The method is the [ideal gas](https://en.wikipedia.org/wiki/Ideal_gas_law) model of the [speed of sound](https://en.wikipedia.org/wiki/Speed_of_sound). At 293.15 K (20 degrees Celsius) the result is about 343.2 m/s. The model has no humidity term.
+
+**How it fits:** Pass the result as `speed` to [wavelength](#wavelength), to the room times such as [sabine_reverberation_time](#sabine_reverberation_time), and to [critical_frequency](#critical_frequency). Use the same temperature for [air_density](#air_density).
 
 **Inputs:**
 - `temperature`: air temperature in kelvin (K). Finite and greater than 0. Add 273.15 to a Celsius value.
@@ -60,6 +133,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 ### air_density
 
 **In plain words:** Tells you how heavy a cubic metre of dry air is, when you know the temperature and the pressure. You need it for impedance and for sound models.
+
+**More detail:** The result is the mass of one cubic metre of dry air. It follows the [ideal gas law](https://en.wikipedia.org/wiki/Ideal_gas_law): `rho = p M / (R T)`, with the same `R` and `M` as in [speed_of_sound_air](#speed_of_sound_air). At 293.15 K and 101325 Pa the result is about 1.204 kg/m^3. Hot air is lighter than cold air at the same pressure. The model has no humidity term.
+
+**How it fits:** [characteristic_impedance_air](#characteristic_impedance_air) multiplies this density by the speed of sound in one call. Use the same temperature as for [speed_of_sound_air](#speed_of_sound_air).
 
 **Inputs:**
 - `temperature`: air temperature in kelvin (K). Finite and greater than 0.
@@ -75,6 +152,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 **In plain words:** Tells you how much the air resists a sound wave. You need it when you compare sound in air with sound in a wall or a device.
 
+**More detail:** The [characteristic impedance](https://en.wikipedia.org/wiki/Acoustic_impedance) of a medium is the ratio of the sound pressure to the speed of the air particles in a plane wave. A larger value means that the air pushes back harder. The function computes `Z = rho c = p sqrt(gamma M / (R T))` for dry air. At 293.15 K and 101325 Pa the result is about 413.3 rayl. The unit [rayl](https://en.wikipedia.org/wiki/Rayl) is pascal second per metre.
+
+**How it fits:** Pass the result as `impedance` to [mass_law_normal](#mass_law_normal) and [mass_law_diffuse](#mass_law_diffuse). It combines [air_density](#air_density) and [speed_of_sound_air](#speed_of_sound_air).
+
 **Inputs:**
 - `temperature`: air temperature in kelvin (K). Finite and greater than 0.
 - `pressure`: absolute air pressure in pascal (Pa). Finite and greater than 0.
@@ -89,6 +170,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 **In plain words:** Tells you how long one sound wave is, when you know the speed of sound and the frequency. You need it to size absorbers and to find where room problems start.
 
+**More detail:** The [wavelength](https://en.wikipedia.org/wiki/Wavelength) is the length of one full wave in space: `lambda = c / f`. A low frequency has a long wavelength, and a high frequency has a short one. The units can be any consistent set, for example m/s and Hz give metres. With 343 m/s and 1000 Hz the result is 0.343 m.
+
+**How it fits:** Get `speed` from [speed_of_sound_air](#speed_of_sound_air). Compare the wavelength with the size of a room or an absorber to see which sound it affects.
+
 **Inputs:**
 - `speed`: speed of sound in m/s. Finite and greater than 0.
 - `frequency`: frequency in Hz. Finite and greater than 0.
@@ -101,9 +186,17 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 ## Frequency bands
 
+Bands cut the pitch range into groups of equal width on a logarithmic scale. The drawing shows the octave band and the third-octave band around 1000 Hz, with the edges that [band_edges](#band_edges) returns.
+
+![Two bars on a logarithmic frequency axis: the octave band from 707.9 to 1412.5 Hz and the third-octave band from 891.3 to 1122.0 Hz, both centred on 1000 Hz.](../images/acoustics-octave-bands.svg)
+
 ### exact_centre_frequency
 
 **In plain words:** Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum.
+
+**More detail:** Octave bands split the range of [frequencies](https://en.wikipedia.org/wiki/Frequency) into groups of equal width on a logarithmic scale. This library uses the base-10 [octave](https://en.wikipedia.org/wiki/Octave) ratio `G = 10^(3/10)`, which is about 1.995 and not exactly 2. The centre of band `x` is `1000 G^(x/b)` for an odd `fraction` `b`, and `1000 G^((2x + 1)/(2b))` for an even `b`. For `fraction` 3 and `index` 1 the result is 1258.9 Hz. The result is the exact value, not a rounded label.
+
+**How it fits:** [band_edges](#band_edges) gives this centre together with the two limits. Use [band_index](#band_index) to find the `index` of a frequency that you measured.
 
 **Inputs:**
 - `fraction`: the band size as a part of an octave. 1 is an octave, 3 is a third octave. A whole number of 1 or more.
@@ -119,6 +212,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 **In plain words:** Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers.
 
+**More detail:** A band is the group of frequencies between its `lower` and its `upper` edge. The edges are the exact centre frequency times `G^(-1/(2b))` and `G^(1/(2b))`, with `G = 10^(3/10)` as in [exact_centre_frequency](#exact_centre_frequency). For an [octave band](https://en.wikipedia.org/wiki/Octave_band) (`fraction` 1) at `index` 0 the edges are 707.9 Hz and 1412.5 Hz. For a third-octave band (`fraction` 3) at `index` 0 they are 891.3 Hz and 1122.0 Hz. The centre is 1000 Hz in both cases.
+
+**How it fits:** Find the `index` with [band_index](#band_index) first. Use [exact_centre_frequency](#exact_centre_frequency) when you need only the middle.
+
 **Inputs:**
 - `fraction`: the band size as a part of an octave. A whole number of 1 or more.
 - `index`: the band number. Any whole number.
@@ -132,6 +229,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 ### band_index
 
 **In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
+
+**More detail:** The function answers the question: in which [octave band](https://en.wikipedia.org/wiki/Octave_band) does this frequency fall? It first computes `t = (10 b / 3) log10(f / 1000)` and rounds it to a guess. Then it checks the guess against the band edges of its neighbours and moves by one band when needed. A band holds its own lower edge, but not its upper edge. For `fraction` 3, the frequencies 1000 Hz and 1100 Hz are both in band 0.
+
+**How it fits:** Use the band number with [band_edges](#band_edges) or [exact_centre_frequency](#exact_centre_frequency) to see the limits or the label of the band. It is the inverse of those two functions.
 
 **Inputs:**
 - `fraction`: the band size as a part of an octave. A whole number of 1 or more.
@@ -149,6 +250,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 **In plain words:** Turns a power ratio into decibels. You need it when you compare two powers, for example the power after and before an amplifier.
 
+**More detail:** The [decibel](https://en.wikipedia.org/wiki/Decibel) compares two powers on a [logarithmic](https://en.wikipedia.org/wiki/Logarithm) scale: `L = 10 log10(ratio)`. A ratio of 2 gives 3.01 dB, and a ratio of 10 gives 10 dB. A ratio below 1 gives a negative level. A ratio of 0 has no finite level, so the function returns an error.
+
+**How it fits:** Use [db_from_amplitude_ratio](#db_from_amplitude_ratio) for pressures and voltages. [power_ratio_from_db](#power_ratio_from_db) is the inverse.
+
 **Inputs:**
 - `ratio`: power divided by the reference power. No unit. Finite and 0 or more. 0 gives no value.
 
@@ -161,6 +266,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 ### db_from_amplitude_ratio
 
 **In plain words:** Turns a pressure ratio or a voltage ratio into decibels. You need it to show a sound pressure as a level.
+
+**More detail:** Power grows with the square of an amplitude such as a sound pressure or a voltage (a [root-power quantity](https://en.wikipedia.org/wiki/Root-power_quantity)). So the level is `L = 20 log10(ratio)`, with a factor 20 and not 10. A ratio of 2 gives 6.02 dB. A ratio of 0 has no finite level, so the function returns an error.
+
+**How it fits:** To go from raw pressure samples to a level in one call, use [equivalent_level](#equivalent_level). [amplitude_ratio_from_db](#amplitude_ratio_from_db) is the inverse, and [db_from_power_ratio](#db_from_power_ratio) is the power version.
 
 **Inputs:**
 - `ratio`: amplitude divided by the reference amplitude. No unit. Finite and 0 or more. 0 gives no value.
@@ -175,6 +284,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 **In plain words:** Turns decibels back into a power ratio. You need it when you must work with real power values again.
 
+**More detail:** This is the inverse of [db_from_power_ratio](#db_from_power_ratio): `ratio = 10^(level / 10)`. A level of 3 dB gives a ratio of about 1.995, and 0 dB gives exactly 1. A negative level gives a ratio below 1. A level so large that the ratio does not fit in the float type gives an error.
+
+**How it fits:** Use [amplitude_ratio_from_db](#amplitude_ratio_from_db) when the level belongs to a pressure or a voltage.
+
 **Inputs:**
 - `level`: a level in dB. Finite. A negative level is allowed.
 
@@ -187,6 +300,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 ### amplitude_ratio_from_db
 
 **In plain words:** Turns decibels back into a pressure ratio or a voltage ratio. You need it to find a pressure from a level.
+
+**More detail:** This is the inverse of [db_from_amplitude_ratio](#db_from_amplitude_ratio): `ratio = 10^(level / 20)`. A level of 6 dB gives a ratio of about 1.995. Use it to get a sound pressure from a level and a reference: multiply the ratio by the reference pressure.
+
+**How it fits:** Use [power_ratio_from_db](#power_ratio_from_db) when the level belongs to a power.
 
 **Inputs:**
 - `level`: a level in dB. Finite. A negative level is allowed.
@@ -201,6 +318,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 **In plain words:** Tells you the total level of several sounds that play at the same time. Two equal sounds of 60 dB give 63 dB, not 120 dB.
 
+**More detail:** Levels in [decibels](https://en.wikipedia.org/wiki/Decibel) do not add like plain numbers. The sound energies add, so the function computes `10 log10(sum of 10^(L_i / 10))`. Two sounds of 60 dB give 63.01 dB. The function subtracts the largest level before it sums, so that a very high level does not overflow the float type.
+
+**How it fits:** Use [db_mean](#db_mean) for an average instead of a total. [db_difference](#db_difference) undoes one step of this sum. To add the bands of a weighted spectrum, add the correction of [a_weighting](#a_weighting) to each band first.
+
 **Inputs:**
 - `levels`: a list of levels in dB with the same reference. At least one value. Each value is finite. A negative level is allowed.
 
@@ -213,6 +334,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 ### db_mean
 
 **In plain words:** Tells you the average level of several sounds of equal length. It is not the plain average of the dB numbers.
+
+**More detail:** The mean of levels is a mean of energies: `10 log10((1/n) sum of 10^(L_i / 10))`. The mean of 60 dB and 70 dB is 67.40 dB, not 65 dB. The weights are equal, so the sounds must last equally long. For samples of pressure, [equivalent_level](#equivalent_level) does the same in one call.
+
+**How it fits:** [db_sum](#db_sum) gives the total instead of the mean. The two differ by `10 log10(n)` for `n` levels.
 
 **Inputs:**
 - `levels`: a list of levels in dB with the same reference. At least one value. Each value is finite.
@@ -227,6 +352,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 **In plain words:** Tells you the level of a sound source when you know the total level and the level of the background noise. You need it to remove the noise from a measurement.
 
+**More detail:** Use it to remove background noise from a measurement. It subtracts the energy of the background from the energy of the total: `10 log10(10^(total / 10) - 10^(background / 10))`. A total of 70 dB with a background of 60 dB gives 69.54 dB for the source. The total must be greater than the background, or the energy is 0 or negative and the function returns an error.
+
+**How it fits:** It is the opposite of [db_sum](#db_sum). Both levels need the same reference and the same weighting.
+
 **Inputs:**
 - `total`: the level of source and background together, in dB. Finite.
 - `background`: the level of the background alone, in dB. Finite. It must be lower than `total`.
@@ -239,9 +368,17 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 ## Reverberation from a measured decay
 
+The decay curve falls with time. [decay_time](#decay_time) fits a line to one part of it and scales the slope to a fall of 60 dB. The drawing shows the three standard parts (illustration, not to scale).
+
+![A falling decay curve from 0 dB to -60 dB with three bars that mark the fit ranges of EDT (0 to -10 dB), T20 (-5 to -25 dB) and T30 (-5 to -35 dB).](../images/acoustics-decay-ranges.svg)
+
 ### schroeder_decay
 
 **In plain words:** Turns the response of a room into a decay curve. The curve shows how the sound energy falls with time. You need it to see the echo of a room.
+
+**More detail:** The decay curve shows how much sound energy is still left at each moment, in dB below the start. At sample `i` it is `10 log10` of the energy from `i` to the end, divided by the total energy. The function adds the squared samples backwards from the end, which is the Schroeder integration. The curve starts at exactly 0 dB and does not rise. The four samples 1, 0.5, 0.25 and 0.125 give 0, -6.07, -12.30 and -19.29 dB. A tail of zeros gives minus infinity.
+
+**How it fits:** [decay_time](#decay_time) and [decay_time_between](#decay_time_between) build this curve themselves in `scratch`, so you do not need to call this function first. Call it when you want to look at the curve.
 
 **Inputs:**
 - `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. At least one value is not 0. The first sample is the direct sound.
@@ -256,6 +393,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 ### decay_time
 
 **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
+
+**More detail:** The [reverberation time](https://en.wikipedia.org/wiki/Reverberation) is the time that the sound needs to fall by 60 dB. A recording rarely has 60 dB of clean decay, so the function fits a [least-squares line](https://en.wikipedia.org/wiki/Linear_regression) to a part of the decay curve and scales its slope to 60 dB: `T = -60 / slope`. `EarlyDecay` uses 0 to -10 dB, `T20` uses -5 to -25 dB and `T30` uses -5 to -35 dB. The result is always a 60 dB time, so a T20 is not the time for a fall of 20 dB. It fails when the curve never reaches the end of the range.
+
+**How it fits:** It uses the curve of [schroeder_decay](#schroeder_decay). Use [decay_time_between](#decay_time_between) for a range of your own. Compare the result with the prediction of [sabine_reverberation_time](#sabine_reverberation_time).
 
 **Inputs:**
 - `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
@@ -272,6 +413,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 ### decay_time_between
 
 **In plain words:** Tells you the reverberation time of a room from its impulse response, for a range of levels that you choose. Use it when EDT, T20 and T30 do not fit.
+
+**More detail:** This is [decay_time](#decay_time) with a range that you choose. The function takes the points of the decay curve between `start_db` and `end_db`, fits a [least-squares line](https://en.wikipedia.org/wiki/Linear_regression) and returns `-60 / slope` in seconds. `start_db` must be 0 or less, and `end_db` must be lower than `start_db`. At least two samples must fall in the range.
+
+**How it fits:** Use [decay_time](#decay_time) for the standard EDT, T20 and T30. The decay curve comes from [schroeder_decay](#schroeder_decay).
 
 **Inputs:**
 - `impulse`: the impulse response, a list of samples. At least one value. Each value is finite.
@@ -292,6 +437,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 **In plain words:** Tells you the steady level that has the same energy as a sound that changes. Use it to give one number for a noisy hour.
 
+**More detail:** A noise that changes has no single level, so Leq is the steady level that has the same energy over the same time. The function computes `10 log10(mean(p^2) / reference^2)`. It scales the samples by their largest value before it squares them, so that big pressures do not overflow. Use the usual reference of 20 micropascals for air. The sound pressure level and its reference are explained in [sound pressure](https://en.wikipedia.org/wiki/Sound_pressure).
+
+**How it fits:** [exposure_level](#exposure_level) uses the same energy but does not divide by the time. To average levels that you already have, use [db_mean](#db_mean).
+
 **Inputs:**
 - `pressures`: sound pressure samples, equally spaced in time, in the same unit as `reference` (for example Pa). At least one value. Each value is finite. A negative sample is allowed.
 - `reference`: the reference pressure, in the same unit. Finite and greater than 0.
@@ -305,6 +454,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 ### exposure_level
 
 **In plain words:** Tells you the total sound energy of an event. It is shown as the level of a sound that lasts one second. A long event gives a higher number than a short one.
+
+**More detail:** The [sound exposure level](https://en.wikipedia.org/wiki/Sound_exposure) (SEL) puts the energy of a whole event into one number, as if it all happened in one second. The function computes `10 log10((sum of p^2 / sample_rate) / reference^2)`. A longer event of the same loudness gives a higher SEL. For a whole recording of `n` samples, SEL equals [equivalent_level](#equivalent_level) plus `10 log10(n / sample_rate)`.
+
+**How it fits:** If you know only the average level and the time, use [exposure_level_from_leq](#exposure_level_from_leq). [equivalent_level](#equivalent_level) gives the average instead of the total.
 
 **Inputs:**
 - `pressures`: sound pressure samples, in the same unit as `reference` (for example Pa). At least one value. Each value is finite.
@@ -321,6 +474,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 **In plain words:** Turns a known average level and a duration into the exposure level. Use it when you do not have the pressure samples.
 
+**More detail:** This shortcut uses the link between the two levels: `SEL = Leq + 10 log10(duration)`, with the duration in seconds. A level of 80 dB for 10 seconds gives 90 dB. A duration of 1 second gives the same number as the level.
+
+**How it fits:** Get the `leq` from [equivalent_level](#equivalent_level). [exposure_level](#exposure_level) does the whole job from the pressure samples.
+
 **Inputs:**
 - `leq`: the average level in dB. Finite.
 - `duration`: the time of the event in seconds. Finite and greater than 0.
@@ -334,6 +491,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 ### exceedance_level
 
 **In plain words:** Tells you the level that a sound is louder than for a chosen percent of the time. For example, L10 is the level that is exceeded for 10 percent of the time. It shows the loud peaks of a noise.
+
+**More detail:** Ln is a [percentile](https://en.wikipedia.org/wiki/Percentile) of the levels. L10 is the level that was passed for 10 percent of the time, and it shows the loud peaks. L90 shows the quiet background. The function sorts the levels, largest first, and picks the level at rank `r`, the smallest whole number of 1 or more with `100 r >= percent * count`. For the five levels 50, 60, 70, 80 and 90 dB, L10 is 90 dB and L50 is 70 dB.
+
+**How it fits:** Feed it levels that you measured in short steps, for example one level for each second. [equivalent_level](#equivalent_level) gives the energy average of the same data. It changes the order of your list, so copy the list first if you need it.
 
 **Inputs:**
 - `levels`: a list of measured levels in dB. At least one value. Each value is finite. The function sorts this list in place, largest first.
@@ -351,6 +512,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 **In plain words:** Tells you how much sound a heavy, thin wall stops when the sound hits it straight on. A heavier wall and a higher frequency give a higher number.
 
+**More detail:** The [mass law](https://en.wikipedia.org/wiki/Soundproofing) says that a limp wall stops more sound when it is heavier or when the frequency is higher. With `a = pi f m / Z`, the loss is `TL = 10 log10(1 + a^2)` dB. A wall of 10 kg/m^2 at 1000 Hz in air of 413 rayl gives 37.6 dB. When `a` is well above 1, doubling the mass or the frequency adds about 6 dB. The code uses a form that stays exact for a small `a`. See also [transmission loss](https://en.wikipedia.org/wiki/Sound_reduction_index).
+
+**How it fits:** Take `impedance` from [characteristic_impedance_air](#characteristic_impedance_air). [mass_law_diffuse](#mass_law_diffuse) is the version for a room. Near [critical_frequency](#critical_frequency) a real plate does worse than this law says.
+
 **Inputs:**
 - `surface_mass`: mass of the wall for each square metre, in kg/m^2. Finite and greater than 0.
 - `frequency`: frequency in Hz. Finite and greater than 0.
@@ -365,6 +530,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 ### mass_law_diffuse
 
 **In plain words:** Tells you how much sound a heavy, thin wall stops when the sound comes from all directions, as in a room.
+
+**More detail:** In a room, sound hits the wall from many angles. The function averages the transmission of the limp wall over all angles from 0 up to `limit_angle`, with the weight `sin(theta) cos(theta)`. It gives a closed form with a logarithm, not a numerical sum. The wall of 10 kg/m^2 at 1000 Hz with a limit angle of 78 degrees (1.361 rad) gives 32.5 dB, lower than the 37.6 dB at normal incidence. The angle is in radians and at most pi/2.
+
+**How it fits:** Use it instead of [mass_law_normal](#mass_law_normal) when sound comes from all directions. Take `impedance` from [characteristic_impedance_air](#characteristic_impedance_air).
 
 **Inputs:**
 - `surface_mass`: mass of the wall for each square metre, in kg/m^2. Finite and greater than 0.
@@ -381,6 +550,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 ### critical_frequency
 
 **In plain words:** Tells you the frequency where a plate, such as glass or a board, lets much more sound through. You need it to avoid weak spots in a wall.
+
+**More detail:** A thin plate bends in waves. At the critical frequency, the bending wave in the plate and the sound wave in the air have the same wavelength along the surface, and the plate lets much more sound through. The formula is `fc = (c^2 / (2 pi h)) sqrt(12 rho (1 - nu^2) / E)`, from [plate theory](https://en.wikipedia.org/wiki/Plate_theory) with [Young's modulus](https://en.wikipedia.org/wiki/Young%27s_modulus) `E` and [Poisson's ratio](https://en.wikipedia.org/wiki/Poisson%27s_ratio) `nu`. A board of 12 mm with `E` = 3.0e9 Pa, density 800 kg/m^3 and Poisson ratio 0.3 gives 2662.7 Hz in air at 343 m/s. A thicker plate has a lower critical frequency.
+
+**How it fits:** Take `speed` from [speed_of_sound_air](#speed_of_sound_air). The mass-law functions [mass_law_normal](#mass_law_normal) and [mass_law_diffuse](#mass_law_diffuse) do not show this dip.
 
 **Inputs:**
 - `speed`: speed of sound in the air, in m/s. Finite and greater than 0.
@@ -401,6 +574,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 **In plain words:** Tells you how much sound all the surfaces of a room take in, as one number. You need it for the Sabine reverberation time.
 
+**More detail:** Each surface takes in a part of the sound that hits it. The [absorption coefficient](https://en.wikipedia.org/wiki/Absorption_(acoustics)) says how large that part is. The absorption area is the sum of `S_i * alpha_i` over all surfaces. Two walls of 80 m^2 and 120 m^2 with a coefficient of 0.2 give 40 m^2. The unit is the unit of the areas.
+
+**How it fits:** Pass the result to [sabine_reverberation_time](#sabine_reverberation_time). [mean_absorption_coefficient](#mean_absorption_coefficient) divides it by the total area.
+
 **Inputs:**
 - `areas`: the area of each surface, for example in m^2. At least one value. Each value is finite and 0 or more.
 - `coefficients`: the absorption coefficient of each surface. The list has the same length as `areas`. Each value is finite and from 0 to 1. Do not use percent.
@@ -415,6 +592,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 **In plain words:** Tells you the average absorption of a room, when large surfaces count more than small ones. You need it for the Eyring reverberation time.
 
+**More detail:** The result is the absorption coefficient that one surface of the same total area would need to take in the same amount of sound: `sum(S_i alpha_i) / sum(S_i)`. Large surfaces count more than small ones. The two walls of the example under [absorption_area](#absorption_area) give 0.2. The total area must be greater than 0.
+
+**How it fits:** Pass the result and the total area to [eyring_reverberation_time](#eyring_reverberation_time). It builds on [absorption_area](#absorption_area).
+
 **Inputs:**
 - `areas`: the area of each surface, in one unit. At least one value. Each value is finite and 0 or more.
 - `coefficients`: the absorption coefficient of each surface. Same length as `areas`. Each value is finite and from 0 to 1.
@@ -428,6 +609,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 ### sabine_reverberation_time
 
 **In plain words:** Tells you how long sound rings in a room, when you know the room volume and its absorption area. It works best in rooms with little absorption.
+
+**More detail:** The [Sabine](https://en.wikipedia.org/wiki/Wallace_Clement_Sabine) formula links the echo time to the room volume `V` and the absorption area `A`: `T = 24 ln(10) V / (c (A + 4 m V))`, where `c` is the speed of sound and `m` is the air attenuation. At 343 m/s the constant `24 ln(10) / c` is about 0.161 s/m. A room of 200 m^3 with an absorption area of 14.5 m^2 gives 2.222 s. The formula is best for a room with little absorption. See [reverberation](https://en.wikipedia.org/wiki/Reverberation).
+
+**How it fits:** Get `absorption_area` from [absorption_area](#absorption_area) and `speed` from [speed_of_sound_air](#speed_of_sound_air). Use [eyring_reverberation_time](#eyring_reverberation_time) for a room with much absorption.
 
 **Inputs:**
 - `volume`: room volume in m^3. Finite and greater than 0.
@@ -445,6 +630,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 **In plain words:** Tells you how long sound rings in a room, when you know the room volume, the total surface area and the mean absorption. It is better than Sabine for rooms with much absorption.
 
+**More detail:** The Eyring formula replaces the absorption area of Sabine by `-S ln(1 - alpha)`, with the total surface `S` and the mean coefficient `alpha`: `T = 24 ln(10) V / (c (-S ln(1 - alpha) + 4 m V))`. For a small `alpha` the two formulas agree. For `alpha` = 1 the time is 0, as in a room with no echo. A room of 200 m^3 and 100 m^2 of surface with a mean coefficient of 0.145 gives 2.057 s. See [reverberation](https://en.wikipedia.org/wiki/Reverberation).
+
+**How it fits:** Get the mean coefficient from [mean_absorption_coefficient](#mean_absorption_coefficient). [sabine_reverberation_time](#sabine_reverberation_time) is the simpler formula, and [millington_reverberation_time](#millington_reverberation_time) counts each surface on its own.
+
 **Inputs:**
 - `volume`: room volume in m^3. Finite and greater than 0.
 - `surface_area`: total area of all room surfaces in m^2. Finite and greater than 0.
@@ -461,6 +650,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 ### millington_reverberation_time
 
 **In plain words:** Tells you how long sound rings in a room, with the absorption of each surface counted on its own. Use it when the surfaces are very different.
+
+**More detail:** The Millington formula sums the logarithm term for each surface: `T = 24 ln(10) V / (c (sum of -S_i ln(1 - alpha_i) + 4 m V))`. This helps when one wall is very absorbent and the others are not. When all coefficients are equal, it gives the same time as [eyring_reverberation_time](#eyring_reverberation_time). Two surfaces of 80 m^2 and 120 m^2 with a coefficient of 0.2, in a room of 100 m^3 at 343 m/s, give 0.361 s.
+
+**How it fits:** It takes the same `areas` and `coefficients` as [absorption_area](#absorption_area), so you do not need to total them first. Compare it with [sabine_reverberation_time](#sabine_reverberation_time).
 
 **Inputs:**
 - `volume`: room volume in m^3. Finite and greater than 0.
@@ -481,6 +674,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 **In plain words:** Tells you how clear a room sounds. It compares the early sound with the late sound. A high number means clear speech or music. Use 0.05 s for speech (C50) and 0.08 s for music (C80).
 
+**More detail:** Clarity compares the energy that arrives early with the energy that arrives late: `C = 10 log10(Ee / El)`. A sample is early when `i + 1/2 < early_time * sample_rate`. Use 0.05 s for C50 (speech) and 0.08 s for C80 (music). The toy response 1, 0.5, 0.25, 0.125 at 4 Hz with an early time of 0.5 s has `Ee` = 1.25 and `El` = 0.078125, so the clarity is 12.04 dB. See [architectural acoustics](https://en.wikipedia.org/wiki/Architectural_acoustics).
+
+**How it fits:** [definition](#definition) gives the early part as a fraction instead of dB. [centre_time](#centre_time) needs no early time. All three start from the same impulse response as [schroeder_decay](#schroeder_decay).
+
 **Inputs:**
 - `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
 - `sample_rate`: samples each second, in Hz. Finite and greater than 0.
@@ -495,6 +692,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 ### definition
 
 **In plain words:** Tells you what part of the sound energy comes early. A value near 1 means that most energy comes early. Use 0.05 s for D50.
+
+**More detail:** Definition is the early energy divided by the total energy: `D = Ee / (Ee + El)`. It lies between 0 and 1. The same toy response as under [clarity](#clarity) gives 0.941, so most of its energy comes early. A definition of 1 means that nothing arrives late. Use an early time of 0.05 s for D50.
+
+**How it fits:** It carries the same information as [clarity](#clarity), as a fraction. Unlike clarity, it does not fail when the late part has no energy.
 
 **Inputs:**
 - `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
@@ -511,6 +712,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 **In plain words:** Tells you the average time at which the sound energy arrives. A small time means a clear, direct sound. You do not need to choose an early time.
 
+**More detail:** The centre time is the centre of mass of the energy in time: `Ts = sum((i / sample_rate) h_i^2) / sum(h_i^2)`. A small value means that the energy arrives early. The toy response of [clarity](#clarity) at 4 Hz gives 0.0794 s. The function scales the samples by the largest one before it squares them, and it adds with a [Kahan sum](https://en.wikipedia.org/wiki/Kahan_summation_algorithm) for accuracy.
+
+**How it fits:** It is the version of [clarity](#clarity) and [definition](#definition) that needs no early time. The first sample must be the direct sound.
+
 **Inputs:**
 - `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
 - `sample_rate`: samples each second, in Hz. Finite and greater than 0.
@@ -523,9 +728,17 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 ## Frequency weighting
 
+The A curve removes much of the low-frequency part of a level. The C curve changes the level less. The drawing shows the values that [a_weighting](#a_weighting) and [c_weighting](#c_weighting) return from 20 Hz to 20 kHz.
+
+![Two curves of the correction in dB against frequency from 20 Hz to 20 kHz: the A curve falls to about -50 dB at 20 Hz, and the C curve stays close to 0 dB in the middle of the range.](../images/acoustics-weighting-curves.svg)
+
 ### a_weighting
 
 **In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street.
+
+**More detail:** The human ear hears low sounds less well than mid sounds. The [A-weighting](https://en.wikipedia.org/wiki/A-weighting) curve models this with four fixed pole frequencies: 20.6, 107.7, 737.9 and 12194 Hz. It is normalized so that the value at 1000 Hz is 0.000344 dB, not exactly 0. At 100 Hz the correction is -19.14 dB, and at 50 Hz it is -30.27 dB. The code evaluates in `f64` and rounds once.
+
+**How it fits:** Use [frequency_weighting](#frequency_weighting) when the weighting is a setting. Add the result to the level of a band, then add the bands with [db_sum](#db_sum). [c_weighting](#c_weighting) is the flatter curve.
 
 **Inputs:**
 - `frequency`: frequency in Hz (not radians for each second). Finite and greater than 0.
@@ -540,6 +753,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 
 **In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise.
 
+**More detail:** The C curve is flatter than the [A-weighting](https://en.wikipedia.org/wiki/A-weighting) curve. It uses only the two outer pole frequencies, 20.6 Hz and 12194 Hz. At 100 Hz the correction is -0.30 dB, where A gives -19.14 dB. The value at 1000 Hz is about 0 dB, not exactly 0. Meters use C for peak levels and for noise with much bass.
+
+**How it fits:** [a_weighting](#a_weighting) is the common curve for noise. [frequency_weighting](#frequency_weighting) picks the curve at run time.
+
 **Inputs:**
 - `frequency`: frequency in Hz (not radians for each second). Finite and greater than 0.
 
@@ -552,6 +769,10 @@ Each function checks its inputs. It gives an error when an input is wrong. It ne
 ### frequency_weighting
 
 **In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings.
+
+**More detail:** This function is a switch over the [weighting](https://en.wikipedia.org/wiki/Weighting_filter) types. `A` calls [a_weighting](#a_weighting), `C` calls [c_weighting](#c_weighting) and `Z` returns exactly 0 dB at every valid frequency. The frequency must be finite and above 0, also for Z.
+
+**How it fits:** Use it when your user or a setting chooses the weighting. Add the result to each band level before you combine the bands with [db_sum](#db_sum).
 
 **Inputs:**
 - `weighting`: `A`, `C` or `Z`.

@@ -97,6 +97,9 @@ fn energies<T: Float>(impulse: &[T], limit: T) -> Result<Energies<T>, Error> {
     })
 }
 
+/// Tells you how clear a room sounds, as the ratio of early to late sound energy in dB. Use an
+/// early time of 0.05 s for speech (C50) and 0.08 s for music (C80).
+///
 /// The clarity `C = 10 log10(Ee / El)` of an impulse response, in decibels.
 ///
 /// # Usage
@@ -127,6 +130,12 @@ fn energies<T: Float>(impulse: &[T], limit: T) -> Result<Energies<T>, Error> {
 /// assert_eq!(c50.to_bits(), 0.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`definition`] gives the early part as a fraction. [`centre_time`] needs no early time. See
+/// [architectural acoustics](https://en.wikipedia.org/wiki/Architectural_acoustics) and [impulse
+/// response](https://en.wikipedia.org/wiki/Impulse_response).
+///
 /// # See also
 ///
 /// - [`definition`]: early energy as a fraction of total energy.
@@ -147,6 +156,9 @@ pub fn clarity<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Result
     value(T::TEN * (sums.early / sums.late).log10())
 }
 
+/// Tells you what fraction of the sound energy of a room arrives early. Use an early time of 0.05 s
+/// for D50.
+///
 /// The definition `D = Ee / (Ee + El)` of an impulse response, as a fraction in `[0, 1]`.
 ///
 /// # Usage
@@ -176,6 +188,11 @@ pub fn clarity<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Result
 /// assert_eq!(d50.to_bits(), 0.5_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`clarity`] gives the same split in dB. [`centre_time`] needs no early time. See [impulse
+/// response](https://en.wikipedia.org/wiki/Impulse_response).
+///
 /// # See also
 ///
 /// - [`clarity`]: early-to-late energy ratio in decibels.
@@ -191,6 +208,9 @@ pub fn definition<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Res
     value(sums.early / (sums.early + sums.late))
 }
 
+/// Tells you the average arrival time of the sound energy of a room, in seconds. Use it when you do
+/// not want to pick an early time.
+///
 /// The centre time `Ts = sum (i h_i^2) / (sample_rate * sum h_i^2)`, in seconds.
 ///
 /// # Usage
@@ -217,6 +237,12 @@ pub fn definition<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Res
 /// let ts = centre_time(&impulse, 1000.0).unwrap();
 /// assert!((ts - 0.05).abs() <= 16.0 * f64::EPSILON * 0.05);
 /// ```
+///
+/// # How it fits
+///
+/// [`clarity`] and [`definition`] split the energy at a time that you choose. The inputs are the
+/// same impulse response as for [`crate::decay::schroeder_decay`]. See [impulse
+/// response](https://en.wikipedia.org/wiki/Impulse_response).
 ///
 /// # See also
 ///

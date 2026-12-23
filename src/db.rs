@@ -25,6 +25,8 @@
 use crate::error::{Error, check_finite, check_non_negative, check_slice, value};
 use crate::float::Float;
 
+/// Turns a power ratio into decibels. Use it to compare two powers.
+///
 /// The level in decibels of a power ratio: `10 log10(ratio)`.
 ///
 /// # Usage
@@ -47,6 +49,11 @@ use crate::float::Float;
 /// assert_eq!(level.to_bits(), 30.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`db_from_amplitude_ratio`] for pressures and voltages. [`power_ratio_from_db`] is the
+/// inverse. See [decibel](https://en.wikipedia.org/wiki/Decibel).
+///
 /// # See also
 ///
 /// - [`power_ratio_from_db`]: the inverse conversion.
@@ -59,6 +66,9 @@ pub fn db_from_power_ratio<T: Float>(ratio: T) -> Result<T, Error> {
     value(T::TEN * ratio.log10())
 }
 
+/// Turns a pressure ratio or a voltage ratio into decibels. Use it to show a sound pressure as a
+/// level.
+///
 /// The level in decibels of an amplitude ratio (a sound pressure, a voltage): `20 log10(ratio)`.
 ///
 /// # Usage
@@ -81,6 +91,12 @@ pub fn db_from_power_ratio<T: Float>(ratio: T) -> Result<T, Error> {
 /// assert_eq!(level.to_bits(), 20.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`db_from_power_ratio`] for powers. [`amplitude_ratio_from_db`] is the inverse. See
+/// [decibel](https://en.wikipedia.org/wiki/Decibel) and [root-power
+/// quantity](https://en.wikipedia.org/wiki/Root-power_quantity).
+///
 /// # See also
 ///
 /// - [`amplitude_ratio_from_db`]: the inverse conversion.
@@ -93,6 +109,8 @@ pub fn db_from_amplitude_ratio<T: Float>(ratio: T) -> Result<T, Error> {
     value(T::TEN * T::TWO * ratio.log10())
 }
 
+/// Turns a level in decibels back into a power ratio. Use it when you need real power values again.
+///
 /// The power ratio of a level in decibels: `10^(level / 10)`.
 ///
 /// # Usage
@@ -116,6 +134,11 @@ pub fn db_from_amplitude_ratio<T: Float>(ratio: T) -> Result<T, Error> {
 /// assert_eq!(ratio.to_bits(), 100.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// It is the inverse of [`db_from_power_ratio`]. Use [`amplitude_ratio_from_db`] for pressures. See
+/// [decibel](https://en.wikipedia.org/wiki/Decibel).
+///
 /// # See also
 ///
 /// - [`db_from_power_ratio`]: the inverse conversion for positive ratios.
@@ -129,6 +152,9 @@ pub fn power_ratio_from_db<T: Float>(level: T) -> Result<T, Error> {
     value((level / T::TEN).exp10())
 }
 
+/// Turns a level in decibels back into a pressure or voltage ratio. Use it to find a pressure from
+/// a level.
+///
 /// The amplitude ratio of a level in decibels: `10^(level / 20)`.
 ///
 /// # Usage
@@ -151,6 +177,11 @@ pub fn power_ratio_from_db<T: Float>(level: T) -> Result<T, Error> {
 /// assert_eq!(ratio.to_bits(), 100.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// It is the inverse of [`db_from_amplitude_ratio`]. Use [`power_ratio_from_db`] for powers. See
+/// [decibel](https://en.wikipedia.org/wiki/Decibel).
+///
 /// # See also
 ///
 /// - [`db_from_amplitude_ratio`]: the inverse conversion for positive ratios.
@@ -168,6 +199,9 @@ fn largest<T: Float>(levels: &[T]) -> T {
     levels.iter().fold(T::NEG_INFINITY, |a, &b| a.max(b))
 }
 
+/// Tells you the total level of several sounds that play at the same time. Two equal levels give 3
+/// dB more than one.
+///
 /// The energy sum of levels in decibels: `10 log10(sum of 10^(L_i / 10))`.
 ///
 /// # Usage
@@ -193,6 +227,11 @@ fn largest<T: Float>(levels: &[T]) -> T {
 /// assert!((total - expected).abs() <= 16.0 * f64::EPSILON * expected);
 /// ```
 ///
+/// # How it fits
+///
+/// Use [`db_mean`] for the average and [`db_difference`] to remove one source. The method adds the
+/// energies of the levels, as in [decibel](https://en.wikipedia.org/wiki/Decibel) arithmetic.
+///
 /// # See also
 ///
 /// - [`db_mean`]: energy mean rather than total.
@@ -209,6 +248,9 @@ pub fn db_sum<T: Float>(levels: &[T]) -> Result<T, Error> {
     value(m + T::TEN * s.log10())
 }
 
+/// Tells you the average level of several sounds of equal duration, as a mean of energies and not
+/// of dB numbers.
+///
 /// The energy mean of levels in decibels: `10 log10((1 / n) sum of 10^(L_i / 10))`.
 ///
 /// # Usage
@@ -232,6 +274,11 @@ pub fn db_sum<T: Float>(levels: &[T]) -> Result<T, Error> {
 /// assert_eq!(mean.to_bits(), 80.0_f64.to_bits());
 /// ```
 ///
+/// # How it fits
+///
+/// [`db_sum`] gives the total. For pressure samples, [`crate::levels::equivalent_level`] does the
+/// same in one call. See [decibel](https://en.wikipedia.org/wiki/Decibel).
+///
 /// # See also
 ///
 /// - [`db_sum`]: total level rather than energy mean.
@@ -248,6 +295,9 @@ pub fn db_mean<T: Float>(levels: &[T]) -> Result<T, Error> {
     value(m + (T::TEN / T::LN_10) * (e / n).ln_1p())
 }
 
+/// Tells you the level of a source when you know the total level and the level of the background
+/// noise. Use it to remove noise from a measurement.
+///
 /// The energy difference of two levels: the level of a source from the total level and the
 /// level of the background, `10 log10(10^(total / 10) - 10^(background / 10))`.
 ///
@@ -272,6 +322,11 @@ pub fn db_mean<T: Float>(levels: &[T]) -> Result<T, Error> {
 /// let source = db_difference(93.010_299_956_639_81_f64, 90.0).unwrap();
 /// assert!((source - 90.0).abs() <= 16.0 * f64::EPSILON * 90.0);
 /// ```
+///
+/// # How it fits
+///
+/// It is the opposite of [`db_sum`]. Both levels need the same reference. See
+/// [decibel](https://en.wikipedia.org/wiki/Decibel).
 ///
 /// # See also
 ///
