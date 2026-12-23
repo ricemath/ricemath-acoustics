@@ -784,6 +784,21 @@ The A curve removes much of the low-frequency part of a level. The C curve chang
 
 **Method:** It calls the A function, the C function or returns 0 for Z.
 
+## Uncertainty
+
+Each function of the air, decibel and level groups that takes real numbers has an uncertain form. Give one measured number (a value and a standard deviation) for each input, in the order of the plain function. The result has the same value as the plain call, a standard deviation and an optional warning. The plain call does not change.
+
+| Plain call | Uncertain call |
+| --- | --- |
+| `speed_of_sound_air(293.15)` | `speed_of_sound_air_u(Measured::new(293.15, 0.5)?)` |
+| `wavelength(343.0, 1000.0)` | `wavelength_u(Measured::new(343.0, 2.0)?, Measured::exact(1000.0))` |
+
+Functions: `speed_of_sound_air_u`, `air_density_u`, `molar_mass_humid_air_u`, `heat_capacity_ratio_humid_air_u`, `speed_of_sound_humid_air_u`, `humid_air_density_u`, `characteristic_impedance_air_u`, `wavelength_u`, `db_from_power_ratio_u`, `db_from_amplitude_ratio_u`, `power_ratio_from_db_u`, `amplitude_ratio_from_db_u`, `db_difference_u`, `exposure_level_from_leq_u`, `allowed_duration_u` and `dose_to_twa_u`. `band_index` has an integer result and has no uncertain form. Each has a `_propagate` form that takes arrays of values and standard deviations and an optional correlation matrix, and gives the full gradient.
+
+**Limits that give a warning:** a `near_limit` warning names the input when its value plus or minus 2 standard deviations leaves its range: a temperature, pressure, speed, frequency, ratio, duration, exchange rate or dose of 0 or less, a vapour fraction outside 0 to 1, and for `db_difference_u` a total level within 2 standard deviations of the background (the warning names `total`).
+
+**Corners and jumps:** none of these functions has a place where the formula changes, so no output is unavailable. A result whose derivative or standard deviation is not finite is an error.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
