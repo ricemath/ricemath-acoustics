@@ -1,0 +1,611 @@
+
+// ---- Uncertain forms (`_u`, `_propagate`) ----
+
+use crate::uncertain::{
+    Limit, Measured, Propagated, Uncertain, Unavailable, UncertainError, Warning, WarningKind,
+    combine, finish, u_forms,
+};
+
+const TIME_K: f64 = 55.262_042_231_857_095;
+const K10: f64 = 10.0 / core::f64::consts::LN_10;
+
+/// Adds the `near_limit` warning when the value `q`, which must stay at 0 or more, is within 2
+/// standard deviations of 0. `q_gradient` is the gradient of `q`.
+fn q_near_zero<T: Float, const N: usize>(
+    mut p: Propagated<T, N>,
+    q: f64,
+    q_gradient: &[f64; N],
+    std_devs: &[T; N],
+    correlation: Option<&[[T; N]; N]>,
+) -> Propagated<T, N> {
+    let u = std_devs.map(Float::to_f64);
+    let r = correlation.map(|c| c.map(|row| row.map(Float::to_f64)));
+    let sd = combine(q_gradient, &u, r.as_ref()).unwrap_or(0.0);
+    if p.output.warning.is_none() && sd > 0.0 && q - 2.0 * sd < 0.0 {
+        p.output.warning = Some(Warning {
+            kind: WarningKind::NearLimit,
+            input: "reverberation_time",
+        });
+    }
+    p
+}
+
+fn sabine_reverberation_time_core<T: Float>(
+    values: [T; 4],
+    std_devs: [T; 4],
+    correlation: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let value = sabine_reverberation_time(values[0], values[1], values[2], values[3])?;
+    let [v, a, c, b] = values.map(Float::to_f64);
+    let g = a + 4.0 * b * v;
+    let t = TIME_K * v / (c * g);
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("volume", Some(0.0), None),
+            Limit::new("absorption_area", Some(0.0), None),
+            Limit::new("speed", Some(0.0), None),
+            Limit::new("attenuation", Some(0.0), None),
+        ],
+        [t / v - t * 4.0 * b / g, -t / g, -t / c, -t * 4.0 * v / g],
+        None,
+    )
+}
+
+u_forms!(
+    "room",
+    sabine_reverberation_time,
+    sabine_reverberation_time_u,
+    sabine_reverberation_time_propagate,
+    sabine_reverberation_time_core,
+    4,
+    [volume, absorption_area, speed, attenuation],
+    "The Sabine reverberation time",
+    "Measured::new(200.0_f64, 2.0).unwrap(), Measured::new(40.0, 1.0).unwrap(), Measured::new(343.0, 1.0).unwrap(), Measured::new(0.001, 0.0001).unwrap()",
+    "200.0_f64, 40.0, 343.0, 0.001",
+    "[200.0_f64, 40.0, 343.0, 0.001]",
+    "[2.0, 1.0, 1.0, 0.0001]"
+);
+
+fn eyring_reverberation_time_core<T: Float>(
+    values: [T; 5],
+    std_devs: [T; 5],
+    correlation: Option<&[[T; 5]; 5]>,
+    exact_unused: bool,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let value = eyring_reverberation_time(values[0], values[1], values[2], values[3], values[4])?;
+    let [v, s, alpha, c, b] = values.map(Float::to_f64);
+    let l = libm::log1p(-alpha);
+    let g = -s * l + 4.0 * b * v;
+    let t = TIME_K * v / (c * g);
+    let mut gradient = [
+        t / v - t * 4.0 * b / g,
+        t / g * l,
+        -t / g * s / (1.0 - alpha),
+        -t / c,
+        -t * 4.0 * v / g,
+    ];
+    if alpha >= 1.0 {
+        // The time is 0 and its slope for the coefficient is minus infinity at the edge.
+        gradient = [0.0, 0.0, f64::NEG_INFINITY, 0.0, 0.0];
+    }
+    if exact_unused && !gradient[2].is_finite() {
+        // `_u` does not use the derivative of an exact input.
+        if std_devs[2] > T::ZERO {
+            return Err(UncertainError::Unavailable(Unavailable {
+                reason: "mean_coefficient has no finite derivative at 1",
+            }));
+        }
+        gradient[2] = 0.0;
+    }
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("volume", Some(0.0), None),
+            Limit::new("surface_area", Some(0.0), None),
+            Limit::new("mean_coefficient", Some(0.0), Some(1.0)),
+            Limit::new("speed", Some(0.0), None),
+            Limit::new("attenuation", Some(0.0), None),
+        ],
+        gradient,
+        None,
+    )
+}
+
+/// The Eyring reverberation time with its uncertainty.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`eyring_reverberation_time`], in the same order.
+/// The value has the same bits as the plain result. A warning `near_limit` names an input whose
+/// value plus or minus 2 standard deviations leaves its range. At `mean_coefficient` 1 the slope
+/// for that input is infinite: with a standard deviation above 0 for it the call gives an error.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`eyring_reverberation_time`] fails;
+/// [`UncertainError::Unavailable`] when a derivative of an uncertain input is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::room::{eyring_reverberation_time, eyring_reverberation_time_u};
+/// use ricemath_acoustics::uncertain::Measured;
+/// let m = |v: f64, s: f64| Measured::new(v, s).unwrap();
+/// let r = eyring_reverberation_time_u(m(200.0, 2.0), m(190.0, 2.0), m(0.2, 0.02), m(343.0, 1.0), m(0.001, 0.0001)).unwrap();
+/// assert_eq!(r.value.to_bits(), eyring_reverberation_time(200.0_f64, 190.0, 0.2, 343.0, 0.001).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`eyring_reverberation_time`]: the plain function.
+/// - [`eyring_reverberation_time_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/room.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn eyring_reverberation_time_u<T: Float>(
+    volume: Measured<T>,
+    surface_area: Measured<T>,
+    mean_coefficient: Measured<T>,
+    speed: Measured<T>,
+    attenuation: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    eyring_reverberation_time_core(
+        [
+            volume.value(),
+            surface_area.value(),
+            mean_coefficient.value(),
+            speed.value(),
+            attenuation.value(),
+        ],
+        [
+            volume.std_dev(),
+            surface_area.std_dev(),
+            mean_coefficient.std_dev(),
+            speed.std_dev(),
+            attenuation.std_dev(),
+        ],
+        None,
+        true,
+    )
+    .map(|p| p.output)
+}
+
+/// The Eyring reverberation time with its uncertainty. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`eyring_reverberation_time`].
+/// `correlation` is symmetric with a diagonal of 1 and positive semidefinite; `None` means
+/// independent inputs. The gradient holds the partial derivative of every input, also of an exact
+/// input; at `mean_coefficient` 1 that derivative is infinite and the call gives an error.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`eyring_reverberation_time`] fails; [`UncertainError::BadStdDev`]
+/// for a negative, infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a
+/// matrix that is not valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::room::eyring_reverberation_time_propagate;
+/// let p = eyring_reverberation_time_propagate([200.0_f64, 190.0, 0.2, 343.0, 0.001], [2.0, 2.0, 0.02, 1.0, 0.0001], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`eyring_reverberation_time_u`]: one measured number for each input.
+/// - [`eyring_reverberation_time`]: the plain function.
+///
+/// Citation: `spec/room.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn eyring_reverberation_time_propagate<T: Float>(
+    values: [T; 5],
+    std_devs: [T; 5],
+    correlation: Option<&[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    eyring_reverberation_time_core(values, std_devs, correlation, false)
+}
+
+fn sabine_absorption_area_core<T: Float>(
+    values: [T; 4],
+    std_devs: [T; 4],
+    correlation: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let value = sabine_absorption_area(values[0], values[1], values[2], values[3])?;
+    let [v, t, c, b] = values.map(Float::to_f64);
+    let q = TIME_K * v / (c * t) - 4.0 * b * v;
+    let gradient = [
+        TIME_K / (c * t) - 4.0 * b,
+        -TIME_K * v / (c * t * t),
+        -TIME_K * v / (c * c * t),
+        -4.0 * v,
+    ];
+    let p = finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("volume", Some(0.0), None),
+            Limit::new("reverberation_time", Some(0.0), None),
+            Limit::new("speed", Some(0.0), None),
+            Limit::new("attenuation", Some(0.0), None),
+        ],
+        gradient,
+        None,
+    )?;
+    Ok(q_near_zero(p, q, &gradient, &std_devs, correlation))
+}
+
+u_forms!(
+    "room",
+    sabine_absorption_area,
+    sabine_absorption_area_u,
+    sabine_absorption_area_propagate,
+    sabine_absorption_area_core,
+    4,
+    [volume, reverberation_time, speed, attenuation],
+    "The Sabine absorption area for a target reverberation time",
+    "Measured::new(200.0_f64, 2.0).unwrap(), Measured::new(0.8, 0.05).unwrap(), Measured::new(343.0, 1.0).unwrap(), Measured::new(0.001, 0.0001).unwrap()",
+    "200.0_f64, 0.8, 343.0, 0.001",
+    "[200.0_f64, 0.8, 343.0, 0.001]",
+    "[2.0, 0.05, 1.0, 0.0001]"
+);
+
+fn eyring_mean_coefficient_core<T: Float>(
+    values: [T; 5],
+    std_devs: [T; 5],
+    correlation: Option<&[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let value = eyring_mean_coefficient(values[0], values[1], values[2], values[3], values[4])?;
+    let [v, s, t, c, b] = values.map(Float::to_f64);
+    let q = TIME_K * v / (c * t) - 4.0 * b * v;
+    let e = libm::exp(-q / s);
+    let dq = [
+        TIME_K / (c * t) - 4.0 * b,
+        0.0,
+        -TIME_K * v / (c * t * t),
+        -TIME_K * v / (c * c * t),
+        -4.0 * v,
+    ];
+    let gradient = [
+        e / s * dq[0],
+        -e * q / (s * s),
+        e / s * dq[2],
+        e / s * dq[3],
+        e / s * dq[4],
+    ];
+    let p = finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("volume", Some(0.0), None),
+            Limit::new("surface_area", Some(0.0), None),
+            Limit::new("reverberation_time", Some(0.0), None),
+            Limit::new("speed", Some(0.0), None),
+            Limit::new("attenuation", Some(0.0), None),
+        ],
+        gradient,
+        None,
+    )?;
+    Ok(q_near_zero(p, q, &dq, &std_devs, correlation))
+}
+
+u_forms!(
+    "room",
+    eyring_mean_coefficient,
+    eyring_mean_coefficient_u,
+    eyring_mean_coefficient_propagate,
+    eyring_mean_coefficient_core,
+    5,
+    [volume, surface_area, reverberation_time, speed, attenuation],
+    "The Eyring mean absorption coefficient for a target reverberation time",
+    "Measured::new(200.0_f64, 2.0).unwrap(), Measured::new(190.0, 2.0).unwrap(), Measured::new(0.8, 0.05).unwrap(), Measured::new(343.0, 1.0).unwrap(), Measured::new(0.001, 0.0001).unwrap()",
+    "200.0_f64, 190.0, 0.8, 343.0, 0.001",
+    "[200.0_f64, 190.0, 0.8, 343.0, 0.001]",
+    "[2.0, 2.0, 0.05, 1.0, 0.0001]"
+);
+
+fn room_constant_core<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let value = room_constant(values[0], values[1])?;
+    let [a, alpha] = values.map(Float::to_f64);
+    let d = 1.0 - alpha;
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("absorption_area", Some(0.0), None),
+            Limit::new("mean_coefficient", Some(0.0), Some(1.0)),
+        ],
+        [1.0 / d, a / (d * d)],
+        None,
+    )
+}
+
+u_forms!(
+    "room",
+    room_constant,
+    room_constant_u,
+    room_constant_propagate,
+    room_constant_core,
+    2,
+    [absorption_area, mean_coefficient],
+    "The room constant",
+    "Measured::new(40.0_f64, 1.0).unwrap(), Measured::new(0.2, 0.02).unwrap()",
+    "40.0_f64, 0.2",
+    "[40.0_f64, 0.2]",
+    "[1.0, 0.02]"
+);
+
+fn critical_distance_core<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let value = critical_distance(values[0], values[1])?;
+    let [q, r] = values.map(Float::to_f64);
+    let dc = libm::sqrt(q) / (4.0 * libm::sqrt(core::f64::consts::PI)) * libm::sqrt(r);
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("directivity", Some(0.0), None),
+            Limit::new("room_constant", Some(0.0), None),
+        ],
+        [0.5 * dc / q, 0.5 * dc / r],
+        None,
+    )
+}
+
+u_forms!(
+    "room",
+    critical_distance,
+    critical_distance_u,
+    critical_distance_propagate,
+    critical_distance_core,
+    2,
+    [directivity, room_constant],
+    "The critical distance",
+    "Measured::new(2.0_f64, 0.2).unwrap(), Measured::new(50.0, 5.0).unwrap()",
+    "2.0_f64, 50.0",
+    "[2.0_f64, 50.0]",
+    "[0.2, 5.0]"
+);
+
+fn direct_reverberant_level_core<T: Float>(
+    values: [T; 4],
+    std_devs: [T; 4],
+    correlation: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let value = direct_reverberant_level(values[0], values[1], values[2], values[3])?;
+    let [_, q, d, r] = values.map(Float::to_f64);
+    let direct = libm::log(q) - libm::log(4.0) - libm::log(core::f64::consts::PI) - 2.0 * libm::log(d);
+    let diffuse = libm::log(4.0) - libm::log(r);
+    // Weights of the direct and the reverberant energy; the swap of the two logarithms is smooth.
+    let wd = 1.0 / (1.0 + libm::exp(diffuse - direct));
+    let we = 1.0 / (1.0 + libm::exp(direct - diffuse));
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("power_level", Some(0.0), None),
+            Limit::new("directivity", Some(0.0), None),
+            Limit::new("distance", Some(0.0), None),
+            Limit::new("room_constant", Some(0.0), None),
+        ],
+        [1.0, K10 * wd / q, -2.0 * K10 * wd / d, -K10 * we / r],
+        None,
+    )
+}
+
+u_forms!(
+    "room",
+    direct_reverberant_level,
+    direct_reverberant_level_u,
+    direct_reverberant_level_propagate,
+    direct_reverberant_level_core,
+    4,
+    [power_level, directivity, distance, room_constant],
+    "The level of the direct and the reverberant sound",
+    "Measured::new(90.0_f64, 1.0).unwrap(), Measured::new(2.0, 0.2).unwrap(), Measured::new(3.0, 0.1).unwrap(), Measured::new(50.0, 5.0).unwrap()",
+    "90.0_f64, 2.0, 3.0, 50.0",
+    "[90.0_f64, 2.0, 3.0, 50.0]",
+    "[1.0, 0.2, 0.1, 5.0]"
+);
+
+fn schroeder_frequency_core<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let value = schroeder_frequency(values[0], values[1], values[2])?;
+    let [t, v, c] = values.map(Float::to_f64);
+    // The direct and the logarithmic form of the plain function are the same real function.
+    let f = libm::exp(
+        0.5 * (3.0 * libm::log(c) + libm::log(t) - libm::log(v) - libm::log(4.0 * core::f64::consts::LN_10)),
+    );
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("reverberation_time", Some(0.0), None),
+            Limit::new("volume", Some(0.0), None),
+            Limit::new("speed", Some(0.0), None),
+        ],
+        [0.5 * f / t, -0.5 * f / v, 1.5 * f / c],
+        None,
+    )
+}
+
+u_forms!(
+    "room",
+    schroeder_frequency,
+    schroeder_frequency_u,
+    schroeder_frequency_propagate,
+    schroeder_frequency_core,
+    3,
+    [reverberation_time, volume, speed],
+    "The Schroeder frequency",
+    "Measured::new(0.8_f64, 0.05).unwrap(), Measured::new(200.0, 2.0).unwrap(), Measured::new(343.0, 1.0).unwrap()",
+    "0.8_f64, 200.0, 343.0",
+    "[0.8_f64, 200.0, 343.0]",
+    "[0.05, 2.0, 1.0]"
+);
+
+fn mode_count_core<T: Float>(
+    values: [T; 5],
+    std_devs: [T; 5],
+    correlation: Option<&[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let value = mode_count(values[0], values[1], values[2], values[3], values[4])?;
+    let [v, s, l, f, c] = values.map(Float::to_f64);
+    let pi = core::f64::consts::PI;
+    let q = f / c;
+    let slope = 4.0 * pi * v * q * q + 0.5 * pi * s * q + l / 8.0;
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("volume", Some(0.0), None),
+            Limit::new("area", Some(0.0), None),
+            Limit::new("edge_length", Some(0.0), None),
+            Limit::new("frequency", Some(0.0), None),
+            Limit::new("speed", Some(0.0), None),
+        ],
+        [
+            4.0 / 3.0 * pi * q * q * q,
+            0.25 * pi * q * q,
+            q / 8.0,
+            slope / c,
+            -slope * q / c,
+        ],
+        None,
+    )
+}
+
+u_forms!(
+    "room",
+    mode_count,
+    mode_count_u,
+    mode_count_propagate,
+    mode_count_core,
+    5,
+    [volume, area, edge_length, frequency, speed],
+    "The number of modes below a frequency",
+    "Measured::new(200.0_f64, 2.0).unwrap(), Measured::new(190.0, 2.0).unwrap(), Measured::new(60.0, 1.0).unwrap(), Measured::new(250.0, 5.0).unwrap(), Measured::new(343.0, 1.0).unwrap()",
+    "200.0_f64, 190.0, 60.0, 250.0, 343.0",
+    "[200.0_f64, 190.0, 60.0, 250.0, 343.0]",
+    "[2.0, 2.0, 1.0, 5.0, 1.0]"
+);
+
+fn modal_density_core<T: Float>(
+    values: [T; 5],
+    std_devs: [T; 5],
+    correlation: Option<&[[T; 5]; 5]>,
+) -> Result<Propagated<T, 5>, UncertainError> {
+    let value = modal_density(values[0], values[1], values[2], values[3], values[4])?;
+    let [v, s, l, f, c] = values.map(Float::to_f64);
+    let pi = core::f64::consts::PI;
+    let q = f / c;
+    let p = 4.0 * pi * v * q * q + 0.5 * pi * s * q + l / 8.0;
+    let dp = 8.0 * pi * v * q + 0.5 * pi * s;
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("volume", Some(0.0), None),
+            Limit::new("area", Some(0.0), None),
+            Limit::new("edge_length", Some(0.0), None),
+            Limit::new("frequency", Some(0.0), None),
+            Limit::new("speed", Some(0.0), None),
+        ],
+        [
+            4.0 * pi * q * q / c,
+            0.5 * pi * q / c,
+            1.0 / (8.0 * c),
+            dp / (c * c),
+            -dp * q / (c * c) - p / (c * c),
+        ],
+        None,
+    )
+}
+
+u_forms!(
+    "room",
+    modal_density,
+    modal_density_u,
+    modal_density_propagate,
+    modal_density_core,
+    5,
+    [volume, area, edge_length, frequency, speed],
+    "The modal density",
+    "Measured::new(200.0_f64, 2.0).unwrap(), Measured::new(190.0, 2.0).unwrap(), Measured::new(60.0, 1.0).unwrap(), Measured::new(250.0, 5.0).unwrap(), Measured::new(343.0, 1.0).unwrap()",
+    "200.0_f64, 190.0, 60.0, 250.0, 343.0",
+    "[200.0_f64, 190.0, 60.0, 250.0, 343.0]",
+    "[2.0, 2.0, 1.0, 5.0, 1.0]"
+);
+
+fn mean_free_path_core<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let value = mean_free_path(values[0], values[1])?;
+    let [v, s] = values.map(Float::to_f64);
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("volume", Some(0.0), None),
+            Limit::new("area", Some(0.0), None),
+        ],
+        [4.0 / s, -4.0 * v / (s * s)],
+        None,
+    )
+}
+
+u_forms!(
+    "room",
+    mean_free_path,
+    mean_free_path_u,
+    mean_free_path_propagate,
+    mean_free_path_core,
+    2,
+    [volume, area],
+    "The mean free path",
+    "Measured::new(200.0_f64, 2.0).unwrap(), Measured::new(190.0, 2.0).unwrap()",
+    "200.0_f64, 190.0",
+    "[200.0_f64, 190.0]",
+    "[2.0, 2.0]"
+);
