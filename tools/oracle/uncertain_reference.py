@@ -17,11 +17,13 @@ R = mp.mpf("8.314462618")
 G = mp.mpf("1.4")
 
 
-def humid_mass(x):
+def humid_mass(x: mp.mpf) -> mp.mpf:
+    """Molar mass of humid air for the water mole fraction x."""
     return MA + x * (MW - MA)
 
 
-def humid_gamma(x):
+def humid_gamma(x: mp.mpf) -> mp.mpf:
+    """Heat capacity ratio of humid air."""
     return 1 + 2 / (5 + x)
 
 
@@ -51,16 +53,20 @@ FUNCTIONS = {
         lambda a, b: 10 * mp.log10(mp.power(10, a / 10) - mp.power(10, b / 10)),
         [(70.0, 60.0), (65.0, 64.0)],
     ),
-    "exposure_level_from_leq": (lambda l, d: l + 10 * mp.log10(d), [(80.0, 3600.0), (60.0, 2.0)]),
+    "exposure_level_from_leq": (lambda lv, d: lv + 10 * mp.log10(d), [(80.0, 3600.0), (60.0, 2.0)]),
     "allowed_duration": (
-        lambda l, lc, tc, q: tc * mp.power(2, -(l - lc) / q),
+        lambda lv, lc, tc, q: tc * mp.power(2, -(lv - lc) / q),
         [(90.0, 85.0, 8.0, 3.0), (100.0, 90.0, 8.0, 5.0)],
     ),
-    "dose_to_twa": (lambda d, lc, q: lc + q * mp.log(d / 100) / mp.log(2), [(100.0, 85.0, 3.0), (50.0, 90.0, 5.0)]),
+    "dose_to_twa": (
+        lambda d, lc, q: lc + q * mp.log(d / 100) / mp.log(2),
+        [(100.0, 85.0, 3.0), (50.0, 90.0, 5.0)],
+    ),
 }
 
 
-def main():
+def main() -> None:
+    """Write tests/data/uncertain_reference.tsv."""
     rows = []
     for name, (func, points) in FUNCTIONS.items():
         for point in points:
@@ -78,7 +84,8 @@ def main():
                     ]
                 )
             )
-    out = Path(__file__).resolve().parent.parent.parent / "tests" / "data" / "uncertain_reference.tsv"
+    root = Path(__file__).resolve().parent.parent.parent
+    out = root / "tests" / "data" / "uncertain_reference.tsv"
     header = "# name\tinputs\tpartial derivatives (mpmath, 50 digits)\n"
     out.write_text(header + "\n".join(rows) + "\n", encoding="utf-8")
 

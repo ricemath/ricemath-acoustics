@@ -120,7 +120,7 @@ def check_spec(spec: pathlib.Path, fns: dict[str, str], owner: dict[str, str],
 
 
 def plain_name(name: str) -> str:
-    """Return the plain function of an uncertain form (`_u`, `_u_f32`, `_propagate`), else the name."""
+    """Return the plain function of an uncertain form (_u, _u_f32, _propagate), else the name."""
     for suffix in ("_u_f32", "_u", "_propagate"):
         if name.endswith(suffix):
             return name[: -len(suffix)]
