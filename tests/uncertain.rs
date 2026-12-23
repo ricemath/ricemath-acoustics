@@ -6,6 +6,10 @@
 use ricemath_acoustics::air::*;
 use ricemath_acoustics::db::*;
 use ricemath_acoustics::levels::*;
+use ricemath_acoustics::partition::*;
+use ricemath_acoustics::room::*;
+use ricemath_acoustics::weighting::*;
+use ricemath_acoustics::Weighting;
 use ricemath_acoustics::uncertain::{Measured, UncertainError, WarningKind};
 
 type Case = (
@@ -43,6 +47,22 @@ fn gradient(name: &str, x: &[f64]) -> Vec<f64> {
         "exposure_level_from_leq" => g!(exposure_level_from_leq_propagate, 2),
         "allowed_duration" => g!(allowed_duration_propagate, 4),
         "dose_to_twa" => g!(dose_to_twa_propagate, 3),
+        "mass_law_normal" => g!(mass_law_normal_propagate, 3),
+        "mass_law_diffuse" => g!(mass_law_diffuse_propagate, 4),
+        "critical_frequency" => g!(critical_frequency_propagate, 5),
+        "sabine_reverberation_time" => g!(sabine_reverberation_time_propagate, 4),
+        "eyring_reverberation_time" => g!(eyring_reverberation_time_propagate, 5),
+        "sabine_absorption_area" => g!(sabine_absorption_area_propagate, 4),
+        "eyring_mean_coefficient" => g!(eyring_mean_coefficient_propagate, 5),
+        "room_constant" => g!(room_constant_propagate, 2),
+        "critical_distance" => g!(critical_distance_propagate, 2),
+        "direct_reverberant_level" => g!(direct_reverberant_level_propagate, 4),
+        "schroeder_frequency" => g!(schroeder_frequency_propagate, 3),
+        "mode_count" => g!(mode_count_propagate, 5),
+        "modal_density" => g!(modal_density_propagate, 5),
+        "mean_free_path" => g!(mean_free_path_propagate, 2),
+        "a_weighting" => g!(a_weighting_propagate, 1),
+        "c_weighting" => g!(c_weighting_propagate, 1),
         _ => panic!("unknown function {name}"),
     }
 }
@@ -69,7 +89,7 @@ fn reference_derivatives_agree_with_mpmath() {
         }
         rows += 1;
     }
-    assert!(rows >= 30);
+    assert!(rows >= 70);
 }
 
 #[test]
@@ -85,9 +105,9 @@ fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero() {
     assert!(r.std_dev > 0.0 && r.warning.is_none());
     let r = allowed_duration_u(
         Measured::exact(90.0_f64),
-        Measured::exact(85.0),
-        Measured::exact(8.0),
-        Measured::exact(3.0),
+        Measured::exact(85.0_f64),
+        Measured::exact(8.0_f64),
+        Measured::exact(3.0_f64),
     )
     .unwrap();
     assert_eq!(r.std_dev, 0.0);
@@ -125,7 +145,7 @@ fn near_limit_names_the_input() {
     assert_eq!(r.warning.unwrap().input, "total");
     // an exact input at the edge of its range gives no warning
     assert!(
-        molar_mass_humid_air_u(Measured::exact(1.0))
+        molar_mass_humid_air_u(Measured::exact(1.0_f64))
             .unwrap()
             .warning
             .is_none()
@@ -252,4 +272,124 @@ fn monte_carlo_agrees_for_five_functions_one_with_linked_inputs() {
             "{name}: propagated {sd}, Monte Carlo {mc}"
         );
     }
+}
+
+// ---- Part 2: partition, room and weighting ----
+
+fn m(v: f64, s: f64) -> Measured<f64> {
+    Measured::new(v, s).unwrap()
+}
+
+#[test]
+fn part2_values_have_the_bits_of_the_plain_result_and_exact_inputs_give_zero() {
+    let r = mass_law_normal_u(m(10.0, 0.5), m(500.0, 5.0), m(413.0, 4.0)).unwrap();
+    assert_eq!(r.value.to_bits(), mass_law_normal(10.0_f64, 500.0, 413.0).unwrap().to_bits());
+    let r = mass_law_normal_u(Measured::exact(10.0_f64), Measured::exact(500.0_f64), Measured::exact(413.0_f64)).unwrap();
+    assert_eq!(r.std_dev.to_bits(), 0.0_f64.to_bits());
+    let r = critical_distance_u(m(2.0, 0.2), m(50.0, 5.0)).unwrap();
+    assert_eq!(r.value.to_bits(), critical_distance(2.0_f64, 50.0).unwrap().to_bits());
+    let r = schroeder_frequency_u(Measured::exact(0.8_f64), Measured::exact(200.0_f64), Measured::exact(343.0_f64)).unwrap();
+    assert_eq!(r.std_dev.to_bits(), 0.0_f64.to_bits());
+    for w in [Weighting::A, Weighting::C, Weighting::Z] {
+        let r = frequency_weighting_u(w, m(1000.0, 10.0)).unwrap();
+        assert_eq!(r.value.to_bits(), frequency_weighting(w, 1000.0_f64).unwrap().to_bits());
+    }
+    assert_eq!(frequency_weighting_u(Weighting::Z, m(1000.0, 10.0)).unwrap().std_dev.to_bits(), 0.0_f64.to_bits());
+    let f = a_weighting_u(Measured::new(1000.0_f32, 10.0).unwrap()).unwrap();
+    assert_eq!(f.value.to_bits(), a_weighting(1000.0_f32).unwrap().to_bits());
+}
+
+#[test]
+fn part2_near_limit_names_the_input() {
+    let w = a_weighting_u(m(10.0, 6.0)).unwrap().warning.unwrap();
+    assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "frequency"));
+    let w = room_constant_u(m(40.0, 1.0), m(0.97, 0.02)).unwrap().warning.unwrap();
+    assert_eq!(w.input, "mean_coefficient");
+    let w = critical_frequency_u(m(343.0, 1.0), m(0.012, 0.0005), m(7.0e10, 1.0e9), m(2500.0, 50.0), m(0.99, 0.01))
+        .unwrap()
+        .warning
+        .unwrap();
+    assert_eq!(w.input, "poisson_ratio");
+    let w = mass_law_diffuse_u(m(10.0, 0.5), m(500.0, 5.0), m(413.0, 4.0), m(1.55, 0.02)).unwrap().warning.unwrap();
+    assert_eq!(w.input, "limit_angle");
+    let w = mode_count_u(m(200.0, 2.0), m(190.0, 2.0), m(60.0, 1.0), m(1.0, 0.8), m(343.0, 1.0)).unwrap().warning.unwrap();
+    assert_eq!(w.input, "frequency");
+    // a nominal value outside the range is an error, as in the plain call
+    assert!(matches!(room_constant_u(m(40.0, 1.0), m(1.2, 0.0)), Err(UncertainError::Plain(_))));
+    let e = a_weighting_u(m(10.0, f64::NAN)).unwrap_err();
+    assert!(e.to_string().contains("std_dev"));
+}
+
+#[test]
+fn part2_eyring_time_has_no_slope_at_a_coefficient_of_one() {
+    let exact = |a: f64| Measured::new(a, 0.0).unwrap();
+    // exact coefficient: `_u` gives the plain value 0 and uses no derivative of it
+    let r = eyring_reverberation_time_u(m(200.0, 2.0), m(190.0, 2.0), exact(1.0), m(343.0, 1.0), m(0.001, 0.0001)).unwrap();
+    assert_eq!(r.value.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(r.std_dev.to_bits(), 0.0_f64.to_bits());
+    // uncertain coefficient: the output is unavailable and names the input
+    let e = eyring_reverberation_time_u(m(200.0, 2.0), m(190.0, 2.0), m(1.0, 0.01), m(343.0, 1.0), m(0.001, 0.0001));
+    assert!(matches!(e, Err(UncertainError::Unavailable(_))));
+    // `_propagate` promises the full gradient: unavailable even for exact inputs
+    let e = eyring_reverberation_time_propagate([200.0, 190.0, 1.0, 343.0, 0.001], [0.0; 5], None).unwrap_err();
+    assert!(matches!(e, UncertainError::Unavailable(_)));
+    // inside the range, near the edge: normal result with the warning
+    let r = eyring_reverberation_time_u(m(200.0, 2.0), m(190.0, 2.0), m(0.99, 0.01), m(343.0, 1.0), m(0.001, 0.0001)).unwrap();
+    assert!(r.std_dev.is_finite() && r.warning.unwrap().input == "mean_coefficient");
+}
+
+#[test]
+fn part2_diffuse_clamp_seam_corner_and_jump() {
+    // Corner: a tiny `a`, the loss is 0 on both sides.
+    let tiny = 1.0e-170;
+    let r = mass_law_diffuse_u(m(tiny, tiny / 10.0), m(500.0, 5.0), m(413.0, 4.0), m(0.5, 0.01)).unwrap();
+    assert_eq!(r.warning.unwrap().input, "limit_angle");
+    assert!(r.std_dev.is_finite());
+    // Jump: a = 1 and an angle so small that the plain function clamps to 0 but the real loss is 3 dB.
+    let a_m = 413.0 / (core::f64::consts::PI * 500.0);
+    let e = mass_law_diffuse_u(m(a_m, 0.01), m(500.0, 5.0), m(413.0, 4.0), m(1.0e-200, 1.0e-200));
+    assert!(matches!(e, Err(UncertainError::Unavailable(_))));
+    // away from the seam there is no warning
+    let r = mass_law_diffuse_u(m(10.0, 0.5), m(500.0, 5.0), m(413.0, 4.0), m(1.0, 0.02)).unwrap();
+    assert!(r.warning.is_none());
+}
+
+#[test]
+fn part2_monte_carlo_agrees_with_linked_inputs() {
+    let f = |a: f64, b: f64| critical_distance(a, b).unwrap();
+    let r = [[1.0, 0.6], [0.6, 1.0]];
+    let sd = critical_distance_propagate([2.0, 50.0], [0.2, 5.0], Some(&r)).unwrap().output.std_dev;
+    let mc = monte_carlo(f, [2.0, 50.0], [0.2, 5.0], 0.6);
+    assert!((sd / mc - 1.0).abs() < 0.03, "{sd} against {mc}");
+    let f = |a: f64, b: f64| room_constant(a, b).unwrap();
+    let sd = room_constant_propagate([40.0, 0.3], [2.0, 0.03], Some(&r)).unwrap().output.std_dev;
+    let mc = monte_carlo(f, [40.0, 0.3], [2.0, 0.03], 0.6);
+    assert!((sd / mc - 1.0).abs() < 0.03, "{sd} against {mc}");
+    let f = |a: f64, b: f64| mean_free_path(a, b).unwrap();
+    let sd = mean_free_path_propagate([200.0, 190.0], [2.0, 2.0], Some(&[[1.0, 0.9], [0.9, 1.0]])).unwrap().output.std_dev;
+    let mc = monte_carlo(f, [200.0, 190.0], [2.0, 2.0], 0.9);
+    assert!((sd / mc - 1.0).abs() < 0.03, "{sd} against {mc}");
+    let f = |a: f64, b: f64| direct_reverberant_level(90.0, 2.0, a, b).unwrap();
+    let sd = direct_reverberant_level_propagate([90.0, 2.0, 3.0, 50.0], [0.0, 0.0, 0.1, 5.0], Some(&[[1.0, 0.0, 0.0, 0.0], [0.0, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.5], [0.0, 0.0, 0.5, 1.0]]))
+        .unwrap()
+        .output
+        .std_dev;
+    let mc = monte_carlo(f, [3.0, 50.0], [0.1, 5.0], 0.5);
+    assert!((sd / mc - 1.0).abs() < 0.03, "{sd} against {mc}");
+    let f = |a: f64, b: f64| mass_law_normal(10.0, a, b).unwrap();
+    let sd = mass_law_normal_propagate([10.0, 500.0, 413.0], [0.0, 5.0, 4.0], Some(&[[1.0, 0.0, 0.0], [0.0, 1.0, 0.7], [0.0, 0.7, 1.0]]))
+        .unwrap()
+        .output
+        .std_dev;
+    let mc = monte_carlo(f, [500.0, 413.0], [5.0, 4.0], 0.7);
+    assert!((sd / mc - 1.0).abs() < 0.03, "{sd} against {mc}");
+}
+
+#[test]
+fn part2_inverse_room_edge_gives_a_warning() {
+    // q is near 0: the reverberation time is close to the air-only limit.
+    let r = sabine_absorption_area_u(m(200.0, 2.0), m(4.0, 0.5), m(343.0, 1.0), m(0.0007, 0.00002)).unwrap();
+    assert!(r.warning.is_some_and(|w| w.input == "reverberation_time"));
+    let e = sabine_absorption_area_u(m(200.0, 2.0), m(0.1, 0.01), m(343.0, 1.0), m(0.1, 0.0));
+    assert!(matches!(e, Err(UncertainError::Plain(_))));
 }
