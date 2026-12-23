@@ -17,28 +17,20 @@ fn plain_signatures_and_result_bits_are_unchanged() {
 // Given changed or missing entries, when compared, then each rejection names its function.
 #[test]
 fn changed_and_missing_pins_fail_but_additions_are_allowed() {
-    let pin = "rust/air/speed_of_sound_air\tpub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error>\nvalue/f64/air/speed_of_sound_air/0\t4075700000000000\n";
-    for changed in [
-        pin.replace("temperature: T", "temperature: f64"),
-        pin.replace("4075700000000000", "4075700000000001"),
-        pin.lines().take(1).collect::<Vec<_>>().join("\n"),
-        String::new(),
-    ] {
-        let failures = differences(pin, &changed);
-        assert!(
-            !failures.is_empty(),
-            "the mutated function must be rejected"
-        );
-        assert!(failures.iter().all(|f| f.contains("speed_of_sound_air")));
+    let baseline = std::fs::read_to_string("tests/data/plain_api.txt").unwrap();
+    let data: Vec<_> = baseline.lines().filter(|line| !line.starts_with('#')).collect();
+    for (index, line) in data.iter().enumerate() {
+        let (key, value) = line.split_once('\t').unwrap();
+        for replacement in [format!("{key}\t{value}changed"), String::new()] {
+            let mut changed = data.clone();
+            changed[index] = &replacement;
+            let failures = differences(&baseline, &changed.join("\n"));
+            assert_eq!(failures.len(), 1, "mutated pin {key}");
+            assert!(failures[0].contains(key), "failure must name {key}");
+        }
     }
-    assert!(
-        differences(
-            pin,
-            &format!("{pin}rust/air/new_function\tpub fn new_function()\n")
-        )
-        .is_empty(),
-        "additional functions must remain allowed"
-    );
+    let added = format!("{baseline}rust/air/new_function\tpubfnnew_function()\n");
+    assert!(differences(&baseline, &added).is_empty(), "additional functions must remain allowed");
 }
 
 // Given the scope table, when compared with public functions, then each has a scope or reason.

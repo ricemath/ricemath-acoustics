@@ -120,7 +120,7 @@ not a promise of usable uncertainty propagation at the representable extremes.
 | `weighting::weighted_total_level` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/weighting.rs#L550) |
 | `weighting::weighting_filter` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/weighting.rs#L290) |
 
-### Interpreting the seam calculations
+## Interpreting the seam calculations
 
 A seam is a change in an expression, ordering or clamp inside the accepted domain.
 A domain endpoint is recorded as B and has no valid opposite side. Smooth relations in

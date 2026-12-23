@@ -2,6 +2,7 @@
 
 import importlib.util
 import re
+from collections.abc import Callable
 from pathlib import Path
 
 import mpmath as mp
@@ -24,18 +25,33 @@ LIMITS = {
     "amplitude_ratio_from_db": "finite level; finite output (underflow to zero is accepted)",
     "db_difference": "finite total > finite background; computed difference > 0",
     "exposure_level_from_leq": "finite leq; duration > 0",
-    "allowed_duration": "finite level and criterion_level; criterion_duration, exchange_rate > 0; output > 0",
+    "allowed_duration": (
+        "finite level and criterion_level; criterion_duration, exchange_rate > 0; output > 0"
+    ),
     "dose_to_twa": "dose >= 0 (zero gives NoValue); finite criterion_level; exchange_rate > 0",
-    "mass_law_normal": "surface_mass, frequency, impedance > 0; finite a = pi frequency surface_mass / impedance",
-    "mass_law_diffuse": "surface_mass, frequency, impedance > 0; 0 < limit_angle <= T::PI/2; finite a and q",
+    "mass_law_normal": (
+        "surface_mass, frequency, impedance > 0; finite a = pi frequency surface_mass / impedance"
+    ),
+    "mass_law_diffuse": (
+        "surface_mass, frequency, impedance > 0; 0 < limit_angle <= T::PI/2; finite a and q"
+    ),
     "critical_frequency": "speed, thickness, young_modulus, density > 0; poisson_ratio in [0,1)",
-    "sabine_reverberation_time": "volume, speed > 0; absorption_area, attenuation >= 0; denominator > 0",
-    "eyring_reverberation_time": "volume, surface_area, speed > 0; mean_coefficient in [0,1]; attenuation >= 0; denominator > 0",
+    "sabine_reverberation_time": (
+        "volume, speed > 0; absorption_area, attenuation >= 0; denominator > 0"
+    ),
+    "eyring_reverberation_time": (
+        "volume, surface_area, speed > 0; mean_coefficient in [0,1]; "
+        "attenuation >= 0; denominator > 0"
+    ),
     "sabine_absorption_area": "volume, reverberation_time, speed > 0; attenuation >= 0; q >= 0",
-    "eyring_mean_coefficient": "volume, surface_area, reverberation_time, speed > 0; attenuation >= 0; q >= 0",
+    "eyring_mean_coefficient": (
+        "volume, surface_area, reverberation_time, speed > 0; attenuation >= 0; q >= 0"
+    ),
     "room_constant": "absorption_area > 0; mean_coefficient in [0,1)",
     "critical_distance": "directivity, room_constant > 0",
-    "direct_reverberant_level": "power_level, directivity, distance, room_constant > 0 (including power_level)",
+    "direct_reverberant_level": (
+        "power_level, directivity, distance, room_constant > 0 (including power_level)"
+    ),
     "schroeder_frequency": "reverberation_time, volume, speed > 0",
     "mode_count": "volume, area, edge_length, speed > 0; frequency >= 0",
     "modal_density": "volume, area, edge_length, speed > 0; frequency >= 0",
@@ -53,7 +69,9 @@ SEAMS = {
     "mass_law_diffuse": "D: q = MIN_POSITIVE (zero clamp); limit_angle endpoint is one-sided",
     "direct_reverberant_level": "R: direct = diffuse (max/min ordering)",
     "schroeder_frequency": "F: raw result nonfinite or <= 0 (logarithmic fallback)",
-    "eyring_reverberation_time": "B: mean_coefficient = 1 endpoint, value 0, left slope -infinity; no valid right side",
+    "eyring_reverberation_time": (
+        "B: mean_coefficient = 1 endpoint, value 0, left slope -infinity; no valid right side"
+    ),
     "sabine_absorption_area": "B: q = 0 is an error boundary, not a clamp; no valid q < 0 side",
     "eyring_mean_coefficient": "B: q = 0 is an error boundary, not a clamp; no valid q < 0 side",
 }
@@ -74,8 +92,11 @@ def scope_rows() -> list[str]:
         elif name == "force_scalar_for_current_thread":
             path = "simd/mod"
         source = ROOT / f"src/{path}.rs"
-        loc = next(i for i, text in enumerate(source.read_text().splitlines(), 1)
-                   if re.match(rf"\s*(?:pub )?fn {name}\b", text))
+        loc = next(
+            i
+            for i, text in enumerate(source.read_text().splitlines(), 1)
+            if re.match(rf"\s*(?:pub )?fn {name}\b", text)
+        )
         link = f"[source](../src/{path}.rs#L{loc})"
         if name in LIMITS and module not in {"Float", "DecayRange", "batch"}:
             decision = "in scope"
@@ -103,7 +124,9 @@ def fmt(value: mp.mpf) -> str:
     return mp.nstr(value, 14)
 
 
-def seam_row(label: str, point: mp.mpf, left: object, right: object) -> str:
+def seam_row(
+    label: str, point: mp.mpf, left: Callable[[mp.mpf], mp.mpf], right: Callable[[mp.mpf], mp.mpf]
+) -> str:
     """Calculate branch values and derivatives at the same join, avoiding finite differences."""
     step = right(point) - left(point)
     slopes = mp.diff(left, point), mp.diff(right, point)
@@ -111,15 +134,16 @@ def seam_row(label: str, point: mp.mpf, left: object, right: object) -> str:
     if abs(step) < mp.mpf("1e-45") * max(1, abs(left(point)), abs(right(point))):
         step = mp.mpf(0)
     assert abs(step) <= mp.mpf("0.0001")
-    return (f"| {label} | {fmt(point)} | {fmt(step)} | {fmt(slopes[0])} | "
-            f"{fmt(slopes[1])} | corner (smooth) |")
+    return (
+        f"| {label} | {fmt(point)} | {fmt(step)} | {fmt(slopes[0])} | "
+        f"{fmt(slopes[1])} | corner (smooth) |"
+    )
 
 
 def weighting_rows() -> list[str]:
     """Use the implementation's published decimal poles and both algebraic L forms."""
     text = (ROOT / "src/weighting.rs").read_text()
-    poles = [mp.mpf(s.replace("_", ""))
-             for s in re.findall(r"const F\d: f64 = ([\d_.]+);", text)]
+    poles = [mp.mpf(s.replace("_", "")) for s in re.findall(r"const F\d: f64 = ([\d_.]+);", text)]
     k = 10 / mp.log(10)
 
     def low(x: mp.mpf) -> mp.mpf:
@@ -136,8 +160,11 @@ def weighting_rows() -> list[str]:
             x = f / pole if i == 3 else pole / f
             form = low if x <= 1 else high
             if i == switch:
-                form = (low if side == "left" else high) if i == 3 else (
-                    high if side == "left" else low)
+                form = (
+                    (low if side == "left" else high)
+                    if i == 3
+                    else (high if side == "left" else low)
+                )
             total -= (2 if i in {0, 3} else 1) * form(x)
         return total
 
@@ -147,9 +174,14 @@ def weighting_rows() -> list[str]:
             if variant == "C" and i in {1, 2}:
                 continue
             # Bind loop variables; seam_row evaluates these before the next iteration.
-            rows.append(seam_row(f"W {variant}, f{i + 1}; dB/Hz", pole,
-                                 lambda f: curve(f, variant, i, "left"),
-                                 lambda f: curve(f, variant, i, "right")))
+            rows.append(
+                seam_row(
+                    f"W {variant}, f{i + 1}; dB/Hz",
+                    pole,
+                    lambda f, variant=variant, i=i: curve(f, variant, i, "left"),
+                    lambda f, variant=variant, i=i: curve(f, variant, i, "right"),
+                )
+            )
     return rows
 
 
@@ -157,22 +189,40 @@ def numeric_rows() -> list[str]:
     """Evaluate all two-sided joins; error boundaries have no numeric opposite side."""
     k = 10 / mp.log(10)
     rows = weighting_rows()
-    rows.append(seam_row("N; dB per a", mp.mpf(1),
-                         lambda a: k * mp.log1p(a * a),
-                         lambda a: 20 * mp.log10(a) + k * mp.log1p(1 / (a * a))))
+    rows.append(
+        seam_row(
+            "N; dB per a",
+            mp.mpf(1),
+            lambda a: k * mp.log1p(a * a),
+            lambda a: 20 * mp.log10(a) + k * mp.log1p(1 / (a * a)),
+        )
+    )
     r, q = mp.mpf(50), mp.mpf(2)
     distance = mp.sqrt(q * r / (16 * mp.pi))
-    direct = lambda d: mp.log(q / (4 * mp.pi * d * d))
+
+    def direct(d: mp.mpf) -> mp.mpf:
+        return mp.log(q / (4 * mp.pi * d * d))
+
     diffuse = mp.log(4 / r)
-    rows.append(seam_row("R; dB/m, Q=2, R=50, Lw=90", distance,
-                         lambda d: 90 + k * (direct(d) + mp.log1p(mp.exp(diffuse - direct(d)))),
-                         lambda d: 90 + k * (diffuse + mp.log1p(mp.exp(direct(d) - diffuse)))))
+    rows.append(
+        seam_row(
+            "R; dB/m, Q=2, R=50, Lw=90",
+            distance,
+            lambda d: 90 + k * (direct(d) + mp.log1p(mp.exp(diffuse - direct(d)))),
+            lambda d: 90 + k * (diffuse + mp.log1p(mp.exp(direct(d) - diffuse))),
+        )
+    )
     for precision, exponent, mantissa in [("f32", 127, 24), ("f64", 1023, 53)]:
         maximum = (2 - mp.power(2, 1 - mantissa)) * mp.power(2, exponent)
         speed = mp.power(maximum, mp.mpf(2) / 3)
-        rows.append(seam_row(f"F {precision}; dHz/dspeed, T=V=1", speed,
-                             lambda c: c * mp.sqrt(c) / (2 * mp.sqrt(mp.log(10))),
-                             lambda c: mp.exp((3 * mp.log(c) - mp.log(4 * mp.log(10))) / 2)))
+        rows.append(
+            seam_row(
+                f"F {precision}; dHz/dspeed, T=V=1",
+                speed,
+                lambda c: c * mp.sqrt(c) / (2 * mp.sqrt(mp.log(10))),
+                lambda c: mp.exp((3 * mp.log(c) - mp.log(4 * mp.log(10))) / 2),
+            )
+        )
     return rows
 
 
@@ -187,8 +237,10 @@ def clamp_rows() -> list[str]:
         step = k * q * (cot2 + mp.mpf("0.5"))
         slope = k * (cot2 + mp.mpf("0.5"))
         assert step <= mp.mpf("0.0001")
-        rows.append(f"| D {precision}; dB per q, theta=1.2 rad | {fmt(q)} | {fmt(step)} | "
-                    f"0 | {fmt(slope)} | corner |")
+        rows.append(
+            f"| D {precision}; dB per q, theta=1.2 rad | {fmt(q)} | {fmt(step)} | "
+            f"0 | {fmt(slope)} | corner |"
+        )
     return rows
 
 
@@ -230,7 +282,7 @@ not a promise of usable uncertainty propagation at the representable extremes.
 | --- | --- | --- | --- |
 {chr(10).join(rows)}
 
-### Interpreting the seam calculations
+## Interpreting the seam calculations
 
 A seam is a change in an expression, ordering or clamp inside the accepted domain.
 A domain endpoint is recorded as B and has no valid opposite side. Smooth relations in
