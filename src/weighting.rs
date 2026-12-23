@@ -582,3 +582,157 @@ pub fn weighted_total_level<T: Float>(
     }
     value(maximum + T::TEN * sum.log10())
 }
+
+// ---- Uncertain forms (`_u`, `_propagate`) ----
+
+use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, finish, u_forms};
+
+/// `x^2 / (1 + x^2)` without overflow: the weight of one pole in the slope of the curve.
+fn pole_weight(x: f64) -> f64 {
+    let xx = x * x;
+    if x <= 1.0 { xx / (1.0 + xx) } else { 1.0 / (1.0 + 1.0 / xx) }
+}
+
+const SLOPE_K: f64 = 2.0 * 10.0 / core::f64::consts::LN_10;
+const FREQUENCY: Limit = Limit::new("frequency", Some(0.0), None);
+
+fn a_weighting_core<T: Float>(
+    values: [T; 1],
+    std_devs: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let value = a_weighting(values[0])?;
+    let [f] = values.map(Float::to_f64);
+    // The two forms of `l_term` are the same real function: no seam at the poles.
+    let slope = (SLOPE_K / f)
+        * (2.0 * pole_weight(F1 / f) + pole_weight(F2 / f) + pole_weight(F3 / f)
+            - 2.0 * pole_weight(f / F4));
+    finish(value, values, std_devs, correlation, [FREQUENCY], [slope], None)
+}
+
+u_forms!(
+    "weighting",
+    a_weighting,
+    a_weighting_u,
+    a_weighting_propagate,
+    a_weighting_core,
+    1,
+    [frequency],
+    "The A weighting",
+    "Measured::new(1000.0_f64, 10.0).unwrap()",
+    "1000.0_f64",
+    "[1000.0_f64]",
+    "[10.0]"
+);
+
+fn c_weighting_core<T: Float>(
+    values: [T; 1],
+    std_devs: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let value = c_weighting(values[0])?;
+    let [f] = values.map(Float::to_f64);
+    let slope = (SLOPE_K / f) * (2.0 * pole_weight(F1 / f) - 2.0 * pole_weight(f / F4));
+    finish(value, values, std_devs, correlation, [FREQUENCY], [slope], None)
+}
+
+u_forms!(
+    "weighting",
+    c_weighting,
+    c_weighting_u,
+    c_weighting_propagate,
+    c_weighting_core,
+    1,
+    [frequency],
+    "The C weighting",
+    "Measured::new(1000.0_f64, 10.0).unwrap()",
+    "1000.0_f64",
+    "[1000.0_f64]",
+    "[10.0]"
+);
+
+/// The weighting selected by `weighting`, in decibels, with the uncertainty of the frequency.
+///
+/// # Usage
+///
+/// The selection `weighting` stays plain. The value has the same bits as the result of
+/// [`frequency_weighting`]. The Z weighting is 0 dB with standard deviation 0. A warning
+/// `near_limit` names `frequency` when its value minus 2 standard deviations is not above 0.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`frequency_weighting`] fails.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::Weighting;
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::weighting::{frequency_weighting, frequency_weighting_u};
+/// let f = Measured::new(1000.0_f64, 10.0).unwrap();
+/// let r = frequency_weighting_u(Weighting::A, f).unwrap();
+/// assert_eq!(r.value.to_bits(), frequency_weighting(Weighting::A, 1000.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`frequency_weighting`]: the plain function.
+/// - [`frequency_weighting_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/weighting.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn frequency_weighting_u<T: Float>(
+    weighting: Weighting,
+    frequency: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    frequency_weighting_propagate(weighting, [frequency.value()], [frequency.std_dev()], None)
+        .map(|p| p.output)
+}
+
+/// The selected weighting with the uncertainty of the frequency. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` hold the frequency. `correlation` is symmetric with a diagonal of 1 and
+/// positive semidefinite; `None` means independent inputs. The gradient holds the partial
+/// derivative of the frequency.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`frequency_weighting`] fails; [`UncertainError::BadStdDev`] for a
+/// negative, infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix
+/// that is not valid.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::Weighting;
+/// use ricemath_acoustics::weighting::frequency_weighting_propagate;
+/// let p = frequency_weighting_propagate(Weighting::C, [1000.0_f64], [10.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient[0].is_finite());
+/// ```
+///
+/// # See also
+///
+/// - [`frequency_weighting_u`]: one measured number for the frequency.
+/// - [`frequency_weighting`]: the plain function.
+///
+/// Citation: `spec/weighting.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn frequency_weighting_propagate<T: Float>(
+    weighting: Weighting,
+    values: [T; 1],
+    std_devs: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    match weighting {
+        Weighting::A => a_weighting_core(values, std_devs, correlation),
+        Weighting::C => c_weighting_core(values, std_devs, correlation),
+        Weighting::Z => {
+            let value = frequency_weighting(Weighting::Z, values[0])?;
+            finish(value, values, std_devs, correlation, [FREQUENCY], [0.0], None)
+        }
+    }
+}
