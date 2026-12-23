@@ -52,7 +52,7 @@ INJECTED = [
     (3, ra.NullPointerError, "null_pointer"),
     (4, ra.PanicError, "panic"),
     (5, ra.UnknownError, "unknown_error"),
-    (9, ra.UnknownError, "unknown"),
+    (6, ra.UnknownError, "unknown"),
 ]
 
 

@@ -33,7 +33,7 @@ func TestStatusInjectionSixKinds(t *testing.T) {
 		{3, "null_pointer"},
 		{4, "panic"},
 		{5, "unknown_error"},
-		{9, "unknown"},
+		{6, "unknown"},
 	}
 	for _, k := range kinds {
 		for _, position := range []int32{0, 1, 3} {
