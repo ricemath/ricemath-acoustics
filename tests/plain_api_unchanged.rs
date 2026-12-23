@@ -1,0 +1,145 @@
+//! Pins plain calls. Regenerate explicitly: `python3 tools/oracle/gen_plain_api.py`
+//! This test reads the data; it never writes or refreshes a pin.
+#[cfg(test)]
+mod common;
+mod plain_api_support;
+
+use plain_api_support::{inventory, snapshot};
+
+// Given the pinned API, when signatures and scalar bits are read, then changes name the function.
+#[test]
+fn plain_signatures_and_result_bits_are_unchanged() {
+    let expected = std::fs::read_to_string("tests/data/plain_api.txt").unwrap();
+    let failures = differences(&expected, &snapshot().unwrap());
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+// Given changed or missing entries, when compared, then each rejection names its function.
+#[test]
+fn changed_and_missing_pins_fail_but_additions_are_allowed() {
+    let baseline = std::fs::read_to_string("tests/data/plain_api.txt").unwrap();
+    let data: Vec<_> = baseline
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+        .collect();
+    for (index, line) in data.iter().enumerate() {
+        let (key, value) = line.split_once('\t').unwrap();
+        for replacement in [format!("{key}\t{value}changed"), String::new()] {
+            let mut changed = data.clone();
+            changed[index] = &replacement;
+            let failures = differences(&baseline, &changed.join("\n"));
+            assert_eq!(failures.len(), 1, "mutated pin {key}");
+            assert!(failures[0].contains(key), "failure must name {key}");
+        }
+    }
+    let added = format!("{baseline}rust/air/new_function\tpubfnnew_function()\n");
+    assert!(
+        differences(&baseline, &added).is_empty(),
+        "additional functions must remain allowed"
+    );
+}
+
+// Given a pinned scalar signature, when its result entries are counted, then both types have three points.
+#[test]
+fn every_pinned_scalar_has_three_points_per_precision() {
+    let baseline = std::fs::read_to_string("tests/data/plain_api.txt").unwrap();
+    for line in baseline.lines().filter(|line| line.starts_with("rust/")) {
+        let (key, signature) = line.split_once('\t').unwrap();
+        if signature.contains("[T") || !signature.ends_with("->Result<T,Error>") {
+            continue;
+        }
+        let name = key.trim_start_matches("rust/");
+        for precision in ["f64", "f32"] {
+            let prefix = format!("value/{precision}/{name}/");
+            let entries: Vec<_> = baseline
+                .lines()
+                .filter(|row| row.starts_with(&prefix))
+                .collect();
+            let expected = if name == "weighting/frequency_weighting" {
+                9
+            } else {
+                3
+            };
+            assert_eq!(
+                entries.len(),
+                expected,
+                "three points per branch for {name} {precision}"
+            );
+            for entry in entries {
+                let (_, value) = entry.split_once('\t').unwrap();
+                assert_eq!(
+                    value.len(),
+                    if precision == "f64" { 16 } else { 8 },
+                    "native hex bits for {name}"
+                );
+                assert!(
+                    u64::from_str_radix(value, 16).is_ok(),
+                    "hex bits for {name}"
+                );
+            }
+        }
+    }
+}
+
+// Given the scope table, when compared with public functions, then each has a scope or reason.
+#[test]
+fn uncertainty_table_covers_every_public_function() {
+    let doc = std::fs::read_to_string("docs/uncertainty-scope.md").unwrap();
+    for key in inventory()
+        .unwrap()
+        .keys()
+        .filter(|key| key.starts_with("rust/"))
+    {
+        let name = key.trim_start_matches("rust/").replace('/', "::");
+        let prefix = format!("| `{name}` |");
+        let rows: Vec<_> = doc
+            .lines()
+            .filter(|line| line.starts_with(&prefix))
+            .collect();
+        assert_eq!(rows.len(), 1, "scope row for {name}");
+        let fields: Vec<_> = rows[0].split('|').map(str::trim).collect();
+        assert!(
+            fields[2] == "in scope"
+                || fields[2]
+                    .strip_prefix("out: ")
+                    .is_some_and(|reason| !reason.trim().is_empty()),
+            "scope decision for {name}"
+        );
+        assert!(
+            !fields[3].is_empty() && !fields[4].is_empty(),
+            "limits and seams for {name}"
+        );
+    }
+}
+
+fn differences(expected: &str, actual: &str) -> Vec<String> {
+    let parse = |text: &str| -> std::collections::BTreeMap<String, String> {
+        let mut entries = std::collections::BTreeMap::new();
+        for line in text
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.is_empty())
+        {
+            let Some((key, value)) = line.split_once('\t') else {
+                entries.insert(line.to_owned(), String::new());
+                continue;
+            };
+            assert!(
+                entries.insert(key.to_owned(), value.to_owned()).is_none(),
+                "duplicate pin {key}"
+            );
+        }
+        entries
+    };
+    let actual = parse(actual);
+    parse(expected)
+        .into_iter()
+        .filter_map(|(key, value)| {
+            (actual.get(&key) != Some(&value)).then(|| {
+                format!(
+                    "changed or missing {key}: expected {value}, found {:?}",
+                    actual.get(&key)
+                )
+            })
+        })
+        .collect()
+}
