@@ -6,26 +6,68 @@ read the Rust code. Output: tests/data/uncertain_reference.tsv, one row per func
 point: name, the inputs, the partial derivatives (all separated by a tab; the numbers of one
 group are separated by a comma). Run: python3 -I tools/oracle/uncertain_reference.py
 """
+
 import operator
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 
 mp.mp.dps = 50  # 50 decimal digits
+Num = Any  # an mpmath number (mp.mpf is a factory, not a type)
 MW = mp.mpf("0.01801528")
 MA = mp.mpf("0.0289645")
 R = mp.mpf("8.314462618")
 G = mp.mpf("1.4")
 
 
-def humid_mass(x: mp.mpf) -> mp.mpf:
+def humid_mass(x: Num) -> Num:
     """Molar mass of humid air for the water mole fraction x."""
     return MA + x * (MW - MA)
 
 
-def humid_gamma(x: mp.mpf) -> mp.mpf:
+def humid_gamma(x: Num) -> Num:
     """Heat capacity ratio of humid air."""
     return 1 + 2 / (5 + x)
+
+
+TIME_K = mp.mpf("55.262042231857095")
+F1, F2 = mp.mpf("20.598997057568145"), mp.mpf("107.65264864304628")
+F3, F4 = mp.mpf("737.8622307362899"), mp.mpf("12194.21714799801")
+
+
+def level_term(x: Num) -> Num:
+    """L(x) = 10 log10(1 + x^2), the term of one pole of a weighting curve."""
+    return 10 * mp.log10(1 + x * x)
+
+
+def diffuse_loss(m: Num, f: Num, z: Num, theta: Num) -> Num:
+    """Diffuse-field mass law: -10 log10 of the mean transmission of angles up to theta."""
+    a2 = (mp.pi * f * m / z) ** 2
+    tau = mp.log((1 + a2) / (1 + a2 * mp.cos(theta) ** 2)) / (a2 * mp.sin(theta) ** 2)
+    return -10 * mp.log10(tau)
+
+
+def eyring_time(v: Num, s: Num, alpha: Num, c: Num, att: Num) -> Num:
+    """Return the Eyring reverberation time."""
+    return TIME_K * v / (c * (-s * mp.log(1 - alpha) + 4 * att * v))
+
+
+def inverse_q(v: Num, t: Num, c: Num, att: Num) -> Num:
+    """Return the air-corrected absorption term of the inverse room formulas."""
+    return TIME_K * v / (c * t) - 4 * att * v
+
+
+def mode_count(v: Num, s: Num, edge: Num, f: Num, c: Num) -> Num:
+    """Return the number of modes below f."""
+    q = f / c
+    return (4 * mp.pi / 3) * v * q**3 + mp.pi * s * q**2 / 4 + edge * q / 8
+
+
+def modal_density(v: Num, s: Num, edge: Num, f: Num, c: Num) -> Num:
+    """Return the modal density: the derivative of the mode count for the frequency."""
+    q = f / c
+    return (4 * mp.pi * v * q**2 + mp.pi * s * q / 2 + edge / 8) / c
 
 
 FUNCTIONS = {
@@ -62,6 +104,67 @@ FUNCTIONS = {
     "dose_to_twa": (
         lambda d, lc, q: lc + q * mp.log(d / 100) / mp.log(2),
         [(100.0, 85.0, 3.0), (50.0, 90.0, 5.0)],
+    ),
+    "mass_law_normal": (
+        lambda m, f, z: 10 * mp.log10(1 + (mp.pi * f * m / z) ** 2),
+        [(10.0, 500.0, 413.0), (0.5, 40.0, 413.0), (0.01, 10.0, 413.0)],
+    ),
+    "mass_law_diffuse": (
+        diffuse_loss,
+        [(10.0, 500.0, 413.0, 1.3), (0.5, 40.0, 413.0, 0.9), (0.01, 10.0, 413.0, 1.2)],
+    ),
+    "critical_frequency": (
+        lambda c, h, e, rho, nu: c**2 / (2 * mp.pi * h) * mp.sqrt(12 * rho * (1 - nu**2) / e),
+        [(343.0, 0.012, 7.0e10, 2500.0, 0.22), (340.0, 0.1, 2.0e10, 2300.0, 0.2)],
+    ),
+    "sabine_reverberation_time": (
+        lambda v, a, c, att: TIME_K * v / (c * (a + 4 * att * v)),
+        [(200.0, 40.0, 343.0, 0.001), (5000.0, 300.0, 340.0, 0.0)],
+    ),
+    "eyring_reverberation_time": (
+        eyring_time,
+        [(200.0, 190.0, 0.2, 343.0, 0.001), (1000.0, 600.0, 0.5, 340.0, 0.002)],
+    ),
+    "sabine_absorption_area": (
+        inverse_q,
+        [(200.0, 0.8, 343.0, 0.001), (1000.0, 2.0, 340.0, 0.0005)],
+    ),
+    "eyring_mean_coefficient": (
+        lambda v, s, t, c, att: 1 - mp.exp(-inverse_q(v, t, c, att) / s),
+        [(200.0, 190.0, 0.8, 343.0, 0.001), (1000.0, 600.0, 1.5, 340.0, 0.002)],
+    ),
+    "room_constant": (lambda a, al: a / (1 - al), [(40.0, 0.2), (10.0, 0.7)]),
+    "critical_distance": (lambda q, r: mp.sqrt(q * r / (16 * mp.pi)), [(2.0, 50.0), (1.0, 7.0)]),
+    "direct_reverberant_level": (
+        lambda lw, q, d, r: lw + 10 * mp.log10(q / (4 * mp.pi * d**2) + 4 / r),
+        [(90.0, 2.0, 3.0, 50.0), (80.0, 1.0, 0.5, 20.0), (85.0, 4.0, 10.0, 30.0)],
+    ),
+    "schroeder_frequency": (
+        lambda t, v, c: mp.sqrt(c**3 * t / (4 * mp.log(10) * v)),
+        [(0.8, 200.0, 343.0), (2.5, 8000.0, 340.0)],
+    ),
+    "mode_count": (
+        mode_count,
+        [(200.0, 190.0, 60.0, 250.0, 343.0), (50.0, 100.0, 40.0, 100.0, 340.0)],
+    ),
+    "modal_density": (
+        modal_density,
+        [(200.0, 190.0, 60.0, 250.0, 343.0), (50.0, 100.0, 40.0, 100.0, 340.0)],
+    ),
+    "mean_free_path": (lambda v, s: 4 * v / s, [(200.0, 190.0), (30.0, 60.0)]),
+    "a_weighting": (
+        lambda f: (
+            2
+            - 2 * level_term(F1 / f)
+            - level_term(F2 / f)
+            - level_term(F3 / f)
+            - 2 * level_term(f / F4)
+        ),
+        [(1000.0,), (50.0,), (8000.0,), (20000.0,)],
+    ),
+    "c_weighting": (
+        lambda f: mp.mpf("0.062") - 2 * level_term(F1 / f) - 2 * level_term(f / F4),
+        [(1000.0,), (50.0,), (8000.0,)],
     ),
 }
 
