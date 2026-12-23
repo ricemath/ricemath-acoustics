@@ -70,7 +70,9 @@ fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero() {
     let r = speed_of_sound_humid_air_u(m(293.15, 0.5), m(0.01, 0.001)).unwrap();
     assert_eq!(
         r.value.to_bits(),
-        speed_of_sound_humid_air(293.15_f64, 0.01).unwrap().to_bits()
+        speed_of_sound_humid_air(293.15_f64, 0.01)
+            .unwrap()
+            .to_bits()
     );
     assert!(r.std_dev > 0.0 && r.warning.is_none());
     let r = allowed_duration_u(
@@ -83,7 +85,9 @@ fn value_has_the_bits_of_the_plain_result_and_exact_inputs_give_zero() {
     assert_eq!(r.std_dev, 0.0);
     assert_eq!(
         r.value.to_bits(),
-        allowed_duration(90.0_f64, 85.0, 8.0, 3.0).unwrap().to_bits()
+        allowed_duration(90.0_f64, 85.0, 8.0, 3.0)
+            .unwrap()
+            .to_bits()
     );
     let f = db_from_power_ratio_u(Measured::new(100.0_f32, 1.0).unwrap()).unwrap();
     assert_eq!(
