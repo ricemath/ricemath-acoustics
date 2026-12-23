@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.Acoustics</AssemblyName>
+    <RootNamespace>RiceMath.Acoustics</RootNamespace>
+    <Version>0.1.2</Version>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <InternalsVisibleTo Include="RiceMath.Acoustics.Tests" />
+  </ItemGroup>
+</Project>
