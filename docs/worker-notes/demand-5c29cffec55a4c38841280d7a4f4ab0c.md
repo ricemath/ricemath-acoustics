@@ -1,3 +1,4 @@
 Plan: fix gate lint (funlen/gocyclo in TestSmoothUncertainForms) and remove docs/commitmsg-smooth.txt (outside scope).
 Removed commitmsg file; split TestSmoothUncertainForms. Running gate.
 - 2026-12-23T22:30:13Z launcher: no commit for 62 s; 93 s elapsed. Files changed so far: docs/commitmsg-smooth.txt, docs/worker-notes/demand-5c29cffec55a4c38841280d7a4f4ab0c.md, go/uncertain_smooth_test.go.
+- 2026-12-23T22:31:17Z launcher: no commit for 60 s; 156 s elapsed. Files changed so far: docs/commitmsg-smooth.txt, docs/worker-notes/demand-5c29cffec55a4c38841280d7a4f4ab0c.md, go/uncertain_smooth_test.go.
