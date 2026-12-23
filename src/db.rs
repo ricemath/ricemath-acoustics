@@ -420,7 +420,7 @@ pub fn db_from_power_ratio_propagate<T: Float>(
     correlation: Option<&[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
     let value = db_from_power_ratio(values[0])?;
-    let [ratio] = values.map(|v| v.to_f64());
+    let [ratio] = values.map(Float::to_f64);
     let gradient = { [10.0 / (ratio * core::f64::consts::LN_10)] };
     let extra = None;
     finish(
@@ -507,7 +507,7 @@ pub fn db_from_amplitude_ratio_propagate<T: Float>(
     correlation: Option<&[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
     let value = db_from_amplitude_ratio(values[0])?;
-    let [ratio] = values.map(|v| v.to_f64());
+    let [ratio] = values.map(Float::to_f64);
     let gradient = { [20.0 / (ratio * core::f64::consts::LN_10)] };
     let extra = None;
     finish(
@@ -592,7 +592,7 @@ pub fn power_ratio_from_db_propagate<T: Float>(
     correlation: Option<&[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
     let value = power_ratio_from_db(values[0])?;
-    let [level] = values.map(|v| v.to_f64());
+    let [level] = values.map(Float::to_f64);
     let gradient = {
         [libm::exp(level * core::f64::consts::LN_10 / 10.0) * core::f64::consts::LN_10 / 10.0]
     };
@@ -681,7 +681,7 @@ pub fn amplitude_ratio_from_db_propagate<T: Float>(
     correlation: Option<&[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
     let value = amplitude_ratio_from_db(values[0])?;
-    let [level] = values.map(|v| v.to_f64());
+    let [level] = values.map(Float::to_f64);
     let gradient = {
         [libm::exp(level * core::f64::consts::LN_10 / 20.0) * core::f64::consts::LN_10 / 20.0]
     };
@@ -776,7 +776,7 @@ pub fn db_difference_propagate<T: Float>(
     correlation: Option<&[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
     let value = db_difference(values[0], values[1])?;
-    let [total, background] = values.map(|v| v.to_f64());
+    let [total, background] = values.map(Float::to_f64);
     let gradient = {
         let d = total - background;
         let om = -libm::expm1(-d * core::f64::consts::LN_10 / 10.0);

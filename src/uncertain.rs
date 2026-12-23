@@ -313,7 +313,7 @@ pub(crate) fn combine<const N: usize>(
 }
 
 /// Builds the result of a `_propagate` form: validates the standard deviations and the matrix,
-/// combines the gradient, and adds the near_limit warning. `value` is the plain result.
+/// combines the gradient, and adds the `near_limit` warning. `value` is the plain result.
 /// `extra` is a warning that the function found itself.
 pub(crate) fn finish<T: Float, const N: usize>(
     value: T,

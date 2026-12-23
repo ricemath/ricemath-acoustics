@@ -711,7 +711,7 @@ pub fn exposure_level_from_leq_propagate<T: Float>(
     correlation: Option<&[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
     let value = exposure_level_from_leq(values[0], values[1])?;
-    let [_leq, duration] = values.map(|v| v.to_f64());
+    let [_leq, duration] = values.map(Float::to_f64);
     let gradient = { [1.0, 10.0 / (duration * core::f64::consts::LN_10)] };
     let extra = None;
     finish(
@@ -819,7 +819,7 @@ pub fn allowed_duration_propagate<T: Float>(
     correlation: Option<&[[T; 4]; 4]>,
 ) -> Result<Propagated<T, 4>, UncertainError> {
     let value = allowed_duration(values[0], values[1], values[2], values[3])?;
-    let [level, criterion_level, criterion_duration, exchange_rate] = values.map(|v| v.to_f64());
+    let [level, criterion_level, criterion_duration, exchange_rate] = values.map(Float::to_f64);
     let gradient = {
         let out = criterion_duration
             * libm::exp(-(level - criterion_level) / exchange_rate * core::f64::consts::LN_2);
@@ -932,7 +932,7 @@ pub fn dose_to_twa_propagate<T: Float>(
     correlation: Option<&[[T; 3]; 3]>,
 ) -> Result<Propagated<T, 3>, UncertainError> {
     let value = dose_to_twa(values[0], values[1], values[2])?;
-    let [dose, _criterion_level, exchange_rate] = values.map(|v| v.to_f64());
+    let [dose, _criterion_level, exchange_rate] = values.map(Float::to_f64);
     let gradient = {
         [
             exchange_rate / (dose * core::f64::consts::LN_2),

@@ -486,7 +486,7 @@ pub fn speed_of_sound_air_propagate<T: Float>(
     correlation: Option<&[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
     let value = speed_of_sound_air(values[0])?;
-    let [temperature] = values.map(|v| v.to_f64());
+    let [temperature] = values.map(Float::to_f64);
     let gradient = {
         let c = libm::sqrt(K_C * temperature);
         [c / (2.0 * temperature)]
@@ -582,7 +582,7 @@ pub fn air_density_propagate<T: Float>(
     correlation: Option<&[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
     let value = air_density(values[0], values[1])?;
-    let [temperature, pressure] = values.map(|v| v.to_f64());
+    let [temperature, pressure] = values.map(Float::to_f64);
     let gradient = {
         let rho = pressure * K_RHO / temperature;
         [-rho / temperature, K_RHO / temperature]
@@ -676,7 +676,7 @@ pub fn molar_mass_humid_air_propagate<T: Float>(
     correlation: Option<&[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
     let value = molar_mass_humid_air(values[0])?;
-    let [_vapour_fraction] = values.map(|v| v.to_f64());
+    let [_vapour_fraction] = values.map(Float::to_f64);
     let gradient = { [MOLAR_MASS_WATER - MOLAR_MASS_AIR] };
     let extra = None;
     finish(
@@ -768,7 +768,7 @@ pub fn heat_capacity_ratio_humid_air_propagate<T: Float>(
     correlation: Option<&[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
     let value = heat_capacity_ratio_humid_air(values[0])?;
-    let [vapour_fraction] = values.map(|v| v.to_f64());
+    let [vapour_fraction] = values.map(Float::to_f64);
     let gradient = { [-2.0 / ((5.0 + vapour_fraction) * (5.0 + vapour_fraction))] };
     let extra = None;
     finish(
@@ -861,7 +861,7 @@ pub fn speed_of_sound_humid_air_propagate<T: Float>(
     correlation: Option<&[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
     let value = speed_of_sound_humid_air(values[0], values[1])?;
-    let [temperature, vapour_fraction] = values.map(|v| v.to_f64());
+    let [temperature, vapour_fraction] = values.map(Float::to_f64);
     let gradient = {
         let gamma = 1.0 + 2.0 / (5.0 + vapour_fraction);
         let dm = MOLAR_MASS_WATER - MOLAR_MASS_AIR;
@@ -976,7 +976,7 @@ pub fn humid_air_density_propagate<T: Float>(
     correlation: Option<&[[T; 3]; 3]>,
 ) -> Result<Propagated<T, 3>, UncertainError> {
     let value = humid_air_density(values[0], values[1], values[2])?;
-    let [temperature, pressure, vapour_fraction] = values.map(|v| v.to_f64());
+    let [temperature, pressure, vapour_fraction] = values.map(Float::to_f64);
     let gradient = {
         let dm = MOLAR_MASS_WATER - MOLAR_MASS_AIR;
         let mass = MOLAR_MASS_AIR + vapour_fraction * dm;
@@ -1082,7 +1082,7 @@ pub fn characteristic_impedance_air_propagate<T: Float>(
     correlation: Option<&[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
     let value = characteristic_impedance_air(values[0], values[1])?;
-    let [temperature, pressure] = values.map(|v| v.to_f64());
+    let [temperature, pressure] = values.map(Float::to_f64);
     let gradient = {
         let k = libm::sqrt(K_Z / temperature);
         [-pressure * k / (2.0 * temperature), k]
@@ -1181,7 +1181,7 @@ pub fn wavelength_propagate<T: Float>(
     correlation: Option<&[[T; 2]; 2]>,
 ) -> Result<Propagated<T, 2>, UncertainError> {
     let value = wavelength(values[0], values[1])?;
-    let [speed, frequency] = values.map(|v| v.to_f64());
+    let [speed, frequency] = values.map(Float::to_f64);
     let gradient = { [1.0 / frequency, -speed / (frequency * frequency)] };
     let extra = None;
     finish(

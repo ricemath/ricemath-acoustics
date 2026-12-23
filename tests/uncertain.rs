@@ -183,8 +183,8 @@ fn monte_carlo(f: impl Fn(f64, f64) -> f64, x: [f64; 2], s: [f64; 2], rho: f64) 
         sum += y;
         sum2 += y * y;
     }
-    let mean = sum / n as f64;
-    libm::sqrt(sum2 / n as f64 - mean * mean)
+    let mean = sum / f64::from(n);
+    libm::sqrt(sum2 / f64::from(n) - mean * mean)
 }
 
 #[test]
