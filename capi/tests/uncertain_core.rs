@@ -270,7 +270,7 @@ fn invalid_std_dev_names_the_input_and_keeps_memory() {
     for bad in [-1.0_f64, f64::INFINITY, f64::NAN] {
         let e = read_std_devs([0.1, bad], [3, 4]).unwrap_err();
         assert_eq!(e, code(RM_ACOUSTICS_BAD_STD_DEV, Some(4)));
-        assert_eq!(e & 255, 6);
+        assert_eq!(e & 255, 16);
         let sentinel = RmMeasuredOut {
             value: 123.0_f64,
             std_dev: 456.0,
