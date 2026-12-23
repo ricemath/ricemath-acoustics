@@ -264,6 +264,24 @@ fn interval_note<const N: usize>(spec: &Spec<'_, N>) -> i32 {
     0
 }
 
+fn validate<const N: usize>(spec: &Spec<'_, N>) -> Result<(), Failure> {
+    for i in 0..N {
+        let s = spec.std_devs[i];
+        if !(s.is_finite() && s >= 0.0) {
+            return Err(Failure::Error(code(
+                RM_ACOUSTICS_BAD_STD_DEV,
+                Some(spec.positions[i]),
+            )));
+        }
+    }
+    if let Some(r) = spec.correlation {
+        if !correlation_ok(r) {
+            return Err(Failure::Error(code(RM_ACOUSTICS_BAD_CORRELATION, None)));
+        }
+    }
+    Ok(())
+}
+
 /// Propagates the uncertainty of one output.
 ///
 /// `side(mask)` gives the value and full gradient for a side combination: bit k of `mask` is 1 when
@@ -283,20 +301,7 @@ pub fn propagate<const N: usize>(
     seams: &[Seam],
     side: impl Fn(u32) -> Side<N>,
 ) -> Result<Outcome<N>, Failure> {
-    for i in 0..N {
-        let s = spec.std_devs[i];
-        if !(s.is_finite() && s >= 0.0) {
-            return Err(Failure::Error(code(
-                RM_ACOUSTICS_BAD_STD_DEV,
-                Some(spec.positions[i]),
-            )));
-        }
-    }
-    if let Some(r) = spec.correlation {
-        if !correlation_ok(r) {
-            return Err(Failure::Error(code(RM_ACOUSTICS_BAD_CORRELATION, None)));
-        }
-    }
+    validate(spec)?;
     let seams = seams.get(..MAX_SEAMS).unwrap_or(seams);
     let mut base = 0_u32;
     let mut nearby = [0_usize; MAX_SEAMS];
