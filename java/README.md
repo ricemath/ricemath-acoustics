@@ -8,8 +8,32 @@ It does not read audio files. The package is `com.ricemath.acoustics`.
 
 ## Install
 
-Use JDK 22 or later and a C library built for the same platform as your Java runtime.
-There are no Java dependencies. Build from the [Java source directory](https://github.com/ricemath/ricemath-acoustics/tree/main/java):
+Use JDK 22 or later. The jar on Maven Central holds the C library for each platform below, so
+you install no C library. There are no Java dependencies.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-acoustics</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle (Kotlin or Groovy):
+
+```text
+implementation("com.ricemath:ricemath-acoustics:0.1.2")
+```
+
+Platforms in the jar: Linux x86_64, Linux aarch64, macOS x86_64, macOS aarch64 and
+Windows x86_64. The loader reads `native/<os>-<arch>/<file>` from the jar (`os` is `linux`,
+`macos` or `windows`; `arch` is `x86_64` or `aarch64`), writes it to a private temporary folder,
+loads it and removes it when the program ends. On another platform the loader error names the
+platform and the property `ricemath.acoustics.lib`.
+
+To build the jar from the source instead, build from the [Java source directory](https://github.com/ricemath/ricemath-acoustics/tree/main/java):
 
 ```sh
 cargo build --release -p ricemath-acoustics-capi
@@ -27,9 +51,7 @@ The loader tries these locations in order:
 
 1. The file in the system property `ricemath.acoustics.lib`.
 2. The file in the environment variable `RICEMATH_ACOUSTICS_LIB`.
-3. A library resource in the jar, under `com/ricemath/acoustics/native/<platform>/`,
-   then `com/ricemath/acoustics/native/`. The platform is the lowercase OS name with
-   spaces and punctuation removed, followed by `-` and `os.arch`, such as `linux-amd64`.
+3. A library resource in the jar, under `native/<os>-<arch>/`, such as `native/linux-x86_64/`.
 4. The directories in `java.library.path`.
 
 The source-built jar above needs a separate C library. A jar that carries a native library
