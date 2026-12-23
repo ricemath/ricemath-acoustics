@@ -5,7 +5,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.TimeUnit;
 import java.util.jar.JarEntry;
 import java.util.jar.JarOutputStream;
@@ -68,11 +67,16 @@ public final class LoaderTest {
         check(run(system, null, true).strip().equals(version), "system library path");
         String failure = run(base, null, false);
         check(failure.contains("ricemath.acoustics.lib") && failure.contains(filename), "loader diagnostic");
-        String platform = System.getProperty("os.name").toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]", "")
-                + "-" + System.getProperty("os.arch");
+        String platform = Native.platform();
+        check(Native.platform("Linux", "amd64").equals("linux-x86_64"), "linux name");
+        check(Native.platform("Mac OS X", "aarch64").equals("macos-aarch64"), "macos name");
+        check(Native.platform("Windows 11", "amd64").equals("windows-x86_64"), "windows name");
+        String absent = Native.failure(filename, Native.platform("Plan9", "sparc"), new ArrayList<>()).getMessage();
+        check(absent.contains("plan9-sparc") && absent.contains("ricemath.acoustics.lib"),
+                "missing platform error names the platform and the property");
         Path jar = Path.of("target/java/native-loader-test.jar").toAbsolutePath();
         try (JarOutputStream output = new JarOutputStream(Files.newOutputStream(jar))) {
-            output.putNextEntry(new JarEntry("com/ricemath/acoustics/native/" + platform + "/" + filename));
+            output.putNextEntry(new JarEntry("native/" + platform + "/" + filename));
             Files.copy(Path.of(nativeFile), output);
             output.closeEntry();
         }
