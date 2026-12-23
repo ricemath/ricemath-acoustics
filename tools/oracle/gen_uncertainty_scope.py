@@ -6,7 +6,6 @@ from collections.abc import Callable
 from pathlib import Path
 
 import mpmath as mp
-from mpmath.ctx_mp_python import _mpf as mpf
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -119,7 +118,7 @@ def scope_rows() -> list[str]:
     return rows
 
 
-def fmt(value: mpf) -> str:
+def fmt(value) -> str:
     """Print calculated values without implying more precision than the model has."""
     text = mp.nstr(value, 14)
     assert isinstance(text, str)
@@ -127,7 +126,7 @@ def fmt(value: mpf) -> str:
 
 
 def seam_row(
-    label: str, point: mpf, left: Callable[[mpf], mpf], right: Callable[[mpf], mpf]
+    label: str, point, left: Callable, right: Callable
 ) -> str:
     """Calculate branch values and derivatives at the same join, avoiding finite differences."""
     step = right(point) - left(point)
@@ -154,13 +153,13 @@ def weighting_rows() -> list[str]:
     poles = [mp.mpf(s.replace("_", "")) for s in re.findall(r"const F\d: f64 = ([\d_.]+);", text)]
     k = 10 / mp.log(10)
 
-    def low(x: mpf) -> mpf:
+    def low(x):
         return k * mp.log1p(x * x)
 
-    def high(x: mpf) -> mpf:
+    def high(x):
         return 20 * mp.log10(x) + k * mp.log1p(1 / (x * x))
 
-    def curve(f: mpf, variant: str, switch: int, side: str) -> mpf:
+    def curve(f, variant: str, switch: int, side: str):
         total = mp.mpf("2" if variant == "A" else "0.062")
         for i, pole in enumerate(poles):
             if variant == "C" and i in {1, 2}:
@@ -208,7 +207,7 @@ def numeric_rows() -> list[str]:
     r, q = mp.mpf(50), mp.mpf(2)
     distance = mp.sqrt(q * r / (16 * mp.pi))
 
-    def direct(d: mpf) -> mpf:
+    def direct(d):
         return mp.log(q / (4 * mp.pi * d * d))
 
     diffuse = mp.log(4 / r)
