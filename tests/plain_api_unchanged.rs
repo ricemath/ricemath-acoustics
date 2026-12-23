@@ -1,0 +1,47 @@
+//! Pins plain calls. Regenerate explicitly: python3 tools/oracle/gen_plain_api.py
+//! This test reads the data; it never writes or refreshes a pin.
+#[cfg(test)]
+mod common;
+mod plain_api_support;
+
+use plain_api_support::{differences, inventory, snapshot};
+
+// Given the pinned API, when signatures and scalar bits are read, then changes name the function.
+#[test]
+fn plain_signatures_and_result_bits_are_unchanged() {
+    let expected = std::fs::read_to_string("tests/data/plain_api.txt").unwrap();
+    let failures = differences(&expected, &snapshot());
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+}
+
+// Given changed or missing entries, when compared, then each rejection names its function.
+#[test]
+fn changed_and_missing_pins_fail_but_additions_are_allowed() {
+    let pin = "rust/air/speed_of_sound_air\tpub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error>\nvalue/f64/air/speed_of_sound_air/0\t4075700000000000\n";
+    for changed in [
+        pin.replace("temperature: T", "temperature: f64"),
+        pin.replace("4075700000000000", "4075700000000001"),
+        pin.lines().take(1).collect::<Vec<_>>().join("\n"),
+        String::new(),
+    ] {
+        let failures = differences(pin, &changed);
+        assert!(!failures.is_empty());
+        assert!(failures.iter().all(|f| f.contains("speed_of_sound_air")));
+    }
+    assert!(differences(pin, &format!("{pin}rust/air/new_function\tpub fn new_function()\n")).is_empty());
+}
+
+// Given the scope table, when compared with public functions, then each has a scope or reason.
+#[test]
+fn uncertainty_table_covers_every_public_function() {
+    let doc = std::fs::read_to_string("docs/uncertainty-scope.md").unwrap();
+    for key in inventory().keys().filter(|key| key.starts_with("rust/")) {
+        let name = key.trim_start_matches("rust/").replace('/', "::");
+        let prefix = format!("| `{name}` |");
+        let rows: Vec<_> = doc.lines().filter(|line| line.starts_with(&prefix)).collect();
+        assert_eq!(rows.len(), 1, "scope row for {name}");
+        let fields: Vec<_> = rows[0].split('|').map(str::trim).collect();
+        assert!(fields[2] == "in scope" || fields[2].starts_with("out: "), "scope decision for {name}");
+        assert!(!fields[3].is_empty() && !fields[4].is_empty(), "limits and seams for {name}");
+    }
+}
