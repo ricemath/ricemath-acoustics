@@ -1,4 +1,4 @@
-//! Pins plain calls. Regenerate explicitly: python3 tools/oracle/gen_plain_api.py
+//! Pins plain calls. Regenerate explicitly: `python3 tools/oracle/gen_plain_api.py`
 //! This test reads the data; it never writes or refreshes a pin.
 #[cfg(test)]
 mod common;
@@ -25,7 +25,10 @@ fn changed_and_missing_pins_fail_but_additions_are_allowed() {
         String::new(),
     ] {
         let failures = differences(pin, &changed);
-        assert!(!failures.is_empty());
+        assert!(
+            !failures.is_empty(),
+            "the mutated function must be rejected"
+        );
         assert!(failures.iter().all(|f| f.contains("speed_of_sound_air")));
     }
     assert!(
@@ -33,7 +36,8 @@ fn changed_and_missing_pins_fail_but_additions_are_allowed() {
             pin,
             &format!("{pin}rust/air/new_function\tpub fn new_function()\n")
         )
-        .is_empty()
+        .is_empty(),
+        "additional functions must remain allowed"
     );
 }
 

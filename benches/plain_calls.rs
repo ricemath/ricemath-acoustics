@@ -8,15 +8,15 @@ use ricemath_acoustics::air;
 use std::io::{self, Write};
 use std::time::Instant;
 
+type Call = fn(f64) -> Result<f64, ricemath_acoustics::Error>;
+
 fn main() -> Result<(), Box<dyn core::error::Error>> {
     if std::env::args().any(|arg| arg == "--snapshot") {
         let snapshot = plain_api_support::snapshot()?;
-        assert!(plain_api_support::differences(&snapshot, &snapshot).is_empty());
         io::stdout().write_all(snapshot.as_bytes())?;
         return Ok(());
     }
     writeln!(io::stdout(), "| function | ns per call |\n| --- | --- |")?;
-    type Call = fn(f64) -> Result<f64, ricemath_acoustics::Error>;
     let calls: [(&str, Call); 3] = [
         ("speed_of_sound_air", air::speed_of_sound_air),
         ("air_density", |temperature| {
