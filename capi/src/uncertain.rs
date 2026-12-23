@@ -18,11 +18,11 @@ use ricemath_acoustics::Float;
 use ricemath_acoustics::uncertain::Measured;
 
 /// Error kind: a `std_dev` is negative, infinite or NaN.
-pub const RM_ACOUSTICS_BAD_STD_DEV: i32 = 6;
+pub const RM_ACOUSTICS_BAD_STD_DEV: i32 = 16;
 /// Error kind: the correlation matrix is not valid.
-pub const RM_ACOUSTICS_BAD_CORRELATION: i32 = 7;
+pub const RM_ACOUSTICS_BAD_CORRELATION: i32 = 17;
 /// Error kind: every output is unavailable, so nothing is written.
-pub const RM_ACOUSTICS_ALL_UNAVAILABLE: i32 = 8;
+pub const RM_ACOUSTICS_ALL_UNAVAILABLE: i32 = 18;
 /// Note kind: an input interval or a seam is near a limit.
 pub const RM_ACOUSTICS_NOTE_NEAR_LIMIT: i32 = 1;
 /// Note kind: the output is unavailable and its value and `std_dev` are NaN.

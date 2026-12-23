@@ -23,9 +23,9 @@
  * A call that returns a note returns status 0.
  *
  * ERROR KINDS (new, added to the plain kinds 0 to 5; full code = kind + 256 * (position + 1)):
- *   6 bad_std_dev: a std_dev is negative, infinite or NaN; the position names that std_dev input.
- *   7 bad_correlation: the correlation matrix is not valid.
- *   8 all_unavailable: every output is unavailable; no output memory is written.
+ *   16 bad_std_dev: a std_dev is negative, infinite or NaN; the position names that std_dev input.
+ *   17 bad_correlation: the correlation matrix is not valid.
+ *   18 all_unavailable: every output is unavailable; no output memory is written.
  * An error leaves all output memory unchanged. Correlation matrices are row-major; NULL means
  * the identity. Plain error codes and statuses are unchanged.
  *
@@ -55,9 +55,9 @@ typedef struct { float value, std_dev; int32_t note; } rm_measured_out_f32;
 
 #define RM_ACOUSTICS_NOTE_NEAR_LIMIT 1
 #define RM_ACOUSTICS_NOTE_UNAVAILABLE 2
-#define RM_ACOUSTICS_BAD_STD_DEV 6
-#define RM_ACOUSTICS_BAD_CORRELATION 7
-#define RM_ACOUSTICS_ALL_UNAVAILABLE 8
+#define RM_ACOUSTICS_BAD_STD_DEV 16
+#define RM_ACOUSTICS_BAD_CORRELATION 17
+#define RM_ACOUSTICS_ALL_UNAVAILABLE 18
 
 const char *rm_acoustics_note_text(int32_t note);
 
