@@ -7,6 +7,9 @@ from pathlib import Path
 
 import mpmath as mp
 
+# The context constructs mp.mpf dynamically; annotate its concrete base type.
+from mpmath.ctx_mp_python import _mpf as mpf
+
 ROOT = Path(__file__).resolve().parents[2]
 
 LIMITS = {
@@ -118,7 +121,7 @@ def scope_rows() -> list[str]:
     return rows
 
 
-def fmt(value) -> str:
+def fmt(value: mpf) -> str:
     """Print calculated values without implying more precision than the model has."""
     text = mp.nstr(value, 14)
     assert isinstance(text, str)
@@ -126,7 +129,10 @@ def fmt(value) -> str:
 
 
 def seam_row(
-    label: str, point, left: Callable, right: Callable
+    label: str,
+    point: mpf,
+    left: Callable[[mpf], mpf],
+    right: Callable[[mpf], mpf],
 ) -> str:
     """Calculate branch values and derivatives at the same join, avoiding finite differences."""
     step = right(point) - left(point)
@@ -153,13 +159,13 @@ def weighting_rows() -> list[str]:
     poles = [mp.mpf(s.replace("_", "")) for s in re.findall(r"const F\d: f64 = ([\d_.]+);", text)]
     k = 10 / mp.log(10)
 
-    def low(x):
-        return k * mp.log1p(x * x)
+    def low(x: mpf) -> mpf:
+        return k * mp.log1p(mp.fmul(x, x))
 
-    def high(x):
-        return 20 * mp.log10(x) + k * mp.log1p(1 / (x * x))
+    def high(x: mpf) -> mpf:
+        return 20 * mp.log10(x) + k * mp.log1p(1 / mp.fmul(x, x))
 
-    def curve(f, variant: str, switch: int, side: str):
+    def curve(f: mpf, variant: str, switch: int, side: str) -> mpf:
         total = mp.mpf("2" if variant == "A" else "0.062")
         for i, pole in enumerate(poles):
             if variant == "C" and i in {1, 2}:
@@ -172,7 +178,7 @@ def weighting_rows() -> list[str]:
                     if i == 3
                     else (high if side == "left" else low)
                 )
-            total -= (2 if i in {0, 3} else 1) * form(x)
+            total -= mp.fmul(2 if i in {0, 3} else 1, form(x))
         return total
 
     rows = []
@@ -200,14 +206,14 @@ def numeric_rows() -> list[str]:
         seam_row(
             "N; dB per a",
             mp.mpf(1),
-            lambda a: k * mp.log1p(a * a),
-            lambda a: 20 * mp.log10(a) + k * mp.log1p(1 / (a * a)),
+            lambda a: k * mp.log1p(mp.fmul(a, a)),
+            lambda a: 20 * mp.log10(a) + k * mp.log1p(1 / mp.fmul(a, a)),
         )
     )
     r, q = mp.mpf(50), mp.mpf(2)
     distance = mp.sqrt(q * r / (16 * mp.pi))
 
-    def direct(d):
+    def direct(d: mpf) -> mpf:
         return mp.log(q / (4 * mp.pi * d * d))
 
     diffuse = mp.log(4 / r)
