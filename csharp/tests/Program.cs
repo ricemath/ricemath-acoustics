@@ -15,11 +15,13 @@ internal static class Program
 
     private static int Main(string[] args)
     {
+#if !FROM_PACKAGE
         string built = Path.GetFullPath("target/release/libricemath_acoustics_capi.so");
         if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable("RICEMATH_ACOUSTICS_LIB")) && File.Exists(built))
         {
             Environment.SetEnvironmentVariable("RICEMATH_ACOUSTICS_LIB", built);
         }
+#endif
 
         Run("coverage of the header", Coverage);
         Run("known values, both precisions", KnownValues);

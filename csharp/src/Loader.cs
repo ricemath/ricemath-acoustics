@@ -39,12 +39,26 @@ internal static unsafe partial class Native
         return OperatingSystem.IsMacOS() ? "libricemath_acoustics_capi.dylib" : "libricemath_acoustics_capi.so";
     }
 
+    /// <summary>The runtime identifier of the package folder for this system, for example linux-x64.</summary>
+    internal static string PackageRid()
+    {
+        string os = OperatingSystem.IsWindows() ? "win" : OperatingSystem.IsMacOS() ? "osx" : "linux";
+        string arch = RuntimeInformation.ProcessArchitecture switch
+        {
+            Architecture.Arm64 => "arm64",
+            Architecture.X86 => "x86",
+            Architecture.Arm => "arm",
+            _ => "x64",
+        };
+        return os + "-" + arch;
+    }
+
     /// <summary>The message when no library can be loaded.</summary>
     internal static string FailureMessage()
     {
         return "Cannot load the C library of RiceMath.Acoustics. Set the environment variable "
             + EnvironmentVariable + " to the full path of the file " + FileName()
-            + ", or put that file in the runtimes/" + RuntimeInformation.RuntimeIdentifier
+            + ", or put that file in the runtimes/" + PackageRid()
             + "/native folder next to the assembly or in the system library path.";
     }
 
@@ -75,7 +89,7 @@ internal static unsafe partial class Native
                 + " is '" + fromEnvironment + "' and it did not load.");
         }
 
-        string packaged = Path.Combine(AppContext.BaseDirectory, "runtimes", RuntimeInformation.RuntimeIdentifier, "native", FileName());
+        string packaged = Path.Combine(AppContext.BaseDirectory, "runtimes", PackageRid(), "native", FileName());
         if (File.Exists(packaged) && NativeLibrary.TryLoad(packaged, out IntPtr packagedHandle))
         {
             return packagedHandle;

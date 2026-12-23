@@ -317,6 +317,48 @@ dotnet build csharp/tests/RiceMath.Acoustics.Tests.csproj -p:RestoreSources="$PW
 dotnet format csharp/tests/RiceMath.Acoustics.Tests.csproj --verify-no-changes --no-restore
 bash csharp/tests/run.sh
 
+step "C#: NuGet package with the C library for this platform, replay from the package"
+case "$(uname -s)-$(uname -m)" in
+  Linux-x86_64) nuget_rid=linux-x64 ;;
+  Linux-aarch64|Linux-arm64) nuget_rid=linux-arm64 ;;
+  *) fail "NuGet step: unsupported gate platform $(uname -s)-$(uname -m)" ;;
+esac
+cargo_version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+rm -rf target/csharp/stage target/csharp/nupkg target/csharp/pkg-cache target/csharp/obj/pkg-tests target/csharp/bin/pkg-tests
+mkdir -p "target/csharp/stage/runtimes/$nuget_rid/native" target/csharp/nupkg
+cp target/release/libricemath_acoustics_capi.so "target/csharp/stage/runtimes/$nuget_rid/native/"
+dotnet pack csharp/src/RiceMath.Acoustics.csproj -c Release --nologo -v q -p:NativeStage="$PWD/target/csharp/stage" -o target/csharp/nupkg
+test -s "target/csharp/nupkg/RiceMath.Acoustics.$cargo_version.nupkg" || fail "NuGet package version is not the version of Cargo.toml ($cargo_version)"
+python3 -I - "target/csharp/nupkg/RiceMath.Acoustics.$cargo_version.nupkg" "$cargo_version" "$nuget_rid" <<'PY_NUGET'
+import re
+import sys
+import zipfile
+
+path, version, rid = sys.argv[1:4]
+with zipfile.ZipFile(path) as package:
+    names = package.namelist()
+    nuspec = package.read(next(n for n in names if n.endswith(".nuspec"))).decode()
+    for needed in (f"runtimes/{rid}/native/libricemath_acoustics_capi.so", "README.md", "lib/net10.0/RiceMath.Acoustics.dll", "lib/net10.0/RiceMath.Acoustics.xml"):
+        if needed not in names:
+            sys.exit(f"NuGet package lacks {needed}")
+for field, pattern in (
+    ("id", r"<id>RiceMath\.Acoustics</id>"),
+    ("version", rf"<version>{re.escape(version)}</version>"),
+    ("license", r"<license type=\"expression\">MIT OR Apache-2\.0</license>"),
+    ("readme", r"<readme>README\.md</readme>"),
+    ("repository", r"<repository [^>]*url=\"https://github\.com/ricemath/ricemath-acoustics\""),
+    ("projectUrl", r"<projectUrl>https://ricemath\.com</projectUrl>"),
+    ("description", r"<description>[^<]+</description>"),
+):
+    if not re.search(pattern, nuspec):
+        sys.exit(f"NuGet package metadata lacks {field}")
+if "<dependency " in nuspec:
+    sys.exit("NuGet package has a dependency")
+print("NuGet package metadata ok")
+PY_NUGET
+dotnet build csharp/tests/RiceMath.Acoustics.Tests.csproj --nologo -v q -p:PackageFolder="$PWD/target/csharp/nupkg" -p:PackageVersion="$cargo_version" -p:BaseIntermediateOutputPath="$PWD/target/csharp/obj/pkg-tests/" -p:BaseOutputPath="$PWD/target/csharp/bin/pkg-tests/"
+env -u RICEMATH_ACOUSTICS_LIB dotnet target/csharp/bin/pkg-tests/Debug/net10.0/RiceMath.Acoustics.Tests.dll target/csharp/fixture_results.tsv
+
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-acoustics-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_acoustics_capi.a
