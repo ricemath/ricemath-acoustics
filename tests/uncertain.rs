@@ -8,6 +8,14 @@ use ricemath_acoustics::db::*;
 use ricemath_acoustics::levels::*;
 use ricemath_acoustics::uncertain::{Measured, UncertainError, WarningKind};
 
+type Case = (
+    &'static str,
+    [f64; 2],
+    [f64; 2],
+    f64,
+    Box<dyn Fn(f64, f64) -> f64>,
+);
+
 const TSV: &str = include_str!("data/uncertain_reference.tsv");
 
 /// The full gradient of a function at exact inputs.
@@ -162,7 +170,7 @@ impl Normal {
         self.0 ^= self.0 << 13;
         self.0 ^= self.0 >> 7;
         self.0 ^= self.0 << 17;
-        ((self.0 >> 11) as f64 + 0.5) / (1u64 << 53) as f64
+        (f64::from((self.0 >> 32) as u32) + 0.5) / 4_294_967_296.0
     }
     fn next(&mut self) -> f64 {
         let (a, b) = (self.uniform(), self.uniform());
@@ -189,7 +197,7 @@ fn monte_carlo(f: impl Fn(f64, f64) -> f64, x: [f64; 2], s: [f64; 2], rho: f64) 
 
 #[test]
 fn monte_carlo_agrees_for_five_functions_one_with_linked_inputs() {
-    let cases: [(&str, [f64; 2], [f64; 2], f64, Box<dyn Fn(f64, f64) -> f64>); 5] = [
+    let cases: [Case; 5] = [
         (
             "wavelength",
             [343.0, 1000.0],
