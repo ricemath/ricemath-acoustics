@@ -21,6 +21,9 @@ _KIND_NAMES = {
     3: "null_pointer",
     4: "panic",
     5: "unknown_error",
+    6: "bad_std_dev",
+    7: "bad_correlation",
+    8: "all_unavailable",
 }
 
 
