@@ -13,3 +13,4 @@ Extracted validate() to fix clippy; Go inject test used kind 6 now bad_std_dev -
 - 2026-12-23T22:04:33Z launcher: no commit for 60 s; 725 s elapsed. Files changed so far: capi/src/uncertain.rs, docs/worker-notes/demand-05867ed7e5f4433fb55fdebde41ed705.md, go/cgo/inject_test.go.
 - 2026-12-23T22:05:34Z launcher: no commit for 60 s; 785 s elapsed. Files changed so far: capi/src/uncertain.rs, docs/worker-notes/demand-05867ed7e5f4433fb55fdebde41ed705.md, go/cgo/inject_test.go.
 - 2026-12-23T22:07:04Z launcher: no commit for 60 s; 876 s elapsed. Files changed so far: capi/src/uncertain.rs, docs/worker-notes/demand-05867ed7e5f4433fb55fdebde41ed705.md, go/cgo/inject_test.go, python/tests/test_inject.py.
+- 2026-12-23T22:08:05Z launcher: no commit for 60 s; 936 s elapsed. Files changed so far: capi/src/uncertain.rs, docs/worker-notes/demand-05867ed7e5f4433fb55fdebde41ed705.md, go/cgo/inject_test.go, python/tests/test_inject.py.
