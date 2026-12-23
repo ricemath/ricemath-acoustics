@@ -380,3 +380,117 @@ pub(crate) fn finish<T: Float, const N: usize>(
         gradient: gradient.map(T::from_f64),
     })
 }
+
+/// Applies the corner or jump rule of a seam to a result that was built with the gradient of the
+/// side that gives the largest standard deviation `u`. `step` is the step of the output value
+/// across the seam. A corner (`step` at most 0.01 `u`) gives `u + step` with the gradient scaled
+/// by `(u + step) / u` and the `near_limit` warning naming `input`; a jump gives an error.
+pub(crate) fn corner_or_jump<T: Float, const N: usize>(
+    mut p: Propagated<T, N>,
+    step: f64,
+    input: &'static str,
+    reason: &'static str,
+) -> Result<Propagated<T, N>, UncertainError> {
+    let u = p.output.std_dev.to_f64();
+    if step > 0.01 * u {
+        return Err(UncertainError::Unavailable(Unavailable { reason }));
+    }
+    let total = u + step;
+    if u > 0.0 {
+        let scale = total / u;
+        p.gradient = p.gradient.map(|g| T::from_f64(g.to_f64() * scale));
+    }
+    p.output.std_dev = T::from_f64(total);
+    if p.output.warning.is_none() {
+        p.output.warning = Some(Warning {
+            kind: WarningKind::NearLimit,
+            input,
+        });
+    }
+    Ok(p)
+}
+
+/// Writes the `_u` and `_propagate` forms of a function with real inputs only. `$core` is the
+/// private function that gives the full result and the gradient.
+macro_rules! u_forms {
+    (
+        $module:literal, $plain:ident, $u:ident, $p:ident, $core:ident, $n:literal,
+        [$($arg:ident),+], $what:literal, $ex_u:literal, $ex_plain:literal,
+        $ex_vals:literal, $ex_sds:literal
+    ) => {
+        #[doc = concat!($what, " with its uncertainty.")]
+        ///
+        /// # Usage
+        ///
+        #[doc = concat!("Takes one [`Measured`] for each real input of [`", stringify!($plain), "`], in the same order. The value has the")]
+        /// same bits as the plain result. Inputs are independent; use the `_propagate` form for linked
+        /// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+        /// leaves its range, or a corner of the formula that is within 2 standard deviations.
+        ///
+        /// # Errors
+        ///
+        #[doc = concat!("[`UncertainError::Plain`] when [`", stringify!($plain), "`] fails; [`UncertainError::Unavailable`] when the")]
+        /// derivative or the standard deviation is not finite, or when a jump of the formula is within
+        /// 2 standard deviations.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        /// use ricemath_acoustics::uncertain::Measured;
+        #[doc = concat!("use ricemath_acoustics::", $module, "::{", stringify!($plain), ", ", stringify!($u), "};")]
+        #[doc = concat!("let r = ", stringify!($u), "(", $ex_u, ").unwrap();")]
+        #[doc = concat!("assert_eq!(r.value.to_bits(), ", stringify!($plain), "(", $ex_plain, ").unwrap().to_bits());")]
+        /// assert!(r.std_dev > 0.0);
+        /// ```
+        ///
+        /// # See also
+        ///
+        #[doc = concat!("- [`", stringify!($plain), "`]: the plain function.")]
+        #[doc = concat!("- [`", stringify!($p), "`]: arrays and a correlation matrix.")]
+        ///
+        #[doc = concat!("Citation: `spec/", $module, ".yaml` (derivatives of the formula of the plain function; read: none, locator: missing).")]
+        /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+        pub fn $u<T: Float>($($arg: Measured<T>),+) -> Result<Uncertain<T>, UncertainError> {
+            $core([$($arg.value()),+], [$($arg.std_dev()),+], None).map(|p| p.output)
+        }
+
+        #[doc = concat!($what, " with its uncertainty. Arrays form, with the full gradient and an optional correlation matrix.")]
+        ///
+        /// # Usage
+        ///
+        #[doc = concat!("`values` and `std_devs` are in the order of the arguments of [`", stringify!($plain), "`]. `correlation` is")]
+        /// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+        /// gradient holds the partial derivative of every input, also of an exact input.
+        ///
+        /// # Errors
+        ///
+        #[doc = concat!("[`UncertainError::Plain`] when [`", stringify!($plain), "`] fails; [`UncertainError::BadStdDev`] for a negative,")]
+        /// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+        /// valid; [`UncertainError::Unavailable`] when a derivative is not finite or a jump is near.
+        ///
+        /// # Examples
+        ///
+        /// ```
+        #[doc = concat!("use ricemath_acoustics::", $module, "::", stringify!($p), ";")]
+        #[doc = concat!("let p = ", stringify!($p), "(", $ex_vals, ", ", $ex_sds, ", None).unwrap();")]
+        /// assert!(p.output.std_dev > 0.0);
+        /// assert!(p.gradient.iter().all(|g| g.is_finite()));
+        /// ```
+        ///
+        /// # See also
+        ///
+        #[doc = concat!("- [`", stringify!($u), "`]: one measured number for each input.")]
+        #[doc = concat!("- [`", stringify!($plain), "`]: the plain function.")]
+        ///
+        #[doc = concat!("Citation: `spec/", $module, ".yaml` (derivatives of the formula of the plain function; read: none, locator: missing).")]
+        /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+        pub fn $p<T: Float>(
+            values: [T; $n],
+            std_devs: [T; $n],
+            correlation: Option<&[[T; $n]; $n]>,
+        ) -> Result<Propagated<T, $n>, UncertainError> {
+            $core(values, std_devs, correlation)
+        }
+    };
+}
+pub(crate) use u_forms;
