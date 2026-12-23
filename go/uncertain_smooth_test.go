@@ -61,6 +61,15 @@ var smoothCases = []smoothCase{
 // Scenarios: Plain and measured calls agree; Replay smooth reference rows; Measurement units and
 // correlations; Smooth function diagnostics match Rust.
 func TestSmoothUncertainForms(t *testing.T) {
+	checkSmoothReplay(t)
+	checkSmoothPlainError(t)
+	checkSmoothWarnings(t)
+	checkSmoothFloat32(t)
+}
+
+// checkSmoothReplay replays every reference row of the group and requires one row per function.
+func checkSmoothReplay(t *testing.T) {
+	t.Helper()
 	byName := map[string]smoothCase{}
 	for _, c := range smoothCases {
 		byName[c.name] = c
@@ -81,9 +90,6 @@ func TestSmoothUncertainForms(t *testing.T) {
 			t.Fatalf("no reference row for %s", c.name)
 		}
 	}
-	checkSmoothPlainError(t)
-	checkSmoothWarnings(t)
-	checkSmoothFloat32(t)
 }
 
 func parseSmoothList(s string) (out []float64) {
