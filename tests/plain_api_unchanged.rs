@@ -10,7 +10,7 @@ use plain_api_support::{differences, inventory, snapshot};
 #[test]
 fn plain_signatures_and_result_bits_are_unchanged() {
     let expected = std::fs::read_to_string("tests/data/plain_api.txt").unwrap();
-    let failures = differences(&expected, &snapshot());
+    let failures = differences(&expected, &snapshot().unwrap());
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
@@ -41,7 +41,11 @@ fn changed_and_missing_pins_fail_but_additions_are_allowed() {
 #[test]
 fn uncertainty_table_covers_every_public_function() {
     let doc = std::fs::read_to_string("docs/uncertainty-scope.md").unwrap();
-    for key in inventory().keys().filter(|key| key.starts_with("rust/")) {
+    for key in inventory()
+        .unwrap()
+        .keys()
+        .filter(|key| key.starts_with("rust/"))
+    {
         let name = key.trim_start_matches("rust/").replace('/', "::");
         let prefix = format!("| `{name}` |");
         let rows: Vec<_> = doc
