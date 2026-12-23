@@ -4,7 +4,7 @@
 mod common;
 mod plain_api_support;
 
-use plain_api_support::{differences, inventory, snapshot};
+use plain_api_support::{inventory, snapshot};
 
 // Given the pinned API, when signatures and scalar bits are read, then changes name the function.
 #[test]
@@ -67,4 +67,36 @@ fn uncertainty_table_covers_every_public_function() {
             "limits and seams for {name}"
         );
     }
+}
+
+fn differences(expected: &str, actual: &str) -> Vec<String> {
+    let parse = |text: &str| -> std::collections::BTreeMap<String, String> {
+        let mut entries = std::collections::BTreeMap::new();
+        for line in text
+            .lines()
+            .filter(|l| !l.starts_with('#') && !l.is_empty())
+        {
+            let Some((key, value)) = line.split_once('\t') else {
+                entries.insert(line.to_owned(), String::new());
+                continue;
+            };
+            assert!(
+                entries.insert(key.to_owned(), value.to_owned()).is_none(),
+                "duplicate pin {key}"
+            );
+        }
+        entries
+    };
+    let actual = parse(actual);
+    parse(expected)
+        .into_iter()
+        .filter_map(|(key, value)| {
+            (actual.get(&key) != Some(&value)).then(|| {
+                format!(
+                    "changed or missing {key}: expected {value}, found {:?}",
+                    actual.get(&key)
+                )
+            })
+        })
+        .collect()
 }

@@ -106,39 +106,6 @@ pub(crate) fn inventory() -> Result<Pins, Failure> {
     Ok(out)
 }
 
-#[cfg(test)]
-pub(crate) fn differences(expected: &str, actual: &str) -> Vec<String> {
-    let parse = |text: &str| -> Pins {
-        let mut entries = Pins::new();
-        for line in text
-            .lines()
-            .filter(|l| !l.starts_with('#') && !l.is_empty())
-        {
-            let Some((key, value)) = line.split_once('\t') else {
-                entries.insert(line.to_owned(), String::new());
-                continue;
-            };
-            assert!(
-                entries.insert(key.to_owned(), value.to_owned()).is_none(),
-                "duplicate pin {key}"
-            );
-        }
-        entries
-    };
-    let actual = parse(actual);
-    parse(expected)
-        .into_iter()
-        .filter_map(|(key, value)| {
-            (actual.get(&key) != Some(&value)).then(|| {
-                format!(
-                    "changed or missing {key}: expected {value}, found {:?}",
-                    actual.get(&key)
-                )
-            })
-        })
-        .collect()
-}
-
 fn bits<T: Float>(value: T) -> String {
     if T::MANTISSA_DIGITS == 53 {
         format!("{:016x}", value.to_f64().to_bits())
