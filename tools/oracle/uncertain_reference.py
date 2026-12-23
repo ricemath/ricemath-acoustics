@@ -8,8 +8,8 @@ group are separated by a comma). Run: python3 -I tools/oracle/uncertain_referenc
 """
 
 import operator
-from typing import Any
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 
