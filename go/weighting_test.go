@@ -113,9 +113,47 @@ func init() {
 	}
 }
 
+var portBoundary = regexp.MustCompile(`([a-z0-9])([A-Z])`)
+
+// goPortName gives the Rust snake_case name of a Go function value.
+func goPortName(call any) string {
+	name := runtime.FuncForPC(reflect.ValueOf(call).Pointer()).Name()
+	name, _, _ = strings.Cut(name, "[")
+	name = name[strings.LastIndex(name, ".")+1:]
+	return strings.ToLower(portBoundary.ReplaceAllString(name, "${1}_${2}"))
+}
+
+// smoothUncertainCalls lists the U and Propagate forms of the smooth function group.
+func smoothUncertainCalls() []any {
+	return []any{
+		AirDensityU[float64], AirDensityPropagate[float64],
+		AllowedDurationU[float64], AllowedDurationPropagate[float64],
+		AmplitudeRatioFromDbU[float64], AmplitudeRatioFromDbPropagate[float64],
+		CharacteristicImpedanceAirU[float64], CharacteristicImpedanceAirPropagate[float64],
+		CriticalDistanceU[float64], CriticalDistancePropagate[float64],
+		CriticalFrequencyU[float64], CriticalFrequencyPropagate[float64],
+		DbDifferenceU[float64], DbDifferencePropagate[float64],
+		DbFromAmplitudeRatioU[float64], DbFromAmplitudeRatioPropagate[float64],
+		DbFromPowerRatioU[float64], DbFromPowerRatioPropagate[float64],
+		DoseToTwaU[float64], DoseToTwaPropagate[float64],
+		ExposureLevelFromLeqU[float64], ExposureLevelFromLeqPropagate[float64],
+		HeatCapacityRatioHumidAirU[float64], HeatCapacityRatioHumidAirPropagate[float64],
+		HumidAirDensityU[float64], HumidAirDensityPropagate[float64],
+		MeanFreePathU[float64], MeanFreePathPropagate[float64],
+		ModalDensityU[float64], ModalDensityPropagate[float64],
+		ModeCountU[float64], ModeCountPropagate[float64],
+		MolarMassHumidAirU[float64], MolarMassHumidAirPropagate[float64],
+		PowerRatioFromDbU[float64], PowerRatioFromDbPropagate[float64],
+		RoomConstantU[float64], RoomConstantPropagate[float64],
+		SabineReverberationTimeU[float64], SabineReverberationTimePropagate[float64],
+		SpeedOfSoundAirU[float64], SpeedOfSoundAirPropagate[float64],
+		SpeedOfSoundHumidAirU[float64], SpeedOfSoundHumidAirPropagate[float64],
+		WavelengthU[float64], WavelengthPropagate[float64],
+	}
+}
+
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{}
-	boundary := regexp.MustCompile(`([a-z0-9])([A-Z])`)
 	for _, call := range []any{
 		SpeedOfSoundAir[float64], AirDensity[float64], MolarMassHumidAir[float64], HeatCapacityRatioHumidAir[float64],
 		SpeedOfSoundHumidAir[float64], HumidAirDensity[float64], CharacteristicImpedanceAir[float64], Wavelength[float64],
