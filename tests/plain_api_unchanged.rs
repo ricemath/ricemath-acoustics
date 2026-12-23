@@ -39,6 +39,48 @@ fn changed_and_missing_pins_fail_but_additions_are_allowed() {
     );
 }
 
+// Given a pinned scalar signature, when its result entries are counted, then both types have three points.
+#[test]
+fn every_pinned_scalar_has_three_points_per_precision() {
+    let baseline = std::fs::read_to_string("tests/data/plain_api.txt").unwrap();
+    for line in baseline.lines().filter(|line| line.starts_with("rust/")) {
+        let (key, signature) = line.split_once('\t').unwrap();
+        if signature.contains("[T") || !signature.ends_with("->Result<T,Error>") {
+            continue;
+        }
+        let name = key.trim_start_matches("rust/");
+        for precision in ["f64", "f32"] {
+            let prefix = format!("value/{precision}/{name}/");
+            let entries: Vec<_> = baseline
+                .lines()
+                .filter(|row| row.starts_with(&prefix))
+                .collect();
+            let expected = if name == "weighting/frequency_weighting" {
+                9
+            } else {
+                3
+            };
+            assert_eq!(
+                entries.len(),
+                expected,
+                "three points per branch for {name} {precision}"
+            );
+            for entry in entries {
+                let (_, value) = entry.split_once('\t').unwrap();
+                assert_eq!(
+                    value.len(),
+                    if precision == "f64" { 16 } else { 8 },
+                    "native hex bits for {name}"
+                );
+                assert!(
+                    u64::from_str_radix(value, 16).is_ok(),
+                    "hex bits for {name}"
+                );
+            }
+        }
+    }
+}
+
 // Given the scope table, when compared with public functions, then each has a scope or reason.
 #[test]
 fn uncertainty_table_covers_every_public_function() {
@@ -57,7 +99,10 @@ fn uncertainty_table_covers_every_public_function() {
         assert_eq!(rows.len(), 1, "scope row for {name}");
         let fields: Vec<_> = rows[0].split('|').map(str::trim).collect();
         assert!(
-            fields[2] == "in scope" || fields[2].starts_with("out: "),
+            fields[2] == "in scope"
+                || fields[2]
+                    .strip_prefix("out: ")
+                    .is_some_and(|reason| !reason.trim().is_empty()),
             "scope decision for {name}"
         );
         assert!(
