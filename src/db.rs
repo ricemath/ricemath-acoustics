@@ -421,11 +421,17 @@ pub fn db_from_power_ratio_propagate<T: Float>(
 ) -> Result<Propagated<T, 1>, UncertainError> {
     let value = db_from_power_ratio(values[0])?;
     let [ratio] = values.map(|v| v.to_f64());
-    let gradient = {
-        [10.0 / (ratio * core::f64::consts::LN_10)]
-    };
+    let gradient = { [10.0 / (ratio * core::f64::consts::LN_10)] };
     let extra = None;
-    finish(value, values, std_devs, correlation, [Limit::new("ratio", Some(0.0), None)], gradient, extra)
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [Limit::new("ratio", Some(0.0), None)],
+        gradient,
+        extra,
+    )
 }
 
 /// The level in decibels of an amplitude ratio with its uncertainty.
@@ -459,7 +465,9 @@ pub fn db_from_power_ratio_propagate<T: Float>(
 ///
 /// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
-pub fn db_from_amplitude_ratio_u<T: Float>(ratio: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn db_from_amplitude_ratio_u<T: Float>(
+    ratio: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     db_from_amplitude_ratio_propagate([ratio.value()], [ratio.std_dev()], None).map(|p| p.output)
 }
 
@@ -500,11 +508,17 @@ pub fn db_from_amplitude_ratio_propagate<T: Float>(
 ) -> Result<Propagated<T, 1>, UncertainError> {
     let value = db_from_amplitude_ratio(values[0])?;
     let [ratio] = values.map(|v| v.to_f64());
-    let gradient = {
-        [20.0 / (ratio * core::f64::consts::LN_10)]
-    };
+    let gradient = { [20.0 / (ratio * core::f64::consts::LN_10)] };
     let extra = None;
-    finish(value, values, std_devs, correlation, [Limit::new("ratio", Some(0.0), None)], gradient, extra)
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [Limit::new("ratio", Some(0.0), None)],
+        gradient,
+        extra,
+    )
 }
 
 /// The power ratio of a level with its uncertainty.
@@ -583,7 +597,15 @@ pub fn power_ratio_from_db_propagate<T: Float>(
         [libm::exp(level * core::f64::consts::LN_10 / 10.0) * core::f64::consts::LN_10 / 10.0]
     };
     let extra = None;
-    finish(value, values, std_devs, correlation, [Limit::new("level", None, None)], gradient, extra)
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [Limit::new("level", None, None)],
+        gradient,
+        extra,
+    )
 }
 
 /// The amplitude ratio of a level with its uncertainty.
@@ -617,7 +639,9 @@ pub fn power_ratio_from_db_propagate<T: Float>(
 ///
 /// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
-pub fn amplitude_ratio_from_db_u<T: Float>(level: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+pub fn amplitude_ratio_from_db_u<T: Float>(
+    level: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     amplitude_ratio_from_db_propagate([level.value()], [level.std_dev()], None).map(|p| p.output)
 }
 
@@ -662,7 +686,15 @@ pub fn amplitude_ratio_from_db_propagate<T: Float>(
         [libm::exp(level * core::f64::consts::LN_10 / 20.0) * core::f64::consts::LN_10 / 20.0]
     };
     let extra = None;
-    finish(value, values, std_devs, correlation, [Limit::new("level", None, None)], gradient, extra)
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [Limit::new("level", None, None)],
+        gradient,
+        extra,
+    )
 }
 
 /// The level of a sound without the background, with the uncertainty of the inputs.
@@ -696,8 +728,16 @@ pub fn amplitude_ratio_from_db_propagate<T: Float>(
 ///
 /// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
-pub fn db_difference_u<T: Float>(total: Measured<T>, background: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    db_difference_propagate([total.value(), background.value()], [total.std_dev(), background.std_dev()], None).map(|p| p.output)
+pub fn db_difference_u<T: Float>(
+    total: Measured<T>,
+    background: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    db_difference_propagate(
+        [total.value(), background.value()],
+        [total.std_dev(), background.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
 }
 
 /// The level of a sound without the background, with the uncertainty of the inputs. Arrays form, with the full gradient and an optional correlation matrix.
@@ -752,7 +792,18 @@ pub fn db_difference_propagate<T: Float>(
             input: "total",
         })
     };
-    finish(value, values, std_devs, correlation, [Limit::new("total", None, None), Limit::new("background", None, None)], gradient, extra)
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("total", None, None),
+            Limit::new("background", None, None),
+        ],
+        gradient,
+        extra,
+    )
 }
 
 #[cfg(test)]

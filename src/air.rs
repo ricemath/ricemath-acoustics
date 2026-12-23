@@ -443,8 +443,11 @@ pub fn wavelength<T: Float>(speed: T, frequency: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
-pub fn speed_of_sound_air_u<T: Float>(temperature: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    speed_of_sound_air_propagate([temperature.value()], [temperature.std_dev()], None).map(|p| p.output)
+pub fn speed_of_sound_air_u<T: Float>(
+    temperature: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    speed_of_sound_air_propagate([temperature.value()], [temperature.std_dev()], None)
+        .map(|p| p.output)
 }
 
 /// The speed of sound in dry air with the uncertainty of the temperature. Arrays form, with the full gradient and an optional correlation matrix.
@@ -489,7 +492,15 @@ pub fn speed_of_sound_air_propagate<T: Float>(
         [c / (2.0 * temperature)]
     };
     let extra = None;
-    finish(value, values, std_devs, correlation, [Limit::new("temperature", Some(0.0), None)], gradient, extra)
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [Limit::new("temperature", Some(0.0), None)],
+        gradient,
+        extra,
+    )
 }
 
 /// The density of dry air with the uncertainty of the inputs.
@@ -523,8 +534,16 @@ pub fn speed_of_sound_air_propagate<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
-pub fn air_density_u<T: Float>(temperature: Measured<T>, pressure: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    air_density_propagate([temperature.value(), pressure.value()], [temperature.std_dev(), pressure.std_dev()], None).map(|p| p.output)
+pub fn air_density_u<T: Float>(
+    temperature: Measured<T>,
+    pressure: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    air_density_propagate(
+        [temperature.value(), pressure.value()],
+        [temperature.std_dev(), pressure.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
 }
 
 /// The density of dry air with the uncertainty of the inputs. Arrays form, with the full gradient and an optional correlation matrix.
@@ -569,7 +588,18 @@ pub fn air_density_propagate<T: Float>(
         [-rho / temperature, K_RHO / temperature]
     };
     let extra = None;
-    finish(value, values, std_devs, correlation, [Limit::new("temperature", Some(0.0), None), Limit::new("pressure", Some(0.0), None)], gradient, extra)
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("temperature", Some(0.0), None),
+            Limit::new("pressure", Some(0.0), None),
+        ],
+        gradient,
+        extra,
+    )
 }
 
 /// The molar mass of humid air with the uncertainty of the vapour fraction.
@@ -603,8 +633,11 @@ pub fn air_density_propagate<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
-pub fn molar_mass_humid_air_u<T: Float>(vapour_fraction: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    molar_mass_humid_air_propagate([vapour_fraction.value()], [vapour_fraction.std_dev()], None).map(|p| p.output)
+pub fn molar_mass_humid_air_u<T: Float>(
+    vapour_fraction: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    molar_mass_humid_air_propagate([vapour_fraction.value()], [vapour_fraction.std_dev()], None)
+        .map(|p| p.output)
 }
 
 /// The molar mass of humid air with the uncertainty of the vapour fraction. Arrays form, with the full gradient and an optional correlation matrix.
@@ -643,12 +676,18 @@ pub fn molar_mass_humid_air_propagate<T: Float>(
     correlation: Option<&[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
     let value = molar_mass_humid_air(values[0])?;
-    let [vapour_fraction] = values.map(|v| v.to_f64());
-    let gradient = {
-        [MOLAR_MASS_WATER - MOLAR_MASS_AIR]
-    };
+    let [_vapour_fraction] = values.map(|v| v.to_f64());
+    let gradient = { [MOLAR_MASS_WATER - MOLAR_MASS_AIR] };
     let extra = None;
-    finish(value, values, std_devs, correlation, [Limit::new("vapour_fraction", Some(0.0), Some(1.0))], gradient, extra)
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [Limit::new("vapour_fraction", Some(0.0), Some(1.0))],
+        gradient,
+        extra,
+    )
 }
 
 /// The heat capacity ratio of humid air with the uncertainty of the vapour fraction.
@@ -682,8 +721,15 @@ pub fn molar_mass_humid_air_propagate<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
-pub fn heat_capacity_ratio_humid_air_u<T: Float>(vapour_fraction: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    heat_capacity_ratio_humid_air_propagate([vapour_fraction.value()], [vapour_fraction.std_dev()], None).map(|p| p.output)
+pub fn heat_capacity_ratio_humid_air_u<T: Float>(
+    vapour_fraction: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    heat_capacity_ratio_humid_air_propagate(
+        [vapour_fraction.value()],
+        [vapour_fraction.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
 }
 
 /// The heat capacity ratio of humid air with the uncertainty of the vapour fraction. Arrays form, with the full gradient and an optional correlation matrix.
@@ -723,11 +769,17 @@ pub fn heat_capacity_ratio_humid_air_propagate<T: Float>(
 ) -> Result<Propagated<T, 1>, UncertainError> {
     let value = heat_capacity_ratio_humid_air(values[0])?;
     let [vapour_fraction] = values.map(|v| v.to_f64());
-    let gradient = {
-        [-2.0 / ((5.0 + vapour_fraction) * (5.0 + vapour_fraction))]
-    };
+    let gradient = { [-2.0 / ((5.0 + vapour_fraction) * (5.0 + vapour_fraction))] };
     let extra = None;
-    finish(value, values, std_devs, correlation, [Limit::new("vapour_fraction", Some(0.0), Some(1.0))], gradient, extra)
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [Limit::new("vapour_fraction", Some(0.0), Some(1.0))],
+        gradient,
+        extra,
+    )
 }
 
 /// The speed of sound in humid air with the uncertainty of the inputs.
@@ -761,8 +813,16 @@ pub fn heat_capacity_ratio_humid_air_propagate<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
-pub fn speed_of_sound_humid_air_u<T: Float>(temperature: Measured<T>, vapour_fraction: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    speed_of_sound_humid_air_propagate([temperature.value(), vapour_fraction.value()], [temperature.std_dev(), vapour_fraction.std_dev()], None).map(|p| p.output)
+pub fn speed_of_sound_humid_air_u<T: Float>(
+    temperature: Measured<T>,
+    vapour_fraction: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    speed_of_sound_humid_air_propagate(
+        [temperature.value(), vapour_fraction.value()],
+        [temperature.std_dev(), vapour_fraction.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
 }
 
 /// The speed of sound in humid air with the uncertainty of the inputs. Arrays form, with the full gradient and an optional correlation matrix.
@@ -808,10 +868,24 @@ pub fn speed_of_sound_humid_air_propagate<T: Float>(
         let mass = MOLAR_MASS_AIR + vapour_fraction * dm;
         let c = libm::sqrt(gamma * MOLAR_GAS_CONSTANT * temperature / mass);
         let dgamma = -2.0 / ((5.0 + vapour_fraction) * (5.0 + vapour_fraction));
-        [c / (2.0 * temperature), 0.5 * c * (dgamma / gamma - dm / mass)]
+        [
+            c / (2.0 * temperature),
+            0.5 * c * (dgamma / gamma - dm / mass),
+        ]
     };
     let extra = None;
-    finish(value, values, std_devs, correlation, [Limit::new("temperature", Some(0.0), None), Limit::new("vapour_fraction", Some(0.0), Some(1.0))], gradient, extra)
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("temperature", Some(0.0), None),
+            Limit::new("vapour_fraction", Some(0.0), Some(1.0)),
+        ],
+        gradient,
+        extra,
+    )
 }
 
 /// The density of humid air with the uncertainty of the inputs.
@@ -845,8 +919,25 @@ pub fn speed_of_sound_humid_air_propagate<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
-pub fn humid_air_density_u<T: Float>(temperature: Measured<T>, pressure: Measured<T>, vapour_fraction: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    humid_air_density_propagate([temperature.value(), pressure.value(), vapour_fraction.value()], [temperature.std_dev(), pressure.std_dev(), vapour_fraction.std_dev()], None).map(|p| p.output)
+pub fn humid_air_density_u<T: Float>(
+    temperature: Measured<T>,
+    pressure: Measured<T>,
+    vapour_fraction: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    humid_air_density_propagate(
+        [
+            temperature.value(),
+            pressure.value(),
+            vapour_fraction.value(),
+        ],
+        [
+            temperature.std_dev(),
+            pressure.std_dev(),
+            vapour_fraction.std_dev(),
+        ],
+        None,
+    )
+    .map(|p| p.output)
 }
 
 /// The density of humid air with the uncertainty of the inputs. Arrays form, with the full gradient and an optional correlation matrix.
@@ -890,10 +981,26 @@ pub fn humid_air_density_propagate<T: Float>(
         let dm = MOLAR_MASS_WATER - MOLAR_MASS_AIR;
         let mass = MOLAR_MASS_AIR + vapour_fraction * dm;
         let rt = MOLAR_GAS_CONSTANT * temperature;
-        [-pressure * mass / (rt * temperature), mass / rt, pressure * dm / rt]
+        [
+            -pressure * mass / (rt * temperature),
+            mass / rt,
+            pressure * dm / rt,
+        ]
     };
     let extra = None;
-    finish(value, values, std_devs, correlation, [Limit::new("temperature", Some(0.0), None), Limit::new("pressure", Some(0.0), None), Limit::new("vapour_fraction", Some(0.0), Some(1.0))], gradient, extra)
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("temperature", Some(0.0), None),
+            Limit::new("pressure", Some(0.0), None),
+            Limit::new("vapour_fraction", Some(0.0), Some(1.0)),
+        ],
+        gradient,
+        extra,
+    )
 }
 
 /// The characteristic impedance of dry air with the uncertainty of the inputs.
@@ -927,8 +1034,16 @@ pub fn humid_air_density_propagate<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
-pub fn characteristic_impedance_air_u<T: Float>(temperature: Measured<T>, pressure: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    characteristic_impedance_air_propagate([temperature.value(), pressure.value()], [temperature.std_dev(), pressure.std_dev()], None).map(|p| p.output)
+pub fn characteristic_impedance_air_u<T: Float>(
+    temperature: Measured<T>,
+    pressure: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    characteristic_impedance_air_propagate(
+        [temperature.value(), pressure.value()],
+        [temperature.std_dev(), pressure.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
 }
 
 /// The characteristic impedance of dry air with the uncertainty of the inputs. Arrays form, with the full gradient and an optional correlation matrix.
@@ -973,7 +1088,18 @@ pub fn characteristic_impedance_air_propagate<T: Float>(
         [-pressure * k / (2.0 * temperature), k]
     };
     let extra = None;
-    finish(value, values, std_devs, correlation, [Limit::new("temperature", Some(0.0), None), Limit::new("pressure", Some(0.0), None)], gradient, extra)
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("temperature", Some(0.0), None),
+            Limit::new("pressure", Some(0.0), None),
+        ],
+        gradient,
+        extra,
+    )
 }
 
 /// The wavelength of a sound with the uncertainty of the speed and the frequency.
@@ -1007,8 +1133,16 @@ pub fn characteristic_impedance_air_propagate<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
-pub fn wavelength_u<T: Float>(speed: Measured<T>, frequency: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    wavelength_propagate([speed.value(), frequency.value()], [speed.std_dev(), frequency.std_dev()], None).map(|p| p.output)
+pub fn wavelength_u<T: Float>(
+    speed: Measured<T>,
+    frequency: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    wavelength_propagate(
+        [speed.value(), frequency.value()],
+        [speed.std_dev(), frequency.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
 }
 
 /// The wavelength of a sound with the uncertainty of the speed and the frequency. Arrays form, with the full gradient and an optional correlation matrix.
@@ -1048,11 +1182,20 @@ pub fn wavelength_propagate<T: Float>(
 ) -> Result<Propagated<T, 2>, UncertainError> {
     let value = wavelength(values[0], values[1])?;
     let [speed, frequency] = values.map(|v| v.to_f64());
-    let gradient = {
-        [1.0 / frequency, -speed / (frequency * frequency)]
-    };
+    let gradient = { [1.0 / frequency, -speed / (frequency * frequency)] };
     let extra = None;
-    finish(value, values, std_devs, correlation, [Limit::new("speed", Some(0.0), None), Limit::new("frequency", Some(0.0), None)], gradient, extra)
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("speed", Some(0.0), None),
+            Limit::new("frequency", Some(0.0), None),
+        ],
+        gradient,
+        extra,
+    )
 }
 
 #[cfg(test)]
