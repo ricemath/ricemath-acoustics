@@ -208,10 +208,10 @@ fn correlation_ok<const N: usize>(r: &[[f64; N]; N]) -> bool {
                 if s < -1e-10 {
                     return false;
                 }
-                l[i][i] = if s > 0.0 { libm::sqrt(s) } else { 0.0 };
+                l[i][i] = if s > 0.0 { <f64 as Float>::sqrt(s) } else { 0.0 };
             } else if l[j][j] > 1e-8 {
                 l[i][j] = s / l[j][j];
-            } else if libm::fabs(s) > 1e-8 {
+            } else if <f64 as Float>::abs(s) > 1e-8 {
                 return false;
             }
         }
@@ -239,8 +239,21 @@ pub fn std_dev_of<const N: usize>(
             }
         }
     }
-    let sd = libm::sqrt(if var < 0.0 { 0.0 } else { var });
+    let sd = <f64 as Float>::sqrt(if var < 0.0 { 0.0 } else { var });
     sd.is_finite().then_some(sd)
+}
+
+fn interval_note<const N: usize>(spec: &Spec<'_, N>) -> i32 {
+    for i in 0..N {
+        let (v, u) = (spec.values[i], spec.std_devs[i]);
+        let l = spec.limits[i];
+        let low = l.lo.is_some_and(|b| v - 2.0 * u < b);
+        let high = l.hi.is_some_and(|b| v + 2.0 * u > b);
+        if u > 0.0 && (low || high) {
+            return code(RM_ACOUSTICS_NOTE_NEAR_LIMIT, Some(spec.positions[i]));
+        }
+    }
+    0
 }
 
 /// Propagates the uncertainty of one output.
@@ -281,7 +294,7 @@ pub fn propagate<const N: usize>(
     let mut nearby = [0_usize; MAX_SEAMS];
     let mut k = 0;
     for (n, s) in seams.iter().enumerate() {
-        if libm::fabs(s.quantity - s.threshold) <= 2.0 * s.quantity_std_dev {
+        if <f64 as Float>::abs(s.quantity - s.threshold) <= 2.0 * s.quantity_std_dev {
             nearby[k] = n;
             k += 1;
         } else if s.quantity >= s.threshold {
@@ -332,16 +345,7 @@ pub fn propagate<const N: usize>(
         note = seam_note(RM_ACOUSTICS_NOTE_NEAR_LIMIT);
     }
     if note == 0 {
-        for i in 0..N {
-            let (v, u) = (spec.values[i], spec.std_devs[i]);
-            let l = spec.limits[i];
-            let low = l.lo.is_some_and(|b| v - 2.0 * u < b);
-            let high = l.hi.is_some_and(|b| v + 2.0 * u > b);
-            if u > 0.0 && (low || high) {
-                note = code(RM_ACOUSTICS_NOTE_NEAR_LIMIT, Some(spec.positions[i]));
-                break;
-            }
-        }
+        note = interval_note(spec);
     }
     Ok(Outcome {
         std_dev,
