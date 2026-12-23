@@ -21,6 +21,7 @@
 
 use crate::error::{Error, check_positive, value};
 use crate::float::Float;
+use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, finish};
 
 /// The molar mass of water vapour in kg/mol.
 pub const MOLAR_MASS_WATER: f64 = 0.018_015_28;
@@ -409,6 +410,649 @@ pub fn wavelength<T: Float>(speed: T, frequency: T) -> Result<T, Error> {
     check_positive("speed", speed)?;
     check_positive("frequency", frequency)?;
     value(speed / frequency)
+}
+
+/// The speed of sound in dry air with the uncertainty of the temperature.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`speed_of_sound_air`], in the same order. The value has the
+/// same bits as the plain result. Inputs are independent; use [`speed_of_sound_air_propagate`] for linked
+/// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+/// leaves its range.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`speed_of_sound_air`] fails; [`UncertainError::Unavailable`] when the
+/// derivative or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::air::{speed_of_sound_air, speed_of_sound_air_u};
+/// let r = speed_of_sound_air_u(Measured::new(293.15_f64, 0.5).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), speed_of_sound_air(293.15_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`speed_of_sound_air`]: the plain function.
+/// - [`speed_of_sound_air_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn speed_of_sound_air_u<T: Float>(temperature: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    speed_of_sound_air_propagate([temperature.value()], [temperature.std_dev()], None).map(|p| p.output)
+}
+
+/// The speed of sound in dry air with the uncertainty of the temperature. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`speed_of_sound_air`]. `correlation` is
+/// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+/// gradient holds the partial derivative of every input, also of an exact input.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`speed_of_sound_air`] fails; [`UncertainError::BadStdDev`] for a negative,
+/// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+/// valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::air::speed_of_sound_air_propagate;
+/// let p = speed_of_sound_air_propagate([293.15_f64], [0.5], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`speed_of_sound_air_u`]: one measured number for each input.
+/// - [`speed_of_sound_air`]: the plain function.
+///
+/// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn speed_of_sound_air_propagate<T: Float>(
+    values: [T; 1],
+    std_devs: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let value = speed_of_sound_air(values[0])?;
+    let [temperature] = values.map(|v| v.to_f64());
+    let gradient = {
+        let c = libm::sqrt(K_C * temperature);
+        [c / (2.0 * temperature)]
+    };
+    let extra = None;
+    finish(value, values, std_devs, correlation, [Limit::new("temperature", Some(0.0), None)], gradient, extra)
+}
+
+/// The density of dry air with the uncertainty of the inputs.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`air_density`], in the same order. The value has the
+/// same bits as the plain result. Inputs are independent; use [`air_density_propagate`] for linked
+/// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+/// leaves its range.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`air_density`] fails; [`UncertainError::Unavailable`] when the
+/// derivative or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::air::{air_density, air_density_u};
+/// let r = air_density_u(Measured::new(293.15_f64, 0.5).unwrap(), Measured::new(101_325.0_f64, 200.0).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), air_density(293.15_f64, 101_325.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`air_density`]: the plain function.
+/// - [`air_density_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn air_density_u<T: Float>(temperature: Measured<T>, pressure: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    air_density_propagate([temperature.value(), pressure.value()], [temperature.std_dev(), pressure.std_dev()], None).map(|p| p.output)
+}
+
+/// The density of dry air with the uncertainty of the inputs. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`air_density`]. `correlation` is
+/// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+/// gradient holds the partial derivative of every input, also of an exact input.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`air_density`] fails; [`UncertainError::BadStdDev`] for a negative,
+/// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+/// valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::air::air_density_propagate;
+/// let p = air_density_propagate([293.15_f64, 101_325.0_f64], [0.5, 200.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`air_density_u`]: one measured number for each input.
+/// - [`air_density`]: the plain function.
+///
+/// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn air_density_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let value = air_density(values[0], values[1])?;
+    let [temperature, pressure] = values.map(|v| v.to_f64());
+    let gradient = {
+        let rho = pressure * K_RHO / temperature;
+        [-rho / temperature, K_RHO / temperature]
+    };
+    let extra = None;
+    finish(value, values, std_devs, correlation, [Limit::new("temperature", Some(0.0), None), Limit::new("pressure", Some(0.0), None)], gradient, extra)
+}
+
+/// The molar mass of humid air with the uncertainty of the vapour fraction.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`molar_mass_humid_air`], in the same order. The value has the
+/// same bits as the plain result. Inputs are independent; use [`molar_mass_humid_air_propagate`] for linked
+/// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+/// leaves its range.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`molar_mass_humid_air`] fails; [`UncertainError::Unavailable`] when the
+/// derivative or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::air::{molar_mass_humid_air, molar_mass_humid_air_u};
+/// let r = molar_mass_humid_air_u(Measured::new(0.01_f64, 0.002).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), molar_mass_humid_air(0.01_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`molar_mass_humid_air`]: the plain function.
+/// - [`molar_mass_humid_air_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn molar_mass_humid_air_u<T: Float>(vapour_fraction: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    molar_mass_humid_air_propagate([vapour_fraction.value()], [vapour_fraction.std_dev()], None).map(|p| p.output)
+}
+
+/// The molar mass of humid air with the uncertainty of the vapour fraction. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`molar_mass_humid_air`]. `correlation` is
+/// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+/// gradient holds the partial derivative of every input, also of an exact input.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`molar_mass_humid_air`] fails; [`UncertainError::BadStdDev`] for a negative,
+/// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+/// valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::air::molar_mass_humid_air_propagate;
+/// let p = molar_mass_humid_air_propagate([0.01_f64], [0.002], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`molar_mass_humid_air_u`]: one measured number for each input.
+/// - [`molar_mass_humid_air`]: the plain function.
+///
+/// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn molar_mass_humid_air_propagate<T: Float>(
+    values: [T; 1],
+    std_devs: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let value = molar_mass_humid_air(values[0])?;
+    let [vapour_fraction] = values.map(|v| v.to_f64());
+    let gradient = {
+        [MOLAR_MASS_WATER - MOLAR_MASS_AIR]
+    };
+    let extra = None;
+    finish(value, values, std_devs, correlation, [Limit::new("vapour_fraction", Some(0.0), Some(1.0))], gradient, extra)
+}
+
+/// The heat capacity ratio of humid air with the uncertainty of the vapour fraction.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`heat_capacity_ratio_humid_air`], in the same order. The value has the
+/// same bits as the plain result. Inputs are independent; use [`heat_capacity_ratio_humid_air_propagate`] for linked
+/// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+/// leaves its range.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`heat_capacity_ratio_humid_air`] fails; [`UncertainError::Unavailable`] when the
+/// derivative or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::air::{heat_capacity_ratio_humid_air, heat_capacity_ratio_humid_air_u};
+/// let r = heat_capacity_ratio_humid_air_u(Measured::new(0.01_f64, 0.002).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), heat_capacity_ratio_humid_air(0.01_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`heat_capacity_ratio_humid_air`]: the plain function.
+/// - [`heat_capacity_ratio_humid_air_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn heat_capacity_ratio_humid_air_u<T: Float>(vapour_fraction: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    heat_capacity_ratio_humid_air_propagate([vapour_fraction.value()], [vapour_fraction.std_dev()], None).map(|p| p.output)
+}
+
+/// The heat capacity ratio of humid air with the uncertainty of the vapour fraction. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`heat_capacity_ratio_humid_air`]. `correlation` is
+/// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+/// gradient holds the partial derivative of every input, also of an exact input.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`heat_capacity_ratio_humid_air`] fails; [`UncertainError::BadStdDev`] for a negative,
+/// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+/// valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::air::heat_capacity_ratio_humid_air_propagate;
+/// let p = heat_capacity_ratio_humid_air_propagate([0.01_f64], [0.002], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`heat_capacity_ratio_humid_air_u`]: one measured number for each input.
+/// - [`heat_capacity_ratio_humid_air`]: the plain function.
+///
+/// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn heat_capacity_ratio_humid_air_propagate<T: Float>(
+    values: [T; 1],
+    std_devs: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let value = heat_capacity_ratio_humid_air(values[0])?;
+    let [vapour_fraction] = values.map(|v| v.to_f64());
+    let gradient = {
+        [-2.0 / ((5.0 + vapour_fraction) * (5.0 + vapour_fraction))]
+    };
+    let extra = None;
+    finish(value, values, std_devs, correlation, [Limit::new("vapour_fraction", Some(0.0), Some(1.0))], gradient, extra)
+}
+
+/// The speed of sound in humid air with the uncertainty of the inputs.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`speed_of_sound_humid_air`], in the same order. The value has the
+/// same bits as the plain result. Inputs are independent; use [`speed_of_sound_humid_air_propagate`] for linked
+/// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+/// leaves its range.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`speed_of_sound_humid_air`] fails; [`UncertainError::Unavailable`] when the
+/// derivative or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::air::{speed_of_sound_humid_air, speed_of_sound_humid_air_u};
+/// let r = speed_of_sound_humid_air_u(Measured::new(293.15_f64, 0.5).unwrap(), Measured::new(0.01_f64, 0.002).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), speed_of_sound_humid_air(293.15_f64, 0.01_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`speed_of_sound_humid_air`]: the plain function.
+/// - [`speed_of_sound_humid_air_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn speed_of_sound_humid_air_u<T: Float>(temperature: Measured<T>, vapour_fraction: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    speed_of_sound_humid_air_propagate([temperature.value(), vapour_fraction.value()], [temperature.std_dev(), vapour_fraction.std_dev()], None).map(|p| p.output)
+}
+
+/// The speed of sound in humid air with the uncertainty of the inputs. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`speed_of_sound_humid_air`]. `correlation` is
+/// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+/// gradient holds the partial derivative of every input, also of an exact input.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`speed_of_sound_humid_air`] fails; [`UncertainError::BadStdDev`] for a negative,
+/// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+/// valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::air::speed_of_sound_humid_air_propagate;
+/// let p = speed_of_sound_humid_air_propagate([293.15_f64, 0.01_f64], [0.5, 0.002], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`speed_of_sound_humid_air_u`]: one measured number for each input.
+/// - [`speed_of_sound_humid_air`]: the plain function.
+///
+/// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn speed_of_sound_humid_air_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let value = speed_of_sound_humid_air(values[0], values[1])?;
+    let [temperature, vapour_fraction] = values.map(|v| v.to_f64());
+    let gradient = {
+        let gamma = 1.0 + 2.0 / (5.0 + vapour_fraction);
+        let dm = MOLAR_MASS_WATER - MOLAR_MASS_AIR;
+        let mass = MOLAR_MASS_AIR + vapour_fraction * dm;
+        let c = libm::sqrt(gamma * MOLAR_GAS_CONSTANT * temperature / mass);
+        let dgamma = -2.0 / ((5.0 + vapour_fraction) * (5.0 + vapour_fraction));
+        [c / (2.0 * temperature), 0.5 * c * (dgamma / gamma - dm / mass)]
+    };
+    let extra = None;
+    finish(value, values, std_devs, correlation, [Limit::new("temperature", Some(0.0), None), Limit::new("vapour_fraction", Some(0.0), Some(1.0))], gradient, extra)
+}
+
+/// The density of humid air with the uncertainty of the inputs.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`humid_air_density`], in the same order. The value has the
+/// same bits as the plain result. Inputs are independent; use [`humid_air_density_propagate`] for linked
+/// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+/// leaves its range.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`humid_air_density`] fails; [`UncertainError::Unavailable`] when the
+/// derivative or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::air::{humid_air_density, humid_air_density_u};
+/// let r = humid_air_density_u(Measured::new(293.15_f64, 0.5).unwrap(), Measured::new(101_325.0_f64, 200.0).unwrap(), Measured::new(0.01_f64, 0.002).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), humid_air_density(293.15_f64, 101_325.0_f64, 0.01_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`humid_air_density`]: the plain function.
+/// - [`humid_air_density_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn humid_air_density_u<T: Float>(temperature: Measured<T>, pressure: Measured<T>, vapour_fraction: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    humid_air_density_propagate([temperature.value(), pressure.value(), vapour_fraction.value()], [temperature.std_dev(), pressure.std_dev(), vapour_fraction.std_dev()], None).map(|p| p.output)
+}
+
+/// The density of humid air with the uncertainty of the inputs. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`humid_air_density`]. `correlation` is
+/// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+/// gradient holds the partial derivative of every input, also of an exact input.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`humid_air_density`] fails; [`UncertainError::BadStdDev`] for a negative,
+/// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+/// valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::air::humid_air_density_propagate;
+/// let p = humid_air_density_propagate([293.15_f64, 101_325.0_f64, 0.01_f64], [0.5, 200.0, 0.002], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`humid_air_density_u`]: one measured number for each input.
+/// - [`humid_air_density`]: the plain function.
+///
+/// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn humid_air_density_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let value = humid_air_density(values[0], values[1], values[2])?;
+    let [temperature, pressure, vapour_fraction] = values.map(|v| v.to_f64());
+    let gradient = {
+        let dm = MOLAR_MASS_WATER - MOLAR_MASS_AIR;
+        let mass = MOLAR_MASS_AIR + vapour_fraction * dm;
+        let rt = MOLAR_GAS_CONSTANT * temperature;
+        [-pressure * mass / (rt * temperature), mass / rt, pressure * dm / rt]
+    };
+    let extra = None;
+    finish(value, values, std_devs, correlation, [Limit::new("temperature", Some(0.0), None), Limit::new("pressure", Some(0.0), None), Limit::new("vapour_fraction", Some(0.0), Some(1.0))], gradient, extra)
+}
+
+/// The characteristic impedance of dry air with the uncertainty of the inputs.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`characteristic_impedance_air`], in the same order. The value has the
+/// same bits as the plain result. Inputs are independent; use [`characteristic_impedance_air_propagate`] for linked
+/// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+/// leaves its range.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`characteristic_impedance_air`] fails; [`UncertainError::Unavailable`] when the
+/// derivative or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::air::{characteristic_impedance_air, characteristic_impedance_air_u};
+/// let r = characteristic_impedance_air_u(Measured::new(293.15_f64, 0.5).unwrap(), Measured::new(101_325.0_f64, 200.0).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), characteristic_impedance_air(293.15_f64, 101_325.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`characteristic_impedance_air`]: the plain function.
+/// - [`characteristic_impedance_air_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn characteristic_impedance_air_u<T: Float>(temperature: Measured<T>, pressure: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    characteristic_impedance_air_propagate([temperature.value(), pressure.value()], [temperature.std_dev(), pressure.std_dev()], None).map(|p| p.output)
+}
+
+/// The characteristic impedance of dry air with the uncertainty of the inputs. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`characteristic_impedance_air`]. `correlation` is
+/// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+/// gradient holds the partial derivative of every input, also of an exact input.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`characteristic_impedance_air`] fails; [`UncertainError::BadStdDev`] for a negative,
+/// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+/// valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::air::characteristic_impedance_air_propagate;
+/// let p = characteristic_impedance_air_propagate([293.15_f64, 101_325.0_f64], [0.5, 200.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`characteristic_impedance_air_u`]: one measured number for each input.
+/// - [`characteristic_impedance_air`]: the plain function.
+///
+/// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn characteristic_impedance_air_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let value = characteristic_impedance_air(values[0], values[1])?;
+    let [temperature, pressure] = values.map(|v| v.to_f64());
+    let gradient = {
+        let k = libm::sqrt(K_Z / temperature);
+        [-pressure * k / (2.0 * temperature), k]
+    };
+    let extra = None;
+    finish(value, values, std_devs, correlation, [Limit::new("temperature", Some(0.0), None), Limit::new("pressure", Some(0.0), None)], gradient, extra)
+}
+
+/// The wavelength of a sound with the uncertainty of the speed and the frequency.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`wavelength`], in the same order. The value has the
+/// same bits as the plain result. Inputs are independent; use [`wavelength_propagate`] for linked
+/// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+/// leaves its range.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`wavelength`] fails; [`UncertainError::Unavailable`] when the
+/// derivative or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::air::{wavelength, wavelength_u};
+/// let r = wavelength_u(Measured::new(343.0_f64, 2.0).unwrap(), Measured::new(1000.0_f64, 5.0).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), wavelength(343.0_f64, 1000.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`wavelength`]: the plain function.
+/// - [`wavelength_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn wavelength_u<T: Float>(speed: Measured<T>, frequency: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    wavelength_propagate([speed.value(), frequency.value()], [speed.std_dev(), frequency.std_dev()], None).map(|p| p.output)
+}
+
+/// The wavelength of a sound with the uncertainty of the speed and the frequency. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`wavelength`]. `correlation` is
+/// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+/// gradient holds the partial derivative of every input, also of an exact input.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`wavelength`] fails; [`UncertainError::BadStdDev`] for a negative,
+/// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+/// valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::air::wavelength_propagate;
+/// let p = wavelength_propagate([343.0_f64, 1000.0_f64], [2.0, 5.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`wavelength_u`]: one measured number for each input.
+/// - [`wavelength`]: the plain function.
+///
+/// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn wavelength_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let value = wavelength(values[0], values[1])?;
+    let [speed, frequency] = values.map(|v| v.to_f64());
+    let gradient = {
+        [1.0 / frequency, -speed / (frequency * frequency)]
+    };
+    let extra = None;
+    finish(value, values, std_devs, correlation, [Limit::new("speed", Some(0.0), None), Limit::new("frequency", Some(0.0), None)], gradient, extra)
 }
 
 #[cfg(test)]

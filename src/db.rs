@@ -24,6 +24,7 @@
 
 use crate::error::{Error, check_finite, check_non_negative, check_slice, value};
 use crate::float::Float;
+use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, finish};
 
 /// Turns a power ratio into decibels. Use it to compare two powers.
 ///
@@ -346,6 +347,412 @@ pub fn db_difference<T: Float>(total: T, background: T) -> Result<T, Error> {
     }
     let r = -(-(d * T::LN_10) / T::TEN).exp_m1();
     value(total + T::TEN * r.log10())
+}
+
+/// The level in decibels of a power ratio with its uncertainty.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`db_from_power_ratio`], in the same order. The value has the
+/// same bits as the plain result. Inputs are independent; use [`db_from_power_ratio_propagate`] for linked
+/// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+/// leaves its range.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`db_from_power_ratio`] fails; [`UncertainError::Unavailable`] when the
+/// derivative or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::db::{db_from_power_ratio, db_from_power_ratio_u};
+/// let r = db_from_power_ratio_u(Measured::new(100.0_f64, 1.0).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), db_from_power_ratio(100.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`db_from_power_ratio`]: the plain function.
+/// - [`db_from_power_ratio_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn db_from_power_ratio_u<T: Float>(ratio: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    db_from_power_ratio_propagate([ratio.value()], [ratio.std_dev()], None).map(|p| p.output)
+}
+
+/// The level in decibels of a power ratio with its uncertainty. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`db_from_power_ratio`]. `correlation` is
+/// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+/// gradient holds the partial derivative of every input, also of an exact input.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`db_from_power_ratio`] fails; [`UncertainError::BadStdDev`] for a negative,
+/// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+/// valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::db::db_from_power_ratio_propagate;
+/// let p = db_from_power_ratio_propagate([100.0_f64], [1.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`db_from_power_ratio_u`]: one measured number for each input.
+/// - [`db_from_power_ratio`]: the plain function.
+///
+/// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn db_from_power_ratio_propagate<T: Float>(
+    values: [T; 1],
+    std_devs: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let value = db_from_power_ratio(values[0])?;
+    let [ratio] = values.map(|v| v.to_f64());
+    let gradient = {
+        [10.0 / (ratio * core::f64::consts::LN_10)]
+    };
+    let extra = None;
+    finish(value, values, std_devs, correlation, [Limit::new("ratio", Some(0.0), None)], gradient, extra)
+}
+
+/// The level in decibels of an amplitude ratio with its uncertainty.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`db_from_amplitude_ratio`], in the same order. The value has the
+/// same bits as the plain result. Inputs are independent; use [`db_from_amplitude_ratio_propagate`] for linked
+/// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+/// leaves its range.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`db_from_amplitude_ratio`] fails; [`UncertainError::Unavailable`] when the
+/// derivative or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::db::{db_from_amplitude_ratio, db_from_amplitude_ratio_u};
+/// let r = db_from_amplitude_ratio_u(Measured::new(100.0_f64, 1.0).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), db_from_amplitude_ratio(100.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`db_from_amplitude_ratio`]: the plain function.
+/// - [`db_from_amplitude_ratio_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn db_from_amplitude_ratio_u<T: Float>(ratio: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    db_from_amplitude_ratio_propagate([ratio.value()], [ratio.std_dev()], None).map(|p| p.output)
+}
+
+/// The level in decibels of an amplitude ratio with its uncertainty. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`db_from_amplitude_ratio`]. `correlation` is
+/// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+/// gradient holds the partial derivative of every input, also of an exact input.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`db_from_amplitude_ratio`] fails; [`UncertainError::BadStdDev`] for a negative,
+/// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+/// valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::db::db_from_amplitude_ratio_propagate;
+/// let p = db_from_amplitude_ratio_propagate([100.0_f64], [1.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`db_from_amplitude_ratio_u`]: one measured number for each input.
+/// - [`db_from_amplitude_ratio`]: the plain function.
+///
+/// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn db_from_amplitude_ratio_propagate<T: Float>(
+    values: [T; 1],
+    std_devs: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let value = db_from_amplitude_ratio(values[0])?;
+    let [ratio] = values.map(|v| v.to_f64());
+    let gradient = {
+        [20.0 / (ratio * core::f64::consts::LN_10)]
+    };
+    let extra = None;
+    finish(value, values, std_devs, correlation, [Limit::new("ratio", Some(0.0), None)], gradient, extra)
+}
+
+/// The power ratio of a level with its uncertainty.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`power_ratio_from_db`], in the same order. The value has the
+/// same bits as the plain result. Inputs are independent; use [`power_ratio_from_db_propagate`] for linked
+/// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+/// leaves its range.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`power_ratio_from_db`] fails; [`UncertainError::Unavailable`] when the
+/// derivative or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::db::{power_ratio_from_db, power_ratio_from_db_u};
+/// let r = power_ratio_from_db_u(Measured::new(60.0_f64, 1.5).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), power_ratio_from_db(60.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`power_ratio_from_db`]: the plain function.
+/// - [`power_ratio_from_db_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn power_ratio_from_db_u<T: Float>(level: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    power_ratio_from_db_propagate([level.value()], [level.std_dev()], None).map(|p| p.output)
+}
+
+/// The power ratio of a level with its uncertainty. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`power_ratio_from_db`]. `correlation` is
+/// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+/// gradient holds the partial derivative of every input, also of an exact input.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`power_ratio_from_db`] fails; [`UncertainError::BadStdDev`] for a negative,
+/// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+/// valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::db::power_ratio_from_db_propagate;
+/// let p = power_ratio_from_db_propagate([60.0_f64], [1.5], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`power_ratio_from_db_u`]: one measured number for each input.
+/// - [`power_ratio_from_db`]: the plain function.
+///
+/// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn power_ratio_from_db_propagate<T: Float>(
+    values: [T; 1],
+    std_devs: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let value = power_ratio_from_db(values[0])?;
+    let [level] = values.map(|v| v.to_f64());
+    let gradient = {
+        [libm::exp(level * core::f64::consts::LN_10 / 10.0) * core::f64::consts::LN_10 / 10.0]
+    };
+    let extra = None;
+    finish(value, values, std_devs, correlation, [Limit::new("level", None, None)], gradient, extra)
+}
+
+/// The amplitude ratio of a level with its uncertainty.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`amplitude_ratio_from_db`], in the same order. The value has the
+/// same bits as the plain result. Inputs are independent; use [`amplitude_ratio_from_db_propagate`] for linked
+/// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+/// leaves its range.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`amplitude_ratio_from_db`] fails; [`UncertainError::Unavailable`] when the
+/// derivative or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::db::{amplitude_ratio_from_db, amplitude_ratio_from_db_u};
+/// let r = amplitude_ratio_from_db_u(Measured::new(60.0_f64, 1.5).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), amplitude_ratio_from_db(60.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`amplitude_ratio_from_db`]: the plain function.
+/// - [`amplitude_ratio_from_db_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn amplitude_ratio_from_db_u<T: Float>(level: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    amplitude_ratio_from_db_propagate([level.value()], [level.std_dev()], None).map(|p| p.output)
+}
+
+/// The amplitude ratio of a level with its uncertainty. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`amplitude_ratio_from_db`]. `correlation` is
+/// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+/// gradient holds the partial derivative of every input, also of an exact input.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`amplitude_ratio_from_db`] fails; [`UncertainError::BadStdDev`] for a negative,
+/// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+/// valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::db::amplitude_ratio_from_db_propagate;
+/// let p = amplitude_ratio_from_db_propagate([60.0_f64], [1.5], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`amplitude_ratio_from_db_u`]: one measured number for each input.
+/// - [`amplitude_ratio_from_db`]: the plain function.
+///
+/// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn amplitude_ratio_from_db_propagate<T: Float>(
+    values: [T; 1],
+    std_devs: [T; 1],
+    correlation: Option<&[[T; 1]; 1]>,
+) -> Result<Propagated<T, 1>, UncertainError> {
+    let value = amplitude_ratio_from_db(values[0])?;
+    let [level] = values.map(|v| v.to_f64());
+    let gradient = {
+        [libm::exp(level * core::f64::consts::LN_10 / 20.0) * core::f64::consts::LN_10 / 20.0]
+    };
+    let extra = None;
+    finish(value, values, std_devs, correlation, [Limit::new("level", None, None)], gradient, extra)
+}
+
+/// The level of a sound without the background, with the uncertainty of the inputs.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`db_difference`], in the same order. The value has the
+/// same bits as the plain result. Inputs are independent; use [`db_difference_propagate`] for linked
+/// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+/// leaves its range.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`db_difference`] fails; [`UncertainError::Unavailable`] when the
+/// derivative or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::db::{db_difference, db_difference_u};
+/// let r = db_difference_u(Measured::new(70.0_f64, 0.5).unwrap(), Measured::new(60.0_f64, 0.5).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), db_difference(70.0_f64, 60.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`db_difference`]: the plain function.
+/// - [`db_difference_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn db_difference_u<T: Float>(total: Measured<T>, background: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    db_difference_propagate([total.value(), background.value()], [total.std_dev(), background.std_dev()], None).map(|p| p.output)
+}
+
+/// The level of a sound without the background, with the uncertainty of the inputs. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`db_difference`]. `correlation` is
+/// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+/// gradient holds the partial derivative of every input, also of an exact input.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`db_difference`] fails; [`UncertainError::BadStdDev`] for a negative,
+/// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+/// valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::db::db_difference_propagate;
+/// let p = db_difference_propagate([70.0_f64, 60.0_f64], [0.5, 0.5], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`db_difference_u`]: one measured number for each input.
+/// - [`db_difference`]: the plain function.
+///
+/// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn db_difference_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let value = db_difference(values[0], values[1])?;
+    let [total, background] = values.map(|v| v.to_f64());
+    let gradient = {
+        let d = total - background;
+        let om = -libm::expm1(-d * core::f64::consts::LN_10 / 10.0);
+        [1.0 / om, -(1.0 - om) / om]
+    };
+    let extra = {
+        let (st, sb) = (std_devs[0].to_f64(), std_devs[1].to_f64());
+        let r = correlation.map_or(0.0, |m| m[0][1].to_f64());
+        let sd = libm::sqrt((st * st + sb * sb - 2.0 * r * st * sb).max(0.0));
+        let d = values[0].to_f64() - values[1].to_f64();
+        (sd > 0.0 && d - 2.0 * sd < 0.0).then_some(crate::uncertain::Warning {
+            kind: crate::uncertain::WarningKind::NearLimit,
+            input: "total",
+        })
+    };
+    finish(value, values, std_devs, correlation, [Limit::new("total", None, None), Limit::new("background", None, None)], gradient, extra)
 }
 
 #[cfg(test)]
