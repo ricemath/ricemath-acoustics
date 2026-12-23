@@ -97,11 +97,7 @@ var pendingGo = map[string]bool{}
 func init() {
 	for _, name := range []string{
 		"a_weighting_propagate", "a_weighting_u",
-		"amplitude_ratio_from_db_propagate",
 		"c_weighting_propagate", "c_weighting_u",
-		"critical_distance_propagate",
-		"db_difference_propagate",
-		"db_from_amplitude_ratio_u",
 		"direct_reverberant_level_propagate",
 		"direct_reverberant_level_u",
 		"eyring_mean_coefficient_propagate", "eyring_mean_coefficient_u",
@@ -109,13 +105,9 @@ func init() {
 		"frequency_weighting_u",
 		"mass_law_diffuse_propagate", "mass_law_diffuse_u",
 		"mass_law_normal_propagate", "mass_law_normal_u",
-		"mode_count_u",
-		"power_ratio_from_db_propagate",
 		"sabine_absorption_area_propagate",
 		"sabine_absorption_area_u",
 		"schroeder_frequency_propagate", "schroeder_frequency_u",
-		"speed_of_sound_humid_air_u",
-		"wavelength_u",
 	} {
 		pendingGo[name] = true
 	}
@@ -190,7 +182,13 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 			found[match[1]] = true
 		}
 	}
-	require(t, len(found) == 63 && len(ports) == len(found), "Rust=%d Go=%d", len(found), len(ports))
+	plainPorts := 0
+	for name := range ports {
+		if !strings.HasSuffix(name, "_u") && !strings.HasSuffix(name, "_propagate") {
+			plainPorts++
+		}
+	}
+	require(t, len(found) == 63 && plainPorts == len(found), "Rust=%d Go=%d", len(found), plainPorts)
 	for name := range found {
 		require(t, ports[name] != nil && reflect.TypeOf(ports[name]).Kind() == reflect.Func, "missing Go function %s", name)
 	}
