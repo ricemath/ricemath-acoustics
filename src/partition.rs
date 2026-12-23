@@ -298,6 +298,7 @@ fn diffuse_tau(a2: f64, theta: f64) -> (f64, f64, f64) {
         // Series in A: tau = sum (-1)^(n+1) A^(n-1) S_n / n, S_n = sum_{j<n} C^j.
         let (mut tau, mut d_a, mut d_c) = (0.0, 0.0, 0.0);
         let mut power = 1.0; // A^(n-1)
+        let mut prev = 0.0; // A^(n-2)
         let mut sign = 1.0;
         for n in 1..=14_u32 {
             let nf = f64::from(n);
@@ -312,8 +313,9 @@ fn diffuse_tau(a2: f64, theta: f64) -> (f64, f64, f64) {
             tau += sign * power * sn / nf;
             d_c += sign * power * dsn / nf;
             if n >= 2 {
-                d_a += sign * (nf - 1.0) * (power / a2) * sn / nf;
+                d_a += sign * (nf - 1.0) * prev * sn / nf;
             }
+            prev = power;
             power *= a2;
             sign = -sign;
         }
