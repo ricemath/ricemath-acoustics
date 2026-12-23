@@ -269,6 +269,7 @@ python3 -I tools/gen_capi.py --check
 require_tool javac
 require_tool java
 require_tool javadoc
+require_tool dotnet
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-acoustics-capi
@@ -308,6 +309,13 @@ jar --create --file target/ricemath-acoustics.jar -C target/java-jar .
 javac --release 22 -parameters -Xlint:all -Werror -cp target/ricemath-acoustics.jar -d target/java-jar-tests java/src/test/java/com/ricemath/acoustics/BindingTest.java java/src/test/java/com/ricemath/acoustics/ReplayTest.java
 env -u RICEMATH_ACOUSTICS_LIB java --enable-native-access=ALL-UNNAMED -cp target/ricemath-acoustics.jar:target/java-jar-tests com.ricemath.acoustics.BindingTest
 env -u RICEMATH_ACOUSTICS_LIB java --enable-native-access=ALL-UNNAMED -cp target/ricemath-acoustics.jar:target/java-jar-tests com.ricemath.acoustics.ReplayTest target/java/fixture_results.tsv
+
+step "C#: build with no package source, format check, tests"
+mkdir -p target/csharp/nosrc
+cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/csharp/fixture_results.tsv
+dotnet build csharp/tests/RiceMath.Acoustics.Tests.csproj -p:RestoreSources="$PWD/target/csharp/nosrc" --nologo -v q
+dotnet format csharp/tests/RiceMath.Acoustics.Tests.csproj --verify-no-changes --no-restore
+csharp/tests/run.sh
 
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-acoustics-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
