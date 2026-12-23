@@ -28,7 +28,13 @@ fn changed_and_missing_pins_fail_but_additions_are_allowed() {
         assert!(!failures.is_empty());
         assert!(failures.iter().all(|f| f.contains("speed_of_sound_air")));
     }
-    assert!(differences(pin, &format!("{pin}rust/air/new_function\tpub fn new_function()\n")).is_empty());
+    assert!(
+        differences(
+            pin,
+            &format!("{pin}rust/air/new_function\tpub fn new_function()\n")
+        )
+        .is_empty()
+    );
 }
 
 // Given the scope table, when compared with public functions, then each has a scope or reason.
@@ -38,10 +44,19 @@ fn uncertainty_table_covers_every_public_function() {
     for key in inventory().keys().filter(|key| key.starts_with("rust/")) {
         let name = key.trim_start_matches("rust/").replace('/', "::");
         let prefix = format!("| `{name}` |");
-        let rows: Vec<_> = doc.lines().filter(|line| line.starts_with(&prefix)).collect();
+        let rows: Vec<_> = doc
+            .lines()
+            .filter(|line| line.starts_with(&prefix))
+            .collect();
         assert_eq!(rows.len(), 1, "scope row for {name}");
         let fields: Vec<_> = rows[0].split('|').map(str::trim).collect();
-        assert!(fields[2] == "in scope" || fields[2].starts_with("out: "), "scope decision for {name}");
-        assert!(!fields[3].is_empty() && !fields[4].is_empty(), "limits and seams for {name}");
+        assert!(
+            fields[2] == "in scope" || fields[2].starts_with("out: "),
+            "scope decision for {name}"
+        );
+        assert!(
+            !fields[3].is_empty() && !fields[4].is_empty(),
+            "limits and seams for {name}"
+        );
     }
 }
