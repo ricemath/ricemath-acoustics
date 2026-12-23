@@ -119,6 +119,14 @@ def check_spec(spec: pathlib.Path, fns: dict[str, str], owner: dict[str, str],
     return check_fixture(where, top["fixture"], listed, errors)
 
 
+def plain_name(name: str) -> str:
+    """Return the plain function of an uncertain form (_u, _u_f32, _propagate), else the name."""
+    for suffix in ("_u_f32", "_u", "_propagate"):
+        if name.endswith(suffix):
+            return name[: -len(suffix)]
+    return name
+
+
 def main() -> int:
     """Run the check; return the exit code."""
     errors: list[str] = []
@@ -129,7 +137,7 @@ def main() -> int:
     for spec in specs:
         fixture_functions |= check_spec(spec, fns, owner, errors)
     errors += [f"src/{mod}.rs: pub fn {n} is in no spec" for n, mod in fns.items()
-               if n not in owner]
+               if n not in owner and plain_name(n) not in owner]
     errors += [f"tests/fixtures: function {n} is in no spec"
                for n in sorted(fixture_functions - {"function"}) if n not in owner]
     for e in errors:

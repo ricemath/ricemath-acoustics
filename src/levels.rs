@@ -45,6 +45,7 @@
 
 use crate::error::{Error, check_finite, check_positive, check_slice, invalid, value};
 use crate::float::Float;
+use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, finish};
 
 /// Tells you the steady level that has the same sound energy as a changing sound (Leq). Use it to
 /// give one number for a noisy period.
@@ -630,4 +631,327 @@ fn positive_result<T: Float>(result: T) -> Result<T, Error> {
         reason: "the positive result is not representable",
     })?;
     Ok(result)
+}
+/// The exposure level of a leq and a duration with their uncertainty.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`exposure_level_from_leq`], in the same order. The value has the
+/// same bits as the plain result. Inputs are independent; use [`exposure_level_from_leq_propagate`] for linked
+/// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+/// leaves its range.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`exposure_level_from_leq`] fails; [`UncertainError::Unavailable`] when the
+/// derivative or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::levels::{exposure_level_from_leq, exposure_level_from_leq_u};
+/// let r = exposure_level_from_leq_u(Measured::new(80.0_f64, 1.0).unwrap(), Measured::new(3600.0_f64, 60.0).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), exposure_level_from_leq(80.0_f64, 3600.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`exposure_level_from_leq`]: the plain function.
+/// - [`exposure_level_from_leq_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/levels.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn exposure_level_from_leq_u<T: Float>(
+    leq: Measured<T>,
+    duration: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    exposure_level_from_leq_propagate(
+        [leq.value(), duration.value()],
+        [leq.std_dev(), duration.std_dev()],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The exposure level of a leq and a duration with their uncertainty. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`exposure_level_from_leq`]. `correlation` is
+/// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+/// gradient holds the partial derivative of every input, also of an exact input.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`exposure_level_from_leq`] fails; [`UncertainError::BadStdDev`] for a negative,
+/// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+/// valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::levels::exposure_level_from_leq_propagate;
+/// let p = exposure_level_from_leq_propagate([80.0_f64, 3600.0_f64], [1.0, 60.0], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`exposure_level_from_leq_u`]: one measured number for each input.
+/// - [`exposure_level_from_leq`]: the plain function.
+///
+/// Citation: `spec/levels.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn exposure_level_from_leq_propagate<T: Float>(
+    values: [T; 2],
+    std_devs: [T; 2],
+    correlation: Option<&[[T; 2]; 2]>,
+) -> Result<Propagated<T, 2>, UncertainError> {
+    let value = exposure_level_from_leq(values[0], values[1])?;
+    let [_leq, duration] = values.map(Float::to_f64);
+    let gradient = { [1.0, 10.0 / (duration * core::f64::consts::LN_10)] };
+    let extra = None;
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("leq", None, None),
+            Limit::new("duration", Some(0.0), None),
+        ],
+        gradient,
+        extra,
+    )
+}
+
+/// The allowed duration of a noise level with the uncertainty of the inputs.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`allowed_duration`], in the same order. The value has the
+/// same bits as the plain result. Inputs are independent; use [`allowed_duration_propagate`] for linked
+/// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+/// leaves its range.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`allowed_duration`] fails; [`UncertainError::Unavailable`] when the
+/// derivative or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::levels::{allowed_duration, allowed_duration_u};
+/// let r = allowed_duration_u(Measured::new(90.0_f64, 1.0).unwrap(), Measured::new(85.0_f64, 0.5).unwrap(), Measured::new(8.0_f64, 0.1).unwrap(), Measured::new(3.0_f64, 0.1).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), allowed_duration(90.0_f64, 85.0_f64, 8.0_f64, 3.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`allowed_duration`]: the plain function.
+/// - [`allowed_duration_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/levels.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn allowed_duration_u<T: Float>(
+    level: Measured<T>,
+    criterion_level: Measured<T>,
+    criterion_duration: Measured<T>,
+    exchange_rate: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    allowed_duration_propagate(
+        [
+            level.value(),
+            criterion_level.value(),
+            criterion_duration.value(),
+            exchange_rate.value(),
+        ],
+        [
+            level.std_dev(),
+            criterion_level.std_dev(),
+            criterion_duration.std_dev(),
+            exchange_rate.std_dev(),
+        ],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The allowed duration of a noise level with the uncertainty of the inputs. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`allowed_duration`]. `correlation` is
+/// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+/// gradient holds the partial derivative of every input, also of an exact input.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`allowed_duration`] fails; [`UncertainError::BadStdDev`] for a negative,
+/// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+/// valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::levels::allowed_duration_propagate;
+/// let p = allowed_duration_propagate([90.0_f64, 85.0_f64, 8.0_f64, 3.0_f64], [1.0, 0.5, 0.1, 0.1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`allowed_duration_u`]: one measured number for each input.
+/// - [`allowed_duration`]: the plain function.
+///
+/// Citation: `spec/levels.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn allowed_duration_propagate<T: Float>(
+    values: [T; 4],
+    std_devs: [T; 4],
+    correlation: Option<&[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let value = allowed_duration(values[0], values[1], values[2], values[3])?;
+    let [level, criterion_level, criterion_duration, exchange_rate] = values.map(Float::to_f64);
+    let gradient = {
+        let out = criterion_duration
+            * libm::exp(-(level - criterion_level) / exchange_rate * core::f64::consts::LN_2);
+        [
+            -out * core::f64::consts::LN_2 / exchange_rate,
+            out * core::f64::consts::LN_2 / exchange_rate,
+            out / criterion_duration,
+            out * core::f64::consts::LN_2 * (level - criterion_level)
+                / (exchange_rate * exchange_rate),
+        ]
+    };
+    let extra = None;
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("level", None, None),
+            Limit::new("criterion_level", None, None),
+            Limit::new("criterion_duration", Some(0.0), None),
+            Limit::new("exchange_rate", Some(0.0), None),
+        ],
+        gradient,
+        extra,
+    )
+}
+
+/// The time-weighted average level of a dose with the uncertainty of the inputs.
+///
+/// # Usage
+///
+/// Takes one [`Measured`] for each real input of [`dose_to_twa`], in the same order. The value has the
+/// same bits as the plain result. Inputs are independent; use [`dose_to_twa_propagate`] for linked
+/// inputs. A warning `near_limit` names an input whose value plus or minus 2 standard deviations
+/// leaves its range.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`dose_to_twa`] fails; [`UncertainError::Unavailable`] when the
+/// derivative or the standard deviation is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::levels::{dose_to_twa, dose_to_twa_u};
+/// let r = dose_to_twa_u(Measured::new(100.0_f64, 5.0).unwrap(), Measured::new(85.0_f64, 0.5).unwrap(), Measured::new(3.0_f64, 0.1).unwrap()).unwrap();
+/// assert_eq!(r.value.to_bits(), dose_to_twa(100.0_f64, 85.0_f64, 3.0_f64).unwrap().to_bits());
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+///
+/// - [`dose_to_twa`]: the plain function.
+/// - [`dose_to_twa_propagate`]: arrays and a correlation matrix.
+///
+/// Citation: `spec/levels.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn dose_to_twa_u<T: Float>(
+    dose: Measured<T>,
+    criterion_level: Measured<T>,
+    exchange_rate: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    dose_to_twa_propagate(
+        [dose.value(), criterion_level.value(), exchange_rate.value()],
+        [
+            dose.std_dev(),
+            criterion_level.std_dev(),
+            exchange_rate.std_dev(),
+        ],
+        None,
+    )
+    .map(|p| p.output)
+}
+
+/// The time-weighted average level of a dose with the uncertainty of the inputs. Arrays form, with the full gradient and an optional correlation matrix.
+///
+/// # Usage
+///
+/// `values` and `std_devs` are in the order of the arguments of [`dose_to_twa`]. `correlation` is
+/// symmetric with a diagonal of 1 and positive semidefinite; `None` means independent inputs. The
+/// gradient holds the partial derivative of every input, also of an exact input.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] when [`dose_to_twa`] fails; [`UncertainError::BadStdDev`] for a negative,
+/// infinite or NaN standard deviation; [`UncertainError::BadCorrelation`] for a matrix that is not
+/// valid; [`UncertainError::Unavailable`] when a derivative is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::levels::dose_to_twa_propagate;
+/// let p = dose_to_twa_propagate([100.0_f64, 85.0_f64, 3.0_f64], [5.0, 0.5, 0.1], None).unwrap();
+/// assert!(p.output.std_dev > 0.0);
+/// assert!(p.gradient.iter().all(|g| g.is_finite()));
+/// ```
+///
+/// # See also
+///
+/// - [`dose_to_twa_u`]: one measured number for each input.
+/// - [`dose_to_twa`]: the plain function.
+///
+/// Citation: `spec/levels.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
+/// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+pub fn dose_to_twa_propagate<T: Float>(
+    values: [T; 3],
+    std_devs: [T; 3],
+    correlation: Option<&[[T; 3]; 3]>,
+) -> Result<Propagated<T, 3>, UncertainError> {
+    let value = dose_to_twa(values[0], values[1], values[2])?;
+    let [dose, _criterion_level, exchange_rate] = values.map(Float::to_f64);
+    let gradient = {
+        [
+            exchange_rate / (dose * core::f64::consts::LN_2),
+            1.0,
+            libm::log2(dose) - libm::log2(100.0),
+        ]
+    };
+    let extra = None;
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [
+            Limit::new("dose", Some(0.0), None),
+            Limit::new("criterion_level", None, None),
+            Limit::new("exchange_rate", Some(0.0), None),
+        ],
+        gradient,
+        extra,
+    )
 }

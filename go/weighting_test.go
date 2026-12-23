@@ -121,6 +121,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		source := string(must(fs.ReadFile(repoDir(t, "src"), module+".rs")))
 		source, _, _ = strings.Cut(source, "#[cfg(test)]")
 		for _, match := range pattern.FindAllStringSubmatch(source, -1) {
+			// The uncertain forms of Rust are not in this language yet.
+			if strings.HasSuffix(match[1], "_u") || strings.HasSuffix(match[1], "_u_f") ||
+				strings.HasSuffix(match[1], "_propagate") || strings.HasSuffix(match[1], "_propagate_f") {
+				continue
+			}
 			found[match[1]] = true
 		}
 	}

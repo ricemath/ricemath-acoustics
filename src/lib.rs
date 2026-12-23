@@ -79,6 +79,7 @@ pub mod decay;
 pub mod levels;
 pub mod partition;
 pub mod room;
+pub mod uncertain;
 pub mod weighting;
 
 pub use error::Error;
