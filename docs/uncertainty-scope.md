@@ -146,10 +146,12 @@ identities are reported as zero; F uses the same algebraic identity for its limi
 | W C, f4; dB/Hz | 12194.217147998 | 0.0 | -0.00071229173317837 | -0.00071229173317837 | corner (smooth) |
 | N; dB per a | 1.0 | 0.0 | 4.3429448190325 | 4.3429448190325 | corner (smooth) |
 | R; dB/m, Q=2, R=50, Lw=90 | 1.4104739588694 | 0.0 | -3.0790677075057 | -3.0790677075057 | corner (smooth) |
-| F f32; dHz/dspeed, T=V=1 | 4.8740832875817e+25 | 0.0 | 3450641904523.2 | 3450641904523.2 | corner (smooth) |
+| F f32; dHz/dspeed, T=V=1 | 4.8740832875817e+25 | 0.0 | 3450641915904.0 | 3450642505728.0 | corner (smooth) |
 | F f64; dHz/dspeed, T=V=1 | 3.1852513365225e+205 | 0.0 | 0.0 | 0.0 | corner (smooth) |
 | D f32; dB per q, theta=1.2 rad | 1.1754943508223e-38 | 3.3241882094909e-38 | 0 | 2.8279065800406 | corner |
 | D f64; dB per q, theta=1.2 rad | 2.2250738585072e-308 | 6.2923010055489e-308 | 0 | 2.8279065800406 | corner |
+| D f32; dB per q, a=1, theta=asin(sqrt(q)) | 1.1754943508223e-38 | 3.0102999566398 | 0 | -1.0857362047581 | jump |
+| D f64; dB per q, a=1, theta=asin(sqrt(q)) | 2.2250738585072e-308 | 3.0102999566398 | 0 | -1.0857362047581 | jump |
 
 W uses both forms of `L(x)` from `src/weighting.rs`: `k log1p(x*x)` and
 `20 log10(x) + k log1p(1/(x*x))`, with `k=10/ln(10)`. A and C, and the corresponding
@@ -173,7 +175,10 @@ At theta=1.2, its step is `k*q*(cot(theta)^2+1/2)+O(q^2)`; its right slope is
 `k*(cot(theta)^2+1/2)+O(q)`. The omitted term is below the 50-digit relative precision
 for both thresholds. Left slope is zero. These tiny steps are corners for the stated
 0.01 dB output standard deviation. This verdict is **local to theta=1.2**, not uniform
-as theta tends to zero. For fixed finite a and theta tending to zero, the unclamped
+as theta tends to zero. The additional a=1 rows fix a and vary theta; their step
+is about 3.01 dB and their right slope is -k/4 with respect to q. They use
+`-k*log(log(2/(2-q))/q)=k*log(2)-k*q/4+O(q^2)`.
+For fixed finite a and theta tending to zero, the unclamped
 limit is `10*log10(1+a^2)`, so a small-angle crossing can instead be a jump: test the
 actual angle and the caller's output standard deviation. This is a guard against
 assuming every low-q clamp is harmless.

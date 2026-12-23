@@ -129,7 +129,7 @@ def seam_row(
 ) -> str:
     """Calculate branch values and derivatives at the same join, avoiding finite differences."""
     step = right(point) - left(point)
-    slopes = mp.diff(left, point), mp.diff(right, point)
+    slopes = mp.diff(left, point, relative=True), mp.diff(right, point, relative=True)
     # A roundoff residual at 50 decimal digits is not a physical step.
     if abs(step) < mp.mpf("1e-45") * max(1, abs(left(point)), abs(right(point))):
         step = mp.mpf(0)
@@ -241,6 +241,16 @@ def clamp_rows() -> list[str]:
             f"| D {precision}; dB per q, theta=1.2 rad | {fmt(q)} | {fmt(step)} | "
             f"0 | {fmt(slope)} | corner |"
         )
+    for precision, exponent in [("f32", -126), ("f64", -1022)]:
+        q = mp.power(2, exponent)
+        # At fixed a=1, theta=asin(sqrt(q)); the right loss tends to k*ln(2).
+        step = k * mp.log(2) - k * q / 4
+        slope = -k / 4
+        assert step > mp.mpf("0.0001")
+        rows.append(
+            f"| D {precision}; dB per q, a=1, theta=asin(sqrt(q)) | {fmt(q)} | "
+            f"{fmt(step)} | 0 | {fmt(slope)} | jump |"
+        )
     return rows
 
 
@@ -324,7 +334,10 @@ At theta=1.2, its step is `k*q*(cot(theta)^2+1/2)+O(q^2)`; its right slope is
 `k*(cot(theta)^2+1/2)+O(q)`. The omitted term is below the 50-digit relative precision
 for both thresholds. Left slope is zero. These tiny steps are corners for the stated
 0.01 dB output standard deviation. This verdict is **local to theta=1.2**, not uniform
-as theta tends to zero. For fixed finite a and theta tending to zero, the unclamped
+as theta tends to zero. The additional a=1 rows fix a and vary theta; their step
+is about 3.01 dB and their right slope is -k/4 with respect to q. They use
+`-k*log(log(2/(2-q))/q)=k*log(2)-k*q/4+O(q^2)`.
+For fixed finite a and theta tending to zero, the unclamped
 limit is `10*log10(1+a^2)`, so a small-angle crossing can instead be a jump: test the
 actual angle and the caller's output standard deviation. This is a guard against
 assuming every low-q clamp is harmless.

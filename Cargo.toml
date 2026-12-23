@@ -15,6 +15,7 @@ include = [
     "/CITATION.cff", "/Cargo.toml",
     # Left out: repository checks that read files outside the package (see the release checklist).
     "!/tests/doc_examples.rs", "!/tests/sverif.rs",
+    "!/tests/plain_api_unchanged.rs", "!/tests/plain_api_support/**",
 ]
 
 [lib]
