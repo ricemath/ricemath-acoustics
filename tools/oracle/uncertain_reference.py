@@ -8,23 +8,22 @@ group are separated by a comma). Run: python3 -I tools/oracle/uncertain_referenc
 """
 import operator
 from pathlib import Path
-from typing import Any
 
 import mpmath as mp
 
-mp.mp.prec = 170  # about 50 decimal digits
+mp.mp.dps = 50  # 50 decimal digits
 MW = mp.mpf("0.01801528")
 MA = mp.mpf("0.0289645")
 R = mp.mpf("8.314462618")
 G = mp.mpf("1.4")
 
 
-def humid_mass(x: Any) -> Any:
+def humid_mass(x: mp.mpf) -> mp.mpf:
     """Molar mass of humid air for the water mole fraction x."""
     return MA + x * (MW - MA)
 
 
-def humid_gamma(x: Any) -> Any:
+def humid_gamma(x: mp.mpf) -> mp.mpf:
     """Heat capacity ratio of humid air."""
     return 1 + 2 / (5 + x)
 
