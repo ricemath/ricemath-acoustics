@@ -38,7 +38,14 @@ fn cc(compiler: &str, std: &str, lang: &str, file: &str, extra: &[&str]) -> bool
     let dir = format!("{root}/tests/c_headers");
     let path = format!("{dir}/{file}");
     Command::new(compiler)
-        .args([std, "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsyntax-only"])
+        .args([
+            std,
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-fsyntax-only",
+        ])
         .args(["-x", lang, "-I", &inc, "-I", &dir])
         .args(extra)
         .arg(&path)
@@ -49,23 +56,38 @@ fn cc(compiler: &str, std: &str, lang: &str, file: &str, extra: &[&str]) -> bool
 #[test]
 fn frozen_layouts_in_rust_and_c99() {
     assert_eq!(
-        (size_of::<RmMeasured<f64>>(), offset_of!(RmMeasured<f64>, std_dev)),
+        (
+            size_of::<RmMeasured<f64>>(),
+            offset_of!(RmMeasured<f64>, std_dev)
+        ),
         (16, 8)
     );
     assert_eq!(
-        (size_of::<RmMeasuredOut<f64>>(), offset_of!(RmMeasuredOut<f64>, note)),
+        (
+            size_of::<RmMeasuredOut<f64>>(),
+            offset_of!(RmMeasuredOut<f64>, note)
+        ),
         (24, 16)
     );
     assert_eq!(
-        (size_of::<RmMeasured<f32>>(), offset_of!(RmMeasured<f32>, std_dev)),
+        (
+            size_of::<RmMeasured<f32>>(),
+            offset_of!(RmMeasured<f32>, std_dev)
+        ),
         (8, 4)
     );
     assert_eq!(
-        (size_of::<RmMeasuredOut<f32>>(), offset_of!(RmMeasuredOut<f32>, note)),
+        (
+            size_of::<RmMeasuredOut<f32>>(),
+            offset_of!(RmMeasuredOut<f32>, note)
+        ),
         (12, 8)
     );
     assert!(cc("cc", "-std=c99", "c", "layout.c", &[]));
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/include/ricemath_acoustics_uncertain.h");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/include/ricemath_acoustics_uncertain.h"
+    );
     let header = std::fs::read_to_string(path).unwrap_or_default();
     assert!(header.contains("FROZEN LAYOUTS"));
 }
@@ -74,7 +96,10 @@ fn frozen_layouts_in_rust_and_c99() {
 fn note_text_decodes_every_form() {
     assert_eq!(text(rm_acoustics_note_text(0)), "nothing to report");
     assert_eq!(text(rm_acoustics_note_text(code(1, Some(2)))), "near_limit");
-    assert_eq!(text(rm_acoustics_note_text(code(2, Some(0)))), "unavailable");
+    assert_eq!(
+        text(rm_acoustics_note_text(code(2, Some(0)))),
+        "unavailable"
+    );
     assert_eq!(text(rm_acoustics_note_text(1)), "near_limit");
     assert_eq!(text(rm_acoustics_note_text(2)), "unavailable");
     assert_eq!(code(1, Some(2)), 1 + 256 * 3);
@@ -85,7 +110,13 @@ fn shared_types_compile_in_both_orders_in_c_and_cpp() {
     assert!(cc("cc", "-std=c99", "c", "shared.c", &[]));
     assert!(cc("cc", "-std=c99", "c", "shared.c", &["-DOTHER_FIRST"]));
     assert!(cc("c++", "-std=c++11", "c++", "shared.c", &[]));
-    assert!(cc("c++", "-std=c++11", "c++", "shared.c", &["-DOTHER_FIRST"]));
+    assert!(cc(
+        "c++",
+        "-std=c++11",
+        "c++",
+        "shared.c",
+        &["-DOTHER_FIRST"]
+    ));
 }
 
 #[test]

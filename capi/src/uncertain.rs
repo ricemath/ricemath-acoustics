@@ -93,8 +93,12 @@ impl Limit {
     };
 
     fn contains(&self, v: f64) -> bool {
-        let lo = self.lo.is_none_or(|b| if self.lo_open { v > b } else { v >= b });
-        let hi = self.hi.is_none_or(|b| if self.hi_open { v < b } else { v <= b });
+        let lo = self
+            .lo
+            .is_none_or(|b| if self.lo_open { v > b } else { v >= b });
+        let hi = self
+            .hi
+            .is_none_or(|b| if self.hi_open { v < b } else { v <= b });
         lo && hi
     }
 }
@@ -208,7 +212,11 @@ fn correlation_ok<const N: usize>(r: &[[f64; N]; N]) -> bool {
                 if s < -1e-10 {
                     return false;
                 }
-                l[i][i] = if s > 0.0 { <f64 as Float>::sqrt(s) } else { 0.0 };
+                l[i][i] = if s > 0.0 {
+                    <f64 as Float>::sqrt(s)
+                } else {
+                    0.0
+                };
             } else if l[j][j] > 1e-8 {
                 l[i][j] = s / l[j][j];
             } else if <f64 as Float>::abs(s) > 1e-8 {
@@ -319,7 +327,9 @@ pub fn propagate<const N: usize>(
         let finite = sd.value.is_finite() && sd.gradient.iter().all(|g| g.is_finite());
         let u = std_dev_of(&sd.gradient, &spec.std_devs, spec.correlation)
             .filter(|_| finite)
-            .ok_or(Failure::Unavailable(seam_note(RM_ACOUSTICS_NOTE_UNAVAILABLE)))?;
+            .ok_or(Failure::Unavailable(seam_note(
+                RM_ACOUSTICS_NOTE_UNAVAILABLE,
+            )))?;
         vmin = vmin.min(sd.value);
         vmax = vmax.max(sd.value);
         if best.is_none_or(|(bu, _)| u > bu) {
@@ -335,7 +345,9 @@ pub fn propagate<const N: usize>(
     if k > 0 {
         let step = vmax - vmin;
         if step > 0.01 * u {
-            return Err(Failure::Unavailable(seam_note(RM_ACOUSTICS_NOTE_UNAVAILABLE)));
+            return Err(Failure::Unavailable(seam_note(
+                RM_ACOUSTICS_NOTE_UNAVAILABLE,
+            )));
         }
         std_dev = u + step;
         if u > 0.0 {
@@ -397,7 +409,11 @@ pub fn stage<T: Float, const M: usize>(
     for (slot, o) in staged.iter_mut().zip(outs) {
         *slot = o?;
     }
-    if M > 0 && staged.iter().all(|o| o.note & 255 == RM_ACOUSTICS_NOTE_UNAVAILABLE) {
+    if M > 0
+        && staged
+            .iter()
+            .all(|o| o.note & 255 == RM_ACOUSTICS_NOTE_UNAVAILABLE)
+    {
         let position = (staged[0].note >> 8).checked_sub(1).map(|p| p as usize);
         return Err(code(RM_ACOUSTICS_ALL_UNAVAILABLE, position));
     }
