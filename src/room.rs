@@ -884,7 +884,7 @@ pub fn fitzroy_reverberation_time<T: Float>(
 // ---- Uncertain forms (`_u`, `_propagate`) ----
 
 use crate::uncertain::{
-    Limit, Measured, Propagated, Uncertain, Unavailable, UncertainError, Warning, WarningKind,
+    Limit, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
     combine, finish, u_forms,
 };
 
@@ -1282,7 +1282,8 @@ fn direct_reverberant_level_core<T: Float>(
 ) -> Result<Propagated<T, 4>, UncertainError> {
     let value = direct_reverberant_level(values[0], values[1], values[2], values[3])?;
     let [_, q, d, r] = values.map(Float::to_f64);
-    let direct = libm::log(q) - libm::log(4.0) - libm::log(core::f64::consts::PI) - 2.0 * libm::log(d);
+    let direct =
+        libm::log(q) - libm::log(4.0) - libm::log(core::f64::consts::PI) - 2.0 * libm::log(d);
     let diffuse = libm::log(4.0) - libm::log(r);
     // Weights of the direct and the reverberant energy; the swap of the two logarithms is smooth.
     let wd = 1.0 / (1.0 + libm::exp(diffuse - direct));
@@ -1327,7 +1328,9 @@ fn schroeder_frequency_core<T: Float>(
     let [t, v, c] = values.map(Float::to_f64);
     // The direct and the logarithmic form of the plain function are the same real function.
     let f = libm::exp(
-        0.5 * (3.0 * libm::log(c) + libm::log(t) - libm::log(v) - libm::log(4.0 * core::f64::consts::LN_10)),
+        0.5 * (3.0 * libm::log(c) + libm::log(t)
+            - libm::log(v)
+            - libm::log(4.0 * core::f64::consts::LN_10)),
     );
     finish(
         value,

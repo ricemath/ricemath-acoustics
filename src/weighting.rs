@@ -590,7 +590,11 @@ use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, f
 /// `x^2 / (1 + x^2)` without overflow: the weight of one pole in the slope of the curve.
 fn pole_weight(x: f64) -> f64 {
     let xx = x * x;
-    if x <= 1.0 { xx / (1.0 + xx) } else { 1.0 / (1.0 + 1.0 / xx) }
+    if x <= 1.0 {
+        xx / (1.0 + xx)
+    } else {
+        1.0 / (1.0 + 1.0 / xx)
+    }
 }
 
 const SLOPE_K: f64 = 2.0 * 10.0 / core::f64::consts::LN_10;
@@ -607,7 +611,15 @@ fn a_weighting_core<T: Float>(
     let slope = (SLOPE_K / f)
         * (2.0 * pole_weight(F1 / f) + pole_weight(F2 / f) + pole_weight(F3 / f)
             - 2.0 * pole_weight(f / F4));
-    finish(value, values, std_devs, correlation, [FREQUENCY], [slope], None)
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [FREQUENCY],
+        [slope],
+        None,
+    )
 }
 
 u_forms!(
@@ -633,7 +645,15 @@ fn c_weighting_core<T: Float>(
     let value = c_weighting(values[0])?;
     let [f] = values.map(Float::to_f64);
     let slope = (SLOPE_K / f) * (2.0 * pole_weight(F1 / f) - 2.0 * pole_weight(f / F4));
-    finish(value, values, std_devs, correlation, [FREQUENCY], [slope], None)
+    finish(
+        value,
+        values,
+        std_devs,
+        correlation,
+        [FREQUENCY],
+        [slope],
+        None,
+    )
 }
 
 u_forms!(
@@ -732,7 +752,15 @@ pub fn frequency_weighting_propagate<T: Float>(
         Weighting::C => c_weighting_core(values, std_devs, correlation),
         Weighting::Z => {
             let value = frequency_weighting(Weighting::Z, values[0])?;
-            finish(value, values, std_devs, correlation, [FREQUENCY], [0.0], None)
+            finish(
+                value,
+                values,
+                std_devs,
+                correlation,
+                [FREQUENCY],
+                [0.0],
+                None,
+            )
         }
     }
 }

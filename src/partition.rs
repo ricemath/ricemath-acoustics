@@ -257,7 +257,11 @@ fn mass_law_normal_core<T: Float>(
     let a = core::f64::consts::PI * f * m / z;
     let aa = a * a;
     // w = a^2 / (1 + a^2), without overflow.
-    let w = if a <= 1.0 { aa / (1.0 + aa) } else { 1.0 / (1.0 + 1.0 / aa) };
+    let w = if a <= 1.0 {
+        aa / (1.0 + aa)
+    } else {
+        1.0 / (1.0 + 1.0 / aa)
+    };
     let g = 2.0 * K10 * w;
     finish(
         value,
