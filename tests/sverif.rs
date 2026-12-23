@@ -923,6 +923,13 @@ fn public_functions() -> Vec<(String, String)> {
                 }
             }
             doc.reverse();
+            // The uncertain forms are counted with their plain function.
+            if ["_u", "_u_f32", "_propagate", "_propagate_f32"]
+                .iter()
+                .any(|suffix| name.ends_with(suffix))
+            {
+                continue;
+            }
             out.push((name, doc.join("\n")));
         }
     }
