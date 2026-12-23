@@ -165,34 +165,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		ExceedanceLevel[float64], ExponentialMeanSquares[float64], MaxTimeWeightedLevel[float64], PeakLevel[float64],
 		DailyExposureLevel[float64], NoiseDose[float64], AllowedDuration[float64], DoseToTwa[float64],
 		MassLawNormal[float64], MassLawDiffuse[float64], CriticalFrequency[float64],
-		AirDensityU[float64], AirDensityPropagate[float64],
-		AllowedDurationU[float64], AllowedDurationPropagate[float64],
-		AmplitudeRatioFromDbU[float64], AmplitudeRatioFromDbPropagate[float64],
-		CharacteristicImpedanceAirU[float64], CharacteristicImpedanceAirPropagate[float64],
-		CriticalDistanceU[float64], CriticalDistancePropagate[float64],
-		CriticalFrequencyU[float64], CriticalFrequencyPropagate[float64],
-		DbDifferenceU[float64], DbDifferencePropagate[float64],
-		DbFromAmplitudeRatioU[float64], DbFromAmplitudeRatioPropagate[float64],
-		DbFromPowerRatioU[float64], DbFromPowerRatioPropagate[float64],
-		DoseToTwaU[float64], DoseToTwaPropagate[float64],
-		ExposureLevelFromLeqU[float64], ExposureLevelFromLeqPropagate[float64],
-		HeatCapacityRatioHumidAirU[float64], HeatCapacityRatioHumidAirPropagate[float64],
-		HumidAirDensityU[float64], HumidAirDensityPropagate[float64],
-		MeanFreePathU[float64], MeanFreePathPropagate[float64],
-		ModalDensityU[float64], ModalDensityPropagate[float64],
-		ModeCountU[float64], ModeCountPropagate[float64],
-		MolarMassHumidAirU[float64], MolarMassHumidAirPropagate[float64],
-		PowerRatioFromDbU[float64], PowerRatioFromDbPropagate[float64],
-		RoomConstantU[float64], RoomConstantPropagate[float64],
-		SabineReverberationTimeU[float64], SabineReverberationTimePropagate[float64],
-		SpeedOfSoundAirU[float64], SpeedOfSoundAirPropagate[float64],
-		SpeedOfSoundHumidAirU[float64], SpeedOfSoundHumidAirPropagate[float64],
-		WavelengthU[float64], WavelengthPropagate[float64],
 	} {
-		name := runtime.FuncForPC(reflect.ValueOf(call).Pointer()).Name()
-		name, _, _ = strings.Cut(name, "[")
-		name = name[strings.LastIndex(name, ".")+1:]
-		ports[strings.ToLower(boundary.ReplaceAllString(name, "${1}_${2}"))] = call
+		ports[goPortName(call)] = call
+	}
+	for _, call := range smoothUncertainCalls() {
+		ports[goPortName(call)] = call
 	}
 	for name, call := range roomCalls[float64]() {
 		ports[name] = call
