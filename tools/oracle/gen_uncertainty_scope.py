@@ -6,9 +6,9 @@ from collections.abc import Callable
 from pathlib import Path
 
 import mpmath as mp
+from mpmath.ctx_mp_python import mpf
 
 ROOT = Path(__file__).resolve().parents[2]
-mp.mp.dps = 50
 
 LIMITS = {
     "speed_of_sound_air": "temperature > 0 K",
@@ -119,13 +119,15 @@ def scope_rows() -> list[str]:
     return rows
 
 
-def fmt(value: mp.mpf) -> str:
+def fmt(value: mpf) -> str:
     """Print calculated values without implying more precision than the model has."""
-    return mp.nstr(value, 14)
+    text = mp.nstr(value, 14)
+    assert isinstance(text, str)
+    return text
 
 
 def seam_row(
-    label: str, point: mp.mpf, left: Callable[[mp.mpf], mp.mpf], right: Callable[[mp.mpf], mp.mpf]
+    label: str, point: mpf, left: Callable[[mpf], mpf], right: Callable[[mpf], mpf]
 ) -> str:
     """Calculate branch values and derivatives at the same join, avoiding finite differences."""
     step = right(point) - left(point)
@@ -152,13 +154,13 @@ def weighting_rows() -> list[str]:
     poles = [mp.mpf(s.replace("_", "")) for s in re.findall(r"const F\d: f64 = ([\d_.]+);", text)]
     k = 10 / mp.log(10)
 
-    def low(x: mp.mpf) -> mp.mpf:
+    def low(x: mpf) -> mpf:
         return k * mp.log1p(x * x)
 
-    def high(x: mp.mpf) -> mp.mpf:
+    def high(x: mpf) -> mpf:
         return 20 * mp.log10(x) + k * mp.log1p(1 / (x * x))
 
-    def curve(f: mp.mpf, variant: str, switch: int, side: str) -> mp.mpf:
+    def curve(f: mpf, variant: str, switch: int, side: str) -> mpf:
         total = mp.mpf("2" if variant == "A" else "0.062")
         for i, pole in enumerate(poles):
             if variant == "C" and i in {1, 2}:
@@ -175,7 +177,7 @@ def weighting_rows() -> list[str]:
         return total
 
     rows = []
-    for variant in ["A", "C"]:
+    for variant in ("A", "C"):
         for i, pole in enumerate(poles):
             if variant == "C" and i in {1, 2}:
                 continue
@@ -206,7 +208,7 @@ def numeric_rows() -> list[str]:
     r, q = mp.mpf(50), mp.mpf(2)
     distance = mp.sqrt(q * r / (16 * mp.pi))
 
-    def direct(d: mp.mpf) -> mp.mpf:
+    def direct(d: mpf) -> mpf:
         return mp.log(q / (4 * mp.pi * d * d))
 
     diffuse = mp.log(4 / r)
@@ -218,7 +220,7 @@ def numeric_rows() -> list[str]:
             lambda d: 90 + k * (diffuse + mp.log1p(mp.exp(direct(d) - diffuse))),
         )
     )
-    for precision, exponent, mantissa in [("f32", 127, 24), ("f64", 1023, 53)]:
+    for precision, exponent, mantissa in (("f32", 127, 24), ("f64", 1023, 53)):
         maximum = (2 - mp.power(2, 1 - mantissa)) * mp.power(2, exponent)
         speed = mp.power(maximum, mp.mpf(2) / 3)
         rows.append(
@@ -237,7 +239,7 @@ def clamp_rows() -> list[str]:
     k, angle = 10 / mp.log(10), mp.mpf("1.2")
     cot2 = (mp.cos(angle) / mp.sin(angle)) ** 2
     rows = []
-    for precision, exponent in [("f32", -126), ("f64", -1022)]:
+    for precision, exponent in (("f32", -126), ("f64", -1022)):
         q = mp.power(2, exponent)
         # This series has relative remainder O(q^2), far below 50-digit precision.
         step = k * q * (cot2 + mp.mpf("0.5"))
@@ -247,7 +249,7 @@ def clamp_rows() -> list[str]:
             f"| D {precision}; dB per q, theta=1.2 rad | {fmt(q)} | {fmt(step)} | "
             f"0 | {fmt(slope)} | corner |"
         )
-    for precision, exponent in [("f32", -126), ("f64", -1022)]:
+    for precision, exponent in (("f32", -126), ("f64", -1022)):
         q = mp.power(2, exponent)
         # At fixed a=1, theta=asin(sqrt(q)); the right loss tends to k*ln(2).
         step = k * mp.log(2) - k * q / 4
@@ -263,6 +265,9 @@ def clamp_rows() -> list[str]:
 def main() -> None:
     """Write the reproducible documentation using the repository's existing page furniture."""
     spec = importlib.util.spec_from_file_location("pages", ROOT / "tools/check_pages.py")
+    if spec is None or spec.loader is None:
+        msg = "cannot load the repository page checker"
+        raise ImportError(msg)
     pages = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(pages)
     rows = scope_rows()
@@ -368,4 +373,5 @@ A typical standard deviation is an illustration, never a property guaranteed by 
 
 
 if __name__ == "__main__":
-    main()
+    with mp.workdps(50):
+        main()
