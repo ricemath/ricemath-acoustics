@@ -171,7 +171,8 @@ func TestSmoothUncertainForms(t *testing.T) {
 			u    Uncertain[float64]
 			err  error
 			name string
-		}) {
+		},
+		) {
 			w.u, w.err = SpeedOfSoundAirU(Measured[float64]{1, 0.6})
 			w.name = "temperature"
 			return
@@ -180,7 +181,8 @@ func TestSmoothUncertainForms(t *testing.T) {
 			u    Uncertain[float64]
 			err  error
 			name string
-		}) {
+		},
+		) {
 			w.u, w.err = MolarMassHumidAirU(Measured[float64]{0.99, 0.01})
 			w.name = "vapour_fraction"
 			return
@@ -189,7 +191,8 @@ func TestSmoothUncertainForms(t *testing.T) {
 			u    Uncertain[float64]
 			err  error
 			name string
-		}) {
+		},
+		) {
 			w.u, w.err = DbDifferenceU(Measured[float64]{65, 1}, Measured[float64]{64, 0.5})
 			w.name = "total"
 			return
