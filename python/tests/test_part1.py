@@ -22,10 +22,19 @@ from pyrmathacoustics._native import LIB, ErrorDetail
 ROOT = Path(__file__).resolve().parents[2]
 # Expected bits are not typed here: they come from one run of the Rust core on the fixtures
 # (`fixture_results` example, hex of f64 bits; f32 values widened to f64).
-TSV = Path(os.environ.get("RICEMATH_ACOUSTICS_RESULTS", ROOT / "target/python/fixture_results.tsv"))
+TSV = Path(
+    os.environ.get(
+        "RICEMATH_ACOUSTICS_RESULTS",
+        ROOT / "target/python/fixture_results.tsv",
+    ),
+)
 NAMES = re.findall(
     r'c"(\w+)"',
-    re.search(r"FUNCTION_NAMES.*?\];", (ROOT / "wasm/src/lib.rs").read_text(), re.DOTALL)[0],
+    re.search(
+        r"FUNCTION_NAMES.*?\];",
+        (ROOT / "wasm/src/lib.rs").read_text(),
+        re.DOTALL,
+    )[0],
 )
 LAYOUT = {
     n: s.split()
@@ -92,7 +101,10 @@ def call(name: str, row: list[str], *, single: bool) -> tuple[object, list[float
     size = len(row[5].split(",")) if row[5] != "-" else 0
     code = "f" if single else "d"
     for buf in BUFFERS & set(ra.__dict__[name].__signature__.parameters):
-        kwargs[buf] = array(code, [0.0] * (size if buf != "scratch" else len(kwargs["impulse"])))
+        kwargs[buf] = array(
+            code,
+            [0.0] * (size if buf != "scratch" else len(kwargs["impulse"])),
+        )
     result = ra.__dict__[name + ("_f32" if single else "")](
         **{k: kwargs[k] for k in ra.__dict__[name].__signature__.parameters},
     )
@@ -128,7 +140,10 @@ def test_error_has_status_name_position(name: str) -> None:
         info.value.position == ((int(row[6]) >> 8) - 1 if int(row[6]) >= POSITION_FLAG else None),
     )
     _require(
-        isinstance(info.value, ra.InvalidInputError if int(row[6]) & 255 == 1 else ra.NoValueError),
+        isinstance(
+            info.value,
+            ra.InvalidInputError if int(row[6]) & 255 == 1 else ra.NoValueError,
+        ),
     )
 
 
@@ -148,7 +163,9 @@ def test_stub_names_and_parameters() -> None:
 def test_version_is_cargo_version() -> None:
     """Given the C library, report the Cargo package version."""
     text = (ROOT / "Cargo.toml").read_text()
-    _require(ra.__version__ == re.search(r'^version = "([^"]+)"', text, re.MULTILINE)[1])
+    _require(
+        ra.__version__ == re.search(r'^version = "([^"]+)"', text, re.MULTILINE)[1],
+    )
 
 
 def test_missing_library_fails_import() -> None:
@@ -217,4 +234,6 @@ def test_error_matches_native_detail(name: str, args: tuple, *, single: bool) ->
         "expected_value": 8,
         "found_value": 16,
     }.items():
-        _require(getattr(error, field) == (getattr(detail, field) if detail.set & bit else None))
+        _require(
+            getattr(error, field) == (getattr(detail, field) if detail.set & bit else None),
+        )

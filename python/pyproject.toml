@@ -53,3 +53,6 @@ python-packages = ["pyrmathacoustics"]
 features = ["pyo3/extension-module", "pyo3/abi3-py311"]
 include = [{ path = "pyrmathacoustics/_lib/*", format = "wheel" }]
 exclude = ["pyrmathacoustics/__pycache__/**"]
+
+[tool.ruff.lint.isort]
+known-third-party = ["pyrmathacoustics"]
