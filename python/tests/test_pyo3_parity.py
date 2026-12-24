@@ -194,7 +194,15 @@ def bad_inputs(name: str, *, single: bool) -> list[list[object]]:
         if kind in {"r", "i", "u"}:
             continue
         wide = memoryview(array.array(code, [1.0] * 16))[::2]
-        for bad in ([], ["x"], [1.0], wide, b"\x00" * 16, array.array("i", [1, 2, 3, 4]), 7):
+        for bad in (
+            [],
+            ["x"],
+            [1.0],
+            wide,
+            b"\x00" * 16,
+            array.array("i", [1, 2, 3, 4]),
+            7,
+        ):
             args = sample(name, single=single, view=False)
             args[position] = bad
             cases.append(args)
@@ -230,7 +238,10 @@ def test_buffer_inputs_give_equal_results() -> None:
 def test_no_numpy_crate_and_no_unsafe_code() -> None:
     """Scenario: no numpy crate and no unsafe code."""
     manifest = (PYO3 / "Cargo.toml").read_text(encoding="utf-8")
-    require(re.search(r"^\s*numpy\s*=", manifest, re.MULTILINE) is None, "no numpy crate")
+    require(
+        re.search(r"^\s*numpy\s*=", manifest, re.MULTILINE) is None,
+        "no numpy crate",
+    )
     for path in sorted((PYO3 / "src").rglob("*.rs")):
         text = path.read_text(encoding="utf-8")
         require(re.search(r"\bunsafe\b", text) is None, f"no unsafe in {path.name}")
@@ -249,4 +260,7 @@ def test_gil_is_released_around_pure_math() -> None:
     for helper in ("scalar_fn", "array_fn", "pair_fn"):
         body = text.split(f"macro_rules! {helper}", 1)[1].split("\n}\n", 1)[0]
         require(".detach(" in body, f"{helper} runs inside detach")
-    require(defined == len(PARAMETERS), f"{defined} definitions for {len(PARAMETERS)} functions")
+    require(
+        defined == len(PARAMETERS),
+        f"{defined} definitions for {len(PARAMETERS)} functions",
+    )
