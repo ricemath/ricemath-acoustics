@@ -91,6 +91,23 @@ const ARRAYS = new Set(['schroeder_decay', 'band_filter', 'exponential_mean_squa
 /** @param {string} reason @returns {never} */
 function bad(reason) { throw new AcousticsError(STATUS.BAD_CALL, 'bad_call', '', reason); }
 
+/** Read one argument of an uncertain call: a number or a plain { value, stdDev } record.
+ * Records are independent; any other object (for example a RiceMath Uncertain) is refused.
+ * @param {string} param @param {unknown} arg @returns {[number, number]} */
+function reading(param, arg) {
+  if (typeof arg === 'number') return [arg, 0];
+  if (arg === null || typeof arg !== 'object') return bad(`expected number or { value, stdDev }: ${param}`);
+  const proto = Object.getPrototypeOf(arg);
+  const keys = Object.keys(arg);
+  if ((proto !== Object.prototype && proto !== null) || keys.some((k) => k !== 'value' && k !== 'stdDev'))
+    throw new AcousticsError(STATUS.BAD_CALL, 'bad_call', param,
+      'a RiceMath Uncertain object is not accepted: its correlations would be lost; pass a { value, stdDev } record');
+  const { value, stdDev } = /** @type {{ value?: unknown, stdDev?: unknown }} */ (arg);
+  if (typeof value !== 'number') return bad(`expected number: ${param}.value`);
+  if (typeof stdDev !== 'number') return bad(`expected number: ${param}.stdDev`);
+  return [value, stdDev];
+}
+
 /** File name of the module packaged next to this file (wasm/build-npm.sh copies it). */
 const PACKAGED = 'acoustics.wasm';
 
@@ -139,11 +156,16 @@ export async function load(source) {
   const functionNames = Object.freeze(Array.from({ length: abi('function_count') },
     (_, i) => text(abi('function_name', i))));
   const numbers = new Map(functionNames.map((name, i) => [name, i]));
+  // Older modules have no uncertain calls; the table is then empty.
+  const uncertainCount = typeof exports['rm_acoustics_wasm_u_count'] === 'function' ? abi('u_count') : 0;
+  const uncertainNumbers = new Map(Array.from({ length: uncertainCount },
+    (_, i) => /** @type {[string, number]} */ ([text(abi('u_name', i)), i])));
   /** @param {boolean} single @returns {Functions} */
   const precision = (single) => {
-    /** @param {string} name @param {NumericArray} args @returns {number[]} */
-    const call = (name, args) => {
-      const id = numbers.get(name);
+    /** @param {Map<string, number>} table @param {string} name @param {NumericArray} args
+     * @param {string} entry @returns {number[]} */
+    const invoke = (table, name, args, entry) => {
+      const id = table.get(name);
       if (id === undefined) return bad(`unknown function: ${name}`);
       if (!Number.isInteger(args.length) || args.length < 0 || args.length > 16777216)
         return bad('invalid argument count');
@@ -152,7 +174,7 @@ export async function load(source) {
       const ptr = abi('args', slots.length);
       if (!ptr) return bad('argument allocation failed');
       new Float64Array(memory.buffer, ptr, slots.length).set(slots);
-      const status = abi(single ? 'call_f32' : 'call', id);
+      const status = abi(entry, id);
       if (status) {
         const detail = abi('error_ptr');
         const code = text(abi('status_name', status));
@@ -160,6 +182,32 @@ export async function load(source) {
       }
       const result = abi('result_ptr'), length = abi('result_len');
       return Array.from(new Float64Array(memory.buffer, result, length));
+    };
+    /** @param {string} name @param {NumericArray} args @returns {number[]} */
+    const call = (name, args) => invoke(numbers, name, args, single ? 'call_f32' : 'call');
+    /** Uncertain call of a function that has one; see docs/wasm.md.
+     * @param {string} member @param {string} name @param {string[]} params
+     * @param {readonly unknown[]} args @returns {import('./acoustics.d.ts').Measured} */
+    const measured = (member, name, params, args) => {
+      const pre = /** @type {number[]} */ ([]), values = /** @type {number[]} */ ([]),
+        devs = /** @type {number[]} */ ([]);
+      params.forEach((param, i) => {
+        const arg = args[i];
+        if (param === 'weighting') {
+          if (typeof arg !== 'number') bad(`expected number: ${param}`);
+          pre.push(/** @type {number} */ (arg));
+          return;
+        }
+        const [value, stdDev] = reading(param, arg);
+        values.push(value);
+        devs.push(stdDev);
+      });
+      const r = invoke(uncertainNumbers, name, [...pre, ...values, ...devs],
+        single ? 'call_u_f32' : 'call_u');
+      const warnings = r[2] > 0 ? [`near_limit: ${params[r[2] - 1]}`] : [];
+      for (const w of warnings) console.warn(`${member}: ${w}`);
+      return Object.freeze({ value: r[0], stdDev: r[1], gradient: r.slice(3),
+        warnings, unavailable: Object.freeze({}) });
     };
     /** @type {Record<string, Function>} */
     const functions = { call };
@@ -170,6 +218,7 @@ export async function load(source) {
         if (args.length !== params.length) return bad(`invalid arguments for ${member}`);
         /** @type {number[]} */
         const slots = [];
+        let record = false;
         params.forEach((param, i) => {
           const value = args[i];
           if (param.includes('[') || param.includes('/')) {
@@ -184,10 +233,16 @@ export async function load(source) {
             }
             for (let j = 0; j < value.length; j++) slots.push(value[j]);
           } else {
-            if (typeof value !== 'number') return bad(`expected number: ${param}`);
+            // Records are looked for only after a nonnumeric argument is found.
+            if (typeof value !== 'number') { record = true; return; }
             slots.push(value);
           }
         });
+        if (record) {
+          if (uncertainNumbers.has(name)) return measured(member, name, params, args);
+          const first = params.findIndex((p, i) => !/[[/]/.test(p) && typeof args[i] !== 'number');
+          return bad(`expected number: ${params[first]}`);
+        }
         const result = call(name, slots);
         if (name === 'band_edges') return Object.freeze({ lower: result[0], centre: result[1], upper: result[2] });
         return ARRAYS.has(name) ? result : result[0];
