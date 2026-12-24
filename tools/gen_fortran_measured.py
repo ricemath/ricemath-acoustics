@@ -193,10 +193,12 @@ def c_interface(name: str, params: list[tuple[str, str]]) -> list[str]:
         [*ints, "values", "std_devs", "correlation", "out", "out_grad", "detail"]
     )
     lines = [f"    function c_{name}_p({args}) &"]
-    lines.append(
-        f'        bind(C, name="rm_acoustics_{name}_propagate") result(status)'
+    lines.extend(
+        (
+            f'        bind(C, name="rm_acoustics_{name}_propagate") result(status)',
+            "      import; implicit none",
+        )
     )
-    lines.append("      import; implicit none")
     lines += [f"      integer(c_int32_t), value :: {p}" for p in ints]
     lines += [
         "      real(c_double), intent(in) :: values(*), std_devs(*)",
@@ -239,8 +241,7 @@ def measured_procedure(name: str, params: list[tuple[str, str]]) -> list[str]:
     lines.append(f"    status = c_{name}_p({call_args})")
     names = [f"'{p}'" for _, p in params]
     first = "    call fill(status, o, g, [character(len=24) :: "
-    lines.append(wrap(names, first, "        ") + "], out)")
-    lines.append("  end subroutine")
+    lines.extend((wrap(names, first, "        ") + "], out)", "  end subroutine"))
     return lines
 
 
@@ -261,8 +262,7 @@ def render() -> str:
     out.append("  interface")
     for name, params in funcs:
         out += c_interface(name, params)
-    out.append("  end interface")
-    out.append(HELPERS.rstrip("\n"))
+    out.extend(("  end interface", HELPERS.rstrip("\n")))
     for name, params in funcs:
         out += measured_procedure(name, params)
     out.append("end module")
@@ -275,13 +275,16 @@ def render_dispatch() -> str:
     out = [DISPATCH_TOP.rstrip("\n")]
     for name, params in usable:
         args = ", ".join(f"m({i})" for i in range(1, len(params) + 1))
-        out.append(f"    case ('{name}')")
-        out.append(f"      call {name}({args}, out, status, correlation)")
+        out.extend(
+            (
+                f"    case ('{name}')",
+                f"      call {name}({args}, out, status, correlation)",
+            )
+        )
     out.append(DISPATCH_MID.rstrip("\n"))
     for name, params in usable:
         args = ", ".join(f"v({i})" for i in range(1, len(params) + 1))
-        out.append(f"    case ('{name}')")
-        out.append(f"      call {name}({args}, out, status)")
+        out.extend((f"    case ('{name}')", f"      call {name}({args}, out, status)"))
     out += ["    end select", "  end subroutine", "end module"]
     return "\n".join(out) + "\n"
 
