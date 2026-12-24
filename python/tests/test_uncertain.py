@@ -35,7 +35,9 @@ class U:
         return math.sqrt(sum(c * c * v for c, v in self._t.values()))
 
     def covariance(self, other):
-        return sum(c * other._t[k][0] * v for k, (c, v) in self._t.items() if k in other._t)
+        return sum(
+            c * other._t[k][0] * v for k, (c, v) in self._t.items() if k in other._t
+        )
 
     def _lin(self, other, sign, scale):
         t = {k: (c * scale, v) for k, (c, v) in self._t.items()}
@@ -64,7 +66,11 @@ class U:
 def _rows():
     for line in TSV.read_text().splitlines()[1:]:
         name, inputs, partials = line.split("\t")
-        yield name, [float(x) for x in inputs.split(",")], [float(x) for x in partials.split(",")]
+        yield (
+            name,
+            [float(x) for x in inputs.split(",")],
+            [float(x) for x in partials.split(",")],
+        )
 
 
 ROWS = [r for r in _rows() if hasattr(ra, r[0])]
@@ -118,7 +124,9 @@ def test_correlation_and_cancellation() -> None:
 def test_invalid_inputs() -> None:
     for sd in (-1.0, math.inf, math.nan):
         with pytest.raises(ra.UncertainBindingError, match="std_dev"):
-            ra.speed_of_sound_air(U.source(293.15, 0.0) if sd == 0 else _bad(293.15, sd))
+            ra.speed_of_sound_air(
+                U.source(293.15, 0.0) if sd == 0 else _bad(293.15, sd)
+            )
     with pytest.raises(ra.InvalidInputError):
         ra.speed_of_sound_air(U.source(-5.0, 0.1))
     with pytest.raises(TypeError, match="neither a number"):

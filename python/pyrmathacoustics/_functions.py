@@ -62,7 +62,9 @@ PARAMETERS = {
     "max_time_weighted_level": "pressures sample_rate time_constant reference",
     "peak_level": "pressures reference",
     "daily_exposure_level": "levels durations reference_duration",
-    "noise_dose": ("levels durations criterion_level criterion_duration exchange_rate threshold"),
+    "noise_dose": (
+        "levels durations criterion_level criterion_duration exchange_rate threshold"
+    ),
     "allowed_duration": "level criterion_level criterion_duration exchange_rate",
     "dose_to_twa": "dose criterion_level exchange_rate",
 }
@@ -118,7 +120,9 @@ def _argtypes(kinds: list[str], real: type, *, single: bool) -> list[object]:
         elif kind in scalars:
             argtypes.append(scalars[kind])
         else:
-            argtypes.extend((c.POINTER(c.c_uint32 if kind == "U" else real), c.c_size_t))
+            argtypes.extend(
+                (c.POINTER(c.c_uint32 if kind == "U" else real), c.c_size_t)
+            )
     return argtypes
 
 
