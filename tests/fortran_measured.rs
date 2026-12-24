@@ -27,7 +27,10 @@ fn every_in_scope_procedure_has_a_generic_interface() {
     let names = in_scope();
     assert!(names.len() >= 30, "found {} in-scope rows", names.len());
     for name in names {
-        assert!(MODULE.contains(&format!("  interface {name}\n")), "interface {name}");
+        assert!(
+            MODULE.contains(&format!("  interface {name}\n")),
+            "interface {name}"
+        );
         assert!(
             MODULE.contains(&format!("module procedure {name}_m, p_{name}")),
             "specific procedures of {name}"
@@ -55,7 +58,9 @@ fn generated_fortran_files_are_current() {
 #[test]
 fn page_shows_plain_example_before_uncertainty() {
     let plain = PAGE.find("## Plain example").expect("plain section");
-    let later = PAGE.find("## Measured inputs and uncertainty notes").expect("measured section");
+    let later = PAGE
+        .find("## Measured inputs and uncertainty notes")
+        .expect("measured section");
     assert!(plain < later);
     assert!(!PAGE[..later].contains("measured"));
     let section = &PAGE[later..];
