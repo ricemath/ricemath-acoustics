@@ -99,17 +99,28 @@ def test_pyo3_package_is_outside_the_root_workspace() -> None:
     if cargo is None:
         pytest.skip("cargo is not installed")
     metadata = json.loads(
-        run_to_text([cargo, "metadata", "--offline", "--no-deps", "--format-version", "1"]),
+        run_to_text(
+            [cargo, "metadata", "--offline", "--no-deps", "--format-version", "1"],
+        ),
     )
     manifests = [Path(package["manifest_path"]) for package in metadata["packages"]]
-    require(PYO3 / "Cargo.toml" not in manifests, "PYO3 / 'Cargo.toml' not in manifests")
+    require(
+        PYO3 / "Cargo.toml" not in manifests,
+        "PYO3 / 'Cargo.toml' not in manifests",
+    )
     require(
         all(PYO3 not in path.parents for path in manifests),
         "all(PYO3 not in path.parents for path in manifests)",
     )
     workspace = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]
-    require(workspace["members"] == ["capi", "wasm"], "workspace['members'] == ['capi', 'wasm']")
-    require(workspace["exclude"] == ["python/pyo3"], "workspace['exclude'] == ['python/pyo3']")
+    require(
+        workspace["members"] == ["capi", "wasm"],
+        "workspace['members'] == ['capi', 'wasm']",
+    )
+    require(
+        workspace["exclude"] == ["python/pyo3"],
+        "workspace['exclude'] == ['python/pyo3']",
+    )
     require(
         set(workspace) == {"members", "exclude", "lints"},
         "set(workspace) == {'members', 'exclude', 'lints'}",
@@ -139,14 +150,20 @@ def test_pyo3_manifest_has_the_required_settings() -> None:
         manifest["workspace"]["lints"] == root["workspace"]["lints"],
         "manifest['workspace']['lints'] == root['workspace']['lints']",
     )
-    require(manifest["lints"] == {"workspace": True}, "manifest['lints'] == {'workspace': True}")
+    require(
+        manifest["lints"] == {"workspace": True},
+        "manifest['lints'] == {'workspace': True}",
+    )
 
 
 def test_compiled_module_imports() -> None:
     """Scenario: compiled module imports."""
     module = native()
     require(module.__name__ == MODULE, "module.__name__ == MODULE")
-    require(importlib.import_module(MODULE) is module, "importlib.import_module(MODULE) is module")
+    require(
+        importlib.import_module(MODULE) is module,
+        "importlib.import_module(MODULE) is module",
+    )
 
 
 def test_no_unsafe_code() -> None:
@@ -155,7 +172,10 @@ def test_no_unsafe_code() -> None:
     require(files, "files")
     for path in files:
         if path.is_file():
-            require(not re.search(r"\bunsafe\b", path.read_text(encoding="utf-8")), str(path))
+            require(
+                not re.search(r"\bunsafe\b", path.read_text(encoding="utf-8")),
+                str(path),
+            )
 
 
 def test_exception_classes_match_the_ctypes_layer() -> None:
@@ -173,17 +193,26 @@ def test_exception_classes_match_the_ctypes_layer() -> None:
     require(set(classes) == names, f"ctypes classes: {sorted(classes)}")
     for name, ctypes_class in classes.items():
         pyo3_class = getattr(module, name)
-        require(pyo3_class.__module__ == MODULE, f"{name}: module {pyo3_class.__module__}")
+        require(
+            pyo3_class.__module__ == MODULE,
+            f"{name}: module {pyo3_class.__module__}",
+        )
         ours = [base.__name__ for base in pyo3_class.__bases__]
         theirs = [base.__name__ for base in ctypes_class.__bases__]
         require(ours == theirs, f"{name}: bases {ours} != {theirs}")
     ours_kinds = {kind: cls.__name__ for kind, cls in module.KINDS.items()}
     theirs_kinds = {kind: cls.__name__ for kind, cls in _errors.KINDS.items()}
-    require(ours_kinds == theirs_kinds, f"status numbers {ours_kinds} != {theirs_kinds}")
+    require(
+        ours_kinds == theirs_kinds,
+        f"status numbers {ours_kinds} != {theirs_kinds}",
+    )
     for status in STATUSES:
         theirs_error = classes["AcousticsError"](status, ErrorDetail())
         ours_error = module.AcousticsError(status)
-        require(vars(ours_error).keys() == vars(theirs_error).keys(), f"fields of {status}")
+        require(
+            vars(ours_error).keys() == vars(theirs_error).keys(),
+            f"fields of {status}",
+        )
         for field in ("status", "kind", "kind_name", "position", "expected", "index"):
             same = getattr(ours_error, field) == getattr(theirs_error, field)
             require(same, f"status {status}: field {field}")
@@ -209,7 +238,10 @@ def test_rust_errors_map_to_the_ctypes_classes() -> None:
         "type(invalid.value).__name__ == ctypes_class_name(1)",
     )
     require(invalid.value.name, "invalid.value.name")
-    require(isinstance(invalid.value, ValueError), "isinstance(invalid.value, ValueError)")
+    require(
+        isinstance(invalid.value, ValueError),
+        "isinstance(invalid.value, ValueError)",
+    )
     with pytest.raises(module.NoValueError) as no_value:
         hook(module, "raise_core_error")(0.0)
     require(no_value.value.status == NO_VALUE, "no_value.value.status == 2")
@@ -217,5 +249,11 @@ def test_rust_errors_map_to_the_ctypes_classes() -> None:
         type(no_value.value).__name__ == ctypes_class_name(2),
         "type(no_value.value).__name__ == ctypes_class_name(2)",
     )
-    require(isinstance(no_value.value, ArithmeticError), "no value is an ArithmeticError")
-    require(hook(module, "raise_core_error")(1.0) == 0.0, "raise_core_error(1.0) == 0.0")
+    require(
+        isinstance(no_value.value, ArithmeticError),
+        "no value is an ArithmeticError",
+    )
+    require(
+        hook(module, "raise_core_error")(1.0) == 0.0,
+        "raise_core_error(1.0) == 0.0",
+    )

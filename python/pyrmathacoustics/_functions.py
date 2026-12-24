@@ -6,8 +6,9 @@ from __future__ import annotations
 import ctypes as c
 import inspect
 from dataclasses import dataclass
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
+from . import _uncertain
 from ._errors import check
 from ._native import LIB, PROTOTYPES, BandF32, ErrorDetail
 from ._native import Band as NativeBand
@@ -105,21 +106,45 @@ for _name, _layout in _PART2.items():
     PROTOTYPES[_name], PARAMETERS[_name] = _layout.split("|")
 
 
-def _make(name: str, *, single: bool) -> Callable[..., object]:
-    real = c.c_float if single else c.c_double
-    suffix = "_f32" if single else ""
-    kinds = PROTOTYPES[name].split()
+def _argtypes(kinds: list[str], real: type, *, single: bool) -> list[Any]:
+    """Return the ctypes argument types of a prototype."""
     # Configure here as well: the extension table is registered after the loader runs.
     scalars = {"r": real, "i": c.c_int32, "u": c.c_uint32}
     outputs = scalars | {"n": c.c_size_t, "b": BandF32 if single else NativeBand}
-    argtypes = []
+    argtypes: list[Any] = []
     for kind in kinds:
         if kind.startswith(">"):
             argtypes.append(c.POINTER(outputs[kind[1:]]))
         elif kind in scalars:
             argtypes.append(scalars[kind])
         else:
-            argtypes.extend((c.POINTER(c.c_uint32 if kind == "U" else real), c.c_size_t))
+            argtypes.extend(
+                (c.POINTER(c.c_uint32 if kind == "U" else real), c.c_size_t),
+            )
+    return argtypes
+
+
+def _fallback(
+    name: str,
+    bound: dict[str, object],
+    error: BaseException,
+    *,
+    single: bool,
+) -> object:
+    """Evaluate uncertain inputs after the plain path found a non-number."""
+    if not _uncertain.has_uncertain(bound.values()):
+        raise error
+    result = _uncertain.evaluate(name, PARAMETERS[name], single=single, bound=bound)
+    if result is NotImplemented:
+        raise error
+    return result
+
+
+def _make(name: str, *, single: bool) -> Callable[..., object]:
+    real = c.c_float if single else c.c_double
+    suffix = "_f32" if single else ""
+    kinds = PROTOTYPES[name].split()
+    argtypes = _argtypes(kinds, real, single=single)
     symbol = f"rm_acoustics_{name}{suffix}"
     cfunc = c.CFUNCTYPE(c.c_int32, *argtypes, c.POINTER(ErrorDetail))((symbol, LIB))
     setattr(LIB, symbol, cfunc)
@@ -149,7 +174,14 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
                 c_args.append(value if kind == "r" else int(value))
             elif kind in {"a", "c", "U", "S"}:
                 element = c.c_uint32 if kind == "U" else real
-                c_args += [(element * len(value))(*value), len(value) // (6 if kind == "S" else 1)]
+                try:
+                    c_args += [
+                        (element * len(value))(*value),
+                        len(value) // (6 if kind == "S" else 1),
+                    ]
+                except TypeError:
+                    _uncertain.reject_batch(name, "array", value)
+                    raise
             else:
                 buffer = value
                 c_args += [
@@ -157,7 +189,12 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
                     len(value) // {"s": 6, "t": 2}.get(kind, 1),
                 ]
         detail = ErrorDetail()
-        check(cfunc(*c_args, c.byref(detail)), detail)
+        try:
+            status = cfunc(*c_args, c.byref(detail))
+        except c.ArgumentError as error:
+            bound = signature.bind(*args, **kwargs).arguments
+            return _fallback(name, bound, error, single=single)
+        check(status, detail)
         if kinds[-1] == ">b" and out is not None:
             return Band(out.lower, out.centre, out.upper)
         return buffer if out is None else getattr(out, "value", out)
