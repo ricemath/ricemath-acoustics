@@ -335,6 +335,9 @@ pub fn recording_band_levels<T: Float>(
     check_positive("calibration", calibration)?;
     check_positive("reference", reference)?;
     let n = usize::try_from(order).map_err(|_| invalid("order", "must be 1 to 4"))?;
+    if !(1..=4).contains(&n) {
+        return Err(invalid("order", "must be 1 to 4"));
+    }
     let need = out.len().checked_mul(n).ok_or_else(|| invalid("out", "too long"))?;
     if out.is_empty() {
         return Err(invalid("out", "must hold at least one band"));

@@ -83,7 +83,7 @@ fn parts_of_a_recording_in_any_split_give_the_same_bits() {
     let mut e = 0.0;
     weighted_energy_accumulate(&s1[..n], &mut st, &x[..123], 1.0, &mut e).unwrap();
     weighted_energy_accumulate(&s1[..n], &mut st, &x[123..], 1.0, &mut e).unwrap();
-    let parts = 10.0 * (e / x.len() as f64).log10();
+    let parts = 10.0 * libm::log10(e / x.len() as f64);
     assert_eq!(whole.to_bits(), parts.to_bits());
 }
 
