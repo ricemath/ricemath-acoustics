@@ -15,7 +15,7 @@ This page is for the Go package `ricemath.com/acoustics`. It has 63 functions. E
 
 ## Install
 
-The Go module is not on a module proxy today. `go get` does not work yet. Build it from a checkout of the repository:
+Install the module from the module proxy: `go get ricemath.com/acoustics@v0.1.2`. To build it from a checkout of the repository instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-acoustics
