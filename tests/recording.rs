@@ -247,3 +247,83 @@ fn each_limited_argument_has_an_invalid_input_error() {
     assert!(matches!(r, Err(Error::InvalidInput { name: "out", .. })));
     assert!(band_bank_levels(&[1.0_f64], 0, 1.0, &mut [0.0]).is_err());
 }
+
+fn nums(text: &str) -> Vec<f64> {
+    text.split(';').map(|v| v.parse().unwrap()).collect()
+}
+
+fn near(got: f64, want: f64, rel: f64, row: &str) {
+    assert!((got - want).abs() <= rel * want.abs().max(1.0), "{row}: {got} vs {want}");
+}
+
+#[test]
+fn oracle_rows_agree_within_the_documented_bound() {
+    let text = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/recording.tsv"))
+        .unwrap();
+    let mut seen = 0;
+    for row in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<&str> = row.split('\t').collect();
+        let (a, o) = (nums(f[1]), f[2].parse::<f64>().unwrap());
+        let x = f[3].parse::<f64>().ok();
+        let int = |v: f64| u32::try_from(v as i64).unwrap();
+        let tail = |from: usize| a[from..].to_vec();
+        let got = match f[0] {
+            "band_bank_design" => {
+                let mut sos = vec![[0.0; 6]; int(a[2]) as usize];
+                band_bank_design(int(a[0]), a[1] as i32, int(a[2]), a[3], &mut sos).unwrap();
+                near(sos[a[4] as usize][a[5] as usize], o, 1e-12, row);
+                seen += 1;
+                continue;
+            }
+            "band_bank_accumulate" | "recording_band_levels" => {
+                let order = int(a[2]);
+                let (mut sos, mut st, mut out) = (vec![[0.0; 6]; 4], vec![[0.0; 2]; 4], [0.0; 1]);
+                let (sos, st) = (&mut sos[..order as usize], &mut st[..order as usize]);
+                let setup = Setup { sample_rate: a[3], calibration: a[4], reference: a[5] };
+                let s = tail(6);
+                if f[0] == "band_bank_accumulate" {
+                    band_bank_design(int(a[0]), a[1] as i32, order, a[3], sos).unwrap();
+                    band_bank_accumulate(order, sos, st, &s, a[4], &mut out).unwrap();
+                } else {
+                    recording_band_levels(int(a[0]), a[1] as i32, order, &s, setup, sos, st, &mut out)
+                        .unwrap();
+                }
+                out[0]
+            }
+            "band_bank_levels" => {
+                let mut out = [0.0];
+                band_bank_levels(&[a[0]], a[1] as usize, a[2], &mut out).unwrap();
+                out[0]
+            }
+            "weighted_energy_accumulate" => {
+                let mut e = 0.0;
+                weighted_energy_accumulate(&[], &mut [], &tail(1), a[0], &mut e).unwrap();
+                e
+            }
+            "recording_total_level" => {
+                let (mut s1, mut s2) = ([[0.0; 6]; 3], [[0.0; 2]; 3]);
+                let setup = Setup { sample_rate: a[0], calibration: a[1], reference: a[2] };
+                recording_total_level(Weighting::Z, &tail(3), setup, &mut s1, &mut s2).unwrap()
+            }
+            "recording_level_series" => {
+                let (mut s1, mut s2) = ([[0.0; 6]; 3], [[0.0; 2]; 3]);
+                let s = tail(4);
+                let mut out = vec![0.0; s.len()];
+                let setup = Setup { sample_rate: a[0], calibration: a[1], reference: a[3] };
+                recording_level_series(Weighting::Z, &s, setup, a[2], &mut s1, &mut s2, &mut out)
+                    .unwrap();
+                out[s.len() - 1]
+            }
+            "calibration_factor" => calibration_factor(&tail(1), a[0]).unwrap(),
+            "calibration_level_u" => calibration_level_u(a[0], a[1]).unwrap(),
+            "highest_band_index" => f64::from(highest_band_index(int(a[0]), a[1]).unwrap()),
+            other => panic!("{other}"),
+        };
+        near(got, o, 1e-9, row);
+        if let Some(x) = x {
+            near(got, x, 1e-6, row); // route X: scipy butter and sosfilt
+        }
+        seen += 1;
+    }
+    assert!(seen > 100);
+}
