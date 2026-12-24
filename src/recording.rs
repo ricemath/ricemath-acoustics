@@ -69,6 +69,9 @@ fn count_of<T: Float>(n: usize) -> T {
 /// `InvalidInput`: `fraction` is 0 or `sample_rate` is not finite and positive.
 /// `NoValue`: no band is available (the sample rate is too low).
 ///
+/// # See also
+/// [`recording_band_levels`], [`band_bank_design`], [`crate::bands::band_edges`].
+///
 /// # Examples
 /// ```
 /// use ricemath_acoustics::recording::highest_band_index;
@@ -114,6 +117,9 @@ pub fn highest_band_index<T: Float>(fraction: u32, sample_rate: T) -> Result<i32
 /// `InvalidInput`: empty or nonfinite `samples`, `known_rms` not finite and positive.
 /// `NoValue`: all samples are zero, or the factor is not finite.
 ///
+/// # See also
+/// [`calibration_level_u`], [`recording_total_level`].
+///
 /// # Examples
 /// ```
 /// use ricemath_acoustics::recording::calibration_factor;
@@ -151,6 +157,9 @@ pub fn calibration_factor<T: Float>(samples: &[T], known_rms: T) -> Result<T, Er
 /// `InvalidInput`: `calibration` not finite and positive, or `calibration_u` not finite and
 /// at least 0.
 ///
+/// # See also
+/// [`calibration_factor`].
+///
 /// # Examples
 /// ```
 /// use ricemath_acoustics::recording::calibration_level_u;
@@ -178,6 +187,9 @@ pub fn calibration_level_u<T: Float>(calibration: T, calibration_u: T) -> Result
 /// # Errors
 /// `InvalidInput`: `order` outside 1 to 4, `sos` shorter than `order` entries, a band above
 /// the Nyquist limit (named `sample_rate`), or an invalid `fraction` or `sample_rate`.
+///
+/// # See also
+/// [`band_bank_accumulate`], [`highest_band_index`], [`crate::bands::band_filter`].
 ///
 /// # Examples
 /// ```
@@ -229,6 +241,9 @@ pub fn band_bank_design<T: Float>(
 /// `InvalidInput`: `order` outside 1 to 4, `sos` not a multiple of `order`, `state` or `energy`
 /// too short, nonfinite `samples`, `calibration` not finite and positive.
 /// `NoValue`: a value overflows; `state` and `energy` may be partly written.
+///
+/// # See also
+/// [`band_bank_design`], [`band_bank_levels`], [`weighted_energy_accumulate`].
 ///
 /// # Examples
 /// ```
@@ -284,6 +299,9 @@ pub fn band_bank_accumulate<T: Float>(
 /// `InvalidInput`: empty `energy`, `count` 0, `reference` not finite and positive, `out` too
 /// short. `NoValue`: a band has no energy (level of zero) or a result is not finite.
 ///
+/// # See also
+/// [`band_bank_accumulate`], [`recording_band_levels`].
+///
 /// # Examples
 /// ```
 /// use ricemath_acoustics::recording::band_bank_levels;
@@ -335,6 +353,9 @@ pub fn band_bank_levels<T: Float>(
 /// `InvalidInput`: the first invalid argument by name (`fraction`, `order`, `samples`,
 /// `sample_rate` also when a band is above the Nyquist limit, `calibration`, `reference`, `sos`,
 /// `state`, `out`). `NoValue`: a band has no energy or a value overflows; `out` may be written.
+///
+/// # See also
+/// [`recording_total_level`], [`recording_level_series`], [`band_bank_accumulate`].
 ///
 /// # Examples
 /// ```
@@ -423,6 +444,9 @@ pub fn recording_band_levels<T: Float>(
 /// `InvalidInput`: `state` too short, nonfinite `samples`, `calibration` not finite and positive,
 /// nonfinite `energy`, or invalid `sos`. `NoValue`: overflow.
 ///
+/// # See also
+/// [`recording_total_level`], [`band_bank_accumulate`].
+///
 /// # Examples
 /// ```
 /// use ricemath_acoustics::recording::weighted_energy_accumulate;
@@ -464,6 +488,9 @@ pub fn weighted_energy_accumulate<T: Float>(
 /// # Errors
 /// `InvalidInput`: the first invalid argument by name; `sos` or `state` shorter than 3.
 /// `NoValue`: all-zero result or overflow.
+///
+/// # See also
+/// [`recording_band_levels`], [`weighted_energy_accumulate`], [`crate::levels::equivalent_level`].
 ///
 /// # Examples
 /// ```
@@ -542,6 +569,9 @@ fn design<T: Float>(
 /// # Errors
 /// `InvalidInput`: the first invalid argument by name. `NoValue`: overflow or a result that is
 /// NaN; `out` may be partly written.
+///
+/// # See also
+/// [`recording_total_level`], [`crate::levels::exponential_mean_squares`].
 ///
 /// # Examples
 /// ```

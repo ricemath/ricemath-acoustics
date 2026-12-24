@@ -37,7 +37,7 @@ def run_bank(rows: list, x: list[float]) -> list:
     out = []
     for v in x:
         s = mp.mpf(v)
-        for r, st in zip(rows, state):
+        for r, st in zip(rows, state, strict=True):
             y = r[0] * s + st[0]
             st[0] = r[1] * s - r[4] * y + st[1]
             st[1] = r[2] * s - r[5] * y
@@ -56,7 +56,7 @@ def db(q: mp.mpf) -> mp.mpf:
     return 10 * mp.log10(q)
 
 
-def line(*fields) -> str:
+def line(*fields: object) -> str:
     """Return one tab-separated row."""
     return "\t".join(str(f) for f in fields)
 
@@ -75,6 +75,78 @@ def upper_edge(fraction: int, index: int) -> mp.mpf:
     return 1000 * mp.mpf(10) ** (p + mp.mpf(3) / (20 * fraction))
 
 
+def band_rows() -> list[str]:
+    """Return the rows of the band functions."""
+    out = []
+    for fraction, index, order, fs in CASES:
+        rows, edges = DESIGN(mp.mpf, fraction, index, order, fs)
+        sos = signal.butter(order, edges, btype="bandpass", fs=fs, output="sos")
+        x = samples(240, fs)
+        out += [
+            line("band_bank_design", f"{fraction};{index};{order};{fs};{sec};{coef}",
+                 mp.nstr(rows[sec][coef], 40), "-")
+            for sec in range(order) for coef in range(6)
+        ]
+        for cal, ref in ((1.0, 1.0), (2.5, 20e-6)):
+            e = energy(rows, x, cal)
+            args = f"{fraction};{index};{order};{fs};{cal!r};{ref!r};{sig_args(x)}"
+            xe = float(np.sum((cal * signal.sosfilt(sos, np.array(x))) ** 2))
+            level = db(e / len(x) / mp.mpf(ref) ** 2)
+            xl = 10 * math.log10(xe / len(x) / ref**2)
+            out.append(line("band_bank_accumulate", args, mp.nstr(e, 40), xe))
+            out.append(line("recording_band_levels", args, mp.nstr(level, 40), xl))
+    out += [
+        line("band_bank_levels", f"{e!r};{count};{ref!r}",
+             mp.nstr(db(mp.mpf(e) / count / mp.mpf(ref) ** 2), 40), "-")
+        for e, count, ref in ((4.0, 4, 1.0), (1e-6, 1000, 20e-6), (123.5, 7, 0.5))
+    ]
+    return out
+
+
+def total_rows() -> list[str]:
+    """Return the rows of the Z-weighted total, the series and the energy."""
+    out = []
+    ref = mp.mpf(20e-6)
+    for fs in (8000, 48000):
+        x = samples(300, fs)
+        for cal in (1.0, 0.003):
+            total = mp.fsum((mp.mpf(cal) * v) ** 2 for v in x)
+            out.append(line("weighted_energy_accumulate", f"{cal!r};{sig_args(x)}",
+                            mp.nstr(total, 40), "-"))
+            out.append(line("recording_total_level", f"{fs};{cal!r};{20e-6!r};{sig_args(x)}",
+                            mp.nstr(db(total / len(x) / ref**2), 40), "-"))
+            for tau in (0.125, 1.0):
+                g = -mp.expm1(-1 / (mp.mpf(fs) * mp.mpf(tau)))
+                m = mp.mpf(0)
+                for v in x:
+                    m += g * ((mp.mpf(cal) * v) ** 2 - m)
+                out.append(line("recording_level_series",
+                                f"{fs};{cal!r};{tau!r};{1.0!r};{sig_args(x)}",
+                                mp.nstr(db(m), 40), "-"))
+    return out
+
+
+def helper_rows() -> list[str]:
+    """Return the rows of the calibration and band index functions."""
+    out = []
+    for known in (1.0, 0.2):
+        for fs in (8000, 48000):
+            x = samples(300, fs)
+            rms = mp.sqrt(mp.fsum(mp.mpf(v) ** 2 for v in x) / len(x))
+            out.append(line("calibration_factor", f"{known!r};{sig_args(x)}",
+                            mp.nstr(mp.mpf(known) / rms, 40), "-"))
+    out += [
+        line("calibration_level_u", f"{c!r};{u!r}",
+             mp.nstr(20 / mp.log(10) * mp.mpf(u) / mp.mpf(c), 40), "-")
+        for c, u in ((1.0, 0.01), (2.0, 0.5), (0.1, 0.0))
+    ]
+    for fraction in (1, 3):
+        for fs in (8000, 22050, 44100, 48000, 96000):
+            best = max(i for i in range(-60, 40) if upper_edge(fraction, i) < fs / 2)
+            out.append(line("highest_band_index", f"{fraction};{fs}", best, "-"))
+    return out
+
+
 def main(date: str) -> None:
     """Write the data file."""
     lines = [
@@ -85,53 +157,10 @@ def main(date: str) -> None:
         "# bound: |y-o| <= 1e-9 max(1, |o|) (f64); x: |x-o| <= 1e-6 max(1, |o|)",
         "# args: see the test; samples are repr floats",
         "function\targs\to\tx",
+        *band_rows(),
+        *total_rows(),
+        *helper_rows(),
     ]
-    for fraction, index, order, fs in CASES:
-        rows, edges = DESIGN(mp.mpf, fraction, index, order, fs)
-        sos = signal.butter(order, edges, btype="bandpass", fs=fs, output="sos")
-        x = samples(240, fs)
-        for sec in range(order):
-            for coef in range(6):
-                lines.append(line("band_bank_design", f"{fraction};{index};{order};{fs};{sec};{coef}",
-                                  mp.nstr(rows[sec][coef], 40), "-"))
-        for cal, ref in ((1.0, 1.0), (2.5, 20e-6)):
-            e = energy(rows, x, cal)
-            args = f"{fraction};{index};{order};{fs};{cal!r};{ref!r};{sig_args(x)}"
-            xe = float(np.sum((cal * signal.sosfilt(sos, np.array(x))) ** 2))
-            lines.append(line("band_bank_accumulate", args, mp.nstr(e, 40), xe))
-            level = db(e / len(x) / mp.mpf(ref) ** 2)
-            xl = 10 * math.log10(xe / len(x) / ref**2)
-            lines.append(line("recording_band_levels", args, mp.nstr(level, 40), xl))
-    for e, count, ref in ((4.0, 4, 1.0), (1e-6, 1000, 20e-6), (123.5, 7, 0.5)):
-        lines.append(line("band_bank_levels", f"{e!r};{count};{ref!r}",
-                          mp.nstr(db(mp.mpf(e) / count / mp.mpf(ref) ** 2), 40), "-"))
-    for fs in (8000, 48000):
-        x = samples(300, fs)
-        for cal in (1.0, 0.003):
-            lines.append(line("weighted_energy_accumulate", f"{cal!r};{sig_args(x)}",
-                              mp.nstr(mp.fsum((mp.mpf(cal) * v) ** 2 for v in x), 40), "-"))
-            lines.append(line("recording_total_level", f"{fs};{cal!r};{20e-6!r};{sig_args(x)}",
-                              mp.nstr(db(mp.fsum((mp.mpf(cal) * v) ** 2 for v in x) / len(x)
-                                         / mp.mpf(20e-6) ** 2), 40), "-"))
-            for tau in (0.125, 1.0):
-                g = -mp.expm1(-1 / (mp.mpf(fs) * mp.mpf(tau)))
-                m = mp.mpf(0)
-                for v in x:
-                    m += g * ((mp.mpf(cal) * v) ** 2 - m)
-                lines.append(line("recording_level_series", f"{fs};{cal!r};{tau!r};{1.0!r};{sig_args(x)}",
-                                  mp.nstr(db(m), 40), "-"))
-    for known in (1.0, 0.2):
-        for fs in (8000, 48000):
-            x = samples(300, fs)
-            c = mp.mpf(known) / mp.sqrt(mp.fsum(mp.mpf(v) ** 2 for v in x) / len(x))
-            lines.append(line("calibration_factor", f"{known!r};{sig_args(x)}", mp.nstr(c, 40), "-"))
-    for c, u in ((1.0, 0.01), (2.0, 0.5), (0.1, 0.0)):
-        lines.append(line("calibration_level_u", f"{c!r};{u!r}",
-                          mp.nstr(20 / mp.log(10) * mp.mpf(u) / mp.mpf(c), 40), "-"))
-    for fraction in (1, 3):
-        for fs in (8000, 22050, 44100, 48000, 96000):
-            best = max(i for i in range(-60, 40) if upper_edge(fraction, i) < fs / 2)
-            lines.append(line("highest_band_index", f"{fraction};{fs}", best, "-"))
     (DATA / "recording.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
