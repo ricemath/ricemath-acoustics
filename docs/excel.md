@@ -2147,7 +2147,7 @@ Plain and uncertain call side by side:
 =ACOUSTICS.SPEED_OF_SOUND_AIR_U(293.15,0.5)
 ```
 
-Give the inputs in the same order as the plain function, then one standard deviation for each input in the same order. The standard deviation has the unit of its input; for a temperature it is a difference. An empty standard deviation cell counts as 0, which means an exact input. The result is a row: value, std_dev, note. A call that is refused shows the error of the plain function. Functions that Excel does not have today, and functions that take ranges of samples, have no `_U` form yet.
+Give the inputs in the same order as the plain function, then one standard deviation for each input in the same order. The standard deviation has the unit of its input; for a temperature it is a difference. An empty standard deviation cell counts as 0, which means an exact input. The result is a row: value, std_dev, note. A call that is refused shows the error of the plain function. All 33 functions of the uncertainty scope that Excel has today have a `_U` form. A function that Excel does not have today is not in scope: none of the 33 is missing. Functions that take ranges of samples have no `_U` form.
 
 | Function | Purpose |
 | --- | --- |
