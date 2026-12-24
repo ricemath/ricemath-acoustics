@@ -18,7 +18,12 @@ def problems(names: list[str]) -> list[str]:
         errors.append("no Rust source of the core crate")
     errors.extend(
         f"no {need}"
-        for need in ("capi/Cargo.toml", "capi/src/lib.rs", "python/pyo3/src/keep.rs", "python/pyo3/Cargo.lock")
+        for need in (
+            "capi/Cargo.toml",
+            "capi/src/lib.rs",
+            "python/pyo3/src/keep.rs",
+            "python/pyo3/Cargo.lock",
+        )
         if not any(n.endswith(need) for n in names)
     )
     errors.extend(

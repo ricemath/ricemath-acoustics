@@ -128,7 +128,7 @@ def _module_file() -> Path | None:
 
 
 def load() -> c.CDLL:
-    """Load the C library: `RICEMATH_ACOUSTICS_LIB`, `_lib/`, `target/release/`, then the pyo3 module file.
+    """Load the C library: `RICEMATH_ACOUSTICS_LIB`, `_lib/`, `target/release/`, then the module.
 
     A source package builds only the pyo3 module; that module holds the same C functions.
     """
