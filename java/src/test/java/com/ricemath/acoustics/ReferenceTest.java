@@ -52,16 +52,16 @@ public final class ReferenceTest {
             String name = camel(cols[0]);
             covered.add(name);
             // Unit standard deviations: the standard deviation is the norm of the gradient.
-            double[] ones = new double[x.length];
-            java.util.Arrays.fill(ones, 1.0);
-            MeasuredResult r = Acoustics.propagate(name, x, ones, null);
+            double[] sd = new double[x.length];
+            for (int i = 0; i < x.length; i++) sd[i] = 1e-6 * Math.max(Math.abs(x[i]), 1.0);
+            MeasuredResult r = Acoustics.propagate(name, x, sd, null);
             check(r.gradient().length == want.length, name + " gradient length");
             double sum = 0.0;
             for (int i = 0; i < want.length; i++) {
                 double g = r.gradient()[i];
                 check(Math.abs(g - want[i]) <= 1e-9 * Math.max(Math.abs(want[i]), 1e-300),
                         name + " gradient " + i + ": " + g + " against " + want[i]);
-                sum += want[i] * want[i];
+                sum += want[i] * want[i] * sd[i] * sd[i];
             }
             check(Math.abs(r.stdDev() - Math.sqrt(sum)) <= 1e-9 * Math.max(Math.sqrt(sum), 1e-300),
                     name + " stdDev " + r.stdDev());
