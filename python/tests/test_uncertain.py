@@ -11,9 +11,8 @@ import warnings
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import pytest
-
 import pyrmathacoustics as ra
+import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 TSV = ROOT / "tests" / "data" / "uncertain_reference.tsv"

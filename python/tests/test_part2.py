@@ -6,9 +6,8 @@ from __future__ import annotations
 import struct
 from array import array
 
-import pytest
-
 import pyrmathacoustics as ra
+import pytest
 from pyrmathacoustics._functions import PARAMETERS, PUBLIC
 
 from .test_part1 import _require as require

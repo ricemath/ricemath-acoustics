@@ -7,9 +7,8 @@ import math
 import struct
 from pathlib import Path
 
-import pytest
-
 import pyrmathacoustics as ra
+import pytest
 from pyrmathacoustics import _errors
 from pyrmathacoustics._native import ErrorDetail
 

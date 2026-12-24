@@ -13,9 +13,8 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import pytest
-
 import pyrmathacoustics as ra
+import pytest
 
 if TYPE_CHECKING:
     from types import ModuleType
