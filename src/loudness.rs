@@ -84,6 +84,18 @@ pub enum Layout {
 
 impl Layout {
     /// The number of channels of the layout (1, 2 or 6).
+    ///
+    /// # Usage
+    /// Use it to size the `channels` slice of [`programme_loudness`].
+    ///
+    /// # See also
+    /// [`channel_weights`].
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_acoustics::loudness::Layout;
+    /// assert_eq!(Layout::Surround51.channels(), 6);
+    /// ```
     #[must_use]
     pub const fn channels(self) -> usize {
         match self {
@@ -651,8 +663,14 @@ pub struct LoudnessMeter<T> {
 impl<T: Float> LoudnessMeter<T> {
     /// Makes a meter for `layout` at `sample_rate` (hertz).
     ///
+    /// # Usage
+    /// Make one meter for each programme; it keeps its state between calls of `process`.
+    ///
     /// # Errors
     /// `InvalidInput`: `sample_rate` not finite and positive, or outside 5 Hz to 2e9 Hz.
+    ///
+    /// # See also
+    /// [`LoudnessMeter::process`], [`programme_loudness`].
     ///
     /// # Examples
     /// ```
@@ -686,10 +704,16 @@ impl<T: Float> LoudnessMeter<T> {
     ///
     /// The pieces may have any length (also 0); the result does not depend on the split.
     ///
+    /// # Usage
+    /// Call it for each piece of the programme, in order; any piece length gives the same result.
+    ///
     /// # Errors
     /// `InvalidInput`: the number of channels differs from the layout, channels of different
     /// length, or a nonfinite sample. The meter does not change on an error.
     /// `NoValue`: an overflow (the meter is then not usable; make a new one).
+    ///
+    /// # See also
+    /// [`LoudnessMeter::momentary`], [`LoudnessMeter::integrated`].
     ///
     /// # Examples
     /// ```
@@ -780,8 +804,14 @@ impl<T: Float> LoudnessMeter<T> {
 
     /// The momentary loudness (the last 400 ms) in LKFS; negative infinity for silence.
     ///
+    /// # Usage
+    /// Read it at any time after `process`; it needs 400 ms of programme.
+    ///
     /// # Errors
     /// `NoValue`: fewer than 4 whole segments (400 ms) have come.
+    ///
+    /// # See also
+    /// [`momentary_loudness_series`], [`LoudnessMeter::short_term`].
     ///
     /// # Examples
     /// ```
@@ -796,8 +826,14 @@ impl<T: Float> LoudnessMeter<T> {
 
     /// The short-term loudness (the last 3 s) in LKFS; negative infinity for silence.
     ///
+    /// # Usage
+    /// Read it at any time after `process`; it needs 3 s of programme.
+    ///
     /// # Errors
     /// `NoValue`: fewer than 30 whole segments (3 s) have come.
+    ///
+    /// # See also
+    /// [`short_term_loudness_series`], [`LoudnessMeter::momentary`].
     ///
     /// # Examples
     /// ```
@@ -812,8 +848,14 @@ impl<T: Float> LoudnessMeter<T> {
     /// The gated integrated loudness in LKFS of all that the meter has taken (see the type doc
     /// for the bin rule).
     ///
+    /// # Usage
+    /// Read it at the end of the programme, or at any time for the loudness so far.
+    ///
     /// # Errors
     /// `NoValue`: no block above -70 LKFS yet.
+    ///
+    /// # See also
+    /// [`integrated_loudness`], [`programme_loudness`].
     ///
     /// # Examples
     /// ```
