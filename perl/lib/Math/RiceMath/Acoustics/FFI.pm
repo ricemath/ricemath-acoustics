@@ -311,8 +311,7 @@ sub install_uncertain {
     my $single   = $name =~ /_f32\z/xms;
     my $float    = $single ? 'float' : 'double';
     my $pack     = substr( $float, 0, 1 ) . '*';
-    my $propagate = $symbol =~ s/(?:_f32)?\z/_propagate/xmsr;
-    $propagate = $symbol =~ s/\A(rm_acoustics_.*?)(_f32)?\z/$1 . ( $2 \/\/ q{} ) . '_propagate'/xmsre;
+    my $propagate = $symbol . '_propagate';
     return if !$ffi->find_symbol($propagate);
     my $lead = $args->[0] eq 'weighting' ? 1 : 0;
     my @types = $lead ? ('sint32') : ();
