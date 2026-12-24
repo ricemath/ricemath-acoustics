@@ -120,10 +120,9 @@ unsafe fn write_result<T: Float, const N: usize>(
         });
     }
     if !grad.is_null() {
-        for (i, g) in p.gradient.iter().enumerate() {
-            // SAFETY: the caller supplies room for one gradient value for each input.
-            unsafe { grad.add(i).write(*g) };
-        }
+        // SAFETY: the caller supplies room for one gradient value for each input.
+        let room = unsafe { core::slice::from_raw_parts_mut(grad, N) };
+        room.copy_from_slice(&p.gradient);
     }
     Ok(())
 }
@@ -135,10 +134,8 @@ unsafe fn write_result<T: Float, const N: usize>(
 /// `p` has `N` readable values.
 unsafe fn read_array<T: Float, const N: usize>(p: *const T) -> [T; N] {
     let mut a = [T::ZERO; N];
-    for (i, slot) in a.iter_mut().enumerate() {
-        // SAFETY: the caller supplies `N` readable values.
-        *slot = unsafe { p.add(i).read() };
-    }
+    // SAFETY: the caller supplies `N` readable values.
+    a.copy_from_slice(unsafe { core::slice::from_raw_parts(p, N) });
     a
 }
 
@@ -152,11 +149,10 @@ unsafe fn read_matrix<T: Float, const N: usize>(p: *const T) -> Option<[[T; N]; 
         return None;
     }
     let mut m = [[T::ZERO; N]; N];
-    for (i, row) in m.iter_mut().enumerate() {
-        for (j, slot) in row.iter_mut().enumerate() {
-            // SAFETY: the caller supplies `N * N` readable values.
-            *slot = unsafe { p.add(i * N + j).read() };
-        }
+    // SAFETY: the caller supplies `N * N` readable values.
+    let flat = unsafe { core::slice::from_raw_parts(p, N * N) };
+    for (row, chunk) in m.iter_mut().zip(flat.chunks_exact(N)) {
+        row.copy_from_slice(chunk);
     }
     Some(m)
 }
@@ -236,7 +232,7 @@ macro_rules! mexport {
 
 // BEGIN MEASURED EXPORTS (read by tools/gen_capi.py)
 mexport!(
-    "Measured and linked-input calls of air_density.",
+    "Measured and linked-input calls of `air_density`.",
     rm_acoustics_air_density_u,
     rm_acoustics_air_density_f32_u,
     rm_acoustics_air_density_propagate,
@@ -246,7 +242,7 @@ mexport!(
     (temperature, pressure)
 );
 mexport!(
-    "Measured and linked-input calls of characteristic_impedance_air.",
+    "Measured and linked-input calls of `characteristic_impedance_air`.",
     rm_acoustics_characteristic_impedance_air_u,
     rm_acoustics_characteristic_impedance_air_f32_u,
     rm_acoustics_characteristic_impedance_air_propagate,
@@ -256,7 +252,7 @@ mexport!(
     (temperature, pressure)
 );
 mexport!(
-    "Measured and linked-input calls of heat_capacity_ratio_humid_air.",
+    "Measured and linked-input calls of `heat_capacity_ratio_humid_air`.",
     rm_acoustics_heat_capacity_ratio_humid_air_u,
     rm_acoustics_heat_capacity_ratio_humid_air_f32_u,
     rm_acoustics_heat_capacity_ratio_humid_air_propagate,
@@ -266,7 +262,7 @@ mexport!(
     (vapour_fraction)
 );
 mexport!(
-    "Measured and linked-input calls of humid_air_density.",
+    "Measured and linked-input calls of `humid_air_density`.",
     rm_acoustics_humid_air_density_u,
     rm_acoustics_humid_air_density_f32_u,
     rm_acoustics_humid_air_density_propagate,
@@ -276,7 +272,7 @@ mexport!(
     (temperature, pressure, vapour_fraction)
 );
 mexport!(
-    "Measured and linked-input calls of molar_mass_humid_air.",
+    "Measured and linked-input calls of `molar_mass_humid_air`.",
     rm_acoustics_molar_mass_humid_air_u,
     rm_acoustics_molar_mass_humid_air_f32_u,
     rm_acoustics_molar_mass_humid_air_propagate,
@@ -286,7 +282,7 @@ mexport!(
     (vapour_fraction)
 );
 mexport!(
-    "Measured and linked-input calls of speed_of_sound_air.",
+    "Measured and linked-input calls of `speed_of_sound_air`.",
     rm_acoustics_speed_of_sound_air_u,
     rm_acoustics_speed_of_sound_air_f32_u,
     rm_acoustics_speed_of_sound_air_propagate,
@@ -296,7 +292,7 @@ mexport!(
     (temperature)
 );
 mexport!(
-    "Measured and linked-input calls of speed_of_sound_humid_air.",
+    "Measured and linked-input calls of `speed_of_sound_humid_air`.",
     rm_acoustics_speed_of_sound_humid_air_u,
     rm_acoustics_speed_of_sound_humid_air_f32_u,
     rm_acoustics_speed_of_sound_humid_air_propagate,
@@ -306,7 +302,7 @@ mexport!(
     (temperature, vapour_fraction)
 );
 mexport!(
-    "Measured and linked-input calls of wavelength.",
+    "Measured and linked-input calls of `wavelength`.",
     rm_acoustics_wavelength_u,
     rm_acoustics_wavelength_f32_u,
     rm_acoustics_wavelength_propagate,
@@ -316,7 +312,7 @@ mexport!(
     (speed, frequency)
 );
 mexport!(
-    "Measured and linked-input calls of amplitude_ratio_from_db.",
+    "Measured and linked-input calls of `amplitude_ratio_from_db`.",
     rm_acoustics_amplitude_ratio_from_db_u,
     rm_acoustics_amplitude_ratio_from_db_f32_u,
     rm_acoustics_amplitude_ratio_from_db_propagate,
@@ -326,7 +322,7 @@ mexport!(
     (level)
 );
 mexport!(
-    "Measured and linked-input calls of db_difference.",
+    "Measured and linked-input calls of `db_difference`.",
     rm_acoustics_db_difference_u,
     rm_acoustics_db_difference_f32_u,
     rm_acoustics_db_difference_propagate,
@@ -336,7 +332,7 @@ mexport!(
     (total, background)
 );
 mexport!(
-    "Measured and linked-input calls of db_from_amplitude_ratio.",
+    "Measured and linked-input calls of `db_from_amplitude_ratio`.",
     rm_acoustics_db_from_amplitude_ratio_u,
     rm_acoustics_db_from_amplitude_ratio_f32_u,
     rm_acoustics_db_from_amplitude_ratio_propagate,
@@ -346,7 +342,7 @@ mexport!(
     (ratio)
 );
 mexport!(
-    "Measured and linked-input calls of db_from_power_ratio.",
+    "Measured and linked-input calls of `db_from_power_ratio`.",
     rm_acoustics_db_from_power_ratio_u,
     rm_acoustics_db_from_power_ratio_f32_u,
     rm_acoustics_db_from_power_ratio_propagate,
@@ -356,7 +352,7 @@ mexport!(
     (ratio)
 );
 mexport!(
-    "Measured and linked-input calls of power_ratio_from_db.",
+    "Measured and linked-input calls of `power_ratio_from_db`.",
     rm_acoustics_power_ratio_from_db_u,
     rm_acoustics_power_ratio_from_db_f32_u,
     rm_acoustics_power_ratio_from_db_propagate,
@@ -366,7 +362,7 @@ mexport!(
     (level)
 );
 mexport!(
-    "Measured and linked-input calls of allowed_duration.",
+    "Measured and linked-input calls of `allowed_duration`.",
     rm_acoustics_allowed_duration_u,
     rm_acoustics_allowed_duration_f32_u,
     rm_acoustics_allowed_duration_propagate,
@@ -376,7 +372,7 @@ mexport!(
     (level, criterion_level, criterion_duration, exchange_rate)
 );
 mexport!(
-    "Measured and linked-input calls of dose_to_twa.",
+    "Measured and linked-input calls of `dose_to_twa`.",
     rm_acoustics_dose_to_twa_u,
     rm_acoustics_dose_to_twa_f32_u,
     rm_acoustics_dose_to_twa_propagate,
@@ -386,7 +382,7 @@ mexport!(
     (dose, criterion_level, exchange_rate)
 );
 mexport!(
-    "Measured and linked-input calls of exposure_level_from_leq.",
+    "Measured and linked-input calls of `exposure_level_from_leq`.",
     rm_acoustics_exposure_level_from_leq_u,
     rm_acoustics_exposure_level_from_leq_f32_u,
     rm_acoustics_exposure_level_from_leq_propagate,
@@ -396,7 +392,7 @@ mexport!(
     (leq, duration)
 );
 mexport!(
-    "Measured and linked-input calls of critical_frequency.",
+    "Measured and linked-input calls of `critical_frequency`.",
     rm_acoustics_critical_frequency_u,
     rm_acoustics_critical_frequency_f32_u,
     rm_acoustics_critical_frequency_propagate,
@@ -406,7 +402,7 @@ mexport!(
     (speed, thickness, young_modulus, density, poisson_ratio)
 );
 mexport!(
-    "Measured and linked-input calls of mass_law_diffuse.",
+    "Measured and linked-input calls of `mass_law_diffuse`.",
     rm_acoustics_mass_law_diffuse_u,
     rm_acoustics_mass_law_diffuse_f32_u,
     rm_acoustics_mass_law_diffuse_propagate,
@@ -416,7 +412,7 @@ mexport!(
     (surface_mass, frequency, impedance, limit_angle)
 );
 mexport!(
-    "Measured and linked-input calls of mass_law_normal.",
+    "Measured and linked-input calls of `mass_law_normal`.",
     rm_acoustics_mass_law_normal_u,
     rm_acoustics_mass_law_normal_f32_u,
     rm_acoustics_mass_law_normal_propagate,
@@ -426,7 +422,7 @@ mexport!(
     (surface_mass, frequency, impedance)
 );
 mexport!(
-    "Measured and linked-input calls of critical_distance.",
+    "Measured and linked-input calls of `critical_distance`.",
     rm_acoustics_critical_distance_u,
     rm_acoustics_critical_distance_f32_u,
     rm_acoustics_critical_distance_propagate,
@@ -436,7 +432,7 @@ mexport!(
     (directivity, room_constant)
 );
 mexport!(
-    "Measured and linked-input calls of direct_reverberant_level.",
+    "Measured and linked-input calls of `direct_reverberant_level`.",
     rm_acoustics_direct_reverberant_level_u,
     rm_acoustics_direct_reverberant_level_f32_u,
     rm_acoustics_direct_reverberant_level_propagate,
@@ -446,7 +442,7 @@ mexport!(
     (power_level, directivity, distance, room_constant)
 );
 mexport!(
-    "Measured and linked-input calls of eyring_mean_coefficient.",
+    "Measured and linked-input calls of `eyring_mean_coefficient`.",
     rm_acoustics_eyring_mean_coefficient_u,
     rm_acoustics_eyring_mean_coefficient_f32_u,
     rm_acoustics_eyring_mean_coefficient_propagate,
@@ -456,7 +452,7 @@ mexport!(
     (volume, surface_area, reverberation_time, speed, attenuation)
 );
 mexport!(
-    "Measured and linked-input calls of eyring_reverberation_time.",
+    "Measured and linked-input calls of `eyring_reverberation_time`.",
     rm_acoustics_eyring_reverberation_time_u,
     rm_acoustics_eyring_reverberation_time_f32_u,
     rm_acoustics_eyring_reverberation_time_propagate,
@@ -466,7 +462,7 @@ mexport!(
     (volume, surface_area, mean_coefficient, speed, attenuation)
 );
 mexport!(
-    "Measured and linked-input calls of mean_free_path.",
+    "Measured and linked-input calls of `mean_free_path`.",
     rm_acoustics_mean_free_path_u,
     rm_acoustics_mean_free_path_f32_u,
     rm_acoustics_mean_free_path_propagate,
@@ -476,7 +472,7 @@ mexport!(
     (volume, area)
 );
 mexport!(
-    "Measured and linked-input calls of modal_density.",
+    "Measured and linked-input calls of `modal_density`.",
     rm_acoustics_modal_density_u,
     rm_acoustics_modal_density_f32_u,
     rm_acoustics_modal_density_propagate,
@@ -486,7 +482,7 @@ mexport!(
     (volume, area, edge_length, frequency, speed)
 );
 mexport!(
-    "Measured and linked-input calls of mode_count.",
+    "Measured and linked-input calls of `mode_count`.",
     rm_acoustics_mode_count_u,
     rm_acoustics_mode_count_f32_u,
     rm_acoustics_mode_count_propagate,
@@ -496,7 +492,7 @@ mexport!(
     (volume, area, edge_length, frequency, speed)
 );
 mexport!(
-    "Measured and linked-input calls of room_constant.",
+    "Measured and linked-input calls of `room_constant`.",
     rm_acoustics_room_constant_u,
     rm_acoustics_room_constant_f32_u,
     rm_acoustics_room_constant_propagate,
@@ -506,7 +502,7 @@ mexport!(
     (absorption_area, mean_coefficient)
 );
 mexport!(
-    "Measured and linked-input calls of sabine_absorption_area.",
+    "Measured and linked-input calls of `sabine_absorption_area`.",
     rm_acoustics_sabine_absorption_area_u,
     rm_acoustics_sabine_absorption_area_f32_u,
     rm_acoustics_sabine_absorption_area_propagate,
@@ -516,7 +512,7 @@ mexport!(
     (volume, reverberation_time, speed, attenuation)
 );
 mexport!(
-    "Measured and linked-input calls of sabine_reverberation_time.",
+    "Measured and linked-input calls of `sabine_reverberation_time`.",
     rm_acoustics_sabine_reverberation_time_u,
     rm_acoustics_sabine_reverberation_time_f32_u,
     rm_acoustics_sabine_reverberation_time_propagate,
@@ -526,7 +522,7 @@ mexport!(
     (volume, absorption_area, speed, attenuation)
 );
 mexport!(
-    "Measured and linked-input calls of schroeder_frequency.",
+    "Measured and linked-input calls of `schroeder_frequency`.",
     rm_acoustics_schroeder_frequency_u,
     rm_acoustics_schroeder_frequency_f32_u,
     rm_acoustics_schroeder_frequency_propagate,
@@ -536,7 +532,7 @@ mexport!(
     (reverberation_time, volume, speed)
 );
 mexport!(
-    "Measured and linked-input calls of a_weighting.",
+    "Measured and linked-input calls of `a_weighting`.",
     rm_acoustics_a_weighting_u,
     rm_acoustics_a_weighting_f32_u,
     rm_acoustics_a_weighting_propagate,
@@ -546,7 +542,7 @@ mexport!(
     (frequency)
 );
 mexport!(
-    "Measured and linked-input calls of c_weighting.",
+    "Measured and linked-input calls of `c_weighting`.",
     rm_acoustics_c_weighting_u,
     rm_acoustics_c_weighting_f32_u,
     rm_acoustics_c_weighting_propagate,
@@ -555,5 +551,5 @@ mexport!(
     [],
     (frequency)
 );
-mexport!("Measured and linked-input calls of frequency_weighting.", rm_acoustics_frequency_weighting_u, rm_acoustics_frequency_weighting_f32_u, rm_acoustics_frequency_weighting_propagate, rm_acoustics_frequency_weighting_f32_propagate, frequency_weighting_propagate_code, [weighting: i32], (frequency));
+mexport!("Measured and linked-input calls of `frequency_weighting`.", rm_acoustics_frequency_weighting_u, rm_acoustics_frequency_weighting_f32_u, rm_acoustics_frequency_weighting_propagate, rm_acoustics_frequency_weighting_f32_propagate, frequency_weighting_propagate_code, [weighting: i32], (frequency));
 // END MEASURED EXPORTS

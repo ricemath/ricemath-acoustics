@@ -4,6 +4,7 @@
 
 - C# and .NET: the NuGet package `RiceMath.Acoustics` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The workflow `nuget.yml` builds, tests and publishes it on a `v*` tag. See `csharp/README.md`.
 - Rust library: uncertain forms (`_u` and `_propagate`) of the partition, room and weighting functions.
+- C library: measured calls `rm_acoustics_<name>_u`, `_f32_u`, `_propagate` and `_f32_propagate` for every scoped function, declared in `ricemath_acoustics_uncertain.h`. The plain header is unchanged.
 
 - Pin plain Rust and C signatures and scalar result bits; add a scalar-call benchmark and the uncertainty scope survey.
 
