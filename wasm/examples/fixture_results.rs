@@ -154,7 +154,7 @@ fn main() { let (mut count, mut failures) = (0_usize, 0_usize); for (name, text,
                 call_with_buffers::<f64>(small(id), &args, &cap, &mut out) }; let (status, detail) = match &result {
                 Ok(()) => (0, "-".to_string()), Err(Fault::BadCall(why)) => {
                     writeln!(std::io::stderr(), "{}: BadCall {why}", row.case) .unwrap_or_else(|e| die(e.to_string())); failures += 1;
-                    (100, "-".to_string()) } Err(Fault::Core(f)) => { let d = f.detail(); let field: Vec<u8> = d .field .iter()
+                    (100, "-".to_string()) } Err(Fault::Detail(d)) => { let field: Vec<u8> = d.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect(); (d.code, String::from_utf8_lossy(&field).into_owned()) } Err(Fault::Core(f)) => { let d = f.detail(); let field: Vec<u8> = d .field .iter()
                         .take_while(|c| **c != 0) .map(|c| c.to_ne_bytes()[0]) .collect();
                     (d.code, String::from_utf8_lossy(&field).into_owned()) } }; let kind = status & 0xff;
             let ok = match row.error.as_str() { "-" => status == 0, "NoValue" => kind == 2,

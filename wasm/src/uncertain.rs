@@ -173,7 +173,7 @@ mod tests {
         assert_eq!(out.len(), 5);
         let Err(Fault::Detail(d)) = call_u::<f64>(1, &[293.15, 101_325.0, 0.5, -1.0], &mut out) else { panic!("expected detail") };
         assert_eq!(d.code, BAD_STD_DEV + 512);
-        assert!(out.is_empty());
+        assert_eq!(out.len(), 0);
         assert!(call_u::<f32>(1, &[1.0], &mut out).is_err());
         assert!(call_u::<f32>(9999, &[], &mut out).is_err());
         assert_eq!(UNCERTAIN_NAMES.len(), 33);
