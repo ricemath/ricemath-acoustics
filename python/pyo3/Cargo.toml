@@ -13,6 +13,7 @@ crate-type = ["cdylib"]
 
 [dependencies]
 ricemath-acoustics = { path = "../.." }
+ricemath-acoustics-capi = { path = "../../capi" }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 
 [features]
