@@ -2,6 +2,7 @@
 static int cell_is_number(const XLOPER12 *row, size_t i) { return row[i].xltype == xltypeNum; }
 static int note_is(const XLOPER12 *cell, const char *text) { return text_is(cell, text); }
 static int uncertain_row(HMODULE module, const char *name, const double *x, size_t n, double want) {
+    if (n == 0) { return 1; }
     char under[96]; (void)snprintf(under, sizeof(under), "%s_u", name);
     XLOPER12 a[12] = {0}; XLOPER12 b[12] = {0};
     for (size_t i = 0; i < n; ++i) { scalar(a, i, x[i]); scalar(a, n + i, i == 0 ? 1e-6 * fabs(x[0]) : 0.0); scalar(b, i, x[i]); }
@@ -42,7 +43,7 @@ static int uncertain_check(HMODULE module) {
         char *fields[3] = {0}; char *cursor = line; size_t nf = 0;
         while (nf < 3) { fields[nf++] = cursor; char *tab = strchr(cursor, '\t'); if (tab == NULL) { break; } *tab = '\0'; cursor = tab + 1; }
         if (nf < 3) { ++errors; continue; }
-        double x[8]; size_t n = 0;
+        double x[8] = {0}; size_t n = 0;
         for (char *end = fields[1]; n < 8 && *end != '\0'; ) { x[n++] = strtod(end, &end); if (*end == ',') { ++end; } }
         errors += uncertain_row(module, fields[0], x, n, strtod(fields[2], NULL)); ++rows;
     }
