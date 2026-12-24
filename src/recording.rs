@@ -90,11 +90,13 @@ pub fn highest_band_index<T: Float>(fraction: u32, sample_rate: T) -> Result<i32
         if band_edges::<T>(fraction, i)?.upper < nyquist {
             return Ok(i);
         }
-        i = i
-            .checked_sub(1)
-            .ok_or(Error::NoValue { reason: "no band below the Nyquist frequency" })?;
+        i = i.checked_sub(1).ok_or(Error::NoValue {
+            reason: "no band below the Nyquist frequency",
+        })?;
         if i < -200 {
-            return Err(Error::NoValue { reason: "no band below the Nyquist frequency" });
+            return Err(Error::NoValue {
+                reason: "no band below the Nyquist frequency",
+            });
         }
     }
 }
@@ -126,7 +128,9 @@ pub fn calibration_factor<T: Float>(samples: &[T], known_rms: T) -> Result<T, Er
     check_positive("known_rms", known_rms)?;
     let m = samples.iter().fold(T::ZERO, |a, &s| a.max(s.abs()));
     if m == T::ZERO {
-        return Err(Error::NoValue { reason: "all samples are zero" });
+        return Err(Error::NoValue {
+            reason: "all samples are zero",
+        });
     }
     let mut sum = T::ZERO;
     for &s in samples {
@@ -200,10 +204,12 @@ pub fn band_bank_design<T: Float>(
     }
     let bands = sos.len() / n;
     for (k, rows) in sos.chunks_exact_mut(n).enumerate() {
-        let offset = i32::try_from(k).map_err(|_| Error::NoValue { reason: "band index overflow" })?;
-        let index = first_index
-            .checked_add(offset)
-            .ok_or(Error::NoValue { reason: "band index overflow" })?;
+        let offset = i32::try_from(k).map_err(|_| Error::NoValue {
+            reason: "band index overflow",
+        })?;
+        let index = first_index.checked_add(offset).ok_or(Error::NoValue {
+            reason: "band index overflow",
+        })?;
         band_filter(fraction, index, order, sample_rate, rows)?;
     }
     Ok(bands)
@@ -305,7 +311,9 @@ pub fn band_bank_levels<T: Float>(
     let n = count_of::<T>(count);
     for (slot, &e) in out.iter_mut().zip(energy) {
         if e <= T::ZERO {
-            return Err(Error::NoValue { reason: "a band has no energy" });
+            return Err(Error::NoValue {
+                reason: "a band has no energy",
+            });
         }
         let q = (e / n) / (reference * reference);
         *slot = value(T::TEN * q.log10())?;
@@ -353,7 +361,11 @@ pub fn recording_band_levels<T: Float>(
     state: &mut [[T; 2]],
     out: &mut [T],
 ) -> Result<(), Error> {
-    let Setup { sample_rate, calibration, reference } = setup;
+    let Setup {
+        sample_rate,
+        calibration,
+        reference,
+    } = setup;
     check_slice("samples", samples)?;
     check_positive("calibration", calibration)?;
     check_positive("reference", reference)?;
@@ -361,11 +373,16 @@ pub fn recording_band_levels<T: Float>(
     if !(1..=4).contains(&n) {
         return Err(invalid("order", "must be 1 to 4"));
     }
-    let need = out.len().checked_mul(n).ok_or_else(|| invalid("out", "too long"))?;
+    let need = out
+        .len()
+        .checked_mul(n)
+        .ok_or_else(|| invalid("out", "too long"))?;
     if out.is_empty() {
         return Err(invalid("out", "must hold at least one band"));
     }
-    let sos = sos.get_mut(..need).ok_or_else(|| invalid("sos", "must hold out.len() * order"))?;
+    let sos = sos
+        .get_mut(..need)
+        .ok_or_else(|| invalid("sos", "must hold out.len() * order"))?;
     let state = state
         .get_mut(..need)
         .ok_or_else(|| invalid("state", "must hold out.len() * order"))?;
@@ -384,7 +401,9 @@ pub fn recording_band_levels<T: Float>(
     }
     for e in out.iter_mut() {
         if *e <= T::ZERO {
-            return Err(Error::NoValue { reason: "a band has no energy" });
+            return Err(Error::NoValue {
+                reason: "a band has no energy",
+            });
         }
         *e = value(T::TEN * (*e / (reference * reference)).log10())?;
     }
@@ -464,14 +483,26 @@ pub fn recording_total_level<T: Float>(
     sos: &mut [[T; 6]],
     state: &mut [[T; 2]],
 ) -> Result<T, Error> {
-    let Setup { sample_rate, calibration, reference } = setup;
+    let Setup {
+        sample_rate,
+        calibration,
+        reference,
+    } = setup;
     check_slice("samples", samples)?;
     check_positive("reference", reference)?;
     let n = design(weighting, sample_rate, sos, state)?;
     let mut energy = T::ZERO;
-    weighted_energy_accumulate(sos.get(..n).unwrap_or(&[]), state, samples, calibration, &mut energy)?;
+    weighted_energy_accumulate(
+        sos.get(..n).unwrap_or(&[]),
+        state,
+        samples,
+        calibration,
+        &mut energy,
+    )?;
     if energy <= T::ZERO {
-        return Err(Error::NoValue { reason: "the recording has no energy" });
+        return Err(Error::NoValue {
+            reason: "the recording has no energy",
+        });
     }
     let mean = energy / count_of::<T>(samples.len());
     value(T::TEN * (mean / (reference * reference)).log10())
@@ -534,7 +565,11 @@ pub fn recording_level_series<T: Float>(
     state: &mut [[T; 2]],
     out: &mut [T],
 ) -> Result<(), Error> {
-    let Setup { sample_rate, calibration, reference } = setup;
+    let Setup {
+        sample_rate,
+        calibration,
+        reference,
+    } = setup;
     check_slice("samples", samples)?;
     check_positive("calibration", calibration)?;
     check_positive("time_constant", time_constant)?;
@@ -551,7 +586,11 @@ pub fn recording_level_series<T: Float>(
         sos_filter(sos.get(..n).unwrap_or(&[]), state, &[x], &mut y)?;
         let p = value(y[0] * calibration)?;
         m = value(m + g * (p * p - m))?;
-        *slot = if m == T::ZERO { T::NEG_INFINITY } else { value(T::TEN * (m / r2).log10())? };
+        *slot = if m == T::ZERO {
+            T::NEG_INFINITY
+        } else {
+            value(T::TEN * (m / r2).log10())?
+        };
     }
     Ok(())
 }

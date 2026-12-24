@@ -1,13 +1,17 @@
 //! Band levels of a recording: properties (route P) and error rows; no fixture value is typed.
-use ricemath_acoustics::Weighting;
 use ricemath_acoustics::Error;
+use ricemath_acoustics::Weighting;
 use ricemath_acoustics::levels::TIME_CONSTANT_FAST;
 use ricemath_acoustics::recording::*;
 
 const FS: f64 = 48000.0;
 
 fn su() -> Setup<f64> {
-    Setup { sample_rate: FS, calibration: 1.0, reference: 1.0 }
+    Setup {
+        sample_rate: FS,
+        calibration: 1.0,
+        reference: 1.0,
+    }
 }
 
 fn tone(f: f64, amplitude: f64, n: u32) -> Vec<f64> {
@@ -21,15 +25,35 @@ fn noise(n: u32) -> Vec<f64> {
     let mut s: u64 = 0x1234_5678_9abc_def1;
     (0..n)
         .map(|_| {
-            s = s.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            s = s
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
             f64::from(u32::try_from(s >> 32).unwrap()) / 2_147_483_648.0 - 1.0
         })
         .collect()
 }
 
 fn bands(x: &[f64], first: i32, count: usize, cal: f64) -> Vec<f64> {
-    let (mut sos, mut st, mut out) = (vec![[0.0; 6]; count * 4], vec![[0.0; 2]; count * 4], vec![0.0; count]);
-    recording_band_levels(1, first, 4, x, Setup { sample_rate: FS, calibration: cal, reference: 1.0 }, &mut sos, &mut st, &mut out).unwrap();
+    let (mut sos, mut st, mut out) = (
+        vec![[0.0; 6]; count * 4],
+        vec![[0.0; 2]; count * 4],
+        vec![0.0; count],
+    );
+    recording_band_levels(
+        1,
+        first,
+        4,
+        x,
+        Setup {
+            sample_rate: FS,
+            calibration: cal,
+            reference: 1.0,
+        },
+        &mut sos,
+        &mut st,
+        &mut out,
+    )
+    .unwrap();
     out
 }
 
@@ -106,8 +130,16 @@ fn total_levels_of_a_1k_tone() {
 fn fast_level_series_follows_the_exponential_law() {
     let x = vec![2.0_f64; 3000];
     let (mut sos, mut st, mut out) = ([[0.0; 6]; 3], [[0.0; 2]; 3], vec![0.0; 3000]);
-    recording_level_series(Weighting::Z, &x, su(), TIME_CONSTANT_FAST, &mut sos, &mut st, &mut out)
-        .unwrap();
+    recording_level_series(
+        Weighting::Z,
+        &x,
+        su(),
+        TIME_CONSTANT_FAST,
+        &mut sos,
+        &mut st,
+        &mut out,
+    )
+    .unwrap();
     let g = 1.0 - (-1.0 / (FS * TIME_CONSTANT_FAST)).exp();
     for n in [0_i32, 10, 2999] {
         let m = 4.0 * (1.0 - (1.0 - g).powi(n + 1));
@@ -129,10 +161,40 @@ fn bands_the_sample_rate_cannot_give() {
     assert_eq!(highest_band_index(1, FS).unwrap(), 4);
     let (mut sos, mut st, mut out) = ([[0.0; 6]; 4], [[0.0; 2]; 4], [0.0; 1]);
     // The 16 kHz octave at 32 kHz sampling: upper edge above Nyquist.
-    let r = recording_band_levels(1, 4, 4, &[1.0; 8], Setup { sample_rate: 32000.0, ..su() }, &mut sos, &mut st, &mut out);
-    assert!(matches!(r, Err(Error::InvalidInput { name: "sample_rate", .. })));
-    assert!(matches!(highest_band_index(0, FS), Err(Error::InvalidInput { name: "fraction", .. })));
-    assert!(matches!(highest_band_index(1, 0.0), Err(Error::InvalidInput { name: "sample_rate", .. })));
+    let r = recording_band_levels(
+        1,
+        4,
+        4,
+        &[1.0; 8],
+        Setup {
+            sample_rate: 32000.0,
+            ..su()
+        },
+        &mut sos,
+        &mut st,
+        &mut out,
+    );
+    assert!(matches!(
+        r,
+        Err(Error::InvalidInput {
+            name: "sample_rate",
+            ..
+        })
+    ));
+    assert!(matches!(
+        highest_band_index(0, FS),
+        Err(Error::InvalidInput {
+            name: "fraction",
+            ..
+        })
+    ));
+    assert!(matches!(
+        highest_band_index(1, 0.0),
+        Err(Error::InvalidInput {
+            name: "sample_rate",
+            ..
+        })
+    ));
 }
 
 #[test]
@@ -144,12 +206,28 @@ fn each_limited_argument_has_an_invalid_input_error() {
         other => panic!("{other:?}"),
     };
     let mut call = |f, o, s: &[f64], fs, c, r, sos: &mut [[f64; 6]]| {
-        recording_band_levels(f, 0, o, s, Setup { sample_rate: fs, calibration: c, reference: r }, sos, &mut st, &mut out)
+        recording_band_levels(
+            f,
+            0,
+            o,
+            s,
+            Setup {
+                sample_rate: fs,
+                calibration: c,
+                reference: r,
+            },
+            sos,
+            &mut st,
+            &mut out,
+        )
     };
     assert_eq!(name(call(0, 4, &x, FS, 1.0, 1.0, &mut sos)), "fraction");
     assert_eq!(name(call(1, 5, &x, FS, 1.0, 1.0, &mut sos)), "order");
     assert_eq!(name(call(1, 4, &[], FS, 1.0, 1.0, &mut sos)), "samples");
-    assert_eq!(name(call(1, 4, &x, -1.0, 1.0, 1.0, &mut sos)), "sample_rate");
+    assert_eq!(
+        name(call(1, 4, &x, -1.0, 1.0, 1.0, &mut sos)),
+        "sample_rate"
+    );
     assert_eq!(name(call(1, 4, &x, FS, 0.0, 1.0, &mut sos)), "calibration");
     assert_eq!(name(call(1, 4, &x, FS, 1.0, 0.0, &mut sos)), "reference");
     assert_eq!(name(call(1, 4, &x, FS, 1.0, 1.0, &mut sos[..2])), "sos");
@@ -158,7 +236,13 @@ fn each_limited_argument_has_an_invalid_input_error() {
     assert!(calibration_level_u(1.0, -1.0).is_err());
     let (mut s1, mut s2) = ([[0.0; 6]; 3], [[0.0; 2]; 3]);
     let r = recording_level_series(Weighting::A, &x, su(), 0.0, &mut s1, &mut s2, &mut [0.0; 3]);
-    assert!(matches!(r, Err(Error::InvalidInput { name: "time_constant", .. })));
+    assert!(matches!(
+        r,
+        Err(Error::InvalidInput {
+            name: "time_constant",
+            ..
+        })
+    ));
     let r = recording_level_series(Weighting::A, &x, su(), 1.0, &mut s1, &mut s2, &mut [0.0; 2]);
     assert!(matches!(r, Err(Error::InvalidInput { name: "out", .. })));
     assert!(band_bank_levels(&[1.0_f64], 0, 1.0, &mut [0.0]).is_err());
