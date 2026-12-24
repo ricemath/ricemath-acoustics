@@ -375,3 +375,29 @@ fn invalid_inputs_give_errors() {
     invalid(m.process(&[&bad[..]]), "channels");
     assert!(m.momentary().is_err());
 }
+
+#[test]
+fn the_meter_integrated_loudness_is_within_0_02_lu_of_the_exact_gating() {
+    let fs = 48000.0;
+    let mut s: u64 = 7;
+    let x: Vec<f64> = (0..48000 * 60)
+        .map(|i| {
+            s = s
+                .wrapping_mul(6_364_136_223_846_793_005)
+                .wrapping_add(1_442_695_040_888_963_407);
+            let r = f64::from(u32::try_from(s >> 40).unwrap()) / 16_777_216.0 - 0.5;
+            let env = if (i / 48000) % 7 < 2 { 0.02 } else { 0.3 };
+            env * (r + (0.05 * f64::from(i)).sin())
+        })
+        .collect();
+    let mut seg = vec![0.0; 700];
+    let exact = programme_loudness(&[&x[..]], Layout::Mono, fs, &mut seg).unwrap();
+    let mut m = LoudnessMeter::new(Layout::Mono, fs).unwrap();
+    m.process(&[&x[..]]).unwrap();
+    let got = m.integrated().unwrap();
+    assert!(
+        common::within((got - exact).abs(), 0.02),
+        "diff {} exact {exact}",
+        got - exact
+    );
+}
