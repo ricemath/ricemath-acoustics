@@ -1,7 +1,0 @@
-ACOUSTICS-UNCERTAIN-09-JAVA-3: Java compatibility and reference tests, uncertainty README section
-
-Adds CompatTest and ReferenceTest (replays tests/data/uncertain_reference.tsv), a Rust README-order test,
-an Uncertainty section after the plain functions in java/README.md, and gate lines for both Java tests.
-No pytest in this project, so no feature file.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
