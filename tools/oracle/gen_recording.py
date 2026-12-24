@@ -45,12 +45,12 @@ def run_bank(rows: list, x: list[float]) -> list:
     return out
 
 
-def energy(rows: list, x: list[float], cal: float) -> object:
+def energy(rows: list, x: list[float], cal: float) -> float:
     """Return the sum of squares of the calibrated filtered samples."""
     return mp.fsum((mp.mpf(cal) * y) ** 2 for y in run_bank(rows, x))
 
 
-def db(q: object) -> object:
+def db(q: float) -> float:
     """Return 10 log10 of q."""
     return 10 * mp.log10(q)
 
@@ -65,7 +65,7 @@ def sig_args(x: list[float]) -> str:
     return ";".join(repr(v) for v in x)
 
 
-def upper_edge(fraction: int, index: int) -> object:
+def upper_edge(fraction: int, index: int) -> float:
     """Return the upper band edge in hertz (base-10 octave ratio, reference 1000 Hz)."""
     if fraction % 2:
         p = mp.mpf(3) * index / (10 * fraction)
