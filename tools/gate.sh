@@ -416,6 +416,9 @@ step "Ada: gate regression tests"
 node --test ada/tests/gate.mjs
 bash ada/gate.sh
 
+step "Fortran: binding, measured calls and tests"
+bash fortran/gate.sh
+
 require_tool cobc
 bash cobol/gate.sh
 

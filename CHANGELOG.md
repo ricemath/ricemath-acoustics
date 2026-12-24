@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fortran: the module `ricemath_acoustics_measured` has same-name generic interfaces with `measured` inputs, an optional correlation matrix, result gradients and notes for every in-scope procedure (double precision). Plain calls do not change. See `fortran/README.md`.
 - C# and .NET: the NuGet package `RiceMath.Acoustics` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The workflow `nuget.yml` builds, tests and publishes it on a `v*` tag. See `csharp/README.md`.
 - Go: `U` and `Propagate` forms of the ten functions with a formula seam (`MassLawNormal`, `MassLawDiffuse`, `EyringReverberationTime`, `SabineAbsorptionArea`, `EyringMeanCoefficient`, `DirectReverberantLevel`, `SchroederFrequency`, `AWeighting`, `CWeighting`, `FrequencyWeighting`). Plain calls do not change.
 - Rust library: uncertain forms (`_u` and `_propagate`) of the partition, room and weighting functions.
