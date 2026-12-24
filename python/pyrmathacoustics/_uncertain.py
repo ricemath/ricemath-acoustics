@@ -33,11 +33,16 @@ class UncertainBindingError(AcousticsError, ValueError):
     """The binding or the C propagation refused the uncertain inputs (kinds 16, 17 and 18)."""
 
 
-def _out_type(real: type) -> type:
-    class Out(c.Structure):
-        _fields_ = (("value", real), ("std_dev", real), ("note", c.c_int32))
+class _Out64(c.Structure):
+    _fields_ = (("value", c.c_double), ("std_dev", c.c_double), ("note", c.c_int32))
 
-    return Out
+
+class _Out32(c.Structure):
+    _fields_ = (("value", c.c_float), ("std_dev", c.c_float), ("note", c.c_int32))
+
+
+def _out_type(real: type) -> type:
+    return _Out32 if real is c.c_float else _Out64
 
 
 def _is_number(x: object) -> bool:
