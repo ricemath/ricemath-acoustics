@@ -9,7 +9,7 @@ import struct
 import sys
 import warnings
 from pathlib import Path
-from typing import TYPE_CHECKING, Any, override
+from typing import TYPE_CHECKING, override
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pyrmathacoustics as ra
@@ -102,8 +102,8 @@ def _nom(o: object) -> float:
     return o.nominal if isinstance(o, U) else float(o)  # pyright: ignore[reportArgumentType]
 
 
-def _near(value: float, expect: float, **kw: Any) -> None:
-    _is(value == pytest.approx(expect, **kw), f"{value} is not near {expect}")
+def _near(value: float, expect: float, rel: float = 1e-6, abs_: float = 1e-12) -> None:
+    _is(value == pytest.approx(expect, rel=rel, abs=abs_), f"{value} is not near {expect}")
 
 
 def test_plain_path_keeps_types_and_bits() -> None:
@@ -152,7 +152,7 @@ def test_correlation_and_cancellation() -> None:
     shared = object()
     a, b = U.source(300.0, 1.0, shared), U.source(300.0, 1.0, shared)
     d = ra.speed_of_sound_air(a) - ra.speed_of_sound_air(b)
-    _near(d.std_dev, 0.0, abs=1e-12)
+    _near(d.std_dev, 0.0, abs_=1e-12)
     x, y = U.source(293.15, 0.5), U.source(101325.0, 10.0)
     both = ra.air_density(x, y)
     _is((both - ra.air_density(x, y)).std_dev == 0.0, "not cancelled")
