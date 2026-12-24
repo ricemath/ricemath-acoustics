@@ -1755,7 +1755,10 @@ fn d6_7_c_document_names_exist_and_name_every_export() {
         .into_iter()
         .filter(|n| header.contains(&format!("rm_acoustics_{n}(")))
         .collect();
-    let header_words = doc_words(&header);
+    // The page also documents the optional uncertainty header, so its names count as declared.
+    let optional = doc_file("capi/include/ricemath_acoustics_uncertain.h");
+    let mut header_words = doc_words(&header);
+    header_words.extend(doc_words(&optional));
     let doc_words_set = doc_words(&doc);
     // A word that ends in `_` is the name prefix itself, as in `rm_acoustics_<function>`.
     for word in doc_words_set
