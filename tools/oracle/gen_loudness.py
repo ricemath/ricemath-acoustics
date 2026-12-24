@@ -8,6 +8,7 @@ Run: python3 -I tools/oracle/gen_loudness.py --date YYYY-MM-DD
 
 import argparse
 import importlib
+import pathlib
 import platform
 
 mp = importlib.import_module("mpmath")
@@ -223,14 +224,8 @@ def main(date: str) -> None:
         *chain_rows(),
         *list_rows(),
     ]
-    out = pathlib_path() / "loudness.tsv"
+    out = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / "loudness.tsv"
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
-
-
-def pathlib_path():  # noqa: ANN201
-    """Return the data folder."""
-    pathlib = importlib.import_module("pathlib")
-    return pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
 
 
 if __name__ == "__main__":
