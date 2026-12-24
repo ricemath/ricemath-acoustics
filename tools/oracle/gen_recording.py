@@ -11,6 +11,7 @@ import math
 import pathlib
 import platform
 import runpy
+from typing import Any
 
 import numpy as np
 
@@ -22,7 +23,6 @@ DATA = ORACLE.parents[1] / "tests" / "data"
 DESIGN = runpy.run_path(str(ORACLE / "gen_band_filters.py"))["design"]
 # (fraction, index, order, fs): all bands are below fs / 2.
 CASES = [(1, 0, 2, 48000), (1, 0, 4, 48000), (3, -2, 3, 44100), (1, 3, 4, 48000), (3, 5, 2, 48000)]
-LEVELS = (0.5, 1.0, 20e-6)
 
 
 def samples(n: int, fs: int) -> list[float]:
@@ -46,12 +46,12 @@ def run_bank(rows: list, x: list[float]) -> list:
     return out
 
 
-def energy(rows: list, x: list[float], cal: float) -> mp.mpf:
+def energy(rows: list, x: list[float], cal: float) -> Any:
     """Return the sum of squares of the calibrated filtered samples."""
     return mp.fsum((mp.mpf(cal) * y) ** 2 for y in run_bank(rows, x))
 
 
-def db(q: mp.mpf) -> mp.mpf:
+def db(q: Any) -> Any:
     """Return 10 log10 of q."""
     return 10 * mp.log10(q)
 
@@ -63,10 +63,10 @@ def line(*fields: object) -> str:
 
 def sig_args(x: list[float]) -> str:
     """Return the samples as repr values."""
-    return ";".join(repr(float(v)) for v in x)
+    return ";".join(repr(v) for v in x)
 
 
-def upper_edge(fraction: int, index: int) -> mp.mpf:
+def upper_edge(fraction: int, index: int) -> Any:
     """Return the upper band edge in hertz (base-10 octave ratio, reference 1000 Hz)."""
     if fraction % 2:
         p = mp.mpf(3) * index / (10 * fraction)
@@ -93,8 +93,8 @@ def band_rows() -> list[str]:
             xe = float(np.sum((cal * signal.sosfilt(sos, np.array(x))) ** 2))
             level = db(e / len(x) / mp.mpf(ref) ** 2)
             xl = 10 * math.log10(xe / len(x) / ref**2)
-            out.append(line("band_bank_accumulate", args, mp.nstr(e, 40), xe))
-            out.append(line("recording_band_levels", args, mp.nstr(level, 40), xl))
+            out.extend((line("band_bank_accumulate", args, mp.nstr(e, 40), xe),
+                        line("recording_band_levels", args, mp.nstr(level, 40), xl)))
     out += [
         line("band_bank_levels", f"{e!r};{count};{ref!r}",
              mp.nstr(db(mp.mpf(e) / count / mp.mpf(ref) ** 2), 40), "-")
@@ -111,10 +111,12 @@ def total_rows() -> list[str]:
         x = samples(300, fs)
         for cal in (1.0, 0.003):
             total = mp.fsum((mp.mpf(cal) * v) ** 2 for v in x)
-            out.append(line("weighted_energy_accumulate", f"{cal!r};{sig_args(x)}",
-                            mp.nstr(total, 40), "-"))
-            out.append(line("recording_total_level", f"{fs};{cal!r};{20e-6!r};{sig_args(x)}",
-                            mp.nstr(db(total / len(x) / ref**2), 40), "-"))
+            out.extend((
+                line("weighted_energy_accumulate", f"{cal!r};{sig_args(x)}",
+                     mp.nstr(total, 40), "-"),
+                line("recording_total_level", f"{fs};{cal!r};{20e-6!r};{sig_args(x)}",
+                     mp.nstr(db(total / len(x) / ref**2), 40), "-"),
+            ))
             for tau in (0.125, 1.0):
                 g = -mp.expm1(-1 / (mp.mpf(fs) * mp.mpf(tau)))
                 m = mp.mpf(0)
