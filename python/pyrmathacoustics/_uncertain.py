@@ -56,7 +56,7 @@ def _is_uncertain(x: object) -> bool:
 
 
 def has_uncertain(values: object) -> bool:
-    """True when one value has numeric `nominal` and `std_dev` (checked after the plain path)."""
+    """Return True when one value has numeric `nominal` and `std_dev` (checked after the plain path)."""
     return any(_is_uncertain(v) for v in values)  # type: ignore[attr-defined]
 
 
@@ -151,10 +151,8 @@ def _numbers(
     return values, sds
 
 
-def evaluate(name: str, single: bool, bound: dict[str, object]) -> object:
+def evaluate(name: str, *, single: bool, bound: dict[str, object]) -> object:
     """Evaluate `name` for the bound arguments; `NotImplemented` when it has no uncertain form."""
-    from ._functions import PARAMETERS
-
     symbol = f"rm_acoustics_{name}{'_f32' if single else ''}_propagate"
     try:
         cfunc = getattr(LIB, symbol)
@@ -198,7 +196,7 @@ def evaluate(name: str, single: bool, bound: dict[str, object]) -> object:
 
 
 def _finish(
-    name: str, params: list[str], out: Any, xs: list[object], extra: tuple[Any, Any]
+    name: str, params: list[str], out: object, xs: list[object], extra: tuple[object, object]
 ) -> object:
     """Check the note of the output and build the uncertain result."""
     grad, detail = extra
@@ -226,7 +224,7 @@ def _finish(
 
 def hook(name: str, single: bool) -> Callable[[dict[str, object]], object]:
     """Return the evaluator of `name` for the plain function to call after a refusal."""
-    return lambda bound: evaluate(name, single, bound)
+    return lambda bound: evaluate(name, single=single, bound=bound)
 
 
 __all__ = ["NearLimitWarning", "UncertainBindingError", "has_uncertain", "hook"]
