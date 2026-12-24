@@ -11,7 +11,13 @@ if TYPE_CHECKING:
     from ._native import ErrorDetail
 
 _POSITION_FLAG = 1 << 8
-_SET_BITS = {"expected": 1, "found": 2, "index": 4, "expected_value": 8, "found_value": 16}
+_SET_BITS = {
+    "expected": 1,
+    "found": 2,
+    "index": 4,
+    "expected_value": 8,
+    "found_value": 16,
+}
 
 
 class AcousticsError(Exception):

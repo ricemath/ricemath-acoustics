@@ -117,7 +117,10 @@ def test_injected_classes_keep_builtin_bases() -> None:
         issubclass(ra.NullPointerError, ValueError),
         "issubclass(ra.NullPointerError, ValueError)",
     )
-    require(issubclass(ra.PanicError, RuntimeError), "issubclass(ra.PanicError, RuntimeError)")
+    require(
+        issubclass(ra.PanicError, RuntimeError),
+        "issubclass(ra.PanicError, RuntimeError)",
+    )
     require(set(_errors.KINDS) == {1, 2, 3, 4}, "set(_errors.KINDS) == {1, 2, 3, 4}")
 
 
@@ -160,7 +163,10 @@ def test_fresh_points_replay(name: str) -> None:
             broken[position] = math.nan
             with pytest.raises(ra.InvalidInputError) as raised:
                 function(*broken)
-            require(raised.value.name == names[position], "raised.value.name == names[position]")
+            require(
+                raised.value.name == names[position],
+                "raised.value.name == names[position]",
+            )
             require(raised.value.kind == 1, "raised.value.kind == 1")
             bad += 1
     require(points >= MIN_POINTS, "points >= MIN_POINTS")

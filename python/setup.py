@@ -36,9 +36,23 @@ class BuildPyWithLibrary(build_py):
             raise RuntimeError(msg)
         manifest = str(ROOT / "Cargo.toml")
         package = ["-p", "ricemath-acoustics-capi"]
-        self.spawn([cargo, "build", "--release", "--locked", "--manifest-path", manifest, *package])
+        self.spawn(
+            [
+                cargo,
+                "build",
+                "--release",
+                "--locked",
+                "--manifest-path",
+                manifest,
+                *package,
+            ]
+        )
         triple = os.environ.get("CARGO_BUILD_TARGET")
-        release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
+        release = (
+            ROOT / "target" / triple / "release"
+            if triple
+            else ROOT / "target" / "release"
+        )
         target = Path(self.build_lib) / "pyrmathacoustics" / "_lib"
         target.mkdir(parents=True, exist_ok=True)
         shutil.copy2(release / library_name(), target / library_name())

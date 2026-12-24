@@ -89,7 +89,12 @@ FIXED = {
 
 def _argtypes(kinds: str, *, single: bool) -> list[type]:
     real = c.c_float if single else c.c_double
-    out_types = {"r": real, "i": c.c_int32, "n": c.c_size_t, "b": BandF32 if single else Band}
+    out_types = {
+        "r": real,
+        "i": c.c_int32,
+        "n": c.c_size_t,
+        "b": BandF32 if single else Band,
+    }
     scalars = {"r": real, "u": c.c_uint32, "i": c.c_int32}
     types: list[type] = []
     for kind in kinds.split():

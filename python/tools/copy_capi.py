@@ -27,7 +27,9 @@ def library_name() -> str:
 def main() -> None:
     """Copy the built C library and the licence files into the package folder."""
     triple = os.environ.get("CARGO_BUILD_TARGET")
-    release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
+    release = (
+        ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
+    )
     target = ROOT / "python" / "pyrmathacoustics" / "_lib"
     target.mkdir(parents=True, exist_ok=True)
     shutil.copy2(release / library_name(), target / library_name())

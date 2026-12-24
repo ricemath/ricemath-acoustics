@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import ctypes as c
 import warnings
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from ._errors import AcousticsError, check
 from ._native import LIB, PROTOTYPES, ErrorDetail
@@ -92,7 +92,7 @@ def _correlation(xs: list[object], sds: list[float]) -> list[float] | None:
                 if callable(cov):
                     value = cov(xs[j])
                     if _is_number(value):
-                        r = float(value) / (sds[i] * sds[j])
+                        r = float(value) / (sds[i] * sds[j])  # pyright: ignore[reportArgumentType]
             if r != 0.0:
                 linked = True
             matrix[i * n + j] = matrix[j * n + i] = r
@@ -194,11 +194,14 @@ def evaluate(name: str, single: bool, bound: dict[str, object]) -> object:
     )
     if status:
         _raise(status, detail)
-    return _finish(name, params, out, xs, grad)
+    return _finish(name, params, out, xs, (grad, detail))
 
 
-def _finish(name: str, params: list[str], out: Any, xs: list[object], grad: Any) -> object:
+def _finish(
+    name: str, params: list[str], out: Any, xs: list[object], extra: tuple[Any, Any]
+) -> object:
     """Check the note of the output and build the uncertain result."""
+    grad, detail = extra
     if out.note & 0xFF == _NOTE_UNAVAILABLE:
         err = UncertainBindingError(_ALL_UNAVAILABLE, detail)
         err.args = (f"{name}: the output is unavailable",)

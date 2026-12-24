@@ -52,8 +52,14 @@ FUNCTIONS = {
     "absorption_area": ("^ areas[] coefficients[]", (0,)),
     "mean_absorption_coefficient": ("^ areas[] coefficients[]", (0,)),
     "sabine_reverberation_time": ("volume absorption_area speed attenuation", ()),
-    "eyring_reverberation_time": ("volume surface_area mean_coefficient speed attenuation", ()),
-    "millington_reverberation_time": ("volume speed attenuation ^ areas[] coefficients[]", (3,)),
+    "eyring_reverberation_time": (
+        "volume surface_area mean_coefficient speed attenuation",
+        (),
+    ),
+    "millington_reverberation_time": (
+        "volume speed attenuation ^ areas[] coefficients[]",
+        (3,),
+    ),
     "schroeder_decay": ("impulse[]", ()),
     "decay_time": ("sample_rate range impulse[]", (1,)),
     "decay_time_between": ("sample_rate start_db end_db impulse[]", ()),
@@ -76,7 +82,10 @@ FUNCTIONS = {
     "allowed_duration": ("level criterion_level criterion_duration exchange_rate", ()),
     "dose_to_twa": ("dose criterion_level exchange_rate", ()),
     "sabine_absorption_area": ("volume reverberation_time speed attenuation", ()),
-    "eyring_mean_coefficient": ("volume surface_area reverberation_time speed attenuation", ()),
+    "eyring_mean_coefficient": (
+        "volume surface_area reverberation_time speed attenuation",
+        (),
+    ),
     "room_constant": ("absorption_area mean_coefficient", ()),
     "critical_distance": ("directivity room_constant", ()),
     "direct_reverberant_level": ("power_level directivity distance room_constant", ()),
@@ -114,7 +123,9 @@ def function_names() -> list[str]:
 def decode_bits(field: str) -> list[float]:
     """Decode the runner's f64 hex, including f32 values widened to f64."""
     return (
-        [] if field == "-" else [struct.unpack(">d", bytes.fromhex(h))[0] for h in field.split(",")]
+        []
+        if field == "-"
+        else [struct.unpack(">d", bytes.fromhex(h))[0] for h in field.split(",")]
     )
 
 
@@ -161,7 +172,9 @@ def fixture_rows() -> tuple[list[Row], int]:
     """Require the gate-provided native results and exactly one final END count."""
     path = os.environ.get("RICEMATH_ACOUSTICS_RESULTS")
     if not path:
-        pytest.fail("RICEMATH_ACOUSTICS_RESULTS must name the native fixture_results.tsv")
+        pytest.fail(
+            "RICEMATH_ACOUSTICS_RESULTS must name the native fixture_results.tsv"
+        )
     names = function_names()
     rows = []
     end = None
@@ -209,7 +222,9 @@ def arguments(row: Row) -> dict[str, object]:
             kwargs["input"] = flat[offset:]
             state_count = row.capacities[1] if len(row.capacities) > 1 else count
             state = kwargs["state"]
-            kwargs["state"] = array(code, [*state, *([0.0] * (state_count * 2))][: state_count * 2])
+            kwargs["state"] = array(
+                code, [*state, *([0.0] * (state_count * 2))][: state_count * 2]
+            )
             break
         else:
             kwargs[parameter] = flat[offset]
@@ -225,7 +240,9 @@ def arguments(row: Row) -> dict[str, object]:
     if row.name in defaults:
         size = row.capacities[0] if row.capacities else defaults[row.name]
         sections = row.name in {"band_filter", "weighting_filter"}
-        kwargs["sos" if sections else "out"] = array(code, [0.0] * size * (6 if sections else 1))
+        kwargs["sos" if sections else "out"] = array(
+            code, [0.0] * size * (6 if sections else 1)
+        )
     if row.name in {"decay_time", "decay_time_between"}:
         kwargs["scratch"] = array(code, [0.0] * len(kwargs["impulse"]))
     return kwargs
@@ -325,7 +342,9 @@ def test_every_function_covered() -> None:
     """Given native results, when checked, then cover the catalog and match END's count."""
     rows, end = fixture_rows()
     names = set(function_names())
-    require(names == set(FUNCTIONS), "Replay table differs from the Rust function catalog")
+    require(
+        names == set(FUNCTIONS), "Replay table differs from the Rust function catalog"
+    )
     require(len(rows) == end, f"R count {len(rows)} differs from END {end}")
     for precision in ("f32", "f64"):
         require(

@@ -137,7 +137,7 @@ def test_invalid_inputs() -> None:
 
 def _bad(nominal, sd):
     class Bad(U):
-        std_dev = sd
+        std_dev = sd  # pyright: ignore[reportIncompatibleMethodOverride]
 
     return Bad.source(nominal, 0.0)
 

@@ -90,8 +90,14 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
     )
     for name in ra.__all__:
         if name[0].islower():
-            require(getattr(ra, name) is getattr(native, name), f"{name} is not the pyo3 function")
-    require(ra.AcousticsError is native.AcousticsError, "AcousticsError is not the pyo3 class")
+            require(
+                getattr(ra, name) is getattr(native, name),
+                f"{name} is not the pyo3 function",
+            )
+    require(
+        ra.AcousticsError is native.AcousticsError,
+        "AcousticsError is not the pyo3 class",
+    )
 
 
 def test_fallback_to_the_ctypes_layer() -> None:
@@ -102,12 +108,17 @@ def test_fallback_to_the_ctypes_layer() -> None:
     if compiled["backend"] != "pyo3":
         pytest.skip("the pyo3 module is not built (set RICEMATH_ACOUSTICS_PYO3)")
     require(compiled["pyo3_functions"], "a public function is not the pyo3 function")
-    require(blocked["names"] == compiled["names"], "public names differ between pyo3 and ctypes")
+    require(
+        blocked["names"] == compiled["names"],
+        "public names differ between pyo3 and ctypes",
+    )
 
 
 def test_stubs_have_the_same_names_and_signatures() -> None:
     """Given the .pyi stubs, when compared with the package, then names and parameters are equal."""
-    tree = ast.parse((ROOT / "python/pyrmathacoustics/__init__.pyi").read_text(encoding="utf-8"))
+    tree = ast.parse(
+        (ROOT / "python/pyrmathacoustics/__init__.pyi").read_text(encoding="utf-8")
+    )
     stub_all: list[str] = []
     stubs: dict[str, list[str]] = {}
     for node in tree.body:
@@ -118,7 +129,9 @@ def test_stubs_have_the_same_names_and_signatures() -> None:
             target = node.targets[0] if isinstance(node, ast.Assign) else node.target
             if isinstance(target, ast.Name) and target.id == "__all__":
                 stub_all += ast.literal_eval(node.value)
-    require(sorted(stub_all) == sorted(ra.__all__), "stub __all__ differs from the package")
+    require(
+        sorted(stub_all) == sorted(ra.__all__), "stub __all__ differs from the package"
+    )
     for name in ra.__all__:
         if name[0].islower():
             got = list(inspect.signature(getattr(ra, name)).parameters)
@@ -128,12 +141,17 @@ def test_stubs_have_the_same_names_and_signatures() -> None:
 def test_maturin_build_settings() -> None:
     """Given python/pyproject.toml, when parsed, then maturin builds the pyo3 module with abi3."""
     data = tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))
-    require(data["build-system"]["build-backend"] == "maturin", "backend is not maturin")
+    require(
+        data["build-system"]["build-backend"] == "maturin", "backend is not maturin"
+    )
     maturin = data["tool"]["maturin"]
     require(maturin["bindings"] == "pyo3", "bindings is not pyo3")
     require(maturin["module-name"] == MODULE, "module-name")
     crate = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
-    features = [*maturin.get("features", []), *crate["dependencies"]["pyo3"]["features"]]
+    features = [
+        *maturin.get("features", []),
+        *crate["dependencies"]["pyo3"]["features"],
+    ]
     require(any(f.endswith("abi3-py311") for f in features), "no abi3 feature")
 
 
@@ -152,8 +170,16 @@ def test_wheels_workflow_builds_and_publishes_by_trusted_publishing() -> None:
     for platform in PLATFORMS:
         require(platform in text, f"platform {platform} is missing")
     require("secrets" not in text, "the workflow names secrets")
-    require(not re.search(r"twine|gh release|password:", text), "token or twine in the workflow")
-    require("pypa/gh-action-pypi-publish@" in text, "no trusted-publishing publish step")
+    require(
+        not re.search(r"twine|gh release|password:", text),
+        "token or twine in the workflow",
+    )
+    require(
+        "pypa/gh-action-pypi-publish@" in text, "no trusted-publishing publish step"
+    )
     require("id-token: write" in text, "no id-token permission for publish")
     for uses in re.findall(r"uses:\s*(\S+)", text):
-        require(re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", uses), f"unpinned action {uses}")
+        require(
+            re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", uses),
+            f"unpinned action {uses}",
+        )
