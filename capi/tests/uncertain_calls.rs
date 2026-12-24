@@ -355,17 +355,15 @@ fn rust_reference_replay_in_both_precisions() {
         let sd: Vec<f64> = x.iter().map(|v| 1e-3 * v.abs().max(1e-3)).collect();
         let mut out = SENTINEL;
         let mut grad = vec![0.0_f64; n];
-        // SAFETY: arrays have n values; out and grad are writable.
-        let rc = unsafe {
-            p64(
-                x.as_ptr(),
-                sd.as_ptr(),
-                null(),
-                &raw mut out,
-                grad.as_mut_ptr(),
-                null_mut(),
-            )
-        };
+        let rc = prop64(
+            p64,
+            x.as_ptr(),
+            sd.as_ptr(),
+            null(),
+            &raw mut out,
+            grad.as_mut_ptr(),
+            null_mut(),
+        );
         if rc != 0 {
             // a seam jump or an invalid nominal point: outputs stay unchanged
             assert!(untouched(&out), "{name}");
@@ -392,17 +390,15 @@ fn rust_reference_replay_in_both_precisions() {
             note: 0,
         };
         let mut g32 = vec![0.0_f32; n];
-        // SAFETY: as above, in f32.
-        let rc = unsafe {
-            p32(
-                x32.as_ptr(),
-                s32.as_ptr(),
-                null(),
-                &raw mut o32,
-                g32.as_mut_ptr(),
-                null_mut(),
-            )
-        };
+        let rc = prop32(
+            p32,
+            x32.as_ptr(),
+            s32.as_ptr(),
+            null(),
+            &raw mut o32,
+            g32.as_mut_ptr(),
+            null_mut(),
+        );
         if rc == 0 && out.note == 0 && o32.note == 0 {
             let rel = (f64::from(o32.value) - out.value).abs() / out.value.abs().max(1e-30);
             // the f32 inputs are rounded first, and some formulas (mass_law_diffuse) amplify that
@@ -424,9 +420,18 @@ fn array_interface_and_null_pointers() {
     let s = [0.5_f64, 0.002];
     let mut out = SENTINEL;
     let mut grad = [0.0_f64; 2];
-    let f = rm_acoustics_speed_of_sound_humid_air_propagate;
-    // SAFETY: arrays have two values; the matrix has four.
-    unsafe {
+    let f = |a, b, c, o, g, d| {
+        prop64(
+            rm_acoustics_speed_of_sound_humid_air_propagate,
+            a,
+            b,
+            c,
+            o,
+            g,
+            d,
+        )
+    };
+    {
         assert_eq!(
             f(
                 v.as_ptr(),
@@ -493,7 +498,7 @@ fn array_interface_and_null_pointers() {
             (0.0_f64.to_bits(), grad[0].to_bits())
         );
         // required null pointers: error with the C position, outputs unchanged
-        let mut det: RmAcousticsErrorDetail = core::mem::zeroed();
+        let mut det = zero_detail();
         let mut keep = SENTINEL;
         assert_eq!(
             f(
@@ -548,74 +553,50 @@ fn array_interface_and_null_pointers() {
     }
 }
 
-fn text(note: i32) -> String {
-    // SAFETY: the function returns static text.
-    unsafe { CStr::from_ptr(rm_acoustics_note_text(note)) }
-        .to_string_lossy()
-        .into_owned()
-}
-
 #[test]
 fn notes_status_and_static_text() {
     let m = |value, std_dev| RmMeasured { value, std_dev };
     let mut out = SENTINEL;
-    // SAFETY: out is writable.
-    unsafe {
-        assert_eq!(
-            rm_acoustics_speed_of_sound_air_u(m(293.15, 0.5), &raw mut out, null_mut()),
-            0
-        );
+    {
+        assert_eq!(sos(m(293.15, 0.5), &mut out, null_mut()), 0);
         assert_eq!(out.note, 0);
         let plain = {
             let mut p = 0.0_f64;
-            assert_eq!(
-                rm_acoustics_speed_of_sound_air(293.15, &raw mut p, null_mut()),
-                0
-            );
+            assert_eq!(plain_sos(293.15, &mut p), 0);
             p
         };
         assert_eq!(out.value.to_bits(), plain.to_bits());
         // the interval of the input leaves its range: near_limit, position one
-        assert_eq!(
-            rm_acoustics_speed_of_sound_air_u(m(1.0, 0.6), &raw mut out, null_mut()),
-            0
-        );
+        assert_eq!(sos(m(1.0, 0.6), &mut out, null_mut()), 0);
         assert_eq!(out.note, 1 + 256);
     }
-    assert_eq!(text(out.note), "near_limit");
-    assert_eq!(text(0), "nothing to report");
-    assert_eq!(text(2 + 512), "unavailable");
+    assert_eq!(note_text(out.note), "near_limit");
+    assert_eq!(note_text(0), "nothing to report");
+    assert_eq!(note_text(2 + 512), "unavailable");
 }
 
 #[test]
 fn public_errors_keep_outputs_unchanged() {
     let m = |value, std_dev| RmMeasured { value, std_dev };
     let mut keep = SENTINEL;
-    let mut det: RmAcousticsErrorDetail = unsafe { core::mem::zeroed() };
-    // SAFETY: out and detail are writable.
-    unsafe {
+    let mut det = zero_detail();
+    {
         // negative, infinite and NaN std_dev name the input
         for bad in [-1.0, f64::INFINITY, f64::NAN] {
-            let rc = rm_acoustics_air_density_u(
-                m(293.15, 0.5),
-                m(101_325.0, bad),
-                &raw mut keep,
-                &raw mut det,
-            );
+            let rc = density(m(293.15, 0.5), m(101_325.0, bad), &mut keep, &raw mut det);
             assert_eq!(rc, 16 + 2 * 256);
             assert_eq!(det.code, rc);
             assert!(untouched(&keep));
         }
         // invalid nominal value: the plain invalid_input, input position
-        let rc =
-            rm_acoustics_air_density_u(m(-5.0, 0.5), m(101_325.0, 1.0), &raw mut keep, null_mut());
+        let rc = density(m(-5.0, 0.5), m(101_325.0, 1.0), &mut keep, null_mut());
         assert_eq!(rc, 1 + 256);
         // invalid code in a leading non-real parameter
-        let rc = rm_acoustics_frequency_weighting_u(9, m(1000.0, 1.0), &raw mut keep, null_mut());
+        let rc = weighting(9, m(1000.0, 1.0), &mut keep, null_mut());
         assert_eq!(rc, 1 + 256);
         assert!(untouched(&keep));
         // a good call still works and uses the position after the non-real parameter
-        let rc = rm_acoustics_frequency_weighting_u(0, m(1000.0, 1.0), &raw mut keep, null_mut());
+        let rc = weighting(0, m(1000.0, 1.0), &mut keep, null_mut());
         assert_eq!(rc, 0);
         assert!(keep.std_dev.is_finite() && keep.note == 0);
     }
@@ -629,24 +610,18 @@ fn four_concurrent_callers_do_not_interfere() {
                 let t = 280.0 + 5.0 * f64::from(k);
                 let m = |value, std_dev| RmMeasured { value, std_dev };
                 let mut first = SENTINEL;
-                // SAFETY: out is writable.
-                unsafe { rm_acoustics_speed_of_sound_air_u(m(t, 0.5), &raw mut first, null_mut()) };
+                sos(m(t, 0.5), &mut first, null_mut());
                 for i in 0..2000 {
                     let mut o = SENTINEL;
                     let mut bad = SENTINEL;
-                    // SAFETY: outputs are writable.
-                    let (rc, rc_bad) = unsafe {
-                        (
-                            rm_acoustics_speed_of_sound_air_u(m(t, 0.5), &raw mut o, null_mut()),
-                            rm_acoustics_speed_of_sound_air_u(m(t, -1.0), &raw mut bad, null_mut()),
-                        )
-                    };
+                    let rc = sos(m(t, 0.5), &mut o, null_mut());
+                    let rc_bad = sos(m(t, -1.0), &mut bad, null_mut());
                     assert_eq!((rc, rc_bad), (0, 16 + 256));
                     assert_eq!(o.value.to_bits(), first.value.to_bits());
                     assert_eq!(o.std_dev.to_bits(), first.std_dev.to_bits());
                     assert!(untouched(&bad));
                     if i % 500 == 0 {
-                        assert_eq!(text(1 + 256), "near_limit");
+                        assert_eq!(note_text(1 + 256), "near_limit");
                     }
                 }
             })
