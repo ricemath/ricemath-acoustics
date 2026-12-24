@@ -14,6 +14,7 @@ with Ada.Exceptions;
 with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings.Unbounded;
 with Air_Tests;
+with Uncertain_Tests;
 with Bands_Tests;
 with Db_Decay_Tests;
 with Doc_Tests;
@@ -253,6 +254,18 @@ procedure Run_Tests is
    package Humid64 is new Air_Tests (Long_Float, "tests/data/humid_air.tsv", 2.0 ** (-52));
    package Humid32 is new Air_Tests (Float, "tests/data/humid_air_f32.tsv", 2.0 ** (-23));
 
+   package Unc64 is new Uncertain_Tests (Long_Float, 2.0 ** (-40));
+   package Unc32 is new Uncertain_Tests (Float, 2.0 ** (-16));
+
+   procedure Test_Uncertain (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Assert (Unc64.Reference_Rows = 17, "f64 reference rows");
+      Unc64.Unit_Tests;
+      Assert (Unc32.Reference_Rows = 17, "f32 reference rows");
+      Unc32.Unit_Tests;
+   end Test_Uncertain;
+
    procedure Test_Air (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
@@ -314,6 +327,7 @@ procedure Run_Tests is
    overriding
    procedure Register_Tests (T : in out Case_Type) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Uncertain'Unrestricted_Access, "measured air overloads");
       AUnit.Test_Cases.Registration.Register_Routine (T, Test_Weighting'Unrestricted_Access, "weighting fixtures and properties");
       AUnit.Test_Cases.Registration.Register_Routine (T, Test_Room'Unrestricted_Access, "room fixtures and properties");
       AUnit.Test_Cases.Registration.Register_Routine (T, Test_Levels_Partition'Unrestricted_Access, "levels and partition fixtures and properties");
