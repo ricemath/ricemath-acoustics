@@ -2306,15 +2306,19 @@ The call then gives a result that carries the spread of the answer. A plain call
 The two calls below show both forms side by side.
 
 ```python
+from types import SimpleNamespace
+
 import pyrmathacoustics as ra
 
-plain = ra.speed_of_sound_air(293.15)
-spread = ra.speed_of_sound_air(measured_temperature)  # measured_temperature has nominal and std_dev
+measured_temperature = SimpleNamespace(nominal=20.0, std_dev=0.5)  # degrees C
+plain = ra.speed_of_sound_air(20.0)
+spread = ra.speed_of_sound_air(measured_temperature)
+print(f"plain:  {plain:.3f}")
+print(f"spread: {spread.nominal:.3f} +- {spread.std_dev:.3f}")
 ```
 
 ```text
-plain:  343.236 (a float, as before)
-spread: 343.236 with a std_dev of the answer
+PLACEHOLDER
 ```
 
 Plain calls do not change. A call with plain numbers does not load the uncertainty code.
