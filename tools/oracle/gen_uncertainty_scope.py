@@ -76,7 +76,6 @@ SEAMS = {
     ),
     "sabine_absorption_area": "B: q = 0 is an error boundary, not a clamp; no valid q < 0 side",
     "calibration_level_u": "calibration > 0; calibration_u >= 0",
-    "calibration_level_u": "calibration > 0; calibration_u >= 0",
     "eyring_mean_coefficient": "B: q = 0 is an error boundary, not a clamp; no valid q < 0 side",
 }
 
