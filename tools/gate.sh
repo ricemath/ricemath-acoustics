@@ -458,6 +458,7 @@ cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
 test -s target/pyo3/release/lib_native_pyo3.so
+cargo check --offline --locked $J --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
 
 step "Python: ruff check and ruff format --check (python/)"
 if command -v ruff >/dev/null 2>&1; then
@@ -485,6 +486,9 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2
   python3 python/tools/copy_capi.py
   # Reuse the checked pyo3 build directory and keep wheel compilation CPU-limited.
   (cd python && maturin build --release --locked --offline $J --target-dir ../target/pyo3 -o ../target/wheels)
+  rm -rf target/sdist
+  (cd python && maturin sdist --out ../target/sdist)
+  python3 -I tools/check_sdist.py target/sdist
   find python/pyrmathacoustics/_lib -depth -delete
   mapfile -t wheels < <(find target/wheels -name 'pyrmathacoustics-0.1.2-cp311-abi3-*.whl')
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmathacoustics-0.1.2-cp311-abi3-*.whl: ${wheels[*]}"
