@@ -199,7 +199,7 @@ for (const [file, names] of Object.entries(DATA_FILES)) {
       if (!line || line.startsWith('#') || line.startsWith('function\t')) continue;
       const cells = file === 'room_modes'
         ? line.split('\t').slice(1).map((cell) => [line.split('\t')[0], ...cell.split('|')])
-        : [line.split('\t')];
+        : [line.split('\t').flatMap((c, i) => (i === 5 ? [c, c] : [c]))];
       for (const [base, variant, args, error, o, , scale, k] of cells) {
         if (!names.includes(base)) continue;
         const id = functions.findIndex((f) => f.base === base && f.f32 === f32);
