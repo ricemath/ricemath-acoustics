@@ -482,13 +482,16 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2
   for d in target/wheels target/wheel-venv target/wheel-run python/pyrmathacoustics/_lib; do
     if [ -d "$d" ]; then find "$d" -depth -delete; fi
   done
+  # The source package comes first: copy_capi.py puts licence copies in python/, and maturin refuses a
+  # licence file that it finds both there and in the repository root.
+  find python -maxdepth 1 -name 'LICENSE-*' -delete
+  rm -rf target/sdist
+  (cd python && maturin sdist --out ../target/sdist)
+  python3 -I tools/check_sdist.py target/sdist
   cargo build --offline --locked $J --release -p ricemath-acoustics-capi
   python3 python/tools/copy_capi.py
   # Reuse the checked pyo3 build directory and keep wheel compilation CPU-limited.
   (cd python && maturin build --release --locked --offline $J --target-dir ../target/pyo3 -o ../target/wheels)
-  rm -rf target/sdist
-  (cd python && maturin sdist --out ../target/sdist)
-  python3 -I tools/check_sdist.py target/sdist
   find python/pyrmathacoustics/_lib -depth -delete
   mapfile -t wheels < <(find target/wheels -name 'pyrmathacoustics-0.1.2-cp311-abi3-*.whl')
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmathacoustics-0.1.2-cp311-abi3-*.whl: ${wheels[*]}"
