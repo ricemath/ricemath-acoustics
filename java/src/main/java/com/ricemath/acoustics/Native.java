@@ -191,4 +191,75 @@ final class Native {
             };
         }
     }
+
+    private static final System.Logger LOGGER = System.getLogger("com.ricemath.acoustics");
+
+    /**
+     * Call a C _propagate function and decode its output, note and gradient.
+     * A near_limit note adds one warning that names the input, and one WARNING log record.
+     */
+    // Restricted FFM operations are confined to this checked native boundary.
+    @SuppressWarnings("restricted")
+    static MeasuredResult propagate(String function, String output, Integer weighting, String[] inputs,
+            double[] values, double[] stdDevs, double[][] correlation) {
+        int n = inputs.length;
+        if (values == null || stdDevs == null || values.length != n || stdDevs.length != n) {
+            throw new AcousticsException(AcousticsException.Kind.INVALID_INPUT, "values",
+                    "expected " + n + " values and " + n + " standard deviations");
+        }
+        double[] flat = null;
+        if (correlation != null) {
+            if (correlation.length != n) {
+                throw new AcousticsException(AcousticsException.Kind.BAD_CORRELATION, "correlation",
+                        "expected " + n + " rows");
+            }
+            flat = new double[n * n];
+            for (int i = 0; i < n; i++) {
+                if (correlation[i] == null || correlation[i].length != n) {
+                    throw new AcousticsException(AcousticsException.Kind.BAD_CORRELATION, "correlation",
+                            "expected " + n + " columns in row " + i);
+                }
+                System.arraycopy(correlation[i], 0, flat, i * n, n);
+            }
+        }
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(24, 8);
+            MemorySegment grad = arena.allocate(Math.max(8, 8L * n), 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            List<Object> arguments = new ArrayList<>();
+            if (weighting != null) arguments.add(weighting);
+            arguments.add(array(arena, values));
+            arguments.add(array(arena, stdDevs));
+            arguments.add(flat == null ? MemorySegment.NULL : array(arena, flat));
+            arguments.add(out);
+            arguments.add(grad);
+            arguments.add(detail);
+            int status;
+            try {
+                status = (int)handle(function + "_propagate", (weighting != null ? "i" : "") + "pppppp", false)
+                        .invokeWithArguments(arguments);
+            } catch (RuntimeException | Error error) {
+                throw error;
+            } catch (Throwable error) {
+                throw new IllegalStateException("Native call failed: " + function, error);
+            }
+            if (status != 0) throw new AcousticsException(status, detail);
+            double value = out.get(JAVA_DOUBLE, 0);
+            double stdDev = out.get(JAVA_DOUBLE, 8);
+            int note = out.get(JAVA_INT, 16);
+            int kind = note & 255;
+            int position = note >> 8;
+            if (kind == 2) return MeasuredResult.unavailable(output, "unavailable");
+            double[] gradient = new double[n];
+            for (int i = 0; i < n; i++) gradient[i] = grad.getAtIndex(JAVA_DOUBLE, i);
+            List<String> warnings = List.of();
+            if (kind == 1) {
+                String text = "near_limit";
+                if (position >= 1 && position <= n) text += ": " + inputs[position - 1];
+                warnings = List.of(text);
+                LOGGER.log(System.Logger.Level.WARNING, output + ": " + text);
+            }
+            return MeasuredResult.available(output, value, stdDev, gradient, warnings);
+        }
+    }
 }

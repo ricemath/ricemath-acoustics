@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- Java: a `Measured` overload of each of the 33 measured functions, and `Acoustics.propagate` taking arrays and a correlation matrix. Plain calls do not change. The code comes from `tools/gen_java_propagate.py`.
 
 - Fortran: the module `ricemath_acoustics_measured` has same-name generic interfaces with `measured` inputs, an optional correlation matrix, result gradients and notes for every in-scope procedure (double precision). Plain calls do not change. See `fortran/README.md`.
 - C# and .NET: the NuGet package `RiceMath.Acoustics` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The workflow `nuget.yml` builds, tests and publishes it on a `v*` tag. See `csharp/README.md`.
