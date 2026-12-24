@@ -272,7 +272,7 @@ function cobolCase(f, id) {
       : `SL-${f.params[p.len].slot}-U * ${p.row * SIZE[p.type]}`;
     let buffer;
     if (p.kind === 'out' || p.id === 'scratch') {
-      buffer = p.id === 'scratch' ? 'SCRATCH-BUF' : 'OUT-BUF';
+      buffer = p.id === 'scratch' ? 'SCRATCH-BUF' : p.id === 'out' ? 'OUT-BUF' : 'TABLE-BUF';
       lines.push(`      COMPUTE N-BYTES = ${count}`, `      MOVE ALL X"00" TO ${buffer}(1:N-BYTES)`);
     } else {
       buffer = `BUF-${++buffers}`;
@@ -303,6 +303,7 @@ ${range(slots).map((i) => [`01 SL-${i} PIC X(8).`,
 01 BUF-2 PIC X(80000).
 01 BUF-3 PIC X(80000).
 01 OUT-BUF PIC X(80000).
+01 TABLE-BUF PIC X(80000).
 01 SCRATCH-BUF PIC X(80000).
 01 IN-NAME PIC X(16) VALUE "cases.bin".
 01 OUT-NAME PIC X(16) VALUE "cobol.bin".
@@ -406,7 +407,7 @@ function cCase(f, id) {
     const count = p.len < 0 ? `${SIZE[p.type]}` : `(size_t)s[${at[p.len]}].u * ${p.row * SIZE[p.type]}`;
     let buffer;
     if (p.kind === 'out' || p.id === 'scratch') {
-      buffer = p.id === 'scratch' ? 'scratch' : 'out';
+      buffer = p.id === 'scratch' ? 'scratch' : p.id === 'out' ? 'out' : 'table';
       lines.push(`      memset(${buffer}, 0, ${count});`);
     } else {
       buffer = `in[${buffers++}]`;
@@ -425,7 +426,7 @@ const c = `#include <stdio.h>
 #include "ricemath_acoustics.h"
 typedef union { double d; float f; size_t u; uint32_t w; int32_t i; unsigned char b[8]; } slot;
 static FILE *input, *output;
-static double in[3][10000], out[10000], scratch[10000];
+static double in[3][10000], out[10000], table[10000], scratch[10000];
 static void get(void *to, size_t n) { if (n && fread(to, 1, n, input) != n) exit(2); }
 static void put(const void *from, size_t n) { if (n && fwrite(from, 1, n, output) != n) exit(3); }
 static void get_array(double *to) { slot s; get(&s, 8); memset(to, 0, 80000); get(to, s.w); }
