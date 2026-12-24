@@ -9,7 +9,7 @@ import struct
 import sys
 import warnings
 from pathlib import Path
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, override
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pyrmathacoustics as ra
@@ -56,13 +56,13 @@ class U:
 
     def __add__(self, o: object) -> U:
         """Add a number or another double."""
-        return U(self.nominal + float(getattr(o, "nominal", o)), self.lin(o, 1, 1))
+        return U(self.nominal + _nom(o), self.lin(o, 1, 1))
 
     __radd__ = __add__
 
     def __sub__(self, o: object) -> U:
         """Subtract a number or another double."""
-        return U(self.nominal - float(getattr(o, "nominal", o)), self.lin(o, -1, 1))
+        return U(self.nominal - _nom(o), self.lin(o, -1, 1))
 
     def __rsub__(self, o: float) -> U:
         """Subtract this double from a number."""
@@ -95,6 +95,11 @@ def _bits(x: float) -> bytes:
 def _is(condition: object, what: str) -> None:
     if not condition:
         pytest.fail(what)
+
+
+def _nom(o: object) -> float:
+    """Return the nominal value of a double or a plain number."""
+    return o.nominal if isinstance(o, U) else float(o)  # pyright: ignore[reportArgumentType]
 
 
 def _near(value: float, expect: float, **kw: Any) -> None:
@@ -155,7 +160,11 @@ def test_correlation_and_cancellation() -> None:
 
 def _bad(nominal: float, sd: float) -> U:
     class Bad(U):
-        std_dev = property(lambda _self: sd)
+        @property
+        @override
+        def std_dev(self) -> float:
+            """Return the fixed bad deviation."""
+            return sd
 
     return Bad.source(nominal, 0.0)
 
