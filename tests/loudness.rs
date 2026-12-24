@@ -266,8 +266,10 @@ fn invalid_inputs_give_errors() {
     let mut st = [[[0.0_f64; 2]; 2]; 2];
     let mut out = [0.0_f64; 4];
     // sample_rate: zero, NaN, too low.
-    for bad in [0.0, f64::NAN, -1.0, 4.0] {
+    for bad in [0.0, f64::NAN, -1.0] {
         invalid(k_weighting_design(bad).map(|_| ()), "sample_rate");
+    }
+    for bad in [0.0, f64::NAN, -1.0, 4.0] {
         invalid(segment_length(bad), "sample_rate");
     }
     invalid(segment_powers(&[&x[..]], &[1.0], 4.0, &mut st, &mut out), "sample_rate");

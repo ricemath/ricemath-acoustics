@@ -616,9 +616,10 @@ pub fn programme_loudness<T: Float>(
         return Err(invalid("channels", "the count differs from the layout"));
     }
     let mut weights = [T::ZERO; MAX_CHANNELS];
-    channel_weights(layout, &mut weights)?;
+    let count = channel_weights(layout, &mut weights)?;
     let mut state = [[[T::ZERO; 2]; 2]; MAX_CHANNELS];
-    let n = segment_powers(channels, &weights, sample_rate, &mut state, segments)?;
+    let used = weights.get(..count).unwrap_or(&[]);
+    let n = segment_powers(channels, used, sample_rate, &mut state, segments)?;
     integrated_loudness(segments.get(..n).unwrap_or(&[]))
 }
 
