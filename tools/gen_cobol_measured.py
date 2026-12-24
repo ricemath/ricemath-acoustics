@@ -5,16 +5,17 @@ order). Writes cobol/copy/ricemath-measured-data.cpy, cobol/copy/ricemath-measur
 cobol/test/check_measured.cob. Standard library only.
 """
 
-import re
 import sys
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_fortran_measured import functions  # noqa: E402  one header parser for both bindings
 
 ROOT = Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_acoustics_uncertain.h"
 DATA = ROOT / "cobol/copy/ricemath-measured-data.cpy"
 PROC = ROOT / "cobol/copy/ricemath-measured.cpy"
 TEST = ROOT / "cobol/test/check_measured.cob"
-CALL = re.compile(r"int32_t rm_acoustics_(\w+?)_u\(([^)]*)\);")
 TEMPLATES = Path(__file__).resolve().parent / "cobol_measured"
 
 
@@ -25,23 +26,6 @@ FIXED = ">>SOURCE FORMAT IS FIXED\n"
 def template(name: str) -> str:
     """Return the fixed text of a generated file."""
     return (TEMPLATES / name).read_text()
-
-
-def functions() -> list[tuple[str, list[tuple[str, str]]]]:
-    """Return (name, [(kind, parameter name)]) of every double measured call, kind m or int."""
-    found = []
-    for name, args in CALL.findall(HEADER.read_text()):
-        if name.endswith("_f32"):
-            continue
-        params = []
-        for arg in args.split(","):
-            words = arg.split()
-            if words[0] == "rm_measured":
-                params.append(("m", words[1]))
-            elif words[0] == "int32_t":
-                params.append(("int", words[1]))
-        found.append((name, params))
-    return found
 
 
 def cob(name: str) -> str:
