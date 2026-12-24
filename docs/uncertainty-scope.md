@@ -140,6 +140,11 @@ not a promise of usable uncertainty propagation at the representable extremes.
 | `loudness::short_term_loudness_series` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/loudness.rs#L513) |
 | `loudness::integrated_loudness` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/loudness.rs#L555) |
 | `loudness::programme_loudness` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/loudness.rs#L621) |
+| `loudness::new` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/loudness.rs#L683) |
+| `loudness::process` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/loudness.rs#L724) |
+| `loudness::momentary` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/loudness.rs#L823) |
+| `loudness::short_term` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/loudness.rs#L844) |
+| `loudness::integrated` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/loudness.rs#L867) |
 
 ## Interpreting the seam calculations
 

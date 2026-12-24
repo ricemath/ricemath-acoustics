@@ -127,7 +127,7 @@ def module_rows(module: str) -> list[str]:
     lines = (ROOT / f"src/{module}.rs").read_text().splitlines()
     rows = []
     for loc, text in enumerate(lines, 1):
-        match = re.match(r"pub fn (\w+)", text)
+        match = re.match(r"\s*pub fn (\w+)", text)
         if not match:
             continue
         name = match.group(1)
