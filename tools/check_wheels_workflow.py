@@ -214,6 +214,8 @@ MUTATIONS = (
     (" # v7.0.2", ""),
     ("  publish:\n", "  upload:\n"),
     ("name: extra-sdist", "name: wheels-sdist"),
+    ('python: ["3.14t"]', 'python: ["3.13t", "3.14t"]'),
+    ("tools/python/sdist_install_check.sh", "tools/python/skip_check.sh"),
     ("name: extra-freethreaded-", "name: wheels-freethreaded-"),
     ("macos-15-intel", "macos-13"),
     ("os: macos-15,", "os: macos-14,"),
