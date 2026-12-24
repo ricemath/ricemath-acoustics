@@ -6,9 +6,9 @@ generic
 package Ricemath_Acoustics.Uncertain with SPARK_Mode => Off is
    --  SPARK_Mode is Off: the unit does float arithmetic.
 
-   Bad_Std_Dev          : exception;
-   Bad_Correlation      : exception;
-   Unavailable_Output   : exception;
+   Bad_Std_Dev        : exception;
+   Bad_Correlation    : exception;
+   Unavailable_Output : exception;
 
    type Measured is record
       Value   : Real := 0.0;
@@ -30,19 +30,22 @@ package Ricemath_Acoustics.Uncertain with SPARK_Mode => Off is
    type Gradient is array (Positive range <>) of Real;
    type Matrix is array (Positive range <>, Positive range <>) of Real;
    --  An empty matrix means that the correlation is the identity.
-   No_Correlation : constant Matrix (1 .. 0, 1 .. 0) := [others => [others => 0.0]];
+   No_Correlation : constant Matrix (1 .. 0, 1 .. 0) :=
+     [others => [others => 0.0]];
 
    --  The range of one input: the name and the optional bounds (open or closed as the plain call).
    type Limit is record
-      Name         : Text;
-      Has_Low      : Boolean := False;
-      Low          : Real := 0.0;
-      Has_High     : Boolean := False;
-      High         : Real := 0.0;
+      Name     : Text;
+      Has_Low  : Boolean := False;
+      Low      : Real := 0.0;
+      Has_High : Boolean := False;
+      High     : Real := 0.0;
    end record;
    type Limits is array (Positive range <>) of Limit;
 
-   function Bound (Name : String; Low, High : Real; Has_Low, Has_High : Boolean) return Limit;
+   function Bound
+     (Name : String; Low, High : Real; Has_Low, Has_High : Boolean)
+      return Limit;
 
    --  Raises Bad_Std_Dev (message names std_dev and the input) for a bad std_dev.
    procedure Check_Std_Dev (Name : String; Std_Dev : Real);

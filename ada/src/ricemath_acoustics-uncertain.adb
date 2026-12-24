@@ -1,6 +1,8 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 
-package body Ricemath_Acoustics.Uncertain with SPARK_Mode => Off is
+package body Ricemath_Acoustics.Uncertain
+  with SPARK_Mode => Off
+is
 
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
 
@@ -17,9 +19,12 @@ package body Ricemath_Acoustics.Uncertain with SPARK_Mode => Off is
 
    function Bound
      (Name : String; Low, High : Real; Has_Low, Has_High : Boolean)
-      return Limit is
-     (Name => To_Text (Name), Has_Low => Has_Low, Low => Low,
-      Has_High => Has_High, High => High);
+      return Limit
+   is (Name     => To_Text (Name),
+       Has_Low  => Has_Low,
+       Low      => Low,
+       Has_High => Has_High,
+       High     => High);
 
    procedure Check_Std_Dev (Name : String; Std_Dev : Real) is
    begin
@@ -36,8 +41,10 @@ package body Ricemath_Acoustics.Uncertain with SPARK_Mode => Off is
       if R'Length (1) = 0 and then R'Length (2) = 0 then
          return;
       end if;
-      if R'Length (1) /= N or else R'Length (2) /= N
-        or else R'First (1) /= 1 or else R'First (2) /= 1
+      if R'Length (1) /= N
+        or else R'Length (2) /= N
+        or else R'First (1) /= 1
+        or else R'First (2) /= 1
       then
          raise Bad_Correlation with "correlation matrix has the wrong size";
       end if;
@@ -94,15 +101,21 @@ package body Ricemath_Acoustics.Uncertain with SPARK_Mode => Off is
                Rij := Long_Float (R (I, J));
             end if;
             if Rij /= 0.0 then
-               Var := Var + Long_Float (G (I)) * Long_Float (G (J))
-                 * Long_Float (U (I)) * Long_Float (U (J)) * Rij;
+               Var :=
+                 Var
+                 + Long_Float (G (I))
+                   * Long_Float (G (J))
+                   * Long_Float (U (I))
+                   * Long_Float (U (J))
+                   * Rij;
             end if;
          end loop;
       end loop;
       Sd := Fn.Sqrt (if Var < 0.0 then 0.0 else Var);
       if not (Sd = Sd and then abs Sd <= Long_Float (Real'Last)) then
          raise Unavailable_Output
-           with "unavailable: the standard deviation is not finite at this point";
+           with
+             "unavailable: the standard deviation is not finite at this point";
       end if;
       return Real (Sd);
    end Combine;
@@ -111,10 +124,10 @@ package body Ricemath_Acoustics.Uncertain with SPARK_Mode => Off is
    begin
       for I in Values'Range loop
          if U (I) > 0.0
-           and then
-             ((L (I).Has_Low and then Values (I) - 2.0 * U (I) < L (I).Low)
-              or else
-                (L (I).Has_High and then Values (I) + 2.0 * U (I) > L (I).High))
+           and then ((L (I).Has_Low
+                      and then Values (I) - 2.0 * U (I) < L (I).Low)
+                     or else (L (I).Has_High
+                              and then Values (I) + 2.0 * U (I) > L (I).High))
          then
             return (Kind => Near_Limit, Input => L (I).Name);
          end if;
