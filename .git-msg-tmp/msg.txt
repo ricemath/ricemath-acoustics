@@ -1,3 +1,0 @@
-perl: fix perlcritic and perltidy findings in FFI wrapper and uncertain test
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
