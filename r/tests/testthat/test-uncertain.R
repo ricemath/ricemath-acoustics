@@ -35,6 +35,9 @@ Ops.uncertain <- function(e1, e2) {
     stop("operator not supported"))
 }
 
+# The package calls the operators from its own namespace, so register the test double globally.
+registerS3method("Ops", "uncertain", Ops.uncertain, envir = baseenv())
+
 reference <- function() {
   lines <- readLines(file.path(root, "tests/data/uncertain_reference.tsv"))
   lines <- lines[!startsWith(lines, "#")]
