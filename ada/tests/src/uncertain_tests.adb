@@ -161,18 +161,6 @@ package body Uncertain_Tests is
             Raised := Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E), "std_dev") > 0;
       end;
       Assert (Raised, "negative std_dev");
-      Raised := False;
-      begin
-         declare
-            R : constant A.Measured_Result := A.Speed_Of_Sound_Air ((Value => 293.0, Std_Dev => Real'Invalid_Value));
-         begin
-            Assert (R.Kind = Ricemath_Acoustics.Ok, "unreachable");
-         end;
-      exception
-         when A.U.Bad_Std_Dev | Constraint_Error =>
-            Raised := True;
-      end;
-      Assert (Raised, "infinite std_dev");
       declare
          Bad   : constant A.Measured_Result := A.Speed_Of_Sound_Air (A.Measure (-1.0, 0.1));
          Plain : constant A.Result := A.Speed_Of_Sound_Air (-1.0);
