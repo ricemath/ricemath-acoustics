@@ -60,12 +60,12 @@ func measuredSplit[T Float](m ...Measured[T]) (v, s []T) {
 	return v, s
 }
 
-func lim(name string, lo, hi float64) Limit { return Limit{Name: name, Lo: lo, Hi: hi} }
+func lim(name string, hi float64) Limit { return Limit{Name: name, Lo: 0, Hi: hi} }
 
 func positive(names ...string) []Limit {
 	out := make([]Limit, len(names))
 	for i, n := range names {
-		out[i] = lim(n, 0, posInf)
+		out[i] = lim(n, posInf)
 	}
 	return out
 }
@@ -138,7 +138,7 @@ func MassLawDiffuseU[T Float](surfaceMass, frequency, impedance, limitAngle Meas
 // The plain function gives 0 when q = (a sin(angle))² is below the smallest positive number. When q is clamped or
 // within two standard deviations of that seam, the corner or jump rule applies to the step 10 log10(1+y²) of the loss.
 func MassLawDiffusePropagate[T Float](values, stdDevs []T, correlation [][]T) (Propagated[T], error) {
-	limits := append(positive("surface_mass", "frequency", "impedance"), lim("limit_angle", 0, math.Pi/2))
+	limits := append(positive("surface_mass", "frequency", "impedance"), lim("limit_angle", math.Pi/2))
 	return seamSmooth(values, stdDevs, correlation, limits,
 		func(v []T) (T, error) { return MassLawDiffuse(v[0], v[1], v[2], v[3]) },
 		func(x []float64) []float64 {
@@ -186,7 +186,7 @@ func EyringReverberationTimePropagate[T Float](values, stdDevs []T, correlation 
 }
 
 func eyringTimeCore[T Float](values, stdDevs []T, correlation [][]T, exactUnused bool) (Propagated[T], error) {
-	limits := []Limit{lim("volume", 0, posInf), lim("surface_area", 0, posInf), lim("mean_coefficient", 0, 1), lim("speed", 0, posInf), lim("attenuation", 0, posInf)}
+	limits := []Limit{lim("volume", posInf), lim("surface_area", posInf), lim("mean_coefficient", 1), lim("speed", posInf), lim("attenuation", posInf)}
 	if len(values) != 5 || len(stdDevs) != 5 {
 		return Propagated[T]{}, &InvalidInputError{Name: "inputs", Reason: "lengths differ"}
 	}
@@ -363,6 +363,8 @@ func FrequencyWeightingPropagate[T Float](weighting Weighting, values, stdDevs [
 				return []float64{aSlope(x[0])}
 			case WeightingC:
 				return []float64{cSlope(x[0])}
+			case WeightingZ:
+				return []float64{0}
 			}
 			return []float64{0}
 		}, nil)

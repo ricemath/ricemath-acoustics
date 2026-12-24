@@ -111,6 +111,12 @@ func TestSeamDiagnosticsMatchRust(t *testing.T) {
 		t.Fatalf("away from the seam: %+v %v", u, err)
 	}
 
+	diagnosticsEyring(t)
+	diagnosticsDiffuse(t)
+	diagnosticsInverse(t)
+}
+
+func diagnosticsEyring(t *testing.T) {
 	// Eyring time at a coefficient of one
 	exact := func(v float64) Measured[float64] { return mm(v, 0) }
 	u, err = EyringReverberationTimeU(mm(200, 2), mm(190, 2), exact(1), mm(343, 1), mm(0.001, 0.0001))
@@ -129,7 +135,9 @@ func TestSeamDiagnosticsMatchRust(t *testing.T) {
 	if math.IsNaN(u.StdDev) || math.IsInf(u.StdDev, 0) {
 		t.Fatalf("eyring near edge std_dev %v", u.StdDev)
 	}
+}
 
+func diagnosticsDiffuse(t *testing.T) {
 	// Diffuse clamp seam: corner then jump
 	tiny := 1e-170
 	u, err = MassLawDiffuseU(mm(tiny, tiny*100), mm(500, 5), mm(413, 4), mm(0.5, 0.01))
@@ -148,7 +156,9 @@ func TestSeamDiagnosticsMatchRust(t *testing.T) {
 	if _, err = cornerOrJump(Propagated[float64]{Output: Uncertain[float64]{StdDev: 2}, Gradient: []float64{1}}, 0.0201, "x", "r"); err == nil {
 		t.Fatal("a step above 0.01 u must be a jump")
 	}
+}
 
+func diagnosticsInverse(t *testing.T) {
 	// Inverse room edge
 	u, err = SabineAbsorptionAreaU(mm(200, 2), mm(40, 10), mm(343, 1), mm(0.0007, 0.00002))
 	warns(t, "sabine_absorption_area", "reverberation_time", u, err)
