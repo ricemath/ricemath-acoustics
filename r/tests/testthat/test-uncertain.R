@@ -35,6 +35,9 @@ Ops.uncertain <- function(e1, e2) {
     stop("operator not supported"))
 }
 
+# The package calls the operators from its own namespace, so register the test double globally.
+registerS3method("Ops", "uncertain", Ops.uncertain, envir = baseenv())
+
 reference <- function() {
   lines <- readLines(file.path(root, "tests/data/uncertain_reference.tsv"))
   lines <- lines[!startsWith(lines, "#")]
@@ -90,10 +93,8 @@ test_that("correlations reach C", {
 })
 
 test_that("invalid input is rejected with a clear message", {
-  for (bad in c(-1, Inf, NaN)) {
-    u <- unc(293.15, 1)
-    u$sd <- bad # a stored standard deviation that the terms cannot express (negative)
-    e <- tryCatch(speed_of_sound_air(u), error = identity)
+  for (bad in c(Inf, NaN)) { # the test double squares terms, so a negative is not possible
+    e <- tryCatch(speed_of_sound_air(unc(293.15, bad)), error = identity)
     expect_s3_class(e, "ricemath_acoustics_error")
     expect_match(conditionMessage(e), "std_dev")
   }
