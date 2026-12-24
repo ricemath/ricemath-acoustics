@@ -19,7 +19,7 @@ for (const n of typed) if (!actual.includes(n)) fail(`${n} is declared but not e
 const api = await import(join(js, 'acoustics.js'));
 const members = /interface Functions\s*\{([\s\S]*?)\n\}/.exec(dts);
 if (!members) fail('no interface Functions in acoustics.d.ts');
-const names = [...members[1].matchAll(/^\s*(?:readonly )?(\w+)\s*[(:]/gm)].map((x) => x[1]).sort();
+const names = [...new Set([...members[1].matchAll(/^\s*(?:readonly )?(\w+)\s*[(:]/gm)].map((x) => x[1]))].sort();
 const wasm = process.argv[2];
 let keys;
 if (wasm) keys = Object.keys((await api.load(readFileSync(wasm))).f64).sort();
