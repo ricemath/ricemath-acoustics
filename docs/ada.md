@@ -356,7 +356,7 @@ Pkg.Schroeder_Decay ([1.0, 0.5, 0.25, 0.125], Output, Status);
 
 ### Decay_Time_Between
 
-**In plain words:** Tells you the reverberation time of a room from its impulse response, for a range of levels that you choose.
+**In plain words:** Tells you the reverberation time of a room from its impulse response, for a range of levels that you choose. Use it when EDT, T20 and T30 do not fit.
 
 ```ada
 procedure Decay_Time_Between (Impulse : Vector; Sample_Rate, Start_Db, End_Db : Real; Scratch : in out Vector; Value : out Real; Status : out Error);
@@ -370,13 +370,13 @@ Pkg.Decay_Time_Between ([4.0, 2.0, 1.0], 48_000.0, 0.0, -10.0, Scratch, Value, S
 - `end_db`: the end of the range, in dB. Finite and less than `start_db`.
 - `scratch`: a list that receives the decay curve. As long as `impulse` or longer.
 
-**Result:** `value` is the time in seconds (`-60 / slope` of the least-squares line over the range). For the example `value` is 0.000200 s (6 / (log10 (21/5) * 48000), about 2.0037E-4).
+**Result:** `value` is the time in seconds (`-60 / slope` of the least-squares line over the range). For the example `value` is 2.0056180075262722E-4 s (6 / (log10 (21/5) * 48000)).
 
 **It fails when:** an input is not valid, in the order of the list (invalid input), or all samples are 0, the curve does not reach `end_db`, fewer than 2 samples are in the range, or the slope is not negative (no value). In that case `value` is 0.
 
 ### Decay_Time
 
-**In plain words:** Tells you the reverberation time of a room from its impulse response, for the early decay time, T20 or T30.
+**In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
 
 ```ada
 procedure Decay_Time (Impulse : Vector; Sample_Rate : Real; Kind : Decay_Range; Scratch : in out Vector; Value : out Real; Status : out Error);
@@ -395,7 +395,7 @@ Pkg.Decay_Time (H, 48_000.0, Pkg.T20, Scratch, Value, Status);
 
 ### Clarity
 
-**In plain words:** Tells you how clear a room sounds, as the ratio of early to late sound energy in dB.
+**In plain words:** Tells you how clear a room sounds. It compares the early sound with the late sound. A high number means clear speech or music. Use 0.05 s for speech (C50) and 0.08 s for music (C80).
 
 ```ada
 procedure Clarity (Impulse : Vector; Sample_Rate, Early_Time : Real; Value : out Real; Status : out Error);
@@ -414,7 +414,7 @@ Pkg.Clarity (H, 1_000.0, 0.05, Value, Status);  --  H: 1.0 at 0 and at 100, else
 
 ### Definition
 
-**In plain words:** Tells you what fraction of the sound energy of a room arrives early.
+**In plain words:** Tells you what part of the sound energy comes early. A value near 1 means that most energy comes early. Use 0.05 s for D50.
 
 ```ada
 procedure Definition (Impulse : Vector; Sample_Rate, Early_Time : Real; Value : out Real; Status : out Error);
@@ -433,7 +433,7 @@ Pkg.Definition (H, 1_000.0, 0.05, Value, Status);  --  H as above: Value = 0.5
 
 ### Centre_Time
 
-**In plain words:** Tells you the average arrival time of the sound energy of a room, in seconds.
+**In plain words:** Tells you the average time at which the sound energy arrives. A small time means a clear, direct sound. You do not need to choose an early time.
 
 ```ada
 procedure Centre_Time (Impulse : Vector; Sample_Rate : Real; Value : out Real; Status : out Error);
