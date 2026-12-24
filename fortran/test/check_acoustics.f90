@@ -253,8 +253,8 @@ contains
     if (status == RA_OK) call fail('absorption_area accepted a negative area')
     call frequency_weighting(99, 1000.0_c_double, y, status)
     if (status == RA_OK) call fail('frequency_weighting accepted weighting 99')
-    call band_edges(7, 0, bedge, status)
-    if (status == RA_OK) call fail('band_edges accepted fraction 7')
+    call band_edges(0, 0, bedge, status)
+    if (status == RA_OK) call fail('band_edges accepted fraction 0')
     ! the program is still running: a good call works after the bad ones
     call wavelength(343.0_c_double, 1000.0_c_double, y, status)
     call check_close('wavelength after error', y, 0.343_c_double, 1.0e-12_c_double)
