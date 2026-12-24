@@ -139,55 +139,6 @@ Callers supply output, scratch and SOS state slices. `ExceedanceLevel` sorts its
 `SchroederDecay` can write negative infinity for a zero-energy tail. Impulses start at the direct sound.
 Function comments specify validation order, buffer sizes and updates retained after errors.
 
-## Uncertainty
-
-`go/uncertain.go` adds measured numbers and uncertainty propagation, ported from `src/uncertain.rs`. Go only: the plain
-calls and the cgo package do not change. `Measured` holds `Value` and `StdDev`; `Uncertain` holds the result, `Warning`
-and `Err`. Typed errors (`BadStdDevError`, `BadCorrelationError`, `UnavailableError`) work with `errors.As`.
-
-| Function | Use |
-|---|---|
-| `NewMeasured` | Makes a `Measured` and rejects a negative, infinite or NaN `StdDev`. |
-| `Exact` | Makes a `Measured` with `StdDev` 0. |
-| `NoLimit` | Makes an input range with no bounds. |
-| `Propagate` | Combines a gradient, the `StdDev` values and an optional correlation matrix; checks ranges. |
-| `ApplySeams` | Applies the corner and jump rule to every nearby seam. |
-| `CheckOutputs` | Returns an error when a sole or every output is unavailable. |
-
-### Uncertainty forms of the smooth functions
-
-Each function below has no formula seam in `docs/uncertainty-scope.md`. Its `U` form takes one `Measured` per numeric input in the
-order of the plain call and returns an `Uncertain` and an error; the nominal value has the bits of the plain call. Its `Propagate` form takes
-`values`, `stdDevs` and an optional correlation matrix (nil means independent) and returns `Propagated` with the full gradient, also for
-exact inputs. The derivatives come from `src/*.rs` and use the units of the plain inputs; a temperature standard deviation is a difference.
-Plain errors keep their types. A `near_limit` warning is returned with a nil error and a complete result.
-
-| Plain call | `U` form | `Propagate` form |
-|---|---|---|
-| `SpeedOfSoundAir` | `SpeedOfSoundAirU` | `SpeedOfSoundAirPropagate` |
-| `AirDensity` | `AirDensityU` | `AirDensityPropagate` |
-| `MolarMassHumidAir` | `MolarMassHumidAirU` | `MolarMassHumidAirPropagate` |
-| `HeatCapacityRatioHumidAir` | `HeatCapacityRatioHumidAirU` | `HeatCapacityRatioHumidAirPropagate` |
-| `SpeedOfSoundHumidAir` | `SpeedOfSoundHumidAirU` | `SpeedOfSoundHumidAirPropagate` |
-| `HumidAirDensity` | `HumidAirDensityU` | `HumidAirDensityPropagate` |
-| `CharacteristicImpedanceAir` | `CharacteristicImpedanceAirU` | `CharacteristicImpedanceAirPropagate` |
-| `Wavelength` | `WavelengthU` | `WavelengthPropagate` |
-| `DbFromPowerRatio` | `DbFromPowerRatioU` | `DbFromPowerRatioPropagate` |
-| `DbFromAmplitudeRatio` | `DbFromAmplitudeRatioU` | `DbFromAmplitudeRatioPropagate` |
-| `PowerRatioFromDb` | `PowerRatioFromDbU` | `PowerRatioFromDbPropagate` |
-| `AmplitudeRatioFromDb` | `AmplitudeRatioFromDbU` | `AmplitudeRatioFromDbPropagate` |
-| `DbDifference` | `DbDifferenceU` | `DbDifferencePropagate` |
-| `ExposureLevelFromLeq` | `ExposureLevelFromLeqU` | `ExposureLevelFromLeqPropagate` |
-| `AllowedDuration` | `AllowedDurationU` | `AllowedDurationPropagate` |
-| `DoseToTwa` | `DoseToTwaU` | `DoseToTwaPropagate` |
-| `CriticalFrequency` | `CriticalFrequencyU` | `CriticalFrequencyPropagate` |
-| `SabineReverberationTime` | `SabineReverberationTimeU` | `SabineReverberationTimePropagate` |
-| `RoomConstant` | `RoomConstantU` | `RoomConstantPropagate` |
-| `CriticalDistance` | `CriticalDistanceU` | `CriticalDistancePropagate` |
-| `ModeCount` | `ModeCountU` | `ModeCountPropagate` |
-| `ModalDensity` | `ModalDensityU` | `ModalDensityPropagate` |
-| `MeanFreePath` | `MeanFreePathU` | `MeanFreePathPropagate` |
-
 ## Errors
 
 Use `errors.Is` with `ErrInvalidInput` for nonfinite or out-of-domain inputs, or `ErrNoValue` for valid inputs without a finite result.
@@ -269,6 +220,95 @@ No value: true
 Reason: the result is not a finite value of the type
 Error: no value: the result is not a finite value of the type
 ```
+
+## Uncertainty
+
+`go/uncertain.go` adds measured numbers and uncertainty propagation, ported from `src/uncertain.rs`. Go only: the plain
+calls and the cgo package do not change. `Measured` holds `Value` and `StdDev`; `Uncertain` holds the result, `Warning`
+and `Err`. Typed errors (`BadStdDevError`, `BadCorrelationError`, `UnavailableError`) work with `errors.As`.
+
+| Function | Use |
+|---|---|
+| `NewMeasured` | Makes a `Measured` and rejects a negative, infinite or NaN `StdDev`. |
+| `Exact` | Makes a `Measured` with `StdDev` 0. |
+| `NoLimit` | Makes an input range with no bounds. |
+| `Propagate` | Combines a gradient, the `StdDev` values and an optional correlation matrix; checks ranges. |
+| `ApplySeams` | Applies the corner and jump rule to every nearby seam. |
+| `CheckOutputs` | Returns an error when a sole or every output is unavailable. |
+
+### Uncertainty forms of the smooth functions
+
+Each function in the next table has no formula seam in `docs/uncertainty-scope.md`. Its `U` form takes one `Measured` per numeric input in the
+order of the plain call and returns an `Uncertain` and an error; the nominal value has the bits of the plain call. Its `Propagate` form takes
+`values`, `stdDevs` and an optional correlation matrix (nil means independent) and returns `Propagated` with the full gradient, also for
+exact inputs. The derivatives come from `src/*.rs` and use the units of the plain inputs; a temperature standard deviation is a difference.
+Plain errors keep their types. A `near_limit` warning is returned with a nil error and a complete result.
+
+| Plain call | `U` form | `Propagate` form |
+|---|---|---|
+| `SpeedOfSoundAir` | `SpeedOfSoundAirU` | `SpeedOfSoundAirPropagate` |
+| `AirDensity` | `AirDensityU` | `AirDensityPropagate` |
+| `MolarMassHumidAir` | `MolarMassHumidAirU` | `MolarMassHumidAirPropagate` |
+| `HeatCapacityRatioHumidAir` | `HeatCapacityRatioHumidAirU` | `HeatCapacityRatioHumidAirPropagate` |
+| `SpeedOfSoundHumidAir` | `SpeedOfSoundHumidAirU` | `SpeedOfSoundHumidAirPropagate` |
+| `HumidAirDensity` | `HumidAirDensityU` | `HumidAirDensityPropagate` |
+| `CharacteristicImpedanceAir` | `CharacteristicImpedanceAirU` | `CharacteristicImpedanceAirPropagate` |
+| `Wavelength` | `WavelengthU` | `WavelengthPropagate` |
+| `DbFromPowerRatio` | `DbFromPowerRatioU` | `DbFromPowerRatioPropagate` |
+| `DbFromAmplitudeRatio` | `DbFromAmplitudeRatioU` | `DbFromAmplitudeRatioPropagate` |
+| `PowerRatioFromDb` | `PowerRatioFromDbU` | `PowerRatioFromDbPropagate` |
+| `AmplitudeRatioFromDb` | `AmplitudeRatioFromDbU` | `AmplitudeRatioFromDbPropagate` |
+| `DbDifference` | `DbDifferenceU` | `DbDifferencePropagate` |
+| `ExposureLevelFromLeq` | `ExposureLevelFromLeqU` | `ExposureLevelFromLeqPropagate` |
+| `AllowedDuration` | `AllowedDurationU` | `AllowedDurationPropagate` |
+| `DoseToTwa` | `DoseToTwaU` | `DoseToTwaPropagate` |
+| `CriticalFrequency` | `CriticalFrequencyU` | `CriticalFrequencyPropagate` |
+| `SabineReverberationTime` | `SabineReverberationTimeU` | `SabineReverberationTimePropagate` |
+| `RoomConstant` | `RoomConstantU` | `RoomConstantPropagate` |
+| `CriticalDistance` | `CriticalDistanceU` | `CriticalDistancePropagate` |
+| `ModeCount` | `ModeCountU` | `ModeCountPropagate` |
+| `ModalDensity` | `ModalDensityU` | `ModalDensityPropagate` |
+| `MeanFreePath` | `MeanFreePathU` | `MeanFreePathPropagate` |
+
+### Uncertainty forms of the functions with a formula seam
+
+These functions have a seam or a stable-form switch in `docs/uncertainty-scope.md`. Their forms follow the rules above and the rules of
+`ApplySeams`: `MassLawDiffuse*` applies the corner or jump rule at its clamp, `SabineAbsorptionArea*` and `EyringMeanCoefficient*` warn
+`near_limit` for `reverberation_time` near the edge where the plain call fails, and `EyringReverberationTime*` has no finite slope at a
+`mean_coefficient` of 1 (the `U` form accepts an exact 1, the `Propagate` form does not). The other functions have switches that are
+the same real function, so they have no seam. `FrequencyWeighting*` takes the `Weighting` first.
+
+| Plain call | `U` form | `Propagate` form |
+|---|---|---|
+| `MassLawNormal` | `MassLawNormalU` | `MassLawNormalPropagate` |
+| `MassLawDiffuse` | `MassLawDiffuseU` | `MassLawDiffusePropagate` |
+| `EyringReverberationTime` | `EyringReverberationTimeU` | `EyringReverberationTimePropagate` |
+| `SabineAbsorptionArea` | `SabineAbsorptionAreaU` | `SabineAbsorptionAreaPropagate` |
+| `EyringMeanCoefficient` | `EyringMeanCoefficientU` | `EyringMeanCoefficientPropagate` |
+| `DirectReverberantLevel` | `DirectReverberantLevelU` | `DirectReverberantLevelPropagate` |
+| `SchroederFrequency` | `SchroederFrequencyU` | `SchroederFrequencyPropagate` |
+| `AWeighting` | `AWeightingU` | `AWeightingPropagate` |
+| `CWeighting` | `CWeightingU` | `CWeightingPropagate` |
+| `FrequencyWeighting` | `FrequencyWeightingU` | `FrequencyWeightingPropagate` |
+
+### Plain and uncertain calls side by side
+
+Plain calls do not change. The first call below is the plain one; the second gives the same value and adds the standard deviation.
+
+```go
+plain, err := acoustics.AWeighting(1000.0)
+if err != nil {
+	panic(err)
+}
+measured, err := acoustics.AWeightingU(acoustics.Measured[float64]{Value: 1000, StdDev: 10})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("%.6f %.6f %.6f\n", plain, measured.Value, measured.StdDev)
+```
+
+The output is `0.000344 0.000344 0.030528`: the value and the standard deviation in dB.
+
 
 ## cgo package
 
