@@ -354,6 +354,105 @@ Pkg.Schroeder_Decay ([1.0, 0.5, 0.25, 0.125], Output, Status);
 
 **It fails when:** `impulse` is empty or has a value that is not finite, or `out` is too short (invalid input). It also fails when all samples are 0 (no value).
 
+### Decay_Time_Between
+
+**In plain words:** Tells you the reverberation time of a room from its impulse response, for a range of levels that you choose.
+
+```ada
+procedure Decay_Time_Between (Impulse : Vector; Sample_Rate, Start_Db, End_Db : Real; Scratch : in out Vector; Value : out Real; Status : out Error);
+Pkg.Decay_Time_Between ([4.0, 2.0, 1.0], 48_000.0, 0.0, -10.0, Scratch, Value, Status);
+```
+
+**Inputs:**
+- `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
+- `sample_rate`: in Hz. Finite and greater than 0.
+- `start_db`: the top of the range, in dB. Finite and at most 0.
+- `end_db`: the end of the range, in dB. Finite and less than `start_db`.
+- `scratch`: a list that receives the decay curve. As long as `impulse` or longer.
+
+**Result:** `value` is the time in seconds (`-60 / slope` of the least-squares line over the range). For the example `value` is 0.000200 s (6 / (log10 (21/5) * 48000), about 2.0037E-4).
+
+**It fails when:** an input is not valid, in the order of the list (invalid input), or all samples are 0, the curve does not reach `end_db`, fewer than 2 samples are in the range, or the slope is not negative (no value). In that case `value` is 0.
+
+### Decay_Time
+
+**In plain words:** Tells you the reverberation time of a room from its impulse response, for the early decay time, T20 or T30.
+
+```ada
+procedure Decay_Time (Impulse : Vector; Sample_Rate : Real; Kind : Decay_Range; Scratch : in out Vector; Value : out Real; Status : out Error);
+Pkg.Decay_Time (H, 48_000.0, Pkg.T20, Scratch, Value, Status);
+```
+
+**Inputs:**
+- `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
+- `sample_rate`: in Hz. Finite and greater than 0.
+- `kind`: `Early_Decay` (0 to -10 dB), `T20` (-5 to -25 dB) or `T30` (-5 to -35 dB).
+- `scratch`: as for `Decay_Time_Between`.
+
+**Result:** `value` is the time in seconds.
+
+**It fails when:** the same cases as `Decay_Time_Between`.
+
+### Clarity
+
+**In plain words:** Tells you how clear a room sounds, as the ratio of early to late sound energy in dB.
+
+```ada
+procedure Clarity (Impulse : Vector; Sample_Rate, Early_Time : Real; Value : out Real; Status : out Error);
+Pkg.Clarity (H, 1_000.0, 0.05, Value, Status);  --  H: 1.0 at 0 and at 100, else 0: Value = 0.0
+```
+
+**Inputs:**
+- `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
+- `sample_rate`: in Hz. Finite and greater than 0.
+- `early_time`: in seconds. Finite and greater than 0. Use 0.05 for C50 and D50, 0.08 for C80.
+
+
+**Result:** `value` is `10 log10 (early / late)`, in dB.
+
+**It fails when:** an input is not valid (invalid input), or all samples are 0, or the early or the late energy is 0 (no value).
+
+### Definition
+
+**In plain words:** Tells you what fraction of the sound energy of a room arrives early.
+
+```ada
+procedure Definition (Impulse : Vector; Sample_Rate, Early_Time : Real; Value : out Real; Status : out Error);
+Pkg.Definition (H, 1_000.0, 0.05, Value, Status);  --  H as above: Value = 0.5
+```
+
+**Inputs:**
+- `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
+- `sample_rate`: in Hz. Finite and greater than 0.
+- `early_time`: in seconds. Finite and greater than 0. Use 0.05 for C50 and D50, 0.08 for C80.
+
+
+**Result:** `value` is `early / (early + late)`, a fraction from 0 to 1, no unit.
+
+**It fails when:** an input is not valid (invalid input), or all samples are 0 (no value).
+
+### Centre_Time
+
+**In plain words:** Tells you the average arrival time of the sound energy of a room, in seconds.
+
+```ada
+procedure Centre_Time (Impulse : Vector; Sample_Rate : Real; Value : out Real; Status : out Error);
+Pkg.Centre_Time (H, 1_000.0, Value, Status);  --  H as above: Value = 0.05 s
+```
+
+**Inputs:**
+- `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
+- `sample_rate`: in Hz. Finite and greater than 0.
+
+
+**Result:** `value` is the energy-weighted mean time, in seconds.
+
+**It fails when:** an input is not valid (invalid input), or all samples are 0 (no value).
+
+### Not in Ada
+
+`band_filter` (the filter of one band, `src/bands.rs`) has no Ada form yet: it is open work of this row.
+
 ## Levels
 
 ### Equivalent_Level
