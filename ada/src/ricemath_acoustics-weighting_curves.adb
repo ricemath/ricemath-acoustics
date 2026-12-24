@@ -474,11 +474,13 @@ is
    end record;
    function Cmul (A, B : Cx) return Cx
    is ((A.Re * B.Re - A.Im * B.Im, A.Re * B.Im + A.Im * B.Re));
-   function Cdiv (A, B : Cx) return Cx
-   is (declare
-         D : constant Real := B.Re * B.Re + B.Im * B.Im;
-       begin
-         ((A.Re * B.Re + A.Im * B.Im) / D, (A.Im * B.Re - A.Re * B.Im) / D));
+   function Cdiv (A, B : Cx) return Cx;
+   function Cdiv (A, B : Cx) return Cx is
+      D : constant Real := B.Re * B.Re + B.Im * B.Im;
+   begin
+      return
+        ((A.Re * B.Re + A.Im * B.Im) / D, (A.Im * B.Re - A.Re * B.Im) / D);
+   end Cdiv;
    function Csqrt (A : Cx) return Cx;
    function Csqrt (A : Cx) return Cx is
       M : constant Real := Fn.Sqrt (A.Re * A.Re + A.Im * A.Im);

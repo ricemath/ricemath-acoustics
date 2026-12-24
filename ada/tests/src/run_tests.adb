@@ -324,6 +324,7 @@ procedure Run_Tests is
       pragma Unreferenced (T);
    begin
       WT64.Replay; WT32.Replay; WT64.Properties; WT32.Properties;
+      WT64.Band_Filter_Replay; WT32.Band_Filter_Replay;
    end Test_Weighting;
    overriding
    procedure Register_Tests (T : in out Case_Type) is
