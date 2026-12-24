@@ -458,6 +458,7 @@ cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo clippy --offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3 --all-targets -- -D warnings
 cargo build --offline --locked $J --release --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
 test -s target/pyo3/release/lib_native_pyo3.so
+cargo check --offline --locked $J --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
 
 step "Python: ruff check and ruff format --check (python/)"
 if command -v ruff >/dev/null 2>&1; then
@@ -481,6 +482,12 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2
   for d in target/wheels target/wheel-venv target/wheel-run python/pyrmathacoustics/_lib; do
     if [ -d "$d" ]; then find "$d" -depth -delete; fi
   done
+  # The source package comes first: copy_capi.py puts licence copies in python/, and maturin refuses a
+  # licence file that it finds both there and in the repository root.
+  find python -maxdepth 1 -name 'LICENSE-*' -delete
+  rm -rf target/sdist
+  (cd python && maturin sdist --out ../target/sdist)
+  python3 -I tools/check_sdist.py target/sdist
   cargo build --offline --locked $J --release -p ricemath-acoustics-capi
   python3 python/tools/copy_capi.py
   # Reuse the checked pyo3 build directory and keep wheel compilation CPU-limited.

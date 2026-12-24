@@ -27,6 +27,14 @@ Then add this line to your program: `import pyrmathacoustics as ra`.
 
 For more data, read the [install guide](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python-notes.md). The [Python document](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python.md) also tells how the package works inside.
 
+Packages by platform:
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows with Python 3.11 or later | abi3 wheels | on PyPI |
+| Any platform that has Rust (for example FreeBSD, riscv64, ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.13t and 3.14t | wheels with the feature `free-threaded` | built, not on PyPI yet |
+
 ## Quick start
 
 This program adds two sources of 90 dB.

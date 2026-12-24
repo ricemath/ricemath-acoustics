@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- Python: `wheels.yml` builds a source package and wheels for free-threaded Python 3.13t and 3.14t (feature `free-threaded`); they are not published.
 - Rust library: module `loudness` with the programme loudness in LKFS (K-weighting for any sample rate, momentary and short-term loudness, gated integrated loudness, channel weights for mono, stereo and 5.1) and the stream form `LoudnessMeter` with a fixed memory. Present functions do not change; true peak and loudness range are not in it.
 - C library: release archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for `x86-64-v3` and `x86-64-v4` on Linux and Windows. The normal archives stay baseline.
 - Rust library: module `recording` with the band levels of a recording (octave and 1/b-octave), total A, C and Z levels, Fast and Slow level against time, a calibration factor and a stream form. Present functions do not change.
