@@ -9,7 +9,9 @@ const HEADER: &str = include_str!("../include/ricemath_acoustics_uncertain.h");
 const SECTION: &str = "## Numbers with an uncertainty";
 
 fn root() -> &'static Path {
-    Path::new(env!("CARGO_MANIFEST_DIR")).parent().expect("root")
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .expect("root")
 }
 
 fn compile_and_run(source: &str, include: &Path, library: &Path, name: &str) -> String {
@@ -44,15 +46,28 @@ fn optional_header_in_release_archive() {
     let include = package.join("include");
     std::fs::create_dir_all(&include).expect("include dir");
     for header in ["ricemath_acoustics.h", "ricemath_acoustics_uncertain.h"] {
-        std::fs::copy(root().join("capi/include").join(header), include.join(header))
-            .expect("copy header");
+        std::fs::copy(
+            root().join("capi/include").join(header),
+            include.join(header),
+        )
+        .expect("copy header");
         assert!(include.join(header).is_file());
     }
     let library = root().join("target/release/libricemath_acoustics_capi.a");
     compile_and_run("capi/tests/smoke.c", &include, &library, "plain");
-    let out = compile_and_run("capi/examples/uncertain_example.c", &include, &library, "measured");
+    let out = compile_and_run(
+        "capi/examples/uncertain_example.c",
+        &include,
+        &library,
+        "measured",
+    );
     assert!(out.contains("ordinary: "));
-    let out = compile_and_run("capi/examples/uncertain_linked.c", &include, &library, "linked");
+    let out = compile_and_run(
+        "capi/examples/uncertain_linked.c",
+        &include,
+        &library,
+        "linked",
+    );
     assert!(out.starts_with("air_density: "));
 }
 
@@ -65,10 +80,16 @@ fn plain_documentation_stays_first() {
     let section = PAGE.find(SECTION).expect("new section");
     assert!(plain < errors && errors < section);
     let body = PAGE[section..].split("\n## ").nth(0).expect("body");
-    assert!(body.find("rm_acoustics_speed_of_sound_air(").expect("plain call")
-        < body.find("_u(").expect("measured call"));
+    assert!(
+        body.find("rm_acoustics_speed_of_sound_air(")
+            .expect("plain call")
+            < body.find("_u(").expect("measured call")
+    );
     assert!(body.find("### Linked inputs").expect("linked") > body.find("```c").expect("example"));
-    assert!(body.rfind("_propagate").expect("propagate") > body.rfind("rm_acoustics_note_text").expect("note"));
+    assert!(
+        body.rfind("_propagate").expect("propagate")
+            > body.rfind("rm_acoustics_note_text").expect("note")
+    );
 }
 
 /// Given the header and the section, when read, then both tell the caller to inspect note and the
@@ -92,7 +113,8 @@ fn document_linked_inputs_and_availability() {
         "standard deviation of 0 means an exact input",
     ] {
         assert!(
-            section.contains(want) || section.contains(&want.replace("`bad_std_dev`", "BAD_STD_DEV")),
+            section.contains(want)
+                || section.contains(&want.replace("`bad_std_dev`", "BAD_STD_DEV")),
             "{want}"
         );
     }
