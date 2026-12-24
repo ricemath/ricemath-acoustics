@@ -182,9 +182,13 @@ def measured_declarations(source: str) -> list[str]:
     """Read every mexport! form of the measured calls and render both precisions of each call."""
     body = source.split("// BEGIN MEASURED EXPORTS", 1)[1].split("// END MEASURED EXPORTS", 1)[0]
     result = []
-    for line in filter(None, map(str.strip, body.splitlines()[1:])):
-        if line.startswith("//"):
-            continue
+    # rustfmt may break a form over several lines and add trailing commas: normalize first
+    body = " ".join(line for line in body.splitlines()[1:] if not line.strip().startswith("//"))
+    body = re.sub(r"\s+", " ", body)
+    body = re.sub(r",\s*([)\]])", r"\1", re.sub(r"\(\s+", "(", body))
+    body = re.sub(r"\s+([)\]])", r"\1", body)
+    forms = ["mexport!(" + chunk.strip() for chunk in body.split("mexport!(")[1:]]
+    for line in forms:
         match = re.fullmatch(
             r'mexport!\("([^"\n]*)", (\w+), (\w+), (\w+), (\w+), [\w:]+, \[([^\]]*)\], \(([^)]*)\)\);',
             line)

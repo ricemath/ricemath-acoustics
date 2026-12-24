@@ -43,38 +43,166 @@ macro_rules! table {
     };
 }
 table!(
-    (2, rm_acoustics_air_density_propagate, rm_acoustics_air_density_f32_propagate),
-    (2, rm_acoustics_characteristic_impedance_air_propagate, rm_acoustics_characteristic_impedance_air_f32_propagate),
-    (1, rm_acoustics_heat_capacity_ratio_humid_air_propagate, rm_acoustics_heat_capacity_ratio_humid_air_f32_propagate),
-    (3, rm_acoustics_humid_air_density_propagate, rm_acoustics_humid_air_density_f32_propagate),
-    (1, rm_acoustics_molar_mass_humid_air_propagate, rm_acoustics_molar_mass_humid_air_f32_propagate),
-    (1, rm_acoustics_speed_of_sound_air_propagate, rm_acoustics_speed_of_sound_air_f32_propagate),
-    (2, rm_acoustics_speed_of_sound_humid_air_propagate, rm_acoustics_speed_of_sound_humid_air_f32_propagate),
-    (2, rm_acoustics_wavelength_propagate, rm_acoustics_wavelength_f32_propagate),
-    (1, rm_acoustics_amplitude_ratio_from_db_propagate, rm_acoustics_amplitude_ratio_from_db_f32_propagate),
-    (2, rm_acoustics_db_difference_propagate, rm_acoustics_db_difference_f32_propagate),
-    (1, rm_acoustics_db_from_amplitude_ratio_propagate, rm_acoustics_db_from_amplitude_ratio_f32_propagate),
-    (1, rm_acoustics_db_from_power_ratio_propagate, rm_acoustics_db_from_power_ratio_f32_propagate),
-    (1, rm_acoustics_power_ratio_from_db_propagate, rm_acoustics_power_ratio_from_db_f32_propagate),
-    (4, rm_acoustics_allowed_duration_propagate, rm_acoustics_allowed_duration_f32_propagate),
-    (3, rm_acoustics_dose_to_twa_propagate, rm_acoustics_dose_to_twa_f32_propagate),
-    (2, rm_acoustics_exposure_level_from_leq_propagate, rm_acoustics_exposure_level_from_leq_f32_propagate),
-    (5, rm_acoustics_critical_frequency_propagate, rm_acoustics_critical_frequency_f32_propagate),
-    (4, rm_acoustics_mass_law_diffuse_propagate, rm_acoustics_mass_law_diffuse_f32_propagate),
-    (3, rm_acoustics_mass_law_normal_propagate, rm_acoustics_mass_law_normal_f32_propagate),
-    (2, rm_acoustics_critical_distance_propagate, rm_acoustics_critical_distance_f32_propagate),
-    (4, rm_acoustics_direct_reverberant_level_propagate, rm_acoustics_direct_reverberant_level_f32_propagate),
-    (5, rm_acoustics_eyring_mean_coefficient_propagate, rm_acoustics_eyring_mean_coefficient_f32_propagate),
-    (5, rm_acoustics_eyring_reverberation_time_propagate, rm_acoustics_eyring_reverberation_time_f32_propagate),
-    (2, rm_acoustics_mean_free_path_propagate, rm_acoustics_mean_free_path_f32_propagate),
-    (5, rm_acoustics_modal_density_propagate, rm_acoustics_modal_density_f32_propagate),
-    (5, rm_acoustics_mode_count_propagate, rm_acoustics_mode_count_f32_propagate),
-    (2, rm_acoustics_room_constant_propagate, rm_acoustics_room_constant_f32_propagate),
-    (4, rm_acoustics_sabine_absorption_area_propagate, rm_acoustics_sabine_absorption_area_f32_propagate),
-    (4, rm_acoustics_sabine_reverberation_time_propagate, rm_acoustics_sabine_reverberation_time_f32_propagate),
-    (3, rm_acoustics_schroeder_frequency_propagate, rm_acoustics_schroeder_frequency_f32_propagate),
-    (1, rm_acoustics_a_weighting_propagate, rm_acoustics_a_weighting_f32_propagate),
-    (1, rm_acoustics_c_weighting_propagate, rm_acoustics_c_weighting_f32_propagate),
+    (
+        2,
+        rm_acoustics_air_density_propagate,
+        rm_acoustics_air_density_f32_propagate
+    ),
+    (
+        2,
+        rm_acoustics_characteristic_impedance_air_propagate,
+        rm_acoustics_characteristic_impedance_air_f32_propagate
+    ),
+    (
+        1,
+        rm_acoustics_heat_capacity_ratio_humid_air_propagate,
+        rm_acoustics_heat_capacity_ratio_humid_air_f32_propagate
+    ),
+    (
+        3,
+        rm_acoustics_humid_air_density_propagate,
+        rm_acoustics_humid_air_density_f32_propagate
+    ),
+    (
+        1,
+        rm_acoustics_molar_mass_humid_air_propagate,
+        rm_acoustics_molar_mass_humid_air_f32_propagate
+    ),
+    (
+        1,
+        rm_acoustics_speed_of_sound_air_propagate,
+        rm_acoustics_speed_of_sound_air_f32_propagate
+    ),
+    (
+        2,
+        rm_acoustics_speed_of_sound_humid_air_propagate,
+        rm_acoustics_speed_of_sound_humid_air_f32_propagate
+    ),
+    (
+        2,
+        rm_acoustics_wavelength_propagate,
+        rm_acoustics_wavelength_f32_propagate
+    ),
+    (
+        1,
+        rm_acoustics_amplitude_ratio_from_db_propagate,
+        rm_acoustics_amplitude_ratio_from_db_f32_propagate
+    ),
+    (
+        2,
+        rm_acoustics_db_difference_propagate,
+        rm_acoustics_db_difference_f32_propagate
+    ),
+    (
+        1,
+        rm_acoustics_db_from_amplitude_ratio_propagate,
+        rm_acoustics_db_from_amplitude_ratio_f32_propagate
+    ),
+    (
+        1,
+        rm_acoustics_db_from_power_ratio_propagate,
+        rm_acoustics_db_from_power_ratio_f32_propagate
+    ),
+    (
+        1,
+        rm_acoustics_power_ratio_from_db_propagate,
+        rm_acoustics_power_ratio_from_db_f32_propagate
+    ),
+    (
+        4,
+        rm_acoustics_allowed_duration_propagate,
+        rm_acoustics_allowed_duration_f32_propagate
+    ),
+    (
+        3,
+        rm_acoustics_dose_to_twa_propagate,
+        rm_acoustics_dose_to_twa_f32_propagate
+    ),
+    (
+        2,
+        rm_acoustics_exposure_level_from_leq_propagate,
+        rm_acoustics_exposure_level_from_leq_f32_propagate
+    ),
+    (
+        5,
+        rm_acoustics_critical_frequency_propagate,
+        rm_acoustics_critical_frequency_f32_propagate
+    ),
+    (
+        4,
+        rm_acoustics_mass_law_diffuse_propagate,
+        rm_acoustics_mass_law_diffuse_f32_propagate
+    ),
+    (
+        3,
+        rm_acoustics_mass_law_normal_propagate,
+        rm_acoustics_mass_law_normal_f32_propagate
+    ),
+    (
+        2,
+        rm_acoustics_critical_distance_propagate,
+        rm_acoustics_critical_distance_f32_propagate
+    ),
+    (
+        4,
+        rm_acoustics_direct_reverberant_level_propagate,
+        rm_acoustics_direct_reverberant_level_f32_propagate
+    ),
+    (
+        5,
+        rm_acoustics_eyring_mean_coefficient_propagate,
+        rm_acoustics_eyring_mean_coefficient_f32_propagate
+    ),
+    (
+        5,
+        rm_acoustics_eyring_reverberation_time_propagate,
+        rm_acoustics_eyring_reverberation_time_f32_propagate
+    ),
+    (
+        2,
+        rm_acoustics_mean_free_path_propagate,
+        rm_acoustics_mean_free_path_f32_propagate
+    ),
+    (
+        5,
+        rm_acoustics_modal_density_propagate,
+        rm_acoustics_modal_density_f32_propagate
+    ),
+    (
+        5,
+        rm_acoustics_mode_count_propagate,
+        rm_acoustics_mode_count_f32_propagate
+    ),
+    (
+        2,
+        rm_acoustics_room_constant_propagate,
+        rm_acoustics_room_constant_f32_propagate
+    ),
+    (
+        4,
+        rm_acoustics_sabine_absorption_area_propagate,
+        rm_acoustics_sabine_absorption_area_f32_propagate
+    ),
+    (
+        4,
+        rm_acoustics_sabine_reverberation_time_propagate,
+        rm_acoustics_sabine_reverberation_time_f32_propagate
+    ),
+    (
+        3,
+        rm_acoustics_schroeder_frequency_propagate,
+        rm_acoustics_schroeder_frequency_f32_propagate
+    ),
+    (
+        1,
+        rm_acoustics_a_weighting_propagate,
+        rm_acoustics_a_weighting_f32_propagate
+    ),
+    (
+        1,
+        rm_acoustics_c_weighting_propagate,
+        rm_acoustics_c_weighting_f32_propagate
+    ),
 );
 
 const SENTINEL: RmMeasuredOut<f64> = RmMeasuredOut {
@@ -123,7 +251,14 @@ fn every_scoped_function_has_four_declared_forms_in_both_headers() {
 fn c99_callers_compile_with_plain_order_and_trailing_detail() {
     let root = env!("CARGO_MANIFEST_DIR");
     let ok = Command::new("cc")
-        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsyntax-only"])
+        .args([
+            "-std=c99",
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-fsyntax-only",
+        ])
         .args(["-I", &format!("{root}/include")])
         .arg(format!("{root}/tests/c_headers/measured_calls.c"))
         .status()
@@ -132,7 +267,11 @@ fn c99_callers_compile_with_plain_order_and_trailing_detail() {
 }
 
 fn reference_rows() -> Vec<(String, Vec<f64>, Vec<f64>)> {
-    let parse = |s: &str| s.split(',').map(|v| v.parse().unwrap()).collect::<Vec<f64>>();
+    let parse = |s: &str| {
+        s.split(',')
+            .map(|v| v.parse().unwrap())
+            .collect::<Vec<f64>>()
+    };
     TSV.lines()
         .filter(|l| !l.starts_with('#') && !l.is_empty())
         .map(|l| {
@@ -155,7 +294,16 @@ fn rust_reference_replay_in_both_precisions() {
         let mut out = SENTINEL;
         let mut grad = vec![0.0_f64; n];
         // SAFETY: arrays have n values; out and grad are writable.
-        let rc = unsafe { p64(x.as_ptr(), sd.as_ptr(), null(), &raw mut out, grad.as_mut_ptr(), null_mut()) };
+        let rc = unsafe {
+            p64(
+                x.as_ptr(),
+                sd.as_ptr(),
+                null(),
+                &raw mut out,
+                grad.as_mut_ptr(),
+                null_mut(),
+            )
+        };
         if rc != 0 {
             // a seam jump or an invalid nominal point: outputs stay unchanged
             assert!(untouched(&out), "{name}");
@@ -163,21 +311,45 @@ fn rust_reference_replay_in_both_precisions() {
         }
         if out.note == 0 {
             let var: f64 = grad.iter().zip(&sd).map(|(g, u)| (g * u) * (g * u)).sum();
-            assert!((out.std_dev - var.sqrt()).abs() <= 1e-12 * var.sqrt().max(1e-300), "{name}");
+            assert!(
+                (out.std_dev - var.sqrt()).abs() <= 1e-12 * var.sqrt().max(1e-300),
+                "{name}"
+            );
             for (g, w) in grad.iter().zip(&want) {
-                assert!((g - w).abs() <= 1e-9 * w.abs().max(1e-300), "{name}: {g} against {w}");
+                assert!(
+                    (g - w).abs() <= 1e-9 * w.abs().max(1e-300),
+                    "{name}: {g} against {w}"
+                );
             }
         }
         let x32: Vec<f32> = x.iter().map(|&v| v as f32).collect();
         let s32: Vec<f32> = sd.iter().map(|&v| v as f32).collect();
-        let mut o32 = RmMeasuredOut { value: 0.0_f32, std_dev: 0.0, note: 0 };
+        let mut o32 = RmMeasuredOut {
+            value: 0.0_f32,
+            std_dev: 0.0,
+            note: 0,
+        };
         let mut g32 = vec![0.0_f32; n];
         // SAFETY: as above, in f32.
-        let rc = unsafe { p32(x32.as_ptr(), s32.as_ptr(), null(), &raw mut o32, g32.as_mut_ptr(), null_mut()) };
+        let rc = unsafe {
+            p32(
+                x32.as_ptr(),
+                s32.as_ptr(),
+                null(),
+                &raw mut o32,
+                g32.as_mut_ptr(),
+                null_mut(),
+            )
+        };
         if rc == 0 && out.note == 0 && o32.note == 0 {
             let rel = (f64::from(o32.value) - out.value).abs() / out.value.abs().max(1e-30);
             // the f32 inputs are rounded first, and some formulas (mass_law_diffuse) amplify that
-            assert!(rel < 0.2, "{name}: f32 value {} against {}", o32.value, out.value);
+            assert!(
+                rel < 0.2,
+                "{name}: f32 value {} against {}",
+                o32.value,
+                out.value
+            );
         }
         replayed += 1;
     }
@@ -193,45 +365,132 @@ fn array_interface_and_null_pointers() {
     let f = rm_acoustics_speed_of_sound_humid_air_propagate;
     // SAFETY: arrays have two values; the matrix has four.
     unsafe {
-        assert_eq!(f(v.as_ptr(), s.as_ptr(), null(), &raw mut out, grad.as_mut_ptr(), null_mut()), 0);
+        assert_eq!(
+            f(
+                v.as_ptr(),
+                s.as_ptr(),
+                null(),
+                &raw mut out,
+                grad.as_mut_ptr(),
+                null_mut()
+            ),
+            0
+        );
         let independent = out.std_dev;
         let var = (grad[0] * s[0]).powi(2) + (grad[1] * s[1]).powi(2);
         assert!((independent - var.sqrt()).abs() < 1e-12 * independent);
         // the gradient has one entry for each input, in input order
         let mut one = SENTINEL;
         let ident = [1.0, 0.0, 0.0, 1.0];
-        assert_eq!(f(v.as_ptr(), s.as_ptr(), ident.as_ptr(), &raw mut one, null_mut(), null_mut()), 0);
+        assert_eq!(
+            f(
+                v.as_ptr(),
+                s.as_ptr(),
+                ident.as_ptr(),
+                &raw mut one,
+                null_mut(),
+                null_mut()
+            ),
+            0
+        );
         assert_eq!(one.std_dev.to_bits(), independent.to_bits());
         let linked = [1.0, 0.5, 0.5, 1.0];
         let mut two = SENTINEL;
-        assert_eq!(f(v.as_ptr(), s.as_ptr(), linked.as_ptr(), &raw mut two, null_mut(), null_mut()), 0);
-        let var = (grad[0] * s[0]).powi(2) + (grad[1] * s[1]).powi(2) + 2.0 * 0.5 * grad[0] * grad[1] * s[0] * s[1];
+        assert_eq!(
+            f(
+                v.as_ptr(),
+                s.as_ptr(),
+                linked.as_ptr(),
+                &raw mut two,
+                null_mut(),
+                null_mut()
+            ),
+            0
+        );
+        let var = (grad[0] * s[0]).powi(2)
+            + (grad[1] * s[1]).powi(2)
+            + 2.0 * 0.5 * grad[0] * grad[1] * s[0] * s[1];
         assert!((two.std_dev - var.sqrt()).abs() < 1e-12 * two.std_dev);
         // exact inputs still have a derivative
         let exact = [0.0_f64; 2];
         let mut g = [0.0_f64; 2];
         let mut o = SENTINEL;
-        assert_eq!(f(v.as_ptr(), exact.as_ptr(), null(), &raw mut o, g.as_mut_ptr(), null_mut()), 0);
-        assert_eq!((o.std_dev.to_bits(), g[0].to_bits()), (0.0_f64.to_bits(), grad[0].to_bits()));
+        assert_eq!(
+            f(
+                v.as_ptr(),
+                exact.as_ptr(),
+                null(),
+                &raw mut o,
+                g.as_mut_ptr(),
+                null_mut()
+            ),
+            0
+        );
+        assert_eq!(
+            (o.std_dev.to_bits(), g[0].to_bits()),
+            (0.0_f64.to_bits(), grad[0].to_bits())
+        );
         // required null pointers: error with the C position, outputs unchanged
         let mut det: RmAcousticsErrorDetail = core::mem::zeroed();
         let mut keep = SENTINEL;
-        assert_eq!(f(null(), s.as_ptr(), null(), &raw mut keep, null_mut(), &raw mut det), 3 + 256);
-        assert_eq!(f(v.as_ptr(), null(), null(), &raw mut keep, null_mut(), null_mut()), 3 + 512);
-        assert_eq!(f(v.as_ptr(), s.as_ptr(), null(), null_mut(), null_mut(), null_mut()), 3 + 4 * 256);
+        assert_eq!(
+            f(
+                null(),
+                s.as_ptr(),
+                null(),
+                &raw mut keep,
+                null_mut(),
+                &raw mut det
+            ),
+            3 + 256
+        );
+        assert_eq!(
+            f(
+                v.as_ptr(),
+                null(),
+                null(),
+                &raw mut keep,
+                null_mut(),
+                null_mut()
+            ),
+            3 + 512
+        );
+        assert_eq!(
+            f(
+                v.as_ptr(),
+                s.as_ptr(),
+                null(),
+                null_mut(),
+                null_mut(),
+                null_mut()
+            ),
+            3 + 4 * 256
+        );
         assert!(untouched(&keep));
         assert_eq!(det.code, 3 + 256);
         // a matrix that is not valid
         let bad = [1.0, 0.5, 0.1, 1.0];
         let mut gk = [9.0_f64; 2];
-        assert_eq!(f(v.as_ptr(), s.as_ptr(), bad.as_ptr(), &raw mut keep, gk.as_mut_ptr(), null_mut()), 17);
+        assert_eq!(
+            f(
+                v.as_ptr(),
+                s.as_ptr(),
+                bad.as_ptr(),
+                &raw mut keep,
+                gk.as_mut_ptr(),
+                null_mut()
+            ),
+            17
+        );
         assert!(untouched(&keep) && gk == [9.0, 9.0]);
     }
 }
 
 fn text(note: i32) -> String {
     // SAFETY: the function returns static text.
-    unsafe { CStr::from_ptr(rm_acoustics_note_text(note)) }.to_string_lossy().into_owned()
+    unsafe { CStr::from_ptr(rm_acoustics_note_text(note)) }
+        .to_string_lossy()
+        .into_owned()
 }
 
 #[test]
@@ -240,16 +499,25 @@ fn notes_status_and_static_text() {
     let mut out = SENTINEL;
     // SAFETY: out is writable.
     unsafe {
-        assert_eq!(rm_acoustics_speed_of_sound_air_u(m(293.15, 0.5), &raw mut out, null_mut()), 0);
+        assert_eq!(
+            rm_acoustics_speed_of_sound_air_u(m(293.15, 0.5), &raw mut out, null_mut()),
+            0
+        );
         assert_eq!(out.note, 0);
         let plain = {
             let mut p = 0.0_f64;
-            assert_eq!(rm_acoustics_speed_of_sound_air(293.15, &raw mut p, null_mut()), 0);
+            assert_eq!(
+                rm_acoustics_speed_of_sound_air(293.15, &raw mut p, null_mut()),
+                0
+            );
             p
         };
         assert_eq!(out.value.to_bits(), plain.to_bits());
         // the interval of the input leaves its range: near_limit, position one
-        assert_eq!(rm_acoustics_speed_of_sound_air_u(m(1.0, 0.6), &raw mut out, null_mut()), 0);
+        assert_eq!(
+            rm_acoustics_speed_of_sound_air_u(m(1.0, 0.6), &raw mut out, null_mut()),
+            0
+        );
         assert_eq!(out.note, 1 + 256);
     }
     assert_eq!(text(out.note), "near_limit");
@@ -266,13 +534,19 @@ fn public_errors_keep_outputs_unchanged() {
     unsafe {
         // negative, infinite and NaN std_dev name the input
         for bad in [-1.0, f64::INFINITY, f64::NAN] {
-            let rc = rm_acoustics_air_density_u(m(293.15, 0.5), m(101_325.0, bad), &raw mut keep, &raw mut det);
+            let rc = rm_acoustics_air_density_u(
+                m(293.15, 0.5),
+                m(101_325.0, bad),
+                &raw mut keep,
+                &raw mut det,
+            );
             assert_eq!(rc, 16 + 2 * 256);
             assert_eq!(det.code, rc);
             assert!(untouched(&keep));
         }
         // invalid nominal value: the plain invalid_input, input position
-        let rc = rm_acoustics_air_density_u(m(-5.0, 0.5), m(101_325.0, 1.0), &raw mut keep, null_mut());
+        let rc =
+            rm_acoustics_air_density_u(m(-5.0, 0.5), m(101_325.0, 1.0), &raw mut keep, null_mut());
         assert_eq!(rc, 1 + 256);
         // invalid code in a leading non-real parameter
         let rc = rm_acoustics_frequency_weighting_u(9, m(1000.0, 1.0), &raw mut keep, null_mut());
