@@ -206,7 +206,7 @@ for (const [file, names] of Object.entries(DATA_FILES)) {
         if (id < 0) { fail(`${file}${suffix}: no function ${base}`); continue; }
         const made = dataCase(file, functions[id], variant, args, error);
         if (!made) continue;
-        dataRows += 1; if (process.env.RM_DEBUG && variant === "164" && base === "noise_dose") console.error(JSON.stringify(made.values), id);
+        dataRows += 1;
         cases.push({ id, ...made, row: { label: `${file}${suffix} ${base} ${variant} ${args.slice(0, 80)}`, variant, error,
           o: Number(o), tolerance: Number(k) * eps * Number(scale) } });
       }
@@ -286,7 +286,8 @@ function cobolCase(f, id) {
     '      PERFORM WRITE-STATUS', ...after);
   return lines.join('\n');
 }
-const slots = Math.max(...functions.map((f) => f.params.filter((p) => p.kind === 'scalar').length));
+// One slot more than any function needs: READ-ARRAY and WRITE-STATUS use the last one as scratch.
+const slots = 1 + Math.max(...functions.map((f) => f.params.filter((p) => p.kind === 'scalar').length));
 const range = (n) => Array.from({ length: n }, (_, i) => i + 1);
 const cobol = `IDENTIFICATION DIVISION.
 PROGRAM-ID. calls.
