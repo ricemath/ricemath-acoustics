@@ -65,7 +65,7 @@ three read methods. Channel order of `Surround51`: L, R, C, LFE, Ls, Rs.
 ## Left out, with the reason
 
 - True-peak level and loudness range: not in this task (later rows).
-- `_u` forms: only `loudness_from_power_u` (first order `u_L = 10/ln 10 u_P/P`). The other functions have no useful
+- `_u` forms: only `loudness_from_power_u` (Rust only; the scope table marks the plain function "out" until the other languages have it) (first order `u_L = 10/ln 10 u_P/P`). The other functions have no useful
   first-order rule: the gating is a set of steps (a jump), and the filter and the windows have no uncertain input.
 - `f32`: the functions are generic and work; the oracle rows are for `f64` only (`types: [f64]`); a smoke test
   checks `f32` within 1e-3 LU.

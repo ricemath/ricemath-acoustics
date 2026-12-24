@@ -21,7 +21,6 @@ LIMITS = {
     "heat_capacity_ratio_humid_air": "vapour_fraction in [0,1]",
     "speed_of_sound_humid_air": "temperature > 0 K; vapour_fraction in [0,1]",
     "humid_air_density": "temperature > 0 K; pressure > 0 Pa; vapour_fraction in [0,1]",
-    "loudness_from_power": "power >= 0; zero produces NoValue",
     "db_from_power_ratio": "ratio >= 0; zero produces NoValue",
     "db_from_amplitude_ratio": "ratio >= 0; zero produces NoValue",
     "power_ratio_from_db": "finite level; finite output (underflow to zero is accepted)",
@@ -137,7 +136,9 @@ def module_rows(module: str) -> list[str]:
             seam = "none in valid interior; smooth formula"
         else:
             reason = "arrays or slices (including fixed arrays and output buffers)"
-            if name in {"highest_band_index", "segment_length"}:
+            if name == "loudness_from_power":
+                reason = "Rust only (`loudness_from_power_u`); the other languages are later rows"
+            elif name in {"highest_band_index", "segment_length"}:
                 reason = "integer output; discrete band membership"
             decision, limits, seam = f"out: {reason}", "not applicable", "not applicable"
         link = f"[source](../src/{module}.rs#L{loc})"

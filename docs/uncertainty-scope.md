@@ -133,7 +133,7 @@ not a promise of usable uncertainty propagation at the representable extremes.
 | `loudness::k_weighting_design` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/loudness.rs#L204) |
 | `loudness::segment_length` | out: integer output; discrete band membership | not applicable | not applicable; [source](../src/loudness.rs#L242) |
 | `loudness::segment_powers` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/loudness.rs#L296) |
-| `loudness::loudness_from_power` | in scope | power >= 0; zero produces NoValue | none in valid interior; smooth formula; [source](../src/loudness.rs#L375) |
+| `loudness::loudness_from_power` | out: Rust only (`loudness_from_power_u`); the other languages are later rows | not applicable | not applicable; [source](../src/loudness.rs#L375) |
 | `loudness::loudness_from_power_u` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/loudness.rs#L406) |
 | `loudness::windowed_loudness` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/loudness.rs#L438) |
 | `loudness::momentary_loudness_series` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/loudness.rs#L489) |
