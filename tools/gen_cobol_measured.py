@@ -105,9 +105,15 @@ def render_test() -> str:
 def main() -> int:
     """Write the files, or with --check compare them."""
     if sys.argv[1:] not in ([], ["--check"]):
-        print("usage: python3 -I tools/gen_cobol_measured.py [--check]", file=sys.stderr)
+        print(
+            "usage: python3 -I tools/gen_cobol_measured.py [--check]", file=sys.stderr
+        )
         return 2
-    files = [(DATA, FREE + template("data.cpy") + FIXED), (PROC, render_proc()), (TEST, render_test())]
+    files = [
+        (DATA, FREE + template("data.cpy") + FIXED),
+        (PROC, render_proc()),
+        (TEST, render_test()),
+    ]
     if sys.argv[1:] == ["--check"]:
         stale = [p for p, text in files if not p.exists() or p.read_text() != text]
         for p in stale:
