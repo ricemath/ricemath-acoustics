@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Generate the Java measured overloads and shared propagate methods of Acoustics.java.
 
 Reads the f64 measured calls of capi/include/ricemath_acoustics_uncertain.h and rewrites the block
@@ -87,7 +86,7 @@ def method(snake, weighting, inputs):
     lead_doc = "     * @param weighting the weighting selector, as in the plain call\n" if weighting else ""
     lead_sig = "int weighting, " if weighting else ""
     lead_arg = "weighting, " if weighting else ""
-    doc_in = "".join("     * @param %s measured %s\n" % (i, i) for i in inputs)
+    doc_in = "".join(f"     * @param {i} measured {i}\n" for i in inputs)
     sig = ", ".join("Measured " + i for i in inputs)
     vals = ", ".join(i + ".value()" for i in inputs)
     sds = ", ".join(i + ".stdDev()" for i in inputs)
@@ -106,8 +105,10 @@ def table(calls):
     rows = []
     for snake, weighting, inputs in calls:
         names = ", ".join('"' + i + '"' for i in inputs)
-        rows.append('        Map.entry("%s", new Entry("%s", %s, new String[] {%s}))'
-                    % (camel(snake), snake, "true" if weighting else "false", names))
+        flag = "true" if weighting else "false"
+        rows.append(
+            f'        Map.entry("{camel(snake)}", new Entry("{snake}", {flag}, new String[] {{{names}}}))'
+        )
     return (
         "\n    private record Entry(String function, boolean weighting, String[] inputs) {}\n\n"
         "    private static final Map<String, Entry> PROPAGATE = Map.ofEntries(\n"
