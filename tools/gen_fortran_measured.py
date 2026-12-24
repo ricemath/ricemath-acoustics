@@ -72,10 +72,12 @@ def render() -> str:
     w("! result, then the status, then an optional correlation matrix. Plain calls do not change.")
     w("module ricemath_acoustics_measured")
     w("  use, intrinsic :: iso_c_binding")
-    w("  use ricemath_acoustics")
+    plain = list(dict.fromkeys(reexports()))
+    scope = [name for name, _ in funcs]
+    keep = [n for n in plain if n not in scope]
+    w(wrap(keep + [f"p_{n} => {n}" for n in scope], "  use ricemath_acoustics, only: ", "      "))
     w("  implicit none")
     w("  private")
-    plain = list(dict.fromkeys(reexports()))
     w(wrap(plain, "  public :: "))
     w("  public :: measured, measured_result, exact, note_kind, note_text")
     w("  integer, parameter, public :: RA_BAD_STD_DEV = 16, RA_BAD_CORRELATION = 17")
@@ -95,7 +97,7 @@ def render() -> str:
     w("    integer(c_int32_t) :: note")
     w("  end type")
     for name, _ in funcs:
-        w(f"  interface {name}; module procedure {name}_m; end interface")
+        w(f"  interface {name}; module procedure {name}_m, p_{name}; end interface")
     w("  interface")
     for name, params in funcs:
         ints = [p for t, p in params if t == "int"]
@@ -215,12 +217,14 @@ def render_dispatch() -> str:
     w("    type(measured_result), intent(inout) :: out")
     w("    integer(c_int32_t), intent(out) :: status")
     w("    real(c_double), intent(in), optional :: correlation(:, :)")
+    w("    type(measured), allocatable :: m(:)")
+    w("    m = [(measured(v(i), sd(i)), i=1, size(v))]")
     w("    status = -1")
     w("    select case (name)")
     for name, params in functions():
         if any(t == "int" for t, _ in params):
             continue
-        args = ", ".join(f"measured(v({i}), sd({i}))" for i in range(1, len(params) + 1))
+        args = ", ".join(f"m({i})" for i in range(1, len(params) + 1))
         w(f"    case ('{name}')")
         w(f"      call {name}({args}, out, status, correlation)")
     w("    end select")

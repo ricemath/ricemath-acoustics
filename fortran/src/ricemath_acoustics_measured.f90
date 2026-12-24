@@ -4,7 +4,57 @@
 ! result, then the status, then an optional correlation matrix. Plain calls do not change.
 module ricemath_acoustics_measured
   use, intrinsic :: iso_c_binding
-  use ricemath_acoustics
+  use ricemath_acoustics, only: ra_band, ra_band_f32, error_kind, error_kind_name, version, &
+      RA_OK, RA_INVALID_INPUT, RA_NO_VALUE, RA_NULL_POINTER, RA_PANIC, RA_UNKNOWN_ERROR, &
+      RA_WEIGHTING_A, RA_WEIGHTING_C, RA_WEIGHTING_Z, RA_DECAY_RANGE_EARLY_DECAY, &
+      RA_DECAY_RANGE_T20, RA_DECAY_RANGE_T30, db_from_power_ratio_f32, &
+      db_from_amplitude_ratio_f32, power_ratio_from_db_f32, amplitude_ratio_from_db_f32, db_sum, &
+      db_sum_f32, db_mean, db_mean_f32, db_difference_f32, speed_of_sound_air_f32, &
+      air_density_f32, characteristic_impedance_air_f32, wavelength_f32, mass_law_normal_f32, &
+      mass_law_diffuse_f32, critical_frequency_f32, exact_centre_frequency, &
+      exact_centre_frequency_f32, band_edges, band_edges_f32, band_index, band_index_f32, &
+      a_weighting_f32, c_weighting_f32, frequency_weighting_f32, equivalent_level, &
+      equivalent_level_f32, exposure_level, exposure_level_f32, exposure_level_from_leq_f32, &
+      exceedance_level, exceedance_level_f32, absorption_area, absorption_area_f32, &
+      mean_absorption_coefficient, mean_absorption_coefficient_f32, &
+      sabine_reverberation_time_f32, eyring_reverberation_time_f32, &
+      millington_reverberation_time, millington_reverberation_time_f32, schroeder_decay, &
+      schroeder_decay_f32, decay_time, decay_time_f32, decay_time_between, &
+      decay_time_between_f32, clarity, clarity_f32, definition, definition_f32, centre_time, &
+      centre_time_f32, molar_mass_humid_air_f32, heat_capacity_ratio_humid_air_f32, &
+      speed_of_sound_humid_air_f32, humid_air_density_f32, band_filter, band_filter_f32, &
+      exponential_mean_squares, exponential_mean_squares_f32, max_time_weighted_level, &
+      max_time_weighted_level_f32, peak_level, peak_level_f32, daily_exposure_level, &
+      daily_exposure_level_f32, noise_dose, noise_dose_f32, allowed_duration_f32, &
+      dose_to_twa_f32, sabine_absorption_area_f32, eyring_mean_coefficient_f32, &
+      room_constant_f32, critical_distance_f32, direct_reverberant_level_f32, &
+      schroeder_frequency_f32, rectangular_mode_frequency, rectangular_mode_frequency_f32, &
+      mode_count_f32, modal_density_f32, mean_free_path_f32, fitzroy_reverberation_time, &
+      fitzroy_reverberation_time_f32, weighting_filter, weighting_filter_f32, sos_response_db, &
+      sos_response_db_f32, sos_filter, sos_filter_f32, weighted_band_levels, &
+      weighted_band_levels_f32, weighted_total_level, weighted_total_level_f32, &
+      p_air_density => air_density, &
+      p_characteristic_impedance_air => characteristic_impedance_air, &
+      p_heat_capacity_ratio_humid_air => heat_capacity_ratio_humid_air, &
+      p_humid_air_density => humid_air_density, p_molar_mass_humid_air => molar_mass_humid_air, &
+      p_speed_of_sound_air => speed_of_sound_air, &
+      p_speed_of_sound_humid_air => speed_of_sound_humid_air, p_wavelength => wavelength, &
+      p_amplitude_ratio_from_db => amplitude_ratio_from_db, p_db_difference => db_difference, &
+      p_db_from_amplitude_ratio => db_from_amplitude_ratio, &
+      p_db_from_power_ratio => db_from_power_ratio, p_power_ratio_from_db => power_ratio_from_db, &
+      p_allowed_duration => allowed_duration, p_dose_to_twa => dose_to_twa, &
+      p_exposure_level_from_leq => exposure_level_from_leq, &
+      p_critical_frequency => critical_frequency, p_mass_law_diffuse => mass_law_diffuse, &
+      p_mass_law_normal => mass_law_normal, p_critical_distance => critical_distance, &
+      p_direct_reverberant_level => direct_reverberant_level, &
+      p_eyring_mean_coefficient => eyring_mean_coefficient, &
+      p_eyring_reverberation_time => eyring_reverberation_time, &
+      p_mean_free_path => mean_free_path, p_modal_density => modal_density, &
+      p_mode_count => mode_count, p_room_constant => room_constant, &
+      p_sabine_absorption_area => sabine_absorption_area, &
+      p_sabine_reverberation_time => sabine_reverberation_time, &
+      p_schroeder_frequency => schroeder_frequency, p_a_weighting => a_weighting, &
+      p_c_weighting => c_weighting, p_frequency_weighting => frequency_weighting
   implicit none
   private
   public :: ra_band, ra_band_f32, error_kind, error_kind_name, version, RA_OK, RA_INVALID_INPUT, &
@@ -60,39 +110,39 @@ module ricemath_acoustics_measured
     real(c_double) :: value, std_dev
     integer(c_int32_t) :: note
   end type
-  interface air_density; module procedure air_density_m; end interface
-  interface characteristic_impedance_air; module procedure characteristic_impedance_air_m; end interface
-  interface heat_capacity_ratio_humid_air; module procedure heat_capacity_ratio_humid_air_m; end interface
-  interface humid_air_density; module procedure humid_air_density_m; end interface
-  interface molar_mass_humid_air; module procedure molar_mass_humid_air_m; end interface
-  interface speed_of_sound_air; module procedure speed_of_sound_air_m; end interface
-  interface speed_of_sound_humid_air; module procedure speed_of_sound_humid_air_m; end interface
-  interface wavelength; module procedure wavelength_m; end interface
-  interface amplitude_ratio_from_db; module procedure amplitude_ratio_from_db_m; end interface
-  interface db_difference; module procedure db_difference_m; end interface
-  interface db_from_amplitude_ratio; module procedure db_from_amplitude_ratio_m; end interface
-  interface db_from_power_ratio; module procedure db_from_power_ratio_m; end interface
-  interface power_ratio_from_db; module procedure power_ratio_from_db_m; end interface
-  interface allowed_duration; module procedure allowed_duration_m; end interface
-  interface dose_to_twa; module procedure dose_to_twa_m; end interface
-  interface exposure_level_from_leq; module procedure exposure_level_from_leq_m; end interface
-  interface critical_frequency; module procedure critical_frequency_m; end interface
-  interface mass_law_diffuse; module procedure mass_law_diffuse_m; end interface
-  interface mass_law_normal; module procedure mass_law_normal_m; end interface
-  interface critical_distance; module procedure critical_distance_m; end interface
-  interface direct_reverberant_level; module procedure direct_reverberant_level_m; end interface
-  interface eyring_mean_coefficient; module procedure eyring_mean_coefficient_m; end interface
-  interface eyring_reverberation_time; module procedure eyring_reverberation_time_m; end interface
-  interface mean_free_path; module procedure mean_free_path_m; end interface
-  interface modal_density; module procedure modal_density_m; end interface
-  interface mode_count; module procedure mode_count_m; end interface
-  interface room_constant; module procedure room_constant_m; end interface
-  interface sabine_absorption_area; module procedure sabine_absorption_area_m; end interface
-  interface sabine_reverberation_time; module procedure sabine_reverberation_time_m; end interface
-  interface schroeder_frequency; module procedure schroeder_frequency_m; end interface
-  interface a_weighting; module procedure a_weighting_m; end interface
-  interface c_weighting; module procedure c_weighting_m; end interface
-  interface frequency_weighting; module procedure frequency_weighting_m; end interface
+  interface air_density; module procedure air_density_m, p_air_density; end interface
+  interface characteristic_impedance_air; module procedure characteristic_impedance_air_m, p_characteristic_impedance_air; end interface
+  interface heat_capacity_ratio_humid_air; module procedure heat_capacity_ratio_humid_air_m, p_heat_capacity_ratio_humid_air; end interface
+  interface humid_air_density; module procedure humid_air_density_m, p_humid_air_density; end interface
+  interface molar_mass_humid_air; module procedure molar_mass_humid_air_m, p_molar_mass_humid_air; end interface
+  interface speed_of_sound_air; module procedure speed_of_sound_air_m, p_speed_of_sound_air; end interface
+  interface speed_of_sound_humid_air; module procedure speed_of_sound_humid_air_m, p_speed_of_sound_humid_air; end interface
+  interface wavelength; module procedure wavelength_m, p_wavelength; end interface
+  interface amplitude_ratio_from_db; module procedure amplitude_ratio_from_db_m, p_amplitude_ratio_from_db; end interface
+  interface db_difference; module procedure db_difference_m, p_db_difference; end interface
+  interface db_from_amplitude_ratio; module procedure db_from_amplitude_ratio_m, p_db_from_amplitude_ratio; end interface
+  interface db_from_power_ratio; module procedure db_from_power_ratio_m, p_db_from_power_ratio; end interface
+  interface power_ratio_from_db; module procedure power_ratio_from_db_m, p_power_ratio_from_db; end interface
+  interface allowed_duration; module procedure allowed_duration_m, p_allowed_duration; end interface
+  interface dose_to_twa; module procedure dose_to_twa_m, p_dose_to_twa; end interface
+  interface exposure_level_from_leq; module procedure exposure_level_from_leq_m, p_exposure_level_from_leq; end interface
+  interface critical_frequency; module procedure critical_frequency_m, p_critical_frequency; end interface
+  interface mass_law_diffuse; module procedure mass_law_diffuse_m, p_mass_law_diffuse; end interface
+  interface mass_law_normal; module procedure mass_law_normal_m, p_mass_law_normal; end interface
+  interface critical_distance; module procedure critical_distance_m, p_critical_distance; end interface
+  interface direct_reverberant_level; module procedure direct_reverberant_level_m, p_direct_reverberant_level; end interface
+  interface eyring_mean_coefficient; module procedure eyring_mean_coefficient_m, p_eyring_mean_coefficient; end interface
+  interface eyring_reverberation_time; module procedure eyring_reverberation_time_m, p_eyring_reverberation_time; end interface
+  interface mean_free_path; module procedure mean_free_path_m, p_mean_free_path; end interface
+  interface modal_density; module procedure modal_density_m, p_modal_density; end interface
+  interface mode_count; module procedure mode_count_m, p_mode_count; end interface
+  interface room_constant; module procedure room_constant_m, p_room_constant; end interface
+  interface sabine_absorption_area; module procedure sabine_absorption_area_m, p_sabine_absorption_area; end interface
+  interface sabine_reverberation_time; module procedure sabine_reverberation_time_m, p_sabine_reverberation_time; end interface
+  interface schroeder_frequency; module procedure schroeder_frequency_m, p_schroeder_frequency; end interface
+  interface a_weighting; module procedure a_weighting_m, p_a_weighting; end interface
+  interface c_weighting; module procedure c_weighting_m, p_c_weighting; end interface
+  interface frequency_weighting; module procedure frequency_weighting_m, p_frequency_weighting; end interface
   interface
     function c_air_density_p(values, std_devs, correlation, out, out_grad, detail) &
         bind(C, name="rm_acoustics_air_density_propagate") result(status)
