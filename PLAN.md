@@ -77,6 +77,7 @@ The crate has 63 public functions: the 35 release functions of 0.1, which the cr
 | `spec/weighting_filters.yaml` | `weighting` | `weighting_filter`, `sos_response_db`, `sos_filter` |
 | `spec/weighted_bands.yaml` | `weighting` | `weighted_band_levels`, `weighted_total_level` |
 | `spec/time_weighting.yaml` | `levels` | `exponential_mean_squares`, `max_time_weighted_level`, `peak_level` |
+| `spec/recording.yaml` | `recording` | `highest_band_index`, `calibration_factor`, `calibration_level_u`, `band_bank_design`, `band_bank_accumulate`, `band_bank_levels`, `recording_band_levels`, `weighted_energy_accumulate`, `recording_total_level`, `recording_level_series` |
 | `spec/noise_dose.yaml` | `levels` | `daily_exposure_level`, `noise_dose`, `allowed_duration`, `dose_to_twa` |
 | `spec/room_field.yaml` | `room` | `room_constant`, `critical_distance`, `direct_reverberant_level`, `schroeder_frequency` |
 | `spec/room_inverse.yaml` | `room` | `sabine_absorption_area`, `eyring_mean_coefficient` |

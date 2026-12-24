@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- Rust library: module `recording` with the band levels of a recording (octave and 1/b-octave), total A, C and Z levels, Fast and Slow level against time, a calibration factor and a stream form. Present functions do not change.
 - Java: a `Measured` overload of each of the 33 measured functions, and `Acoustics.propagate` taking arrays and a correlation matrix. Plain calls do not change. The code comes from `tools/gen_java_propagate.py`.
 
 - COBOL: the copybooks `ricemath-measured-data.cpy` and `ricemath-measured.cpy` have a `<FUNCTION>-U` paragraph for every in-scope function. Each one passes arrays by reference to the C `_propagate` function, with correlation support, gradients, a note kind, the affected input name and the note text. Plain calls do not change. See `cobol/README.md`.
