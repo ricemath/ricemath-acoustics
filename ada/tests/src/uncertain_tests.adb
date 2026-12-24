@@ -166,7 +166,7 @@ package body Uncertain_Tests is
       Raised := False;
       begin
          declare
-            R : constant A.Measured_Result := A.Speed_Of_Sound_Air ((Value => 293.0, Std_Dev => Scale (Real'Last, 2.0)));
+            R : constant A.Measured_Result := A.Speed_Of_Sound_Air ((Value => 293.0, Std_Dev => Scale (Real'Last, Real (Long_Float'Value ("2.0")))));
          begin
             Assert (R.Kind = Ricemath_Acoustics.Ok, "unreachable");
          end;
