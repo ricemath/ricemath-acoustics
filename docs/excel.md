@@ -2134,6 +2134,1119 @@ The decay calculation does not remove background noise or correct a cut-off tail
 Noise dose inputs define your chosen rule. The function does not select a legal limit.
 Band and weighting functions do not certify a meter or filter against a standard.
 
+## Uncertainty
+
+Everything above works without this section. Read on when your inputs are measured numbers with a standard deviation.
+
+The same name cannot return a value and a standard deviation, because a cell holds one number. Each function that has an uncertain form therefore has a second function with `_U` at the end. Existing formulas do not change.
+
+Plain and uncertain call side by side:
+
+```excel
+=ACOUSTICS.SPEED_OF_SOUND_AIR(293.15)
+=ACOUSTICS.SPEED_OF_SOUND_AIR_U(293.15,0.5)
+```
+
+Give the inputs in the same order as the plain function, then one standard deviation for each input in the same order. The standard deviation has the unit of its input; for a temperature it is a difference. An empty standard deviation cell counts as 0, which means an exact input. The result is a row: value, std_dev, note. A call that is refused shows the error of the plain function. Functions that Excel does not have today, and functions that take ranges of samples, have no `_U` form yet.
+
+| Function | Purpose |
+| --- | --- |
+| [SPEED_OF_SOUND_AIR_U](#speed_of_sound_air_u) | Tells you how fast sound moves through dry air at a given temperature, with standard deviations. |
+| [AIR_DENSITY_U](#air_density_u) | Tells you how heavy a cubic metre of dry air is, when you know the temperature and the pressure, with standard deviations. |
+| [CHARACTERISTIC_IMPEDANCE_AIR_U](#characteristic_impedance_air_u) | Tells you how much the air resists a sound wave, with standard deviations. |
+| [WAVELENGTH_U](#wavelength_u) | Tells you how long one sound wave is, when you know the speed of sound and the frequency, with standard deviations. |
+| [MOLAR_MASS_HUMID_AIR_U](#molar_mass_humid_air_u) | Tells you the mass of one mole of moist air, with standard deviations. |
+| [HEAT_CAPACITY_RATIO_HUMID_AIR_U](#heat_capacity_ratio_humid_air_u) | Tells you how the heat capacity ratio changes with water vapour, with standard deviations. |
+| [SPEED_OF_SOUND_HUMID_AIR_U](#speed_of_sound_humid_air_u) | Tells you how fast sound moves through moist air, with standard deviations. |
+| [HUMID_AIR_DENSITY_U](#humid_air_density_u) | Tells you the mass of a cubic metre of moist air, with standard deviations. |
+| [DB_FROM_POWER_RATIO_U](#db_from_power_ratio_u) | Turns a power ratio into decibels, with standard deviations. |
+| [DB_FROM_AMPLITUDE_RATIO_U](#db_from_amplitude_ratio_u) | Turns a pressure ratio or a voltage ratio into decibels, with standard deviations. |
+| [POWER_RATIO_FROM_DB_U](#power_ratio_from_db_u) | Turns decibels back into a power ratio, with standard deviations. |
+| [AMPLITUDE_RATIO_FROM_DB_U](#amplitude_ratio_from_db_u) | Turns decibels back into a pressure ratio or a voltage ratio, with standard deviations. |
+| [DB_DIFFERENCE_U](#db_difference_u) | Tells you the level of a sound source when you know the total level and the level of the background noise, with standard deviations. |
+| [EXPOSURE_LEVEL_FROM_LEQ_U](#exposure_level_from_leq_u) | Turns a known average level and a duration into the exposure level, with standard deviations. |
+| [ALLOWED_DURATION_U](#allowed_duration_u) | Tells you how long a sound can last under the noise rule you supply, with standard deviations. |
+| [DOSE_TO_TWA_U](#dose_to_twa_u) | Turns a noise dose into the average level for your noise rule, with standard deviations. |
+| [MASS_LAW_NORMAL_U](#mass_law_normal_u) | Tells you how much sound a heavy, thin wall stops when the sound hits it straight on, with standard deviations. |
+| [MASS_LAW_DIFFUSE_U](#mass_law_diffuse_u) | Tells you how much sound a heavy, thin wall stops when the sound comes from all directions, as in a room, with standard deviations. |
+| [CRITICAL_FREQUENCY_U](#critical_frequency_u) | Tells you the frequency where a plate, such as glass or a board, lets much more sound through, with standard deviations. |
+| [SABINE_REVERBERATION_TIME_U](#sabine_reverberation_time_u) | Tells you how long sound rings in a room, when you know the room volume and its absorption area, with standard deviations. |
+| [EYRING_REVERBERATION_TIME_U](#eyring_reverberation_time_u) | Tells you how long sound rings in a room, when you know the room volume, the total surface area and the mean absorption, with standard deviations. |
+| [SABINE_ABSORPTION_AREA_U](#sabine_absorption_area_u) | Tells you the absorption area needed for a chosen room echo time, with standard deviations. |
+| [EYRING_MEAN_COEFFICIENT_U](#eyring_mean_coefficient_u) | Tells you the mean surface absorption needed for a chosen room echo time, with standard deviations. |
+| [ROOM_CONSTANT_U](#room_constant_u) | Combines room absorption into a number for sound field calculations, with standard deviations. |
+| [CRITICAL_DISTANCE_U](#critical_distance_u) | Tells you where direct and reflected sound have equal energy, with standard deviations. |
+| [DIRECT_REVERBERANT_LEVEL_U](#direct_reverberant_level_u) | Tells you the combined direct and reflected sound level at a distance, with standard deviations. |
+| [SCHROEDER_FREQUENCY_U](#schroeder_frequency_u) | Estimates where separate room resonances start to overlap, with standard deviations. |
+| [MODE_COUNT_U](#mode_count_u) | Estimates how many room resonances fall below a frequency, with standard deviations. |
+| [MODAL_DENSITY_U](#modal_density_u) | Estimates how many room resonances occur per hertz near a frequency, with standard deviations. |
+| [MEAN_FREE_PATH_U](#mean_free_path_u) | Tells you the average distance between wall reflections, with standard deviations. |
+| [A_WEIGHTING_U](#a_weighting_u) | Tells you the correction that makes a level match how a person hears at one frequency, with standard deviations. |
+| [C_WEIGHTING_U](#c_weighting_u) | Tells you the correction for the C weighting at one frequency, with standard deviations. |
+| [FREQUENCY_WEIGHTING_U](#frequency_weighting_u) | Gives you the A, C or Z correction, and you choose which one when you call it, with standard deviations. |
+
+### `SPEED_OF_SOUND_AIR_U`
+
+**In plain words:** Tells you how fast sound moves through dry air at a given temperature. You need it to find wavelengths or echo delays. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.SPEED_OF_SOUND_AIR_U(temperature, temperatureStdDev)`. The plain call is `=ACOUSTICS.SPEED_OF_SOUND_AIR(temperature)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `temperature` | Number or numeric cell | K | Temperature in kelvin | finite and above zero |
+| `temperatureStdDev` | Number or numeric cell | K | Standard deviation of `temperature` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.SPEED_OF_SOUND_AIR_U(293.15,0.29)
+```
+
+```text
+343.236166	0.169774	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `AIR_DENSITY_U`
+
+**In plain words:** Tells you how heavy a cubic metre of dry air is, when you know the temperature and the pressure. You need it for impedance and for sound models. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.AIR_DENSITY_U(temperature, pressure, temperatureStdDev, pressureStdDev)`. The plain call is `=ACOUSTICS.AIR_DENSITY(temperature, pressure)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `temperature` | Number or numeric cell | K | Temperature in kelvin | finite and above zero |
+| `pressure` | Number or numeric cell | Pa | Absolute pressure in pascal | finite and above zero |
+| `temperatureStdDev` | Number or numeric cell | K | Standard deviation of `temperature` | finite, not negative; empty or 0 is exact |
+| `pressureStdDev` | Number or numeric cell | Pa | Standard deviation of `pressure` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.AIR_DENSITY_U(293.15,101325,0.29,100)
+```
+
+```text
+1.204089	0.001683	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `CHARACTERISTIC_IMPEDANCE_AIR_U`
+
+**In plain words:** Tells you how much the air resists a sound wave. You need it when you compare sound in air with sound in a wall or a device. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.CHARACTERISTIC_IMPEDANCE_AIR_U(temperature, pressure, temperatureStdDev, pressureStdDev)`. The plain call is `=ACOUSTICS.CHARACTERISTIC_IMPEDANCE_AIR(temperature, pressure)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `temperature` | Number or numeric cell | K | Temperature in K | finite and positive |
+| `pressure` | Number or numeric cell | Pa | Absolute pressure in Pa | finite and positive |
+| `temperatureStdDev` | Number or numeric cell | K | Standard deviation of `temperature` | finite, not negative; empty or 0 is exact |
+| `pressureStdDev` | Number or numeric cell | Pa | Standard deviation of `pressure` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.CHARACTERISTIC_IMPEDANCE_AIR_U(293.15,101325,0.29,100)
+```
+
+```text
+413.286868	0.456242	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `WAVELENGTH_U`
+
+**In plain words:** Tells you how long one sound wave is, when you know the speed of sound and the frequency. You need it to size absorbers and to find where room problems start. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.WAVELENGTH_U(speed, frequency, speedStdDev, frequencyStdDev)`. The plain call is `=ACOUSTICS.WAVELENGTH(speed, frequency)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
+| `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite and positive |
+| `speedStdDev` | Number or numeric cell | m/s | Standard deviation of `speed` | finite, not negative; empty or 0 is exact |
+| `frequencyStdDev` | Number or numeric cell | Hz | Standard deviation of `frequency` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.WAVELENGTH_U(343,1000,0.34,1)
+```
+
+```text
+0.343000	0.000483	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `MOLAR_MASS_HUMID_AIR_U`
+
+**In plain words:** Tells you the mass of one mole of moist air. Use the water vapour share by molecule count. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.MOLAR_MASS_HUMID_AIR_U(vapourFraction, vapourFractionStdDev)`. The plain call is `=ACOUSTICS.MOLAR_MASS_HUMID_AIR(vapourFraction)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `vapourFraction` | Number or numeric cell | 1 | Water vapour mole fraction in [0, 1] | Finite, from 0 to 1 |
+| `vapourFractionStdDev` | Number or numeric cell | 1 | Standard deviation of `vapourFraction` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.MOLAR_MASS_HUMID_AIR_U(0.01,0.00001)
+```
+
+```text
+0.028855	0.000000	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `HEAT_CAPACITY_RATIO_HUMID_AIR_U`
+
+**In plain words:** Tells you how the heat capacity ratio changes with water vapour. Use it for the ideal-gas sound speed. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.HEAT_CAPACITY_RATIO_HUMID_AIR_U(vapourFraction, vapourFractionStdDev)`. The plain call is `=ACOUSTICS.HEAT_CAPACITY_RATIO_HUMID_AIR(vapourFraction)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `vapourFraction` | Number or numeric cell | 1 | Water vapour mole fraction in [0, 1] | Finite, from 0 to 1 |
+| `vapourFractionStdDev` | Number or numeric cell | 1 | Standard deviation of `vapourFraction` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.HEAT_CAPACITY_RATIO_HUMID_AIR_U(0.01,0.00001)
+```
+
+```text
+1.399202	0.000001	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `SPEED_OF_SOUND_HUMID_AIR_U`
+
+**In plain words:** Tells you how fast sound moves through moist air. Give the temperature and the water vapour share. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.SPEED_OF_SOUND_HUMID_AIR_U(temperature, vapourFraction, temperatureStdDev, vapourFractionStdDev)`. The plain call is `=ACOUSTICS.SPEED_OF_SOUND_HUMID_AIR(temperature, vapourFraction)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `temperature` | Number or numeric cell | K | Temperature in K | finite and positive |
+| `vapourFraction` | Number or numeric cell | 1 | Vapour mole fraction | finite in [0, 1] |
+| `temperatureStdDev` | Number or numeric cell | K | Standard deviation of `temperature` | finite, not negative; empty or 0 is exact |
+| `vapourFractionStdDev` | Number or numeric cell | 1 | Standard deviation of `vapourFraction` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.SPEED_OF_SOUND_HUMID_AIR_U(293.15,0.01,0.29,0.00001)
+```
+
+```text
+343.788694	0.170048	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `HUMID_AIR_DENSITY_U`
+
+**In plain words:** Tells you the mass of a cubic metre of moist air. Give the temperature, pressure and water vapour share. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.HUMID_AIR_DENSITY_U(temperature, pressure, vapourFraction, temperatureStdDev, pressureStdDev, vapourFractionStdDev)`. The plain call is `=ACOUSTICS.HUMID_AIR_DENSITY(temperature, pressure, vapourFraction)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `temperature` | Number or numeric cell | K | Temperature in K | finite and positive |
+| `pressure` | Number or numeric cell | Pa | Absolute pressure in Pa | finite and positive |
+| `vapourFraction` | Number or numeric cell | 1 | Vapour mole fraction | finite in [0, 1] |
+| `temperatureStdDev` | Number or numeric cell | K | Standard deviation of `temperature` | finite, not negative; empty or 0 is exact |
+| `pressureStdDev` | Number or numeric cell | Pa | Standard deviation of `pressure` | finite, not negative; empty or 0 is exact |
+| `vapourFractionStdDev` | Number or numeric cell | 1 | Standard deviation of `vapourFraction` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.HUMID_AIR_DENSITY_U(293.15,101325,0.01,0.29,100,0.00001)
+```
+
+```text
+1.199537	0.001676	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `DB_FROM_POWER_RATIO_U`
+
+**In plain words:** Turns a power ratio into decibels. You need it when you compare two powers, for example the power after and before an amplifier. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.DB_FROM_POWER_RATIO_U(ratio, ratioStdDev)`. The plain call is `=ACOUSTICS.DB_FROM_POWER_RATIO(ratio)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `ratio` | Number or numeric cell | 1 | Dimensionless ratio | finite and nonnegative |
+| `ratioStdDev` | Number or numeric cell | 1 | Standard deviation of `ratio` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.DB_FROM_POWER_RATIO_U(100,0.1)
+```
+
+```text
+20.000000	0.004343	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `DB_FROM_AMPLITUDE_RATIO_U`
+
+**In plain words:** Turns a pressure ratio or a voltage ratio into decibels. You need it to show a sound pressure as a level. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.DB_FROM_AMPLITUDE_RATIO_U(ratio, ratioStdDev)`. The plain call is `=ACOUSTICS.DB_FROM_AMPLITUDE_RATIO(ratio)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `ratio` | Number or numeric cell | 1 | Dimensionless ratio | finite and nonnegative |
+| `ratioStdDev` | Number or numeric cell | 1 | Standard deviation of `ratio` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.DB_FROM_AMPLITUDE_RATIO_U(10,0.01)
+```
+
+```text
+20.000000	0.008686	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `POWER_RATIO_FROM_DB_U`
+
+**In plain words:** Turns decibels back into a power ratio. You need it when you must work with real power values again. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.POWER_RATIO_FROM_DB_U(level, levelStdDev)`. The plain call is `=ACOUSTICS.POWER_RATIO_FROM_DB(level)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `level` | Number or numeric cell | dB | Level in dB | finite |
+| `levelStdDev` | Number or numeric cell | dB | Standard deviation of `level` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.POWER_RATIO_FROM_DB_U(20,0.02)
+```
+
+```text
+100.000000	0.460517	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `AMPLITUDE_RATIO_FROM_DB_U`
+
+**In plain words:** Turns decibels back into a pressure ratio or a voltage ratio. You need it to find a pressure from a level. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.AMPLITUDE_RATIO_FROM_DB_U(level, levelStdDev)`. The plain call is `=ACOUSTICS.AMPLITUDE_RATIO_FROM_DB(level)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `level` | Number or numeric cell | dB | Level in dB | finite |
+| `levelStdDev` | Number or numeric cell | dB | Standard deviation of `level` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.AMPLITUDE_RATIO_FROM_DB_U(20,0.02)
+```
+
+```text
+10.000000	0.023026	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `DB_DIFFERENCE_U`
+
+**In plain words:** Tells you the level of a sound source when you know the total level and the level of the background noise. You need it to remove the noise from a measurement. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.DB_DIFFERENCE_U(total, background, totalStdDev, backgroundStdDev)`. The plain call is `=ACOUSTICS.DB_DIFFERENCE(total, background)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `total` | Number or numeric cell | dB | Total level in dB | finite and above background |
+| `background` | Number or numeric cell | dB | Background level in dB | finite |
+| `totalStdDev` | Number or numeric cell | dB | Standard deviation of `total` | finite, not negative; empty or 0 is exact |
+| `backgroundStdDev` | Number or numeric cell | dB | Standard deviation of `background` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.DB_DIFFERENCE_U(65,55,0.065,0.055)
+```
+
+```text
+64.542425	0.072480	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `EXPOSURE_LEVEL_FROM_LEQ_U`
+
+**In plain words:** Turns a known average level and a duration into the exposure level. Use it when you do not have the pressure samples. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.EXPOSURE_LEVEL_FROM_LEQ_U(leq, duration, leqStdDev, durationStdDev)`. The plain call is `=ACOUSTICS.EXPOSURE_LEVEL_FROM_LEQ(leq, duration)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `leq` | Number or numeric cell | dB | Equivalent level in dB | finite |
+| `duration` | Number or numeric cell | s | Duration in s | finite and positive |
+| `leqStdDev` | Number or numeric cell | dB | Standard deviation of `leq` | finite, not negative; empty or 0 is exact |
+| `durationStdDev` | Number or numeric cell | s | Standard deviation of `duration` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.EXPOSURE_LEVEL_FROM_LEQ_U(65,60,0.065,0.06)
+```
+
+```text
+82.781513	0.065145	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `ALLOWED_DURATION_U`
+
+**In plain words:** Tells you how long a sound can last under the noise rule you supply. Each exchange-rate increase halves that time. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.ALLOWED_DURATION_U(level, criterionLevel, criterionDuration, exchangeRate, levelStdDev, criterionLevelStdDev, criterionDurationStdDev, exchangeRateStdDev)`. The plain call is `=ACOUSTICS.ALLOWED_DURATION(level, criterionLevel, criterionDuration, exchangeRate)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `level` | Number or numeric cell | dB | Level in dB | finite |
+| `criterionLevel` | Number or numeric cell | dB | Criterion level in dB | finite |
+| `criterionDuration` | Number or numeric cell | s (or chosen time unit for ALLOWED_DURATION) | Criterion duration in the desired time unit | finite and positive |
+| `exchangeRate` | Number or numeric cell | dB | Exchange rate in dB | finite and positive |
+| `levelStdDev` | Number or numeric cell | dB | Standard deviation of `level` | finite, not negative; empty or 0 is exact |
+| `criterionLevelStdDev` | Number or numeric cell | dB | Standard deviation of `criterionLevel` | finite, not negative; empty or 0 is exact |
+| `criterionDurationStdDev` | Number or numeric cell | s (or chosen time unit for ALLOWED_DURATION) | Standard deviation of `criterionDuration` | finite, not negative; empty or 0 is exact |
+| `exchangeRateStdDev` | Number or numeric cell | dB | Standard deviation of `exchangeRate` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.ALLOWED_DURATION_U(88,85,28800,3,0.088,0.085,29,0.003)
+```
+
+```text
+14400.000000	407.444818	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `DOSE_TO_TWA_U`
+
+**In plain words:** Turns a noise dose into the average level for your noise rule. A dose of 100 percent gives the criterion level. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.DOSE_TO_TWA_U(dose, criterionLevel, exchangeRate, doseStdDev, criterionLevelStdDev, exchangeRateStdDev)`. The plain call is `=ACOUSTICS.DOSE_TO_TWA(dose, criterionLevel, exchangeRate)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `dose` | Number or numeric cell | % | Dose in percent | finite and nonnegative |
+| `criterionLevel` | Number or numeric cell | dB | Criterion level in dB | finite |
+| `exchangeRate` | Number or numeric cell | dB | Exchange rate in dB | finite and positive |
+| `doseStdDev` | Number or numeric cell | % | Standard deviation of `dose` | finite, not negative; empty or 0 is exact |
+| `criterionLevelStdDev` | Number or numeric cell | dB | Standard deviation of `criterionLevel` | finite, not negative; empty or 0 is exact |
+| `exchangeRateStdDev` | Number or numeric cell | dB | Standard deviation of `exchangeRate` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.DOSE_TO_TWA_U(150,85,3,0.15,0.085,0.003)
+```
+
+```text
+86.754888	0.085128	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `MASS_LAW_NORMAL_U`
+
+**In plain words:** Tells you how much sound a heavy, thin wall stops when the sound hits it straight on. A heavier wall and a higher frequency give a higher number. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.MASS_LAW_NORMAL_U(surfaceMass, frequency, impedance, surfaceMassStdDev, frequencyStdDev, impedanceStdDev)`. The plain call is `=ACOUSTICS.MASS_LAW_NORMAL(surfaceMass, frequency, impedance)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `surfaceMass` | Number or numeric cell | kg/m² | Surface mass in kg/m^2 | finite and positive |
+| `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite and positive |
+| `impedance` | Number or numeric cell | rayl | Fluid impedance in rayl | finite and positive |
+| `surfaceMassStdDev` | Number or numeric cell | kg/m² | Standard deviation of `surfaceMass` | finite, not negative; empty or 0 is exact |
+| `frequencyStdDev` | Number or numeric cell | Hz | Standard deviation of `frequency` | finite, not negative; empty or 0 is exact |
+| `impedanceStdDev` | Number or numeric cell | rayl | Standard deviation of `impedance` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.MASS_LAW_NORMAL_U(10,1000,413.3,0.01,1,0.41)
+```
+
+```text
+37.618441	0.015002	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `MASS_LAW_DIFFUSE_U`
+
+**In plain words:** Tells you how much sound a heavy, thin wall stops when the sound comes from all directions, as in a room. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.MASS_LAW_DIFFUSE_U(surfaceMass, frequency, impedance, limitAngle, surfaceMassStdDev, frequencyStdDev, impedanceStdDev, limitAngleStdDev)`. The plain call is `=ACOUSTICS.MASS_LAW_DIFFUSE(surfaceMass, frequency, impedance, limitAngle)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `surfaceMass` | Number or numeric cell | kg/m² | Surface mass in kg/m^2 | finite and positive |
+| `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite and positive |
+| `impedance` | Number or numeric cell | rayl | Fluid impedance in rayl | finite and positive |
+| `limitAngle` | Number or numeric cell | rad | Limit angle in radians | finite in (0, pi/2] |
+| `surfaceMassStdDev` | Number or numeric cell | kg/m² | Standard deviation of `surfaceMass` | finite, not negative; empty or 0 is exact |
+| `frequencyStdDev` | Number or numeric cell | Hz | Standard deviation of `frequency` | finite, not negative; empty or 0 is exact |
+| `impedanceStdDev` | Number or numeric cell | rayl | Standard deviation of `impedance` | finite, not negative; empty or 0 is exact |
+| `limitAngleStdDev` | Number or numeric cell | rad | Standard deviation of `limitAngle` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.MASS_LAW_DIFFUSE_U(10,1000,413.3,1.4,0.01,1,0.41,0.0014)
+```
+
+```text
+32.002187	0.023195	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `CRITICAL_FREQUENCY_U`
+
+**In plain words:** Tells you the frequency where a plate, such as glass or a board, lets much more sound through. You need it to avoid weak spots in a wall. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.CRITICAL_FREQUENCY_U(speed, thickness, youngModulus, density, poissonRatio, speedStdDev, thicknessStdDev, youngModulusStdDev, densityStdDev, poissonRatioStdDev)`. The plain call is `=ACOUSTICS.CRITICAL_FREQUENCY(speed, thickness, youngModulus, density, poissonRatio)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
+| `thickness` | Number or numeric cell | m | Plate thickness in m | finite and positive |
+| `youngModulus` | Number or numeric cell | Pa | Young modulus in Pa | finite and positive |
+| `density` | Number or numeric cell | kg/m³ | Density in kg/m^3 | finite and positive |
+| `poissonRatio` | Number or numeric cell | 1 | Poisson ratio, dimensionless | finite in [0, 1) |
+| `speedStdDev` | Number or numeric cell | m/s | Standard deviation of `speed` | finite, not negative; empty or 0 is exact |
+| `thicknessStdDev` | Number or numeric cell | m | Standard deviation of `thickness` | finite, not negative; empty or 0 is exact |
+| `youngModulusStdDev` | Number or numeric cell | Pa | Standard deviation of `youngModulus` | finite, not negative; empty or 0 is exact |
+| `densityStdDev` | Number or numeric cell | kg/m³ | Standard deviation of `density` | finite, not negative; empty or 0 is exact |
+| `poissonRatioStdDev` | Number or numeric cell | 1 | Standard deviation of `poissonRatio` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.CRITICAL_FREQUENCY_U(343,0.006,70000000000,2500,0.23,0.34,0.000006,70000000,2.5,0.00023)
+```
+
+```text
+1988.230112	4.634519	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `SABINE_REVERBERATION_TIME_U`
+
+**In plain words:** Tells you how long sound rings in a room, when you know the room volume and its absorption area. It works best in rooms with little absorption. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.SABINE_REVERBERATION_TIME_U(volume, absorptionArea, speed, attenuation, volumeStdDev, absorptionAreaStdDev, speedStdDev, attenuationStdDev)`. The plain call is `=ACOUSTICS.SABINE_REVERBERATION_TIME(volume, absorptionArea, speed, attenuation)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `volume` | Number or numeric cell | m³ | Volume in m^3 | finite and positive |
+| `absorptionArea` | Number or numeric cell | m² | Absorption area in m^2 | finite and nonnegative |
+| `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
+| `attenuation` | Number or numeric cell | 1/m | Air power attenuation in 1/m | finite and nonnegative |
+| `volumeStdDev` | Number or numeric cell | m³ | Standard deviation of `volume` | finite, not negative; empty or 0 is exact |
+| `absorptionAreaStdDev` | Number or numeric cell | m² | Standard deviation of `absorptionArea` | finite, not negative; empty or 0 is exact |
+| `speedStdDev` | Number or numeric cell | m/s | Standard deviation of `speed` | finite, not negative; empty or 0 is exact |
+| `attenuationStdDev` | Number or numeric cell | 1/m | Standard deviation of `attenuation` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.SABINE_REVERBERATION_TIME_U(200,40,343,0,0.2,0.04,0.34,0.001)
+```
+
+```text
+0.805569	0.016171	near_limit: attenuation
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `EYRING_REVERBERATION_TIME_U`
+
+**In plain words:** Tells you how long sound rings in a room, when you know the room volume, the total surface area and the mean absorption. It is better than Sabine for rooms with much absorption. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.EYRING_REVERBERATION_TIME_U(volume, surfaceArea, meanCoefficient, speed, attenuation, volumeStdDev, surfaceAreaStdDev, meanCoefficientStdDev, speedStdDev, attenuationStdDev)`. The plain call is `=ACOUSTICS.EYRING_REVERBERATION_TIME(volume, surfaceArea, meanCoefficient, speed, attenuation)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `volume` | Number or numeric cell | m³ | Volume in m^3 | finite and positive |
+| `surfaceArea` | Number or numeric cell | m² | Surface area in m^2 | finite and positive |
+| `meanCoefficient` | Number or numeric cell | 1 | Mean coefficient, dimensionless | finite in [0, 1] |
+| `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
+| `attenuation` | Number or numeric cell | 1/m | Air power attenuation in 1/m | finite and nonnegative |
+| `volumeStdDev` | Number or numeric cell | m³ | Standard deviation of `volume` | finite, not negative; empty or 0 is exact |
+| `surfaceAreaStdDev` | Number or numeric cell | m² | Standard deviation of `surfaceArea` | finite, not negative; empty or 0 is exact |
+| `meanCoefficientStdDev` | Number or numeric cell | 1 | Standard deviation of `meanCoefficient` | finite, not negative; empty or 0 is exact |
+| `speedStdDev` | Number or numeric cell | m/s | Standard deviation of `speed` | finite, not negative; empty or 0 is exact |
+| `attenuationStdDev` | Number or numeric cell | 1/m | Standard deviation of `attenuation` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.EYRING_REVERBERATION_TIME_U(200,190,0.2,343,0,0.2,0.19,0.0002,0.34,0.001)
+```
+
+```text
+0.760020	0.014426	near_limit: attenuation
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `SABINE_ABSORPTION_AREA_U`
+
+**In plain words:** Tells you the absorption area needed for a chosen room echo time. Use it to plan sound treatment. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.SABINE_ABSORPTION_AREA_U(volume, reverberationTime, speed, attenuation, volumeStdDev, reverberationTimeStdDev, speedStdDev, attenuationStdDev)`. The plain call is `=ACOUSTICS.SABINE_ABSORPTION_AREA(volume, reverberationTime, speed, attenuation)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `volume` | Number or numeric cell | m³ | Volume in m^3 | finite and positive |
+| `reverberationTime` | Number or numeric cell | s | Reverberation time in s | finite and positive |
+| `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
+| `attenuation` | Number or numeric cell | 1/m | Air power attenuation in 1/m | finite and nonnegative |
+| `volumeStdDev` | Number or numeric cell | m³ | Standard deviation of `volume` | finite, not negative; empty or 0 is exact |
+| `reverberationTimeStdDev` | Number or numeric cell | s | Standard deviation of `reverberationTime` | finite, not negative; empty or 0 is exact |
+| `speedStdDev` | Number or numeric cell | m/s | Standard deviation of `speed` | finite, not negative; empty or 0 is exact |
+| `attenuationStdDev` | Number or numeric cell | 1/m | Standard deviation of `attenuation` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.SABINE_ABSORPTION_AREA_U(200,0.8,343,0,0.2,0.0008,0.34,0.001)
+```
+
+```text
+40.278456	0.803019	near_limit: attenuation
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `EYRING_MEAN_COEFFICIENT_U`
+
+**In plain words:** Tells you the mean surface absorption needed for a chosen room echo time. Use it to select room finishes. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.EYRING_MEAN_COEFFICIENT_U(volume, surfaceArea, reverberationTime, speed, attenuation, volumeStdDev, surfaceAreaStdDev, reverberationTimeStdDev, speedStdDev, attenuationStdDev)`. The plain call is `=ACOUSTICS.EYRING_MEAN_COEFFICIENT(volume, surfaceArea, reverberationTime, speed, attenuation)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `volume` | Number or numeric cell | m³ | Volume in m^3 | finite and positive |
+| `surfaceArea` | Number or numeric cell | m² | Surface area in m^2 | finite and positive |
+| `reverberationTime` | Number or numeric cell | s | Reverberation time in s | finite and positive |
+| `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
+| `attenuation` | Number or numeric cell | 1/m | Air power attenuation in 1/m | finite and nonnegative |
+| `volumeStdDev` | Number or numeric cell | m³ | Standard deviation of `volume` | finite, not negative; empty or 0 is exact |
+| `surfaceAreaStdDev` | Number or numeric cell | m² | Standard deviation of `surfaceArea` | finite, not negative; empty or 0 is exact |
+| `reverberationTimeStdDev` | Number or numeric cell | s | Standard deviation of `reverberationTime` | finite, not negative; empty or 0 is exact |
+| `speedStdDev` | Number or numeric cell | m/s | Standard deviation of `speed` | finite, not negative; empty or 0 is exact |
+| `attenuationStdDev` | Number or numeric cell | 1/m | Standard deviation of `attenuation` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.EYRING_MEAN_COEFFICIENT_U(200,190,0.8,343,0,0.2,0.19,0.0008,0.34,0.001)
+```
+
+```text
+0.191029	0.003423	near_limit: attenuation
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `ROOM_CONSTANT_U`
+
+**In plain words:** Combines room absorption into a number for sound field calculations. Use it to find the effect of reflected sound. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.ROOM_CONSTANT_U(absorptionArea, meanCoefficient, absorptionAreaStdDev, meanCoefficientStdDev)`. The plain call is `=ACOUSTICS.ROOM_CONSTANT(absorptionArea, meanCoefficient)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `absorptionArea` | Number or numeric cell | m² | Absorption area in m^2 | finite and positive |
+| `meanCoefficient` | Number or numeric cell | 1 | Mean coefficient, dimensionless | finite in [0, 1) |
+| `absorptionAreaStdDev` | Number or numeric cell | m² | Standard deviation of `absorptionArea` | finite, not negative; empty or 0 is exact |
+| `meanCoefficientStdDev` | Number or numeric cell | 1 | Standard deviation of `meanCoefficient` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.ROOM_CONSTANT_U(40,0.2,0.04,0.0002)
+```
+
+```text
+50.000000	0.051539	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `CRITICAL_DISTANCE_U`
+
+**In plain words:** Tells you where direct and reflected sound have equal energy. Use it to choose a microphone distance. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.CRITICAL_DISTANCE_U(directivity, roomConstant, directivityStdDev, roomConstantStdDev)`. The plain call is `=ACOUSTICS.CRITICAL_DISTANCE(directivity, roomConstant)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `directivity` | Number or numeric cell | 1 | Directivity factor, dimensionless | finite and positive |
+| `roomConstant` | Number or numeric cell | m² | Room constant in m^2 | finite and positive |
+| `directivityStdDev` | Number or numeric cell | 1 | Standard deviation of `directivity` | finite, not negative; empty or 0 is exact |
+| `roomConstantStdDev` | Number or numeric cell | m² | Standard deviation of `roomConstant` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.CRITICAL_DISTANCE_U(2,50,0.002,0.05)
+```
+
+```text
+1.410474	0.000997	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `DIRECT_REVERBERANT_LEVEL_U`
+
+**In plain words:** Tells you the combined direct and reflected sound level at a distance. Use it for a source in a room. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.DIRECT_REVERBERANT_LEVEL_U(powerLevel, directivity, distance, roomConstant, powerLevelStdDev, directivityStdDev, distanceStdDev, roomConstantStdDev)`. The plain call is `=ACOUSTICS.DIRECT_REVERBERANT_LEVEL(powerLevel, directivity, distance, roomConstant)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `powerLevel` | Number or numeric cell | dB | Power level in dB | finite and positive |
+| `directivity` | Number or numeric cell | 1 | Directivity factor, dimensionless | finite and positive |
+| `distance` | Number or numeric cell | m | Distance in m | finite and positive |
+| `roomConstant` | Number or numeric cell | m² | Room constant in m^2 | finite and positive |
+| `powerLevelStdDev` | Number or numeric cell | dB | Standard deviation of `powerLevel` | finite, not negative; empty or 0 is exact |
+| `directivityStdDev` | Number or numeric cell | 1 | Standard deviation of `directivity` | finite, not negative; empty or 0 is exact |
+| `distanceStdDev` | Number or numeric cell | m | Standard deviation of `distance` | finite, not negative; empty or 0 is exact |
+| `roomConstantStdDev` | Number or numeric cell | m² | Standard deviation of `roomConstant` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.DIRECT_REVERBERANT_LEVEL_U(90,2,3,50,0.09,0.002,0.003,0.05)
+```
+
+```text
+79.898229	0.090087	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `SCHROEDER_FREQUENCY_U`
+
+**In plain words:** Estimates where separate room resonances start to overlap. Use it to choose a room sound model. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.SCHROEDER_FREQUENCY_U(reverberationTime, volume, speed, reverberationTimeStdDev, volumeStdDev, speedStdDev)`. The plain call is `=ACOUSTICS.SCHROEDER_FREQUENCY(reverberationTime, volume, speed)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `reverberationTime` | Number or numeric cell | s | Reverberation time in s | finite and positive |
+| `volume` | Number or numeric cell | m³ | Volume in m^3 | finite and positive |
+| `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
+| `reverberationTimeStdDev` | Number or numeric cell | s | Standard deviation of `reverberationTime` | finite, not negative; empty or 0 is exact |
+| `volumeStdDev` | Number or numeric cell | m³ | Standard deviation of `volume` | finite, not negative; empty or 0 is exact |
+| `speedStdDev` | Number or numeric cell | m/s | Standard deviation of `speed` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.SCHROEDER_FREQUENCY_U(0.8,200,343,0.0008,0.2,0.34)
+```
+
+```text
+132.383341	0.217963	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `MODE_COUNT_U`
+
+**In plain words:** Estimates how many room resonances fall below a frequency. The estimate can have a fractional part. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.MODE_COUNT_U(volume, area, edgeLength, frequency, speed, volumeStdDev, areaStdDev, edgeLengthStdDev, frequencyStdDev, speedStdDev)`. The plain call is `=ACOUSTICS.MODE_COUNT(volume, area, edgeLength, frequency, speed)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `volume` | Number or numeric cell | m³ | Volume in m^3 | finite and positive |
+| `area` | Number or numeric cell | m² | Total surface area in m^2 | finite and positive |
+| `edgeLength` | Number or numeric cell | m | Total edge length in m | finite and positive |
+| `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite and nonnegative |
+| `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
+| `volumeStdDev` | Number or numeric cell | m³ | Standard deviation of `volume` | finite, not negative; empty or 0 is exact |
+| `areaStdDev` | Number or numeric cell | m² | Standard deviation of `area` | finite, not negative; empty or 0 is exact |
+| `edgeLengthStdDev` | Number or numeric cell | m | Standard deviation of `edgeLength` | finite, not negative; empty or 0 is exact |
+| `frequencyStdDev` | Number or numeric cell | Hz | Standard deviation of `frequency` | finite, not negative; empty or 0 is exact |
+| `speedStdDev` | Number or numeric cell | m/s | Standard deviation of `speed` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.MODE_COUNT_U(60,94,48,500,343,0.06,0.094,0.048,0.5,0.34)
+```
+
+```text
+944.142996	3.825996	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `MODAL_DENSITY_U`
+
+**In plain words:** Estimates how many room resonances occur per hertz near a frequency. Use it to judge resonance overlap. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.MODAL_DENSITY_U(volume, area, edgeLength, frequency, speed, volumeStdDev, areaStdDev, edgeLengthStdDev, frequencyStdDev, speedStdDev)`. The plain call is `=ACOUSTICS.MODAL_DENSITY(volume, area, edgeLength, frequency, speed)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `volume` | Number or numeric cell | m³ | Volume in m^3 | finite and positive |
+| `area` | Number or numeric cell | m² | Total surface area in m^2 | finite and positive |
+| `edgeLength` | Number or numeric cell | m | Total edge length in m | finite and positive |
+| `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite and nonnegative |
+| `speed` | Number or numeric cell | m/s | Sound speed in m/s | finite and positive |
+| `volumeStdDev` | Number or numeric cell | m³ | Standard deviation of `volume` | finite, not negative; empty or 0 is exact |
+| `areaStdDev` | Number or numeric cell | m² | Standard deviation of `area` | finite, not negative; empty or 0 is exact |
+| `edgeLengthStdDev` | Number or numeric cell | m | Standard deviation of `edgeLength` | finite, not negative; empty or 0 is exact |
+| `frequencyStdDev` | Number or numeric cell | Hz | Standard deviation of `frequency` | finite, not negative; empty or 0 is exact |
+| `speedStdDev` | Number or numeric cell | m/s | Standard deviation of `speed` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.MODAL_DENSITY_U(60,94,48,500,343,0.06,0.094,0.048,0.5,0.34)
+```
+
+```text
+5.316111	0.018740	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `MEAN_FREE_PATH_U`
+
+**In plain words:** Tells you the average distance between wall reflections. Use it for a diffuse room sound model. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.MEAN_FREE_PATH_U(volume, area, volumeStdDev, areaStdDev)`. The plain call is `=ACOUSTICS.MEAN_FREE_PATH(volume, area)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `volume` | Number or numeric cell | m³ | Volume in m^3 | finite and positive |
+| `area` | Number or numeric cell | m² | Total surface area in m^2 | finite and positive |
+| `volumeStdDev` | Number or numeric cell | m³ | Standard deviation of `volume` | finite, not negative; empty or 0 is exact |
+| `areaStdDev` | Number or numeric cell | m² | Standard deviation of `area` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.MEAN_FREE_PATH_U(60,94,0.06,0.094)
+```
+
+```text
+2.553191	0.003611	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `A_WEIGHTING_U`
+
+**In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.A_WEIGHTING_U(frequency, frequencyStdDev)`. The plain call is `=ACOUSTICS.A_WEIGHTING(frequency)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite and positive |
+| `frequencyStdDev` | Number or numeric cell | Hz | Standard deviation of `frequency` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.A_WEIGHTING_U(1000,1)
+```
+
+```text
+0.000344	0.003053	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `C_WEIGHTING_U`
+
+**In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.C_WEIGHTING_U(frequency, frequencyStdDev)`. The plain call is `=ACOUSTICS.C_WEIGHTING(frequency)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite and positive |
+| `frequencyStdDev` | Number or numeric cell | Hz | Standard deviation of `frequency` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.C_WEIGHTING_U(1000,1)
+```
+
+```text
+0.000098	0.000109	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
+### `FREQUENCY_WEIGHTING_U`
+
+**In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings. This form also takes the standard deviation of each measured input.
+
+**Call:** `=ACOUSTICS.FREQUENCY_WEIGHTING_U(weighting, frequency, frequencyStdDev)`. The plain call is `=ACOUSTICS.FREQUENCY_WEIGHTING(weighting, frequency)`.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `weighting` | Number or numeric cell | 1 | Weighting enum: 0 A, 1 C, 2 Z | Integer: 0 A, 1 C, 2 Z |
+| `frequency` | Number or numeric cell | Hz | Frequency in Hz | finite and positive |
+| `frequencyStdDev` | Number or numeric cell | Hz | Standard deviation of `frequency` | finite, not negative; empty or 0 is exact |
+
+**Result:** One row of three cells: value, std_dev, note. The value is the same number as the plain call. The note cell is empty, or holds the text `near_limit: <input>` when the input plus or minus two standard deviations leaves its range.
+
+**Errors:** `#NUM!` if an input violates a limit above, or a standard deviation is negative or not a number. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell. It fills three cells; `(empty)` marks an empty note cell.
+
+```excel
+=ACOUSTICS.FREQUENCY_WEIGHTING_U(0,1000,1)
+```
+
+```text
+0.000344	0.003053	(empty)
+```
+
+**Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
+
 ## Release notes
 
 Version 0.1.0 provides 63 Office.js worksheet functions in the ACOUSTICS namespace.
