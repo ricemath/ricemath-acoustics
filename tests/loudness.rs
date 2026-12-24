@@ -2,38 +2,42 @@
 //! No fixture value is typed; the signals are made from the formulas of the tests.
 mod common;
 
-use ricemath_acoustics::Error;
 use ricemath_acoustics::loudness::*;
 use ricemath_acoustics::weighting::sos_response_db;
+use ricemath_acoustics::{Error, Float};
 
 const TAU: f64 = core::f64::consts::TAU;
 
 fn sine(fs: f64, f: f64, amp: f64, n: usize) -> Vec<f64> {
-    (0..n)
-        .map(|i| amp * (TAU * f * i as f64 / fs).sin())
-        .collect()
+    (0..n).map(|i| amp * (TAU * f * fl(i) / fs).sin()).collect()
+}
+
+fn fl(i: usize) -> f64 {
+    f64::from(u32::try_from(i).unwrap())
+}
+
+fn ix(v: f64) -> usize {
+    usize::try_from(common::uint(v)).unwrap()
 }
 
 fn list(field: &str) -> Vec<f64> {
     field.split(':').map(common::num).collect()
 }
 
-/// The synthetic channels of the generator: amp_c gain[i / seg] sin(2 pi (f + 137 c) i / fs).
+/// The synthetic channels of the generator: `amp_c gain[i / seg] sin(2 pi (f + 137 c) i / fs)`.
 fn chans(fs: f64, nch: usize, f: f64, amps: &[f64], gains: &[f64]) -> Vec<Vec<f64>> {
     let seg = segment_length(fs).unwrap();
     (0..nch)
         .map(|c| {
             (0..seg * gains.len())
-                .map(|i| {
-                    amps[c] * gains[i / seg] * (TAU * (f + 137.0 * c as f64) * i as f64 / fs).sin()
-                })
+                .map(|i| amps[c] * gains[i / seg] * (TAU * (f + 137.0 * fl(c)) * fl(i) / fs).sin())
                 .collect()
         })
         .collect()
 }
 
 fn layout_of(code: f64) -> Layout {
-    match code as u32 {
+    match common::uint(code) {
         0 => Layout::Mono,
         1 => Layout::Stereo,
         _ => Layout::Surround51,
@@ -90,13 +94,11 @@ fn oracle_rows_agree_within_the_documented_bound() {
         let nums = |from: usize| -> Vec<f64> { a[from..].iter().map(|v| common::num(v)).collect() };
         let mut out = vec![0.0; 64];
         let got = match f[0] {
-            "channel_weights" => {
-                weights_of(layout_of(common::num(a[0])))[common::num(a[1]) as usize]
-            }
+            "channel_weights" => weights_of(layout_of(common::num(a[0])))[ix(common::num(a[1]))],
             "segment_length" => segment_length(common::num(a[0])).unwrap() as f64,
             "k_weighting_design" => k_weighting_design(common::num(a[0])).unwrap()
-                [common::num(a[1]) as usize][common::num(a[2]) as usize],
-            "segment_powers" => chain(&a).2[common::num(a[5]) as usize],
+                [ix(common::num(a[1]))][ix(common::num(a[2]))],
+            "segment_powers" => chain(&a).2[ix(common::num(a[5]))],
             "programme_loudness" => {
                 let (fs, layout, _) = chain(&a);
                 let x = chans(
@@ -114,17 +116,17 @@ fn oracle_rows_agree_within_the_documented_bound() {
                 loudness_from_power_u(common::num(a[0]), common::num(a[1])).unwrap()
             }
             "windowed_loudness" => {
-                let (w, idx) = (common::num(a[0]) as usize, common::num(a[1]) as usize);
+                let (w, idx) = (ix(common::num(a[0])), ix(common::num(a[1])));
                 windowed_loudness(&nums(2), w, &mut out).unwrap();
                 out[idx]
             }
             "momentary_loudness_series" => {
                 momentary_loudness_series(&nums(1), &mut out).unwrap();
-                out[common::num(a[0]) as usize]
+                out[ix(common::num(a[0]))]
             }
             "short_term_loudness_series" => {
                 short_term_loudness_series(&nums(1), &mut out).unwrap();
-                out[common::num(a[0]) as usize]
+                out[ix(common::num(a[0]))]
             }
             "integrated_loudness" => integrated_loudness(&nums(0)).unwrap(),
             other => panic!("{other}"),
@@ -176,7 +178,7 @@ fn silence_before_and_after_does_not_change_the_gated_loudness() {
     let seg = 4800;
     // 24 loud segments, with 3 quiet segments (-40 dB) at each end.
     let gains: Vec<f64> = (0..30)
-        .map(|k| if !(3..27).contains(&k) { 0.01 } else { 0.5 })
+        .map(|k| if (3..27).contains(&k) { 0.5 } else { 0.01 })
         .collect();
     let x = chans(fs, 1, 997.0, &[1.0], &gains);
     let mut padded = vec![0.0; 7 * seg];
@@ -261,7 +263,7 @@ fn the_meter_memory_is_fixed_and_silence_gives_minus_infinity() {
 #[test]
 fn f32_gives_the_same_loudness_within_its_precision() {
     let x64 = sine(48000.0, 997.0, 0.5, 48000 * 2);
-    let x32: Vec<f32> = x64.iter().map(|&v| v as f32).collect();
+    let x32: Vec<f32> = x64.iter().map(|&v| <f32 as Float>::from_f64(v)).collect();
     let mut w64 = vec![0.0; 32];
     let mut w32 = vec![0.0_f32; 32];
     let a = programme_loudness(&[&x64], Layout::Mono, 48000.0, &mut w64).unwrap();
