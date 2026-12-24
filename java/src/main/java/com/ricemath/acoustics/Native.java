@@ -255,7 +255,7 @@ final class Native {
             List<String> warnings = List.of();
             if (kind == 1) {
                 String text = "near_limit";
-                if (position >= 1 && position <= n) text += ":" + inputs[position - 1];
+                if (position >= 1 && position <= n) text += ": " + inputs[position - 1];
                 warnings = List.of(text);
                 LOGGER.log(System.Logger.Level.WARNING, output + ": " + text);
             }
