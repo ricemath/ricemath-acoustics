@@ -15,7 +15,16 @@ python3 -m venv --system-site-packages "$work/venv"
 (
   cd "$work"
   export CARGO_NET_OFFLINE="${CARGO_NET_OFFLINE:-true}"
-  "$work/venv/bin/python" -m pip install --quiet --no-deps --no-build-isolation "${archives[0]}"
+  if "$work/venv/bin/python" -c 'import maturin' 2>/dev/null; then
+    "$work/venv/bin/python" -m pip install --quiet --no-deps --no-build-isolation "${archives[0]}"
+  else
+    # maturin is only a program here (no Python module for pip): unpack the source package, build in
+    # that folder (outside the repository) and install the wheel. The source package is the only input.
+    mkdir "$work/src" "$work/wheels"
+    tar -xzf "${archives[0]}" -C "$work/src" --strip-components=1
+    (cd "$work/src" && maturin build --release --offline --out "$work/wheels")
+    "$work/venv/bin/python" -m pip install --quiet --no-deps --no-index "$work"/wheels/*.whl
+  fi
   site="$("$work/venv/bin/python" -c 'import sysconfig; print(sysconfig.get_paths()["purelib"])')"
   if [ -e "$site/pyrmathacoustics/_lib" ]; then echo "sdist_install_check: _lib/ exists in the install" >&2; exit 1; fi
   "$work/venv/bin/python" -c 'import pyrmathacoustics'
