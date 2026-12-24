@@ -188,6 +188,7 @@ COPY "ricemath-constants.cpy".
 COPY "ricemath-types.cpy".
 COPY "ricemath-measured-data.cpy".
 01  SHOWN               PIC ZZZ9.99.
+01  SHOWN-KIND          PIC 9.
 PROCEDURE DIVISION.
     *> The first call: 293.15 K, standard deviation 0.5 K. No note.
     MOVE 293.15 TO RM-U-VALUE(1)
@@ -198,7 +199,8 @@ PROCEDURE DIVISION.
     DISPLAY "Speed of sound: " FUNCTION TRIM(SHOWN) " m/s"
     MOVE RM-U-OUT-STD-DEV TO SHOWN
     DISPLAY "Standard deviation: " FUNCTION TRIM(SHOWN) " m/s"
-    DISPLAY "Note kind: " RM-U-NOTE-KIND
+    MOVE RM-U-NOTE-KIND TO SHOWN-KIND
+    DISPLAY "Note kind: " SHOWN-KIND
 
     *> The second call: the interval of two standard deviations leaves the range.
     MOVE 200 TO RM-U-STD-DEV(1)
@@ -223,7 +225,11 @@ It prints:
 
 <!-- expected output of cobol/examples/example_measured.cob -->
 ```text
-PLACEHOLDER
+Speed of sound: 343.23 m/s
+Standard deviation: 0.29 m/s
+Note kind: 0
+Speed of sound: 343.23 m/s
+Note: near_limit (input temperature)
 ```
 
 ## Functions
