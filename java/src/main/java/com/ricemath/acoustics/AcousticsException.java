@@ -14,7 +14,10 @@ public final class AcousticsException extends RuntimeException {
         /** No result exists. */ NO_VALUE,
         /** Null pointer. */ NULL_POINTER,
         /** Native panic. */ PANIC,
-        /** Unknown native error. */ UNKNOWN_ERROR
+        /** Unknown native error. */ UNKNOWN_ERROR,
+        /** A standard deviation is negative, infinite or NaN. */ BAD_STD_DEV,
+        /** The correlation matrix is not valid. */ BAD_CORRELATION,
+        /** Every output is unavailable. */ ALL_UNAVAILABLE
     }
 
     /** Error category. */ public final Kind kind;
@@ -42,8 +45,45 @@ public final class AcousticsException extends RuntimeException {
         reason = detail.getString(80);
     }
 
+    /** Binding-side error with the same detail fields; no native call is involved.
+     * @param kind error category
+     * @param field input or output name
+     * @param reason explanation
+     */
+    AcousticsException(Kind kind, String field, String reason) {
+        super(kind + ": " + field + ": " + reason);
+        this.kind = kind;
+        this.code = nativeCode(kind);
+        this.set = 0;
+        this.expected = 0;
+        this.found = 0;
+        this.index = 0;
+        this.expectedValue = 0.0;
+        this.foundValue = 0.0;
+        this.field = field;
+        this.reason = reason;
+    }
+
+    private static int nativeCode(Kind kind) {
+        return switch (kind) {
+            case BAD_STD_DEV -> 16;
+            case BAD_CORRELATION -> 17;
+            case ALL_UNAVAILABLE -> 18;
+            default -> kind.ordinal();
+        };
+    }
+
     static Kind kindOf(int code) {
-        int value = code & 255;
-        return value < Kind.values().length ? Kind.values()[value] : Kind.UNKNOWN_ERROR;
+        return switch (code & 255) {
+            case 0 -> Kind.OK;
+            case 1 -> Kind.INVALID_INPUT;
+            case 2 -> Kind.NO_VALUE;
+            case 3 -> Kind.NULL_POINTER;
+            case 4 -> Kind.PANIC;
+            case 16 -> Kind.BAD_STD_DEV;
+            case 17 -> Kind.BAD_CORRELATION;
+            case 18 -> Kind.ALL_UNAVAILABLE;
+            default -> Kind.UNKNOWN_ERROR;
+        };
     }
 }
