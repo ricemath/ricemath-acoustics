@@ -152,6 +152,7 @@ def test_maturin_build_settings() -> None:
     features = [
         *maturin.get("features", []),
         *crate["dependencies"]["pyo3"]["features"],
+        *crate["features"]["abi3"],
     ]
     require(any(f.endswith("abi3-py311") for f in features), "no abi3 feature")
 

@@ -138,7 +138,9 @@ def test_pyo3_manifest_has_the_required_settings() -> None:
         "re.fullmatch(r'=\\d+\\.\\d+\\.\\d+', pyo3['version'])",
     )
     require(
-        set(pyo3["features"]) == {"abi3-py311", "extension-module"},
+        set(pyo3["features"]) == {"extension-module"}
+        and manifest["features"]["abi3"] == ["pyo3/abi3-py311"]
+        and manifest["features"]["default"] == ["abi3"],
         "set(pyo3['features']) == {'abi3-py311', 'extension-module'}",
     )
     require(

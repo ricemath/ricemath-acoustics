@@ -17,7 +17,7 @@ THREADS = 4
 def test_four_threads_match_one_thread() -> None:
     """Given the replay rows, when 4 threads run them, then each result has the one-thread bits."""
     api = importlib.import_module("pyrmathacoustics")
-    replay = importlib.import_module("test_replay")
+    replay = importlib.import_module(".test_replay", __package__)
     rows, _ = replay.fixture_rows()
     rows = [row for row in rows if row.precision in {"f32", "f64"}]
     replay.require(rows, "no f32 or f64 rows")
@@ -36,5 +36,5 @@ def test_import_keeps_the_gil_state() -> None:
     if GIL_CHECK is None or GIL_BEFORE:
         pytest.skip("this Python has no GIL switch, or runs with the GIL on")
     importlib.import_module("pyrmathacoustics")
-    require = importlib.import_module("test_replay").require
+    require = importlib.import_module(".test_replay", __package__).require
     require(GIL_CHECK() is False, "the import turned the GIL on")
