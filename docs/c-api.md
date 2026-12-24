@@ -3231,11 +3231,11 @@ unavailable, the status is 18 (`all_unavailable`) and no output memory is writte
 An error returns a non-zero status and leaves all output memory unchanged.
 Besides the plain kinds, these kinds are new:
 
-| Constant | Kind | Meaning |
+| Kind | Constant | Meaning |
 |---|---|---|
-| `RM_ACOUSTICS_BAD_STD_DEV` | 16 | A standard deviation is negative, infinite or NaN. The position names it. |
-| `RM_ACOUSTICS_BAD_CORRELATION` | 17 | The correlation matrix is not valid. |
-| `RM_ACOUSTICS_ALL_UNAVAILABLE` | 18 | Every output is unavailable. |
+| 16 | `RM_ACOUSTICS_BAD_STD_DEV` | A standard deviation is negative, infinite or NaN. The position names it. |
+| 17 | `RM_ACOUSTICS_BAD_CORRELATION` | The correlation matrix is not valid. |
+| 18 | `RM_ACOUSTICS_ALL_UNAVAILABLE` | Every output is unavailable. |
 
 A nominal value outside its range is an error of the plain kind `invalid_input`.
 
