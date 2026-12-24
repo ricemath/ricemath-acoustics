@@ -2,6 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use FindBin qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Acoustics qw(
@@ -33,9 +34,11 @@ ok( !ref speed_of_sound_air(293.15), 'plain call returns a plain number' );
 my $file = "$Bin/../../tests/data/uncertain_reference.tsv";
 SKIP: {
     skip 'reference file not in this checkout', 1 if !-f $file;
-    open my $fh, '<', $file or die "open: $!";
+    open my $fh, '<', $file or croak "open: $!";
+    my @lines = <$fh>;
+    close $fh or croak "close: $!";
     my ( $checked, @bad ) = (0);
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         next if $line =~ /\A\#/xms;
         chomp $line;
         my ( $name, $inputs, $partials ) = split /\t/xms, $line;

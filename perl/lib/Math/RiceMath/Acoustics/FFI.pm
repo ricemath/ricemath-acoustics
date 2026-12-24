@@ -319,15 +319,18 @@ sub install_uncertain {
     my $meta = [ $name, $args, $float, $pack, $lead ];
     my $fn   = $ffi->function( $propagate => \@types => 'sint32' );
     my $native = sub { return $fn->call(@_) };
-    no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Wrap the installed public function.
-    my $plain = \&{"Math::RiceMath::Acoustics::$name"};
-    no warnings 'redefine';
-    *{"Math::RiceMath::Acoustics::$name"} = sub {
+    my $plain = Math::RiceMath::Acoustics->can($name);
+    my $wrapper = sub {
         for my $v (@_) {
             return invoke_uncertain( $native, $meta, @_ ) if ref $v;
         }
         goto &{$plain};
     };
+    {
+        no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Wrap the installed public function.
+        no warnings 'redefine';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- Replace the installed function once.
+        *{"Math::RiceMath::Acoustics::$name"} = $wrapper;
+    }
     return;
 }
 
