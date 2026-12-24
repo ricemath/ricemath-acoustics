@@ -8,6 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 _SPEC = importlib.util.spec_from_file_location(
     "measured_part", Path(__file__).with_name("measured_part.py"))
+if _SPEC is None or _SPEC.loader is None:
+    raise ImportError("cannot load measured_part.py")
 _MODULE = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_MODULE)
 measured_bindings = _MODULE.measured_bindings
