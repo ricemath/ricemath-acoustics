@@ -2,7 +2,7 @@ package main;
 use 5.020;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp    qw(croak);
 use FindBin qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Acoustics qw(
@@ -15,9 +15,9 @@ plan( skip_all => 'C library not found' )
     || dies { speed_of_sound_air(293.15) };
 
 my %function = (
-    speed_of_sound_air => \&speed_of_sound_air,
-    air_density        => \&air_density,
-    wavelength         => \&wavelength,
+    speed_of_sound_air  => \&speed_of_sound_air,
+    air_density         => \&air_density,
+    wavelength          => \&wavelength,
     db_from_power_ratio => \&db_from_power_ratio,
 );
 
@@ -27,7 +27,10 @@ sub close_to {
 }
 
 # Given the plain call, when the argument is a number, then the result is a number.
-is( speed_of_sound_air(293.15), speed_of_sound_air( { value => 293.15, std_dev => 0 } )->{value}, 'plain bits equal nominal bits' );
+is( speed_of_sound_air(293.15),
+    speed_of_sound_air( { value => 293.15, std_dev => 0 } )->{value},
+    'plain bits equal nominal bits'
+);
 ok( !ref speed_of_sound_air(293.15), 'plain call returns a plain number' );
 
 # Given the reference file, when records have zero deviation, then the gradient equals the reference.
@@ -48,7 +51,10 @@ SKIP: {
         my $r    = $code->( map { { value => $_ + 0, std_dev => 0 } } @in );
         $checked++;
         push @bad, $name if $r->{std_dev} != 0;
-        for my $i ( 0 .. $#want ) { push @bad, "$name:$i" if !close_to( $r->{gradient}[$i], $want[$i] ); }
+
+        for my $i ( 0 .. $#want ) {
+            push @bad, "$name:$i" if !close_to( $r->{gradient}[$i], $want[$i] );
+        }
         my $plain = $code->( map { $_ + 0 } @in );
         push @bad, "$name:bits" if $plain != $r->{value};
     }
@@ -56,22 +62,32 @@ SKIP: {
 }
 
 # Given independent measured inputs, when propagated, then variance is the sum of squares.
-my $r = air_density( { value => 293.15, std_dev => 0.5 }, { value => 101325, std_dev => 100 } );
+my $r   = air_density( { value => 293.15, std_dev => 0.5 }, { value => 101325, std_dev => 100 } );
 my $var = ( $r->{gradient}[0] * 0.5 )**2 + ( $r->{gradient}[1] * 100 )**2;
 ok( close_to( $r->{std_dev}**2, $var ), 'variance equals sum of squared weighted deviations' );
 my $mixed = air_density( 293.15, { value => 101325, std_dev => 100 } );
-ok( close_to( $mixed->{std_dev}, abs( $mixed->{gradient}[1] ) * 100 ), 'plain argument counts as exact' );
+ok( close_to( $mixed->{std_dev}, abs( $mixed->{gradient}[1] ) * 100 ),
+    'plain argument counts as exact' );
 
 # Given the single-precision twin and frequency_weighting, when records are given, then they work.
 is( scalar @{ a_weighting_f32( { value => 1000, std_dev => 1 } )->{gradient} }, 1, 'f32 gradient' );
-is( scalar @{ frequency_weighting( 0, { value => 1000, std_dev => 1 } )->{gradient} }, 1, 'weighting code stays plain' );
+is( scalar @{ frequency_weighting( 0, { value => 1000, std_dev => 1 } )->{gradient} },
+    1, 'weighting code stays plain' );
 
 # Given bad records, when called, then errors explain the reason.
-like( dies { speed_of_sound_air( { value => 293.15, std_dev => -1 } ) }, qr/std_dev/xms, 'negative std_dev' );
-like( dies { speed_of_sound_air( { value => 293.15, std_dev => 9**9**9 } ) }, qr/std_dev/xms, 'infinite std_dev' );
-like( dies { speed_of_sound_air( { value => 293.15, std_dev => 'nan' } ) }, qr/std_dev/xms, 'NaN std_dev' );
-like( dies { speed_of_sound_air( bless {}, 'RiceMath::Uncertain' ) }, qr/Uncertain.*correlations/xms, 'Uncertain object' );
-like( dies { speed_of_sound_air( { value => -5, std_dev => 1 } ) }, qr/temperature/xms, 'core error' );
+like( dies { speed_of_sound_air( { value => 293.15, std_dev => -1 } ) },
+    qr/std_dev/xms, 'negative std_dev' );
+like( dies { speed_of_sound_air( { value => 293.15, std_dev => 9**9**9 } ) },
+    qr/std_dev/xms, 'infinite std_dev' );
+like( dies { speed_of_sound_air( { value => 293.15, std_dev => 'nan' } ) },
+    qr/std_dev/xms, 'NaN std_dev' );
+like(
+    dies { speed_of_sound_air( bless {}, 'RiceMath::Uncertain' ) },
+    qr/Uncertain.*correlations/xms,
+    'Uncertain object'
+);
+like( dies { speed_of_sound_air( { value => -5, std_dev => 1 } ) },
+    qr/temperature/xms, 'core error' );
 like( dies { speed_of_sound_air( { value => 'x', std_dev => 1 } ) }, qr/value/xms, 'bad nominal' );
 
 # Given an interval that leaves the range, when called, then carp reports near_limit.
@@ -95,7 +111,8 @@ like( dies { speed_of_sound_air( { value => 'x', std_dev => 1 } ) }, qr/value/xm
 # Given a jump at the only output, when called, then an error is raised.
 {
     my $e = dies { eyring_reverberation_time( 100, 120, { value => 1, std_dev => 0.1 }, 343, 0 ) };
-    ok( $e && $e->can('kind_name') && $e->kind_name eq 'all_unavailable', 'losing the only output is an error' );
+    ok( $e && $e->can('kind_name') && $e->kind_name eq 'all_unavailable',
+        'losing the only output is an error' );
 }
 done_testing;
 1;
