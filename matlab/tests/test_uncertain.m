@@ -58,23 +58,25 @@ end
 %! b = ricemath_acoustics_mex('air_density', 293.15, struct('value', 101325, 'std_dev', 100));
 %! assert(a.std_dev, b.std_dev);
 %! assert(a.std_dev > 0);
+%!function message = failure(varargin)
+%!    message = '';
+%!    try
+%!        ricemath.acoustics.speed_of_sound_air(varargin{:});
+%!    catch err
+%!        message = err.message;
+%!    end
+%!endfunction
+
 %!test
 %! % Errors: struct array, bad std_dev, missing field, core error, wrong class.
 %! s = struct('value', 293.15, 'std_dev', 1);
-%! try, ricemath_acoustics_mex('speed_of_sound_air', [s, s]); assert(false);
-%! catch err, assert(~isempty(strfind(err.message, 'struct array'))); end
-%! try, ricemath.acoustics.speed_of_sound_air(struct('value', 293.15, 'std_dev', -1)); assert(false);
-%! catch err, assert(~isempty(strfind(err.message, 'std_dev'))); end
-%! try, ricemath.acoustics.speed_of_sound_air(struct('value', 293.15, 'std_dev', NaN)); assert(false);
-%! catch err, assert(~isempty(strfind(err.message, 'std_dev'))); end
-%! try, ricemath.acoustics.speed_of_sound_air(struct('value', 293.15, 'std_dev', Inf)); assert(false);
-%! catch err, assert(~isempty(strfind(err.message, 'std_dev'))); end
-%! try, ricemath.acoustics.speed_of_sound_air(struct('value', 293.15)); assert(false);
-%! catch err, assert(~isempty(strfind(err.message, 'std_dev'))); end
-%! try, ricemath.acoustics.speed_of_sound_air(struct('value', -5, 'std_dev', 1)); assert(false);
-%! catch err, assert(~isempty(err.message)); end
-%! try, ricemath.acoustics.speed_of_sound_air('x'); assert(false);
-%! catch err, assert(~isempty(err.message)); end
+%! assert(~isempty(strfind(failure([s, s]), 'struct array')));
+%! for bad = [-1, NaN, Inf]
+%!     assert(~isempty(strfind(failure(struct('value', 293.15, 'std_dev', bad)), 'std_dev')));
+%! end
+%! assert(~isempty(strfind(failure(struct('value', 293.15)), 'std_dev')));
+%! assert(~isempty(failure(struct('value', -5, 'std_dev', 1))));
+%! assert(~isempty(failure('x')));
 %!test
 %! % Near an input limit the full result comes back with the near_limit warning.
 %! lastwarn('');
