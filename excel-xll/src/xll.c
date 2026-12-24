@@ -115,8 +115,9 @@ static void append_result(const double *values, size_t length) {
 /* Uncertain forms: one row of value, std_dev and a note; the note names the input of a warning. */
 static _Thread_local XCHAR note_cells[160];
 static void note_text(XLOPER12 *cell, const char *kind, const char *help, int32_t position) {
-    size_t length = 0;
-    for (; length < 40 && kind[length] != '\0'; ++length) { note_cells[length + 1] = (XCHAR)(unsigned char)kind[length]; }
+    size_t length = strlen(kind);
+    if (length > 40) { length = 40; }
+    for (size_t at = 0; at < length; ++at) { note_cells[at + 1] = (XCHAR)(unsigned char)kind[at]; }
     const char *name = strstr(help, "Inputs: ");
     if (name != NULL && position > 0) {
         name += 8;

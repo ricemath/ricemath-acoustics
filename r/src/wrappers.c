@@ -2,7 +2,7 @@
 #include <R.h>
 #include <Rinternals.h>
 #include <R_ext/Rdynload.h>
-#include "ricemath_acoustics.h"
+#include "ricemath_acoustics_uncertain.h"
 
 static SEXP rm_success(SEXP value) {
     PROTECT(value);
@@ -18,6 +18,18 @@ static SEXP rm_failure(int32_t code, const rm_acoustics_error_detail *detail) {
     SET_VECTOR_ELT(list, 2, Rf_mkString(detail->field));
     SET_VECTOR_ELT(list, 3, Rf_mkString(detail->reason));
     UNPROTECT(1);
+    return list;
+}
+
+static SEXP rm_propagated(double value, double sd, int32_t note, const double *grad, size_t n) {
+    SEXP list = PROTECT(Rf_allocVector(VECSXP, 1));
+    SEXP v = PROTECT(Rf_allocVector(REALSXP, 3 + (R_xlen_t)n));
+    REAL(v)[0] = value;
+    REAL(v)[1] = sd;
+    REAL(v)[2] = (double)note;
+    for (size_t i = 0; i < n; i++) REAL(v)[3 + i] = grad[i];
+    SET_VECTOR_ELT(list, 0, v);
+    UNPROTECT(2);
     return list;
 }
 
@@ -81,6 +93,29 @@ static SEXP w_db_from_power_ratio(SEXP r_ratio) {
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_db_from_power_ratio_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_db_from_power_ratio_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_db_from_power_ratio_f32(SEXP r_ratio) {
     float ratio = (float)Rf_asReal(r_ratio);
     float out = 0;
@@ -88,6 +123,29 @@ static SEXP w_db_from_power_ratio_f32(SEXP r_ratio) {
     int32_t code = rm_acoustics_db_from_power_ratio_f32(ratio, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_db_from_power_ratio_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_db_from_power_ratio_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_db_from_amplitude_ratio(SEXP r_ratio) {
@@ -99,6 +157,29 @@ static SEXP w_db_from_amplitude_ratio(SEXP r_ratio) {
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_db_from_amplitude_ratio_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_db_from_amplitude_ratio_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_db_from_amplitude_ratio_f32(SEXP r_ratio) {
     float ratio = (float)Rf_asReal(r_ratio);
     float out = 0;
@@ -106,6 +187,29 @@ static SEXP w_db_from_amplitude_ratio_f32(SEXP r_ratio) {
     int32_t code = rm_acoustics_db_from_amplitude_ratio_f32(ratio, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_db_from_amplitude_ratio_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_db_from_amplitude_ratio_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_power_ratio_from_db(SEXP r_level) {
@@ -117,6 +221,29 @@ static SEXP w_power_ratio_from_db(SEXP r_level) {
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_power_ratio_from_db_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_power_ratio_from_db_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_power_ratio_from_db_f32(SEXP r_level) {
     float level = (float)Rf_asReal(r_level);
     float out = 0;
@@ -124,6 +251,29 @@ static SEXP w_power_ratio_from_db_f32(SEXP r_level) {
     int32_t code = rm_acoustics_power_ratio_from_db_f32(level, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_power_ratio_from_db_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_power_ratio_from_db_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_amplitude_ratio_from_db(SEXP r_level) {
@@ -135,6 +285,29 @@ static SEXP w_amplitude_ratio_from_db(SEXP r_level) {
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_amplitude_ratio_from_db_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_amplitude_ratio_from_db_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_amplitude_ratio_from_db_f32(SEXP r_level) {
     float level = (float)Rf_asReal(r_level);
     float out = 0;
@@ -142,6 +315,29 @@ static SEXP w_amplitude_ratio_from_db_f32(SEXP r_level) {
     int32_t code = rm_acoustics_amplitude_ratio_from_db_f32(level, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_amplitude_ratio_from_db_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_amplitude_ratio_from_db_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_db_sum(SEXP r_levels) {
@@ -198,6 +394,29 @@ static SEXP w_db_difference(SEXP r_total, SEXP r_background) {
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_db_difference_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_db_difference_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_db_difference_f32(SEXP r_total, SEXP r_background) {
     float total = (float)Rf_asReal(r_total);
     float background = (float)Rf_asReal(r_background);
@@ -206,6 +425,29 @@ static SEXP w_db_difference_f32(SEXP r_total, SEXP r_background) {
     int32_t code = rm_acoustics_db_difference_f32(total, background, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_db_difference_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_db_difference_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_speed_of_sound_air(SEXP r_temperature) {
@@ -217,6 +459,29 @@ static SEXP w_speed_of_sound_air(SEXP r_temperature) {
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_speed_of_sound_air_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_speed_of_sound_air_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_speed_of_sound_air_f32(SEXP r_temperature) {
     float temperature = (float)Rf_asReal(r_temperature);
     float out = 0;
@@ -224,6 +489,29 @@ static SEXP w_speed_of_sound_air_f32(SEXP r_temperature) {
     int32_t code = rm_acoustics_speed_of_sound_air_f32(temperature, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_speed_of_sound_air_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_speed_of_sound_air_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_air_density(SEXP r_temperature, SEXP r_pressure) {
@@ -236,6 +524,29 @@ static SEXP w_air_density(SEXP r_temperature, SEXP r_pressure) {
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_air_density_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_air_density_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_air_density_f32(SEXP r_temperature, SEXP r_pressure) {
     float temperature = (float)Rf_asReal(r_temperature);
     float pressure = (float)Rf_asReal(r_pressure);
@@ -244,6 +555,29 @@ static SEXP w_air_density_f32(SEXP r_temperature, SEXP r_pressure) {
     int32_t code = rm_acoustics_air_density_f32(temperature, pressure, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_air_density_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_air_density_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_characteristic_impedance_air(SEXP r_temperature, SEXP r_pressure) {
@@ -256,6 +590,29 @@ static SEXP w_characteristic_impedance_air(SEXP r_temperature, SEXP r_pressure) 
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_characteristic_impedance_air_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_characteristic_impedance_air_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_characteristic_impedance_air_f32(SEXP r_temperature, SEXP r_pressure) {
     float temperature = (float)Rf_asReal(r_temperature);
     float pressure = (float)Rf_asReal(r_pressure);
@@ -264,6 +621,29 @@ static SEXP w_characteristic_impedance_air_f32(SEXP r_temperature, SEXP r_pressu
     int32_t code = rm_acoustics_characteristic_impedance_air_f32(temperature, pressure, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_characteristic_impedance_air_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_characteristic_impedance_air_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_wavelength(SEXP r_speed, SEXP r_frequency) {
@@ -276,6 +656,29 @@ static SEXP w_wavelength(SEXP r_speed, SEXP r_frequency) {
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_wavelength_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_wavelength_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_wavelength_f32(SEXP r_speed, SEXP r_frequency) {
     float speed = (float)Rf_asReal(r_speed);
     float frequency = (float)Rf_asReal(r_frequency);
@@ -284,6 +687,29 @@ static SEXP w_wavelength_f32(SEXP r_speed, SEXP r_frequency) {
     int32_t code = rm_acoustics_wavelength_f32(speed, frequency, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_wavelength_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_wavelength_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_mass_law_normal(SEXP r_surface_mass, SEXP r_frequency, SEXP r_impedance) {
@@ -297,6 +723,29 @@ static SEXP w_mass_law_normal(SEXP r_surface_mass, SEXP r_frequency, SEXP r_impe
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_mass_law_normal_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_mass_law_normal_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_mass_law_normal_f32(SEXP r_surface_mass, SEXP r_frequency, SEXP r_impedance) {
     float surface_mass = (float)Rf_asReal(r_surface_mass);
     float frequency = (float)Rf_asReal(r_frequency);
@@ -306,6 +755,29 @@ static SEXP w_mass_law_normal_f32(SEXP r_surface_mass, SEXP r_frequency, SEXP r_
     int32_t code = rm_acoustics_mass_law_normal_f32(surface_mass, frequency, impedance, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_mass_law_normal_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_mass_law_normal_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_mass_law_diffuse(SEXP r_surface_mass, SEXP r_frequency, SEXP r_impedance, SEXP r_limit_angle) {
@@ -320,6 +792,29 @@ static SEXP w_mass_law_diffuse(SEXP r_surface_mass, SEXP r_frequency, SEXP r_imp
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_mass_law_diffuse_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_mass_law_diffuse_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_mass_law_diffuse_f32(SEXP r_surface_mass, SEXP r_frequency, SEXP r_impedance, SEXP r_limit_angle) {
     float surface_mass = (float)Rf_asReal(r_surface_mass);
     float frequency = (float)Rf_asReal(r_frequency);
@@ -330,6 +825,29 @@ static SEXP w_mass_law_diffuse_f32(SEXP r_surface_mass, SEXP r_frequency, SEXP r
     int32_t code = rm_acoustics_mass_law_diffuse_f32(surface_mass, frequency, impedance, limit_angle, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_mass_law_diffuse_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_mass_law_diffuse_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_critical_frequency(SEXP r_speed, SEXP r_thickness, SEXP r_young_modulus, SEXP r_density, SEXP r_poisson_ratio) {
@@ -345,6 +863,29 @@ static SEXP w_critical_frequency(SEXP r_speed, SEXP r_thickness, SEXP r_young_mo
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_critical_frequency_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_critical_frequency_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_critical_frequency_f32(SEXP r_speed, SEXP r_thickness, SEXP r_young_modulus, SEXP r_density, SEXP r_poisson_ratio) {
     float speed = (float)Rf_asReal(r_speed);
     float thickness = (float)Rf_asReal(r_thickness);
@@ -356,6 +897,29 @@ static SEXP w_critical_frequency_f32(SEXP r_speed, SEXP r_thickness, SEXP r_youn
     int32_t code = rm_acoustics_critical_frequency_f32(speed, thickness, young_modulus, density, poisson_ratio, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_critical_frequency_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_critical_frequency_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_exact_centre_frequency(SEXP r_fraction, SEXP r_index) {
@@ -427,6 +991,29 @@ static SEXP w_a_weighting(SEXP r_frequency) {
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_a_weighting_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_a_weighting_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_a_weighting_f32(SEXP r_frequency) {
     float frequency = (float)Rf_asReal(r_frequency);
     float out = 0;
@@ -434,6 +1021,29 @@ static SEXP w_a_weighting_f32(SEXP r_frequency) {
     int32_t code = rm_acoustics_a_weighting_f32(frequency, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_a_weighting_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_a_weighting_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_c_weighting(SEXP r_frequency) {
@@ -445,6 +1055,29 @@ static SEXP w_c_weighting(SEXP r_frequency) {
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_c_weighting_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_c_weighting_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_c_weighting_f32(SEXP r_frequency) {
     float frequency = (float)Rf_asReal(r_frequency);
     float out = 0;
@@ -452,6 +1085,29 @@ static SEXP w_c_weighting_f32(SEXP r_frequency) {
     int32_t code = rm_acoustics_c_weighting_f32(frequency, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_c_weighting_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_c_weighting_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_frequency_weighting(SEXP r_weighting, SEXP r_frequency) {
@@ -464,6 +1120,30 @@ static SEXP w_frequency_weighting(SEXP r_weighting, SEXP r_frequency) {
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_frequency_weighting_propagate(SEXP r_weighting, SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    int32_t weighting = (int32_t)Rf_asReal(r_weighting);
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_frequency_weighting_propagate(weighting, values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_frequency_weighting_f32(SEXP r_weighting, SEXP r_frequency) {
     int32_t weighting = (int32_t)Rf_asReal(r_weighting);
     float frequency = (float)Rf_asReal(r_frequency);
@@ -472,6 +1152,30 @@ static SEXP w_frequency_weighting_f32(SEXP r_weighting, SEXP r_frequency) {
     int32_t code = rm_acoustics_frequency_weighting_f32(weighting, frequency, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_frequency_weighting_f32_propagate(SEXP r_weighting, SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    int32_t weighting = (int32_t)Rf_asReal(r_weighting);
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_frequency_weighting_f32_propagate(weighting, values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_equivalent_level(SEXP r_pressures, SEXP r_reference) {
@@ -534,6 +1238,29 @@ static SEXP w_exposure_level_from_leq(SEXP r_leq, SEXP r_duration) {
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_exposure_level_from_leq_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_exposure_level_from_leq_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_exposure_level_from_leq_f32(SEXP r_leq, SEXP r_duration) {
     float leq = (float)Rf_asReal(r_leq);
     float duration = (float)Rf_asReal(r_duration);
@@ -542,6 +1269,29 @@ static SEXP w_exposure_level_from_leq_f32(SEXP r_leq, SEXP r_duration) {
     int32_t code = rm_acoustics_exposure_level_from_leq_f32(leq, duration, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_exposure_level_from_leq_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_exposure_level_from_leq_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_exceedance_level(SEXP r_levels, SEXP r_percent) {
@@ -636,6 +1386,29 @@ static SEXP w_sabine_reverberation_time(SEXP r_volume, SEXP r_absorption_area, S
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_sabine_reverberation_time_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_sabine_reverberation_time_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_sabine_reverberation_time_f32(SEXP r_volume, SEXP r_absorption_area, SEXP r_speed, SEXP r_attenuation) {
     float volume = (float)Rf_asReal(r_volume);
     float absorption_area = (float)Rf_asReal(r_absorption_area);
@@ -646,6 +1419,29 @@ static SEXP w_sabine_reverberation_time_f32(SEXP r_volume, SEXP r_absorption_are
     int32_t code = rm_acoustics_sabine_reverberation_time_f32(volume, absorption_area, speed, attenuation, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_sabine_reverberation_time_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_sabine_reverberation_time_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_eyring_reverberation_time(SEXP r_volume, SEXP r_surface_area, SEXP r_mean_coefficient, SEXP r_speed, SEXP r_attenuation) {
@@ -661,6 +1457,29 @@ static SEXP w_eyring_reverberation_time(SEXP r_volume, SEXP r_surface_area, SEXP
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_eyring_reverberation_time_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_eyring_reverberation_time_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_eyring_reverberation_time_f32(SEXP r_volume, SEXP r_surface_area, SEXP r_mean_coefficient, SEXP r_speed, SEXP r_attenuation) {
     float volume = (float)Rf_asReal(r_volume);
     float surface_area = (float)Rf_asReal(r_surface_area);
@@ -672,6 +1491,29 @@ static SEXP w_eyring_reverberation_time_f32(SEXP r_volume, SEXP r_surface_area, 
     int32_t code = rm_acoustics_eyring_reverberation_time_f32(volume, surface_area, mean_coefficient, speed, attenuation, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_eyring_reverberation_time_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_eyring_reverberation_time_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_millington_reverberation_time(SEXP r_volume, SEXP r_areas, SEXP r_coefficients, SEXP r_speed, SEXP r_attenuation) {
@@ -879,6 +1721,29 @@ static SEXP w_molar_mass_humid_air(SEXP r_vapour_fraction) {
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_molar_mass_humid_air_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_molar_mass_humid_air_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_molar_mass_humid_air_f32(SEXP r_vapour_fraction) {
     float vapour_fraction = (float)Rf_asReal(r_vapour_fraction);
     float out = 0;
@@ -886,6 +1751,29 @@ static SEXP w_molar_mass_humid_air_f32(SEXP r_vapour_fraction) {
     int32_t code = rm_acoustics_molar_mass_humid_air_f32(vapour_fraction, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_molar_mass_humid_air_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_molar_mass_humid_air_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_heat_capacity_ratio_humid_air(SEXP r_vapour_fraction) {
@@ -897,6 +1785,29 @@ static SEXP w_heat_capacity_ratio_humid_air(SEXP r_vapour_fraction) {
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_heat_capacity_ratio_humid_air_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_heat_capacity_ratio_humid_air_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_heat_capacity_ratio_humid_air_f32(SEXP r_vapour_fraction) {
     float vapour_fraction = (float)Rf_asReal(r_vapour_fraction);
     float out = 0;
@@ -904,6 +1815,29 @@ static SEXP w_heat_capacity_ratio_humid_air_f32(SEXP r_vapour_fraction) {
     int32_t code = rm_acoustics_heat_capacity_ratio_humid_air_f32(vapour_fraction, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_heat_capacity_ratio_humid_air_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_heat_capacity_ratio_humid_air_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_speed_of_sound_humid_air(SEXP r_temperature, SEXP r_vapour_fraction) {
@@ -916,6 +1850,29 @@ static SEXP w_speed_of_sound_humid_air(SEXP r_temperature, SEXP r_vapour_fractio
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_speed_of_sound_humid_air_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_speed_of_sound_humid_air_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_speed_of_sound_humid_air_f32(SEXP r_temperature, SEXP r_vapour_fraction) {
     float temperature = (float)Rf_asReal(r_temperature);
     float vapour_fraction = (float)Rf_asReal(r_vapour_fraction);
@@ -924,6 +1881,29 @@ static SEXP w_speed_of_sound_humid_air_f32(SEXP r_temperature, SEXP r_vapour_fra
     int32_t code = rm_acoustics_speed_of_sound_humid_air_f32(temperature, vapour_fraction, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_speed_of_sound_humid_air_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_speed_of_sound_humid_air_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_humid_air_density(SEXP r_temperature, SEXP r_pressure, SEXP r_vapour_fraction) {
@@ -937,6 +1917,29 @@ static SEXP w_humid_air_density(SEXP r_temperature, SEXP r_pressure, SEXP r_vapo
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_humid_air_density_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_humid_air_density_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_humid_air_density_f32(SEXP r_temperature, SEXP r_pressure, SEXP r_vapour_fraction) {
     float temperature = (float)Rf_asReal(r_temperature);
     float pressure = (float)Rf_asReal(r_pressure);
@@ -946,6 +1949,29 @@ static SEXP w_humid_air_density_f32(SEXP r_temperature, SEXP r_pressure, SEXP r_
     int32_t code = rm_acoustics_humid_air_density_f32(temperature, pressure, vapour_fraction, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_humid_air_density_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_humid_air_density_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_band_filter(SEXP r_fraction, SEXP r_index, SEXP r_order, SEXP r_sample_rate) {
@@ -1134,6 +2160,29 @@ static SEXP w_allowed_duration(SEXP r_level, SEXP r_criterion_level, SEXP r_crit
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_allowed_duration_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_allowed_duration_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_allowed_duration_f32(SEXP r_level, SEXP r_criterion_level, SEXP r_criterion_duration, SEXP r_exchange_rate) {
     float level = (float)Rf_asReal(r_level);
     float criterion_level = (float)Rf_asReal(r_criterion_level);
@@ -1144,6 +2193,29 @@ static SEXP w_allowed_duration_f32(SEXP r_level, SEXP r_criterion_level, SEXP r_
     int32_t code = rm_acoustics_allowed_duration_f32(level, criterion_level, criterion_duration, exchange_rate, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_allowed_duration_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_allowed_duration_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_dose_to_twa(SEXP r_dose, SEXP r_criterion_level, SEXP r_exchange_rate) {
@@ -1157,6 +2229,29 @@ static SEXP w_dose_to_twa(SEXP r_dose, SEXP r_criterion_level, SEXP r_exchange_r
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_dose_to_twa_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_dose_to_twa_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_dose_to_twa_f32(SEXP r_dose, SEXP r_criterion_level, SEXP r_exchange_rate) {
     float dose = (float)Rf_asReal(r_dose);
     float criterion_level = (float)Rf_asReal(r_criterion_level);
@@ -1166,6 +2261,29 @@ static SEXP w_dose_to_twa_f32(SEXP r_dose, SEXP r_criterion_level, SEXP r_exchan
     int32_t code = rm_acoustics_dose_to_twa_f32(dose, criterion_level, exchange_rate, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_dose_to_twa_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_dose_to_twa_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_sabine_absorption_area(SEXP r_volume, SEXP r_reverberation_time, SEXP r_speed, SEXP r_attenuation) {
@@ -1180,6 +2298,29 @@ static SEXP w_sabine_absorption_area(SEXP r_volume, SEXP r_reverberation_time, S
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_sabine_absorption_area_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_sabine_absorption_area_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_sabine_absorption_area_f32(SEXP r_volume, SEXP r_reverberation_time, SEXP r_speed, SEXP r_attenuation) {
     float volume = (float)Rf_asReal(r_volume);
     float reverberation_time = (float)Rf_asReal(r_reverberation_time);
@@ -1190,6 +2331,29 @@ static SEXP w_sabine_absorption_area_f32(SEXP r_volume, SEXP r_reverberation_tim
     int32_t code = rm_acoustics_sabine_absorption_area_f32(volume, reverberation_time, speed, attenuation, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_sabine_absorption_area_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_sabine_absorption_area_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_eyring_mean_coefficient(SEXP r_volume, SEXP r_surface_area, SEXP r_reverberation_time, SEXP r_speed, SEXP r_attenuation) {
@@ -1205,6 +2369,29 @@ static SEXP w_eyring_mean_coefficient(SEXP r_volume, SEXP r_surface_area, SEXP r
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_eyring_mean_coefficient_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_eyring_mean_coefficient_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_eyring_mean_coefficient_f32(SEXP r_volume, SEXP r_surface_area, SEXP r_reverberation_time, SEXP r_speed, SEXP r_attenuation) {
     float volume = (float)Rf_asReal(r_volume);
     float surface_area = (float)Rf_asReal(r_surface_area);
@@ -1218,6 +2405,29 @@ static SEXP w_eyring_mean_coefficient_f32(SEXP r_volume, SEXP r_surface_area, SE
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_eyring_mean_coefficient_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_eyring_mean_coefficient_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_room_constant(SEXP r_absorption_area, SEXP r_mean_coefficient) {
     double absorption_area = (double)Rf_asReal(r_absorption_area);
     double mean_coefficient = (double)Rf_asReal(r_mean_coefficient);
@@ -1226,6 +2436,29 @@ static SEXP w_room_constant(SEXP r_absorption_area, SEXP r_mean_coefficient) {
     int32_t code = rm_acoustics_room_constant(absorption_area, mean_coefficient, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_room_constant_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_room_constant_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_room_constant_f32(SEXP r_absorption_area, SEXP r_mean_coefficient) {
@@ -1238,6 +2471,29 @@ static SEXP w_room_constant_f32(SEXP r_absorption_area, SEXP r_mean_coefficient)
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_room_constant_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_room_constant_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_critical_distance(SEXP r_directivity, SEXP r_room_constant) {
     double directivity = (double)Rf_asReal(r_directivity);
     double room_constant = (double)Rf_asReal(r_room_constant);
@@ -1248,6 +2504,29 @@ static SEXP w_critical_distance(SEXP r_directivity, SEXP r_room_constant) {
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_critical_distance_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_critical_distance_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_critical_distance_f32(SEXP r_directivity, SEXP r_room_constant) {
     float directivity = (float)Rf_asReal(r_directivity);
     float room_constant = (float)Rf_asReal(r_room_constant);
@@ -1256,6 +2535,29 @@ static SEXP w_critical_distance_f32(SEXP r_directivity, SEXP r_room_constant) {
     int32_t code = rm_acoustics_critical_distance_f32(directivity, room_constant, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_critical_distance_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_critical_distance_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_direct_reverberant_level(SEXP r_power_level, SEXP r_directivity, SEXP r_distance, SEXP r_room_constant) {
@@ -1270,6 +2572,29 @@ static SEXP w_direct_reverberant_level(SEXP r_power_level, SEXP r_directivity, S
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_direct_reverberant_level_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_direct_reverberant_level_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_direct_reverberant_level_f32(SEXP r_power_level, SEXP r_directivity, SEXP r_distance, SEXP r_room_constant) {
     float power_level = (float)Rf_asReal(r_power_level);
     float directivity = (float)Rf_asReal(r_directivity);
@@ -1280,6 +2605,29 @@ static SEXP w_direct_reverberant_level_f32(SEXP r_power_level, SEXP r_directivit
     int32_t code = rm_acoustics_direct_reverberant_level_f32(power_level, directivity, distance, room_constant, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_direct_reverberant_level_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_direct_reverberant_level_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_schroeder_frequency(SEXP r_reverberation_time, SEXP r_volume, SEXP r_speed) {
@@ -1293,6 +2641,29 @@ static SEXP w_schroeder_frequency(SEXP r_reverberation_time, SEXP r_volume, SEXP
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_schroeder_frequency_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_schroeder_frequency_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_schroeder_frequency_f32(SEXP r_reverberation_time, SEXP r_volume, SEXP r_speed) {
     float reverberation_time = (float)Rf_asReal(r_reverberation_time);
     float volume = (float)Rf_asReal(r_volume);
@@ -1302,6 +2673,29 @@ static SEXP w_schroeder_frequency_f32(SEXP r_reverberation_time, SEXP r_volume, 
     int32_t code = rm_acoustics_schroeder_frequency_f32(reverberation_time, volume, speed, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_schroeder_frequency_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_schroeder_frequency_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_rectangular_mode_frequency(SEXP r_lengths, SEXP r_orders, SEXP r_speed) {
@@ -1347,6 +2741,29 @@ static SEXP w_mode_count(SEXP r_volume, SEXP r_area, SEXP r_edge_length, SEXP r_
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_mode_count_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_mode_count_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_mode_count_f32(SEXP r_volume, SEXP r_area, SEXP r_edge_length, SEXP r_frequency, SEXP r_speed) {
     float volume = (float)Rf_asReal(r_volume);
     float area = (float)Rf_asReal(r_area);
@@ -1358,6 +2775,29 @@ static SEXP w_mode_count_f32(SEXP r_volume, SEXP r_area, SEXP r_edge_length, SEX
     int32_t code = rm_acoustics_mode_count_f32(volume, area, edge_length, frequency, speed, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_mode_count_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_mode_count_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_modal_density(SEXP r_volume, SEXP r_area, SEXP r_edge_length, SEXP r_frequency, SEXP r_speed) {
@@ -1373,6 +2813,29 @@ static SEXP w_modal_density(SEXP r_volume, SEXP r_area, SEXP r_edge_length, SEXP
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_modal_density_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_modal_density_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_modal_density_f32(SEXP r_volume, SEXP r_area, SEXP r_edge_length, SEXP r_frequency, SEXP r_speed) {
     float volume = (float)Rf_asReal(r_volume);
     float area = (float)Rf_asReal(r_area);
@@ -1386,6 +2849,29 @@ static SEXP w_modal_density_f32(SEXP r_volume, SEXP r_area, SEXP r_edge_length, 
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_modal_density_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_modal_density_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_mean_free_path(SEXP r_volume, SEXP r_area) {
     double volume = (double)Rf_asReal(r_volume);
     double area = (double)Rf_asReal(r_area);
@@ -1396,6 +2882,29 @@ static SEXP w_mean_free_path(SEXP r_volume, SEXP r_area) {
     return rm_success(Rf_ScalarReal((double)out));
 }
 
+static SEXP w_mean_free_path_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    double *values = (double *)R_alloc(n + 1, sizeof(double));
+    double *sds = (double *)R_alloc(n + 1, sizeof(double));
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (double)REAL(r_values)[i];
+        sds[i] = (double)REAL(r_sds)[i];
+    }
+    double *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (double *)R_alloc(n * n, sizeof(double));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (double)REAL(r_corr)[i];
+    }
+    rm_measured_out out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_mean_free_path_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
+}
+
 static SEXP w_mean_free_path_f32(SEXP r_volume, SEXP r_area) {
     float volume = (float)Rf_asReal(r_volume);
     float area = (float)Rf_asReal(r_area);
@@ -1404,6 +2913,29 @@ static SEXP w_mean_free_path_f32(SEXP r_volume, SEXP r_area) {
     int32_t code = rm_acoustics_mean_free_path_f32(volume, area, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
     return rm_success(Rf_ScalarReal((double)out));
+}
+
+static SEXP w_mean_free_path_f32_propagate(SEXP r_values, SEXP r_sds, SEXP r_corr) {
+    size_t n = (size_t)XLENGTH(r_values);
+    float *values = (float *)R_alloc(n + 1, sizeof(float));
+    float *sds = (float *)R_alloc(n + 1, sizeof(float));
+    float *grad = (float *)R_alloc(n + 1, sizeof(float));
+    for (size_t i = 0; i < n; i++) {
+        values[i] = (float)REAL(r_values)[i];
+        sds[i] = (float)REAL(r_sds)[i];
+    }
+    float *corr = NULL;
+    if (XLENGTH(r_corr) == (R_xlen_t)(n * n) && n > 0) {
+        corr = (float *)R_alloc(n * n, sizeof(float));
+        for (size_t i = 0; i < n * n; i++) corr[i] = (float)REAL(r_corr)[i];
+    }
+    rm_measured_out_f32 out = {0, 0, 0};
+    rm_acoustics_error_detail detail;
+    int32_t code = rm_acoustics_mean_free_path_f32_propagate(values, sds, corr, &out, grad, &detail);
+    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
+    double *g = (double *)R_alloc(n + 1, sizeof(double));
+    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];
+    return rm_propagated((double)out.value, (double)out.std_dev, out.note, g, n);
 }
 
 static SEXP w_fitzroy_reverberation_time(SEXP r_volume, SEXP r_areas, SEXP r_coefficients, SEXP r_speed) {
@@ -1588,33 +3120,57 @@ static SEXP w_version(void) {
 
 static const R_CallMethodDef calls[] = {
     {"db_from_power_ratio", (DL_FUNC)&w_db_from_power_ratio, 1},
+    {"db_from_power_ratio_propagate", (DL_FUNC)&w_db_from_power_ratio_propagate, 3},
     {"db_from_power_ratio_f32", (DL_FUNC)&w_db_from_power_ratio_f32, 1},
+    {"db_from_power_ratio_f32_propagate", (DL_FUNC)&w_db_from_power_ratio_f32_propagate, 3},
     {"db_from_amplitude_ratio", (DL_FUNC)&w_db_from_amplitude_ratio, 1},
+    {"db_from_amplitude_ratio_propagate", (DL_FUNC)&w_db_from_amplitude_ratio_propagate, 3},
     {"db_from_amplitude_ratio_f32", (DL_FUNC)&w_db_from_amplitude_ratio_f32, 1},
+    {"db_from_amplitude_ratio_f32_propagate", (DL_FUNC)&w_db_from_amplitude_ratio_f32_propagate, 3},
     {"power_ratio_from_db", (DL_FUNC)&w_power_ratio_from_db, 1},
+    {"power_ratio_from_db_propagate", (DL_FUNC)&w_power_ratio_from_db_propagate, 3},
     {"power_ratio_from_db_f32", (DL_FUNC)&w_power_ratio_from_db_f32, 1},
+    {"power_ratio_from_db_f32_propagate", (DL_FUNC)&w_power_ratio_from_db_f32_propagate, 3},
     {"amplitude_ratio_from_db", (DL_FUNC)&w_amplitude_ratio_from_db, 1},
+    {"amplitude_ratio_from_db_propagate", (DL_FUNC)&w_amplitude_ratio_from_db_propagate, 3},
     {"amplitude_ratio_from_db_f32", (DL_FUNC)&w_amplitude_ratio_from_db_f32, 1},
+    {"amplitude_ratio_from_db_f32_propagate", (DL_FUNC)&w_amplitude_ratio_from_db_f32_propagate, 3},
     {"db_sum", (DL_FUNC)&w_db_sum, 1},
     {"db_sum_f32", (DL_FUNC)&w_db_sum_f32, 1},
     {"db_mean", (DL_FUNC)&w_db_mean, 1},
     {"db_mean_f32", (DL_FUNC)&w_db_mean_f32, 1},
     {"db_difference", (DL_FUNC)&w_db_difference, 2},
+    {"db_difference_propagate", (DL_FUNC)&w_db_difference_propagate, 3},
     {"db_difference_f32", (DL_FUNC)&w_db_difference_f32, 2},
+    {"db_difference_f32_propagate", (DL_FUNC)&w_db_difference_f32_propagate, 3},
     {"speed_of_sound_air", (DL_FUNC)&w_speed_of_sound_air, 1},
+    {"speed_of_sound_air_propagate", (DL_FUNC)&w_speed_of_sound_air_propagate, 3},
     {"speed_of_sound_air_f32", (DL_FUNC)&w_speed_of_sound_air_f32, 1},
+    {"speed_of_sound_air_f32_propagate", (DL_FUNC)&w_speed_of_sound_air_f32_propagate, 3},
     {"air_density", (DL_FUNC)&w_air_density, 2},
+    {"air_density_propagate", (DL_FUNC)&w_air_density_propagate, 3},
     {"air_density_f32", (DL_FUNC)&w_air_density_f32, 2},
+    {"air_density_f32_propagate", (DL_FUNC)&w_air_density_f32_propagate, 3},
     {"characteristic_impedance_air", (DL_FUNC)&w_characteristic_impedance_air, 2},
+    {"characteristic_impedance_air_propagate", (DL_FUNC)&w_characteristic_impedance_air_propagate, 3},
     {"characteristic_impedance_air_f32", (DL_FUNC)&w_characteristic_impedance_air_f32, 2},
+    {"characteristic_impedance_air_f32_propagate", (DL_FUNC)&w_characteristic_impedance_air_f32_propagate, 3},
     {"wavelength", (DL_FUNC)&w_wavelength, 2},
+    {"wavelength_propagate", (DL_FUNC)&w_wavelength_propagate, 3},
     {"wavelength_f32", (DL_FUNC)&w_wavelength_f32, 2},
+    {"wavelength_f32_propagate", (DL_FUNC)&w_wavelength_f32_propagate, 3},
     {"mass_law_normal", (DL_FUNC)&w_mass_law_normal, 3},
+    {"mass_law_normal_propagate", (DL_FUNC)&w_mass_law_normal_propagate, 3},
     {"mass_law_normal_f32", (DL_FUNC)&w_mass_law_normal_f32, 3},
+    {"mass_law_normal_f32_propagate", (DL_FUNC)&w_mass_law_normal_f32_propagate, 3},
     {"mass_law_diffuse", (DL_FUNC)&w_mass_law_diffuse, 4},
+    {"mass_law_diffuse_propagate", (DL_FUNC)&w_mass_law_diffuse_propagate, 3},
     {"mass_law_diffuse_f32", (DL_FUNC)&w_mass_law_diffuse_f32, 4},
+    {"mass_law_diffuse_f32_propagate", (DL_FUNC)&w_mass_law_diffuse_f32_propagate, 3},
     {"critical_frequency", (DL_FUNC)&w_critical_frequency, 5},
+    {"critical_frequency_propagate", (DL_FUNC)&w_critical_frequency_propagate, 3},
     {"critical_frequency_f32", (DL_FUNC)&w_critical_frequency_f32, 5},
+    {"critical_frequency_f32_propagate", (DL_FUNC)&w_critical_frequency_f32_propagate, 3},
     {"exact_centre_frequency", (DL_FUNC)&w_exact_centre_frequency, 2},
     {"exact_centre_frequency_f32", (DL_FUNC)&w_exact_centre_frequency_f32, 2},
     {"band_edges", (DL_FUNC)&w_band_edges, 2},
@@ -1622,17 +3178,25 @@ static const R_CallMethodDef calls[] = {
     {"band_index", (DL_FUNC)&w_band_index, 2},
     {"band_index_f32", (DL_FUNC)&w_band_index_f32, 2},
     {"a_weighting", (DL_FUNC)&w_a_weighting, 1},
+    {"a_weighting_propagate", (DL_FUNC)&w_a_weighting_propagate, 3},
     {"a_weighting_f32", (DL_FUNC)&w_a_weighting_f32, 1},
+    {"a_weighting_f32_propagate", (DL_FUNC)&w_a_weighting_f32_propagate, 3},
     {"c_weighting", (DL_FUNC)&w_c_weighting, 1},
+    {"c_weighting_propagate", (DL_FUNC)&w_c_weighting_propagate, 3},
     {"c_weighting_f32", (DL_FUNC)&w_c_weighting_f32, 1},
+    {"c_weighting_f32_propagate", (DL_FUNC)&w_c_weighting_f32_propagate, 3},
     {"frequency_weighting", (DL_FUNC)&w_frequency_weighting, 2},
+    {"frequency_weighting_propagate", (DL_FUNC)&w_frequency_weighting_propagate, 4},
     {"frequency_weighting_f32", (DL_FUNC)&w_frequency_weighting_f32, 2},
+    {"frequency_weighting_f32_propagate", (DL_FUNC)&w_frequency_weighting_f32_propagate, 4},
     {"equivalent_level", (DL_FUNC)&w_equivalent_level, 2},
     {"equivalent_level_f32", (DL_FUNC)&w_equivalent_level_f32, 2},
     {"exposure_level", (DL_FUNC)&w_exposure_level, 3},
     {"exposure_level_f32", (DL_FUNC)&w_exposure_level_f32, 3},
     {"exposure_level_from_leq", (DL_FUNC)&w_exposure_level_from_leq, 2},
+    {"exposure_level_from_leq_propagate", (DL_FUNC)&w_exposure_level_from_leq_propagate, 3},
     {"exposure_level_from_leq_f32", (DL_FUNC)&w_exposure_level_from_leq_f32, 2},
+    {"exposure_level_from_leq_f32_propagate", (DL_FUNC)&w_exposure_level_from_leq_f32_propagate, 3},
     {"exceedance_level", (DL_FUNC)&w_exceedance_level, 2},
     {"exceedance_level_f32", (DL_FUNC)&w_exceedance_level_f32, 2},
     {"absorption_area", (DL_FUNC)&w_absorption_area, 2},
@@ -1640,9 +3204,13 @@ static const R_CallMethodDef calls[] = {
     {"mean_absorption_coefficient", (DL_FUNC)&w_mean_absorption_coefficient, 2},
     {"mean_absorption_coefficient_f32", (DL_FUNC)&w_mean_absorption_coefficient_f32, 2},
     {"sabine_reverberation_time", (DL_FUNC)&w_sabine_reverberation_time, 4},
+    {"sabine_reverberation_time_propagate", (DL_FUNC)&w_sabine_reverberation_time_propagate, 3},
     {"sabine_reverberation_time_f32", (DL_FUNC)&w_sabine_reverberation_time_f32, 4},
+    {"sabine_reverberation_time_f32_propagate", (DL_FUNC)&w_sabine_reverberation_time_f32_propagate, 3},
     {"eyring_reverberation_time", (DL_FUNC)&w_eyring_reverberation_time, 5},
+    {"eyring_reverberation_time_propagate", (DL_FUNC)&w_eyring_reverberation_time_propagate, 3},
     {"eyring_reverberation_time_f32", (DL_FUNC)&w_eyring_reverberation_time_f32, 5},
+    {"eyring_reverberation_time_f32_propagate", (DL_FUNC)&w_eyring_reverberation_time_f32_propagate, 3},
     {"millington_reverberation_time", (DL_FUNC)&w_millington_reverberation_time, 5},
     {"millington_reverberation_time_f32", (DL_FUNC)&w_millington_reverberation_time_f32, 5},
     {"schroeder_decay", (DL_FUNC)&w_schroeder_decay, 1},
@@ -1658,13 +3226,21 @@ static const R_CallMethodDef calls[] = {
     {"centre_time", (DL_FUNC)&w_centre_time, 2},
     {"centre_time_f32", (DL_FUNC)&w_centre_time_f32, 2},
     {"molar_mass_humid_air", (DL_FUNC)&w_molar_mass_humid_air, 1},
+    {"molar_mass_humid_air_propagate", (DL_FUNC)&w_molar_mass_humid_air_propagate, 3},
     {"molar_mass_humid_air_f32", (DL_FUNC)&w_molar_mass_humid_air_f32, 1},
+    {"molar_mass_humid_air_f32_propagate", (DL_FUNC)&w_molar_mass_humid_air_f32_propagate, 3},
     {"heat_capacity_ratio_humid_air", (DL_FUNC)&w_heat_capacity_ratio_humid_air, 1},
+    {"heat_capacity_ratio_humid_air_propagate", (DL_FUNC)&w_heat_capacity_ratio_humid_air_propagate, 3},
     {"heat_capacity_ratio_humid_air_f32", (DL_FUNC)&w_heat_capacity_ratio_humid_air_f32, 1},
+    {"heat_capacity_ratio_humid_air_f32_propagate", (DL_FUNC)&w_heat_capacity_ratio_humid_air_f32_propagate, 3},
     {"speed_of_sound_humid_air", (DL_FUNC)&w_speed_of_sound_humid_air, 2},
+    {"speed_of_sound_humid_air_propagate", (DL_FUNC)&w_speed_of_sound_humid_air_propagate, 3},
     {"speed_of_sound_humid_air_f32", (DL_FUNC)&w_speed_of_sound_humid_air_f32, 2},
+    {"speed_of_sound_humid_air_f32_propagate", (DL_FUNC)&w_speed_of_sound_humid_air_f32_propagate, 3},
     {"humid_air_density", (DL_FUNC)&w_humid_air_density, 3},
+    {"humid_air_density_propagate", (DL_FUNC)&w_humid_air_density_propagate, 3},
     {"humid_air_density_f32", (DL_FUNC)&w_humid_air_density_f32, 3},
+    {"humid_air_density_f32_propagate", (DL_FUNC)&w_humid_air_density_f32_propagate, 3},
     {"band_filter", (DL_FUNC)&w_band_filter, 4},
     {"band_filter_f32", (DL_FUNC)&w_band_filter_f32, 4},
     {"exponential_mean_squares", (DL_FUNC)&w_exponential_mean_squares, 3},
@@ -1678,29 +3254,51 @@ static const R_CallMethodDef calls[] = {
     {"noise_dose", (DL_FUNC)&w_noise_dose, 6},
     {"noise_dose_f32", (DL_FUNC)&w_noise_dose_f32, 6},
     {"allowed_duration", (DL_FUNC)&w_allowed_duration, 4},
+    {"allowed_duration_propagate", (DL_FUNC)&w_allowed_duration_propagate, 3},
     {"allowed_duration_f32", (DL_FUNC)&w_allowed_duration_f32, 4},
+    {"allowed_duration_f32_propagate", (DL_FUNC)&w_allowed_duration_f32_propagate, 3},
     {"dose_to_twa", (DL_FUNC)&w_dose_to_twa, 3},
+    {"dose_to_twa_propagate", (DL_FUNC)&w_dose_to_twa_propagate, 3},
     {"dose_to_twa_f32", (DL_FUNC)&w_dose_to_twa_f32, 3},
+    {"dose_to_twa_f32_propagate", (DL_FUNC)&w_dose_to_twa_f32_propagate, 3},
     {"sabine_absorption_area", (DL_FUNC)&w_sabine_absorption_area, 4},
+    {"sabine_absorption_area_propagate", (DL_FUNC)&w_sabine_absorption_area_propagate, 3},
     {"sabine_absorption_area_f32", (DL_FUNC)&w_sabine_absorption_area_f32, 4},
+    {"sabine_absorption_area_f32_propagate", (DL_FUNC)&w_sabine_absorption_area_f32_propagate, 3},
     {"eyring_mean_coefficient", (DL_FUNC)&w_eyring_mean_coefficient, 5},
+    {"eyring_mean_coefficient_propagate", (DL_FUNC)&w_eyring_mean_coefficient_propagate, 3},
     {"eyring_mean_coefficient_f32", (DL_FUNC)&w_eyring_mean_coefficient_f32, 5},
+    {"eyring_mean_coefficient_f32_propagate", (DL_FUNC)&w_eyring_mean_coefficient_f32_propagate, 3},
     {"room_constant", (DL_FUNC)&w_room_constant, 2},
+    {"room_constant_propagate", (DL_FUNC)&w_room_constant_propagate, 3},
     {"room_constant_f32", (DL_FUNC)&w_room_constant_f32, 2},
+    {"room_constant_f32_propagate", (DL_FUNC)&w_room_constant_f32_propagate, 3},
     {"critical_distance", (DL_FUNC)&w_critical_distance, 2},
+    {"critical_distance_propagate", (DL_FUNC)&w_critical_distance_propagate, 3},
     {"critical_distance_f32", (DL_FUNC)&w_critical_distance_f32, 2},
+    {"critical_distance_f32_propagate", (DL_FUNC)&w_critical_distance_f32_propagate, 3},
     {"direct_reverberant_level", (DL_FUNC)&w_direct_reverberant_level, 4},
+    {"direct_reverberant_level_propagate", (DL_FUNC)&w_direct_reverberant_level_propagate, 3},
     {"direct_reverberant_level_f32", (DL_FUNC)&w_direct_reverberant_level_f32, 4},
+    {"direct_reverberant_level_f32_propagate", (DL_FUNC)&w_direct_reverberant_level_f32_propagate, 3},
     {"schroeder_frequency", (DL_FUNC)&w_schroeder_frequency, 3},
+    {"schroeder_frequency_propagate", (DL_FUNC)&w_schroeder_frequency_propagate, 3},
     {"schroeder_frequency_f32", (DL_FUNC)&w_schroeder_frequency_f32, 3},
+    {"schroeder_frequency_f32_propagate", (DL_FUNC)&w_schroeder_frequency_f32_propagate, 3},
     {"rectangular_mode_frequency", (DL_FUNC)&w_rectangular_mode_frequency, 3},
     {"rectangular_mode_frequency_f32", (DL_FUNC)&w_rectangular_mode_frequency_f32, 3},
     {"mode_count", (DL_FUNC)&w_mode_count, 5},
+    {"mode_count_propagate", (DL_FUNC)&w_mode_count_propagate, 3},
     {"mode_count_f32", (DL_FUNC)&w_mode_count_f32, 5},
+    {"mode_count_f32_propagate", (DL_FUNC)&w_mode_count_f32_propagate, 3},
     {"modal_density", (DL_FUNC)&w_modal_density, 5},
+    {"modal_density_propagate", (DL_FUNC)&w_modal_density_propagate, 3},
     {"modal_density_f32", (DL_FUNC)&w_modal_density_f32, 5},
+    {"modal_density_f32_propagate", (DL_FUNC)&w_modal_density_f32_propagate, 3},
     {"mean_free_path", (DL_FUNC)&w_mean_free_path, 2},
+    {"mean_free_path_propagate", (DL_FUNC)&w_mean_free_path_propagate, 3},
     {"mean_free_path_f32", (DL_FUNC)&w_mean_free_path_f32, 2},
+    {"mean_free_path_f32_propagate", (DL_FUNC)&w_mean_free_path_f32_propagate, 3},
     {"fitzroy_reverberation_time", (DL_FUNC)&w_fitzroy_reverberation_time, 4},
     {"fitzroy_reverberation_time_f32", (DL_FUNC)&w_fitzroy_reverberation_time_f32, 4},
     {"weighting_filter", (DL_FUNC)&w_weighting_filter, 2},
