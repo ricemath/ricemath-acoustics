@@ -70,3 +70,5 @@ built with the caller's operators, so linked inputs and repeated inputs cancel e
 with a `covariance(other)` method supplies the correlation. `NearLimitWarning` (a `UserWarning`)
 names an input near a limit; `UncertainBindingError` names `std_dev` for a bad deviation. Batch
 arrays reject uncertain elements with `TypeError`. The ctypes layer only; the pyo3 module is plain.
+
+See the [Python page](https://github.com/ricemath/ricemath-acoustics/blob/main/python/README.md) for a plain call and an uncertain call side by side. Plain calls do not change.

@@ -69,7 +69,8 @@ def test_readme_text() -> None:
     """The sections are present, each link is absolute and no repository work text remains."""
     require(README.startswith("# pyrmathacoustics\n"), "wrong first line")
     headings = re.findall(r"^## (.+)$", README, re.MULTILINE)
-    wanted = ["Install", "Quick start", "Functions", "Errors", "Number types"]
+    wanted = ["Install", "Quick start", "Functions", "Numbers with a known spread"]
+    wanted += ["Errors", "Number types"]
     wanted += ["Accuracy", "Release notes", "Help"]
     require(headings == wanted, f"headings = {headings}")
     require("pip install pyrmathacoustics" in README, "no pip command")
