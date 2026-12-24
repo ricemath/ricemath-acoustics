@@ -60,20 +60,22 @@ fn optional_header_in_release_archive() {
         assert!(include.join(header).is_file());
     }
     let library = root().join("target/release/libricemath_acoustics_capi.a");
-    compile_and_run("capi/tests/smoke.c", &include, &library, "plain");
+    compile_and_run("capi/tests/smoke.c", &include, &library, "plain").expect("plain smoke");
     let out = compile_and_run(
         "capi/examples/uncertain_example.c",
         &include,
         &library,
         "measured",
-    );
+    )
+    .expect("measured example");
     assert!(out.contains("ordinary: "));
     let out = compile_and_run(
         "capi/examples/uncertain_linked.c",
         &include,
         &library,
         "linked",
-    );
+    )
+    .expect("linked example");
     assert!(out.starts_with("air_density: "));
 }
 
@@ -85,7 +87,7 @@ fn plain_documentation_stays_first() {
     let errors = PAGE.find("## Errors").expect("errors");
     let section = PAGE.find(SECTION).expect("new section");
     assert!(plain < errors && errors < section);
-    let body = PAGE[section..].split("\n## ").nth(0).expect("body");
+    let body = PAGE[section..].split("\n## ").next().expect("body");
     assert!(
         body.find("rm_acoustics_speed_of_sound_air(")
             .expect("plain call")
