@@ -142,8 +142,8 @@ import tempfile
 LIMIT = 5_000_000
 ALLOWED = ("Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md",
            "LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff")
-FOLDERS = ("src/", "tests/", "examples/")
-# Extra paths of the Cargo.toml include list outside src/, tests/ and examples/: none.
+FOLDERS = ("src/", "tests/", "examples/", "benches/")
+# Extra paths of the Cargo.toml include list outside src/, tests/, examples/ and benches/: none.
 # A path that ends in "/" would allow each file under that folder.
 EXTRA = ()
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
