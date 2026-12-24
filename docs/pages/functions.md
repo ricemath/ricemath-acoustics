@@ -814,6 +814,265 @@ Functions: `mass_law_normal_u`, `mass_law_diffuse_u`, `critical_frequency_u`, `s
 
 **Corners and jumps:** the pole joins of the weighting curves, the switch at `a` = 1 of the normal-incidence mass law, the swap of the direct and reverberant energy and the logarithmic form of the Schroeder frequency are smooth: they give no warning and no unavailable output. `mass_law_diffuse_u` has one seam, where the formula clamps the loss to 0 for a tiny angle (the warning names `limit_angle`): a corner gives the result with a standard deviation that includes the step, and a jump gives an error. `eyring_reverberation_time_u` at a mean coefficient of exactly 1 has an infinite slope for that input: with a standard deviation above 0 for it the call gives an error that names the input, and with an exact coefficient it gives the plain value 0 with standard deviation 0.
 
+## Levels of a recording
+
+These functions go from the samples of a recording to levels. Call `recording_band_levels` for the level of each octave or fractional-octave band, `recording_total_level` for one A, C or Z level, and `recording_level_series` for the level against time. The other functions are the stream form for a recording that comes in parts, and the helpers for the calibration. Samples are in the unit that `calibration` turns into pascal. Each function is in `ricemath_acoustics::recording`.
+
+### highest_band_index
+
+**In plain words:** Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give.
+
+**More detail:** The level is `10 log10(mean square / reference squared)` of the calibrated samples after the filter. The band filters are Butterworth band-pass filters from [band_filter](https://en.wikipedia.org/wiki/Butterworth_filter) with the base-10 octave ratio.
+
+**How it fits:** See the other functions of this group; the plain call comes first and the stream form is for recordings in parts.
+
+**Inputs:** `fraction`: the band size as a part of an octave (1 is an octave). `sample_rate`: samples per second, in hertz.
+
+**Result:** the highest band number whose upper edge is below half the sample rate. Band 0 is at 1000 Hz.
+
+**It fails when:** `fraction` is 0 or `sample_rate` is not positive and finite (invalid input), or no band fits (no value).
+
+**Method:** Derived from the definition of the level; no other source was read.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::recording::highest_band_index;
+assert_eq!(highest_band_index(1, 48000.0_f64).unwrap(), 4);
+```
+
+### calibration_factor
+
+**In plain words:** Tells you the factor that turns your samples into pascal, from a recording of a calibrator.
+
+**More detail:** The level is `10 log10(mean square / reference squared)` of the calibrated samples after the filter. The band filters are Butterworth band-pass filters from [band_filter](https://en.wikipedia.org/wiki/Butterworth_filter) with the base-10 octave ratio.
+
+**How it fits:** See the other functions of this group; the plain call comes first and the stream form is for recordings in parts.
+
+**Inputs:** `samples`: the recording of the calibrator. `known_rms`: its rms pressure in pascal.
+
+**Result:** the factor `c` so that `c` times a sample is in pascal.
+
+**It fails when:** `samples` is empty or not finite, `known_rms` is not positive (invalid input), or all samples are zero (no value).
+
+**Method:** Derived from the definition of the level; no other source was read.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::recording::calibration_factor;
+let c = calibration_factor(&[0.5_f64, -0.5, 0.5, -0.5], 1.0).unwrap();
+assert!((c - 2.0).abs() < 1e-15);
+```
+
+### calibration_level_u
+
+**In plain words:** Tells you how many decibels of uncertainty a calibration factor adds to every level.
+
+**More detail:** The level is `10 log10(mean square / reference squared)` of the calibrated samples after the filter. The band filters are Butterworth band-pass filters from [band_filter](https://en.wikipedia.org/wiki/Butterworth_filter) with the base-10 octave ratio.
+
+**How it fits:** See the other functions of this group; the plain call comes first and the stream form is for recordings in parts.
+
+**Inputs:** `calibration`: the factor. `calibration_u`: its standard uncertainty, 0 or more.
+
+**Result:** the standard uncertainty in dB, `20 / ln 10 * u / c` (first order).
+
+**It fails when:** `calibration` is not positive or `calibration_u` is negative (invalid input).
+
+**Method:** Derived from the definition of the level; no other source was read.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::recording::calibration_level_u;
+let u = calibration_level_u(1.0_f64, 0.01).unwrap();
+assert!((u - 0.0868589).abs() < 1e-6);
+```
+
+### band_bank_design
+
+**In plain words:** Designs the band filters of consecutive bands for a sample rate.
+
+**More detail:** The level is `10 log10(mean square / reference squared)` of the calibrated samples after the filter. The band filters are Butterworth band-pass filters from [band_filter](https://en.wikipedia.org/wiki/Butterworth_filter) with the base-10 octave ratio.
+
+**How it fits:** See the other functions of this group; the plain call comes first and the stream form is for recordings in parts.
+
+**Inputs:** `fraction`, `first_index`: the first band. `order`: 1 to 4 sections for each band. `sample_rate` in hertz. `sos`: room for `bands * order` sections.
+
+**Result:** the number of bands that fit in `sos`.
+
+**It fails when:** `order` is outside 1 to 4, `sos` is too short, or a band is above half the sample rate (invalid input).
+
+**Method:** Derived from the definition of the level; no other source was read.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::recording::band_bank_design;
+let mut sos = [[0.0_f64; 6]; 6];
+assert_eq!(band_bank_design(1, 0, 3, 48000.0, &mut sos).unwrap(), 2);
+```
+
+### band_bank_accumulate
+
+**In plain words:** Adds the energy of a part of a recording to each band. Call it for each part of a recording that comes in parts.
+
+**More detail:** The level is `10 log10(mean square / reference squared)` of the calibrated samples after the filter. The band filters are Butterworth band-pass filters from [band_filter](https://en.wikipedia.org/wiki/Butterworth_filter) with the base-10 octave ratio.
+
+**How it fits:** See the other functions of this group; the plain call comes first and the stream form is for recordings in parts.
+
+**Inputs:** `order`, `sos` (from `band_bank_design`), `state` (zero at the start, kept between calls), `samples`, `calibration` and `energy` (zero at the start).
+
+**Result:** nothing. `energy` has the sums of squares in pascal squared. Any split into parts gives the same bits as one call.
+
+**It fails when:** `order`, `sos`, `state` or `energy` have a wrong size, or `samples` is not finite (invalid input). A value that overflows gives no value.
+
+**Method:** Derived from the definition of the level; no other source was read.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::recording::{band_bank_accumulate, band_bank_design};
+let mut sos = [[0.0_f64; 6]; 2];
+band_bank_design(1, 0, 2, 48000.0, &mut sos).unwrap();
+let (mut state, mut energy) = ([[0.0_f64; 2]; 2], [0.0_f64; 1]);
+band_bank_accumulate(2, &sos, &mut state, &[0.0, 1.0, 0.0], 1.0, &mut energy).unwrap();
+assert!(energy[0] > 0.0);
+```
+
+### band_bank_levels
+
+**In plain words:** Turns the band energies of a recording into levels in decibels.
+
+**More detail:** The level is `10 log10(mean square / reference squared)` of the calibrated samples after the filter. The band filters are Butterworth band-pass filters from [band_filter](https://en.wikipedia.org/wiki/Butterworth_filter) with the base-10 octave ratio.
+
+**How it fits:** See the other functions of this group; the plain call comes first and the stream form is for recordings in parts.
+
+**Inputs:** `energy`: from `band_bank_accumulate`. `count`: the number of samples. `reference`: reference pressure in pascal.
+
+**Result:** one level in dB for each band, in `out`.
+
+**It fails when:** `energy` is empty, `count` is 0, `reference` is not positive or `out` is too short (invalid input). A band with no energy gives no value.
+
+**Method:** Derived from the definition of the level; no other source was read.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::recording::band_bank_levels;
+let mut out = [0.0_f64; 1];
+band_bank_levels(&[4.0], 4, 1.0, &mut out).unwrap();
+assert_eq!(out[0], 0.0);
+```
+
+### recording_band_levels
+
+**In plain words:** Tells you the level of each octave or fractional-octave band of a recording, in one call.
+
+**More detail:** The level is `10 log10(mean square / reference squared)` of the calibrated samples after the filter. The band filters are Butterworth band-pass filters from [band_filter](https://en.wikipedia.org/wiki/Butterworth_filter) with the base-10 octave ratio.
+
+**How it fits:** See the other functions of this group; the plain call comes first and the stream form is for recordings in parts.
+
+**Inputs:** `fraction`, `first_index`, `order` (3 or 4 is usual), `samples`, a `Setup` with `sample_rate`, `calibration` (1 if the samples are in pascal) and `reference` (0.00002 Pa usual), then work memory `sos` and `state` of `bands * order` entries and `out` with one slot for each band.
+
+**Result:** the equivalent level of each band in dB, in `out`.
+
+**It fails when:** an argument is invalid, including a band above half the sample rate (invalid input), or a band has no energy (no value).
+
+**Method:** Derived from the definition of the level; no other source was read.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::recording::{Setup, recording_band_levels};
+let fs = 48000.0_f64;
+let x: Vec<f64> = (0..48000)
+    .map(|n| (2.0 * core::f64::consts::PI * 1000.0 * n as f64 / fs).sin())
+    .collect();
+let (mut sos, mut state, mut out) = ([[0.0; 6]; 3], [[0.0; 2]; 3], [0.0; 1]);
+let setup = Setup { sample_rate: fs, calibration: 1.0, reference: 1.0 };
+recording_band_levels(1, 0, 3, &x, setup, &mut sos, &mut state, &mut out).unwrap();
+assert!((out[0] + 3.0103).abs() < 0.01);
+```
+
+### weighted_energy_accumulate
+
+**In plain words:** Adds the energy of a part of a recording after one filter (a weighting, or none). It is the stream form of the total level.
+
+**More detail:** The level is `10 log10(mean square / reference squared)` of the calibrated samples after the filter. The band filters are Butterworth band-pass filters from [band_filter](https://en.wikipedia.org/wiki/Butterworth_filter) with the base-10 octave ratio.
+
+**How it fits:** See the other functions of this group; the plain call comes first and the stream form is for recordings in parts.
+
+**Inputs:** `sos`: the weighting sections, or none for Z. `state`, `samples`, `calibration`, and `energy` (zero at the start).
+
+**Result:** nothing. `energy` grows by the sum of squares in pascal squared, in sample order.
+
+**It fails when:** `state` is too short, `samples` is not finite or `calibration` is not positive (invalid input). Overflow gives no value.
+
+**Method:** Derived from the definition of the level; no other source was read.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::recording::weighted_energy_accumulate;
+let mut e = 0.0_f64;
+weighted_energy_accumulate(&[], &mut [], &[3.0, 4.0], 1.0, &mut e).unwrap();
+assert_eq!(e, 25.0);
+```
+
+### recording_total_level
+
+**In plain words:** Tells you the total A, C or Z level of a recording, in one call.
+
+**More detail:** The level is `10 log10(mean square / reference squared)` of the calibrated samples after the filter. The band filters are Butterworth band-pass filters from [band_filter](https://en.wikipedia.org/wiki/Butterworth_filter) with the base-10 octave ratio.
+
+**How it fits:** See the other functions of this group; the plain call comes first and the stream form is for recordings in parts.
+
+**Inputs:** `weighting`, `samples`, a `Setup`, and work memory `sos` and `state` of at least 3 entries.
+
+**Result:** the equivalent level in dB.
+
+**It fails when:** an argument is invalid (invalid input), or the recording has no energy (no value).
+
+**Method:** Derived from the definition of the level; no other source was read.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::{Weighting, recording::{Setup, recording_total_level}};
+let (mut sos, mut state) = ([[0.0_f64; 6]; 3], [[0.0_f64; 2]; 3]);
+let setup = Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 };
+let l = recording_total_level(Weighting::Z, &[1.0; 8], setup, &mut sos, &mut state).unwrap();
+assert_eq!(l, 0.0);
+```
+
+### recording_level_series
+
+**In plain words:** Tells you the level against time of a recording, with A, C or Z weighting and Fast or Slow time weighting.
+
+**More detail:** The level is `10 log10(mean square / reference squared)` of the calibrated samples after the filter. The band filters are Butterworth band-pass filters from [band_filter](https://en.wikipedia.org/wiki/Butterworth_filter) with the base-10 octave ratio.
+
+**How it fits:** See the other functions of this group; the plain call comes first and the stream form is for recordings in parts.
+
+**Inputs:** `weighting`, `samples`, a `Setup`, `time_constant` (0.125 s Fast, 1 s Slow), work memory `sos` and `state`, and `out` with one slot for each sample.
+
+**Result:** one level in dB for each sample, in `out`. Silence at the start gives negative infinity.
+
+**It fails when:** an argument is invalid (invalid input), or a value overflows (no value).
+
+**Method:** Derived from the definition of the level; no other source was read.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::{Weighting, levels::TIME_CONSTANT_FAST};
+use ricemath_acoustics::recording::{Setup, recording_level_series};
+let (mut sos, mut state, mut out) = ([[0.0_f64; 6]; 3], [[0.0_f64; 2]; 3], [0.0_f64; 4]);
+let setup = Setup { sample_rate: 8000.0, calibration: 1.0, reference: 1.0 };
+recording_level_series(Weighting::Z, &[1.0; 4], setup, TIME_CONSTANT_FAST, &mut sos, &mut state, &mut out).unwrap();
+assert!(out[3] > out[0] && out[3] < 0.0);
+```
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
