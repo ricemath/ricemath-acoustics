@@ -1,5 +1,7 @@
 package com.ricemath.acoustics;
 
+import java.util.Map;
+
 /** Sound calculations over the C library. Units are SI unless stated otherwise.
  * Each call uses its own confined arena. Do not modify an input array during a call.
  * Mutable buffers (out, scratch, state, sos for filter design, and levels for
@@ -1422,4 +1424,434 @@ public final class Acoustics {
     public static float weightedTotalLevel(int weighting, int fraction, int firstIndex, float[] bandLevels) {
         return (Float)Native.call("weighted_total_level_f32", "iiiFlp", 'f', weighting, fraction, firstIndex, bandLevels, (long)bandLevels.length, null);
     }
+
+    // BEGIN GENERATED MEASURED OVERLOADS: python3 -I tools/gen_java_propagate.py
+
+    private record Entry(String function, boolean weighting, String[] inputs) {}
+
+    private static final Map<String, Entry> PROPAGATE = Map.ofEntries(
+        Map.entry("airDensity", new Entry("air_density", false, new String[] {"temperature", "pressure"})),
+        Map.entry("characteristicImpedanceAir", new Entry("characteristic_impedance_air", false, new String[] {"temperature", "pressure"})),
+        Map.entry("heatCapacityRatioHumidAir", new Entry("heat_capacity_ratio_humid_air", false, new String[] {"vapourFraction"})),
+        Map.entry("humidAirDensity", new Entry("humid_air_density", false, new String[] {"temperature", "pressure", "vapourFraction"})),
+        Map.entry("molarMassHumidAir", new Entry("molar_mass_humid_air", false, new String[] {"vapourFraction"})),
+        Map.entry("speedOfSoundAir", new Entry("speed_of_sound_air", false, new String[] {"temperature"})),
+        Map.entry("speedOfSoundHumidAir", new Entry("speed_of_sound_humid_air", false, new String[] {"temperature", "vapourFraction"})),
+        Map.entry("wavelength", new Entry("wavelength", false, new String[] {"speed", "frequency"})),
+        Map.entry("amplitudeRatioFromDb", new Entry("amplitude_ratio_from_db", false, new String[] {"level"})),
+        Map.entry("dbDifference", new Entry("db_difference", false, new String[] {"total", "background"})),
+        Map.entry("dbFromAmplitudeRatio", new Entry("db_from_amplitude_ratio", false, new String[] {"ratio"})),
+        Map.entry("dbFromPowerRatio", new Entry("db_from_power_ratio", false, new String[] {"ratio"})),
+        Map.entry("powerRatioFromDb", new Entry("power_ratio_from_db", false, new String[] {"level"})),
+        Map.entry("allowedDuration", new Entry("allowed_duration", false, new String[] {"level", "criterionLevel", "criterionDuration", "exchangeRate"})),
+        Map.entry("doseToTwa", new Entry("dose_to_twa", false, new String[] {"dose", "criterionLevel", "exchangeRate"})),
+        Map.entry("exposureLevelFromLeq", new Entry("exposure_level_from_leq", false, new String[] {"leq", "duration"})),
+        Map.entry("criticalFrequency", new Entry("critical_frequency", false, new String[] {"speed", "thickness", "youngModulus", "density", "poissonRatio"})),
+        Map.entry("massLawDiffuse", new Entry("mass_law_diffuse", false, new String[] {"surfaceMass", "frequency", "impedance", "limitAngle"})),
+        Map.entry("massLawNormal", new Entry("mass_law_normal", false, new String[] {"surfaceMass", "frequency", "impedance"})),
+        Map.entry("criticalDistance", new Entry("critical_distance", false, new String[] {"directivity", "roomConstant"})),
+        Map.entry("directReverberantLevel", new Entry("direct_reverberant_level", false, new String[] {"powerLevel", "directivity", "distance", "roomConstant"})),
+        Map.entry("eyringMeanCoefficient", new Entry("eyring_mean_coefficient", false, new String[] {"volume", "surfaceArea", "reverberationTime", "speed", "attenuation"})),
+        Map.entry("eyringReverberationTime", new Entry("eyring_reverberation_time", false, new String[] {"volume", "surfaceArea", "meanCoefficient", "speed", "attenuation"})),
+        Map.entry("meanFreePath", new Entry("mean_free_path", false, new String[] {"volume", "area"})),
+        Map.entry("modalDensity", new Entry("modal_density", false, new String[] {"volume", "area", "edgeLength", "frequency", "speed"})),
+        Map.entry("modeCount", new Entry("mode_count", false, new String[] {"volume", "area", "edgeLength", "frequency", "speed"})),
+        Map.entry("roomConstant", new Entry("room_constant", false, new String[] {"absorptionArea", "meanCoefficient"})),
+        Map.entry("sabineAbsorptionArea", new Entry("sabine_absorption_area", false, new String[] {"volume", "reverberationTime", "speed", "attenuation"})),
+        Map.entry("sabineReverberationTime", new Entry("sabine_reverberation_time", false, new String[] {"volume", "absorptionArea", "speed", "attenuation"})),
+        Map.entry("schroederFrequency", new Entry("schroeder_frequency", false, new String[] {"reverberationTime", "volume", "speed"})),
+        Map.entry("aWeighting", new Entry("a_weighting", false, new String[] {"frequency"})),
+        Map.entry("cWeighting", new Entry("c_weighting", false, new String[] {"frequency"})),
+        Map.entry("frequencyWeighting", new Entry("frequency_weighting", true, new String[] {"frequency"})));
+
+    private static Entry entry(String function, boolean weighting) {
+        Entry e = PROPAGATE.get(function);
+        if (e == null || e.weighting() != weighting) {
+            throw new AcousticsException(AcousticsException.Kind.INVALID_INPUT, "function",
+                    "no measured call named " + function);
+        }
+        return e;
+    }
+
+    /** Propagate measured inputs through a plain function, selected by its Java name.
+     * @param function the Java method name, for example airDensity
+     * @param values the nominal inputs, in plain-call order
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation correlation matrix of the inputs, or null for the identity
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the name is unknown or the C library rejects the call
+     */
+    public static MeasuredResult propagate(String function, double[] values, double[] stdDevs,
+            double[][] correlation) {
+        Entry e = entry(function, false);
+        return Native.propagate(e.function(), function, null, e.inputs(), values, stdDevs,
+                correlation);
+    }
+
+    /** Propagate measured inputs through a plain function that has a leading selector.
+     * @param function the Java method name, for example frequencyWeighting
+     * @param weighting the selector, as in the plain call
+     * @param values the nominal inputs, in plain-call order
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation correlation matrix of the inputs, or null for the identity
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the name is unknown or the C library rejects the call
+     */
+    public static MeasuredResult propagate(String function, int weighting, double[] values,
+            double[] stdDevs, double[][] correlation) {
+        Entry e = entry(function, true);
+        return Native.propagate(e.function(), function, weighting, e.inputs(), values, stdDevs,
+                correlation);
+    }
+
+    /** airDensity with measured inputs and no correlation (the identity matrix).
+     * @param temperature measured temperature
+     * @param pressure measured pressure
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult airDensity(Measured temperature, Measured pressure) {
+        return propagate("airDensity", new double[] {temperature.value(), pressure.value()}, new double[] {temperature.stdDev(), pressure.stdDev()}, null);
+    }
+
+    /** characteristicImpedanceAir with measured inputs and no correlation (the identity matrix).
+     * @param temperature measured temperature
+     * @param pressure measured pressure
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult characteristicImpedanceAir(Measured temperature, Measured pressure) {
+        return propagate("characteristicImpedanceAir", new double[] {temperature.value(), pressure.value()}, new double[] {temperature.stdDev(), pressure.stdDev()}, null);
+    }
+
+    /** heatCapacityRatioHumidAir with measured inputs and no correlation (the identity matrix).
+     * @param vapourFraction measured vapourFraction
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult heatCapacityRatioHumidAir(Measured vapourFraction) {
+        return propagate("heatCapacityRatioHumidAir", new double[] {vapourFraction.value()}, new double[] {vapourFraction.stdDev()}, null);
+    }
+
+    /** humidAirDensity with measured inputs and no correlation (the identity matrix).
+     * @param temperature measured temperature
+     * @param pressure measured pressure
+     * @param vapourFraction measured vapourFraction
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult humidAirDensity(Measured temperature, Measured pressure, Measured vapourFraction) {
+        return propagate("humidAirDensity", new double[] {temperature.value(), pressure.value(), vapourFraction.value()}, new double[] {temperature.stdDev(), pressure.stdDev(), vapourFraction.stdDev()}, null);
+    }
+
+    /** molarMassHumidAir with measured inputs and no correlation (the identity matrix).
+     * @param vapourFraction measured vapourFraction
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult molarMassHumidAir(Measured vapourFraction) {
+        return propagate("molarMassHumidAir", new double[] {vapourFraction.value()}, new double[] {vapourFraction.stdDev()}, null);
+    }
+
+    /** speedOfSoundAir with measured inputs and no correlation (the identity matrix).
+     * @param temperature measured temperature
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult speedOfSoundAir(Measured temperature) {
+        return propagate("speedOfSoundAir", new double[] {temperature.value()}, new double[] {temperature.stdDev()}, null);
+    }
+
+    /** speedOfSoundHumidAir with measured inputs and no correlation (the identity matrix).
+     * @param temperature measured temperature
+     * @param vapourFraction measured vapourFraction
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult speedOfSoundHumidAir(Measured temperature, Measured vapourFraction) {
+        return propagate("speedOfSoundHumidAir", new double[] {temperature.value(), vapourFraction.value()}, new double[] {temperature.stdDev(), vapourFraction.stdDev()}, null);
+    }
+
+    /** wavelength with measured inputs and no correlation (the identity matrix).
+     * @param speed measured speed
+     * @param frequency measured frequency
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult wavelength(Measured speed, Measured frequency) {
+        return propagate("wavelength", new double[] {speed.value(), frequency.value()}, new double[] {speed.stdDev(), frequency.stdDev()}, null);
+    }
+
+    /** amplitudeRatioFromDb with measured inputs and no correlation (the identity matrix).
+     * @param level measured level
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult amplitudeRatioFromDb(Measured level) {
+        return propagate("amplitudeRatioFromDb", new double[] {level.value()}, new double[] {level.stdDev()}, null);
+    }
+
+    /** dbDifference with measured inputs and no correlation (the identity matrix).
+     * @param total measured total
+     * @param background measured background
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult dbDifference(Measured total, Measured background) {
+        return propagate("dbDifference", new double[] {total.value(), background.value()}, new double[] {total.stdDev(), background.stdDev()}, null);
+    }
+
+    /** dbFromAmplitudeRatio with measured inputs and no correlation (the identity matrix).
+     * @param ratio measured ratio
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult dbFromAmplitudeRatio(Measured ratio) {
+        return propagate("dbFromAmplitudeRatio", new double[] {ratio.value()}, new double[] {ratio.stdDev()}, null);
+    }
+
+    /** dbFromPowerRatio with measured inputs and no correlation (the identity matrix).
+     * @param ratio measured ratio
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult dbFromPowerRatio(Measured ratio) {
+        return propagate("dbFromPowerRatio", new double[] {ratio.value()}, new double[] {ratio.stdDev()}, null);
+    }
+
+    /** powerRatioFromDb with measured inputs and no correlation (the identity matrix).
+     * @param level measured level
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult powerRatioFromDb(Measured level) {
+        return propagate("powerRatioFromDb", new double[] {level.value()}, new double[] {level.stdDev()}, null);
+    }
+
+    /** allowedDuration with measured inputs and no correlation (the identity matrix).
+     * @param level measured level
+     * @param criterionLevel measured criterionLevel
+     * @param criterionDuration measured criterionDuration
+     * @param exchangeRate measured exchangeRate
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult allowedDuration(Measured level, Measured criterionLevel, Measured criterionDuration, Measured exchangeRate) {
+        return propagate("allowedDuration", new double[] {level.value(), criterionLevel.value(), criterionDuration.value(), exchangeRate.value()}, new double[] {level.stdDev(), criterionLevel.stdDev(), criterionDuration.stdDev(), exchangeRate.stdDev()}, null);
+    }
+
+    /** doseToTwa with measured inputs and no correlation (the identity matrix).
+     * @param dose measured dose
+     * @param criterionLevel measured criterionLevel
+     * @param exchangeRate measured exchangeRate
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult doseToTwa(Measured dose, Measured criterionLevel, Measured exchangeRate) {
+        return propagate("doseToTwa", new double[] {dose.value(), criterionLevel.value(), exchangeRate.value()}, new double[] {dose.stdDev(), criterionLevel.stdDev(), exchangeRate.stdDev()}, null);
+    }
+
+    /** exposureLevelFromLeq with measured inputs and no correlation (the identity matrix).
+     * @param leq measured leq
+     * @param duration measured duration
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult exposureLevelFromLeq(Measured leq, Measured duration) {
+        return propagate("exposureLevelFromLeq", new double[] {leq.value(), duration.value()}, new double[] {leq.stdDev(), duration.stdDev()}, null);
+    }
+
+    /** criticalFrequency with measured inputs and no correlation (the identity matrix).
+     * @param speed measured speed
+     * @param thickness measured thickness
+     * @param youngModulus measured youngModulus
+     * @param density measured density
+     * @param poissonRatio measured poissonRatio
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult criticalFrequency(Measured speed, Measured thickness, Measured youngModulus, Measured density, Measured poissonRatio) {
+        return propagate("criticalFrequency", new double[] {speed.value(), thickness.value(), youngModulus.value(), density.value(), poissonRatio.value()}, new double[] {speed.stdDev(), thickness.stdDev(), youngModulus.stdDev(), density.stdDev(), poissonRatio.stdDev()}, null);
+    }
+
+    /** massLawDiffuse with measured inputs and no correlation (the identity matrix).
+     * @param surfaceMass measured surfaceMass
+     * @param frequency measured frequency
+     * @param impedance measured impedance
+     * @param limitAngle measured limitAngle
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult massLawDiffuse(Measured surfaceMass, Measured frequency, Measured impedance, Measured limitAngle) {
+        return propagate("massLawDiffuse", new double[] {surfaceMass.value(), frequency.value(), impedance.value(), limitAngle.value()}, new double[] {surfaceMass.stdDev(), frequency.stdDev(), impedance.stdDev(), limitAngle.stdDev()}, null);
+    }
+
+    /** massLawNormal with measured inputs and no correlation (the identity matrix).
+     * @param surfaceMass measured surfaceMass
+     * @param frequency measured frequency
+     * @param impedance measured impedance
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult massLawNormal(Measured surfaceMass, Measured frequency, Measured impedance) {
+        return propagate("massLawNormal", new double[] {surfaceMass.value(), frequency.value(), impedance.value()}, new double[] {surfaceMass.stdDev(), frequency.stdDev(), impedance.stdDev()}, null);
+    }
+
+    /** criticalDistance with measured inputs and no correlation (the identity matrix).
+     * @param directivity measured directivity
+     * @param roomConstant measured roomConstant
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult criticalDistance(Measured directivity, Measured roomConstant) {
+        return propagate("criticalDistance", new double[] {directivity.value(), roomConstant.value()}, new double[] {directivity.stdDev(), roomConstant.stdDev()}, null);
+    }
+
+    /** directReverberantLevel with measured inputs and no correlation (the identity matrix).
+     * @param powerLevel measured powerLevel
+     * @param directivity measured directivity
+     * @param distance measured distance
+     * @param roomConstant measured roomConstant
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult directReverberantLevel(Measured powerLevel, Measured directivity, Measured distance, Measured roomConstant) {
+        return propagate("directReverberantLevel", new double[] {powerLevel.value(), directivity.value(), distance.value(), roomConstant.value()}, new double[] {powerLevel.stdDev(), directivity.stdDev(), distance.stdDev(), roomConstant.stdDev()}, null);
+    }
+
+    /** eyringMeanCoefficient with measured inputs and no correlation (the identity matrix).
+     * @param volume measured volume
+     * @param surfaceArea measured surfaceArea
+     * @param reverberationTime measured reverberationTime
+     * @param speed measured speed
+     * @param attenuation measured attenuation
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult eyringMeanCoefficient(Measured volume, Measured surfaceArea, Measured reverberationTime, Measured speed, Measured attenuation) {
+        return propagate("eyringMeanCoefficient", new double[] {volume.value(), surfaceArea.value(), reverberationTime.value(), speed.value(), attenuation.value()}, new double[] {volume.stdDev(), surfaceArea.stdDev(), reverberationTime.stdDev(), speed.stdDev(), attenuation.stdDev()}, null);
+    }
+
+    /** eyringReverberationTime with measured inputs and no correlation (the identity matrix).
+     * @param volume measured volume
+     * @param surfaceArea measured surfaceArea
+     * @param meanCoefficient measured meanCoefficient
+     * @param speed measured speed
+     * @param attenuation measured attenuation
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult eyringReverberationTime(Measured volume, Measured surfaceArea, Measured meanCoefficient, Measured speed, Measured attenuation) {
+        return propagate("eyringReverberationTime", new double[] {volume.value(), surfaceArea.value(), meanCoefficient.value(), speed.value(), attenuation.value()}, new double[] {volume.stdDev(), surfaceArea.stdDev(), meanCoefficient.stdDev(), speed.stdDev(), attenuation.stdDev()}, null);
+    }
+
+    /** meanFreePath with measured inputs and no correlation (the identity matrix).
+     * @param volume measured volume
+     * @param area measured area
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult meanFreePath(Measured volume, Measured area) {
+        return propagate("meanFreePath", new double[] {volume.value(), area.value()}, new double[] {volume.stdDev(), area.stdDev()}, null);
+    }
+
+    /** modalDensity with measured inputs and no correlation (the identity matrix).
+     * @param volume measured volume
+     * @param area measured area
+     * @param edgeLength measured edgeLength
+     * @param frequency measured frequency
+     * @param speed measured speed
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult modalDensity(Measured volume, Measured area, Measured edgeLength, Measured frequency, Measured speed) {
+        return propagate("modalDensity", new double[] {volume.value(), area.value(), edgeLength.value(), frequency.value(), speed.value()}, new double[] {volume.stdDev(), area.stdDev(), edgeLength.stdDev(), frequency.stdDev(), speed.stdDev()}, null);
+    }
+
+    /** modeCount with measured inputs and no correlation (the identity matrix).
+     * @param volume measured volume
+     * @param area measured area
+     * @param edgeLength measured edgeLength
+     * @param frequency measured frequency
+     * @param speed measured speed
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult modeCount(Measured volume, Measured area, Measured edgeLength, Measured frequency, Measured speed) {
+        return propagate("modeCount", new double[] {volume.value(), area.value(), edgeLength.value(), frequency.value(), speed.value()}, new double[] {volume.stdDev(), area.stdDev(), edgeLength.stdDev(), frequency.stdDev(), speed.stdDev()}, null);
+    }
+
+    /** roomConstant with measured inputs and no correlation (the identity matrix).
+     * @param absorptionArea measured absorptionArea
+     * @param meanCoefficient measured meanCoefficient
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult roomConstant(Measured absorptionArea, Measured meanCoefficient) {
+        return propagate("roomConstant", new double[] {absorptionArea.value(), meanCoefficient.value()}, new double[] {absorptionArea.stdDev(), meanCoefficient.stdDev()}, null);
+    }
+
+    /** sabineAbsorptionArea with measured inputs and no correlation (the identity matrix).
+     * @param volume measured volume
+     * @param reverberationTime measured reverberationTime
+     * @param speed measured speed
+     * @param attenuation measured attenuation
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult sabineAbsorptionArea(Measured volume, Measured reverberationTime, Measured speed, Measured attenuation) {
+        return propagate("sabineAbsorptionArea", new double[] {volume.value(), reverberationTime.value(), speed.value(), attenuation.value()}, new double[] {volume.stdDev(), reverberationTime.stdDev(), speed.stdDev(), attenuation.stdDev()}, null);
+    }
+
+    /** sabineReverberationTime with measured inputs and no correlation (the identity matrix).
+     * @param volume measured volume
+     * @param absorptionArea measured absorptionArea
+     * @param speed measured speed
+     * @param attenuation measured attenuation
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult sabineReverberationTime(Measured volume, Measured absorptionArea, Measured speed, Measured attenuation) {
+        return propagate("sabineReverberationTime", new double[] {volume.value(), absorptionArea.value(), speed.value(), attenuation.value()}, new double[] {volume.stdDev(), absorptionArea.stdDev(), speed.stdDev(), attenuation.stdDev()}, null);
+    }
+
+    /** schroederFrequency with measured inputs and no correlation (the identity matrix).
+     * @param reverberationTime measured reverberationTime
+     * @param volume measured volume
+     * @param speed measured speed
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult schroederFrequency(Measured reverberationTime, Measured volume, Measured speed) {
+        return propagate("schroederFrequency", new double[] {reverberationTime.value(), volume.value(), speed.value()}, new double[] {reverberationTime.stdDev(), volume.stdDev(), speed.stdDev()}, null);
+    }
+
+    /** aWeighting with measured inputs and no correlation (the identity matrix).
+     * @param frequency measured frequency
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult aWeighting(Measured frequency) {
+        return propagate("aWeighting", new double[] {frequency.value()}, new double[] {frequency.stdDev()}, null);
+    }
+
+    /** cWeighting with measured inputs and no correlation (the identity matrix).
+     * @param frequency measured frequency
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult cWeighting(Measured frequency) {
+        return propagate("cWeighting", new double[] {frequency.value()}, new double[] {frequency.stdDev()}, null);
+    }
+
+    /** frequencyWeighting with measured inputs and no correlation (the identity matrix).
+     * @param weighting the weighting selector, as in the plain call
+     * @param frequency measured frequency
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static MeasuredResult frequencyWeighting(int weighting, Measured frequency) {
+        return propagate("frequencyWeighting", weighting, new double[] {frequency.value()}, new double[] {frequency.stdDev()}, null);
+    }
+    // END GENERATED MEASURED OVERLOADS
 }

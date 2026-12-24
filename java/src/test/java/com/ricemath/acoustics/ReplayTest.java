@@ -77,6 +77,7 @@ public final class ReplayTest {
     private static Method method(String name, boolean single) {
         List<Method> found = Arrays.stream(Acoustics.class.getDeclaredMethods())
                 .filter(m -> m.getName().equals(camel(name)) || m.getName().equals(camel(name) + "F32"))
+                .filter(m -> Arrays.stream(m.getParameterTypes()).noneMatch(t -> t == Measured.class))
                 .filter(m -> single == (m.getName().endsWith("F32") || Arrays.stream(m.getParameterTypes())
                         .anyMatch(t -> t == float.class || t == float[].class)))
                 .toList();

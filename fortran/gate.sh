@@ -20,6 +20,14 @@ gfortran -std=f2018 -Wall -Wextra -J "$out" -I "$out" fortran/test/check_acousti
   "$lib" -ldl -lpthread -lm -o "$out/check_acoustics"
 (cd fortran && "$out/check_acoustics")
 
+step "Fortran: measured module (generated), build with warnings as errors, and test"
+python3 -I tools/gen_fortran_measured.py --check
+gfortran -std=f2018 -Wall -Wextra -Werror -J "$out" -I "$out" -c fortran/src/ricemath_acoustics_measured.f90 -o "$out/measured.o"
+gfortran -std=f2018 -Wall -Wextra -Werror -J "$out" -I "$out" -c fortran/test/measured_dispatch.f90 -o "$out/dispatch.o"
+gfortran -std=f2018 -Wall -Wextra -J "$out" -I "$out" fortran/test/check_measured.f90 "$out/dispatch.o" \
+  "$out/measured.o" "$out/ricemath_acoustics.o" "$lib" -ldl -lpthread -lm -o "$out/check_measured"
+(cd fortran && "$out/check_measured")
+
 step "Fortran: fpm test"
 if command -v fpm >/dev/null 2>&1; then
   (cd fortran && fpm test --flag "-std=f2018" --link-flag "-L$PWD/../target/release -lricemath_acoustics_capi -ldl -lpthread -lm" --build-dir "$out/fpm")
