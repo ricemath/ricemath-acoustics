@@ -75,6 +75,7 @@ SEAMS = {
         "B: mean_coefficient = 1 endpoint, value 0, left slope -infinity; no valid right side"
     ),
     "sabine_absorption_area": "B: q = 0 is an error boundary, not a clamp; no valid q < 0 side",
+    "calibration_level_u": "calibration > 0; calibration_u >= 0",
     "eyring_mean_coefficient": "B: q = 0 is an error boundary, not a clamp; no valid q < 0 side",
 }
 
@@ -112,12 +113,34 @@ def scope_rows() -> list[str]:
                 reason = "batch/SIMD function or dispatch helper"
             elif name in {"exact_centre_frequency", "band_edges"}:
                 reason = "exact integer inputs; no uncertain real input"
-            elif name == "band_index":
+            elif name in {"band_index", "highest_band_index"}:
                 reason = "integer output; discrete band membership"
             else:
                 assert "[" in signature, f"unclassified scalar {name}"
             decision, limits, seam = f"out: {reason}", "not applicable", "not applicable"
         rows.append(f"| `{module}::{name}` | {decision} | {limits} | {seam}; {link} |")
+    return [*rows, *recording_rows()]
+
+
+def recording_rows() -> list[str]:
+    """Return the scope rows of the functions of the module recording (read from its source)."""
+    lines = (ROOT / "src/recording.rs").read_text().splitlines()
+    rows = []
+    for loc, text in enumerate(lines, 1):
+        match = re.match(r"pub fn (\w+)", text)
+        if not match:
+            continue
+        name = match.group(1)
+        if name in LIMITS:
+            decision, limits = "in scope", LIMITS[name]
+            seam = "none in valid interior; smooth formula"
+        else:
+            reason = "arrays or slices (including fixed arrays and output buffers)"
+            if name == "highest_band_index":
+                reason = "integer output; discrete band membership"
+            decision, limits, seam = f"out: {reason}", "not applicable", "not applicable"
+        link = f"[source](../src/recording.rs#L{loc})"
+        rows.append(f"| `recording::{name}` | {decision} | {limits} | {seam}; {link} |")
     return rows
 
 

@@ -50,14 +50,14 @@ not a promise of usable uncertainty propagation at the representable extremes.
 | `Float::sin` | out: helper; numeric trait or exact enum lookup | not applicable | not applicable; [source](../src/float.rs#L109) |
 | `Float::sqrt` | out: helper; numeric trait or exact enum lookup | not applicable | not applicable; [source](../src/float.rs#L85) |
 | `Float::to_f64` | out: helper; numeric trait or exact enum lookup | not applicable | not applicable; [source](../src/float.rs#L67) |
-| `air::air_density` | in scope | temperature > 0 K; pressure > 0 Pa | none in valid interior; smooth formula; [source](../src/air.rs#L129) |
-| `air::characteristic_impedance_air` | in scope | temperature > 0 K; pressure > 0 Pa | none in valid interior; smooth formula; [source](../src/air.rs#L363) |
-| `air::heat_capacity_ratio_humid_air` | in scope | vapour_fraction in [0,1] | none in valid interior; smooth formula; [source](../src/air.rs#L214) |
-| `air::humid_air_density` | in scope | temperature > 0 K; pressure > 0 Pa; vapour_fraction in [0,1] | none in valid interior; smooth formula; [source](../src/air.rs#L298) |
-| `air::molar_mass_humid_air` | in scope | vapour_fraction in [0,1] | none in valid interior; smooth formula; [source](../src/air.rs#L172) |
-| `air::speed_of_sound_air` | in scope | temperature > 0 K | none in valid interior; smooth formula; [source](../src/air.rs#L84) |
-| `air::speed_of_sound_humid_air` | in scope | temperature > 0 K; vapour_fraction in [0,1] | none in valid interior; smooth formula; [source](../src/air.rs#L254) |
-| `air::wavelength` | in scope | speed > 0; frequency > 0 | none in valid interior; smooth formula; [source](../src/air.rs#L408) |
+| `air::air_density` | in scope | temperature > 0 K; pressure > 0 Pa | none in valid interior; smooth formula; [source](../src/air.rs#L130) |
+| `air::characteristic_impedance_air` | in scope | temperature > 0 K; pressure > 0 Pa | none in valid interior; smooth formula; [source](../src/air.rs#L364) |
+| `air::heat_capacity_ratio_humid_air` | in scope | vapour_fraction in [0,1] | none in valid interior; smooth formula; [source](../src/air.rs#L215) |
+| `air::humid_air_density` | in scope | temperature > 0 K; pressure > 0 Pa; vapour_fraction in [0,1] | none in valid interior; smooth formula; [source](../src/air.rs#L299) |
+| `air::molar_mass_humid_air` | in scope | vapour_fraction in [0,1] | none in valid interior; smooth formula; [source](../src/air.rs#L173) |
+| `air::speed_of_sound_air` | in scope | temperature > 0 K | none in valid interior; smooth formula; [source](../src/air.rs#L85) |
+| `air::speed_of_sound_humid_air` | in scope | temperature > 0 K; vapour_fraction in [0,1] | none in valid interior; smooth formula; [source](../src/air.rs#L255) |
+| `air::wavelength` | in scope | speed > 0; frequency > 0 | none in valid interior; smooth formula; [source](../src/air.rs#L409) |
 | `bands::band_edges` | out: exact integer inputs; no uncertain real input | not applicable | not applicable; [source](../src/bands.rs#L296) |
 | `bands::band_filter` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/bands.rs#L445) |
 | `bands::band_index` | out: integer output; discrete band membership | not applicable | not applicable; [source](../src/bands.rs#L349) |
@@ -71,27 +71,27 @@ not a promise of usable uncertainty propagation at the representable extremes.
 | `clarity::centre_time` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/clarity.rs#L254) |
 | `clarity::clarity` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/clarity.rs#L146) |
 | `clarity::definition` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/clarity.rs#L203) |
-| `db::amplitude_ratio_from_db` | in scope | finite level; finite output (underflow to zero is accepted) | none in valid interior; smooth formula; [source](../src/db.rs#L192) |
-| `db::db_difference` | in scope | finite total > finite background; computed difference > 0 | none in valid interior; smooth formula; [source](../src/db.rs#L338) |
-| `db::db_from_amplitude_ratio` | in scope | ratio >= 0; zero produces NoValue | none in valid interior; smooth formula; [source](../src/db.rs#L107) |
-| `db::db_from_power_ratio` | in scope | ratio >= 0; zero produces NoValue | none in valid interior; smooth formula; [source](../src/db.rs#L64) |
-| `db::db_mean` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/db.rs#L289) |
-| `db::db_sum` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/db.rs#L242) |
-| `db::power_ratio_from_db` | in scope | finite level; finite output (underflow to zero is accepted) | none in valid interior; smooth formula; [source](../src/db.rs#L150) |
+| `db::amplitude_ratio_from_db` | in scope | finite level; finite output (underflow to zero is accepted) | none in valid interior; smooth formula; [source](../src/db.rs#L193) |
+| `db::db_difference` | in scope | finite total > finite background; computed difference > 0 | none in valid interior; smooth formula; [source](../src/db.rs#L339) |
+| `db::db_from_amplitude_ratio` | in scope | ratio >= 0; zero produces NoValue | none in valid interior; smooth formula; [source](../src/db.rs#L108) |
+| `db::db_from_power_ratio` | in scope | ratio >= 0; zero produces NoValue | none in valid interior; smooth formula; [source](../src/db.rs#L65) |
+| `db::db_mean` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/db.rs#L290) |
+| `db::db_sum` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/db.rs#L243) |
+| `db::power_ratio_from_db` | in scope | finite level; finite output (underflow to zero is accepted) | none in valid interior; smooth formula; [source](../src/db.rs#L151) |
 | `decay::decay_time` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/decay.rs#L194) |
 | `decay::decay_time_between` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/decay.rs#L258) |
 | `decay::schroeder_decay` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/decay.rs#L117) |
-| `levels::allowed_duration` | in scope | finite level and criterion_level; criterion_duration, exchange_rate > 0; output > 0 | none in valid interior; smooth formula; [source](../src/levels.rs#L557) |
-| `levels::daily_exposure_level` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/levels.rs#L477) |
-| `levels::dose_to_twa` | in scope | dose >= 0 (zero gives NoValue); finite criterion_level; exchange_rate > 0 | none in valid interior; smooth formula; [source](../src/levels.rs#L596) |
-| `levels::equivalent_level` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/levels.rs#L90) |
-| `levels::exceedance_level` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/levels.rs#L233) |
-| `levels::exponential_mean_squares` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/levels.rs#L303) |
-| `levels::exposure_level` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/levels.rs#L139) |
-| `levels::exposure_level_from_leq` | in scope | finite leq; duration > 0 | none in valid interior; smooth formula; [source](../src/levels.rs#L185) |
-| `levels::max_time_weighted_level` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/levels.rs#L363) |
-| `levels::noise_dose` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/levels.rs#L514) |
-| `levels::peak_level` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/levels.rs#L422) |
+| `levels::allowed_duration` | in scope | finite level and criterion_level; criterion_duration, exchange_rate > 0; output > 0 | none in valid interior; smooth formula; [source](../src/levels.rs#L558) |
+| `levels::daily_exposure_level` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/levels.rs#L478) |
+| `levels::dose_to_twa` | in scope | dose >= 0 (zero gives NoValue); finite criterion_level; exchange_rate > 0 | none in valid interior; smooth formula; [source](../src/levels.rs#L597) |
+| `levels::equivalent_level` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/levels.rs#L91) |
+| `levels::exceedance_level` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/levels.rs#L234) |
+| `levels::exponential_mean_squares` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/levels.rs#L304) |
+| `levels::exposure_level` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/levels.rs#L140) |
+| `levels::exposure_level_from_leq` | in scope | finite leq; duration > 0 | none in valid interior; smooth formula; [source](../src/levels.rs#L186) |
+| `levels::max_time_weighted_level` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/levels.rs#L364) |
+| `levels::noise_dose` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/levels.rs#L515) |
+| `levels::peak_level` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/levels.rs#L423) |
 | `partition::critical_frequency` | in scope | speed, thickness, young_modulus, density > 0; poisson_ratio in [0,1) | none in valid interior; smooth formula; [source](../src/partition.rs#L222) |
 | `partition::mass_law_diffuse` | in scope | surface_mass, frequency, impedance > 0; 0 < limit_angle <= T::PI/2; finite a and q | D: q = MIN_POSITIVE (zero clamp); limit_angle endpoint is one-sided; [source](../src/partition.rs#L152) |
 | `partition::mass_law_normal` | in scope | surface_mass, frequency, impedance > 0; finite a = pi frequency surface_mass / impedance | N: a = 1 (stable-form switch); [source](../src/partition.rs#L93) |
@@ -119,6 +119,16 @@ not a promise of usable uncertainty propagation at the representable extremes.
 | `weighting::weighted_band_levels` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/weighting.rs#L484) |
 | `weighting::weighted_total_level` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/weighting.rs#L550) |
 | `weighting::weighting_filter` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/weighting.rs#L290) |
+| `recording::highest_band_index` | out: integer output; discrete band membership | not applicable | not applicable; [source](../src/recording.rs#L84) |
+| `recording::calibration_factor` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/recording.rs#L132) |
+| `recording::calibration_level_u` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/recording.rs#L172) |
+| `recording::band_bank_design` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/recording.rs#L203) |
+| `recording::band_bank_accumulate` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/recording.rs#L260) |
+| `recording::band_bank_levels` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/recording.rs#L315) |
+| `recording::recording_band_levels` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/recording.rs#L375) |
+| `recording::weighted_energy_accumulate` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/recording.rs#L460) |
+| `recording::recording_total_level` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/recording.rs#L506) |
+| `recording::recording_level_series` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/recording.rs#L589) |
 
 ## Interpreting the seam calculations
 
