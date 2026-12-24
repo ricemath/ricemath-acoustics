@@ -3194,6 +3194,134 @@ Each release has a `SHA256SUMS.txt` file.
 Download it into the same folder as the archive.
 Then run `sha256sum -c SHA256SUMS.txt`.
 
+## Numbers with an uncertainty
+
+The optional header `ricemath_acoustics_uncertain.h` is in the same archive as the plain header.
+Include it to use measured numbers. It includes the plain header, which is unchanged.
+A plain program needs only `ricemath_acoustics.h`.
+
+A measured number is a value with a standard deviation (`rm_measured`).
+The standard deviation has the same unit as the value. For a temperature it is a temperature
+difference in kelvin. A standard deviation of 0 means an exact input.
+It must be finite and not negative.
+
+Each function has a plain call and a measured call. The measured call adds `_u`
+(`_f32_u` for float). The inputs keep their order and units. Each input is an `rm_measured`.
+The output is an `rm_measured_out`: `value`, `std_dev` and `note`.
+
+| Plain call | Measured call |
+|---|---|
+| `rm_acoustics_speed_of_sound_air(293.15, &out, &detail)` | `rm_acoustics_speed_of_sound_air_u(t, &measured, &detail)` |
+| `out` is a `double` | `measured` is an `rm_measured_out`; `t` is `{293.15, 0.5}` |
+
+With exact inputs the measured `value` equals the plain result bit for bit.
+
+**Always read `note`, also when the status is 0.** A call that has a note returns status 0.
+`note` is 0 when there is nothing to report. Otherwise `note = kind + 256 * (position + 1)`,
+where `position` is the zero-based C parameter position of the input.
+Kind 1 is `near_limit`: the result is complete, but the two-standard-deviation interval of
+that input leaves its valid range, or the nominal point is near a seam.
+Kind 2 is `unavailable`: `value` and `std_dev` of that output are NaN.
+`rm_acoustics_note_text(note)` returns static text for the kind. Do not free it.
+
+When a function has several outputs and one of them cannot be found (a jump of that output),
+the status is 0 and only that output has the note `unavailable`. When every output is
+unavailable, the status is 18 (`all_unavailable`) and no output memory is written.
+
+An error returns a non-zero status and leaves all output memory unchanged.
+Besides the plain kinds, these kinds are new:
+
+| Kind | Constant | Meaning |
+|---|---|---|
+| 16 | `RM_ACOUSTICS_BAD_STD_DEV` | A standard deviation is negative, infinite or NaN. The position names it. |
+| 17 | `RM_ACOUSTICS_BAD_CORRELATION` | The correlation matrix is not valid. |
+| 18 | `RM_ACOUSTICS_ALL_UNAVAILABLE` | Every output is unavailable. |
+
+A nominal value outside its range is an error of the plain kind `invalid_input`.
+
+The example calls both forms with an ordinary input, an exact input, an input that is near a
+limit, and a bad standard deviation. It checks the status and reads the note for each.
+
+```c
+#include "ricemath_acoustics_uncertain.h"
+#include <inttypes.h>
+#include <stdio.h>
+
+/* Call the measured form, check the status, then read the note even when the status is 0. */
+static int show(const char *label, double temperature, double std_dev) {
+    rm_measured t;
+    rm_measured_out out = {0, 0, 0};
+    double plain = 0;
+    int32_t status;
+    t.value = temperature;
+    t.std_dev = std_dev;
+    if (rm_acoustics_speed_of_sound_air(temperature, &plain, NULL) != 0) { return 1; }
+    status = rm_acoustics_speed_of_sound_air_u(t, &out, NULL);
+    if (status != 0) {
+        printf("%s: status=%" PRId32 " kind=%" PRId32 "\n", label, status,
+               rm_acoustics_error_kind(status));
+        return 0;
+    }
+    printf("%s: plain=%.6f value=%.6f std_dev=%.6f note=%" PRId32 " (%s)\n", label, plain,
+           out.value, out.std_dev, out.note, rm_acoustics_note_text(out.note));
+    return 0;
+}
+
+int main(void) {
+    if (show("ordinary", 293.15, 0.5) != 0) { return 1; }
+    if (show("exact", 293.15, 0.0) != 0) { return 1; }
+    if (show("warning", 1.0, 0.6) != 0) { return 1; }
+    if (show("bad std_dev", 293.15, -1.0) != 0) { return 1; }
+    return 0;
+}
+```
+
+```text
+ordinary: plain=343.236166 value=343.236166 std_dev=0.292714 note=0 (nothing to report)
+exact: plain=343.236166 value=343.236166 std_dev=0.000000 note=0 (nothing to report)
+warning: plain=20.046940 value=20.046940 std_dev=6.014082 note=257 (near_limit)
+bad std_dev: status=272 kind=16
+```
+
+### Linked inputs
+
+The lower-level `_propagate` call takes arrays instead of structs. Use it when inputs are
+linked (correlated). `values` and `std_devs` have one number for each input, in the order of
+the plain call. `correlation` is a row-major square matrix with one row and one column for each input.
+Pass NULL for `correlation` to mean no link between inputs.
+`out_grad` is a row-major array of partial derivatives with one row for each output and one
+column for each input. Pass NULL for `out_grad` if you do not need it.
+The detail pointer can also be NULL. An invalid matrix returns status 17 and changes nothing.
+The `_f32_propagate` calls use `float` arrays.
+
+```c
+#include "ricemath_acoustics_uncertain.h"
+#include <inttypes.h>
+#include <stdio.h>
+
+int main(void) {
+    /* temperature (K) and pressure (Pa), with their standard deviations */
+    const double values[2] = {293.15, 101325.0};
+    const double std_devs[2] = {0.5, 100.0};
+    /* row-major 2 by 2 correlation matrix; NULL would mean no correlation */
+    const double correlation[4] = {1.0, 0.5, 0.5, 1.0};
+    double gradient[2] = {0, 0}; /* row-major: one row per output, one column per input */
+    rm_measured_out out = {0, 0, 0};
+    int32_t status = rm_acoustics_air_density_propagate(values, std_devs, correlation, &out,
+                                                        gradient, NULL);
+    if (status != 0) { return 1; }
+    printf("air_density: value=%.6f std_dev=%.6f note=%" PRId32 "\n", out.value, out.std_dev,
+           out.note);
+    printf("gradient: %.6f %.6f\n", gradient[0], gradient[1]);
+    return out.note == 0 ? 0 : 1;
+}
+```
+
+```text
+air_density: value=1.204089 std_dev=0.001786 note=0
+gradient: -0.004107 0.000012
+```
+
 ## Release notes
 
 ### Unreleased
