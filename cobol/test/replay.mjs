@@ -206,7 +206,7 @@ for (const [file, names] of Object.entries(DATA_FILES)) {
         if (id < 0) { fail(`${file}${suffix}: no function ${base}`); continue; }
         const made = dataCase(file, functions[id], variant, args, error);
         if (!made) continue;
-        dataRows += 1;
+        dataRows += 1; if (process.env.RM_DEBUG && variant === "164" && base === "noise_dose") console.error(JSON.stringify(made.values), id);
         cases.push({ id, ...made, row: { label: `${file}${suffix} ${base} ${variant} ${args.slice(0, 80)}`, variant, error,
           o: Number(o), tolerance: Number(k) * eps * Number(scale) } });
       }
