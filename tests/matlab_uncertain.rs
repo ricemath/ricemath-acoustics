@@ -20,7 +20,10 @@ fn every_reference_function_has_a_measured_binding() {
     assert!(names.len() >= 30);
     for name in names {
         let entry = format!("static int32_t prop_{name}(");
-        assert!(TABLE.contains(&entry), "no MATLAB measured binding for {name}");
+        assert!(
+            TABLE.contains(&entry),
+            "no MATLAB measured binding for {name}"
+        );
     }
 }
 

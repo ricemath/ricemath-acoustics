@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[2]
 _SPEC = importlib.util.spec_from_file_location(
     "measured_part", Path(__file__).with_name("measured_part.py"))
 if _SPEC is None or _SPEC.loader is None:
-    raise ImportError("cannot load measured_part.py")
+    raise ImportError
 _MODULE = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_MODULE)
 measured_bindings = _MODULE.measured_bindings
@@ -107,7 +107,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                  "% Real vectors (may be empty); optional final scalar selects buffer capacity.\n"))
             continue
         if not params[-1].startswith("rm_acoustics_error_detail *"):
-            raise ValueError(name)
+            raise ValueError
         inputs = [p.rsplit(" ", 1) for p in params[:-2]]
         output = params[-2].split(" *")[0]
         kind = "b" if output == "rm_acoustics_band" else "i" if output == "int32_t" else "d"
