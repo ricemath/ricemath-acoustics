@@ -15,6 +15,11 @@
 }
 
 .rm_vector <- function(x, name) {
+  if (inherits(x, "uncertain") ||
+      (is.list(x) && any(vapply(x, inherits, NA, what = "uncertain")))) {
+    .rm_type_error(paste0("batch array '", name,
+                          "' holds an uncertain element; pass plain numbers"), name)
+  }
   if (!is.numeric(x)) .rm_stop("invalid_input", name, "must be numeric")
   as.double(x)
 }
