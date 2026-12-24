@@ -12,6 +12,7 @@ contains
     integer(c_int32_t), intent(out) :: status
     real(c_double), intent(in), optional :: correlation(:, :)
     type(measured), allocatable :: m(:)
+    integer :: i
     m = [(measured(v(i), sd(i)), i=1, size(v))]
     status = -1
     select case (name)

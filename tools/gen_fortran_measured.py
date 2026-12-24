@@ -97,7 +97,9 @@ def render() -> str:
     w("    integer(c_int32_t) :: note")
     w("  end type")
     for name, _ in funcs:
-        w(f"  interface {name}; module procedure {name}_m, p_{name}; end interface")
+        w(f"  interface {name}")
+        w(f"    module procedure {name}_m, p_{name}")
+        w("  end interface")
     w("  interface")
     for name, params in funcs:
         ints = [p for t, p in params if t == "int"]
@@ -218,6 +220,7 @@ def render_dispatch() -> str:
     w("    integer(c_int32_t), intent(out) :: status")
     w("    real(c_double), intent(in), optional :: correlation(:, :)")
     w("    type(measured), allocatable :: m(:)")
+    w("    integer :: i")
     w("    m = [(measured(v(i), sd(i)), i=1, size(v))]")
     w("    status = -1")
     w("    select case (name)")

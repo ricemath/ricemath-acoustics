@@ -108,7 +108,7 @@ contains
     call air_density(exact(293.15_c_double), p, e, st)
     if (.not. near(e%std_dev, abs(gp), 1.0e-12_c_double)) call fail('exact input contributes zero')
     call air_density(exact(293.15_c_double), exact(101325.0_c_double), z, st)
-    if (z%std_dev /= 0.0_c_double) call fail('all exact gives zero std_dev')
+    if (abs(z%std_dev) > 0.0_c_double) call fail('all exact gives zero std_dev')
     call air_density(t, p, z, st, reshape([1.0_c_double, 0.5_c_double, 0.0_c_double, 1.0_c_double], [2, 2]))
     if (st /= RA_BAD_CORRELATION) call fail('asymmetric correlation')
     call air_density(t, p, z, st, reshape([1.0_c_double], [1, 1]))
