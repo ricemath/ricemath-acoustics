@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the Java measured overloads and Propagate methods of Acoustics.java.
+"""Generate the Java measured overloads and shared propagate methods of Acoustics.java.
 
 Reads the f64 measured calls of capi/include/ricemath_acoustics_uncertain.h and rewrites the block
 between the BEGIN and END markers in java/src/main/java/com/ricemath/acoustics/Acoustics.java.
@@ -15,6 +15,46 @@ TARGET = ROOT / "java/src/main/java/com/ricemath/acoustics/Acoustics.java"
 BEGIN = "    // BEGIN GENERATED MEASURED OVERLOADS: python3 -I tools/gen_java_propagate.py"
 END = "    // END GENERATED MEASURED OVERLOADS"
 CALL = re.compile(r"^int32_t rm_acoustics_(\w+?)_u\((.*), rm_measured_out \*out, rm_acoustics_error_detail \*detail\);$")
+
+LOOKUP = """
+    private static Entry entry(String function, boolean weighting) {
+        Entry e = PROPAGATE.get(function);
+        if (e == null || e.weighting() != weighting) {
+            throw new AcousticsException(AcousticsException.Kind.INVALID_INPUT, "function",
+                    "no measured call named " + function);
+        }
+        return e;
+    }
+
+    /** Propagate measured inputs through a plain function, selected by its Java name.
+     * @param function the Java method name, for example airDensity
+     * @param values the nominal inputs, in plain-call order
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation correlation matrix of the inputs, or null for the identity
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the name is unknown or the C library rejects the call
+     */
+    public static MeasuredResult propagate(String function, double[] values, double[] stdDevs,
+            double[][] correlation) {
+        Entry e = entry(function, false);
+        return Native.propagate(e.function(), function, null, e.inputs(), values, stdDevs, correlation);
+    }
+
+    /** Propagate measured inputs through a plain function that has a leading selector.
+     * @param function the Java method name, for example frequencyWeighting
+     * @param weighting the selector, as in the plain call
+     * @param values the nominal inputs, in plain-call order
+     * @param stdDevs the standard deviations, in the same order
+     * @param correlation correlation matrix of the inputs, or null for the identity
+     * @return the value, standard deviation, gradient and warnings
+     * @throws AcousticsException if the name is unknown or the C library rejects the call
+     */
+    public static MeasuredResult propagate(String function, int weighting, double[] values, double[] stdDevs,
+            double[][] correlation) {
+        Entry e = entry(function, true);
+        return Native.propagate(e.function(), function, weighting, e.inputs(), values, stdDevs, correlation);
+    }
+"""
 
 
 def camel(snake):
@@ -37,7 +77,7 @@ def parse():
             elif kind == "rm_measured":
                 inputs.append(camel(name))
             else:
-                raise SystemExit(f"unknown parameter type: {part}")
+                raise SystemExit("unknown parameter type: " + part)
         calls.append((m.group(1), weighting, inputs))
     return calls
 
@@ -46,49 +86,38 @@ def method(snake, weighting, inputs):
     name = camel(snake)
     lead_doc = "     * @param weighting the weighting selector, as in the plain call\n" if weighting else ""
     lead_sig = "int weighting, " if weighting else ""
-    lead_arg = "weighting" if weighting else "null"
-    doc_in = "".join(f"     * @param {i} measured {i}\n" for i in inputs)
-    sig = ", ".join(f"Measured {i}" for i in inputs)
-    names = ", ".join(f'"{i}"' for i in inputs)
-    vals = ", ".join(f"{i}.value()" for i in inputs)
-    sds = ", ".join(f"{i}.stdDev()" for i in inputs)
-    args = ", ".join(inputs)
-    summary = f"{name} with measured inputs; the value is the plain result."
-    out = f'''
-    /** {summary}
-{lead_doc}{doc_in}     * @return the value, standard deviation, gradient and warnings
-     * @throws AcousticsException if the C library rejects the call
-     */
-    public static MeasuredResult {name}({lead_sig}{sig}) {{
-        return {name}({"weighting, " if weighting else ""}{args}, (double[][])null);
-    }}
+    lead_arg = "weighting, " if weighting else ""
+    doc_in = "".join("     * @param %s measured %s\n" % (i, i) for i in inputs)
+    sig = ", ".join("Measured " + i for i in inputs)
+    vals = ", ".join(i + ".value()" for i in inputs)
+    sds = ", ".join(i + ".stdDev()" for i in inputs)
+    return (
+        "\n    /** " + name + " with measured inputs and no correlation (the identity matrix).\n"
+        + lead_doc + doc_in
+        + "     * @return the value, standard deviation, gradient and warnings\n"
+        + "     * @throws AcousticsException if the C library rejects the call\n     */\n"
+        + "    public static MeasuredResult " + name + "(" + lead_sig + sig + ") {\n"
+        + '        return propagate("' + name + '", ' + lead_arg + "new double[] {" + vals
+        + "}, new double[] {" + sds + "}, null);\n    }\n"
+    )
 
-    /** {summary}
-{lead_doc}{doc_in}     * @param correlation correlation matrix of the inputs, or null for the identity
-     * @return the value, standard deviation, gradient and warnings
-     * @throws AcousticsException if the C library rejects the call
-     */
-    public static MeasuredResult {name}({lead_sig}{sig}, double[][] correlation) {{
-        return {name}Propagate({"weighting, " if weighting else ""}new double[]{{{vals}}}, new double[]{{{sds}}}, correlation);
-    }}
 
-    /** {summary}
-{lead_doc}     * @param values the nominal inputs, in plain-call order
-     * @param stdDevs the standard deviations, in the same order
-     * @param correlation correlation matrix of the inputs, or null for the identity
-     * @return the value, standard deviation, gradient and warnings
-     * @throws AcousticsException if the C library rejects the call
-     */
-    public static MeasuredResult {name}Propagate({lead_sig}double[] values, double[] stdDevs, double[][] correlation) {{
-        return Native.propagate("{snake}", "{name}", {lead_arg}, new String[]{{{names}}}, values, stdDevs, correlation);
-    }}
-'''
-    return out
+def table(calls):
+    rows = []
+    for snake, weighting, inputs in calls:
+        names = ", ".join('"' + i + '"' for i in inputs)
+        rows.append('        Map.entry("%s", new Entry("%s", %s, new String[] {%s}))'
+                    % (camel(snake), snake, "true" if weighting else "false", names))
+    return (
+        "\n    private record Entry(String function, boolean weighting, String[] inputs) {}\n\n"
+        "    private static final Map<String, Entry> PROPAGATE = Map.ofEntries(\n"
+        + ",\n".join(rows) + ");\n"
+    )
 
 
 def main():
     calls = parse()
-    block = BEGIN + "\n" + "".join(method(*c) for c in calls) + END + "\n"
+    block = BEGIN + "\n" + table(calls) + LOOKUP + "".join(method(*c) for c in calls) + END + "\n"
     text = TARGET.read_text(encoding="utf-8")
     if BEGIN in text:
         a = text.index(BEGIN)
@@ -97,13 +126,15 @@ def main():
     else:
         i = text.rstrip().rfind("}")
         new = text[:i] + "\n" + block + text[i:]
+    if "import java.util.Map;" not in new:
+        new = new.replace("package com.ricemath.acoustics;\n", "package com.ricemath.acoustics;\n\nimport java.util.Map;\n", 1)
     if "--check" in sys.argv:
         if new != text:
             print("not current: " + str(TARGET.relative_to(ROOT)))
             sys.exit(1)
         return
     TARGET.write_text(new, encoding="utf-8")
-    print(f"{len(calls)} functions")
+    print(len(calls), "functions")
 
 
 main()
