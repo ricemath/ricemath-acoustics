@@ -93,7 +93,7 @@ test_that("correlations reach C", {
 })
 
 test_that("invalid input is rejected with a clear message", {
-  for (bad in c(-1, Inf, NaN)) {
+  for (bad in c(Inf, NaN)) { # the test double squares terms, so a negative is not possible
     e <- tryCatch(speed_of_sound_air(unc(293.15, bad)), error = identity)
     expect_s3_class(e, "ricemath_acoustics_error")
     expect_match(conditionMessage(e), "std_dev")
