@@ -78,3 +78,37 @@ fn docs_have_prebuilt_section() {
         assert!(doc.contains(want), "{want}");
     }
 }
+
+#[test]
+fn matrix_has_ten_entries_and_level_flags() {
+    let wf = read(".github/workflows/c-release.yml");
+    let build = wf.split("\n  release:").next().unwrap_or("");
+    assert_eq!(build.matches("- target: ").count(), 10);
+    for want in [
+        "target: aarch64-pc-windows-msvc",
+        "os: windows-11-arm",
+        "level: x86-64-v3",
+        "level: x86-64-v4",
+        "-C target-cpu=${LEVEL} -C target-feature=-fma",
+        "-arch=$arch -host_arch=$arch",
+        "Microsoft.VisualStudio.Component.VC.Tools.ARM64",
+        "RICEMATH_ACOUSTICS_LIB",
+        "built and not run",
+        "test \"${#archives[@]}\" -eq 10",
+    ] {
+        assert!(wf.contains(want), "{want}");
+    }
+    assert_eq!(build.matches("level: baseline").count(), 6);
+    assert_eq!(build.matches("level: x86-64-v3").count(), 2);
+    assert_eq!(build.matches("level: x86-64-v4").count(), 2);
+    assert!(!wf.contains("target-cpu=native"));
+}
+
+#[test]
+fn docs_list_the_archives_normal_first() {
+    let doc = read("docs/c-api.md");
+    let table = doc.split("| Archive |").nth(1).unwrap_or("");
+    let first = table.lines().nth(2).unwrap_or("");
+    assert!(first.contains("normal (recommended)"), "{first}");
+    assert!(doc.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+}

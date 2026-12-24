@@ -3181,6 +3181,30 @@ Each archive has the C99 header, the shared library, the static library and the 
 
 The archive name is `ricemath-acoustics-capi-<version>-<target>.tar.gz`.
 On Windows the archive name ends in `.zip`.
+An archive for a fixed processor level is named `ricemath-acoustics-capi-<version>-<target>-<level>`.
+
+| Archive | Target | Level | Use |
+| --- | --- | --- | --- |
+| normal (recommended) | `x86_64-unknown-linux-gnu` | baseline | Runs on every x86-64 processor. |
+| normal (recommended) | `aarch64-unknown-linux-gnu` | baseline | |
+| normal (recommended) | `x86_64-apple-darwin` | baseline | |
+| normal (recommended) | `aarch64-apple-darwin` | baseline | |
+| normal (recommended) | `x86_64-pc-windows-msvc` | baseline | |
+| normal (recommended) | `aarch64-pc-windows-msvc` | baseline | Windows on ARM64. |
+| level | `x86_64-unknown-linux-gnu` | `x86-64-v3` | Needs AVX2 and FMA hardware. |
+| level | `x86_64-unknown-linux-gnu` | `x86-64-v4` | Needs AVX-512 hardware. |
+| level | `x86_64-pc-windows-msvc` | `x86-64-v3` | Needs AVX2 and FMA hardware. |
+| level | `x86_64-pc-windows-msvc` | `x86-64-v4` | Needs AVX-512 hardware. |
+
+Use the normal archive unless you know your processor level.
+The level archives are built with no fused multiply-add, so they give the same result bits as the normal archive.
+A level archive is replayed against the fixture results of the baseline build.
+When the build machine has no AVX-512, the `x86-64-v4` archive is built and not run.
+The release text then has a line `<target> <level>: built and not run`.
+
+To see the level of a processor on Linux, run `/lib64/ld-linux-x86-64.so.2 --help`.
+The list at the end shows `x86-64-v3 (supported, searched)` or `x86-64-v4 (supported, searched)` for each level that the processor has.
+A program stops on a processor below the level of its archive.
 
 These targets are supported:
 
@@ -3189,6 +3213,7 @@ These targets are supported:
 - `x86_64-apple-darwin`
 - `aarch64-apple-darwin`
 - `x86_64-pc-windows-msvc`
+- `aarch64-pc-windows-msvc`
 
 Each release has a `SHA256SUMS.txt` file.
 Download it into the same folder as the archive.

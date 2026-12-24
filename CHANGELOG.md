@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- C library: release archives for Windows on ARM64 (`aarch64-pc-windows-msvc`) and for `x86-64-v3` and `x86-64-v4` on Linux and Windows. The normal archives stay baseline.
 - Rust library: module `recording` with the band levels of a recording (octave and 1/b-octave), total A, C and Z levels, Fast and Slow level against time, a calibration factor and a stream form. Present functions do not change.
 - MATLAB and Octave: each of the 33 measured functions accepts scalar structs with `value` and `std_dev`, mixed with plain numbers, and returns `value`, `std_dev`, `gradient` and `unavailable`. Plain calls do not change. The code comes from `tools/matlab/gen_mex.py`.
 - Java: a `Measured` overload of each of the 33 measured functions, and `Acoustics.propagate` taking arrays and a correlation matrix. Plain calls do not change. The code comes from `tools/gen_java_propagate.py`.
