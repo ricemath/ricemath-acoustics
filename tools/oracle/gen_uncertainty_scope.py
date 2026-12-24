@@ -75,6 +75,7 @@ SEAMS = {
         "B: mean_coefficient = 1 endpoint, value 0, left slope -infinity; no valid right side"
     ),
     "sabine_absorption_area": "B: q = 0 is an error boundary, not a clamp; no valid q < 0 side",
+    "calibration_level_u": "calibration > 0; calibration_u >= 0",
     "eyring_mean_coefficient": "B: q = 0 is an error boundary, not a clamp; no valid q < 0 side",
 }
 
@@ -112,7 +113,7 @@ def scope_rows() -> list[str]:
                 reason = "batch/SIMD function or dispatch helper"
             elif name in {"exact_centre_frequency", "band_edges"}:
                 reason = "exact integer inputs; no uncertain real input"
-            elif name == "band_index":
+            elif name in {"band_index", "highest_band_index"}:
                 reason = "integer output; discrete band membership"
             else:
                 assert "[" in signature, f"unclassified scalar {name}"
