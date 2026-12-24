@@ -12,6 +12,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | IEC 61672-1 (sound level meters) | as published | standard (cite, no text copied) | text | the weighting equations; not read for the seed (`read: none`) |
 | ISO 3382-1 (room acoustic parameters) | as published | standard (cite, no text copied) | text | EDT, T20, T30, C50, C80, D50, centre time; not read for the seed (`read: none`) |
 | Schroeder, M. R., New method of measuring reverberation time (1965) | as published | paper (cite) | text | backward integration; not read for the seed (`read: none`) |
+| Recommendation ITU-R BS.1770-5 (11/2023), Annex 1 (loudness measurement) | 11/2023 | standard (cite, no text copied or stored) | text | the K-weighting filter values, the channel weights, the gating and the loudness equation of `src/loudness.rs`; read by the owner on 2026-12-23 (`read: direct`); the facts are given in our words in the task text; the library is not certified |
 
 | Microsoft Excel C API reference (public documentation on Microsoft Learn) | public reference | Microsoft Learn documentation (CC BY 4.0); interface facts only | interface facts only; no SDK files | used for interoperability facts only (XLOPER12 type layout, xltype* and xlf*/xlc* constants, Excel12/Excel12v and xlAutoOpen/xlAutoClose/xlAutoFree12 signatures, calling convention). No documentation text, SDK header (xlcall.h) or sample code is copied; the Excel XLL SDK files are not used. Owner-approved 2026-12-04. |
 

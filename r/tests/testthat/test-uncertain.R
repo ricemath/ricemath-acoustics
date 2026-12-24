@@ -1,7 +1,7 @@
 # Offline S3 test double: an uncertain number is a nominal value and a named vector of
 # contributions (in standard deviation units) of independent base variables.
 nominal <- function(x) x$nominal
-std_dev <- function(x) sqrt(sum(x$terms^2))
+std_dev <- function(x) if (is.null(x$sd)) sqrt(sum(x$terms^2)) else x$sd
 covariance <- function(x, y) {
   ids <- intersect(names(x$terms), names(y$terms))
   sum(x$terms[ids] * y$terms[ids])

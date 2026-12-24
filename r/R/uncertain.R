@@ -15,6 +15,9 @@
   if (is.function(f)) f(x) else if (is.list(x)) x[[name]] else NULL
 }
 
+# Apply an operator so that S3 methods visible from the caller are found.
+.rm_op <- function(op, a, b, env) do.call(op, list(a, b), envir = env)
+
 .rm_type_error <- function(message, parameter) {
   stop(structure(class = c("ricemath_type_error", "ricemath_acoustics_error", "error",
                            "condition"),
@@ -106,8 +109,9 @@
   total <- NULL
   for (i in seq_along(xs)) {
     if (!.rm_is_uncertain(xs[[i]])) next
-    term <- grad[[i]] * (xs[[i]] - .rm_accessor(xs[[i]], "nominal", env))
-    total <- if (is.null(total)) term else total + term
+    delta <- .rm_op("-", xs[[i]], .rm_accessor(xs[[i]], "nominal", env), env)
+    term <- .rm_op("*", grad[[i]], delta, env)
+    total <- if (is.null(total)) term else .rm_op("+", total, term, env)
   }
-  out[[1L]] + total
+  .rm_op("+", out[[1L]], total, env)
 }
