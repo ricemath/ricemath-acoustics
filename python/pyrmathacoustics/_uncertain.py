@@ -9,7 +9,6 @@ own operators as `value + sum(g[i] * (x[i] - x[i].nominal))`. It imports no unce
 from __future__ import annotations
 
 import ctypes as c
-import math
 import warnings
 from typing import TYPE_CHECKING
 
@@ -191,4 +190,4 @@ def hook(name: str, single: bool) -> Callable[[dict[str, object]], object]:
     return lambda bound: evaluate(name, single, bound)
 
 
-__all__ = ["NearLimitWarning", "UncertainBindingError", "has_uncertain", "hook", "math"]
+__all__ = ["NearLimitWarning", "UncertainBindingError", "has_uncertain", "hook"]

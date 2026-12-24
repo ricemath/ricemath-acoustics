@@ -8,6 +8,7 @@ import inspect
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from . import _uncertain
 from ._errors import check
 from ._native import LIB, PROTOTYPES, BandF32, ErrorDetail
 from ._native import Band as NativeBand
@@ -149,7 +150,14 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
                 c_args.append(value if kind == "r" else int(value))
             elif kind in {"a", "c", "U", "S"}:
                 element = c.c_uint32 if kind == "U" else real
-                c_args += [(element * len(value))(*value), len(value) // (6 if kind == "S" else 1)]
+                try:
+                    c_args += [
+                        (element * len(value))(*value),
+                        len(value) // (6 if kind == "S" else 1),
+                    ]
+                except TypeError:
+                    _uncertain.reject_batch(name, "array", value)
+                    raise
             else:
                 buffer = value
                 c_args += [
@@ -157,7 +165,18 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
                     len(value) // {"s": 6, "t": 2}.get(kind, 1),
                 ]
         detail = ErrorDetail()
-        check(cfunc(*c_args, c.byref(detail)), detail)
+        try:
+            status = cfunc(*c_args, c.byref(detail))
+        except c.ArgumentError:
+            # Only after the plain path found a non-number: look for nominal and std_dev.
+            bound = signature.bind(*args, **kwargs).arguments
+            if not _uncertain.has_uncertain(bound.values()):
+                raise
+            result = _uncertain.evaluate(name, single, bound)
+            if result is NotImplemented:
+                raise
+            return result
+        check(status, detail)
         if kinds[-1] == ">b" and out is not None:
             return Band(out.lower, out.centre, out.upper)
         return buffer if out is None else getattr(out, "value", out)
