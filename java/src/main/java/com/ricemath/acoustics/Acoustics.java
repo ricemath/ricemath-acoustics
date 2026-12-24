@@ -1484,7 +1484,8 @@ public final class Acoustics {
     public static MeasuredResult propagate(String function, double[] values, double[] stdDevs,
             double[][] correlation) {
         Entry e = entry(function, false);
-        return Native.propagate(e.function(), function, null, e.inputs(), values, stdDevs, correlation);
+        return Native.propagate(e.function(), function, null, e.inputs(), values, stdDevs,
+                correlation);
     }
 
     /** Propagate measured inputs through a plain function that has a leading selector.
@@ -1496,10 +1497,11 @@ public final class Acoustics {
      * @return the value, standard deviation, gradient and warnings
      * @throws AcousticsException if the name is unknown or the C library rejects the call
      */
-    public static MeasuredResult propagate(String function, int weighting, double[] values, double[] stdDevs,
-            double[][] correlation) {
+    public static MeasuredResult propagate(String function, int weighting, double[] values,
+            double[] stdDevs, double[][] correlation) {
         Entry e = entry(function, true);
-        return Native.propagate(e.function(), function, weighting, e.inputs(), values, stdDevs, correlation);
+        return Native.propagate(e.function(), function, weighting, e.inputs(), values, stdDevs,
+                correlation);
     }
 
     /** airDensity with measured inputs and no correlation (the identity matrix).

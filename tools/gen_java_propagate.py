@@ -88,11 +88,13 @@ def parse() -> list:
     return calls
 
 
-def method(snake: str, weighting: bool, inputs: list) -> str:
+def method(snake: str, inputs: list, *, weighting: bool) -> str:
     """Return the Java source of one measured overload."""
     name = camel(snake)
     lead_doc = (
-        "     * @param weighting the weighting selector, as in the plain call\n" if weighting else ""
+        "     * @param weighting the weighting selector, as in the plain call\n"
+        if weighting
+        else ""
     )
     lead_sig = "int weighting, " if weighting else ""
     lead_arg = "weighting, " if weighting else ""
@@ -131,7 +133,8 @@ def table(calls: list) -> str:
 def main() -> None:
     """Rewrite or check the generated block."""
     calls = parse()
-    block = BEGIN + "\n" + table(calls) + LOOKUP + "".join(method(*c) for c in calls) + END + "\n"
+    methods = "".join(method(c[0], c[2], weighting=c[1]) for c in calls)
+    block = BEGIN + "\n" + table(calls) + LOOKUP + methods + END + "\n"
     text = TARGET.read_text(encoding="utf-8")
     if BEGIN in text:
         a = text.index(BEGIN)
