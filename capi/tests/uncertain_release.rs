@@ -1,6 +1,6 @@
 //! Release archive layout and documentation of the optional uncertainty header.
 
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const PAGE: &str = include_str!("../../docs/c-api.md");
@@ -8,13 +8,17 @@ const WORKFLOW: &str = include_str!("../../.github/workflows/c-release.yml");
 const HEADER: &str = include_str!("../include/ricemath_acoustics_uncertain.h");
 const SECTION: &str = "## Numbers with an uncertainty";
 
-fn root() -> &'static Path {
-    Path::new(env!("CARGO_MANIFEST_DIR"))
-        .parent()
-        .expect("root")
+fn root() -> PathBuf {
+    Path::new(env!("CARGO_MANIFEST_DIR")).join("..")
 }
 
-fn compile_and_run(source: &str, include: &Path, library: &Path, name: &str) -> String {
+/// Compile one C file against an include folder and a library, run it and return its output.
+fn compile_and_run(
+    source: &str,
+    include: &Path,
+    library: &Path,
+    name: &str,
+) -> Result<String, String> {
     let binary = root().join("target/capi-release-check").join(name);
     let compiled = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
@@ -24,15 +28,17 @@ fn compile_and_run(source: &str, include: &Path, library: &Path, name: &str) -> 
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&binary)
         .output()
-        .expect("C compiler");
-    assert!(
-        compiled.status.success(),
-        "{}",
-        String::from_utf8_lossy(&compiled.stderr)
-    );
-    let run = Command::new(&binary).output().expect("run");
-    assert!(run.status.success(), "{name} failed");
-    String::from_utf8(run.stdout).expect("UTF-8")
+        .map_err(|error| error.to_string())?;
+    if !compiled.status.success() {
+        return Err(String::from_utf8_lossy(&compiled.stderr).into_owned());
+    }
+    let run = Command::new(&binary)
+        .output()
+        .map_err(|error| error.to_string())?;
+    if !run.status.success() {
+        return Err(format!("{name} failed"));
+    }
+    String::from_utf8(run.stdout).map_err(|error| error.to_string())
 }
 
 /// Given a locally assembled archive layout, when examples compile against it, then both headers are
