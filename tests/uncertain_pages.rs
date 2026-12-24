@@ -11,10 +11,18 @@ const SECTION: &str = "## Numbers with a known spread";
 #[test]
 fn plain_usage_comes_first() {
     for (name, text) in PAGES {
-        let at = text.find(SECTION).unwrap_or_else(|| panic!("{name}: section missing"));
+        let at = text
+            .find(SECTION)
+            .unwrap_or_else(|| panic!("{name}: section missing"));
         let before = text[..at].to_lowercase();
-        assert!(!before.contains("uncertain"), "{name}: uncertainty before the section");
-        assert!(!before.contains("std_dev"), "{name}: std_dev before the section");
+        assert!(
+            !before.contains("uncertain"),
+            "{name}: uncertainty before the section"
+        );
+        assert!(
+            !before.contains("std_dev"),
+            "{name}: std_dev before the section"
+        );
     }
 }
 
@@ -23,10 +31,18 @@ fn plain_usage_comes_first() {
 fn later_section_shows_both_calls() {
     for (name, text) in PAGES {
         let at = text.find(SECTION).expect("section");
-        let end = text[at + 3..].find("\n## ").map_or(text.len(), |n| at + 3 + n);
+        let end = text[at + 3..]
+            .find("\n## ")
+            .map_or(text.len(), |n| at + 3 + n);
         let body = &text[at..end];
-        assert!(body.contains("plain <-") || body.contains("plain = "), "{name}: plain call");
+        assert!(
+            body.contains("plain <-") || body.contains("plain = "),
+            "{name}: plain call"
+        );
         assert!(body.contains("spread"), "{name}: uncertain call");
-        assert!(body.contains("Plain calls do not change"), "{name}: statement");
+        assert!(
+            body.contains("Plain calls do not change"),
+            "{name}: statement"
+        );
     }
 }
