@@ -885,6 +885,29 @@ weighted_total_level(weighting, fraction, first_index, band_levels)
 
 Weighted total level in dB.
 
+## Numbers with a known spread
+
+A measured number often has a spread, for example a temperature of 20 degrees plus or minus 0.5.
+You can pass such a number to a function. Give an object of class `uncertain` that has `nominal` and `std_dev` accessors.
+The call then gives a result that carries the spread of the answer.
+The two calls below show both forms side by side. Plain calls do not change.
+
+```r
+library(ricemathacoustics)
+
+plain <- speed_of_sound_air(293.15)
+spread <- speed_of_sound_air(measured_temperature)  # class "uncertain"
+```
+
+```text
+plain:  343.236 (a number, as before)
+spread: 343.236 with a std_dev of the answer
+```
+
+A call with plain numbers does not use the uncertainty code.
+If a number is close to a limit, the call gives a warning that names the input.
+If the answer jumps at that point, the call gives an error of class `ricemath_acoustics_error`.
+
 ## Release notes
 
 - 0.1.1: the first version of the R package.

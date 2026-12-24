@@ -2298,6 +2298,29 @@ print(f"{ra.critical_frequency(343.0, 0.012, 7.0e10, 2500.0, 0.22):.0f} Hz")
 - **Method:** It uses the plate bending formula for the frequency where the plate wave and the air wave match.
 
 
+## Numbers with a known spread
+
+A measured number often has a spread, for example a temperature of 20 degrees plus or minus 0.5.
+You can pass such a number to a function. Any object with numeric `nominal` and `std_dev` attributes works.
+The call then gives a result that carries the spread of the answer. A plain call is the same as before.
+The two calls below show both forms side by side.
+
+```python
+import pyrmathacoustics as ra
+
+plain = ra.speed_of_sound_air(293.15)
+spread = ra.speed_of_sound_air(measured_temperature)  # measured_temperature has nominal and std_dev
+```
+
+```text
+plain:  343.236 (a float, as before)
+spread: 343.236 with a std_dev of the answer
+```
+
+Plain calls do not change. A call with plain numbers does not load the uncertainty code.
+If a number is close to a limit or to a change of formula, the call gives a `NearLimitWarning` that names the input.
+If the answer jumps at that point, the call raises the error class of the package. Read [the Python document](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python.md) for the rules.
+
 ## Errors
 
 A failed calculation raises a subclass of `AcousticsError`:
