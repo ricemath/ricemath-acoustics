@@ -18,6 +18,10 @@ CALL = re.compile(r"int32_t rm_acoustics_(\w+?)_u\(([^)]*)\);")
 TEMPLATES = Path(__file__).resolve().parent / "cobol_measured"
 
 
+FREE = ">>SOURCE FORMAT IS FREE\n"
+FIXED = ">>SOURCE FORMAT IS FIXED\n"
+
+
 def template(name: str) -> str:
     """Return the fixed text of a generated file."""
     return (TEMPLATES / name).read_text()
@@ -76,7 +80,7 @@ def render_proc() -> str:
     out = [template("proc_top.cpy").rstrip("\n")]
     for name, params in functions():
         out += paragraph(name, params)
-    return "\n".join(out) + "\n"
+    return FREE + "\n".join(out) + "\n" + FIXED
 
 
 def render_test() -> str:
@@ -95,7 +99,7 @@ def render_test() -> str:
             "                   END-CALL",
         ]
     out.append(template("test_bottom.cob").rstrip("\n"))
-    return "\n".join(out) + "\n"
+    return FREE + "\n".join(out) + "\n"
 
 
 def main() -> int:
@@ -103,7 +107,7 @@ def main() -> int:
     if sys.argv[1:] not in ([], ["--check"]):
         print("usage: python3 -I tools/gen_cobol_measured.py [--check]", file=sys.stderr)
         return 2
-    files = [(DATA, template("data.cpy")), (PROC, render_proc()), (TEST, render_test())]
+    files = [(DATA, FREE + template("data.cpy") + FIXED), (PROC, render_proc()), (TEST, render_test())]
     if sys.argv[1:] == ["--check"]:
         stale = [p for p, text in files if not p.exists() or p.read_text() != text]
         for p in stale:

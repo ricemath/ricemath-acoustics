@@ -18,6 +18,7 @@
                CALL "strncpy" USING
                    BY REFERENCE RM-U-NOTE-TEXT
                    BY VALUE RM-U-NOTE-ADDRESS RM-U-TEXT-SIZE
+                   RETURNING RM-U-COPY-RESULT
                END-CALL
                INSPECT RM-U-NOTE-TEXT REPLACING ALL LOW-VALUE BY SPACE
            END-IF.

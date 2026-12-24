@@ -33,4 +33,5 @@
        01  RM-U-INPUT-NAME         PIC X(32).
        01  RM-U-NOTE-TEXT          PIC X(32).
        01  RM-U-NOTE-ADDRESS       USAGE POINTER.
+       01  RM-U-COPY-RESULT        USAGE POINTER.
        01  RM-U-TEXT-SIZE          BINARY-DOUBLE UNSIGNED VALUE 31.
