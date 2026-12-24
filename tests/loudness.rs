@@ -90,17 +90,22 @@ fn oracle_rows_agree_within_the_documented_bound() {
         let nums = |from: usize| -> Vec<f64> { a[from..].iter().map(|v| common::num(v)).collect() };
         let mut out = vec![0.0; 64];
         let got = match f[0] {
-            "channel_weights" => weights_of(layout_of(common::num(a[0])))[common::num(a[1]) as usize],
-            "segment_length" => segment_length(common::num(a[0])).unwrap() as f64,
-            "k_weighting_design" => {
-                k_weighting_design(common::num(a[0])).unwrap()[common::num(a[1]) as usize]
-                    [common::num(a[2]) as usize]
+            "channel_weights" => {
+                weights_of(layout_of(common::num(a[0])))[common::num(a[1]) as usize]
             }
-            "segment_powers" => chain(&a)
-                .2[common::num(a[5]) as usize],
+            "segment_length" => segment_length(common::num(a[0])).unwrap() as f64,
+            "k_weighting_design" => k_weighting_design(common::num(a[0])).unwrap()
+                [common::num(a[1]) as usize][common::num(a[2]) as usize],
+            "segment_powers" => chain(&a).2[common::num(a[5]) as usize],
             "programme_loudness" => {
                 let (fs, layout, _) = chain(&a);
-                let x = chans(fs, layout.channels(), common::num(a[2]), &list(a[3]), &list(a[4]));
+                let x = chans(
+                    fs,
+                    layout.channels(),
+                    common::num(a[2]),
+                    &list(a[3]),
+                    &list(a[4]),
+                );
                 let refs: Vec<&[f64]> = x.iter().map(Vec::as_slice).collect();
                 programme_loudness(&refs, layout, fs, &mut out).unwrap()
             }
@@ -158,7 +163,10 @@ fn the_surround_channel_counts_1_41_times_and_the_low_frequency_channel_not_at_a
     };
     let front = at(0).unwrap();
     let surround = at(4).unwrap();
-    assert!(common::within((surround - front - 10.0 * 1.41_f64.log10()).abs(), 1e-9));
+    assert!(common::within(
+        (surround - front - 10.0 * 1.41_f64.log10()).abs(),
+        1e-9
+    ));
     assert!(matches!(at(3), Err(Error::NoValue { .. })));
 }
 
@@ -178,7 +186,10 @@ fn silence_before_and_after_does_not_change_the_gated_loudness() {
     let mut w2 = vec![0.0; 64];
     let plain = programme_loudness(&[&x[0]], Layout::Mono, fs, &mut w1).unwrap();
     let with = programme_loudness(&[&padded], Layout::Mono, fs, &mut w2).unwrap();
-    assert!(common::within((plain - with).abs(), 1e-12), "{plain} {with}");
+    assert!(
+        common::within((plain - with).abs(), 1e-12),
+        "{plain} {with}"
+    );
 }
 
 #[test]
@@ -195,7 +206,9 @@ fn gating_drops_a_quiet_stretch() {
 #[test]
 fn the_meter_does_not_depend_on_the_split_and_follows_the_batch_result() {
     let fs = 48000.0;
-    let gains: Vec<f64> = (0..40).map(|k| if k % 9 == 4 { 0.02 } else { 0.4 }).collect();
+    let gains: Vec<f64> = (0..40)
+        .map(|k| if k % 9 == 4 { 0.02 } else { 0.4 })
+        .collect();
     let x = chans(fs, 2, 440.0, &[1.0, 0.7], &gains);
     let segs = segments_of(&x, Layout::Stereo, fs);
     let mut mom = vec![0.0; 64];
@@ -221,7 +234,10 @@ fn the_meter_does_not_depend_on_the_split_and_follows_the_batch_result() {
             // The same bits as the batch series at the last segment.
             assert_eq!(results[0].0.to_bits(), mom[nm - 1].to_bits());
             assert_eq!(results[0].1.to_bits(), sho[ns - 1].to_bits());
-            assert!(common::within((results[0].2 - exact).abs(), 0.05), "{exact}");
+            assert!(
+                common::within((results[0].2 - exact).abs(), 0.05),
+                "{exact}"
+            );
         }
     }
     for r in &results {
@@ -272,23 +288,47 @@ fn invalid_inputs_give_errors() {
     for bad in [0.0, f64::NAN, -1.0, 4.0] {
         invalid(segment_length(bad), "sample_rate");
     }
-    invalid(segment_powers(&[&x[..]], &[1.0], 4.0, &mut st, &mut out), "sample_rate");
+    invalid(
+        segment_powers(&[&x[..]], &[1.0], 4.0, &mut st, &mut out),
+        "sample_rate",
+    );
     // weights: too short for the layout; wrong count; negative.
-    invalid(channel_weights(Layout::Stereo, &mut [0.0_f64; 1]), "weights");
-    invalid(segment_powers(&[&x[..]], &[], 48000.0, &mut st, &mut out), "weights");
-    invalid(segment_powers(&[&x[..]], &[-1.0], 48000.0, &mut st, &mut out), "weights");
+    invalid(
+        channel_weights(Layout::Stereo, &mut [0.0_f64; 1]),
+        "weights",
+    );
+    invalid(
+        segment_powers(&[&x[..]], &[], 48000.0, &mut st, &mut out),
+        "weights",
+    );
+    invalid(
+        segment_powers(&[&x[..]], &[-1.0], 48000.0, &mut st, &mut out),
+        "weights",
+    );
     // channels: none, unequal, nonfinite.
-    invalid(segment_powers::<f64>(&[], &[], 48000.0, &mut st, &mut out), "channels");
+    invalid(
+        segment_powers::<f64>(&[], &[], 48000.0, &mut st, &mut out),
+        "channels",
+    );
     invalid(
         segment_powers(&[&x[..], &x[..10]], &[1.0, 1.0], 48000.0, &mut st, &mut out),
         "channels",
     );
     let mut bad = x.clone();
     bad[5] = f64::NAN;
-    invalid(segment_powers(&[&bad[..]], &[1.0], 48000.0, &mut st, &mut out), "channels");
+    invalid(
+        segment_powers(&[&bad[..]], &[1.0], 48000.0, &mut st, &mut out),
+        "channels",
+    );
     // state, out, input too short.
-    invalid(segment_powers(&[&x[..]], &[1.0], 48000.0, &mut [], &mut out), "weights");
-    invalid(segment_powers(&[&x[..]], &[1.0], 48000.0, &mut st, &mut [0.0; 1]), "out");
+    invalid(
+        segment_powers(&[&x[..]], &[1.0], 48000.0, &mut [], &mut out),
+        "weights",
+    );
+    invalid(
+        segment_powers(&[&x[..]], &[1.0], 48000.0, &mut st, &mut [0.0; 1]),
+        "out",
+    );
     assert!(matches!(
         segment_powers(&[&x[..100]], &[1.0], 48000.0, &mut st, &mut out),
         Err(Error::NoValue { .. })
@@ -296,15 +336,27 @@ fn invalid_inputs_give_errors() {
     // power, power_u, window, segments.
     invalid(loudness_from_power(-1.0_f64), "power");
     invalid(loudness_from_power(f64::NAN), "power");
-    assert!(matches!(loudness_from_power(0.0_f64), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        loudness_from_power(0.0_f64),
+        Err(Error::NoValue { .. })
+    ));
     invalid(loudness_from_power_u(0.0_f64, 0.1), "power");
     invalid(loudness_from_power_u(1.0_f64, -0.1), "power_u");
     invalid(windowed_loudness(&[1.0_f64; 4], 0, &mut out), "window");
     invalid(windowed_loudness(&[1.0_f64; 4], 1, &mut [0.0; 2]), "out");
     invalid(windowed_loudness(&[1.0_f64, -1.0], 1, &mut out), "segments");
-    invalid(integrated_loudness(&[1.0_f64, f64::NAN, 1.0, 1.0]), "segments");
-    assert!(matches!(integrated_loudness(&[1.0_f64; 3]), Err(Error::NoValue { .. })));
-    assert!(matches!(integrated_loudness(&[1e-12_f64; 8]), Err(Error::NoValue { .. })));
+    invalid(
+        integrated_loudness(&[1.0_f64, f64::NAN, 1.0, 1.0]),
+        "segments",
+    );
+    assert!(matches!(
+        integrated_loudness(&[1.0_f64; 3]),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        integrated_loudness(&[1e-12_f64; 8]),
+        Err(Error::NoValue { .. })
+    ));
     assert!(matches!(
         momentary_loudness_series(&[1.0_f64; 3], &mut out),
         Err(Error::NoValue { .. })
@@ -314,7 +366,10 @@ fn invalid_inputs_give_errors() {
         programme_loudness(&[&x[..]], Layout::Stereo, 48000.0, &mut out),
         "channels",
     );
-    invalid(LoudnessMeter::<f64>::new(Layout::Mono, 0.0).map(|_| ()), "sample_rate");
+    invalid(
+        LoudnessMeter::<f64>::new(Layout::Mono, 0.0).map(|_| ()),
+        "sample_rate",
+    );
     let mut m = LoudnessMeter::new(Layout::Mono, 48000.0_f64).unwrap();
     invalid(m.process(&[&x[..], &x[..]]), "channels");
     invalid(m.process(&[&bad[..]]), "channels");
