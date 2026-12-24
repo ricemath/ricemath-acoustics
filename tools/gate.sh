@@ -276,12 +276,14 @@ cargo build --offline --locked $J --release -p ricemath-acoustics-capi
 mkdir -p target/capi
 step "C library: header names equal the exported symbols"
 nm -D --defined-only target/release/libricemath_acoustics_capi.so | awk '$3 ~ /^rm_acoustics_/ {print $3}' | sort > target/capi/exported
-sed -n -E '/^(int32_t |const char \*)/s/^[^(]*(rm_acoustics_[^(]+)\(.*/\1/p' capi/include/ricemath_acoustics.h | sort > target/capi/declared
+sed -n -E '/^(int32_t |const char \*)/s/^[^(]*(rm_acoustics_[^(]+)\(.*/\1/p' capi/include/ricemath_acoustics.h capi/include/ricemath_acoustics_uncertain.h | sort > target/capi/declared
 test -s target/capi/exported && test -s target/capi/declared
 diff -u target/capi/exported target/capi/declared
 step "C library: header is valid C99 and C++11"
 echo '#include "ricemath_acoustics.h"' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
 echo '#include "ricemath_acoustics.h"' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
+echo '#include "ricemath_acoustics_uncertain.h"' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
+echo '#include "ricemath_acoustics_uncertain.h"' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_acoustics_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke

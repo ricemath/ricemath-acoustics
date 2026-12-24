@@ -1,6 +1,8 @@
 //! Stateless C bindings for acoustics with caller-owned outputs and error details.
 #![cfg_attr(not(feature = "std"), no_std)]
 
+pub mod uncertain;
+
 use core::ffi::c_char;
 use ricemath_acoustics::{
     Band, DecayRange, Error, Float, Weighting, air, bands, clarity, db, decay, levels, partition,
@@ -444,6 +446,9 @@ pub extern "C" fn rm_acoustics_error_kind_name(code: i32) -> *const c_char {
         RM_ACOUSTICS_NULL_POINTER => c"null_pointer".as_ptr(),
         RM_ACOUSTICS_PANIC => c"panic".as_ptr(),
         RM_ACOUSTICS_UNKNOWN_ERROR => c"unknown_error".as_ptr(),
+        uncertain::RM_ACOUSTICS_BAD_STD_DEV => c"bad_std_dev".as_ptr(),
+        uncertain::RM_ACOUSTICS_BAD_CORRELATION => c"bad_correlation".as_ptr(),
+        uncertain::RM_ACOUSTICS_ALL_UNAVAILABLE => c"all_unavailable".as_ptr(),
         _ => c"unknown".as_ptr(),
     }
 }
