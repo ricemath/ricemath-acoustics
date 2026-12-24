@@ -182,7 +182,7 @@ def measured_declarations(source: str) -> list[str]:
     """Read every mexport! form of the measured calls and render both precisions of each call."""
     body = source.split("// BEGIN MEASURED EXPORTS", 1)[1].split("// END MEASURED EXPORTS", 1)[0]
     result = []
-    for line in filter(None, map(str.strip, body.splitlines())):
+    for line in filter(None, map(str.strip, body.splitlines()[1:])):
         if line.startswith("//"):
             continue
         match = re.fullmatch(
@@ -225,13 +225,23 @@ def main() -> int:
     except (ValueError, OSError) as error:
         print(f"gen_capi: {error}", file=sys.stderr)
         return 1
+    try:
+        second = uncertain_header(UNCERTAIN_HEADER.read_text(encoding="utf-8"),
+                                  UNCERTAIN_SOURCE.read_text(encoding="utf-8"))
+    except (ValueError, OSError, IndexError) as error:
+        print(f"gen_capi: {error}", file=sys.stderr)
+        return 1
     if sys.argv[1:]:
         if not HEADER.is_file() or HEADER.read_text(encoding="utf-8") != header:
             print("not current: capi/include/ricemath_acoustics.h")
             return 1
+        if UNCERTAIN_HEADER.read_text(encoding="utf-8") != second:
+            print("not current: capi/include/ricemath_acoustics_uncertain.h")
+            return 1
     else:
         HEADER.parent.mkdir(parents=True, exist_ok=True)
         HEADER.write_text(header, encoding="utf-8")
+        UNCERTAIN_HEADER.write_text(second, encoding="utf-8")
     return 0
 
 
