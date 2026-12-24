@@ -13,7 +13,10 @@ HEADER = ROOT / "capi/include/ricemath_acoustics_uncertain.h"
 TARGET = ROOT / "java/src/main/java/com/ricemath/acoustics/Acoustics.java"
 BEGIN = "    // BEGIN GENERATED MEASURED OVERLOADS: python3 -I tools/gen_java_propagate.py"
 END = "    // END GENERATED MEASURED OVERLOADS"
-CALL = re.compile(r"^int32_t rm_acoustics_(\w+?)_u\((.*), rm_measured_out \*out, rm_acoustics_error_detail \*detail\);$")
+CALL = re.compile(
+    r"^int32_t rm_acoustics_(\w+?)_u\((.*), rm_measured_out \*out, "
+    r"rm_acoustics_error_detail \*detail\);$"
+)
 
 LOOKUP = """
     private static Entry entry(String function, boolean weighting) {
@@ -36,7 +39,8 @@ LOOKUP = """
     public static MeasuredResult propagate(String function, double[] values, double[] stdDevs,
             double[][] correlation) {
         Entry e = entry(function, false);
-        return Native.propagate(e.function(), function, null, e.inputs(), values, stdDevs, correlation);
+        return Native.propagate(e.function(), function, null, e.inputs(), values, stdDevs,
+                correlation);
     }
 
     /** Propagate measured inputs through a plain function that has a leading selector.
@@ -48,20 +52,23 @@ LOOKUP = """
      * @return the value, standard deviation, gradient and warnings
      * @throws AcousticsException if the name is unknown or the C library rejects the call
      */
-    public static MeasuredResult propagate(String function, int weighting, double[] values, double[] stdDevs,
-            double[][] correlation) {
+    public static MeasuredResult propagate(String function, int weighting, double[] values,
+            double[] stdDevs, double[][] correlation) {
         Entry e = entry(function, true);
-        return Native.propagate(e.function(), function, weighting, e.inputs(), values, stdDevs, correlation);
+        return Native.propagate(e.function(), function, weighting, e.inputs(), values, stdDevs,
+                correlation);
     }
 """
 
 
-def camel(snake):
+def camel(snake: str) -> str:
+    """Convert a snake_case name to camelCase."""
     head, *rest = snake.split("_")
     return head + "".join(w.capitalize() for w in rest)
 
 
-def parse():
+def parse() -> list:
+    """Read the f64 measured calls from the C header."""
     calls = []
     for line in HEADER.read_text(encoding="utf-8").splitlines():
         m = CALL.match(line)
@@ -81,9 +88,12 @@ def parse():
     return calls
 
 
-def method(snake, weighting, inputs):
+def method(snake: str, weighting: bool, inputs: list) -> str:
+    """Return the Java source of one measured overload."""
     name = camel(snake)
-    lead_doc = "     * @param weighting the weighting selector, as in the plain call\n" if weighting else ""
+    lead_doc = (
+        "     * @param weighting the weighting selector, as in the plain call\n" if weighting else ""
+    )
     lead_sig = "int weighting, " if weighting else ""
     lead_arg = "weighting, " if weighting else ""
     doc_in = "".join(f"     * @param {i} measured {i}\n" for i in inputs)
@@ -101,13 +111,15 @@ def method(snake, weighting, inputs):
     )
 
 
-def table(calls):
+def table(calls: list) -> str:
+    """Return the Java lookup table of the measured calls."""
     rows = []
     for snake, weighting, inputs in calls:
         names = ", ".join('"' + i + '"' for i in inputs)
         flag = "true" if weighting else "false"
         rows.append(
-            f'        Map.entry("{camel(snake)}", new Entry("{snake}", {flag}, new String[] {{{names}}}))'
+            f'        Map.entry("{camel(snake)}", '
+            f'new Entry("{snake}", {flag}, new String[] {{{names}}}))'
         )
     return (
         "\n    private record Entry(String function, boolean weighting, String[] inputs) {}\n\n"
@@ -116,7 +128,8 @@ def table(calls):
     )
 
 
-def main():
+def main() -> None:
+    """Rewrite or check the generated block."""
     calls = parse()
     block = BEGIN + "\n" + table(calls) + LOOKUP + "".join(method(*c) for c in calls) + END + "\n"
     text = TARGET.read_text(encoding="utf-8")
@@ -128,7 +141,8 @@ def main():
         i = text.rstrip().rfind("}")
         new = text[:i] + "\n" + block + text[i:]
     if "import java.util.Map;" not in new:
-        new = new.replace("package com.ricemath.acoustics;\n", "package com.ricemath.acoustics;\n\nimport java.util.Map;\n", 1)
+        pkg = "package com.ricemath.acoustics;\n"
+        new = new.replace(pkg, pkg + "\nimport java.util.Map;\n", 1)
     if "--check" in sys.argv:
         if new != text:
             print("not current: " + str(TARGET.relative_to(ROOT)))
