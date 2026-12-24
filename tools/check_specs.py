@@ -13,7 +13,7 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-MODULES = ["db", "air", "bands", "weighting", "levels", "room", "decay", "clarity", "partition"]
+MODULES = ["db", "air", "bands", "weighting", "levels", "room", "decay", "clarity", "partition", "recording"]
 KEYS = ["name", "module", "status", "row", "functions", "signatures", "summary", "fixture",
         "formula", "range_note", "citations", "validation", "types"]
 READ = {"direct", "via", "none"}
