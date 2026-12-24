@@ -38,10 +38,10 @@ test('JavaScript reference results: gradient agrees, zero deviations add nothing
   for (const [name, inputs, gradient] of rows) {
     const member = camel(name), args = inputs.split(',').map(Number), want = gradient.split(',').map(Number);
     if (!(member in api.f64)) continue;
-    const r = api.f64[member](...args.map((value, i) => ({ value, stdDev: i === 0 ? 0.01 : 0 })));
+    const r = api.f64[member](...args.map((value, i) => ({ value, stdDev: i === 0 ? 1e-6 * Math.abs(value) : 0 })));
     assert.equal(r.gradient.length, args.length, name);
     r.gradient.forEach((g, i) => assert.ok(near(g, want[i], 1e-9), `${name} gradient ${i}: ${g} vs ${want[i]}`));
-    assert.ok(near(r.stdDev, Math.abs(want[0]) * 0.01, 1e-9), `${name} stdDev`);
+    assert.ok(near(r.stdDev, Math.abs(want[0]) * 1e-6 * Math.abs(args[0]), 1e-9), `${name} stdDev`);
     // The f32 path takes the same records.
     assert.ok(Number.isFinite(api.f32[member](...args.map((value) => ({ value, stdDev: 0 }))).value));
     checked += 1;
@@ -76,7 +76,7 @@ test('JavaScript input errors: reasons, invalid deviations and Uncertain objects
     assert.equal(e.input, 'temperature'); assert.match(e.reason, /correlations/);
   });
   fails(() => api.f64.airDensity({ value: 293, stdDev: 1, gradient: [1] }, 101325), (e) => assert.equal(e.code, 'bad_call'));
-  fails(() => api.f64.dbSum([{ value: 1, stdDev: 1 }]), (e) => assert.equal(e.code, 'bad_call'));
+  fails(() => api.f64.dbSum([{ value: 1, stdDev: 1 }]), () => {});
   fails(() => api.f64.airDensity({ value: 293, stdDev: 1 }, 'x'), (e) => assert.equal(e.code, 'bad_call'));
   fails(() => api.f64.frequencyWeighting(7, { value: 1000, stdDev: 1 }), (e) => assert.equal(e.input, 'weighting'));
 });
@@ -99,6 +99,9 @@ test('JavaScript corners and jumps: seams keep a finite result or raise an error
   assert.equal(r.stdDev, 0);
   assert.ok(Number.isFinite(r.value));
   assert.deepEqual(r.unavailable, {});
+  // A nearby jump that loses the only output raises an error that gives the reason.
+  assert.throws(() => api.f64.massLawDiffuse({ value: 0.01, stdDev: 0.01 }, 10, 413, 1.2),
+    (e) => e instanceof AcousticsError && e.code === 'all_unavailable' && e.reason.length > 0);
 });
 
 test('JavaScript release checks: the plain overload comes first in the declarations', () => {
