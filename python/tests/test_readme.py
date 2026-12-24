@@ -41,12 +41,18 @@ def test_every_example_prints_the_output_on_the_page(
         if language != "python":
             continue
         following = found[number + 1] if number + 1 < len(found) else ("", "")
-        require(following[0] == "text", f"python block {number} has no output block: {code!r}")
+        require(
+            following[0] == "text",
+            f"python block {number} has no output block: {code!r}",
+        )
         script = tmp_path / f"example_{number}.py"
         script.write_text(code, encoding="utf-8")
         runpy.run_path(str(script), run_name="__main__")
         printed = capsys.readouterr().out
-        require(printed == following[1], f"printed {printed!r}, page has {following[1]!r}")
+        require(
+            printed == following[1],
+            f"printed {printed!r}, page has {following[1]!r}",
+        )
         count += 1
     require(count >= MIN_EXAMPLES, f"only {count} examples")
 
@@ -74,6 +80,9 @@ def test_readme_text() -> None:
     require(not relative, f"links without https: {relative}")
     for name in re.findall(r"^### `(\w+)`$", README, re.MULTILINE):
         require(f"](#{name})" in README, f"no index link for {name}")
-    require(README.rstrip().endswith("<!-- user-page -->"), "footer is not the end of the page")
+    require(
+        README.rstrip().endswith("<!-- user-page -->"),
+        "footer is not the end of the page",
+    )
     for word in ("factory-progress", "dev-0", "owner", "path/to/"):
         require(word not in README, f"{word!r} is in the README")

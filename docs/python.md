@@ -60,3 +60,13 @@ to `python/pyrmathacoustics/_lib/`. If `CARGO_BUILD_TARGET` is set, it reads
 `module-name = "pyrmathacoustics._native_pyo3"`) builds `python/pyo3/` and packs the module, the `ctypes`
 layer and the C library. `tools/gate.sh` builds the wheel, installs it in a new virtual environment,
 checks that `pyrmathacoustics._native_pyo3` is the module in use, and replays the native fixtures through it.
+
+## Uncertain scalar inputs
+
+A scalar argument of the in-scope functions may be an object with numeric `nominal` and `std_dev`
+attributes. The plain call runs first; the attributes are read only when it refuses a non-number.
+The C `_propagate` export gives the gradient. The result is `value + sum(g[i] * (x[i] - x[i].nominal))`,
+built with the caller's operators, so linked inputs and repeated inputs cancel exactly. An input
+with a `covariance(other)` method supplies the correlation. `NearLimitWarning` (a `UserWarning`)
+names an input near a limit; `UncertainBindingError` names `std_dev` for a bad deviation. Batch
+arrays reject uncertain elements with `TypeError`. The ctypes layer only; the pyo3 module is plain.

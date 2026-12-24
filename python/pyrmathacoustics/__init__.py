@@ -12,6 +12,7 @@ from types import SimpleNamespace
 from typing import Any
 
 from ._types import DecayRange, LibraryNotFoundError
+from ._uncertain import NearLimitWarning, UncertainBindingError
 
 
 def _backend() -> tuple[str, Any]:
@@ -175,9 +176,11 @@ __all__ = [
     "DecayRange",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoValueError",
     "NullPointerError",
     "PanicError",
+    "UncertainBindingError",
     "UnknownError",
     "a_weighting",
     "a_weighting_f32",
