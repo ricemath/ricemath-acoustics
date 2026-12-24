@@ -302,7 +302,7 @@ def r_source(fns: list[dict]) -> str:
         if form:
             ints, reals = form
             objs = " || ".join(f"is.object({a['name']})" for a in reals)
-            pre = ", ".join(convert(a) for a in ints)
+            pre = ", ".join(f"{a['name']} = {convert(a)}" for a in ints)
             names_r = ", ".join(f'"{a["name"]}"' for a in reals)
             vals = ", ".join(a["name"] for a in reals)
             guard = (

@@ -186,7 +186,7 @@ c_weighting <- function(frequency, single = FALSE) {
 
 frequency_weighting <- function(weighting, frequency, single = FALSE) {
   if (is.object(frequency)) {
-    return(.rm_uncertain("frequency_weighting", list(.rm_code(weighting, c("A", "C", "Z"), "weighting")), c("frequency"), list(frequency),
+    return(.rm_uncertain("frequency_weighting", list(weighting = .rm_code(weighting, c("A", "C", "Z"), "weighting")), c("frequency"), list(frequency),
                          single, C_frequency_weighting_propagate, C_frequency_weighting_f32_propagate,
                          parent.frame()))
   }
