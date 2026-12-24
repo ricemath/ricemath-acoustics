@@ -95,7 +95,9 @@ fn oracle_rows_agree_within_the_documented_bound() {
         let mut out = vec![0.0; 64];
         let got = match f[0] {
             "channel_weights" => weights_of(layout_of(common::num(a[0])))[ix(common::num(a[1]))],
-            "segment_length" => segment_length(common::num(a[0])).unwrap() as f64,
+            "segment_length" => {
+                f64::from(u32::try_from(segment_length(common::num(a[0])).unwrap()).unwrap())
+            }
             "k_weighting_design" => k_weighting_design(common::num(a[0])).unwrap()
                 [ix(common::num(a[1]))][ix(common::num(a[2]))],
             "segment_powers" => chain(&a).2[ix(common::num(a[5]))],
@@ -335,6 +337,11 @@ fn invalid_inputs_give_errors() {
         segment_powers(&[&x[..100]], &[1.0], 48000.0, &mut st, &mut out),
         Err(Error::NoValue { .. })
     ));
+    more_invalid(&x, &bad);
+}
+
+fn more_invalid(x: &[f64], bad: &[f64]) {
+    let mut out = [0.0_f64; 4];
     // power, power_u, window, segments.
     invalid(loudness_from_power(-1.0_f64), "power");
     invalid(loudness_from_power(f64::NAN), "power");
@@ -365,7 +372,7 @@ fn invalid_inputs_give_errors() {
     ));
     // The whole call: layout and channel count differ; the meter.
     invalid(
-        programme_loudness(&[&x[..]], Layout::Stereo, 48000.0, &mut out),
+        programme_loudness(&[x], Layout::Stereo, 48000.0, &mut out),
         "channels",
     );
     invalid(
@@ -373,8 +380,8 @@ fn invalid_inputs_give_errors() {
         "sample_rate",
     );
     let mut m = LoudnessMeter::new(Layout::Mono, 48000.0_f64).unwrap();
-    invalid(m.process(&[&x[..], &x[..]]), "channels");
-    invalid(m.process(&[&bad[..]]), "channels");
+    invalid(m.process(&[x, x]), "channels");
+    invalid(m.process(&[bad]), "channels");
     assert!(m.momentary().is_err());
 }
 
