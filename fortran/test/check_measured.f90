@@ -7,7 +7,6 @@ program check_measured
   use measured_dispatch
   implicit none
   integer :: failures = 0, rows = 0
-  real(c_double), parameter :: sd0 = 0.0625_c_double
 
   call check_reference('../tests/data/uncertain_reference.tsv')
   call check_covariance()
@@ -70,20 +69,20 @@ contains
       name = line(1:t1 - 1)
       call split(line(t1 + 1:t2 - 1), v, n)
       call split(trim(line(t2 + 1:)), g, ng)
-      sd = sd0
+      sd = 0.001_c_double * abs(v)
       call call_measured(trim(name), v(1:n), sd(1:n), r, st)
       call call_plain(trim(name), v(1:n), p, ps)
       rows = rows + 1
       if (st /= 0 .or. ps /= 0 .or. n /= ng) then
         call fail('status '//trim(name))
-        print *, st, ps, v(1:n)
+        print *, st, ps
         cycle
       end if
       if (transfer(r%value, 0_c_int64_t) /= transfer(p, 0_c_int64_t)) call fail('value bits '//trim(name))
       want = 0
       do i = 1, n
         if (.not. near(r%gradient(i), g(i), 1.0e-9_c_double)) call fail('gradient '//trim(name))
-        want = want + (g(i) * sd0)**2
+        want = want + (g(i) * sd(i))**2
       end do
       if (.not. near(r%std_dev, sqrt(want), 1.0e-9_c_double)) call fail('std_dev '//trim(name))
     end do
@@ -124,16 +123,13 @@ contains
     inf = transfer(int(z'7FF0000000000000', c_int64_t), 0.0_c_double)
     call speed_of_sound_air(measured(293.15_c_double, -1.0_c_double), r, st)
     if (error_kind(st) /= RA_BAD_STD_DEV .or. index(error_kind_name(st), 'std_dev') == 0) call fail('negative std_dev status')
-    print *, st
     call speed_of_sound_air(measured(293.15_c_double, inf), r, st)
     if (error_kind(st) /= RA_BAD_STD_DEV) call fail('infinite std_dev')
-    print *, st
     call speed_of_sound_air(measured(293.15_c_double, nan), r, st)
     if (error_kind(st) /= RA_BAD_STD_DEV) call fail('NaN std_dev')
     call speed_of_sound_air(measured(-1.0_c_double, 0.1_c_double), r, st)
     call speed_of_sound_air(-1.0_c_double, p, ps)
     if (st /= ps .or. error_kind(st) /= RA_INVALID_INPUT) call fail('plain failure reason kept')
-    print *, st, ps
   end subroutine
 
   subroutine check_notes()
@@ -146,18 +142,21 @@ contains
     if (note_text(r) /= 'near_limit: temperature') call fail('near_limit text '//note_text(r))
     call speed_of_sound_air(measured(293.15_c_double, 0.5_c_double), r, st)
     if (note_kind(r) /= RA_NOTE_NONE .or. len(note_text(r)) /= 0) call fail('no note')
-    ! Seam of mass_law_normal at a = 1: a smooth join, so near_limit and a full result.
-    call mass_law_normal(measured(1.0_c_double, 0.01_c_double), measured(1.0_c_double, 0.01_c_double), &
-        measured(pi, 0.01_c_double), r, st)
+    ! Inside the range, near the edge of mean_coefficient: a full result and the note.
+    call eyring_reverberation_time(measured(200.0_c_double, 2.0_c_double), measured(190.0_c_double, 2.0_c_double), &
+        measured(0.99_c_double, 0.01_c_double), measured(343.0_c_double, 1.0_c_double), &
+        measured(0.001_c_double, 0.0001_c_double), r, st)
+    if (st /= 0 .or. note_text(r) /= 'near_limit: mean_coefficient') call fail('range note '//note_text(r))
+    ! Corner of the mass_law_diffuse clamp: a tiny a, a full result and near_limit.
+    call mass_law_diffuse(measured(1.0e-170_c_double, 1.0e-168_c_double), measured(500.0_c_double, 5.0_c_double), &
+        measured(413.0_c_double, 4.0_c_double), measured(0.5_c_double, 0.01_c_double), r, st)
     if (st /= 0 .or. note_kind(r) /= RA_NOTE_NEAR_LIMIT) call fail('corner near_limit')
     if (.not. allocated(r%gradient)) call fail('corner gradient')
-    ! Seam of mass_law_diffuse where the clamp is a jump: unavailable or an error.
-    call mass_law_diffuse(measured(1.0_c_double, 0.01_c_double), measured(1.0_c_double, 0.01_c_double), &
-        measured(pi, 0.01_c_double), measured(1.4916681532e-154_c_double, 1.0e-156_c_double), r, st)
-    if (.not. (st == RA_ALL_UNAVAILABLE .or. (st == 0 .and. note_kind(r) /= RA_NOTE_NONE))) then
-      call fail('discontinuity reported')
-    end if
-    print '(a,i0,a)', 'jump case: status ', st, ' text '//note_text(r)
+    ! Jump: a = 1 and an angle so small that the plain function clamps to 0: every output is unavailable.
+    call mass_law_diffuse(measured(413.0_c_double / (pi * 500.0_c_double), 0.01_c_double), &
+        measured(500.0_c_double, 5.0_c_double), measured(413.0_c_double, 4.0_c_double), &
+        measured(1.0e-200_c_double, 1.0e-200_c_double), r, st)
+    if (error_kind(st) /= RA_ALL_UNAVAILABLE) call fail('discontinuity reported')
   end subroutine
 
 end program

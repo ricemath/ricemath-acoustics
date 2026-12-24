@@ -57,10 +57,10 @@ end program
 - `r%value` has the same bits as the plain result. `r%std_dev` is the combined standard deviation.
   `r%gradient` has one partial derivative for each input, also for an exact input.
 - Variance is the sum over i and j of `g(i) g(j) u(i) u(j) r(i,j)`. The correlation matrix `r` must be
-  square, symmetric, with a unit diagonal and positive semidefinite. Otherwise `status` is `RA_BAD_CORRELATION`.
-- A negative, infinite or NaN `std_dev` gives `status` `RA_BAD_STD_DEV` (`error_kind_name` returns `bad_std_dev`).
+  square, symmetric, with a unit diagonal and positive semidefinite. Otherwise `error_kind(status)` is `RA_BAD_CORRELATION`.
+- A negative, infinite or NaN `std_dev` gives `status` with `error_kind(status) == RA_BAD_STD_DEV` (`error_kind_name` returns `bad_std_dev`).
   A bad nominal input keeps the plain error code.
 - `r%note` and `note_text(r)` report a note. `near_limit: <input>` means that the input
   plus or minus two standard deviations leaves its range, or that a seam is near. The call still succeeds.
   `unavailable` means that the output has no usable uncertainty. If every output is unavailable,
-  `status` is `RA_ALL_UNAVAILABLE`.
+  `error_kind(status)` is `RA_ALL_UNAVAILABLE`.
