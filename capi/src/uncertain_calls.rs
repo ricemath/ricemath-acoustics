@@ -6,11 +6,6 @@
 //! and an optional gradient array. Non-real parameters keep their place; the error detail is last.
 //! Errors leave every output unchanged. The calls use the core `_propagate` functions, so the
 //! nominal value has the bits of the plain result.
-#![expect(
-    clippy::indexing_slicing,
-    clippy::too_many_arguments,
-    reason = "fixed-size parameter tables sliced by a checked length; C signatures follow the plain calls"
-)]
 
 use crate::uncertain::{
     RM_ACOUSTICS_ALL_UNAVAILABLE, RM_ACOUSTICS_BAD_CORRELATION, RM_ACOUSTICS_BAD_STD_DEV,
@@ -43,7 +38,7 @@ fn guarded(
     for (r, s) in refs.iter_mut().zip(singles.iter()).take(plain.len()) {
         *r = s;
     }
-    let params = &refs[..plain.len().min(MAX_PARAMS)];
+    let params = refs.get(..plain.len()).unwrap_or(&[]);
     if let Some(k) = nulls.iter().position(|n| n.1) {
         let fault = Fault {
             code: at(RM_ACOUSTICS_NULL_POINTER, Some(base + k)),
