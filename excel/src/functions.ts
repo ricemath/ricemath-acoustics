@@ -1,8 +1,19 @@
-import type { Functions } from "../../wasm/js/acoustics.d.ts";
+import type { Functions, Measured } from "../../wasm/js/acoustics.d.ts";
 import { call, engine } from "./engine.ts";
 
 type Range = number[][];
+type Row = (number | string)[][];
 const column = (value: number): number[] => [value];
+
+type Deviation = number | string | null | undefined;
+/** An empty standard deviation cell counts as 0. */
+const deviation = (value: Deviation): number =>
+  value === null || value === undefined || value === "" ? 0 : Number(value);
+/** Runs an uncertain call and gives the row: value, std_dev, note. */
+function measuredRow(run: (api: Functions) => Measured): Row {
+  const m = call(() => run(engine().f64));
+  return [[m.value, m.stdDev, m.warnings.join("; ")]];
+}
 
 /** Speed of sound in dry air at a temperature.
  * @customfunction SPEED_OF_SOUND_AIR
@@ -610,5 +621,724 @@ export function weightedTotalLevel(
 ): number {
   return call(() =>
     engine().f64.weightedTotalLevel(weighting, fraction, firstIndex, bandLevels.flat()),
+  );
+}
+
+// Uncertain forms: the plain inputs in order, then one standard deviation for each real input.
+// The result is one row: value, std_dev, note. An empty standard deviation cell is 0.
+/** Speed of sound in dry air at a temperature. With standard deviations.
+ * @customfunction SPEED_OF_SOUND_AIR_U
+ * @param temperature Temperature in kelvin; finite and above zero.
+ * @param temperatureStdDev Standard deviation of temperature, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function speedOfSoundAirU(temperature: number, temperatureStdDev: number): Row {
+  return measuredRow((api) =>
+    api.speedOfSoundAir({ value: temperature, stdDev: deviation(temperatureStdDev) }),
+  );
+}
+/** Density of dry air at a temperature and a pressure. With standard deviations.
+ * @customfunction AIR_DENSITY_U
+ * @param temperature Temperature in kelvin; finite and above zero.
+ * @param pressure Absolute pressure in pascal; finite and above zero.
+ * @param temperatureStdDev Standard deviation of temperature, in its unit; empty or 0 is exact; finite, not negative.
+ * @param pressureStdDev Standard deviation of pressure, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function airDensityU(
+  temperature: number,
+  pressure: number,
+  temperatureStdDev: number,
+  pressureStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.airDensity(
+      { value: temperature, stdDev: deviation(temperatureStdDev) },
+      { value: pressure, stdDev: deviation(pressureStdDev) },
+    ),
+  );
+}
+/** Characteristic impedance of dry air. With standard deviations.
+ * @customfunction CHARACTERISTIC_IMPEDANCE_AIR_U
+ * @param temperature Temperature in K; finite and positive.
+ * @param pressure Absolute pressure in Pa; finite and positive.
+ * @param temperatureStdDev Standard deviation of temperature, in its unit; empty or 0 is exact; finite, not negative.
+ * @param pressureStdDev Standard deviation of pressure, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function characteristicImpedanceAirU(
+  temperature: number,
+  pressure: number,
+  temperatureStdDev: number,
+  pressureStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.characteristicImpedanceAir(
+      { value: temperature, stdDev: deviation(temperatureStdDev) },
+      { value: pressure, stdDev: deviation(pressureStdDev) },
+    ),
+  );
+}
+/** Wavelength from speed and frequency. With standard deviations.
+ * @customfunction WAVELENGTH_U
+ * @param speed Sound speed in m/s; finite and positive.
+ * @param frequency Frequency in Hz; finite and positive.
+ * @param speedStdDev Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.
+ * @param frequencyStdDev Standard deviation of frequency, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function wavelengthU(
+  speed: number,
+  frequency: number,
+  speedStdDev: number,
+  frequencyStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.wavelength(
+      { value: speed, stdDev: deviation(speedStdDev) },
+      { value: frequency, stdDev: deviation(frequencyStdDev) },
+    ),
+  );
+}
+/** Molar mass of humid air for a water vapour mole fraction. With standard deviations.
+ * @customfunction MOLAR_MASS_HUMID_AIR_U
+ * @param vapourFraction Water vapour mole fraction in [0, 1].
+ * @param vapourFractionStdDev Standard deviation of vapourFraction, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function molarMassHumidAirU(vapourFraction: number, vapourFractionStdDev: number): Row {
+  return measuredRow((api) =>
+    api.molarMassHumidAir({ value: vapourFraction, stdDev: deviation(vapourFractionStdDev) }),
+  );
+}
+/** Heat capacity ratio of the ideal humid air mixture. With standard deviations.
+ * @customfunction HEAT_CAPACITY_RATIO_HUMID_AIR_U
+ * @param vapourFraction Water vapour mole fraction in [0, 1].
+ * @param vapourFractionStdDev Standard deviation of vapourFraction, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function heatCapacityRatioHumidAirU(
+  vapourFraction: number,
+  vapourFractionStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.heatCapacityRatioHumidAir({
+      value: vapourFraction,
+      stdDev: deviation(vapourFractionStdDev),
+    }),
+  );
+}
+/** Speed of sound in ideal humid air. With standard deviations.
+ * @customfunction SPEED_OF_SOUND_HUMID_AIR_U
+ * @param temperature Temperature in K; finite and positive.
+ * @param vapourFraction Vapour mole fraction; finite in [0, 1].
+ * @param temperatureStdDev Standard deviation of temperature, in its unit; empty or 0 is exact; finite, not negative.
+ * @param vapourFractionStdDev Standard deviation of vapourFraction, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function speedOfSoundHumidAirU(
+  temperature: number,
+  vapourFraction: number,
+  temperatureStdDev: number,
+  vapourFractionStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.speedOfSoundHumidAir(
+      { value: temperature, stdDev: deviation(temperatureStdDev) },
+      { value: vapourFraction, stdDev: deviation(vapourFractionStdDev) },
+    ),
+  );
+}
+/** Density of ideal humid air. With standard deviations.
+ * @customfunction HUMID_AIR_DENSITY_U
+ * @param temperature Temperature in K; finite and positive.
+ * @param pressure Absolute pressure in Pa; finite and positive.
+ * @param vapourFraction Vapour mole fraction; finite in [0, 1].
+ * @param temperatureStdDev Standard deviation of temperature, in its unit; empty or 0 is exact; finite, not negative.
+ * @param pressureStdDev Standard deviation of pressure, in its unit; empty or 0 is exact; finite, not negative.
+ * @param vapourFractionStdDev Standard deviation of vapourFraction, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function humidAirDensityU(
+  temperature: number,
+  pressure: number,
+  vapourFraction: number,
+  temperatureStdDev: number,
+  pressureStdDev: number,
+  vapourFractionStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.humidAirDensity(
+      { value: temperature, stdDev: deviation(temperatureStdDev) },
+      { value: pressure, stdDev: deviation(pressureStdDev) },
+      { value: vapourFraction, stdDev: deviation(vapourFractionStdDev) },
+    ),
+  );
+}
+/** Decibel level of a power ratio. With standard deviations.
+ * @customfunction DB_FROM_POWER_RATIO_U
+ * @param ratio Dimensionless ratio; finite and nonnegative.
+ * @param ratioStdDev Standard deviation of ratio, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function dbFromPowerRatioU(ratio: number, ratioStdDev: number): Row {
+  return measuredRow((api) =>
+    api.dbFromPowerRatio({ value: ratio, stdDev: deviation(ratioStdDev) }),
+  );
+}
+/** Decibel level of an amplitude ratio. With standard deviations.
+ * @customfunction DB_FROM_AMPLITUDE_RATIO_U
+ * @param ratio Dimensionless ratio; finite and nonnegative.
+ * @param ratioStdDev Standard deviation of ratio, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function dbFromAmplitudeRatioU(ratio: number, ratioStdDev: number): Row {
+  return measuredRow((api) =>
+    api.dbFromAmplitudeRatio({ value: ratio, stdDev: deviation(ratioStdDev) }),
+  );
+}
+/** Power ratio from a decibel level. With standard deviations.
+ * @customfunction POWER_RATIO_FROM_DB_U
+ * @param level Level in dB; finite.
+ * @param levelStdDev Standard deviation of level, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function powerRatioFromDbU(level: number, levelStdDev: number): Row {
+  return measuredRow((api) =>
+    api.powerRatioFromDb({ value: level, stdDev: deviation(levelStdDev) }),
+  );
+}
+/** Amplitude ratio from a decibel level. With standard deviations.
+ * @customfunction AMPLITUDE_RATIO_FROM_DB_U
+ * @param level Level in dB; finite.
+ * @param levelStdDev Standard deviation of level, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function amplitudeRatioFromDbU(level: number, levelStdDev: number): Row {
+  return measuredRow((api) =>
+    api.amplitudeRatioFromDb({ value: level, stdDev: deviation(levelStdDev) }),
+  );
+}
+/** Remove background energy from a total level. With standard deviations.
+ * @customfunction DB_DIFFERENCE_U
+ * @param total Total level in dB; finite and above background.
+ * @param background Background level in dB; finite.
+ * @param totalStdDev Standard deviation of total, in its unit; empty or 0 is exact; finite, not negative.
+ * @param backgroundStdDev Standard deviation of background, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function dbDifferenceU(
+  total: number,
+  background: number,
+  totalStdDev: number,
+  backgroundStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.dbDifference(
+      { value: total, stdDev: deviation(totalStdDev) },
+      { value: background, stdDev: deviation(backgroundStdDev) },
+    ),
+  );
+}
+/** Sound exposure level from Leq and duration. With standard deviations.
+ * @customfunction EXPOSURE_LEVEL_FROM_LEQ_U
+ * @param leq Equivalent level in dB; finite.
+ * @param duration Duration in s; finite and positive.
+ * @param leqStdDev Standard deviation of leq, in its unit; empty or 0 is exact; finite, not negative.
+ * @param durationStdDev Standard deviation of duration, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function exposureLevelFromLeqU(
+  leq: number,
+  duration: number,
+  leqStdDev: number,
+  durationStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.exposureLevelFromLeq(
+      { value: leq, stdDev: deviation(leqStdDev) },
+      { value: duration, stdDev: deviation(durationStdDev) },
+    ),
+  );
+}
+/** Allowed duration for a noise criterion. With standard deviations.
+ * @customfunction ALLOWED_DURATION_U
+ * @param level Level in dB; finite.
+ * @param criterionLevel Criterion level in dB; finite.
+ * @param criterionDuration Criterion duration in the desired time unit; finite and positive.
+ * @param exchangeRate Exchange rate in dB; finite and positive.
+ * @param levelStdDev Standard deviation of level, in its unit; empty or 0 is exact; finite, not negative.
+ * @param criterionLevelStdDev Standard deviation of criterionLevel, in its unit; empty or 0 is exact; finite, not negative.
+ * @param criterionDurationStdDev Standard deviation of criterionDuration, in its unit; empty or 0 is exact; finite, not negative.
+ * @param exchangeRateStdDev Standard deviation of exchangeRate, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function allowedDurationU(
+  level: number,
+  criterionLevel: number,
+  criterionDuration: number,
+  exchangeRate: number,
+  levelStdDev: number,
+  criterionLevelStdDev: number,
+  criterionDurationStdDev: number,
+  exchangeRateStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.allowedDuration(
+      { value: level, stdDev: deviation(levelStdDev) },
+      { value: criterionLevel, stdDev: deviation(criterionLevelStdDev) },
+      { value: criterionDuration, stdDev: deviation(criterionDurationStdDev) },
+      { value: exchangeRate, stdDev: deviation(exchangeRateStdDev) },
+    ),
+  );
+}
+/** Time weighted average from noise dose. With standard deviations.
+ * @customfunction DOSE_TO_TWA_U
+ * @param dose Dose in percent; finite and nonnegative.
+ * @param criterionLevel Criterion level in dB; finite.
+ * @param exchangeRate Exchange rate in dB; finite and positive.
+ * @param doseStdDev Standard deviation of dose, in its unit; empty or 0 is exact; finite, not negative.
+ * @param criterionLevelStdDev Standard deviation of criterionLevel, in its unit; empty or 0 is exact; finite, not negative.
+ * @param exchangeRateStdDev Standard deviation of exchangeRate, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function doseToTwaU(
+  dose: number,
+  criterionLevel: number,
+  exchangeRate: number,
+  doseStdDev: number,
+  criterionLevelStdDev: number,
+  exchangeRateStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.doseToTwa(
+      { value: dose, stdDev: deviation(doseStdDev) },
+      { value: criterionLevel, stdDev: deviation(criterionLevelStdDev) },
+      { value: exchangeRate, stdDev: deviation(exchangeRateStdDev) },
+    ),
+  );
+}
+/** Normal incidence mass law transmission loss. With standard deviations.
+ * @customfunction MASS_LAW_NORMAL_U
+ * @param surfaceMass Surface mass in kg/m^2; finite and positive.
+ * @param frequency Frequency in Hz; finite and positive.
+ * @param impedance Fluid impedance in rayl; finite and positive.
+ * @param surfaceMassStdDev Standard deviation of surfaceMass, in its unit; empty or 0 is exact; finite, not negative.
+ * @param frequencyStdDev Standard deviation of frequency, in its unit; empty or 0 is exact; finite, not negative.
+ * @param impedanceStdDev Standard deviation of impedance, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function massLawNormalU(
+  surfaceMass: number,
+  frequency: number,
+  impedance: number,
+  surfaceMassStdDev: number,
+  frequencyStdDev: number,
+  impedanceStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.massLawNormal(
+      { value: surfaceMass, stdDev: deviation(surfaceMassStdDev) },
+      { value: frequency, stdDev: deviation(frequencyStdDev) },
+      { value: impedance, stdDev: deviation(impedanceStdDev) },
+    ),
+  );
+}
+/** Diffuse field mass law transmission loss. With standard deviations.
+ * @customfunction MASS_LAW_DIFFUSE_U
+ * @param surfaceMass Surface mass in kg/m^2; finite and positive.
+ * @param frequency Frequency in Hz; finite and positive.
+ * @param impedance Fluid impedance in rayl; finite and positive.
+ * @param limitAngle Limit angle in radians; finite in (0, pi/2].
+ * @param surfaceMassStdDev Standard deviation of surfaceMass, in its unit; empty or 0 is exact; finite, not negative.
+ * @param frequencyStdDev Standard deviation of frequency, in its unit; empty or 0 is exact; finite, not negative.
+ * @param impedanceStdDev Standard deviation of impedance, in its unit; empty or 0 is exact; finite, not negative.
+ * @param limitAngleStdDev Standard deviation of limitAngle, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function massLawDiffuseU(
+  surfaceMass: number,
+  frequency: number,
+  impedance: number,
+  limitAngle: number,
+  surfaceMassStdDev: number,
+  frequencyStdDev: number,
+  impedanceStdDev: number,
+  limitAngleStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.massLawDiffuse(
+      { value: surfaceMass, stdDev: deviation(surfaceMassStdDev) },
+      { value: frequency, stdDev: deviation(frequencyStdDev) },
+      { value: impedance, stdDev: deviation(impedanceStdDev) },
+      { value: limitAngle, stdDev: deviation(limitAngleStdDev) },
+    ),
+  );
+}
+/** Plate coincidence frequency. With standard deviations.
+ * @customfunction CRITICAL_FREQUENCY_U
+ * @param speed Sound speed in m/s; finite and positive.
+ * @param thickness Plate thickness in m; finite and positive.
+ * @param youngModulus Young modulus in Pa; finite and positive.
+ * @param density Density in kg/m^3; finite and positive.
+ * @param poissonRatio Poisson ratio, dimensionless; finite in [0, 1).
+ * @param speedStdDev Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.
+ * @param thicknessStdDev Standard deviation of thickness, in its unit; empty or 0 is exact; finite, not negative.
+ * @param youngModulusStdDev Standard deviation of youngModulus, in its unit; empty or 0 is exact; finite, not negative.
+ * @param densityStdDev Standard deviation of density, in its unit; empty or 0 is exact; finite, not negative.
+ * @param poissonRatioStdDev Standard deviation of poissonRatio, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function criticalFrequencyU(
+  speed: number,
+  thickness: number,
+  youngModulus: number,
+  density: number,
+  poissonRatio: number,
+  speedStdDev: number,
+  thicknessStdDev: number,
+  youngModulusStdDev: number,
+  densityStdDev: number,
+  poissonRatioStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.criticalFrequency(
+      { value: speed, stdDev: deviation(speedStdDev) },
+      { value: thickness, stdDev: deviation(thicknessStdDev) },
+      { value: youngModulus, stdDev: deviation(youngModulusStdDev) },
+      { value: density, stdDev: deviation(densityStdDev) },
+      { value: poissonRatio, stdDev: deviation(poissonRatioStdDev) },
+    ),
+  );
+}
+/** Sabine reverberation time. With standard deviations.
+ * @customfunction SABINE_REVERBERATION_TIME_U
+ * @param volume Volume in m^3; finite and positive.
+ * @param absorptionArea Absorption area in m^2; finite and nonnegative.
+ * @param speed Sound speed in m/s; finite and positive.
+ * @param attenuation Air power attenuation in 1/m; finite and nonnegative.
+ * @param volumeStdDev Standard deviation of volume, in its unit; empty or 0 is exact; finite, not negative.
+ * @param absorptionAreaStdDev Standard deviation of absorptionArea, in its unit; empty or 0 is exact; finite, not negative.
+ * @param speedStdDev Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.
+ * @param attenuationStdDev Standard deviation of attenuation, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function sabineReverberationTimeU(
+  volume: number,
+  absorptionArea: number,
+  speed: number,
+  attenuation: number,
+  volumeStdDev: number,
+  absorptionAreaStdDev: number,
+  speedStdDev: number,
+  attenuationStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.sabineReverberationTime(
+      { value: volume, stdDev: deviation(volumeStdDev) },
+      { value: absorptionArea, stdDev: deviation(absorptionAreaStdDev) },
+      { value: speed, stdDev: deviation(speedStdDev) },
+      { value: attenuation, stdDev: deviation(attenuationStdDev) },
+    ),
+  );
+}
+/** Eyring reverberation time. With standard deviations.
+ * @customfunction EYRING_REVERBERATION_TIME_U
+ * @param volume Volume in m^3; finite and positive.
+ * @param surfaceArea Surface area in m^2; finite and positive.
+ * @param meanCoefficient Mean coefficient, dimensionless; finite in [0, 1].
+ * @param speed Sound speed in m/s; finite and positive.
+ * @param attenuation Air power attenuation in 1/m; finite and nonnegative.
+ * @param volumeStdDev Standard deviation of volume, in its unit; empty or 0 is exact; finite, not negative.
+ * @param surfaceAreaStdDev Standard deviation of surfaceArea, in its unit; empty or 0 is exact; finite, not negative.
+ * @param meanCoefficientStdDev Standard deviation of meanCoefficient, in its unit; empty or 0 is exact; finite, not negative.
+ * @param speedStdDev Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.
+ * @param attenuationStdDev Standard deviation of attenuation, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function eyringReverberationTimeU(
+  volume: number,
+  surfaceArea: number,
+  meanCoefficient: number,
+  speed: number,
+  attenuation: number,
+  volumeStdDev: number,
+  surfaceAreaStdDev: number,
+  meanCoefficientStdDev: number,
+  speedStdDev: number,
+  attenuationStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.eyringReverberationTime(
+      { value: volume, stdDev: deviation(volumeStdDev) },
+      { value: surfaceArea, stdDev: deviation(surfaceAreaStdDev) },
+      { value: meanCoefficient, stdDev: deviation(meanCoefficientStdDev) },
+      { value: speed, stdDev: deviation(speedStdDev) },
+      { value: attenuation, stdDev: deviation(attenuationStdDev) },
+    ),
+  );
+}
+/** Absorption area for a target Sabine time. With standard deviations.
+ * @customfunction SABINE_ABSORPTION_AREA_U
+ * @param volume Volume in m^3; finite and positive.
+ * @param reverberationTime Reverberation time in s; finite and positive.
+ * @param speed Sound speed in m/s; finite and positive.
+ * @param attenuation Air power attenuation in 1/m; finite and nonnegative.
+ * @param volumeStdDev Standard deviation of volume, in its unit; empty or 0 is exact; finite, not negative.
+ * @param reverberationTimeStdDev Standard deviation of reverberationTime, in its unit; empty or 0 is exact; finite, not negative.
+ * @param speedStdDev Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.
+ * @param attenuationStdDev Standard deviation of attenuation, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function sabineAbsorptionAreaU(
+  volume: number,
+  reverberationTime: number,
+  speed: number,
+  attenuation: number,
+  volumeStdDev: number,
+  reverberationTimeStdDev: number,
+  speedStdDev: number,
+  attenuationStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.sabineAbsorptionArea(
+      { value: volume, stdDev: deviation(volumeStdDev) },
+      { value: reverberationTime, stdDev: deviation(reverberationTimeStdDev) },
+      { value: speed, stdDev: deviation(speedStdDev) },
+      { value: attenuation, stdDev: deviation(attenuationStdDev) },
+    ),
+  );
+}
+/** Mean coefficient for a target Eyring time. With standard deviations.
+ * @customfunction EYRING_MEAN_COEFFICIENT_U
+ * @param volume Volume in m^3; finite and positive.
+ * @param surfaceArea Surface area in m^2; finite and positive.
+ * @param reverberationTime Reverberation time in s; finite and positive.
+ * @param speed Sound speed in m/s; finite and positive.
+ * @param attenuation Air power attenuation in 1/m; finite and nonnegative.
+ * @param volumeStdDev Standard deviation of volume, in its unit; empty or 0 is exact; finite, not negative.
+ * @param surfaceAreaStdDev Standard deviation of surfaceArea, in its unit; empty or 0 is exact; finite, not negative.
+ * @param reverberationTimeStdDev Standard deviation of reverberationTime, in its unit; empty or 0 is exact; finite, not negative.
+ * @param speedStdDev Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.
+ * @param attenuationStdDev Standard deviation of attenuation, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function eyringMeanCoefficientU(
+  volume: number,
+  surfaceArea: number,
+  reverberationTime: number,
+  speed: number,
+  attenuation: number,
+  volumeStdDev: number,
+  surfaceAreaStdDev: number,
+  reverberationTimeStdDev: number,
+  speedStdDev: number,
+  attenuationStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.eyringMeanCoefficient(
+      { value: volume, stdDev: deviation(volumeStdDev) },
+      { value: surfaceArea, stdDev: deviation(surfaceAreaStdDev) },
+      { value: reverberationTime, stdDev: deviation(reverberationTimeStdDev) },
+      { value: speed, stdDev: deviation(speedStdDev) },
+      { value: attenuation, stdDev: deviation(attenuationStdDev) },
+    ),
+  );
+}
+/** Room constant from absorption. With standard deviations.
+ * @customfunction ROOM_CONSTANT_U
+ * @param absorptionArea Absorption area in m^2; finite and positive.
+ * @param meanCoefficient Mean coefficient, dimensionless; finite in [0, 1).
+ * @param absorptionAreaStdDev Standard deviation of absorptionArea, in its unit; empty or 0 is exact; finite, not negative.
+ * @param meanCoefficientStdDev Standard deviation of meanCoefficient, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function roomConstantU(
+  absorptionArea: number,
+  meanCoefficient: number,
+  absorptionAreaStdDev: number,
+  meanCoefficientStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.roomConstant(
+      { value: absorptionArea, stdDev: deviation(absorptionAreaStdDev) },
+      { value: meanCoefficient, stdDev: deviation(meanCoefficientStdDev) },
+    ),
+  );
+}
+/** Distance of equal direct and reverberant energy. With standard deviations.
+ * @customfunction CRITICAL_DISTANCE_U
+ * @param directivity Directivity factor, dimensionless; finite and positive.
+ * @param roomConstant Room constant in m^2; finite and positive.
+ * @param directivityStdDev Standard deviation of directivity, in its unit; empty or 0 is exact; finite, not negative.
+ * @param roomConstantStdDev Standard deviation of roomConstant, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function criticalDistanceU(
+  directivity: number,
+  roomConstant: number,
+  directivityStdDev: number,
+  roomConstantStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.criticalDistance(
+      { value: directivity, stdDev: deviation(directivityStdDev) },
+      { value: roomConstant, stdDev: deviation(roomConstantStdDev) },
+    ),
+  );
+}
+/** Direct plus reverberant sound level. With standard deviations.
+ * @customfunction DIRECT_REVERBERANT_LEVEL_U
+ * @param powerLevel Power level in dB; finite and positive.
+ * @param directivity Directivity factor, dimensionless; finite and positive.
+ * @param distance Distance in m; finite and positive.
+ * @param roomConstant Room constant in m^2; finite and positive.
+ * @param powerLevelStdDev Standard deviation of powerLevel, in its unit; empty or 0 is exact; finite, not negative.
+ * @param directivityStdDev Standard deviation of directivity, in its unit; empty or 0 is exact; finite, not negative.
+ * @param distanceStdDev Standard deviation of distance, in its unit; empty or 0 is exact; finite, not negative.
+ * @param roomConstantStdDev Standard deviation of roomConstant, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function directReverberantLevelU(
+  powerLevel: number,
+  directivity: number,
+  distance: number,
+  roomConstant: number,
+  powerLevelStdDev: number,
+  directivityStdDev: number,
+  distanceStdDev: number,
+  roomConstantStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.directReverberantLevel(
+      { value: powerLevel, stdDev: deviation(powerLevelStdDev) },
+      { value: directivity, stdDev: deviation(directivityStdDev) },
+      { value: distance, stdDev: deviation(distanceStdDev) },
+      { value: roomConstant, stdDev: deviation(roomConstantStdDev) },
+    ),
+  );
+}
+/** Schroeder transition frequency. With standard deviations.
+ * @customfunction SCHROEDER_FREQUENCY_U
+ * @param reverberationTime Reverberation time in s; finite and positive.
+ * @param volume Volume in m^3; finite and positive.
+ * @param speed Sound speed in m/s; finite and positive.
+ * @param reverberationTimeStdDev Standard deviation of reverberationTime, in its unit; empty or 0 is exact; finite, not negative.
+ * @param volumeStdDev Standard deviation of volume, in its unit; empty or 0 is exact; finite, not negative.
+ * @param speedStdDev Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function schroederFrequencyU(
+  reverberationTime: number,
+  volume: number,
+  speed: number,
+  reverberationTimeStdDev: number,
+  volumeStdDev: number,
+  speedStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.schroederFrequency(
+      { value: reverberationTime, stdDev: deviation(reverberationTimeStdDev) },
+      { value: volume, stdDev: deviation(volumeStdDev) },
+      { value: speed, stdDev: deviation(speedStdDev) },
+    ),
+  );
+}
+/** Weyl room mode count. With standard deviations.
+ * @customfunction MODE_COUNT_U
+ * @param volume Volume in m^3; finite and positive.
+ * @param area Total surface area in m^2; finite and positive.
+ * @param edgeLength Total edge length in m; finite and positive.
+ * @param frequency Frequency in Hz; finite and nonnegative.
+ * @param speed Sound speed in m/s; finite and positive.
+ * @param volumeStdDev Standard deviation of volume, in its unit; empty or 0 is exact; finite, not negative.
+ * @param areaStdDev Standard deviation of area, in its unit; empty or 0 is exact; finite, not negative.
+ * @param edgeLengthStdDev Standard deviation of edgeLength, in its unit; empty or 0 is exact; finite, not negative.
+ * @param frequencyStdDev Standard deviation of frequency, in its unit; empty or 0 is exact; finite, not negative.
+ * @param speedStdDev Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function modeCountU(
+  volume: number,
+  area: number,
+  edgeLength: number,
+  frequency: number,
+  speed: number,
+  volumeStdDev: number,
+  areaStdDev: number,
+  edgeLengthStdDev: number,
+  frequencyStdDev: number,
+  speedStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.modeCount(
+      { value: volume, stdDev: deviation(volumeStdDev) },
+      { value: area, stdDev: deviation(areaStdDev) },
+      { value: edgeLength, stdDev: deviation(edgeLengthStdDev) },
+      { value: frequency, stdDev: deviation(frequencyStdDev) },
+      { value: speed, stdDev: deviation(speedStdDev) },
+    ),
+  );
+}
+/** Weyl room modal density. With standard deviations.
+ * @customfunction MODAL_DENSITY_U
+ * @param volume Volume in m^3; finite and positive.
+ * @param area Total surface area in m^2; finite and positive.
+ * @param edgeLength Total edge length in m; finite and positive.
+ * @param frequency Frequency in Hz; finite and nonnegative.
+ * @param speed Sound speed in m/s; finite and positive.
+ * @param volumeStdDev Standard deviation of volume, in its unit; empty or 0 is exact; finite, not negative.
+ * @param areaStdDev Standard deviation of area, in its unit; empty or 0 is exact; finite, not negative.
+ * @param edgeLengthStdDev Standard deviation of edgeLength, in its unit; empty or 0 is exact; finite, not negative.
+ * @param frequencyStdDev Standard deviation of frequency, in its unit; empty or 0 is exact; finite, not negative.
+ * @param speedStdDev Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function modalDensityU(
+  volume: number,
+  area: number,
+  edgeLength: number,
+  frequency: number,
+  speed: number,
+  volumeStdDev: number,
+  areaStdDev: number,
+  edgeLengthStdDev: number,
+  frequencyStdDev: number,
+  speedStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.modalDensity(
+      { value: volume, stdDev: deviation(volumeStdDev) },
+      { value: area, stdDev: deviation(areaStdDev) },
+      { value: edgeLength, stdDev: deviation(edgeLengthStdDev) },
+      { value: frequency, stdDev: deviation(frequencyStdDev) },
+      { value: speed, stdDev: deviation(speedStdDev) },
+    ),
+  );
+}
+/** Mean free path between wall reflections. With standard deviations.
+ * @customfunction MEAN_FREE_PATH_U
+ * @param volume Volume in m^3; finite and positive.
+ * @param area Total surface area in m^2; finite and positive.
+ * @param volumeStdDev Standard deviation of volume, in its unit; empty or 0 is exact; finite, not negative.
+ * @param areaStdDev Standard deviation of area, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function meanFreePathU(
+  volume: number,
+  area: number,
+  volumeStdDev: number,
+  areaStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.meanFreePath(
+      { value: volume, stdDev: deviation(volumeStdDev) },
+      { value: area, stdDev: deviation(areaStdDev) },
+    ),
+  );
+}
+/** A frequency weighting correction. With standard deviations.
+ * @customfunction A_WEIGHTING_U
+ * @param frequency Frequency in Hz; finite and positive.
+ * @param frequencyStdDev Standard deviation of frequency, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function aWeightingU(frequency: number, frequencyStdDev: number): Row {
+  return measuredRow((api) =>
+    api.aWeighting({ value: frequency, stdDev: deviation(frequencyStdDev) }),
+  );
+}
+/** C frequency weighting correction. With standard deviations.
+ * @customfunction C_WEIGHTING_U
+ * @param frequency Frequency in Hz; finite and positive.
+ * @param frequencyStdDev Standard deviation of frequency, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function cWeightingU(frequency: number, frequencyStdDev: number): Row {
+  return measuredRow((api) =>
+    api.cWeighting({ value: frequency, stdDev: deviation(frequencyStdDev) }),
+  );
+}
+/** Selected frequency weighting correction. With standard deviations.
+ * @customfunction FREQUENCY_WEIGHTING_U
+ * @param weighting Weighting enum: 0 A, 1 C, 2 Z.
+ * @param frequency Frequency in Hz; finite and positive.
+ * @param frequencyStdDev Standard deviation of frequency, in its unit; empty or 0 is exact; finite, not negative.
+ * @returns One row: value, std_dev, note. The note is empty or a near_limit warning. */
+export function frequencyWeightingU(
+  weighting: number,
+  frequency: number,
+  frequencyStdDev: number,
+): Row {
+  return measuredRow((api) =>
+    api.frequencyWeighting(weighting, { value: frequency, stdDev: deviation(frequencyStdDev) }),
   );
 }
