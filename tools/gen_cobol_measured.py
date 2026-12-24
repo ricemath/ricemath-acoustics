@@ -9,10 +9,9 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gen_fortran_measured import functions  # noqa: E402  one header parser for both bindings
+from gen_fortran_measured import functions  # one header parser for both bindings
 
 ROOT = Path(__file__).resolve().parent.parent
-HEADER = ROOT / "capi/include/ricemath_acoustics_uncertain.h"
 DATA = ROOT / "cobol/copy/ricemath-measured-data.cpy"
 PROC = ROOT / "cobol/copy/ricemath-measured.cpy"
 TEST = ROOT / "cobol/test/check_measured.cob"
