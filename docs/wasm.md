@@ -282,6 +282,16 @@ assert.deepEqual(m.f64.schroederDecay([1, 0.5]), saved);
 console.log('Node wrapper checks passed');
 ```
 
+## Uncertain calls
+
+Module exports `rm_acoustics_wasm_u_count`, `rm_acoustics_wasm_u_name(n)`, `rm_acoustics_wasm_call_u(n)` and `rm_acoustics_wasm_call_u_f32(n)` give the uncertain form of the real-valued functions that have one in the core. Put the slots with `rm_acoustics_wasm_args` as for a plain call: first the weighting code of `frequency_weighting` (the only non-real argument), then the values, then the standard deviations in the plain order. The result holds the value, the standard deviation, the 1-based position of the input named by a `near_limit` warning (0 for none), then the full gradient. The inputs are independent. Errors use the C codes: kind 16 for a bad standard deviation, 18 when the output is unavailable, with the input position added as for a plain error.
+
+In JavaScript, pass `{ value, stdDev }` records where a number is expected. The wrapper looks for records only after it finds a nonnumeric argument, so the numeric path is the same as before. Plain calls do not change. A call with a record returns `{ value, stdDev, gradient, warnings, unavailable }`. The record values are independent; use the gradient for correlated inputs. A RiceMath `Uncertain` object is refused.
+
+```js
+const r = m.f64.airDensity({ value: 293.15, stdDev: 0.5 }, { value: 101325, stdDev: 100 });
+```
+
 ## Tests and proof of equal bits
 
 The gate step "WebAssembly: module builds; types check and fixture replay under Node" runs when `node` and the target `wasm32-unknown-unknown` exist; else it prints `SKIPPED:`.

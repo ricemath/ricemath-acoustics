@@ -1984,6 +1984,34 @@ A panic in the module traps as a `WebAssembly.RuntimeError`, not as `AcousticsEr
 - The `f64` functions use double precision. The `f32` functions round their inputs to single precision, compute in single precision and widen the results exactly to JavaScript numbers. Their results differ from `f64` results in the last digits. Integer arguments stay exact.
 - Arrays are copied. The caller keeps the arrays.
 
+## Uncertainty
+
+A measured number is a plain object `{ value, stdDev }`. The `stdDev` has the unit of `value`; for a temperature it is a difference in kelvin. A plain number is an exact input. Give numbers and records in the order of the arguments in the plain call. The calls that have an uncertain form are the functions of the air, level, partition, room and weighting groups with real arguments only (for example `speedOfSoundAir`, `airDensity`, `humidAirDensity`, `sabineReverberationTime`, `frequencyWeighting`). `frequencyWeighting` takes its weighting code as a number.
+
+The plain call and the call with records, side by side:
+
+```js
+import { load } from '@ricemath/acoustics';
+
+const m = await load();
+const plain = m.f64.airDensity(293.15, 101325);
+const r = m.f64.airDensity({ value: 293.15, stdDev: 0.5 }, { value: 101325, stdDev: 100 });
+console.log(plain);
+console.log(r.value, r.stdDev, r.gradient);
+```
+
+Plain calls do not change: they take numbers, return a number and have the same bits as before. A call with a record returns `{ value, stdDev, gradient, warnings, unavailable }`. `value` has the bits of the plain result. `gradient` holds the partial derivative of the value for every real input, in argument order, also for an exact input. `warnings` holds `near_limit: <input>` when an input plus or minus two standard deviations leaves its range; the same text goes to `console.warn`. `unavailable` is empty for these one-output functions. When a nearby jump of the formula removes the only output, the call throws `AcousticsError` with code `all_unavailable` and the reason.
+
+The wrapper treats the records as independent. The variance is the sum of the squared products of gradient and `stdDev`. For inputs that are correlated, use the gradient with your own correlation `rho`: the variance adds `2 * rho * g0 * g1 * u0 * u1` for each pair.
+
+```js
+const [gt, gp] = r.gradient, rho = 0.5;
+const variance = (gt * 0.5) ** 2 + (gp * 100) ** 2 + 2 * rho * gt * gp * 0.5 * 100;
+console.log(Math.sqrt(variance));
+```
+
+A negative, infinite or NaN `stdDev` throws `AcousticsError` with code `bad_std_dev` and `input` set to the argument. A RiceMath `Uncertain` object, or any other object that is not a plain `{ value, stdDev }` record, throws `bad_call`, because its correlations would be lost.
+
 ## Accuracy
 
 The tests run each recorded case under Node and compare the result bits with the native Rust build of the same library. The largest difference is 0: the bits are equal for every case, for `f64` and for `f32`. This shows that the WebAssembly build computes the same numbers as the native build. It does not guarantee the accuracy for every input. The numeric method of each function is in its `Method` line.

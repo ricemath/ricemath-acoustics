@@ -897,6 +897,49 @@ Reverberation time: 0.81 s
 Error: no value: the result is not a finite value of the type
 ```
 
+## Uncertainty
+
+The plain calls above do not change. This section adds a second form of the air functions for numbers with a standard deviation. The plain call and the measured call have the same name, so the compiler picks the form from the argument types.
+
+```ada
+Plain : constant Pkg.Result := Pkg.Speed_Of_Sound_Air (293.15);
+T     : constant Pkg.Measured := Pkg.Measure (293.15, 0.5);
+M     : constant Pkg.Measured_Result := Pkg.Speed_Of_Sound_Air (T);
+--  M.Value has the same bits as Plain.Value; M.Std_Dev is the uncertainty.
+--  M.Gradient (1) is the partial derivative; M.Note.Kind is Near_Limit or No_Note.
+Ada.Text_IO.Put_Line (Pkg.Image (M));
+```
+
+Give one `Measured` for each real input, in the order of the plain call. Add a correlation matrix as the last argument when the inputs are not independent. Without it the correlation is the identity. An input with `Exact` has standard deviation 0. The `Value` has the same bits as the plain result, and the plain call does not change.
+
+### Measure
+
+**In plain words:** Makes a number with a standard deviation.
+
+```ada
+function Measure (Value, Std_Dev : Real) return Measured;
+```
+
+**It fails when:** `Std_Dev` is negative, infinite or NaN. It raises `Bad_Std_Dev`, and the message names `std_dev`.
+
+### Exact
+
+**In plain words:** Makes a number that you know exactly, with standard deviation 0.
+
+```ada
+function Exact (Value : Real) return Measured;
+```
+
+### Image
+
+**In plain words:** Gives the text of a measured result: the value, the standard deviation and the note.
+
+```ada
+function Image (M : Measured_Result) return String;
+```
+
+**Result:** for example `value +/- std_dev (warning: near_limit: temperature)`. The note is `near_limit` when the input plus or minus 2 standard deviations leaves its range. A plain error keeps its kind and reason.
+
 ## Release notes
 
 - 0.1.1: Ada 2022 port of the Rust crate. The functions of the sections above are included, with checked inputs and errors as values.

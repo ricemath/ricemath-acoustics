@@ -7,6 +7,8 @@ use ricemath_acoustics::{
     weighting,
 };
 use ricemath_acoustics_capi as capi;
+mod uncertain;
+pub use uncertain::{UNCERTAIN_NAMES, call_u};
 const LIMIT: usize = 16_777_216;
 /// Invalid call shape or unavailable function.
 pub const RM_ACOUSTICS_WASM_BAD_CALL: i32 = 100;
@@ -17,6 +19,8 @@ pub enum Fault {
     BadCall(&'static str),
     /// Core failure, preserving C error details.
     Core(capi::Fault),
+    /// Uncertain-call failure, with its full error detail.
+    Detail(Box<capi::RmAcousticsErrorDetail>),
 }
 #[rustfmt::skip]
 fn bad() -> Fault { Fault::BadCall("invalid function, count or integer") }
@@ -216,13 +220,16 @@ fn empty_detail() -> capi::RmAcousticsErrorDetail {
 }
 std::thread_local! { static STATE: RefCell<State> = RefCell::new(State { args: Vec::new(), out: Vec::new(), capacities: Vec::new(), detail: empty_detail() }); }
 #[rustfmt::skip]
-fn run<T: Float>(function: u32) -> i32 {
+fn run<T: Float>(function: u32) -> i32 { run_with::<T>(function, false) }
+#[rustfmt::skip]
+fn run_with<T: Float>(function: u32, measured: bool) -> i32 {
     STATE.with_borrow_mut(|s| {
         s.out.clear();
-        let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| call_with_buffers::<T>(function, &s.args, &s.capacities, &mut s.out)));
+        let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(|| if measured { call_u::<T>(function, &s.args, &mut s.out) } else { call_with_buffers::<T>(function, &s.args, &s.capacities, &mut s.out) }));
         s.detail = match result {
             Ok(Ok(())) => empty_detail(),
             Ok(Err(Fault::Core(fault))) => fault.detail(),
+            Ok(Err(Fault::Detail(detail))) => *detail,
             other => {
                 let (code, reason) = match other { Ok(Err(Fault::BadCall(reason))) => (100, reason), _ => (4, "the library had an internal error") };
                 let mut d = capi::fault_of(&Error::NoValue { reason }, &[]).detail(); d.code = code; d
@@ -260,6 +267,10 @@ abi! {
     }
     rm_acoustics_wasm_call(function: u32) -> i32 { run::<f64>(function) }
     rm_acoustics_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) }
+    rm_acoustics_wasm_call_u(function: u32) -> i32 { run_with::<f64>(function, true) }
+    rm_acoustics_wasm_call_u_f32(function: u32) -> i32 { run_with::<f32>(function, true) }
+    rm_acoustics_wasm_u_count() -> u32 { u32::try_from(UNCERTAIN_NAMES.len()).unwrap_or(0) }
+    rm_acoustics_wasm_u_name(function: u32) -> u32 { usize::try_from(function).ok().and_then(|i| UNCERTAIN_NAMES.get(i)).map_or(0, |n| address(n.as_ptr())) }
     rm_acoustics_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| address(s.out.as_ptr())) }
     rm_acoustics_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.out.len()).unwrap_or(0)) }
     rm_acoustics_wasm_error_ptr() -> u32 { STATE.with_borrow(|s| address(&raw const s.detail)) }

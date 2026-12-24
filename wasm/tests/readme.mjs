@@ -18,7 +18,7 @@ const pkgDir = join(root, 'wasm', 'js');
 const readme = readFileSync(join(pkgDir, 'README.md'), 'utf8');
 
 const SECTIONS = ['# @ricemath/acoustics, for JavaScript and TypeScript', '## Install', '## Quick start', '## Functions',
-  '## Errors', '## Number types', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
+  '## Errors', '## Number types', '## Uncertainty', '## Accuracy', '## Release notes', '## Help', '## Technical notes'];
 const OLD_NAME = 'ricemath-acoustics-rust';
 
 // Returns the problems of a README text, each with its line number.
