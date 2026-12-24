@@ -9,8 +9,6 @@ package body Uncertain_Tests is
    package A is new Ricemath_Acoustics.Air (Real);
    use type A.U.Note_Kind;
 
-   function Scale (X, K : Real) return Real is (X * K);
-
    function Near (X : Real; Want : Long_Float) return Boolean
    is (abs (Long_Float (X) - Want) <= Eps * (abs Want + 1.0e-300));
 
@@ -166,7 +164,7 @@ package body Uncertain_Tests is
       Raised := False;
       begin
          declare
-            R : constant A.Measured_Result := A.Speed_Of_Sound_Air ((Value => 293.0, Std_Dev => Scale (Real'Last, Real (Long_Float'Value ("2.0")))));
+            R : constant A.Measured_Result := A.Speed_Of_Sound_Air ((Value => 293.0, Std_Dev => Real'Invalid_Value));
          begin
             Assert (R.Kind = Ricemath_Acoustics.Ok, "unreachable");
          end;
