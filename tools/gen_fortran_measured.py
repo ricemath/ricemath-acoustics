@@ -189,9 +189,13 @@ def wrap(items: list[str], first: str, indent: str = "      ") -> str:
 def c_interface(name: str, params: list[tuple[str, str]]) -> list[str]:
     """Return the bind(C) interface of one C propagate call."""
     ints = [p for t, p in params if t == "int"]
-    args = ", ".join([*ints, "values", "std_devs", "correlation", "out", "out_grad", "detail"])
+    args = ", ".join(
+        [*ints, "values", "std_devs", "correlation", "out", "out_grad", "detail"]
+    )
     lines = [f"    function c_{name}_p({args}) &"]
-    lines.append(f'        bind(C, name="rm_acoustics_{name}_propagate") result(status)')
+    lines.append(
+        f'        bind(C, name="rm_acoustics_{name}_propagate") result(status)'
+    )
     lines.append("      import; implicit none")
     lines += [f"      integer(c_int32_t), value :: {p}" for p in ints]
     lines += [
@@ -250,8 +254,10 @@ def render() -> str:
     out.append(wrap([*keep, *renames], "  use ricemath_acoustics, only: "))
     public = wrap(list(dict.fromkeys(reexports())), "  public :: ")
     out.append(TYPES.format(public=public).rstrip("\n"))
-    for name in scope:
-        out.append(f"  interface {name}\n    module procedure {name}_m, p_{name}\n  end interface")
+    out.extend(
+        f"  interface {name}\n    module procedure {name}_m, p_{name}\n  end interface"
+        for name in scope
+    )
     out.append("  interface")
     for name, params in funcs:
         out += c_interface(name, params)
@@ -283,7 +289,9 @@ def render_dispatch() -> str:
 def main() -> int:
     """Write the files, or with --check compare them."""
     if sys.argv[1:] not in ([], ["--check"]):
-        print("usage: python3 -I tools/gen_fortran_measured.py [--check]", file=sys.stderr)
+        print(
+            "usage: python3 -I tools/gen_fortran_measured.py [--check]", file=sys.stderr
+        )
         return 2
     files = [(OUT, render()), (DISPATCH, render_dispatch())]
     if sys.argv[1:] == ["--check"]:
