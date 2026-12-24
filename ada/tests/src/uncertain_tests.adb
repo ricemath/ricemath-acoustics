@@ -1,0 +1,181 @@
+with Ada.Exceptions;
+with Ada.Numerics.Long_Elementary_Functions;
+with Ada.Strings.Fixed;
+with Ada.Text_IO;
+with AUnit.Assertions; use AUnit.Assertions;
+with Ricemath_Acoustics.Air;
+package body Uncertain_Tests is
+   use Ricemath_Acoustics;
+   package A is new Ricemath_Acoustics.Air (Real);
+   use type A.U.Note_Kind;
+
+   function Near (X : Real; Want : Long_Float) return Boolean
+   is (abs (Long_Float (X) - Want) <= Eps * (abs Want + 1.0e-300));
+
+   --  Parses "a,b,c" into at most 3 numbers; N is the count.
+   procedure Split (S : String; V : out A.U.Gradient; N : out Natural) is
+      Start : Positive := S'First;
+   begin
+      N := 0;
+      V := [others => 0.0];
+      for I in S'First .. S'Last + 1 loop
+         if I = S'Last + 1 or else S (I) = ',' then
+            N := N + 1;
+            V (N) := Real (Long_Float'Value (S (Start .. I - 1)));
+            Start := I + 1;
+         end if;
+      end loop;
+   end Split;
+
+   function Call (Name : String; V : A.U.Gradient; Sd : Real) return A.Measured_Result is
+      function M (I : Positive) return A.Measured is (A.Measure (V (I), Sd));
+   begin
+      if Name = "speed_of_sound_air" then
+         return A.Speed_Of_Sound_Air (M (1));
+      elsif Name = "air_density" then
+         return A.Air_Density (M (1), M (2));
+      elsif Name = "characteristic_impedance_air" then
+         return A.Characteristic_Impedance_Air (M (1), M (2));
+      elsif Name = "wavelength" then
+         return A.Wavelength (M (1), M (2));
+      elsif Name = "molar_mass_humid_air" then
+         return A.Molar_Mass_Humid_Air (M (1));
+      elsif Name = "heat_capacity_ratio_humid_air" then
+         return A.Heat_Capacity_Ratio_Humid_Air (M (1));
+      elsif Name = "speed_of_sound_humid_air" then
+         return A.Speed_Of_Sound_Humid_Air (M (1), M (2));
+      else
+         return A.Humid_Air_Density (M (1), M (2), M (3));
+      end if;
+   end Call;
+
+   function Plain (Name : String; V : A.U.Gradient) return A.Result is
+   begin
+      if Name = "speed_of_sound_air" then
+         return A.Speed_Of_Sound_Air (V (1));
+      elsif Name = "air_density" then
+         return A.Air_Density (V (1), V (2));
+      elsif Name = "characteristic_impedance_air" then
+         return A.Characteristic_Impedance_Air (V (1), V (2));
+      elsif Name = "wavelength" then
+         return A.Wavelength (V (1), V (2));
+      elsif Name = "molar_mass_humid_air" then
+         return A.Molar_Mass_Humid_Air (V (1));
+      elsif Name = "heat_capacity_ratio_humid_air" then
+         return A.Heat_Capacity_Ratio_Humid_Air (V (1));
+      elsif Name = "speed_of_sound_humid_air" then
+         return A.Speed_Of_Sound_Humid_Air (V (1), V (2));
+      else
+         return A.Humid_Air_Density (V (1), V (2), V (3));
+      end if;
+   end Plain;
+
+   function Is_Air (Name : String) return Boolean
+   is (Name in "speed_of_sound_air" | "air_density" | "characteristic_impedance_air"
+       | "wavelength" | "molar_mass_humid_air" | "heat_capacity_ratio_humid_air"
+       | "speed_of_sound_humid_air" | "humid_air_density");
+
+   function Reference_Rows return Natural is
+      F     : Ada.Text_IO.File_Type;
+      Count : Natural := 0;
+   begin
+      Ada.Text_IO.Open (F, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
+      while not Ada.Text_IO.End_Of_File (F) loop
+         declare
+            L  : constant String := Ada.Text_IO.Get_Line (F);
+            T1 : constant Natural := Ada.Strings.Fixed.Index (L, "" & ASCII.HT);
+         begin
+            if L'Length > 0 and then L (L'First) /= '#' and then T1 > 0 then
+               declare
+                  T2   : constant Natural :=
+                    Ada.Strings.Fixed.Index (L, "" & ASCII.HT, T1 + 1);
+                  Name : constant String := L (L'First .. T1 - 1);
+               begin
+                  if Is_Air (Name) then
+                     declare
+                        V, G  : A.U.Gradient (1 .. 3);
+                        N, NG : Natural;
+                     begin
+                        Split (L (T1 + 1 .. T2 - 1), V, N);
+                        Split (L (T2 + 1 .. L'Last), G, NG);
+                        Assert (N = NG, "gradient size " & Name);
+                        declare
+                           R : constant A.Measured_Result := Call (Name, V, 0.0625);
+                           P : constant A.Result := Plain (Name, V);
+                           S : Long_Float := 0.0;
+                        begin
+                           Assert (R.Kind = Ricemath_Acoustics.Ok and then P.Kind = Ricemath_Acoustics.Ok, "ok " & Name);
+                           Assert (R.Value = P.Value, "value bits " & Name);
+                           for I in 1 .. N loop
+                              Assert (Near (R.Gradient (I), Long_Float (G (I))),
+                                      "gradient " & Name);
+                              S := S + (Long_Float (G (I)) * 0.0625) ** 2;
+                           end loop;
+                           Assert (abs (Long_Float (R.Std_Dev) - Ada.Numerics.Long_Elementary_Functions.Sqrt (S))
+                                   <= 4.0 * Eps * Ada.Numerics.Long_Elementary_Functions.Sqrt (S), "std_dev " & Name);
+                        end;
+                        Count := Count + 1;
+                     end;
+                  end if;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (F);
+      return Count;
+   end Reference_Rows;
+
+   procedure Unit_Tests is
+      T  : constant A.Measured := A.Measure (293.15, 0.5);
+      P  : constant A.Measured := A.Measure (101325.0, 100.0);
+      Rho : constant A.Result := A.Air_Density (293.15, 101325.0);
+      Raised : Boolean;
+   begin
+      --  Correlation: full covariance sum; omitted correlation is the identity.
+      declare
+         G  : constant A.Measured_Result := A.Air_Density (T, P);
+         Rc : constant A.Matrix (1 .. 2, 1 .. 2) := [[1.0, 0.5], [0.5, 1.0]];
+         C  : constant A.Measured_Result := A.Air_Density (T, P, Rc);
+         Gt : constant Long_Float := Long_Float (G.Gradient (1)) * 0.5;
+         Gp : constant Long_Float := Long_Float (G.Gradient (2)) * 100.0;
+      begin
+         Assert (abs (Long_Float (G.Std_Dev) ** 2 - (Gt ** 2 + Gp ** 2)) <= 1.0e-6 * (Gt ** 2 + Gp ** 2), "independent");
+         Assert (abs (Long_Float (C.Std_Dev) ** 2 - (Gt ** 2 + Gp ** 2 + 2.0 * 0.5 * Gt * Gp))
+                 <= 1.0e-6 * (Gt ** 2 + Gp ** 2), "correlated");
+         Assert (A.Air_Density (T, P, A.No_Correlation).Std_Dev = G.Std_Dev, "identity");
+         Assert (A.Air_Density (A.Exact (293.15), P).Std_Dev
+                 = Real (Long_Float (G.Gradient (2)) * 100.0), "exact input is zero");
+         Assert (A.Air_Density (A.Exact (293.15), A.Exact (101325.0)).Std_Dev = 0.0, "all exact");
+         Assert (G.Value = Rho.Value, "value bits");
+      end;
+      --  Invalid standard deviations name std_dev; invalid nominals keep the plain error.
+      Raised := False;
+      begin
+         declare
+            M : constant A.Measured := A.Measure (1.0, -1.0);
+         begin
+            Assert (M.Value = 1.0, "unreachable");
+         end;
+      exception
+         when E : A.U.Bad_Std_Dev =>
+            Raised := Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E), "std_dev") > 0;
+      end;
+      Assert (Raised, "negative std_dev");
+      declare
+         Bad   : constant A.Measured_Result := A.Speed_Of_Sound_Air (A.Measure (-1.0, 0.1));
+         Plain : constant A.Result := A.Speed_Of_Sound_Air (-1.0);
+      begin
+         Assert (Bad.Kind = Ricemath_Acoustics.Invalid_Input and then Display (Bad.Err) = Display (Plain.Err),
+                 "plain failure reason");
+      end;
+      --  near_limit: 293.15 +- 2 * 200 leaves T > 0.
+      declare
+         R : constant A.Measured_Result := A.Speed_Of_Sound_Air (A.Measure (293.15, 200.0));
+      begin
+         Assert (R.Kind = Ricemath_Acoustics.Ok and then R.Note.Kind = A.U.Near_Limit, "near_limit note");
+         Assert (Image (R.Note.Input) = "temperature", "near_limit input");
+         Assert (Ada.Strings.Fixed.Index (A.Image (R), "near_limit: temperature") > 0, "image");
+         Assert (A.U.Image (A.Speed_Of_Sound_Air (T).Note) = "", "no note");
+      end;
+   end Unit_Tests;
+end Uncertain_Tests;
