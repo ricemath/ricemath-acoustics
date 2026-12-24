@@ -517,6 +517,8 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2
       "$root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib \
       "$root/python/tests/test_replay.py" "$root/python/tests/test_pyo3_wheel.py"
   )
+  step "Python: source package installs and replays without a built C library (no _lib/, no RICEMATH_ACOUSTICS_LIB)"
+  bash tools/python/sdist_install_check.sh target/sdist target/python/fixture_results.tsv
 else
   echo "SKIPPED: maturin or pytest is not installed"
 fi
