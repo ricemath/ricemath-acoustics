@@ -3277,7 +3277,10 @@ int main(void) {
 ```
 
 ```text
-PLACEHOLDER1
+ordinary: plain=343.236166 value=343.236166 std_dev=0.292714 note=0 (nothing to report)
+exact: plain=343.236166 value=343.236166 std_dev=0.000000 note=0 (nothing to report)
+warning: plain=20.046940 value=20.046940 std_dev=6.014082 note=257 (near_limit)
+bad std_dev: status=272 kind=16
 ```
 
 ### Linked inputs
@@ -3315,7 +3318,8 @@ int main(void) {
 ```
 
 ```text
-PLACEHOLDER2
+air_density: value=1.204089 std_dev=0.001786 note=0
+gradient: -0.004107 0.000012
 ```
 
 ## Release notes
