@@ -20,7 +20,7 @@
  *   kind 1 near_limit:  the result is complete; the two-standard-deviation interval of the named
  *                       input leaves its valid range, or the nominal point is near a seam.
  *   kind 2 unavailable: value and std_dev are NaN.
- * A call that returns a note returns status 0.
+ * A call that returns a note returns status 0, so always inspect note, also when status is 0.
  *
  * ERROR KINDS (new, added to the plain kinds 0 to 5; full code = kind + 256 * (position + 1)):
  *   16 bad_std_dev: a std_dev is negative, infinite or NaN; the position names that std_dev input.

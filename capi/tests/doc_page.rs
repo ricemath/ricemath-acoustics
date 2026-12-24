@@ -104,7 +104,10 @@ fn c_examples_print_the_documented_results() {
         }
         count += 1;
     }
-    assert_eq!(count, 68, "two complete programs and 66 function examples");
+    assert_eq!(
+        count, 70,
+        "four complete programs and 66 function examples"
+    );
     source.push_str("int main(void) {\n");
     for index in 0..count {
         writeln!(source, "if (example_{index}() != 0) return 1;").expect("call");
