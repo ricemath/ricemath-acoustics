@@ -102,8 +102,10 @@ def c_wrapper(fn: dict, *, single: bool) -> str:
             call.append(n)
         elif n in given:
             row = ROW.get(n, 1)
-            body.append(f"    size_t {n}_n = (size_t)XLENGTH(r_{n});")
-            body.append(f"    {t} *{n} = ({t} *)R_alloc({n}_n + 1, sizeof({t}));")
+            body.extend((
+                f"    size_t {n}_n = (size_t)XLENGTH(r_{n});",
+                f"    {t} *{n} = ({t} *)R_alloc({n}_n + 1, sizeof({t}));",
+            ))
             body.append(f"    for (size_t i = 0; i < {n}_n; i++) {n}[i] = ({t})REAL(r_{n})[i];")
             lengths[n] = f"{n}_n / {row}" if row > 1 else f"{n}_n"
             call.append(n)
@@ -116,8 +118,10 @@ def c_wrapper(fn: dict, *, single: bool) -> str:
                 call.append("&out")
                 result = scalar[1]
                 continue
-            body.append(f"    size_t {n}_n = (size_t)({length});")
-            body.append(f"    {t} *{n} = ({t} *)R_alloc({n}_n * {row} + 1, sizeof({t}));")
+            body.extend((
+                f"    size_t {n}_n = (size_t)({length});",
+                f"    {t} *{n} = ({t} *)R_alloc({n}_n * {row} + 1, sizeof({t}));",
+            ))
             lengths[n] = f"{n}_n"
             call.append(n)
             if n == "out":
