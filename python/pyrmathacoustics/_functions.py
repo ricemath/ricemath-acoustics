@@ -121,20 +121,18 @@ def _argtypes(kinds: list[str], real: type, *, single: bool) -> list[Any]:
             argtypes.append(scalars[kind])
         else:
             argtypes.extend(
-                (c.POINTER(c.c_uint32 if kind == "U" else real), c.c_size_t)
+                (c.POINTER(c.c_uint32 if kind == "U" else real), c.c_size_t),
             )
     return argtypes
 
 
 def _fallback(
-    name: str, single: bool, signature: inspect.Signature, args: tuple, kwargs: dict,
-    error: BaseException,
+    name: str, bound: dict[str, object], error: BaseException, *, single: bool,
 ) -> object:
     """Evaluate uncertain inputs after the plain path found a non-number."""
-    bound = signature.bind(*args, **kwargs).arguments
     if not _uncertain.has_uncertain(bound.values()):
         raise error
-    result = _uncertain.evaluate(name, single, bound)
+    result = _uncertain.evaluate(name, PARAMETERS[name], single=single, bound=bound)
     if result is NotImplemented:
         raise error
     return result
@@ -192,7 +190,8 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
         try:
             status = cfunc(*c_args, c.byref(detail))
         except c.ArgumentError as error:
-            return _fallback(name, single, signature, args, kwargs, error)
+            bound = signature.bind(*args, **kwargs).arguments
+            return _fallback(name, bound, error, single=single)
         check(status, detail)
         if kinds[-1] == ">b" and out is not None:
             return Band(out.lower, out.centre, out.upper)

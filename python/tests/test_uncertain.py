@@ -124,7 +124,7 @@ def test_invalid_inputs() -> None:
     for sd in (-1.0, math.inf, math.nan):
         with pytest.raises(ra.UncertainBindingError, match="std_dev"):
             ra.speed_of_sound_air(
-                U.source(293.15, 0.0) if sd == 0 else _bad(293.15, sd)
+                U.source(293.15, 0.0) if sd == 0 else _bad(293.15, sd),
             )
     with pytest.raises(ra.InvalidInputError):
         ra.speed_of_sound_air(U.source(-5.0, 0.1))

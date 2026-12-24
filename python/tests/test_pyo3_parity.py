@@ -244,7 +244,7 @@ def test_no_numpy_crate_and_no_unsafe_code() -> None:
     """Scenario: no numpy crate and no unsafe code."""
     manifest = (PYO3 / "Cargo.toml").read_text(encoding="utf-8")
     require(
-        re.search(r"^\s*numpy\s*=", manifest, re.MULTILINE) is None, "no numpy crate"
+        re.search(r"^\s*numpy\s*=", manifest, re.MULTILINE) is None, "no numpy crate",
     )
     for path in sorted((PYO3 / "src").rglob("*.rs")):
         text = path.read_text(encoding="utf-8")

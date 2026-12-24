@@ -10,13 +10,10 @@ from __future__ import annotations
 
 import ctypes as c
 import warnings
-from typing import TYPE_CHECKING, Any
+from typing import Any, TypeAlias
 
 from ._errors import AcousticsError, check
 from ._native import LIB, PROTOTYPES, ErrorDetail
-
-if TYPE_CHECKING:
-    from collections.abc import Callable
 
 _NOTE_NEAR_LIMIT = 1
 _NOTE_UNAVAILABLE = 2
@@ -51,12 +48,14 @@ def _is_number(x: object) -> bool:
 
 def _is_uncertain(x: object) -> bool:
     return _is_number(getattr(x, "nominal", None)) and _is_number(
-        getattr(x, "std_dev", None)
+        getattr(x, "std_dev", None),
     )
+
+_Out: TypeAlias = Any
 
 
 def has_uncertain(values: object) -> bool:
-    """Return True when one value has numeric `nominal` and `std_dev` (checked after the plain path)."""
+    """Return True when a value has numeric `nominal` and `std_dev` (after the plain path)."""
     return any(_is_uncertain(v) for v in values)  # type: ignore[attr-defined]
 
 
@@ -114,7 +113,7 @@ def _raise(code: int, detail: ErrorDetail) -> None:
 
 
 def _split(
-    name: str, params: list[str], kinds: list[str], bound: dict[str, object]
+    params: list[str], kinds: list[str], bound: dict[str, object],
 ) -> tuple[list[object], list[object], list[str]] | None:
     """Split the bound arguments into integer prefix arguments and real inputs."""
     pre_args: list[object] = []
@@ -133,7 +132,7 @@ def _split(
 
 
 def _numbers(
-    name: str, names: list[str], xs: list[object]
+    name: str, names: list[str], xs: list[object],
 ) -> tuple[list[float], list[float]]:
     """Return the nominal values and standard deviations of the real inputs."""
     values: list[float] = []
@@ -151,7 +150,9 @@ def _numbers(
     return values, sds
 
 
-def evaluate(name: str, *, single: bool, bound: dict[str, object]) -> object:
+def evaluate(
+    name: str, parameters: str, *, single: bool, bound: dict[str, object],
+) -> object:
     """Evaluate `name` for the bound arguments; `NotImplemented` when it has no uncertain form."""
     symbol = f"rm_acoustics_{name}{'_f32' if single else ''}_propagate"
     try:
@@ -160,8 +161,8 @@ def evaluate(name: str, *, single: bool, bound: dict[str, object]) -> object:
         return NotImplemented
     real = c.c_float if single else c.c_double
     kinds = [k for k in PROTOTYPES[name].split() if k[0] != ">"]
-    params = PARAMETERS[name].split()
-    split = _split(name, params, kinds, bound)
+    params = parameters.split()
+    split = _split(params, kinds, bound)
     if split is None:
         return NotImplemented
     pre_args, xs, names = split
@@ -196,7 +197,7 @@ def evaluate(name: str, *, single: bool, bound: dict[str, object]) -> object:
 
 
 def _finish(
-    name: str, params: list[str], out: object, xs: list[object], extra: tuple[object, object]
+    name: str, params: list[str], out: _Out, xs: list[object], extra: tuple[object, object],
 ) -> object:
     """Check the note of the output and build the uncertain result."""
     grad, detail = extra
@@ -220,11 +221,3 @@ def _finish(
     for t in terms[1:]:
         total = total + t
     return out.value + total
-
-
-def hook(name: str, single: bool) -> Callable[[dict[str, object]], object]:
-    """Return the evaluator of `name` for the plain function to call after a refusal."""
-    return lambda bound: evaluate(name, single=single, bound=bound)
-
-
-__all__ = ["NearLimitWarning", "UncertainBindingError", "has_uncertain", "hook"]

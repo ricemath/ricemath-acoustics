@@ -52,7 +52,7 @@ def test_every_example_prints_the_output_on_the_page(
         runpy.run_path(str(script), run_name="__main__")
         printed = capsys.readouterr().out
         require(
-            printed == following[1], f"printed {printed!r}, page has {following[1]!r}"
+            printed == following[1], f"printed {printed!r}, page has {following[1]!r}",
         )
         count += 1
     require(count >= MIN_EXAMPLES, f"only {count} examples")

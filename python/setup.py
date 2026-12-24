@@ -45,7 +45,7 @@ class BuildPyWithLibrary(build_py):
                 "--manifest-path",
                 manifest,
                 *package,
-            ]
+            ],
         )
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = (

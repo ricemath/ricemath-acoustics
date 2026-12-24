@@ -24,13 +24,13 @@ ROOT = Path(__file__).resolve().parents[2]
 # (`fixture_results` example, hex of f64 bits; f32 values widened to f64).
 TSV = Path(
     os.environ.get(
-        "RICEMATH_ACOUSTICS_RESULTS", ROOT / "target/python/fixture_results.tsv"
-    )
+        "RICEMATH_ACOUSTICS_RESULTS", ROOT / "target/python/fixture_results.tsv",
+    ),
 )
 NAMES = re.findall(
     r'c"(\w+)"',
     re.search(
-        r"FUNCTION_NAMES.*?\];", (ROOT / "wasm/src/lib.rs").read_text(), re.DOTALL
+        r"FUNCTION_NAMES.*?\];", (ROOT / "wasm/src/lib.rs").read_text(), re.DOTALL,
     )[0],
 )
 LAYOUT = {
@@ -103,7 +103,7 @@ def call(name: str, row: list[str], *, single: bool) -> tuple[object, list[float
     code = "f" if single else "d"
     for buf in BUFFERS & set(ra.__dict__[name].__signature__.parameters):
         kwargs[buf] = array(
-            code, [0.0] * (size if buf != "scratch" else len(kwargs["impulse"]))
+            code, [0.0] * (size if buf != "scratch" else len(kwargs["impulse"])),
         )
     result = ra.__dict__[name + ("_f32" if single else "")](
         **{k: kwargs[k] for k in ra.__dict__[name].__signature__.parameters},
@@ -167,7 +167,7 @@ def test_version_is_cargo_version() -> None:
     """Given the C library, report the Cargo package version."""
     text = (ROOT / "Cargo.toml").read_text()
     _require(
-        ra.__version__ == re.search(r'^version = "([^"]+)"', text, re.MULTILINE)[1]
+        ra.__version__ == re.search(r'^version = "([^"]+)"', text, re.MULTILINE)[1],
     )
 
 
@@ -243,5 +243,5 @@ def test_error_matches_native_detail(name: str, args: tuple, *, single: bool) ->
     }.items():
         _require(
             getattr(error, field)
-            == (getattr(detail, field) if detail.set & bit else None)
+            == (getattr(detail, field) if detail.set & bit else None),
         )
