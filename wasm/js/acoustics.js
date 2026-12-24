@@ -141,9 +141,10 @@ export async function load(source) {
   const numbers = new Map(functionNames.map((name, i) => [name, i]));
   /** @param {boolean} single @returns {Functions} */
   const precision = (single) => {
-    /** @param {string} name @param {NumericArray} args @returns {number[]} */
-    const call = (name, args) => {
-      const id = numbers.get(name);
+    /** @param {Map<string, number>} table @param {string} name @param {NumericArray} args
+     * @param {string} entry @returns {number[]} */
+    const invoke = (table, name, args, entry) => {
+      const id = table.get(name);
       if (id === undefined) return bad(`unknown function: ${name}`);
       if (!Number.isInteger(args.length) || args.length < 0 || args.length > 16777216)
         return bad('invalid argument count');
@@ -152,7 +153,7 @@ export async function load(source) {
       const ptr = abi('args', slots.length);
       if (!ptr) return bad('argument allocation failed');
       new Float64Array(memory.buffer, ptr, slots.length).set(slots);
-      const status = abi(single ? 'call_f32' : 'call', id);
+      const status = abi(entry, id);
       if (status) {
         const detail = abi('error_ptr');
         const code = text(abi('status_name', status));
@@ -160,6 +161,32 @@ export async function load(source) {
       }
       const result = abi('result_ptr'), length = abi('result_len');
       return Array.from(new Float64Array(memory.buffer, result, length));
+    };
+    /** @param {string} name @param {NumericArray} args @returns {number[]} */
+    const call = (name, args) => invoke(numbers, name, args, single ? 'call_f32' : 'call');
+    /** Uncertain call of a function that has one; see docs/wasm.md.
+     * @param {string} member @param {string} name @param {string[]} params
+     * @param {readonly unknown[]} args @returns {import('./acoustics.d.ts').Measured} */
+    const measured = (member, name, params, args) => {
+      const pre = /** @type {number[]} */ ([]), values = /** @type {number[]} */ ([]),
+        devs = /** @type {number[]} */ ([]);
+      params.forEach((param, i) => {
+        const arg = args[i];
+        if (param === 'weighting') {
+          if (typeof arg !== 'number') bad(`expected number: ${param}`);
+          pre.push(/** @type {number} */ (arg));
+          return;
+        }
+        const [value, stdDev] = reading(param, arg);
+        values.push(value);
+        devs.push(stdDev);
+      });
+      const r = invoke(uncertainNumbers, name, [...pre, ...values, ...devs],
+        single ? 'call_u_f32' : 'call_u');
+      const warnings = r[2] > 0 ? [`near_limit: ${params.filter((p) => p !== 'weighting')[r[2] - 1 + (params.includes('weighting') ? 0 : 0)] ?? ''}`] : [];
+      for (const w of warnings) console.warn(`${member}: ${w}`);
+      return Object.freeze({ value: r[0], stdDev: r[1], gradient: r.slice(3),
+        warnings, unavailable: Object.freeze({}) });
     };
     /** @type {Record<string, Function>} */
     const functions = { call };
