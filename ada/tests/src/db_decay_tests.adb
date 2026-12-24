@@ -164,7 +164,7 @@ package body Db_Decay_Tests is
    --  Given invalid inputs, when each time function runs, then it names the first bad argument.
    procedure Time_Errors is
       H : constant C.Vector := [4.0, 2.0, 1.0]; S : C.Vector (0 .. 2); Short : C.Vector (0 .. 1);
-      V : Real; E : Error; Nan : constant Real := Real'Last * 2.0 - Real'Last * 2.0;
+      V : Real; E : Error;
    begin
       C.Clarity (H, 1000.0, -0.05, V, E); Check (E, "InvalidInput:early_time");
       C.Definition (H, 1000.0, 0.0, V, E); Check (E, "InvalidInput:early_time");
@@ -174,6 +174,5 @@ package body Db_Decay_Tests is
       C.Decay_Time_Between (H, 1000.0, 0.0, -10.0, Short, V, E); Check (E, "InvalidInput:scratch");
       C.Decay_Time (H, 1000.0, C.T30, S, V, E); Check (E, "NoValue");
       C.Centre_Time ([0.0, 0.0], 1000.0, V, E); Check (E, "NoValue");
-      pragma Unreferenced (Nan);
    end Time_Errors;
 end Db_Decay_Tests;
