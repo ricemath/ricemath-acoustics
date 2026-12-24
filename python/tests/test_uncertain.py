@@ -6,14 +6,14 @@ from __future__ import annotations
 import ctypes
 import math
 import struct
+import sys
 import warnings
 from pathlib import Path
 
-import sys
-
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-import pyrmathacoustics as ra  # noqa: E402
 import pytest
+
+import pyrmathacoustics as ra
 
 ROOT = Path(__file__).resolve().parents[2]
 TSV = ROOT / "tests" / "data" / "uncertain_reference.tsv"
@@ -68,7 +68,7 @@ def _rows():
 
 
 ROWS = [r for r in _rows() if hasattr(ra, r[0])]
-BITS = lambda x: struct.pack("<d", x)  # noqa: E731
+BITS = lambda x: struct.pack("<d", x)
 
 
 def test_plain_path_keeps_types_and_bits() -> None:
@@ -128,9 +128,10 @@ def test_invalid_inputs() -> None:
 
 
 def _bad(nominal, sd):
-    u = U.source(nominal, 0.0)
-    u.__class__ = type("Bad", (U,), {"std_dev": sd})
-    return u
+    class Bad(U):
+        std_dev = sd
+
+    return Bad.source(nominal, 0.0)
 
 
 def test_near_limit_warning() -> None:

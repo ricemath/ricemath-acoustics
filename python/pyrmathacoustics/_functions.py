@@ -106,14 +106,12 @@ for _name, _layout in _PART2.items():
     PROTOTYPES[_name], PARAMETERS[_name] = _layout.split("|")
 
 
-def _make(name: str, *, single: bool) -> Callable[..., object]:
-    real = c.c_float if single else c.c_double
-    suffix = "_f32" if single else ""
-    kinds = PROTOTYPES[name].split()
+def _argtypes(kinds: list[str], real: type, *, single: bool) -> list[object]:
+    """Return the ctypes argument types of a prototype."""
     # Configure here as well: the extension table is registered after the loader runs.
     scalars = {"r": real, "i": c.c_int32, "u": c.c_uint32}
     outputs = scalars | {"n": c.c_size_t, "b": BandF32 if single else NativeBand}
-    argtypes = []
+    argtypes: list[object] = []
     for kind in kinds:
         if kind.startswith(">"):
             argtypes.append(c.POINTER(outputs[kind[1:]]))
@@ -121,6 +119,14 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
             argtypes.append(scalars[kind])
         else:
             argtypes.extend((c.POINTER(c.c_uint32 if kind == "U" else real), c.c_size_t))
+    return argtypes
+
+
+def _make(name: str, *, single: bool) -> Callable[..., object]:
+    real = c.c_float if single else c.c_double
+    suffix = "_f32" if single else ""
+    kinds = PROTOTYPES[name].split()
+    argtypes = _argtypes(kinds, real, single=single)
     symbol = f"rm_acoustics_{name}{suffix}"
     cfunc = c.CFUNCTYPE(c.c_int32, *argtypes, c.POINTER(ErrorDetail))((symbol, LIB))
     setattr(LIB, symbol, cfunc)

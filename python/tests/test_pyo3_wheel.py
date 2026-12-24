@@ -16,8 +16,9 @@ import sys
 import tomllib
 from pathlib import Path
 
-import pyrmathacoustics as ra
 import pytest
+
+import pyrmathacoustics as ra
 
 from .test_replay import require
 

@@ -11,8 +11,8 @@ import importlib
 from types import SimpleNamespace
 from typing import Any
 
-from ._uncertain import NearLimitWarning, UncertainBindingError
 from ._types import DecayRange, LibraryNotFoundError
+from ._uncertain import NearLimitWarning, UncertainBindingError
 
 
 def _backend() -> tuple[str, Any]:
@@ -175,8 +175,8 @@ __all__ = [
     "Band",
     "DecayRange",
     "InvalidInputError",
-    "NearLimitWarning",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoValueError",
     "NullPointerError",
     "PanicError",

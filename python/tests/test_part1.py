@@ -14,8 +14,9 @@ import sys
 from array import array
 from pathlib import Path
 
-import pyrmathacoustics as ra
 import pytest
+
+import pyrmathacoustics as ra
 from pyrmathacoustics._functions import PARAMETERS
 from pyrmathacoustics._native import LIB, ErrorDetail
 

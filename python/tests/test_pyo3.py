@@ -20,6 +20,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
+
 from pyrmathacoustics import _errors
 from pyrmathacoustics._native import LIB, ErrorDetail
 

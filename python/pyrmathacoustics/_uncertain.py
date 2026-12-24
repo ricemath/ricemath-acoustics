@@ -106,9 +106,97 @@ def _raise(code: int, detail: ErrorDetail) -> None:
     check(code, detail)
 
 
+def _split(
+    name: str, params: list[str], kinds: list[str], bound: dict[str, object]
+) -> tuple[list[object], list[object], list[str]] | None:
+    """Split the bound arguments into integer prefix arguments and real inputs."""
+    pre_args: list[object] = []
+    xs: list[object] = []
+    names: list[str] = []
+    for param, kind in zip(params, kinds, strict=True):
+        value = bound[param]
+        if kind == "r":
+            xs.append(value)
+            names.append(param)
+        elif kind in "iu":
+            pre_args.append(int(value))  # type: ignore[call-overload]
+        else:
+            return None
+    return pre_args, xs, names
+
+
+def _numbers(name: str, names: list[str], xs: list[object]) -> tuple[list[float], list[float]]:
+    """Return the nominal values and standard deviations of the real inputs."""
+    values: list[float] = []
+    sds: list[float] = []
+    for param, x in zip(names, xs, strict=True):
+        if _is_number(x):
+            values.append(float(x))  # type: ignore[arg-type]
+            sds.append(0.0)
+        elif _is_uncertain(x):
+            values.append(float(x.nominal))  # type: ignore[attr-defined]
+            sds.append(float(x.std_dev))  # type: ignore[attr-defined]
+        else:
+            msg = f"{name}: argument {param!r} is neither a number nor has nominal and std_dev"
+            raise TypeError(msg)
+    return values, sds
+
+
 def evaluate(name: str, single: bool, bound: dict[str, object]) -> object:
     """Evaluate `name` for the bound arguments; `NotImplemented` when it has no uncertain form."""
-    from ._functions import PARAMETERS  # noqa: PLC0415  (cycle: _functions calls this module)
+    from ._functions import PARAMETERS
+
+    symbol = f"rm_acoustics_{name}{'_f32' if single else ''}_propagate"
+    try:
+        cfunc = getattr(LIB, symbol)
+    except AttributeError:
+        return NotImplemented
+    real = c.c_float if single else c.c_double
+    kinds = [k for k in PROTOTYPES[name].split() if k[0] != ">"]
+    params = PARAMETERS[name].split()
+    split = _split(name, params, kinds, bound)
+    if split is None:
+        return NotImplemented
+    pre_args, xs, names = split
+    values, sds = _numbers(name, names, xs)
+    n = len(xs)
+    matrix = [0.0] * (n * n)
+    linked = False
+    for i in range(n):
+        matrix[i * n + i] = 1.0
+        for j in range(i + 1, n):
+            r = 0.0
+            if xs[i] is xs[j] and _is_uncertain(xs[i]):
+                r = 1.0 if sds[i] > 0 else 0.0
+            elif _is_uncertain(xs[i]) and _is_uncertain(xs[j]) and sds[i] > 0 and sds[j] > 0:
+                cov = getattr(xs[i], "covariance", None)
+                if callable(cov):
+                    value = cov(xs[j])
+                    if _is_number(value):
+                        r = float(value) / (sds[i] * sds[j])
+            if r != 0.0:
+                linked = True
+            matrix[i * n + j] = matrix[j * n + i] = r
+    return matrix if linked else None
+
+
+def _raise(code: int, detail: ErrorDetail) -> None:
+    kind = code & 0xFF
+    if kind in {_BAD_STD_DEV, _BAD_CORRELATION, _ALL_UNAVAILABLE}:
+        err = UncertainBindingError(code, detail)
+        what = {
+            _BAD_STD_DEV: "invalid std_dev",
+            _BAD_CORRELATION: "invalid correlation",
+            _ALL_UNAVAILABLE: "no output is available",
+        }[kind]
+        err.args = (f"{what}: input {err.name}: {err.reason}",)
+        raise err
+    check(code, detail)
+
+
+def evaluate(name: str, single: bool, bound: dict[str, object]) -> object:
+    """Evaluate `name` for the bound arguments; `NotImplemented` when it has no uncertain form."""
+    from ._functions import PARAMETERS
 
     symbol = f"rm_acoustics_{name}{'_f32' if single else ''}_propagate"
     try:
