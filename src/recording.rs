@@ -10,10 +10,10 @@
 //! pub fn band_bank_design<T: Float>(fraction: u32, first_index: i32, order: u32, sample_rate: T, sos: &mut [[T; 6]]) -> Result<usize, Error>
 //! pub fn band_bank_accumulate<T: Float>(order: u32, sos: &[[T; 6]], state: &mut [[T; 2]], samples: &[T], calibration: T, energy: &mut [T]) -> Result<(), Error>
 //! pub fn band_bank_levels<T: Float>(energy: &[T], count: usize, reference: T, out: &mut [T]) -> Result<(), Error>
-//! pub fn recording_band_levels<T: Float>(fraction: u32, first_index: i32, order: u32, samples: &[T], sample_rate: T, calibration: T, reference: T, sos: &mut [[T; 6]], state: &mut [[T; 2]], out: &mut [T]) -> Result<(), Error>
+//! pub fn recording_band_levels<T: Float>(fraction: u32, first_index: i32, order: u32, samples: &[T], setup: Setup<T>, sos: &mut [[T; 6]], state: &mut [[T; 2]], out: &mut [T]) -> Result<(), Error>
 //! pub fn weighted_energy_accumulate<T: Float>(sos: &[[T; 6]], state: &mut [[T; 2]], samples: &[T], calibration: T, energy: &mut T) -> Result<(), Error>
-//! pub fn recording_total_level<T: Float>(weighting: Weighting, samples: &[T], sample_rate: T, calibration: T, reference: T, sos: &mut [[T; 6]], state: &mut [[T; 2]]) -> Result<T, Error>
-//! pub fn recording_level_series<T: Float>(weighting: Weighting, samples: &[T], sample_rate: T, calibration: T, time_constant: T, reference: T, sos: &mut [[T; 6]], state: &mut [[T; 2]], out: &mut [T]) -> Result<(), Error>
+//! pub fn recording_total_level<T: Float>(weighting: Weighting, samples: &[T], setup: Setup<T>, sos: &mut [[T; 6]], state: &mut [[T; 2]]) -> Result<T, Error>
+//! pub fn recording_level_series<T: Float>(weighting: Weighting, samples: &[T], setup: Setup<T>, time_constant: T, sos: &mut [[T; 6]], state: &mut [[T; 2]], out: &mut [T]) -> Result<(), Error>
 //! ```
 //!
 //! Method (derived from the definitions): a band level is `10 log10(mean(y^2) / pref^2)` where
@@ -32,6 +32,29 @@ use crate::bands::{band_edges, band_filter};
 use crate::error::{Error, check_finite, check_positive, check_slice, invalid, value};
 use crate::float::Float;
 use crate::weighting::{sos_filter, weighting_filter};
+
+/// The three numbers that describe how a recording was made and how a level is read.
+///
+/// `sample_rate` in hertz, `calibration` the factor from samples to pascal (see
+/// [`calibration_factor`]; 1 when the samples are in pascal) and `reference` the reference
+/// pressure in pascal (20e-6 usual). Each must be finite and positive.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Setup<T> {
+    /// Sample rate in hertz.
+    pub sample_rate: T,
+    /// Factor from samples to pascal.
+    pub calibration: T,
+    /// Reference pressure in pascal.
+    pub reference: T,
+}
+
+/// A count as a float, exact up to 2^53 for `f64`.
+fn count_of<T: Float>(n: usize) -> T {
+    let n = u64::try_from(n).unwrap_or(u64::MAX);
+    let hi = u32::try_from(n >> 32).unwrap_or(u32::MAX);
+    let lo = u32::try_from(n & 0xffff_ffff).unwrap_or(u32::MAX);
+    T::from_u32(hi) * T::from_f64(4_294_967_296.0) + T::from_u32(lo)
+}
 
 /// The highest band index of the 1/`fraction`-octave bands that `sample_rate` can give.
 ///
@@ -110,7 +133,7 @@ pub fn calibration_factor<T: Float>(samples: &[T], known_rms: T) -> Result<T, Er
         let r = s / m;
         sum = sum + r * r;
     }
-    let n = T::from_f64(samples.len() as f64);
+    let n = count_of::<T>(samples.len());
     value(known_rms / (m * (sum / n).sqrt()))
 }
 
@@ -279,7 +302,7 @@ pub fn band_bank_levels<T: Float>(
     if out.len() < energy.len() {
         return Err(invalid("out", "must not be shorter than energy"));
     }
-    let n = T::from_f64(count as f64);
+    let n = count_of::<T>(count);
     for (slot, &e) in out.iter_mut().zip(energy) {
         if e <= T::ZERO {
             return Err(Error::NoValue { reason: "a band has no energy" });
@@ -307,13 +330,14 @@ pub fn band_bank_levels<T: Float>(
 ///
 /// # Examples
 /// ```
-/// use ricemath_acoustics::recording::recording_band_levels;
+/// use ricemath_acoustics::recording::{Setup, recording_band_levels};
 /// let fs = 48000.0_f64;
 /// let x: Vec<f64> = (0..48000)
 ///     .map(|n| (2.0 * core::f64::consts::PI * 1000.0 * n as f64 / fs).sin())
 ///     .collect();
 /// let (mut sos, mut state, mut out) = ([[0.0; 6]; 3], [[0.0; 2]; 3], [0.0; 1]);
-/// recording_band_levels(1, 0, 3, &x, fs, 1.0, 1.0, &mut sos, &mut state, &mut out).unwrap();
+/// let setup = Setup { sample_rate: fs, calibration: 1.0, reference: 1.0 };
+/// recording_band_levels(1, 0, 3, &x, setup, &mut sos, &mut state, &mut out).unwrap();
 /// assert!((out[0] + 3.0103).abs() < 0.01); // unit sine: rms^2 = 1/2
 /// ```
 ///
@@ -324,13 +348,12 @@ pub fn recording_band_levels<T: Float>(
     first_index: i32,
     order: u32,
     samples: &[T],
-    sample_rate: T,
-    calibration: T,
-    reference: T,
+    setup: Setup<T>,
     sos: &mut [[T; 6]],
     state: &mut [[T; 2]],
     out: &mut [T],
 ) -> Result<(), Error> {
+    let Setup { sample_rate, calibration, reference } = setup;
     check_slice("samples", samples)?;
     check_positive("calibration", calibration)?;
     check_positive("reference", reference)?;
@@ -347,13 +370,17 @@ pub fn recording_band_levels<T: Float>(
         .get_mut(..need)
         .ok_or_else(|| invalid("state", "must hold out.len() * order"))?;
     band_bank_design(fraction, first_index, order, sample_rate, sos)?;
-    state.iter_mut().for_each(|s| *s = [T::ZERO; 2]);
-    out.iter_mut().for_each(|e| *e = T::ZERO);
+    for s in state.iter_mut() {
+        *s = [T::ZERO; 2];
+    }
+    for e in out.iter_mut() {
+        *e = T::ZERO;
+    }
     band_bank_accumulate(order, sos, state, samples, calibration, out)?;
     let energy_len = out.len();
     for e in out.iter_mut().take(energy_len) {
         // Keep the energy in place: convert below, one band at a time.
-        *e = *e / T::from_f64(samples.len() as f64);
+        *e = *e / count_of::<T>(samples.len());
     }
     for e in out.iter_mut() {
         if *e <= T::ZERO {
@@ -421,10 +448,10 @@ pub fn weighted_energy_accumulate<T: Float>(
 ///
 /// # Examples
 /// ```
-/// use ricemath_acoustics::{Weighting, recording::recording_total_level};
+/// use ricemath_acoustics::{Weighting, recording::{Setup, recording_total_level}};
 /// let (mut sos, mut state) = ([[0.0_f64; 6]; 3], [[0.0_f64; 2]; 3]);
-/// let l = recording_total_level(Weighting::Z, &[1.0; 8], 48000.0, 1.0, 1.0, &mut sos, &mut state)
-///     .unwrap();
+/// let setup = Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 };
+/// let l = recording_total_level(Weighting::Z, &[1.0; 8], setup, &mut sos, &mut state).unwrap();
 /// assert_eq!(l, 0.0);
 /// ```
 ///
@@ -433,21 +460,20 @@ pub fn weighted_energy_accumulate<T: Float>(
 pub fn recording_total_level<T: Float>(
     weighting: Weighting,
     samples: &[T],
-    sample_rate: T,
-    calibration: T,
-    reference: T,
+    setup: Setup<T>,
     sos: &mut [[T; 6]],
     state: &mut [[T; 2]],
 ) -> Result<T, Error> {
+    let Setup { sample_rate, calibration, reference } = setup;
     check_slice("samples", samples)?;
     check_positive("reference", reference)?;
     let n = design(weighting, sample_rate, sos, state)?;
     let mut energy = T::ZERO;
-    weighted_energy_accumulate(&sos[..n], state, samples, calibration, &mut energy)?;
+    weighted_energy_accumulate(sos.get(..n).unwrap_or(&[]), state, samples, calibration, &mut energy)?;
     if energy <= T::ZERO {
         return Err(Error::NoValue { reason: "the recording has no energy" });
     }
-    let mean = energy / T::from_f64(samples.len() as f64);
+    let mean = energy / count_of::<T>(samples.len());
     value(T::TEN * (mean / (reference * reference)).log10())
 }
 
@@ -465,7 +491,9 @@ fn design<T: Float>(
         return Err(invalid("state", "must hold 3 entries"));
     }
     let n = weighting_filter(weighting, sample_rate, sos)?;
-    state.iter_mut().for_each(|s| *s = [T::ZERO; 2]);
+    for s in state.iter_mut() {
+        *s = [T::ZERO; 2];
+    }
     Ok(n)
 }
 
@@ -486,10 +514,12 @@ fn design<T: Float>(
 ///
 /// # Examples
 /// ```
-/// use ricemath_acoustics::{Weighting, levels::TIME_CONSTANT_FAST, recording::recording_level_series};
+/// use ricemath_acoustics::{Weighting, levels::TIME_CONSTANT_FAST};
+/// use ricemath_acoustics::recording::{Setup, recording_level_series};
 /// let (mut sos, mut state, mut out) = ([[0.0_f64; 6]; 3], [[0.0_f64; 2]; 3], [0.0_f64; 4]);
-/// recording_level_series(Weighting::Z, &[1.0; 4], 8000.0, 1.0, TIME_CONSTANT_FAST, 1.0,
-///     &mut sos, &mut state, &mut out).unwrap();
+/// let setup = Setup { sample_rate: 8000.0, calibration: 1.0, reference: 1.0 };
+/// recording_level_series(Weighting::Z, &[1.0; 4], setup, TIME_CONSTANT_FAST, &mut sos, &mut state,
+///     &mut out).unwrap();
 /// assert!(out[3] > out[0] && out[3] < 0.0);
 /// ```
 ///
@@ -498,14 +528,13 @@ fn design<T: Float>(
 pub fn recording_level_series<T: Float>(
     weighting: Weighting,
     samples: &[T],
-    sample_rate: T,
-    calibration: T,
+    setup: Setup<T>,
     time_constant: T,
-    reference: T,
     sos: &mut [[T; 6]],
     state: &mut [[T; 2]],
     out: &mut [T],
 ) -> Result<(), Error> {
+    let Setup { sample_rate, calibration, reference } = setup;
     check_slice("samples", samples)?;
     check_positive("calibration", calibration)?;
     check_positive("time_constant", time_constant)?;
@@ -519,7 +548,7 @@ pub fn recording_level_series<T: Float>(
     let mut m = T::ZERO;
     for (slot, &x) in out.iter_mut().zip(samples) {
         let mut y = [T::ZERO];
-        sos_filter(&sos[..n], state, &[x], &mut y)?;
+        sos_filter(sos.get(..n).unwrap_or(&[]), state, &[x], &mut y)?;
         let p = value(y[0] * calibration)?;
         m = value(m + g * (p * p - m))?;
         *slot = if m == T::ZERO { T::NEG_INFINITY } else { value(T::TEN * (m / r2).log10())? };

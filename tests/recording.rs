@@ -6,26 +6,30 @@ use ricemath_acoustics::recording::*;
 
 const FS: f64 = 48000.0;
 
-fn tone(f: f64, amplitude: f64, n: usize) -> Vec<f64> {
+fn su() -> Setup<f64> {
+    Setup { sample_rate: FS, calibration: 1.0, reference: 1.0 }
+}
+
+fn tone(f: f64, amplitude: f64, n: u32) -> Vec<f64> {
     (0..n)
-        .map(|i| amplitude * (2.0 * std::f64::consts::PI * f * i as f64 / FS).sin())
+        .map(|i| amplitude * (2.0 * core::f64::consts::PI * f * f64::from(i) / FS).sin())
         .collect()
 }
 
-fn noise(n: usize) -> Vec<f64> {
+fn noise(n: u32) -> Vec<f64> {
     // Test-only generator: 64-bit LCG, uniform in [-1, 1).
     let mut s: u64 = 0x1234_5678_9abc_def1;
     (0..n)
         .map(|_| {
             s = s.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
-            (s >> 11) as f64 / (1u64 << 52) as f64 - 1.0
+            f64::from(u32::try_from(s >> 32).unwrap()) / 2_147_483_648.0 - 1.0
         })
         .collect()
 }
 
 fn bands(x: &[f64], first: i32, count: usize, cal: f64) -> Vec<f64> {
     let (mut sos, mut st, mut out) = (vec![[0.0; 6]; count * 4], vec![[0.0; 2]; count * 4], vec![0.0; count]);
-    recording_band_levels(1, first, 4, x, FS, cal, 1.0, &mut sos, &mut st, &mut out).unwrap();
+    recording_band_levels(1, first, 4, x, Setup { sample_rate: FS, calibration: cal, reference: 1.0 }, &mut sos, &mut st, &mut out).unwrap();
     out
 }
 
@@ -77,13 +81,13 @@ fn parts_of_a_recording_in_any_split_give_the_same_bits() {
     assert_eq!(stream[1].to_bits(), one[1].to_bits());
     // The weighted total: the same.
     let (mut s1, mut s2) = ([[0.0; 6]; 3], [[0.0; 2]; 3]);
-    let whole = recording_total_level(Weighting::A, &x, FS, 1.0, 1.0, &mut s1, &mut s2).unwrap();
+    let whole = recording_total_level(Weighting::A, &x, su(), &mut s1, &mut s2).unwrap();
     let n = ricemath_acoustics::weighting::weighting_filter(Weighting::A, FS, &mut s1).unwrap();
     let mut st = [[0.0; 2]; 3];
     let mut e = 0.0;
     weighted_energy_accumulate(&s1[..n], &mut st, &x[..123], 1.0, &mut e).unwrap();
     weighted_energy_accumulate(&s1[..n], &mut st, &x[123..], 1.0, &mut e).unwrap();
-    let parts = 10.0 * libm::log10(e / x.len() as f64);
+    let parts = 10.0 * libm::log10(e / 5000.0);
     assert_eq!(whole.to_bits(), parts.to_bits());
 }
 
@@ -93,7 +97,7 @@ fn total_levels_of_a_1k_tone() {
     let (mut sos, mut st) = ([[0.0; 6]; 3], [[0.0; 2]; 3]);
     let expect = 10.0 * 0.5_f64.log10();
     for w in [Weighting::A, Weighting::C, Weighting::Z] {
-        let l = recording_total_level(w, &x, FS, 1.0, 1.0, &mut sos, &mut st).unwrap();
+        let l = recording_total_level(w, &x, su(), &mut sos, &mut st).unwrap();
         assert!((l - expect).abs() < 0.05, "{w:?} {l}");
     }
 }
@@ -102,12 +106,12 @@ fn total_levels_of_a_1k_tone() {
 fn fast_level_series_follows_the_exponential_law() {
     let x = vec![2.0_f64; 3000];
     let (mut sos, mut st, mut out) = ([[0.0; 6]; 3], [[0.0; 2]; 3], vec![0.0; 3000]);
-    recording_level_series(Weighting::Z, &x, FS, 1.0, TIME_CONSTANT_FAST, 1.0, &mut sos, &mut st, &mut out)
+    recording_level_series(Weighting::Z, &x, su(), TIME_CONSTANT_FAST, &mut sos, &mut st, &mut out)
         .unwrap();
     let g = 1.0 - (-1.0 / (FS * TIME_CONSTANT_FAST)).exp();
-    for n in [0usize, 10, 2999] {
-        let m = 4.0 * (1.0 - (1.0 - g).powi(n as i32 + 1));
-        assert!((out[n] - 10.0 * m.log10()).abs() < 1e-9);
+    for n in [0_i32, 10, 2999] {
+        let m = 4.0 * (1.0 - (1.0 - g).powi(n + 1));
+        assert!((out[usize::try_from(n).unwrap()] - 10.0 * m.log10()).abs() < 1e-9);
     }
 }
 
@@ -125,7 +129,7 @@ fn bands_the_sample_rate_cannot_give() {
     assert_eq!(highest_band_index(1, FS).unwrap(), 4);
     let (mut sos, mut st, mut out) = ([[0.0; 6]; 4], [[0.0; 2]; 4], [0.0; 1]);
     // The 16 kHz octave at 32 kHz sampling: upper edge above Nyquist.
-    let r = recording_band_levels(1, 4, 4, &[1.0; 8], 32000.0, 1.0, 1.0, &mut sos, &mut st, &mut out);
+    let r = recording_band_levels(1, 4, 4, &[1.0; 8], Setup { sample_rate: 32000.0, ..su() }, &mut sos, &mut st, &mut out);
     assert!(matches!(r, Err(Error::InvalidInput { name: "sample_rate", .. })));
     assert!(matches!(highest_band_index(0, FS), Err(Error::InvalidInput { name: "fraction", .. })));
     assert!(matches!(highest_band_index(1, 0.0), Err(Error::InvalidInput { name: "sample_rate", .. })));
@@ -140,7 +144,7 @@ fn each_limited_argument_has_an_invalid_input_error() {
         other => panic!("{other:?}"),
     };
     let mut call = |f, o, s: &[f64], fs, c, r, sos: &mut [[f64; 6]]| {
-        recording_band_levels(f, 0, o, s, fs, c, r, sos, &mut st, &mut out)
+        recording_band_levels(f, 0, o, s, Setup { sample_rate: fs, calibration: c, reference: r }, sos, &mut st, &mut out)
     };
     assert_eq!(name(call(0, 4, &x, FS, 1.0, 1.0, &mut sos)), "fraction");
     assert_eq!(name(call(1, 5, &x, FS, 1.0, 1.0, &mut sos)), "order");
@@ -153,9 +157,9 @@ fn each_limited_argument_has_an_invalid_input_error() {
     assert!(calibration_factor(&x, f64::NAN).is_err());
     assert!(calibration_level_u(1.0, -1.0).is_err());
     let (mut s1, mut s2) = ([[0.0; 6]; 3], [[0.0; 2]; 3]);
-    let r = recording_level_series(Weighting::A, &x, FS, 1.0, 0.0, 1.0, &mut s1, &mut s2, &mut [0.0; 3]);
+    let r = recording_level_series(Weighting::A, &x, su(), 0.0, &mut s1, &mut s2, &mut [0.0; 3]);
     assert!(matches!(r, Err(Error::InvalidInput { name: "time_constant", .. })));
-    let r = recording_level_series(Weighting::A, &x, FS, 1.0, 1.0, 1.0, &mut s1, &mut s2, &mut [0.0; 2]);
+    let r = recording_level_series(Weighting::A, &x, su(), 1.0, &mut s1, &mut s2, &mut [0.0; 2]);
     assert!(matches!(r, Err(Error::InvalidInput { name: "out", .. })));
     assert!(band_bank_levels(&[1.0_f64], 0, 1.0, &mut [0.0]).is_err());
 }
