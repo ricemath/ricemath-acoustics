@@ -1,7 +1,12 @@
 # Release notes
 
 ## Unreleased
+- Rust library: module `recording` with the band levels of a recording (octave and 1/b-octave), total A, C and Z levels, Fast and Slow level against time, a calibration factor and a stream form. Present functions do not change.
+- MATLAB and Octave: each of the 33 measured functions accepts scalar structs with `value` and `std_dev`, mixed with plain numbers, and returns `value`, `std_dev`, `gradient` and `unavailable`. Plain calls do not change. The code comes from `tools/matlab/gen_mex.py`.
+- Java: a `Measured` overload of each of the 33 measured functions, and `Acoustics.propagate` taking arrays and a correlation matrix. Plain calls do not change. The code comes from `tools/gen_java_propagate.py`.
 
+- COBOL: the copybooks `ricemath-measured-data.cpy` and `ricemath-measured.cpy` have a `<FUNCTION>-U` paragraph for every in-scope function. Each one passes arrays by reference to the C `_propagate` function, with correlation support, gradients, a note kind, the affected input name and the note text. Plain calls do not change. See `cobol/README.md`.
+- Fortran: the module `ricemath_acoustics_measured` has same-name generic interfaces with `measured` inputs, an optional correlation matrix, result gradients and notes for every in-scope procedure (double precision). Plain calls do not change. See `fortran/README.md`.
 - C# and .NET: the NuGet package `RiceMath.Acoustics` holds the C library for linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64. The workflow `nuget.yml` builds, tests and publishes it on a `v*` tag. See `csharp/README.md`.
 - Go: `U` and `Propagate` forms of the ten functions with a formula seam (`MassLawNormal`, `MassLawDiffuse`, `EyringReverberationTime`, `SabineAbsorptionArea`, `EyringMeanCoefficient`, `DirectReverberantLevel`, `SchroederFrequency`, `AWeighting`, `CWeighting`, `FrequencyWeighting`). Plain calls do not change.
 - Rust library: uncertain forms (`_u` and `_propagate`) of the partition, room and weighting functions.
@@ -14,7 +19,7 @@
 - Rust library: batch functions `speed_of_sound_air_batch`, `air_density_batch`, `characteristic_impedance_air_batch` and `wavelength_batch` in `ricemath_acoustics::batch`. Each lane has the bits of the scalar function. The batch functions are in the Rust library only.
 - C library: 35 functions in `f64` and `f32`, a header file, and error codes with details. Build it from a checkout. It is in no package registry. See `docs/c-api.md`.
 - Perl module on top of the C library. Build it from a checkout. See `docs/perl.md`.
-- Go package. `go get` does not work yet. Build it from a checkout. See `docs/go.md`.
+- Go package. Install it with `go get ricemath.com/acoustics@v0.1.2`. You can also build it from a checkout. See `docs/go.md`.
 
 ## Rust and Python 0.1.2 (2026-12-14)
 

@@ -1106,6 +1106,31 @@ MATLAB and Octave differ little here. Both use `try` and `catch`. In MATLAB the 
 - A scalar input expands to the size of the other inputs.
 - `ricemath.acoustics.version()` returns the version text of the C library.
 
+## Uncertainty
+
+Some functions accept a measured number: a scalar struct with the fields `value` and `std_dev`. The standard deviation has the unit of the value. For a temperature it is a temperature difference. You can mix plain numbers and structs in one call, in argument order. A plain number counts as an exact input. These are the same calls, side by side:
+
+```matlab
+plain = ricemath.acoustics.air_density(293.15, 101325);
+r = ricemath.acoustics.air_density(struct('value', 293.15, 'std_dev', 0.5), ...
+                                   struct('value', 101325, 'std_dev', 100));
+disp(r.value); disp(r.std_dev); disp(r.gradient);
+```
+
+Plain calls do not change: they take numbers, return a number and give the same bits as before. A call with a struct returns a struct with `value`, `std_dev`, `gradient` and `unavailable`. `value` has the bits of the plain result. `gradient` is a row with the partial derivative for each real input, in argument order, also for an exact input. A struct array is an error.
+
+The function treats the inputs as independent. The variance is the sum of the squared products of gradient and `std_dev`. For inputs that are correlated, use the gradient with your own correlation matrix `C`:
+
+```matlab
+u = [0.5, 100];
+variance = (r.gradient .* u) * C * (r.gradient .* u)';
+disp(sqrt(variance));
+```
+
+A negative, infinite or NaN `std_dev` raises an error that names `std_dev`. When the interval of two standard deviations around an input leaves the valid range of that input, you get the full result and the warning `ricemath:acoustics:near_limit`. Near a seam of the function, an output that cannot be given is NaN and the field `unavailable` tells why. If no output is left, the call raises an error.
+
+A RiceMath Uncertain handle that is stored in plain doubles cannot be recognized: the call sees only numbers, so the correlations of the handle are lost. Pass the value and the `std_dev` in a struct instead.
+
 ## Accuracy
 
 Each result has the same bits as the Rust function for the same inputs. The Octave test replays every row of the test data through the package and compares the result bits, the status code and the detail fields. The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) lists the accuracy of every function against a reference worked out with 60 decimal digits. These checks describe the test data. They do not promise the same accuracy for every input.

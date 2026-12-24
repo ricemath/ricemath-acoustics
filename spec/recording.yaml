@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: recording
+module: recording
+status: implemented
+row: ACOUSTICS-BAND-LEVELS-OF-A-RECORDING-RS
+functions: [highest_band_index, calibration_factor, calibration_level_u, band_bank_design, band_bank_accumulate, band_bank_levels, recording_band_levels, weighted_energy_accumulate, recording_total_level, recording_level_series]
+signatures: |
+  pub fn highest_band_index<T: Float>(fraction: u32, sample_rate: T) -> Result<i32, Error>
+  pub fn calibration_factor<T: Float>(samples: &[T], known_rms: T) -> Result<T, Error>
+  pub fn calibration_level_u<T: Float>(calibration: T, calibration_u: T) -> Result<T, Error>
+  pub fn band_bank_design<T: Float>(fraction: u32, first_index: i32, order: u32, sample_rate: T, sos: &mut [[T; 6]]) -> Result<usize, Error>
+  pub fn band_bank_accumulate<T: Float>(order: u32, sos: &[[T; 6]], state: &mut [[T; 2]], samples: &[T], calibration: T, energy: &mut [T]) -> Result<(), Error>
+  pub fn band_bank_levels<T: Float>(energy: &[T], count: usize, reference: T, out: &mut [T]) -> Result<(), Error>
+  pub fn recording_band_levels<T: Float>(fraction: u32, first_index: i32, order: u32, samples: &[T], setup: Setup<T>, sos: &mut [[T; 6]], state: &mut [[T; 2]], out: &mut [T]) -> Result<(), Error>
+  pub fn weighted_energy_accumulate<T: Float>(sos: &[[T; 6]], state: &mut [[T; 2]], samples: &[T], calibration: T, energy: &mut T) -> Result<(), Error>
+  pub fn recording_total_level<T: Float>(weighting: Weighting, samples: &[T], setup: Setup<T>, sos: &mut [[T; 6]], state: &mut [[T; 2]]) -> Result<T, Error>
+  pub fn recording_level_series<T: Float>(weighting: Weighting, samples: &[T], setup: Setup<T>, time_constant: T, sos: &mut [[T; 6]], state: &mut [[T; 2]], out: &mut [T]) -> Result<(), Error>
+summary: "band levels, total A, C and Z levels and Fast or Slow level against time of a recording, from samples, a sample rate and a calibration factor; a stream form with the same bits as one call; the bands that the sample rate cannot give"
+fixture: ../data/recording.tsv all
+formula: "L = 10 log10(mean((c y)^2) / pref^2), y the samples through the Butterworth band-pass (or weighting filter) in sample order; level against time 10 log10(m_n / pref^2), m_n = m_(n-1) + g ((c y_n)^2 - m_(n-1)), g = 1 - exp(-1 / (fs tau)); c = known_rms / rms(samples); u_L = 20 / ln(10) u_c / c"
+range_note: "samples not empty and finite; sample_rate, calibration, reference, time_constant finite and > 0; order 1 to 4; a band needs its upper edge below sample_rate / 2; sos, state and out as long as the doc says; NoValue for a band with no energy and for overflow"
+citations:
+  - source: "The definitions of the band level, the frequency weightings and exponential time weighting as the acoustics texts give them; the equations were derived from the definitions and no source text was read"
+    locator: "missing"
+    read: none
+  - source: "mpmath (BSD-3-Clause) and scipy (BSD-3-Clause)"
+    locator: "route O and route X of tools/oracle/gen_recording.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits: the Butterworth sections designed and run in mpmath, tests/data/recording.tsv; bound 1e-9 relative (1e-12 for the coefficients)"
+    test: tests/recording.rs
+  - route: X
+    what: "scipy.signal.butter and sosfilt in float64, bound 1e-6"
+    test: tests/recording.rs
+  - route: P
+    what: "a tone at a band centre has its level and at least 20 dB less in the next bands; white noise rises 3 dB for each octave; parts of a recording in any split give the same bits; a constant signal follows the exponential law; invalid inputs"
+    test: tests/recording.rs
+types: [f64]
