@@ -205,7 +205,7 @@ def _finish(
     params: list[str],
     out: _Out,
     xs: list[object],
-    extra: tuple[object, object],
+    extra: tuple[Any, Any],
 ) -> object:
     """Check the note of the output and build the uncertain result."""
     grad, detail = extra

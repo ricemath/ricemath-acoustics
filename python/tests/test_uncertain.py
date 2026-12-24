@@ -9,7 +9,7 @@ import struct
 import sys
 import warnings
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pyrmathacoustics as ra
@@ -56,13 +56,13 @@ class U:
 
     def __add__(self, o: object) -> U:
         """Add a number or another double."""
-        return U(self.nominal + getattr(o, "nominal", o), self.lin(o, 1, 1))
+        return U(self.nominal + float(getattr(o, "nominal", o)), self.lin(o, 1, 1))
 
     __radd__ = __add__
 
     def __sub__(self, o: object) -> U:
         """Subtract a number or another double."""
-        return U(self.nominal - getattr(o, "nominal", o), self.lin(o, -1, 1))
+        return U(self.nominal - float(getattr(o, "nominal", o)), self.lin(o, -1, 1))
 
     def __rsub__(self, o: float) -> U:
         """Subtract this double from a number."""
@@ -97,7 +97,7 @@ def _is(condition: object, what: str) -> None:
         pytest.fail(what)
 
 
-def _near(value: float, expect: float, **kw: float) -> None:
+def _near(value: float, expect: float, **kw: Any) -> None:
     _is(value == pytest.approx(expect, **kw), f"{value} is not near {expect}")
 
 
@@ -155,7 +155,7 @@ def test_correlation_and_cancellation() -> None:
 
 def _bad(nominal: float, sd: float) -> U:
     class Bad(U):
-        std_dev = sd  # pyright: ignore[reportIncompatibleMethodOverride]
+        std_dev = property(lambda _self: sd)
 
     return Bad.source(nominal, 0.0)
 
