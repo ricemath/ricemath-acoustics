@@ -13,8 +13,14 @@ import platform
 
 mp = importlib.import_module("mpmath")
 
-SHELF = ("1.53512485958697", "-2.69169618940638", "1.19839281085285",
-         "1", "-1.69065929318241", "0.73248077421585")
+SHELF = (
+    "1.53512485958697",
+    "-2.69169618940638",
+    "1.19839281085285",
+    "1",
+    "-1.69065929318241",
+    "0.73248077421585",
+)
 HIGH_PASS = ("1", "-2", "1", "1", "-1.99004745483398", "0.99007225036621")
 WEIGHTS = {0: [1], 1: [1, 1], 2: [1, 1, 1, 0, 1.41, 1.41]}
 
@@ -78,9 +84,15 @@ def seg_len(fs: int) -> int:
 def signal(fs: int, nch: int, f: float, amps: list, gains: list) -> list:
     """Return the channels: amp_c gain[i // seg] sin(2 pi (f + 137 c) i / fs)."""
     seg = seg_len(fs)
-    return [[mp.mpf(amps[c]) * mp.mpf(gains[i // seg])
-             * mp.sin(2 * mp.pi * (mp.mpf(f) + 137 * c) * i / fs)
-             for i in range(seg * len(gains))] for c in range(nch)]
+    return [
+        [
+            mp.mpf(amps[c])
+            * mp.mpf(gains[i // seg])
+            * mp.sin(2 * mp.pi * (mp.mpf(f) + 137 * c) * i / fs)
+            for i in range(seg * len(gains))
+        ]
+        for c in range(nch)
+    ]
 
 
 def segments(fs: int, layout: int, chans: list) -> list:
@@ -112,12 +124,12 @@ def loud(p: mp.mpf) -> mp.mpf:
 
 def window(segs: list, w: int, idx: int) -> mp.mpf:
     """Return the loudness of the window of w segments that starts at idx."""
-    return loud(mp.fsum(segs[idx: idx + w]) / w)
+    return loud(mp.fsum(segs[idx : idx + w]) / w)
 
 
 def integrated(segs: list) -> mp.mpf:
     """Return the gated loudness."""
-    blocks = [mp.fsum(segs[j: j + 4]) / 4 for j in range(len(segs) - 3)]
+    blocks = [mp.fsum(segs[j : j + 4]) / 4 for j in range(len(segs) - 3)]
     kept = [z for z in blocks if loud(z) > -70]
     rel = loud(mp.fsum(kept) / len(kept)) - 10
     kept = [z for z in kept if loud(z) > rel]
@@ -156,8 +168,10 @@ def chain_rows() -> list[str]:
         chans = signal(fs, nch, f, amps, gains)
         segs = segments(fs, layout, chans)
         head = f"{fs};{layout};{f!r};{lstf(amps)};{lstf(gains)}"
-        for idx in (0, len(gains) - 1):
-            out.append(line("segment_powers", f"{head};{idx}", num(segs[idx]), "-"))
+        out.extend(
+            line("segment_powers", f"{head};{idx}", num(segs[idx]), "-")
+            for idx in (0, len(gains) - 1)
+        )
         out.append(line("programme_loudness", head, num(integrated(segs)), "-"))
     return out
 
@@ -185,30 +199,47 @@ def list_rows() -> list[str]:
     out = []
     segs = segment_list(40)
     mps = [mp.mpf(v) for v in segs]
-    for w, idx in ((2, 5), (4, 0), (4, 36), (7, 12)):
-        out.append(line("windowed_loudness", f"{w};{idx};{lst(segs)}", num(window(mps, w, idx)), "-"))
-    for idx in (0, 12, 36):
-        out.append(line("momentary_loudness_series", f"{idx};{lst(segs)}",
-                        num(window(mps, 4, idx)), "-"))
-    for idx in (0, 10):
-        out.append(line("short_term_loudness_series", f"{idx};{lst(segs)}",
-                        num(window(mps, 30, idx)), "-"))
+    out.extend(
+        line("windowed_loudness", f"{w};{idx};{lst(segs)}", num(window(mps, w, idx)), "-")
+        for w, idx in ((2, 5), (4, 0), (4, 36), (7, 12))
+    )
+    out.extend(
+        line("momentary_loudness_series", f"{idx};{lst(segs)}", num(window(mps, 4, idx)), "-")
+        for idx in (0, 12, 36)
+    )
+    out.extend(
+        line("short_term_loudness_series", f"{idx};{lst(segs)}", num(window(mps, 30, idx)), "-")
+        for idx in (0, 10)
+    )
     out.append(line("integrated_loudness", lst(segs), num(integrated(mps)), "-"))
     out.append(line("integrated_loudness", lst(segs[:9]), num(integrated(mps[:9])), "-"))
-    for p in (0.5, 1e-7, 3.25):
-        out.append(line("loudness_from_power", repr(p), num(loud(mp.mpf(p))), "-"))
-    for p, u in ((1.0, 0.1), (0.02, 0.003), (4.0, 0.0)):
-        out.append(line("loudness_from_power_u", f"{p!r};{u!r}",
-                        num(10 / mp.log(10) * mp.mpf(u) / mp.mpf(p)), "-"))
+    out.extend(
+        line("loudness_from_power", repr(p), num(loud(mp.mpf(p))), "-") for p in (0.5, 1e-7, 3.25)
+    )
+    out.extend(
+        line(
+            "loudness_from_power_u",
+            f"{p!r};{u!r}",
+            num(10 / mp.log(10) * mp.mpf(u) / mp.mpf(p)),
+            "-",
+        )
+        for p, u in ((1.0, 0.1), (0.02, 0.003), (4.0, 0.0))
+    )
     for layout, wts in WEIGHTS.items():
-        out += [line("channel_weights", f"{layout};{k}", num(mp.mpf(w)), "-")
-                for k, w in enumerate(wts)]
-    out += [line("segment_length", repr(float(fs)), seg_len(fs), "-")
-            for fs in (8000, 22050, 44100, 48000, 96000, 11)]
+        out += [
+            line("channel_weights", f"{layout};{k}", num(mp.mpf(w)), "-") for k, w in enumerate(wts)
+        ]
+    out += [
+        line("segment_length", repr(float(fs)), seg_len(fs), "-")
+        for fs in (8000, 22050, 44100, 48000, 96000, 11)
+    ]
     for fs in (48000, 44100, 8000, 96000):
         sos = design(fs)
-        out += [line("k_weighting_design", f"{fs};{s};{c}", num(sos[s][c]), "-")
-                for s in range(2) for c in range(6)]
+        out += [
+            line("k_weighting_design", f"{fs};{s};{c}", num(sos[s][c]), "-")
+            for s in range(2)
+            for c in range(6)
+        ]
     return out
 
 
