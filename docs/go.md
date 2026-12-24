@@ -2,7 +2,7 @@
 
 ## Status
 
-The pure Go port covers all 63 public Rust functions. It is not published.
+The pure Go port covers all 63 public Rust functions. It is on the module proxy: `go get ricemath.com/acoustics@v0.1.2` installs it.
 
 | Part | Status |
 |---|---|

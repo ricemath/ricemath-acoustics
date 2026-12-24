@@ -294,6 +294,10 @@ cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fix
 java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.BindingTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.ReplayTest target/java/fixture_results.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.LoaderTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.PropagationTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.CompatTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.ReferenceTest tests/data/uncertain_reference.tsv
+python3 -I tools/gen_java_propagate.py --check
 java -cp target/java com.ricemath.acoustics.MeasuredTest
 javadoc --release 22 -Xdoclint:all -Werror -quiet -d target/java-doc java/src/main/java/com/ricemath/acoustics/*.java
 
@@ -415,6 +419,9 @@ rm -rf "$module_tmp"
 step "Ada: gate regression tests"
 node --test ada/tests/gate.mjs
 bash ada/gate.sh
+
+step "Fortran: binding, measured calls and tests"
+bash fortran/gate.sh
 
 require_tool cobc
 bash cobol/gate.sh

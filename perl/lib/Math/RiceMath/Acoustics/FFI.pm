@@ -20,8 +20,17 @@ package Math::RiceMath::Acoustics::FFI::Band32;    ## no critic (Modules::Prohib
 use FFI::Platypus::Record;
 record_layout_1(qw(float lower float centre float upper));
 
-package Math::RiceMath::Acoustics::FFI;            ## no critic (Modules::ProhibitMultiplePackages) -- Return to the loader package.
-use Carp           qw(croak);
+package Math::RiceMath::Acoustics::FFI::Measured;    ## no critic (Modules::ProhibitMultiplePackages) -- Measured result ABI record.
+use FFI::Platypus::Record;
+record_layout_1(qw(double value double std_dev sint32 note));
+
+package Math::RiceMath::Acoustics::FFI::Measured32;    ## no critic (Modules::ProhibitMultiplePackages) -- Single precision measured result ABI record.
+use FFI::Platypus::Record;
+record_layout_1(qw(float value float std_dev sint32 note));
+
+package Math::RiceMath::Acoustics::FFI;                ## no critic (Modules::ProhibitMultiplePackages) -- Return to the loader package.
+use Carp           qw(carp croak);
+use Scalar::Util   qw(blessed looks_like_number);
 use File::Basename qw(dirname);
 use File::Spec     ();
 use FFI::Platypus 2.00;
@@ -34,9 +43,11 @@ my $library = $found->{path} // q{};
 my $missing = $found->{message};
 my $ffi     = FFI::Platypus->new( api => 2 );
 $ffi->lib($library) if -f $library;
-$ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Detail)*' => 'detail' );
-$ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Band)*'   => 'band' );
-$ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Band32)*' => 'band32' );
+$ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Detail)*'     => 'detail' );
+$ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Band)*'       => 'band' );
+$ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Band32)*'     => 'band32' );
+$ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Measured)*'   => 'measured' );
+$ffi->type( 'record(Math::RiceMath::Acoustics::FFI::Measured32)*' => 'measured32' );
 
 sub library_names {
     my ($os) = @_;
@@ -232,6 +243,117 @@ sub invoke {
     return $out;
 }
 
+# Read one argument of an uncertain call: a plain number or a { value, std_dev } record.
+sub measured_parts {
+    my ( $name, $arg, $value ) = @_;
+    return ( $value, 0 ) if !ref $value && looks_like_number($value);
+    croak
+        "$name: $arg is an Uncertain object; correlations would be lost, so pass { value => ..., std_dev => ... } and use the returned gradient"
+        if blessed($value);
+    croak "$name: $arg must be a number or a { value, std_dev } record" if ref $value ne 'HASH';
+    my @extra = grep { $_ ne 'value' && $_ ne 'std_dev' } sort keys %{$value};
+    croak "$name: $arg record has unknown key $extra[0]; use value and std_dev" if @extra;
+    my ( $nominal, $sigma ) = ( $value->{value}, $value->{std_dev} // 0 );
+    croak "$name: $arg value must be a number"
+        if !defined $nominal || ref $nominal || !looks_like_number($nominal);
+    croak "$name: std_dev of $arg must be a finite number not below 0"
+        if ref $sigma
+        || !looks_like_number($sigma)
+        || $sigma != $sigma
+        || $sigma < 0
+        || $sigma == 9**9**9;
+    return ( $nominal, $sigma );
+}
+
+# The note names an input by position; report it with carp.
+sub report_note {
+    my ( $name, $names, $note ) = @_;
+    return if !$note;
+    my $kind = $note & 255;
+    my $pos  = int( $note / 256 ) - 1;
+    my $what = $pos >= 0 && defined $names->[$pos] ? $names->[$pos] : 'a seam';
+    carp "$name: near_limit: $what" if $kind == 1;
+    return;
+}
+
+sub invoke_uncertain {
+    my ( $native_fn, $meta, @values ) = @_;
+    my ( $name, $args, $float, $pack, $lead ) = @{$meta};
+    croak "$name: wrong argument count" if @values != @{$args};
+    my @lead  = $lead ? ( shift @values ) : ();
+    my @names = @{$args};
+    shift @names if $lead;
+    my ( @nominal, @sigma );
+    for my $i ( 0 .. $#values ) {
+        my ( $v, $s ) = measured_parts( $name, $names[$i], $values[$i] );
+        push @nominal, $v;
+        push @sigma,   $s;
+    }
+    my $count = @nominal;
+    my $vbuf  = pack $pack, @nominal;
+    my $sbuf  = pack $pack, @sigma;
+    my $gbuf  = pack $pack, (0) x $count;
+    my ($vp)  = scalar_to_buffer($vbuf);
+    my ($sp)  = scalar_to_buffer($sbuf);
+    my ($gp)  = scalar_to_buffer($gbuf);
+    my $out
+        = $float eq 'float'
+        ? Math::RiceMath::Acoustics::FFI::Measured32->new
+        : Math::RiceMath::Acoustics::FFI::Measured->new;
+    my $detail = Math::RiceMath::Acoustics::FFI::Detail->new;
+    my $status = $native_fn->( @lead, $vp, $sp, undef, $out, $gp, $detail );
+    Math::RiceMath::Acoustics::Error->throw( $status, $detail ) if $status;
+    my $note = $out->note;
+    report_note( $name, \@names, $note );
+    my %result;
+
+    if ( ( $note & 255 ) == 2 ) {
+        %result = (
+            value       => undef,
+            std_dev     => undef,
+            gradient    => [ (undef) x $count ],
+            unavailable => { output => 'unavailable' }
+        );
+    }
+    else {
+        %result = (
+            value    => $out->value,
+            std_dev  => $out->std_dev,
+            gradient => [ unpack $pack, $gbuf ]
+        );
+    }
+    return \%result;
+}
+
+sub install_uncertain {
+    my ( $name, $symbol, $args ) = @_;
+    my $single    = $name =~ /_f32\z/xms;
+    my $float     = $single ? 'float' : 'double';
+    my $pack      = substr( $float, 0, 1 ) . '*';
+    my $propagate = $symbol . '_propagate';
+    return if !$ffi->find_symbol($propagate);
+    my $lead  = $args->[0] eq 'weighting' ? 1          : 0;
+    my @types = $lead                     ? ('sint32') : ();
+    push @types,
+        ( 'opaque', 'opaque', 'opaque', $single ? 'measured32' : 'measured', 'opaque', 'detail' );
+    my $meta    = [ $name, $args, $float, $pack, $lead ];
+    my $fn      = $ffi->function( $propagate => \@types => 'sint32' );
+    my $native  = sub { return $fn->call(@_) };
+    my $plain   = Math::RiceMath::Acoustics->can($name);
+    my $wrapper = sub {
+        for my $v (@_) {
+            return invoke_uncertain( $native, $meta, @_ ) if ref $v;
+        }
+        goto &{$plain};
+    };
+    {
+        no strict 'refs';          ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Wrap the installed public function.
+        no warnings 'redefine';    ## no critic (TestingAndDebugging::ProhibitNoWarnings) -- Replace the installed function once.
+        *{"Math::RiceMath::Acoustics::$name"} = $wrapper;
+    }
+    return;
+}
+
 sub install_missing {
     my ($name) = @_;
     no strict 'refs';    ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the named public error stub.
@@ -270,6 +392,7 @@ sub install {
             return invoke( $native, $meta, @values );
         }
     );
+    install_uncertain( $name, $symbol, $args );
     return;
 }
 1;

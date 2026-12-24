@@ -766,3 +766,202 @@ static const SliceBinding slice_bindings[] = {
     {"weighted_band_levels", "iuiv", 'V', call_weighted_band_levels, call_weighted_band_levels_f32},
     {"weighted_total_level", "iuiv", 's', call_weighted_total_level, call_weighted_total_level_f32},
 };
+static int32_t prop_air_density(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_air_density_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_characteristic_impedance_air(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_characteristic_impedance_air_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_heat_capacity_ratio_humid_air(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_heat_capacity_ratio_humid_air_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_humid_air_density(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_humid_air_density_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_molar_mass_humid_air(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_molar_mass_humid_air_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_speed_of_sound_air(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_speed_of_sound_air_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_speed_of_sound_humid_air(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_speed_of_sound_humid_air_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_wavelength(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_wavelength_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_amplitude_ratio_from_db(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_amplitude_ratio_from_db_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_db_difference(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_db_difference_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_db_from_amplitude_ratio(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_db_from_amplitude_ratio_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_db_from_power_ratio(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_db_from_power_ratio_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_power_ratio_from_db(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_power_ratio_from_db_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_allowed_duration(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_allowed_duration_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_dose_to_twa(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_dose_to_twa_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_exposure_level_from_leq(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_exposure_level_from_leq_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_critical_frequency(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_critical_frequency_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_mass_law_diffuse(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_mass_law_diffuse_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_mass_law_normal(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_mass_law_normal_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_critical_distance(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_critical_distance_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_direct_reverberant_level(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_direct_reverberant_level_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_eyring_mean_coefficient(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_eyring_mean_coefficient_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_eyring_reverberation_time(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_eyring_reverberation_time_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_mean_free_path(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_mean_free_path_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_modal_density(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_modal_density_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_mode_count(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_mode_count_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_room_constant(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_room_constant_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_sabine_absorption_area(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_sabine_absorption_area_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_sabine_reverberation_time(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_sabine_reverberation_time_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_schroeder_frequency(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_schroeder_frequency_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_a_weighting(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_a_weighting_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_c_weighting(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_c_weighting_propagate(v, s, NULL, o, g, d);
+}
+
+static int32_t prop_frequency_weighting(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
+    (void)selector;
+    return rm_acoustics_frequency_weighting_propagate(selector, v, s, NULL, o, g, d);
+}
+static const PropBinding prop_bindings[] = {
+    {"air_density", 2, 0, {"temperature", "pressure"}, prop_air_density},
+    {"characteristic_impedance_air", 2, 0, {"temperature", "pressure"}, prop_characteristic_impedance_air},
+    {"heat_capacity_ratio_humid_air", 1, 0, {"vapour_fraction"}, prop_heat_capacity_ratio_humid_air},
+    {"humid_air_density", 3, 0, {"temperature", "pressure", "vapour_fraction"}, prop_humid_air_density},
+    {"molar_mass_humid_air", 1, 0, {"vapour_fraction"}, prop_molar_mass_humid_air},
+    {"speed_of_sound_air", 1, 0, {"temperature"}, prop_speed_of_sound_air},
+    {"speed_of_sound_humid_air", 2, 0, {"temperature", "vapour_fraction"}, prop_speed_of_sound_humid_air},
+    {"wavelength", 2, 0, {"speed", "frequency"}, prop_wavelength},
+    {"amplitude_ratio_from_db", 1, 0, {"level"}, prop_amplitude_ratio_from_db},
+    {"db_difference", 2, 0, {"total", "background"}, prop_db_difference},
+    {"db_from_amplitude_ratio", 1, 0, {"ratio"}, prop_db_from_amplitude_ratio},
+    {"db_from_power_ratio", 1, 0, {"ratio"}, prop_db_from_power_ratio},
+    {"power_ratio_from_db", 1, 0, {"level"}, prop_power_ratio_from_db},
+    {"allowed_duration", 4, 0, {"level", "criterion_level", "criterion_duration", "exchange_rate"}, prop_allowed_duration},
+    {"dose_to_twa", 3, 0, {"dose", "criterion_level", "exchange_rate"}, prop_dose_to_twa},
+    {"exposure_level_from_leq", 2, 0, {"leq", "duration"}, prop_exposure_level_from_leq},
+    {"critical_frequency", 5, 0, {"speed", "thickness", "young_modulus", "density", "poisson_ratio"}, prop_critical_frequency},
+    {"mass_law_diffuse", 4, 0, {"surface_mass", "frequency", "impedance", "limit_angle"}, prop_mass_law_diffuse},
+    {"mass_law_normal", 3, 0, {"surface_mass", "frequency", "impedance"}, prop_mass_law_normal},
+    {"critical_distance", 2, 0, {"directivity", "room_constant"}, prop_critical_distance},
+    {"direct_reverberant_level", 4, 0, {"power_level", "directivity", "distance", "room_constant"}, prop_direct_reverberant_level},
+    {"eyring_mean_coefficient", 5, 0, {"volume", "surface_area", "reverberation_time", "speed", "attenuation"}, prop_eyring_mean_coefficient},
+    {"eyring_reverberation_time", 5, 0, {"volume", "surface_area", "mean_coefficient", "speed", "attenuation"}, prop_eyring_reverberation_time},
+    {"mean_free_path", 2, 0, {"volume", "area"}, prop_mean_free_path},
+    {"modal_density", 5, 0, {"volume", "area", "edge_length", "frequency", "speed"}, prop_modal_density},
+    {"mode_count", 5, 0, {"volume", "area", "edge_length", "frequency", "speed"}, prop_mode_count},
+    {"room_constant", 2, 0, {"absorption_area", "mean_coefficient"}, prop_room_constant},
+    {"sabine_absorption_area", 4, 0, {"volume", "reverberation_time", "speed", "attenuation"}, prop_sabine_absorption_area},
+    {"sabine_reverberation_time", 4, 0, {"volume", "absorption_area", "speed", "attenuation"}, prop_sabine_reverberation_time},
+    {"schroeder_frequency", 3, 0, {"reverberation_time", "volume", "speed"}, prop_schroeder_frequency},
+    {"a_weighting", 1, 0, {"frequency"}, prop_a_weighting},
+    {"c_weighting", 1, 0, {"frequency"}, prop_c_weighting},
+    {"frequency_weighting", 2, 1, {"weighting", "frequency"}, prop_frequency_weighting},
+};

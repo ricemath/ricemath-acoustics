@@ -6,12 +6,16 @@
 #include <string.h>
 #include "mex.h"
 #include "ricemath_acoustics.h"
+#include "ricemath_acoustics_uncertain.h"
 typedef int32_t (*Adapter)(const double *, double *, rm_acoustics_error_detail *);
 typedef struct { const char *name; const char *args; char output; Adapter wide; Adapter narrow; } Binding;
 typedef struct { double *p; float *f; uint32_t *u; size_t n; } Vec;
 typedef int32_t (*SliceAdapter)(const Vec *, double *, size_t, size_t *, rm_acoustics_error_detail *);
 typedef int32_t (*NarrowAdapter)(const Vec *, float *, size_t, size_t *, rm_acoustics_error_detail *);
 typedef struct { const char *name; const char *args; char output; SliceAdapter call; NarrowAdapter narrow; } SliceBinding;
+typedef int32_t (*PropAdapter)(int32_t, const double *, const double *, rm_measured_out *, double *,
+                               rm_acoustics_error_detail *);
+typedef struct { const char *name; size_t count; int selector; const char *labels[8]; PropAdapter call; } PropBinding;
 #include "ricemath_acoustics_mex_table.h"
 static void invalid(const char *reason) {
     mexErrMsgIdAndTxt("ricemath:acoustics:invalid_input", "%s", reason);
@@ -259,7 +263,84 @@ static mxArray *command(const char *name, int nrhs) {
     if (nrhs != 1) { invalid("command takes no arguments"); }
     return strcmp(name, "version") == 0 ? mxCreateString(rm_acoustics_version()) : function_list();
 }
+static bool has_nonnumeric(int count, const mxArray **args) {
+    for (int j = 0; j < count; ++j) {
+        if (!mxIsDouble(args[j]) && !mxIsSingle(args[j])) { return true; }
+    }
+    return false;
+}
+static double scalar_of(const mxArray *arg, const char *what) {
+    if ((!mxIsDouble(arg) && !mxIsSingle(arg)) || mxIsComplex(arg) || mxIsSparse(arg)
+        || mxGetNumberOfElements(arg) != 1) {
+        invalid(what);
+    }
+    return mxIsSingle(arg) ? (double)*(const float *)mxGetData(arg) : *(const double *)mxGetData(arg);
+}
+static double struct_field(const mxArray *arg, const char *field) {
+    const mxArray *item = mxGetField(arg, 0, field);
+    if (item == NULL) { invalid("a measured struct needs the fields value and std_dev"); }
+    return scalar_of(item, "value and std_dev must be real scalar numbers");
+}
+static const PropBinding *prop_lookup(const char *name) {
+    for (size_t i = 0; i < sizeof(prop_bindings) / sizeof(prop_bindings[0]); ++i) {
+        if (strcmp(name, prop_bindings[i].name) == 0) { return &prop_bindings[i]; }
+    }
+    invalid("this function does not accept measured structs");
+    return NULL;
+}
+static void read_measured(const mxArray *arg, double *value, double *dev) {
+    if (mxIsStruct(arg)) {
+        if (mxGetNumberOfElements(arg) != 1) { invalid("struct arrays are not accepted; pass one scalar struct"); }
+        *value = struct_field(arg, "value");
+        *dev = struct_field(arg, "std_dev");
+    } else if (mxIsDouble(arg) || mxIsSingle(arg)) {
+        *value = scalar_of(arg, "a measured input must be a scalar number or struct");
+    } else { invalid("inputs must be numbers or scalar structs with value and std_dev"); }
+}
+static mxArray *measured_result(const PropBinding *binding, const rm_measured_out *out, const double *gradient,
+                                size_t used) {
+    const int32_t kind = out->note & 255;
+    const int32_t at = out->note / 256;
+    if (kind == RM_ACOUSTICS_NOTE_NEAR_LIMIT) {
+        const bool named = at > 0 && (size_t)at <= binding->count;
+        mexWarnMsgIdAndTxt("ricemath:acoustics:near_limit", "near_limit: %s",
+                           named ? binding->labels[at - 1] : "seam");
+    }
+    const char *fields[] = {"value", "std_dev", "gradient", "unavailable"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 4, fields);
+    mxSetField(result, 0, "value", mxCreateDoubleScalar(out->value));
+    mxSetField(result, 0, "std_dev", mxCreateDoubleScalar(out->std_dev));
+    mxArray *grad = mxCreateDoubleMatrix(1, (mwSize)used, mxREAL);
+    for (size_t k = 0; k < used; ++k) { mxGetPr(grad)[k] = gradient[k]; }
+    mxSetField(result, 0, "gradient", grad);
+    const bool lost = kind == RM_ACOUSTICS_NOTE_UNAVAILABLE;
+    mxSetField(result, 0, "unavailable", mxCreateString(lost ? rm_acoustics_note_text(out->note) : ""));
+    return result;
+}
+static mxArray *run_measured(const char *name, int nrhs, const mxArray *prhs[], mxArray **error) {
+    const PropBinding *binding = prop_lookup(name);
+    if ((size_t)(nrhs - 1) != binding->count) { invalid("wrong number of arguments"); }
+    double values[8] = {0.0};
+    double devs[8] = {0.0};
+    size_t used = 0;
+    int32_t selector = 0;
+    for (size_t j = 0; j < binding->count; ++j) {
+        if (j == 0 && binding->selector != 0) {
+            const double chosen = scalar_of(prhs[1], "the selector must be a plain number");
+            validate(chosen, 'i');
+            selector = (int32_t)chosen;
+        } else { read_measured(prhs[j + 1], &values[used], &devs[used]); ++used; }
+    }
+    rm_measured_out out = {0.0, 0.0, 0};
+    double gradient[8] = {0.0};
+    rm_acoustics_error_detail detail = {0};
+    const int32_t status = binding->call(selector, values, devs, &out, gradient, &detail);
+    if (status == 0) { return measured_result(binding, &out, gradient, used); }
+    *error = error_detail(status, &detail);
+    return mxCreateDoubleMatrix(0, 0, mxREAL);
+}
 static mxArray *run_scalar(const char *name, int nrhs, const mxArray *prhs[], mxArray **error) {
+        if (has_nonnumeric(nrhs - 1, &prhs[1])) { return run_measured(name, nrhs, prhs, error); }
         const Binding *binding = lookup(name);
         bool single = false;
         if ((size_t)(nrhs - 2) == strlen(binding->args) && mxIsSingle(prhs[nrhs - 1])
