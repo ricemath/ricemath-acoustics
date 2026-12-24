@@ -119,7 +119,7 @@ func TestSeamDiagnosticsMatchRust(t *testing.T) {
 func diagnosticsEyring(t *testing.T) {
 	// Eyring time at a coefficient of one
 	exact := func(v float64) Measured[float64] { return mm(v, 0) }
-	u, err = EyringReverberationTimeU(mm(200, 2), mm(190, 2), exact(1), mm(343, 1), mm(0.001, 0.0001))
+	u, err := EyringReverberationTimeU(mm(200, 2), mm(190, 2), exact(1), mm(343, 1), mm(0.001, 0.0001))
 	if err != nil || math.Float64bits(u.Value) != 0 || math.Float64bits(u.StdDev) != 0 {
 		t.Fatalf("exact coefficient: %+v %v", u, err)
 	}
@@ -140,7 +140,7 @@ func diagnosticsEyring(t *testing.T) {
 func diagnosticsDiffuse(t *testing.T) {
 	// Diffuse clamp seam: corner then jump
 	tiny := 1e-170
-	u, err = MassLawDiffuseU(mm(tiny, tiny*100), mm(500, 5), mm(413, 4), mm(0.5, 0.01))
+	u, err := MassLawDiffuseU(mm(tiny, tiny*100), mm(500, 5), mm(413, 4), mm(0.5, 0.01))
 	if err != nil || u.Warning == nil || math.IsNaN(u.StdDev) || math.IsInf(u.StdDev, 0) {
 		t.Fatalf("diffuse corner: %+v %v", u, err)
 	}
@@ -160,7 +160,7 @@ func diagnosticsDiffuse(t *testing.T) {
 
 func diagnosticsInverse(t *testing.T) {
 	// Inverse room edge
-	u, err = SabineAbsorptionAreaU(mm(200, 2), mm(40, 10), mm(343, 1), mm(0.0007, 0.00002))
+	u, err := SabineAbsorptionAreaU(mm(200, 2), mm(40, 10), mm(343, 1), mm(0.0007, 0.00002))
 	warns(t, "sabine_absorption_area", "reverberation_time", u, err)
 	u, err = SabineAbsorptionAreaU(mm(200, 2), mm(0.1, 0.01), mm(343, 1), mm(1, 0))
 	var ni *NoValueError
