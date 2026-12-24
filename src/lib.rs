@@ -77,6 +77,7 @@ pub mod clarity;
 pub mod db;
 pub mod decay;
 pub mod levels;
+pub mod loudness;
 pub mod partition;
 pub mod recording;
 pub mod room;

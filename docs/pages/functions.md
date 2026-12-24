@@ -1073,6 +1073,275 @@ recording_level_series(Weighting::Z, &[1.0; 4], setup, TIME_CONSTANT_FAST, &mut 
 assert!(out[3] > out[0] && out[3] < 0.0);
 ```
 
+## Programme loudness
+
+These functions give the loudness of a sound programme (music, speech, a film) in LKFS, the same unit as LUFS. Call `programme_loudness` for the gated loudness of a whole programme in one call. The other functions are the steps of it: the filter, the weights of the channels, the powers of the 100 ms segments, and the momentary (400 ms) and short-term (3 s) loudness. `LoudnessMeter` is the stream form with a fixed memory for a programme that comes in pieces. The true-peak level and the loudness range are not in this group. Each function is in `ricemath_acoustics::loudness`. The library is not certified for any standard.
+
+### programme_loudness
+
+**In plain words:** Tells you the gated integrated loudness of a programme in LKFS, from its channels and the sample rate.
+
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+
+**How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
+
+**Inputs:** `channels`: one slice of samples for each channel, in the order of the layout. `layout`: `Layout::Mono`, `Stereo` or `Surround51`. `sample_rate`: samples per second. `segments`: your work memory, at least one value for each 100 ms of the programme.
+
+**Result:** the loudness in LKFS.
+
+**It fails when:** the number of channels differs from the layout, an input is invalid (invalid input), or the programme is silent, shorter than 400 ms or below the gate (no value).
+
+**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::loudness::{programme_loudness, Layout};
+let x: Vec<f64> = (0..96000).map(|i| (2.0 * std::f64::consts::PI * 997.0 * f64::from(i) / 48000.0).sin()).collect();
+let mut work = [0.0_f64; 32];
+let l = programme_loudness(&[&x[..]], Layout::Mono, 48000.0, &mut work).unwrap();
+assert!((l + 3.01).abs() < 0.01);
+```
+
+### channel_weights
+
+**In plain words:** Tells you the weight of each channel of a layout: 1 for left, right and centre, 1.41 for the surround channels and 0 for the low-frequency channel.
+
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+
+**How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
+
+**Inputs:** `layout` and `weights`, the memory that gets the weights (6 values are enough).
+
+**Result:** the number of channels, and the weights in `weights`.
+
+**It fails when:** `weights` is too short (invalid input).
+
+**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::loudness::{channel_weights, Layout};
+let mut w = [0.0_f64; 6];
+assert_eq!(channel_weights(Layout::Surround51, &mut w).unwrap(), 6);
+assert!((w[4] - 1.41).abs() < 1e-15);
+```
+
+### k_weighting_design
+
+**In plain words:** Tells you the two filter sections of the K-weighting (a high shelf and a high-pass) for a sample rate.
+
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+
+**How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
+
+**Inputs:** `sample_rate`: samples per second. At 48000 Hz the sections are the values of the standard; at another rate they are changed with the inverse bilinear transform and then the bilinear transform (our choice).
+
+**Result:** two sections `[b0, b1, b2, 1, a1, a2]`.
+
+**It fails when:** `sample_rate` is not positive and finite (invalid input).
+
+**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::loudness::k_weighting_design;
+let sos = k_weighting_design(48000.0_f64).unwrap();
+assert!((sos[1][4] + 1.99004745483398).abs() < 1e-14);
+```
+
+### segment_length
+
+**In plain words:** Tells you how many samples are in a segment of 100 ms.
+
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+
+**How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
+
+**Inputs:** `sample_rate`: samples per second, 5 Hz to 2e9 Hz.
+
+**Result:** the number of samples (the rate times 0.1, rounded).
+
+**It fails when:** `sample_rate` is outside the range (invalid input).
+
+**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::loudness::segment_length;
+assert_eq!(segment_length(48000.0_f64).unwrap(), 4800);
+```
+
+### segment_powers
+
+**In plain words:** Tells you the weighted mean power of each 100 ms segment of the filtered channels.
+
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+
+**How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
+
+**Inputs:** `channels`, `weights` (one for each channel), `sample_rate`, `state` (the filter memory, start with zeros) and `out`, one slot for each segment.
+
+**Result:** the number of segments, and their powers in `out`.
+
+**It fails when:** an input is invalid (invalid input), or there is less than one segment (no value).
+
+**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::loudness::segment_powers;
+let x = [0.0_f64; 9600];
+let mut state = [[[0.0_f64; 2]; 2]; 1];
+let mut out = [0.0_f64; 2];
+assert_eq!(segment_powers(&[&x[..]], &[1.0], 48000.0, &mut state, &mut out).unwrap(), 2);
+```
+
+### loudness_from_power
+
+**In plain words:** Turns a mean power into a loudness in LKFS: `-0.691 + 10 log10(power)`.
+
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+
+**How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
+
+**Inputs:** `power`: the weighted sum of the mean squares of the filtered channels.
+
+**Result:** the loudness in LKFS.
+
+**It fails when:** `power` is negative or not finite (invalid input), or 0 (no value).
+
+**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::loudness::loudness_from_power;
+assert!((loudness_from_power(0.5_f64).unwrap() + 3.701).abs() < 1e-3);
+```
+
+### loudness_from_power_u
+
+**In plain words:** Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power.
+
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+
+**How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
+
+**Inputs:** `power` and `power_u`, its standard uncertainty (first order).
+
+**Result:** the uncertainty in LKFS.
+
+**It fails when:** `power` is not positive or `power_u` is negative (invalid input).
+
+**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::loudness::loudness_from_power_u;
+assert!((loudness_from_power_u(1.0_f64, 0.1).unwrap() - 0.434294).abs() < 1e-6);
+```
+
+### windowed_loudness
+
+**In plain words:** Tells you the loudness of each window of successive segments.
+
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+
+**How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
+
+**Inputs:** `segments`, `window` (the number of segments) and `out`.
+
+**Result:** the number of values, and the loudness of each window in `out` (negative infinity for silence).
+
+**It fails when:** `window` is 0, a segment is negative, or `out` is too short (invalid input); fewer segments than the window (no value).
+
+**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::loudness::windowed_loudness;
+let mut out = [0.0_f64; 3];
+assert_eq!(windowed_loudness(&[1.0_f64, 1.0, 1.0, 1.0], 2, &mut out).unwrap(), 3);
+```
+
+### momentary_loudness_series
+
+**In plain words:** Tells you the momentary loudness (the last 400 ms) at each segment.
+
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+
+**How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
+
+**Inputs:** `segments` from `segment_powers` and `out`.
+
+**Result:** the number of values, and the loudness in `out`.
+
+**It fails when:** as `windowed_loudness`.
+
+**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::loudness::momentary_loudness_series;
+let mut out = [0.0_f64; 1];
+assert_eq!(momentary_loudness_series(&[1.0_f64; 4], &mut out).unwrap(), 1);
+```
+
+### short_term_loudness_series
+
+**In plain words:** Tells you the short-term loudness (the last 3 s) at each segment.
+
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+
+**How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
+
+**Inputs:** `segments` from `segment_powers` and `out`.
+
+**Result:** the number of values, and the loudness in `out`.
+
+**It fails when:** as `windowed_loudness`.
+
+**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::loudness::short_term_loudness_series;
+let mut out = [0.0_f64; 1];
+assert_eq!(short_term_loudness_series(&[1.0_f64; 30], &mut out).unwrap(), 1);
+```
+
+### integrated_loudness
+
+**In plain words:** Tells you the gated loudness of a programme from its segment powers: blocks at or below -70 LKFS and blocks 10 LU below the rest are left out.
+
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+
+**How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
+
+**Inputs:** `segments`: the powers from `segment_powers`.
+
+**Result:** the loudness in LKFS.
+
+**It fails when:** a segment is negative or not finite (invalid input); fewer than 4 segments or no block above the gate (no value).
+
+**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+
+**Example:**
+
+```rust
+use ricemath_acoustics::loudness::integrated_loudness;
+assert!((integrated_loudness(&[0.01_f64; 6]).unwrap() + 20.691).abs() < 1e-12);
+```
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

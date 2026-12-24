@@ -445,7 +445,7 @@ fn d4_20_volume_proportionality_needs_zero_attenuation() {
     assert!(((u2 / u1) - 2.0).abs() > 1e-3);
 }
 
-// Given the spec files, when counted, then there are 73 functions (63 of the release and extensions, 10 of the module `recording`), each spec has a range
+// Given the spec files, when counted, then there are 84 functions (63 of the release and extensions, 10 of the module `recording`, 11 of the module `loudness`), each spec has a range
 // note and citations, and the README names 35 release functions and 28 extensions.
 #[test]
 fn docs_spec_coverage_consistent() {
@@ -456,7 +456,7 @@ fn docs_spec_coverage_consistent() {
         let line = text.lines().find(|l| l.starts_with("functions:")).unwrap();
         count += line.matches(',').count() + 1;
     }
-    assert_eq!(count, 73);
+    assert_eq!(count, 84);
     let readme = std::fs::read_to_string("README.md").unwrap();
     assert!(readme.contains("35 release functions") && readme.contains("28 extensions"));
 }
