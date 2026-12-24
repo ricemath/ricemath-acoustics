@@ -1,0 +1,40 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: loudness
+module: loudness
+status: implemented
+row: ACOUSTICS-PROGRAMME-LOUDNESS-RS
+functions: [channel_weights, k_weighting_design, segment_length, segment_powers, loudness_from_power, loudness_from_power_u, windowed_loudness, momentary_loudness_series, short_term_loudness_series, integrated_loudness, programme_loudness]
+signatures: |
+  pub fn channel_weights<T: Float>(layout: Layout, weights: &mut [T]) -> Result<usize, Error>
+  pub fn k_weighting_design<T: Float>(sample_rate: T) -> Result<[[T; 6]; 2], Error>
+  pub fn segment_length<T: Float>(sample_rate: T) -> Result<usize, Error>
+  pub fn segment_powers<T: Float>(channels: &[&[T]], weights: &[T], sample_rate: T, state: &mut [[[T; 2]; 2]], out: &mut [T]) -> Result<usize, Error>
+  pub fn loudness_from_power<T: Float>(power: T) -> Result<T, Error>
+  pub fn loudness_from_power_u<T: Float>(power: T, power_u: T) -> Result<T, Error>
+  pub fn windowed_loudness<T: Float>(segments: &[T], window: usize, out: &mut [T]) -> Result<usize, Error>
+  pub fn momentary_loudness_series<T: Float>(segments: &[T], out: &mut [T]) -> Result<usize, Error>
+  pub fn short_term_loudness_series<T: Float>(segments: &[T], out: &mut [T]) -> Result<usize, Error>
+  pub fn integrated_loudness<T: Float>(segments: &[T]) -> Result<T, Error>
+  pub fn programme_loudness<T: Float>(channels: &[&[T]], layout: Layout, sample_rate: T, segments: &mut [T]) -> Result<T, Error>
+summary: "programme loudness in LKFS: K-weighting filter for any sample rate, momentary (400 ms) and short-term (3 s) loudness, gated integrated loudness, channel weights for mono, stereo and 5.1, and a stream form with a fixed memory"
+fixture: ../data/loudness.tsv all
+formula: "L = -0.691 + 10 log10(sum_c G_c mean(y_c^2)), y_c the channel through the two K-weighting stages; blocks of 400 ms with 75 percent overlap (4 segments of 100 ms); gate at -70 LKFS, then at the loudness of the kept blocks minus 10; powers are averaged; u_L = 10 / ln(10) u_P / P"
+range_note: "samples finite; sample_rate finite and from 5 Hz to 2e9 Hz; weights finite and at least 0; channels of equal length with at least one segment; out and state as long as the doc says; NoValue for silence, for fewer than 4 segments and for no block above the gate"
+citations:
+  - source: "Recommendation ITU-R BS.1770-5 (11/2023), Annex 1, tables 1 to 3 and equations 2 to 7; the facts in our words, the text is not stored or copied"
+    locator: "Annex 1, tables 1 to 3, equations 2 to 7"
+    read: direct
+  - source: "mpmath (BSD-3-Clause)"
+    locator: "route O of tools/oracle/gen_loudness.py; documentation only"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits: the filter change of rate, the K-weighting, the segment powers, the windows and the gating, tests/data/loudness.tsv; bound 1e-9 relative"
+    test: tests/loudness.rs
+  - route: X
+    what: "no independent package twin; the two checks of the standard text (gain 0.691 dB at 997 Hz, -3.01 LKFS for a full-scale 997 Hz sine in one front channel) are tested with the 48 kHz filter"
+    test: tests/loudness.rs
+  - route: P
+    what: "silence around a programme does not change the gated loudness; the surround weight is 1.41 and the low-frequency channel has none; the stream form does not depend on the split and gives the same bits as the series; invalid inputs"
+    test: tests/loudness.rs
+types: [f64]

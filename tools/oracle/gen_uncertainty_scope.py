@@ -119,15 +119,15 @@ def scope_rows() -> list[str]:
                 assert "[" in signature, f"unclassified scalar {name}"
             decision, limits, seam = f"out: {reason}", "not applicable", "not applicable"
         rows.append(f"| `{module}::{name}` | {decision} | {limits} | {seam}; {link} |")
-    return [*rows, *recording_rows()]
+    return [*rows, *module_rows("recording"), *module_rows("loudness")]
 
 
-def recording_rows() -> list[str]:
-    """Return the scope rows of the functions of the module recording (read from its source)."""
-    lines = (ROOT / "src/recording.rs").read_text().splitlines()
+def module_rows(module: str) -> list[str]:
+    """Return the scope rows of the functions of a module (read from its source)."""
+    lines = (ROOT / f"src/{module}.rs").read_text().splitlines()
     rows = []
     for loc, text in enumerate(lines, 1):
-        match = re.match(r"pub fn (\w+)", text)
+        match = re.match(r"\s*pub fn (\w+)", text)
         if not match:
             continue
         name = match.group(1)
@@ -136,11 +136,13 @@ def recording_rows() -> list[str]:
             seam = "none in valid interior; smooth formula"
         else:
             reason = "arrays or slices (including fixed arrays and output buffers)"
-            if name == "highest_band_index":
+            if name == "loudness_from_power":
+                reason = "Rust only (`loudness_from_power_u`); the other languages are later rows"
+            elif name in {"highest_band_index", "segment_length"}:
                 reason = "integer output; discrete band membership"
             decision, limits, seam = f"out: {reason}", "not applicable", "not applicable"
-        link = f"[source](../src/recording.rs#L{loc})"
-        rows.append(f"| `recording::{name}` | {decision} | {limits} | {seam}; {link} |")
+        link = f"[source](../src/{module}.rs#L{loc})"
+        rows.append(f"| `{module}::{name}` | {decision} | {limits} | {seam}; {link} |")
     return rows
 
 
