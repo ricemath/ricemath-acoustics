@@ -502,6 +502,25 @@ fn array_interface_and_null_pointers() {
             (o.std_dev.to_bits(), g[0].to_bits()),
             (0.0_f64.to_bits(), grad[0].to_bits())
         );
+    }
+}
+
+#[test]
+fn required_null_pointers_and_bad_matrix_fail_cleanly() {
+    let v = [293.15_f64, 0.01];
+    let s = [0.5_f64, 0.002];
+    let f = |a, b, c, o, g, d| {
+        prop64(
+            rm_acoustics_speed_of_sound_humid_air_propagate,
+            a,
+            b,
+            c,
+            o,
+            g,
+            d,
+        )
+    };
+    {
         // required null pointers: error with the C position, outputs unchanged
         let mut det = zero_detail();
         let mut keep = SENTINEL;

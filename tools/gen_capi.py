@@ -190,7 +190,8 @@ def measured_declarations(source: str) -> list[str]:
     forms = ["mexport!(" + chunk.strip() for chunk in body.split("mexport!(")[1:]]
     for line in forms:
         match = re.fullmatch(
-            r'mexport!\("([^"\n]*)", (\w+), (\w+), (\w+), (\w+), [\w:]+, \[([^\]]*)\], \(([^)]*)\)\);',
+            r'mexport!\("([^"\n]*)", (\w+), (\w+), (\w+), (\w+), [\w:]+, '
+            r"\[([^\]]*)\], \(([^)]*)\)\);",
             line)
         if match is None:
             fail(f"measured export: unsupported form: {line}")
