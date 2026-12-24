@@ -183,7 +183,7 @@ func TestSeamBoundariesWithLinkedInputs(t *testing.T) {
 	for _, c := range []struct {
 		t    float64
 		want bool
-	}{{tq * 0.5, false}, {tq * 1.00001, true}} {
+	}{{tq * 0.5, false}, {tq * 0.99999, true}} {
 		u, err := SabineAbsorptionAreaU(mm(200, 0), mm(c.t, tq*0.01), mm(343, 0), mm(0.0007, 0))
 		if err != nil || (u.Warning != nil) != c.want {
 			t.Fatalf("sabine boundary at t=%g: %+v %v", c.t, u, err)
