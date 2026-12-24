@@ -19,8 +19,8 @@ static int uncertain_row(HMODULE module, const char *name, const double *x, size
 static int uncertain_edges(HMODULE module) {
     int bad = 0; XLOPER12 a[4] = {0};
     scalar(a, 0, 1.0); scalar(a, 1, 0.6);
-    const XLOPER12 *near = invoke(module, "speed_of_sound_air_u", a);
-    bad += near == NULL || near->xltype != xltypeMulti || !note_is(&near->val.array.lparray[2], "near_limit: temperature");
+    const XLOPER12 *closeby = invoke(module, "speed_of_sound_air_u", a);
+    bad += closeby == NULL || closeby->xltype != xltypeMulti || !note_is(&closeby->val.array.lparray[2], "near_limit: temperature");
     scalar(a, 0, 293.15); scalar(a, 1, 0.0);
     const XLOPER12 *exact = invoke(module, "speed_of_sound_air_u", a);
     bad += exact == NULL || exact->xltype != xltypeMulti || exact->val.array.lparray[1].val.num != 0.0 || !note_is(&exact->val.array.lparray[2], "");

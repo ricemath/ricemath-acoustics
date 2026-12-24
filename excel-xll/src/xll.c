@@ -145,7 +145,7 @@ static XLOPER12 *measured_row(int32_t status, const double *out, int32_t note, c
     return &result;
 }
 #define UQ(name, help, args, call) __declspec(dllexport) XLOPER12 *WINAPI xll_##name args; XLOPER12 *WINAPI xll_##name args { rm_measured_out out = {0}; \
-    const int32_t status = rm_acoustics_##name call; const double cells[2] = {out.value, out.std_dev}; return measured_row(status, cells, out.note, help); }
+    const int32_t status = rm_acoustics_##name call; const double pair[2] = {out.value, out.std_dev}; return measured_row(status, pair, out.note, help); }
 #define M(v, s) ((rm_measured){(v), (s)})
 #define U1(name, help) UQ(name, help, (double a0, double s0), (M(a0, s0), &out, NULL))
 #define U1_TYPES "QBB$"
@@ -160,7 +160,7 @@ static XLOPER12 *measured_row(int32_t status, const double *out, int32_t note, c
 /* The weighting code is a whole number and has no standard deviation. */
 #define UW(name, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a0, double a1, double s1); XLOPER12 *WINAPI xll_##name(double a0, double a1, double s1) { rm_measured_out out = {0}; \
     if (!whole(a0, INT32_MIN, INT32_MAX)) { return finish(RM_ACOUSTICS_INVALID_INPUT, 0); } \
-    const int32_t status = rm_acoustics_##name((int32_t)a0, M(a1, s1), &out, NULL); const double cells[2] = {out.value, out.std_dev}; return measured_row(status, cells, out.note, help); }
+    const int32_t status = rm_acoustics_##name((int32_t)a0, M(a1, s1), &out, NULL); const double pair[2] = {out.value, out.std_dev}; return measured_row(status, pair, out.note, help); }
 #define UW_TYPES "QBBB$"
 #define UDF(name, id, shape, help) shape(name, help)
 #include "udf_list.h"
