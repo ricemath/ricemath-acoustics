@@ -6,12 +6,13 @@ use Carp qw(croak);
 use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
 my @classes = qw(Ok InvalidInput NoValue NullPointer Panic UnknownError);
 my @names   = qw(ok invalid_input no_value null_pointer panic unknown_error);
+my %extra   = ( 16 => 'bad_std_dev', 17 => 'bad_correlation', 18 => 'all_unavailable' );
 my @numbers = qw(expected found index expected_value found_value);
 
 sub throw {
     my ( $class, $status, $detail ) = @_;
     my $kind  = $status & 255;
-    my $name  = $names[$kind] // 'unknown';
+    my $name  = $names[$kind] // $extra{$kind} // 'unknown';
     my %error = (
         status    => $status,
         kind      => $kind,
@@ -26,7 +27,7 @@ sub throw {
         $error{$field} = $detail->set & ( 1 << $i ) ? $detail->$field : undef;
     }
     $error{message} = "$name: $error{field}: $error{reason}";
-    my $subclass = $classes[$kind] // 'UnknownError';
+    my $subclass = $classes[$kind] // ( $extra{$kind} ? 'InvalidInput' : 'UnknownError' );
     croak bless \%error, $class . '::' . $subclass;
 }
 

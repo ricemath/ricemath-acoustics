@@ -1359,6 +1359,33 @@ The largest error is for `band_edges`. It is 14.563 for double precision and 33.
 
 These checks describe the test data. They do not promise the same accuracy for every input.
 
+## Measured inputs
+
+A function that has a measured form accepts a plain number or a record `{ value => ..., std_dev => ... }` for each argument, in argument order. A plain call is the same as before:
+
+```text
+my $speed = speed_of_sound_air(293.15);
+```
+
+A call with a record returns a hash reference with `value`, `std_dev` and `gradient`:
+
+```text
+my $r = speed_of_sound_air( { value => 293.15, std_dev => 0.5 } );
+# $r->{value}, $r->{std_dev}, $r->{gradient}[0]
+```
+
+Plain calls do not change: numbers give the same result, the same errors and the same bits as before. The module looks at records only after it finds an argument that is a reference. A plain number in a measured call counts as exact. `std_dev` has the unit of the value; for a temperature it is a temperature difference. It must be finite and not below 0. The `_f32` twins accept records in the same way. Functions that take arrays, and `band_edges`, have no measured form.
+
+The inputs are independent. The `std_dev` result is the square root of the sum of the squares of each gradient entry times its input `std_dev`. For correlated inputs, use the gradient `g` and your own covariance matrix `C`: the variance is the sum over i and j of `g[i] * C[i][j] * g[j]`.
+
+```text
+my @g   = @{ $r->{gradient} };
+my $var = 0;
+for my $i ( 0 .. $#g ) { for my $j ( 0 .. $#g ) { $var += $g[$i] * $cov->[$i][$j] * $g[$j]; } }
+```
+
+A RiceMath Uncertain object is an error, because its correlations would be lost. A call warns with `carp` and the text `near_limit` and the input name when the two-standard-deviation interval of an input leaves its valid range, or when the nominal point is near a seam; the result is complete. When no output can be found, the call throws an `all_unavailable` error.
+
 ## Release notes
 
 Only changes that a user of the Perl module can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-acoustics/blob/main/CHANGELOG.md).

@@ -1,5 +1,8 @@
 Revision history for Math-RiceMath-Acoustics
 
+Unreleased
+    - Accept { value, std_dev } records and return value, std_dev and gradient.
+
 v0.1.2 2026-12-14
     - The version follows the Rust crate 0.1.2. No change to the functions.
 
