@@ -193,6 +193,22 @@ def check(text: str) -> list[str]:
     check_jobs(jobs, errors)
     check_pins(lines, errors)
     errors.extend(check_runners(str(WORKFLOW), text))
+    errors.extend(check_source_package_rules(jobs))
+    return errors
+
+
+def check_source_package_rules(jobs: Jobs) -> list[str]:
+    """Free-threaded wheels for 3.14t only; the sdist job installs the source package without a C library."""
+    errors = []
+    by_name = dict(jobs)
+    free = "\n".join(by_name.get("freethreaded", []))
+    if not re.search(r'python: \["3\.14t"\]', free):
+        errors.append('job freethreaded must build only python: ["3.14t"] (PyO3 needs 3.14 for free-threaded)')
+    sdist = "\n".join(by_name.get("sdist", []))
+    if "tools/python/sdist_install_check.sh" not in sdist:
+        errors.append("job sdist must run tools/python/sdist_install_check.sh")
+    if "copy_capi.py" in sdist:
+        errors.append("job sdist must not put a built C library in the source package")
     return errors
 
 
