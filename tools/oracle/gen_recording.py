@@ -11,7 +11,6 @@ import math
 import pathlib
 import platform
 import runpy
-from typing import Any
 
 import numpy as np
 
@@ -46,12 +45,12 @@ def run_bank(rows: list, x: list[float]) -> list:
     return out
 
 
-def energy(rows: list, x: list[float], cal: float) -> Any:
+def energy(rows: list, x: list[float], cal: float) -> object:
     """Return the sum of squares of the calibrated filtered samples."""
     return mp.fsum((mp.mpf(cal) * y) ** 2 for y in run_bank(rows, x))
 
 
-def db(q: Any) -> Any:
+def db(q: object) -> object:
     """Return 10 log10 of q."""
     return 10 * mp.log10(q)
 
@@ -66,7 +65,7 @@ def sig_args(x: list[float]) -> str:
     return ";".join(repr(v) for v in x)
 
 
-def upper_edge(fraction: int, index: int) -> Any:
+def upper_edge(fraction: int, index: int) -> object:
     """Return the upper band edge in hertz (base-10 octave ratio, reference 1000 Hz)."""
     if fraction % 2:
         p = mp.mpf(3) * index / (10 * fraction)
