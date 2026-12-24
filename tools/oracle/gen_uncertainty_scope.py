@@ -21,6 +21,7 @@ LIMITS = {
     "heat_capacity_ratio_humid_air": "vapour_fraction in [0,1]",
     "speed_of_sound_humid_air": "temperature > 0 K; vapour_fraction in [0,1]",
     "humid_air_density": "temperature > 0 K; pressure > 0 Pa; vapour_fraction in [0,1]",
+    "loudness_from_power": "power >= 0; zero produces NoValue",
     "db_from_power_ratio": "ratio >= 0; zero produces NoValue",
     "db_from_amplitude_ratio": "ratio >= 0; zero produces NoValue",
     "power_ratio_from_db": "finite level; finite output (underflow to zero is accepted)",
@@ -119,12 +120,12 @@ def scope_rows() -> list[str]:
                 assert "[" in signature, f"unclassified scalar {name}"
             decision, limits, seam = f"out: {reason}", "not applicable", "not applicable"
         rows.append(f"| `{module}::{name}` | {decision} | {limits} | {seam}; {link} |")
-    return [*rows, *recording_rows()]
+    return [*rows, *module_rows("recording"), *module_rows("loudness")]
 
 
-def recording_rows() -> list[str]:
-    """Return the scope rows of the functions of the module recording (read from its source)."""
-    lines = (ROOT / "src/recording.rs").read_text().splitlines()
+def module_rows(module: str) -> list[str]:
+    """Return the scope rows of the functions of a module (read from its source)."""
+    lines = (ROOT / f"src/{module}.rs").read_text().splitlines()
     rows = []
     for loc, text in enumerate(lines, 1):
         match = re.match(r"pub fn (\w+)", text)
@@ -136,11 +137,11 @@ def recording_rows() -> list[str]:
             seam = "none in valid interior; smooth formula"
         else:
             reason = "arrays or slices (including fixed arrays and output buffers)"
-            if name == "highest_band_index":
+            if name in {"highest_band_index", "segment_length"}:
                 reason = "integer output; discrete band membership"
             decision, limits, seam = f"out: {reason}", "not applicable", "not applicable"
-        link = f"[source](../src/recording.rs#L{loc})"
-        rows.append(f"| `recording::{name}` | {decision} | {limits} | {seam}; {link} |")
+        link = f"[source](../src/{module}.rs#L{loc})"
+        rows.append(f"| `{module}::{name}` | {decision} | {limits} | {seam}; {link} |")
     return rows
 
 
