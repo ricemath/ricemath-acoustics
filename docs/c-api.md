@@ -3198,7 +3198,7 @@ An archive for a fixed processor level is named `ricemath-acoustics-capi-<versio
 
 Use the normal archive unless you know your processor level.
 The level archives are built with no fused multiply-add, so they give the same result bits as the normal archive.
-A level archive is replayed against the fixture results of the baseline build.
+A level archive is replayed against the test results of the baseline build, and the result bits must be equal.
 When the build machine has no AVX-512, the `x86-64-v4` archive is built and not run.
 The release text then has a line `<target> <level>: built and not run`.
 
