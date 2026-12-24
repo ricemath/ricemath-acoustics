@@ -11,7 +11,7 @@ def measured_bindings() -> tuple[str, str]:
     """Return adapter text and table entries for the f64 measured calls of the C header."""
     header = (ROOT / "capi/include/ricemath_acoustics_uncertain.h").read_text()
     adapters, entries = [], []
-    for name, params in re.findall(PATTERN, header, re.M):
+    for name, params in re.findall(PATTERN, header, re.MULTILINE):
         items = [p.rsplit(" ", 1) for p in params.split(", ")]
         selector = items[0][0] == "int32_t"
         lead = "selector, " if selector else ""

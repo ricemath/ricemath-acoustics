@@ -1,12 +1,13 @@
 """Generate scalar MATLAB wrappers and MEX adapters from the public C header."""
 import argparse
 import difflib
+import importlib.util
 import re
 from pathlib import Path
-import importlib.util
 
 ROOT = Path(__file__).resolve().parents[2]
-_SPEC = importlib.util.spec_from_file_location("measured_part", Path(__file__).with_name("measured_part.py"))
+_SPEC = importlib.util.spec_from_file_location(
+    "measured_part", Path(__file__).with_name("measured_part.py"))
 _MODULE = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(_MODULE)
 measured_bindings = _MODULE.measured_bindings
