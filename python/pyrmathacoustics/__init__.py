@@ -11,6 +11,7 @@ import importlib
 from types import SimpleNamespace
 from typing import Any
 
+from ._uncertain import NearLimitWarning, UncertainBindingError
 from ._types import DecayRange, LibraryNotFoundError
 
 
@@ -174,10 +175,12 @@ __all__ = [
     "Band",
     "DecayRange",
     "InvalidInputError",
+    "NearLimitWarning",
     "LibraryNotFoundError",
     "NoValueError",
     "NullPointerError",
     "PanicError",
+    "UncertainBindingError",
     "UnknownError",
     "a_weighting",
     "a_weighting_f32",
