@@ -449,9 +449,25 @@ Pkg.Centre_Time (H, 1_000.0, Value, Status);  --  H as above: Value = 0.05 s
 
 **It fails when:** an input is not valid (invalid input), or all samples are 0 (no value).
 
-### Not in Ada
+### Band_Filter
 
-`band_filter` (the filter of one band, `src/bands.rs`) has no Ada form yet: it is open work of this row.
+**In plain words:** Designs a band-pass filter for one octave or fractional-octave band. Use it to cut one band out of a sampled signal.
+
+```ada
+procedure Band_Filter (Fraction : Fraction_Type; Index : Index_Type; Order : Unsigned_32; Sample_Rate : Real; Sos : in out Sections; Count : out Natural; Err : out Error);
+Pkg.Band_Filter (3, 0, 2, 48_000.0, Sos, Count, Err);
+```
+
+**Inputs:**
+- `fraction`: 1 for octave bands, 3 for third-octave bands. At least 1.
+- `index`: the band number, 0 for the band at 1000 Hz.
+- `order`: the order of the filter, 1 to 4.
+- `sample_rate`: in Hz. More than twice the upper edge of the band.
+- `sos`: a list of sections for the result. At least `order` sections.
+
+**Result:** `count` is `order`. The first `count` sections of `sos` hold `[b0, b1, b2, 1, a1, a2]`. The gain is in section 1 only. The response is about -3.01 dB at both band edges (checked with `Sos_Response_Db`).
+
+**It fails when:** `fraction` is 0, `order` is not 1 to 4, `sample_rate` is not above twice the upper band edge, or `sos` is too short (invalid input). It also fails when an edge or a coefficient is not finite (no value).
 
 ## Levels
 
