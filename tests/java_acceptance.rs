@@ -18,7 +18,11 @@ fn documentation_introduces_plain_calls_first() {
     assert!(position(before, "## Functions") < section);
     for word in ["uncertain", "Measured", "stdDev", "propagat"] {
         // "measured" in ordinary prose is allowed; the type names and the terms are not.
-        let text = if word == "Measured" { before.to_string() } else { before.to_lowercase() };
+        let text = if word == "Measured" {
+            before.to_string()
+        } else {
+            before.to_lowercase()
+        };
         assert!(
             !text.contains(&word.to_lowercase().replace("measured", "Measured")),
             "plain part mentions {word}"
@@ -33,7 +37,13 @@ fn documentation_introduces_plain_calls_first() {
 
 #[test]
 fn gate_runs_the_java_acceptance_tests() {
-    for name in ["CompatTest", "ReferenceTest tests/data/uncertain_reference.tsv"] {
-        assert!(GATE.contains(&format!("com.ricemath.acoustics.{name}")), "{name}");
+    for name in [
+        "CompatTest",
+        "ReferenceTest tests/data/uncertain_reference.tsv",
+    ] {
+        assert!(
+            GATE.contains(&format!("com.ricemath.acoustics.{name}")),
+            "{name}"
+        );
     }
 }
