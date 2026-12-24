@@ -1,6 +1,7 @@
 --  A, C and Z frequency weightings, SOS filter design and filtering, weighted spectra.
 --  Port of src/weighting.rs. Poles are Long_Float; A and C evaluate in Long_Float and
 --  round once to Real.
+with Interfaces;
 with Ricemath_Acoustics.Bands;
 with Ricemath_Acoustics.Numeric;
 
@@ -65,4 +66,19 @@ package Ricemath_Acoustics.Weighting_Curves with SPARK_Mode => Off is
       Fraction    : Band_Math.Fraction_Type;
       First_Index : Band_Math.Index_Type;
       Band_Levels : Vector) return Result;
+
+   --  Butterworth band-pass of one fractional-octave band as Order sections
+   --  [b0,b1,b2,1,a1,a2], b = g [1,0,-1], g in section 1 only. Bilinear transform
+   --  with prewarped edges of Band_Edges; Sample_Rate in Hz. Count = Order; only that
+   --  prefix of Sos is written. Invalid_Input in order: fraction (zero), order (1 to 4),
+   --  sample_rate (above 0 and above twice the upper edge), sos (shorter than order).
+   --  No_Value: an edge or a coefficient is not finite.
+   procedure Band_Filter
+     (Fraction    : Band_Math.Fraction_Type;
+      Index       : Band_Math.Index_Type;
+      Order       : Interfaces.Unsigned_32;
+      Sample_Rate : Real;
+      Sos         : in out Sections;
+      Count       : out Natural;
+      Err         : out Error);
 end Ricemath_Acoustics.Weighting_Curves;

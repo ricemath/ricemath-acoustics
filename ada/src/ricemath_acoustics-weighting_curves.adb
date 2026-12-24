@@ -468,4 +468,127 @@ is
       end loop;
       return Make (Maximum + 10.0 * Fn.Log (Sum, 10.0));
    end Weighted_Total_Level;
+
+   type Cx is record
+      Re, Im : Real;
+   end record;
+   function Cmul (A, B : Cx) return Cx
+   is ((A.Re * B.Re - A.Im * B.Im, A.Re * B.Im + A.Im * B.Re));
+   function Cdiv (A, B : Cx) return Cx
+   is (declare
+         D : constant Real := B.Re * B.Re + B.Im * B.Im;
+       begin
+         ((A.Re * B.Re + A.Im * B.Im) / D, (A.Im * B.Re - A.Re * B.Im) / D));
+   function Csqrt (A : Cx) return Cx;
+   function Csqrt (A : Cx) return Cx is
+      M : constant Real := Fn.Sqrt (A.Re * A.Re + A.Im * A.Im);
+   begin
+      if M <= 0.0 then
+         return (0.0, 0.0);
+      elsif A.Re >= 0.0 then
+         declare
+            R : constant Real := Fn.Sqrt ((M + A.Re) * 0.5);
+         begin
+            return (R, A.Im / (2.0 * R));
+         end;
+      else
+         declare
+            I : constant Real := Fn.Sqrt ((M - A.Re) * 0.5);
+         begin
+            return (A.Im / (2.0 * I), I);
+         end;
+      end if;
+   end Csqrt;
+
+   procedure Band_Filter
+     (Fraction    : Band_Math.Fraction_Type;
+      Index       : Band_Math.Index_Type;
+      Order       : Interfaces.Unsigned_32;
+      Sample_Rate : Real;
+      Sos         : in out Sections;
+      Count       : out Natural;
+      Err         : out Error)
+   is
+      Band : Band_Math.Result;
+      N    : Natural;
+      Two_Fs, W1, W2, W0, Half_Bw, Nf, T, C, S, Gain : Real;
+      function Warp (F : Real) return Real;
+      function Warp (F : Real) return Real is
+         X : constant Real := Pi * (F / Sample_Rate);
+      begin
+         return Two_Fs * Fn.Sin (X) / Fn.Cos (X);
+      end Warp;
+   begin
+      Count := 0;
+      Err := (Kind => Ok);
+      if Fraction = 0 then
+         Err := Invalid ("fraction", "must be at least 1");
+         return;
+      end if;
+      if Order < 1 or else Order > 4 then
+         Err := Invalid ("order", "must be 1 to 4");
+         return;
+      end if;
+      if not (Finite (Sample_Rate) and then Sample_Rate > 0.0) then
+         Err := Invalid ("sample_rate", "must be finite and greater than 0");
+         return;
+      end if;
+      Band := Band_Math.Band_Edges (Fraction, Index);
+      if Band.Kind /= Ok then
+         Err := Band.Err;
+         return;
+      end if;
+      if Band.Frequencies.Upper >= Sample_Rate * 0.5 then
+         Err := Invalid ("sample_rate", "must exceed twice the upper band edge");
+         return;
+      end if;
+      N := Natural (Order);
+      if Sos'Length < N then
+         Err := Invalid ("sos", "must hold order sections");
+         return;
+      end if;
+      Two_Fs := 2.0 * Sample_Rate;
+      W1 := Warp (Band.Frequencies.Lower);
+      W2 := Warp (Band.Frequencies.Upper);
+      W0 := Fn.Sqrt (W1 * W2);
+      Half_Bw := (W2 - W1) * 0.5;
+      Nf := Real (Order);
+      T := W0 / Two_Fs;
+      C := (1.0 - T * T) / (1.0 + T * T);
+      S := 2.0 * T / (1.0 + T * T);
+      Gain := 1.0;
+      for K in 1 .. N loop
+         declare
+            Angle : constant Real :=
+              Pi * Real (2 * K + N - 1) / (2.0 * Nf);
+            Q     : constant Cx :=
+              (Fn.Cos (Angle) * Half_Bw, Fn.Sin (Angle) * Half_Bw);
+            D     : constant Cx := Cmul (Q, Q);
+            R     : constant Cx := Csqrt ((D.Re - W0 * W0, D.Im));
+            S1    : constant Cx := (Q.Re + R.Re, Q.Im + R.Im);
+            S2    : constant Cx := (Q.Re - R.Re, Q.Im - R.Im);
+            Pole  : constant Cx := (if S1.Im > S2.Im then S1 else S2);
+            Z     : constant Cx :=
+              Cdiv ((Two_Fs + Pole.Re, Pole.Im), (Two_Fs - Pole.Re, -Pole.Im));
+            A1    : constant Real := -2.0 * Z.Re;
+            A2    : constant Real := Z.Re * Z.Re + Z.Im * Z.Im;
+            Re    : constant Real := (1.0 + A2) * C + A1;
+            Im    : constant Real := (1.0 - A2) * S;
+         begin
+            Gain := Gain * Fn.Sqrt (Re * Re + Im * Im) / (2.0 * S);
+            Sos (Sos'First + K - 1) := [1.0, 0.0, -1.0, 1.0, A1, A2];
+         end;
+      end loop;
+      Sos (Sos'First) (1) := Gain;
+      Sos (Sos'First) (3) := -Gain;
+      for K in 1 .. N loop
+         for V of Sos (Sos'First + K - 1) loop
+            if not Finite (V) then
+               Err := No_Value_Error ("the result is not a finite value");
+               return;
+            end if;
+         end loop;
+      end loop;
+      Count := N;
+   end Band_Filter;
 end Ricemath_Acoustics.Weighting_Curves;
