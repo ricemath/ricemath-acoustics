@@ -2,3 +2,4 @@ Plan: add the optional header to the C release workflow archive, add a section "
 Why: row ACOUSTICS-UNCERTAIN-03-C-ABI-3. No Python tests in this project, so tests are Rust under capi/tests/.
 - Read the workflow, header, doc page and doc_page.rs test. Next: write examples, build, capture output.
 - Wrote examples, doc section, workflow change, header note, capi/tests/uncertain_release.rs. Focused tests and check_pages pass. Next: full tools/gate.sh, commit.
+- 2026-12-24T01:34:46Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: .github/workflows/c-release.yml, capi/examples/uncertain_example.c, capi/examples/uncertain_linked.c, capi/include/ricemath_acoustics_uncertain.h, capi/tests/doc_page.rs, capi/tests/uncertain_release.rs, docs/c-api.md, docs/worker-notes/demand-c9eae97c73a64bb0aac5843dcfd429d6.md.
