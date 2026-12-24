@@ -31,6 +31,68 @@ type Prop32 = unsafe extern "C" fn(
     *mut RmAcousticsErrorDetail,
 ) -> i32;
 
+fn zero_detail() -> RmAcousticsErrorDetail {
+    // SAFETY: the detail struct is plain data; all-zero is a valid value.
+    unsafe { core::mem::zeroed() }
+}
+
+fn prop64(
+    f: Prop64,
+    a: *const f64,
+    b: *const f64,
+    c: *const f64,
+    o: *mut RmMeasuredOut<f64>,
+    g: *mut f64,
+    d: *mut RmAcousticsErrorDetail,
+) -> i32 {
+    // SAFETY: each caller passes null or pointers to live, correctly sized buffers.
+    unsafe { f(a, b, c, o, g, d) }
+}
+
+fn prop32(
+    f: Prop32,
+    a: *const f32,
+    b: *const f32,
+    c: *const f32,
+    o: *mut RmMeasuredOut<f32>,
+    g: *mut f32,
+    d: *mut RmAcousticsErrorDetail,
+) -> i32 {
+    // SAFETY: each caller passes null or pointers to live, correctly sized buffers.
+    unsafe { f(a, b, c, o, g, d) }
+}
+
+type M = RmMeasured<f64>;
+type Out = RmMeasuredOut<f64>;
+type Det = *mut RmAcousticsErrorDetail;
+
+fn sos(a: M, o: &mut Out, d: Det) -> i32 {
+    // SAFETY: the output is a live reference; the detail is null or live.
+    unsafe { rm_acoustics_speed_of_sound_air_u(a, o, d) }
+}
+
+fn plain_sos(t: f64, o: &mut f64) -> i32 {
+    // SAFETY: the output is a live reference.
+    unsafe { rm_acoustics_speed_of_sound_air(t, o, null_mut()) }
+}
+
+fn density(a: M, b: M, o: &mut Out, d: Det) -> i32 {
+    // SAFETY: the output is a live reference; the detail is null or live.
+    unsafe { rm_acoustics_air_density_u(a, b, o, d) }
+}
+
+fn weighting(code: i32, a: M, o: &mut Out, d: Det) -> i32 {
+    // SAFETY: the output is a live reference; the detail is null or live.
+    unsafe { rm_acoustics_frequency_weighting_u(code, a, o, d) }
+}
+
+fn note_text(note: i32) -> String {
+    // SAFETY: the function returns static text.
+    unsafe { CStr::from_ptr(rm_acoustics_note_text(note)) }
+        .to_string_lossy()
+        .into_owned()
+}
+
 /// The all-real functions: the number of inputs and both propagate forms.
 macro_rules! table {
     ($(($n:literal, $p64:ident, $p32:ident)),* $(,)?) => {
