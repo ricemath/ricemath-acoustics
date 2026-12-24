@@ -64,7 +64,6 @@ fn tone_at_band_centre_has_its_level_and_neighbours_are_attenuated() {
     let l = bands(&x, -1, 3, 1.0);
     let expect = 10.0 * 0.5_f64.log10();
     assert!((l[1] - expect).abs() < 0.02, "{l:?}");
-    eprintln!("MEAS {l:?}");
     assert!(l[1] - l[0] > 20.0 && l[1] - l[2] > 20.0, "{l:?}");
 }
 
