@@ -2,6 +2,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 pub mod uncertain;
+pub mod uncertain_calls;
 
 use core::ffi::c_char;
 use ricemath_acoustics::{
