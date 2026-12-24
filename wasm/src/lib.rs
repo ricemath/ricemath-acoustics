@@ -20,7 +20,7 @@ pub enum Fault {
     /// Core failure, preserving C error details.
     Core(capi::Fault),
     /// Uncertain-call failure, with its full error detail.
-    Detail(capi::RmAcousticsErrorDetail),
+    Detail(Box<capi::RmAcousticsErrorDetail>),
 }
 #[rustfmt::skip]
 fn bad() -> Fault { Fault::BadCall("invalid function, count or integer") }
@@ -229,7 +229,7 @@ fn run_with<T: Float>(function: u32, measured: bool) -> i32 {
         s.detail = match result {
             Ok(Ok(())) => empty_detail(),
             Ok(Err(Fault::Core(fault))) => fault.detail(),
-            Ok(Err(Fault::Detail(detail))) => detail,
+            Ok(Err(Fault::Detail(detail))) => *detail,
             other => {
                 let (code, reason) = match other { Ok(Err(Fault::BadCall(reason))) => (100, reason), _ => (4, "the library had an internal error") };
                 let mut d = capi::fault_of(&Error::NoValue { reason }, &[]).detail(); d.code = code; d

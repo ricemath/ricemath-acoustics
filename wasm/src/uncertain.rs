@@ -32,18 +32,34 @@ fn fault_of(e: &UncertainError, names: &[&'static str]) -> Fault {
         UncertainError::Plain(p) => (None, *p),
         UncertainError::BadStdDev { input } => (
             Some(BAD_STD_DEV),
-            Error::InvalidInput { name: input, reason: "the standard deviation is negative, infinite or NaN" },
+            Error::InvalidInput {
+                name: input,
+                reason: "the standard deviation is negative, infinite or NaN",
+            },
         ),
-        UncertainError::Unavailable(u) => (Some(ALL_UNAVAILABLE), Error::NoValue { reason: u.reason }),
-        UncertainError::BadCorrelation { reason } => (Some(BAD_CORRELATION), Error::NoValue { reason }),
+        UncertainError::Unavailable(u) => {
+            (Some(ALL_UNAVAILABLE), Error::NoValue { reason: u.reason })
+        }
+        UncertainError::BadCorrelation { reason } => {
+            (Some(BAD_CORRELATION), Error::NoValue { reason })
+        }
         _ => (Some(5), Error::NoValue { reason: "" }),
     };
     let mut detail = capi::fault_of(&inner, &[]).detail();
-    let field: Vec<u8> = detail.field.iter().map(|c| c.to_ne_bytes()[0]).take_while(|c| *c != 0).collect();
-    let at = core::str::from_utf8(&field).ok().and_then(|f| names.iter().position(|n| *n == f));
+    let field: Vec<u8> = detail
+        .field
+        .iter()
+        .map(|c| c.to_ne_bytes()[0])
+        .take_while(|c| *c != 0)
+        .collect();
+    let at = core::str::from_utf8(&field)
+        .ok()
+        .and_then(|f| names.iter().position(|n| *n == f));
     let base = kind.unwrap_or(detail.code & 255);
-    detail.code = at.and_then(|p| i32::try_from(p + 1).ok()).map_or(base, |p| base + 256 * p);
-    Fault::Detail(detail)
+    detail.code = at
+        .and_then(|p| i32::try_from(p + 1).ok())
+        .map_or(base, |p| base + 256 * p);
+    Fault::Detail(Box::new(detail))
 }
 
 fn run<T: Float, const N: usize>(
@@ -67,7 +83,10 @@ fn run<T: Float, const N: usize>(
     };
     let p = core(head, take(v), take(s)).map_err(|e| fault_of(&e, names))?;
     let warned = p.output.warning.map_or(0.0, |w| match w.kind {
-        WarningKind::NearLimit => names.iter().position(|n| *n == w.input).map_or(0.0, |i| f64::from(u32::try_from(i + 1).unwrap_or(0))),
+        WarningKind::NearLimit => names
+            .iter()
+            .position(|n| *n == w.input)
+            .map_or(0.0, |i| f64::from(u32::try_from(i + 1).unwrap_or(0))),
         _ => 0.0,
     });
     out.push(p.output.value.to_f64());
@@ -138,4 +157,25 @@ ucalls! {
     (c"a_weighting", |_, v, s| weighting::a_weighting_propagate(v, s, None), 0, ["frequency"]);
     (c"c_weighting", |_, v, s| weighting::c_weighting_propagate(v, s, None), 0, ["frequency"]);
     (c"frequency_weighting", |h, v, s| weighting::frequency_weighting_propagate(weighting_code(h.first().copied().unwrap_or(f64::NAN))?, v, s, None), 1, ["weighting", "frequency"]);
+}
+
+#[cfg(test)]
+#[rustfmt::skip]
+mod tests {
+    use super::*;
+    #[test]
+    fn matches_core_and_reports_errors() {
+        let mut out = Vec::new();
+        call_u::<f64>(1, &[293.15, 101_325.0, 0.5, 100.0], &mut out).unwrap();
+        let p = air::air_density_propagate::<f64>([293.15, 101_325.0], [0.5, 100.0], None).unwrap();
+        assert_eq!(out[0].to_bits(), p.output.value.to_bits());
+        assert_eq!(out[1].to_bits(), p.output.std_dev.to_bits());
+        assert_eq!(out.len(), 5);
+        let Err(Fault::Detail(d)) = call_u::<f64>(1, &[293.15, 101_325.0, 0.5, -1.0], &mut out) else { panic!("expected detail") };
+        assert_eq!(d.code, BAD_STD_DEV + 512);
+        assert!(out.is_empty());
+        assert!(call_u::<f32>(1, &[1.0], &mut out).is_err());
+        assert!(call_u::<f32>(9999, &[], &mut out).is_err());
+        assert_eq!(UNCERTAIN_NAMES.len(), 33);
+    }
 }

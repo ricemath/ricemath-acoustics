@@ -1986,7 +1986,7 @@ A panic in the module traps as a `WebAssembly.RuntimeError`, not as `AcousticsEr
 
 ## Uncertainty
 
-A measured number is a plain object `{ value, stdDev }`. The `stdDev` has the unit of `value`; for a temperature it is a difference in kelvin. A plain number is an exact input. Give numbers and records in the order of the arguments in the plain call. The calls that have an uncertain form are the 34 functions of the air, level, partition, room and weighting groups with real arguments only (for example `speedOfSoundAir`, `airDensity`, `humidAirDensity`, `sabineReverberationTime`, `frequencyWeighting`). `frequencyWeighting` takes its weighting code as a number.
+A measured number is a plain object `{ value, stdDev }`. The `stdDev` has the unit of `value`; for a temperature it is a difference in kelvin. A plain number is an exact input. Give numbers and records in the order of the arguments in the plain call. The calls that have an uncertain form are the functions of the air, level, partition, room and weighting groups with real arguments only (for example `speedOfSoundAir`, `airDensity`, `humidAirDensity`, `sabineReverberationTime`, `frequencyWeighting`). `frequencyWeighting` takes its weighting code as a number.
 
 The plain call and the call with records, side by side:
 
