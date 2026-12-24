@@ -142,6 +142,10 @@ assert band.lower < band.centre < band.upper
 assert ra.frequency_weighting(0, 1000.0) == ra.a_weighting(1000.0)
 ```
 
+## Source package and free-threaded builds
+
+The job `sdist` of `wheels.yml` builds the source package with `maturin sdist`, installs it in a clean environment and replays the fixture rows. The job `freethreaded` builds wheels for Python 3.13t and 3.14t with `--no-default-features --features free-threaded`, which turns off abi3 and declares the module safe without the GIL. Both jobs upload artifacts named `extra-...`, so the job `publish` does not take them.
+
 ## Version
 
 `pyrmathacoustics.__version__` is the version of the compiled library.
