@@ -155,6 +155,77 @@ Three more functions have no status:
 - `rm_acoustics_error_kind_name` takes a status BY VALUE and returns a pointer (USAGE POINTER) to its name.
 - `rm_acoustics_version` returns a pointer to the version text.
 
+## Measured inputs and uncertainty notes
+
+Plain calls do not change. Their types, result bits and error messages stay as they are. This section adds a second way to call each function that has real inputs: a paired call with a standard deviation for each input.
+
+Add two copybooks to your program. The copybook `ricemath-measured-data.cpy` goes in WORKING-STORAGE. The copybook `ricemath-measured.cpy` goes at the end of the PROCEDURE DIVISION, after `STOP RUN`. It holds one paragraph for each function, named `<FUNCTION>-U`, for example `SPEED-OF-SOUND-AIR-U`. The copybooks use free format: they start with `>>SOURCE FORMAT IS FREE` and end with `>>SOURCE FORMAT IS FIXED`, so you can use them in a fixed-format program too.
+
+To make a paired call:
+
+1. Put the values in `RM-U-VALUE(1)`, `RM-U-VALUE(2)` and on, in the order of the plain call.
+2. Put the standard deviations in `RM-U-STD-DEV(1)` and on. Use 0 for an exact input.
+3. Optional: for linked inputs, fill `RM-U-CORR` (row-major, n times n items, item (i-1)*n+j) and set `RM-U-CORR-PTR` to `ADDRESS OF RM-U-CORRELATION`. Without it, the inputs are independent.
+4. `PERFORM <FUNCTION>-U`. The paragraph passes the arrays by reference to the C function `rm_acoustics_<function>_propagate`.
+
+The result is in `RM-U-OUT-VALUE` and `RM-U-OUT-STD-DEV`. The partial derivatives are in `RM-U-GRAD(1)` and on. The status is `RM-U-STATUS`. For a function with a mode input, such as `frequency_weighting`, put the mode in `RM-U-INT-1`.
+
+The status is 0 for a result. A status with kind 16 (`RM-U-BAD-STD-DEV`) means that a standard deviation is negative, infinite or NaN; the position in the status names the input (status = kind + 256 * position). Kind 17 (`RM-U-BAD-CORRELATION`) means a bad correlation matrix. Kind 18 (`RM-U-ALL-UNAVAILABLE`) means that every output is unavailable. A bad nominal input gives the same status and reason as the plain call.
+
+A result can carry a note. After the call, `RM-U-NOTE-KIND` is 0 (no note), 1 (`RM-U-NOTE-NEAR-LIMIT`: the result is complete, but the interval of two standard deviations leaves the range of an input, or the point is near a seam) or 2 (unavailable). `RM-U-INPUT-NAME` names the affected input, and `RM-U-NOTE-TEXT` holds the text of the C call `rm_acoustics_note_text`. Always read the note, also when the status is 0.
+
+Compile it with the options of the plain example, and use the header `ricemath_acoustics_uncertain.h` in place of `ricemath_acoustics.h`.
+
+<!-- source of cobol/examples/example_measured.cob -->
+```cobol
+>>SOURCE FORMAT IS FREE
+*> The speed of sound with a measured temperature, and the note of a wide interval.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. example-measured.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+COPY "ricemath-constants.cpy".
+COPY "ricemath-types.cpy".
+COPY "ricemath-measured-data.cpy".
+01  SHOWN               PIC ZZZ9.99.
+PROCEDURE DIVISION.
+    *> The first call: 293.15 K, standard deviation 0.5 K. No note.
+    MOVE 293.15 TO RM-U-VALUE(1)
+    MOVE 0.5 TO RM-U-STD-DEV(1)
+    PERFORM SPEED-OF-SOUND-AIR-U
+    PERFORM CHECK-STATUS
+    MOVE RM-U-OUT-VALUE TO SHOWN
+    DISPLAY "Speed of sound: " FUNCTION TRIM(SHOWN) " m/s"
+    MOVE RM-U-OUT-STD-DEV TO SHOWN
+    DISPLAY "Standard deviation: " FUNCTION TRIM(SHOWN) " m/s"
+    DISPLAY "Note kind: " RM-U-NOTE-KIND
+
+    *> The second call: the interval of two standard deviations leaves the range.
+    MOVE 200 TO RM-U-STD-DEV(1)
+    PERFORM SPEED-OF-SOUND-AIR-U
+    PERFORM CHECK-STATUS
+    MOVE RM-U-OUT-VALUE TO SHOWN
+    DISPLAY "Speed of sound: " FUNCTION TRIM(SHOWN) " m/s"
+    DISPLAY "Note: " FUNCTION TRIM(RM-U-NOTE-TEXT)
+        " (input " FUNCTION TRIM(RM-U-INPUT-NAME) ")"
+    STOP RUN.
+
+CHECK-STATUS.
+    IF RM-U-STATUS NOT = RM-ACOUSTICS-OK
+        DISPLAY "Error " RM-U-STATUS
+        STOP RUN RETURNING 1
+    END-IF.
+
+COPY "ricemath-measured.cpy".
+```
+
+It prints:
+
+<!-- expected output of cobol/examples/example_measured.cob -->
+```text
+PLACEHOLDER
+```
+
 ## Functions
 
 ### speed_of_sound_air
