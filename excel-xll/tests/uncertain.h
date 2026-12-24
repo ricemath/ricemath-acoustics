@@ -7,9 +7,11 @@ static int uncertain_row(HMODULE module, const char *name, const double *x, size
     char under[96]; (void)snprintf(under, sizeof(under), "%s_u", name);
     XLOPER12 a[12] = {0}; XLOPER12 b[12] = {0};
     for (size_t i = 0; i < n; ++i) { scalar(a, i, x[i]); scalar(a, n + i, i == 0 ? 1e-6 * fabs(x[0]) : 0.0); scalar(b, i, x[i]); }
-    const XLOPER12 *plain = invoke(module, name, b); const XLOPER12 *got = invoke(module, under, a);
-    if (plain == NULL || got == NULL || plain->xltype != xltypeNum) { (void)fprintf(stderr, "XLL uncertain: no result for %s\n", name); return 1; }
-    const double value = plain->val.num;
+    const XLOPER12 *plain = invoke(module, name, b);
+    const int plain_ok = plain != NULL && plain->xltype == xltypeNum;
+    const double value = plain_ok ? plain->val.num : 0.0;
+    const XLOPER12 *got = invoke(module, under, a);
+    if (!plain_ok || got == NULL) { (void)fprintf(stderr, "XLL uncertain: no result for %s\n", name); return 1; }
     if (got->xltype != xltypeMulti || got->val.array.rows != 1 || got->val.array.columns != 3) { (void)fprintf(stderr, "XLL uncertain: shape of %s\n", under); return 1; }
     const XLOPER12 *row = got->val.array.lparray;
     int bad = !cell_is_number(row, 0) || !cell_is_number(row, 1) || replay_bits(row[0].val.num) != replay_bits(value) || !note_is(&row[2], "");
