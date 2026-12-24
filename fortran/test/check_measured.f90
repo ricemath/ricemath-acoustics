@@ -76,6 +76,7 @@ contains
       rows = rows + 1
       if (st /= 0 .or. ps /= 0 .or. n /= ng) then
         call fail('status '//trim(name))
+        print *, st, ps, v(1:n)
         cycle
       end if
       if (transfer(r%value, 0_c_int64_t) /= transfer(p, 0_c_int64_t)) call fail('value bits '//trim(name))
@@ -110,9 +111,9 @@ contains
     call air_density(exact(293.15_c_double), exact(101325.0_c_double), z, st)
     if (abs(z%std_dev) > 0.0_c_double) call fail('all exact gives zero std_dev')
     call air_density(t, p, z, st, reshape([1.0_c_double, 0.5_c_double, 0.0_c_double, 1.0_c_double], [2, 2]))
-    if (st /= RA_BAD_CORRELATION) call fail('asymmetric correlation')
+    if (error_kind(st) /= RA_BAD_CORRELATION) call fail('asymmetric correlation')
     call air_density(t, p, z, st, reshape([1.0_c_double], [1, 1]))
-    if (st /= RA_BAD_CORRELATION) call fail('wrong size correlation')
+    if (error_kind(st) /= RA_BAD_CORRELATION) call fail('wrong size correlation')
   end subroutine
 
   subroutine check_invalid()
@@ -122,14 +123,17 @@ contains
     nan = transfer(int(z'7FF8000000000000', c_int64_t), 0.0_c_double)
     inf = transfer(int(z'7FF0000000000000', c_int64_t), 0.0_c_double)
     call speed_of_sound_air(measured(293.15_c_double, -1.0_c_double), r, st)
-    if (st /= RA_BAD_STD_DEV .or. index(error_kind_name(st), 'std_dev') == 0) call fail('negative std_dev')
+    if (error_kind(st) /= RA_BAD_STD_DEV .or. index(error_kind_name(st), 'std_dev') == 0) call fail('negative std_dev status')
+    print *, st
     call speed_of_sound_air(measured(293.15_c_double, inf), r, st)
-    if (st /= RA_BAD_STD_DEV) call fail('infinite std_dev')
+    if (error_kind(st) /= RA_BAD_STD_DEV) call fail('infinite std_dev')
+    print *, st
     call speed_of_sound_air(measured(293.15_c_double, nan), r, st)
-    if (st /= RA_BAD_STD_DEV) call fail('NaN std_dev')
+    if (error_kind(st) /= RA_BAD_STD_DEV) call fail('NaN std_dev')
     call speed_of_sound_air(measured(-1.0_c_double, 0.1_c_double), r, st)
     call speed_of_sound_air(-1.0_c_double, p, ps)
-    if (st /= ps .or. st /= RA_INVALID_INPUT) call fail('plain failure reason kept')
+    if (st /= ps .or. error_kind(st) /= RA_INVALID_INPUT) call fail('plain failure reason kept')
+    print *, st, ps
   end subroutine
 
   subroutine check_notes()
