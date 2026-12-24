@@ -24,13 +24,16 @@ ROOT = Path(__file__).resolve().parents[2]
 # (`fixture_results` example, hex of f64 bits; f32 values widened to f64).
 TSV = Path(
     os.environ.get(
-        "RICEMATH_ACOUSTICS_RESULTS", ROOT / "target/python/fixture_results.tsv",
+        "RICEMATH_ACOUSTICS_RESULTS",
+        ROOT / "target/python/fixture_results.tsv",
     ),
 )
 NAMES = re.findall(
     r'c"(\w+)"',
     re.search(
-        r"FUNCTION_NAMES.*?\];", (ROOT / "wasm/src/lib.rs").read_text(), re.DOTALL,
+        r"FUNCTION_NAMES.*?\];",
+        (ROOT / "wasm/src/lib.rs").read_text(),
+        re.DOTALL,
     )[0],
 )
 LAYOUT = {
@@ -79,11 +82,7 @@ def rows(name: str, *, single: bool, ok: bool) -> list[list[str]]:
 
 def call(name: str, row: list[str], *, single: bool) -> tuple[object, list[float]]:
     """Decode the adapter arguments and call the public Python wrapper."""
-    flat = [
-        struct.unpack("<d", bytes.fromhex(h)[::-1])[0]
-        for h in row[4].split(",")
-        if h != "-"
-    ]
+    flat = [struct.unpack("<d", bytes.fromhex(h)[::-1])[0] for h in row[4].split(",") if h != "-"]
     params = [p.lstrip("^") for p in LAYOUT[name]]
     scalars = [p for p in params if not p.endswith("[]")]
     offset = len(scalars) + int("^" in " ".join(LAYOUT[name]))
@@ -103,7 +102,8 @@ def call(name: str, row: list[str], *, single: bool) -> tuple[object, list[float
     code = "f" if single else "d"
     for buf in BUFFERS & set(ra.__dict__[name].__signature__.parameters):
         kwargs[buf] = array(
-            code, [0.0] * (size if buf != "scratch" else len(kwargs["impulse"])),
+            code,
+            [0.0] * (size if buf != "scratch" else len(kwargs["impulse"])),
         )
     result = ra.__dict__[name + ("_f32" if single else "")](
         **{k: kwargs[k] for k in ra.__dict__[name].__signature__.parameters},
@@ -137,8 +137,7 @@ def test_error_has_status_name_position(name: str) -> None:
     _require(info.value.status == int(row[6]))
     _require(info.value.name == ("" if row[7] == "-" else row[7]))
     _require(
-        info.value.position
-        == ((int(row[6]) >> 8) - 1 if int(row[6]) >= POSITION_FLAG else None),
+        info.value.position == ((int(row[6]) >> 8) - 1 if int(row[6]) >= POSITION_FLAG else None),
     )
     _require(
         isinstance(
@@ -151,9 +150,7 @@ def test_error_has_status_name_position(name: str) -> None:
 def test_stub_names_and_parameters() -> None:
     """Given the public exports, match their stub names and parameter order."""
     tree = ast.parse((ROOT / "python/pyrmathacoustics/__init__.pyi").read_text())
-    stub = {
-        n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.ClassDef)
-    }
+    stub = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.ClassDef)}
     for name in ra.__all__:
         _require(name in stub)
         if isinstance(stub[name], ast.FunctionDef):
@@ -206,9 +203,7 @@ def test_error_matches_native_detail(name: str, args: tuple, *, single: bool) ->
     """Given invalid inputs, preserve the raw C call's error class and every detail field."""
     real = ctypes.c_float if single else ctypes.c_double
     suffix = "_f32" if single else ""
-    values = tuple(
-        array("f" if single else "d", v) if isinstance(v, list) else v for v in args
-    )
+    values = tuple(array("f" if single else "d", v) if isinstance(v, list) else v for v in args)
     c_args = []
     for value in values:
         if isinstance(value, array):
@@ -222,9 +217,7 @@ def test_error_matches_native_detail(name: str, args: tuple, *, single: bool) ->
         ctypes.byref(detail),
     )
     expected_class = (
-        ra.InvalidInputError
-        if LIB.rm_acoustics_error_kind(status) == 1
-        else ra.NoValueError
+        ra.InvalidInputError if LIB.rm_acoustics_error_kind(status) == 1 else ra.NoValueError
     )
     with pytest.raises(expected_class) as info:
         getattr(ra, name + suffix)(*values)
@@ -242,6 +235,5 @@ def test_error_matches_native_detail(name: str, args: tuple, *, single: bool) ->
         "found_value": 16,
     }.items():
         _require(
-            getattr(error, field)
-            == (getattr(detail, field) if detail.set & bit else None),
+            getattr(error, field) == (getattr(detail, field) if detail.set & bit else None),
         )

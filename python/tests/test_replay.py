@@ -122,9 +122,7 @@ def function_names() -> list[str]:
 def decode_bits(field: str) -> list[float]:
     """Decode the runner's f64 hex, including f32 values widened to f64."""
     return (
-        []
-        if field == "-"
-        else [struct.unpack(">d", bytes.fromhex(h))[0] for h in field.split(",")]
+        [] if field == "-" else [struct.unpack(">d", bytes.fromhex(h))[0] for h in field.split(",")]
     )
 
 
@@ -222,7 +220,8 @@ def arguments(row: Row) -> dict[str, object]:
             state_count = row.capacities[1] if len(row.capacities) > 1 else count
             state = kwargs["state"]
             kwargs["state"] = array(
-                code, [*state, *([0.0] * (state_count * 2))][: state_count * 2],
+                code,
+                [*state, *([0.0] * (state_count * 2))][: state_count * 2],
             )
             break
         else:
@@ -240,7 +239,8 @@ def arguments(row: Row) -> dict[str, object]:
         size = row.capacities[0] if row.capacities else defaults[row.name]
         sections = row.name in {"band_filter", "weighting_filter"}
         kwargs["sos" if sections else "out"] = array(
-            code, [0.0] * size * (6 if sections else 1),
+            code,
+            [0.0] * size * (6 if sections else 1),
         )
     if row.name in {"decay_time", "decay_time_between"}:
         kwargs["scratch"] = array(code, [0.0] * len(kwargs["impulse"]))
@@ -342,7 +342,8 @@ def test_every_function_covered() -> None:
     rows, end = fixture_rows()
     names = set(function_names())
     require(
-        names == set(FUNCTIONS), "Replay table differs from the Rust function catalog",
+        names == set(FUNCTIONS),
+        "Replay table differs from the Rust function catalog",
     )
     require(len(rows) == end, f"R count {len(rows)} differs from END {end}")
     for precision in ("f32", "f64"):

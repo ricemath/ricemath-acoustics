@@ -129,7 +129,8 @@ def test_stubs_have_the_same_names_and_signatures() -> None:
             if isinstance(target, ast.Name) and target.id == "__all__":
                 stub_all += ast.literal_eval(node.value)
     require(
-        sorted(stub_all) == sorted(ra.__all__), "stub __all__ differs from the package",
+        sorted(stub_all) == sorted(ra.__all__),
+        "stub __all__ differs from the package",
     )
     for name in ra.__all__:
         if name[0].islower():
@@ -141,7 +142,8 @@ def test_maturin_build_settings() -> None:
     """Given python/pyproject.toml, when parsed, then maturin builds the pyo3 module with abi3."""
     data = tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))
     require(
-        data["build-system"]["build-backend"] == "maturin", "backend is not maturin",
+        data["build-system"]["build-backend"] == "maturin",
+        "backend is not maturin",
     )
     maturin = data["tool"]["maturin"]
     require(maturin["bindings"] == "pyo3", "bindings is not pyo3")
@@ -174,7 +176,8 @@ def test_wheels_workflow_builds_and_publishes_by_trusted_publishing() -> None:
         "token or twine in the workflow",
     )
     require(
-        "pypa/gh-action-pypi-publish@" in text, "no trusted-publishing publish step",
+        "pypa/gh-action-pypi-publish@" in text,
+        "no trusted-publishing publish step",
     )
     require("id-token: write" in text, "no id-token permission for publish")
     for uses in re.findall(r"uses:\s*(\S+)", text):

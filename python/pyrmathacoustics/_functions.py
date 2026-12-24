@@ -62,9 +62,7 @@ PARAMETERS = {
     "max_time_weighted_level": "pressures sample_rate time_constant reference",
     "peak_level": "pressures reference",
     "daily_exposure_level": "levels durations reference_duration",
-    "noise_dose": (
-        "levels durations criterion_level criterion_duration exchange_rate threshold"
-    ),
+    "noise_dose": ("levels durations criterion_level criterion_duration exchange_rate threshold"),
     "allowed_duration": "level criterion_level criterion_duration exchange_rate",
     "dose_to_twa": "dose criterion_level exchange_rate",
 }
@@ -127,7 +125,11 @@ def _argtypes(kinds: list[str], real: type, *, single: bool) -> list[Any]:
 
 
 def _fallback(
-    name: str, bound: dict[str, object], error: BaseException, *, single: bool,
+    name: str,
+    bound: dict[str, object],
+    error: BaseException,
+    *,
+    single: bool,
 ) -> object:
     """Evaluate uncertain inputs after the plain path found a non-number."""
     if not _uncertain.has_uncertain(bound.values()):

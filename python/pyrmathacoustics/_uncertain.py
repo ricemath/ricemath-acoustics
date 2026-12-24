@@ -51,6 +51,7 @@ def _is_uncertain(x: object) -> bool:
         getattr(x, "std_dev", None),
     )
 
+
 _Out: TypeAlias = Any
 
 
@@ -81,12 +82,7 @@ def _correlation(xs: list[object], sds: list[float]) -> list[float] | None:
             r = 0.0
             if xs[i] is xs[j] and _is_uncertain(xs[i]):
                 r = 1.0 if sds[i] > 0 else 0.0
-            elif (
-                _is_uncertain(xs[i])
-                and _is_uncertain(xs[j])
-                and sds[i] > 0
-                and sds[j] > 0
-            ):
+            elif _is_uncertain(xs[i]) and _is_uncertain(xs[j]) and sds[i] > 0 and sds[j] > 0:
                 cov = getattr(xs[i], "covariance", None)
                 if callable(cov):
                     value = cov(xs[j])
@@ -113,7 +109,9 @@ def _raise(code: int, detail: ErrorDetail) -> None:
 
 
 def _split(
-    params: list[str], kinds: list[str], bound: dict[str, object],
+    params: list[str],
+    kinds: list[str],
+    bound: dict[str, object],
 ) -> tuple[list[object], list[object], list[str]] | None:
     """Split the bound arguments into integer prefix arguments and real inputs."""
     pre_args: list[object] = []
@@ -132,7 +130,9 @@ def _split(
 
 
 def _numbers(
-    name: str, names: list[str], xs: list[object],
+    name: str,
+    names: list[str],
+    xs: list[object],
 ) -> tuple[list[float], list[float]]:
     """Return the nominal values and standard deviations of the real inputs."""
     values: list[float] = []
@@ -151,7 +151,11 @@ def _numbers(
 
 
 def evaluate(
-    name: str, parameters: str, *, single: bool, bound: dict[str, object],
+    name: str,
+    parameters: str,
+    *,
+    single: bool,
+    bound: dict[str, object],
 ) -> object:
     """Evaluate `name` for the bound arguments; `NotImplemented` when it has no uncertain form."""
     symbol = f"rm_acoustics_{name}{'_f32' if single else ''}_propagate"
@@ -197,7 +201,11 @@ def evaluate(
 
 
 def _finish(
-    name: str, params: list[str], out: _Out, xs: list[object], extra: tuple[object, object],
+    name: str,
+    params: list[str],
+    out: _Out,
+    xs: list[object],
+    extra: tuple[object, object],
 ) -> object:
     """Check the note of the output and build the uncertain result."""
     grad, detail = extra

@@ -16,9 +16,7 @@ DESCRIPTION_LIMIT = 120
 MIN_EXAMPLES = 65
 PYTHON = Path(__file__).resolve().parents[1]
 README = (PYTHON / "README.md").read_text(encoding="utf-8")
-PROJECT = tomllib.loads((PYTHON / "pyproject.toml").read_text(encoding="utf-8"))[
-    "project"
-]
+PROJECT = tomllib.loads((PYTHON / "pyproject.toml").read_text(encoding="utf-8"))["project"]
 
 
 def require(condition: object, message: str) -> None:
@@ -52,7 +50,8 @@ def test_every_example_prints_the_output_on_the_page(
         runpy.run_path(str(script), run_name="__main__")
         printed = capsys.readouterr().out
         require(
-            printed == following[1], f"printed {printed!r}, page has {following[1]!r}",
+            printed == following[1],
+            f"printed {printed!r}, page has {following[1]!r}",
         )
         count += 1
     require(count >= MIN_EXAMPLES, f"only {count} examples")
