@@ -29,3 +29,4 @@ Start: check state of task (sdist, freethreaded jobs, features, tests) and finis
 - 2026-12-24T20:24:02Z launcher: no commit for 60 s; 1822 s elapsed. Files changed so far: docs/worker-notes/demand-b16a17f842bc430aafc70fddb14a2e21.md, python/tests/test_threads_four.py.
 - 2026-12-24T20:25:03Z launcher: no commit for 60 s; 1883 s elapsed. Files changed so far: docs/worker-notes/demand-b16a17f842bc430aafc70fddb14a2e21.md, python/tests/test_threads_four.py.
 - 2026-12-24T20:26:03Z launcher: no commit for 60 s; 1943 s elapsed. Files changed so far: docs/worker-notes/demand-b16a17f842bc430aafc70fddb14a2e21.md, python/tests/test_threads_four.py.
+Fixed S101 and manifest tests; rerunning gate.
