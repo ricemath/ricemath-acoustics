@@ -1,4 +1,5 @@
 /* Given the reference table, When the _U functions run, Then value and std_dev agree with it. */
+#include <math.h>
 static int cell_is_number(const XLOPER12 *row, size_t i) { return row[i].xltype == xltypeNum; }
 static int note_is(const XLOPER12 *cell, const char *text) { return text_is(cell, text); }
 static int uncertain_row(HMODULE module, const char *name, const double *x, size_t n, double want) {
