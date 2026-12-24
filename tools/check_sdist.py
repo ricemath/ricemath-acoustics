@@ -1,4 +1,4 @@
-"""Check the Python source package in a folder: Rust sources, both licence files, no compiled library."""
+"""Check the Python source package: Rust sources, both licence files, no compiled library."""
 
 import pathlib
 import sys
@@ -16,8 +16,11 @@ def problems(names: list[str]) -> list[str]:
         errors.append("no pyo3/Cargo.toml")
     if not any("/src/" in n and n.endswith(".rs") and "pyo3/" not in n for n in names):
         errors.append("no Rust source of the core crate")
-    errors.extend(f"no {lic}" for lic in ("LICENSE-MIT", "LICENSE-APACHE")
-                  if not any(n.rsplit("/", 1)[-1] == lic for n in names))
+    errors.extend(
+        f"no {lic}"
+        for lic in ("LICENSE-MIT", "LICENSE-APACHE")
+        if not any(n.rsplit("/", 1)[-1] == lic for n in names)
+    )
     errors.extend(f"compiled file: {n}" for n in names if n.endswith(COMPILED))
     return errors
 

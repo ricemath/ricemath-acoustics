@@ -110,13 +110,12 @@ def check_extra_jobs(extra: Jobs) -> list[str]:
     errors = []
     for name, lines in extra:
         text = "\n".join(lines)
-        names = re.findall(r"^\s+name: (\S+)\s*$", text, ML)
-        artifacts = [n for n in re.findall(r"upload-artifact@.*\n\s+with:\n(?:\s+.*\n)*?\s+name: (\S+)", text + "\n")]
+        pattern = r"upload-artifact@.*\n\s+with:\n(?:\s+.*\n)*?\s+name: (\S+)"
+        artifacts = re.findall(pattern, text + "\n")
         if not artifacts or not all(a.startswith("extra-") for a in artifacts):
             errors.append(f"job {name} must upload only artifacts named extra-*")
         if "id-token" in text or "secrets." in text:
             errors.append(f"job {name} must not use id-token or secrets")
-        del names
     return errors
 
 

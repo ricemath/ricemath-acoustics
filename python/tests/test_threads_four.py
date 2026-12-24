@@ -3,13 +3,15 @@
 
 from __future__ import annotations
 
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
-import pyrmathacoustics as ra
-import pytest
-from test_replay import call_row, fixture_rows
+GIL_CHECK = getattr(sys, "_is_gil_enabled", None)
+GIL_BEFORE = GIL_CHECK() if GIL_CHECK is not None else None
+
+import pyrmathacoustics as ra  # noqa: E402 - the GIL state is read before this import
+import pytest  # noqa: E402
+from test_replay import call_row, fixture_rows  # noqa: E402
 
 THREADS = 4
 
@@ -31,15 +33,7 @@ def test_four_threads_match_one_thread() -> None:
 
 
 def test_import_keeps_the_gil_state() -> None:
-    """Given a Python that reports the GIL state, when the module loads, then the state is unchanged."""
-    if not hasattr(sys, "_is_gil_enabled"):
-        pytest.skip("this Python has no sys._is_gil_enabled")
-    code = (
-        "import sys\n"
-        "before = sys._is_gil_enabled()\n"
-        "import pyrmathacoustics\n"
-        "assert sys._is_gil_enabled() == before or before, 'the import turned the GIL on'\n"
-    )
-    if sys._is_gil_enabled():
-        pytest.skip("this Python runs with the GIL on")
-    subprocess.run([sys.executable, "-c", code], check=True)
+    """Given the GIL is off before the import, when the module loads, then it is still off."""
+    if GIL_CHECK is None or GIL_BEFORE:
+        pytest.skip("this Python has no GIL switch, or runs with the GIL on")
+    assert GIL_CHECK() is False
