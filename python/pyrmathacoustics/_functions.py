@@ -108,12 +108,12 @@ for _name, _layout in _PART2.items():
     PROTOTYPES[_name], PARAMETERS[_name] = _layout.split("|")
 
 
-def _argtypes(kinds: list[str], real: type, *, single: bool) -> list[object]:
+def _argtypes(kinds: list[str], real: type, *, single: bool) -> list[Any]:
     """Return the ctypes argument types of a prototype."""
     # Configure here as well: the extension table is registered after the loader runs.
     scalars = {"r": real, "i": c.c_int32, "u": c.c_uint32}
     outputs = scalars | {"n": c.c_size_t, "b": BandF32 if single else NativeBand}
-    argtypes: list[object] = []
+    argtypes: list[Any] = []
     for kind in kinds:
         if kind.startswith(">"):
             argtypes.append(c.POINTER(outputs[kind[1:]]))
@@ -124,6 +124,19 @@ def _argtypes(kinds: list[str], real: type, *, single: bool) -> list[object]:
                 (c.POINTER(c.c_uint32 if kind == "U" else real), c.c_size_t)
             )
     return argtypes
+
+
+def _fallback(
+    name: str, single: bool, signature: inspect.Signature, args: tuple, kwargs: dict
+) -> object:
+    """Evaluate uncertain inputs after the plain path found a non-number."""
+    bound = signature.bind(*args, **kwargs).arguments
+    if not _uncertain.has_uncertain(bound.values()):
+        raise  # noqa: PLE0704
+    result = _uncertain.evaluate(name, single, bound)
+    if result is NotImplemented:
+        raise  # noqa: PLE0704
+    return result
 
 
 def _make(name: str, *, single: bool) -> Callable[..., object]:
@@ -178,14 +191,7 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
         try:
             status = cfunc(*c_args, c.byref(detail))
         except c.ArgumentError:
-            # Only after the plain path found a non-number: look for nominal and std_dev.
-            bound = signature.bind(*args, **kwargs).arguments
-            if not _uncertain.has_uncertain(bound.values()):
-                raise
-            result = _uncertain.evaluate(name, single, bound)
-            if result is NotImplemented:
-                raise
-            return result
+            return _fallback(name, single, signature, args, kwargs)
         check(status, detail)
         if kinds[-1] == ">b" and out is not None:
             return Band(out.lower, out.centre, out.upper)

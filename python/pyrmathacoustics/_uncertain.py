@@ -163,30 +163,11 @@ def evaluate(name: str, single: bool, bound: dict[str, object]) -> object:
     real = c.c_float if single else c.c_double
     kinds = [k for k in PROTOTYPES[name].split() if k[0] != ">"]
     params = PARAMETERS[name].split()
-    pre_args: list[object] = []
-    xs: list[object] = []
-    names: list[str] = []
-    for param, kind in zip(params, kinds, strict=True):
-        value = bound[param]
-        if kind == "r":
-            xs.append(value)
-            names.append(param)
-        elif kind in "iu":
-            pre_args.append(int(value))  # type: ignore[call-overload]
-        else:
-            return NotImplemented
-    values: list[float] = []
-    sds: list[float] = []
-    for param, x in zip(names, xs, strict=True):
-        if _is_number(x):
-            values.append(float(x))  # type: ignore[arg-type]
-            sds.append(0.0)
-        elif _is_uncertain(x):
-            values.append(float(x.nominal))  # type: ignore[attr-defined]
-            sds.append(float(x.std_dev))  # type: ignore[attr-defined]
-        else:
-            msg = f"{name}: argument {param!r} is neither a number nor has nominal and std_dev"
-            raise TypeError(msg)
+    split = _split(name, params, kinds, bound)
+    if split is None:
+        return NotImplemented
+    pre_args, xs, names = split
+    values, sds = _numbers(name, names, xs)
     n = len(xs)
     cfunc.argtypes = [
         *([c.c_int32] * len(pre_args)),
@@ -213,6 +194,11 @@ def evaluate(name: str, single: bool, bound: dict[str, object]) -> object:
     )
     if status:
         _raise(status, detail)
+    return _finish(name, params, out, xs, grad)
+
+
+def _finish(name: str, params: list[str], out: Any, xs: list[object], grad: Any) -> object:
+    """Check the note of the output and build the uncertain result."""
     if out.note & 0xFF == _NOTE_UNAVAILABLE:
         err = UncertainBindingError(_ALL_UNAVAILABLE, detail)
         err.args = (f"{name}: the output is unavailable",)
