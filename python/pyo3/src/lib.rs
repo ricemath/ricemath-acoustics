@@ -142,8 +142,8 @@ fn raise_core_error(module: &Bound<'_, PyModule>, ratio: f64) -> PyResult<f64> {
 }
 
 /// The module `pyrmathacoustics._native_pyo3`.
-#[pymodule]
-#[pyo3(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(feature = "free-threaded", pymodule(name = "_native_pyo3", gil_used = false))]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.py().run(ERRORS, Some(&module.dict()), None)?;
     module.add_function(wrap_pyfunction!(raise_status, module)?)?;
