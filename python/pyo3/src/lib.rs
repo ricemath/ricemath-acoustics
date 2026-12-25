@@ -5,6 +5,7 @@
 //! Rust error raises the class that the ctypes layer raises for the C status of that error.
 
 mod functions;
+mod keep;
 
 use pyo3::prelude::*;
 use ricemath_acoustics::Error;

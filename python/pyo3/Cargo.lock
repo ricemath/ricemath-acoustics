@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-acoustics",
+ "ricemath-acoustics-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-acoustics"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-acoustics-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-acoustics",
 ]
 
 [[package]]

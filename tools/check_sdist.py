@@ -17,6 +17,16 @@ def problems(names: list[str]) -> list[str]:
     if not any("/src/" in n and n.endswith(".rs") and "pyo3/" not in n for n in names):
         errors.append("no Rust source of the core crate")
     errors.extend(
+        f"no {need}"
+        for need in (
+            "capi/Cargo.toml",
+            "capi/src/lib.rs",
+            "python/pyo3/src/keep.rs",
+            "python/pyo3/Cargo.lock",
+        )
+        if not any(n.endswith(need) for n in names)
+    )
+    errors.extend(
         f"no {lic}"
         for lic in ("LICENSE-MIT", "LICENSE-APACHE")
         if not any(n.rsplit("/", 1)[-1] == lic for n in names)
