@@ -66,6 +66,10 @@ step "action pins: no retired publish pin, every uses sha is 40 hex"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
+step "user text: no task names, plan rows or private file names on user pages"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
 import json

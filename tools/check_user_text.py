@@ -1,0 +1,195 @@
+#!/usr/bin/env python3
+"""Check that the text a user reads has no internal names.
+
+Pages for users must not show the names of tasks, the words "plan row", or the
+names of private work files. The site copies the citations of spec/ and the doc
+comments of src/, so those are checked too.
+
+Checked: README.md, CHANGELOG.md, */README.md, docs/*.md, docs/pages/, docs/guide/,
+docs/validation/, the citation fields of spec/*.yaml (source, via, read, locator,
+note) and the doc comments of src/.
+
+Not checked: cobol/, code blocks, PROVENANCE.md, PLAN.md, docs/planning/,
+docs/expansion/, docs/sources/. Names such as RM-...-OK are real COBOL names.
+The key "row:" of a spec file stays: no page shows it.
+
+Usage:
+  python3 -I tools/check_user_text.py          check the repository
+  python3 -I tools/check_user_text.py --self-test
+"""
+
+import re
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+# Work notes in docs/*.md that no page links to. Each entry: file name and the reason.
+WORK_NOTES = {
+    "factory-progress.md": "factory run log for the maintainers; no page links to it",
+}
+
+CITATION_KEYS = ("source", "via", "read", "locator", "note")
+
+# "plan row" or "plan rows", in any case.
+PLAN_ROW = re.compile(r"\bplan rows?\b", re.IGNORECASE)
+# A task name: ACOUSTICS- and at least three more words in capitals, joined by "-".
+TASK_NAME = re.compile(r"(?<![\w-])ACOUSTICS(?:-[A-Z0-9]+){3,}")
+# "Row " or "task " before a word in capitals that starts with ACOUSTICS-.
+ROW_WORD = re.compile(r"\b(?:Row|Task|task) +`?ACOUSTICS-[A-Z0-9-]*")
+
+RULES = (
+    (PLAN_ROW, "plan row"),
+    (TASK_NAME, "task name"),
+    (ROW_WORD, "row or task before a task name"),
+)
+
+
+def scan_lines(lines, where):
+    """Yield (where, line_number, text, rule) for each bad line."""
+    for number, text in lines:
+        for pattern, rule in RULES:
+            if pattern.search(text):
+                yield where, number, text.strip(), rule
+
+
+def prose_lines(text):
+    """Yield (number, line) for lines outside fenced code blocks."""
+    fenced = False
+    for number, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            continue
+        if not fenced:
+            yield number, line
+
+
+def doc_comment_lines(text):
+    """Yield (number, comment text) for //! and /// lines, outside fenced code blocks."""
+    fenced = False
+    for number, line in enumerate(text.splitlines(), 1):
+        stripped = line.lstrip()
+        if not (stripped.startswith("//!") or stripped.startswith("///")):
+            continue
+        body = stripped[3:]
+        if body.lstrip().startswith("```"):
+            fenced = not fenced
+            continue
+        if not fenced:
+            yield number, body
+
+
+def citation_lines(text):
+    """Yield (number, line) for the citation fields of a spec file.
+
+    A field is its key line plus any more-indented lines under it (block scalars).
+    """
+    key_pattern = re.compile(r"^(\s*)(?:-\s+)?(%s):(.*)$" % "|".join(CITATION_KEYS))
+    field_indent = None
+    for number, line in enumerate(text.splitlines(), 1):
+        if field_indent is not None:
+            if line.strip() == "" or len(line) - len(line.lstrip()) > field_indent:
+                yield number, line
+                continue
+            field_indent = None
+        match = key_pattern.match(line)
+        if match:
+            field_indent = len(match.group(1))
+            yield number, match.group(3)
+
+
+def markdown_targets():
+    """Return the list of (path, kind) to read. kind is 'prose' or 'doc' or 'citation'."""
+    targets = []
+    for name in ("README.md", "CHANGELOG.md"):
+        targets.append((ROOT / name, "prose"))
+    targets += [(p, "prose") for p in sorted(ROOT.glob("*/README.md"))]
+    for p in sorted((ROOT / "docs").glob("*.md")):
+        if p.name not in WORK_NOTES:
+            targets.append((p, "prose"))
+    for folder in ("docs/pages", "docs/guide", "docs/validation"):
+        for p in sorted((ROOT / folder).rglob("*")):
+            if p.is_file():
+                targets.append((p, "prose"))
+    for p in sorted((ROOT / "spec").glob("*.yaml")):
+        targets.append((p, "citation"))
+    for p in sorted((ROOT / "src").rglob("*.rs")):
+        targets.append((p, "doc"))
+    return targets
+
+
+def check_repository():
+    failures = []
+    for path, kind in markdown_targets():
+        if not path.exists():
+            continue
+        try:
+            text = path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:
+            continue
+        where = str(path.relative_to(ROOT))
+        if kind == "prose":
+            lines = prose_lines(text)
+        elif kind == "citation":
+            lines = citation_lines(text)
+        else:
+            lines = doc_comment_lines(text)
+        failures.extend(scan_lines(lines, where))
+    return failures
+
+
+def report(failures):
+    for where, number, text, rule in failures:
+        print("%s:%d: %s: %s" % (where, number, rule, text))
+
+
+def self_test():
+    cases = [
+        # (text, kind, should_fail)
+        ("This is the plan row for the work.", "prose", True),
+        ("Each plan rows must match.", "prose", True),
+        ("The task ACOUSTICS-BAND-PASS-FILTERS-BUTTERWORTH-SOS is done.", "prose", True),
+        ("See ACOUSTICS-PROGRAMME-LOUDNESS-RS for the rule.", "prose", True),
+        ("Row ACOUSTICS-SVERIF-FIX-R2-4 covers this.", "prose", True),
+        ("task `ACOUSTICS-WEIGHTED-BAND-SPECTRUM-TOTAL` covers this.", "prose", True),
+        ("The COBOL name RM-ACOUSTICS-OK is real.", "prose", False),
+        ("Use RM-ACOUSTICS-ERROR-DETAIL in the call.", "prose", False),
+        ("The specification is in spec/loudness.yaml.", "prose", False),
+        ("//! The specification is in spec/loudness.yaml and the tests are in tests/loudness.rs.", "doc", False),
+        ("//! Row: `ACOUSTICS-PROGRAMME-LOUDNESS-RS`.", "doc", True),
+    ]
+    ok = True
+    for text, kind, should_fail in cases:
+        if kind == "doc":
+            lines = doc_comment_lines(text)
+        else:
+            lines = prose_lines(text)
+        failed = bool(list(scan_lines(lines, "self-test")))
+        if failed != should_fail:
+            ok = False
+            print("self-test: wrong result for %r: failed=%s" % (text, failed))
+    spec_text = "source: plan row\nnote: |\n  ACOUSTICS-WEIGHTED-BAND-SPECTRUM-TOTAL\nrow: ACOUSTICS-PROGRAMME-LOUDNESS-RS\n"
+    spec_failed = bool(list(scan_lines(citation_lines(spec_text), "self-test")))
+    if not spec_failed:
+        ok = False
+        print("self-test: citation fields were not checked")
+    if not ok:
+        return 1
+    print("self-test: ok")
+    return 0
+
+
+def main(argv):
+    if "--self-test" in argv:
+        return self_test()
+    failures = check_repository()
+    if failures:
+        report(failures)
+        print("check_user_text: %d line(s) with internal names" % len(failures))
+        return 1
+    print("check_user_text: ok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
