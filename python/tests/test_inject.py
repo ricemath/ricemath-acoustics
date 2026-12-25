@@ -37,8 +37,6 @@ SCALAR = [
         "mass_law_normal",
         "mass_law_diffuse",
         "critical_frequency",
-        "a_weighting",
-        "c_weighting",
         "exposure_level_from_leq",
         "sabine_reverberation_time",
         "eyring_reverberation_time",
