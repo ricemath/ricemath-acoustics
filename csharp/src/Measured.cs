@@ -125,7 +125,7 @@ internal static unsafe partial class Native
         return Exports.GetOrAdd(name, static n =>
         {
             RuntimeHelpers.RunClassConstructor(typeof(Native).TypeHandle);
-            IntPtr library = NativeLibrary.Load(Library, typeof(Native).Assembly, null);
+            IntPtr library = Resolve(Library, typeof(Native).Assembly, null);
             return NativeLibrary.GetExport(library, n);
         });
     }
