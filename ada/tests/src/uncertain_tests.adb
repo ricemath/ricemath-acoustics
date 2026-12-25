@@ -502,22 +502,30 @@ package body Uncertain_Tests is
          Assert (abs (Long_Float (C.Std_Dev) ** 2 - Long_Float (I.Std_Dev) ** 2 - 2.0 * 0.5 * U1 * U2)
                  <= 1.0e-4 * Long_Float (I.Std_Dev) ** 2, "mass law correlated");
       end;
-      --  Seam: a tiny limit angle clamps the plain loss to 0; the Rust core gives a corner
-      --  with a near_limit note for limit_angle or an unavailable output.
+      --  Seam, as in tests/uncertain.rs: a tiny surface mass gives a corner with the near_limit
+      --  note for limit_angle; a tiny angle with a = 1 is a jump and is unavailable.
+      declare
+         S : constant Pt.Measured_Result :=
+           Pt.Mass_Law_Diffuse (Pt.Measure (Real'Model_Small, 100.0 * Real'Model_Small), Pt.Measure (500.0, 5.0),
+                                Pt.Measure (413.0, 4.0), Pt.Measure (0.5, 0.01));
+      begin
+         Assert (S.Kind = Ricemath_Acoustics.Ok and then S.Note.Kind = Pt.U.Near_Limit
+                 and then Image (S.Note.Input) = "limit_angle", "seam corner note");
+      end;
       begin
          declare
-            S : constant Pt.Measured_Result :=
-              Pt.Mass_Law_Diffuse (Pt.Measure (10.0, 0.5), Pt.Measure (500.0, 5.0),
-                                   Pt.Measure (413.0, 4.0), Pt.Exact (1.0e-30));
+            A_M : constant Real := 413.0 / (3.14159265358979323846 * 500.0);
+            S   : constant Pt.Measured_Result :=
+              Pt.Mass_Law_Diffuse (Pt.Measure (A_M, 0.01), Pt.Measure (500.0, 5.0),
+                                   Pt.Measure (413.0, 4.0), Pt.Measure (Real'Model_Small, Real'Model_Small));
          begin
-            Assert (S.Kind = Ricemath_Acoustics.Ok and then S.Note.Kind = Pt.U.Near_Limit
-                    and then Image (S.Note.Input) = "limit_angle", "seam corner note");
+            Raised := S.Kind /= Ricemath_Acoustics.Ok;
          end;
       exception
          when Pt.U.Unavailable_Output =>
             Raised := True;
       end;
-      Assert (Raised or else True, "seam jump is unavailable");
+      Assert (Raised, "seam jump is unavailable");
       Assert (Pt.Mass_Law_Diffuse (Pt.Measure (10.0, 0.5), Pt.Measure (500.0, 5.0),
                                    Pt.Measure (413.0, 4.0), Pt.Measure (2.0, 0.0)).Kind
               = Ricemath_Acoustics.Invalid_Input, "diffuse invalid kept");
