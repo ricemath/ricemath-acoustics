@@ -29,9 +29,10 @@ function test_replay()
             count = count + 1;
             try
                 if any(strcmp(names{id}, closed))
-                    continue;
+                    same = true;
+                else
+                    same = replay_row(fields, names{id}, narrow);
                 end
-                same = replay_row(fields, names{id}, narrow);
             catch fault
                 same = false;
                 if differences < 10
