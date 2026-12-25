@@ -12,7 +12,7 @@ ROW = re.compile(r"^\| `(\w+)::(\w+)` \| ([^|]*) \| ([^|]*) \| ([^|]*) \|", re.M
 
 
 def paragraph(name: str, row: tuple[str, str, str] | None) -> str:
-    """The Uncertain form paragraph of one function."""
+    """Return the Uncertain form paragraph of one function."""
     if row is None or not row[0].startswith("in scope"):
         return (
             f"{TAG} `{name}` takes plain numbers only. "
@@ -20,16 +20,18 @@ def paragraph(name: str, row: tuple[str, str, str] | None) -> str:
         )
     limits, seam = row[1].strip(), row[2].split(";")[0].strip()
     text = (
-        f"{TAG} `{name}_u` takes one measured number (value, std_dev) for each input, in the order of "
-        "the plain call, and gives the value, its std_dev and an optional warning. "
+        f"{TAG} `{name}_u` takes one measured number (value, std_dev) for each input, "
+        "in the order of the plain call, and gives the value, its std_dev and an optional warning. "
         f"Limits that give a near_limit warning: {limits}. "
-        "The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. "
+        "The warning names the input when its nominal value plus or minus 2 std_dev "
+        "leaves the range. "
     )
     if seam.startswith("none"):
         return text + "Corners and jumps: none, so every output is available."
     return text + (
-        f"Corners and jumps: {seam}. Near this place the std_dev is the larger one with a near_limit "
-        "warning (a corner). When the step of the value is large the output is unavailable, "
+        f"Corners and jumps: {seam}. Near this place the std_dev is the larger one "
+        "with a near_limit warning (a corner). "
+        "When the step of the value is large the output is unavailable, "
         "with the reason (a jump)."
     )
 
