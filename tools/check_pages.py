@@ -13,7 +13,7 @@ _LANGS = re.split(
     "JavaScript and TypeScript|wasm/js/README.md;C|docs/c-api.md;R|r/README.md;Perl|docs/perl.md;"
     "Java|java/README.md;Ada|docs/ada.md;Kotlin|kotlin/README.md;Fortran|fortran/README.md;"
     "MATLAB and Octave|docs/matlab.md;"
-    "C# and .NET|csharp/README.md;Excel|docs/excel.md;PHP|#php;Swift|#swift;"
+    "C# and .NET|csharp/README.md;Excel|docs/excel.md;PHP|php/README.md;Swift|#swift;"
     "Visual Basic|#vb;COBOL|cobol/README.md",
 )
 
@@ -42,6 +42,7 @@ BANNED = [
 ]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
 PAGES += ["cobol/README.md", "java/README.md", "csharp/README.md", "kotlin/README.md"]
+PAGES += ["php/README.md"]
 PAGES += ["docs/*.md", "docs/pages/*.md", "docs/guide/numbers-with-an-uncertainty.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)")
