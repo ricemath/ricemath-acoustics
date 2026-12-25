@@ -54,7 +54,7 @@ private fun coverage() {
         val name = camel(base)
         val params = Regex("""fun $name\(([^)]*)\)""").findAll(source).map { it.groupValues[1] }.toList()
         val found = when (kind) {
-            "measured" -> params.any { "Measured" in it }
+            "measured" -> params.any { "Measured" in it } || source.contains("fun ${name}U(")
             "float" -> params.any { "Float" in it } || source.contains("fun ${name}F32(")
             else -> params.isNotEmpty()
         }
@@ -227,7 +227,7 @@ private fun errors() {
     } catch (e: AcousticsException) {
         check(e.kind == ErrorKind.BAD_STD_DEV && e.field == "std_dev") { "bad std dev: $e" }
     }
-    check(speedOfSoundAir(temperature = 20.0) > 340.0) { "the library still works after an error" }
+    check(speedOfSoundAir(temperature = 293.15) > 340.0) { "the library still works after an error" }
     println("Kotlin errors: kind and fields read, process continues")
 }
 
