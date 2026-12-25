@@ -305,13 +305,13 @@ COPY "ricemath-types.cpy".
 ${range(slots).map((i) => [`01 SL-${i} PIC X(8).`,
   ...[['D', 'COMP-2'], ['F', 'COMP-1'], ['U', 'BINARY-DOUBLE UNSIGNED'], ['W', 'BINARY-LONG UNSIGNED'], ['I', 'BINARY-LONG SIGNED']]
     .map(([v, t]) => `01 SL-${i}-${v} REDEFINES SL-${i} ${t}.`)].join('\n')).join('\n')}
-01 IN-BUF PIC X(80000).
-01 BUF-1 PIC X(80000).
-01 BUF-2 PIC X(80000).
-01 BUF-3 PIC X(80000).
-01 OUT-BUF PIC X(80000).
-01 TABLE-BUF PIC X(80000).
-01 SCRATCH-BUF PIC X(80000).
+01 IN-BUF PIC X(1200000).
+01 BUF-1 PIC X(1200000).
+01 BUF-2 PIC X(1200000).
+01 BUF-3 PIC X(1200000).
+01 OUT-BUF PIC X(1200000).
+01 TABLE-BUF PIC X(1200000).
+01 SCRATCH-BUF PIC X(1200000).
 01 IN-NAME PIC X(16) VALUE "cases.bin".
 01 OUT-NAME PIC X(16) VALUE "cobol.bin".
 01 IN-HANDLE PIC X(4).
@@ -433,10 +433,10 @@ const c = `#include <stdio.h>
 #include "ricemath_acoustics.h"
 typedef union { double d; float f; size_t u; uint32_t w; int32_t i; unsigned char b[8]; } slot;
 static FILE *input, *output;
-static double in[3][10000], out[10000], table[10000], scratch[10000];
+static double in[3][150000], out[150000], table[150000], scratch[150000];
 static void get(void *to, size_t n) { if (n && fread(to, 1, n, input) != n) exit(2); }
 static void put(const void *from, size_t n) { if (n && fwrite(from, 1, n, output) != n) exit(3); }
-static void get_array(double *to) { slot s; get(&s, 8); memset(to, 0, 80000); get(to, s.w); }
+static void get_array(double *to) { slot s; get(&s, 8); memset(to, 0, 1200000); get(to, s.w); }
 static void put_status(int32_t status, const rm_acoustics_error_detail *d) {
   slot s; memset(&s, 0, 8); s.i = status; put(&s, 8); put(d, sizeof *d); }
 int main(void) {
