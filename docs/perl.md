@@ -66,15 +66,14 @@ use strict;
 use warnings;
 use Carp                      qw(croak);
 use Math::RiceMath::Acoustics qw(
-    db_sum speed_of_sound_air band_edges a_weighting absorption_area
+    db_sum speed_of_sound_air wavelength absorption_area
     db_from_power_ratio
 );
 
 printf "Combined level: %.3f dB\n", db_sum( [ 60, 60 ] );
 printf "Dry-air speed: %.3f m/s\n", speed_of_sound_air(293.15);
-my $band = band_edges( 3, 0 );
-printf "Third-octave band: %.3f / %.3f / %.3f Hz\n", @{$band}{qw(lower centre upper)};
-printf "A weighting at 1000 Hz: %.6f dB\n",          a_weighting(1000);
+printf "Wavelength at 1000 Hz: %.3f m\n", wavelength( 343, 1000 );
+printf "Wavelength at 500 Hz: %.3f m\n",  wavelength( 343, 500 );
 printf "Absorption area: %.3f m2\n",                 absorption_area( [ 10, 20 ], [ 0.2, 0.5 ] );
 
 my $error;
@@ -96,8 +95,8 @@ else {
 ```text
 Combined level: 63.010 dB
 Dry-air speed: 343.236 m/s
-Third-octave band: 891.251 / 1000.000 / 1122.018 Hz
-A weighting at 1000 Hz: 0.000344 dB
+Wavelength at 1000 Hz: 0.343 m
+Wavelength at 500 Hz: 0.686 m
 Absorption area: 12.000 m2
 Caught error: invalid_input (ratio)
 ```
