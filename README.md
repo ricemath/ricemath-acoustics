@@ -1,6 +1,6 @@
 # ricemath-acoustics
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-acoustics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-acoustics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-acoustics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-acoustics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-acoustics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-acoustics/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-acoustics/blob/main/kotlin/README.md) | [Fortran (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-acoustics/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-acoustics/blob/main/cobol/README.md)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-acoustics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-acoustics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-acoustics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-acoustics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-acoustics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-acoustics/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-acoustics/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-acoustics/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-acoustics/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-acoustics/blob/main/cobol/README.md)
 
 Acoustics is the study of sound. This library does the sound math for you.
 It turns numbers about sound into answers. Examples are how loud a sound is, how long an echo lasts in a room, and how much sound a wall stops.
@@ -16,7 +16,7 @@ It also calculates Sabine, Eyring and Millington reverberation times, Schroeder 
 
 - `no_std` when you disable the default feature `std`.
 - No allocation: the caller supplies the decay buffers.
-- No unsafe code (`#![forbid(unsafe_code)]`).
+- No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only. The default build forbids unsafe code (`#![forbid(unsafe_code)]`).
 - Each function accepts `f32` and `f64`.
 - All transcendental math (logarithms and powers) uses `libm`.
 - Each function returns `Result<_, Error>`.
@@ -1666,8 +1666,8 @@ The value is the same as in the plain call. See the [guide](https://github.com/r
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) covers the 35 release functions.
-It has 1,072 `f64` rows (278 of them check errors) and 1,063 `f32` rows (299 of them check errors).
+The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) covers the functions that have reference rows. Each entry gives the row count and the largest error.
+The 35 release functions have `f64` and `f32` rows. The loudness and recording functions have `f64` rows only.
 A row is one call with one expected result.
 
 - The first check compares each result with a high-precision calculation (60 decimal digits) in Python. A second high-precision calculation, written in a different way, must agree with the first.
@@ -1719,7 +1719,7 @@ First release on crates.io as `ricemath-acoustics`.
 - Clarity: `clarity`, `definition`, `centre_time`.
 - Walls: `mass_law_normal`, `mass_law_diffuse`, `critical_frequency`.
 - Every function works with `f32` and `f64` and returns a `Result`.
-- The library does not allocate memory and has no unsafe code. It works without the standard library (`no_std`). Its only dependency is `libm`.
+- The library does not allocate memory and has no unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only. It works without the standard library (`no_std`). Its only dependency is `libm`.
 
 ## Help
 

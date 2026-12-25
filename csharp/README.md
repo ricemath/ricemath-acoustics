@@ -1,12 +1,25 @@
 # Acoustics for C# and .NET
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-acoustics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-acoustics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-acoustics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-acoustics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-acoustics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-acoustics/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-acoustics/blob/main/kotlin/README.md) | [Fortran (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-acoustics/blob/main/csharp/README.md) | [Excel (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#excel) | [PHP (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-acoustics/blob/main/cobol/README.md)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-acoustics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-acoustics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-acoustics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-acoustics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-acoustics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-acoustics/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-acoustics/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-acoustics/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-acoustics/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-acoustics/blob/main/cobol/README.md)
 
 ## What it does
 
 RiceMath.Acoustics gives C#, F# and Visual Basic programs the sound functions of the ricemath-acoustics library: decibel sums, speed of sound, band filters, room echo times, wall insulation and more. The assembly calls the C library `ricemath_acoustics_capi`. It targets `net10.0` and needs no other package.
 
 ## Install
+
+The package is not on NuGet yet. Until then, build it from the source. Run these commands in a copy of this repository, on Linux:
+
+```sh
+cargo build --release -p ricemath-acoustics-capi
+dotnet build csharp/src/RiceMath.Acoustics.csproj
+dotnet add reference csharp/src/RiceMath.Acoustics.csproj
+export RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so"
+```
+
+Run `dotnet add reference` in the folder of your own project, and write the path of `csharp/src/RiceMath.Acoustics.csproj` in full. The environment variable `RICEMATH_ACOUSTICS_LIB` names the C library file. On macOS the file is `libricemath_acoustics_capi.dylib`. On Windows it is `ricemath_acoustics_capi.dll`.
+
+When the package is on NuGet, this command installs it:
 
 ```sh
 dotnet add package RiceMath.Acoustics
@@ -25,13 +38,6 @@ The package has the C library for these platforms, in `runtimes/<rid>/native/`:
 | Windows x64 | `win-x64` | `ricemath_acoustics_capi.dll` |
 
 Windows arm64 (`win-arm64`) is not built: the release workflows have no runner for it. On that platform, build the C library yourself and set `RICEMATH_ACOUSTICS_LIB`.
-
-To build from the source on Linux instead:
-
-```sh
-cargo build --release -p ricemath-acoustics-capi
-dotnet build csharp/src/RiceMath.Acoustics.csproj
-```
 
 The assembly looks for the C library in this order:
 
