@@ -15,7 +15,7 @@ OUT = ROOT / "kotlin/src/main/kotlin/com/ricemath/acoustics/kotlin"
 HEADER = (
     "// DO NOT EDIT. Made by tools/gen_kotlin.py from the Java sources.\n"
     "// Run python3 -I tools/gen_kotlin.py to make this file again.\n\n"
-    "@file:Suppress(\"unused\")\n\n"
+    '@file:Suppress("unused")\n\n'
     "package com.ricemath.acoustics.kotlin\n\n"
 )
 TYPES = {
@@ -43,7 +43,7 @@ def kdoc(raw: str) -> str:
             tags[-1] += " " + x
     out = ["/**", f" * {text}"] if text else ["/**"]
     out += [f" * {t}" for t in tags]
-    return "\n".join(out + [" */"])
+    return "\n".join([*out, " */"])
 
 
 def methods(src: str) -> list[tuple[str, str, str, list[tuple[str, str]]]]:
@@ -70,9 +70,11 @@ def render(src: str) -> dict[str, str]:
         "typealias Band = com.ricemath.acoustics.Acoustics.Band",
         "typealias BandF32 = com.ricemath.acoustics.Acoustics.BandF32\n",
         (
-            "/** A value with a standard deviation. Use a zero standard deviation for an exact value.\n"
+            "/** A value with a standard deviation."
+            " Use a zero standard deviation for an exact value.\n"
             " * @param value the number\n * @param stdDev the standard deviation, zero or more */\n"
-            "fun measured(value: Double, stdDev: Double = 0.0): Measured = Measured(value, stdDev)\n"
+            "fun measured(value: Double, stdDev: Double = 0.0): Measured ="
+            " Measured(value, stdDev)\n"
         ),
     ]
     for doc, ret, name, params in methods(src):
@@ -104,7 +106,8 @@ def camel(name: str) -> str:
 def table() -> str:
     """One table line for each function of docs/pages/functions.md."""
     text = FUNCTIONS.read_text(encoding="utf-8")
-    kotlin = (OUT / "Acoustics.kt").read_text(encoding="utf-8") if (OUT / "Acoustics.kt").is_file() else ""
+    acoustics_kt = OUT / "Acoustics.kt"
+    kotlin = acoustics_kt.read_text(encoding="utf-8") if acoustics_kt.is_file() else ""
     rows = ["| Function | Inputs | Result | What it does |", "| --- | --- | --- | --- |"]
     parts = re.split(r"^### (.+)$", text, flags=re.MULTILINE)
     for i in range(1, len(parts), 2):
@@ -115,28 +118,32 @@ def table() -> str:
         inputs = re.search(r"\*\*Inputs:\*\*[ \t]*\n((?:- [^\n]*\n?)+)", body)
         inline = re.search(r"\*\*Inputs:\*\*[ \t]+([^\n]+)", body)
         if not (plain and result and (inputs or inline)) or f"fun {name}(" not in kotlin:
-            raise SystemExit(f"gen_kotlin: no table line for {name}")
+            message = f"gen_kotlin: no table line for {name}"
+            raise SystemExit(message)
         cells = []
         if inputs:
             items = []
             for x in inputs.group(1).strip().splitlines():
                 m = re.match(r"- `(\w+)`: (.*)", x)
                 if m is None:
-                    raise SystemExit(f"gen_kotlin: bad input line for {name}")
+                    message = f"gen_kotlin: bad input line for {name}"
+                    raise SystemExit(message)
                 items.append(m.groups())
         elif inline:
             items = re.findall(r"`(\w+)`: (.*?)(?= `\w+`:|$)", inline.group(1))
         else:
-            raise SystemExit(f"gen_kotlin: no inputs for {name}")
+            message = f"gen_kotlin: no inputs for {name}"
+            raise SystemExit(message)
         for iname, desc in items:
-            cells.append(f"`{camel(iname)}`: " + re.split(r"(?<=[a-z)])\. ", desc, maxsplit=1)[0].rstrip("."))
+            first = re.split(r"(?<=[a-z)])\. ", desc, maxsplit=1)[0].rstrip(".")
+            cells.append(f"`{camel(iname)}`: " + first)
         row = [f"`{name}`", "<br>".join(cells), result.group(1).rstrip("."), plain.group(1)]
         rows.append("| " + " | ".join(c.replace("|", "/") for c in row) + " |")
     return "\n".join(rows)
 
 
 def sync_readme(text: str) -> str:
-    """The page text with the table block made again."""
+    """Return the page text with the table block made again."""
     head, _, rest = text.partition(START)
     _, _, tail = rest.partition(END)
     return f"{head}{START}\n{table()}\n{END}{tail}"
