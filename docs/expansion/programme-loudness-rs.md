@@ -70,3 +70,7 @@ three read methods. Channel order of `Surround51`: L, R, C, LFE, Ls, Rs.
 - `f32`: the functions are generic and work; the oracle rows are for `f64` only (`types: [f64]`); a smoke test
   checks `f32` within 1e-3 LU.
 - The C header, the Java and other languages: the next tasks.
+
+## Languages that have the functions now
+
+C (`capi/`), C# (`csharp/`), Java (`java/`) and Python (`ctypes` layer and pyo3 module). Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet.

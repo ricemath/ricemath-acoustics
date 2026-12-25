@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- C, C#, Java and Python: the band levels of a recording and the programme loudness in LUFS (21 functions, in `f64` and `f32`). The C header, the C# methods, the Java methods, the `ctypes` layer and the pyo3 module have them. Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet. Present functions do not change.
 - Python: `wheels.yml` builds a source package and wheels for free-threaded Python 3.14t only (feature `free-threaded`); they are not published. PyO3 does not support free-threaded CPython below 3.14.
 - Python: an install from the source package works without a built C library. The pyo3 module `_native_pyo3` holds the `rm_acoustics_*` functions, and `_native.load()` uses the file of that module as its last step.
 - Ada: `Decay_Time`, `Decay_Time_Between`, `Clarity`, `Definition` and `Centre_Time` in the package `Decay`, tested against the fixtures in both precisions. `Band_Filter` (the band-pass design) is in the package `Weighting_Curves`, tested against `tests/data/band_filters.tsv`.
