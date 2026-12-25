@@ -212,6 +212,27 @@ returned decay times extrapolate to 60 dB. `fraction` is the denominator of a
 | `short_term_loudness_series`, `short_term_loudness_series_f32` | `segments, out` | the number of values written |
 | `integrated_loudness`, `integrated_loudness_f32` | `segments` | the loudness in LUFS |
 | `programme_loudness`, `programme_loudness_f32` | `layout, samples, frames, sample_rate, segments` | the loudness in LUFS |
+| `highest_band_index`, `highest_band_index_f32` | `fraction, sample_rate` | the index of the highest band |
+| `calibration_factor`, `calibration_factor_f32` | `samples, known_rms` | the factor in pascal for each sample unit |
+| `calibration_level_u`, `calibration_level_u_f32` | `calibration, calibration_u` | the uncertainty in dB |
+| `band_bank_design`, `band_bank_design_f32` | `fraction, first_index, order, sample_rate, sos` | the number of bands written |
+| `band_bank_accumulate`, `band_bank_accumulate_f32` | `order, sos, state, samples, calibration, energy` | `energy`, changed in place |
+| `band_bank_levels`, `band_bank_levels_f32` | `energy, count, reference, out` | `out`, written in place |
+| `recording_band_levels`, `recording_band_levels_f32` | `fraction, first_index, order, samples, sample_rate, calibration, reference, sos, state, out` | `out`, written in place |
+| `weighted_energy_accumulate`, `weighted_energy_accumulate_f32` | `sos, state, samples, calibration, energy_sum` | `energy`, changed in place |
+| `recording_total_level`, `recording_total_level_f32` | `weighting, samples, sample_rate, calibration, reference, sos, state` | the level in dB |
+| `recording_level_series`, `recording_level_series_f32` | `weighting, samples, sample_rate, calibration, reference, time_constant, sos, state, out` | `out`, written in place |
+| `channel_weights`, `channel_weights_f32` | `layout, weights` | the number of weights written |
+| `k_weighting_design`, `k_weighting_design_f32` | `sample_rate, out` | `out`, written in place |
+| `segment_length`, `segment_length_f32` | `sample_rate` | the number of samples |
+| `segment_powers`, `segment_powers_f32` | `samples, frames, channel_count, weights, sample_rate, state, out` | the number of segments written |
+| `loudness_from_power`, `loudness_from_power_f32` | `power` | the loudness in LUFS |
+| `loudness_from_power_u`, `loudness_from_power_u_f32` | `power, power_u` | the uncertainty in LU |
+| `windowed_loudness`, `windowed_loudness_f32` | `segments, window, out` | the number of values written |
+| `momentary_loudness_series`, `momentary_loudness_series_f32` | `segments, out` | the number of values written |
+| `short_term_loudness_series`, `short_term_loudness_series_f32` | `segments, out` | the number of values written |
+| `integrated_loudness`, `integrated_loudness_f32` | `segments` | the loudness in LUFS |
+| `programme_loudness`, `programme_loudness_f32` | `layout, samples, frames, sample_rate, segments` | the loudness in LUFS |
 
 `areas`, `coefficients`, `pressures`, `levels`, `durations`, `impulse`, `input`,
 `band_levels`, `out` and `scratch` are flat array references. `lengths` and
@@ -1327,6 +1348,681 @@ printf "%.3f dB\n", frequency_weighting( 0, 100 );
 - **Method:** It calls the A function, the C function or returns 0 for Z.
 
 ---
+
+## Recordings and loudness
+
+### `highest_band_index`
+
+- **In plain words:** Gives you the number of the highest band of one octave fraction that the sample rate can hold.
+- **Call:** `highest_band_index( $fraction, $sample_rate )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(highest_band_index);`. The single-precision twin is `highest_band_index_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fraction` | integer | none | the band size as a part of an octave. | A whole number of 1 or more. |
+| `sample_rate` | number | Hz | the sample rate. | Finite and above 0. |
+
+- **Result:** Integer; the index of the highest band.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(highest_band_index);
+
+print highest_band_index( 1, 22050 ), "\n";
+```
+
+```text
+2
+```
+
+- **Method:** It finds the last band whose upper edge is below half of the sample rate.
+
+### `calibration_factor`
+
+- **In plain words:** Gives you the factor from sample values to pascal, from a recording of a known RMS pressure.
+- **Call:** `calibration_factor( $samples, $known_rms )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(calibration_factor);`. The single-precision twin is `calibration_factor_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `samples` | array reference of numbers | sample units | the recording of the calibrator. | At least one value. Not all zero. |
+| `known_rms` | number | Pa | the known RMS pressure. | Finite and above 0. |
+
+- **Result:** Perl number; the factor in pascal for each sample unit.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(calibration_factor);
+
+printf "%.2f\n", calibration_factor( [ 1, -1, 1, -1 ], 2 );
+```
+
+```text
+2.00
+```
+
+- **Method:** It divides the known RMS value by the RMS value of the samples.
+
+### `calibration_level_u`
+
+- **In plain words:** Gives you the uncertainty of a calibration factor in dB, to the first order.
+- **Call:** `calibration_level_u( $calibration, $calibration_u )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(calibration_level_u);`. The single-precision twin is `calibration_level_u_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `calibration` | number | none | the calibration factor. | Finite and above 0. |
+| `calibration_u` | number | none | its standard uncertainty. | Finite and 0 or more. |
+
+- **Result:** Perl number; the uncertainty in dB.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(calibration_level_u);
+
+printf "%.4f dB\n", calibration_level_u( 1, 0.01 );
+```
+
+```text
+0.0869 dB
+```
+
+- **Method:** It scales the relative uncertainty by 20 / ln(10).
+
+### `band_bank_design`
+
+- **In plain words:** Designs a bank of band filters and writes the sections to a buffer.
+- **Call:** `band_bank_design( $fraction, $first_index, $order, $sample_rate, $sos )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(band_bank_design);`. The single-precision twin is `band_bank_design_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fraction` | integer | none | the band size as a part of an octave. | A whole number of 1 or more. |
+| `first_index` | integer | none | the band number of the first filter. | Any whole number. |
+| `order` | integer | none | the filter order, which is the number of bands in the bank. | A whole number of 1 or more. |
+| `sample_rate` | number | Hz | the sample rate. | Finite and above 0. |
+| `sos` | array reference of numbers | none | the buffer for the sections, six values for each section. | At least `6 * order` values. |
+
+- **Result:** Integer; the number of bands written.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(band_bank_design);
+
+my $sos = [ map { [ (0) x 6 ] } 1 .. 2 ];
+print band_bank_design( 1, 0, 2, 48000, $sos ), "\n";
+```
+
+```text
+1
+```
+
+- **Method:** It designs one band filter for each band and writes its sections.
+
+### `band_bank_accumulate`
+
+- **In plain words:** Adds the band energies of a part of a recording to the sums in `energy`. Call it for each part in order.
+- **Call:** `band_bank_accumulate( $order, $sos, $state, $samples, $calibration, $energy )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(band_bank_accumulate);`. The single-precision twin is `band_bank_accumulate_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | integer | none | the number of bands. | A whole number of 1 or more. |
+| `sos` | array reference of numbers | none | the section values from `band_bank_design`. | Six values for each section. |
+| `state` | array reference of numbers | none | the filter state, two values for each section. | Zero at the start. The call changes it. |
+| `samples` | array reference of numbers | sample units | the part of the recording. | Finite values. |
+| `calibration` | number | Pa per unit | the calibration factor. | Finite and above 0. |
+| `energy` | array reference of numbers | Pa² | the energy of each band. | One value for each band. The call adds to it. |
+
+- **Result:** Nothing; `energy`, changed in place.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(band_bank_accumulate);
+
+my $sos = [ map { [ (0) x 6 ] } 1 .. 2 ];
+band_bank_design( 1, 0, 2, 48000, $sos );
+my $energy = [0];
+band_bank_accumulate( 2, $sos, [ [ 0, 0 ], [ 0, 0 ] ], [ (0.1) x 480 ], 1, $energy );
+printf "%.3e\n", $energy->[0];
+```
+
+```text
+1.906e-02
+```
+
+- **Method:** It filters each band and adds the squares of the output.
+
+### `band_bank_levels`
+
+- **In plain words:** Gives you the band levels in dB from the summed energies of a recording.
+- **Call:** `band_bank_levels( $energy, $count, $reference, $out )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(band_bank_levels);`. The single-precision twin is `band_bank_levels_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `energy` | array reference of numbers | Pa² | the summed energy of each band. | Finite and 0 or more. |
+| `count` | integer | none | the number of samples that were summed. | A whole number of 1 or more. |
+| `reference` | number | Pa | the reference pressure. | Finite and above 0. |
+| `out` | array reference of numbers | dB | the buffer for the levels. | One value for each band. |
+
+- **Result:** Nothing; `out`, written in place.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(band_bank_levels);
+
+my $out = [0];
+band_bank_levels( [4], 4, 1, $out );
+printf "%.1f\n", $out->[0];
+```
+
+```text
+0.0
+```
+
+- **Method:** It divides each energy by the count and turns the mean square into a level.
+
+### `recording_band_levels`
+
+- **In plain words:** Gives you the band levels in dB of a whole recording, in one call.
+- **Call:** `recording_band_levels( $fraction, $first_index, $order, $samples, $sample_rate, $calibration, $reference, $sos, $state, $out )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(recording_band_levels);`. The single-precision twin is `recording_band_levels_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fraction` | integer | none | the band size as a part of an octave. | A whole number of 1 or more. |
+| `first_index` | integer | none | the band number of the first band. | Any whole number. |
+| `order` | integer | none | the number of bands. | A whole number of 1 or more. |
+| `samples` | array reference of numbers | sample units | the recording. | At least one finite value. |
+| `sample_rate` | number | Hz | the sample rate. | Finite and above 0. |
+| `calibration` | number | Pa per unit | the calibration factor. | Finite and above 0. |
+| `reference` | number | Pa | the reference pressure. | Finite and above 0. |
+| `sos` | array reference of numbers | none | work buffer, six values for each band. | At least `6 * order` values. |
+| `state` | array reference of numbers | none | work buffer, two values for each band. | At least `2 * order` values. |
+| `out` | array reference of numbers | dB | the buffer for the levels. | One value for each band. |
+
+- **Result:** Nothing; `out`, written in place.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(recording_band_levels);
+
+my $sos = [ map { [ (0) x 6 ] } 1 .. 2 ];
+my $state = [ map { [ 0, 0 ] } 1 .. 2 ];
+my $out = [0];
+recording_band_levels( 1, 0, 2, [ (0.1) x 480 ], 48000, 1, 1, $sos, $state, $out );
+printf "%.2f dB\n", $out->[0];
+```
+
+```text
+-44.01 dB
+```
+
+- **Method:** It designs the bank, runs the filters over the samples and turns the energies into levels.
+
+### `weighted_energy_accumulate`
+
+- **In plain words:** Adds the weighted energy of a part of a recording to a sum in `energy`.
+- **Call:** `weighted_energy_accumulate( $sos, $state, $samples, $calibration, $energy_sum )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(weighted_energy_accumulate);`. The single-precision twin is `weighted_energy_accumulate_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sos` | array reference of numbers | none | the weighting sections. | Six values for each section. An empty list means no weighting. |
+| `state` | array reference of numbers | none | the filter state, two values for each section. | The call changes it. |
+| `samples` | array reference of numbers | sample units | the part of the recording. | Finite values. |
+| `calibration` | number | Pa per unit | the calibration factor. | Finite and above 0. |
+| `energy_sum` | array reference of numbers | Pa² | the sum. | Exactly one value. The call adds to it. |
+
+- **Result:** Nothing; `energy`, changed in place.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(weighted_energy_accumulate);
+
+printf "%.1f\n", weighted_energy_accumulate( [], [], [ 1, -1 ], 1, 0 );
+```
+
+```text
+2.0
+```
+
+- **Method:** It filters the samples, squares them and adds the squares.
+
+### `recording_total_level`
+
+- **In plain words:** Gives you the weighted total level of a recording in dB.
+- **Call:** `recording_total_level( $weighting, $samples, $sample_rate, $calibration, $reference, $sos, $state )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(recording_total_level);`. The single-precision twin is `recording_total_level_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `weighting` | integer | none | the weighting: 0 for A, 1 for C, 2 for Z. | A whole number from 0 to 2. |
+| `samples` | array reference of numbers | sample units | the recording. | At least one finite value. |
+| `sample_rate` | number | Hz | the sample rate. | Finite and above 0. |
+| `calibration` | number | Pa per unit | the calibration factor. | Finite and above 0. |
+| `reference` | number | Pa | the reference pressure. | Finite and above 0. |
+| `sos` | array reference of numbers | none | work buffer, six values for each section. | At least 18 values. |
+| `state` | array reference of numbers | none | work buffer, two values for each section. | At least 6 values. |
+
+- **Result:** Perl number; the level in dB.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(recording_total_level);
+
+my $sos = [ map { [ (0) x 6 ] } 1 .. 3 ];
+my $state = [ map { [ 0, 0 ] } 1 .. 3 ];
+printf "%.2f dB\n", recording_total_level( 2, [ (0.1) x 480 ], 48000, 1, 2e-5, $sos, $state );
+```
+
+```text
+73.98 dB
+```
+
+- **Method:** It filters, adds the energy and turns the mean square into a level.
+
+### `recording_level_series`
+
+- **In plain words:** Gives you the time-weighted level of a recording at each sample, in dB.
+- **Call:** `recording_level_series( $weighting, $samples, $sample_rate, $calibration, $reference, $time_constant, $sos, $state, $out )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(recording_level_series);`. The single-precision twin is `recording_level_series_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `weighting` | integer | none | the weighting: 0 for A, 1 for C, 2 for Z. | A whole number from 0 to 2. |
+| `samples` | array reference of numbers | sample units | the recording. | At least one finite value. |
+| `sample_rate` | number | Hz | the sample rate. | Finite and above 0. |
+| `calibration` | number | Pa per unit | the calibration factor. | Finite and above 0. |
+| `reference` | number | Pa | the reference pressure. | Finite and above 0. |
+| `time_constant` | number | s | the time constant, 0.125 for F and 1 for S. | Finite and above 0. |
+| `sos` | array reference of numbers | none | work buffer, six values for each section. | At least 18 values. |
+| `state` | array reference of numbers | none | work buffer, two values for each section. | At least 6 values. |
+| `out` | array reference of numbers | dB | the buffer for the levels. | One value for each sample. |
+
+- **Result:** Nothing; `out`, written in place.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(recording_level_series);
+
+my $sos = [ map { [ (0) x 6 ] } 1 .. 3 ];
+my $state = [ map { [ 0, 0 ] } 1 .. 3 ];
+my $out = [ (0) x 480 ];
+recording_level_series( 2, [ (0.1) x 480 ], 48000, 1, 2e-5, 0.125, $sos, $state, $out );
+printf "%.2f dB\n", $out->[-1];
+```
+
+```text
+62.84 dB
+```
+
+- **Method:** It weights the samples, smooths the squares with the time constant and turns them into levels.
+
+### `channel_weights`
+
+- **In plain words:** Gives you the channel weights of a layout, as BS.1770 sets them.
+- **Call:** `channel_weights( $layout, $weights )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(channel_weights);`. The single-precision twin is `channel_weights_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `layout` | integer | none | the layout: 0 mono, 1 stereo, 2 five channels and a low-frequency channel. | A whole number from 0 to 2. |
+| `weights` | array reference of numbers | none | the buffer for the weights. | At least six values. |
+
+- **Result:** Integer; the number of weights written.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(channel_weights);
+
+my $w = [ (0) x 6 ];
+my $n = channel_weights( 2, $w );
+print "$n @{$w}\n";
+```
+
+```text
+6 1 1 1 0 1.41 1.41
+```
+
+- **Method:** It gives 1 for a front channel, 1.41 for a surround channel and 0 for the low-frequency channel.
+
+### `k_weighting_design`
+
+- **In plain words:** Designs the two K-weighting filter sections for a sample rate.
+- **Call:** `k_weighting_design( $sample_rate, $out )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(k_weighting_design);`. The single-precision twin is `k_weighting_design_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sample_rate` | number | Hz | the sample rate. | Finite and above 0. |
+| `out` | array reference of numbers | none | the buffer for two sections of six values. | At least 12 values. |
+
+- **Result:** Nothing; `out`, written in place.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(k_weighting_design);
+
+my $k = [ (0) x 12 ];
+k_weighting_design( 48000, $k );
+printf "%.6f\n", $k->[0];
+```
+
+```text
+1.535125
+```
+
+- **Method:** It maps the analogue stage and the high-pass stage to a sample rate with the bilinear transform.
+
+### `segment_length`
+
+- **In plain words:** Gives you the number of samples in one segment of 100 ms.
+- **Call:** `segment_length( $sample_rate )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(segment_length);`. The single-precision twin is `segment_length_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sample_rate` | number | Hz | the sample rate. | Finite and above 0. |
+
+- **Result:** Integer; the number of samples.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(segment_length);
+
+print segment_length(8000), "\n";
+```
+
+```text
+800
+```
+
+- **Method:** It rounds 0.1 s times the sample rate.
+
+### `segment_powers`
+
+- **In plain words:** Gives you the weighted power of each 100 ms segment of planar channels.
+- **Call:** `segment_powers( $samples, $frames, $channel_count, $weights, $sample_rate, $state, $out )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(segment_powers);`. The single-precision twin is `segment_powers_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `samples` | array reference of numbers | sample units | the channels one after the other: channel c starts at `c * frames`. | `frames * channel_count` values. |
+| `frames` | integer | none | the samples in each channel. | A whole number of 1 or more. |
+| `channel_count` | integer | none | the number of channels. | A whole number of 1 or more. |
+| `weights` | array reference of numbers | none | the weight of each channel. | One value for each channel. |
+| `sample_rate` | number | Hz | the sample rate. | Finite and above 0. |
+| `state` | array reference of numbers | none | the filter state, four values for each channel. | The call changes it. |
+| `out` | array reference of numbers | none | the buffer for the powers. | One value for each segment. |
+
+- **Result:** Integer; the number of segments written.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(segment_powers);
+
+my $out = [ (0) x 2 ];
+print segment_powers( [ (0.1) x 9600 ], 9600, 1, [1], 48000, [ [ 0, 0, 0, 0 ] ], $out ), "\n";
+```
+
+```text
+2
+```
+
+- **Method:** It filters each channel with the K-weighting and takes the weighted mean square of each segment.
+
+### `loudness_from_power`
+
+- **In plain words:** Gives you the loudness in LUFS from a weighted power.
+- **Call:** `loudness_from_power( $power )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(loudness_from_power);`. The single-precision twin is `loudness_from_power_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `power` | number | none | the weighted mean square. | Finite and above 0. |
+
+- **Result:** Perl number; the loudness in LUFS.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(loudness_from_power);
+
+printf "%.4f\n", loudness_from_power(0.5);
+```
+
+```text
+-3.7013
+```
+
+- **Method:** It computes -0.691 + 10 log10(power).
+
+### `loudness_from_power_u`
+
+- **In plain words:** Gives you the uncertainty of a loudness in LU from a power and its uncertainty.
+- **Call:** `loudness_from_power_u( $power, $power_u )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(loudness_from_power_u);`. The single-precision twin is `loudness_from_power_u_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `power` | number | none | the weighted mean square. | Finite and above 0. |
+| `power_u` | number | none | its standard uncertainty. | Finite and 0 or more. |
+
+- **Result:** Perl number; the uncertainty in LU.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(loudness_from_power_u);
+
+printf "%.4f\n", loudness_from_power_u( 1, 0.1 );
+```
+
+```text
+0.4343
+```
+
+- **Method:** It scales the relative uncertainty by 10 / ln(10).
+
+### `windowed_loudness`
+
+- **In plain words:** Gives you the loudness of each sliding window of segments, in LUFS.
+- **Call:** `windowed_loudness( $segments, $window, $out )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(windowed_loudness);`. The single-precision twin is `windowed_loudness_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `segments` | array reference of numbers | none | the segment powers. | At least `window` values. |
+| `window` | integer | none | the segments in one window. | A whole number of 1 or more. |
+| `out` | array reference of numbers | LUFS | the buffer for the loudness values. | One value for each window. |
+
+- **Result:** Integer; the number of values written.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(windowed_loudness);
+
+my $out = [ (0) x 4 ];
+print windowed_loudness( [ (0.02) x 6 ], 4, $out ), "\n";
+```
+
+```text
+3
+```
+
+- **Method:** It averages the powers in each window and converts the mean.
+
+### `momentary_loudness_series`
+
+- **In plain words:** Gives you the momentary loudness (400 ms windows) in LUFS.
+- **Call:** `momentary_loudness_series( $segments, $out )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(momentary_loudness_series);`. The single-precision twin is `momentary_loudness_series_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `segments` | array reference of numbers | none | the segment powers. | At least four values. |
+| `out` | array reference of numbers | LUFS | the buffer for the loudness values. | One value for each window. |
+
+- **Result:** Integer; the number of values written.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(momentary_loudness_series);
+
+my $out = [ (0) x 4 ];
+print momentary_loudness_series( [ (0.02) x 6 ], $out ), "\n";
+```
+
+```text
+3
+```
+
+- **Method:** It is `windowed_loudness` with a window of four segments.
+
+### `short_term_loudness_series`
+
+- **In plain words:** Gives you the short-term loudness (3 s windows) in LUFS.
+- **Call:** `short_term_loudness_series( $segments, $out )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(short_term_loudness_series);`. The single-precision twin is `short_term_loudness_series_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `segments` | array reference of numbers | none | the segment powers. | At least thirty values. |
+| `out` | array reference of numbers | LUFS | the buffer for the loudness values. | One value for each window. |
+
+- **Result:** Integer; the number of values written.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(short_term_loudness_series);
+
+my $out = [ (0) x 4 ];
+print short_term_loudness_series( [ (0.02) x 32 ], $out ), "\n";
+```
+
+```text
+3
+```
+
+- **Method:** It is `windowed_loudness` with a window of thirty segments.
+
+### `integrated_loudness`
+
+- **In plain words:** Gives you the gated integrated loudness in LUFS.
+- **Call:** `integrated_loudness( $segments )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(integrated_loudness);`. The single-precision twin is `integrated_loudness_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `segments` | array reference of numbers | none | the segment powers. | At least four values. At least one passes the gates. |
+
+- **Result:** Perl number; the loudness in LUFS.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(integrated_loudness);
+
+printf "%.2f LUFS\n", integrated_loudness( [ (0.02) x 8 ] );
+```
+
+```text
+-17.68 LUFS
+```
+
+- **Method:** It applies the absolute gate and the relative gate of BS.1770 to the 400 ms blocks.
+
+### `programme_loudness`
+
+- **In plain words:** Gives you the gated loudness in LUFS of a programme of planar channels.
+- **Call:** `programme_loudness( $layout, $samples, $frames, $sample_rate, $segments )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(programme_loudness);`. The single-precision twin is `programme_loudness_f32`. It takes the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `layout` | integer | none | the layout: 0 mono, 1 stereo, 2 five channels and a low-frequency channel. | A whole number from 0 to 2. |
+| `samples` | array reference of numbers | sample units | the channels one after the other. | `frames` values for each channel. |
+| `frames` | integer | none | the samples in each channel. | At least four segments. |
+| `sample_rate` | number | Hz | the sample rate. | Finite and above 0. |
+| `segments` | array reference of numbers | none | work buffer for the segment powers. | One value for each segment. |
+
+- **Result:** Perl number; the loudness in LUFS.
+- **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs.
+- **Example:**
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::Acoustics qw(programme_loudness);
+
+my $x = [ map { 0.1 * sin( 6.283185307179586 * 997 * $_ / 48000 ) } 0 .. 47999 ];
+printf "%.2f LUFS\n", programme_loudness( 0, $x, 48000, 48000, [ (0) x 16 ] );
+```
+
+```text
+-23.01 LUFS
+```
+
+- **Method:** It makes the segment powers, then gates them and converts the result.
 
 ## Errors
 
