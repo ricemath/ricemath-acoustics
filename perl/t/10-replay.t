@@ -6,6 +6,7 @@ use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Test2::V0;
 use Replay ();
+use Recording ();
 
 plan( skip_all => 'repository checkout and RICEMATH_ACOUSTICS_RESULTS required' )
     if !-e "$Bin/../../.git" && !length( $ENV{RICEMATH_ACOUSTICS_RESULTS} // q{} );
@@ -24,11 +25,16 @@ note($_) for @differences;
 note( scalar( @{$rows} ) . " replayed lines; $count differences" );
 is( $count,          0, 'Given native R lines, when replayed, then status, bits and field match' );
 is( scalar @{$rows}, $end, 'Given the file, when counted, then R count equals END' );
-my @catalog = sort map { ( $_, $_ . '_f32' ) } Replay::function_names();
-is( \@catalog,
-    [ sort @Math::RiceMath::Acoustics::EXPORT_OK ],
-    'Given the public exports, when compared, then the replay catalog covers all functions'
+# The replay catalog is the native fixture catalog. The recording and loudness functions have
+# their own reference rows (t/05-recording.t), so they are the only exports outside the catalog.
+my %catalog = map { ( $_ => 1, $_ . '_f32' => 1 ) } Replay::function_names();
+my @outside = sort grep { !$catalog{$_} } @Math::RiceMath::Acoustics::EXPORT_OK;
+my @own     = sort map  { ( $_, $_ . '_f32' ) } Recording::names();
+is( \@outside, \@own,
+    'Given the public exports, when compared, then only the recording functions are outside the replay catalog'
 );
+is( [ sort grep { !$catalog{$_} && !/_f32\z/xms } @Math::RiceMath::Acoustics::EXPORT_OK ] ,
+    [ sort Recording::names() ], 'Given the catalog, when read, then it holds no name twice' );
 my @missing;
 
 for my $type (qw(f64 f32)) {
