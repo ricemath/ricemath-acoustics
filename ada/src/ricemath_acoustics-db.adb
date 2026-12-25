@@ -188,9 +188,12 @@ is
    begin
       return
         Finish
-          (P, [Ratio.Value], [Ratio.Std_Dev],
+          (P,
+           [Ratio.Value],
+           [Ratio.Std_Dev],
            [(if P.Kind = Ok then 10.0 / (Ln10 * Ratio.Value) else 0.0)],
-           R, [Ratio_Limit]);
+           R,
+           [Ratio_Limit]);
    end Db_From_Power_Ratio;
 
    function Db_From_Amplitude_Ratio
@@ -200,9 +203,12 @@ is
    begin
       return
         Finish
-          (P, [Ratio.Value], [Ratio.Std_Dev],
+          (P,
+           [Ratio.Value],
+           [Ratio.Std_Dev],
            [(if P.Kind = Ok then 20.0 / (Ln10 * Ratio.Value) else 0.0)],
-           R, [Ratio_Limit]);
+           R,
+           [Ratio_Limit]);
    end Db_From_Amplitude_Ratio;
 
    function Power_Ratio_From_Db
@@ -212,9 +218,12 @@ is
    begin
       return
         Finish
-          (P, [Level.Value], [Level.Std_Dev],
+          (P,
+           [Level.Value],
+           [Level.Std_Dev],
            [(if P.Kind = Ok then P.Value * Ln10 / 10.0 else 0.0)],
-           R, [No_Limit ("level")]);
+           R,
+           [No_Limit ("level")]);
    end Power_Ratio_From_Db;
 
    function Amplitude_Ratio_From_Db
@@ -224,9 +233,12 @@ is
    begin
       return
         Finish
-          (P, [Level.Value], [Level.Std_Dev],
+          (P,
+           [Level.Value],
+           [Level.Std_Dev],
            [(if P.Kind = Ok then P.Value * Ln10 / 20.0 else 0.0)],
-           R, [No_Limit ("level")]);
+           R,
+           [No_Limit ("level")]);
    end Amplitude_Ratio_From_Db;
 
    function Db_Difference
