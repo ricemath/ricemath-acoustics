@@ -315,6 +315,17 @@ package body Levels_Recording_Tests is
          R.Band_Bank_Accumulate (4, S2, A2, X (78 .. X'Last), 1.0, W2, E);
          Assert (W1 = W2, "split gives the same bits");
       end;
+      declare
+         Z3  : R.Sections (1 .. 3);
+         S3  : R.States (1 .. 3);
+         Tot : constant R.Result :=
+           R.Recording_Total_Level (Z, [1 .. 8 => 2.0], (48000.0, 1.0, 1.0), Z3, S3);
+         Lp  : constant L.Result := L.Loudness_From_Power (1.0);
+      begin
+         --  The example of docs/ada.md.
+         Assert (Tot.Kind = Ok and then abs (Tot.Value - 6.0206) < 5.0e-5, "page example level");
+         Assert (Lp.Kind = Ok and then abs (Lp.Value + 0.691) < 5.0e-4, "page example loudness");
+      end;
       R.Recording_Band_Levels (1, 0, 5, X, Setup, Sos, St, Lv (1 .. 1), E);
       Assert (E.Kind = Invalid_Input and then Image (E.Name) = "order", "order");
       Assert (R.Calibration_Factor ([0.0, 0.0, 0.0], 1.0).Kind = No_Value, "zero samples");

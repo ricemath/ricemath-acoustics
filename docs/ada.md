@@ -1055,6 +1055,34 @@ function Image (M : Measured_Result) return String;
 
 **Result:** for example `value +/- std_dev (warning: near_limit: temperature)`. The note is `near_limit` when the input plus or minus 2 standard deviations leaves its range. A plain error keeps its kind and reason.
 
+## Recording levels and programme loudness
+
+`Recording.Recording_Total_Level` gives the level in dB of a recording through the A, C or Z weighting.
+`Recording.Recording_Band_Levels` gives the level of each octave or 1/b-octave band. `Recording.Recording_Level_Series`
+gives the Fast or Slow level after each sample. `Loudness.Programme_Loudness` gives the integrated loudness in LKFS of a
+programme (`Mono`, `Stereo` or `Surround_51`). `Setup` holds the sample rate (Hz), the calibration factor (Pa for each
+sample unit) and the reference pressure (Pa). You give the work memory (`Sos`, `State`, the output and the segments);
+nothing is allocated for you. An error is a value: `Invalid_Input` names the bad input, `No_Value` means a valid input
+with no result (for example a band with no energy). Call the plain function first. The stream forms
+(`Band_Bank_Accumulate`, `Weighted_Energy_Accumulate` and the `Loudness.Meter` type with `Process`, `Momentary`,
+`Short_Term` and `Integrated`) give the same bits for any split of a recording. The other functions are
+`Highest_Band_Index`, `Calibration_Factor`, `Calibration_Level_U`, `Band_Bank_Design`, `Band_Bank_Levels`,
+`Channel_Weights`, `K_Weighting_Design`, `Segment_Length`, `Segment_Powers`, `Loudness_From_Power`,
+`Loudness_From_Power_U`, `Windowed_Loudness`, `Momentary_Loudness_Series`, `Short_Term_Loudness_Series` and
+`Integrated_Loudness`.
+
+<!-- recording-example -->
+```ada
+package R is new Ricemath_Acoustics.Recording (Long_Float);
+package L is new Ricemath_Acoustics.Loudness (Long_Float);
+Sos : R.Sections (1 .. 3);
+St  : R.States (1 .. 3);
+Level : constant R.Result :=
+  R.Recording_Total_Level (Z, [1 .. 8 => 2.0], (48000.0, 1.0, 1.0), Sos, St);
+Loud  : constant L.Result := L.Loudness_From_Power (1.0);
+--  Level.Value is 6.0206 dB, Loud.Value is -0.691 LKFS.
+```
+
 ## Release notes
 
 - 0.1.1: Ada 2022 port of the Rust crate. The functions of the sections above are included, with checked inputs and errors as values.
