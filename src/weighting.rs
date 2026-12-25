@@ -68,6 +68,8 @@ fn l_term(x: f64) -> f64 {
     }
 }
 
+/// Withdrawn: the numbers of the curves were chosen by a committee, and no free source was found for their derivation. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
 /// Tells you the A-weighting correction in dB at one frequency. A is the common weighting for noise
 /// at work and in the street.
 ///
@@ -123,6 +125,7 @@ fn l_term(x: f64) -> f64 {
 ///
 /// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     check_positive("frequency", frequency)?;
     let frequency = frequency.to_f64();
@@ -133,6 +136,8 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     value(T::from_f64((((2.0 - 2.0 * l1) - l2) - l3) - 2.0 * l4))
 }
 
+/// Withdrawn: the numbers of the curves were chosen by a committee, and no free source was found for their derivation. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
 /// Tells you the C-weighting correction in dB at one frequency. C changes loud, low sounds less
 /// than A does.
 ///
@@ -186,6 +191,7 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     check_positive("frequency", frequency)?;
     let frequency = frequency.to_f64();
@@ -194,6 +200,8 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     value(T::from_f64((0.062 - 2.0 * l1) - 2.0 * l4))
 }
 
+/// Withdrawn: the numbers of the curves were chosen by a committee, and no free source was found for their derivation. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
 /// Gives you the A, C or Z correction in dB at one frequency, and you choose the weighting when you
 /// call it.
 ///
@@ -245,6 +253,7 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
 /// Float policy (D45): A and C: evaluates in `f64` and rounds once to `T` (published `f64`
 /// poles); Z is exactly zero.
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Result<T, Error> {
     match weighting {
         Weighting::A => a_weighting(frequency),
@@ -256,6 +265,8 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
     }
 }
 
+/// Withdrawn: depends on the withdrawn weighting curves A and C (weighting Z has no filter and stays). See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
 /// Designs a digital A or C weighting filter as second-order sections. Use it to weight a sampled
 /// signal in the time domain.
 ///
@@ -287,6 +298,7 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
 ///
 /// Citation: `spec/weighting_filters.yaml` (bilinear poles; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn weighting_filter<T: Float>(
     weighting: Weighting,
     sample_rate: T,
@@ -446,6 +458,8 @@ pub fn sos_filter<T: Float>(
     Ok(())
 }
 
+/// Withdrawn: depends on the withdrawn band functions. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
 /// Adds the A, C or Z correction to each band level of an octave or fractional-octave spectrum. Use
 /// it to weight a spectrum.
 ///
@@ -481,6 +495,7 @@ pub fn sos_filter<T: Float>(
 ///
 /// Citation: `spec/weighted_bands.yaml` (weighting equations; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn weighted_band_levels<T: Float>(
     weighting: Weighting,
     fraction: u32,
@@ -514,6 +529,8 @@ pub fn weighted_band_levels<T: Float>(
     Ok(())
 }
 
+/// Withdrawn: depends on the withdrawn band functions. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
 /// Tells you the total level in dB of a weighted octave or fractional-octave spectrum. Use it to
 /// get one number from a spectrum.
 ///
@@ -547,6 +564,7 @@ pub fn weighted_band_levels<T: Float>(
 ///
 /// Citation: `spec/weighted_bands.yaml` (weighting equations; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn weighted_total_level<T: Float>(
     weighting: Weighting,
     fraction: u32,
@@ -671,6 +689,8 @@ u_forms!(
     "[10.0]"
 );
 
+/// Withdrawn: depends on the withdrawn function frequency_weighting. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
 /// The weighting selected by `weighting`, in decibels, with the uncertainty of the frequency.
 ///
 /// # Usage
@@ -702,6 +722,7 @@ u_forms!(
 ///
 /// Citation: `spec/weighting.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn frequency_weighting_u<T: Float>(
     weighting: Weighting,
     frequency: Measured<T>,
@@ -710,6 +731,8 @@ pub fn frequency_weighting_u<T: Float>(
         .map(|p| p.output)
 }
 
+/// Withdrawn: depends on the withdrawn function frequency_weighting. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
 /// The selected weighting with the uncertainty of the frequency. Arrays form, with the full gradient and an optional correlation matrix.
 ///
 /// # Usage
@@ -741,6 +764,7 @@ pub fn frequency_weighting_u<T: Float>(
 ///
 /// Citation: `spec/weighting.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn frequency_weighting_propagate<T: Float>(
     weighting: Weighting,
     values: [T; 1],
