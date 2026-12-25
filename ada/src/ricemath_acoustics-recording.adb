@@ -1,4 +1,6 @@
-package body Ricemath_Acoustics.Recording with SPARK_Mode => Off is
+package body Ricemath_Acoustics.Recording
+  with SPARK_Mode => Off
+is
    use Math;
    use type Band_Math.Fraction_Type;
    use type Band_Math.Index_Type;
@@ -54,7 +56,8 @@ package body Ricemath_Acoustics.Recording with SPARK_Mode => Off is
       end if;
    end Minus_Expm1;
 
-   function Log10 (X : Real) return Real is (Fn.Log (X, 10.0));
+   function Log10 (X : Real) return Real
+   is (Fn.Log (X, 10.0));
 
    function Highest_Band_Index
      (Fraction : Band_Math.Fraction_Type; Sample_Rate : Real)
@@ -104,7 +107,7 @@ package body Ricemath_Acoustics.Recording with SPARK_Mode => Off is
    function Calibration_Factor
      (Samples : Vector; Known_Rms : Real) return Result
    is
-      E : Error := Slice_Error ("samples", Samples);
+      E         : Error := Slice_Error ("samples", Samples);
       M, Sum, R : Real := 0.0;
    begin
       Check ("known_rms", Known_Rms, E);
@@ -137,8 +140,7 @@ package body Ricemath_Acoustics.Recording with SPARK_Mode => Off is
       if E.Kind /= Ok then
          return Failure (E);
       end if;
-      return
-        Make ((20.0 / Fn.Log (10.0)) * (Calibration_U / Calibration));
+      return Make ((20.0 / Fn.Log (10.0)) * (Calibration_U / Calibration));
    end Calibration_Level_U;
 
    procedure Band_Bank_Design
@@ -228,7 +230,7 @@ package body Ricemath_Acoustics.Recording with SPARK_Mode => Off is
       Energy      : in out Vector;
       Err         : out Error)
    is
-      N : Natural;
+      N     : Natural;
       Bands : Natural;
    begin
       Err := Order_Error (Order);
@@ -448,10 +450,10 @@ package body Ricemath_Acoustics.Recording with SPARK_Mode => Off is
       Out_Data      : in out Vector;
       Err           : out Error)
    is
-      N          : Natural;
+      N           : Natural;
       G, M, P, R2 : Real;
-      Y          : Vector (1 .. 1);
-      V          : Result;
+      Y           : Vector (1 .. 1);
+      V           : Result;
    begin
       Err := Slice_Error ("samples", Samples);
       Check ("calibration", Config.Calibration, Err);

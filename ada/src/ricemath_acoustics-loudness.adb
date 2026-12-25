@@ -1,10 +1,16 @@
-package body Ricemath_Acoustics.Loudness with SPARK_Mode => Off is
+package body Ricemath_Acoustics.Loudness
+  with SPARK_Mode => Off
+is
    use Math;
 
    type Table6 is array (1 .. 6) of Long_Float;
    C64_Shelf     : constant Table6 :=
-     [1.53512485958697, -2.69169618940638, 1.19839281085285,
-      1.0, -1.69065929318241, 0.73248077421585];
+     [1.53512485958697,
+      -2.69169618940638,
+      1.19839281085285,
+      1.0,
+      -1.69065929318241,
+      0.73248077421585];
    C64_High_Pass : constant Table6 :=
      [1.0, -2.0, 1.0, 1.0, -1.99004745483398, 0.99007225036621];
 
@@ -28,7 +34,8 @@ package body Ricemath_Acoustics.Loudness with SPARK_Mode => Off is
       Sum       : out Real;
       Count     : out Long_Long_Integer);
 
-   function Log10 (X : Real) return Real is (Fn.Log (X, 10.0));
+   function Log10 (X : Real) return Real
+   is (Fn.Log (X, 10.0));
 
    function Negative_Infinity return Real is
       Big : Real := Real'Last;
@@ -37,12 +44,13 @@ package body Ricemath_Acoustics.Loudness with SPARK_Mode => Off is
       return Big * 2.0;
    end Negative_Infinity;
 
-   function Absolute_Gate return Real is (Fn."**" (10.0, -6.9309));
+   function Absolute_Gate return Real
+   is (Fn."**" (10.0, -6.9309));
 
    function Channels_Of (Kind : Layout) return Positive
    is (case Kind is
-         when Mono => 1,
-         when Stereo => 2,
+         when Mono        => 1,
+         when Stereo      => 2,
          when Surround_51 => 6);
 
    procedure Channel_Weights
@@ -73,8 +81,8 @@ package body Ricemath_Acoustics.Loudness with SPARK_Mode => Off is
       S0 : constant Real := (C_From * C_From) * ((P0 + P1) + P2);
       K  : constant Real := (S2 * C_To) * C_To;
    begin
-      return [((K + (S1 * C_To)) + S0), 2.0 * (S0 - K),
-              ((K - (S1 * C_To)) + S0)];
+      return
+        [((K + (S1 * C_To)) + S0), 2.0 * (S0 - K), ((K - (S1 * C_To)) + S0)];
    end Retarget;
 
    function Stage (Table : Table6; Sample_Rate : Real) return Section is
@@ -88,8 +96,12 @@ package body Ricemath_Acoustics.Loudness with SPARK_Mode => Off is
           (Real (Table (4)), Real (Table (5)), Real (Table (6)), C_From, C_To);
    begin
       return
-        [N (1) / D (1), N (2) / D (1), N (3) / D (1), 1.0,
-         D (2) / D (1), D (3) / D (1)];
+        [N (1) / D (1),
+         N (2) / D (1),
+         N (3) / D (1),
+         1.0,
+         D (2) / D (1),
+         D (3) / D (1)];
    end Stage;
 
    procedure K_Weighting_Design
@@ -135,7 +147,7 @@ package body Ricemath_Acoustics.Loudness with SPARK_Mode => Off is
          return;
       end if;
       X := Real'Floor ((Sample_Rate * 0.1) + 0.5);
-      if X < 1.0 or else X >= 2.0 ** 31 then
+      if X < 1.0 or else X >= 2.0**31 then
          Err := Invalid ("sample_rate", "must be from 5 Hz to 2e9 Hz");
          return;
       end if;
@@ -442,8 +454,7 @@ package body Ricemath_Acoustics.Loudness with SPARK_Mode => Off is
    begin
       if Channels'Length (1) /= Channels_Of (Kind) then
          return
-           Failure
-             (Invalid ("channels", "the count differs from the layout"));
+           Failure (Invalid ("channels", "the count differs from the layout"));
       end if;
       Channel_Weights (Kind, Weights, Count, E);
       if E.Kind /= Ok then
@@ -460,7 +471,9 @@ package body Ricemath_Acoustics.Loudness with SPARK_Mode => Off is
       if E.Kind /= Ok then
          return Failure (E);
       end if;
-      return Integrated_Loudness (Segments (Segments'First .. Segments'First + Count - 1));
+      return
+        Integrated_Loudness
+          (Segments (Segments'First .. Segments'First + Count - 1));
    end Programme_Loudness;
 
    procedure Meter_Init
@@ -491,7 +504,9 @@ package body Ricemath_Acoustics.Loudness with SPARK_Mode => Off is
       for K in reverse 0 .. N - 1 loop
          Sum :=
            Sum
-           + M.Ring ((M.Head + Short_Term_Segments - 1 - K) mod Short_Term_Segments);
+           + M.Ring
+               ((M.Head + Short_Term_Segments - 1 - K)
+                mod Short_Term_Segments);
       end loop;
       return Sum / Real (N);
    end Recent;
@@ -617,8 +632,7 @@ package body Ricemath_Acoustics.Loudness with SPARK_Mode => Off is
       end if;
       Totals (M, First.Value - 10.0, True, Sum, Count);
       if Count = 0 then
-         return
-           Failure (No_Value_Error ("no block above the relative gate"));
+         return Failure (No_Value_Error ("no block above the relative gate"));
       end if;
       Mean := Make (Sum / Real (Count));
       if Mean.Kind /= Ok then
