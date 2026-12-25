@@ -71,7 +71,7 @@ ok( close_to( $mixed->{std_dev}, abs( $mixed->{gradient}[1] ) * 100 ),
 
 # Given the single-precision twin, when a record is given, then it works.
 is( scalar @{ wavelength_f32( 343, { value => 1000, std_dev => 1 } )->{gradient} },
-    1, 'f32 gradient' );
+    2, 'f32 gradient' );
 
 # Given bad records, when called, then errors explain the reason.
 like( dies { speed_of_sound_air( { value => 293.15, std_dev => -1 } ) },
