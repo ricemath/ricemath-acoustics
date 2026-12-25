@@ -1353,7 +1353,7 @@ The error classes are:
 
 ## Accuracy
 
-The test data compares each function with a reference value that is worked out with 60 decimal digits. It covers 35 functions with 1,072 double-precision rows and 1,063 single-precision rows. The Perl tests replay these rows through the Perl module and compare the result bits with the Rust core.
+The test data compares each function with a reference value that is worked out with 60 decimal digits. It covers each function that has reference rows. The 35 release functions have double-precision and single-precision rows. The loudness and recording functions have double-precision rows only. The Perl tests replay these rows through the Perl module and compare the result bits with the Rust core.
 
 The largest error is for `band_edges`. It is 14.563 for double precision and 33.236 for single precision. The unit is `eps × scale`, where `eps` is the rounding step of the number type. The allowed limit for these rows is 64 for double precision and 256 for single precision. The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) lists every function.
 
