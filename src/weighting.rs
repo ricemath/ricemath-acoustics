@@ -689,7 +689,7 @@ u_forms!(
     "[10.0]"
 );
 
-/// Withdrawn: depends on the withdrawn function frequency_weighting. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+/// Withdrawn: depends on the withdrawn function `frequency_weighting`. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 ///
 /// The weighting selected by `weighting`, in decibels, with the uncertainty of the frequency.
 ///
@@ -731,7 +731,7 @@ pub fn frequency_weighting_u<T: Float>(
         .map(|p| p.output)
 }
 
-/// Withdrawn: depends on the withdrawn function frequency_weighting. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+/// Withdrawn: depends on the withdrawn function `frequency_weighting`. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 ///
 /// The selected weighting with the uncertainty of the frequency. Arrays form, with the full gradient and an optional correlation matrix.
 ///

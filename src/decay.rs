@@ -142,7 +142,7 @@ pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Err
     Ok(())
 }
 
-/// Withdrawn: the fixed evaluation ranges are a choice of a standard; decay_time_between, where the caller gives the range, stays. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+/// Withdrawn: the fixed evaluation ranges are a choice of a standard; `decay_time_between`, where the caller gives the range, stays. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 ///
 /// Tells you the reverberation time of a room from its measured impulse response, in seconds.
 /// Choose the early decay time, T20 or T30.

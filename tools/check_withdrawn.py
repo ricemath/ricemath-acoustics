@@ -41,7 +41,7 @@ def main() -> int:
     if "--self-test" in sys.argv:
         good = "/// Withdrawn: x. See [p](../docs/WITHDRAWN.md).\n// c\npub fn f() {}"
         bad = "/// Plain.\npub fn f() {}"
-        assert check(["f"], [good]) == []
+        assert not check(["f"], [good])
         assert len(check(["f"], [bad])) == 2
         assert check(["g"], [good]) == ["g: not found in src/"]
         print("check_withdrawn self-test ok")
