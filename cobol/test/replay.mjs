@@ -50,6 +50,10 @@ const DEFAULTS = {
   power_level: 90, first_index: -3, reference_duration: 8, criterion_level: 90,
   criterion_duration: 8, exchange_rate: 5, threshold: 80, level: 95, dose: 150,
   time_constant: 0.125, reference: 0.00002,
+  calibration: 1, calibration_u: 0.01, known_rms: 0.1, count: 48000, frames: 48000, channel_count: 1, window: 4,
+  layout: 0, power: 0.01, power_u: 0.001,
+  samples: signal(4800, 4800, 0.1, 48000).map((v) => 0.1 * Math.sin(v * 300)), energy: [0.1, 0.2, 0.3],
+  segments: Array.from({ length: 40 }, (_, i) => 0.01 + 0.0001 * i), weights: [1],
   levels: [80, 85, 90], band_levels: [80, 85, 90], durations: [2, 2, 1], areas: [10, 20, 30],
   coefficients: [0.1, 0.2, 0.3], lengths: [5, 4, 3], orders: [1, 0, 0],
   pressures: [0.1, -0.2, 0.3, 0.05], input: [1, 0.5, -0.25], state: [0, 0],
@@ -58,7 +62,7 @@ const DEFAULTS = {
   young_modulus: 7e10, density: 2500, poisson_ratio: 0.22, leq: 80, duration: 100, percent: 10,
   ratio: 2, start_db: -5, end_db: -25, early_time: 0.002,
 };
-const CAPACITY = { sos_len: 8 };
+const CAPACITY = { sos_len: 8, segments_len: 16, weights_len: 8, energy_len: 8 };
 
 // values: one entry per parameter (number, array, or undefined for output buffers).
 function complete(f, values) {
