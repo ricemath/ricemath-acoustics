@@ -1,7 +1,11 @@
 //! Release archive layout and documentation of the optional uncertainty header.
 
 use std::path::{Path, PathBuf};
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::process::Command;
+
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
 
 const PAGE: &str = include_str!("../../docs/c-api.md");
 const WORKFLOW: &str = include_str!("../../.github/workflows/c-release.yml");
@@ -13,6 +17,7 @@ fn root() -> PathBuf {
 }
 
 /// Compile one C file against an include folder and a library, run it and return its output.
+#[cfg(all(unix, not(target_env = "musl")))]
 fn compile_and_run(
     source: &str,
     include: &Path,
@@ -43,11 +48,15 @@ fn compile_and_run(
 
 /// Given a locally assembled archive layout, when examples compile against it, then both headers are
 /// present, the plain smoke test needs only the plain header and the uncertainty example runs.
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn optional_header_in_release_archive() {
     assert!(WORKFLOW.contains("LIB_UNCERTAIN_HEADER: ricemath_acoustics_uncertain.h"));
     assert!(WORKFLOW.contains("capi/include/\"$LIB_UNCERTAIN_HEADER\" \"$package/include/\""));
     assert!(WORKFLOW.contains("grep -q \"include/$LIB_UNCERTAIN_HEADER\" listing.txt"));
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     let package = root().join("target/capi-release-check/package");
     let include = package.join("include");
     std::fs::create_dir_all(&include).expect("include dir");
