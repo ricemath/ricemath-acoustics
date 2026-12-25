@@ -38,6 +38,19 @@ func loudnessSegments(x [][]float64, layout Layout, fs float64) []float64 {
 	return out[:k]
 }
 
+func loudnessSeriesRow(name string, a []string, nums func(int) []float64, out []float64) float64 {
+	switch name {
+	case "windowed_loudness":
+		must(WindowedLoudness(nums(2), int(num(a[0])), out))
+		return out[int(num(a[1]))]
+	case "momentary_loudness_series":
+		must(MomentaryLoudnessSeries(nums(1), out))
+	default:
+		must(ShortTermLoudnessSeries(nums(1), out))
+	}
+	return out[int(num(a[0]))]
+}
+
 func loudnessRow(t *testing.T, name, field string) float64 {
 	t.Helper()
 	a := strings.Split(field, ";")
@@ -75,15 +88,8 @@ func loudnessRow(t *testing.T, name, field string) float64 {
 		got = must(LoudnessFromPower(num(a[0])))
 	case "loudness_from_power_u":
 		got = must(LoudnessFromPowerU(num(a[0]), num(a[1])))
-	case "windowed_loudness":
-		must(WindowedLoudness(nums(2), int(num(a[0])), out))
-		got = out[int(num(a[1]))]
-	case "momentary_loudness_series":
-		must(MomentaryLoudnessSeries(nums(1), out))
-		got = out[int(num(a[0]))]
-	case "short_term_loudness_series":
-		must(ShortTermLoudnessSeries(nums(1), out))
-		got = out[int(num(a[0]))]
+	case "windowed_loudness", "momentary_loudness_series", "short_term_loudness_series":
+		got = loudnessSeriesRow(name, a, nums, out)
 	case "integrated_loudness":
 		got = must(IntegratedLoudness(nums(0)))
 	default:
