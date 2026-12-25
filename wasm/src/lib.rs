@@ -259,15 +259,16 @@ fn bank_arms<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
     result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))
 }
 
+type Split<'a> = (&'a [f64], &'a [f64], &'a [f64]);
 #[rustfmt::skip]
-#[rustfmt::skip]
-fn sos_split(count: f64, rest: &[f64]) -> Result<(&[f64], &[f64], &[f64]), Fault> {
+fn sos_split(count: f64, rest: &[f64]) -> Result<Split<'_>, Fault> {
     let n = usize::try_from(uint(count)?).map_err(|_| bad())?;
     let (coeff, rest) = rest.split_at_checked(n.checked_mul(6).ok_or_else(bad)?).ok_or_else(bad)?;
     let (initial, rest) = rest.split_at_checked(n.checked_mul(2).ok_or_else(bad)?).ok_or_else(bad)?;
     Ok((coeff, initial, rest))
 }
 
+#[rustfmt::skip]
 fn accumulate_arms<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
     let f = T::from_f64;
     let (result, params): (Result<Vec<f64>, Error>, &[&[&str]]) = match (id, args) {
