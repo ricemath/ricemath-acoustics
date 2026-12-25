@@ -4,7 +4,7 @@
     {
       "id": "SPEED_OF_SOUND_AIR",
       "name": "SPEED_OF_SOUND_AIR",
-      "description": "Speed of sound in dry air at a temperature. Speed of sound in m/s.",
+      "description": "An empty standard deviation cell counts as 0. */ const deviation = (value: Deviation): number => value === null || value === undefined || value === \"\" ? 0 : Number(value); /** Runs an uncertain call and gives the row: value, std_dev, note. */ function measuredRow(run: (api: Functions) => Measured): Row { const m = call(() => run(engine().f64)); return [[m.value, m.stdDev, m.warnings.join(\"; \")]]; }  /** Speed of sound in dry air at a temperature. Speed of sound in m/s.",
       "parameters": [
         {
           "name": "temperature",
@@ -1718,6 +1718,1395 @@
       "result": {
         "type": "number",
         "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SPEED_OF_SOUND_AIR_U",
+      "name": "SPEED_OF_SOUND_AIR_U",
+      "description": "Speed of sound in dry air at a temperature. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "temperature",
+          "description": "Temperature in kelvin; finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperatureStdDev",
+          "description": "Standard deviation of temperature, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AIR_DENSITY_U",
+      "name": "AIR_DENSITY_U",
+      "description": "Density of dry air at a temperature and a pressure. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "temperature",
+          "description": "Temperature in kelvin; finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Absolute pressure in pascal; finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperatureStdDev",
+          "description": "Standard deviation of temperature, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressureStdDev",
+          "description": "Standard deviation of pressure, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHARACTERISTIC_IMPEDANCE_AIR_U",
+      "name": "CHARACTERISTIC_IMPEDANCE_AIR_U",
+      "description": "Characteristic impedance of dry air. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "temperature",
+          "description": "Temperature in K; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Absolute pressure in Pa; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperatureStdDev",
+          "description": "Standard deviation of temperature, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressureStdDev",
+          "description": "Standard deviation of pressure, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WAVELENGTH_U",
+      "name": "WAVELENGTH_U",
+      "description": "Wavelength from speed and frequency. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speedStdDev",
+          "description": "Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequencyStdDev",
+          "description": "Standard deviation of frequency, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOLAR_MASS_HUMID_AIR_U",
+      "name": "MOLAR_MASS_HUMID_AIR_U",
+      "description": "Molar mass of humid air for a water vapour mole fraction. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "vapourFraction",
+          "description": "Water vapour mole fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vapourFractionStdDev",
+          "description": "Standard deviation of vapourFraction, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HEAT_CAPACITY_RATIO_HUMID_AIR_U",
+      "name": "HEAT_CAPACITY_RATIO_HUMID_AIR_U",
+      "description": "Heat capacity ratio of the ideal humid air mixture. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "vapourFraction",
+          "description": "Water vapour mole fraction in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vapourFractionStdDev",
+          "description": "Standard deviation of vapourFraction, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SPEED_OF_SOUND_HUMID_AIR_U",
+      "name": "SPEED_OF_SOUND_HUMID_AIR_U",
+      "description": "Speed of sound in ideal humid air. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "temperature",
+          "description": "Temperature in K; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vapourFraction",
+          "description": "Vapour mole fraction; finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperatureStdDev",
+          "description": "Standard deviation of temperature, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vapourFractionStdDev",
+          "description": "Standard deviation of vapourFraction, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HUMID_AIR_DENSITY_U",
+      "name": "HUMID_AIR_DENSITY_U",
+      "description": "Density of ideal humid air. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "temperature",
+          "description": "Temperature in K; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressure",
+          "description": "Absolute pressure in Pa; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vapourFraction",
+          "description": "Vapour mole fraction; finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "temperatureStdDev",
+          "description": "Standard deviation of temperature, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "pressureStdDev",
+          "description": "Standard deviation of pressure, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "vapourFractionStdDev",
+          "description": "Standard deviation of vapourFraction, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DB_FROM_POWER_RATIO_U",
+      "name": "DB_FROM_POWER_RATIO_U",
+      "description": "Decibel level of a power ratio. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "ratio",
+          "description": "Dimensionless ratio; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratioStdDev",
+          "description": "Standard deviation of ratio, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DB_FROM_AMPLITUDE_RATIO_U",
+      "name": "DB_FROM_AMPLITUDE_RATIO_U",
+      "description": "Decibel level of an amplitude ratio. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "ratio",
+          "description": "Dimensionless ratio; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ratioStdDev",
+          "description": "Standard deviation of ratio, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POWER_RATIO_FROM_DB_U",
+      "name": "POWER_RATIO_FROM_DB_U",
+      "description": "Power ratio from a decibel level. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "level",
+          "description": "Level in dB; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "levelStdDev",
+          "description": "Standard deviation of level, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AMPLITUDE_RATIO_FROM_DB_U",
+      "name": "AMPLITUDE_RATIO_FROM_DB_U",
+      "description": "Amplitude ratio from a decibel level. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "level",
+          "description": "Level in dB; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "levelStdDev",
+          "description": "Standard deviation of level, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DB_DIFFERENCE_U",
+      "name": "DB_DIFFERENCE_U",
+      "description": "Remove background energy from a total level. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "total",
+          "description": "Total level in dB; finite and above background.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "background",
+          "description": "Background level in dB; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "totalStdDev",
+          "description": "Standard deviation of total, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "backgroundStdDev",
+          "description": "Standard deviation of background, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EXPOSURE_LEVEL_FROM_LEQ_U",
+      "name": "EXPOSURE_LEVEL_FROM_LEQ_U",
+      "description": "Sound exposure level from Leq and duration. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "leq",
+          "description": "Equivalent level in dB; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "duration",
+          "description": "Duration in s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "leqStdDev",
+          "description": "Standard deviation of leq, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "durationStdDev",
+          "description": "Standard deviation of duration, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ALLOWED_DURATION_U",
+      "name": "ALLOWED_DURATION_U",
+      "description": "Allowed duration for a noise criterion. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "level",
+          "description": "Level in dB; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "criterionLevel",
+          "description": "Criterion level in dB; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "criterionDuration",
+          "description": "Criterion duration in the desired time unit; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exchangeRate",
+          "description": "Exchange rate in dB; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "levelStdDev",
+          "description": "Standard deviation of level, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "criterionLevelStdDev",
+          "description": "Standard deviation of criterionLevel, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "criterionDurationStdDev",
+          "description": "Standard deviation of criterionDuration, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exchangeRateStdDev",
+          "description": "Standard deviation of exchangeRate, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DOSE_TO_TWA_U",
+      "name": "DOSE_TO_TWA_U",
+      "description": "Time weighted average from noise dose. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "dose",
+          "description": "Dose in percent; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "criterionLevel",
+          "description": "Criterion level in dB; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exchangeRate",
+          "description": "Exchange rate in dB; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "doseStdDev",
+          "description": "Standard deviation of dose, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "criterionLevelStdDev",
+          "description": "Standard deviation of criterionLevel, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "exchangeRateStdDev",
+          "description": "Standard deviation of exchangeRate, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MASS_LAW_NORMAL_U",
+      "name": "MASS_LAW_NORMAL_U",
+      "description": "Normal incidence mass law transmission loss. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "surfaceMass",
+          "description": "Surface mass in kg/m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "impedance",
+          "description": "Fluid impedance in rayl; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surfaceMassStdDev",
+          "description": "Standard deviation of surfaceMass, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequencyStdDev",
+          "description": "Standard deviation of frequency, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "impedanceStdDev",
+          "description": "Standard deviation of impedance, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MASS_LAW_DIFFUSE_U",
+      "name": "MASS_LAW_DIFFUSE_U",
+      "description": "Diffuse field mass law transmission loss. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "surfaceMass",
+          "description": "Surface mass in kg/m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "impedance",
+          "description": "Fluid impedance in rayl; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "limitAngle",
+          "description": "Limit angle in radians; finite in (0, pi/2].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surfaceMassStdDev",
+          "description": "Standard deviation of surfaceMass, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequencyStdDev",
+          "description": "Standard deviation of frequency, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "impedanceStdDev",
+          "description": "Standard deviation of impedance, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "limitAngleStdDev",
+          "description": "Standard deviation of limitAngle, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CRITICAL_FREQUENCY_U",
+      "name": "CRITICAL_FREQUENCY_U",
+      "description": "Plate coincidence frequency. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thickness",
+          "description": "Plate thickness in m; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "youngModulus",
+          "description": "Young modulus in Pa; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "density",
+          "description": "Density in kg/m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "poissonRatio",
+          "description": "Poisson ratio, dimensionless; finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speedStdDev",
+          "description": "Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "thicknessStdDev",
+          "description": "Standard deviation of thickness, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "youngModulusStdDev",
+          "description": "Standard deviation of youngModulus, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "densityStdDev",
+          "description": "Standard deviation of density, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "poissonRatioStdDev",
+          "description": "Standard deviation of poissonRatio, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SABINE_REVERBERATION_TIME_U",
+      "name": "SABINE_REVERBERATION_TIME_U",
+      "description": "Sabine reverberation time. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "absorptionArea",
+          "description": "Absorption area in m^2; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "attenuation",
+          "description": "Air power attenuation in 1/m; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "volumeStdDev",
+          "description": "Standard deviation of volume, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "absorptionAreaStdDev",
+          "description": "Standard deviation of absorptionArea, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speedStdDev",
+          "description": "Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "attenuationStdDev",
+          "description": "Standard deviation of attenuation, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EYRING_REVERBERATION_TIME_U",
+      "name": "EYRING_REVERBERATION_TIME_U",
+      "description": "Eyring reverberation time. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surfaceArea",
+          "description": "Surface area in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "meanCoefficient",
+          "description": "Mean coefficient, dimensionless; finite in [0, 1].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "attenuation",
+          "description": "Air power attenuation in 1/m; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "volumeStdDev",
+          "description": "Standard deviation of volume, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surfaceAreaStdDev",
+          "description": "Standard deviation of surfaceArea, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "meanCoefficientStdDev",
+          "description": "Standard deviation of meanCoefficient, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speedStdDev",
+          "description": "Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "attenuationStdDev",
+          "description": "Standard deviation of attenuation, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SABINE_ABSORPTION_AREA_U",
+      "name": "SABINE_ABSORPTION_AREA_U",
+      "description": "Absorption area for a target Sabine time. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reverberationTime",
+          "description": "Reverberation time in s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "attenuation",
+          "description": "Air power attenuation in 1/m; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "volumeStdDev",
+          "description": "Standard deviation of volume, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reverberationTimeStdDev",
+          "description": "Standard deviation of reverberationTime, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speedStdDev",
+          "description": "Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "attenuationStdDev",
+          "description": "Standard deviation of attenuation, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "EYRING_MEAN_COEFFICIENT_U",
+      "name": "EYRING_MEAN_COEFFICIENT_U",
+      "description": "Mean coefficient for a target Eyring time. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surfaceArea",
+          "description": "Surface area in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reverberationTime",
+          "description": "Reverberation time in s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "attenuation",
+          "description": "Air power attenuation in 1/m; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "volumeStdDev",
+          "description": "Standard deviation of volume, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "surfaceAreaStdDev",
+          "description": "Standard deviation of surfaceArea, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reverberationTimeStdDev",
+          "description": "Standard deviation of reverberationTime, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speedStdDev",
+          "description": "Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "attenuationStdDev",
+          "description": "Standard deviation of attenuation, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ROOM_CONSTANT_U",
+      "name": "ROOM_CONSTANT_U",
+      "description": "Room constant from absorption. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "absorptionArea",
+          "description": "Absorption area in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "meanCoefficient",
+          "description": "Mean coefficient, dimensionless; finite in [0, 1).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "absorptionAreaStdDev",
+          "description": "Standard deviation of absorptionArea, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "meanCoefficientStdDev",
+          "description": "Standard deviation of meanCoefficient, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CRITICAL_DISTANCE_U",
+      "name": "CRITICAL_DISTANCE_U",
+      "description": "Distance of equal direct and reverberant energy. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "directivity",
+          "description": "Directivity factor, dimensionless; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roomConstant",
+          "description": "Room constant in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "directivityStdDev",
+          "description": "Standard deviation of directivity, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roomConstantStdDev",
+          "description": "Standard deviation of roomConstant, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DIRECT_REVERBERANT_LEVEL_U",
+      "name": "DIRECT_REVERBERANT_LEVEL_U",
+      "description": "Direct plus reverberant sound level. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "powerLevel",
+          "description": "Power level in dB; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "directivity",
+          "description": "Directivity factor, dimensionless; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Distance in m; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roomConstant",
+          "description": "Room constant in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "powerLevelStdDev",
+          "description": "Standard deviation of powerLevel, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "directivityStdDev",
+          "description": "Standard deviation of directivity, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distanceStdDev",
+          "description": "Standard deviation of distance, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "roomConstantStdDev",
+          "description": "Standard deviation of roomConstant, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SCHROEDER_FREQUENCY_U",
+      "name": "SCHROEDER_FREQUENCY_U",
+      "description": "Schroeder transition frequency. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "reverberationTime",
+          "description": "Reverberation time in s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reverberationTimeStdDev",
+          "description": "Standard deviation of reverberationTime, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "volumeStdDev",
+          "description": "Standard deviation of volume, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speedStdDev",
+          "description": "Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MODE_COUNT_U",
+      "name": "MODE_COUNT_U",
+      "description": "Weyl room mode count. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area",
+          "description": "Total surface area in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edgeLength",
+          "description": "Total edge length in m; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "volumeStdDev",
+          "description": "Standard deviation of volume, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "areaStdDev",
+          "description": "Standard deviation of area, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edgeLengthStdDev",
+          "description": "Standard deviation of edgeLength, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequencyStdDev",
+          "description": "Standard deviation of frequency, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speedStdDev",
+          "description": "Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MODAL_DENSITY_U",
+      "name": "MODAL_DENSITY_U",
+      "description": "Weyl room modal density. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area",
+          "description": "Total surface area in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edgeLength",
+          "description": "Total edge length in m; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Sound speed in m/s; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "volumeStdDev",
+          "description": "Standard deviation of volume, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "areaStdDev",
+          "description": "Standard deviation of area, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "edgeLengthStdDev",
+          "description": "Standard deviation of edgeLength, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequencyStdDev",
+          "description": "Standard deviation of frequency, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speedStdDev",
+          "description": "Standard deviation of speed, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MEAN_FREE_PATH_U",
+      "name": "MEAN_FREE_PATH_U",
+      "description": "Mean free path between wall reflections. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "volume",
+          "description": "Volume in m^3; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "area",
+          "description": "Total surface area in m^2; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "volumeStdDev",
+          "description": "Standard deviation of volume, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "areaStdDev",
+          "description": "Standard deviation of area, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "A_WEIGHTING_U",
+      "name": "A_WEIGHTING_U",
+      "description": "A frequency weighting correction. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequencyStdDev",
+          "description": "Standard deviation of frequency, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "C_WEIGHTING_U",
+      "name": "C_WEIGHTING_U",
+      "description": "C frequency weighting correction. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequencyStdDev",
+          "description": "Standard deviation of frequency, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FREQUENCY_WEIGHTING_U",
+      "name": "FREQUENCY_WEIGHTING_U",
+      "description": "Selected frequency weighting correction. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
+      "parameters": [
+        {
+          "name": "weighting",
+          "description": "Weighting enum: 0 A, 1 C, 2 Z.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequency",
+          "description": "Frequency in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "frequencyStdDev",
+          "description": "Standard deviation of frequency, in its unit; empty or 0 is exact; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
       }
     }
   ]
