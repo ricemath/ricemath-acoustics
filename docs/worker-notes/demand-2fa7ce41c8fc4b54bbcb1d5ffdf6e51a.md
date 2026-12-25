@@ -2,3 +2,4 @@ Plan: remove expect(indexing_slicing,float_cmp) at src/uncertain.rs:12, fix code
 done: removed expect, rewrote with iterators/get helpers; running gate
 - 2026-12-25T04:22:09Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-2fa7ce41c8fc4b54bbcb1d5ffdf6e51a.md, src/uncertain.rs, tools/lint/baseline.txt.
 - 2026-12-25T04:23:09Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-2fa7ce41c8fc4b54bbcb1d5ffdf6e51a.md, src/uncertain.rs, tools/lint/baseline.txt.
+- 2026-12-25T04:24:09Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-2fa7ce41c8fc4b54bbcb1d5ffdf6e51a.md, src/uncertain.rs, tools/lint/baseline.txt.
