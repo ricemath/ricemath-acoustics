@@ -924,7 +924,7 @@ final class Acoustics
         $sosC = Native::array($ffi, 'double', $sos);
         $out = $ffi->new('size_t');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_band_filter($fraction, $index, $order, $sampleRate, $sosC, count($sos), FFI::addr($out), FFI::addr($detail));
+        $status = $ffi->rm_acoustics_band_filter($fraction, $index, $order, $sampleRate, $sosC, intdiv(count($sos), 6), FFI::addr($out), FFI::addr($detail));
         Native::check($status, $detail);
         $sos = Native::read($sosC, count($sos));
         return $out->cdata;
@@ -937,7 +937,7 @@ final class Acoustics
         $sosC = Native::array($ffi, 'float', $sos);
         $out = $ffi->new('size_t');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_band_filter_f32($fraction, $index, $order, $sampleRate, $sosC, count($sos), FFI::addr($out), FFI::addr($detail));
+        $status = $ffi->rm_acoustics_band_filter_f32($fraction, $index, $order, $sampleRate, $sosC, intdiv(count($sos), 6), FFI::addr($out), FFI::addr($detail));
         Native::check($status, $detail);
         $sos = Native::read($sosC, count($sos));
         return $out->cdata;
@@ -1368,7 +1368,7 @@ final class Acoustics
         $sosC = Native::array($ffi, 'double', $sos);
         $out = $ffi->new('size_t');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_weighting_filter($weighting, $sampleRate, $sosC, count($sos), FFI::addr($out), FFI::addr($detail));
+        $status = $ffi->rm_acoustics_weighting_filter($weighting, $sampleRate, $sosC, intdiv(count($sos), 6), FFI::addr($out), FFI::addr($detail));
         Native::check($status, $detail);
         $sos = Native::read($sosC, count($sos));
         return $out->cdata;
@@ -1381,7 +1381,7 @@ final class Acoustics
         $sosC = Native::array($ffi, 'float', $sos);
         $out = $ffi->new('size_t');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_weighting_filter_f32($weighting, $sampleRate, $sosC, count($sos), FFI::addr($out), FFI::addr($detail));
+        $status = $ffi->rm_acoustics_weighting_filter_f32($weighting, $sampleRate, $sosC, intdiv(count($sos), 6), FFI::addr($out), FFI::addr($detail));
         Native::check($status, $detail);
         $sos = Native::read($sosC, count($sos));
         return $out->cdata;
@@ -1394,7 +1394,7 @@ final class Acoustics
         $sosC = Native::array($ffi, 'double', $sos);
         $out = $ffi->new('double');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_sos_response_db($sosC, count($sos), $frequency, $sampleRate, FFI::addr($out), FFI::addr($detail));
+        $status = $ffi->rm_acoustics_sos_response_db($sosC, intdiv(count($sos), 6), $frequency, $sampleRate, FFI::addr($out), FFI::addr($detail));
         Native::check($status, $detail);
         return $out->cdata;
     }
@@ -1406,7 +1406,7 @@ final class Acoustics
         $sosC = Native::array($ffi, 'float', $sos);
         $out = $ffi->new('float');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_sos_response_db_f32($sosC, count($sos), $frequency, $sampleRate, FFI::addr($out), FFI::addr($detail));
+        $status = $ffi->rm_acoustics_sos_response_db_f32($sosC, intdiv(count($sos), 6), $frequency, $sampleRate, FFI::addr($out), FFI::addr($detail));
         Native::check($status, $detail);
         return $out->cdata;
     }
@@ -1420,7 +1420,7 @@ final class Acoustics
         $inputC = Native::array($ffi, 'double', $input);
         $out = $ffi->new('double[' . max(1, $outLen) . ']');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_sos_filter($sosC, count($sos), $stateC, count($state), $inputC, count($input), $out, $outLen, FFI::addr($detail));
+        $status = $ffi->rm_acoustics_sos_filter($sosC, intdiv(count($sos), 6), $stateC, intdiv(count($state), 2), $inputC, count($input), $out, $outLen, FFI::addr($detail));
         Native::check($status, $detail);
         $state = Native::read($stateC, count($state));
         return Native::read($out, $outLen);
@@ -1435,7 +1435,7 @@ final class Acoustics
         $inputC = Native::array($ffi, 'float', $input);
         $out = $ffi->new('float[' . max(1, $outLen) . ']');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_sos_filter_f32($sosC, count($sos), $stateC, count($state), $inputC, count($input), $out, $outLen, FFI::addr($detail));
+        $status = $ffi->rm_acoustics_sos_filter_f32($sosC, intdiv(count($sos), 6), $stateC, intdiv(count($state), 2), $inputC, count($input), $out, $outLen, FFI::addr($detail));
         Native::check($status, $detail);
         $state = Native::read($stateC, count($state));
         return Native::read($out, $outLen);
@@ -1564,7 +1564,7 @@ final class Acoustics
         $sosC = Native::array($ffi, 'double', $sos);
         $out = $ffi->new('size_t');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_band_bank_design($fraction, $firstIndex, $order, $sampleRate, $sosC, count($sos), FFI::addr($out), FFI::addr($detail));
+        $status = $ffi->rm_acoustics_band_bank_design($fraction, $firstIndex, $order, $sampleRate, $sosC, intdiv(count($sos), 6), FFI::addr($out), FFI::addr($detail));
         Native::check($status, $detail);
         $sos = Native::read($sosC, count($sos));
         return $out->cdata;
@@ -1577,7 +1577,7 @@ final class Acoustics
         $sosC = Native::array($ffi, 'float', $sos);
         $out = $ffi->new('size_t');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_band_bank_design_f32($fraction, $firstIndex, $order, $sampleRate, $sosC, count($sos), FFI::addr($out), FFI::addr($detail));
+        $status = $ffi->rm_acoustics_band_bank_design_f32($fraction, $firstIndex, $order, $sampleRate, $sosC, intdiv(count($sos), 6), FFI::addr($out), FFI::addr($detail));
         Native::check($status, $detail);
         $sos = Native::read($sosC, count($sos));
         return $out->cdata;
@@ -1592,7 +1592,7 @@ final class Acoustics
         $samplesC = Native::array($ffi, 'double', $samples);
         $energyC = Native::array($ffi, 'double', $energy);
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_band_bank_accumulate($order, $sosC, count($sos), $stateC, count($state), $samplesC, count($samples), $calibration, $energyC, count($energy), FFI::addr($detail));
+        $status = $ffi->rm_acoustics_band_bank_accumulate($order, $sosC, intdiv(count($sos), 6), $stateC, intdiv(count($state), 2), $samplesC, count($samples), $calibration, $energyC, count($energy), FFI::addr($detail));
         Native::check($status, $detail);
         $state = Native::read($stateC, count($state));
         $energy = Native::read($energyC, count($energy));
@@ -1607,7 +1607,7 @@ final class Acoustics
         $samplesC = Native::array($ffi, 'float', $samples);
         $energyC = Native::array($ffi, 'float', $energy);
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_band_bank_accumulate_f32($order, $sosC, count($sos), $stateC, count($state), $samplesC, count($samples), $calibration, $energyC, count($energy), FFI::addr($detail));
+        $status = $ffi->rm_acoustics_band_bank_accumulate_f32($order, $sosC, intdiv(count($sos), 6), $stateC, intdiv(count($state), 2), $samplesC, count($samples), $calibration, $energyC, count($energy), FFI::addr($detail));
         Native::check($status, $detail);
         $state = Native::read($stateC, count($state));
         $energy = Native::read($energyC, count($energy));
@@ -1646,7 +1646,7 @@ final class Acoustics
         $stateC = Native::array($ffi, 'double', $state);
         $out = $ffi->new('double[' . max(1, $outLen) . ']');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_recording_band_levels($fraction, $firstIndex, $order, $samplesC, count($samples), $sampleRate, $calibration, $reference, $sosC, count($sos), $stateC, count($state), $out, $outLen, FFI::addr($detail));
+        $status = $ffi->rm_acoustics_recording_band_levels($fraction, $firstIndex, $order, $samplesC, count($samples), $sampleRate, $calibration, $reference, $sosC, intdiv(count($sos), 6), $stateC, intdiv(count($state), 2), $out, $outLen, FFI::addr($detail));
         Native::check($status, $detail);
         $sos = Native::read($sosC, count($sos));
         $state = Native::read($stateC, count($state));
@@ -1662,7 +1662,7 @@ final class Acoustics
         $stateC = Native::array($ffi, 'float', $state);
         $out = $ffi->new('float[' . max(1, $outLen) . ']');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_recording_band_levels_f32($fraction, $firstIndex, $order, $samplesC, count($samples), $sampleRate, $calibration, $reference, $sosC, count($sos), $stateC, count($state), $out, $outLen, FFI::addr($detail));
+        $status = $ffi->rm_acoustics_recording_band_levels_f32($fraction, $firstIndex, $order, $samplesC, count($samples), $sampleRate, $calibration, $reference, $sosC, intdiv(count($sos), 6), $stateC, intdiv(count($state), 2), $out, $outLen, FFI::addr($detail));
         Native::check($status, $detail);
         $sos = Native::read($sosC, count($sos));
         $state = Native::read($stateC, count($state));
@@ -1679,7 +1679,7 @@ final class Acoustics
         $energyC = $ffi->new('double');
         $energyC->cdata = $energy;
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_weighted_energy_accumulate($sosC, count($sos), $stateC, count($state), $samplesC, count($samples), $calibration, FFI::addr($energyC), FFI::addr($detail));
+        $status = $ffi->rm_acoustics_weighted_energy_accumulate($sosC, intdiv(count($sos), 6), $stateC, intdiv(count($state), 2), $samplesC, count($samples), $calibration, FFI::addr($energyC), FFI::addr($detail));
         Native::check($status, $detail);
         $state = Native::read($stateC, count($state));
         $energy = $energyC->cdata;
@@ -1695,7 +1695,7 @@ final class Acoustics
         $energyC = $ffi->new('float');
         $energyC->cdata = $energy;
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_weighted_energy_accumulate_f32($sosC, count($sos), $stateC, count($state), $samplesC, count($samples), $calibration, FFI::addr($energyC), FFI::addr($detail));
+        $status = $ffi->rm_acoustics_weighted_energy_accumulate_f32($sosC, intdiv(count($sos), 6), $stateC, intdiv(count($state), 2), $samplesC, count($samples), $calibration, FFI::addr($energyC), FFI::addr($detail));
         Native::check($status, $detail);
         $state = Native::read($stateC, count($state));
         $energy = $energyC->cdata;
@@ -1710,7 +1710,7 @@ final class Acoustics
         $stateC = Native::array($ffi, 'double', $state);
         $out = $ffi->new('double');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_recording_total_level($weighting, $samplesC, count($samples), $sampleRate, $calibration, $reference, $sosC, count($sos), $stateC, count($state), FFI::addr($out), FFI::addr($detail));
+        $status = $ffi->rm_acoustics_recording_total_level($weighting, $samplesC, count($samples), $sampleRate, $calibration, $reference, $sosC, intdiv(count($sos), 6), $stateC, intdiv(count($state), 2), FFI::addr($out), FFI::addr($detail));
         Native::check($status, $detail);
         $sos = Native::read($sosC, count($sos));
         $state = Native::read($stateC, count($state));
@@ -1726,7 +1726,7 @@ final class Acoustics
         $stateC = Native::array($ffi, 'float', $state);
         $out = $ffi->new('float');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_recording_total_level_f32($weighting, $samplesC, count($samples), $sampleRate, $calibration, $reference, $sosC, count($sos), $stateC, count($state), FFI::addr($out), FFI::addr($detail));
+        $status = $ffi->rm_acoustics_recording_total_level_f32($weighting, $samplesC, count($samples), $sampleRate, $calibration, $reference, $sosC, intdiv(count($sos), 6), $stateC, intdiv(count($state), 2), FFI::addr($out), FFI::addr($detail));
         Native::check($status, $detail);
         $sos = Native::read($sosC, count($sos));
         $state = Native::read($stateC, count($state));
@@ -1742,7 +1742,7 @@ final class Acoustics
         $stateC = Native::array($ffi, 'double', $state);
         $out = $ffi->new('double[' . max(1, $outLen) . ']');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_recording_level_series($weighting, $samplesC, count($samples), $sampleRate, $calibration, $reference, $timeConstant, $sosC, count($sos), $stateC, count($state), $out, $outLen, FFI::addr($detail));
+        $status = $ffi->rm_acoustics_recording_level_series($weighting, $samplesC, count($samples), $sampleRate, $calibration, $reference, $timeConstant, $sosC, intdiv(count($sos), 6), $stateC, intdiv(count($state), 2), $out, $outLen, FFI::addr($detail));
         Native::check($status, $detail);
         $sos = Native::read($sosC, count($sos));
         $state = Native::read($stateC, count($state));
@@ -1758,7 +1758,7 @@ final class Acoustics
         $stateC = Native::array($ffi, 'float', $state);
         $out = $ffi->new('float[' . max(1, $outLen) . ']');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_recording_level_series_f32($weighting, $samplesC, count($samples), $sampleRate, $calibration, $reference, $timeConstant, $sosC, count($sos), $stateC, count($state), $out, $outLen, FFI::addr($detail));
+        $status = $ffi->rm_acoustics_recording_level_series_f32($weighting, $samplesC, count($samples), $sampleRate, $calibration, $reference, $timeConstant, $sosC, intdiv(count($sos), 6), $stateC, intdiv(count($state), 2), $out, $outLen, FFI::addr($detail));
         Native::check($status, $detail);
         $sos = Native::read($sosC, count($sos));
         $state = Native::read($stateC, count($state));
@@ -1845,7 +1845,7 @@ final class Acoustics
         $out = $ffi->new('double[' . max(1, $outLen) . ']');
         $written = $ffi->new('size_t');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_segment_powers($samplesC, count($samples), $frames, $channelCount, $weightsC, count($weights), $sampleRate, $stateC, count($state), $out, $outLen, FFI::addr($written), FFI::addr($detail));
+        $status = $ffi->rm_acoustics_segment_powers($samplesC, count($samples), $frames, $channelCount, $weightsC, count($weights), $sampleRate, $stateC, intdiv(count($state), 4), $out, $outLen, FFI::addr($written), FFI::addr($detail));
         Native::check($status, $detail);
         $state = Native::read($stateC, count($state));
         return ['out' => Native::read($out, $outLen), 'written' => $written->cdata];
@@ -1861,7 +1861,7 @@ final class Acoustics
         $out = $ffi->new('float[' . max(1, $outLen) . ']');
         $written = $ffi->new('size_t');
         $detail = $ffi->new('rm_acoustics_error_detail');
-        $status = $ffi->rm_acoustics_segment_powers_f32($samplesC, count($samples), $frames, $channelCount, $weightsC, count($weights), $sampleRate, $stateC, count($state), $out, $outLen, FFI::addr($written), FFI::addr($detail));
+        $status = $ffi->rm_acoustics_segment_powers_f32($samplesC, count($samples), $frames, $channelCount, $weightsC, count($weights), $sampleRate, $stateC, intdiv(count($state), 2), $out, $outLen, FFI::addr($written), FFI::addr($detail));
         Native::check($status, $detail);
         $state = Native::read($stateC, count($state));
         return ['out' => Native::read($out, $outLen), 'written' => $written->cdata];

@@ -90,6 +90,12 @@ def arity(protos: list, name: str) -> int:
     raise SystemExit(f"gen_php: no sibling for {name}")
 
 
+def length(c: str, short: str, v: str) -> str:
+    """The C length of a buffer. A sos or state buffer counts rows of 6 or 2 (4 for segment powers) scalars."""
+    divisor = 6 if c == "sos" else (4 if short == "segment_powers" else 2) if c == "state" else 1
+    return f"intdiv(count(${v}), {divisor})" if divisor > 1 else f"count(${v})"
+
+
 def method(ret: str, name: str, params: list, protos: list) -> tuple[str, str, str]:
     """Return the PHP method text, the method name and the smoke call."""
     short = name.removeprefix("rm_acoustics_")
@@ -172,7 +178,7 @@ def method(ret: str, name: str, params: list, protos: list) -> tuple[str, str, s
             first_array = first_array or v
             args.append(f"array ${v}")
             pre.append(f"${v}C = Native::array($ffi, '{base}', ${v});")
-            cargs += [f"${v}C", f"count(${v})"]
+            cargs += [f"${v}C", length(c, short, v)]
             calls.append("[0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125, 0.00390625]")
             docs.append(f"@param array<int, float> ${v} numbers")
             i += 1
@@ -180,7 +186,7 @@ def method(ret: str, name: str, params: list, protos: list) -> tuple[str, str, s
             first_array = first_array or v
             args.append(f"array &${v}")
             pre.append(f"${v}C = Native::array($ffi, '{base}', ${v});")
-            cargs += [f"${v}C", f"count(${v})"]
+            cargs += [f"${v}C", length(c, short, v)]
             post.append(f"${v} = Native::read(${v}C, count(${v}));")
             calls.append("$buf" + str(len(calls)))
             docs.append(f"@param array<int, float> ${v} a buffer that the call changes")
