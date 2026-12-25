@@ -42,6 +42,18 @@ def rows(name: str) -> list[tuple[str, list[str], float]]:
     return out
 
 
+MIN_LOUDNESS_ROWS = 90
+MIN_RECORDING_ROWS = 100
+SINGLE_TOLERANCE = 1e-5
+SEGMENT_LENGTH_8K = 800
+
+
+def check(ok: object, message: str = "check failed") -> None:
+    """Raise AssertionError with `message` when `ok` is false."""
+    if not ok:
+        raise AssertionError(message)
+
+
 def near(got: float, want: float, k: float = 1e-9) -> bool:
     """Return whether |got - want| <= k max(1, |want|)."""
     return abs(got - want) <= k * max(1.0, abs(want))
@@ -194,16 +206,16 @@ def loudness_row(name: str, a: list[str]) -> float:
 def test_loudness_rows_replay() -> None:
     """Given the loudness rows, when replayed, then each matches the oracle to 1e-9."""
     data = rows("loudness.tsv")
-    assert len(data) > 90
+    check(len(data) > MIN_LOUDNESS_ROWS)
     for name, args, want in data:
         got = loudness_row(name, args)
-        assert near(got, want), f"{name} {args[:3]}: got {got}, want {want}"
+        check(near(got, want), f"{name} {args[:3]}: got {got}, want {want}")
 
 
 def test_recording_rows_replay() -> None:
     """Given the recording rows, when replayed, then each matches the oracle."""
     data = rows("recording.tsv")
-    assert len(data) > 100
+    check(len(data) > MIN_RECORDING_ROWS)
     for name, args, want in data:
         a = [float(v) for v in args]
         if name == "band_bank_design":
@@ -224,14 +236,14 @@ def test_recording_rows_replay() -> None:
             got, k = float(ra.highest_band_index(int(a[0]), a[1])), 1e-9
         else:
             got, k = total_row(name, a), 1e-9
-        assert near(got, want, k), f"{name} {args[:4]}: got {got}, want {want}"
+        check(near(got, want, k), f"{name} {args[:4]}: got {got}, want {want}")
 
 
 def test_single_precision_forms_run() -> None:
     """Given the f32 forms, when called with valid input, then they return near the f64 value."""
-    assert abs(ra.loudness_from_power_f32(0.5) - ra.loudness_from_power(0.5)) < 1e-5
-    assert ra.segment_length_f32(8000.0) == 800
-    assert ra.highest_band_index_f32(1, 22050.0) == ra.highest_band_index(1, 22050.0)
+    check(abs(ra.loudness_from_power_f32(0.5) - ra.loudness_from_power(0.5)) < SINGLE_TOLERANCE)
+    check(ra.segment_length_f32(8000.0) == SEGMENT_LENGTH_8K)
+    check(ra.highest_band_index_f32(1, 22050.0) == ra.highest_band_index(1, 22050.0))
 
 
 @pytest.mark.parametrize(
@@ -275,7 +287,7 @@ def missing_names(namespace: object) -> list[str]:
 
 def test_every_header_function_is_in_the_package() -> None:
     """Given the C header, when the package is read, then no function is missing."""
-    assert not missing_names(ra)
+    check(not missing_names(ra))
 
 
 def test_coverage_fails_and_names_a_function_that_is_missing() -> None:
@@ -289,4 +301,4 @@ def test_coverage_fails_and_names_a_function_that_is_missing() -> None:
                 raise AttributeError(name)
             return getattr(ra, name)
 
-    assert missing_names(Without()) == ["segment_powers"]
+    check(missing_names(Without()) == ["segment_powers"])
