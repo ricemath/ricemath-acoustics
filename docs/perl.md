@@ -363,7 +363,7 @@ printf "%.4f m\n", wavelength( 343, 1000 );
 
 ## Frequency bands
 
-### exact_centre_frequency (withdrawn)
+### `exact_centre_frequency`
 
 - **Withdrawn:** this function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
 - **In plain words:** Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum.
@@ -379,7 +379,7 @@ printf "%.4f m\n", wavelength( 343, 1000 );
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `fraction` is 0 (invalid input). It also fails when the frequency is not finite or is too small for the float type (no value).
 - **Method:** It uses the base-10 octave ratio from 1000 Hz.
 
-### band_edges (withdrawn)
+### `band_edges`
 
 - **Withdrawn:** this function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
 - **In plain words:** Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers.
@@ -395,7 +395,7 @@ printf "%.4f m\n", wavelength( 343, 1000 );
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `fraction` is 0 (invalid input). It also fails when one value is not finite or is too small for the float type (no value).
 - **Method:** It puts the edges half a band below and above the exact centre frequency.
 
-### band_index (withdrawn)
+### `band_index`
 
 - **Withdrawn:** this function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
 - **In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
@@ -646,7 +646,7 @@ printf "%.3f\n", $_ for @out;
 
 - **Method:** It adds the squared samples from the end to the start and divides by the total (backward integration).
 
-### decay_time (withdrawn)
+### `decay_time`
 
 - **Withdrawn:** this function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
 - **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
@@ -1164,7 +1164,7 @@ printf "%.4f s\n", centre_time( $impulse, 1000 );
 
 ## Frequency weighting
 
-### a_weighting (withdrawn)
+### `a_weighting`
 
 - **Withdrawn:** this function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
 - **In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street.
@@ -1179,7 +1179,7 @@ printf "%.4f s\n", centre_time( $impulse, 1000 );
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 - **Method:** It uses the standard A curve with four fixed pole frequencies.
 
-### c_weighting (withdrawn)
+### `c_weighting`
 
 - **Withdrawn:** this function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
 - **In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise.
@@ -1194,7 +1194,7 @@ printf "%.4f s\n", centre_time( $impulse, 1000 );
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 - **Method:** It uses the standard C curve with two fixed pole frequencies.
 
-### frequency_weighting (withdrawn)
+### `frequency_weighting`
 
 - **Withdrawn:** this function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
 - **In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings.
