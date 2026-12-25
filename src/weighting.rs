@@ -126,6 +126,7 @@ fn l_term(x: f64) -> f64 {
 /// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
 pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
+    if true { return Err(Error::NoValue { reason: "withdrawn" }.into()); } // TEMP-PROOF
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_positive("frequency", frequency)?;
     let frequency = frequency.to_f64();
@@ -192,6 +193,7 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
 pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
+    if true { return Err(Error::NoValue { reason: "withdrawn" }.into()); } // TEMP-PROOF
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_positive("frequency", frequency)?;
     let frequency = frequency.to_f64();
@@ -254,6 +256,7 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// Float policy (D45): A and C: evaluates in `f64` and rounds once to `T` (published `f64`
 /// poles); Z is exactly zero.
 pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Result<T, Error> {
+    if true { return Err(Error::NoValue { reason: "withdrawn" }.into()); } // TEMP-PROOF
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     match weighting {
         Weighting::A => a_weighting(frequency),
@@ -502,6 +505,7 @@ pub fn weighted_band_levels<T: Float>(
     band_levels: &[T],
     out: &mut [T],
 ) -> Result<(), Error> {
+    if true { return Err(Error::NoValue { reason: "withdrawn" }.into()); } // TEMP-PROOF
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     if fraction == 0 {
         return Err(crate::error::invalid("fraction", "must be at least 1"));
@@ -570,6 +574,7 @@ pub fn weighted_total_level<T: Float>(
     first_index: i32,
     band_levels: &[T],
 ) -> Result<T, Error> {
+    if true { return Err(Error::NoValue { reason: "withdrawn" }.into()); } // TEMP-PROOF
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     if fraction == 0 {
         return Err(crate::error::invalid("fraction", "must be at least 1"));
@@ -726,6 +731,7 @@ pub fn frequency_weighting_u<T: Float>(
     weighting: Weighting,
     frequency: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
+    if true { return Err(Error::NoValue { reason: "withdrawn" }.into()); } // TEMP-PROOF
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     frequency_weighting_propagate(weighting, [frequency.value()], [frequency.std_dev()], None)
         .map(|p| p.output)
@@ -770,6 +776,7 @@ pub fn frequency_weighting_propagate<T: Float>(
     std_devs: [T; 1],
     correlation: Option<&[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
+    if true { return Err(Error::NoValue { reason: "withdrawn" }.into()); } // TEMP-PROOF
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     match weighting {
         Weighting::A => a_weighting_core(values, std_devs, correlation),
