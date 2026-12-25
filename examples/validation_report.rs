@@ -358,66 +358,63 @@ fn loudness_row(name: &str, a: &[&str]) -> Option<f64> {
     })
 }
 
-/// One row of `tests/data/recording.tsv`; the same calls as `tests/recording.rs`.
-fn recording_row(name: &str, a: &[f64]) -> Option<f64> {
+/// The band rows: `fraction;index;order;fs;calibration;reference;samples`.
+fn band_row(name: &str, a: &[f64]) -> Option<f64> {
     let at = |i: usize| a.get(i).copied();
-    let tail = |i: usize| a.get(i..);
-    let mut out = [0.0];
+    let k = ix(at(2)?);
+    let order = u32::try_from(k).ok()?;
+    let fraction = u32::try_from(ix(at(0)?)).ok()?;
+    let index: i32 = format!("{}", at(1)?).parse().ok()?;
+    let (mut sos, mut st, mut out) = (vec![[0.0; 6]; 4], vec![[0.0; 2]; 4], [0.0]);
+    let (sos, st) = (sos.get_mut(..k)?, st.get_mut(..k)?);
+    if name == "band_bank_design" {
+        band_bank_design(fraction, index, order, at(3)?, sos).ok()?;
+        return sos.get(ix(at(4)?))?.get(ix(at(5)?)).copied();
+    }
+    if name == "band_bank_accumulate" {
+        band_bank_design(fraction, index, order, at(3)?, sos).ok()?;
+        band_bank_accumulate(order, sos, st, a.get(6..)?, at(4)?, &mut out).ok()?;
+    } else {
+        let setup = Setup {
+            sample_rate: at(3)?,
+            calibration: at(4)?,
+            reference: at(5)?,
+        };
+        recording_band_levels(
+            fraction,
+            index,
+            order,
+            a.get(6..)?,
+            setup,
+            sos,
+            st,
+            &mut out,
+        )
+        .ok()?;
+    }
+    out.first().copied()
+}
+
+/// The weighted rows, the Z weighting only.
+fn total_row(name: &str, a: &[f64]) -> Option<f64> {
+    let at = |i: usize| a.get(i).copied();
+    let (mut s1, mut s2) = ([[0.0; 6]; 3], [[0.0; 2]; 3]);
     Some(match name {
-        "band_bank_design" => {
-            let mut sos = vec![[0.0; 6]; ix(at(2)?)];
-            band_bank_design(
-                ix(at(0)?).try_into().ok()?,
-                format!("{}", at(1)?).parse().ok()?,
-                ix(at(2)?).try_into().ok()?,
-                at(3)?,
-                &mut sos,
-            )
-            .ok()?;
-            sos.get(ix(at(4)?))?.get(ix(at(5)?)).copied()?
-        }
-        "band_bank_accumulate" | "recording_band_levels" => {
-            let order: u32 = ix(at(2)?).try_into().ok()?;
-            let k = ix(at(2)?);
-            let (mut sos, mut st) = (vec![[0.0; 6]; 4], vec![[0.0; 2]; 4]);
-            let (sos, st) = (sos.get_mut(..k)?, st.get_mut(..k)?);
-            let fraction: u32 = ix(at(0)?).try_into().ok()?;
-            let index: i32 = format!("{}", at(1)?).parse().ok()?;
-            if name == "band_bank_accumulate" {
-                band_bank_design(fraction, index, order, at(3)?, sos).ok()?;
-                band_bank_accumulate(order, sos, st, tail(6)?, at(4)?, &mut out).ok()?;
-            } else {
-                let setup = Setup {
-                    sample_rate: at(3)?,
-                    calibration: at(4)?,
-                    reference: at(5)?,
-                };
-                recording_band_levels(fraction, index, order, tail(6)?, setup, sos, st, &mut out)
-                    .ok()?;
-            }
-            out[0]
-        }
-        "band_bank_levels" => {
-            band_bank_levels(&[at(0)?], ix(at(1)?), at(2)?, &mut out).ok()?;
-            out[0]
-        }
         "weighted_energy_accumulate" => {
             let mut e = 0.0;
-            weighted_energy_accumulate(&[], &mut [], tail(1)?, at(0)?, &mut e).ok()?;
+            weighted_energy_accumulate(&[], &mut [], a.get(1..)?, at(0)?, &mut e).ok()?;
             e
         }
         "recording_total_level" => {
-            let (mut s1, mut s2) = ([[0.0; 6]; 3], [[0.0; 2]; 3]);
             let setup = Setup {
                 sample_rate: at(0)?,
                 calibration: at(1)?,
                 reference: at(2)?,
             };
-            recording_total_level(Weighting::Z, tail(3)?, setup, &mut s1, &mut s2).ok()?
+            recording_total_level(Weighting::Z, a.get(3..)?, setup, &mut s1, &mut s2).ok()?
         }
-        "recording_level_series" => {
-            let (mut s1, mut s2) = ([[0.0; 6]; 3], [[0.0; 2]; 3]);
-            let s = tail(4)?;
+        _ => {
+            let s = a.get(4..)?;
             let mut series = vec![0.0; s.len()];
             let setup = Setup {
                 sample_rate: at(0)?,
@@ -436,10 +433,27 @@ fn recording_row(name: &str, a: &[f64]) -> Option<f64> {
             .ok()?;
             series.last().copied()?
         }
-        "calibration_factor" => calibration_factor(tail(1)?, at(0)?).ok()?,
+    })
+}
+
+/// One row of `tests/data/recording.tsv`; the same calls as `tests/recording.rs`.
+fn recording_row(name: &str, a: &[f64]) -> Option<f64> {
+    let at = |i: usize| a.get(i).copied();
+    Some(match name {
+        "band_bank_design" | "band_bank_accumulate" | "recording_band_levels" => band_row(name, a)?,
+        "band_bank_levels" => {
+            let mut out = [0.0];
+            band_bank_levels(&[at(0)?], ix(at(1)?), at(2)?, &mut out).ok()?;
+            out[0]
+        }
+        "weighted_energy_accumulate" | "recording_total_level" | "recording_level_series" => {
+            total_row(name, a)?
+        }
+        "calibration_factor" => calibration_factor(a.get(1..)?, at(0)?).ok()?,
         "calibration_level_u" => calibration_level_u(at(0)?, at(1)?).ok()?,
         "highest_band_index" => {
-            f64::from(highest_band_index(ix(at(0)?).try_into().ok()?, at(1)?).ok()?)
+            let fraction = u32::try_from(ix(at(0)?)).ok()?;
+            f64::from(highest_band_index(fraction, at(1)?).ok()?)
         }
         _ => return None,
     })
