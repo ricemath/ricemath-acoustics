@@ -784,40 +784,53 @@ fn numbers_with_an_uncertainty_block_1() -> Result<(), ricemath_acoustics::Error
     use ricemath_acoustics::{Error, speed_of_sound_air};
     let speed = speed_of_sound_air(293.15_f64)?;
     println!("{speed:.3} m/s");
-    let page = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
-    assert!(page.contains(&format!("{speed:.3} m/s\n")));
     Ok::<(), Error>(())
 }
 
-/// Given the guide page, when the gate runs each example, then its output equals the shown output.
 #[test]
-fn numbers_with_an_uncertainty_block_2() -> Result<(), ricemath_acoustics::uncertain::UncertainError> {
-    use ricemath_acoustics::uncertain::UncertainError;
+fn numbers_with_an_uncertainty_block_2() -> Result<(), ricemath_acoustics::uncertain::UncertainError>
+{
     use ricemath_acoustics::air::speed_of_sound_air_u;
     use ricemath_acoustics::uncertain::Measured;
+    use ricemath_acoustics::uncertain::UncertainError;
     let temperature = Measured::new(293.15_f64, 0.5)?;
     let speed = speed_of_sound_air_u(temperature)?;
     println!("{:.3} m/s +/- {:.3} m/s", speed.value, speed.std_dev);
     println!("warning: {:?}", speed.warning.map(|w| w.to_string()));
-    let page = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
-    let shown = format!("{:.3} m/s +/- {:.3} m/s", speed.value, speed.std_dev);
-    assert_eq!(shown, "343.236 m/s +/- 0.293 m/s");
-    assert!(page.contains(&format!("{shown}\nwarning: None")));
     Ok::<(), UncertainError>(())
 }
 
 #[test]
-fn numbers_with_an_uncertainty_block_3() -> Result<(), ricemath_acoustics::uncertain::UncertainError> {
-    use ricemath_acoustics::uncertain::UncertainError;
+fn numbers_with_an_uncertainty_block_3() -> Result<(), ricemath_acoustics::uncertain::UncertainError>
+{
     use ricemath_acoustics::air::speed_of_sound_air_u;
     use ricemath_acoustics::uncertain::Measured;
+    use ricemath_acoustics::uncertain::UncertainError;
     let temperature = Measured::new(0.3_f64, 0.2)?;
     let speed = speed_of_sound_air_u(temperature)?;
     println!("{:.3} m/s +/- {:.3} m/s", speed.value, speed.std_dev);
     println!("warning: {:?}", speed.warning.map(|w| w.to_string()));
-    let page = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
-    let shown = format!("{:.3} m/s +/- {:.3} m/s", speed.value, speed.std_dev);
-    assert_eq!(shown, "10.980 m/s +/- 3.660 m/s");
-    assert!(page.contains(&format!("{shown}\nwarning: Some(\"near_limit: temperature\")")));
     Ok::<(), UncertainError>(())
+}
+
+/// Given the guide page, when the gate runs each example, then its output equals the shown output.
+#[test]
+fn numbers_with_an_uncertainty_output_equals_the_page() {
+    use ricemath_acoustics::air::{speed_of_sound_air, speed_of_sound_air_u};
+    use ricemath_acoustics::uncertain::Measured;
+    let page = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
+    let plain = speed_of_sound_air(293.15_f64).unwrap();
+    assert!(page.contains(&format!("```text\n{plain:.3} m/s\n```")));
+    for (v, s, warn) in [
+        (293.15_f64, 0.5, "None"),
+        (0.3, 0.2, "Some(\"near_limit: temperature\")"),
+    ] {
+        let r = speed_of_sound_air_u(Measured::new(v, s).unwrap()).unwrap();
+        let shown = format!(
+            "{:.3} m/s +/- {:.3} m/s\nwarning: {warn}",
+            r.value, r.std_dev
+        );
+        assert_eq!(r.warning.map(|w| w.to_string()).is_some(), warn != "None");
+        assert!(page.contains(&format!("```text\n{shown}\n```")), "{shown}");
+    }
 }

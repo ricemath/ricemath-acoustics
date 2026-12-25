@@ -40,9 +40,9 @@ Prints:
 The uncertain call. Give one measured number (value, `std_dev`) for each input, in the order of the plain call:
 
 ```rust
-use ricemath_acoustics::uncertain::UncertainError;
 use ricemath_acoustics::air::speed_of_sound_air_u;
 use ricemath_acoustics::uncertain::Measured;
+use ricemath_acoustics::uncertain::UncertainError;
 let temperature = Measured::new(293.15_f64, 0.5)?;
 let speed = speed_of_sound_air_u(temperature)?;
 println!("{:.3} m/s +/- {:.3} m/s", speed.value, speed.std_dev);
@@ -86,9 +86,9 @@ A warning means that the nominal value plus or minus 2 `std_dev` of an input lea
 You still get the full result. The warning is `near_limit` and it names the input. It is not an error. A nominal value outside the range is an error, as in the plain call.
 
 ```rust
-use ricemath_acoustics::uncertain::UncertainError;
 use ricemath_acoustics::air::speed_of_sound_air_u;
 use ricemath_acoustics::uncertain::Measured;
+use ricemath_acoustics::uncertain::UncertainError;
 let temperature = Measured::new(0.3_f64, 0.2)?;
 let speed = speed_of_sound_air_u(temperature)?;
 println!("{:.3} m/s +/- {:.3} m/s", speed.value, speed.std_dev);
