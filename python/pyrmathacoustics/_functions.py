@@ -101,6 +101,27 @@ _PART2 = {
     "sos_filter": "S t a m|sos state input out",
     "weighted_band_levels": "i u i a m|weighting fraction first_index band_levels out",
     "weighted_total_level": "i u i a >r|weighting fraction first_index band_levels",
+    "highest_band_index": "u r >i|fraction sample_rate",
+    "calibration_factor": "a r >r|samples known_rms",
+    "calibration_level_u": "r r >r|calibration calibration_u",
+    "band_bank_design": "u i u r s >n|fraction first_index order sample_rate sos",
+    "band_bank_accumulate": "u S t a r m|order sos state samples calibration energy",
+    "band_bank_levels": "a z r m|energy count reference out",
+    "recording_band_levels": "u i u a r r r s t m|fraction first_index order samples sample_rate calibration reference sos state out",
+    "weighted_energy_accumulate": "S t a r e|sos state samples calibration energy",
+    "recording_total_level": "i a r r r s t >r|weighting samples sample_rate calibration reference sos state",
+    "recording_level_series": "i a r r r r s t m|weighting samples sample_rate calibration reference time_constant sos state out",
+    "channel_weights": "i m >n|layout weights",
+    "k_weighting_design": "r m|sample_rate out",
+    "segment_length": "r >n|sample_rate",
+    "segment_powers": "a z z a r t m >n|samples frames channel_count weights sample_rate state out",
+    "loudness_from_power": "r >r|power",
+    "loudness_from_power_u": "r r >r|power power_u",
+    "windowed_loudness": "a z m >n|segments window out",
+    "momentary_loudness_series": "a m >n|segments out",
+    "short_term_loudness_series": "a m >n|segments out",
+    "integrated_loudness": "a >r|segments",
+    "programme_loudness": "i a z r m >r|layout samples frames sample_rate segments",
 }
 for _name, _layout in _PART2.items():
     PROTOTYPES[_name], PARAMETERS[_name] = _layout.split("|")
@@ -109,7 +130,7 @@ for _name, _layout in _PART2.items():
 def _argtypes(kinds: list[str], real: type, *, single: bool) -> list[Any]:
     """Return the ctypes argument types of a prototype."""
     # Configure here as well: the extension table is registered after the loader runs.
-    scalars = {"r": real, "i": c.c_int32, "u": c.c_uint32}
+    scalars = {"r": real, "i": c.c_int32, "u": c.c_uint32, "z": c.c_size_t}
     outputs = scalars | {"n": c.c_size_t, "b": BandF32 if single else NativeBand}
     argtypes: list[Any] = []
     for kind in kinds:
@@ -117,6 +138,8 @@ def _argtypes(kinds: list[str], real: type, *, single: bool) -> list[Any]:
             argtypes.append(c.POINTER(outputs[kind[1:]]))
         elif kind in scalars:
             argtypes.append(scalars[kind])
+        elif kind == "e":
+            argtypes.append(c.POINTER(real))
         else:
             argtypes.extend(
                 (c.POINTER(c.c_uint32 if kind == "U" else real), c.c_size_t),
@@ -170,8 +193,11 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
                 c_args.append(c.byref(out))
                 continue
             value = next(values)
-            if kind in "riu":
+            if kind in "riuz":
                 c_args.append(value if kind == "r" else int(value))
+            elif kind == "e":
+                buffer = value
+                c_args.append((real * len(value)).from_buffer(value))
             elif kind in {"a", "c", "U", "S"}:
                 element = c.c_uint32 if kind == "U" else real
                 try:
