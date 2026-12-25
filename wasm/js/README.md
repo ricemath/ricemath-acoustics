@@ -156,23 +156,23 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 | [`recordingTotalLevel`](#recordingtotallevel) | Gives the A, C or Z level of a whole recording. |
 | [`recordingLevelSeries`](#recordinglevelseries) | Gives the Fast or Slow level of a recording at each sample. |
 | [`programmeLoudness`](#programmeloudness) | Gives the loudness of a programme in LUFS. |
-| [`highestBandIndex`](#highestbandindex) | Gives the highest octave-fraction band that a sample rate can show. |
-| [`calibrationFactor`](#calibrationfactor) | Gives the factor from sample values to pascal, from a recording of a calibrator. |
-| [`calibrationLevelU`](#calibrationlevelu) | Gives the uncertainty in dB of a calibration factor that has an uncertainty. |
-| [`bandBankDesign`](#bandbankdesign) | Gives the filter sections of a bank of adjacent bands. |
-| [`bandBankAccumulate`](#bandbankaccumulate) | Adds the energy of a part of a recording to the energy of each band. |
-| [`bandBankLevels`](#bandbanklevels) | Gives the band levels in dB from the summed energies. |
-| [`weightedEnergyAccumulate`](#weightedenergyaccumulate) | Adds the weighted energy of a part of a recording. |
-| [`channelWeights`](#channelweights) | Gives the weight of each channel of a layout for loudness. |
-| [`kWeightingDesign`](#kweightingdesign) | Gives the two filter sections of the K-weighting for loudness. |
-| [`segmentLength`](#segmentlength) | Gives the count of samples in one segment of 100 ms. |
-| [`segmentPowers`](#segmentpowers) | Gives the weighted power of each segment of 100 ms of a programme. |
-| [`loudnessFromPower`](#loudnessfrompower) | Gives the loudness in LUFS of a weighted power. |
-| [`loudnessFromPowerU`](#loudnessfrompoweru) | Gives the uncertainty in LU of a loudness from a power and its uncertainty. |
-| [`windowedLoudness`](#windowedloudness) | Gives the loudness of each sliding window of segments. |
-| [`momentaryLoudnessSeries`](#momentaryloudnessseries) | Gives the momentary loudness (400 ms) at each segment from the fourth. |
-| [`shortTermLoudnessSeries`](#shorttermloudnessseries) | Gives the short-term loudness (3 s) at each segment from the 30th. |
-| [`integratedLoudness`](#integratedloudness) | Gives the gated loudness of a programme from its segment powers. |
+| [`highestBandIndex`](#highestbandindex) | Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give. |
+| [`calibrationFactor`](#calibrationfactor) | Tells you the factor that turns your samples into pascal, from a recording of a calibrator. |
+| [`calibrationLevelU`](#calibrationlevelu) | Tells you how many decibels of uncertainty a calibration factor adds to every level. |
+| [`bandBankDesign`](#bandbankdesign) | Designs the band filters of consecutive bands for a sample rate. |
+| [`bandBankAccumulate`](#bandbankaccumulate) | Adds the energy of a part of a recording to each band. Call it for each part of a recording that comes in parts. |
+| [`bandBankLevels`](#bandbanklevels) | Turns the band energies of a recording into levels in decibels. |
+| [`weightedEnergyAccumulate`](#weightedenergyaccumulate) | Adds the energy of a part of a recording after one filter (a weighting, or none). It is the stream form of the total level. |
+| [`channelWeights`](#channelweights) | Tells you the weight of each channel of a layout: 1 for left, right and centre, 1.41 for the surround channels and 0 for the low-frequency channel. |
+| [`kWeightingDesign`](#kweightingdesign) | Tells you the two filter sections of the K-weighting (a high shelf and a high-pass) for a sample rate. |
+| [`segmentLength`](#segmentlength) | Tells you how many samples are in a segment of 100 ms. |
+| [`segmentPowers`](#segmentpowers) | Tells you the weighted mean power of each 100 ms segment of the filtered channels. |
+| [`loudnessFromPower`](#loudnessfrompower) | Turns a mean power into a loudness in LKFS: `-0.691 + 10 log10(power)`. |
+| [`loudnessFromPowerU`](#loudnessfrompoweru) | Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power. |
+| [`windowedLoudness`](#windowedloudness) | Tells you the loudness of each window of successive segments. |
+| [`momentaryLoudnessSeries`](#momentaryloudnessseries) | Tells you the momentary loudness (the last 400 ms) at each segment. |
+| [`shortTermLoudnessSeries`](#shorttermloudnessseries) | Tells you the short-term loudness (the last 3 s) at each segment. |
+| [`integratedLoudness`](#integratedloudness) | Tells you the gated loudness of a programme from its segment powers: blocks at or below -70 LKFS and blocks 10 LU below the rest are left out. |
 
 ### `call`
 
@@ -2105,7 +2105,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `highestBandIndex`
 
-- **In plain words:** Gives the highest octave-fraction band that a sample rate can show.
+- **In plain words:** Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give.
 - **Call:** `m.f64.highestBandIndex(fraction, sample_rate)`. The same call exists on `m.f32`.
 - **Inputs:**
 
@@ -2132,7 +2132,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `calibrationFactor`
 
-- **In plain words:** Gives the factor from sample values to pascal, from a recording of a calibrator.
+- **In plain words:** Tells you the factor that turns your samples into pascal, from a recording of a calibrator.
 - **Call:** `m.f64.calibrationFactor(known_rms, samples)`. The same call exists on `m.f32`.
 - **Inputs:**
 
@@ -2159,7 +2159,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `calibrationLevelU`
 
-- **In plain words:** Gives the uncertainty in dB of a calibration factor that has an uncertainty.
+- **In plain words:** Tells you how many decibels of uncertainty a calibration factor adds to every level.
 - **Call:** `m.f64.calibrationLevelU(calibration, calibration_u)`. The same call exists on `m.f32`.
 - **Inputs:**
 
@@ -2186,7 +2186,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `bandBankDesign`
 
-- **In plain words:** Gives the filter sections of a bank of adjacent bands.
+- **In plain words:** Designs the band filters of consecutive bands for a sample rate.
 - **Call:** `m.f64.bandBankDesign(fraction, first_index, order, sample_rate, bands)`. The same call exists on `m.f32`.
 - **Inputs:**
 
@@ -2216,7 +2216,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `bandBankAccumulate`
 
-- **In plain words:** Adds the energy of a part of a recording to the energy of each band.
+- **In plain words:** Adds the energy of a part of a recording to each band. Call it for each part of a recording that comes in parts.
 - **Call:** `m.f64.bandBankAccumulate(order, sos, state, calibration, energy, samples)`. The same call exists on `m.f32`.
 - **Inputs:**
 
@@ -2250,7 +2250,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `bandBankLevels`
 
-- **In plain words:** Gives the band levels in dB from the summed energies.
+- **In plain words:** Turns the band energies of a recording into levels in decibels.
 - **Call:** `m.f64.bandBankLevels(count, reference, energy)`. The same call exists on `m.f32`.
 - **Inputs:**
 
@@ -2278,7 +2278,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `weightedEnergyAccumulate`
 
-- **In plain words:** Adds the weighted energy of a part of a recording.
+- **In plain words:** Adds the energy of a part of a recording after one filter (a weighting, or none). It is the stream form of the total level.
 - **Call:** `m.f64.weightedEnergyAccumulate(sos, state, calibration, energy, samples)`. The same call exists on `m.f32`.
 - **Inputs:**
 
@@ -2308,7 +2308,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `channelWeights`
 
-- **In plain words:** Gives the weight of each channel of a layout for loudness.
+- **In plain words:** Tells you the weight of each channel of a layout: 1 for left, right and centre, 1.41 for the surround channels and 0 for the low-frequency channel.
 - **Call:** `m.f64.channelWeights(layout)`. The same call exists on `m.f32`.
 - **Inputs:**
 
@@ -2334,7 +2334,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `kWeightingDesign`
 
-- **In plain words:** Gives the two filter sections of the K-weighting for loudness.
+- **In plain words:** Tells you the two filter sections of the K-weighting (a high shelf and a high-pass) for a sample rate.
 - **Call:** `m.f64.kWeightingDesign(sample_rate)`. The same call exists on `m.f32`.
 - **Inputs:**
 
@@ -2360,7 +2360,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `segmentLength`
 
-- **In plain words:** Gives the count of samples in one segment of 100 ms.
+- **In plain words:** Tells you how many samples are in a segment of 100 ms.
 - **Call:** `m.f64.segmentLength(sample_rate)`. The same call exists on `m.f32`.
 - **Inputs:**
 
@@ -2386,7 +2386,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `segmentPowers`
 
-- **In plain words:** Gives the weighted power of each segment of 100 ms of a programme.
+- **In plain words:** Tells you the weighted mean power of each 100 ms segment of the filtered channels.
 - **Call:** `m.f64.segmentPowers(frames, sample_rate, weights, state, samples)`. The same call exists on `m.f32`.
 - **Inputs:**
 
@@ -2418,7 +2418,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `loudnessFromPower`
 
-- **In plain words:** Gives the loudness in LUFS of a weighted power.
+- **In plain words:** Turns a mean power into a loudness in LKFS: `-0.691 + 10 log10(power)`.
 - **Call:** `m.f64.loudnessFromPower(power)`. The same call exists on `m.f32`.
 - **Inputs:**
 
@@ -2444,7 +2444,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `loudnessFromPowerU`
 
-- **In plain words:** Gives the uncertainty in LU of a loudness from a power and its uncertainty.
+- **In plain words:** Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power.
 - **Call:** `m.f64.loudnessFromPowerU(power, power_u)`. The same call exists on `m.f32`.
 - **Inputs:**
 
@@ -2471,7 +2471,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `windowedLoudness`
 
-- **In plain words:** Gives the loudness of each sliding window of segments.
+- **In plain words:** Tells you the loudness of each window of successive segments.
 - **Call:** `m.f64.windowedLoudness(window, segments)`. The same call exists on `m.f32`.
 - **Inputs:**
 
@@ -2498,7 +2498,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `momentaryLoudnessSeries`
 
-- **In plain words:** Gives the momentary loudness (400 ms) at each segment from the fourth.
+- **In plain words:** Tells you the momentary loudness (the last 400 ms) at each segment.
 - **Call:** `m.f64.momentaryLoudnessSeries(segments)`. The same call exists on `m.f32`.
 - **Inputs:**
 
@@ -2524,7 +2524,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `shortTermLoudnessSeries`
 
-- **In plain words:** Gives the short-term loudness (3 s) at each segment from the 30th.
+- **In plain words:** Tells you the short-term loudness (the last 3 s) at each segment.
 - **Call:** `m.f64.shortTermLoudnessSeries(segments)`. The same call exists on `m.f32`.
 - **Inputs:**
 
@@ -2550,7 +2550,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `integratedLoudness`
 
-- **In plain words:** Gives the gated loudness of a programme from its segment powers.
+- **In plain words:** Tells you the gated loudness of a programme from its segment powers: blocks at or below -70 LKFS and blocks 10 LU below the rest are left out.
 - **Call:** `m.f64.integratedLoudness(segments)`. The same call exists on `m.f32`.
 - **Inputs:**
 

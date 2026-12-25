@@ -157,23 +157,23 @@ They illustrate the calculation; use the full measured response for a room.
 | [RECORDING_TOTAL_LEVEL](#recording_total_level) | A, C or Z level of a whole recording. |
 | [RECORDING_LEVEL_SERIES](#recording_level_series) | Weighted level of a recording at each sample, with Fast or Slow time weighting. |
 | [PROGRAMME_LOUDNESS](#programme_loudness) | Integrated loudness of a programme in LUFS. |
-| [HIGHEST_BAND_INDEX](#highest_band_index) | Tells you the highest octave-fraction band that a sample rate can show. |
-| [CALIBRATION_FACTOR](#calibration_factor) | Gives the factor from sample values to pascal, from a recording of a calibrator. |
-| [CALIBRATION_LEVEL_UNCERTAINTY](#calibration_level_uncertainty) | Gives the uncertainty in dB of a calibration factor that has an uncertainty. |
-| [BAND_BANK_DESIGN](#band_bank_design) | Gives the filter sections of a bank of adjacent bands. |
-| [BAND_BANK_ACCUMULATE](#band_bank_accumulate) | Adds the energy of a part of a recording to the energy of each band. |
-| [BAND_BANK_LEVELS](#band_bank_levels) | Gives the band levels in dB from the summed energies. |
-| [WEIGHTED_ENERGY_ACCUMULATE](#weighted_energy_accumulate) | Adds the weighted energy of a part of a recording. |
-| [CHANNEL_WEIGHTS](#channel_weights) | Gives the weight of each channel of a layout for loudness. |
-| [K_WEIGHTING_DESIGN](#k_weighting_design) | Gives the two filter sections of the K-weighting for loudness. |
-| [SEGMENT_LENGTH](#segment_length) | Gives the count of samples in one segment of 100 ms. |
-| [SEGMENT_POWERS](#segment_powers) | Gives the weighted power of each segment of 100 ms of a programme. |
-| [LOUDNESS_FROM_POWER](#loudness_from_power) | Gives the loudness in LUFS of a weighted power. |
-| [LOUDNESS_FROM_POWER_UNCERTAINTY](#loudness_from_power_uncertainty) | Gives the uncertainty in LU of a loudness from a power and its uncertainty. |
-| [WINDOWED_LOUDNESS](#windowed_loudness) | Gives the loudness of each sliding window of segments. |
-| [MOMENTARY_LOUDNESS_SERIES](#momentary_loudness_series) | Gives the momentary loudness (400 ms) at each segment from the fourth. |
-| [SHORT_TERM_LOUDNESS_SERIES](#short_term_loudness_series) | Gives the short-term loudness (3 s) at each segment from the 30th. |
-| [INTEGRATED_LOUDNESS](#integrated_loudness) | Gives the gated loudness of a programme from its segment powers. |
+| [HIGHEST_BAND_INDEX](#highest_band_index) | Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give. |
+| [CALIBRATION_FACTOR](#calibration_factor) | Tells you the factor that turns your samples into pascal, from a recording of a calibrator. |
+| [CALIBRATION_LEVEL_UNCERTAINTY](#calibration_level_uncertainty) | Tells you how many decibels of uncertainty a calibration factor adds to every level. |
+| [BAND_BANK_DESIGN](#band_bank_design) | Designs the band filters of consecutive bands for a sample rate. |
+| [BAND_BANK_ACCUMULATE](#band_bank_accumulate) | Adds the energy of a part of a recording to each band. Call it for each part of a recording that comes in parts. |
+| [BAND_BANK_LEVELS](#band_bank_levels) | Turns the band energies of a recording into levels in decibels. |
+| [WEIGHTED_ENERGY_ACCUMULATE](#weighted_energy_accumulate) | Adds the energy of a part of a recording after one filter (a weighting, or none). It is the stream form of the total level. |
+| [CHANNEL_WEIGHTS](#channel_weights) | Tells you the weight of each channel of a layout: 1 for left, right and centre, 1.41 for the surround channels and 0 for the low-frequency channel. |
+| [K_WEIGHTING_DESIGN](#k_weighting_design) | Tells you the two filter sections of the K-weighting (a high shelf and a high-pass) for a sample rate. |
+| [SEGMENT_LENGTH](#segment_length) | Tells you how many samples are in a segment of 100 ms. |
+| [SEGMENT_POWERS](#segment_powers) | Tells you the weighted mean power of each 100 ms segment of the filtered channels. |
+| [LOUDNESS_FROM_POWER](#loudness_from_power) | Turns a mean power into a loudness in LKFS: `-0.691 + 10 log10(power)`. |
+| [LOUDNESS_FROM_POWER_UNCERTAINTY](#loudness_from_power_uncertainty) | Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power. |
+| [WINDOWED_LOUDNESS](#windowed_loudness) | Tells you the loudness of each window of successive segments. |
+| [MOMENTARY_LOUDNESS_SERIES](#momentary_loudness_series) | Tells you the momentary loudness (the last 400 ms) at each segment. |
+| [SHORT_TERM_LOUDNESS_SERIES](#short_term_loudness_series) | Tells you the short-term loudness (the last 3 s) at each segment. |
+| [INTEGRATED_LOUDNESS](#integrated_loudness) | Tells you the gated loudness of a programme from its segment powers: blocks at or below -70 LKFS and blocks 10 LU below the rest are left out. |
 
 ### `SPEED_OF_SOUND_AIR`
 
@@ -2258,7 +2258,7 @@ Put one channel in each column and one frame in each row. For 5.1 the columns ar
 
 ### `HIGHEST_BAND_INDEX`
 
-**In plain words:** Tells you the highest octave-fraction band that a sample rate can show.
+**In plain words:** Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give.
 
 **Call:** `=ACOUSTICS.HIGHEST_BAND_INDEX(fraction, sampleRate)`.
 Use numeric cells or array constants for each range.
@@ -2288,7 +2288,7 @@ Use numeric cells or array constants for each range.
 
 ### `CALIBRATION_FACTOR`
 
-**In plain words:** Gives the factor from sample values to pascal, from a recording of a calibrator.
+**In plain words:** Tells you the factor that turns your samples into pascal, from a recording of a calibrator.
 
 **Call:** `=ACOUSTICS.CALIBRATION_FACTOR(knownRms, samples)`.
 Use numeric cells or array constants for each range.
@@ -2318,7 +2318,7 @@ Use numeric cells or array constants for each range.
 
 ### `CALIBRATION_LEVEL_UNCERTAINTY`
 
-**In plain words:** Gives the uncertainty in dB of a calibration factor that has an uncertainty.
+**In plain words:** Tells you how many decibels of uncertainty a calibration factor adds to every level.
 
 **Call:** `=ACOUSTICS.CALIBRATION_LEVEL_UNCERTAINTY(calibration, calibrationU)`.
 Use numeric cells or array constants for each range.
@@ -2348,7 +2348,7 @@ Use numeric cells or array constants for each range.
 
 ### `BAND_BANK_DESIGN`
 
-**In plain words:** Gives the filter sections of a bank of adjacent bands.
+**In plain words:** Designs the band filters of consecutive bands for a sample rate.
 
 **Call:** `=ACOUSTICS.BAND_BANK_DESIGN(fraction, firstIndex, order, sampleRate, bands)`.
 Use numeric cells or array constants for each range.
@@ -2386,7 +2386,7 @@ Use numeric cells or array constants for each range.
 
 ### `BAND_BANK_ACCUMULATE`
 
-**In plain words:** Adds the energy of a part of a recording to the energy of each band.
+**In plain words:** Adds the energy of a part of a recording to each band. Call it for each part of a recording that comes in parts.
 
 **Call:** `=ACOUSTICS.BAND_BANK_ACCUMULATE(order, sos, state, calibration, energy, samples)`.
 Use numeric cells or array constants for each range.
@@ -2422,7 +2422,7 @@ Use numeric cells or array constants for each range.
 
 ### `BAND_BANK_LEVELS`
 
-**In plain words:** Gives the band levels in dB from the summed energies.
+**In plain words:** Turns the band energies of a recording into levels in decibels.
 
 **Call:** `=ACOUSTICS.BAND_BANK_LEVELS(count, reference, energy)`.
 Use numeric cells or array constants for each range.
@@ -2454,7 +2454,7 @@ Use numeric cells or array constants for each range.
 
 ### `WEIGHTED_ENERGY_ACCUMULATE`
 
-**In plain words:** Adds the weighted energy of a part of a recording.
+**In plain words:** Adds the energy of a part of a recording after one filter (a weighting, or none). It is the stream form of the total level.
 
 **Call:** `=ACOUSTICS.WEIGHTED_ENERGY_ACCUMULATE(sos, state, calibration, energy, samples)`.
 Use numeric cells or array constants for each range.
@@ -2489,7 +2489,7 @@ Use numeric cells or array constants for each range.
 
 ### `CHANNEL_WEIGHTS`
 
-**In plain words:** Gives the weight of each channel of a layout for loudness.
+**In plain words:** Tells you the weight of each channel of a layout: 1 for left, right and centre, 1.41 for the surround channels and 0 for the low-frequency channel.
 
 **Call:** `=ACOUSTICS.CHANNEL_WEIGHTS(layout)`.
 Use numeric cells or array constants for each range.
@@ -2523,7 +2523,7 @@ Use numeric cells or array constants for each range.
 
 ### `K_WEIGHTING_DESIGN`
 
-**In plain words:** Gives the two filter sections of the K-weighting for loudness.
+**In plain words:** Tells you the two filter sections of the K-weighting (a high shelf and a high-pass) for a sample rate.
 
 **Call:** `=ACOUSTICS.K_WEIGHTING_DESIGN(sampleRate)`.
 Use numeric cells or array constants for each range.
@@ -2563,7 +2563,7 @@ Use numeric cells or array constants for each range.
 
 ### `SEGMENT_LENGTH`
 
-**In plain words:** Gives the count of samples in one segment of 100 ms.
+**In plain words:** Tells you how many samples are in a segment of 100 ms.
 
 **Call:** `=ACOUSTICS.SEGMENT_LENGTH(sampleRate)`.
 Use numeric cells or array constants for each range.
@@ -2592,7 +2592,7 @@ Use numeric cells or array constants for each range.
 
 ### `SEGMENT_POWERS`
 
-**In plain words:** Gives the weighted power of each segment of 100 ms of a programme.
+**In plain words:** Tells you the weighted mean power of each 100 ms segment of the filtered channels.
 
 **Call:** `=ACOUSTICS.SEGMENT_POWERS(sampleRate, weights, state, samples)`.
 Use numeric cells or array constants for each range.
@@ -2629,7 +2629,7 @@ Use numeric cells or array constants for each range.
 
 ### `LOUDNESS_FROM_POWER`
 
-**In plain words:** Gives the loudness in LUFS of a weighted power.
+**In plain words:** Turns a mean power into a loudness in LKFS: `-0.691 + 10 log10(power)`.
 
 **Call:** `=ACOUSTICS.LOUDNESS_FROM_POWER(power)`.
 Use numeric cells or array constants for each range.
@@ -2658,7 +2658,7 @@ Use numeric cells or array constants for each range.
 
 ### `LOUDNESS_FROM_POWER_UNCERTAINTY`
 
-**In plain words:** Gives the uncertainty in LU of a loudness from a power and its uncertainty.
+**In plain words:** Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power.
 
 **Call:** `=ACOUSTICS.LOUDNESS_FROM_POWER_UNCERTAINTY(power, powerU)`.
 Use numeric cells or array constants for each range.
@@ -2688,7 +2688,7 @@ Use numeric cells or array constants for each range.
 
 ### `WINDOWED_LOUDNESS`
 
-**In plain words:** Gives the loudness of each sliding window of segments.
+**In plain words:** Tells you the loudness of each window of successive segments.
 
 **Call:** `=ACOUSTICS.WINDOWED_LOUDNESS(window, segments)`.
 Use numeric cells or array constants for each range.
@@ -2719,7 +2719,7 @@ Use numeric cells or array constants for each range.
 
 ### `MOMENTARY_LOUDNESS_SERIES`
 
-**In plain words:** Gives the momentary loudness (400 ms) at each segment from the fourth.
+**In plain words:** Tells you the momentary loudness (the last 400 ms) at each segment.
 
 **Call:** `=ACOUSTICS.MOMENTARY_LOUDNESS_SERIES(segments)`.
 Use numeric cells or array constants for each range.
@@ -2749,7 +2749,7 @@ Use numeric cells or array constants for each range.
 
 ### `SHORT_TERM_LOUDNESS_SERIES`
 
-**In plain words:** Gives the short-term loudness (3 s) at each segment from the 30th.
+**In plain words:** Tells you the short-term loudness (the last 3 s) at each segment.
 
 **Call:** `=ACOUSTICS.SHORT_TERM_LOUDNESS_SERIES(segments)`.
 Use numeric cells or array constants for each range.
@@ -2779,7 +2779,7 @@ Use numeric cells or array constants for each range.
 
 ### `INTEGRATED_LOUDNESS`
 
-**In plain words:** Gives the gated loudness of a programme from its segment powers.
+**In plain words:** Tells you the gated loudness of a programme from its segment powers: blocks at or below -70 LKFS and blocks 10 LU below the rest are left out.
 
 **Call:** `=ACOUSTICS.INTEGRATED_LOUDNESS(segments)`.
 Use numeric cells or array constants for each range.
