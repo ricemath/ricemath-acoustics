@@ -5,12 +5,15 @@ with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Acoustics.Air;
 with Ricemath_Acoustics.Db;
+with Ricemath_Acoustics.Room;
 package body Uncertain_Tests is
    use Ricemath_Acoustics;
    package A is new Ricemath_Acoustics.Air (Real);
    package D is new Ricemath_Acoustics.Db (Real);
    use type A.U.Note_Kind;
+   package Rm is new Ricemath_Acoustics.Room (Real);
    use type D.U.Note_Kind;
+   use type Rm.U.Note_Kind;
 
    function Near (X : Real; Want : Long_Float) return Boolean
    is (abs (Long_Float (X) - Want) <= Eps * (abs Want + 1.0e-300));
@@ -78,6 +81,72 @@ package body Uncertain_Tests is
        | "wavelength" | "molar_mass_humid_air" | "heat_capacity_ratio_humid_air"
        | "speed_of_sound_humid_air" | "humid_air_density");
 
+   function Is_Room (Name : String) return Boolean
+   is (Name in "sabine_reverberation_time" | "eyring_reverberation_time"
+       | "sabine_absorption_area" | "eyring_mean_coefficient" | "room_constant"
+       | "critical_distance" | "schroeder_frequency" | "mean_free_path");
+
+   function Room_Call
+     (Name : String; V : A.U.Gradient; Sd : Real) return Rm.Measured_Result
+   is
+      function M (I : Positive) return Rm.Measured is (Rm.Measure (V (I), Sd));
+   begin
+      if Name = "sabine_reverberation_time" then
+         return Rm.Sabine_Reverberation_Time (M (1), M (2), M (3), M (4));
+      elsif Name = "eyring_reverberation_time" then
+         return Rm.Eyring_Reverberation_Time (M (1), M (2), M (3), M (4), M (5));
+      elsif Name = "sabine_absorption_area" then
+         return Rm.Sabine_Absorption_Area (M (1), M (2), M (3), M (4));
+      elsif Name = "eyring_mean_coefficient" then
+         return Rm.Eyring_Mean_Coefficient (M (1), M (2), M (3), M (4), M (5));
+      elsif Name = "room_constant" then
+         return Rm.Room_Constant (M (1), M (2));
+      elsif Name = "critical_distance" then
+         return Rm.Critical_Distance (M (1), M (2));
+      elsif Name = "schroeder_frequency" then
+         return Rm.Schroeder_Frequency (M (1), M (2), M (3));
+      else
+         return Rm.Mean_Free_Path (M (1), M (2));
+      end if;
+   end Room_Call;
+
+   function Room_Plain (Name : String; V : A.U.Gradient) return Rm.Result is
+   begin
+      if Name = "sabine_reverberation_time" then
+         return Rm.Sabine_Reverberation_Time (V (1), V (2), V (3), V (4));
+      elsif Name = "eyring_reverberation_time" then
+         return Rm.Eyring_Reverberation_Time (V (1), V (2), V (3), V (4), V (5));
+      elsif Name = "sabine_absorption_area" then
+         return Rm.Sabine_Absorption_Area (V (1), V (2), V (3), V (4));
+      elsif Name = "eyring_mean_coefficient" then
+         return Rm.Eyring_Mean_Coefficient (V (1), V (2), V (3), V (4), V (5));
+      elsif Name = "room_constant" then
+         return Rm.Room_Constant (V (1), V (2));
+      elsif Name = "critical_distance" then
+         return Rm.Critical_Distance (V (1), V (2));
+      elsif Name = "schroeder_frequency" then
+         return Rm.Schroeder_Frequency (V (1), V (2), V (3));
+      else
+         return Rm.Mean_Free_Path (V (1), V (2));
+      end if;
+   end Room_Plain;
+
+   --  Checks a room row against the reference gradient, value bits and std_dev.
+   procedure Room_Row (Name : String; V, G : A.U.Gradient; N : Natural) is
+      R : constant Rm.Measured_Result := Room_Call (Name, V, 0.0625);
+      P : constant Rm.Result := Room_Plain (Name, V);
+      S : Long_Float := 0.0;
+   begin
+      Assert (R.Kind = Ricemath_Acoustics.Ok and then P.Kind = Ricemath_Acoustics.Ok, "ok " & Name);
+      Assert (R.Value = P.Value, "value bits " & Name);
+      for I in 1 .. N loop
+         Assert (Near (R.Gradient (I), Long_Float (G (I))), "gradient " & Name);
+         S := S + (Long_Float (G (I)) * 0.0625) ** 2;
+      end loop;
+      Assert (abs (Long_Float (R.Std_Dev) - Ada.Numerics.Long_Elementary_Functions.Sqrt (S))
+              <= 4.0 * Eps * Ada.Numerics.Long_Elementary_Functions.Sqrt (S), "std_dev " & Name);
+   end Room_Row;
+
    function Reference_Rows return Natural is
       F     : Ada.Text_IO.File_Type;
       Count : Natural := 0;
@@ -94,9 +163,20 @@ package body Uncertain_Tests is
                     Ada.Strings.Fixed.Index (L, "" & ASCII.HT, T1 + 1);
                   Name : constant String := L (L'First .. T1 - 1);
                begin
-                  if Is_Air (Name) then
+                  if Is_Room (Name) then
                      declare
-                        V, G  : A.U.Gradient (1 .. 3);
+                        V, G  : A.U.Gradient (1 .. 5);
+                        N, NG : Natural;
+                     begin
+                        Split (L (T1 + 1 .. T2 - 1), V, N);
+                        Split (L (T2 + 1 .. L'Last), G, NG);
+                        Assert (N = NG, "gradient size " & Name);
+                        Room_Row (Name, V, G, N);
+                        Count := Count + 1;
+                     end;
+                  elsif Is_Air (Name) then
+                     declare
+                        V, G  : A.U.Gradient (1 .. 5);
                         N, NG : Natural;
                      begin
                         Split (L (T1 + 1 .. T2 - 1), V, N);
@@ -165,6 +245,37 @@ package body Uncertain_Tests is
       Assert (D.Db_From_Power_Ratio (D.Measure (1.0, 5.0)).Note.Kind = D.U.Near_Limit, "near_limit");
    end Db_Tests;
 
+   procedure Room_Tests is
+      Vol : constant Rm.Measured := Rm.Measure (200.0, 2.0);
+      Ab  : constant Rm.Measured := Rm.Measure (40.0, 1.0);
+      Sp  : constant Rm.Measured := Rm.Measure (343.0, 1.0);
+      Att : constant Rm.Measured := Rm.Measure (0.001, 0.0001);
+      Rc  : constant Rm.Matrix (1 .. 4, 1 .. 4) :=
+        [[1.0, 0.5, 0.0, 0.0], [0.5, 1.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0], [0.0, 0.0, 0.0, 1.0]];
+      I   : constant Rm.Measured_Result := Rm.Sabine_Reverberation_Time (Vol, Ab, Sp, Att);
+      C   : constant Rm.Measured_Result := Rm.Sabine_Reverberation_Time (Vol, Ab, Sp, Att, Rc);
+      U1  : constant Long_Float := Long_Float (I.Gradient (1)) * 2.0;
+      U2  : constant Long_Float := Long_Float (I.Gradient (2)) * 1.0;
+   begin
+      --  Correlated case: full covariance sum.
+      Assert (abs (Long_Float (C.Std_Dev) ** 2 - Long_Float (I.Std_Dev) ** 2 - 2.0 * 0.5 * U1 * U2)
+              <= 1.0e-6 * Long_Float (I.Std_Dev) ** 2, "room correlated");
+      --  Near-limit case: absorption_area 40 +- 2 * 30 leaves its range.
+      declare
+         N : constant Rm.Measured_Result :=
+           Rm.Sabine_Reverberation_Time (Vol, Rm.Measure (40.0, 30.0), Sp, Att);
+      begin
+         Assert (N.Kind = Ricemath_Acoustics.Ok and then N.Note.Kind = Rm.U.Near_Limit, "room near_limit");
+         Assert (Ada.Strings.Fixed.Index (Rm.Image (N), "near_limit: absorption_area") > 0, "room image");
+      end;
+      Assert (I.Note.Kind = Rm.U.No_Note, "room no note");
+      --  Plain failures are kept (seam: coefficient 1 gives no value or invalid input as the plain call).
+      Assert (Rm.Room_Constant (Rm.Measure (40.0, 0.1), Rm.Measure (1.0, 0.0)).Kind = Ricemath_Acoustics.Invalid_Input,
+              "room invalid kept");
+      Assert (Rm.Mean_Free_Path (Rm.Measure (200.0, 1.0), Rm.Measure (190.0, 1.0)).Value
+              = Rm.Mean_Free_Path (200.0, 190.0).Value, "mean free path bits");
+   end Room_Tests;
+
    procedure Unit_Tests is
       T  : constant A.Measured := A.Measure (293.15, 0.5);
       P  : constant A.Measured := A.Measure (101325.0, 100.0);
@@ -172,6 +283,7 @@ package body Uncertain_Tests is
       Raised : Boolean;
    begin
       Db_Tests;
+      Room_Tests;
       --  Correlation: full covariance sum; omitted correlation is the identity.
       declare
          G  : constant A.Measured_Result := A.Air_Density (T, P);
