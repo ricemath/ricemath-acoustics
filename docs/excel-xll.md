@@ -121,6 +121,10 @@ Decay times extrapolate the fitted slope to a 60 dB drop. Other enum numbers are
 | `ACOUSTICS.WEIGHTED_BAND_LEVELS` | weighting (enum), fraction (positive integer b), first_index (integer), band_levels (range, dB), out (numeric capacity range) | `rm_acoustics_weighted_band_levels` |
 | `ACOUSTICS.WEIGHTED_TOTAL_LEVEL` | weighting (enum), fraction (positive integer b), first_index (integer), band_levels (range, dB) | `rm_acoustics_weighted_total_level` |
 
+### Functions the XLL does not offer yet
+
+The recording-level and programme-loudness functions are not in the XLL. Each one needs caller buffers for filter rows, filter state or a sample series, and the Excel registration table has no shape for that. Use the C library, C#, Java or Python for these functions: `rm_acoustics_band_bank_accumulate`, `rm_acoustics_band_bank_design`, `rm_acoustics_band_bank_levels`, `rm_acoustics_calibration_factor`, `rm_acoustics_calibration_level_u`, `rm_acoustics_channel_weights`, `rm_acoustics_highest_band_index`, `rm_acoustics_integrated_loudness`, `rm_acoustics_k_weighting_design`, `rm_acoustics_loudness_from_power`, `rm_acoustics_loudness_from_power_u`, `rm_acoustics_momentary_loudness_series`, `rm_acoustics_programme_loudness`, `rm_acoustics_recording_band_levels`, `rm_acoustics_recording_level_series`, `rm_acoustics_recording_total_level`, `rm_acoustics_segment_length`, `rm_acoustics_segment_powers`, `rm_acoustics_short_term_loudness_series`, `rm_acoustics_weighted_energy_accumulate`, `rm_acoustics_windowed_loudness`.
+
 ## Uncertain forms
 
 Existing formulas do not change. The same name cannot return a value and a standard
