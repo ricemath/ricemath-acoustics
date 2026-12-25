@@ -76,6 +76,18 @@ static XLOPER12 *call_S26(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)
 static XLOPER12 *call_S27(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,double,double,XLOPER12 *,XLOPER12 *) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,&(a)[3],&(a)[4]); }
 #define S28_TYPES "QBBBQ$"
 static XLOPER12 *call_S28(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,double,double,XLOPER12 *) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,&(a)[3]); }
+#define U1_TYPES "QBB$"
+static XLOPER12 *call_U1(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num); }
+#define U2_TYPES "QBBBB$"
+static XLOPER12 *call_U2(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,(a)[3].val.num); }
+#define U3_TYPES "QBBBBBB$"
+static XLOPER12 *call_U3(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,double,double,double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,(a)[3].val.num,(a)[4].val.num,(a)[5].val.num); }
+#define U4_TYPES "QBBBBBBBB$"
+static XLOPER12 *call_U4(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,double,double,double,double,double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,(a)[3].val.num,(a)[4].val.num,(a)[5].val.num,(a)[6].val.num,(a)[7].val.num); }
+#define U5_TYPES "QBBBBBBBBBB$"
+static XLOPER12 *call_U5(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,double,double,double,double,double,double,double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,(a)[3].val.num,(a)[4].val.num,(a)[5].val.num,(a)[6].val.num,(a)[7].val.num,(a)[8].val.num,(a)[9].val.num); }
+#define UW_TYPES "QBBB$"
+static XLOPER12 *call_UW(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num); }
 static const struct { const char *name; XLOPER12 *(*call)(FARPROC, XLOPER12 *); } replay_calls[] = {
 #define UDF(function, id, shape, help) {#function, call_##shape},
 #include "udf_list.h"
