@@ -1649,6 +1649,21 @@ ricemath-acoustics = { version = "0.1", features = ["simd"] }
 ```
 It adds AVX2 on x86-64 with `std`, and NEON on ARM64, to `ricemath_acoustics::batch`. Each element has the same bits as the scalar function. Only the vector code uses `unsafe`. Without `simd`, the crate forbids `unsafe`. Speed varies; see [the measurements](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/benchmarks.md).
 
+## Numbers with an uncertainty
+
+If an input is a measurement with a spread, give it as a value and a standard deviation. The call has the same name with the suffix `_u`:
+
+```rust
+use ricemath_acoustics::speed_of_sound_air;
+use ricemath_acoustics::air::speed_of_sound_air_u;
+use ricemath_acoustics::uncertain::Measured;
+let plain = speed_of_sound_air(293.15_f64).unwrap(); // 343.236
+let t = Measured::new(293.15_f64, 0.5).unwrap();
+let u = speed_of_sound_air_u(t).unwrap(); // 343.236 m/s +/- 0.293 m/s
+```
+
+The value is the same as in the plain call. See the [guide](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) covers the 35 release functions.
