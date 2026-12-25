@@ -6,6 +6,7 @@ use ricemath_acoustics::{
     DecayRange, Error, Float, Weighting, air, bands, clarity, db, decay, levels, partition, room,
     weighting,
 };
+use ricemath_acoustics::{loudness::{self, Layout}, recording};
 use ricemath_acoustics_capi as capi;
 mod uncertain;
 pub use uncertain::{UNCERTAIN_NAMES, call_u};
@@ -202,6 +203,34 @@ fn remaining<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
             let r = if id == 62 { one(weighting::weighted_total_level(w, fraction, index, &input)) } else { let mut out = vec![T::ZERO; input.len()]; weighting::weighted_band_levels(w, fraction, index, &input, &mut out).map(|()| out.iter().map(|v| v.to_f64()).collect()) };
             (r, &[&["weighting"], &["fraction"], &["first_index"], &["band_levels"], &["band_levels_len"], &["out"], &["out_len"]])
         }
+        (63, [fraction, first_index, order, rate, calibration, reference, bands, rest @ ..]) => {
+            let (n, k) = (usize::try_from(uint(*order)?).map_err(|_| bad())?, usize::try_from(uint(*bands)?).map_err(|_| bad())?);
+            let rows = k.checked_mul(n).filter(|r| *r <= LIMIT).ok_or_else(bad)?;
+            let (mut sos, mut state, mut out) = (vec![[T::ZERO; 6]; rows], vec![[T::ZERO; 2]; rows], vec![T::ZERO; k]);
+            let setup = recording::Setup { sample_rate: f(*rate), calibration: f(*calibration), reference: f(*reference) };
+            (recording::recording_band_levels(uint(*fraction)?, integer(*first_index)?, uint(*order)?, &values::<T>(rest), setup, &mut sos, &mut state, &mut out).map(|()| out.iter().map(|v| v.to_f64()).collect()), &[&["fraction"], &["first_index"], &["order"], &["samples"], &["samples_len"], &["sample_rate"], &["calibration"], &["reference"], &["sos"], &["sos_len"], &["state"], &["state_len"], &["out"], &["out_len"]])
+        }
+        (64 | 65, [w, rate, calibration, reference, rest @ ..]) => {
+            let w = selected(*w)?; let setup = recording::Setup { sample_rate: f(*rate), calibration: f(*calibration), reference: f(*reference) };
+            let (mut sos, mut state) = ([[T::ZERO; 6]; 3], [[T::ZERO; 2]; 3]);
+            if id == 64 {
+                (one(recording::recording_total_level(w, &values::<T>(rest), setup, &mut sos, &mut state)), &[&["weighting"], &["samples"], &["samples_len"], &["sample_rate"], &["calibration"], &["reference"], &["sos"], &["sos_len"], &["state"], &["state_len"], &["out"]])
+            } else {
+                let Some((tau, samples)) = rest.split_first() else { return Err(bad()); };
+                let mut out = vec![T::ZERO; samples.len()];
+                (recording::recording_level_series(w, &values::<T>(samples), setup, f(*tau), &mut sos, &mut state, &mut out).map(|()| out.iter().map(|v| v.to_f64()).collect()), &[&["weighting"], &["samples"], &["samples_len"], &["sample_rate"], &["calibration"], &["reference"], &["time_constant"], &["sos"], &["sos_len"], &["state"], &["state_len"], &["out"], &["out_len"]])
+            }
+        }
+        (66, [layout, frames, rate, rest @ ..]) => {
+            let layout = match integer(*layout)? { 0 => Layout::Mono, 1 => Layout::Stereo, 2 => Layout::Surround51, _ => return Err(Fault::Core(capi::fault_of(&Error::InvalidInput { name: "layout", reason: "the code is not 0, 1 or 2" }, &[&["layout"]]))) };
+            let frames = usize::try_from(uint(*frames)?).map_err(|_| bad())?;
+            if rest.len() != frames.checked_mul(layout.channels()).ok_or_else(bad)? { return Err(bad()); }
+            let input = values::<T>(rest);
+            let planar: Vec<&[T]> = if frames == 0 { vec![&input[..]; layout.channels()] } else { input.chunks_exact(frames).collect() };
+            let params: &[&[&str]] = &[&["layout"], &["samples"], &["samples_len"], &["frames"], &["sample_rate"], &["segments"], &["segments_len"], &["out"]];
+            let r = loudness::segment_length(f(*rate)).and_then(|len| { let mut segments = vec![T::ZERO; frames / len.max(1) + 1]; loudness::programme_loudness(&planar, layout, f(*rate), &mut segments) });
+            (one(r), params)
+        }
         _ => return Err(bad()),
     };
     result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))
@@ -209,7 +238,7 @@ fn remaining<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
 
 /// C export stems in stable export-line order.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 63] = [     c"db_from_power_ratio",     c"db_from_amplitude_ratio",     c"power_ratio_from_db",     c"amplitude_ratio_from_db",     c"db_sum",     c"db_mean",     c"db_difference",     c"speed_of_sound_air",     c"air_density",     c"characteristic_impedance_air",     c"wavelength",     c"mass_law_normal",     c"mass_law_diffuse",     c"critical_frequency",     c"exact_centre_frequency",     c"band_edges",     c"band_index",     c"a_weighting",     c"c_weighting",     c"frequency_weighting",     c"equivalent_level",     c"exposure_level",     c"exposure_level_from_leq",     c"exceedance_level",     c"absorption_area",     c"mean_absorption_coefficient",     c"sabine_reverberation_time",     c"eyring_reverberation_time",     c"millington_reverberation_time",     c"schroeder_decay",     c"decay_time",     c"decay_time_between",     c"clarity",     c"definition",     c"centre_time",     c"molar_mass_humid_air",     c"heat_capacity_ratio_humid_air",     c"speed_of_sound_humid_air",     c"humid_air_density",     c"band_filter",     c"exponential_mean_squares",     c"max_time_weighted_level",     c"peak_level",     c"daily_exposure_level",     c"noise_dose",     c"allowed_duration",     c"dose_to_twa", c"sabine_absorption_area", c"eyring_mean_coefficient", c"room_constant", c"critical_distance", c"direct_reverberant_level", c"schroeder_frequency", c"rectangular_mode_frequency", c"mode_count", c"modal_density", c"mean_free_path", c"fitzroy_reverberation_time", c"weighting_filter", c"sos_response_db", c"sos_filter", c"weighted_band_levels", c"weighted_total_level"];
+pub const FUNCTION_NAMES: [&CStr; 67] = [     c"db_from_power_ratio",     c"db_from_amplitude_ratio",     c"power_ratio_from_db",     c"amplitude_ratio_from_db",     c"db_sum",     c"db_mean",     c"db_difference",     c"speed_of_sound_air",     c"air_density",     c"characteristic_impedance_air",     c"wavelength",     c"mass_law_normal",     c"mass_law_diffuse",     c"critical_frequency",     c"exact_centre_frequency",     c"band_edges",     c"band_index",     c"a_weighting",     c"c_weighting",     c"frequency_weighting",     c"equivalent_level",     c"exposure_level",     c"exposure_level_from_leq",     c"exceedance_level",     c"absorption_area",     c"mean_absorption_coefficient",     c"sabine_reverberation_time",     c"eyring_reverberation_time",     c"millington_reverberation_time",     c"schroeder_decay",     c"decay_time",     c"decay_time_between",     c"clarity",     c"definition",     c"centre_time",     c"molar_mass_humid_air",     c"heat_capacity_ratio_humid_air",     c"speed_of_sound_humid_air",     c"humid_air_density",     c"band_filter",     c"exponential_mean_squares",     c"max_time_weighted_level",     c"peak_level",     c"daily_exposure_level",     c"noise_dose",     c"allowed_duration",     c"dose_to_twa", c"sabine_absorption_area", c"eyring_mean_coefficient", c"room_constant", c"critical_distance", c"direct_reverberant_level", c"schroeder_frequency", c"rectangular_mode_frequency", c"mode_count", c"modal_density", c"mean_free_path", c"fitzroy_reverberation_time", c"weighting_filter", c"sos_response_db", c"sos_filter", c"weighted_band_levels", c"weighted_total_level" c"recording_band_levels", c"recording_total_level", c"recording_level_series", c"programme_loudness",];
 
 #[derive(Debug)]
 #[rustfmt::skip]
