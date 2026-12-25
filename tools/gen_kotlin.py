@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Make the Kotlin wrapper files from the Java sources (standard library only).
 
 Reads java/src/main/java/com/ricemath/acoustics/Acoustics.java and writes the files of the
@@ -27,7 +26,7 @@ TYPES = {
 }
 DEFAULTS = {"correlation": "null"}
 METHOD = re.compile(
-    r"((?:/\*\*(?:(?!\*/).)*?\*/)\s*)public static ([\w.\[\]]+) (\w+)\(([^)]*)\)\s*\{", re.S
+    r"((?:/\*\*(?:(?!\*/).)*?\*/)\s*)public static ([\w.\[\]]+) (\w+)\(([^)]*)\)\s*\{", re.DOTALL
 )
 
 
@@ -70,9 +69,11 @@ def render(src: str) -> dict[str, str]:
         "typealias ErrorKind = com.ricemath.acoustics.AcousticsException.Kind",
         "typealias Band = com.ricemath.acoustics.Acoustics.Band",
         "typealias BandF32 = com.ricemath.acoustics.Acoustics.BandF32\n",
-        "/** A value with a standard deviation. Use a zero standard deviation for an exact value.\n"
-        " * @param value the number\n * @param stdDev the standard deviation, zero or more */\n"
-        "fun measured(value: Double, stdDev: Double = 0.0): Measured = Measured(value, stdDev)\n",
+        (
+            "/** A value with a standard deviation. Use a zero standard deviation for an exact value.\n"
+            " * @param value the number\n * @param stdDev the standard deviation, zero or more */\n"
+            "fun measured(value: Double, stdDev: Double = 0.0): Measured = Measured(value, stdDev)\n"
+        ),
     ]
     for doc, ret, name, params in methods(src):
         ps = []
@@ -105,7 +106,7 @@ def table() -> str:
     text = FUNCTIONS.read_text(encoding="utf-8")
     kotlin = (OUT / "Acoustics.kt").read_text(encoding="utf-8") if (OUT / "Acoustics.kt").is_file() else ""
     rows = ["| Function | Inputs | Result | What it does |", "| --- | --- | --- | --- |"]
-    parts = re.split(r"^### (.+)$", text, flags=re.M)
+    parts = re.split(r"^### (.+)$", text, flags=re.MULTILINE)
     for i in range(1, len(parts), 2):
         name = camel(parts[i].strip("` "))
         body = parts[i + 1]
@@ -117,7 +118,12 @@ def table() -> str:
             raise SystemExit(f"gen_kotlin: no table line for {name}")
         cells = []
         if inputs:
-            items = [re.match(r"- `(\w+)`: (.*)", x).groups() for x in inputs.group(1).strip().splitlines()]
+            items = []
+            for x in inputs.group(1).strip().splitlines():
+                m = re.match(r"- `(\w+)`: (.*)", x)
+                if m is None:
+                    raise SystemExit(f"gen_kotlin: bad input line for {name}")
+                items.append(m.groups())
         else:
             items = re.findall(r"`(\w+)`: (.*?)(?= `\w+`:|$)", inline.group(1))
         for iname, desc in items:
