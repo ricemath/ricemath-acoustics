@@ -9,11 +9,6 @@
 //! given). A standard deviation of 0 is an exact input. The `std_dev` has the unit of its input.
 //!
 //! The module needs no allocation and no dependency beyond `libm`.
-#![expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    reason = "fixed-size arrays indexed by loops over their const length; exact matrix checks"
-)]
 
 use crate::error::Error;
 use crate::float::Float;
