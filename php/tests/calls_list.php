@@ -7,7 +7,7 @@ declare(strict_types=1);
 use RiceMath\Acoustics\Acoustics;
 use RiceMath\Acoustics\Measured;
 
-/** One call of each method. The coverage test reads this list; calls.php runs it. */
+/** One call of each method. The coverage test reads this list and runs it. */
 return [
     'dbFromPowerRatio' => fn () => Acoustics::dbFromPowerRatio(1.0),
     'dbFromPowerRatioF32' => fn () => Acoustics::dbFromPowerRatioF32(1.0),

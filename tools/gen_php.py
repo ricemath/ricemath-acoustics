@@ -3,12 +3,13 @@
 Reads capi/include/ricemath_acoustics.h and capi/include/ricemath_acoustics_uncertain.h and writes:
   php/src/declarations.h   the C declarations for FFI::cdef (no preprocessor lines, each type once)
   php/src/Acoustics.php    one static method for each C function
-  php/tests/calls.php      one call of each method (used by the coverage test)
+  php/tests/calls_list.php one call of each method (used by the coverage test)
 and the function table of php/README.md. Use --check to compare without writing.
 """
 
 import re
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -22,16 +23,24 @@ README = ROOT / "php/README.md"
 START = "<!-- functions-table:start -->"
 END = "<!-- functions-table:end -->"
 NOTE = "DO NOT EDIT. Made by tools/gen_php.py from the C headers."
+REGEN = "Run python3 -I tools/gen_php.py to make this file again."
 PROTO = re.compile(r"^([\w ]+?\s*\**)\s*(rm_acoustics_\w+)\(([^)]*)\);", re.MULTILINE)
 SCALAR = {"double": "float", "float": "float", "int32_t": "int", "uint32_t": "int", "size_t": "int"}
-STRUCTS = {
-    "rm_measured": "Measured",
-    "rm_measured_f32": "Measured",
-    "rm_measured_out": "MeasuredResult",
-    "rm_measured_out_f32": "MeasuredResult",
-    "rm_acoustics_band": "Band",
-    "rm_acoustics_band_f32": "Band",
-}
+STRUCTS = ("rm_measured", "rm_measured_f32")
+OUT_STRUCTS = (
+    "rm_measured_out",
+    "rm_measured_out_f32",
+    "rm_acoustics_band",
+    "rm_acoustics_band_f32",
+)
+SMOKE_LIST = "[0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125, 0.00390625]"
+Param = tuple[str, str]
+Proto = tuple[str, str, list[Param]]
+
+
+def fail(message: str) -> None:
+    """Stop with a message."""
+    raise SystemExit(message)
 
 
 def strip(text: str) -> str:
@@ -42,31 +51,40 @@ def strip(text: str) -> str:
     return re.sub(r'extern "C" \{|^\}\s*$', "", text, flags=re.MULTILINE)
 
 
-def read_headers() -> tuple[list[str], list[tuple[str, str, list[tuple[str, str]]]]]:
+def parse_params(text: str) -> list[Param]:
+    """Split the parameters of a prototype into (type, name)."""
+    params = []
+    for raw in " ".join(text.split()).split(","):
+        item = raw.strip()
+        if item and item != "void":
+            m = re.match(r"(.*?)\s*(\*?)\s*(\w+)$", item)
+            if m is None:
+                fail(f"gen_php: bad parameter {item}")
+            else:
+                params.append((m.group(1).strip() + m.group(2), m.group(3)))
+    return params
+
+
+def read_headers() -> tuple[list[str], list[Proto]]:
     """Return the typedef lines and the prototypes (return type, name, parameters)."""
     types: list[str] = []
-    protos = []
+    protos: list[Proto] = []
     for header in HEADERS:
         text = strip(header.read_text(encoding="utf-8"))
         for m in re.finditer(r"typedef struct \{[^}]*\} \w+;", text):
             line = " ".join(m.group(0).split())
             if line not in types:
                 types.append(line)
-        for m in PROTO.finditer(text):
-            params = []
-            for p in " ".join(m.group(3).split()).split(","):
-                p = p.strip()
-                if p and p != "void":
-                    m2 = re.match(r"(.*?)\s*(\*?)\s*(\w+)$", p)
-                    params.append((m2.group(1).strip() + m2.group(2), m2.group(3)))
-            protos.append((" ".join(m.group(1).split()), m.group(2), params))
+        protos += [
+            (" ".join(m.group(1).split()), m.group(2), parse_params(m.group(3)))
+            for m in PROTO.finditer(text)
+        ]
     return types, protos
 
 
-def declarations(types: list[str], protos: list) -> str:
-    """The text of declarations.h."""
-    lines = [f"/* {NOTE} */", "/* Run python3 -I tools/gen_php.py to make this file again. */", ""]
-    lines += types
+def declarations(types: list[str], protos: list[Proto]) -> str:
+    """Return the text of declarations.h."""
+    lines = [f"/* {NOTE} */", f"/* {REGEN} */", "", *types]
     for ret, name, params in protos:
         plist = ", ".join(f"{x[:-1]} *{n}" if x.endswith("*") else f"{x} {n}" for x, n in params)
         lines.append(f"{ret} {name}({plist or 'void'});")
@@ -74,239 +92,278 @@ def declarations(types: list[str], protos: list) -> str:
 
 
 def camel(name: str) -> str:
-    """snake_case to camelCase."""
+    """Turn snake_case into camelCase."""
     first, *rest = name.split("_")
     return first + "".join(w[:1].upper() + w[1:] for w in rest)
 
 
 def ctype(t: str) -> str:
-    """The base C type of a parameter type."""
+    """Return the base C type of a parameter type."""
     return t.replace("const", "").replace("*", "").strip()
 
 
-def arity(protos: list, name: str) -> int:
-    """Number of measured inputs of a propagate function, from its `_u` sibling."""
+def arity(protos: list[Proto], name: str) -> int:
+    """Return the number of measured inputs of a propagate function, from its `_u` sibling."""
     sibling = name.replace("_propagate", "_u")
     for _, n, params in protos:
         if n == sibling:
-            return sum(1 for t, _ in params if ctype(t) in ("rm_measured", "rm_measured_f32"))
-    raise SystemExit(f"gen_php: no sibling for {name}")
+            return sum(1 for t, _ in params if ctype(t) in STRUCTS)
+    fail(f"gen_php: no sibling for {name}")
+    return 0
 
 
 def length(c: str, short: str, v: str) -> str:
-    """The C length of a buffer. A sos or state buffer counts rows of 6 or 2 (4 for segment powers) scalars."""
-    divisor = 6 if c == "sos" else (4 if short == "segment_powers" else 2) if c == "state" else 1
+    """Return the C length of a buffer; a sos or state buffer counts rows."""
+    divisor = 1
+    if c == "sos":
+        divisor = 6
+    elif c == "state":
+        divisor = 4 if short == "segment_powers" else 2
     return f"intdiv(count(${v}), {divisor})" if divisor > 1 else f"count(${v})"
 
 
-def method(ret: str, name: str, params: list, protos: list) -> tuple[str, str, str]:
+@dataclass
+class Build:
+    """The parts of one PHP method."""
+
+    short: str
+    count: int = 0
+    first_array: str = ""
+    args: list[str] = field(default_factory=list)
+    pre: list[str] = field(default_factory=list)
+    cargs: list[str] = field(default_factory=list)
+    post: list[str] = field(default_factory=list)
+    outs: list[tuple[str, str, str]] = field(default_factory=list)  # name, expression, PHP type
+    calls: list[str] = field(default_factory=list)
+
+    @property
+    def propagate(self) -> bool:
+        """Tell if the function is a propagate form."""
+        return self.short.endswith("_propagate")
+
+
+def add_measured(b: Build, v: str, base: str) -> None:
+    """Add a measured input (a struct passed by value)."""
+    b.args.append(f"Measured ${v}")
+    b.pre += [
+        f"${v}C = $ffi->new('{base}');",
+        f"${v}C->value = ${v}->value;",
+        f"${v}C->std_dev = ${v}->stdDev;",
+    ]
+    b.cargs.append(f"${v}C")
+    b.calls.append("new Measured(1.0, 0.1)")
+
+
+def add_scalar(b: Build, v: str, base: str) -> None:
+    """Add a scalar input."""
+    b.args.append(f"{SCALAR[base]} ${v}")
+    b.cargs.append(f"${v}")
+    b.calls.append("1.0" if SCALAR[base] == "float" else "1")
+
+
+def add_struct_out(b: Build, base: str) -> None:
+    """Add a struct result (measured result or band)."""
+    b.pre.append(f"$out = $ffi->new('{base}');")
+    b.cargs.append("FFI::addr($out)")
+    if "band" in base:
+        b.outs.append(("out", "new Band($out->lower, $out->centre, $out->upper)", "Band"))
+        return
+    grad = ", Native::read($grad, $n)" if b.propagate else ""
+    expression = f"new MeasuredResult($out->value, $out->std_dev, $out->note{grad})"
+    b.outs.append(("out", expression, "MeasuredResult"))
+
+
+def add_propagate_array(b: Build, c: str, v: str, base: str, n: int) -> None:
+    """Add the values or std_devs list of a propagate call."""
+    b.args.append(f"array ${v}")
+    if c == "values":
+        b.pre.append(f"$n = {n};")
+    b.pre += [f"Native::expect(${v}, $n, '{c}');", f"${v}C = Native::array($ffi, '{base}', ${v});"]
+    b.cargs.append(f"${v}C")
+    b.calls.append("[" + ", ".join(f"{k + 1}.0" for k in range(n)) + "]")
+
+
+def add_correlation(b: Build, v: str, base: str) -> None:
+    """Add the optional correlation matrix of a propagate call."""
+    b.args.append(f"?array ${v} = null")
+    flat = f"Native::array($ffi, '{base}', Native::flat(${v}, $n))"
+    b.pre.append(f"${v}C = ${v} === null ? null : {flat};")
+    b.cargs.append(f"${v}C")
+    b.calls.append("null")
+
+
+def add_out_buffer(b: Build, base: str) -> None:
+    """Add the `out` buffer: the caller gives its size and gets a list."""
+    b.args.append("int $outLen")
+    b.pre.append(f"$out = $ffi->new('{base}[' . max(1, $outLen) . ']');")
+    b.cargs += ["$out", "$outLen"]
+    b.outs.append(("out", "Native::read($out, $outLen)", "array"))
+    b.calls.append("4")
+
+
+def add_scratch(b: Build, base: str) -> None:
+    """Add the scratch buffer: the wrapper makes it as long as the first list."""
+    b.pre += [
+        f"$scratchLen = count(${b.first_array});",
+        f"$scratch = $ffi->new('{base}[' . max(1, $scratchLen) . ']');",
+    ]
+    b.cargs += ["$scratch", "$scratchLen"]
+
+
+def add_list(b: Build, c: str, base: str, *, const: bool) -> None:
+    """Add a list input (const) or a list that the call changes (by reference)."""
+    v = camel(c)
+    b.first_array = b.first_array or v
+    b.args.append(f"array ${v}" if const else f"array &${v}")
+    b.pre.append(f"${v}C = Native::array($ffi, '{base}', ${v});")
+    b.cargs += [f"${v}C", length(c, b.short, v)]
+    if const:
+        b.calls.append(SMOKE_LIST)
+    else:
+        b.post.append(f"${v} = Native::read(${v}C, count(${v}));")
+        b.calls.append(f"$buf{len(b.calls)}")
+
+
+def add_pointer(b: Build, c: str, base: str, *, const: bool) -> None:
+    """Add a pointer to one number: a result, or a value that the call changes."""
+    v = camel(c)
+    if c in ("out", "written"):
+        b.pre.append(f"${v} = $ffi->new('{base}');")
+        b.cargs.append(f"FFI::addr(${v})")
+        b.outs.append((v, f"${v}->cdata", SCALAR[base]))
+    elif not const:
+        b.args.append(f"{SCALAR[base]} &${v}")
+        b.pre += [f"${v}C = $ffi->new('{base}');", f"${v}C->cdata = ${v};"]
+        b.cargs.append(f"FFI::addr(${v}C)")
+        b.post.append(f"${v} = ${v}C->cdata;")
+        b.calls.append(f"$sca{len(b.calls)}")
+    else:
+        fail(f"gen_php: cannot map {b.short} {c}")
+
+
+def add_param(b: Build, params: list[Param], i: int, n: int) -> int:
+    """Add parameter i; return the number of parameters used."""
+    t, c = params[i]
+    v = camel(c)
+    base = ctype(t)
+    has_len = i + 1 < len(params) and params[i + 1][1] == c + "_len"
+    const = t.startswith("const")
+    if "*" not in t:
+        (add_measured if base in STRUCTS else add_scalar)(b, v, base)
+    elif base in OUT_STRUCTS:
+        add_struct_out(b, base)
+    elif c == "out_grad":
+        b.pre.append(f"$grad = $ffi->new('{base}[' . $n . ']');")
+        b.cargs.append("$grad")
+    elif b.propagate and c in ("values", "std_devs"):
+        add_propagate_array(b, c, v, base, n)
+    elif b.propagate and c == "correlation":
+        add_correlation(b, v, base)
+    elif has_len and c == "out":
+        add_out_buffer(b, base)
+    elif has_len and c == "scratch":
+        add_scratch(b, base)
+    elif has_len:
+        add_list(b, c, base, const=const)
+    else:
+        add_pointer(b, c, base, const=const)
+    return 2 if has_len else 1
+
+
+def result_text(outs: list[tuple[str, str, str]]) -> tuple[str, str]:
+    """Return the return expression and the return type."""
+    if not outs:
+        return "", "void"
+    if len(outs) == 1:
+        return outs[0][1], outs[0][2]
+    return "[" + ", ".join(f"'{k}' => {e}" for k, e, _ in outs) + "]", "array"
+
+
+def method(ret: str, name: str, params: list[Param], protos: list[Proto]) -> tuple[str, str, str]:
     """Return the PHP method text, the method name and the smoke call."""
     short = name.removeprefix("rm_acoustics_")
     php = camel(short)
     if not params or params[-1][1] != "detail":
-        return plain(ret, name, php, params), php, smoke(php, params, [], False)
+        return plain(ret, name, php, params), php, smoke_plain(php, params)
     params = params[:-1]
-    args: list[str] = []  # PHP signature
-    pre: list[str] = []
-    cargs: list[str] = []
-    post: list[str] = []
-    outs: list[tuple[str, str]] = []  # (key, php expression)
-    docs: list[str] = []
-    calls: list[str] = []
+    b = Build(short)
+    n = arity(protos, name) if b.propagate else 0
     i = 0
-    first_array = None
-    propagate = short.endswith("_propagate")
-    n = arity(protos, name) if propagate else 0
     while i < len(params):
-        t, c = params[i]
-        v = camel(c)
-        base = ctype(t)
-        ptr = "*" in t
-        const = t.startswith("const")
-        has_len = i + 1 < len(params) and params[i + 1][1] == c + "_len"
-        if not ptr and base in STRUCTS:
-            args.append(f"Measured ${v}")
-            pre.append(f"${v}C = $ffi->new('{base}');")
-            pre.append(f"${v}C->value = ${v}->value;")
-            pre.append(f"${v}C->std_dev = ${v}->stdDev;")
-            cargs.append(f"${v}C")
-            calls.append("new Measured(1.0, 0.1)")
-            docs.append(f"@param Measured ${v} a value with a standard deviation")
-        elif not ptr:
-            args.append(f"{SCALAR[base]} ${v}")
-            cargs.append(f"${v}" if SCALAR[base] == "float" else f"${v}")
-            calls.append("1.0" if SCALAR[base] == "float" else "1")
-            docs.append(f"@param {SCALAR[base]} ${v} the C parameter `{c}`")
-        elif base in STRUCTS and c == "out":
-            pre.append(f"$out = $ffi->new('{base}');")
-            cargs.append("FFI::addr($out)")
-            kind = "MeasuredResult" if base.startswith("rm_measured") else "Band"
-            if kind == "Band":
-                outs.append(("out", "new Band($out->lower, $out->centre, $out->upper)"))
-            else:
-                grad = ", Native::read($grad, $n)" if propagate else ""
-                outs.append(
-                    ("out", f"new MeasuredResult($out->value, $out->std_dev, $out->note{grad})")
-                )
-        elif c == "out_grad":
-            pre.append(f"$grad = $ffi->new('{base}[' . $n . ']');")
-            cargs.append("$grad")
-        elif propagate and c in ("values", "std_devs"):
-            first_array = first_array or v
-            args.append(f"array ${v}")
-            if c == "values":
-                pre.append(f"$n = {n};")
-            pre.append(f"Native::expect(${v}, $n, '{c}');")
-            pre.append(f"${v}C = Native::array($ffi, '{base}', ${v});")
-            cargs.append(f"${v}C")
-            calls.append("[" + ", ".join(f"{k + 1}.0" for k in range(n)) + "]")
-            docs.append(f"@param array<int, float> ${v} {n} numbers")
-        elif propagate and c == "correlation":
-            args.append(f"?array ${v} = null")
-            pre.append(
-                f"${v}C = ${v} === null ? null : Native::array($ffi, '{base}', Native::flat(${v}, $n));"
-            )
-            cargs.append(f"${v}C")
-            calls.append("null")
-            docs.append(f"@param array<int, mixed>|null ${v} a matrix, or null for no correlation")
-        elif ptr and has_len and c == "out":
-            args.append("int $outLen")
-            pre.append(f"$out = $ffi->new('{base}[' . max(1, $outLen) . ']');")
-            cargs += ["$out", "$outLen"]
-            outs.append(("out", "Native::read($out, $outLen)"))
-            calls.append("4")
-            i += 1
-        elif ptr and has_len and c == "scratch":
-            pre.append(f"$scratchLen = count(${first_array});")
-            pre.append(f"$scratch = $ffi->new('{base}[' . max(1, $scratchLen) . ']');")
-            cargs += ["$scratch", "$scratchLen"]
-            i += 1
-        elif ptr and has_len and const:
-            first_array = first_array or v
-            args.append(f"array ${v}")
-            pre.append(f"${v}C = Native::array($ffi, '{base}', ${v});")
-            cargs += [f"${v}C", length(c, short, v)]
-            calls.append("[0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125, 0.00390625]")
-            docs.append(f"@param array<int, float> ${v} numbers")
-            i += 1
-        elif ptr and has_len:
-            first_array = first_array or v
-            args.append(f"array &${v}")
-            pre.append(f"${v}C = Native::array($ffi, '{base}', ${v});")
-            cargs += [f"${v}C", length(c, short, v)]
-            post.append(f"${v} = Native::read(${v}C, count(${v}));")
-            calls.append("$buf" + str(len(calls)))
-            docs.append(f"@param array<int, float> ${v} a buffer that the call changes")
-            i += 1
-        elif ptr and c in ("out", "written"):
-            pre.append(f"${v} = $ffi->new('{base}');")
-            cargs.append(f"FFI::addr(${v})")
-            outs.append((v, f"${v}->cdata"))
-        elif ptr and not const:
-            args.append(f"{SCALAR[base]} &${v}")
-            pre.append(f"${v}C = $ffi->new('{base}');")
-            pre.append(f"${v}C->cdata = ${v};")
-            cargs.append(f"FFI::addr(${v}C)")
-            post.append(f"${v} = ${v}C->cdata;")
-            calls.append("$sca" + str(len(calls)))
-        else:
-            raise SystemExit(f"gen_php: cannot map {name} {t} {c}")
-        i += 1
-    if len(outs) == 1:
-        result, rtype = outs[0][1], None
-    else:
-        result = "[" + ", ".join(f"'{k}' => {e}" for k, e in outs) + "]"
-        rtype = "array"
-    kind0 = outs[0][1] if outs else ""
-    if rtype is None:
-        if kind0.startswith("new MeasuredResult"):
-            rtype = "MeasuredResult"
-        elif kind0.startswith("new Band"):
-            rtype = "Band"
-        elif kind0.startswith("Native::read"):
-            rtype = "array"
-        else:
-            rbase = ctype([t for t, c in params if c == outs[0][0] or camel(c) == outs[0][0]][0])
-            rtype = SCALAR[rbase]
-    if not outs:
-        rtype = "void"
-    sig = ", ".join(args)
-    body = ["        $ffi = Native::ffi();", *[f"        {x}" for x in pre]]
-    body.append("        $detail = $ffi->new('rm_acoustics_error_detail');")
-    body.append(f"        $status = $ffi->{name}({', '.join([*cargs, 'FFI::addr($detail)'])});")
-    body.append("        Native::check($status, $detail);")
-    body += [f"        {x}" for x in post]
-    if outs:
+        i += add_param(b, params, i, n)
+    result, rtype = result_text(b.outs)
+    cargs = ", ".join([*b.cargs, "FFI::addr($detail)"])
+    body = ["        $ffi = Native::ffi();", *[f"        {x}" for x in b.pre]]
+    body += ["        $detail = $ffi->new('rm_acoustics_error_detail');"]
+    body += [f"        $status = $ffi->{name}({cargs});"]
+    body += ["        Native::check($status, $detail);", *[f"        {x}" for x in b.post]]
+    if b.outs:
         body.append(f"        return {result};")
     doc = f"    /** Calls the C function `{name}`."
-    if propagate:
-        doc += f" Takes {n} values."
+    doc += f" Takes {n} values." if b.propagate else ""
     doc += " @throws AcousticsException when the library rejects an input */"
-    text = (
-        f"{doc}\n    public static function {php}({sig}): {rtype}\n    {{\n"
-        + "\n".join(body)
-        + "\n    }\n"
-    )
-    return text, php, smoke(php, [p for p in params], calls, True)
+    head = f"{doc}\n    public static function {php}({', '.join(b.args)}): {rtype}\n    {{\n"
+    return head + "\n".join(body) + "\n    }\n", php, smoke(php, b.calls)
 
 
-def plain(ret: str, name: str, php: str, params: list) -> str:
-    """A function without a detail argument."""
+def plain(ret: str, name: str, php: str, params: list[Param]) -> str:
+    """Return a function without a detail argument."""
     sig = ", ".join(f"{SCALAR[ctype(t)]} ${camel(c)}" for t, c in params)
     call = ", ".join(f"${camel(c)}" for _, c in params)
     doc = f"    /** Calls the C function `{name}`. */"
     if "char" in ret:
-        body = f"        $r = Native::ffi()->{name}({call});\n        return is_string($r) ? $r : FFI::string($r);"
+        body = f"$r = Native::ffi()->{name}({call});\n"
+        body += "        return is_string($r) ? $r : FFI::string($r);"
         rtype = "string"
     else:
-        body = f"        return Native::ffi()->{name}({call});"
+        body = f"return Native::ffi()->{name}({call});"
         rtype = "int"
-    return f"{doc}\n    public static function {php}({sig}): {rtype}\n    {{\n{body}\n    }}\n"
+    return (
+        f"{doc}\n    public static function {php}({sig}): {rtype}\n    {{\n        {body}\n    }}\n"
+    )
 
 
-def smoke(php: str, params: list, calls: list[str], has_detail: bool) -> str:
-    """One call of a method for the coverage test."""
-    if not has_detail:
-        plain_args = ", ".join("1.0" if SCALAR[ctype(t)] == "float" else "1" for t, _ in params)
-        return f"    '{php}' => fn () => Acoustics::{php}({plain_args}),"
-    bufs = []
-    shown = list(calls)
+def smoke_plain(php: str, params: list[Param]) -> str:
+    """Return one call of a method without a detail argument."""
+    args = ", ".join("1.0" if SCALAR[ctype(t)] == "float" else "1" for t, _ in params)
+    return f"    '{php}' => fn () => Acoustics::{php}({args}),"
+
+
+def smoke(php: str, calls: list[str]) -> str:
+    """Return one call of a method for the coverage test."""
+    inits = []
     for c in calls:
         if c.startswith("$buf"):
-            bufs.append(f"{c} = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];")
+            inits.append(f"{c} = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];")
         elif c.startswith("$sca"):
-            bufs.append(f"{c} = 0.0;")
-    if bufs:
-        return (
-            f"    '{php}' => function () {{ {' '.join(bufs)} "
-            f"return Acoustics::{php}({', '.join(shown)}); }},"
-        )
-    return f"    '{php}' => fn () => Acoustics::{php}({', '.join(shown)}),"
+            inits.append(f"{c} = 0.0;")
+    args = ", ".join(calls)
+    if inits:
+        body = f"function () {{ {' '.join(inits)} return Acoustics::{php}({args}); }}"
+        return f"    '{php}' => {body},"
+    return f"    '{php}' => fn () => Acoustics::{php}({args}),"
 
 
 def render() -> dict[Path, str]:
-    """File to text."""
+    """Return file path to text."""
     types, protos = read_headers()
     parts = []
-    names = []
     smokes = []
     for ret, name, params in protos:
-        text, php, call = method(ret, name, params, protos)
+        text, _, call = method(ret, name, params, protos)
         parts.append(text)
-        names.append(php)
         smokes.append(call)
+    head = f"<?php\n// {NOTE}\n// {REGEN}\n\ndeclare(strict_types=1);\n\n"
     cls = (
-        f"<?php\n// {NOTE}\n// Run python3 -I tools/gen_php.py to make this file again.\n\n"
-        "declare(strict_types=1);\n\nnamespace RiceMath\\Acoustics;\n\nuse FFI;\n\n"
+        f"{head}namespace RiceMath\\Acoustics;\n\nuse FFI;\n\n"
         "/** The sound functions of the C library. Each method calls one C function. */\n"
         "final class Acoustics\n{\n    private function __construct()\n    {\n    }\n\n"
         + "\n".join(parts)
         + "}\n"
     )
     calls = (
-        f"<?php\n// {NOTE}\n// Run python3 -I tools/gen_php.py to make this file again.\n\n"
-        "declare(strict_types=1);\n\nuse RiceMath\\Acoustics\\Acoustics;\nuse RiceMath\\Acoustics\\Measured;\n\n"
-        "/** One call of each method. The coverage test reads this list; calls.php runs it. */\n"
+        f"{head}use RiceMath\\Acoustics\\Acoustics;\nuse RiceMath\\Acoustics\\Measured;\n\n"
+        "/** One call of each method. The coverage test reads this list and runs it. */\n"
         "return [\n" + "\n".join(smokes) + "\n];\n"
     )
     return {
@@ -316,41 +373,44 @@ def render() -> dict[Path, str]:
     }
 
 
+def inputs_of(name: str, body: str) -> list[tuple[str, str]]:
+    """Return the (name, description) pairs of the Inputs of one function section."""
+    block = re.search(r"\*\*Inputs:\*\*[ \t]*\n((?:- [^\n]*\n?)+)", body)
+    inline = re.search(r"\*\*Inputs:\*\*[ \t]+([^\n]+)", body)
+    if block:
+        found = [re.match(r"- `(\w+)`: (.*)", x) for x in block.group(1).strip().splitlines()]
+        if None in found:
+            fail(f"gen_php: bad input line for {name}")
+        return [m.groups() for m in found if m]
+    if inline:
+        return re.findall(r"`(\w+)`: (.*?)(?= `\w+`:|$)", inline.group(1))
+    fail(f"gen_php: no inputs for {name}")
+    return []
+
+
 def table() -> str:
-    """One table line for each function of docs/pages/functions.md."""
+    """Return one table line for each function of docs/pages/functions.md."""
     text = FUNCTIONS.read_text(encoding="utf-8")
-    php = (
-        (SRC / "Acoustics.php").read_text(encoding="utf-8")
-        if (SRC / "Acoustics.php").is_file()
-        else ""
-    )
+    path = SRC / "Acoustics.php"
+    php = path.read_text(encoding="utf-8") if path.is_file() else ""
     rows = ["| Function | Inputs | Result | What it does |", "| --- | --- | --- | --- |"]
     parts = re.split(r"^### (.+)$", text, flags=re.MULTILINE)
     for i in range(1, len(parts), 2):
         name = camel(parts[i].strip("` "))
         body = parts[i + 1]
-        plain_words = re.search(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)", body)
+        words = re.search(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)", body)
         result = re.search(r"\*\*Result:\*\*[ \t]*\n*([^\n]+)", body)
-        inputs = re.search(r"\*\*Inputs:\*\*[ \t]*\n((?:- [^\n]*\n?)+)", body)
-        inline = re.search(r"\*\*Inputs:\*\*[ \t]+([^\n]+)", body)
-        if not (plain_words and result and (inputs or inline)) or f"function {name}(" not in php:
-            raise SystemExit(f"gen_php: no table line for {name}")
-        if inputs:
-            items = [
-                re.match(r"- `(\w+)`: (.*)", x).groups()
-                for x in inputs.group(1).strip().splitlines()
-            ]
-        else:
-            items = re.findall(r"`(\w+)`: (.*?)(?= `\w+`:|$)", inline.group(1))
+        if not (words and result) or f"function {name}(" not in php:
+            fail(f"gen_php: no table line for {name}")
         cells = []
-        for iname, desc in items:
+        for iname, desc in inputs_of(name, body):
             first = re.split(r"(?<=[a-z)])\. ", desc, maxsplit=1)[0].rstrip(".")
             cells.append(f"`${camel(iname)}`: " + first)
         row = [
             f"`Acoustics::{name}`",
             "<br>".join(cells),
             result.group(1).rstrip("."),
-            plain_words.group(1),
+            words.group(1),
         ]
         rows.append("| " + " | ".join(c.replace("|", "/") for c in row) + " |")
     return "\n".join(rows)
