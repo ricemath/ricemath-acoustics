@@ -114,6 +114,9 @@ package body Uncertain_Tests is
       end if;
    end New_Row;
 
+   function Near (X : Real; Want : Long_Float) return Boolean
+   is (abs (Long_Float (X) - Want) <= Eps * (abs Want + 1.0e-300));
+
    procedure Check_New_Row (Name : String; V, G : A.U.Gradient; N : Natural) is
       O : constant Out_Row := New_Row (Name, V, 0.0625);
       S : Long_Float := 0.0;
@@ -128,9 +131,6 @@ package body Uncertain_Tests is
       Assert (abs (Long_Float (O.Std_Dev) - Ada.Numerics.Long_Elementary_Functions.Sqrt (S))
               <= 4.0 * Eps * Ada.Numerics.Long_Elementary_Functions.Sqrt (S), "std_dev " & Name);
    end Check_New_Row;
-
-   function Near (X : Real; Want : Long_Float) return Boolean
-   is (abs (Long_Float (X) - Want) <= Eps * (abs Want + 1.0e-300));
 
    --  Parses "a,b,c" into at most 3 numbers; N is the count.
    procedure Split (S : String; V : out A.U.Gradient; N : out Natural) is
