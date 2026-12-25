@@ -1,4 +1,7 @@
-"""Check docs/withdrawn.txt: each name exists in src/, its rustdoc starts with "Withdrawn:" and links the page."""
+"""Check docs/withdrawn.txt.
+
+Each name exists in src/, its rustdoc starts with "Withdrawn:" and links the page.
+"""
 
 import re
 import sys
@@ -10,7 +13,10 @@ ROOT = Path(__file__).resolve().parent.parent
 def doc_start(lines: list[str], idx: int) -> tuple[str, str]:
     """Return the first rustdoc line and the whole rustdoc block above line idx."""
     j = idx - 1
-    while j >= 0 and (lines[j].startswith("#[") or (lines[j].startswith("//") and not lines[j].startswith("///"))):
+    while j >= 0 and (
+        lines[j].startswith("#[")
+        or (lines[j].startswith("//") and not lines[j].startswith("///"))
+    ):
         j -= 1
     k = j
     while k >= 0 and lines[k].startswith("///"):
