@@ -6,6 +6,7 @@ from __future__ import annotations
 import math
 import re
 from array import array
+from itertools import chain
 from pathlib import Path
 
 import pyrmathacoustics as ra
@@ -71,7 +72,7 @@ def segments_of(a: list[str]) -> tuple[float, int, array]:
     w = weights_of(layout)
     chans = channels(fs, len(w), float(a[2]), numbers(a[3]), numbers(a[4]))
     frames = len(chans[0])
-    flat = array("d", [v for ch in chans for v in ch])
+    flat = array("d", chain.from_iterable(chans))
     state = array("d", [0.0] * (4 * len(w)))
     out = array("d", [0.0] * (frames // ra.segment_length(fs) + 1))
     count = ra.segment_powers(flat, frames, len(w), array("d", w), fs, state, out)
@@ -135,7 +136,7 @@ def _programme_row(a: list[str]) -> float:
     chans = channels(
         fs, len(weights_of(layout)), float(a[2]), numbers(a[3]), numbers(a[4])
     )
-    flat = array("d", [v for ch in chans for v in ch])
+    flat = array("d", chain.from_iterable(chans))
     return ra.programme_loudness(
         layout, flat, len(chans[0]), fs, array("d", [0.0] * 64)
     )
@@ -254,7 +255,7 @@ def missing_names(namespace: object) -> list[str]:
 
 def test_every_header_function_is_in_the_package() -> None:
     """Given the C header, when the package is read, then no function is missing."""
-    assert missing_names(ra) == []
+    assert not missing_names(ra)
 
 
 def test_coverage_fails_and_names_a_function_that_is_missing() -> None:

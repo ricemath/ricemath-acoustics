@@ -140,7 +140,7 @@ _PART3 = {
     "programme_loudness": "i a z r m >r|layout samples frames sample_rate segments",
 }
 _DIVISOR = {"s": 6, "S": 6, "t": 2, "q": 4}
-for _name, _layout in {**_PART2, **_PART3}.items():
+for _name, _layout in _PART2 | _PART3.items():
     PROTOTYPES[_name], PARAMETERS[_name] = _layout.split("|")
 
 
