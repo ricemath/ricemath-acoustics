@@ -126,6 +126,93 @@ for (const [file, f32, eps] of [['values.tsv', false, 2 ** -52], ['values_f32.ts
       row: { label: `${file} ${base} ${variant} ${args}`, variant, error, o: Number(o), tolerance: Number(k) * eps * Number(scale) } });
   }
 }
+// ---- the data files of tests/data: the functions that values.tsv does not hold ----
+const num = (text) => (text === 'inf' ? Infinity : text === '-inf' ? -Infinity : Number(text));
+const IDENTITY_SECTION = [1, 0, 0, 1, 0, 0];
+const DATA_FILES = {
+  time_weighting: ['exponential_mean_squares', 'max_time_weighted_level', 'peak_level'],
+  noise_dose: ['daily_exposure_level', 'noise_dose'],
+  weighted_bands: ['weighted_band_levels', 'weighted_total_level'],
+  weighting_filters: ['weighting_filter', 'sos_response_db'],
+  band_filters: ['band_filter'],
+  room_modes: ['rectangular_mode_frequency', 'fitzroy_reverberation_time'],
+};
+// Returns null for a row that needs a table from another call (sos_filter, sos_response_db values).
+function dataCase(file, f, variant, args, error) {
+  const given = {};
+  const lens = {};
+  let sample = 0;
+  let pick = 'out';
+  const fields = args.split(';');
+  if (file === 'time_weighting') {
+    const [rate, constant, reference, n, start, end, ...block] = fields.map(num);
+    Object.assign(given, { sample_rate: rate, time_constant: constant, reference,
+      pressures: Array.from({ length: n }, (_, i) => (i >= start && i < end ? block[i % block.length] : 0)) });
+    if (f.base === 'exponential_mean_squares') {
+      if (error.endsWith(':out')) lens.out = Number(variant); else sample = Number(variant);
+    }
+  } else if (file === 'noise_dose') {
+    f.params.filter((p) => p.id !== 'out' && !p.id.endsWith('_len')).forEach((p, i) => {
+      given[p.id] = p.kind === 'scalar' ? num(fields[i]) : fields[i] === '_' ? [] : fields[i].split(',').map(num);
+    });
+  } else if (file === 'weighted_bands') {
+    const [fraction, firstIndex, , ...levels] = fields.map(num);
+    Object.assign(given, { weighting: RANGES[variant], fraction, first_index: firstIndex, band_levels: levels });
+  } else if (file === 'weighting_filters') {
+    const [rate, a, b, capacity] = fields.map(num);
+    if (f.base === 'weighting_filter') {
+      Object.assign(given, { weighting: RANGES[variant], sample_rate: rate });
+      lens.sos = capacity;
+      pick = 'sos';
+      sample = a * 6 + b;
+    } else {
+      if (error === '-' || variant === 'zero') return null;
+      Object.assign(given, { frequency: a, sample_rate: rate, sos: Array(capacity).fill(IDENTITY_SECTION).flat() });
+    }
+  } else if (file === 'band_filters') {
+    if (error === '-') return null;
+    const [fraction, index, order, rate, , capacity] = fields.map(num);
+    Object.assign(given, { fraction, index, order, sample_rate: rate });
+    lens.sos = capacity;
+    pick = 'sos';
+  } else {
+    const numbers = fields.map(num);
+    const scalars = f.params.filter((p) => p.kind === 'scalar' && !p.id.endsWith('_len')).length;
+    const arrays = f.params.filter((p) => p.kind === 'in').length;
+    const each = (numbers.length - scalars) / arrays;
+    let next = 0;
+    f.params.forEach((p) => {
+      if (p.kind === 'in') given[p.id] = numbers.slice(next, (next += each));
+      else if (p.kind === 'scalar' && !p.id.endsWith('_len')) given[p.id] = numbers[next++];
+    });
+  }
+  const values = new Array(f.params.length);
+  f.params.forEach((p, i) => { if (p.id in given) values[i] = given[p.id]; });
+  complete(f, values);
+  for (const [id, length] of Object.entries(lens)) values[f.params.find((p) => p.id === id).len] = length;
+  return { values, sample, pick };
+}
+let dataRows = 0;
+for (const [file, names] of Object.entries(DATA_FILES)) {
+  for (const [suffix, f32, eps] of [['', false, 2 ** -52], ['_f32', true, 2 ** -23]]) {
+    for (const line of readFileSync(join(root, 'tests/data', `${file === 'band_filters' ? file : file + suffix}.tsv`), 'utf8').split('\n')) {
+      if (!line || line.startsWith('#') || line.startsWith('function\t')) continue;
+      const cells = file === 'room_modes'
+        ? line.split('\t').slice(1).map((cell) => [line.split('\t')[0], ...cell.split('|')])
+        : [line.split('\t').flatMap((c, i) => (i === 5 ? [c, c] : [c]))];
+      for (const [base, variant, args, error, o, , scale, k] of cells) {
+        if (!names.includes(base)) continue;
+        const id = functions.findIndex((f) => f.base === base && f.f32 === f32);
+        if (id < 0) { fail(`${file}${suffix}: no function ${base}`); continue; }
+        const made = dataCase(file, functions[id], variant, args, error);
+        if (!made) continue;
+        dataRows += 1;
+        cases.push({ id, ...made, row: { label: `${file}${suffix} ${base} ${variant} ${args.slice(0, 80)}`, variant, error,
+          o: Number(o), tolerance: Number(k) * eps * Number(scale) } });
+      }
+    }
+  }
+}
 functions.forEach((f, id) => {
   cases.push({ id, values: defaults(f), accept: true });
   cases.push({ id, values: rejected(f), reject: true });
@@ -185,7 +272,7 @@ function cobolCase(f, id) {
       : `SL-${f.params[p.len].slot}-U * ${p.row * SIZE[p.type]}`;
     let buffer;
     if (p.kind === 'out' || p.id === 'scratch') {
-      buffer = p.id === 'scratch' ? 'SCRATCH-BUF' : 'OUT-BUF';
+      buffer = p.id === 'scratch' ? 'SCRATCH-BUF' : p.id === 'out' ? 'OUT-BUF' : 'TABLE-BUF';
       lines.push(`      COMPUTE N-BYTES = ${count}`, `      MOVE ALL X"00" TO ${buffer}(1:N-BYTES)`);
     } else {
       buffer = `BUF-${++buffers}`;
@@ -199,7 +286,8 @@ function cobolCase(f, id) {
     '      PERFORM WRITE-STATUS', ...after);
   return lines.join('\n');
 }
-const slots = Math.max(...functions.map((f) => f.params.filter((p) => p.kind === 'scalar').length));
+// One slot more than any function needs: READ-ARRAY and WRITE-STATUS use the last one as scratch.
+const slots = 1 + Math.max(...functions.map((f) => f.params.filter((p) => p.kind === 'scalar').length));
 const range = (n) => Array.from({ length: n }, (_, i) => i + 1);
 const cobol = `IDENTIFICATION DIVISION.
 PROGRAM-ID. calls.
@@ -215,6 +303,7 @@ ${range(slots).map((i) => [`01 SL-${i} PIC X(8).`,
 01 BUF-2 PIC X(80000).
 01 BUF-3 PIC X(80000).
 01 OUT-BUF PIC X(80000).
+01 TABLE-BUF PIC X(80000).
 01 SCRATCH-BUF PIC X(80000).
 01 IN-NAME PIC X(16) VALUE "cases.bin".
 01 OUT-NAME PIC X(16) VALUE "cobol.bin".
@@ -318,7 +407,7 @@ function cCase(f, id) {
     const count = p.len < 0 ? `${SIZE[p.type]}` : `(size_t)s[${at[p.len]}].u * ${p.row * SIZE[p.type]}`;
     let buffer;
     if (p.kind === 'out' || p.id === 'scratch') {
-      buffer = p.id === 'scratch' ? 'scratch' : 'out';
+      buffer = p.id === 'scratch' ? 'scratch' : p.id === 'out' ? 'out' : 'table';
       lines.push(`      memset(${buffer}, 0, ${count});`);
     } else {
       buffer = `in[${buffers++}]`;
@@ -337,7 +426,7 @@ const c = `#include <stdio.h>
 #include "ricemath_acoustics.h"
 typedef union { double d; float f; size_t u; uint32_t w; int32_t i; unsigned char b[8]; } slot;
 static FILE *input, *output;
-static double in[3][10000], out[10000], scratch[10000];
+static double in[3][10000], out[10000], table[10000], scratch[10000];
 static void get(void *to, size_t n) { if (n && fread(to, 1, n, input) != n) exit(2); }
 static void put(const void *from, size_t n) { if (n && fwrite(from, 1, n, output) != n) exit(3); }
 static void get_array(double *to) { slot s; get(&s, 8); memset(to, 0, 80000); get(to, s.w); }
@@ -400,7 +489,7 @@ for (const test of cases) {
   let value;
   for (const p of f.params.filter(written)) {
     const count = p.len < 0 ? 1 : test.values[p.len] * p.row;
-    if (p.id === 'out') {
+    if (p.id === (test.pick ?? 'out')) {
       let index = test.sample ?? 0;
       if (f.base === 'band_edges') index = ['lower', 'centre', 'upper'].indexOf(test.row?.variant);
       const size = f.base === 'band_edges' ? SIZE[p.type] / 3 : SIZE[p.type];
@@ -413,6 +502,19 @@ for (const test of cases) {
   }
   if (status === 0) accepted.add(f.name); else refused.add(f.name);
   if (test.accept && status !== 0) fail(`${f.name}: valid input gave status ${status}`);
+  // A table of one identity section: the filter returns its input, the response is 0 dB.
+  if (test.accept && f.base === 'sos_filter') {
+    const at = f.params.findIndex((p) => p.id === 'out');
+    const sizeOut = SIZE[f.params[at].type];
+    const start = offset - test.values[f.params[at].len] * sizeOut;
+    DEFAULTS.input.forEach((x, i) => {
+      const y = sizeOut === 8 ? results.readDoubleLE(start + i * 8) : results.readFloatLE(start + i * 4);
+      if (Math.abs(y - x) > (f.f32 ? 1e-6 : 1e-15)) fail(`${f.name}: identity section changed sample ${i}: ${y}`);
+    });
+  }
+  if (test.accept && f.base === 'sos_response_db' && !(Math.abs(value) < 1e-9)) {
+    fail(`${f.name}: identity section gave ${value} dB`);
+  }
   if (test.reject && status === 0) fail(`${f.name}: rejected input gave status 0`);
   if (!test.row) continue;
   replayed += 1;
@@ -434,4 +536,4 @@ if (failures.length) {
   console.error(`${failures.length} failures`);
   process.exit(1);
 }
-console.log(`COBOL TESTS OK: ${functions.length + C_NAMES.length} functions, ${replayed} fixture rows`);
+console.log(`COBOL TESTS OK: ${functions.length + C_NAMES.length} functions, ${replayed} fixture rows, ${dataRows} rows of tests/data`);
