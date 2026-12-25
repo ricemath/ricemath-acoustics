@@ -820,6 +820,8 @@ fn numbers_with_an_uncertainty_output_equals_the_page() {
     use ricemath_acoustics::uncertain::Measured;
     let page = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
     let plain = speed_of_sound_air(293.15_f64).unwrap();
+    let readme = include_str!("../README.md");
+    assert!(readme.contains("// 343.236 m/s +/- 0.293 m/s"));
     assert!(page.contains(&format!("```text\n{plain:.3} m/s\n```")));
     for (v, s, warn) in [
         (293.15_f64, 0.5, "None"),
