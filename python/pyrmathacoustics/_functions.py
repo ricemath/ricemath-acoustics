@@ -101,6 +101,9 @@ _PART2 = {
     "sos_filter": "S t a m|sos state input out",
     "weighted_band_levels": "i u i a m|weighting fraction first_index band_levels out",
     "weighted_total_level": "i u i a >r|weighting fraction first_index band_levels",
+}
+# Recording levels and programme loudness; `z` is a size_t scalar, `e` one real in a buffer.
+_PART3 = {
     "highest_band_index": "u r >i|fraction sample_rate",
     "calibration_factor": "a r >r|samples known_rms",
     "calibration_level_u": "r r >r|calibration calibration_u",
@@ -123,7 +126,7 @@ _PART2 = {
     "integrated_loudness": "a >r|segments",
     "programme_loudness": "i a z r m >r|layout samples frames sample_rate segments",
 }
-for _name, _layout in _PART2.items():
+for _name, _layout in (_PART2 | _PART3).items():
     PROTOTYPES[_name], PARAMETERS[_name] = _layout.split("|")
 
 
