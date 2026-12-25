@@ -351,4 +351,108 @@ is
       when Constraint_Error | Ada.Numerics.Argument_Error =>
          return Missing;
    end Dose_To_Twa;
+
+   function Pos (Name : String) return U.Limit
+   is (U.Bound (Name, 0.0, 0.0, True, False));
+   function Free (Name : String) return U.Limit
+   is (U.Bound (Name, 0.0, 0.0, False, False));
+
+   function Exposure_Level_From_Leq
+     (Leq, Duration : Measured; R : Matrix := No_Correlation)
+      return Measured_Result
+   is
+      P : constant Result :=
+        Exposure_Level_From_Leq (Leq.Value, Duration.Value);
+      G : U.Gradient (1 .. 2) := [others => 0.0];
+   begin
+      if P.Kind = Ok then
+         G := [1.0, 10.0 / (Duration.Value * Ln10)];
+      end if;
+      return
+        Prop.Finish
+          (P,
+           [Leq.Value, Duration.Value],
+           [Leq.Std_Dev, Duration.Std_Dev],
+           G,
+           R,
+           [Free ("leq"), Pos ("duration")]);
+   exception
+      when Constraint_Error =>
+         return Prop.Missing (2);
+   end Exposure_Level_From_Leq;
+
+   function Allowed_Duration
+     (Level, Criterion_Level, Criterion_Duration, Exchange_Rate : Measured;
+      R                                                         : Matrix :=
+        No_Correlation) return Measured_Result
+   is
+      P : constant Result :=
+        Allowed_Duration
+          (Level.Value,
+           Criterion_Level.Value,
+           Criterion_Duration.Value,
+           Exchange_Rate.Value);
+      G : U.Gradient (1 .. 4) := [others => 0.0];
+   begin
+      if P.Kind = Ok then
+         declare
+            Ln2 : constant Real := Real (0.693147180559945309417232121458);
+            Q   : constant Real := Exchange_Rate.Value;
+            T   : constant Real := Criterion_Duration.Value;
+            D   : constant Real := Level.Value - Criterion_Level.Value;
+            O   : constant Real := T * Fn.Exp (-D / Q * Ln2);
+         begin
+            G := [-O * Ln2 / Q, O * Ln2 / Q, O / T, O * Ln2 * D / (Q * Q)];
+         end;
+      end if;
+      return
+        Prop.Finish
+          (P,
+           [Level.Value,
+            Criterion_Level.Value,
+            Criterion_Duration.Value,
+            Exchange_Rate.Value],
+           [Level.Std_Dev,
+            Criterion_Level.Std_Dev,
+            Criterion_Duration.Std_Dev,
+            Exchange_Rate.Std_Dev],
+           G,
+           R,
+           [Free ("level"),
+            Free ("criterion_level"),
+            Pos ("criterion_duration"),
+            Pos ("exchange_rate")]);
+   exception
+      when Constraint_Error =>
+         return Prop.Missing (4);
+   end Allowed_Duration;
+
+   function Dose_To_Twa
+     (Dose, Criterion_Level, Exchange_Rate : Measured;
+      R                                    : Matrix := No_Correlation)
+      return Measured_Result
+   is
+      P : constant Result :=
+        Dose_To_Twa (Dose.Value, Criterion_Level.Value, Exchange_Rate.Value);
+      G : U.Gradient (1 .. 3) := [others => 0.0];
+   begin
+      if P.Kind = Ok then
+         G :=
+           [Exchange_Rate.Value
+            / (Dose.Value * Real (0.693147180559945309417232121458)),
+            1.0,
+            Fn.Log (Dose.Value, 2.0) - Fn.Log (100.0, 2.0)];
+      end if;
+      return
+        Prop.Finish
+          (P,
+           [Dose.Value, Criterion_Level.Value, Exchange_Rate.Value],
+           [Dose.Std_Dev, Criterion_Level.Std_Dev, Exchange_Rate.Std_Dev],
+           G,
+           R,
+           [Pos ("dose"), Free ("criterion_level"), Pos ("exchange_rate")]);
+   exception
+      when Constraint_Error =>
+         return Prop.Missing (3);
+   end Dose_To_Twa;
 end Ricemath_Acoustics.Levels;

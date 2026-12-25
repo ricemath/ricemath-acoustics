@@ -278,7 +278,7 @@ type Seam struct {
 	Sides            []Side
 }
 
-func (s Seam) near(u []float64, r [][]float64) bool {
+func (s *Seam) near(u []float64, r [][]float64) bool {
 	sd, ok := combine(s.DecisionGradient, u, r)
 	return len(s.Sides) > 0 && (!ok || math.Abs(s.Decision) <= 2*sd)
 }
@@ -356,7 +356,8 @@ func winner(nearby []Seam, u []float64, r [][]float64) (grad []float64, bu, step
 
 func advance(idx []int, seams []Seam) bool {
 	for k := len(idx) - 1; k >= 0; k-- {
-		if idx[k]++; idx[k] < len(seams[k].Sides) {
+		idx[k]++
+		if idx[k] < len(seams[k].Sides) {
 			return true
 		}
 		idx[k] = 0

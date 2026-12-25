@@ -127,4 +127,141 @@ is
       when Constraint_Error =>
          return Missing;
    end Db_Difference;
+
+   --  Measured overloads. The value is the plain result; the gradient is analytic.
+   function Image (M : Measured_Result) return String is
+   begin
+      if M.Kind /= Ok then
+         return Display (M.Err);
+      end if;
+      declare
+         Base : constant String :=
+           Real'Image (M.Value) & " +/- " & Real'Image (M.Std_Dev);
+         Text : constant String := U.Image (M.Note);
+      begin
+         return
+           (if Text = "" then Base else Base & " (warning: " & Text & ")");
+      end;
+   end Image;
+
+   function Finish
+     (Plain : Result; Values, Us, G : U.Gradient; R : Matrix; L : U.Limits)
+      return Measured_Result;
+   function Finish
+     (Plain : Result; Values, Us, G : U.Gradient; R : Matrix; L : U.Limits)
+      return Measured_Result is
+   begin
+      if Plain.Kind /= Ok then
+         return
+           (if Plain.Kind = Invalid_Input
+            then (Kind => Invalid_Input, N => G'Length, Err => Plain.Err)
+            else (Kind => No_Value, N => G'Length, Err => Plain.Err));
+      end if;
+      for I in Us'Range loop
+         U.Check_Std_Dev (Image (L (I).Name), Us (I));
+      end loop;
+      U.Check_Correlation (R, Us'Length);
+      for I in G'Range loop
+         if not Finite (G (I)) then
+            raise U.Unavailable_Output
+              with "unavailable: the derivative is not finite at this point";
+         end if;
+      end loop;
+      return
+        (Kind     => Ok,
+         N        => G'Length,
+         Value    => Plain.Value,
+         Std_Dev  => U.Combine (G, Us, R),
+         Gradient => G,
+         Note     => U.Near_Limit_Note (Values, Us, L));
+   end Finish;
+
+   function Ratio_Limit return U.Limit
+   is (U.Bound ("ratio", 0.0, 0.0, True, False));
+   function No_Limit (Name : String) return U.Limit
+   is (U.Bound (Name, 0.0, 0.0, False, False));
+
+   function Db_From_Power_Ratio
+     (Ratio : Measured; R : Matrix := No_Correlation) return Measured_Result
+   is
+      P : constant Result := Db_From_Power_Ratio (Ratio.Value);
+   begin
+      return
+        Finish
+          (P,
+           [Ratio.Value],
+           [Ratio.Std_Dev],
+           [(if P.Kind = Ok then 10.0 / (Ln10 * Ratio.Value) else 0.0)],
+           R,
+           [Ratio_Limit]);
+   end Db_From_Power_Ratio;
+
+   function Db_From_Amplitude_Ratio
+     (Ratio : Measured; R : Matrix := No_Correlation) return Measured_Result
+   is
+      P : constant Result := Db_From_Amplitude_Ratio (Ratio.Value);
+   begin
+      return
+        Finish
+          (P,
+           [Ratio.Value],
+           [Ratio.Std_Dev],
+           [(if P.Kind = Ok then 20.0 / (Ln10 * Ratio.Value) else 0.0)],
+           R,
+           [Ratio_Limit]);
+   end Db_From_Amplitude_Ratio;
+
+   function Power_Ratio_From_Db
+     (Level : Measured; R : Matrix := No_Correlation) return Measured_Result
+   is
+      P : constant Result := Power_Ratio_From_Db (Level.Value);
+   begin
+      return
+        Finish
+          (P,
+           [Level.Value],
+           [Level.Std_Dev],
+           [(if P.Kind = Ok then P.Value * Ln10 / 10.0 else 0.0)],
+           R,
+           [No_Limit ("level")]);
+   end Power_Ratio_From_Db;
+
+   function Amplitude_Ratio_From_Db
+     (Level : Measured; R : Matrix := No_Correlation) return Measured_Result
+   is
+      P : constant Result := Amplitude_Ratio_From_Db (Level.Value);
+   begin
+      return
+        Finish
+          (P,
+           [Level.Value],
+           [Level.Std_Dev],
+           [(if P.Kind = Ok then P.Value * Ln10 / 20.0 else 0.0)],
+           R,
+           [No_Limit ("level")]);
+   end Amplitude_Ratio_From_Db;
+
+   function Db_Difference
+     (Total, Background : Measured; R : Matrix := No_Correlation)
+      return Measured_Result
+   is
+      P  : constant Result := Db_Difference (Total.Value, Background.Value);
+      Dt : Real := 0.0;
+   begin
+      if P.Kind = Ok then
+         Dt :=
+           1.0 / (-Expm1 (-((Total.Value - Background.Value) * Ln10) / 10.0));
+      end if;
+      return
+        Finish
+          (P,
+           [Total.Value, Background.Value],
+           [Total.Std_Dev, Background.Std_Dev],
+           [Dt, 1.0 - Dt],
+           R,
+           [No_Limit ("total"), No_Limit ("background")]);
+   exception
+      when Constraint_Error =>
+         return Finish (Missing, [0.0], [0.0], [0.0], R, [No_Limit ("total")]);
+   end Db_Difference;
 end Ricemath_Acoustics.Db;

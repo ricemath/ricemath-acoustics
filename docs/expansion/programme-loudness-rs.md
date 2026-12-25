@@ -74,3 +74,5 @@ three read methods. Channel order of `Surround51`: L, R, C, LFE, Ls, Rs.
 ## Languages that have the functions now
 
 Rust, Go, Ada, WebAssembly (JavaScript) and Excel have all the functions of this note. Not offered by a language, with the reason: `LoudnessMeter` in WebAssembly and Excel, because those two keep no object between calls; use `segment_powers` with its state. Go and Ada have the meter.
+
+C (`capi/`), C# (`csharp/`), Java (`java/`) and Python (`ctypes` layer and pyo3 module) also have them. Perl, MATLAB and Octave, R, Fortran and COBOL do not have them yet.

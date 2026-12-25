@@ -50,7 +50,7 @@ fn every_c_function_has_a_user_section() {
         assert!(PAGE.contains(&format!("](#{name})")), "index of {name}");
         count += 1;
     }
-    assert_eq!(count, 66);
+    assert_eq!(count, 87);
 }
 
 /// Given the page, when read in order, then installation precedes the complete user reference.
@@ -104,7 +104,7 @@ fn c_examples_print_the_documented_results() {
         }
         count += 1;
     }
-    assert_eq!(count, 70, "four complete programs and 66 function examples");
+    assert_eq!(count, 91, "four complete programs and 87 function examples");
     source.push_str("int main(void) {\n");
     for index in 0..count {
         writeln!(source, "if (example_{index}() != 0) return 1;").expect("call");

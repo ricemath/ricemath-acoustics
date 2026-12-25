@@ -75,6 +75,7 @@ Perl and MATLAB also count the inputs as independent. The pages of the other lan
 [Python](https://github.com/ricemath/ricemath-acoustics/blob/main/python/README.md),
 [Go](https://github.com/ricemath/ricemath-acoustics/blob/main/go/README.md),
 [Java](https://github.com/ricemath/ricemath-acoustics/blob/main/java/README.md),
+[C# and .NET](https://github.com/ricemath/ricemath-acoustics/blob/main/csharp/README.md),
 [Ada](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/ada.md),
 [MATLAB](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/matlab.md),
 [Excel](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/excel.md) and
@@ -120,7 +121,7 @@ Then move the nominal value away from the place, or use a smaller `std_dev`.
 ## Inputs that are correlated
 
 By default the inputs are independent. If two inputs move together, for example two readings of one instrument, give a correlation matrix
-in the languages that have it (Rust `_propagate`, Python, R, Go, Java, Ada, Fortran). The variance is the sum over i and j of
+in the languages that have it (Rust `_propagate`, Python, R, Go, Java, C#, Ada, Fortran). The variance is the sum over i and j of
 `g[i] g[j] u[i] u[j] r[i][j]`, with `g` the slopes, `u` the standard deviations and `r` the correlation matrix.
 Without a matrix, `r` is the identity.
 

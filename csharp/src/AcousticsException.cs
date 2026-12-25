@@ -11,6 +11,9 @@ public enum AcousticsErrorKind
     NullPointer = 3,
     Panic = 4,
     UnknownError = 5,
+    BadStdDev = 16,
+    BadCorrelation = 17,
+    AllUnavailable = 18,
 }
 
 /// <summary>Error of the library, with the fields of the C error detail.</summary>
@@ -63,7 +66,8 @@ public sealed class AcousticsException : Exception
         string field = Text(fieldBytes);
         string reason = Text(reasonBytes);
         int position = (status >> 8) - 1;
-        string message = kind + (field.Length > 0 ? " (" + field + ")" : string.Empty)
+        string named = kind == AcousticsErrorKind.BadStdDev && field.Length > 0 ? "std_dev of " + field : field;
+        string message = kind + (named.Length > 0 ? " (" + named + ")" : string.Empty)
             + (reason.Length > 0 ? ": " + reason : string.Empty);
         return new AcousticsException(message, kind)
         {

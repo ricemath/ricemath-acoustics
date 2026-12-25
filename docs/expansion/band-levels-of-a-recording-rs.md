@@ -65,3 +65,5 @@ No constant was written from memory.
 ## Languages that have the functions now
 
 Rust, Go, Ada, WebAssembly (JavaScript) and Excel have all the functions of this note. Not offered by a language, with the reason: none.
+
+C (`capi/`), C# (`csharp/`), Java (`java/`) and Python (`ctypes` layer and pyo3 module) also have them. Perl, MATLAB and Octave, R, Fortran and COBOL do not have them yet.

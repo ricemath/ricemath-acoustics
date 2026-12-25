@@ -296,6 +296,7 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/re
 java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.LoaderTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.PropagationTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.CompatTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.RecordingTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.ReferenceTest tests/data/uncertain_reference.tsv
 python3 -I tools/gen_java_propagate.py --check
 java -cp target/java com.ricemath.acoustics.MeasuredTest
@@ -322,6 +323,7 @@ mkdir -p target/csharp/nosrc
 cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/csharp/fixture_results.tsv
 dotnet build csharp/tests/RiceMath.Acoustics.Tests.csproj -p:RestoreSources="$PWD/target/csharp/nosrc" --nologo -v q
 dotnet format csharp/tests/RiceMath.Acoustics.Tests.csproj --verify-no-changes --no-restore
+python3 -I tools/gen_csharp_propagate.py --check
 bash csharp/tests/run.sh
 
 step "C#: NuGet package with the C library for this platform, replay from the package"

@@ -9,11 +9,6 @@
 //! given). A standard deviation of 0 is an exact input. The `std_dev` has the unit of its input.
 //!
 //! The module needs no allocation and no dependency beyond `libm`.
-#![expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    reason = "fixed-size arrays indexed by loops over their const length; exact matrix checks"
-)]
 
 use crate::error::Error;
 use crate::float::Float;
@@ -257,18 +252,43 @@ impl Limit {
     }
 }
 
+/// The element `[i][j]` of a square matrix, or NaN when an index is out of range (never so here).
+fn at<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    m.get(i)
+        .and_then(|row| row.get(j))
+        .copied()
+        .unwrap_or(f64::NAN)
+}
+
+/// The element `[i]` of a vector, or NaN when the index is out of range (never so here).
+fn at1<const N: usize>(v: &[f64; N], i: usize) -> f64 {
+    v.get(i).copied().unwrap_or(f64::NAN)
+}
+
+/// Sets the element `[i][j]`; an index out of range (never so here) changes nothing.
+fn put<const N: usize>(m: &mut [[f64; N]; N], i: usize, j: usize, x: f64) {
+    if let Some(c) = m.get_mut(i).and_then(|row| row.get_mut(j)) {
+        *c = x;
+    }
+}
+
+/// Exact equality of two numbers, with the meaning of `==`.
+fn same(a: f64, b: f64) -> bool {
+    a.partial_cmp(&b) == Some(core::cmp::Ordering::Equal)
+}
+
 /// Checks that the matrix is symmetric, has a diagonal of 1 and is positive semidefinite.
 fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainError> {
     let bad = |reason| Err(UncertainError::BadCorrelation { reason });
-    for i in 0..N {
-        if !r[i].iter().all(|v| v.is_finite()) {
+    for (i, row) in r.iter().enumerate() {
+        if !row.iter().all(|v| v.is_finite()) {
             return bad("has a value that is not finite");
         }
-        if r[i][i] != 1.0 {
+        if !same(at(r, i, i), 1.0) {
             return bad("has a diagonal other than 1");
         }
         for j in 0..i {
-            if r[i][j] != r[j][i] {
+            if !same(at(r, i, j), at(r, j, i)) {
                 return bad("is not symmetric");
             }
         }
@@ -276,17 +296,18 @@ fn check_correlation<const N: usize>(r: &[[f64; N]; N]) -> Result<(), UncertainE
     let mut l = [[0.0_f64; N]; N];
     for i in 0..N {
         for j in 0..=i {
-            let mut s = r[i][j];
+            let mut s = at(r, i, j);
             for k in 0..j {
-                s -= l[i][k] * l[j][k];
+                s -= at(&l, i, k) * at(&l, j, k);
             }
             if i == j {
                 if s < -1e-10 {
                     return bad("is not positive semidefinite");
                 }
-                l[i][i] = if s > 0.0 { libm::sqrt(s) } else { 0.0 };
-            } else if l[j][j] > 1e-8 {
-                l[i][j] = s / l[j][j];
+                put(&mut l, i, i, if s > 0.0 { libm::sqrt(s) } else { 0.0 });
+            } else if at(&l, j, j) > 1e-8 {
+                let q = s / at(&l, j, j);
+                put(&mut l, i, j, q);
             } else if libm::fabs(s) > 1e-8 {
                 return bad("is not positive semidefinite");
             }
@@ -305,12 +326,13 @@ pub(crate) fn combine<const N: usize>(
     for i in 0..N {
         for j in 0..N {
             let rij = match r {
-                Some(m) => m[i][j],
+                Some(m) => at(m, i, j),
                 None if i == j => 1.0,
                 None => 0.0,
             };
-            if rij != 0.0 {
-                var += gradient[i] * gradient[j] * std_devs[i] * std_devs[j] * rij;
+            if !same(rij, 0.0) {
+                var +=
+                    at1(gradient, i) * at1(gradient, j) * at1(std_devs, i) * at1(std_devs, j) * rij;
             }
         }
     }
@@ -331,20 +353,17 @@ pub(crate) fn finish<T: Float, const N: usize>(
     extra: Option<Warning>,
 ) -> Result<Propagated<T, N>, UncertainError> {
     let mut u = [0.0_f64; N];
-    for i in 0..N {
-        let s = std_devs[i];
-        if !(s.is_finite() && s >= T::ZERO) {
-            return Err(UncertainError::BadStdDev {
-                input: limits[i].name,
-            });
+    for ((s, lim), out) in std_devs.iter().zip(limits.iter()).zip(u.iter_mut()) {
+        if !(s.is_finite() && *s >= T::ZERO) {
+            return Err(UncertainError::BadStdDev { input: lim.name });
         }
-        u[i] = s.to_f64();
+        *out = s.to_f64();
     }
     let mut r = [[0.0_f64; N]; N];
     if let Some(m) = correlation {
-        for i in 0..N {
-            for j in 0..N {
-                r[i][j] = m[i][j].to_f64();
+        for (rrow, mrow) in r.iter_mut().zip(m.iter()) {
+            for (x, y) in rrow.iter_mut().zip(mrow.iter()) {
+                *x = y.to_f64();
             }
         }
         check_correlation(&r)?;
@@ -360,14 +379,14 @@ pub(crate) fn finish<T: Float, const N: usize>(
         },
     ))?;
     let mut warning = extra;
-    for i in 0..N {
-        let v = values[i].to_f64();
-        let low = limits[i].lo.is_some_and(|lo| v - 2.0 * u[i] < lo);
-        let high = limits[i].hi.is_some_and(|hi| v + 2.0 * u[i] > hi);
-        if u[i] > 0.0 && (low || high) && warning.is_none() {
+    for ((value_i, lim), &ui) in values.iter().zip(limits.iter()).zip(u.iter()) {
+        let v = value_i.to_f64();
+        let low = lim.lo.is_some_and(|lo| v - 2.0 * ui < lo);
+        let high = lim.hi.is_some_and(|hi| v + 2.0 * ui > hi);
+        if ui > 0.0 && (low || high) && warning.is_none() {
             warning = Some(Warning {
                 kind: WarningKind::NearLimit,
-                input: limits[i].name,
+                input: lim.name,
             });
         }
     }

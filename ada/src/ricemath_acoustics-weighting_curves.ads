@@ -4,6 +4,8 @@
 with Interfaces;
 with Ricemath_Acoustics.Bands;
 with Ricemath_Acoustics.Numeric;
+with Ricemath_Acoustics.Propagation;
+with Ricemath_Acoustics.Uncertain;
 
 generic
    type Real is digits <>;
@@ -81,4 +83,28 @@ package Ricemath_Acoustics.Weighting_Curves with SPARK_Mode => Off is
       Sos         : in out Sections;
       Count       : out Natural;
       Err         : out Error);
+
+   --  Measured overloads of A_Weighting and C_Weighting: one Measured frequency. The value has
+   --  the same bits as the plain result. R is the 1 x 1 correlation matrix (identity when omitted).
+   --  The curves have no seam: the derivative is analytic at the poles.
+   package U is new Ricemath_Acoustics.Uncertain (Real);
+   package Prop is new Ricemath_Acoustics.Propagation (Real, Math, U);
+   subtype Measured is U.Measured;
+   subtype Matrix is U.Matrix;
+   subtype Measured_Result is Prop.Measured_Result;
+   function Measure (Value, Std_Dev : Real) return Measured renames U.Measure;
+   function Exact (Value : Real) return Measured renames U.Exact;
+   No_Correlation : Matrix renames U.No_Correlation;
+   function Image (M : Measured_Result) return String renames Prop.Image;
+
+   function A_Weighting
+     (Frequency : Measured; R : Matrix := No_Correlation)
+      return Measured_Result;
+   function C_Weighting
+     (Frequency : Measured; R : Matrix := No_Correlation)
+      return Measured_Result;
+   --  Z gives 0 with standard deviation 0 and gradient 0; A and C as above.
+   function Frequency_Weighting
+     (Kind : Weighting; Frequency : Measured; R : Matrix := No_Correlation)
+      return Measured_Result;
 end Ricemath_Acoustics.Weighting_Curves;
