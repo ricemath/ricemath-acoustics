@@ -25,9 +25,12 @@ NOTE = "DO NOT EDIT. Made by tools/gen_php.py from the C headers."
 PROTO = re.compile(r"^([\w ]+?\s*\**)\s*(rm_acoustics_\w+)\(([^)]*)\);", re.MULTILINE)
 SCALAR = {"double": "float", "float": "float", "int32_t": "int", "uint32_t": "int", "size_t": "int"}
 STRUCTS = {
-    "rm_measured": "Measured", "rm_measured_f32": "Measured",
-    "rm_measured_out": "MeasuredResult", "rm_measured_out_f32": "MeasuredResult",
-    "rm_acoustics_band": "Band", "rm_acoustics_band_f32": "Band",
+    "rm_measured": "Measured",
+    "rm_measured_f32": "Measured",
+    "rm_measured_out": "MeasuredResult",
+    "rm_measured_out_f32": "MeasuredResult",
+    "rm_acoustics_band": "Band",
+    "rm_acoustics_band_f32": "Band",
 }
 
 
@@ -142,7 +145,9 @@ def method(ret: str, name: str, params: list, protos: list) -> tuple[str, str, s
                 outs.append(("out", "new Band($out->lower, $out->centre, $out->upper)"))
             else:
                 grad = ", Native::read($grad, $n)" if propagate else ""
-                outs.append(("out", f"new MeasuredResult($out->value, $out->std_dev, $out->note{grad})"))
+                outs.append(
+                    ("out", f"new MeasuredResult($out->value, $out->std_dev, $out->note{grad})")
+                )
         elif c == "out_grad":
             pre.append(f"$grad = $ffi->new('{base}[' . $n . ']');")
             cargs.append("$grad")
@@ -158,7 +163,9 @@ def method(ret: str, name: str, params: list, protos: list) -> tuple[str, str, s
             docs.append(f"@param array<int, float> ${v} {n} numbers")
         elif propagate and c == "correlation":
             args.append(f"?array ${v} = null")
-            pre.append(f"${v}C = ${v} === null ? null : Native::array($ffi, '{base}', Native::flat(${v}, $n));")
+            pre.append(
+                f"${v}C = ${v} === null ? null : Native::array($ffi, '{base}', Native::flat(${v}, $n));"
+            )
             cargs.append(f"${v}C")
             calls.append("null")
             docs.append(f"@param array<int, mixed>|null ${v} a matrix, or null for no correlation")
@@ -235,7 +242,11 @@ def method(ret: str, name: str, params: list, protos: list) -> tuple[str, str, s
     if propagate:
         doc += f" Takes {n} values."
     doc += " @throws AcousticsException when the library rejects an input */"
-    text = f"{doc}\n    public static function {php}({sig}): {rtype}\n    {{\n" + "\n".join(body) + "\n    }\n"
+    text = (
+        f"{doc}\n    public static function {php}({sig}): {rtype}\n    {{\n"
+        + "\n".join(body)
+        + "\n    }\n"
+    )
     return text, php, smoke(php, [p for p in params], calls, True)
 
 
@@ -308,7 +319,11 @@ def render() -> dict[Path, str]:
 def table() -> str:
     """One table line for each function of docs/pages/functions.md."""
     text = FUNCTIONS.read_text(encoding="utf-8")
-    php = (SRC / "Acoustics.php").read_text(encoding="utf-8") if (SRC / "Acoustics.php").is_file() else ""
+    php = (
+        (SRC / "Acoustics.php").read_text(encoding="utf-8")
+        if (SRC / "Acoustics.php").is_file()
+        else ""
+    )
     rows = ["| Function | Inputs | Result | What it does |", "| --- | --- | --- | --- |"]
     parts = re.split(r"^### (.+)$", text, flags=re.MULTILINE)
     for i in range(1, len(parts), 2):
@@ -321,14 +336,22 @@ def table() -> str:
         if not (plain_words and result and (inputs or inline)) or f"function {name}(" not in php:
             raise SystemExit(f"gen_php: no table line for {name}")
         if inputs:
-            items = [re.match(r"- `(\w+)`: (.*)", x).groups() for x in inputs.group(1).strip().splitlines()]
+            items = [
+                re.match(r"- `(\w+)`: (.*)", x).groups()
+                for x in inputs.group(1).strip().splitlines()
+            ]
         else:
             items = re.findall(r"`(\w+)`: (.*?)(?= `\w+`:|$)", inline.group(1))
         cells = []
         for iname, desc in items:
             first = re.split(r"(?<=[a-z)])\. ", desc, maxsplit=1)[0].rstrip(".")
             cells.append(f"`${camel(iname)}`: " + first)
-        row = [f"`Acoustics::{name}`", "<br>".join(cells), result.group(1).rstrip("."), plain_words.group(1)]
+        row = [
+            f"`Acoustics::{name}`",
+            "<br>".join(cells),
+            result.group(1).rstrip("."),
+            plain_words.group(1),
+        ]
         rows.append("| " + " | ".join(c.replace("|", "/") for c in row) + " |")
     return "\n".join(rows)
 
