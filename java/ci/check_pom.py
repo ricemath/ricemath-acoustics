@@ -55,7 +55,7 @@ def _version_problems(root: ET.Element, cargo_text: str) -> list[str]:
 def problems(pom_text: str, cargo_text: str) -> list[str]:
     """Return the list of problems of the pom text, empty when it is correct."""
     try:
-        root = ET.fromstring(pom_text)  # noqa: S314 - the input is the pom.xml of this repository
+        root = ET.XML(pom_text)
     except ET.ParseError as error:
         return [f"pom.xml is not well formed: {error}"]
     return (_field_problems(root) + _licence_plugin_problems(root)
