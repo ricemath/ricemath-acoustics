@@ -28,6 +28,10 @@ internal static class Program
         Run("errors are exceptions", Errors);
         Run("loader message", LoaderMessage);
         Run("four threads", Threads);
+        Run("plain calls with double and float arguments", MeasuredTests.PlainCallsUnchanged);
+        Run("reference table of the measured overloads", () => MeasuredTests.ReferenceTable("tests/data/uncertain_reference.tsv"));
+        Run("measured errors and warnings", MeasuredTests.ErrorsAndWarnings);
+        Run("README example output", MeasuredTests.ReadmeExample);
         if (args.Length > 0)
         {
             Run("replay of the native results", () => Console.WriteLine("C# replay: " + Replay.RunFile(args[0]) + " rows, both precisions, identical bits"));
