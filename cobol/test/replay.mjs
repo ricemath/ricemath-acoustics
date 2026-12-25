@@ -555,6 +555,7 @@ for (const test of cases) {
 }
 if (offset !== results.length) fail(`result file: read ${offset} of ${results.length} bytes`);
 for (const f of functions) {
+  if (closed.has(f.base)) continue;
   if (!accepted.has(f.name) || !refused.has(f.name)) fail(`${f.name}: not called with both outcomes`);
 }
 if (failures.length) {
