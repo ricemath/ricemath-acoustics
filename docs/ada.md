@@ -13,19 +13,13 @@ This is a native Ada 2022 port of the Rust crate ricemath-acoustics. It needs no
 
 ## Install
 
-With Alire, add the crate to your project:
-
-```sh
-alr with ricemath_acoustics
-```
-
-From a clone of the repository, point Alire at the folder `ada/`:
+The crate is not in the Alire index yet. Use a copy of this repository. Then point Alire at the folder `ada/` of the copy:
 
 ```sh
 alr with ricemath_acoustics --use=/path/to/ricemath-acoustics/ada
 ```
 
-You can also use the project file without Alire. Add `with "ricemath_acoustics.gpr";` to your own project file.
+You can also use the project file `ada/ricemath_acoustics.gpr` with `gprbuild`, without Alire. Add `with "ricemath_acoustics.gpr";` to your own project file. Put the folder `ada/` of the copy on the project path (`GPR_PROJECT_PATH`).
 The crate needs an Ada 2022 compiler (GNAT). It has no other dependency.
 
 ## Use
