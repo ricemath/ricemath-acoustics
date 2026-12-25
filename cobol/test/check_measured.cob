@@ -102,7 +102,7 @@
            UNSTRING REF-LINE DELIMITED BY X"09"
                INTO ROW-NAME ROW-INPUTS ROW-GRADS
            END-UNSTRING
-      *    docs/withdrawn.txt closes the two weightings: no row is replayed.
+           *> docs/withdrawn.txt closes the two weightings: no row is replayed.
            IF FUNCTION TRIM(ROW-NAME) = "a_weighting"
               OR FUNCTION TRIM(ROW-NAME) = "c_weighting"
                EXIT PARAGRAPH
