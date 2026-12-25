@@ -195,7 +195,7 @@ def method(ret: str, name: str, params: list, protos: list) -> tuple[str, str, s
             pre.append(f"${v}C->cdata = ${v};")
             cargs.append(f"FFI::addr(${v}C)")
             post.append(f"${v} = ${v}C->cdata;")
-            calls.append("$buf" + str(len(calls)))
+            calls.append("$sca" + str(len(calls)))
         else:
             raise SystemExit(f"gen_php: cannot map {name} {t} {c}")
         i += 1
@@ -253,15 +253,12 @@ def smoke(php: str, params: list, calls: list[str], has_detail: bool) -> str:
         plain_args = ", ".join("1.0" if SCALAR[ctype(t)] == "float" else "1" for t, _ in params)
         return f"    '{php}' => fn () => Acoustics::{php}({plain_args}),"
     bufs = []
-    shown = []
-    for k, c in enumerate(calls):
+    shown = list(calls)
+    for c in calls:
         if c.startswith("$buf"):
-            bufs.append(f"${c[1:]} = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];")
-            shown.append(c)
-        else:
-            shown.append(c)
-    uses = f" use (&{', &'.join(b.split(' ')[0] for b in bufs)})" if bufs else ""
-    pre = ("function () { " + " ".join(bufs) + " return ") if bufs else ""
+            bufs.append(f"{c} = [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];")
+        elif c.startswith("$sca"):
+            bufs.append(f"{c} = 0.0;")
     if bufs:
         return (
             f"    '{php}' => function () {{ {' '.join(bufs)} "
