@@ -125,8 +125,8 @@ fn l_term(x: f64) -> f64 {
 ///
 /// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_positive("frequency", frequency)?;
     let frequency = frequency.to_f64();
     let l1 = l_term(F1 / frequency);
@@ -191,8 +191,8 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_positive("frequency", frequency)?;
     let frequency = frequency.to_f64();
     let l1 = l_term(F1 / frequency);
@@ -253,8 +253,8 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
 /// Float policy (D45): A and C: evaluates in `f64` and rounds once to `T` (published `f64`
 /// poles); Z is exactly zero.
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Result<T, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     match weighting {
         Weighting::A => a_weighting(frequency),
         Weighting::C => c_weighting(frequency),
@@ -298,12 +298,12 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
 ///
 /// Citation: `spec/weighting_filters.yaml` (bilinear poles; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn weighting_filter<T: Float>(
     weighting: Weighting,
     sample_rate: T,
     sos: &mut [[T; 6]],
 ) -> Result<usize, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_positive("sample_rate", sample_rate)?;
     let n = match weighting {
         Weighting::A => 3,
@@ -495,7 +495,6 @@ pub fn sos_filter<T: Float>(
 ///
 /// Citation: `spec/weighted_bands.yaml` (weighting equations; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn weighted_band_levels<T: Float>(
     weighting: Weighting,
     fraction: u32,
@@ -503,6 +502,7 @@ pub fn weighted_band_levels<T: Float>(
     band_levels: &[T],
     out: &mut [T],
 ) -> Result<(), Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     if fraction == 0 {
         return Err(crate::error::invalid("fraction", "must be at least 1"));
     }
@@ -564,13 +564,13 @@ pub fn weighted_band_levels<T: Float>(
 ///
 /// Citation: `spec/weighted_bands.yaml` (weighting equations; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn weighted_total_level<T: Float>(
     weighting: Weighting,
     fraction: u32,
     first_index: i32,
     band_levels: &[T],
 ) -> Result<T, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     if fraction == 0 {
         return Err(crate::error::invalid("fraction", "must be at least 1"));
     }
@@ -722,11 +722,11 @@ u_forms!(
 ///
 /// Citation: `spec/weighting.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn frequency_weighting_u<T: Float>(
     weighting: Weighting,
     frequency: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     frequency_weighting_propagate(weighting, [frequency.value()], [frequency.std_dev()], None)
         .map(|p| p.output)
 }
@@ -764,13 +764,13 @@ pub fn frequency_weighting_u<T: Float>(
 ///
 /// Citation: `spec/weighting.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn frequency_weighting_propagate<T: Float>(
     weighting: Weighting,
     values: [T; 1],
     std_devs: [T; 1],
     correlation: Option<&[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     match weighting {
         Weighting::A => a_weighting_core(values, std_devs, correlation),
         Weighting::C => c_weighting_core(values, std_devs, correlation),

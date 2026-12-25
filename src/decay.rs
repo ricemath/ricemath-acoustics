@@ -193,13 +193,13 @@ pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Err
 ///
 /// Citation: `spec/decay.yaml` (Schroeder 1965 and ISO 3382-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn decay_time<T: Float>(
     impulse: &[T],
     sample_rate: T,
     range: DecayRange,
     scratch: &mut [T],
 ) -> Result<T, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     let (start, end) = range.levels_db();
     decay_time_between(
         impulse,

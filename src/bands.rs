@@ -243,8 +243,8 @@ fn normal_frequency<T: Float>(frequency: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/bands.yaml` (IEC 61260-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_fraction(fraction)?;
     let (numerator, denominator) = exponent_ratio(fraction, index, false);
     match power_of_ten::<T>(numerator, denominator) {
@@ -298,8 +298,8 @@ pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, 
 ///
 /// Citation: `spec/bands.yaml` (IEC 61260-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_fraction(fraction)?;
     let p = exponent::<T>(fraction, index);
     let h = T::from_u32(3) / (T::from_u32(20) * T::from_u32(fraction));
@@ -354,8 +354,8 @@ pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error>
 ///
 /// Citation: `spec/bands.yaml` (IEC 61260-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn band_index<T: Float>(fraction: u32, frequency: T) -> Result<i32, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_fraction(fraction)?;
     check_positive("frequency", frequency)?;
     let t = ((T::TEN * T::from_u32(fraction)) / T::from_u32(3))
@@ -453,7 +453,6 @@ fn csqrt<T: Float>(a: Cx<T>) -> Cx<T> {
 ///
 /// Citation: `spec/band_filters.yaml` (Butterworth bilinear; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn band_filter<T: Float>(
     fraction: u32,
     index: i32,
@@ -461,6 +460,7 @@ pub fn band_filter<T: Float>(
     sample_rate: T,
     sos: &mut [[T; 6]],
 ) -> Result<usize, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_fraction(fraction)?;
     if !(1..=4).contains(&order) {
         return Err(invalid("order", "must be 1 to 4"));

@@ -83,8 +83,8 @@ fn count_of<T: Float>(n: usize) -> T {
 ///
 /// Citation: `spec/recording.yaml` (band edges from the definition; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn highest_band_index<T: Float>(fraction: u32, sample_rate: T) -> Result<i32, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     if fraction == 0 {
         return Err(invalid("fraction", "must be at least 1"));
     }
@@ -205,7 +205,6 @@ pub fn calibration_level_u<T: Float>(calibration: T, calibration_u: T) -> Result
 ///
 /// Citation: `spec/recording.yaml` (uses `spec/band_filters.yaml`; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn band_bank_design<T: Float>(
     fraction: u32,
     first_index: i32,
@@ -213,6 +212,7 @@ pub fn band_bank_design<T: Float>(
     sample_rate: T,
     sos: &mut [[T; 6]],
 ) -> Result<usize, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     let n = usize::try_from(order).map_err(|_| invalid("order", "must be 1 to 4"))?;
     if !(1..=4).contains(&n) {
         return Err(invalid("order", "must be 1 to 4"));
@@ -380,7 +380,6 @@ pub fn band_bank_levels<T: Float>(
 ///
 /// Citation: `spec/recording.yaml` (definition of the band level; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn recording_band_levels<T: Float>(
     fraction: u32,
     first_index: i32,
@@ -391,6 +390,7 @@ pub fn recording_band_levels<T: Float>(
     state: &mut [[T; 2]],
     out: &mut [T],
 ) -> Result<(), Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     let Setup {
         sample_rate,
         calibration,
@@ -514,7 +514,6 @@ pub fn weighted_energy_accumulate<T: Float>(
 ///
 /// Citation: `spec/recording.yaml` (uses `spec/weighting_filters.yaml`; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn recording_total_level<T: Float>(
     weighting: Weighting,
     samples: &[T],
@@ -522,6 +521,7 @@ pub fn recording_total_level<T: Float>(
     sos: &mut [[T; 6]],
     state: &mut [[T; 2]],
 ) -> Result<T, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     let Setup {
         sample_rate,
         calibration,
@@ -600,7 +600,6 @@ fn design<T: Float>(
 ///
 /// Citation: `spec/recording.yaml` (definition of time weighting; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
-// Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
 pub fn recording_level_series<T: Float>(
     weighting: Weighting,
     samples: &[T],
@@ -610,6 +609,7 @@ pub fn recording_level_series<T: Float>(
     state: &mut [[T; 2]],
     out: &mut [T],
 ) -> Result<(), Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     let Setup {
         sample_rate,
         calibration,
