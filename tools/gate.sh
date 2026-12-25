@@ -66,6 +66,10 @@ step "action pins: no retired publish pin, every uses sha is 40 hex"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
+step "user text: no task names, plan rows or private file names on user pages"
+python3 -I tools/check_user_text.py --self-test
+python3 -I tools/check_user_text.py
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
 import json
@@ -319,6 +323,19 @@ jar --create --file target/ricemath-acoustics.jar -C target/java-jar .
 javac --release 22 -parameters -Xlint:all -Werror -cp target/ricemath-acoustics.jar -d target/java-jar-tests java/src/test/java/com/ricemath/acoustics/BindingTest.java java/src/test/java/com/ricemath/acoustics/ReplayTest.java
 env -u RICEMATH_ACOUSTICS_LIB java --enable-native-access=ALL-UNNAMED -cp target/ricemath-acoustics.jar:target/java-jar-tests com.ricemath.acoustics.BindingTest
 env -u RICEMATH_ACOUSTICS_LIB java --enable-native-access=ALL-UNNAMED -cp target/ricemath-acoustics.jar:target/java-jar-tests com.ricemath.acoustics.ReplayTest target/java/fixture_results.tsv
+
+step "Kotlin: generated files are current, compile, coverage, replay, errors and page"
+command -v kotlinc >/dev/null 2>&1 || { echo "ERROR: required tool kotlinc is not installed"; exit 1; }
+python3 -I tools/gen_kotlin.py --check
+KOTLIN_LIB="$(dirname "$(readlink -f "$(command -v kotlinc)")")/../lib"
+[ -f "$KOTLIN_LIB/kotlin-stdlib.jar" ] || { echo "ERROR: kotlin-stdlib.jar is not in $KOTLIN_LIB"; exit 1; }
+rm -rf target/kotlin
+mkdir -p target/kotlin/java target/kotlin/classes
+javac --release 22 -d target/kotlin/java java/src/main/java/com/ricemath/acoustics/*.java
+kotlinc -Werror -jvm-target 22 -java-parameters -cp target/kotlin/java -d target/kotlin/classes kotlin/src/main/kotlin kotlin/src/test/kotlin
+for kotlin_test in coverage replay errors page; do
+  java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp "target/kotlin/classes:target/kotlin/java:$KOTLIN_LIB/kotlin-stdlib.jar" TestMainKt "$kotlin_test" target/java/fixture_results.tsv tests/data/uncertain_reference.tsv
+done
 
 step "C#: build with no package source, format check, tests"
 mkdir -p target/csharp/nosrc

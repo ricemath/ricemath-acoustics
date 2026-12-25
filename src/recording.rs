@@ -1,7 +1,7 @@
 //! Band levels of a recording: from pressure samples and a sample rate to the equivalent level of
 //! each octave or 1/b-octave band, the total A, C and Z levels, and level against time.
 //!
-//! Row: `ACOUSTICS-BAND-LEVELS-OF-A-RECORDING-RS`. Spec: `spec/recording.yaml`.
+//! The specification is in `spec/recording.yaml` and the tests are in `tests/recording.rs`.
 //!
 //! ```text
 //! pub fn highest_band_index<T: Float>(fraction: u32, sample_rate: T) -> Result<i32, Error>

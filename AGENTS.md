@@ -133,3 +133,4 @@ Build output goes to `target/ada` (the variable `RICEMATH_ADA_OBJ`): leave no fi
 A lint exception is one pragma `Warnings (Off, ...)` or `Annotate (GNATcheck, Exempt_On, ...)` around the
 smallest code, with a one-line reason in the same place. Never change `ada/gnatcheck.rules` or the switches
 of `ada/ricemath_acoustics.gpr` to pass a check.
+10. The Kotlin package `kotlin/` (`com.ricemath.acoustics.kotlin`) is a thin layer over the Java classes: `tools/gen_kotlin.py` writes `kotlin/src/main/kotlin/` (do not edit; the gate runs it with `--check`) and the table of `kotlin/README.md`. Tests are in `kotlin/src/test/kotlin/` (`TestMain.kt`, `Example.kt`); the gate step "Kotlin" needs `kotlinc` and fails without it. `docs/language-coverage.md` lists the C functions that a language does not call, with the reason.
