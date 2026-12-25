@@ -16,7 +16,7 @@ It also calculates Sabine, Eyring and Millington reverberation times, Schroeder 
 
 - `no_std` when you disable the default feature `std`.
 - No allocation: the caller supplies the decay buffers.
-- No unsafe code (`#![forbid(unsafe_code)]`).
+- No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only. The default build forbids unsafe code (`#![forbid(unsafe_code)]`).
 - Each function accepts `f32` and `f64`.
 - All transcendental math (logarithms and powers) uses `libm`.
 - Each function returns `Result<_, Error>`.
@@ -1719,7 +1719,7 @@ First release on crates.io as `ricemath-acoustics`.
 - Clarity: `clarity`, `definition`, `centre_time`.
 - Walls: `mass_law_normal`, `mass_law_diffuse`, `critical_frequency`.
 - Every function works with `f32` and `f64` and returns a `Result`.
-- The library does not allocate memory and has no unsafe code. It works without the standard library (`no_std`). Its only dependency is `libm`.
+- The library does not allocate memory and has no unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only. It works without the standard library (`no_std`). Its only dependency is `libm`.
 
 ## Help
 
