@@ -139,7 +139,9 @@ def table() -> str:
         for iname, desc in items:
             first = re.split(r"(?<=[a-z)])\. ", desc, maxsplit=1)[0].rstrip(".")
             cells.append(f"`{camel(iname)}`: " + first)
-        mark = " (withdrawn, see [docs/WITHDRAWN.md](../docs/WITHDRAWN.md))" if parts[i].strip("` ") in withdrawn else ""
+        mark = ""
+        if parts[i].strip("` ") in withdrawn:
+            mark = " (withdrawn, see [docs/WITHDRAWN.md](../docs/WITHDRAWN.md))"
         row = [f"`{name}`{mark}", "<br>".join(cells), result.group(1).rstrip("."), plain.group(1)]
         rows.append("| " + " | ".join(c.replace("|", "/") for c in row) + " |")
     return "\n".join(rows)
