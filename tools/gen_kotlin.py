@@ -88,11 +88,69 @@ def render(src: str) -> dict[str, str]:
     return {"Acoustics.kt": HEADER + "\n".join(body)}
 
 
+FUNCTIONS = ROOT / "docs/pages/functions.md"
+README = ROOT / "kotlin/README.md"
+START = "<!-- functions-table:start -->"
+END = "<!-- functions-table:end -->"
+
+
+def camel(name: str) -> str:
+    """snake_case to camelCase."""
+    first, *rest = name.split("_")
+    return first + "".join(w[:1].upper() + w[1:] for w in rest)
+
+
+def table() -> str:
+    """One table line for each function of docs/pages/functions.md."""
+    text = FUNCTIONS.read_text(encoding="utf-8")
+    kotlin = (OUT / "Acoustics.kt").read_text(encoding="utf-8") if (OUT / "Acoustics.kt").is_file() else ""
+    rows = ["| Function | Inputs | Result | What it does |", "| --- | --- | --- | --- |"]
+    parts = re.split(r"^### (.+)$", text, flags=re.M)
+    for i in range(1, len(parts), 2):
+        name = camel(parts[i].strip("` "))
+        body = parts[i + 1]
+        plain = re.search(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)", body)
+        result = re.search(r"\*\*Result:\*\*[ \t]*\n*([^\n]+)", body)
+        inputs = re.search(r"\*\*Inputs:\*\*[ \t]*\n((?:- [^\n]*\n?)+)", body)
+        inline = re.search(r"\*\*Inputs:\*\*[ \t]+([^\n]+)", body)
+        if not (plain and result and (inputs or inline)) or f"fun {name}(" not in kotlin:
+            raise SystemExit(f"gen_kotlin: no table line for {name}")
+        cells = []
+        if inputs:
+            items = [re.match(r"- `(\w+)`: (.*)", x).groups() for x in inputs.group(1).strip().splitlines()]
+        else:
+            items = re.findall(r"`(\w+)`: (.*?)(?= `\w+`:|$)", inline.group(1))
+        for iname, desc in items:
+            cells.append(f"`{camel(iname)}`: " + re.split(r"(?<=[a-z)])\. ", desc, maxsplit=1)[0].rstrip("."))
+        row = [f"`{name}`", "<br>".join(cells), result.group(1).rstrip("."), plain.group(1)]
+        rows.append("| " + " | ".join(c.replace("|", "/") for c in row) + " |")
+    return "\n".join(rows)
+
+
+def sync_readme(text: str) -> str:
+    """The page text with the table block made again."""
+    head, _, rest = text.partition(START)
+    _, _, tail = rest.partition(END)
+    return f"{head}{START}\n{table()}\n{END}{tail}"
+
+
 def main() -> int:
     """Write or check the files."""
     files = render(JAVA.read_text(encoding="utf-8"))
     check = "--check" in sys.argv
     bad = 0
+    if not check:
+        for name, text in files.items():
+            (OUT / name).parent.mkdir(parents=True, exist_ok=True)
+            (OUT / name).write_text(text, encoding="utf-8")
+    if README.is_file() and START in README.read_text(encoding="utf-8"):
+        now = README.read_text(encoding="utf-8")
+        new = sync_readme(now)
+        if check and new != now:
+            print("gen_kotlin: the table of kotlin/README.md is not current")
+            bad += 1
+        elif not check:
+            README.write_text(new, encoding="utf-8")
     for name, text in files.items():
         path = OUT / name
         if check:
