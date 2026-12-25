@@ -89,18 +89,18 @@ In the tables, `float` means a Python number. A level of a sound is in dB.
 | [`heat_capacity_ratio_humid_air`](#heat_capacity_ratio_humid_air) | Humid air |
 | [`speed_of_sound_humid_air`](#speed_of_sound_humid_air) | Humid air |
 | [`humid_air_density`](#humid_air_density) | Humid air |
-| [`exact_centre_frequency`](#exact_centre_frequency) (withdrawn, see [WITHDRAWN.md](../docs/WITHDRAWN.md)) | Frequency bands and filters |
-| [`band_edges`](#band_edges) (withdrawn, see [WITHDRAWN.md](../docs/WITHDRAWN.md)) | Frequency bands and filters |
-| [`band_index`](#band_index) (withdrawn, see [WITHDRAWN.md](../docs/WITHDRAWN.md)) | Frequency bands and filters |
-| [`band_filter`](#band_filter) (withdrawn, see [WITHDRAWN.md](../docs/WITHDRAWN.md)) | Frequency bands and filters |
+| [`exact_centre_frequency`](#exact_centre_frequency) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency bands and filters |
+| [`band_edges`](#band_edges) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency bands and filters |
+| [`band_index`](#band_index) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency bands and filters |
+| [`band_filter`](#band_filter) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency bands and filters |
 | [`sos_filter`](#sos_filter) | Frequency bands and filters |
 | [`sos_response_db`](#sos_response_db) | Frequency bands and filters |
-| [`a_weighting`](#a_weighting) (withdrawn, see [WITHDRAWN.md](../docs/WITHDRAWN.md)) | Frequency weightings |
-| [`c_weighting`](#c_weighting) (withdrawn, see [WITHDRAWN.md](../docs/WITHDRAWN.md)) | Frequency weightings |
-| [`frequency_weighting`](#frequency_weighting) (withdrawn, see [WITHDRAWN.md](../docs/WITHDRAWN.md)) | Frequency weightings |
-| [`weighting_filter`](#weighting_filter) (withdrawn, see [WITHDRAWN.md](../docs/WITHDRAWN.md)) | Frequency weightings |
-| [`weighted_band_levels`](#weighted_band_levels) (withdrawn, see [WITHDRAWN.md](../docs/WITHDRAWN.md)) | Frequency weightings |
-| [`weighted_total_level`](#weighted_total_level) (withdrawn, see [WITHDRAWN.md](../docs/WITHDRAWN.md)) | Frequency weightings |
+| [`a_weighting`](#a_weighting) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency weightings |
+| [`c_weighting`](#c_weighting) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency weightings |
+| [`frequency_weighting`](#frequency_weighting) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency weightings |
+| [`weighting_filter`](#weighting_filter) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency weightings |
+| [`weighted_band_levels`](#weighted_band_levels) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency weightings |
+| [`weighted_total_level`](#weighted_total_level) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency weightings |
 | [`equivalent_level`](#equivalent_level) | Sound levels |
 | [`exposure_level`](#exposure_level) | Sound levels |
 | [`exposure_level_from_leq`](#exposure_level_from_leq) | Sound levels |
@@ -113,7 +113,7 @@ In the tables, `float` means a Python number. A level of a sound is in dB.
 | [`allowed_duration`](#allowed_duration) | Noise exposure |
 | [`dose_to_twa`](#dose_to_twa) | Noise exposure |
 | [`schroeder_decay`](#schroeder_decay) | Room impulse responses |
-| [`decay_time`](#decay_time) (withdrawn, see [WITHDRAWN.md](../docs/WITHDRAWN.md)) | Room impulse responses |
+| [`decay_time`](#decay_time) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Room impulse responses |
 | [`decay_time_between`](#decay_time_between) | Room impulse responses |
 | [`clarity`](#clarity) | Room impulse responses |
 | [`definition`](#definition) | Room impulse responses |
@@ -629,7 +629,7 @@ print(f"{ra.humid_air_density(293.15, 101325.0, 0.01):.4f} kg/m^3")
 
 ### `exact_centre_frequency`
 
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
+- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum.
 - **Call:** `def exact_centre_frequency(fraction: int, index: int) -> float`
@@ -652,7 +652,7 @@ print(f"{ra.humid_air_density(293.15, 101325.0, 0.01):.4f} kg/m^3")
 
 ### `band_edges`
 
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
+- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers.
 - **Call:** `def band_edges(fraction: int, index: int) -> Band`
@@ -675,7 +675,7 @@ print(f"{ra.humid_air_density(293.15, 101325.0, 0.01):.4f} kg/m^3")
 
 ### `band_index`
 
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
+- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
 - **Call:** `def band_index(fraction: int, frequency: float) -> int`
@@ -698,7 +698,7 @@ print(f"{ra.humid_air_density(293.15, 101325.0, 0.01):.4f} kg/m^3")
 
 ### `band_filter`
 
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
+- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Designs a filter that lets one band of frequencies pass and blocks the others. You use it to split a sound signal into bands.
 - **Call:** `def band_filter(fraction: int, index: int, order: int, sample_rate: float, sos: array[float]) -> int`
@@ -800,7 +800,7 @@ print(f"{ra.sos_response_db(sos, 1000.0, 48000.0):.3f} dB")
 
 ### `a_weighting`
 
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
+- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street.
 - **Call:** `def a_weighting(frequency: float) -> float`
@@ -822,7 +822,7 @@ print(f"{ra.sos_response_db(sos, 1000.0, 48000.0):.3f} dB")
 
 ### `c_weighting`
 
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
+- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise.
 - **Call:** `def c_weighting(frequency: float) -> float`
@@ -844,7 +844,7 @@ print(f"{ra.sos_response_db(sos, 1000.0, 48000.0):.3f} dB")
 
 ### `frequency_weighting`
 
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
+- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings.
 - **Call:** `def frequency_weighting(weighting: int, frequency: float) -> float`
@@ -867,7 +867,7 @@ print(f"{ra.sos_response_db(sos, 1000.0, 48000.0):.3f} dB")
 
 ### `weighting_filter`
 
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
+- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Designs a filter that applies the A or C weighting to a sound signal. Use it to weight a recording before you measure it.
 - **Call:** `def weighting_filter(weighting: int, sample_rate: float, sos: array[float]) -> int`
@@ -891,7 +891,7 @@ print(f"{ra.sos_response_db(sos, 1000.0, 48000.0):.3f} dB")
 
 ### `weighted_band_levels`
 
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
+- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Adds the A, C or Z weighting to the level of each band of a spectrum.
 - **Call:** `def weighted_band_levels(weighting: int, fraction: int, first_index: int, band_levels: Sequence[float], out: array[float]) -> array[float]`
@@ -917,7 +917,7 @@ print(f"{ra.sos_response_db(sos, 1000.0, 48000.0):.3f} dB")
 
 ### `weighted_total_level`
 
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
+- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Gives you one total level from the levels of the bands of a spectrum, after the A, C or Z weighting.
 - **Call:** `def weighted_total_level(weighting: int, fraction: int, first_index: int, band_levels: Sequence[float]) -> float`
@@ -1356,7 +1356,7 @@ print(f"{curve[0]:.1f} {curve[10]:.1f} {curve[40]:.1f}")
 
 ### `decay_time`
 
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
+- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
 - **Call:** `def decay_time(impulse: Sequence[float], sample_rate: float, range: int, scratch: array[float]) -> float`
