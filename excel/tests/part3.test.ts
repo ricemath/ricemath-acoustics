@@ -77,7 +77,7 @@ await test("Given two valid inputs per part 3 function, Excel equals its wrapper
   }
 });
 await test("Given an invalid input per module, Excel returns the numeric error", () => {
-  for (const [name, args] of [
+  const invalid: [string, Arg[]][] = [
     ["allowedDuration", [85, 85, 0, 3]],
     ["massLawNormal", [-1, 500, 400]],
     ["meanFreePath", [100, 0]],
@@ -86,7 +86,8 @@ await test("Given an invalid input per module, Excel returns the numeric error",
     ["recordingTotalLevel", [0, 8000, 1, 0, [[1], [0]]]],
     ["recordingLevelSeries", [0, 8000, 1, 1, 0, [[1], [0]]]],
     ["programmeLoudness", [0, 0, [[1], [0]]]],
-  ] as const) {
+  ];
+  for (const [name, args] of invalid) {
     assert.throws(() => bound[name]?.(...args), /#NUM!/, name);
   }
 });
