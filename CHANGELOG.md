@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- Ada: `Measured` overloads of `Db_From_Power_Ratio`, `Db_From_Amplitude_Ratio`, `Power_Ratio_From_Db`, `Amplitude_Ratio_From_Db` and `Db_Difference`; the missing functions are listed in `docs/uncertainty-scope.md`.
 - C, C#, Java and Python: the band levels of a recording and the programme loudness in LUFS (21 functions, in `f64` and `f32`). The C header, the C# methods, the Java methods, the `ctypes` layer and the pyo3 module have them. Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet. Present functions do not change.
 - Python: `wheels.yml` builds a source package and wheels for free-threaded Python 3.14t only (feature `free-threaded`); they are not published. PyO3 does not support free-threaded CPython below 3.14.
 - Python: an install from the source package works without a built C library. The pyo3 module `_native_pyo3` holds the `rm_acoustics_*` functions, and `_native.load()` uses the file of that module as its last step.
