@@ -1,0 +1,37 @@
+# Milestone ACOUSTICS-MS-RELEASE-b50492fc: Release: the next version
+
+- ACOUSTICS-CSHARP-1-BINDING-TESTS-AND-PAGE | acoustics: C# binding in csharp/ over the C library, with replay tests and the user page | 7845c3fa323aa85ae62a57dee0cf7c4cf0d5e323
+  - ACOUSTICS-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | acoustics: Java jar with the C library for each platform, and the Maven Central workflow | 2de8402f2bc8dd1805580df5bef1a8d18e900d2c
+    - ACOUSTICS-JAVA-1-BINDING-TESTS-AND-PAGE | acoustics: Java binding in java/ over the C library, with replay tests and the user page | 0c5d448cafaf3b9adb9837673e7c656e2aa37411
+    - ACOUSTICS-PLATFORM-TEMPLATE | ricemath-acoustics: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | 576e07b9f1e63cf0277bdfd9f8a57aa0bc009b7e
+- ACOUSTICS-CSHARP-2-NUGET-PACKAGE-AND-WORKFLOW | acoustics: NuGet package with the C library for each platform, and its publish workflow | ae35890ca6e20ebd7b6d0a2ad2e5b9cf96b751b5
+- ACOUSTICS-UNCERTAIN-04-PYTHON-AND-R | acoustics: Python and R functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - ACOUSTICS-UNCERTAIN-03-C-ABI | acoustics: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+    - ACOUSTICS-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS | acoustics: Rust functions with _u take and return numbers with an uncertainty (part 2 of 2) | 21fa274f03758f965e4c95ce059d0685e088f990
+      - ACOUSTICS-UNCERTAIN-02-RUST-U-FUNCTIONS | acoustics: Rust functions with _u take and return numbers with an uncertainty (part 1 of 2) | 05be60b8c4752c005fad3d71c85cf119210fdc3c
+        - ACOUSTICS-UNCERTAIN-01-PLAIN-CALLS-PINNED | acoustics: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | 255039ed5239ff6844ddb3872336a3e3c9adb015
+    - ACOUSTICS-UNCERTAIN-03-C-ABI-1 | acoustics: add guarded C measurement types and uncertainty propagation | 1e74054b87279cbcdb0cc4183130e1ae398f557d
+    - ACOUSTICS-UNCERTAIN-03-C-ABI-2 | acoustics: export measured and linked-input C calls for every scoped function | 27d54a9599d0255ee89f6e438889bb2edf4b1cfa
+    - ACOUSTICS-UNCERTAIN-03-C-ABI-3 | acoustics: ship the optional C header and document uncertainty calls | 364925edc48a4630b6b2c7bc76cd9fadf4e5907b
+  - ACOUSTICS-UNCERTAIN-04-PYTHON-AND-R-1 | acoustics: support uncertain scalar inputs in Python | 6374f6675808dab1e6b9b6b370049837f5b6bb64
+  - ACOUSTICS-UNCERTAIN-04-PYTHON-AND-R-2 | acoustics: support uncertain scalar inputs in R | 983495695b971dfc8c9c15288c0bdabe03194f8c
+  - ACOUSTICS-UNCERTAIN-04-PYTHON-AND-R-3 | acoustics: verify propagation edge cases, document both bindings and pass the offline gate | e1098c3c855b94f4df23bd2cd97545c9fd4e1634
+- ACOUSTICS-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | acoustics: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - ACOUSTICS-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | acoustics: expose uncertain calculations through WebAssembly and JavaScript | ecd94ff55fcdae749670068df5b7bdf09754fd72
+  - ACOUSTICS-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | acoustics: accept uncertain records through the existing Perl functions | baf518ada6c3a21d8ad5dccd015ed7463ad546ab
+  - ACOUSTICS-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | acoustics: generate MATLAB MEX support for uncertain scalar structs and verify all bindings | 80ae69745d04f33ac73ebc616dc3cabce7eabc5f
+- ACOUSTICS-UNCERTAIN-06-ADA-FORTRAN-COBOL | acoustics: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+  - ACOUSTICS-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | acoustics: Add Ada Measured overloads and uncertainty notes | 43fcb7a1abcb7d923bd9ba1a1f9db50bed1165b9
+  - ACOUSTICS-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | acoustics: Add Fortran measured generic interfaces and uncertainty notes | 451dfab9006fee0af4bf79c7afd4ed5b70b0547e
+  - ACOUSTICS-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | acoustics: Add COBOL -U calls and verify cross-language compatibility | ed4569a42343de7c77d1ee8dd104abdb053d8dd3
+- ACOUSTICS-UNCERTAIN-08-EXCEL | acoustics: Excel functions with _U take values and standard deviations from cells | 2c33d8b889978cf6e9b6257160c888edb20fbffc
+- ACOUSTICS-UNCERTAIN-09-JAVA | acoustics: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - ACOUSTICS-UNCERTAIN-09-JAVA-1 | acoustics: Add Java measured inputs and propagation result records | a0f4da0cc5d89ad887094dd5d307ad657f7a838d
+  - ACOUSTICS-UNCERTAIN-09-JAVA-2 | acoustics: Bind every in-scope Java overload to C uncertainty propagation | a1b222fac14fc83713b94a3926fdf24da36a1f44
+  - ACOUSTICS-UNCERTAIN-09-JAVA-3 | acoustics: Verify Java compatibility and reference results and document both call forms | 227e118a4938bfe879c7cfdee3a86fd5032ea2e9
+- ACOUSTICS-UNCERTAIN-10-USER-DOCUMENTATION | acoustics: user pages explain numbers with an uncertainty and that plain calls do not change | 784b89fae4b7ccc784d017c11c61edfe92dda07f
+  - ACOUSTICS-UNCERTAIN-07-GO | acoustics: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+    - ACOUSTICS-UNCERTAIN-07-GO-1 | acoustics: Add Go measured numbers and uncertainty propagation | ad96ef5ccfdbd0261739b56da19bd94a6f610eb9
+    - ACOUSTICS-UNCERTAIN-07-GO-2 | acoustics: Port Go uncertainty functions with no formula seams | 40d019938fd8dc85c73b97fdd0d00398d1b3dd56
+    - ACOUSTICS-UNCERTAIN-07-GO-3 | acoustics: Port Go functions with formula seams and verify complete coverage | 45c334f1ed7c8883257c7403a6f863868b6144a4
+- ACOUSTICS-UNCERTAIN-11-CSHARP | acoustics: C# methods accept uncertain numbers under the same name | 3bc02a786179e86582aa525e1aca542134b5a1e6
