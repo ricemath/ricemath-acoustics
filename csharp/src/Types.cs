@@ -12,6 +12,14 @@ public enum Weighting
     Z = 2,
 }
 
+/// <summary>Channel layout of a programme: mono, stereo or 5.1 surround.</summary>
+public enum Layout
+{
+    Mono = 0,
+    Stereo = 1,
+    Surround51 = 2,
+}
+
 /// <summary>Range of a standard decay time.</summary>
 public enum DecayRange
 {

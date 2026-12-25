@@ -511,4 +511,172 @@ internal static unsafe partial class Native
     [LibraryImport(Library)]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static unsafe partial int rm_acoustics_weighted_total_level_f32(int weighting, uint fraction, int first_index, float* band_levels, nuint band_levels_len, float* output, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_highest_band_index(uint fraction, double sample_rate, int   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_highest_band_index_f32(uint fraction, float sample_rate, int   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_calibration_factor(double   * samples, nuint samples_len, double known_rms, double   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_calibration_factor_f32(float   * samples, nuint samples_len, float known_rms, float   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_calibration_level_u(double calibration, double calibration_u, double   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_calibration_level_u_f32(float calibration, float calibration_u, float   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_band_bank_design(uint fraction, int first_index, uint order, double sample_rate, double   * sos, nuint sos_len, nuint   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_band_bank_design_f32(uint fraction, int first_index, uint order, float sample_rate, float   * sos, nuint sos_len, nuint   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_band_bank_accumulate(uint order, double   * sos, nuint sos_len, double   * state, nuint state_len, double   * samples, nuint samples_len, double calibration, double   * energy, nuint energy_len, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_band_bank_accumulate_f32(uint order, float   * sos, nuint sos_len, float   * state, nuint state_len, float   * samples, nuint samples_len, float calibration, float   * energy, nuint energy_len, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_band_bank_levels(double   * energy, nuint energy_len, nuint count, double reference, double   * out, nuint out_len, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_band_bank_levels_f32(float   * energy, nuint energy_len, nuint count, float reference, float   * out, nuint out_len, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_recording_band_levels(uint fraction, int first_index, uint order, double   * samples, nuint samples_len, double sample_rate, double calibration, double reference, double   * sos, nuint sos_len, double   * state, nuint state_len, double   * out, nuint out_len, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_recording_band_levels_f32(uint fraction, int first_index, uint order, float   * samples, nuint samples_len, float sample_rate, float calibration, float reference, float   * sos, nuint sos_len, float   * state, nuint state_len, float   * out, nuint out_len, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_weighted_energy_accumulate(double   * sos, nuint sos_len, double   * state, nuint state_len, double   * samples, nuint samples_len, double calibration, double   * energy, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_weighted_energy_accumulate_f32(float   * sos, nuint sos_len, float   * state, nuint state_len, float   * samples, nuint samples_len, float calibration, float   * energy, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_recording_total_level(int weighting, double   * samples, nuint samples_len, double sample_rate, double calibration, double reference, double   * sos, nuint sos_len, double   * state, nuint state_len, double   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_recording_total_level_f32(int weighting, float   * samples, nuint samples_len, float sample_rate, float calibration, float reference, float   * sos, nuint sos_len, float   * state, nuint state_len, float   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_recording_level_series(int weighting, double   * samples, nuint samples_len, double sample_rate, double calibration, double reference, double time_constant, double   * sos, nuint sos_len, double   * state, nuint state_len, double   * out, nuint out_len, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_recording_level_series_f32(int weighting, float   * samples, nuint samples_len, float sample_rate, float calibration, float reference, float time_constant, float   * sos, nuint sos_len, float   * state, nuint state_len, float   * out, nuint out_len, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_channel_weights(int layout, double   * weights, nuint weights_len, nuint   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_channel_weights_f32(int layout, float   * weights, nuint weights_len, nuint   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_k_weighting_design(double sample_rate, double   * out, nuint out_len, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_k_weighting_design_f32(float sample_rate, float   * out, nuint out_len, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_segment_length(double sample_rate, nuint   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_segment_length_f32(float sample_rate, nuint   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_segment_powers(double   * samples, nuint samples_len, nuint frames, nuint channel_count, double   * weights, nuint weights_len, double sample_rate, double   * state, nuint state_len, double   * out, nuint out_len, nuint   * written, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_segment_powers_f32(float   * samples, nuint samples_len, nuint frames, nuint channel_count, float   * weights, nuint weights_len, float sample_rate, float   * state, nuint state_len, float   * out, nuint out_len, nuint   * written, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_loudness_from_power(double power, double   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_loudness_from_power_f32(float power, float   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_loudness_from_power_u(double power, double power_u, double   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_loudness_from_power_u_f32(float power, float power_u, float   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_windowed_loudness(double   * segments, nuint segments_len, nuint window, double   * out, nuint out_len, nuint   * written, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_windowed_loudness_f32(float   * segments, nuint segments_len, nuint window, float   * out, nuint out_len, nuint   * written, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_momentary_loudness_series(double   * segments, nuint segments_len, double   * out, nuint out_len, nuint   * written, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_momentary_loudness_series_f32(float   * segments, nuint segments_len, float   * out, nuint out_len, nuint   * written, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_short_term_loudness_series(double   * segments, nuint segments_len, double   * out, nuint out_len, nuint   * written, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_short_term_loudness_series_f32(float   * segments, nuint segments_len, float   * out, nuint out_len, nuint   * written, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_integrated_loudness(double   * segments, nuint segments_len, double   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_integrated_loudness_f32(float   * segments, nuint segments_len, float   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_programme_loudness(int layout, double   * samples, nuint samples_len, nuint frames, double sample_rate, double   * segments, nuint segments_len, double   * out, ErrorDetail* detail);
+
+    [LibraryImport(Library)]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static unsafe partial int rm_acoustics_programme_loudness_f32(int layout, float   * samples, nuint samples_len, nuint frames, float sample_rate, float   * segments, nuint segments_len, float   * out, ErrorDetail* detail);
 }
