@@ -103,7 +103,7 @@ internal static class MeasuredTests
         foreach (double bad in new[] { -1.0, double.PositiveInfinity, double.NaN })
         {
             AcousticsException e = Throws(() => Acoustics.SpeedOfSoundAir(new Measured(293.15, bad)));
-            Require(e.Kind == AcousticsErrorKind.BadStdDev && e.Reason.Contains("std_dev", StringComparison.Ordinal) || e.Message.Contains("std_dev", StringComparison.Ordinal), "bad std_dev error names std_dev: " + e.Message);
+            Require(e.Kind == AcousticsErrorKind.BadStdDev && e.Message.Contains("std_dev", StringComparison.Ordinal), "bad std_dev error names std_dev: " + e.Message);
         }
 
         Require(Throws(() => new Measured(1.0, -1.0).Check()).Kind == AcousticsErrorKind.BadStdDev, "Check throws");

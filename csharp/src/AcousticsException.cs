@@ -66,7 +66,8 @@ public sealed class AcousticsException : Exception
         string field = Text(fieldBytes);
         string reason = Text(reasonBytes);
         int position = (status >> 8) - 1;
-        string message = kind + (field.Length > 0 ? " (" + field + ")" : string.Empty)
+        string named = kind == AcousticsErrorKind.BadStdDev && field.Length > 0 ? "std_dev of " + field : field;
+        string message = kind + (named.Length > 0 ? " (" + named + ")" : string.Empty)
             + (reason.Length > 0 ? ": " + reason : string.Empty);
         return new AcousticsException(message, kind)
         {
