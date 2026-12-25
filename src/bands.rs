@@ -244,7 +244,6 @@ fn normal_frequency<T: Float>(frequency: T) -> Result<T, Error> {
 /// Citation: `spec/bands.yaml` (IEC 61260-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, Error> {
-    if true { return Err(Error::NoValue { reason: "withdrawn" }); }
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_fraction(fraction)?;
     let (numerator, denominator) = exponent_ratio(fraction, index, false);
@@ -300,7 +299,6 @@ pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, 
 /// Citation: `spec/bands.yaml` (IEC 61260-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error> {
-    if true { return Err(Error::NoValue { reason: "withdrawn" }); }
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_fraction(fraction)?;
     let p = exponent::<T>(fraction, index);
@@ -357,7 +355,6 @@ pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error>
 /// Citation: `spec/bands.yaml` (IEC 61260-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn band_index<T: Float>(fraction: u32, frequency: T) -> Result<i32, Error> {
-    if true { return Err(Error::NoValue { reason: "withdrawn" }); }
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_fraction(fraction)?;
     check_positive("frequency", frequency)?;

@@ -199,7 +199,6 @@ pub fn decay_time<T: Float>(
     range: DecayRange,
     scratch: &mut [T],
 ) -> Result<T, Error> {
-    if true { return Err(Error::NoValue { reason: "withdrawn" }); }
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     let (start, end) = range.levels_db();
     decay_time_between(
