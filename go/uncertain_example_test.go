@@ -20,5 +20,5 @@ func ExampleSabineReverberationTimeU() {
 	}
 	fmt.Printf("%.6f %.6f %.6f\n", plain, measured.Value, measured.StdDev)
 	// Output:
-	// 0
+	// 0.789774 0.789774 0.021032
 }
