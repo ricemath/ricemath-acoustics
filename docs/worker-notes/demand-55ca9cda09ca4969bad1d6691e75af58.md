@@ -3,3 +3,4 @@ found: levels/partition/weighting overloads exist; doc stale; running gate; rema
 added Frequency_Weighting overload+test; next build ada, doc update
 - 2026-12-25T07:52:47Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: CHANGELOG.md, ada/src/ricemath_acoustics-weighting_curves.adb, ada/src/ricemath_acoustics-weighting_curves.ads, ada/tests/src/uncertain_tests.adb, docs/uncertainty-scope.md, docs/worker-notes/demand-55ca9cda09ca4969bad1d6691e75af58.md.
 - 2026-12-25T07:53:48Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: CHANGELOG.md, ada/src/ricemath_acoustics-weighting_curves.adb, ada/src/ricemath_acoustics-weighting_curves.ads, ada/tests/src/uncertain_tests.adb, docs/uncertainty-scope.md, docs/worker-notes/demand-55ca9cda09ca4969bad1d6691e75af58.md.
+fixed test Near order + seam row; fixing 'seam corner note' test at uncertain_tests.adb:513
