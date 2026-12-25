@@ -6,10 +6,11 @@ pub mod uncertain_calls;
 
 use core::ffi::c_char;
 use ricemath_acoustics::{
-    Band, DecayRange, Error, Float, Weighting, air, bands, clarity, db, decay, levels, partition,
-    room, weighting,
+    Band, DecayRange, Error, Float, Weighting, air, bands, clarity, db, decay, levels,
     loudness::{self, Layout},
+    partition,
     recording::{self, Setup},
+    room, weighting,
 };
 
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -319,7 +320,10 @@ fn with_planar<T: Copy, R>(
     channels: usize,
     f: impl FnOnce(&[&[T]]) -> Result<R, Error>,
 ) -> Result<R, Error> {
-    let bad = |reason| Error::InvalidInput { name: "samples", reason };
+    let bad = |reason| Error::InvalidInput {
+        name: "samples",
+        reason,
+    };
     if channels == 0 || channels > 6 {
         return Err(Error::InvalidInput {
             name: "channel_count",
@@ -331,12 +335,18 @@ fn with_planar<T: Copy, R>(
     }
     let mut list: [&[T]; 6] = [&[]; 6];
     for (c, slot) in list.iter_mut().take(channels).enumerate() {
-        *slot = samples.get(c * frames..(c + 1) * frames).ok_or(bad("short"))?;
+        *slot = samples
+            .get(c * frames..(c + 1) * frames)
+            .ok_or(bad("short"))?;
     }
     f(list.get(..channels).ok_or(bad("short"))?)
 }
 
-unsafe fn put_k_weighting<T: Float>(sample_rate: T, out: *mut T, out_len: usize) -> Result<(), Error> {
+unsafe fn put_k_weighting<T: Float>(
+    sample_rate: T,
+    out: *mut T,
+    out_len: usize,
+) -> Result<(), Error> {
     let design = loudness::k_weighting_design(sample_rate)?;
     if out_len < 12 {
         return Err(Error::InvalidInput {
