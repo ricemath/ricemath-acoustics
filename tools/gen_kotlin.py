@@ -108,6 +108,8 @@ def table() -> str:
     text = FUNCTIONS.read_text(encoding="utf-8")
     acoustics_kt = OUT / "Acoustics.kt"
     kotlin = acoustics_kt.read_text(encoding="utf-8") if acoustics_kt.is_file() else ""
+    wfile = ROOT / "docs/withdrawn.txt"
+    withdrawn = {x.split("\t")[0] for x in wfile.read_text(encoding="utf-8").splitlines() if x.strip()}
     rows = ["| Function | Inputs | Result | What it does |", "| --- | --- | --- | --- |"]
     parts = re.split(r"^### (.+)$", text, flags=re.MULTILINE)
     for i in range(1, len(parts), 2):
@@ -137,7 +139,8 @@ def table() -> str:
         for iname, desc in items:
             first = re.split(r"(?<=[a-z)])\. ", desc, maxsplit=1)[0].rstrip(".")
             cells.append(f"`{camel(iname)}`: " + first)
-        row = [f"`{name}`", "<br>".join(cells), result.group(1).rstrip("."), plain.group(1)]
+        mark = " (withdrawn, see [docs/WITHDRAWN.md](../docs/WITHDRAWN.md))" if parts[i].strip("` ") in withdrawn else ""
+        row = [f"`{name}`{mark}", "<br>".join(cells), result.group(1).rstrip("."), plain.group(1)]
         rows.append("| " + " | ".join(c.replace("|", "/") for c in row) + " |")
     return "\n".join(rows)
 
