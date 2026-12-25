@@ -173,7 +173,7 @@ weighting_filter_f32 = _MODULE.weighting_filter_f32
 
 # Recording and loudness functions. The ctypes layer gives them. The pyo3 module may not hold
 # them: then they come from the ctypes layer, which finds the C functions in the pyo3 file.
-def _recording(name: str) -> Any:  # noqa: ANN401
+def _recording(name: str) -> Any:
     """Return the function `name` from the backend, else from the ctypes layer."""
     if hasattr(_MODULE, name):
         return getattr(_MODULE, name)

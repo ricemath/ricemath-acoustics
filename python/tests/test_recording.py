@@ -1,7 +1,6 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Replay the recording and loudness reference rows, and check the C header coverage."""
 
-# ruff: noqa: S101, PLR2004, TC003
 
 from __future__ import annotations
 
@@ -51,7 +50,7 @@ def numbers(text: list[str] | str) -> list[float]:
     return [float(v) for v in (text.split(":") if isinstance(text, str) else text)]
 
 
-def channels(fs: float, count: int, freq: float, amps: list, gains: list) -> list[array]:
+def channels(fs: float, count: int, freq: float, amps: list, gains: list) -> list[list[float]]:
     """Make the synthetic planar channels of the generator."""
     seg = ra.segment_length(fs)
     return [
