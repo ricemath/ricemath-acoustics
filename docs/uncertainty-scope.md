@@ -239,11 +239,11 @@ this change; part A and part B are of about the same size (13 and 14).
 
 Part A (this task):
 `db_from_power_ratio`, `db_from_amplitude_ratio`, `power_ratio_from_db`, `amplitude_ratio_from_db`,
-`db_difference` (done); `sabine_absorption_area`, `sabine_reverberation_time`,
+`db_difference`, `sabine_absorption_area`, `sabine_reverberation_time`,
 `eyring_mean_coefficient`, `eyring_reverberation_time`, `mean_free_path`, `room_constant`,
-`schroeder_frequency`, `critical_distance` (remaining).
+`schroeder_frequency`, `critical_distance` (all done in `Ricemath_Acoustics.Room`).
 
-Part B (next task):
+Part B (still missing; next task; the reference file has no row for `frequency_weighting`, `calibration_level`, `loudness_from_power`):
 `critical_frequency`, `direct_reverberant_level`, `mass_law_normal`, `mass_law_diffuse`,
 `modal_density`, `mode_count`, `a_weighting`, `c_weighting`, `frequency_weighting`,
 `allowed_duration`, `dose_to_twa`, `exposure_level_from_leq`, `calibration_level`,

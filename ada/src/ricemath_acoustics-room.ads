@@ -118,25 +118,31 @@ package Ricemath_Acoustics.Room with SPARK_Mode => Off is
 
    function Sabine_Reverberation_Time
      (Volume, Absorption_Area, Speed, Attenuation : Measured;
-      R : Matrix := No_Correlation) return Measured_Result;
+      R                                           : Matrix := No_Correlation)
+      return Measured_Result;
    function Eyring_Reverberation_Time
      (Volume, Surface_Area, Mean_Coefficient, Speed, Attenuation : Measured;
-      R : Matrix := No_Correlation) return Measured_Result;
+      R                                                          : Matrix :=
+        No_Correlation) return Measured_Result;
    function Sabine_Absorption_Area
      (Volume, Reverberation_Time, Speed, Attenuation : Measured;
-      R : Matrix := No_Correlation) return Measured_Result;
+      R                                              : Matrix :=
+        No_Correlation) return Measured_Result;
    function Eyring_Mean_Coefficient
      (Volume, Surface_Area, Reverberation_Time, Speed, Attenuation : Measured;
-      R : Matrix := No_Correlation) return Measured_Result;
+      R                                                            : Matrix :=
+        No_Correlation) return Measured_Result;
    function Room_Constant
      (Absorption_Area, Mean_Coefficient : Measured;
-      R : Matrix := No_Correlation) return Measured_Result;
+      R                                 : Matrix := No_Correlation)
+      return Measured_Result;
    function Critical_Distance
      (Directivity, Room_Constant : Measured; R : Matrix := No_Correlation)
       return Measured_Result;
    function Schroeder_Frequency
      (Reverberation_Time, Volume, Speed : Measured;
-      R : Matrix := No_Correlation) return Measured_Result;
+      R                                 : Matrix := No_Correlation)
+      return Measured_Result;
    function Mean_Free_Path
      (Volume, Area : Measured; R : Matrix := No_Correlation)
       return Measured_Result;
