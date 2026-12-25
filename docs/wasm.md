@@ -164,49 +164,6 @@ A zero-row cascade passes the input through. Weighting filters return only activ
 | 60 | `sos_filter` | `sos_row_count, sos…, state…, input…` | input length samples, then 2 × rows state |
 | 61 | `weighted_band_levels` | `weighting, fraction, first_index, band_levels…` | one per band |
 | 62 | `weighted_total_level` | `weighting, fraction, first_index, band_levels…` | scalar |
-| 63 | `highest_band_index` | `fraction, sample_rate` | scalar |
-| 64 | `calibration_factor` | `known_rms, samples…` | scalar |
-| 65 | `calibration_level_u` | `calibration, calibration_u` | scalar |
-| 66 | `band_bank_design` | `fraction, first_index, order, sample_rate, bands` | 6 × order × bands |
-| 67 | `band_bank_accumulate` | `order, calibration, sos_row_count, sos…, state…, energy…, samples…` | energy for each band, then 2 × rows state |
-| 68 | `band_bank_levels` | `count, reference, energy…` | one per band |
-| 69 | `recording_band_levels` | `fraction, first_index, order, sample_rate, calibration, reference, bands, samples…` | one per band |
-| 70 | `weighted_energy_accumulate` | `calibration, energy, sos_row_count, sos…, state…, samples…` | energy, then 2 × rows state |
-| 71 | `recording_total_level` | `weighting, sample_rate, calibration, reference, samples…` | scalar |
-| 72 | `recording_level_series` | `weighting, sample_rate, calibration, reference, time_constant, samples…` | one per sample |
-| 73 | `channel_weights` | `layout` | one per channel |
-| 74 | `k_weighting_design` | `sample_rate` | 12 (two sections) |
-| 75 | `segment_length` | `sample_rate` | scalar |
-| 76 | `segment_powers` | `layout, sample_rate, state…, samples…` | one per segment, then 4 × channels state |
-| 77 | `loudness_from_power` | `power` | scalar |
-| 78 | `loudness_from_power_u` | `power, power_u` | scalar |
-| 79 | `windowed_loudness` | `window, segments…` | one per window |
-| 80 | `momentary_loudness_series` | `segments…` | one per window |
-| 81 | `short_term_loudness_series` | `segments…` | one per window |
-| 82 | `integrated_loudness` | `segments…` | scalar |
-| 83 | `programme_loudness` | `layout, sample_rate, samples…` | scalar |
-
-## Recording levels and programme loudness
-
-`recordingTotalLevel` gives the level in dB of a recording through the A (0), C (1) or Z (2) weighting.
-`recordingBandLevels` gives the level of each octave or 1/b-octave band. `recordingLevelSeries` gives the Fast
-(0.125 s) or Slow (1 s) level after each sample. `programmeLoudness` gives the integrated loudness in LKFS of a
-programme: `layout` is 0 for mono, 1 for stereo (L, R) or 2 for 5.1 (L, R, C, LFE, Ls, Rs), and `samples` holds the
-channels one after the other, all of one length. Inputs: sample rate in Hz, calibration in pascal for each sample
-unit, reference pressure in pascal. Each call allocates its own work memory. An invalid input throws
-`AcousticsError` with the name of the input in `input`; a valid input with no result (for example a band with no
-energy) throws code `no_value`. Call the plain function first. The stream calls (`bandBankAccumulate`,
-`weightedEnergyAccumulate`, `segmentPowers`) take the filter state and give it back, so a recording in parts gives the
-same bits as one call.
-
-Not in this module: `LoudnessMeter`. It keeps its memory between calls, and the module keeps no object between
-calls. Use `segmentPowers` with its state, then `integratedLoudness`, to measure a programme in parts.
-
-```js
-console.log(m.f64.recordingTotalLevel(2, 48000, 1, 1, [2, 2, 2, 2, 2, 2, 2, 2]).toFixed(4), m.f64.loudnessFromPower(1));
-```
-
-Printed result: `6.0206 -0.691`.
 
 ## JavaScript wrapper
 
@@ -286,27 +243,6 @@ Here `[]` means an array, `[3]` three elements; other arguments are numbers. The
 | `sosFilter` | `sos[], state[], input[]` |
 | `weightedBandLevels` | `weighting, fraction, first_index, band_levels[]` |
 | `weightedTotalLevel` | `weighting, fraction, first_index, band_levels[]` |
-| `highestBandIndex` | `fraction, sample_rate` |
-| `calibrationFactor` | `known_rms, samples[]` |
-| `calibrationLevelU` | `calibration, calibration_u` |
-| `bandBankDesign` | `fraction, first_index, order, sample_rate, bands` |
-| `bandBankAccumulate` | `order, calibration, sos[], state[], energy[], samples[]` |
-| `bandBankLevels` | `count, reference, energy[]` |
-| `recordingBandLevels` | `fraction, first_index, order, sample_rate, calibration, reference, bands, samples[]` |
-| `weightedEnergyAccumulate` | `calibration, energy, sos[], state[], samples[]` |
-| `recordingTotalLevel` | `weighting, sample_rate, calibration, reference, samples[]` |
-| `recordingLevelSeries` | `weighting, sample_rate, calibration, reference, time_constant, samples[]` |
-| `channelWeights` | `layout` |
-| `kWeightingDesign` | `sample_rate` |
-| `segmentLength` | `sample_rate` |
-| `segmentPowers` | `layout, sample_rate, state[], samples[]` |
-| `loudnessFromPower` | `power` |
-| `loudnessFromPowerU` | `power, power_u` |
-| `windowedLoudness` | `window, segments[]` |
-| `momentaryLoudnessSeries` | `segments[]` |
-| `shortTermLoudnessSeries` | `segments[]` |
-| `integratedLoudness` | `segments[]` |
-| `programmeLoudness` | `layout, sample_rate, samples[]` |
 
 `AcousticsError` extends `Error`: `status` is the full C code, `code` its kind name,
 `input` the detail field, and `reason` the core explanation. Unknown names and malformed

@@ -124,27 +124,6 @@ export interface Functions {
   sosFilter(sos: NumericArray, state: NumericArray, input: NumericArray): number[];
   weightedBandLevels(weighting: number, fraction: number, first_index: number, band_levels: NumericArray): number[];
   weightedTotalLevel(weighting: number, fraction: number, first_index: number, band_levels: NumericArray): number;
-  highestBandIndex(fraction: number, sample_rate: number): number;
-  calibrationFactor(known_rms: number, samples: NumericArray): number;
-  calibrationLevelU(calibration: number, calibration_u: number): number;
-  bandBankDesign(fraction: number, first_index: number, order: number, sample_rate: number, bands: number): number[];
-  bandBankAccumulate(order: number, calibration: number, sos: NumericArray, state: NumericArray, energy: NumericArray, samples: NumericArray): number[];
-  bandBankLevels(count: number, reference: number, energy: NumericArray): number[];
-  recordingBandLevels(fraction: number, first_index: number, order: number, sample_rate: number, calibration: number, reference: number, bands: number, samples: NumericArray): number[];
-  weightedEnergyAccumulate(calibration: number, energy: number, sos: NumericArray, state: NumericArray, samples: NumericArray): number[];
-  recordingTotalLevel(weighting: number, sample_rate: number, calibration: number, reference: number, samples: NumericArray): number;
-  recordingLevelSeries(weighting: number, sample_rate: number, calibration: number, reference: number, time_constant: number, samples: NumericArray): number[];
-  channelWeights(layout: number): number[];
-  kWeightingDesign(sample_rate: number): number[];
-  segmentLength(sample_rate: number): number;
-  segmentPowers(layout: number, sample_rate: number, state: NumericArray, samples: NumericArray): number[];
-  loudnessFromPower(power: number): number;
-  loudnessFromPowerU(power: number, power_u: number): number;
-  windowedLoudness(window: number, segments: NumericArray): number[];
-  momentaryLoudnessSeries(segments: NumericArray): number[];
-  shortTermLoudnessSeries(segments: NumericArray): number[];
-  integratedLoudness(segments: NumericArray): number;
-  programmeLoudness(layout: number, sample_rate: number, samples: NumericArray): number;
 }
 export interface Acoustics {
   version: string;

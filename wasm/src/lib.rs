@@ -7,7 +7,6 @@ use ricemath_acoustics::{
     weighting,
 };
 use ricemath_acoustics_capi as capi;
-mod recording;
 mod uncertain;
 pub use uncertain::{UNCERTAIN_NAMES, call_u};
 const LIMIT: usize = 16_777_216;
@@ -203,14 +202,14 @@ fn remaining<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
             let r = if id == 62 { one(weighting::weighted_total_level(w, fraction, index, &input)) } else { let mut out = vec![T::ZERO; input.len()]; weighting::weighted_band_levels(w, fraction, index, &input, &mut out).map(|()| out.iter().map(|v| v.to_f64()).collect()) };
             (r, &[&["weighting"], &["fraction"], &["first_index"], &["band_levels"], &["band_levels_len"], &["out"], &["out_len"]])
         }
-        _ => return recording::call::<T>(id, args),
+        _ => return Err(bad()),
     };
     result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))
 }
 
 /// C export stems in stable export-line order.
 #[rustfmt::skip]
-pub const FUNCTION_NAMES: [&CStr; 84] = [     c"db_from_power_ratio",     c"db_from_amplitude_ratio",     c"power_ratio_from_db",     c"amplitude_ratio_from_db",     c"db_sum",     c"db_mean",     c"db_difference",     c"speed_of_sound_air",     c"air_density",     c"characteristic_impedance_air",     c"wavelength",     c"mass_law_normal",     c"mass_law_diffuse",     c"critical_frequency",     c"exact_centre_frequency",     c"band_edges",     c"band_index",     c"a_weighting",     c"c_weighting",     c"frequency_weighting",     c"equivalent_level",     c"exposure_level",     c"exposure_level_from_leq",     c"exceedance_level",     c"absorption_area",     c"mean_absorption_coefficient",     c"sabine_reverberation_time",     c"eyring_reverberation_time",     c"millington_reverberation_time",     c"schroeder_decay",     c"decay_time",     c"decay_time_between",     c"clarity",     c"definition",     c"centre_time",     c"molar_mass_humid_air",     c"heat_capacity_ratio_humid_air",     c"speed_of_sound_humid_air",     c"humid_air_density",     c"band_filter",     c"exponential_mean_squares",     c"max_time_weighted_level",     c"peak_level",     c"daily_exposure_level",     c"noise_dose",     c"allowed_duration",     c"dose_to_twa", c"sabine_absorption_area", c"eyring_mean_coefficient", c"room_constant", c"critical_distance", c"direct_reverberant_level", c"schroeder_frequency", c"rectangular_mode_frequency", c"mode_count", c"modal_density", c"mean_free_path", c"fitzroy_reverberation_time", c"weighting_filter", c"sos_response_db", c"sos_filter", c"weighted_band_levels", c"weighted_total_level", c"highest_band_index", c"calibration_factor", c"calibration_level_u", c"band_bank_design", c"band_bank_accumulate", c"band_bank_levels", c"recording_band_levels", c"weighted_energy_accumulate", c"recording_total_level", c"recording_level_series", c"channel_weights", c"k_weighting_design", c"segment_length", c"segment_powers", c"loudness_from_power", c"loudness_from_power_u", c"windowed_loudness", c"momentary_loudness_series", c"short_term_loudness_series", c"integrated_loudness", c"programme_loudness"];
+pub const FUNCTION_NAMES: [&CStr; 63] = [     c"db_from_power_ratio",     c"db_from_amplitude_ratio",     c"power_ratio_from_db",     c"amplitude_ratio_from_db",     c"db_sum",     c"db_mean",     c"db_difference",     c"speed_of_sound_air",     c"air_density",     c"characteristic_impedance_air",     c"wavelength",     c"mass_law_normal",     c"mass_law_diffuse",     c"critical_frequency",     c"exact_centre_frequency",     c"band_edges",     c"band_index",     c"a_weighting",     c"c_weighting",     c"frequency_weighting",     c"equivalent_level",     c"exposure_level",     c"exposure_level_from_leq",     c"exceedance_level",     c"absorption_area",     c"mean_absorption_coefficient",     c"sabine_reverberation_time",     c"eyring_reverberation_time",     c"millington_reverberation_time",     c"schroeder_decay",     c"decay_time",     c"decay_time_between",     c"clarity",     c"definition",     c"centre_time",     c"molar_mass_humid_air",     c"heat_capacity_ratio_humid_air",     c"speed_of_sound_humid_air",     c"humid_air_density",     c"band_filter",     c"exponential_mean_squares",     c"max_time_weighted_level",     c"peak_level",     c"daily_exposure_level",     c"noise_dose",     c"allowed_duration",     c"dose_to_twa", c"sabine_absorption_area", c"eyring_mean_coefficient", c"room_constant", c"critical_distance", c"direct_reverberant_level", c"schroeder_frequency", c"rectangular_mode_frequency", c"mode_count", c"modal_density", c"mean_free_path", c"fitzroy_reverberation_time", c"weighting_filter", c"sos_response_db", c"sos_filter", c"weighted_band_levels", c"weighted_total_level"];
 
 #[derive(Debug)]
 #[rustfmt::skip]
@@ -314,7 +313,7 @@ mod tests {
         STATE.with_borrow_mut(|s| { s.out.push(1.0); s.args = vec![1.0, 2.0]; });
         assert_eq!(run::<f64>(0), 100);
         STATE.with_borrow(|s| assert_eq!(s.out.len(), 0));
-        for id in [84, 85, u32::MAX] { assert_eq!(run::<f32>(id), 100); assert_eq!(rm_acoustics_wasm_result_len(), 0); }
+        for id in [63, 64, u32::MAX] { assert_eq!(run::<f32>(id), 100); assert_eq!(rm_acoustics_wasm_result_len(), 0); }
         let mut out = vec![1.0]; assert!(call::<f64>(14, &[1.5, 0.0], &mut out).is_err()); assert_eq!(out.len(), 0);
         assert_eq!(rm_acoustics_wasm_args(16_777_217), 0);
         STATE.with_borrow(|s| assert_eq!(s.detail.code, 100));
@@ -324,9 +323,8 @@ mod tests {
         let source = include_str!("../../capi/src/lib.rs");
         let names: Vec<_> = source.lines().filter(|l| l.starts_with("export!(")).filter_map(|l| l.split(", rm_acoustics_").nth(1)).filter_map(|l| l.split(',').next()).collect();
         // Later C export rows can extend the catalog beyond this Wasm part.
-        assert!(names.len() >= 63);
-        // The first 63 are the C exports; calls 63 and up (recording levels, loudness) are Wasm only.
-        for (actual, expected) in FUNCTION_NAMES.iter().take(63).zip(names) { assert_eq!(actual.to_str().unwrap(), expected); }
+        assert!(names.len() >= FUNCTION_NAMES.len());
+        for (actual, expected) in FUNCTION_NAMES.iter().zip(names) { assert_eq!(actual.to_str().unwrap(), expected); }
         for (id, args, field, code) in [(0, vec![-1.0], "ratio", 257), (8, vec![293.0, -1.0], "pressure", 513), (14, vec![0.0, 0.0], "fraction", 257), (32, vec![0.0, 0.1, 1.0], "sample_rate", 769), (29, vec![f64::NAN], "impulse", 257), (20, vec![-1.0, 1.0], "reference", 769)] {
             for single in [false, true] {
                 STATE.with_borrow_mut(|s| { s.args.clone_from(&args); s.out.push(1.0); });

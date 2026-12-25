@@ -85,31 +85,9 @@ const MEMBERS = [
   ['sosFilter', 'sos_filter', 'sos/6 state[] input[]'],
   ['weightedBandLevels', 'weighted_band_levels', 'weighting fraction first_index band_levels[]'],
   ['weightedTotalLevel', 'weighted_total_level', 'weighting fraction first_index band_levels[]'],
-  ['highestBandIndex', 'highest_band_index', 'fraction sample_rate'],
-  ['calibrationFactor', 'calibration_factor', 'known_rms samples[]'],
-  ['calibrationLevelU', 'calibration_level_u', 'calibration calibration_u'],
-  ['bandBankDesign', 'band_bank_design', 'fraction first_index order sample_rate bands'],
-  ['bandBankAccumulate', 'band_bank_accumulate', 'order calibration sos/6 state[] energy[] samples[]'],
-  ['bandBankLevels', 'band_bank_levels', 'count reference energy[]'],
-  ['recordingBandLevels', 'recording_band_levels', 'fraction first_index order sample_rate calibration reference bands samples[]'],
-  ['weightedEnergyAccumulate', 'weighted_energy_accumulate', 'calibration energy sos/6 state[] samples[]'],
-  ['recordingTotalLevel', 'recording_total_level', 'weighting sample_rate calibration reference samples[]'],
-  ['recordingLevelSeries', 'recording_level_series', 'weighting sample_rate calibration reference time_constant samples[]'],
-  ['channelWeights', 'channel_weights', 'layout'],
-  ['kWeightingDesign', 'k_weighting_design', 'sample_rate'],
-  ['segmentLength', 'segment_length', 'sample_rate'],
-  ['segmentPowers', 'segment_powers', 'layout sample_rate state[] samples[]'],
-  ['loudnessFromPower', 'loudness_from_power', 'power'],
-  ['loudnessFromPowerU', 'loudness_from_power_u', 'power power_u'],
-  ['windowedLoudness', 'windowed_loudness', 'window segments[]'],
-  ['momentaryLoudnessSeries', 'momentary_loudness_series', 'segments[]'],
-  ['shortTermLoudnessSeries', 'short_term_loudness_series', 'segments[]'],
-  ['integratedLoudness', 'integrated_loudness', 'segments[]'],
-  ['programmeLoudness', 'programme_loudness', 'layout sample_rate samples[]'],
 ];
 const ARRAYS = new Set(['schroeder_decay', 'band_filter', 'exponential_mean_squares',
-  'weighting_filter', 'sos_filter', 'weighted_band_levels',
-  'band_bank_design', 'band_bank_accumulate', 'band_bank_levels', 'recording_band_levels', 'weighted_energy_accumulate', 'recording_level_series', 'channel_weights', 'k_weighting_design', 'segment_powers', 'windowed_loudness', 'momentary_loudness_series', 'short_term_loudness_series']);
+  'weighting_filter', 'sos_filter', 'weighted_band_levels']);
 /** @param {string} reason @returns {never} */
 function bad(reason) { throw new AcousticsError(STATUS.BAD_CALL, 'bad_call', '', reason); }
 

@@ -22,13 +22,13 @@ function run(
   });
 }
 
-await test("functions-json --check passes on the committed file and it holds 117 functions", () => {
+await test("functions-json --check passes on the committed file and it holds 96 functions", () => {
   const done = run(["functions-json", "--check"]);
   assert.equal(done.status, 0, done.stderr);
   const json = JSON.parse(readFileSync(join(excel, "generated/functions.json"), "utf8")) as {
     functions: unknown[];
   };
-  assert.equal(json.functions.length, 117);
+  assert.equal(json.functions.length, 96);
 });
 
 await test("one changed @param text fails --check and names the function", () => {
