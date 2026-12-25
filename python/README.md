@@ -2414,7 +2414,7 @@ True levels
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) covers 35 functions, with 1,072 rows in 64-bit floats and 1,063 rows in 32-bit floats.
+The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) covers each function that has reference rows. The 35 release functions have rows in 64-bit and in 32-bit floats. The loudness and recording functions have rows in 64-bit floats only.
 Tests compare the results with a second calculation at 60 digits of precision (mpmath).
 A row passes when |result − reference| ≤ k × eps × scale. Here `eps` is the smallest step of the float type and `k` is a small number for each function.
 The largest error that the report allows is the bound of the row, as `k` steps of the float type.

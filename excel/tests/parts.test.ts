@@ -47,13 +47,16 @@ await test("Given valid inputs, each part function equals its wasm member bit fo
   check("loudnessFromPowerU", "loudnessFromPowerU", [1, 0.1]);
   check("windowedLoudness", "windowedLoudness", [2, power]);
   check("momentaryLoudnessSeries", "momentaryLoudnessSeries", [power]);
-  check("shortTermLoudnessSeries", "shortTermLoudnessSeries", [col(...Array(31).fill(0.02))]);
+  check("shortTermLoudnessSeries", "shortTermLoudnessSeries", [
+    col(...Array.from({ length: 31 }, () => 0.02)),
+  ]);
   check("integratedLoudness", "integratedLoudness", [power]);
 });
 
 await test("Given an invalid input, each part function throws an Excel error that names the input", () => {
-  const named = (fn: () => unknown, input: string): void =>
+  const named = (fn: () => unknown, input: string): void => {
     assert.throws(fn, (e: Error) => e.message.startsWith("#NUM!") && e.message.includes(input));
+  };
   named(() => functions.highestBandIndex(0, 48000), "fraction");
   named(() => functions.calibrationFactor(0, col(1)), "known_rms");
   named(() => functions.calibrationLevelU(1, -1), "calibration_u");

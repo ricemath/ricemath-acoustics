@@ -1666,8 +1666,8 @@ The value is the same as in the plain call. See the [guide](https://github.com/r
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) covers the 35 release functions.
-It has 1,072 `f64` rows (278 of them check errors) and 1,063 `f32` rows (299 of them check errors).
+The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) covers the functions that have reference rows. Each entry gives the row count and the largest error.
+The 35 release functions have `f64` and `f32` rows. The loudness and recording functions have `f64` rows only.
 A row is one call with one expected result.
 
 - The first check compares each result with a high-precision calculation (60 decimal digits) in Python. A second high-precision calculation, written in a different way, must agree with the first.
