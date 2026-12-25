@@ -101,6 +101,27 @@ A call that the C library rejects throws `AcousticsException`. The process goes 
 
 Each function has a `double` method, and a `float` method where the C library has both. A `readonly record struct` holds a result with several fields. A slice is a `ReadOnlySpan<double>` or a `ReadOnlySpan<float>`; an output slice is a `Span`. Calls are safe from several threads.
 
+## Example of the recording and loudness calls
+
+This program gets the calibration factor of a recording and the loudness of a power. Both are in the list of functions below.
+
+```csharp
+using System;
+using RiceMath.Acoustics;
+
+double factor = Acoustics.CalibrationFactor(new double[] { 0.5, -0.5, 0.5, -0.5 }, 1.0);
+double loudness = Acoustics.LoudnessFromPower(1.0);
+Console.WriteLine($"Calibration factor: {factor:G6}");
+Console.WriteLine($"Loudness: {loudness:G6}");
+```
+
+Output:
+
+```text
+Calibration factor: 2
+Loudness: -0.691
+```
+
 ## Functions
 
 The signatures use the double form; the float form has the same name.
