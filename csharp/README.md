@@ -980,6 +980,46 @@ Decodes a C error code and returns its native category name.
 
 Returns the native library version string. Takes no input.
 
+## Uncertainty
+
+Plain calls do not change. Every call shown above keeps its signature, its result and its error
+messages, and it needs no extra dependency and does no extra work. This section is for the case
+where an input is a measurement with a known standard deviation.
+
+Each method that has a measured form has an overload with the same name. Every real argument is a
+`Measured(value, stdDev)`, in the order of the plain call, and the result is a `MeasuredResult` with
+`Value`, `StdDev`, `Gradient` and `Warnings`. The plain call and the measured call side by side:
+
+```csharp
+using System;
+using RiceMath.Acoustics;
+
+double c = Acoustics.SpeedOfSoundAir(293.15);                       // plain call
+MeasuredResult m = Acoustics.SpeedOfSoundAir(new Measured(293.15, 0.5)); // measured call
+Console.WriteLine($"Plain: {c:G6} m/s");
+Console.WriteLine($"Uncertain: {m.Value:G6} +/- {m.StdDev:G3} m/s");
+
+MeasuredResult w = Acoustics.SpeedOfSoundAir(new Measured(1.0, 0.6));
+Console.WriteLine("Warning: " + string.Join("; ", w.Warnings));
+```
+
+Output:
+
+```text
+Plain: 343.236 m/s
+Uncertain: 343.236 +/- 0.293 m/s
+Warning: near_limit: temperature
+```
+
+The value of the measured result has the same bits as the plain result. `Measured.Exact(x)` marks an
+input with no uncertainty. A result near an input limit carries the warning `near_limit: <input>`;
+it is the full result, not a failure, and `ToString()` shows it. An output that has no valid
+standard deviation (a jump at a formula seam) has `IsAvailable` false, and reading its `Value`
+throws `AcousticsException` with the reason. A standard deviation that is negative, infinite or NaN
+throws `AcousticsException` of kind `BadStdDev`. For inputs that are correlated, call the method
+with the ending `Propagate`, for example `Acoustics.WavelengthPropagate(values, stdDevs, correlation)`:
+spans in plain-call order and a row-major correlation matrix (empty means independent inputs).
+
 ## Release notes
 
 0.1.2: C# bindings for the C library, with `double` and `float` methods, structured errors and spans for slices.
