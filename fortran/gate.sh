@@ -20,6 +20,15 @@ gfortran -std=f2018 -Wall -Wextra -J "$out" -I "$out" fortran/test/check_acousti
   "$lib" -ldl -lpthread -lm -o "$out/check_acoustics"
 (cd fortran && "$out/check_acoustics")
 
+step "Fortran: example of the level calls, output as in the document"
+awk '/^```fortran$/ { n++ } n == 3 && /^```fortran$/ { block = 1; next } block && /^```$/ { exit } block { print }' fortran/README.md > "$out/example_levels.f90"
+awk '/^<!-- expected output of the level example -->$/ { marked = 1; next } marked && /^```text$/ { block = 1; next } block && /^```$/ { exit } block { print }' fortran/README.md > "$out/example_levels.expected"
+test -s "$out/example_levels.f90"
+test -s "$out/example_levels.expected"
+gfortran -std=f2018 -Wall -Wextra -J "$out" -I "$out" "$out/example_levels.f90" "$out/ricemath_acoustics.o" \
+  "$lib" -ldl -lpthread -lm -o "$out/example_levels"
+"$out/example_levels" | diff -u "$out/example_levels.expected" -
+
 step "Fortran: measured module (generated), build with warnings as errors, and test"
 python3 -I tools/gen_fortran_measured.py --check
 gfortran -std=f2018 -Wall -Wextra -Werror -J "$out" -I "$out" -c fortran/src/ricemath_acoustics_measured.f90 -o "$out/measured.o"

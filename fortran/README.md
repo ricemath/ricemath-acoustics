@@ -67,6 +67,34 @@ end program
   `unavailable` means that the output has no usable uncertainty. If every output is unavailable,
   `error_kind(status)` is `RA_ALL_UNAVAILABLE`.
 
+## Example of the level calls
+
+This program adds two levels and then takes a background away.
+
+```fortran
+program levels
+  use, intrinsic :: iso_c_binding
+  use ricemath_acoustics
+  implicit none
+  real(c_double) :: total, gap
+  integer(c_int32_t) :: status
+  call db_sum([60.0_c_double, 60.0_c_double], total, status)
+  if (status /= 0) error stop error_kind_name(status)
+  call db_difference(total, 60.0_c_double, gap, status)
+  if (status /= 0) error stop error_kind_name(status)
+  print '(a,f7.3)', 'sum ', total
+  print '(a,f7.3)', 'difference ', gap
+end program
+```
+
+It prints:
+
+<!-- expected output of the level example -->
+```text
+sum  63.010
+difference  60.000
+```
+
 ## Functions
 
 Each function is a subroutine. The call with `_f32` at the end of the name uses single precision. The result is the argument before `status`.
