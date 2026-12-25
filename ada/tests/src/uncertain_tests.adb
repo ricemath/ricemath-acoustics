@@ -118,9 +118,22 @@ package body Uncertain_Tests is
    is (abs (Long_Float (X) - Want) <= Eps * (abs Want + 1.0e-300));
 
    procedure Check_New_Row (Name : String; V, G : A.U.Gradient; N : Natural) is
-      O : constant Out_Row := New_Row (Name, V, 0.0625);
-      S : Long_Float := 0.0;
+      Seam : Boolean := False;
+      O    : Out_Row;
+      S    : Long_Float := 0.0;
    begin
+      --  The row with a surface mass of 0.01 is at the seam of the diffuse loss: with u = 0.0625
+      --  the step is more than 0.01 u, so the Rust core gives unavailable and the overload too.
+      begin
+         O := New_Row (Name, V, 0.0625);
+      exception
+         when Pt.U.Unavailable_Output =>
+            Seam := True;
+      end;
+      if Seam then
+         Assert (Name = "mass_law_diffuse" and then V (1) = 0.01, "seam is unavailable " & Name);
+         return;
+      end if;
       Assert (O.Ok, "ok " & Name);
       Assert (O.Bits, "value bits " & Name);
       Assert (O.N = N, "gradient length " & Name);
