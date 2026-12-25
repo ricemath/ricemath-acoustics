@@ -28,7 +28,9 @@ def _link(item: str) -> str:
 
 LANGUAGES = "**Languages:** " + " | ".join(_link(i) for i in _LANGS)
 # README.md keeps the older line until the task that owns it merges.
-OLD_LANGUAGES = LANGUAGES.replace(_link("Fortran|fortran/README.md"), _link("Fortran|#fortran")).replace(
+OLD_LANGUAGES = LANGUAGES.replace(
+    _link("Fortran|fortran/README.md"), _link("Fortran|#fortran")
+).replace(
     _link("Excel|docs/excel.md"), _link("Excel|#excel")
 )
 FOOTER = (
@@ -46,7 +48,8 @@ BANNED = [
 ]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
 PAGES += ["cobol/README.md", "java/README.md", "csharp/README.md", "fortran/README.md"]
-# These pages must name every function of docs/pages/functions.md: a section or a Not in this language line.
+# These pages must name every function of docs/pages/functions.md:
+# a section or a Not in this language line.
 FULL_PAGES = ("cobol/README.md", "csharp/README.md", "fortran/README.md")
 PAGES += ["docs/*.md", "docs/pages/*.md", "docs/guide/numbers-with-an-uncertainty.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
@@ -168,7 +171,8 @@ def self_test_page() -> None:
     assert "Release notes" in faults(page.replace("## Release", "## R"))
     assert "banned" in faults(page + "see PLAN.md\n")
     assert "no section for baz" in faults(page.replace("### baz", "### z") + "\n", NAMES)
-    assert "no section for baz" in faults("## Release notes\n\n" + LANGUAGES + "\n\n" + FOOTER, NAMES)
+    page = "## Release notes\n\n" + LANGUAGES + "\n\n" + FOOTER
+    assert "no section for baz" in faults(page, NAMES)
     assert faults(page + "\n## Technical notes\nPLAN.md\n") == ""
     assert check_page("functions.md", page.replace("## Release notes", "## N"), REF, []) == []
 
@@ -198,9 +202,11 @@ def self_test() -> None:
         assert not run(r), run(r)
         (r / "csharp/README.md").write_text(full.replace("### baz", "### other"))
         assert "no section for baz" in " ".join(run(r))
-        (r / "csharp/README.md").write_text(full.replace("### baz", "### other") + "\nNot in this language: `baz`.\n")
+        other = full.replace("### baz", "### other")
+        (r / "csharp/README.md").write_text(other + "\nNot in this language: `baz`.\n")
         assert not run(r), run(r)
-        (r / "csharp/README.md").write_text("## Release notes\n\n" + LANGUAGES + "\n\n" + FOOTER + "\n")
+        bare = "## Release notes\n\n" + LANGUAGES + "\n\n" + FOOTER + "\n"
+        (r / "csharp/README.md").write_text(bare)
         assert "no section for baz" in " ".join(run(r))
         (r / "csharp/README.md").unlink()
         (r / "docs/pages/functions.md").write_text("### foo_bar\n")
