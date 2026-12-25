@@ -251,6 +251,23 @@ Here `[]` means an array, `[3]` three elements; other arguments are numbers. The
 | `recordingTotalLevel` | `weighting, sample_rate, calibration, reference, samples[]` |
 | `recordingLevelSeries` | `weighting, sample_rate, calibration, reference, time_constant, samples[]` |
 | `programmeLoudness` | `layout, frames, sample_rate, samples[]` |
+| `highestBandIndex` | `fraction, sample_rate` |
+| `calibrationFactor` | `known_rms, samples[]` |
+| `calibrationLevelU` | `calibration, calibration_u` |
+| `bandBankDesign` | `fraction, first_index, order, sample_rate, bands` |
+| `bandBankAccumulate` | `order, sos[], state[], calibration, energy[], samples[]` |
+| `bandBankLevels` | `count, reference, energy[]` |
+| `weightedEnergyAccumulate` | `sos[], state[], calibration, energy, samples[]` |
+| `channelWeights` | `layout` |
+| `kWeightingDesign` | `sample_rate` |
+| `segmentLength` | `sample_rate` |
+| `segmentPowers` | `frames, sample_rate, weights[], state[], samples[]` |
+| `loudnessFromPower` | `power` |
+| `loudnessFromPowerU` | `power, power_u` |
+| `windowedLoudness` | `window, segments[]` |
+| `momentaryLoudnessSeries` | `segments[]` |
+| `shortTermLoudnessSeries` | `segments[]` |
+| `integratedLoudness` | `segments[]` |
 
 `AcousticsError` extends `Error`: `status` is the full C code, `code` its kind name,
 `input` the detail field, and `reason` the core explanation. Unknown names and malformed

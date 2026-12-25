@@ -206,6 +206,15 @@ fn remaining<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
             let r = if id == 62 { one(weighting::weighted_total_level(w, fraction, index, &input)) } else { let mut out = vec![T::ZERO; input.len()]; weighting::weighted_band_levels(w, fraction, index, &input, &mut out).map(|()| out.iter().map(|v| v.to_f64()).collect()) };
             (r, &[&["weighting"], &["fraction"], &["first_index"], &["band_levels"], &["band_levels_len"], &["out"], &["out_len"]])
         }
+        _ => return recording_arms::<T>(id, args),
+    };
+    result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))
+}
+
+#[rustfmt::skip]
+fn recording_arms<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
+    let f = T::from_f64;
+    let (result, params): (Result<Vec<f64>, Error>, &[&[&str]]) = match (id, args) {
         (63, [fraction, first_index, order, rate, calibration, reference, bands, rest @ ..]) => {
             let (n, k) = (usize::try_from(uint(*order)?).map_err(|_| bad())?, usize::try_from(uint(*bands)?).map_err(|_| bad())?);
             let rows = k.checked_mul(n).filter(|r| *r <= LIMIT).ok_or_else(bad)?;
@@ -224,6 +233,98 @@ fn remaining<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
                 (recording::recording_level_series(w, &values::<T>(samples), setup, f(*tau), &mut sos, &mut state, &mut out).map(|()| out.iter().map(|v| v.to_f64()).collect()), &[&["weighting"], &["samples"], &["samples_len"], &["sample_rate"], &["calibration"], &["reference"], &["time_constant"], &["sos"], &["sos_len"], &["state"], &["state_len"], &["out"], &["out_len"]])
             }
         }
+        (67, [fraction, rate]) => (recording::highest_band_index(uint(*fraction)?, f(*rate)).map(|i| vec![f64::from(i)]), &[&["fraction"], &["sample_rate"], &["out"]]),
+        (68, [known_rms, rest @ ..]) => (one(recording::calibration_factor(&values::<T>(rest), f(*known_rms))), &[&["samples"], &["samples_len"], &["known_rms"], &["out"]]),
+        (69, [calibration, calibration_u]) => (one(recording::calibration_level_u(f(*calibration), f(*calibration_u))), &[&["calibration"], &["calibration_u"], &["out"]]),
+        _ => return bank_arms::<T>(id, args),
+    };
+    result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))
+}
+
+#[rustfmt::skip]
+fn bank_arms<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
+    let f = T::from_f64;
+    let (result, params): (Result<Vec<f64>, Error>, &[&[&str]]) = match (id, args) {
+        (70, [fraction, first_index, order, rate, bands]) => {
+            let rows = usize::try_from(uint(*order)?).map_err(|_| bad())?.checked_mul(usize::try_from(uint(*bands)?).map_err(|_| bad())?).filter(|r| *r <= LIMIT).ok_or_else(bad)?;
+            let mut sos = vec![[T::ZERO; 6]; rows];
+            (recording::band_bank_design(uint(*fraction)?, integer(*first_index)?, uint(*order)?, f(*rate), &mut sos).map(|n| sos.iter().take(n.saturating_mul(usize::try_from(uint(*order).unwrap_or(0)).unwrap_or(0))).flatten().map(|v| v.to_f64()).collect()), &[&["fraction"], &["first_index"], &["order"], &["sample_rate"], &["sos"], &["sos_len"], &["out"]])
+        }
+        (72, [count, reference, rest @ ..]) => {
+            let mut out = vec![T::ZERO; rest.len()];
+            (recording::band_bank_levels(&values::<T>(rest), usize::try_from(uint(*count)?).map_err(|_| bad())?, f(*reference), &mut out).map(|()| out.iter().map(|v| v.to_f64()).collect()), &[&["energy"], &["energy_len"], &["count"], &["reference"], &["out"], &["out_len"]])
+        }
+        _ => return accumulate_arms::<T>(id, args),
+    };
+    result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))
+}
+
+type Split<'a> = (&'a [f64], &'a [f64], &'a [f64]);
+#[rustfmt::skip]
+fn sos_split(count: f64, rest: &[f64]) -> Result<Split<'_>, Fault> {
+    let n = usize::try_from(uint(count)?).map_err(|_| bad())?;
+    let (coeff, rest) = rest.split_at_checked(n.checked_mul(6).ok_or_else(bad)?).ok_or_else(bad)?;
+    let (initial, rest) = rest.split_at_checked(n.checked_mul(2).ok_or_else(bad)?).ok_or_else(bad)?;
+    Ok((coeff, initial, rest))
+}
+
+#[rustfmt::skip]
+fn accumulate_arms<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
+    let f = T::from_f64;
+    let (result, params): (Result<Vec<f64>, Error>, &[&[&str]]) = match (id, args) {
+        (71, [order, count, rest @ ..]) => {
+            let (coeff, initial, rest) = sos_split(*count, rest)?;
+            let [calibration, bands, rest @ ..] = rest else { return Err(bad()); };
+            let k = usize::try_from(uint(*bands)?).map_err(|_| bad())?;
+            let (energy, samples) = rest.split_at_checked(k).ok_or_else(bad)?;
+            let mut state = rows::<T, 2>(initial)?; let mut energy = values::<T>(energy);
+            (recording::band_bank_accumulate(uint(*order)?, &rows::<T, 6>(coeff)?, &mut state, &values::<T>(samples), f(*calibration), &mut energy).map(|()| state.iter().flatten().chain(energy.iter()).map(|v| v.to_f64()).collect()), &[&["order"], &["sos"], &["sos_len"], &["state"], &["state_len"], &["samples"], &["samples_len"], &["calibration"], &["energy"], &["energy_len"]])
+        }
+        (73, [count, rest @ ..]) => {
+            let (coeff, initial, rest) = sos_split(*count, rest)?;
+            let [calibration, energy, samples @ ..] = rest else { return Err(bad()); };
+            let mut state = rows::<T, 2>(initial)?; let mut energy = f(*energy);
+            (recording::weighted_energy_accumulate(&rows::<T, 6>(coeff)?, &mut state, &values::<T>(samples), f(*calibration), &mut energy).map(|()| state.iter().flatten().map(|v| v.to_f64()).chain([energy.to_f64()]).collect()), &[&["sos"], &["sos_len"], &["state"], &["state_len"], &["samples"], &["samples_len"], &["calibration"], &["energy"]])
+        }
+        _ => return loudness_arms::<T>(id, args),
+    };
+    result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))
+}
+
+#[rustfmt::skip]
+fn loudness_arms<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
+    let f = T::from_f64;
+    let (result, params): (Result<Vec<f64>, Error>, &[&[&str]]) = match (id, args) {
+        (74, [layout]) => {
+            let layout = match integer(*layout)? { 0 => Layout::Mono, 1 => Layout::Stereo, 2 => Layout::Surround51, _ => return Err(Fault::Core(capi::fault_of(&Error::InvalidInput { name: "layout", reason: "the code is not 0, 1 or 2" }, &[&["layout"]]))) };
+            let mut weights = [T::ZERO; 6];
+            (loudness::channel_weights(layout, &mut weights).map(|n| weights.iter().take(n).map(|v| v.to_f64()).collect()), &[&["layout"], &["weights"], &["weights_len"], &["out"]])
+        }
+        (75, [rate]) => (loudness::k_weighting_design(f(*rate)).map(|s| s.iter().flatten().map(|v| v.to_f64()).collect()), &[&["sample_rate"], &["out"], &["out_len"]]),
+        (76, [rate]) => (loudness::segment_length(f(*rate)).map(|n| vec![u32::try_from(n).map_or(f64::NAN, f64::from)]), &[&["sample_rate"], &["out"]]),
+        (77, [frames, rate, count, rest @ ..]) => {
+            let (frames, k) = (usize::try_from(uint(*frames)?).map_err(|_| bad())?, usize::try_from(uint(*count)?).map_err(|_| bad())?);
+            let (weights, rest) = rest.split_at_checked(k).ok_or_else(bad)?;
+            let (initial, samples) = rest.split_at_checked(k.checked_mul(4).ok_or_else(bad)?).ok_or_else(bad)?;
+            if k == 0 || samples.len() != frames.checked_mul(k).ok_or_else(bad)? { return Err(bad()); }
+            let input = values::<T>(samples); let channels: Vec<&[T]> = if frames == 0 { vec![&input[..]; k] } else { input.chunks_exact(frames).collect() };
+            let mut state: Vec<[[T; 2]; 2]> = values::<T>(initial).chunks_exact(4).filter_map(|c| match *c { [a, b, d, e] => Some([[a, b], [d, e]]), _ => None }).collect();
+            let seg = loudness::segment_length(f(*rate)).unwrap_or(1).max(1);
+            let mut out = vec![T::ZERO; frames / seg + 1];
+            (loudness::segment_powers(&channels, &values::<T>(weights), f(*rate), &mut state, &mut out).map(|n| out.iter().take(n).map(|v| v.to_f64()).chain(state.iter().flatten().flatten().map(|v| v.to_f64())).collect()), &[&["samples"], &["samples_len"], &["frames"], &["channel_count"], &["weights"], &["weights_len"], &["sample_rate"], &["state"], &["state_len"], &["out"], &["out_len"], &["written"]])
+        }
+        (78, [power]) => (one(loudness::loudness_from_power(f(*power))), &[&["power"], &["out"]]),
+        (79, [power, power_u]) => (one(loudness::loudness_from_power_u(f(*power), f(*power_u))), &[&["power"], &["power_u"], &["out"]]),
+        (80, [window, rest @ ..]) => {
+            let mut out = vec![T::ZERO; rest.len()];
+            (loudness::windowed_loudness(&values::<T>(rest), usize::try_from(uint(*window)?).map_err(|_| bad())?, &mut out).map(|n| out.iter().take(n).map(|v| v.to_f64()).collect()), &[&["segments"], &["segments_len"], &["window"], &["out"], &["out_len"], &["written"]])
+        }
+        (81 | 82, rest) => {
+            let mut out = vec![T::ZERO; rest.len()];
+            let r = if id == 81 { loudness::momentary_loudness_series(&values::<T>(rest), &mut out) } else { loudness::short_term_loudness_series(&values::<T>(rest), &mut out) };
+            (r.map(|n| out.iter().take(n).map(|v| v.to_f64()).collect()), &[&["segments"], &["segments_len"], &["out"], &["out_len"], &["written"]])
+        }
+        (83, rest) => (one(loudness::integrated_loudness(&values::<T>(rest))), &[&["segments"], &["segments_len"], &["out"]]),
         (66, [layout, frames, rate, rest @ ..]) => {
             let layout = match integer(*layout)? { 0 => Layout::Mono, 1 => Layout::Stereo, 2 => Layout::Surround51, _ => return Err(Fault::Core(capi::fault_of(&Error::InvalidInput { name: "layout", reason: "the code is not 0, 1 or 2" }, &[&["layout"]]))) };
             let frames = usize::try_from(uint(*frames)?).map_err(|_| bad())?;
@@ -243,11 +344,28 @@ fn remaining<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 63] = [     c"db_from_power_ratio",     c"db_from_amplitude_ratio",     c"power_ratio_from_db",     c"amplitude_ratio_from_db",     c"db_sum",     c"db_mean",     c"db_difference",     c"speed_of_sound_air",     c"air_density",     c"characteristic_impedance_air",     c"wavelength",     c"mass_law_normal",     c"mass_law_diffuse",     c"critical_frequency",     c"exact_centre_frequency",     c"band_edges",     c"band_index",     c"a_weighting",     c"c_weighting",     c"frequency_weighting",     c"equivalent_level",     c"exposure_level",     c"exposure_level_from_leq",     c"exceedance_level",     c"absorption_area",     c"mean_absorption_coefficient",     c"sabine_reverberation_time",     c"eyring_reverberation_time",     c"millington_reverberation_time",     c"schroeder_decay",     c"decay_time",     c"decay_time_between",     c"clarity",     c"definition",     c"centre_time",     c"molar_mass_humid_air",     c"heat_capacity_ratio_humid_air",     c"speed_of_sound_humid_air",     c"humid_air_density",     c"band_filter",     c"exponential_mean_squares",     c"max_time_weighted_level",     c"peak_level",     c"daily_exposure_level",     c"noise_dose",     c"allowed_duration",     c"dose_to_twa", c"sabine_absorption_area", c"eyring_mean_coefficient", c"room_constant", c"critical_distance", c"direct_reverberant_level", c"schroeder_frequency", c"rectangular_mode_frequency", c"mode_count", c"modal_density", c"mean_free_path", c"fitzroy_reverberation_time", c"weighting_filter", c"sos_response_db", c"sos_filter", c"weighted_band_levels", c"weighted_total_level",];
 /// Numbers 63 and up: recording levels and programme loudness (the fixture replays of other languages read only `FUNCTION_NAMES`).
-pub const RECORDING_NAMES: [&CStr; 4] = [
+pub const RECORDING_NAMES: [&CStr; 21] = [
     c"recording_band_levels",
     c"recording_total_level",
     c"recording_level_series",
     c"programme_loudness",
+    c"highest_band_index",
+    c"calibration_factor",
+    c"calibration_level_u",
+    c"band_bank_design",
+    c"band_bank_accumulate",
+    c"band_bank_levels",
+    c"weighted_energy_accumulate",
+    c"channel_weights",
+    c"k_weighting_design",
+    c"segment_length",
+    c"segment_powers",
+    c"loudness_from_power",
+    c"loudness_from_power_u",
+    c"windowed_loudness",
+    c"momentary_loudness_series",
+    c"short_term_loudness_series",
+    c"integrated_loudness",
 ];
 /// The name of function number `i`, or none.
 #[must_use]
@@ -476,7 +594,7 @@ mod recording_calls {
             "recording_band_levels"
         );
         assert_eq!(name_of(66).unwrap().to_str().unwrap(), "programme_loudness");
-        assert!(name_of(67).is_none());
+        assert!(name_of(84).is_none());
     }
     #[test]
     fn band_levels_match_the_core() {
