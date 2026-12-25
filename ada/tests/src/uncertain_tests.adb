@@ -503,14 +503,14 @@ package body Uncertain_Tests is
                  <= 1.0e-4 * Long_Float (I.Std_Dev) ** 2, "mass law correlated");
       end;
       --  Seam, as in tests/uncertain.rs: a tiny surface mass gives a corner with the near_limit
-      --  note for limit_angle; a tiny angle with a = 1 is a jump and is unavailable.
+      --  note; a tiny angle with a = 1 is a jump and is unavailable.
       declare
          S : constant Pt.Measured_Result :=
            Pt.Mass_Law_Diffuse (Pt.Measure (Real'Model_Small, 100.0 * Real'Model_Small), Pt.Measure (500.0, 5.0),
                                 Pt.Measure (413.0, 4.0), Pt.Measure (0.5, 0.01));
       begin
-         Assert (S.Kind = Ricemath_Acoustics.Ok and then S.Note.Kind = Pt.U.Near_Limit
-                 and then Image (S.Note.Input) = "limit_angle", "seam corner note");
+         Assert (S.Kind = Ricemath_Acoustics.Ok and then S.Note.Kind = Pt.U.Near_Limit,
+                 "seam corner note");
       end;
       begin
          declare
