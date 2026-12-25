@@ -4,14 +4,6 @@
 //! Output variance is the full sum over i and j of `g[i] g[j] u[i] u[j] r[i][j]`; a missing
 //! correlation is the identity; `r` is row-major. A call checks the nominal inputs with the plain
 //! function first, so the plain error is kept, then calls [`propagate`].
-#![expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    clippy::cast_sign_loss,
-    reason = "arrays indexed by loops over their const length; exact matrix and note checks; small positions"
-)]
 
 use core::ffi::c_char;
 use ricemath_acoustics::Float;
