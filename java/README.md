@@ -1106,3 +1106,297 @@ structured errors and caller-owned arrays.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### highestBandIndex
+
+`int highestBandIndex(int fraction, double sampleRate)`
+
+**In plain words:** Highest octave-fraction band index that the sample rate can give.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the computed value.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_highest_band_index`.
+
+### calibrationFactor
+
+`double calibrationFactor(double[] samples, double knownRms)`
+
+**In plain words:** Calibration factor from samples to pascal, from the known RMS in pascal.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the computed value.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_calibration_factor`.
+
+### calibrationLevelU
+
+`double calibrationLevelU(double calibration, double calibrationU)`
+
+**In plain words:** Calibration factor uncertainty in dB, first order.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the computed value.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_calibration_level_u`.
+
+### bandBankDesign
+
+`int bandBankDesign(int fraction, int firstIndex, int order, double sampleRate, double[] sos)`
+
+**In plain words:** Band-bank filter design; `sos_len` counts six-scalar rows; out receives the written row count.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the computed value.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_band_bank_design`.
+
+### bandBankAccumulate
+
+`void bandBankAccumulate(int order, double[] sos, double[] state, double[] samples, double calibration, double[] energy)`
+
+**In plain words:** Add the band energies of a part of a recording; `sos_len` and `state_len` count rows of six and two scalars; `energy_len` counts bands.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** nothing; the buffers you pass are updated.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_band_bank_accumulate`.
+
+### bandBankLevels
+
+`double[] bandBankLevels(double[] energy, int count, double reference, double[] out)`
+
+**In plain words:** Band levels in dB from summed energies; `count` is the sample count; writes the bands of `out_len`.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the output array.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_band_bank_levels`.
+
+### recordingBandLevels
+
+`double[] recordingBandLevels(int fraction, int firstIndex, int order, double[] samples, double sampleRate, double calibration, double reference, double[] sos, double[] state, double[] out)`
+
+**In plain words:** Octave-band levels of a recording in dB; `sos_len` and `state_len` count rows; `out_len` counts bands.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the output array.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_recording_band_levels`.
+
+### weightedEnergyAccumulate
+
+`void weightedEnergyAccumulate(double[] sos, double[] state, double[] samples, double calibration, double[] energy)`
+
+**In plain words:** Add the weighted energy of a part of a recording; rows as in the SOS filter.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** nothing; the buffers you pass are updated.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_weighted_energy_accumulate`.
+
+### recordingTotalLevel
+
+`double recordingTotalLevel(int weighting, double[] samples, double sampleRate, double calibration, double reference, double[] sos, double[] state)`
+
+**In plain words:** Weighted total level of a recording in dB.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the computed value.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_recording_total_level`.
+
+### recordingLevelSeries
+
+`double[] recordingLevelSeries(int weighting, double[] samples, double sampleRate, double calibration, double reference, double timeConstant, double[] sos, double[] state, double[] out)`
+
+**In plain words:** Time-weighted level series of a recording in dB; writes `out_len` slots.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the output array.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_recording_level_series`.
+
+### channelWeights
+
+`int channelWeights(int layout, double[] weights)`
+
+**In plain words:** Channel weights of a layout; out receives the written count.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the computed value.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_channel_weights`.
+
+### kWeightingDesign
+
+`double[] kWeightingDesign(double sampleRate, double[] out)`
+
+**In plain words:** K-weighting filter rows, twelve scalars: two rows of six; `out_len` must be at least twelve.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the output array.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_k_weighting_design`.
+
+### segmentLength
+
+`int segmentLength(double sampleRate)`
+
+**In plain words:** Samples in one 100 ms segment.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the computed value.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_segment_length`.
+
+### segmentPowers
+
+`int segmentPowers(double[] samples, int frames, int channelCount, double[] weights, double sampleRate, double[] state, double[] out)`
+
+**In plain words:** Segment powers of planar channels (channel c at samples[c * frames..]); `state_len` counts channels of four scalars; `written` receives the segment count.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the count of written values.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_segment_powers`.
+
+### loudnessFromPower
+
+`double loudnessFromPower(double power)`
+
+**In plain words:** Loudness in LUFS from a weighted power.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the computed value.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_loudness_from_power`.
+
+### loudnessFromPowerU
+
+`double loudnessFromPowerU(double power, double powerU)`
+
+**In plain words:** Loudness uncertainty in LU from a power and its uncertainty.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the computed value.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_loudness_from_power_u`.
+
+### windowedLoudness
+
+`int windowedLoudness(double[] segments, int window, double[] out)`
+
+**In plain words:** Loudness of sliding windows of segments in LUFS; `written` receives the count.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the count of written values.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_windowed_loudness`.
+
+### momentaryLoudnessSeries
+
+`int momentaryLoudnessSeries(double[] segments, double[] out)`
+
+**In plain words:** Momentary loudness series in LUFS; `written` receives the count.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the count of written values.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_momentary_loudness_series`.
+
+### shortTermLoudnessSeries
+
+`int shortTermLoudnessSeries(double[] segments, double[] out)`
+
+**In plain words:** Short-term loudness series in LUFS; `written` receives the count.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the count of written values.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_short_term_loudness_series`.
+
+### integratedLoudness
+
+`double integratedLoudness(double[] segments)`
+
+**In plain words:** Gated integrated loudness in LUFS.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the computed value.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_integrated_loudness`.
+
+### programmeLoudness
+
+`double programmeLoudness(int layout, double[] samples, int frames, double sampleRate, double[] segments)`
+
+**In plain words:** Programme loudness in LUFS of planar channels; `segments_len` slots of work memory.
+
+**Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
+
+**Result:** the computed value.
+
+**It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
+
+**Method:** Calls the C function `rm_acoustics_programme_loudness`.

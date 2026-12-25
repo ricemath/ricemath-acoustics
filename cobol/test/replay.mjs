@@ -50,6 +50,10 @@ const DEFAULTS = {
   power_level: 90, first_index: -3, reference_duration: 8, criterion_level: 90,
   criterion_duration: 8, exchange_rate: 5, threshold: 80, level: 95, dose: 150,
   time_constant: 0.125, reference: 0.00002,
+  calibration: 1, calibration_u: 0.01, known_rms: 0.1, count: 48000, frames: 48000, channel_count: 1, window: 4,
+  layout: 0, power: 0.01, power_u: 0.001,
+  samples: signal(4800, 4800, 0.1, 48000).map((v) => 0.1 * Math.sin(v * 300)), energy: [0.1, 0.2, 0.3],
+  segments: Array.from({ length: 40 }, (_, i) => 0.01 + 0.0001 * i), weights: [1],
   levels: [80, 85, 90], band_levels: [80, 85, 90], durations: [2, 2, 1], areas: [10, 20, 30],
   coefficients: [0.1, 0.2, 0.3], lengths: [5, 4, 3], orders: [1, 0, 0],
   pressures: [0.1, -0.2, 0.3, 0.05], input: [1, 0.5, -0.25], state: [0, 0],
@@ -58,7 +62,7 @@ const DEFAULTS = {
   young_modulus: 7e10, density: 2500, poisson_ratio: 0.22, leq: 80, duration: 100, percent: 10,
   ratio: 2, start_db: -5, end_db: -25, early_time: 0.002,
 };
-const CAPACITY = { sos_len: 8 };
+const CAPACITY = { sos_len: 8, segments_len: 16, weights_len: 8, energy_len: 8 };
 
 // values: one entry per parameter (number, array, or undefined for output buffers).
 function complete(f, values) {
@@ -66,21 +70,38 @@ function complete(f, values) {
     if (p.kind === 'scalar' || p.len < 0) return;
     const given = values[f.params.indexOf(p)];
     if (given) values[p.len] = given.length / p.row;
-    else if (p.id === 'out') values[p.len] = values[f.params.findIndex((q) => q.kind === 'in' && q.id !== 'sos')].length;
+    else if (p.id === 'out') {
+      const source = f.params.findIndex((q) => q.kind === 'in' && q.id !== 'sos');
+      values[p.len] = source >= 0 ? values[source].length : 12;
+    }
     else if (p.id === 'scratch') values[p.len] = values[f.params.findIndex((q) => q.id === 'impulse')].length;
     else values[p.len] = CAPACITY[`${p.id}_len`];
   });
   return values;
 }
-const defaults = (f) => complete(f, f.params.map((p) => {
-  if (p.id.endsWith('_len') || (p.kind !== 'scalar' && !['in', 'io'].includes(p.kind))) return undefined;
-  return structuredClone(DEFAULTS[p.id]);
-}));
+// Row counts of the recording functions: one band of three rows, or two rows for the accumulator.
+const SHAPES = {
+  recording_band_levels: { fraction: 1, first_index: 0, order: 3, sos_len: 3, state_len: 3, out_len: 1 },
+  recording_total_level: { sos_len: 3, state_len: 3 },
+  recording_level_series: { sos_len: 3, state_len: 3 },
+  band_bank_accumulate: { order: 2, sos: Array(2).fill([1, 0, 0, 1, 0, 0]).flat(), state_len: 2, energy_len: 1 },
+};
+const defaults = (f) => {
+  const shape = SHAPES[f.base] ?? {};
+  const values = complete(f, f.params.map((p) => {
+    if (p.id.endsWith('_len') || (p.kind !== 'scalar' && !['in', 'io'].includes(p.kind))) return undefined;
+    if (p.id in shape && !p.id.endsWith('_len')) return structuredClone(shape[p.id]);
+    if (p.id === 'state' && 'state_len' in shape) return Array(shape.state_len * 2).fill(0);
+    return structuredClone(DEFAULTS[p.id]);
+  }));
+  f.params.forEach((p, i) => { if (p.id.endsWith('_len') && p.id in shape) values[i] = shape[p.id]; });
+  return values;
+};
 // An input that the library must reject.
 function rejected(f) {
   const values = defaults(f);
-  const at = f.params.findIndex((p) => p.id === 'fraction');
-  if (at >= 0) values[at] = 0;
+  const at = f.params.findIndex((p) => ['fraction', 'layout'].includes(p.id));
+  if (at >= 0) values[at] = f.params[at].id === 'layout' ? 99 : 0;
   else {
     const i = f.params.findIndex((p) => ['double', 'float'].includes(p.type) && ['scalar', 'in', 'io'].includes(p.kind));
     if (Array.isArray(values[i])) values[i][0] = NaN;
@@ -298,13 +319,13 @@ COPY "ricemath-types.cpy".
 ${range(slots).map((i) => [`01 SL-${i} PIC X(8).`,
   ...[['D', 'COMP-2'], ['F', 'COMP-1'], ['U', 'BINARY-DOUBLE UNSIGNED'], ['W', 'BINARY-LONG UNSIGNED'], ['I', 'BINARY-LONG SIGNED']]
     .map(([v, t]) => `01 SL-${i}-${v} REDEFINES SL-${i} ${t}.`)].join('\n')).join('\n')}
-01 IN-BUF PIC X(80000).
-01 BUF-1 PIC X(80000).
-01 BUF-2 PIC X(80000).
-01 BUF-3 PIC X(80000).
-01 OUT-BUF PIC X(80000).
-01 TABLE-BUF PIC X(80000).
-01 SCRATCH-BUF PIC X(80000).
+01 IN-BUF PIC X(1200000).
+01 BUF-1 PIC X(1200000).
+01 BUF-2 PIC X(1200000).
+01 BUF-3 PIC X(1200000).
+01 OUT-BUF PIC X(1200000).
+01 TABLE-BUF PIC X(1200000).
+01 SCRATCH-BUF PIC X(1200000).
 01 IN-NAME PIC X(16) VALUE "cases.bin".
 01 OUT-NAME PIC X(16) VALUE "cobol.bin".
 01 IN-HANDLE PIC X(4).
@@ -426,10 +447,10 @@ const c = `#include <stdio.h>
 #include "ricemath_acoustics.h"
 typedef union { double d; float f; size_t u; uint32_t w; int32_t i; unsigned char b[8]; } slot;
 static FILE *input, *output;
-static double in[3][10000], out[10000], table[10000], scratch[10000];
+static double in[3][150000], out[150000], table[150000], scratch[150000];
 static void get(void *to, size_t n) { if (n && fread(to, 1, n, input) != n) exit(2); }
 static void put(const void *from, size_t n) { if (n && fwrite(from, 1, n, output) != n) exit(3); }
-static void get_array(double *to) { slot s; get(&s, 8); memset(to, 0, 80000); get(to, s.w); }
+static void get_array(double *to) { slot s; get(&s, 8); memset(to, 0, 1200000); get(to, s.w); }
 static void put_status(int32_t status, const rm_acoustics_error_detail *d) {
   slot s; memset(&s, 0, 8); s.i = status; put(&s, 8); put(d, sizeof *d); }
 int main(void) {

@@ -193,6 +193,27 @@ Each name links to its call and example. The short name is the function stem.
 - [`rm_acoustics_sos_filter`](#sos_filter)
 - [`rm_acoustics_weighted_band_levels`](#weighted_band_levels)
 - [`rm_acoustics_weighted_total_level`](#weighted_total_level)
+- [`rm_acoustics_highest_band_index`](#highest_band_index)
+- [`rm_acoustics_calibration_factor`](#calibration_factor)
+- [`rm_acoustics_calibration_level_u`](#calibration_level_u)
+- [`rm_acoustics_band_bank_design`](#band_bank_design)
+- [`rm_acoustics_band_bank_accumulate`](#band_bank_accumulate)
+- [`rm_acoustics_band_bank_levels`](#band_bank_levels)
+- [`rm_acoustics_recording_band_levels`](#recording_band_levels)
+- [`rm_acoustics_weighted_energy_accumulate`](#weighted_energy_accumulate)
+- [`rm_acoustics_recording_total_level`](#recording_total_level)
+- [`rm_acoustics_recording_level_series`](#recording_level_series)
+- [`rm_acoustics_channel_weights`](#channel_weights)
+- [`rm_acoustics_k_weighting_design`](#k_weighting_design)
+- [`rm_acoustics_segment_length`](#segment_length)
+- [`rm_acoustics_segment_powers`](#segment_powers)
+- [`rm_acoustics_loudness_from_power`](#loudness_from_power)
+- [`rm_acoustics_loudness_from_power_u`](#loudness_from_power_u)
+- [`rm_acoustics_windowed_loudness`](#windowed_loudness)
+- [`rm_acoustics_momentary_loudness_series`](#momentary_loudness_series)
+- [`rm_acoustics_short_term_loudness_series`](#short_term_loudness_series)
+- [`rm_acoustics_integrated_loudness`](#integrated_loudness)
+- [`rm_acoustics_programme_loudness`](#programme_loudness)
 - [`rm_acoustics_error_kind`](#error_kind)
 - [`rm_acoustics_error_kind_name`](#error_kind_name)
 - [`rm_acoustics_version`](#version)
@@ -2961,6 +2982,987 @@ printf("%.6f\n", out);
 ```
 
 **Method:** It sums the weighted band energies relative to the largest level.
+
+These calls work on a recording: band levels, A, C and Z levels, Fast and Slow level against time, a calibration factor, and programme loudness in LUFS (ITU-R BS.1770-5; the library is not certified for any standard). The caller gives all work memory (`sos`, `state`, `out`, `segments`); nothing is allocated. Call `rm_acoustics_recording_band_levels`, `rm_acoustics_recording_total_level`, `rm_acoustics_recording_level_series` or `rm_acoustics_programme_loudness` first; the other calls are the step and stream forms. Layout codes: mono 0, stereo 1, 5.1 2 (`RM_ACOUSTICS_LAYOUT_*`; order L, R, C, LFE, Ls, Rs). Several channels are passed planar: channel `c` is `samples[c * frames .. (c + 1) * frames]`. The stateful `LoudnessMeter` of Rust has no C call; use `rm_acoustics_segment_powers` with caller-owned `state` for the stream form.
+
+### highest_band_index
+
+**In plain words:** Highest octave-fraction band index that the sample rate can give.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_highest_band_index(uint32_t fraction, double sample_rate, int32_t *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_highest_band_index_f32(uint32_t fraction, float sample_rate, int32_t *out, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fraction` | `uint32_t` | see call | fraction | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sample_rate` | `double` | see call | sample rate | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `int32_t *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+int32_t out = 0;
+int32_t status = rm_acoustics_highest_band_index(1, 48000.0, &out, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%d\n", (int)out);
+```
+
+```text
+4
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### calibration_factor
+
+**In plain words:** Calibration factor from samples to pascal, from the known RMS in pascal.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_calibration_factor(const double *samples, size_t samples_len, double known_rms, double *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_calibration_factor_f32(const float *samples, size_t samples_len, float known_rms, float *out, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `samples` | `const double *` | see call | samples | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `samples_len` | `size_t` | see call | samples len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `known_rms` | `double` | see call | known rms | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `double *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double samples[4] = {1.0, -1.0, 1.0, -1.0};
+double out = 0.0;
+int32_t status = rm_acoustics_calibration_factor(samples, 4, 2.0, &out, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%.6f\n", out);
+```
+
+```text
+2.000000
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### calibration_level_u
+
+**In plain words:** Calibration factor uncertainty in dB, first order.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_calibration_level_u(double calibration, double calibration_u, double *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_calibration_level_u_f32(float calibration, float calibration_u, float *out, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `calibration` | `double` | see call | calibration | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `calibration_u` | `double` | see call | calibration u | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `double *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double out = 0.0;
+int32_t status = rm_acoustics_calibration_level_u(2.0, 0.1, &out, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%.6f\n", out);
+```
+
+```text
+0.434294
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### band_bank_design
+
+**In plain words:** Band-bank filter design; `sos_len` counts six-scalar rows; out receives the written row count.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_band_bank_design(uint32_t fraction, int32_t first_index, uint32_t order, double sample_rate, double *sos, size_t sos_len, size_t *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_band_bank_design_f32(uint32_t fraction, int32_t first_index, uint32_t order, float sample_rate, float *sos, size_t sos_len, size_t *out, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fraction` | `uint32_t` | see call | fraction | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `first_index` | `int32_t` | see call | first index | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `order` | `uint32_t` | see call | order | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sample_rate` | `double` | see call | sample rate | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sos` | `double *` | see call | sos | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sos_len` | `size_t` | see call | sos len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `size_t *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double sos[12] = {0};
+size_t rows = 0;
+int32_t status = rm_acoustics_band_bank_design(1, 0, 2, 48000.0, sos, 2, &rows, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%zu %.6f\n", rows, sos[0]);
+```
+
+```text
+1 0.001995
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### band_bank_accumulate
+
+**In plain words:** Add the band energies of a part of a recording; `sos_len` and `state_len` count rows of six and two scalars; `energy_len` counts bands.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_band_bank_accumulate(uint32_t order, const double *sos, size_t sos_len, double *state, size_t state_len, const double *samples, size_t samples_len, double calibration, double *energy, size_t energy_len, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_band_bank_accumulate_f32(uint32_t order, const float *sos, size_t sos_len, float *state, size_t state_len, const float *samples, size_t samples_len, float calibration, float *energy, size_t energy_len, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `order` | `uint32_t` | see call | order | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sos` | `const double *` | see call | sos | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sos_len` | `size_t` | see call | sos len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `state` | `double *` | see call | state | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `state_len` | `size_t` | see call | state len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `samples` | `const double *` | see call | samples | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `samples_len` | `size_t` | see call | samples len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `calibration` | `double` | see call | calibration | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `energy` | `double *` | see call | energy | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `energy_len` | `size_t` | see call | energy len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double sos[12] = {0};
+double state[4] = {0};
+double energy[1] = {0};
+size_t rows = 0;
+static double x[480];
+for (size_t i = 0; i < 480; i++) x[i] = 0.5 * sin(6.283185307179586 * 1000.0 * (double)i / 48000.0);
+int32_t status = rm_acoustics_band_bank_design(1, 0, 2, 48000.0, sos, 2, &rows, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+status = rm_acoustics_band_bank_accumulate(2, sos, 2, state, 2, x, 480, 1.0, energy, 1, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%.6f\n", energy[0]);
+```
+
+```text
+55.208279
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### band_bank_levels
+
+**In plain words:** Band levels in dB from summed energies; `count` is the sample count; writes the bands of `out_len`.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_band_bank_levels(const double *energy, size_t energy_len, size_t count, double reference, double *out, size_t out_len, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_band_bank_levels_f32(const float *energy, size_t energy_len, size_t count, float reference, float *out, size_t out_len, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `energy` | `const double *` | see call | energy | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `energy_len` | `size_t` | see call | energy len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `count` | `size_t` | see call | count | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `reference` | `double` | see call | reference | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `double *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out_len` | `size_t` | see call | out len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double energy[1] = {0.1};
+double out[1] = {0};
+int32_t status = rm_acoustics_band_bank_levels(energy, 1, 480, 2e-5, out, 1, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%.6f\n", out[0]);
+```
+
+```text
+57.166988
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### recording_band_levels
+
+**In plain words:** Octave-band levels of a recording in dB; `sos_len` and `state_len` count rows; `out_len` counts bands.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_recording_band_levels(uint32_t fraction, int32_t first_index, uint32_t order, const double *samples, size_t samples_len, double sample_rate, double calibration, double reference, double *sos, size_t sos_len, double *state, size_t state_len, double *out, size_t out_len, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_recording_band_levels_f32(uint32_t fraction, int32_t first_index, uint32_t order, const float *samples, size_t samples_len, float sample_rate, float calibration, float reference, float *sos, size_t sos_len, float *state, size_t state_len, float *out, size_t out_len, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `fraction` | `uint32_t` | see call | fraction | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `first_index` | `int32_t` | see call | first index | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `order` | `uint32_t` | see call | order | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `samples` | `const double *` | see call | samples | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `samples_len` | `size_t` | see call | samples len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sample_rate` | `double` | see call | sample rate | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `calibration` | `double` | see call | calibration | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `reference` | `double` | see call | reference | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sos` | `double *` | see call | sos | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sos_len` | `size_t` | see call | sos len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `state` | `double *` | see call | state | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `state_len` | `size_t` | see call | state len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `double *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out_len` | `size_t` | see call | out len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double sos[12] = {0};
+double state[4] = {0};
+double out[1] = {0};
+static double x[480];
+for (size_t i = 0; i < 480; i++) x[i] = 0.5 * sin(6.283185307179586 * 1000.0 * (double)i / 48000.0);
+int32_t status = rm_acoustics_recording_band_levels(1, 0, 2, x, 480, 48000.0, 1.0, 2e-5, sos, 2, state, 2, out, 1, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%.6f\n", out[0]);
+```
+
+```text
+84.587030
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### weighted_energy_accumulate
+
+**In plain words:** Add the weighted energy of a part of a recording; rows as in the SOS filter.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_weighted_energy_accumulate(const double *sos, size_t sos_len, double *state, size_t state_len, const double *samples, size_t samples_len, double calibration, double *energy, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_weighted_energy_accumulate_f32(const float *sos, size_t sos_len, float *state, size_t state_len, const float *samples, size_t samples_len, float calibration, float *energy, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sos` | `const double *` | see call | sos | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sos_len` | `size_t` | see call | sos len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `state` | `double *` | see call | state | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `state_len` | `size_t` | see call | state len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `samples` | `const double *` | see call | samples | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `samples_len` | `size_t` | see call | samples len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `calibration` | `double` | see call | calibration | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `energy` | `double *` | see call | energy | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double sos[24] = {0};
+double state[8] = {0};
+double energy = 0.0;
+size_t rows = 0;
+static double x[480];
+for (size_t i = 0; i < 480; i++) x[i] = 0.5 * sin(6.283185307179586 * 1000.0 * (double)i / 48000.0);
+int32_t status = rm_acoustics_weighting_filter(RM_ACOUSTICS_WEIGHTING_A, 48000.0, sos, 4, &rows, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+status = rm_acoustics_weighted_energy_accumulate(sos, rows, state, rows, x, 480, 1.0, &energy, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%.6f\n", energy);
+```
+
+```text
+58.283730
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### recording_total_level
+
+**In plain words:** Weighted total level of a recording in dB.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_recording_total_level(int32_t weighting, const double *samples, size_t samples_len, double sample_rate, double calibration, double reference, double *sos, size_t sos_len, double *state, size_t state_len, double *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_recording_total_level_f32(int32_t weighting, const float *samples, size_t samples_len, float sample_rate, float calibration, float reference, float *sos, size_t sos_len, float *state, size_t state_len, float *out, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `weighting` | `int32_t` | see call | weighting | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `samples` | `const double *` | see call | samples | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `samples_len` | `size_t` | see call | samples len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sample_rate` | `double` | see call | sample rate | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `calibration` | `double` | see call | calibration | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `reference` | `double` | see call | reference | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sos` | `double *` | see call | sos | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sos_len` | `size_t` | see call | sos len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `state` | `double *` | see call | state | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `state_len` | `size_t` | see call | state len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `double *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double sos[24] = {0};
+double state[8] = {0};
+double out = 0.0;
+static double x[480];
+for (size_t i = 0; i < 480; i++) x[i] = 0.5 * sin(6.283185307179586 * 1000.0 * (double)i / 48000.0);
+int32_t status = rm_acoustics_recording_total_level(RM_ACOUSTICS_WEIGHTING_A, x, 480, 48000.0, 1.0, 2e-5, sos, 4, state, 4, &out, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%.6f\n", out);
+```
+
+```text
+84.822461
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### recording_level_series
+
+**In plain words:** Time-weighted level series of a recording in dB; writes `out_len` slots.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_recording_level_series(int32_t weighting, const double *samples, size_t samples_len, double sample_rate, double calibration, double reference, double time_constant, double *sos, size_t sos_len, double *state, size_t state_len, double *out, size_t out_len, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_recording_level_series_f32(int32_t weighting, const float *samples, size_t samples_len, float sample_rate, float calibration, float reference, float time_constant, float *sos, size_t sos_len, float *state, size_t state_len, float *out, size_t out_len, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `weighting` | `int32_t` | see call | weighting | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `samples` | `const double *` | see call | samples | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `samples_len` | `size_t` | see call | samples len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sample_rate` | `double` | see call | sample rate | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `calibration` | `double` | see call | calibration | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `reference` | `double` | see call | reference | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `time_constant` | `double` | see call | time constant | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sos` | `double *` | see call | sos | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sos_len` | `size_t` | see call | sos len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `state` | `double *` | see call | state | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `state_len` | `size_t` | see call | state len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `double *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out_len` | `size_t` | see call | out len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double sos[24] = {0};
+double state[8] = {0};
+static double out[480];
+static double x[480];
+for (size_t i = 0; i < 480; i++) x[i] = 0.5 * sin(6.283185307179586 * 1000.0 * (double)i / 48000.0);
+int32_t status = rm_acoustics_recording_level_series(RM_ACOUSTICS_WEIGHTING_A, x, 480, 48000.0, 1.0, 2e-5, 0.125, sos, 4, state, 4, out, 480, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%.6f\n", out[479]);
+```
+
+```text
+73.683226
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### channel_weights
+
+**In plain words:** Channel weights of a layout; out receives the written count.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_channel_weights(int32_t layout, double *weights, size_t weights_len, size_t *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_channel_weights_f32(int32_t layout, float *weights, size_t weights_len, size_t *out, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `layout` | `int32_t` | see call | layout | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `weights` | `double *` | see call | weights | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `weights_len` | `size_t` | see call | weights len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `size_t *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double weights[6] = {0};
+size_t count = 0;
+int32_t status = rm_acoustics_channel_weights(RM_ACOUSTICS_LAYOUT_SURROUND51, weights, 6, &count, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%zu %.2f\n", count, weights[4]);
+```
+
+```text
+6 1.41
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### k_weighting_design
+
+**In plain words:** K-weighting filter rows, twelve scalars: two rows of six; `out_len` must be at least twelve.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_k_weighting_design(double sample_rate, double *out, size_t out_len, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_k_weighting_design_f32(float sample_rate, float *out, size_t out_len, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sample_rate` | `double` | see call | sample rate | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `double *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out_len` | `size_t` | see call | out len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double rows[12] = {0};
+int32_t status = rm_acoustics_k_weighting_design(48000.0, rows, 12, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%.6f\n", rows[0]);
+```
+
+```text
+1.535125
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### segment_length
+
+**In plain words:** Samples in one 100 ms segment.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_segment_length(double sample_rate, size_t *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_segment_length_f32(float sample_rate, size_t *out, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `sample_rate` | `double` | see call | sample rate | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `size_t *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+size_t out = 0;
+int32_t status = rm_acoustics_segment_length(48000.0, &out, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%zu\n", out);
+```
+
+```text
+4800
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### segment_powers
+
+**In plain words:** Segment powers of planar channels (channel c at samples[c * frames..]); `state_len` counts channels of four scalars; `written` receives the segment count.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_segment_powers(const double *samples, size_t samples_len, size_t frames, size_t channel_count, const double *weights, size_t weights_len, double sample_rate, double *state, size_t state_len, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_segment_powers_f32(const float *samples, size_t samples_len, size_t frames, size_t channel_count, const float *weights, size_t weights_len, float sample_rate, float *state, size_t state_len, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `samples` | `const double *` | see call | samples | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `samples_len` | `size_t` | see call | samples len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `frames` | `size_t` | see call | frames | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `channel_count` | `size_t` | see call | channel count | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `weights` | `const double *` | see call | weights | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `weights_len` | `size_t` | see call | weights len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sample_rate` | `double` | see call | sample rate | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `state` | `double *` | see call | state | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `state_len` | `size_t` | see call | state len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `double *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out_len` | `size_t` | see call | out len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `written` | `size_t *` | see call | written | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double weights[2] = {1.0, 1.0};
+double state[8] = {0};
+double out[4] = {0};
+size_t written = 0;
+static double x[19200];
+for (size_t i = 0; i < 19200; i++) x[i] = 0.1 * sin(6.283185307179586 * 997.0 * (double)i / 48000.0);
+int32_t status = rm_acoustics_segment_powers(x, 19200, 9600, 2, weights, 2, 48000.0, state, 2, out, 4, &written, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%zu %.6f\n", written, out[0]);
+```
+
+```text
+2 0.011720
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### loudness_from_power
+
+**In plain words:** Loudness in LUFS from a weighted power.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_loudness_from_power(double power, double *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_loudness_from_power_f32(float power, float *out, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `power` | `double` | see call | power | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `double *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double out = 0.0;
+int32_t status = rm_acoustics_loudness_from_power(1.0, &out, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%.6f\n", out);
+```
+
+```text
+-0.691000
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### loudness_from_power_u
+
+**In plain words:** Loudness uncertainty in LU from a power and its uncertainty.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_loudness_from_power_u(double power, double power_u, double *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_loudness_from_power_u_f32(float power, float power_u, float *out, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `power` | `double` | see call | power | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `power_u` | `double` | see call | power u | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `double *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double out = 0.0;
+int32_t status = rm_acoustics_loudness_from_power_u(1.0, 0.1, &out, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%.6f\n", out);
+```
+
+```text
+0.434294
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### windowed_loudness
+
+**In plain words:** Loudness of sliding windows of segments in LUFS; `written` receives the count.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_windowed_loudness(const double *segments, size_t segments_len, size_t window, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_windowed_loudness_f32(const float *segments, size_t segments_len, size_t window, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `segments` | `const double *` | see call | segments | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `segments_len` | `size_t` | see call | segments len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `window` | `size_t` | see call | window | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `double *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out_len` | `size_t` | see call | out len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `written` | `size_t *` | see call | written | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double segments[40];
+for (size_t i = 0; i < 40; i++) segments[i] = 0.01;
+double out[40] = {0};
+size_t written = 0;
+int32_t status = rm_acoustics_windowed_loudness(segments, 40, 4, out, 40, &written, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%zu %.6f\n", written, out[0]);
+```
+
+```text
+37 -20.691000
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### momentary_loudness_series
+
+**In plain words:** Momentary loudness series in LUFS; `written` receives the count.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_momentary_loudness_series(const double *segments, size_t segments_len, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_momentary_loudness_series_f32(const float *segments, size_t segments_len, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `segments` | `const double *` | see call | segments | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `segments_len` | `size_t` | see call | segments len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `double *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out_len` | `size_t` | see call | out len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `written` | `size_t *` | see call | written | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double segments[40];
+for (size_t i = 0; i < 40; i++) segments[i] = 0.01;
+double out[40] = {0};
+size_t written = 0;
+int32_t status = rm_acoustics_momentary_loudness_series(segments, 40, out, 40, &written, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%zu %.6f\n", written, out[0]);
+```
+
+```text
+37 -20.691000
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### short_term_loudness_series
+
+**In plain words:** Short-term loudness series in LUFS; `written` receives the count.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_short_term_loudness_series(const double *segments, size_t segments_len, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_short_term_loudness_series_f32(const float *segments, size_t segments_len, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `segments` | `const double *` | see call | segments | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `segments_len` | `size_t` | see call | segments len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `double *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out_len` | `size_t` | see call | out len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `written` | `size_t *` | see call | written | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double segments[40];
+for (size_t i = 0; i < 40; i++) segments[i] = 0.01;
+double out[40] = {0};
+size_t written = 0;
+int32_t status = rm_acoustics_short_term_loudness_series(segments, 40, out, 40, &written, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%zu %.6f\n", written, out[0]);
+```
+
+```text
+11 -20.691000
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### integrated_loudness
+
+**In plain words:** Gated integrated loudness in LUFS.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_integrated_loudness(const double *segments, size_t segments_len, double *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_integrated_loudness_f32(const float *segments, size_t segments_len, float *out, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `segments` | `const double *` | see call | segments | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `segments_len` | `size_t` | see call | segments len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `double *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double segments[40];
+double out = 0.0;
+for (size_t i = 0; i < 40; i++) segments[i] = 0.01;
+int32_t status = rm_acoustics_integrated_loudness(segments, 40, &out, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%.6f\n", out);
+```
+
+```text
+-20.691000
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### programme_loudness
+
+**In plain words:** Programme loudness in LUFS of planar channels; `segments_len` slots of work memory.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_programme_loudness(int32_t layout, const double *samples, size_t samples_len, size_t frames, double sample_rate, double *segments, size_t segments_len, double *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_programme_loudness_f32(int32_t layout, const float *samples, size_t samples_len, size_t frames, float sample_rate, float *segments, size_t segments_len, float *out, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `layout` | `int32_t` | see call | layout | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `samples` | `const double *` | see call | samples | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `samples_len` | `size_t` | see call | samples len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `frames` | `size_t` | see call | frames | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `sample_rate` | `double` | see call | sample rate | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `segments` | `double *` | see call | segments | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `segments_len` | `size_t` | see call | segments len | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `out` | `double *` | see call | out | Nonnull and valid for the stated length when a pointer; finite when a number. |
+| `detail` | `rm_acoustics_error_detail *` | see call | detail | Nonnull and valid for the stated length when a pointer; finite when a number. |
+
+**Result:** `int32_t` status; 0 means success. The results are written to the caller's `out` storage.
+
+**Errors:** `invalid_input`: a code is unknown, a length is wrong or a value is outside its range; the status names the argument by position. `null_pointer`: a required pointer is NULL.
+
+**Example:**
+
+```c
+double segments[16] = {0};
+double out = 0.0;
+static double x[48000];
+for (size_t i = 0; i < 48000; i++) x[i] = 0.1 * sin(6.283185307179586 * 997.0 * (double)i / 48000.0);
+int32_t status = rm_acoustics_programme_loudness(RM_ACOUSTICS_LAYOUT_MONO, x, 48000, 48000, 48000.0, segments, 16, &out, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%.6f\n", out);
+```
+
+```text
+-23.010204
+```
+
+**Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
 
 ### error_kind
 

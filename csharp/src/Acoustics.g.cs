@@ -1642,4 +1642,736 @@ public static unsafe partial class Acoustics
         }
         return result;
     }
+
+    /// <summary>Highest octave-fraction band index that the sample rate can give.</summary>
+    public static int HighestBandIndex(uint fraction, double sampleRate)
+    {
+        ErrorDetail detail = default;
+        int result = default;
+        int status = Native.rm_acoustics_highest_band_index(fraction, sampleRate, &result, &detail);
+        Check(status, in detail);
+        return (int)result;
+    }
+
+    /// <summary></summary>
+    public static int HighestBandIndex(uint fraction, float sampleRate)
+    {
+        ErrorDetail detail = default;
+        int result = default;
+        int status = Native.rm_acoustics_highest_band_index_f32(fraction, sampleRate, &result, &detail);
+        Check(status, in detail);
+        return (int)result;
+    }
+
+    /// <summary>Calibration factor from samples to pascal, from the known RMS in pascal.</summary>
+    public static double CalibrationFactor(ReadOnlySpan<double> samples, double knownRms)
+    {
+        ErrorDetail detail = default;
+        double result = default;
+        double dummy = 0;
+        fixed (double* pSamplesRaw = samples)
+        {
+            double* pSamples = samples.IsEmpty ? (double*)&dummy : pSamplesRaw;
+            int status = Native.rm_acoustics_calibration_factor(pSamples, (nuint)(samples.Length), knownRms, &result, &detail);
+            Check(status, in detail);
+        }
+        return result;
+    }
+
+    /// <summary></summary>
+    public static float CalibrationFactor(ReadOnlySpan<float> samples, float knownRms)
+    {
+        ErrorDetail detail = default;
+        float result = default;
+        double dummy = 0;
+        fixed (float* pSamplesRaw = samples)
+        {
+            float* pSamples = samples.IsEmpty ? (float*)&dummy : pSamplesRaw;
+            int status = Native.rm_acoustics_calibration_factor_f32(pSamples, (nuint)(samples.Length), knownRms, &result, &detail);
+            Check(status, in detail);
+        }
+        return result;
+    }
+
+    /// <summary>Calibration factor uncertainty in dB, first order.</summary>
+    public static double CalibrationLevelU(double calibration, double calibrationU)
+    {
+        ErrorDetail detail = default;
+        double result = default;
+        int status = Native.rm_acoustics_calibration_level_u(calibration, calibrationU, &result, &detail);
+        Check(status, in detail);
+        return result;
+    }
+
+    /// <summary></summary>
+    public static float CalibrationLevelU(float calibration, float calibrationU)
+    {
+        ErrorDetail detail = default;
+        float result = default;
+        int status = Native.rm_acoustics_calibration_level_u_f32(calibration, calibrationU, &result, &detail);
+        Check(status, in detail);
+        return result;
+    }
+
+    /// <summary>Band-bank filter design; sos_len counts six-scalar rows; out receives the written row count.</summary>
+    public static int BandBankDesign(uint fraction, int firstIndex, uint order, double sampleRate, Span<double> sos)
+    {
+        ErrorDetail detail = default;
+        nuint result = default;
+        double dummy = 0;
+        fixed (double* pSosRaw = sos)
+        {
+            double* pSos = sos.IsEmpty ? (double*)&dummy : pSosRaw;
+            int status = Native.rm_acoustics_band_bank_design(fraction, firstIndex, order, sampleRate, pSos, (nuint)(sos.Length / 6), &result, &detail);
+            Check(status, in detail);
+        }
+        return (int)result;
+    }
+
+    /// <summary></summary>
+    public static int BandBankDesign(uint fraction, int firstIndex, uint order, float sampleRate, Span<float> sos)
+    {
+        ErrorDetail detail = default;
+        nuint result = default;
+        double dummy = 0;
+        fixed (float* pSosRaw = sos)
+        {
+            float* pSos = sos.IsEmpty ? (float*)&dummy : pSosRaw;
+            int status = Native.rm_acoustics_band_bank_design_f32(fraction, firstIndex, order, sampleRate, pSos, (nuint)(sos.Length / 6), &result, &detail);
+            Check(status, in detail);
+        }
+        return (int)result;
+    }
+
+    /// <summary>Add the band energies of a part of a recording; sos_len and state_len count rows of six and two scalars; energy_len counts bands.</summary>
+    public static void BandBankAccumulate(uint order, ReadOnlySpan<double> sos, Span<double> state, ReadOnlySpan<double> samples, double calibration, Span<double> energy)
+    {
+        ErrorDetail detail = default;
+        double dummy = 0;
+        fixed (double* pSosRaw = sos)
+        {
+            double* pSos = sos.IsEmpty ? (double*)&dummy : pSosRaw;
+            fixed (double* pStateRaw = state)
+            {
+                double* pState = state.IsEmpty ? (double*)&dummy : pStateRaw;
+                fixed (double* pSamplesRaw = samples)
+                {
+                    double* pSamples = samples.IsEmpty ? (double*)&dummy : pSamplesRaw;
+                    fixed (double* pEnergyRaw = energy)
+                    {
+                        double* pEnergy = energy.IsEmpty ? (double*)&dummy : pEnergyRaw;
+                        int status = Native.rm_acoustics_band_bank_accumulate(order, pSos, (nuint)(sos.Length / 6), pState, (nuint)(state.Length / 2), pSamples, (nuint)(samples.Length), calibration, pEnergy, (nuint)(energy.Length), &detail);
+                        Check(status, in detail);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary></summary>
+    public static void BandBankAccumulate(uint order, ReadOnlySpan<float> sos, Span<float> state, ReadOnlySpan<float> samples, float calibration, Span<float> energy)
+    {
+        ErrorDetail detail = default;
+        double dummy = 0;
+        fixed (float* pSosRaw = sos)
+        {
+            float* pSos = sos.IsEmpty ? (float*)&dummy : pSosRaw;
+            fixed (float* pStateRaw = state)
+            {
+                float* pState = state.IsEmpty ? (float*)&dummy : pStateRaw;
+                fixed (float* pSamplesRaw = samples)
+                {
+                    float* pSamples = samples.IsEmpty ? (float*)&dummy : pSamplesRaw;
+                    fixed (float* pEnergyRaw = energy)
+                    {
+                        float* pEnergy = energy.IsEmpty ? (float*)&dummy : pEnergyRaw;
+                        int status = Native.rm_acoustics_band_bank_accumulate_f32(order, pSos, (nuint)(sos.Length / 6), pState, (nuint)(state.Length / 2), pSamples, (nuint)(samples.Length), calibration, pEnergy, (nuint)(energy.Length), &detail);
+                        Check(status, in detail);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>Band levels in dB from summed energies; count is the sample count; writes the bands of out_len.</summary>
+    public static void BandBankLevels(ReadOnlySpan<double> energy, int count, double reference, Span<double> output)
+    {
+        ErrorDetail detail = default;
+        double dummy = 0;
+        fixed (double* pEnergyRaw = energy)
+        {
+            double* pEnergy = energy.IsEmpty ? (double*)&dummy : pEnergyRaw;
+            fixed (double* pOutputRaw = output)
+            {
+                double* pOutput = output.IsEmpty ? (double*)&dummy : pOutputRaw;
+                int status = Native.rm_acoustics_band_bank_levels(pEnergy, (nuint)(energy.Length), (nuint)count, reference, pOutput, (nuint)(output.Length), &detail);
+                Check(status, in detail);
+            }
+        }
+    }
+
+    /// <summary></summary>
+    public static void BandBankLevels(ReadOnlySpan<float> energy, int count, float reference, Span<float> output)
+    {
+        ErrorDetail detail = default;
+        double dummy = 0;
+        fixed (float* pEnergyRaw = energy)
+        {
+            float* pEnergy = energy.IsEmpty ? (float*)&dummy : pEnergyRaw;
+            fixed (float* pOutputRaw = output)
+            {
+                float* pOutput = output.IsEmpty ? (float*)&dummy : pOutputRaw;
+                int status = Native.rm_acoustics_band_bank_levels_f32(pEnergy, (nuint)(energy.Length), (nuint)count, reference, pOutput, (nuint)(output.Length), &detail);
+                Check(status, in detail);
+            }
+        }
+    }
+
+    /// <summary>Octave-band levels of a recording in dB; sos_len and state_len count rows; out_len counts bands.</summary>
+    public static void RecordingBandLevels(uint fraction, int firstIndex, uint order, ReadOnlySpan<double> samples, double sampleRate, double calibration, double reference, Span<double> sos, Span<double> state, Span<double> output)
+    {
+        ErrorDetail detail = default;
+        double dummy = 0;
+        fixed (double* pSamplesRaw = samples)
+        {
+            double* pSamples = samples.IsEmpty ? (double*)&dummy : pSamplesRaw;
+            fixed (double* pSosRaw = sos)
+            {
+                double* pSos = sos.IsEmpty ? (double*)&dummy : pSosRaw;
+                fixed (double* pStateRaw = state)
+                {
+                    double* pState = state.IsEmpty ? (double*)&dummy : pStateRaw;
+                    fixed (double* pOutputRaw = output)
+                    {
+                        double* pOutput = output.IsEmpty ? (double*)&dummy : pOutputRaw;
+                        int status = Native.rm_acoustics_recording_band_levels(fraction, firstIndex, order, pSamples, (nuint)(samples.Length), sampleRate, calibration, reference, pSos, (nuint)(sos.Length / 6), pState, (nuint)(state.Length / 2), pOutput, (nuint)(output.Length), &detail);
+                        Check(status, in detail);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary></summary>
+    public static void RecordingBandLevels(uint fraction, int firstIndex, uint order, ReadOnlySpan<float> samples, float sampleRate, float calibration, float reference, Span<float> sos, Span<float> state, Span<float> output)
+    {
+        ErrorDetail detail = default;
+        double dummy = 0;
+        fixed (float* pSamplesRaw = samples)
+        {
+            float* pSamples = samples.IsEmpty ? (float*)&dummy : pSamplesRaw;
+            fixed (float* pSosRaw = sos)
+            {
+                float* pSos = sos.IsEmpty ? (float*)&dummy : pSosRaw;
+                fixed (float* pStateRaw = state)
+                {
+                    float* pState = state.IsEmpty ? (float*)&dummy : pStateRaw;
+                    fixed (float* pOutputRaw = output)
+                    {
+                        float* pOutput = output.IsEmpty ? (float*)&dummy : pOutputRaw;
+                        int status = Native.rm_acoustics_recording_band_levels_f32(fraction, firstIndex, order, pSamples, (nuint)(samples.Length), sampleRate, calibration, reference, pSos, (nuint)(sos.Length / 6), pState, (nuint)(state.Length / 2), pOutput, (nuint)(output.Length), &detail);
+                        Check(status, in detail);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>Add the weighted energy of a part of a recording; rows as in the SOS filter.</summary>
+    public static void WeightedEnergyAccumulate(ReadOnlySpan<double> sos, Span<double> state, ReadOnlySpan<double> samples, double calibration, Span<double> energy)
+    {
+        ErrorDetail detail = default;
+        double dummy = 0;
+        fixed (double* pSosRaw = sos)
+        {
+            double* pSos = sos.IsEmpty ? (double*)&dummy : pSosRaw;
+            fixed (double* pStateRaw = state)
+            {
+                double* pState = state.IsEmpty ? (double*)&dummy : pStateRaw;
+                fixed (double* pSamplesRaw = samples)
+                {
+                    double* pSamples = samples.IsEmpty ? (double*)&dummy : pSamplesRaw;
+                    fixed (double* pEnergyRaw = energy)
+                    {
+                        double* pEnergy = energy.IsEmpty ? (double*)&dummy : pEnergyRaw;
+                        int status = Native.rm_acoustics_weighted_energy_accumulate(pSos, (nuint)(sos.Length / 6), pState, (nuint)(state.Length / 2), pSamples, (nuint)(samples.Length), calibration, pEnergy, &detail);
+                        Check(status, in detail);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary></summary>
+    public static void WeightedEnergyAccumulate(ReadOnlySpan<float> sos, Span<float> state, ReadOnlySpan<float> samples, float calibration, Span<float> energy)
+    {
+        ErrorDetail detail = default;
+        double dummy = 0;
+        fixed (float* pSosRaw = sos)
+        {
+            float* pSos = sos.IsEmpty ? (float*)&dummy : pSosRaw;
+            fixed (float* pStateRaw = state)
+            {
+                float* pState = state.IsEmpty ? (float*)&dummy : pStateRaw;
+                fixed (float* pSamplesRaw = samples)
+                {
+                    float* pSamples = samples.IsEmpty ? (float*)&dummy : pSamplesRaw;
+                    fixed (float* pEnergyRaw = energy)
+                    {
+                        float* pEnergy = energy.IsEmpty ? (float*)&dummy : pEnergyRaw;
+                        int status = Native.rm_acoustics_weighted_energy_accumulate_f32(pSos, (nuint)(sos.Length / 6), pState, (nuint)(state.Length / 2), pSamples, (nuint)(samples.Length), calibration, pEnergy, &detail);
+                        Check(status, in detail);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>Weighted total level of a recording in dB.</summary>
+    public static double RecordingTotalLevel(Weighting weighting, ReadOnlySpan<double> samples, double sampleRate, double calibration, double reference, Span<double> sos, Span<double> state)
+    {
+        ErrorDetail detail = default;
+        double result = default;
+        double dummy = 0;
+        fixed (double* pSamplesRaw = samples)
+        {
+            double* pSamples = samples.IsEmpty ? (double*)&dummy : pSamplesRaw;
+            fixed (double* pSosRaw = sos)
+            {
+                double* pSos = sos.IsEmpty ? (double*)&dummy : pSosRaw;
+                fixed (double* pStateRaw = state)
+                {
+                    double* pState = state.IsEmpty ? (double*)&dummy : pStateRaw;
+                    int status = Native.rm_acoustics_recording_total_level((int)weighting, pSamples, (nuint)(samples.Length), sampleRate, calibration, reference, pSos, (nuint)(sos.Length / 6), pState, (nuint)(state.Length / 2), &result, &detail);
+                    Check(status, in detail);
+                }
+            }
+        }
+        return result;
+    }
+
+    /// <summary></summary>
+    public static float RecordingTotalLevel(Weighting weighting, ReadOnlySpan<float> samples, float sampleRate, float calibration, float reference, Span<float> sos, Span<float> state)
+    {
+        ErrorDetail detail = default;
+        float result = default;
+        double dummy = 0;
+        fixed (float* pSamplesRaw = samples)
+        {
+            float* pSamples = samples.IsEmpty ? (float*)&dummy : pSamplesRaw;
+            fixed (float* pSosRaw = sos)
+            {
+                float* pSos = sos.IsEmpty ? (float*)&dummy : pSosRaw;
+                fixed (float* pStateRaw = state)
+                {
+                    float* pState = state.IsEmpty ? (float*)&dummy : pStateRaw;
+                    int status = Native.rm_acoustics_recording_total_level_f32((int)weighting, pSamples, (nuint)(samples.Length), sampleRate, calibration, reference, pSos, (nuint)(sos.Length / 6), pState, (nuint)(state.Length / 2), &result, &detail);
+                    Check(status, in detail);
+                }
+            }
+        }
+        return result;
+    }
+
+    /// <summary>Time-weighted level series of a recording in dB; writes out_len slots.</summary>
+    public static void RecordingLevelSeries(Weighting weighting, ReadOnlySpan<double> samples, double sampleRate, double calibration, double reference, double timeConstant, Span<double> sos, Span<double> state, Span<double> output)
+    {
+        ErrorDetail detail = default;
+        double dummy = 0;
+        fixed (double* pSamplesRaw = samples)
+        {
+            double* pSamples = samples.IsEmpty ? (double*)&dummy : pSamplesRaw;
+            fixed (double* pSosRaw = sos)
+            {
+                double* pSos = sos.IsEmpty ? (double*)&dummy : pSosRaw;
+                fixed (double* pStateRaw = state)
+                {
+                    double* pState = state.IsEmpty ? (double*)&dummy : pStateRaw;
+                    fixed (double* pOutputRaw = output)
+                    {
+                        double* pOutput = output.IsEmpty ? (double*)&dummy : pOutputRaw;
+                        int status = Native.rm_acoustics_recording_level_series((int)weighting, pSamples, (nuint)(samples.Length), sampleRate, calibration, reference, timeConstant, pSos, (nuint)(sos.Length / 6), pState, (nuint)(state.Length / 2), pOutput, (nuint)(output.Length), &detail);
+                        Check(status, in detail);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary></summary>
+    public static void RecordingLevelSeries(Weighting weighting, ReadOnlySpan<float> samples, float sampleRate, float calibration, float reference, float timeConstant, Span<float> sos, Span<float> state, Span<float> output)
+    {
+        ErrorDetail detail = default;
+        double dummy = 0;
+        fixed (float* pSamplesRaw = samples)
+        {
+            float* pSamples = samples.IsEmpty ? (float*)&dummy : pSamplesRaw;
+            fixed (float* pSosRaw = sos)
+            {
+                float* pSos = sos.IsEmpty ? (float*)&dummy : pSosRaw;
+                fixed (float* pStateRaw = state)
+                {
+                    float* pState = state.IsEmpty ? (float*)&dummy : pStateRaw;
+                    fixed (float* pOutputRaw = output)
+                    {
+                        float* pOutput = output.IsEmpty ? (float*)&dummy : pOutputRaw;
+                        int status = Native.rm_acoustics_recording_level_series_f32((int)weighting, pSamples, (nuint)(samples.Length), sampleRate, calibration, reference, timeConstant, pSos, (nuint)(sos.Length / 6), pState, (nuint)(state.Length / 2), pOutput, (nuint)(output.Length), &detail);
+                        Check(status, in detail);
+                    }
+                }
+            }
+        }
+    }
+
+    /// <summary>Channel weights of a layout; out receives the written count.</summary>
+    public static int ChannelWeights(Layout layout, Span<double> weights)
+    {
+        ErrorDetail detail = default;
+        nuint result = default;
+        double dummy = 0;
+        fixed (double* pWeightsRaw = weights)
+        {
+            double* pWeights = weights.IsEmpty ? (double*)&dummy : pWeightsRaw;
+            int status = Native.rm_acoustics_channel_weights((int)layout, pWeights, (nuint)(weights.Length), &result, &detail);
+            Check(status, in detail);
+        }
+        return (int)result;
+    }
+
+    /// <summary></summary>
+    public static int ChannelWeights(Layout layout, Span<float> weights)
+    {
+        ErrorDetail detail = default;
+        nuint result = default;
+        double dummy = 0;
+        fixed (float* pWeightsRaw = weights)
+        {
+            float* pWeights = weights.IsEmpty ? (float*)&dummy : pWeightsRaw;
+            int status = Native.rm_acoustics_channel_weights_f32((int)layout, pWeights, (nuint)(weights.Length), &result, &detail);
+            Check(status, in detail);
+        }
+        return (int)result;
+    }
+
+    /// <summary>K-weighting filter rows, twelve scalars: two rows of six; out_len must be at least twelve.</summary>
+    public static void KWeightingDesign(double sampleRate, Span<double> output)
+    {
+        ErrorDetail detail = default;
+        double dummy = 0;
+        fixed (double* pOutputRaw = output)
+        {
+            double* pOutput = output.IsEmpty ? (double*)&dummy : pOutputRaw;
+            int status = Native.rm_acoustics_k_weighting_design(sampleRate, pOutput, (nuint)(output.Length), &detail);
+            Check(status, in detail);
+        }
+    }
+
+    /// <summary></summary>
+    public static void KWeightingDesign(float sampleRate, Span<float> output)
+    {
+        ErrorDetail detail = default;
+        double dummy = 0;
+        fixed (float* pOutputRaw = output)
+        {
+            float* pOutput = output.IsEmpty ? (float*)&dummy : pOutputRaw;
+            int status = Native.rm_acoustics_k_weighting_design_f32(sampleRate, pOutput, (nuint)(output.Length), &detail);
+            Check(status, in detail);
+        }
+    }
+
+    /// <summary>Samples in one 100 ms segment.</summary>
+    public static int SegmentLength(double sampleRate)
+    {
+        ErrorDetail detail = default;
+        nuint result = default;
+        int status = Native.rm_acoustics_segment_length(sampleRate, &result, &detail);
+        Check(status, in detail);
+        return (int)result;
+    }
+
+    /// <summary></summary>
+    public static int SegmentLength(float sampleRate)
+    {
+        ErrorDetail detail = default;
+        nuint result = default;
+        int status = Native.rm_acoustics_segment_length_f32(sampleRate, &result, &detail);
+        Check(status, in detail);
+        return (int)result;
+    }
+
+    /// <summary>Segment powers of planar channels (channel c at samples[c * frames..]); state_len counts channels of four scalars; written receives the segment count.</summary>
+    public static int SegmentPowers(ReadOnlySpan<double> samples, int frames, int channelCount, ReadOnlySpan<double> weights, double sampleRate, Span<double> state, Span<double> output)
+    {
+        ErrorDetail detail = default;
+        nuint written = default;
+        double dummy = 0;
+        fixed (double* pSamplesRaw = samples)
+        {
+            double* pSamples = samples.IsEmpty ? (double*)&dummy : pSamplesRaw;
+            fixed (double* pWeightsRaw = weights)
+            {
+                double* pWeights = weights.IsEmpty ? (double*)&dummy : pWeightsRaw;
+                fixed (double* pStateRaw = state)
+                {
+                    double* pState = state.IsEmpty ? (double*)&dummy : pStateRaw;
+                    fixed (double* pOutputRaw = output)
+                    {
+                        double* pOutput = output.IsEmpty ? (double*)&dummy : pOutputRaw;
+                        int status = Native.rm_acoustics_segment_powers(pSamples, (nuint)(samples.Length), (nuint)frames, (nuint)channelCount, pWeights, (nuint)(weights.Length), sampleRate, pState, (nuint)(state.Length / 4), pOutput, (nuint)(output.Length), &written, &detail);
+                        Check(status, in detail);
+                    }
+                }
+            }
+        }
+        return (int)written;
+    }
+
+    /// <summary></summary>
+    public static int SegmentPowers(ReadOnlySpan<float> samples, int frames, int channelCount, ReadOnlySpan<float> weights, float sampleRate, Span<float> state, Span<float> output)
+    {
+        ErrorDetail detail = default;
+        nuint written = default;
+        double dummy = 0;
+        fixed (float* pSamplesRaw = samples)
+        {
+            float* pSamples = samples.IsEmpty ? (float*)&dummy : pSamplesRaw;
+            fixed (float* pWeightsRaw = weights)
+            {
+                float* pWeights = weights.IsEmpty ? (float*)&dummy : pWeightsRaw;
+                fixed (float* pStateRaw = state)
+                {
+                    float* pState = state.IsEmpty ? (float*)&dummy : pStateRaw;
+                    fixed (float* pOutputRaw = output)
+                    {
+                        float* pOutput = output.IsEmpty ? (float*)&dummy : pOutputRaw;
+                        int status = Native.rm_acoustics_segment_powers_f32(pSamples, (nuint)(samples.Length), (nuint)frames, (nuint)channelCount, pWeights, (nuint)(weights.Length), sampleRate, pState, (nuint)(state.Length / 4), pOutput, (nuint)(output.Length), &written, &detail);
+                        Check(status, in detail);
+                    }
+                }
+            }
+        }
+        return (int)written;
+    }
+
+    /// <summary>Loudness in LUFS from a weighted power.</summary>
+    public static double LoudnessFromPower(double power)
+    {
+        ErrorDetail detail = default;
+        double result = default;
+        int status = Native.rm_acoustics_loudness_from_power(power, &result, &detail);
+        Check(status, in detail);
+        return result;
+    }
+
+    /// <summary></summary>
+    public static float LoudnessFromPower(float power)
+    {
+        ErrorDetail detail = default;
+        float result = default;
+        int status = Native.rm_acoustics_loudness_from_power_f32(power, &result, &detail);
+        Check(status, in detail);
+        return result;
+    }
+
+    /// <summary>Loudness uncertainty in LU from a power and its uncertainty.</summary>
+    public static double LoudnessFromPowerU(double power, double powerU)
+    {
+        ErrorDetail detail = default;
+        double result = default;
+        int status = Native.rm_acoustics_loudness_from_power_u(power, powerU, &result, &detail);
+        Check(status, in detail);
+        return result;
+    }
+
+    /// <summary></summary>
+    public static float LoudnessFromPowerU(float power, float powerU)
+    {
+        ErrorDetail detail = default;
+        float result = default;
+        int status = Native.rm_acoustics_loudness_from_power_u_f32(power, powerU, &result, &detail);
+        Check(status, in detail);
+        return result;
+    }
+
+    /// <summary>Loudness of sliding windows of segments in LUFS; written receives the count.</summary>
+    public static int WindowedLoudness(ReadOnlySpan<double> segments, int window, Span<double> output)
+    {
+        ErrorDetail detail = default;
+        nuint written = default;
+        double dummy = 0;
+        fixed (double* pSegmentsRaw = segments)
+        {
+            double* pSegments = segments.IsEmpty ? (double*)&dummy : pSegmentsRaw;
+            fixed (double* pOutputRaw = output)
+            {
+                double* pOutput = output.IsEmpty ? (double*)&dummy : pOutputRaw;
+                int status = Native.rm_acoustics_windowed_loudness(pSegments, (nuint)(segments.Length), (nuint)window, pOutput, (nuint)(output.Length), &written, &detail);
+                Check(status, in detail);
+            }
+        }
+        return (int)written;
+    }
+
+    /// <summary></summary>
+    public static int WindowedLoudness(ReadOnlySpan<float> segments, int window, Span<float> output)
+    {
+        ErrorDetail detail = default;
+        nuint written = default;
+        double dummy = 0;
+        fixed (float* pSegmentsRaw = segments)
+        {
+            float* pSegments = segments.IsEmpty ? (float*)&dummy : pSegmentsRaw;
+            fixed (float* pOutputRaw = output)
+            {
+                float* pOutput = output.IsEmpty ? (float*)&dummy : pOutputRaw;
+                int status = Native.rm_acoustics_windowed_loudness_f32(pSegments, (nuint)(segments.Length), (nuint)window, pOutput, (nuint)(output.Length), &written, &detail);
+                Check(status, in detail);
+            }
+        }
+        return (int)written;
+    }
+
+    /// <summary>Momentary loudness series in LUFS; written receives the count.</summary>
+    public static int MomentaryLoudnessSeries(ReadOnlySpan<double> segments, Span<double> output)
+    {
+        ErrorDetail detail = default;
+        nuint written = default;
+        double dummy = 0;
+        fixed (double* pSegmentsRaw = segments)
+        {
+            double* pSegments = segments.IsEmpty ? (double*)&dummy : pSegmentsRaw;
+            fixed (double* pOutputRaw = output)
+            {
+                double* pOutput = output.IsEmpty ? (double*)&dummy : pOutputRaw;
+                int status = Native.rm_acoustics_momentary_loudness_series(pSegments, (nuint)(segments.Length), pOutput, (nuint)(output.Length), &written, &detail);
+                Check(status, in detail);
+            }
+        }
+        return (int)written;
+    }
+
+    /// <summary></summary>
+    public static int MomentaryLoudnessSeries(ReadOnlySpan<float> segments, Span<float> output)
+    {
+        ErrorDetail detail = default;
+        nuint written = default;
+        double dummy = 0;
+        fixed (float* pSegmentsRaw = segments)
+        {
+            float* pSegments = segments.IsEmpty ? (float*)&dummy : pSegmentsRaw;
+            fixed (float* pOutputRaw = output)
+            {
+                float* pOutput = output.IsEmpty ? (float*)&dummy : pOutputRaw;
+                int status = Native.rm_acoustics_momentary_loudness_series_f32(pSegments, (nuint)(segments.Length), pOutput, (nuint)(output.Length), &written, &detail);
+                Check(status, in detail);
+            }
+        }
+        return (int)written;
+    }
+
+    /// <summary>Short-term loudness series in LUFS; written receives the count.</summary>
+    public static int ShortTermLoudnessSeries(ReadOnlySpan<double> segments, Span<double> output)
+    {
+        ErrorDetail detail = default;
+        nuint written = default;
+        double dummy = 0;
+        fixed (double* pSegmentsRaw = segments)
+        {
+            double* pSegments = segments.IsEmpty ? (double*)&dummy : pSegmentsRaw;
+            fixed (double* pOutputRaw = output)
+            {
+                double* pOutput = output.IsEmpty ? (double*)&dummy : pOutputRaw;
+                int status = Native.rm_acoustics_short_term_loudness_series(pSegments, (nuint)(segments.Length), pOutput, (nuint)(output.Length), &written, &detail);
+                Check(status, in detail);
+            }
+        }
+        return (int)written;
+    }
+
+    /// <summary></summary>
+    public static int ShortTermLoudnessSeries(ReadOnlySpan<float> segments, Span<float> output)
+    {
+        ErrorDetail detail = default;
+        nuint written = default;
+        double dummy = 0;
+        fixed (float* pSegmentsRaw = segments)
+        {
+            float* pSegments = segments.IsEmpty ? (float*)&dummy : pSegmentsRaw;
+            fixed (float* pOutputRaw = output)
+            {
+                float* pOutput = output.IsEmpty ? (float*)&dummy : pOutputRaw;
+                int status = Native.rm_acoustics_short_term_loudness_series_f32(pSegments, (nuint)(segments.Length), pOutput, (nuint)(output.Length), &written, &detail);
+                Check(status, in detail);
+            }
+        }
+        return (int)written;
+    }
+
+    /// <summary>Gated integrated loudness in LUFS.</summary>
+    public static double IntegratedLoudness(ReadOnlySpan<double> segments)
+    {
+        ErrorDetail detail = default;
+        double result = default;
+        double dummy = 0;
+        fixed (double* pSegmentsRaw = segments)
+        {
+            double* pSegments = segments.IsEmpty ? (double*)&dummy : pSegmentsRaw;
+            int status = Native.rm_acoustics_integrated_loudness(pSegments, (nuint)(segments.Length), &result, &detail);
+            Check(status, in detail);
+        }
+        return result;
+    }
+
+    /// <summary></summary>
+    public static float IntegratedLoudness(ReadOnlySpan<float> segments)
+    {
+        ErrorDetail detail = default;
+        float result = default;
+        double dummy = 0;
+        fixed (float* pSegmentsRaw = segments)
+        {
+            float* pSegments = segments.IsEmpty ? (float*)&dummy : pSegmentsRaw;
+            int status = Native.rm_acoustics_integrated_loudness_f32(pSegments, (nuint)(segments.Length), &result, &detail);
+            Check(status, in detail);
+        }
+        return result;
+    }
+
+    /// <summary>Programme loudness in LUFS of planar channels; segments_len slots of work memory.</summary>
+    public static double ProgrammeLoudness(Layout layout, ReadOnlySpan<double> samples, int frames, double sampleRate, Span<double> segments)
+    {
+        ErrorDetail detail = default;
+        double result = default;
+        double dummy = 0;
+        fixed (double* pSamplesRaw = samples)
+        {
+            double* pSamples = samples.IsEmpty ? (double*)&dummy : pSamplesRaw;
+            fixed (double* pSegmentsRaw = segments)
+            {
+                double* pSegments = segments.IsEmpty ? (double*)&dummy : pSegmentsRaw;
+                int status = Native.rm_acoustics_programme_loudness((int)layout, pSamples, (nuint)(samples.Length), (nuint)frames, sampleRate, pSegments, (nuint)(segments.Length), &result, &detail);
+                Check(status, in detail);
+            }
+        }
+        return result;
+    }
+
+    /// <summary></summary>
+    public static float ProgrammeLoudness(Layout layout, ReadOnlySpan<float> samples, int frames, float sampleRate, Span<float> segments)
+    {
+        ErrorDetail detail = default;
+        float result = default;
+        double dummy = 0;
+        fixed (float* pSamplesRaw = samples)
+        {
+            float* pSamples = samples.IsEmpty ? (float*)&dummy : pSamplesRaw;
+            fixed (float* pSegmentsRaw = segments)
+            {
+                float* pSegments = segments.IsEmpty ? (float*)&dummy : pSegmentsRaw;
+                int status = Native.rm_acoustics_programme_loudness_f32((int)layout, pSamples, (nuint)(samples.Length), (nuint)frames, sampleRate, pSegments, (nuint)(segments.Length), &result, &detail);
+                Check(status, in detail);
+            }
+        }
+        return result;
+    }
 }

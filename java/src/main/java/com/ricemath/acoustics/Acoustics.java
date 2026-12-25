@@ -1425,6 +1425,530 @@ public final class Acoustics {
         return (Float)Native.call("weighted_total_level_f32", "iiiFlp", 'f', weighting, fraction, firstIndex, bandLevels, (long)bandLevels.length, null);
     }
 
+    /** Highest octave-fraction band index that the sample rate can give.
+     * @param fraction input fraction
+     * @param sampleRate input sampleRate
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static int highestBandIndex(int fraction, double sampleRate) {
+        return (Integer)Native.call("highest_band_index", "idp", 'i', fraction, sampleRate, null);
+    }
+
+    /** Highest octave-fraction band index that the sample rate can give.
+     * @param fraction input fraction
+     * @param sampleRate input sampleRate
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static int highestBandIndex(int fraction, float sampleRate) {
+        return (Integer)Native.call("highest_band_index_f32", "ifp", 'i', fraction, sampleRate, null);
+    }
+
+    /** Calibration factor from samples to pascal, from the known RMS in pascal.
+     * @param samples input array
+     * @param knownRms input knownRms
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static double calibrationFactor(double[] samples, double knownRms) {
+        return (Double)Native.call("calibration_factor", "Dldp", 'd', samples, (long)samples.length, knownRms, null);
+    }
+
+    /** Calibration factor from samples to pascal, from the known RMS in pascal.
+     * @param samples input array
+     * @param knownRms input knownRms
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static float calibrationFactor(float[] samples, float knownRms) {
+        return (Float)Native.call("calibration_factor_f32", "Flfp", 'f', samples, (long)samples.length, knownRms, null);
+    }
+
+    /** Calibration factor uncertainty in dB, first order.
+     * @param calibration input calibration
+     * @param calibrationU input calibrationU
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static double calibrationLevelU(double calibration, double calibrationU) {
+        return (Double)Native.call("calibration_level_u", "ddp", 'd', calibration, calibrationU, null);
+    }
+
+    /** Calibration factor uncertainty in dB, first order.
+     * @param calibration input calibration
+     * @param calibrationU input calibrationU
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static float calibrationLevelU(float calibration, float calibrationU) {
+        return (Float)Native.call("calibration_level_u_f32", "ffp", 'f', calibration, calibrationU, null);
+    }
+
+    /** Band-bank filter design; `sos_len` counts six-scalar rows; out receives the written row count.
+     * @param fraction input fraction
+     * @param firstIndex input firstIndex
+     * @param order input order
+     * @param sampleRate input sampleRate
+     * @param sos caller-owned array; mutable buffers are copied back
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static int bandBankDesign(int fraction, int firstIndex, int order, double sampleRate, double[] sos) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
+        return (Integer)Native.call("band_bank_design", "iiidvlp", 'l', fraction, firstIndex, order, sampleRate, sos, (long)sos.length / 6, null);
+    }
+
+    /** Band-bank filter design; `sos_len` counts six-scalar rows; out receives the written row count.
+     * @param fraction input fraction
+     * @param firstIndex input firstIndex
+     * @param order input order
+     * @param sampleRate input sampleRate
+     * @param sos caller-owned array; mutable buffers are copied back
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static int bandBankDesign(int fraction, int firstIndex, int order, float sampleRate, float[] sos) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
+        return (Integer)Native.call("band_bank_design_f32", "iiifwlp", 'l', fraction, firstIndex, order, sampleRate, sos, (long)sos.length / 6, null);
+    }
+
+    /** Add the band energies of a part of a recording; `sos_len` and `state_len` count rows of six and two scalars; `energy_len` counts bands.
+     * @param order input order
+     * @param sos input array
+     * @param state caller-owned array; mutable buffers are copied back
+     * @param samples input array
+     * @param calibration input calibration
+     * @param energy caller-owned array; mutable buffers are copied back
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static void bandBankAccumulate(int order, double[] sos, double[] state, double[] samples, double calibration, double[] energy) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
+        if (state.length % 2 != 0) throw new IllegalArgumentException("state must contain complete rows of 2 values");
+        Native.call("band_bank_accumulate", "iDlvlDldvl", '0', order, sos, (long)sos.length / 6, state, (long)state.length / 2, samples, (long)samples.length, calibration, energy, (long)energy.length);
+    }
+
+    /** Add the band energies of a part of a recording; `sos_len` and `state_len` count rows of six and two scalars; `energy_len` counts bands.
+     * @param order input order
+     * @param sos input array
+     * @param state caller-owned array; mutable buffers are copied back
+     * @param samples input array
+     * @param calibration input calibration
+     * @param energy caller-owned array; mutable buffers are copied back
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static void bandBankAccumulate(int order, float[] sos, float[] state, float[] samples, float calibration, float[] energy) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
+        if (state.length % 2 != 0) throw new IllegalArgumentException("state must contain complete rows of 2 values");
+        Native.call("band_bank_accumulate_f32", "iFlwlFlfwl", '0', order, sos, (long)sos.length / 6, state, (long)state.length / 2, samples, (long)samples.length, calibration, energy, (long)energy.length);
+    }
+
+    /** Band levels in dB from summed energies; `count` is the sample count; writes the bands of `out_len`.
+     * @param energy input array
+     * @param count input count
+     * @param reference input reference
+     * @param out caller-owned output array; filled by the call
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static double[] bandBankLevels(double[] energy, int count, double reference, double[] out) {
+        Native.call("band_bank_levels", "Dlldvl", '0', energy, (long)energy.length, (long)count, reference, out, (long)out.length);
+        return out;
+    }
+
+    /** Band levels in dB from summed energies; `count` is the sample count; writes the bands of `out_len`.
+     * @param energy input array
+     * @param count input count
+     * @param reference input reference
+     * @param out caller-owned output array; filled by the call
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static float[] bandBankLevels(float[] energy, int count, float reference, float[] out) {
+        Native.call("band_bank_levels_f32", "Fllfwl", '0', energy, (long)energy.length, (long)count, reference, out, (long)out.length);
+        return out;
+    }
+
+    /** Octave-band levels of a recording in dB; `sos_len` and `state_len` count rows; `out_len` counts bands.
+     * @param fraction input fraction
+     * @param firstIndex input firstIndex
+     * @param order input order
+     * @param samples input array
+     * @param sampleRate input sampleRate
+     * @param calibration input calibration
+     * @param reference input reference
+     * @param sos caller-owned array; mutable buffers are copied back
+     * @param state caller-owned array; mutable buffers are copied back
+     * @param out caller-owned output array; filled by the call
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static double[] recordingBandLevels(int fraction, int firstIndex, int order, double[] samples, double sampleRate, double calibration, double reference, double[] sos, double[] state, double[] out) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
+        if (state.length % 2 != 0) throw new IllegalArgumentException("state must contain complete rows of 2 values");
+        Native.call("recording_band_levels", "iiiDldddvlvlvl", '0', fraction, firstIndex, order, samples, (long)samples.length, sampleRate, calibration, reference, sos, (long)sos.length / 6, state, (long)state.length / 2, out, (long)out.length);
+        return out;
+    }
+
+    /** Octave-band levels of a recording in dB; `sos_len` and `state_len` count rows; `out_len` counts bands.
+     * @param fraction input fraction
+     * @param firstIndex input firstIndex
+     * @param order input order
+     * @param samples input array
+     * @param sampleRate input sampleRate
+     * @param calibration input calibration
+     * @param reference input reference
+     * @param sos caller-owned array; mutable buffers are copied back
+     * @param state caller-owned array; mutable buffers are copied back
+     * @param out caller-owned output array; filled by the call
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static float[] recordingBandLevels(int fraction, int firstIndex, int order, float[] samples, float sampleRate, float calibration, float reference, float[] sos, float[] state, float[] out) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
+        if (state.length % 2 != 0) throw new IllegalArgumentException("state must contain complete rows of 2 values");
+        Native.call("recording_band_levels_f32", "iiiFlfffwlwlwl", '0', fraction, firstIndex, order, samples, (long)samples.length, sampleRate, calibration, reference, sos, (long)sos.length / 6, state, (long)state.length / 2, out, (long)out.length);
+        return out;
+    }
+
+    /** Add the weighted energy of a part of a recording; rows as in the SOS filter.
+     * @param sos input array
+     * @param state caller-owned array; mutable buffers are copied back
+     * @param samples input array
+     * @param calibration input calibration
+     * @param energy caller-owned array; mutable buffers are copied back
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static void weightedEnergyAccumulate(double[] sos, double[] state, double[] samples, double calibration, double[] energy) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
+        if (state.length % 2 != 0) throw new IllegalArgumentException("state must contain complete rows of 2 values");
+        Native.call("weighted_energy_accumulate", "DlvlDldv", '0', sos, (long)sos.length / 6, state, (long)state.length / 2, samples, (long)samples.length, calibration, energy);
+    }
+
+    /** Add the weighted energy of a part of a recording; rows as in the SOS filter.
+     * @param sos input array
+     * @param state caller-owned array; mutable buffers are copied back
+     * @param samples input array
+     * @param calibration input calibration
+     * @param energy caller-owned array; mutable buffers are copied back
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static void weightedEnergyAccumulate(float[] sos, float[] state, float[] samples, float calibration, float[] energy) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
+        if (state.length % 2 != 0) throw new IllegalArgumentException("state must contain complete rows of 2 values");
+        Native.call("weighted_energy_accumulate_f32", "FlwlFlfw", '0', sos, (long)sos.length / 6, state, (long)state.length / 2, samples, (long)samples.length, calibration, energy);
+    }
+
+    /** Weighted total level of a recording in dB.
+     * @param weighting input weighting
+     * @param samples input array
+     * @param sampleRate input sampleRate
+     * @param calibration input calibration
+     * @param reference input reference
+     * @param sos caller-owned array; mutable buffers are copied back
+     * @param state caller-owned array; mutable buffers are copied back
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static double recordingTotalLevel(int weighting, double[] samples, double sampleRate, double calibration, double reference, double[] sos, double[] state) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
+        if (state.length % 2 != 0) throw new IllegalArgumentException("state must contain complete rows of 2 values");
+        return (Double)Native.call("recording_total_level", "iDldddvlvlp", 'd', weighting, samples, (long)samples.length, sampleRate, calibration, reference, sos, (long)sos.length / 6, state, (long)state.length / 2, null);
+    }
+
+    /** Weighted total level of a recording in dB.
+     * @param weighting input weighting
+     * @param samples input array
+     * @param sampleRate input sampleRate
+     * @param calibration input calibration
+     * @param reference input reference
+     * @param sos caller-owned array; mutable buffers are copied back
+     * @param state caller-owned array; mutable buffers are copied back
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static float recordingTotalLevel(int weighting, float[] samples, float sampleRate, float calibration, float reference, float[] sos, float[] state) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
+        if (state.length % 2 != 0) throw new IllegalArgumentException("state must contain complete rows of 2 values");
+        return (Float)Native.call("recording_total_level_f32", "iFlfffwlwlp", 'f', weighting, samples, (long)samples.length, sampleRate, calibration, reference, sos, (long)sos.length / 6, state, (long)state.length / 2, null);
+    }
+
+    /** Time-weighted level series of a recording in dB; writes `out_len` slots.
+     * @param weighting input weighting
+     * @param samples input array
+     * @param sampleRate input sampleRate
+     * @param calibration input calibration
+     * @param reference input reference
+     * @param timeConstant input timeConstant
+     * @param sos caller-owned array; mutable buffers are copied back
+     * @param state caller-owned array; mutable buffers are copied back
+     * @param out caller-owned output array; filled by the call
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static double[] recordingLevelSeries(int weighting, double[] samples, double sampleRate, double calibration, double reference, double timeConstant, double[] sos, double[] state, double[] out) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
+        if (state.length % 2 != 0) throw new IllegalArgumentException("state must contain complete rows of 2 values");
+        Native.call("recording_level_series", "iDlddddvlvlvl", '0', weighting, samples, (long)samples.length, sampleRate, calibration, reference, timeConstant, sos, (long)sos.length / 6, state, (long)state.length / 2, out, (long)out.length);
+        return out;
+    }
+
+    /** Time-weighted level series of a recording in dB; writes `out_len` slots.
+     * @param weighting input weighting
+     * @param samples input array
+     * @param sampleRate input sampleRate
+     * @param calibration input calibration
+     * @param reference input reference
+     * @param timeConstant input timeConstant
+     * @param sos caller-owned array; mutable buffers are copied back
+     * @param state caller-owned array; mutable buffers are copied back
+     * @param out caller-owned output array; filled by the call
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static float[] recordingLevelSeries(int weighting, float[] samples, float sampleRate, float calibration, float reference, float timeConstant, float[] sos, float[] state, float[] out) {
+        if (sos.length % 6 != 0) throw new IllegalArgumentException("sos must contain complete rows of 6 values");
+        if (state.length % 2 != 0) throw new IllegalArgumentException("state must contain complete rows of 2 values");
+        Native.call("recording_level_series_f32", "iFlffffwlwlwl", '0', weighting, samples, (long)samples.length, sampleRate, calibration, reference, timeConstant, sos, (long)sos.length / 6, state, (long)state.length / 2, out, (long)out.length);
+        return out;
+    }
+
+    /** Channel weights of a layout; out receives the written count.
+     * @param layout input layout
+     * @param weights caller-owned array; mutable buffers are copied back
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static int channelWeights(int layout, double[] weights) {
+        return (Integer)Native.call("channel_weights", "ivlp", 'l', layout, weights, (long)weights.length, null);
+    }
+
+    /** Channel weights of a layout; out receives the written count.
+     * @param layout input layout
+     * @param weights caller-owned array; mutable buffers are copied back
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static int channelWeights(int layout, float[] weights) {
+        return (Integer)Native.call("channel_weights_f32", "iwlp", 'l', layout, weights, (long)weights.length, null);
+    }
+
+    /** K-weighting filter rows, twelve scalars: two rows of six; `out_len` must be at least twelve.
+     * @param sampleRate input sampleRate
+     * @param out caller-owned output array; filled by the call
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static double[] kWeightingDesign(double sampleRate, double[] out) {
+        Native.call("k_weighting_design", "dvl", '0', sampleRate, out, (long)out.length);
+        return out;
+    }
+
+    /** K-weighting filter rows, twelve scalars: two rows of six; `out_len` must be at least twelve.
+     * @param sampleRate input sampleRate
+     * @param out caller-owned output array; filled by the call
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static float[] kWeightingDesign(float sampleRate, float[] out) {
+        Native.call("k_weighting_design_f32", "fwl", '0', sampleRate, out, (long)out.length);
+        return out;
+    }
+
+    /** Samples in one 100 ms segment.
+     * @param sampleRate input sampleRate
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static int segmentLength(double sampleRate) {
+        return (Integer)Native.call("segment_length", "dp", 'l', sampleRate, null);
+    }
+
+    /** Samples in one 100 ms segment.
+     * @param sampleRate input sampleRate
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static int segmentLength(float sampleRate) {
+        return (Integer)Native.call("segment_length_f32", "fp", 'l', sampleRate, null);
+    }
+
+    /** Segment powers of planar channels (channel c at samples[c * frames..]); `state_len` counts channels of four scalars; `written` receives the segment count.
+     * @param samples input array
+     * @param frames input frames
+     * @param channelCount input channelCount
+     * @param weights input array
+     * @param sampleRate input sampleRate
+     * @param state caller-owned array; mutable buffers are copied back
+     * @param out caller-owned output array; filled by the call
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static int segmentPowers(double[] samples, int frames, int channelCount, double[] weights, double sampleRate, double[] state, double[] out) {
+        if (state.length % 2 != 0) throw new IllegalArgumentException("state must contain complete rows of 2 values");
+        return (Integer)Native.call("segment_powers", "DlllDldvlvlp", 'l', samples, (long)samples.length, (long)frames, (long)channelCount, weights, (long)weights.length, sampleRate, state, (long)state.length / 2, out, (long)out.length, null);
+    }
+
+    /** Segment powers of planar channels (channel c at samples[c * frames..]); `state_len` counts channels of four scalars; `written` receives the segment count.
+     * @param samples input array
+     * @param frames input frames
+     * @param channelCount input channelCount
+     * @param weights input array
+     * @param sampleRate input sampleRate
+     * @param state caller-owned array; mutable buffers are copied back
+     * @param out caller-owned output array; filled by the call
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static int segmentPowers(float[] samples, int frames, int channelCount, float[] weights, float sampleRate, float[] state, float[] out) {
+        if (state.length % 2 != 0) throw new IllegalArgumentException("state must contain complete rows of 2 values");
+        return (Integer)Native.call("segment_powers_f32", "FlllFlfwlwlp", 'l', samples, (long)samples.length, (long)frames, (long)channelCount, weights, (long)weights.length, sampleRate, state, (long)state.length / 2, out, (long)out.length, null);
+    }
+
+    /** Loudness in LUFS from a weighted power.
+     * @param power input power
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static double loudnessFromPower(double power) {
+        return (Double)Native.call("loudness_from_power", "dp", 'd', power, null);
+    }
+
+    /** Loudness in LUFS from a weighted power.
+     * @param power input power
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static float loudnessFromPower(float power) {
+        return (Float)Native.call("loudness_from_power_f32", "fp", 'f', power, null);
+    }
+
+    /** Loudness uncertainty in LU from a power and its uncertainty.
+     * @param power input power
+     * @param powerU input powerU
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static double loudnessFromPowerU(double power, double powerU) {
+        return (Double)Native.call("loudness_from_power_u", "ddp", 'd', power, powerU, null);
+    }
+
+    /** Loudness uncertainty in LU from a power and its uncertainty.
+     * @param power input power
+     * @param powerU input powerU
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static float loudnessFromPowerU(float power, float powerU) {
+        return (Float)Native.call("loudness_from_power_u_f32", "ffp", 'f', power, powerU, null);
+    }
+
+    /** Loudness of sliding windows of segments in LUFS; `written` receives the count.
+     * @param segments input array
+     * @param window input window
+     * @param out caller-owned output array; filled by the call
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static int windowedLoudness(double[] segments, int window, double[] out) {
+        return (Integer)Native.call("windowed_loudness", "Dllvlp", 'l', segments, (long)segments.length, (long)window, out, (long)out.length, null);
+    }
+
+    /** Loudness of sliding windows of segments in LUFS; `written` receives the count.
+     * @param segments input array
+     * @param window input window
+     * @param out caller-owned output array; filled by the call
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static int windowedLoudness(float[] segments, int window, float[] out) {
+        return (Integer)Native.call("windowed_loudness_f32", "Fllwlp", 'l', segments, (long)segments.length, (long)window, out, (long)out.length, null);
+    }
+
+    /** Momentary loudness series in LUFS; `written` receives the count.
+     * @param segments input array
+     * @param out caller-owned output array; filled by the call
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static int momentaryLoudnessSeries(double[] segments, double[] out) {
+        return (Integer)Native.call("momentary_loudness_series", "Dlvlp", 'l', segments, (long)segments.length, out, (long)out.length, null);
+    }
+
+    /** Momentary loudness series in LUFS; `written` receives the count.
+     * @param segments input array
+     * @param out caller-owned output array; filled by the call
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static int momentaryLoudnessSeries(float[] segments, float[] out) {
+        return (Integer)Native.call("momentary_loudness_series_f32", "Flwlp", 'l', segments, (long)segments.length, out, (long)out.length, null);
+    }
+
+    /** Short-term loudness series in LUFS; `written` receives the count.
+     * @param segments input array
+     * @param out caller-owned output array; filled by the call
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static int shortTermLoudnessSeries(double[] segments, double[] out) {
+        return (Integer)Native.call("short_term_loudness_series", "Dlvlp", 'l', segments, (long)segments.length, out, (long)out.length, null);
+    }
+
+    /** Short-term loudness series in LUFS; `written` receives the count.
+     * @param segments input array
+     * @param out caller-owned output array; filled by the call
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static int shortTermLoudnessSeries(float[] segments, float[] out) {
+        return (Integer)Native.call("short_term_loudness_series_f32", "Flwlp", 'l', segments, (long)segments.length, out, (long)out.length, null);
+    }
+
+    /** Gated integrated loudness in LUFS.
+     * @param segments input array
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static double integratedLoudness(double[] segments) {
+        return (Double)Native.call("integrated_loudness", "Dlp", 'd', segments, (long)segments.length, null);
+    }
+
+    /** Gated integrated loudness in LUFS.
+     * @param segments input array
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static float integratedLoudness(float[] segments) {
+        return (Float)Native.call("integrated_loudness_f32", "Flp", 'f', segments, (long)segments.length, null);
+    }
+
+    /** Programme loudness in LUFS of planar channels; `segments_len` slots of work memory.
+     * @param layout input layout
+     * @param samples input array
+     * @param frames input frames
+     * @param sampleRate input sampleRate
+     * @param segments caller-owned array; mutable buffers are copied back
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static double programmeLoudness(int layout, double[] samples, int frames, double sampleRate, double[] segments) {
+        return (Double)Native.call("programme_loudness", "iDlldvlp", 'd', layout, samples, (long)samples.length, (long)frames, sampleRate, segments, (long)segments.length, null);
+    }
+
+    /** Programme loudness in LUFS of planar channels; `segments_len` slots of work memory.
+     * @param layout input layout
+     * @param samples input array
+     * @param frames input frames
+     * @param sampleRate input sampleRate
+     * @param segments caller-owned array; mutable buffers are copied back
+     * @return the computed result
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static float programmeLoudness(int layout, float[] samples, int frames, float sampleRate, float[] segments) {
+        return (Float)Native.call("programme_loudness_f32", "iFllfwlp", 'f', layout, samples, (long)samples.length, (long)frames, sampleRate, segments, (long)segments.length, null);
+    }
+
     // BEGIN GENERATED MEASURED OVERLOADS: python3 -I tools/gen_java_propagate.py
 
     private record Entry(String function, boolean weighting, String[] inputs) {}
