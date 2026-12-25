@@ -6,8 +6,8 @@ from __future__ import annotations
 from array import array
 from pathlib import Path
 
-import pytest
 import pyrmathacoustics as ra
+import pytest
 
 DATA = Path(__file__).resolve().parents[2] / "tests" / "data"
 
