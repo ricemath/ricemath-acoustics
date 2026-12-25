@@ -193,6 +193,22 @@ def check(text: str) -> list[str]:
     check_jobs(jobs, errors)
     check_pins(lines, errors)
     errors.extend(check_runners(str(WORKFLOW), text))
+    errors.extend(check_source_package_rules(jobs))
+    return errors
+
+
+def check_source_package_rules(jobs: Jobs) -> list[str]:
+    """Free-threaded wheels for 3.14t only; the sdist job installs without a C library."""
+    errors = []
+    by_name = dict(jobs)
+    free = "\n".join(by_name.get("freethreaded", []))
+    if not re.search(r'python: \["3\.14t"\]', free):
+        errors.append('job freethreaded must build only python: ["3.14t"] (PyO3 needs 3.14)')
+    sdist = "\n".join(by_name.get("sdist", []))
+    if "tools/python/sdist_install_check.sh" not in sdist:
+        errors.append("job sdist must run tools/python/sdist_install_check.sh")
+    if "copy_capi.py" in sdist:
+        errors.append("job sdist must not put a built C library in the source package")
     return errors
 
 
@@ -214,6 +230,8 @@ MUTATIONS = (
     (" # v7.0.2", ""),
     ("  publish:\n", "  upload:\n"),
     ("name: extra-sdist", "name: wheels-sdist"),
+    ('python: ["3.14t"]', 'python: ["3.13t", "3.14t"]'),
+    ("tools/python/sdist_install_check.sh", "tools/python/skip_check.sh"),
     ("name: extra-freethreaded-", "name: wheels-freethreaded-"),
     ("macos-15-intel", "macos-13"),
     ("os: macos-15,", "os: macos-14,"),

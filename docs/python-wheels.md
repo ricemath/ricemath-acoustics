@@ -39,8 +39,17 @@ The package has no runtime dependency (`dependencies = []`).
 
 ## Source distribution
 
-The workflow builds wheels only. It does not build a source distribution.
-For another platform, [build from source](python-install.md#build-from-source).
+The job `sdist` builds a source package. It holds the Rust sources (root crate, `capi/`, `python/pyo3/`)
+and the lock file, and no built file (`.so`, `.dylib`, `.dll`, `.a`, `.lib`, `.pyd`).
+The pyo3 module `_native_pyo3` of a source install also holds the C functions (`rm_acoustics_*`), so
+`pyrmathacoustics._native.load()` finds them as its last step, in the file of the module.
+The job installs the package in a new virtual environment with no `_lib/` folder and no
+`RICEMATH_ACOUSTICS_LIB`, and runs `python/tests/test_replay.py` on it.
+
+## Free-threaded wheels
+
+The job `freethreaded` builds wheels for Python 3.14t only. PyO3 does not support the free-threaded
+build of CPython versions below 3.14, so the job does not build 3.13t.
 
 ## How the wheels are built
 

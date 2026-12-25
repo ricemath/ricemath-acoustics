@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import ctypes as c
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -115,22 +116,41 @@ def _library_names() -> tuple[str, str]:
     return "libricemath_acoustics_capi.so", "libricemath_acoustics_capi.so"
 
 
+def _module_file() -> Path | None:
+    """Return the file of the pyo3 module `_native_pyo3` (found without an import), or None."""
+    try:
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+    except (ImportError, ValueError):
+        return None
+    if spec is None or not spec.origin or not Path(spec.origin).is_file():
+        return None
+    return Path(spec.origin)
+
+
 def load() -> c.CDLL:
-    """Load the library from `RICEMATH_ACOUSTICS_LIB`, else `_lib/`, else `target/release/`."""
+    """Load the C library: `RICEMATH_ACOUSTICS_LIB`, `_lib/`, `target/release/`, then the module.
+
+    A source package builds only the pyo3 module; that module holds the same C functions.
+    """
     here = Path(__file__).resolve().parent
     bundled = here / "_lib" / _library_names()[0]
     default = here.parents[1] / "target" / "release" / _library_names()[0]
     given = os.environ.get("RICEMATH_ACOUSTICS_LIB")
+    module = _module_file()
     if given:
         path = Path(given)
     elif bundled.is_file():
         path = bundled
+    elif default.is_file():
+        path = default
+    elif module is not None:
+        path = module
     else:
         path = default
     if not path.is_file():
         msg = (
             f"C library not found: RICEMATH_ACOUSTICS_LIB={given!r}, "
-            f"installed {bundled}, default {default}"
+            f"installed {bundled}, default {default}, pyo3 module {module}"
         )
         raise LibraryNotFoundError(msg)
     lib = c.CDLL(str(path))
