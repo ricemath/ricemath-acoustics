@@ -30,9 +30,7 @@ LANGUAGES = "**Languages:** " + " | ".join(_link(i) for i in _LANGS)
 # README.md keeps the older line until the task that owns it merges.
 OLD_LANGUAGES = LANGUAGES.replace(
     _link("Fortran|fortran/README.md"), _link("Fortran|#fortran")
-).replace(
-    _link("Excel|docs/excel.md"), _link("Excel|#excel")
-)
+).replace(_link("Excel|docs/excel.md"), _link("Excel|#excel"))
 FOOTER = (
     "---\n"
     "**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice,"
