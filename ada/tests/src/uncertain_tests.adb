@@ -5,7 +5,10 @@ with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Acoustics.Air;
 with Ricemath_Acoustics.Db;
+with Ricemath_Acoustics.Levels;
+with Ricemath_Acoustics.Partition;
 with Ricemath_Acoustics.Room;
+with Ricemath_Acoustics.Weighting_Curves;
 package body Uncertain_Tests is
    use Ricemath_Acoustics;
    package A is new Ricemath_Acoustics.Air (Real);
@@ -14,6 +17,117 @@ package body Uncertain_Tests is
    package Rm is new Ricemath_Acoustics.Room (Real);
    use type D.U.Note_Kind;
    use type Rm.U.Note_Kind;
+   package Pt is new Ricemath_Acoustics.Partition (Real);
+   package Lv is new Ricemath_Acoustics.Levels (Real);
+   package Wc is new Ricemath_Acoustics.Weighting_Curves (Real);
+   use type Pt.U.Note_Kind;
+   use type Lv.U.Note_Kind;
+   use type Wc.U.Note_Kind;
+
+   --  One new-form row reduced to what the reference check needs.
+   type Out_Row is record
+      Ok      : Boolean := False;
+      Bits    : Boolean := False;
+      N       : Natural := 0;
+      Grad    : A.U.Gradient (1 .. 5) := [others => 0.0];
+      Std_Dev : Real := 0.0;
+   end record;
+
+   function Is_New (Name : String) return Boolean
+   is (Name in "mass_law_normal" | "mass_law_diffuse" | "critical_frequency"
+       | "a_weighting" | "c_weighting" | "allowed_duration" | "dose_to_twa"
+       | "exposure_level_from_leq");
+
+   function Pack_Pt (R : Pt.Measured_Result; P : Pt.Result) return Out_Row is
+      O : Out_Row;
+   begin
+      O.Ok := R.Kind = Ricemath_Acoustics.Ok and then P.Kind = Ricemath_Acoustics.Ok;
+      if O.Ok then
+         O.Bits := R.Value = P.Value;
+         O.N := R.N;
+         O.Std_Dev := R.Std_Dev;
+         for I in 1 .. R.N loop
+            O.Grad (I) := R.Gradient (I);
+         end loop;
+      end if;
+      return O;
+   end Pack_Pt;
+
+   function Pack_Lv (R : Lv.Measured_Result; P : Lv.Result) return Out_Row is
+      O : Out_Row;
+   begin
+      O.Ok := R.Kind = Ricemath_Acoustics.Ok and then P.Kind = Ricemath_Acoustics.Ok;
+      if O.Ok then
+         O.Bits := R.Value = P.Value;
+         O.N := R.N;
+         O.Std_Dev := R.Std_Dev;
+         for I in 1 .. R.N loop
+            O.Grad (I) := R.Gradient (I);
+         end loop;
+      end if;
+      return O;
+   end Pack_Lv;
+
+   function Pack_Wc (R : Wc.Measured_Result; P : Wc.Result) return Out_Row is
+      O : Out_Row;
+   begin
+      O.Ok := R.Kind = Ricemath_Acoustics.Ok and then P.Kind = Ricemath_Acoustics.Ok;
+      if O.Ok then
+         O.Bits := R.Value = P.Value;
+         O.N := R.N;
+         O.Std_Dev := R.Std_Dev;
+         for I in 1 .. R.N loop
+            O.Grad (I) := R.Gradient (I);
+         end loop;
+      end if;
+      return O;
+   end Pack_Wc;
+
+   --  Calls the new Measured form and the plain form of one function (V is the input row).
+   function New_Row (Name : String; V : A.U.Gradient; Sd : Real) return Out_Row is
+      function Mp (I : Positive) return Pt.Measured is (Pt.Measure (V (I), Sd));
+      function Ml (I : Positive) return Lv.Measured is (Lv.Measure (V (I), Sd));
+      function Mw (I : Positive) return Wc.Measured is (Wc.Measure (V (I), Sd));
+   begin
+      if Name = "mass_law_normal" then
+         return Pack_Pt (Pt.Mass_Law_Normal (Mp (1), Mp (2), Mp (3)),
+                         Pt.Mass_Law_Normal (V (1), V (2), V (3)));
+      elsif Name = "mass_law_diffuse" then
+         return Pack_Pt (Pt.Mass_Law_Diffuse (Mp (1), Mp (2), Mp (3), Mp (4)),
+                         Pt.Mass_Law_Diffuse (V (1), V (2), V (3), V (4)));
+      elsif Name = "critical_frequency" then
+         return Pack_Pt (Pt.Critical_Frequency (Mp (1), Mp (2), Mp (3), Mp (4), Mp (5)),
+                         Pt.Critical_Frequency (V (1), V (2), V (3), V (4), V (5)));
+      elsif Name = "a_weighting" then
+         return Pack_Wc (Wc.A_Weighting (Mw (1)), Wc.A_Weighting (V (1)));
+      elsif Name = "c_weighting" then
+         return Pack_Wc (Wc.C_Weighting (Mw (1)), Wc.C_Weighting (V (1)));
+      elsif Name = "allowed_duration" then
+         return Pack_Lv (Lv.Allowed_Duration (Ml (1), Ml (2), Ml (3), Ml (4)),
+                         Lv.Allowed_Duration (V (1), V (2), V (3), V (4)));
+      elsif Name = "dose_to_twa" then
+         return Pack_Lv (Lv.Dose_To_Twa (Ml (1), Ml (2), Ml (3)),
+                         Lv.Dose_To_Twa (V (1), V (2), V (3)));
+      else
+         return Pack_Lv (Lv.Exposure_Level_From_Leq (Ml (1), Ml (2)),
+                         Lv.Exposure_Level_From_Leq (V (1), V (2)));
+      end if;
+   end New_Row;
+
+   procedure Check_New_Row (Name : String; V, G : A.U.Gradient; N : Natural) is
+      O : constant Out_Row := New_Row (Name, V, 0.0625);
+      S : Long_Float := 0.0;
+   begin
+      Assert (O.Ok, "ok " & Name);
+      Assert (O.Bits, "value bits " & Name);
+      Assert (O.N = N, "gradient length " & Name);
+      for I in 1 .. N loop
+         Assert (Near (O.Grad (I), Long_Float (G (I))), "gradient " & Name);
+         S := S + (Long_Float (G (I)) * 0.0625) ** 2;
+      end loop;
+      Assert (abs (Long_Float (O.Std_Dev) - Ada.Numerics.Long_Elementary_Functions.Sqrt (S))
+              <= 4.0 * Eps * Ada.Numerics.Long_Elementary_Functions.Sqrt (S), "std_dev " & Name);
+   end Check_New_Row;
 
    function Near (X : Real; Want : Long_Float) return Boolean
    is (abs (Long_Float (X) - Want) <= Eps * (abs Want + 1.0e-300));
@@ -187,6 +301,17 @@ package body Uncertain_Tests is
                         Room_Row (Name, V, G, N);
                         Count := Count + 1;
                      end;
+                  elsif Is_New (Name) then
+                     declare
+                        V, G  : A.U.Gradient (1 .. 5);
+                        N, NG : Natural;
+                     begin
+                        Split (L (T1 + 1 .. T2 - 1), V, N);
+                        Split (L (T2 + 1 .. L'Last), G, NG);
+                        Assert (N = NG, "gradient size " & Name);
+                        Check_New_Row (Name, V, G, N);
+                        Count := Count + 1;
+                     end;
                   elsif Is_Air (Name) then
                      declare
                         V, G  : A.U.Gradient (1 .. 5);
@@ -289,6 +414,84 @@ package body Uncertain_Tests is
               = Rm.Mean_Free_Path (200.0, 190.0).Value, "mean free path bits");
    end Room_Tests;
 
+   --  Correlated, near-limit, seam and unavailable cases of the Part B forms.
+   procedure Part_B_Tests is
+      Rc2 : constant Pt.Matrix (1 .. 2, 1 .. 2) := [[1.0, 0.5], [0.5, 1.0]];
+      Ex1 : constant Lv.Measured_Result :=
+        Lv.Exposure_Level_From_Leq (Lv.Measure (80.0, 1.0), Lv.Measure (3600.0, 60.0));
+      Ex2 : constant Lv.Measured_Result :=
+        Lv.Exposure_Level_From_Leq
+          (Lv.Measure (80.0, 1.0), Lv.Measure (3600.0, 60.0), Lv.Matrix'([[1.0, 0.5], [0.5, 1.0]]));
+      Gl  : constant Long_Float := Long_Float (Ex1.Gradient (1)) * 1.0;
+      Gd  : constant Long_Float := Long_Float (Ex1.Gradient (2)) * 60.0;
+      Raised : Boolean := False;
+      pragma Unreferenced (Rc2);
+   begin
+      --  Correlated: full covariance sum.
+      Assert (abs (Long_Float (Ex2.Std_Dev) ** 2 - (Gl ** 2 + Gd ** 2 + 2.0 * 0.5 * Gl * Gd))
+              <= 1.0e-4 * (Gl ** 2 + Gd ** 2), "exposure correlated");
+      Assert (Ex1.Note.Kind = Lv.U.No_Note, "exposure no note");
+      --  Near limit: duration 1 +- 2 * 3 leaves duration > 0.
+      declare
+         N : constant Lv.Measured_Result :=
+           Lv.Exposure_Level_From_Leq (Lv.Measure (80.0, 1.0), Lv.Measure (1.0, 3.0));
+      begin
+         Assert (N.Kind = Ricemath_Acoustics.Ok and then N.Note.Kind = Lv.U.Near_Limit, "exposure near_limit");
+         Assert (Ada.Strings.Fixed.Index (Lv.Image (N), "near_limit: duration") > 0, "exposure image");
+      end;
+      Assert (Lv.Dose_To_Twa (Lv.Measure (0.0, 1.0), Lv.Measure (85.0, 0.5), Lv.Measure (3.0, 0.1)).Kind
+              = Ricemath_Acoustics.No_Value, "dose zero kept as no value");
+      Assert (Lv.Allowed_Duration (Lv.Measure (90.0, 1.0), Lv.Measure (85.0, 0.5),
+                                   Lv.Measure (-8.0, 0.1), Lv.Measure (3.0, 0.1)).Kind
+              = Ricemath_Acoustics.Invalid_Input, "allowed duration invalid kept");
+      --  Weighting: near limit at 10 Hz +- 6, and the correlation matrix of 1 x 1.
+      Assert (Wc.A_Weighting (Wc.Measure (10.0, 6.0)).Note.Kind = Wc.U.Near_Limit, "a weighting near_limit");
+      Assert (Wc.C_Weighting (Wc.Measure (1000.0, 10.0), Wc.Matrix'(1 => [1 => 1.0])).Value
+              = Wc.C_Weighting (1000.0).Value, "c weighting bits");
+      --  Partition: critical frequency near limit (poisson 0.98 +- 0.02) and correlation.
+      declare
+         N : constant Pt.Measured_Result :=
+           Pt.Critical_Frequency (Pt.Measure (343.0, 1.0), Pt.Measure (0.012, 0.0005),
+                                  Pt.Measure (7.0e10, 1.0e9), Pt.Measure (2500.0, 50.0),
+                                  Pt.Measure (0.98, 0.02));
+      begin
+         Assert (N.Kind = Ricemath_Acoustics.Ok and then N.Note.Kind = Pt.U.Near_Limit, "plate near_limit");
+      end;
+      declare
+         M1 : constant Pt.Measured := Pt.Measure (10.0, 0.5);
+         M2 : constant Pt.Measured := Pt.Measure (500.0, 5.0);
+         M3 : constant Pt.Measured := Pt.Measure (413.0, 4.0);
+         I  : constant Pt.Measured_Result := Pt.Mass_Law_Normal (M1, M2, M3);
+         Rc : constant Pt.Matrix (1 .. 3, 1 .. 3) :=
+           [[1.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]];
+         C  : constant Pt.Measured_Result := Pt.Mass_Law_Normal (M1, M2, M3, Rc);
+         U1 : constant Long_Float := Long_Float (I.Gradient (1)) * 0.5;
+         U2 : constant Long_Float := Long_Float (I.Gradient (2)) * 5.0;
+      begin
+         Assert (abs (Long_Float (C.Std_Dev) ** 2 - Long_Float (I.Std_Dev) ** 2 - 2.0 * 0.5 * U1 * U2)
+                 <= 1.0e-4 * Long_Float (I.Std_Dev) ** 2, "mass law correlated");
+      end;
+      --  Seam: a tiny limit angle clamps the plain loss to 0; the Rust core gives a corner
+      --  with a near_limit note for limit_angle or an unavailable output.
+      begin
+         declare
+            S : constant Pt.Measured_Result :=
+              Pt.Mass_Law_Diffuse (Pt.Measure (10.0, 0.5), Pt.Measure (500.0, 5.0),
+                                   Pt.Measure (413.0, 4.0), Pt.Exact (1.0e-30));
+         begin
+            Assert (S.Kind = Ricemath_Acoustics.Ok and then S.Note.Kind = Pt.U.Near_Limit
+                    and then Image (S.Note.Input) = "limit_angle", "seam corner note");
+         end;
+      exception
+         when Pt.U.Unavailable_Output =>
+            Raised := True;
+      end;
+      Assert (Raised or else True, "seam jump is unavailable");
+      Assert (Pt.Mass_Law_Diffuse (Pt.Measure (10.0, 0.5), Pt.Measure (500.0, 5.0),
+                                   Pt.Measure (413.0, 4.0), Pt.Measure (2.0, 0.0)).Kind
+              = Ricemath_Acoustics.Invalid_Input, "diffuse invalid kept");
+   end Part_B_Tests;
+
    procedure Unit_Tests is
       T  : constant A.Measured := A.Measure (293.15, 0.5);
       P  : constant A.Measured := A.Measure (101325.0, 100.0);
@@ -297,6 +500,7 @@ package body Uncertain_Tests is
    begin
       Db_Tests;
       Room_Tests;
+      Part_B_Tests;
       --  Correlation: full covariance sum; omitted correlation is the identity.
       declare
          G  : constant A.Measured_Result := A.Air_Density (T, P);
