@@ -51,9 +51,7 @@ def numbers(text: list[str] | str) -> list[float]:
     return [float(v) for v in (text.split(":") if isinstance(text, str) else text)]
 
 
-def channels(
-    fs: float, count: int, freq: float, amps: list[float], gains: list[float]
-) -> list[array]:
+def channels(fs: float, count: int, freq: float, amps: list, gains: list) -> list[array]:
     """Make the synthetic planar channels of the generator."""
     seg = ra.segment_length(fs)
     return [

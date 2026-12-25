@@ -2453,7 +2453,7 @@ print(f"{ra.calibration_level_u(1.0, 0.01):.4f} dB")
 import pyrmathacoustics as ra
 from array import array
 
-sos = array('d', [0.0] * 12)
+sos = array("d", [0.0] * 12)
 print(ra.band_bank_design(1, 0, 2, 48000.0, sos))
 ```
 
@@ -2492,10 +2492,10 @@ print(ra.band_bank_design(1, 0, 2, 48000.0, sos))
 import pyrmathacoustics as ra
 from array import array
 
-sos = array('d', [0.0] * 12)
+sos = array("d", [0.0] * 12)
 ra.band_bank_design(1, 0, 2, 48000.0, sos)
-energy = array('d', [0.0])
-ra.band_bank_accumulate(2, sos, array('d', [0.0] * 4), [0.1] * 480, 1.0, energy)
+energy = array("d", [0.0])
+ra.band_bank_accumulate(2, sos, array("d", [0.0] * 4), [0.1] * 480, 1.0, energy)
 print(f"{energy[0]:.3e}")
 ```
 
@@ -2532,7 +2532,7 @@ print(f"{energy[0]:.3e}")
 import pyrmathacoustics as ra
 from array import array
 
-out = array('d', [0.0])
+out = array("d", [0.0])
 ra.band_bank_levels([4.0], 4, 1.0, out)
 print(out[0])
 ```
@@ -2576,9 +2576,9 @@ print(out[0])
 import pyrmathacoustics as ra
 from array import array
 
-sos = array('d', [0.0] * 12)
-state = array('d', [0.0] * 4)
-out = array('d', [0.0])
+sos = array("d", [0.0] * 12)
+state = array("d", [0.0] * 4)
+out = array("d", [0.0])
 ra.recording_band_levels(1, 0, 2, [0.1] * 480, 48000.0, 1.0, 1.0, sos, state, out)
 print(f"{out[0]:.2f} dB")
 ```
@@ -2617,8 +2617,8 @@ print(f"{out[0]:.2f} dB")
 import pyrmathacoustics as ra
 from array import array
 
-energy = array('d', [0.0])
-ra.weighted_energy_accumulate([], array('d'), [1.0, -1.0], 1.0, energy)
+energy = array("d", [0.0])
+ra.weighted_energy_accumulate([], array("d"), [1.0, -1.0], 1.0, energy)
 print(energy[0])
 ```
 
@@ -2658,7 +2658,9 @@ print(energy[0])
 import pyrmathacoustics as ra
 from array import array
 
-print(f"{ra.recording_total_level(2, [0.1] * 480, 48000.0, 1.0, 2e-5, array('d', [0.0] * 18), array('d', [0.0] * 6)):.2f} dB")
+print(
+    f"{ra.recording_total_level(2, [0.1] * 480, 48000.0, 1.0, 2e-5, array('d', [0.0] * 18), array('d', [0.0] * 6)):.2f} dB"
+)
 ```
 
 ```text
@@ -2699,8 +2701,10 @@ print(f"{ra.recording_total_level(2, [0.1] * 480, 48000.0, 1.0, 2e-5, array('d',
 import pyrmathacoustics as ra
 from array import array
 
-out = array('d', [0.0] * 480)
-ra.recording_level_series(2, [0.1] * 480, 48000.0, 1.0, 2e-5, 0.125, array('d', [0.0] * 18), array('d', [0.0] * 6), out)
+out = array("d", [0.0] * 480)
+ra.recording_level_series(
+    2, [0.1] * 480, 48000.0, 1.0, 2e-5, 0.125, array("d", [0.0] * 18), array("d", [0.0] * 6), out
+)
 print(f"{out[-1]:.2f} dB")
 ```
 
@@ -2735,7 +2739,7 @@ print(f"{out[-1]:.2f} dB")
 import pyrmathacoustics as ra
 from array import array
 
-w = array('d', [0.0] * 6)
+w = array("d", [0.0] * 6)
 n = ra.channel_weights(2, w)
 print(n, list(w))
 ```
@@ -2771,7 +2775,7 @@ print(n, list(w))
 import pyrmathacoustics as ra
 from array import array
 
-k = array('d', [0.0] * 12)
+k = array("d", [0.0] * 12)
 ra.k_weighting_design(48000.0, k)
 print(f"{k[0]:.6f}")
 ```
@@ -2844,8 +2848,8 @@ print(ra.segment_length(8000.0))
 import pyrmathacoustics as ra
 from array import array
 
-out = array('d', [0.0] * 2)
-n = ra.segment_powers([0.1] * 9600, 9600, 1, [1.0], 48000.0, array('d', [0.0] * 4), out)
+out = array("d", [0.0] * 2)
+n = ra.segment_powers([0.1] * 9600, 9600, 1, [1.0], 48000.0, array("d", [0.0] * 4), out)
 print(n)
 ```
 
@@ -2946,7 +2950,7 @@ print(f"{ra.loudness_from_power_u(1.0, 0.1):.4f}")
 import pyrmathacoustics as ra
 from array import array
 
-out = array('d', [0.0] * 4)
+out = array("d", [0.0] * 4)
 print(ra.windowed_loudness([0.02] * 6, 4, out))
 ```
 
@@ -2981,7 +2985,7 @@ print(ra.windowed_loudness([0.02] * 6, 4, out))
 import pyrmathacoustics as ra
 from array import array
 
-out = array('d', [0.0] * 4)
+out = array("d", [0.0] * 4)
 print(ra.momentary_loudness_series([0.02] * 6, out))
 ```
 
@@ -3016,7 +3020,7 @@ print(ra.momentary_loudness_series([0.02] * 6, out))
 import pyrmathacoustics as ra
 from array import array
 
-out = array('d', [0.0] * 4)
+out = array("d", [0.0] * 4)
 print(ra.short_term_loudness_series([0.02] * 32, out))
 ```
 
@@ -3087,6 +3091,7 @@ import pyrmathacoustics as ra
 from array import array
 
 import math
+
 x = [0.1 * math.sin(2 * math.pi * 997.0 * i / 48000.0) for i in range(48000)]
 print(f"{ra.programme_loudness(0, x, 48000, 48000.0, array('d', [0.0] * 16)):.2f} LUFS")
 ```
