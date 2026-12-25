@@ -159,7 +159,7 @@ They illustrate the calculation; use the full measured response for a room.
 | [PROGRAMME_LOUDNESS](#programme_loudness) | Integrated loudness of a programme in LUFS. |
 | [HIGHEST_BAND_INDEX](#highest_band_index) | Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give. |
 | [CALIBRATION_FACTOR](#calibration_factor) | Tells you the factor that turns your samples into pascal, from a recording of a calibrator. |
-| [CALIBRATION_LEVEL_UNCERTAINTY](#calibration_level_uncertainty) | Tells you how many decibels of uncertainty a calibration factor adds to every level. |
+| [CALIBRATION_LEVEL_U](#calibration_level_u) | Tells you how many decibels of uncertainty a calibration factor adds to every level. |
 | [BAND_BANK_DESIGN](#band_bank_design) | Designs the band filters of consecutive bands for a sample rate. |
 | [BAND_BANK_ACCUMULATE](#band_bank_accumulate) | Adds the energy of a part of a recording to each band. Call it for each part of a recording that comes in parts. |
 | [BAND_BANK_LEVELS](#band_bank_levels) | Turns the band energies of a recording into levels in decibels. |
@@ -169,7 +169,7 @@ They illustrate the calculation; use the full measured response for a room.
 | [SEGMENT_LENGTH](#segment_length) | Tells you how many samples are in a segment of 100 ms. |
 | [SEGMENT_POWERS](#segment_powers) | Tells you the weighted mean power of each 100 ms segment of the filtered channels. |
 | [LOUDNESS_FROM_POWER](#loudness_from_power) | Turns a mean power into a loudness in LKFS: `-0.691 + 10 log10(power)`. |
-| [LOUDNESS_FROM_POWER_UNCERTAINTY](#loudness_from_power_uncertainty) | Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power. |
+| [LOUDNESS_FROM_POWER_U](#loudness_from_power_u) | Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power. |
 | [WINDOWED_LOUDNESS](#windowed_loudness) | Tells you the loudness of each window of successive segments. |
 | [MOMENTARY_LOUDNESS_SERIES](#momentary_loudness_series) | Tells you the momentary loudness (the last 400 ms) at each segment. |
 | [SHORT_TERM_LOUDNESS_SERIES](#short_term_loudness_series) | Tells you the short-term loudness (the last 3 s) at each segment. |
@@ -2316,11 +2316,11 @@ Use numeric cells or array constants for each range.
 
 **Method:** It divides the known RMS by the RMS of the samples.
 
-### `CALIBRATION_LEVEL_UNCERTAINTY`
+### `CALIBRATION_LEVEL_U`
 
 **In plain words:** Tells you how many decibels of uncertainty a calibration factor adds to every level.
 
-**Call:** `=ACOUSTICS.CALIBRATION_LEVEL_UNCERTAINTY(calibration, calibrationU)`.
+**Call:** `=ACOUSTICS.CALIBRATION_LEVEL_U(calibration, calibrationU)`.
 Use numeric cells or array constants for each range.
 
 **Inputs:**
@@ -2337,14 +2337,14 @@ Use numeric cells or array constants for each range.
 **Example:** Enter this formula in an empty cell.
 
 ```excel
-=ACOUSTICS.CALIBRATION_LEVEL_UNCERTAINTY(1,0.01)
+=ACOUSTICS.CALIBRATION_LEVEL_U(1,0.01)
 ```
 
 ```text
 0.086859
 ```
 
-**Method:** First order: 20 log10(e) times the uncertainty over the factor. This is the C function `calibration_level_u`. The name has no `_U` ending, because the `_U` functions of this page return a row of value, std_dev and note.
+**Method:** First order: 20 log10(e) times the uncertainty over the factor. This is the C function `calibration_level_u`. It returns one number, not a row: the `_U` functions of the 33 measured functions return a row of value, std_dev and note.
 
 ### `BAND_BANK_DESIGN`
 
@@ -2656,11 +2656,11 @@ Use numeric cells or array constants for each range.
 
 **Method:** It gives -0.691 plus 10 log10 of the power.
 
-### `LOUDNESS_FROM_POWER_UNCERTAINTY`
+### `LOUDNESS_FROM_POWER_U`
 
 **In plain words:** Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power.
 
-**Call:** `=ACOUSTICS.LOUDNESS_FROM_POWER_UNCERTAINTY(power, powerU)`.
+**Call:** `=ACOUSTICS.LOUDNESS_FROM_POWER_U(power, powerU)`.
 Use numeric cells or array constants for each range.
 
 **Inputs:**
@@ -2677,14 +2677,14 @@ Use numeric cells or array constants for each range.
 **Example:** Enter this formula in an empty cell.
 
 ```excel
-=ACOUSTICS.LOUDNESS_FROM_POWER_UNCERTAINTY(1,0.1)
+=ACOUSTICS.LOUDNESS_FROM_POWER_U(1,0.1)
 ```
 
 ```text
 0.434294
 ```
 
-**Method:** First order: 10 log10(e) times the uncertainty over the power. This is the C function `loudness_from_power_u`. The name has no `_U` ending, because the `_U` functions of this page return a row of value, std_dev and note.
+**Method:** First order: 10 log10(e) times the uncertainty over the power. This is the C function `loudness_from_power_u`. It returns one number, not a row: the `_U` functions of the 33 measured functions return a row of value, std_dev and note.
 
 ### `WINDOWED_LOUDNESS`
 

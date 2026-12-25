@@ -736,11 +736,11 @@ export function calibrationFactor(knownRms: number, samples: Range): number {
   return call(() => engine().f64.calibrationFactor(knownRms, samples.flat()));
 }
 /** Gives the uncertainty in dB of a calibration factor that has an uncertainty.
- * @customfunction CALIBRATION_LEVEL_UNCERTAINTY
+ * @customfunction CALIBRATION_LEVEL_U
  * @param calibration Calibration factor; finite and positive.
  * @param calibrationU Standard uncertainty of the factor; finite, not negative.
  * @returns Uncertainty in dB. */
-export function calibrationLevelUncertainty(calibration: number, calibrationU: number): number {
+export function calibrationLevelU(calibration: number, calibrationU: number): number {
   return call(() => engine().f64.calibrationLevelU(calibration, calibrationU));
 }
 /** Gives the filter sections of a bank of adjacent bands.
@@ -832,11 +832,11 @@ export function loudnessFromPower(power: number): number {
   return call(() => engine().f64.loudnessFromPower(power));
 }
 /** Gives the uncertainty in LU of a loudness from a power and its uncertainty.
- * @customfunction LOUDNESS_FROM_POWER_UNCERTAINTY
+ * @customfunction LOUDNESS_FROM_POWER_U
  * @param power Weighted mean square; finite and positive.
  * @param powerU Standard uncertainty of the power; finite, not negative.
  * @returns Uncertainty in LU. */
-export function loudnessFromPowerUncertainty(power: number, powerU: number): number {
+export function loudnessFromPowerU(power: number, powerU: number): number {
   return call(() => engine().f64.loudnessFromPowerU(power, powerU));
 }
 /** Gives the loudness of each sliding window of segments.

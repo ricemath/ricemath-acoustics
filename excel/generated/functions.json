@@ -1943,8 +1943,8 @@
       }
     },
     {
-      "id": "CALIBRATION_LEVEL_UNCERTAINTY",
-      "name": "CALIBRATION_LEVEL_UNCERTAINTY",
+      "id": "CALIBRATION_LEVEL_U",
+      "name": "CALIBRATION_LEVEL_U",
       "description": "Gives the uncertainty in dB of a calibration factor that has an uncertainty. Uncertainty in dB.",
       "parameters": [
         {
@@ -2227,8 +2227,8 @@
       }
     },
     {
-      "id": "LOUDNESS_FROM_POWER_UNCERTAINTY",
-      "name": "LOUDNESS_FROM_POWER_UNCERTAINTY",
+      "id": "LOUDNESS_FROM_POWER_U",
+      "name": "LOUDNESS_FROM_POWER_U",
       "description": "Gives the uncertainty in LU of a loudness from a power and its uncertainty. Uncertainty in LU.",
       "parameters": [
         {

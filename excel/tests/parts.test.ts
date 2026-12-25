@@ -28,7 +28,7 @@ const power = col(0.02, 0.03, 0.04, 0.03, 0.02, 0.01);
 await test("Given valid inputs, each part function equals its wasm member bit for bit", () => {
   check("highestBandIndex", "highestBandIndex", [1, 8000]);
   check("calibrationFactor", "calibrationFactor", [1, col(1, -1, 1, -1)]);
-  check("calibrationLevelUncertainty", "calibrationLevelU", [1, 0.01]);
+  check("calibrationLevelU", "calibrationLevelU", [1, 0.01]);
   check("bandBankDesign", "bandBankDesign", [1, 0, 2, 48000, 1]);
   const sos = col(1, 0, 0, 1, 0, 0);
   check("bandBankAccumulate", "bandBankAccumulate", [1, sos, col(0, 0), 1, col(0), x]);
@@ -44,7 +44,7 @@ await test("Given valid inputs, each part function equals its wasm member bit fo
     [240, 100, [1], [0, 0, 0, 0], x.flat()],
   );
   check("loudnessFromPower", "loudnessFromPower", [0.5]);
-  check("loudnessFromPowerUncertainty", "loudnessFromPowerU", [1, 0.1]);
+  check("loudnessFromPowerU", "loudnessFromPowerU", [1, 0.1]);
   check("windowedLoudness", "windowedLoudness", [2, power]);
   check("momentaryLoudnessSeries", "momentaryLoudnessSeries", [power]);
   check("shortTermLoudnessSeries", "shortTermLoudnessSeries", [col(...Array(31).fill(0.02))]);
@@ -56,7 +56,7 @@ await test("Given an invalid input, each part function throws an Excel error tha
     assert.throws(fn, (e: Error) => e.message.startsWith("#NUM!") && e.message.includes(input));
   named(() => functions.highestBandIndex(0, 48000), "fraction");
   named(() => functions.calibrationFactor(0, col(1)), "known_rms");
-  named(() => functions.calibrationLevelUncertainty(1, -1), "calibration_u");
+  named(() => functions.calibrationLevelU(1, -1), "calibration_u");
   named(() => functions.bandBankDesign(1, 0, 5, 48000, 1), "order");
   named(() => functions.bandBankLevels(0, 1, col(1)), "count");
   named(() => functions.weightedEnergyAccumulate(col(), col(), 0, 0, col(1)), "calibration");
@@ -64,7 +64,7 @@ await test("Given an invalid input, each part function throws an Excel error tha
   named(() => functions.kWeightingDesign(0), "sample_rate");
   named(() => functions.segmentLength(-1), "sample_rate");
   named(() => functions.loudnessFromPower(-1), "power");
-  named(() => functions.loudnessFromPowerUncertainty(1, -1), "power_u");
+  named(() => functions.loudnessFromPowerU(1, -1), "power_u");
   named(() => functions.windowedLoudness(0, col(1)), "window");
   named(() => functions.integratedLoudness(col(-1)), "segments");
 });
@@ -74,8 +74,8 @@ await test("Given the C header, each function is a custom function or has a reas
   const c = [...header.matchAll(/^int32_t rm_acoustics_(\w+?)\(/gm)].map((m) => m[1] ?? "");
   const camel = (s: string): string => s.replace(/_(\w)/g, (_, k: string) => k.toUpperCase());
   const renamed = new Map([
-    ["calibration_level_u", "calibrationLevelUncertainty"],
-    ["loudness_from_power_u", "loudnessFromPowerUncertainty"],
+    ["calibration_level_u", "calibrationLevelU"],
+    ["loudness_from_power_u", "loudnessFromPowerU"],
   ]);
   // Reasons: the error table and the version are C-only; every `_u` form is the `_U` function of its base name.
   const exceptions = new Set(["error_kind", "error_kind_name", "version"]);
