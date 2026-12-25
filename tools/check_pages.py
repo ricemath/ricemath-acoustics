@@ -45,7 +45,8 @@ BANNED = [
     *("route O", "route X", "not yet published", "names no overlap"),
 ]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
-PAGES += ["cobol/README.md", "java/README.md", "csharp/README.md", "fortran/README.md", "kotlin/README.md"]
+PAGES += ["cobol/README.md", "java/README.md", "csharp/README.md", "fortran/README.md"]
+PAGES += ["kotlin/README.md"]
 # These pages must name every function of docs/pages/functions.md:
 # a section or a Not in this language line.
 FULL_PAGES = ("cobol/README.md", "csharp/README.md", "fortran/README.md")
