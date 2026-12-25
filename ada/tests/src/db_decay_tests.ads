@@ -4,4 +4,6 @@ generic
 package Db_Decay_Tests is
    procedure Replay;
    procedure Properties;
+   procedure Replay_Times;
+   procedure Time_Errors;
 end Db_Decay_Tests;

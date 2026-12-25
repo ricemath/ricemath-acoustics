@@ -354,6 +354,121 @@ Pkg.Schroeder_Decay ([1.0, 0.5, 0.25, 0.125], Output, Status);
 
 **It fails when:** `impulse` is empty or has a value that is not finite, or `out` is too short (invalid input). It also fails when all samples are 0 (no value).
 
+### Decay_Time_Between
+
+**In plain words:** Tells you the reverberation time of a room from its impulse response, for a range of levels that you choose. Use it when EDT, T20 and T30 do not fit.
+
+```ada
+procedure Decay_Time_Between (Impulse : Vector; Sample_Rate, Start_Db, End_Db : Real; Scratch : in out Vector; Value : out Real; Status : out Error);
+Pkg.Decay_Time_Between ([4.0, 2.0, 1.0], 48_000.0, 0.0, -10.0, Scratch, Value, Status);
+```
+
+**Inputs:**
+- `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
+- `sample_rate`: in Hz. Finite and greater than 0.
+- `start_db`: the top of the range, in dB. Finite and at most 0.
+- `end_db`: the end of the range, in dB. Finite and less than `start_db`.
+- `scratch`: a list that receives the decay curve. As long as `impulse` or longer.
+
+**Result:** `value` is the time in seconds (`-60 / slope` of the least-squares line over the range). For the example `value` is 2.0056180075262722E-4 s (6 / (log10 (21/5) * 48000)).
+
+**It fails when:** an input is not valid, in the order of the list (invalid input), or all samples are 0, the curve does not reach `end_db`, fewer than 2 samples are in the range, or the slope is not negative (no value). In that case `value` is 0.
+
+### Decay_Time
+
+**In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
+
+```ada
+procedure Decay_Time (Impulse : Vector; Sample_Rate : Real; Kind : Decay_Range; Scratch : in out Vector; Value : out Real; Status : out Error);
+Pkg.Decay_Time (H, 48_000.0, Pkg.T20, Scratch, Value, Status);
+```
+
+**Inputs:**
+- `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
+- `sample_rate`: in Hz. Finite and greater than 0.
+- `kind`: `Early_Decay` (0 to -10 dB), `T20` (-5 to -25 dB) or `T30` (-5 to -35 dB).
+- `scratch`: as for `Decay_Time_Between`.
+
+**Result:** `value` is the time in seconds.
+
+**It fails when:** the same cases as `Decay_Time_Between`.
+
+### Clarity
+
+**In plain words:** Tells you how clear a room sounds. It compares the early sound with the late sound. A high number means clear speech or music. Use 0.05 s for speech (C50) and 0.08 s for music (C80).
+
+```ada
+procedure Clarity (Impulse : Vector; Sample_Rate, Early_Time : Real; Value : out Real; Status : out Error);
+Pkg.Clarity (H, 1_000.0, 0.05, Value, Status);  --  H: 1.0 at 0 and at 100, else 0: Value = 0.0
+```
+
+**Inputs:**
+- `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
+- `sample_rate`: in Hz. Finite and greater than 0.
+- `early_time`: in seconds. Finite and greater than 0. Use 0.05 for C50 and D50, 0.08 for C80.
+
+
+**Result:** `value` is `10 log10 (early / late)`, in dB.
+
+**It fails when:** an input is not valid (invalid input), or all samples are 0, or the early or the late energy is 0 (no value).
+
+### Definition
+
+**In plain words:** Tells you what part of the sound energy comes early. A value near 1 means that most energy comes early. Use 0.05 s for D50.
+
+```ada
+procedure Definition (Impulse : Vector; Sample_Rate, Early_Time : Real; Value : out Real; Status : out Error);
+Pkg.Definition (H, 1_000.0, 0.05, Value, Status);  --  H as above: Value = 0.5
+```
+
+**Inputs:**
+- `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
+- `sample_rate`: in Hz. Finite and greater than 0.
+- `early_time`: in seconds. Finite and greater than 0. Use 0.05 for C50 and D50, 0.08 for C80.
+
+
+**Result:** `value` is `early / (early + late)`, a fraction from 0 to 1, no unit.
+
+**It fails when:** an input is not valid (invalid input), or all samples are 0 (no value).
+
+### Centre_Time
+
+**In plain words:** Tells you the average time at which the sound energy arrives. A small time means a clear, direct sound. You do not need to choose an early time.
+
+```ada
+procedure Centre_Time (Impulse : Vector; Sample_Rate : Real; Value : out Real; Status : out Error);
+Pkg.Centre_Time (H, 1_000.0, Value, Status);  --  H as above: Value = 0.05 s
+```
+
+**Inputs:**
+- `impulse`: the impulse response, a list of samples. At least one value. Each value is finite. The first sample is the direct sound.
+- `sample_rate`: in Hz. Finite and greater than 0.
+
+
+**Result:** `value` is the energy-weighted mean time, in seconds.
+
+**It fails when:** an input is not valid (invalid input), or all samples are 0 (no value).
+
+### Band_Filter
+
+**In plain words:** Designs a band-pass filter for one octave or fractional-octave band. Use it to cut one band out of a sampled signal.
+
+```ada
+procedure Band_Filter (Fraction : Fraction_Type; Index : Index_Type; Order : Unsigned_32; Sample_Rate : Real; Sos : in out Sections; Count : out Natural; Err : out Error);
+Pkg.Band_Filter (3, 0, 2, 48_000.0, Sos, Count, Err);
+```
+
+**Inputs:**
+- `fraction`: 1 for octave bands, 3 for third-octave bands. At least 1.
+- `index`: the band number, 0 for the band at 1000 Hz.
+- `order`: the order of the filter, 1 to 4.
+- `sample_rate`: in Hz. More than twice the upper edge of the band.
+- `sos`: a list of sections for the result. At least `order` sections.
+
+**Result:** `count` is `order`. The first `count` sections of `sos` hold `[b0, b1, b2, 1, a1, a2]`. The gain is in section 1 only. The response is about -3.01 dB at both band edges (checked with `Sos_Response_Db`).
+
+**It fails when:** `fraction` is 0, `order` is not 1 to 4, `sample_rate` is not above twice the upper band edge, or `sos` is too short (invalid input). It also fails when an edge or a coefficient is not finite (no value).
+
 ## Levels
 
 ### Equivalent_Level

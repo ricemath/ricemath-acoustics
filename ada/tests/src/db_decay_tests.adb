@@ -114,4 +114,65 @@ package body Db_Decay_Tests is
          Near (Shifted (10), 0.0, 0.0); Near (Shifted (13), 7.5, 0.0);
       end;
    end Properties;
+   --  Given every fixture row of the five time functions, when replayed, then values and errors meet the row bounds.
+   procedure Replay_Times is
+      T : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
+      function Field (R : Fixture_Reader.Fields_Vectors.Vector; N : String) return String
+      is (To_String (R (Fixture_Reader.Col (T, N))));
+      Names : constant array (1 .. 5) of Unbounded_String :=
+        [To_Unbounded_String ("decay_time"), To_Unbounded_String ("decay_time_between"),
+         To_Unbounded_String ("clarity"), To_Unbounded_String ("definition"), To_Unbounded_String ("centre_time")];
+      Counts, Bad : array (1 .. 5) of Natural := [others => 0];
+      procedure Row (R : Fixture_Reader.Fields_Vectors.Vector; Op : Positive) is
+         Raw : constant String := Field (R, "args"); A : D.Vector (1 .. 32) := [others => 0.0];
+         N : Natural := 0; Start : Positive := Raw'First; X, O, S, K : Long_Float; P : Boolean;
+         Got : Real := 0.0; E : Error;
+      begin
+         for I in Raw'First .. Raw'Last + 1 loop
+            if I = Raw'Last + 1 or else Raw (I) = ';' then
+               if I > Start then Fixture_Reader.Parse (Raw (Start .. I - 1), X, P); N := N + 1; A (N) := Real (X); end if;
+               Start := I + 1; end if;
+         end loop;
+         declare
+            H : constant C.Vector := Signal (A); Scratch : C.Vector (H'Range);
+            V : constant String := Field (R, "variant");
+         begin
+            case Op is
+               when 1 => C.Decay_Time (H, A (5), (if V = "T20" then C.T20 elsif V = "T30" then C.T30 else C.Early_Decay), Scratch, Got, E);
+               when 2 => C.Decay_Time_Between (H, A (5), A (6), A (7), Scratch, Got, E);
+               when 3 => C.Clarity (H, A (5), A (6), Got, E);
+               when 4 => C.Definition (H, A (5), A (6), Got, E);
+               when others => C.Centre_Time (H, A (5), Got, E);
+            end case;
+         end;
+         Counts (Op) := Counts (Op) + 1; Check (E, Field (R, "error"), To_String (Names (Op)) & " " & Raw);
+         if E.Kind /= Ok then Bad (Op) := Bad (Op) + 1; else
+            Fixture_Reader.Parse (Field (R, "o"), O, P); Fixture_Reader.Parse (Field (R, "scale"), S, P);
+            Fixture_Reader.Parse (Field (R, "k"), K, P);
+            Assert (Fixture_Reader.Matches (Long_Float (Got), O, K * Eps * S), "route O " & To_String (Names (Op)) & " " & Raw & Real'Image (Got));
+            Fixture_Reader.Parse (Field (R, "x"), X, P);
+            Assert (not P or else Fixture_Reader.Matches (Long_Float (Got), X, K * Eps * S + abs (X - O)), "route X " & Raw);
+         end if;
+      end Row;
+   begin
+      for R of T.Rows loop for Op in Names'Range loop
+         if Field (R, "function") = To_String (Names (Op)) then Row (R, Op); end if;
+      end loop; end loop;
+      Assert (Counts = [20, (if Real'Machine_Mantissa = 24 then 28 else 31), 39, 39, 11], "row counts");
+      Assert (Bad = [7, 12, 23, 9, 5], "error counts");
+   end Replay_Times;
+   --  Given invalid inputs, when each time function runs, then it names the first bad argument.
+   procedure Time_Errors is
+      H : constant C.Vector := [4.0, 2.0, 1.0]; S : C.Vector (0 .. 2); Short : C.Vector (0 .. 1);
+      V : Real; E : Error;
+   begin
+      C.Clarity (H, 1000.0, -0.05, V, E); Check (E, "InvalidInput:early_time");
+      C.Definition (H, 1000.0, 0.0, V, E); Check (E, "InvalidInput:early_time");
+      C.Centre_Time (H, 0.0, V, E); Check (E, "InvalidInput:sample_rate");
+      C.Decay_Time_Between (H, 1000.0, 1.0, -10.0, S, V, E); Check (E, "InvalidInput:start_db");
+      C.Decay_Time_Between (H, 1000.0, -10.0, -10.0, S, V, E); Check (E, "InvalidInput:end_db");
+      C.Decay_Time_Between (H, 1000.0, 0.0, -10.0, Short, V, E); Check (E, "InvalidInput:scratch");
+      C.Decay_Time (H, 1000.0, C.T30, S, V, E); Check (E, "NoValue");
+      C.Centre_Time ([0.0, 0.0], 1000.0, V, E); Check (E, "NoValue");
+   end Time_Errors;
 end Db_Decay_Tests;
