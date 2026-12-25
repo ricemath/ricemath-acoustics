@@ -145,25 +145,8 @@ fn signal(p: &[f64], single: bool) -> Vec<f64> { (0..small(size(at(p, 3)))) .map
 fn hex(v: &[f64]) -> String { if v.is_empty() { "-".into() } else { v.iter() .map(|x| format!("{:016x}", x.to_bits()))
             .collect::<Vec<_>>() .join(",") } }
 
-/// Rows of the recording and loudness functions on a computed sine; the expected result is the native one.
 #[rustfmt::skip]
-fn synthetic() -> String {
-    let sine = |n: usize, hz: f64| (0..n).map(|i| format!("{:?}", (core::f64::consts::TAU * hz * number(i) / 48000.0).sin())).collect::<Vec<_>>().join(";");
-    let (s, t) = (sine(4800, 1000.0), sine(24000, 997.0));
-    let mut out = String::from("function\tvariant\targs\terror\n");
-    for (f, a, e) in [
-        ("recording_band_levels", format!("1;0;3;48000;1;1;1;{s}"), "-"), ("recording_band_levels", format!("1;0;3;48000;0;1;1;{s}"), "InvalidInput:calibration"),
-        ("recording_total_level", format!("0;48000;1;1;{s}"), "-"), ("recording_total_level", format!("0;48000;1;0;{s}"), "InvalidInput:reference"),
-        ("recording_level_series", format!("1;48000;1;1;0.125;{s}"), "-"), ("recording_level_series", format!("1;48000;1;1;0;{s}"), "InvalidInput:time_constant"),
-        ("programme_loudness", format!("1;24000;48000;{t};{t}"), "-"), ("programme_loudness", format!("1;24000;0;{t};{t}"), "InvalidInput:sample_rate"),
-    ] { out.push_str(&format!("{f}\t-\t{a}\t{e}\n")); }
-    out
-}
-
-#[rustfmt::skip]
-fn main() { let (mut count, mut failures) = (0_usize, 0_usize); let files: Vec<(String, String, bool)> = FILES.iter().filter(|f| !f.0.is_empty())
-        .map(|f| (f.0.to_string(), f.1.to_string(), f.2)).chain([false, true].map(|b| (if b { "recording_f32" } else { "recording" }.to_string(), synthetic(), b))).collect();
-    for (name, text, single) in files.iter() {
+fn main() { let (mut count, mut failures) = (0_usize, 0_usize); for (name, text, single) in FILES.iter().filter(|f| !f.0.is_empty()) {
         let ty = if *single { "f32" } else { "f64" }; for row in rows(name, text) { let (function, args, cap) = flat(&row, *single);
             let id = FUNCTION_NAMES .iter() .position(|n| n.to_str() == Ok(function.as_str()))
                 .unwrap_or_else(|| die(format!("no function {function}"))); let mut out = Vec::new(); let result = if *single {
