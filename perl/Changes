@@ -1,6 +1,7 @@
 Revision history for Math-RiceMath-Acoustics
 
 Unreleased
+    - Add the 21 recording and loudness functions and their _f32 twins.
     - Accept { value, std_dev } records and return value, std_dev and gradient.
 
 v0.1.2 2026-12-14
