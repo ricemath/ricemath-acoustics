@@ -624,6 +624,195 @@ export function weightedTotalLevel(
   );
 }
 
+/** Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give.
+ * @customfunction HIGHEST_BAND_INDEX
+ * @param fraction Octave denominator; integer in [1, 4294967295].
+ * @param sampleRate Sample rate; finite and above zero.
+ * @returns Number. */
+export function highestBandIndex(fraction: number, sampleRate: number): number {
+  return call(() => engine().f64.highestBandIndex(fraction, sampleRate));
+}
+/** Tells you the factor that turns your samples into pascal, from a recording of a calibrator.
+ * @customfunction CALIBRATION_FACTOR
+ * @param knownRms Known root mean square pressure of the samples; finite and above zero.
+ * @param samples Recorded samples; nonempty, finite, not all zero.
+ * @returns Number. */
+export function calibrationFactor(knownRms: number, samples: Range): number {
+  return call(() => engine().f64.calibrationFactor(knownRms, samples.flat()));
+}
+/** Tells you how many decibels of uncertainty a calibration factor adds to every level.
+ * @customfunction CALIBRATION_LEVEL_U
+ * @param calibration Calibration factor; finite and above zero.
+ * @param calibrationU Standard uncertainty of the calibration factor; finite, not negative.
+ * @returns Number. */
+export function calibrationLevelU(calibration: number, calibrationU: number): number {
+  return call(() => engine().f64.calibrationLevelU(calibration, calibrationU));
+}
+/** Designs the band filters of consecutive bands for a sample rate.
+ * @customfunction BAND_BANK_DESIGN
+ * @param fraction Octave denominator; integer in [1, 4294967295].
+ * @param firstIndex Index of the first band; integer in [-2147483648, 2147483647].
+ * @param order Butterworth order of each band; integer 1 to 4.
+ * @param sampleRate Sample rate; finite, above zero and above twice the highest band edge.
+ * @param bands Number of bands; integer, 1 or more.
+ * @returns Column of numbers. */
+export function bandBankDesign(fraction: number, firstIndex: number, order: number, sampleRate: number, bands: number): Range {
+  return call(() => engine().f64.bandBankDesign(fraction, firstIndex, order, sampleRate, bands)).map(column);
+}
+/** Adds the energy of a part of a recording to each band.
+ * @customfunction BAND_BANK_ACCUMULATE
+ * @param order Sections of each band; integer 1 to 4.
+ * @param calibration Calibration factor; finite and above zero.
+ * @param sos Sections, six values each; finite, rows of six.
+ * @param state Filter state, two values for each section; finite.
+ * @param energy Energy so far, one value for each band; finite, not negative.
+ * @param samples Recorded samples; finite.
+ * @returns Column of numbers. */
+export function bandBankAccumulate(order: number, calibration: number, sos: Range, state: Range, energy: Range, samples: Range): Range {
+  return call(() => engine().f64.bandBankAccumulate(order, calibration, sos.flat(), state.flat(), energy.flat(), samples.flat())).map(column);
+}
+/** Turns the band energies of a recording into levels in decibels.
+ * @customfunction BAND_BANK_LEVELS
+ * @param count Number of samples summed; integer, 1 or more.
+ * @param reference Reference pressure; finite and above zero.
+ * @param energy Summed energy of each band; nonempty, finite, above zero.
+ * @returns Column of numbers. */
+export function bandBankLevels(count: number, reference: number, energy: Range): Range {
+  return call(() => engine().f64.bandBankLevels(count, reference, energy.flat())).map(column);
+}
+/** Tells you the level of each octave or fractional-octave band of a recording, in one call.
+ * @customfunction RECORDING_BAND_LEVELS
+ * @param fraction Octave denominator; integer in [1, 4294967295].
+ * @param firstIndex Index of the first band; integer in [-2147483648, 2147483647].
+ * @param order Butterworth order of each band; integer 1 to 4.
+ * @param sampleRate Sample rate; finite, above zero and above twice the highest band edge.
+ * @param calibration Calibration factor; finite and above zero.
+ * @param reference Reference pressure; finite and above zero.
+ * @param bands Number of bands; integer, 1 or more.
+ * @param samples Recorded samples; nonempty and finite.
+ * @returns Column of numbers. */
+export function recordingBandLevels(fraction: number, firstIndex: number, order: number, sampleRate: number, calibration: number, reference: number, bands: number, samples: Range): Range {
+  return call(() => engine().f64.recordingBandLevels(fraction, firstIndex, order, sampleRate, calibration, reference, bands, samples.flat())).map(column);
+}
+/** Adds the energy of a part of a recording after one filter (a weighting, or none).
+ * @customfunction WEIGHTED_ENERGY_ACCUMULATE
+ * @param calibration Calibration factor; finite and above zero.
+ * @param energy Energy so far; finite, not negative.
+ * @param sos Sections, six values each; empty for none; finite, rows of six.
+ * @param state Filter state, two values for each section; finite.
+ * @param samples Recorded samples; finite.
+ * @returns Column of numbers. */
+export function weightedEnergyAccumulate(calibration: number, energy: number, sos: Range, state: Range, samples: Range): Range {
+  return call(() => engine().f64.weightedEnergyAccumulate(calibration, energy, sos.flat(), state.flat(), samples.flat())).map(column);
+}
+/** Tells you the total A, C or Z level of a recording, in one call.
+ * @customfunction RECORDING_TOTAL_LEVEL
+ * @param weighting Weighting enum: 0 A, 1 C, 2 Z; integer 0, 1 or 2.
+ * @param sampleRate Sample rate; finite and above 2000.
+ * @param calibration Calibration factor; finite and above zero.
+ * @param reference Reference pressure; finite and above zero.
+ * @param samples Recorded samples; nonempty, finite, not all zero.
+ * @returns Number. */
+export function recordingTotalLevel(weighting: number, sampleRate: number, calibration: number, reference: number, samples: Range): number {
+  return call(() => engine().f64.recordingTotalLevel(weighting, sampleRate, calibration, reference, samples.flat()));
+}
+/** Tells you the level against time of a recording, with A, C or Z weighting and Fast or Slow time weighting.
+ * @customfunction RECORDING_LEVEL_SERIES
+ * @param weighting Weighting enum: 0 A, 1 C, 2 Z; integer 0, 1 or 2.
+ * @param sampleRate Sample rate; finite and above 2000.
+ * @param calibration Calibration factor; finite and above zero.
+ * @param reference Reference pressure; finite and above zero.
+ * @param timeConstant Time constant: 0.125 Fast, 1 Slow; finite and above zero.
+ * @param samples Recorded samples; nonempty and finite.
+ * @returns Column of numbers. */
+export function recordingLevelSeries(weighting: number, sampleRate: number, calibration: number, reference: number, timeConstant: number, samples: Range): Range {
+  return call(() => engine().f64.recordingLevelSeries(weighting, sampleRate, calibration, reference, timeConstant, samples.flat())).map(column);
+}
+/** Tells you the weight of each channel of a layout: 1 for left, right and centre, 1.41 for the surround channels and 0 for the low-frequency channel.
+ * @customfunction CHANNEL_WEIGHTS
+ * @param layout Layout: 0 mono, 1 stereo, 2 5.1; integer 0, 1 or 2.
+ * @returns Column of numbers. */
+export function channelWeights(layout: number): Range {
+  return call(() => engine().f64.channelWeights(layout)).map(column);
+}
+/** Tells you the two filter sections of the K-weighting (a high shelf and a high-pass) for a sample rate.
+ * @customfunction K_WEIGHTING_DESIGN
+ * @param sampleRate Sample rate; finite and above zero.
+ * @returns Column of numbers. */
+export function kWeightingDesign(sampleRate: number): Range {
+  return call(() => engine().f64.kWeightingDesign(sampleRate)).map(column);
+}
+/** Tells you how many samples are in a segment of 100 ms.
+ * @customfunction SEGMENT_LENGTH
+ * @param sampleRate Sample rate; from 5 to 2e9.
+ * @returns Number. */
+export function segmentLength(sampleRate: number): number {
+  return call(() => engine().f64.segmentLength(sampleRate));
+}
+/** Tells you the weighted mean power of each 100 ms segment of the filtered channels.
+ * @customfunction SEGMENT_POWERS
+ * @param layout Layout: 0 mono, 1 stereo, 2 5.1; integer 0, 1 or 2.
+ * @param sampleRate Sample rate; from 5 to 2e9.
+ * @param state Filter state, four values for each channel; finite.
+ * @param samples Samples of all channels, one channel after the other; finite, same length for each channel.
+ * @returns Column of numbers. */
+export function segmentPowers(layout: number, sampleRate: number, state: Range, samples: Range): Range {
+  return call(() => engine().f64.segmentPowers(layout, sampleRate, state.flat(), samples.flat())).map(column);
+}
+/** Turns a mean power into a loudness in LKFS: `-0.691 + 10 log10(power)`.
+ * @customfunction LOUDNESS_FROM_POWER
+ * @param power Weighted mean power; finite and above zero.
+ * @returns Number. */
+export function loudnessFromPower(power: number): number {
+  return call(() => engine().f64.loudnessFromPower(power));
+}
+/** Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power.
+ * @customfunction LOUDNESS_FROM_POWER_U
+ * @param power Weighted mean power; finite and above zero.
+ * @param powerU Standard uncertainty of the power; finite, not negative.
+ * @returns Number. */
+export function loudnessFromPowerU(power: number, powerU: number): number {
+  return call(() => engine().f64.loudnessFromPowerU(power, powerU));
+}
+/** Tells you the loudness of each window of successive segments.
+ * @customfunction WINDOWED_LOUDNESS
+ * @param window Segments in each window; integer, 1 or more.
+ * @param segments Segment powers; finite, not negative.
+ * @returns Column of numbers. */
+export function windowedLoudness(window: number, segments: Range): Range {
+  return call(() => engine().f64.windowedLoudness(window, segments.flat())).map(column);
+}
+/** Tells you the momentary loudness (the last 400 ms) at each segment.
+ * @customfunction MOMENTARY_LOUDNESS_SERIES
+ * @param segments Segment powers; at least 4, finite, not negative.
+ * @returns Column of numbers. */
+export function momentaryLoudnessSeries(segments: Range): Range {
+  return call(() => engine().f64.momentaryLoudnessSeries(segments.flat())).map(column);
+}
+/** Tells you the short-term loudness (the last 3 s) at each segment.
+ * @customfunction SHORT_TERM_LOUDNESS_SERIES
+ * @param segments Segment powers; at least 30, finite, not negative.
+ * @returns Column of numbers. */
+export function shortTermLoudnessSeries(segments: Range): Range {
+  return call(() => engine().f64.shortTermLoudnessSeries(segments.flat())).map(column);
+}
+/** Tells you the gated loudness of a programme from its segment powers: blocks at or below -70 LKFS and blocks 10 LU below the rest are left out.
+ * @customfunction INTEGRATED_LOUDNESS
+ * @param segments Segment powers; at least 4, finite, not negative.
+ * @returns Number. */
+export function integratedLoudness(segments: Range): number {
+  return call(() => engine().f64.integratedLoudness(segments.flat()));
+}
+/** Tells you the gated integrated loudness of a programme in LKFS, from its channels and the sample rate.
+ * @customfunction PROGRAMME_LOUDNESS
+ * @param layout Layout: 0 mono, 1 stereo, 2 5.1; integer 0, 1 or 2.
+ * @param sampleRate Sample rate; from 5 to 2e9.
+ * @param samples Samples of all channels, one channel after the other; finite, same length for each channel.
+ * @returns Number. */
+export function programmeLoudness(layout: number, sampleRate: number, samples: Range): number {
+  return call(() => engine().f64.programmeLoudness(layout, sampleRate, samples.flat()));
+}
+
 // Uncertain forms: the plain inputs in order, then one standard deviation for each real input.
 // The result is one row: value, std_dev, note. An empty standard deviation cell is 0.
 /** Speed of sound in dry air at a temperature. With standard deviations.
