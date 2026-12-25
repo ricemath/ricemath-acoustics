@@ -206,6 +206,15 @@ fn remaining<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
             let r = if id == 62 { one(weighting::weighted_total_level(w, fraction, index, &input)) } else { let mut out = vec![T::ZERO; input.len()]; weighting::weighted_band_levels(w, fraction, index, &input, &mut out).map(|()| out.iter().map(|v| v.to_f64()).collect()) };
             (r, &[&["weighting"], &["fraction"], &["first_index"], &["band_levels"], &["band_levels_len"], &["out"], &["out_len"]])
         }
+        _ => return recording_arms::<T>(id, args),
+    };
+    result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))
+}
+
+#[rustfmt::skip]
+fn recording_arms<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
+    let f = T::from_f64;
+    let (result, params): (Result<Vec<f64>, Error>, &[&[&str]]) = match (id, args) {
         (63, [fraction, first_index, order, rate, calibration, reference, bands, rest @ ..]) => {
             let (n, k) = (usize::try_from(uint(*order)?).map_err(|_| bad())?, usize::try_from(uint(*bands)?).map_err(|_| bad())?);
             let rows = k.checked_mul(n).filter(|r| *r <= LIMIT).ok_or_else(bad)?;
@@ -254,6 +263,15 @@ fn remaining<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
             let mut state = rows::<T, 2>(initial)?; let mut energy = f(*energy);
             (recording::weighted_energy_accumulate(&rows::<T, 6>(coeff)?, &mut state, &values::<T>(samples), f(*calibration), &mut energy).map(|()| state.iter().flatten().map(|v| v.to_f64()).chain([energy.to_f64()]).collect()), &[&["sos"], &["sos_len"], &["state"], &["state_len"], &["samples"], &["samples_len"], &["calibration"], &["energy"]])
         }
+        _ => return loudness_arms::<T>(id, args),
+    };
+    result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))
+}
+
+#[rustfmt::skip]
+fn loudness_arms<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
+    let f = T::from_f64;
+    let (result, params): (Result<Vec<f64>, Error>, &[&[&str]]) = match (id, args) {
         (74, [layout]) => {
             let layout = match integer(*layout)? { 0 => Layout::Mono, 1 => Layout::Stereo, 2 => Layout::Surround51, _ => return Err(Fault::Core(capi::fault_of(&Error::InvalidInput { name: "layout", reason: "the code is not 0, 1 or 2" }, &[&["layout"]]))) };
             let mut weights = [T::ZERO; 6];
@@ -267,7 +285,7 @@ fn remaining<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
             let (initial, samples) = rest.split_at_checked(k.checked_mul(4).ok_or_else(bad)?).ok_or_else(bad)?;
             if k == 0 || samples.len() != frames.checked_mul(k).ok_or_else(bad)? { return Err(bad()); }
             let input = values::<T>(samples); let channels: Vec<&[T]> = if frames == 0 { vec![&input[..]; k] } else { input.chunks_exact(frames).collect() };
-            let mut state: Vec<[[T; 2]; 2]> = values::<T>(initial).chunks_exact(4).map(|c| [[c[0], c[1]], [c[2], c[3]]]).collect();
+            let mut state: Vec<[[T; 2]; 2]> = values::<T>(initial).chunks_exact(4).filter_map(|c| match *c { [a, b, d, e] => Some([[a, b], [d, e]]), _ => None }).collect();
             let seg = loudness::segment_length(f(*rate)).unwrap_or(1).max(1);
             let mut out = vec![T::ZERO; frames / seg + 1];
             (loudness::segment_powers(&channels, &values::<T>(weights), f(*rate), &mut state, &mut out).map(|n| out.iter().take(n).map(|v| v.to_f64()).chain(state.iter().flatten().flatten().map(|v| v.to_f64())).collect()), &[&["samples"], &["samples_len"], &["frames"], &["channel_count"], &["weights"], &["weights_len"], &["sample_rate"], &["state"], &["state_len"], &["out"], &["out_len"], &["written"]])
@@ -295,9 +313,6 @@ fn remaining<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
             (one(r), params)
         }
         _ => return Err(bad()),
-    };
-    result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))
-}
 
 /// C export stems in stable export-line order.
 #[rustfmt::skip]
