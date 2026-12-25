@@ -135,10 +135,10 @@ returned decay times extrapolate to 60 dB. `fraction` is the denominator of a
 | `humid_air_density`, `humid_air_density_f32` | `temperature, pressure, vapour_fraction` | Density (kg/m³) |
 | [`characteristic_impedance_air`](#characteristic_impedance_air), `characteristic_impedance_air_f32` | `temperature, pressure` | Impedance (Pa s/m) |
 | [`wavelength`](#wavelength), `wavelength_f32` | `speed, frequency` | Wavelength (m) |
-| [`exact_centre_frequency`](#exact_centre_frequency), `exact_centre_frequency_f32` | `fraction, index` | Centre (Hz) |
-| [`band_edges`](#band_edges), `band_edges_f32` | `fraction, index` | Hash reference: `lower`, `centre`, `upper` (Hz) |
-| [`band_index`](#band_index), `band_index_f32` | `fraction, frequency` | Index (1) |
-| `band_filter`, `band_filter_f32` | `fraction, index, order, sample_rate, sos` | Section count; writes `sos` |
+| `exact_centre_frequency` (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)), `exact_centre_frequency_f32` | `fraction, index` | Centre (Hz) |
+| `band_edges` (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)), `band_edges_f32` | `fraction, index` | Hash reference: `lower`, `centre`, `upper` (Hz) |
+| `band_index` (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)), `band_index_f32` | `fraction, frequency` | Index (1) |
+| `band_filter` (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)), `band_filter_f32` | `fraction, index, order, sample_rate, sos` | Section count; writes `sos` |
 | [`clarity`](#clarity), `clarity_f32` | `impulse, sample_rate, early_time` | Clarity (dB) |
 | [`definition`](#definition), `definition_f32` | `impulse, sample_rate, early_time` | Early energy fraction (1) |
 | [`centre_time`](#centre_time), `centre_time_f32` | `impulse, sample_rate` | Centre time (s) |
@@ -150,7 +150,7 @@ returned decay times extrapolate to 60 dB. `fraction` is the denominator of a
 | [`db_mean`](#db_mean), `db_mean_f32` | `levels` | Energy mean (dB) |
 | [`db_difference`](#db_difference), `db_difference_f32` | `total, background` | Source level (dB) |
 | [`schroeder_decay`](#schroeder_decay), `schroeder_decay_f32` | `impulse, out` | `undef`; writes decay (dB) to `out` |
-| [`decay_time`](#decay_time), `decay_time_f32` | `impulse, sample_rate, range, scratch` | Time (s) |
+| `decay_time` (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)), `decay_time_f32` | `impulse, sample_rate, range, scratch` | Time (s) |
 | [`decay_time_between`](#decay_time_between), `decay_time_between_f32` | `impulse, sample_rate, start_db, end_db, scratch` | Time (s) |
 | [`equivalent_level`](#equivalent_level), `equivalent_level_f32` | `pressures, reference` | Leq (dB re reference) |
 | [`exposure_level`](#exposure_level), `exposure_level_f32` | `pressures, sample_rate, reference` | SEL (dB re reference² × 1 s) |
@@ -182,14 +182,14 @@ returned decay times extrapolate to 60 dB. `fraction` is the denominator of a
 | `modal_density`, `modal_density_f32` | `volume, area, edge_length, frequency, speed` | Modes per Hz |
 | `mean_free_path`, `mean_free_path_f32` | `volume, area` | Path length (m) |
 | `fitzroy_reverberation_time`, `fitzroy_reverberation_time_f32` | `volume, areas, coefficients, speed` | Reverberation time (s) |
-| [`a_weighting`](#a_weighting), `a_weighting_f32` | `frequency` | Correction (dB) |
-| [`c_weighting`](#c_weighting), `c_weighting_f32` | `frequency` | Correction (dB) |
-| [`frequency_weighting`](#frequency_weighting), `frequency_weighting_f32` | `weighting, frequency` | Correction (dB) |
-| `weighting_filter`, `weighting_filter_f32` | `weighting, sample_rate, sos` | Section count; writes `sos` |
+| `a_weighting` (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)), `a_weighting_f32` | `frequency` | Correction (dB) |
+| `c_weighting` (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)), `c_weighting_f32` | `frequency` | Correction (dB) |
+| `frequency_weighting` (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)), `frequency_weighting_f32` | `weighting, frequency` | Correction (dB) |
+| `weighting_filter` (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)), `weighting_filter_f32` | `weighting, sample_rate, sos` | Section count; writes `sos` |
 | `sos_response_db`, `sos_response_db_f32` | `sos, frequency, sample_rate` | Response (dB) |
 | `sos_filter`, `sos_filter_f32` | `sos, state, input, out` | `undef`; writes `out` and updates `state` |
-| `weighted_band_levels`, `weighted_band_levels_f32` | `weighting, fraction, first_index, band_levels, out` | `undef`; writes weighted levels (dB) to `out` |
-| `weighted_total_level`, `weighted_total_level_f32` | `weighting, fraction, first_index, band_levels` | Total weighted level (dB) |
+| `weighted_band_levels` (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)), `weighted_band_levels_f32` | `weighting, fraction, first_index, band_levels, out` | `undef`; writes weighted levels (dB) to `out` |
+| `weighted_total_level` (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)), `weighted_total_level_f32` | `weighting, fraction, first_index, band_levels` | Total weighted level (dB) |
 
 `areas`, `coefficients`, `pressures`, `levels`, `durations`, `impulse`, `input`,
 `band_levels`, `out` and `scratch` are flat array references. `lengths` and
@@ -363,8 +363,9 @@ printf "%.4f m\n", wavelength( 343, 1000 );
 
 ## Frequency bands
 
-### `exact_centre_frequency`
+### exact_centre_frequency (withdrawn)
 
+- **Withdrawn:** this function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
 - **In plain words:** Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum.
 - **Call:** `exact_centre_frequency( fraction, index )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(exact_centre_frequency);`. The single-precision twin is `exact_centre_frequency_f32`. It takes the same arguments.
 - **Inputs:**
@@ -376,24 +377,11 @@ printf "%.4f m\n", wavelength( 343, 1000 );
 
 - **Result:** Perl number. The exact centre frequency in Hz.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `fraction` is 0 (invalid input). It also fails when the frequency is not finite or is too small for the float type (no value).
-- **Example:**
-
-```perl
-use strict;
-use warnings;
-use Math::RiceMath::Acoustics qw(exact_centre_frequency);
-
-printf "%.3f Hz\n", exact_centre_frequency( 3, 0 );
-```
-
-```text
-1000.000 Hz
-```
-
 - **Method:** It uses the base-10 octave ratio from 1000 Hz.
 
-### `band_edges`
+### band_edges (withdrawn)
 
+- **Withdrawn:** this function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
 - **In plain words:** Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers.
 - **Call:** `band_edges( fraction, index )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(band_edges);`. The single-precision twin is `band_edges_f32`. It takes the same arguments.
 - **Inputs:**
@@ -405,25 +393,11 @@ printf "%.3f Hz\n", exact_centre_frequency( 3, 0 );
 
 - **Result:** A hash reference with the keys `lower`, `centre` and `upper`. Each value is a number in Hz. a band with three values in Hz: `lower`, `centre` and `upper`.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `fraction` is 0 (invalid input). It also fails when one value is not finite or is too small for the float type (no value).
-- **Example:**
-
-```perl
-use strict;
-use warnings;
-use Math::RiceMath::Acoustics qw(band_edges);
-
-my $band = band_edges( 3, 0 );
-printf "%.3f %.3f %.3f Hz\n", @{$band}{qw(lower centre upper)};
-```
-
-```text
-891.251 1000.000 1122.018 Hz
-```
-
 - **Method:** It puts the edges half a band below and above the exact centre frequency.
 
-### `band_index`
+### band_index (withdrawn)
 
+- **Withdrawn:** this function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
 - **In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
 - **Call:** `band_index( fraction, frequency )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(band_index);`. The single-precision twin is `band_index_f32`. It takes the same arguments.
 - **Inputs:**
@@ -435,20 +409,6 @@ printf "%.3f %.3f %.3f Hz\n", @{$band}{qw(lower centre upper)};
 
 - **Result:** Perl number. The band number, a whole number.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `fraction` is 0, or the frequency is not finite or is 0 or less (invalid input). It also fails when the band number does not fit in a 32-bit whole number or an edge is not usable (no value).
-- **Example:**
-
-```perl
-use strict;
-use warnings;
-use Math::RiceMath::Acoustics qw(band_index);
-
-printf "%d\n", band_index( 3, 1000 );
-```
-
-```text
-0
-```
-
 - **Method:** It makes a first guess with a logarithm. Then it checks the guess against the band edges.
 
 ## Decibel arithmetic
@@ -686,8 +646,9 @@ printf "%.3f\n", $_ for @out;
 
 - **Method:** It adds the squared samples from the end to the start and divides by the total (backward integration).
 
-### `decay_time`
+### decay_time (withdrawn)
 
+- **Withdrawn:** this function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
 - **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
 - **Call:** `decay_time( impulse, sample_rate, range, scratch )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(decay_time);`. The single-precision twin is `decay_time_f32`. It takes the same arguments.
 - **Inputs:**
@@ -701,22 +662,6 @@ printf "%.3f\n", $_ for @out;
 
 - **Result:** Perl number. The reverberation time in seconds.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, or `scratch` is too short (invalid input). It also fails when all samples are 0, the curve does not reach the end of the range, fewer than two samples are in the range, or the slope does not fall (no value).
-- **Example:**
-
-```perl
-use strict;
-use warnings;
-use Math::RiceMath::Acoustics qw(decay_time);
-
-my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ];
-my @scratch = (0) x 1000;
-printf "%.4f s\n", decay_time( $impulse, 1000, 1, \@scratch );
-```
-
-```text
-0.6908 s
-```
-
 - **Method:** It fits a straight line to the decay curve over the range and scales its slope to 60 dB.
 
 ### `decay_time_between`
@@ -1219,8 +1164,9 @@ printf "%.4f s\n", centre_time( $impulse, 1000 );
 
 ## Frequency weighting
 
-### `a_weighting`
+### a_weighting (withdrawn)
 
+- **Withdrawn:** this function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
 - **In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street.
 - **Call:** `a_weighting( frequency )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(a_weighting);`. The single-precision twin is `a_weighting_f32`. It takes the same arguments.
 - **Inputs:**
@@ -1231,24 +1177,11 @@ printf "%.4f s\n", centre_time( $impulse, 1000 );
 
 - **Result:** Perl number. The A correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
-- **Example:**
-
-```perl
-use strict;
-use warnings;
-use Math::RiceMath::Acoustics qw(a_weighting);
-
-printf "%.3f dB\n", a_weighting(100);
-```
-
-```text
--19.142 dB
-```
-
 - **Method:** It uses the standard A curve with four fixed pole frequencies.
 
-### `c_weighting`
+### c_weighting (withdrawn)
 
+- **Withdrawn:** this function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
 - **In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise.
 - **Call:** `c_weighting( frequency )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(c_weighting);`. The single-precision twin is `c_weighting_f32`. It takes the same arguments.
 - **Inputs:**
@@ -1259,24 +1192,11 @@ printf "%.3f dB\n", a_weighting(100);
 
 - **Result:** Perl number. The C correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
-- **Example:**
-
-```perl
-use strict;
-use warnings;
-use Math::RiceMath::Acoustics qw(c_weighting);
-
-printf "%.3f dB\n", c_weighting(100);
-```
-
-```text
--0.300 dB
-```
-
 - **Method:** It uses the standard C curve with two fixed pole frequencies.
 
-### `frequency_weighting`
+### frequency_weighting (withdrawn)
 
+- **Withdrawn:** this function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
 - **In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings.
 - **Call:** `frequency_weighting( weighting, frequency )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(frequency_weighting);`. The single-precision twin is `frequency_weighting_f32`. It takes the same arguments.
 - **Inputs:**
@@ -1288,20 +1208,6 @@ printf "%.3f dB\n", c_weighting(100);
 
 - **Result:** Perl number. The correction in dB. For Z it is exactly 0.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: the frequency is not finite or is 0 or less, also for Z (invalid input). For A and C it also fails when the result is not a finite number (no value).
-- **Example:**
-
-```perl
-use strict;
-use warnings;
-use Math::RiceMath::Acoustics qw(frequency_weighting);
-
-printf "%.3f dB\n", frequency_weighting( 0, 100 );
-```
-
-```text
--19.142 dB
-```
-
 - **Method:** It calls the A function, the C function or returns 0 for Z.
 
 ---
