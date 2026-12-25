@@ -49,7 +49,7 @@ final class Native
                 self::$ffi = FFI::cdef($header, $path);
                 return self::$ffi;
             } catch (\Throwable $error) {
-                $tried[] = $path . ' (' . $error->getMessage() . ')';
+                $tried[] = $path;
             }
         }
         throw new AcousticsException(
