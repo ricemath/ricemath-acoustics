@@ -131,7 +131,7 @@ export interface Functions {
   highestBandIndex(fraction: number, sample_rate: number): number;
   calibrationFactor(known_rms: number, samples: NumericArray): number;
   calibrationLevelU(calibration: number, calibration_u: number): number;
-  bandBankDesign(fraction: number, first_index: number, order: number, sample_rate: number): number[];
+  bandBankDesign(fraction: number, first_index: number, order: number, sample_rate: number, bands: number): number[];
   bandBankAccumulate(order: number, sos: NumericArray, state: NumericArray, calibration: number, energy: NumericArray, samples: NumericArray): number[];
   bandBankLevels(count: number, reference: number, energy: NumericArray): number[];
   weightedEnergyAccumulate(sos: NumericArray, state: NumericArray, calibration: number, energy: number, samples: NumericArray): number[];

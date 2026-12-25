@@ -92,7 +92,7 @@ const MEMBERS = [
   ['highestBandIndex', 'highest_band_index', 'fraction sample_rate'],
   ['calibrationFactor', 'calibration_factor', 'known_rms samples[]'],
   ['calibrationLevelU', 'calibration_level_u', 'calibration calibration_u'],
-  ['bandBankDesign', 'band_bank_design', 'fraction first_index order sample_rate'],
+  ['bandBankDesign', 'band_bank_design', 'fraction first_index order sample_rate bands'],
   ['bandBankAccumulate', 'band_bank_accumulate', 'order sos/6 state[] calibration ^energy[] samples[]'],
   ['bandBankLevels', 'band_bank_levels', 'count reference energy[]'],
   ['weightedEnergyAccumulate', 'weighted_energy_accumulate', 'sos/6 state[] calibration energy samples[]'],

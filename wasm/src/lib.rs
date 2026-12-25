@@ -227,9 +227,10 @@ fn remaining<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
         (67, [fraction, rate]) => (recording::highest_band_index(uint(*fraction)?, f(*rate)).map(|i| vec![f64::from(i)]), &[&["fraction"], &["sample_rate"], &["out"]]),
         (68, [known_rms, rest @ ..]) => (one(recording::calibration_factor(&values::<T>(rest), f(*known_rms))), &[&["samples"], &["samples_len"], &["known_rms"], &["out"]]),
         (69, [calibration, calibration_u]) => (one(recording::calibration_level_u(f(*calibration), f(*calibration_u))), &[&["calibration"], &["calibration_u"], &["out"]]),
-        (70, [fraction, first_index, order, rate]) => {
-            let mut sos = [[T::ZERO; 6]; 4];
-            (recording::band_bank_design(uint(*fraction)?, integer(*first_index)?, uint(*order)?, f(*rate), &mut sos).map(|n| sos.iter().take(n).flatten().map(|v| v.to_f64()).collect()), &[&["fraction"], &["first_index"], &["order"], &["sample_rate"], &["sos"], &["sos_len"], &["out"]])
+        (70, [fraction, first_index, order, rate, bands]) => {
+            let rows = usize::try_from(uint(*order)?).map_err(|_| bad())?.checked_mul(usize::try_from(uint(*bands)?).map_err(|_| bad())?).filter(|r| *r <= LIMIT).ok_or_else(bad)?;
+            let mut sos = vec![[T::ZERO; 6]; rows];
+            (recording::band_bank_design(uint(*fraction)?, integer(*first_index)?, uint(*order)?, f(*rate), &mut sos).map(|n| sos.iter().take(n.saturating_mul(usize::try_from(uint(*order).unwrap_or(0)).unwrap_or(0))).flatten().map(|v| v.to_f64()).collect()), &[&["fraction"], &["first_index"], &["order"], &["sample_rate"], &["sos"], &["sos_len"], &["out"]])
         }
         (71, [order, count, rest @ ..]) => {
             let n = usize::try_from(uint(*count)?).map_err(|_| bad())?;
