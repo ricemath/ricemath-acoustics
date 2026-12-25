@@ -40,55 +40,55 @@ func loudnessSegments(x [][]float64, layout Layout, fs float64) []float64 {
 
 func loudnessRow(t *testing.T, name, field string) float64 {
 	t.Helper()
-		a := strings.Split(field, ";")
-		chain := func() (float64, Layout, []float64) {
-			fs, layout := num(a[0]), loudnessLayout(num(a[1]))
-			x := loudnessChans(fs, layout.Channels(), num(a[2]), loudnessList(a[3]), loudnessList(a[4]))
-			return fs, layout, loudnessSegments(x, layout, fs)
+	a := strings.Split(field, ";")
+	chain := func() (float64, Layout, []float64) {
+		fs, layout := num(a[0]), loudnessLayout(num(a[1]))
+		x := loudnessChans(fs, layout.Channels(), num(a[2]), loudnessList(a[3]), loudnessList(a[4]))
+		return fs, layout, loudnessSegments(x, layout, fs)
+	}
+	nums := func(from int) []float64 {
+		v := make([]float64, 0, len(a[from:]))
+		for _, s := range a[from:] {
+			v = append(v, num(s))
 		}
-		nums := func(from int) []float64 {
-			v := make([]float64, 0, len(a[from:]))
-			for _, s := range a[from:] {
-				v = append(v, num(s))
-			}
-			return v
-		}
-		out := make([]float64, 64)
-		var got float64
-		switch name {
-		case "channel_weights":
-			w := make([]float64, 6)
-			must(ChannelWeights(loudnessLayout(num(a[0])), w))
-			got = w[int(num(a[1]))]
-		case "segment_length":
-			got = float64(must(SegmentLength(num(a[0]))))
-		case "k_weighting_design":
-			got = must(KWeightingDesign(num(a[0])))[int(num(a[1]))][int(num(a[2]))]
-		case "segment_powers":
-			_, _, s := chain()
-			got = s[int(num(a[5]))]
-		case "programme_loudness":
-			fs, layout, _ := chain()
-			x := loudnessChans(fs, layout.Channels(), num(a[2]), loudnessList(a[3]), loudnessList(a[4]))
-			got = must(ProgrammeLoudness(x, layout, fs, out))
-		case "loudness_from_power":
-			got = must(LoudnessFromPower(num(a[0])))
-		case "loudness_from_power_u":
-			got = must(LoudnessFromPowerU(num(a[0]), num(a[1])))
-		case "windowed_loudness":
-			must(WindowedLoudness(nums(2), int(num(a[0])), out))
-			got = out[int(num(a[1]))]
-		case "momentary_loudness_series":
-			must(MomentaryLoudnessSeries(nums(1), out))
-			got = out[int(num(a[0]))]
-		case "short_term_loudness_series":
-			must(ShortTermLoudnessSeries(nums(1), out))
-			got = out[int(num(a[0]))]
-		case "integrated_loudness":
-			got = must(IntegratedLoudness(nums(0)))
-		default:
-			t.Fatalf("unknown function %s", name)
-		}
+		return v
+	}
+	out := make([]float64, 64)
+	var got float64
+	switch name {
+	case "channel_weights":
+		w := make([]float64, 6)
+		must(ChannelWeights(loudnessLayout(num(a[0])), w))
+		got = w[int(num(a[1]))]
+	case "segment_length":
+		got = float64(must(SegmentLength(num(a[0]))))
+	case "k_weighting_design":
+		got = must(KWeightingDesign(num(a[0])))[int(num(a[1]))][int(num(a[2]))]
+	case "segment_powers":
+		_, _, s := chain()
+		got = s[int(num(a[5]))]
+	case "programme_loudness":
+		fs, layout, _ := chain()
+		x := loudnessChans(fs, layout.Channels(), num(a[2]), loudnessList(a[3]), loudnessList(a[4]))
+		got = must(ProgrammeLoudness(x, layout, fs, out))
+	case "loudness_from_power":
+		got = must(LoudnessFromPower(num(a[0])))
+	case "loudness_from_power_u":
+		got = must(LoudnessFromPowerU(num(a[0]), num(a[1])))
+	case "windowed_loudness":
+		must(WindowedLoudness(nums(2), int(num(a[0])), out))
+		got = out[int(num(a[1]))]
+	case "momentary_loudness_series":
+		must(MomentaryLoudnessSeries(nums(1), out))
+		got = out[int(num(a[0]))]
+	case "short_term_loudness_series":
+		must(ShortTermLoudnessSeries(nums(1), out))
+		got = out[int(num(a[0]))]
+	case "integrated_loudness":
+		got = must(IntegratedLoudness(nums(0)))
+	default:
+		t.Fatalf("unknown function %s", name)
+	}
 	return got
 }
 
