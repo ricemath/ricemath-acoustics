@@ -8,6 +8,7 @@ import math
 import struct
 import sys
 import warnings
+from itertools import starmap
 from pathlib import Path
 from typing import TYPE_CHECKING, override
 
@@ -130,7 +131,7 @@ def test_reference_std_dev_and_nominal_bits(
 ) -> None:
     """Each reference row gives the plain nominal bits and the reference standard deviation."""
     sds = [abs(x) * 1e-3 or 1e-3 for x in inputs]
-    args = [U.source(x, s) for x, s in zip(inputs, sds, strict=True)]
+    args = list(starmap(U.source, zip(inputs, sds, strict=True)))
     try:
         plain = getattr(ra, name)(*inputs)
         result = getattr(ra, name)(*args)
