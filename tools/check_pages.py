@@ -41,7 +41,9 @@ BANNED = [
     *("route O", "route X", "not yet published", "names no overlap"),
 ]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
-PAGES += ["cobol/README.md", "java/README.md", "csharp/README.md"]
+PAGES += ["cobol/README.md", "java/README.md", "csharp/README.md", "fortran/README.md"]
+# These pages must name every function of docs/pages/functions.md: a section or a Not in this language line.
+FULL_PAGES = ("cobol/README.md", "csharp/README.md", "fortran/README.md")
 PAGES += ["docs/*.md", "docs/pages/*.md", "docs/guide/numbers-with-an-uncertainty.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)")
@@ -110,7 +112,7 @@ def check_names(name: str, body: str, ref: dict[str, str], names: list[str]) -> 
 
 
 def page_errors(root: Path, names: list[str], ref: dict[str, str]) -> list[str]:
-    """Check each user page under root."""
+    """Check each user page under root; a full page must name every function of ref."""
     errors: list[str] = []
     seen: set[str] = set()
     for pat in PAGES:
@@ -124,6 +126,8 @@ def page_errors(root: Path, names: list[str], ref: dict[str, str]) -> list[str]:
                 continue
             doc = bool(re.search(r"^### ", text, re.MULTILINE)) or "Not in this language:" in text
             use = names if doc and rel != "docs/pages/functions.md" else []
+            if rel in FULL_PAGES:
+                use = list(ref)
             errors += check_page(rel, text, ref, use)
     return errors
 
@@ -159,6 +163,8 @@ def self_test_page() -> None:
     assert "Languages" in faults(page.replace("**Languages:**", "L"))
     assert "Release notes" in faults(page.replace("## Release", "## R"))
     assert "banned" in faults(page + "see PLAN.md\n")
+    assert "no section for baz" in faults(page.replace("### baz", "### z") + "\n", NAMES)
+    assert "no section for baz" in faults("## Release notes\n\n" + LANGUAGES + "\n\n" + FOOTER, NAMES)
     assert faults(page + "\n## Technical notes\nPLAN.md\n") == ""
     assert check_page("functions.md", page.replace("## Release notes", "## N"), REF, []) == []
 
@@ -182,6 +188,17 @@ def self_test() -> None:
         (r / "src/lib.rs").write_text(LIB)
         (r / "docs/pages/functions.md").write_text(GOOD + "\n" + LANGUAGES + "\n\n" + FOOTER + "\n")
         assert run(r) == [], run(r)
+        (r / "csharp").mkdir()
+        full = f"## Release notes\n{GOOD}\n{LANGUAGES}\n\n{FOOTER}\n"
+        (r / "csharp/README.md").write_text(full)
+        assert run(r) == [], run(r)
+        (r / "csharp/README.md").write_text(full.replace("### baz", "### other"))
+        assert "no section for baz" in " ".join(run(r))
+        (r / "csharp/README.md").write_text(full.replace("### baz", "### other") + "\nNot in this language: `baz`.\n")
+        assert run(r) == [], run(r)
+        (r / "csharp/README.md").write_text("## Release notes\n\n" + LANGUAGES + "\n\n" + FOOTER + "\n")
+        assert "no section for baz" in " ".join(run(r))
+        (r / "csharp/README.md").unlink()
         (r / "docs/pages/functions.md").write_text("### foo_bar\n")
         assert run(r)
     print("check_pages self-test ok")
