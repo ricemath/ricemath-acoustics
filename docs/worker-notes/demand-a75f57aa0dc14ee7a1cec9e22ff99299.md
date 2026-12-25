@@ -4,3 +4,4 @@ Plan: fix vapour->vapor misspell in go/uncertain_smooth*.go, errcheck in test, E
 - 2026-12-25T09:45:31Z launcher: no commit for 61 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-a75f57aa0dc14ee7a1cec9e22ff99299.md, go/uncertain_smooth.go, go/uncertain_smooth_test.go, r/tools/gen_r.py.
 - 2026-12-25T09:46:34Z launcher: no commit for 62 s; 276 s elapsed. Files changed so far: docs/worker-notes/demand-a75f57aa0dc14ee7a1cec9e22ff99299.md, go/uncertain_smooth.go, go/uncertain_smooth_test.go, r/tools/gen_r.py.
 - 2026-12-25T09:47:38Z launcher: no commit for 60 s; 340 s elapsed. Files changed so far: docs/worker-notes/demand-a75f57aa0dc14ee7a1cec9e22ff99299.md, go/uncertain_smooth.go, go/uncertain_smooth_test.go, r/tools/gen_r.py.
+- 2026-12-25T09:48:41Z launcher: no commit for 60 s; 403 s elapsed. Files changed so far: docs/worker-notes/demand-a75f57aa0dc14ee7a1cec9e22ff99299.md, go/uncertain_smooth.go, go/uncertain_smooth_test.go, r/tools/gen_r.py.
