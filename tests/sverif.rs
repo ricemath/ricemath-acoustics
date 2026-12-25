@@ -1856,7 +1856,12 @@ fn d6_7_wasm_document_names_exist_and_name_every_export() {
         .collect();
     assert_eq!(names.len(), 63);
     let mut names = names;
-    names.extend(["recording_band_levels", "recording_total_level", "recording_level_series", "programme_loudness"]);
+    names.extend([
+        "recording_band_levels",
+        "recording_total_level",
+        "recording_level_series",
+        "programme_loudness",
+    ]);
     let mut numbered = 0;
     for row in doc_rows(&doc) {
         let [number, function, ..] = &row[..] else {
