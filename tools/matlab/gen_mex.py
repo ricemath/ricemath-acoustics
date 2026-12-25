@@ -16,6 +16,30 @@ measured_bindings = _MODULE.measured_bindings
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 SCALARS = {"double": ("d", "double"), "int32_t": ("i", "int32_t"), "uint32_t": ("u", "uint32_t")}
+# Recording levels and programme loudness: not in this language yet; the page says so.
+NOT_YET = frozenset({
+    "highest_band_index",
+    "calibration_factor",
+    "calibration_level_u",
+    "band_bank_design",
+    "band_bank_accumulate",
+    "band_bank_levels",
+    "recording_band_levels",
+    "weighted_energy_accumulate",
+    "recording_total_level",
+    "recording_level_series",
+    "channel_weights",
+    "k_weighting_design",
+    "segment_length",
+    "segment_powers",
+    "loudness_from_power",
+    "loudness_from_power_u",
+    "windowed_loudness",
+    "momentary_loudness_series",
+    "short_term_loudness_series",
+    "integrated_loudness",
+    "programme_loudness",
+})
 def wrapper(name: str, help_text: str, usage: str, helps: tuple[str, str, str]) -> str:
     """Return the text of one wrapper file; helps is input, output and shape help."""
     input_help, output_help, shape_help = helps
@@ -89,6 +113,9 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     adapters, entries, skipped, names, slices = [], [], [], [], []
     pattern = r"/\* ([^\n]+) \*/\nint32_t rm_acoustics_(\w+)\(([^;]+)\);"
     for help_text, name, signature in re.findall(pattern, header):
+        if name in NOT_YET:
+            skipped.append(name)
+            continue
         params = signature.split(", ")
         if any("*" in p or "size_t" in p for p in params[:-2]):
             adapter, entry, usage, spec = slice_binding(name, params[:-1])

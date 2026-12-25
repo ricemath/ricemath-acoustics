@@ -27,10 +27,38 @@ OUT_LEN = {
 ROW = {"sos": 6, "state": 2}
 
 
+# Recording levels and programme loudness: not in this language yet; the page says so.
+NOT_YET = frozenset({
+    "highest_band_index",
+    "calibration_factor",
+    "calibration_level_u",
+    "band_bank_design",
+    "band_bank_accumulate",
+    "band_bank_levels",
+    "recording_band_levels",
+    "weighted_energy_accumulate",
+    "recording_total_level",
+    "recording_level_series",
+    "channel_weights",
+    "k_weighting_design",
+    "segment_length",
+    "segment_powers",
+    "loudness_from_power",
+    "loudness_from_power_u",
+    "windowed_loudness",
+    "momentary_loudness_series",
+    "short_term_loudness_series",
+    "integrated_loudness",
+    "programme_loudness",
+})
+
+
 def parse(header: str) -> list[dict]:
     """One entry for each f64 function; the f32 one has the same parameters."""
     found = []
     for doc, name, params in PROTO.findall(header):
+        if name in NOT_YET:
+            continue
         args = []
         for p in params.split(","):
             m = re.fullmatch(r"\s*(const )?([\w]+) (\*?)(\w+)\s*", p)
