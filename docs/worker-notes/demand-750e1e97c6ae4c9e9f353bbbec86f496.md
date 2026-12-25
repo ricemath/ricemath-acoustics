@@ -1,1 +1,2 @@
 Plan: PHP package via FFI, gen with tools/gen_php.py modeled on gen_kotlin.py; tests, gate step, README, pages.
+- 2026-12-25T14:53:39Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-750e1e97c6ae4c9e9f353bbbec86f496.md.
