@@ -275,6 +275,6 @@ def test_gil_is_released_around_pure_math() -> None:
         body = text.split(f"macro_rules! {helper}", 1)[1].split("\n}\n", 1)[0]
         require(".detach(" in body, f"{helper} runs inside detach")
     require(
-        defined == len(PARAMETERS),
-        f"{defined} definitions for {len(PARAMETERS)} functions",
+        defined == len(PARAMETERS) - len(CTYPES_ONLY),
+        f"{defined} definitions for {len(PARAMETERS) - len(CTYPES_ONLY)} functions",
     )
