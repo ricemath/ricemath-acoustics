@@ -1014,6 +1014,474 @@ Note: near_limit (input temperature)
 | `out` | BY REFERENCE | COMP-2 |
 | `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
 
+### highest_band_index
+
+**In plain words:** Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give.
+
+**Inputs:** `fraction`: the band size as a part of an octave (1 is an octave). `sample_rate`: samples per second, in hertz.
+
+**Result:** the highest band number whose upper edge is below half the sample rate. Band 0 is at 1000 Hz.
+
+**It fails when:** `fraction` is 0 or `sample_rate` is not positive and finite (invalid input), or no band fits (no value).
+
+**Call:** `rm_acoustics_highest_band_index` and `rm_acoustics_highest_band_index_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `fraction` | BY VALUE | BINARY-LONG UNSIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | BINARY-LONG SIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### calibration_factor
+
+**In plain words:** Tells you the factor that turns your samples into pascal, from a recording of a calibrator.
+
+**Inputs:** `samples`: the recording of the calibrator. `known_rms`: its rms pressure in pascal.
+
+**Result:** the factor `c` so that `c` times a sample is in pascal.
+
+**It fails when:** `samples` is empty or not finite, `known_rms` is not positive (invalid input), or all samples are zero (no value).
+
+**Call:** `rm_acoustics_calibration_factor` and `rm_acoustics_calibration_factor_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `samples` | BY REFERENCE | COMP-2 table |
+| `samples_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `known_rms` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### calibration_level_u
+
+**In plain words:** Tells you how many decibels of uncertainty a calibration factor adds to every level.
+
+**Inputs:** `calibration`: the factor. `calibration_u`: its standard uncertainty, 0 or more.
+
+**Result:** the standard uncertainty in dB, `20 / ln 10 * u / c` (first order).
+
+**It fails when:** `calibration` is not positive or `calibration_u` is negative (invalid input).
+
+**Call:** `rm_acoustics_calibration_level_u` and `rm_acoustics_calibration_level_u_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `calibration` | BY VALUE | COMP-2 |
+| `calibration_u` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### band_bank_design
+
+**In plain words:** Designs the band filters of consecutive bands for a sample rate.
+
+**Inputs:** `fraction`, `first_index`: the first band. `order`: 1 to 4 sections for each band. `sample_rate` in hertz. `sos`: room for `bands * order` sections.
+
+**Result:** the number of bands that fit in `sos`.
+
+**It fails when:** `order` is outside 1 to 4, `sos` is too short, or a band is above half the sample rate (invalid input).
+
+**Call:** `rm_acoustics_band_bank_design` and `rm_acoustics_band_bank_design_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `fraction` | BY VALUE | BINARY-LONG UNSIGNED |
+| `first_index` | BY VALUE | BINARY-LONG SIGNED |
+| `order` | BY VALUE | BINARY-LONG UNSIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `sos` | BY REFERENCE | COMP-2 table |
+| `sos_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### band_bank_accumulate
+
+**In plain words:** Adds the energy of a part of a recording to each band. Call it for each part of a recording that comes in parts.
+
+**Inputs:** `order`, `sos` (from `band_bank_design`), `state` (zero at the start, kept between calls), `samples`, `calibration` and `energy` (zero at the start).
+
+**Result:** nothing. `energy` has the sums of squares in pascal squared. Any split into parts gives the same bits as one call.
+
+**It fails when:** `order`, `sos`, `state` or `energy` have a wrong size, or `samples` is not finite (invalid input). A value that overflows gives no value.
+
+**Call:** `rm_acoustics_band_bank_accumulate` and `rm_acoustics_band_bank_accumulate_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `order` | BY VALUE | BINARY-LONG UNSIGNED |
+| `sos` | BY REFERENCE | COMP-2 table |
+| `sos_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `state` | BY REFERENCE | COMP-2 table |
+| `state_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `samples` | BY REFERENCE | COMP-2 table |
+| `samples_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `calibration` | BY VALUE | COMP-2 |
+| `energy` | BY REFERENCE | COMP-2 table |
+| `energy_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### band_bank_levels
+
+**In plain words:** Turns the band energies of a recording into levels in decibels.
+
+**Inputs:** `energy`: from `band_bank_accumulate`. `count`: the number of samples. `reference`: reference pressure in pascal.
+
+**Result:** one level in dB for each band, in `out`.
+
+**It fails when:** `energy` is empty, `count` is 0, `reference` is not positive or `out` is too short (invalid input). A band with no energy gives no value.
+
+**Call:** `rm_acoustics_band_bank_levels` and `rm_acoustics_band_bank_levels_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `energy` | BY REFERENCE | COMP-2 table |
+| `energy_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `count` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `reference` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 table |
+| `out_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### recording_band_levels
+
+**In plain words:** Tells you the level of each octave or fractional-octave band of a recording, in one call.
+
+**Inputs:** `fraction`, `first_index`, `order` (3 or 4 is usual), `samples`, a `Setup` with `sample_rate`, `calibration` (1 if the samples are in pascal) and `reference` (0.00002 Pa usual), then work memory `sos` and `state` of `bands * order` entries and `out` with one slot for each band.
+
+**Result:** the equivalent level of each band in dB, in `out`.
+
+**It fails when:** an argument is invalid, including a band above half the sample rate (invalid input), or a band has no energy (no value).
+
+**Call:** `rm_acoustics_recording_band_levels` and `rm_acoustics_recording_band_levels_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `fraction` | BY VALUE | BINARY-LONG UNSIGNED |
+| `first_index` | BY VALUE | BINARY-LONG SIGNED |
+| `order` | BY VALUE | BINARY-LONG UNSIGNED |
+| `samples` | BY REFERENCE | COMP-2 table |
+| `samples_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `calibration` | BY VALUE | COMP-2 |
+| `reference` | BY VALUE | COMP-2 |
+| `sos` | BY REFERENCE | COMP-2 table |
+| `sos_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `state` | BY REFERENCE | COMP-2 table |
+| `state_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 table |
+| `out_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### weighted_energy_accumulate
+
+**In plain words:** Adds the energy of a part of a recording after one filter (a weighting, or none). It is the stream form of the total level.
+
+**Inputs:** `sos`: the weighting sections, or none for Z. `state`, `samples`, `calibration`, and `energy` (zero at the start).
+
+**Result:** nothing. `energy` grows by the sum of squares in pascal squared, in sample order.
+
+**It fails when:** `state` is too short, `samples` is not finite or `calibration` is not positive (invalid input). Overflow gives no value.
+
+**Call:** `rm_acoustics_weighted_energy_accumulate` and `rm_acoustics_weighted_energy_accumulate_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `sos` | BY REFERENCE | COMP-2 table |
+| `sos_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `state` | BY REFERENCE | COMP-2 table |
+| `state_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `samples` | BY REFERENCE | COMP-2 table |
+| `samples_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `calibration` | BY VALUE | COMP-2 |
+| `energy` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### recording_total_level
+
+**In plain words:** Tells you the total A, C or Z level of a recording, in one call.
+
+**Inputs:** `weighting`, `samples`, a `Setup`, and work memory `sos` and `state` of at least 3 entries.
+
+**Result:** the equivalent level in dB.
+
+**It fails when:** an argument is invalid (invalid input), or the recording has no energy (no value).
+
+**Call:** `rm_acoustics_recording_total_level` and `rm_acoustics_recording_total_level_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `weighting` | BY VALUE | BINARY-LONG SIGNED |
+| `samples` | BY REFERENCE | COMP-2 table |
+| `samples_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `calibration` | BY VALUE | COMP-2 |
+| `reference` | BY VALUE | COMP-2 |
+| `sos` | BY REFERENCE | COMP-2 table |
+| `sos_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `state` | BY REFERENCE | COMP-2 table |
+| `state_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### recording_level_series
+
+**In plain words:** Tells you the level against time of a recording, with A, C or Z weighting and Fast or Slow time weighting.
+
+**Inputs:** `weighting`, `samples`, a `Setup`, `time_constant` (0.125 s Fast, 1 s Slow), work memory `sos` and `state`, and `out` with one slot for each sample.
+
+**Result:** one level in dB for each sample, in `out`. Silence at the start gives negative infinity.
+
+**It fails when:** an argument is invalid (invalid input), or a value overflows (no value).
+
+**Call:** `rm_acoustics_recording_level_series` and `rm_acoustics_recording_level_series_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `weighting` | BY VALUE | BINARY-LONG SIGNED |
+| `samples` | BY REFERENCE | COMP-2 table |
+| `samples_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `calibration` | BY VALUE | COMP-2 |
+| `reference` | BY VALUE | COMP-2 |
+| `time_constant` | BY VALUE | COMP-2 |
+| `sos` | BY REFERENCE | COMP-2 table |
+| `sos_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `state` | BY REFERENCE | COMP-2 table |
+| `state_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 table |
+| `out_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### programme_loudness
+
+**In plain words:** Tells you the gated integrated loudness of a programme in LKFS, from its channels and the sample rate.
+
+**Inputs:** `channels`: one slice of samples for each channel, in the order of the layout. `layout`: `Layout::Mono`, `Stereo` or `Surround51`. `sample_rate`: samples per second. `segments`: your work memory, at least one value for each 100 ms of the programme.
+
+**Result:** the loudness in LKFS.
+
+**It fails when:** the number of channels differs from the layout, an input is invalid (invalid input), or the programme is silent, shorter than 400 ms or below the gate (no value).
+
+**Call:** `rm_acoustics_programme_loudness` and `rm_acoustics_programme_loudness_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `layout` | BY VALUE | BINARY-LONG SIGNED |
+| `samples` | BY REFERENCE | COMP-2 table |
+| `samples_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `frames` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `segments` | BY REFERENCE | COMP-2 table |
+| `segments_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### channel_weights
+
+**In plain words:** Tells you the weight of each channel of a layout: 1 for left, right and centre, 1.41 for the surround channels and 0 for the low-frequency channel.
+
+**Inputs:** `layout` and `weights`, the memory that gets the weights (6 values are enough).
+
+**Result:** the number of channels, and the weights in `weights`.
+
+**It fails when:** `weights` is too short (invalid input).
+
+**Call:** `rm_acoustics_channel_weights` and `rm_acoustics_channel_weights_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `layout` | BY VALUE | BINARY-LONG SIGNED |
+| `weights` | BY REFERENCE | COMP-2 table |
+| `weights_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### k_weighting_design
+
+**In plain words:** Tells you the two filter sections of the K-weighting (a high shelf and a high-pass) for a sample rate.
+
+**Inputs:** `sample_rate`: samples per second. At 48000 Hz the sections are the values of the standard; at another rate they are changed with the inverse bilinear transform and then the bilinear transform (our choice).
+
+**Result:** two sections `[b0, b1, b2, 1, a1, a2]`.
+
+**It fails when:** `sample_rate` is not positive and finite (invalid input).
+
+**Call:** `rm_acoustics_k_weighting_design` and `rm_acoustics_k_weighting_design_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `sample_rate` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 table |
+| `out_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### segment_length
+
+**In plain words:** Tells you how many samples are in a segment of 100 ms.
+
+**Inputs:** `sample_rate`: samples per second, 5 Hz to 2e9 Hz.
+
+**Result:** the number of samples (the rate times 0.1, rounded).
+
+**It fails when:** `sample_rate` is outside the range (invalid input).
+
+**Call:** `rm_acoustics_segment_length` and `rm_acoustics_segment_length_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `sample_rate` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### segment_powers
+
+**In plain words:** Tells you the weighted mean power of each 100 ms segment of the filtered channels.
+
+**Inputs:** `channels`, `weights` (one for each channel), `sample_rate`, `state` (the filter memory, start with zeros) and `out`, one slot for each segment.
+
+**Result:** the number of segments, and their powers in `out`.
+
+**It fails when:** an input is invalid (invalid input), or there is less than one segment (no value).
+
+**Call:** `rm_acoustics_segment_powers` and `rm_acoustics_segment_powers_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `samples` | BY REFERENCE | COMP-2 table |
+| `samples_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `frames` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `channel_count` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `weights` | BY REFERENCE | COMP-2 table |
+| `weights_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `state` | BY REFERENCE | COMP-2 table |
+| `state_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 table |
+| `out_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `written` | BY REFERENCE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### loudness_from_power
+
+**In plain words:** Turns a mean power into a loudness in LKFS: `-0.691 + 10 log10(power)`.
+
+**Inputs:** `power`: the weighted sum of the mean squares of the filtered channels.
+
+**Result:** the loudness in LKFS.
+
+**It fails when:** `power` is negative or not finite (invalid input), or 0 (no value).
+
+**Call:** `rm_acoustics_loudness_from_power` and `rm_acoustics_loudness_from_power_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `power` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### loudness_from_power_u
+
+**In plain words:** Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power.
+
+**Inputs:** `power` and `power_u`, its standard uncertainty (first order).
+
+**Result:** the uncertainty in LKFS.
+
+**It fails when:** `power` is not positive or `power_u` is negative (invalid input).
+
+**Call:** `rm_acoustics_loudness_from_power_u` and `rm_acoustics_loudness_from_power_u_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `power` | BY VALUE | COMP-2 |
+| `power_u` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### windowed_loudness
+
+**In plain words:** Tells you the loudness of each window of successive segments.
+
+**Inputs:** `segments`, `window` (the number of segments) and `out`.
+
+**Result:** the number of values, and the loudness of each window in `out` (negative infinity for silence).
+
+**It fails when:** `window` is 0, a segment is negative, or `out` is too short (invalid input); fewer segments than the window (no value).
+
+**Call:** `rm_acoustics_windowed_loudness` and `rm_acoustics_windowed_loudness_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `segments` | BY REFERENCE | COMP-2 table |
+| `segments_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `window` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 table |
+| `out_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `written` | BY REFERENCE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### momentary_loudness_series
+
+**In plain words:** Tells you the momentary loudness (the last 400 ms) at each segment.
+
+**Inputs:** `segments` from `segment_powers` and `out`.
+
+**Result:** the number of values, and the loudness in `out`.
+
+**It fails when:** as `windowed_loudness`.
+
+**Call:** `rm_acoustics_momentary_loudness_series` and `rm_acoustics_momentary_loudness_series_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `segments` | BY REFERENCE | COMP-2 table |
+| `segments_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 table |
+| `out_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `written` | BY REFERENCE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### short_term_loudness_series
+
+**In plain words:** Tells you the short-term loudness (the last 3 s) at each segment.
+
+**Inputs:** `segments` from `segment_powers` and `out`.
+
+**Result:** the number of values, and the loudness in `out`.
+
+**It fails when:** as `windowed_loudness`.
+
+**Call:** `rm_acoustics_short_term_loudness_series` and `rm_acoustics_short_term_loudness_series_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `segments` | BY REFERENCE | COMP-2 table |
+| `segments_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 table |
+| `out_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `written` | BY REFERENCE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### integrated_loudness
+
+**In plain words:** Tells you the gated loudness of a programme from its segment powers: blocks at or below -70 LKFS and blocks 10 LU below the rest are left out.
+
+**Inputs:** `segments`: the powers from `segment_powers`.
+
+**Result:** the loudness in LKFS.
+
+**It fails when:** a segment is negative or not finite (invalid input); fewer than 4 segments or no block above the gate (no value).
+
+**Call:** `rm_acoustics_integrated_loudness` and `rm_acoustics_integrated_loudness_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `segments` | BY REFERENCE | COMP-2 table |
+| `segments_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
 ## Release notes
 
 ### 0.1.1
