@@ -70,7 +70,8 @@ def parse(header: str) -> list[dict]:
 def uncertain_names() -> set[str]:
     """Names of the functions that have a `_propagate` export for uncertain inputs."""
     text = (ROOT / "capi/include/ricemath_acoustics_uncertain.h").read_text()
-    return {n for n in re.findall(r"rm_acoustics_(\w+)_propagate\(", text) if not n.endswith("_f32")}
+    found = re.findall(r"rm_acoustics_(\w+)_propagate\(", text)
+    return {n for n in found if not n.endswith("_f32")}
 
 
 def uncertain_form(fn: dict, names: set[str]) -> tuple[list[dict], list[dict]] | None:
@@ -171,9 +172,13 @@ def c_propagate(fn: dict, ints: list[dict], *, single: bool) -> str:
     """Return the .Call wrapper of one `_propagate` function: value, std_dev, note and gradient."""
     name = fn["name"] + ("_f32" if single else "")
     t = "float" if single else "double"
-    params = ", ".join([f"SEXP r_{a['name']}" for a in ints] + ["SEXP r_values", "SEXP r_sds", "SEXP r_corr"])
+    params = ", ".join(
+        [f"SEXP r_{a['name']}" for a in ints] + ["SEXP r_values", "SEXP r_sds", "SEXP r_corr"]
+    )
     pre = "".join(f"{a['name']}, " for a in ints)
-    decl = "".join(f"    {a['type']} {a['name']} = ({a['type']})Rf_asReal(r_{a['name']});\n" for a in ints)
+    decl = "".join(
+        f"    {a['type']} {a['name']} = ({a['type']})Rf_asReal(r_{a['name']});\n" for a in ints
+    )
     return (
         f"static SEXP w_{name}_propagate({params}) {{\n{decl}"
         "    size_t n = (size_t)XLENGTH(r_values);\n"
@@ -191,7 +196,8 @@ def c_propagate(fn: dict, ints: list[dict], *, single: bool) -> str:
         "    }\n"
         f"    rm_measured_out{'_f32' if single else ''} out = {{0, 0, 0}};\n"
         "    rm_acoustics_error_detail detail;\n"
-        f"    int32_t code = rm_acoustics_{name}_propagate({pre}values, sds, corr, &out, grad, &detail);\n"
+        f"    int32_t code = rm_acoustics_{name}_propagate("
+        f"{pre}values, sds, corr, &out, grad, &detail);\n"
         "    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);\n"
         "    double *g = (double *)R_alloc(n + 1, sizeof(double));\n"
         "    for (size_t i = 0; i < n; i++) g[i] = (double)grad[i];\n"
