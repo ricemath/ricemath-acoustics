@@ -748,7 +748,7 @@ print(f"{ra.humid_air_density(293.15, 101325.0, 0.01):.4f} kg/m^3")
 import pyrmathacoustics as ra
 from array import array
 
-sos = array("d", [0.5, 0.0, 0.0, 1.0, 0.0, 0.0, 0.5, 0.0, 0.0, 1.0, 0.0, 0.0])
+sos = array("d", [0.5, 0.5, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0])
 state = array("d", [0.0] * 4)
 out = array("d", [0.0] * 4)
 ra.sos_filter(sos, state, [1.0, 0.0, 0.0, 0.0], out)
@@ -756,7 +756,7 @@ print([f"{v:.6f}" for v in out])
 ```
 
 ```text
-['0.000223', '0.000876', '0.001694', '0.002418']
+['0.500000', '0.500000', '0.000000', '0.000000']
 ```
 
 - **Method:** It uses the transposed direct form II of each section, one after the other.
@@ -787,12 +787,12 @@ print([f"{v:.6f}" for v in out])
 import pyrmathacoustics as ra
 from array import array
 
-sos = array("d", [0.5, 0.0, 0.0, 1.0, 0.0, 0.0, 0.5, 0.0, 0.0, 1.0, 0.0, 0.0])
+sos = array("d", [0.5, 0.5, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0])
 print(f"{ra.sos_response_db(sos, 1000.0, 48000.0):.3f} dB")
 ```
 
 ```text
-0.000 dB
+-0.019 dB
 ```
 
 - **Method:** It evaluates the transfer function of the sections on the unit circle and adds the gains in dB.
