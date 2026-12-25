@@ -58,9 +58,9 @@ func AirDensityPropagate[T Float](values, stdDevs []T, correlation [][]T) (Propa
 		func(x []float64) []float64 { return []float64{-(x[1] * kRho / x[0]) / x[0], kRho / x[0]} }, nil)
 }
 
-// MolarMassHumidAirU is MolarMassHumidAir with the uncertainty of the vapour fraction.
-func MolarMassHumidAirU[T Float](vapourFraction Measured[T]) (Uncertain[T], error) {
-	return smoothU(MolarMassHumidAirPropagate([]T{vapourFraction.Value}, []T{vapourFraction.StdDev}, nil))
+// MolarMassHumidAirU is MolarMassHumidAir with the uncertainty of the vapor fraction.
+func MolarMassHumidAirU[T Float](vaporFraction Measured[T]) (Uncertain[T], error) {
+	return smoothU(MolarMassHumidAirPropagate([]T{vaporFraction.Value}, []T{vaporFraction.StdDev}, nil))
 }
 
 // MolarMassHumidAirPropagate takes values and std_devs in the order of MolarMassHumidAir and returns the full gradient.
@@ -70,9 +70,9 @@ func MolarMassHumidAirPropagate[T Float](values, stdDevs []T, correlation [][]T)
 		func([]float64) []float64 { return []float64{massWater - massAir} }, nil)
 }
 
-// HeatCapacityRatioHumidAirU is HeatCapacityRatioHumidAir with the uncertainty of the vapour fraction.
-func HeatCapacityRatioHumidAirU[T Float](vapourFraction Measured[T]) (Uncertain[T], error) {
-	return smoothU(HeatCapacityRatioHumidAirPropagate([]T{vapourFraction.Value}, []T{vapourFraction.StdDev}, nil))
+// HeatCapacityRatioHumidAirU is HeatCapacityRatioHumidAir with the uncertainty of the vapor fraction.
+func HeatCapacityRatioHumidAirU[T Float](vaporFraction Measured[T]) (Uncertain[T], error) {
+	return smoothU(HeatCapacityRatioHumidAirPropagate([]T{vaporFraction.Value}, []T{vaporFraction.StdDev}, nil))
 }
 
 // HeatCapacityRatioHumidAirPropagate takes values and std_devs in the order of HeatCapacityRatioHumidAir and returns the full gradient.
@@ -83,8 +83,8 @@ func HeatCapacityRatioHumidAirPropagate[T Float](values, stdDevs []T, correlatio
 }
 
 // SpeedOfSoundHumidAirU is SpeedOfSoundHumidAir with the uncertainty of the inputs (kelvin, fraction).
-func SpeedOfSoundHumidAirU[T Float](temperature, vapourFraction Measured[T]) (Uncertain[T], error) {
-	return smoothU(SpeedOfSoundHumidAirPropagate([]T{temperature.Value, vapourFraction.Value}, []T{temperature.StdDev, vapourFraction.StdDev}, nil))
+func SpeedOfSoundHumidAirU[T Float](temperature, vaporFraction Measured[T]) (Uncertain[T], error) {
+	return smoothU(SpeedOfSoundHumidAirPropagate([]T{temperature.Value, vaporFraction.Value}, []T{temperature.StdDev, vaporFraction.StdDev}, nil))
 }
 
 // SpeedOfSoundHumidAirPropagate takes values and std_devs in the order of SpeedOfSoundHumidAir and returns the full gradient.
@@ -102,9 +102,9 @@ func SpeedOfSoundHumidAirPropagate[T Float](values, stdDevs []T, correlation [][
 }
 
 // HumidAirDensityU is HumidAirDensity with the uncertainty of the inputs (kelvin, pascal, fraction).
-func HumidAirDensityU[T Float](temperature, pressure, vapourFraction Measured[T]) (Uncertain[T], error) {
-	return smoothU(HumidAirDensityPropagate([]T{temperature.Value, pressure.Value, vapourFraction.Value},
-		[]T{temperature.StdDev, pressure.StdDev, vapourFraction.StdDev}, nil))
+func HumidAirDensityU[T Float](temperature, pressure, vaporFraction Measured[T]) (Uncertain[T], error) {
+	return smoothU(HumidAirDensityPropagate([]T{temperature.Value, pressure.Value, vaporFraction.Value},
+		[]T{temperature.StdDev, pressure.StdDev, vaporFraction.StdDev}, nil))
 }
 
 // HumidAirDensityPropagate takes values and std_devs in the order of HumidAirDensity and returns the full gradient.
