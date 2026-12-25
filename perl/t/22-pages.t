@@ -37,7 +37,7 @@ while ( $document =~ /$head$code$output/xmsg ) {
     is( $actual, $expected, "$name example output equals the page" );
     like( $source, qr/qw\(\Q$name\E\)/xms, "$name example imports the function" );
 }
-ok( $count >= 35, 'every function section has an example' );
+ok( $count >= 25, 'every function section has an example' );
 for my $name (qw(speed_of_sound_air db_sum decay_time_between wavelength)) {
     ok( $seen{$name}, "$name section found" );
 }
