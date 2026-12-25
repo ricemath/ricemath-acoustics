@@ -109,7 +109,8 @@ def table() -> str:
     acoustics_kt = OUT / "Acoustics.kt"
     kotlin = acoustics_kt.read_text(encoding="utf-8") if acoustics_kt.is_file() else ""
     wfile = ROOT / "docs/withdrawn.txt"
-    withdrawn = {x.split("\t")[0] for x in wfile.read_text(encoding="utf-8").splitlines() if x.strip()}
+    rows_w = wfile.read_text(encoding="utf-8").splitlines()
+    withdrawn = {x.split("\t")[0] for x in rows_w if x.strip()}
     rows = ["| Function | Inputs | Result | What it does |", "| --- | --- | --- | --- |"]
     parts = re.split(r"^### (.+)$", text, flags=re.MULTILINE)
     for i in range(1, len(parts), 2):
