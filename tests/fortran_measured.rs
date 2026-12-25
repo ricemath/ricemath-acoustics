@@ -2,7 +2,11 @@
 //! and, when gfortran and the C library are present, the Fortran test program.
 
 use std::path::Path;
+#[cfg(unix)]
 use std::process::Command;
+
+#[cfg(unix)]
+mod tool_present;
 
 const SCOPE: &str = include_str!("../docs/uncertainty-scope.md");
 const MODULE: &str = include_str!("../fortran/src/ricemath_acoustics_measured.f90");
@@ -43,8 +47,12 @@ fn every_in_scope_procedure_has_a_generic_interface() {
 }
 
 /// Given the generator, when it runs with --check, then the generated Fortran files are current.
+#[cfg(unix)]
 #[test]
 fn generated_fortran_files_are_current() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let status = Command::new("python3")
         .args(["-I", "tools/gen_fortran_measured.py", "--check"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -79,11 +87,18 @@ fn fortran_gate_runs_the_measured_tests() {
 
 /// Given gfortran and the C library, when the measured program is built and run, then it passes.
 /// It covers references, covariance, exact inputs, invalid input, notes, corners and jumps.
+#[cfg(unix)]
 #[test]
 fn fortran_measured_program_passes() {
+    if !tool_present::tool_present("bash", "--version")
+        || !tool_present::tool_present("python3", "--version")
+        || !tool_present::tool_present("gfortran", "--version")
+    {
+        return;
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let lib = root.join("target/release/libricemath_acoustics_capi.a");
-    if Command::new("gfortran").arg("--version").output().is_err() || !lib.exists() {
+    if !lib.exists() {
         return;
     }
     let status = Command::new("bash")

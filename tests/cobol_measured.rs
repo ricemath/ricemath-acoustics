@@ -2,7 +2,11 @@
 //! and, when cobc and the C library are present, the COBOL test program and the example.
 
 use std::path::Path;
+#[cfg(unix)]
 use std::process::Command;
+
+#[cfg(unix)]
+mod tool_present;
 
 const SCOPE: &str = include_str!("../docs/uncertainty-scope.md");
 const COPYBOOK: &str = include_str!("../cobol/copy/ricemath-measured.cpy");
@@ -54,8 +58,12 @@ fn every_reference_function_is_covered() {
 }
 
 /// Given the generator, when it runs with --check, then the generated COBOL files are current.
+#[cfg(unix)]
 #[test]
 fn generated_cobol_files_are_current() {
+    if !tool_present::tool_present("python3", "--version") {
+        return;
+    }
     let status = Command::new("python3")
         .args(["-I", "tools/gen_cobol_measured.py", "--check"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
@@ -93,11 +101,18 @@ fn cobol_gate_runs_the_measured_tests() {
 /// Given cobc and the C library, when the gate script runs, then the plain example, the measured test
 /// program and the measured example pass. It covers references, covariance, exact inputs, invalid input,
 /// notes, corners and jumps.
+#[cfg(unix)]
 #[test]
 fn cobol_measured_program_passes() {
+    if !tool_present::tool_present("bash", "--version")
+        || !tool_present::tool_present("python3", "--version")
+        || !tool_present::tool_present("cobc", "--version")
+    {
+        return;
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let lib = root.join("target/release/libricemath_acoustics_capi.a");
-    if Command::new("cobc").arg("--version").output().is_err() || !lib.exists() {
+    if !lib.exists() {
         return;
     }
     let status = Command::new("bash")

@@ -14,7 +14,11 @@ mod common {
 
 use core::fmt::Write as _;
 use std::path::Path;
+#[cfg(all(unix, not(target_env = "musl")))]
 use std::process::Command;
+
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
 
 const PAGE: &str = include_str!("../../docs/c-api.md");
 const HEADER: &str = include_str!("../include/ricemath_acoustics.h");
@@ -78,8 +82,12 @@ fn user_sections_are_in_order() {
 }
 
 /// Given each C example, when compiled and run, then its output equals the following text block.
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn c_examples_print_the_documented_results() {
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     let root = Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
         .expect("root");
