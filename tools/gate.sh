@@ -332,6 +332,16 @@ kotlinc -Werror -jvm-target 22 -java-parameters -cp target/kotlin/java -d target
 for kotlin_test in coverage replay errors page; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp "target/kotlin/classes:target/kotlin/java:$KOTLIN_LIB/kotlin-stdlib.jar" TestMainKt "$kotlin_test" target/java/fixture_results.tsv tests/data/uncertain_reference.tsv
 done
+step "PHP: generated files are current, syntax, coverage, replay, errors, loader and page"
+command -v php >/dev/null 2>&1 || { echo "ERROR: required tool php is not installed"; exit 1; }
+php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || { echo "ERROR: PHP 8.2 or later is required"; exit 1; }
+php -r 'exit(extension_loaded("ffi") ? 0 : 1);' || { echo "ERROR: the PHP extension ffi is not loaded"; exit 1; }
+python3 -I tools/gen_php.py --check
+find php -name '*.php' -print0 | xargs -0 -n 1 php -l > /dev/null
+for php_test in coverage replay errors loader page; do
+  if [ "$php_test" = replay ]; then php_arg=target/java/fixture_results.tsv; else php_arg=; fi
+  RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" php -d ffi.enable=1 "php/tests/$php_test.php" $php_arg
+done
 
 step "C#: build with no package source, format check, tests"
 mkdir -p target/csharp/nosrc

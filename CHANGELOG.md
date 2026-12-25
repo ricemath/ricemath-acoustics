@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- PHP: package `ricemath/acoustics` (namespace `RiceMath\Acoustics`) over the C library with `ext-ffi` (made by `tools/gen_php.py`), a user page `php/README.md`, tests in the gate; PHP is no longer under construction.
 - Kotlin: package `com.ricemath.acoustics.kotlin` over the Java package (made by `tools/gen_kotlin.py`), a user page `kotlin/README.md`, tests in the gate, and `docs/language-coverage.md`.
 - Tests: `cargo test` passes on a computer that has only Rust. A test that starts `cc`, `bash`, `python3`, `cobc` or `gfortran` prints a SKIP line when the program is missing. With `RICEMATH_REPO_TESTS=1` (the gate exports it before the first `cargo test`) a missing program is an error.
 - WebAssembly (JavaScript) and Excel: `recordingBandLevels`, `recordingTotalLevel`, `recordingLevelSeries` and `programmeLoudness` (Excel: `RECORDING_BAND_LEVELS`, `RECORDING_TOTAL_LEVEL`, `RECORDING_LEVEL_SERIES`, `PROGRAMME_LOUDNESS`). The stream forms and the steps are not in them. Present results do not change.
