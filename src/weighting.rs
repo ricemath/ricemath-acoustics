@@ -68,6 +68,8 @@ fn l_term(x: f64) -> f64 {
     }
 }
 
+/// Withdrawn: the numbers of the curves were chosen by a committee, and no free source was found for their derivation. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
 /// Tells you the A-weighting correction in dB at one frequency. A is the common weighting for noise
 /// at work and in the street.
 ///
@@ -124,6 +126,7 @@ fn l_term(x: f64) -> f64 {
 /// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
 pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_positive("frequency", frequency)?;
     let frequency = frequency.to_f64();
     let l1 = l_term(F1 / frequency);
@@ -133,6 +136,8 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     value(T::from_f64((((2.0 - 2.0 * l1) - l2) - l3) - 2.0 * l4))
 }
 
+/// Withdrawn: the numbers of the curves were chosen by a committee, and no free source was found for their derivation. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
 /// Tells you the C-weighting correction in dB at one frequency. C changes loud, low sounds less
 /// than A does.
 ///
@@ -187,6 +192,7 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
 pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_positive("frequency", frequency)?;
     let frequency = frequency.to_f64();
     let l1 = l_term(F1 / frequency);
@@ -194,6 +200,8 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     value(T::from_f64((0.062 - 2.0 * l1) - 2.0 * l4))
 }
 
+/// Withdrawn: the numbers of the curves were chosen by a committee, and no free source was found for their derivation. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
 /// Gives you the A, C or Z correction in dB at one frequency, and you choose the weighting when you
 /// call it.
 ///
@@ -246,6 +254,7 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// Float policy (D45): A and C: evaluates in `f64` and rounds once to `T` (published `f64`
 /// poles); Z is exactly zero.
 pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Result<T, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     match weighting {
         Weighting::A => a_weighting(frequency),
         Weighting::C => c_weighting(frequency),
@@ -256,6 +265,8 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
     }
 }
 
+/// Withdrawn: depends on the withdrawn weighting curves A and C (weighting Z has no filter and stays). See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
 /// Designs a digital A or C weighting filter as second-order sections. Use it to weight a sampled
 /// signal in the time domain.
 ///
@@ -292,6 +303,7 @@ pub fn weighting_filter<T: Float>(
     sample_rate: T,
     sos: &mut [[T; 6]],
 ) -> Result<usize, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_positive("sample_rate", sample_rate)?;
     let n = match weighting {
         Weighting::A => 3,
@@ -446,6 +458,8 @@ pub fn sos_filter<T: Float>(
     Ok(())
 }
 
+/// Withdrawn: depends on the withdrawn band functions. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
 /// Adds the A, C or Z correction to each band level of an octave or fractional-octave spectrum. Use
 /// it to weight a spectrum.
 ///
@@ -488,6 +502,7 @@ pub fn weighted_band_levels<T: Float>(
     band_levels: &[T],
     out: &mut [T],
 ) -> Result<(), Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     if fraction == 0 {
         return Err(crate::error::invalid("fraction", "must be at least 1"));
     }
@@ -514,6 +529,8 @@ pub fn weighted_band_levels<T: Float>(
     Ok(())
 }
 
+/// Withdrawn: depends on the withdrawn band functions. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
 /// Tells you the total level in dB of a weighted octave or fractional-octave spectrum. Use it to
 /// get one number from a spectrum.
 ///
@@ -553,6 +570,7 @@ pub fn weighted_total_level<T: Float>(
     first_index: i32,
     band_levels: &[T],
 ) -> Result<T, Error> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     if fraction == 0 {
         return Err(crate::error::invalid("fraction", "must be at least 1"));
     }
@@ -671,6 +689,8 @@ u_forms!(
     "[10.0]"
 );
 
+/// Withdrawn: depends on the withdrawn function `frequency_weighting`. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
 /// The weighting selected by `weighting`, in decibels, with the uncertainty of the frequency.
 ///
 /// # Usage
@@ -706,10 +726,13 @@ pub fn frequency_weighting_u<T: Float>(
     weighting: Weighting,
     frequency: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     frequency_weighting_propagate(weighting, [frequency.value()], [frequency.std_dev()], None)
         .map(|p| p.output)
 }
 
+/// Withdrawn: depends on the withdrawn function `frequency_weighting`. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
 /// The selected weighting with the uncertainty of the frequency. Arrays form, with the full gradient and an optional correlation matrix.
 ///
 /// # Usage
@@ -747,6 +770,7 @@ pub fn frequency_weighting_propagate<T: Float>(
     std_devs: [T; 1],
     correlation: Option<&[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
+    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     match weighting {
         Weighting::A => a_weighting_core(values, std_devs, correlation),
         Weighting::C => c_weighting_core(values, std_devs, correlation),

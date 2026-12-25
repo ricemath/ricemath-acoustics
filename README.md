@@ -1682,6 +1682,8 @@ The report has no comparison against standard tables and no speed measurement.
 
 ## Sources
 
+Note: some functions are withdrawn because no free source was found. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
+
 The methods are standard physics and maths: the logarithm rules of the decibel, the ideal gas law for dry air, the energy rules for Leq and SEL, Schroeder backward integration for the decay curve, and the Sabine, Eyring and Millington room formulas.
 The band and weighting functions use the equations of the IEC 61260-1 and IEC 61672-1 standards. The decay and clarity functions use the ideas of ISO 3382-1.
 The author did not read these standards or the Schroeder paper. These pages do not claim conformance or certification.
