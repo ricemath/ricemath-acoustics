@@ -213,7 +213,10 @@ fn readme_and_guide_links_resolve() {
             let resolved = if let Some(rest) = target.strip_prefix(blob) {
                 root.join(rest)
             } else if target.contains("://") {
-                assert!(path.ends_with("README.md"), "external link: {target}");
+                assert!(
+                    path.ends_with("README.md") || path.ends_with("numbers-with-an-uncertainty.md"),
+                    "external link: {target}"
+                );
                 assert!(
                     target.starts_with("https://justanyone.com")
                         || target == "https://github.com/ricemath/ricemath-acoustics/issues",
@@ -781,6 +784,8 @@ fn numbers_with_an_uncertainty_block_1() -> Result<(), ricemath_acoustics::Error
     use ricemath_acoustics::{Error, speed_of_sound_air};
     let speed = speed_of_sound_air(293.15_f64)?;
     println!("{speed:.3} m/s");
+    let page = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
+    assert!(page.contains(&format!("{speed:.3} m/s\n")));
     Ok::<(), Error>(())
 }
 
@@ -793,7 +798,11 @@ fn numbers_with_an_uncertainty_block_2() -> Result<(), ricemath_acoustics::uncer
     let temperature = Measured::new(293.15_f64, 0.5)?;
     let speed = speed_of_sound_air_u(temperature)?;
     println!("{:.3} m/s +/- {:.3} m/s", speed.value, speed.std_dev);
-    println!("warning: {:?}", speed.warning.map(|w| w.to_string())); assert_eq!(format!("{:.3} {:.3} {:?}", speed.value, speed.std_dev, speed.warning), "");
+    println!("warning: {:?}", speed.warning.map(|w| w.to_string()));
+    let page = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
+    let shown = format!("{:.3} m/s +/- {:.3} m/s", speed.value, speed.std_dev);
+    assert_eq!(shown, "343.236 m/s +/- 0.293 m/s");
+    assert!(page.contains(&format!("{shown}\nwarning: None")));
     Ok::<(), UncertainError>(())
 }
 
@@ -805,6 +814,10 @@ fn numbers_with_an_uncertainty_block_3() -> Result<(), ricemath_acoustics::uncer
     let temperature = Measured::new(0.3_f64, 0.2)?;
     let speed = speed_of_sound_air_u(temperature)?;
     println!("{:.3} m/s +/- {:.3} m/s", speed.value, speed.std_dev);
-    println!("warning: {:?}", speed.warning.map(|w| w.to_string())); assert_eq!(format!("{:.3} {:.3} {:?}", speed.value, speed.std_dev, speed.warning), "");
+    println!("warning: {:?}", speed.warning.map(|w| w.to_string()));
+    let page = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
+    let shown = format!("{:.3} m/s +/- {:.3} m/s", speed.value, speed.std_dev);
+    assert_eq!(shown, "10.980 m/s +/- 3.660 m/s");
+    assert!(page.contains(&format!("{shown}\nwarning: Some(\"near_limit: temperature\")")));
     Ok::<(), UncertainError>(())
 }
