@@ -17,9 +17,15 @@ Usage:
   python3 -I tools/check_user_text.py --self-test
 """
 
+from __future__ import annotations
+
 import re
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Iterable, Iterator
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -43,8 +49,11 @@ RULES = (
     (ROW_WORD, "row or task before a task name"),
 )
 
+Failure = tuple[str, int, str, str]
+Numbered = tuple[int, str]
 
-def scan_lines(lines, where):
+
+def scan_lines(lines: Iterable[Numbered], where: str) -> Iterator[Failure]:
     """Yield (where, line_number, text, rule) for each bad line."""
     for number, text in lines:
         for pattern, rule in RULES:
@@ -52,7 +61,7 @@ def scan_lines(lines, where):
                 yield where, number, text.strip(), rule
 
 
-def prose_lines(text):
+def prose_lines(text: str) -> Iterator[Numbered]:
     """Yield (number, line) for lines outside fenced code blocks."""
     fenced = False
     for number, line in enumerate(text.splitlines(), 1):
@@ -63,7 +72,7 @@ def prose_lines(text):
             yield number, line
 
 
-def doc_comment_lines(text):
+def doc_comment_lines(text: str) -> Iterator[Numbered]:
     """Yield (number, comment text) for //! and /// lines, outside fenced code blocks."""
     fenced = False
     for number, line in enumerate(text.splitlines(), 1):
@@ -78,7 +87,7 @@ def doc_comment_lines(text):
             yield number, body
 
 
-def citation_lines(text):
+def citation_lines(text: str) -> Iterator[Numbered]:
     """Yield (number, line) for the citation fields of a spec file.
 
     A field is its key line plus any more-indented lines under it (block scalars).
@@ -98,10 +107,10 @@ def citation_lines(text):
             yield number, match.group(3)
 
 
-def markdown_targets():
-    """Return the list of (path, kind) to read. kind is 'prose' or 'doc' or 'citation'."""
+def markdown_targets() -> list[tuple[Path, str]]:
+    """Return the list of (path, kind) to read. kind is 'prose', 'doc' or 'citation'."""
     targets = [(ROOT / name, "prose") for name in ("README.md", "CHANGELOG.md")]
-    targets +=[(p, "prose") for p in sorted(ROOT.glob("*/README.md"))]
+    targets += [(p, "prose") for p in sorted(ROOT.glob("*/README.md"))]
     for p in sorted((ROOT / "docs").glob("*.md")):
         if p.name not in WORK_NOTES:
             targets.append((p, "prose"))
@@ -118,8 +127,9 @@ def markdown_targets():
     return targets
 
 
-def check_repository():
-    failures = []
+def check_repository() -> list[Failure]:
+    """Return every failure in the repository, in file order."""
+    failures: list[Failure] = []
     for path, kind in markdown_targets():
         if not path.exists():
             continue
@@ -129,7 +139,7 @@ def check_repository():
             continue
         where = str(path.relative_to(ROOT))
         if kind == "prose":
-            lines = prose_lines(text)
+            lines: Iterable[Numbered] = prose_lines(text)
         elif kind == "citation":
             lines = citation_lines(text)
         else:
@@ -138,14 +148,16 @@ def check_repository():
     return failures
 
 
-def report(failures):
+def report(failures: list[Failure]) -> None:
+    """Print one line per failure: file, line, rule and text."""
     for where, number, text, rule in failures:
         print(f"{where}:{number}: {rule}: {text}")
 
 
-def self_test():
+def self_test() -> int:
+    """Check that the rules fail on internal names and pass on real names."""
     cases = [
-        # (text, kind, should_fail)
+        # each case: the text, its kind, and whether the rules should fail on it
         ("This is the plan row for the work.", "prose", True),
         ("Each plan rows must match.", "prose", True),
         ("The task ACOUSTICS-BAND-PASS-FILTERS-BUTTERWORTH-SOS is done.", "prose", True),
@@ -155,20 +167,27 @@ def self_test():
         ("The COBOL name RM-ACOUSTICS-OK is real.", "prose", False),
         ("Use RM-ACOUSTICS-ERROR-DETAIL in the call.", "prose", False),
         ("The specification is in spec/loudness.yaml.", "prose", False),
-        ("//! The specification is in spec/loudness.yaml and the tests are in tests/loudness.rs.", "doc", False),
+        (
+            (
+                "//! The specification is in spec/loudness.yaml and the tests are in "
+                "tests/loudness.rs."
+            ),
+            "doc",
+            False,
+        ),
         ("//! Row: `ACOUSTICS-PROGRAMME-LOUDNESS-RS`.", "doc", True),
     ]
     ok = True
     for text, kind, should_fail in cases:
-        if kind == "doc":
-            lines = doc_comment_lines(text)
-        else:
-            lines = prose_lines(text)
+        lines = doc_comment_lines(text) if kind == "doc" else prose_lines(text)
         failed = bool(list(scan_lines(lines, "self-test")))
         if failed != should_fail:
             ok = False
             print(f"self-test: wrong result for {text!r}: failed={failed}")
-    spec_text = "source: plan row\nnote: |\n  ACOUSTICS-WEIGHTED-BAND-SPECTRUM-TOTAL\nrow: ACOUSTICS-PROGRAMME-LOUDNESS-RS\n"
+    spec_text = (
+        "source: plan row\nnote: |\n  ACOUSTICS-WEIGHTED-BAND-SPECTRUM-TOTAL\n"
+        "row: ACOUSTICS-PROGRAMME-LOUDNESS-RS\n"
+    )
     spec_failed = bool(list(scan_lines(citation_lines(spec_text), "self-test")))
     if not spec_failed:
         ok = False
@@ -179,7 +198,8 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test, or check the repository and report failures."""
     if "--self-test" in argv:
         return self_test()
     failures = check_repository()
