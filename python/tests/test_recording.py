@@ -111,39 +111,60 @@ def total_row(name: str, a: list[float]) -> float:
     return out[-1]
 
 
-def loudness_row(name: str, a: list[str]) -> float:
-    """Run a loudness row."""
+def _series(kind: str, a: list[str]) -> float:
+    """Run a windowed, momentary or short-term series row; return the chosen value."""
     out = array("d", [0.0] * 64)
-    if name == "channel_weights":
-        return weights_of(int(float(a[0])))[int(float(a[1]))]
-    if name == "segment_length":
-        return float(ra.segment_length(float(a[0])))
-    if name == "k_weighting_design":
-        k = array("d", [0.0] * 12)
-        ra.k_weighting_design(float(a[0]), k)
-        return k[6 * int(float(a[1])) + int(float(a[2]))]
-    if name == "segment_powers":
-        return segments_of(a)[2][int(float(a[5]))]
-    if name == "programme_loudness":
-        fs, layout, _ = segments_of(a)
-        chans = channels(
-            fs, len(weights_of(layout)), float(a[2]), numbers(a[3]), numbers(a[4])
-        )
-        flat = array("d", [v for ch in chans for v in ch])
-        return ra.programme_loudness(layout, flat, len(chans[0]), fs, out)
-    if name == "loudness_from_power":
-        return ra.loudness_from_power(float(a[0]))
-    if name == "loudness_from_power_u":
-        return ra.loudness_from_power_u(float(a[0]), float(a[1]))
-    if name == "windowed_loudness":
+    if kind == "windowed_loudness":
         ra.windowed_loudness(array("d", numbers(a[2:])), int(float(a[0])), out)
         return out[int(float(a[1]))]
-    if name == "momentary_loudness_series":
-        ra.momentary_loudness_series(array("d", numbers(a[1:])), out)
-        return out[int(float(a[0]))]
-    if name == "short_term_loudness_series":
-        ra.short_term_loudness_series(array("d", numbers(a[1:])), out)
-        return out[int(float(a[0]))]
+    run = getattr(ra, kind)
+    run(array("d", numbers(a[1:])), out)
+    return out[int(float(a[0]))]
+
+
+def _k_row(a: list[str]) -> float:
+    """Run a k_weighting_design row."""
+    k = array("d", [0.0] * 12)
+    ra.k_weighting_design(float(a[0]), k)
+    return k[6 * int(float(a[1])) + int(float(a[2]))]
+
+
+def _programme_row(a: list[str]) -> float:
+    """Run a programme_loudness row."""
+    fs, layout, _ = segments_of(a)
+    chans = channels(
+        fs, len(weights_of(layout)), float(a[2]), numbers(a[3]), numbers(a[4])
+    )
+    flat = array("d", [v for ch in chans for v in ch])
+    return ra.programme_loudness(
+        layout, flat, len(chans[0]), fs, array("d", [0.0] * 64)
+    )
+
+
+_SERIES = (
+    "windowed_loudness",
+    "momentary_loudness_series",
+    "short_term_loudness_series",
+)
+_LOUDNESS_ROWS = {
+    "channel_weights": lambda a: weights_of(int(float(a[0])))[int(float(a[1]))],
+    "segment_length": lambda a: float(ra.segment_length(float(a[0]))),
+    "k_weighting_design": _k_row,
+    "segment_powers": lambda a: segments_of(a)[2][int(float(a[5]))],
+    "programme_loudness": _programme_row,
+    "loudness_from_power": lambda a: ra.loudness_from_power(float(a[0])),
+    "loudness_from_power_u": lambda a: ra.loudness_from_power_u(
+        float(a[0]), float(a[1])
+    ),
+}
+
+
+def loudness_row(name: str, a: list[str]) -> float:
+    """Run a loudness row."""
+    if name in _SERIES:
+        return _series(name, a)
+    if name in _LOUDNESS_ROWS:
+        return _LOUDNESS_ROWS[name](a)
     return ra.integrated_loudness(array("d", numbers(a)))
 
 

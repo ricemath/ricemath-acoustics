@@ -62,7 +62,9 @@ PARAMETERS = {
     "max_time_weighted_level": "pressures sample_rate time_constant reference",
     "peak_level": "pressures reference",
     "daily_exposure_level": "levels durations reference_duration",
-    "noise_dose": ("levels durations criterion_level criterion_duration exchange_rate threshold"),
+    "noise_dose": (
+        "levels durations criterion_level criterion_duration exchange_rate threshold"
+    ),
     "allowed_duration": "level criterion_level criterion_duration exchange_rate",
     "dose_to_twa": "dose criterion_level exchange_rate",
 }
@@ -178,6 +180,26 @@ def _fallback(
     return result
 
 
+def _convert(name: str, kind: str, value: Any, real: Any) -> list[object]:
+    """Turn one Python argument of prototype kind `kind` into C arguments."""
+    if kind in "riuz":
+        return [value if kind == "r" else int(value)]
+    if kind == "x":
+        if len(value) != 1:
+            msg = f"{PARAMETERS[name].split()[-1]} must hold exactly one value"
+            raise ValueError(msg)
+        return [(real * 1).from_buffer(value)]
+    divisor = _DIVISOR.get(kind, 1)
+    if kind in {"a", "c", "U", "S"}:
+        element = c.c_uint32 if kind == "U" else real
+        try:
+            return [(element * len(value))(*value), len(value) // divisor]
+        except TypeError:
+            _uncertain.reject_batch(name, "array", value)
+            raise
+    return [(real * len(value)).from_buffer(value), len(value) // divisor]
+
+
 def _make(name: str, *, single: bool) -> Callable[..., object]:
     real = c.c_float if single else c.c_double
     suffix = "_f32" if single else ""
@@ -208,30 +230,9 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
                 c_args.append(c.byref(out))
                 continue
             value = next(values)
-            if kind in "riuz":
-                c_args.append(value if kind == "r" else int(value))
-            elif kind == "x":
+            if kind not in "riuz" and kind not in {"a", "c", "U", "S"}:
                 buffer = value
-                if len(value) != 1:
-                    msg = f"{PARAMETERS[name].split()[-1]} must hold exactly one value"
-                    raise ValueError(msg)
-                c_args.append((real * 1).from_buffer(value))
-            elif kind in {"a", "c", "U", "S"}:
-                element = c.c_uint32 if kind == "U" else real
-                try:
-                    c_args += [
-                        (element * len(value))(*value),
-                        len(value) // _DIVISOR.get(kind, 1),
-                    ]
-                except TypeError:
-                    _uncertain.reject_batch(name, "array", value)
-                    raise
-            else:
-                buffer = value
-                c_args += [
-                    (real * len(value)).from_buffer(value),
-                    len(value) // _DIVISOR.get(kind, 1),
-                ]
+            c_args += _convert(name, kind, value, real)
         detail = ErrorDetail()
         try:
             status = cfunc(*c_args, c.byref(detail))

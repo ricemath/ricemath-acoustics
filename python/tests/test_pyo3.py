@@ -112,7 +112,9 @@ def test_pyo3_package_is_outside_the_root_workspace() -> None:
         all(PYO3 not in path.parents for path in manifests),
         "all(PYO3 not in path.parents for path in manifests)",
     )
-    workspace = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))["workspace"]
+    workspace = tomllib.loads((ROOT / "Cargo.toml").read_text(encoding="utf-8"))[
+        "workspace"
+    ]
     require(
         workspace["members"] == ["capi", "wasm"],
         "workspace['members'] == ['capi', 'wasm']",

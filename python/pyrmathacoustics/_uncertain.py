@@ -82,7 +82,12 @@ def _correlation(xs: list[object], sds: list[float]) -> list[float] | None:
             r = 0.0
             if xs[i] is xs[j] and _is_uncertain(xs[i]):
                 r = 1.0 if sds[i] > 0 else 0.0
-            elif _is_uncertain(xs[i]) and _is_uncertain(xs[j]) and sds[i] > 0 and sds[j] > 0:
+            elif (
+                _is_uncertain(xs[i])
+                and _is_uncertain(xs[j])
+                and sds[i] > 0
+                and sds[j] > 0
+            ):
                 cov = getattr(xs[i], "covariance", None)
                 if callable(cov):
                     value = cov(xs[j])

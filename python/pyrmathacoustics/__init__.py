@@ -170,68 +170,58 @@ weighted_total_level_f32 = _MODULE.weighted_total_level_f32
 weighting_filter = _MODULE.weighting_filter
 weighting_filter_f32 = _MODULE.weighting_filter_f32
 
-# Recording and loudness functions. The ctypes layer gives them. The pyo3 module does not hold
-# them yet: then the first use loads the ctypes layer, which finds the C functions in the pyo3 file.
-_RECORDING = (
-    "band_bank_accumulate",
-    "band_bank_accumulate_f32",
-    "band_bank_design",
-    "band_bank_design_f32",
-    "band_bank_levels",
-    "band_bank_levels_f32",
-    "calibration_factor",
-    "calibration_factor_f32",
-    "calibration_level_u",
-    "calibration_level_u_f32",
-    "channel_weights",
-    "channel_weights_f32",
-    "highest_band_index",
-    "highest_band_index_f32",
-    "integrated_loudness",
-    "integrated_loudness_f32",
-    "k_weighting_design",
-    "k_weighting_design_f32",
-    "loudness_from_power",
-    "loudness_from_power_f32",
-    "loudness_from_power_u",
-    "loudness_from_power_u_f32",
-    "momentary_loudness_series",
-    "momentary_loudness_series_f32",
-    "programme_loudness",
-    "programme_loudness_f32",
-    "recording_band_levels",
-    "recording_band_levels_f32",
-    "recording_level_series",
-    "recording_level_series_f32",
-    "recording_total_level",
-    "recording_total_level_f32",
-    "segment_length",
-    "segment_length_f32",
-    "segment_powers",
-    "segment_powers_f32",
-    "short_term_loudness_series",
-    "short_term_loudness_series_f32",
-    "weighted_energy_accumulate",
-    "weighted_energy_accumulate_f32",
-    "windowed_loudness",
-    "windowed_loudness_f32",
-)
+
+# Recording and loudness functions. The ctypes layer gives them. The pyo3 module may not hold
+# them: then they come from the ctypes layer, which finds the C functions in the pyo3 file.
+def _recording(name: str) -> Any:
+    """Return the function `name` from the backend, else from the ctypes layer."""
+    if hasattr(_MODULE, name):
+        return getattr(_MODULE, name)
+    return importlib.import_module(f"{__name__}._functions").PUBLIC[name]
 
 
-def __getattr__(name: str) -> Any:
-    """Give a recording or loudness function from the ctypes layer when the backend lacks it."""
-    if name in _RECORDING:
-        functions = importlib.import_module(f"{__name__}._functions")
-        value = functions.PUBLIC[name]
-        globals()[name] = value
-        return value
-    msg = f"module {__name__!r} has no attribute {name!r}"
-    raise AttributeError(msg)
-
-
-for _name in _RECORDING:
-    if hasattr(_MODULE, _name):
-        globals()[_name] = getattr(_MODULE, _name)
+band_bank_accumulate = _recording("band_bank_accumulate")
+band_bank_accumulate_f32 = _recording("band_bank_accumulate_f32")
+band_bank_design = _recording("band_bank_design")
+band_bank_design_f32 = _recording("band_bank_design_f32")
+band_bank_levels = _recording("band_bank_levels")
+band_bank_levels_f32 = _recording("band_bank_levels_f32")
+calibration_factor = _recording("calibration_factor")
+calibration_factor_f32 = _recording("calibration_factor_f32")
+calibration_level_u = _recording("calibration_level_u")
+calibration_level_u_f32 = _recording("calibration_level_u_f32")
+channel_weights = _recording("channel_weights")
+channel_weights_f32 = _recording("channel_weights_f32")
+highest_band_index = _recording("highest_band_index")
+highest_band_index_f32 = _recording("highest_band_index_f32")
+integrated_loudness = _recording("integrated_loudness")
+integrated_loudness_f32 = _recording("integrated_loudness_f32")
+k_weighting_design = _recording("k_weighting_design")
+k_weighting_design_f32 = _recording("k_weighting_design_f32")
+loudness_from_power = _recording("loudness_from_power")
+loudness_from_power_f32 = _recording("loudness_from_power_f32")
+loudness_from_power_u = _recording("loudness_from_power_u")
+loudness_from_power_u_f32 = _recording("loudness_from_power_u_f32")
+momentary_loudness_series = _recording("momentary_loudness_series")
+momentary_loudness_series_f32 = _recording("momentary_loudness_series_f32")
+programme_loudness = _recording("programme_loudness")
+programme_loudness_f32 = _recording("programme_loudness_f32")
+recording_band_levels = _recording("recording_band_levels")
+recording_band_levels_f32 = _recording("recording_band_levels_f32")
+recording_level_series = _recording("recording_level_series")
+recording_level_series_f32 = _recording("recording_level_series_f32")
+recording_total_level = _recording("recording_total_level")
+recording_total_level_f32 = _recording("recording_total_level_f32")
+segment_length = _recording("segment_length")
+segment_length_f32 = _recording("segment_length_f32")
+segment_powers = _recording("segment_powers")
+segment_powers_f32 = _recording("segment_powers_f32")
+short_term_loudness_series = _recording("short_term_loudness_series")
+short_term_loudness_series_f32 = _recording("short_term_loudness_series_f32")
+weighted_energy_accumulate = _recording("weighted_energy_accumulate")
+weighted_energy_accumulate_f32 = _recording("weighted_energy_accumulate_f32")
+windowed_loudness = _recording("windowed_loudness")
+windowed_loudness_f32 = _recording("windowed_loudness_f32")
 
 __all__ = [
     "AcousticsError",

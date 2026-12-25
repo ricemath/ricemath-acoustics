@@ -122,7 +122,9 @@ def function_names() -> list[str]:
 def decode_bits(field: str) -> list[float]:
     """Decode the runner's f64 hex, including f32 values widened to f64."""
     return (
-        [] if field == "-" else [struct.unpack(">d", bytes.fromhex(h))[0] for h in field.split(",")]
+        []
+        if field == "-"
+        else [struct.unpack(">d", bytes.fromhex(h))[0] for h in field.split(",")]
     )
 
 
