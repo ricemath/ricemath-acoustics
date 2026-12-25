@@ -213,6 +213,10 @@ Perl value. `criterion_duration` and `reference_duration` use seconds.
 
 Each name that is a link has its own section below. The other functions follow the same rules. Their arguments are in the table.
 
+Not in this language: `exact_centre_frequency`, `band_edges`, `band_index`, `decay_time`, `a_weighting`, `c_weighting`, `frequency_weighting`.
+
+These seven functions are withdrawn. The binding stays; see [WITHDRAWN.md](WITHDRAWN.md).
+
 ### Words to know
 
 - **Decibel (dB):** a unit for how strong a sound is, on a scale that grows slowly. Ten times more power adds 10 dB.
