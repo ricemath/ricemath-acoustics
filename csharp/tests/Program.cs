@@ -32,6 +32,7 @@ internal static class Program
         Run("reference table of the measured overloads", () => MeasuredTests.ReferenceTable("tests/data/uncertain_reference.tsv"));
         Run("measured errors and warnings", MeasuredTests.ErrorsAndWarnings);
         Run("README example output", MeasuredTests.ReadmeExample);
+        Run("README recording example output", MeasuredTests.RecordingExample);
         if (args.Length > 0)
         {
             Run("replay of the native results", () => Console.WriteLine("C# replay: " + Replay.RunFile(args[0]) + " rows, both precisions, identical bits"));
