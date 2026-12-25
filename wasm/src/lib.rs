@@ -236,29 +236,51 @@ fn recording_arms<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
         (67, [fraction, rate]) => (recording::highest_band_index(uint(*fraction)?, f(*rate)).map(|i| vec![f64::from(i)]), &[&["fraction"], &["sample_rate"], &["out"]]),
         (68, [known_rms, rest @ ..]) => (one(recording::calibration_factor(&values::<T>(rest), f(*known_rms))), &[&["samples"], &["samples_len"], &["known_rms"], &["out"]]),
         (69, [calibration, calibration_u]) => (one(recording::calibration_level_u(f(*calibration), f(*calibration_u))), &[&["calibration"], &["calibration_u"], &["out"]]),
+        _ => return bank_arms::<T>(id, args),
+    };
+    result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))
+}
+
+#[rustfmt::skip]
+fn bank_arms<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
+    let f = T::from_f64;
+    let (result, params): (Result<Vec<f64>, Error>, &[&[&str]]) = match (id, args) {
         (70, [fraction, first_index, order, rate, bands]) => {
             let rows = usize::try_from(uint(*order)?).map_err(|_| bad())?.checked_mul(usize::try_from(uint(*bands)?).map_err(|_| bad())?).filter(|r| *r <= LIMIT).ok_or_else(bad)?;
             let mut sos = vec![[T::ZERO; 6]; rows];
             (recording::band_bank_design(uint(*fraction)?, integer(*first_index)?, uint(*order)?, f(*rate), &mut sos).map(|n| sos.iter().take(n.saturating_mul(usize::try_from(uint(*order).unwrap_or(0)).unwrap_or(0))).flatten().map(|v| v.to_f64()).collect()), &[&["fraction"], &["first_index"], &["order"], &["sample_rate"], &["sos"], &["sos_len"], &["out"]])
         }
+        (72, [count, reference, rest @ ..]) => {
+            let mut out = vec![T::ZERO; rest.len()];
+            (recording::band_bank_levels(&values::<T>(rest), usize::try_from(uint(*count)?).map_err(|_| bad())?, f(*reference), &mut out).map(|()| out.iter().map(|v| v.to_f64()).collect()), &[&["energy"], &["energy_len"], &["count"], &["reference"], &["out"], &["out_len"]])
+        }
+        _ => return accumulate_arms::<T>(id, args),
+    };
+    result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))
+}
+
+#[rustfmt::skip]
+#[rustfmt::skip]
+fn sos_split(count: f64, rest: &[f64]) -> Result<(&[f64], &[f64], &[f64]), Fault> {
+    let n = usize::try_from(uint(count)?).map_err(|_| bad())?;
+    let (coeff, rest) = rest.split_at_checked(n.checked_mul(6).ok_or_else(bad)?).ok_or_else(bad)?;
+    let (initial, rest) = rest.split_at_checked(n.checked_mul(2).ok_or_else(bad)?).ok_or_else(bad)?;
+    Ok((coeff, initial, rest))
+}
+
+fn accumulate_arms<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
+    let f = T::from_f64;
+    let (result, params): (Result<Vec<f64>, Error>, &[&[&str]]) = match (id, args) {
         (71, [order, count, rest @ ..]) => {
-            let n = usize::try_from(uint(*count)?).map_err(|_| bad())?;
-            let (coeff, rest) = rest.split_at_checked(n.checked_mul(6).ok_or_else(bad)?).ok_or_else(bad)?;
-            let (initial, rest) = rest.split_at_checked(n.checked_mul(2).ok_or_else(bad)?).ok_or_else(bad)?;
+            let (coeff, initial, rest) = sos_split(*count, rest)?;
             let [calibration, bands, rest @ ..] = rest else { return Err(bad()); };
             let k = usize::try_from(uint(*bands)?).map_err(|_| bad())?;
             let (energy, samples) = rest.split_at_checked(k).ok_or_else(bad)?;
             let mut state = rows::<T, 2>(initial)?; let mut energy = values::<T>(energy);
             (recording::band_bank_accumulate(uint(*order)?, &rows::<T, 6>(coeff)?, &mut state, &values::<T>(samples), f(*calibration), &mut energy).map(|()| state.iter().flatten().chain(energy.iter()).map(|v| v.to_f64()).collect()), &[&["order"], &["sos"], &["sos_len"], &["state"], &["state_len"], &["samples"], &["samples_len"], &["calibration"], &["energy"], &["energy_len"]])
         }
-        (72, [count, reference, rest @ ..]) => {
-            let mut out = vec![T::ZERO; rest.len()];
-            (recording::band_bank_levels(&values::<T>(rest), usize::try_from(uint(*count)?).map_err(|_| bad())?, f(*reference), &mut out).map(|()| out.iter().map(|v| v.to_f64()).collect()), &[&["energy"], &["energy_len"], &["count"], &["reference"], &["out"], &["out_len"]])
-        }
         (73, [count, rest @ ..]) => {
-            let n = usize::try_from(uint(*count)?).map_err(|_| bad())?;
-            let (coeff, rest) = rest.split_at_checked(n.checked_mul(6).ok_or_else(bad)?).ok_or_else(bad)?;
-            let (initial, rest) = rest.split_at_checked(n.checked_mul(2).ok_or_else(bad)?).ok_or_else(bad)?;
+            let (coeff, initial, rest) = sos_split(*count, rest)?;
             let [calibration, energy, samples @ ..] = rest else { return Err(bad()); };
             let mut state = rows::<T, 2>(initial)?; let mut energy = f(*energy);
             (recording::weighted_energy_accumulate(&rows::<T, 6>(coeff)?, &mut state, &values::<T>(samples), f(*calibration), &mut energy).map(|()| state.iter().flatten().map(|v| v.to_f64()).chain([energy.to_f64()]).collect()), &[&["sos"], &["sos_len"], &["state"], &["state_len"], &["samples"], &["samples_len"], &["calibration"], &["energy"]])
@@ -313,6 +335,9 @@ fn loudness_arms<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
             (one(r), params)
         }
         _ => return Err(bad()),
+    };
+    result.map_err(|e| Fault::Core(capi::fault_of(&e, params)))
+}
 
 /// C export stems in stable export-line order.
 #[rustfmt::skip]
