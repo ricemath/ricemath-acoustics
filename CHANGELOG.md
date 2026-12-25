@@ -1,7 +1,7 @@
 # Release notes
 
 ## Unreleased
-- Ada: `Measured` overloads of the eight room functions of part A (`Sabine_Reverberation_Time`, `Eyring_Reverberation_Time`, `Sabine_Absorption_Area`, `Eyring_Mean_Coefficient`, `Room_Constant`, `Critical_Distance`, `Schroeder_Frequency`, `Mean_Free_Path`), tested against `tests/data/uncertain_reference.tsv`. Also `Direct_Reverberant_Level`, `Mode_Count` and `Modal_Density`. The other part B functions are still missing.
+- Ada: `Measured` overloads of the eight room functions of part A (`Sabine_Reverberation_Time`, `Eyring_Reverberation_Time`, `Sabine_Absorption_Area`, `Eyring_Mean_Coefficient`, `Room_Constant`, `Critical_Distance`, `Schroeder_Frequency`, `Mean_Free_Path`), tested against `tests/data/uncertain_reference.tsv`. Also `Direct_Reverberant_Level`, `Mode_Count` and `Modal_Density`. The remaining part B functions are done too, except `calibration_level` and `loudness_from_power`, which have no plain Ada function (see `docs/uncertainty-scope.md`).
 - Ada: `Measured` overloads of `Db_From_Power_Ratio`, `Db_From_Amplitude_Ratio`, `Power_Ratio_From_Db`, `Amplitude_Ratio_From_Db` and `Db_Difference`; the missing functions are listed in `docs/uncertainty-scope.md`.
 - C, C#, Java and Python: the band levels of a recording and the programme loudness in LUFS (21 functions, in `f64` and `f32`). The C header, the C# methods, the Java methods, the `ctypes` layer and the pyo3 module have them. Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet. Present functions do not change.
 - Python: `wheels.yml` builds a source package and wheels for free-threaded Python 3.14t only (feature `free-threaded`); they are not published. PyO3 does not support free-threaded CPython below 3.14.

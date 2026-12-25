@@ -654,4 +654,31 @@ is
      (Frequency : Measured; R : Matrix := No_Correlation)
       return Measured_Result
    is (Weigh (C_Weighting (Frequency.Value), Frequency, False, R));
+
+   function Frequency_Weighting
+     (Kind : Weighting; Frequency : Measured; R : Matrix := No_Correlation)
+      return Measured_Result is
+   begin
+      case Kind is
+         when A =>
+            return A_Weighting (Frequency, R);
+
+         when C =>
+            return C_Weighting (Frequency, R);
+
+         when Z =>
+            --  Z is exactly 0 dB: the gradient is 0 and the standard deviation is 0.
+            return
+              Prop.Finish
+                (Frequency_Weighting (Z, Frequency.Value),
+                 [Frequency.Value],
+                 [Frequency.Std_Dev],
+                 U.Gradient'(1 => 0.0),
+                 R,
+                 [U.Bound ("frequency", 0.0, 0.0, True, False)]);
+      end case;
+   exception
+      when Constraint_Error =>
+         return Prop.Missing (1);
+   end Frequency_Weighting;
 end Ricemath_Acoustics.Weighting_Curves;

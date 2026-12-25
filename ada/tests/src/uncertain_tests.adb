@@ -448,6 +448,24 @@ package body Uncertain_Tests is
       Assert (Wc.A_Weighting (Wc.Measure (10.0, 6.0)).Note.Kind = Wc.U.Near_Limit, "a weighting near_limit");
       Assert (Wc.C_Weighting (Wc.Measure (1000.0, 10.0), Wc.Matrix'(1 => [1 => 1.0])).Value
               = Wc.C_Weighting (1000.0).Value, "c weighting bits");
+      --  Frequency_Weighting: A and C equal the named forms, Z is 0 with no spread.
+      declare
+         F  : constant Wc.Measured := Wc.Measure (1000.0, 10.0);
+         Fa : constant Wc.Measured_Result := Wc.Frequency_Weighting (Ricemath_Acoustics.A, F);
+         Fc : constant Wc.Measured_Result := Wc.Frequency_Weighting (Ricemath_Acoustics.C, F);
+         Fz : constant Wc.Measured_Result := Wc.Frequency_Weighting (Ricemath_Acoustics.Z, F);
+      begin
+         Assert (Fa.Value = Wc.A_Weighting (F).Value and then Fa.Std_Dev = Wc.A_Weighting (F).Std_Dev,
+                 "frequency weighting a");
+         Assert (Fc.Value = Wc.C_Weighting (F).Value and then Fc.Std_Dev = Wc.C_Weighting (F).Std_Dev,
+                 "frequency weighting c");
+         Assert (Fz.Kind = Ricemath_Acoustics.Ok and then Fz.Value = 0.0 and then Fz.Std_Dev = 0.0,
+                 "frequency weighting z");
+         Assert (Wc.Frequency_Weighting (Ricemath_Acoustics.Z, Wc.Measure (-1.0, 0.1)).Kind
+                 = Ricemath_Acoustics.Invalid_Input, "frequency weighting z invalid");
+         Assert (Wc.Frequency_Weighting (Ricemath_Acoustics.A, Wc.Measure (10.0, 6.0)).Note.Kind
+                 = Wc.U.Near_Limit, "frequency weighting near_limit");
+      end;
       --  Partition: critical frequency near limit (poisson 0.98 +- 0.02) and correlation.
       declare
          N : constant Pt.Measured_Result :=

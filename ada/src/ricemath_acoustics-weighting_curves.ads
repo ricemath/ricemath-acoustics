@@ -103,4 +103,8 @@ package Ricemath_Acoustics.Weighting_Curves with SPARK_Mode => Off is
    function C_Weighting
      (Frequency : Measured; R : Matrix := No_Correlation)
       return Measured_Result;
+   --  Z gives 0 with standard deviation 0 and gradient 0; A and C as above.
+   function Frequency_Weighting
+     (Kind : Weighting; Frequency : Measured; R : Matrix := No_Correlation)
+      return Measured_Result;
 end Ricemath_Acoustics.Weighting_Curves;
