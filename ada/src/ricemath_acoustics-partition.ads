@@ -1,5 +1,7 @@
 --  Transmission loss of a limp partition and plate critical frequency.
 with Ricemath_Acoustics.Numeric;
+with Ricemath_Acoustics.Propagation;
+with Ricemath_Acoustics.Uncertain;
 
 generic
    type Real is digits <>;
@@ -20,4 +22,32 @@ package Ricemath_Acoustics.Partition with SPARK_Mode => Off is
    function Critical_Frequency
      (Speed, Thickness, Young_Modulus, Density, Poisson_Ratio : Real)
       return Result;
+
+   --  Measured overloads: same names, one Measured per real input in plain argument order.
+   --  The value has the same bits as the plain result. R is the correlation matrix
+   --  (identity when omitted). Plain calls do not change.
+   package U is new Ricemath_Acoustics.Uncertain (Real);
+   package Prop is new Ricemath_Acoustics.Propagation (Real, Math, U);
+   subtype Measured is U.Measured;
+   subtype Matrix is U.Matrix;
+   subtype Measured_Result is Prop.Measured_Result;
+   function Measure (Value, Std_Dev : Real) return Measured renames U.Measure;
+   function Exact (Value : Real) return Measured renames U.Exact;
+   No_Correlation : Matrix renames U.No_Correlation;
+   function Image (M : Measured_Result) return String renames Prop.Image;
+
+   function Mass_Law_Normal
+     (Surface_Mass, Frequency, Impedance : Measured;
+      R                                  : Matrix := No_Correlation)
+      return Measured_Result;
+   --  Seam: a limit angle whose sin is tiny gives a corner (u + step, near_limit) or a jump
+   --  (Unavailable_Output), as the Rust core does.
+   function Mass_Law_Diffuse
+     (Surface_Mass, Frequency, Impedance, Limit_Angle : Measured;
+      R                                               : Matrix :=
+        No_Correlation) return Measured_Result;
+   function Critical_Frequency
+     (Speed, Thickness, Young_Modulus, Density, Poisson_Ratio : Measured;
+      R                                                       : Matrix :=
+        No_Correlation) return Measured_Result;
 end Ricemath_Acoustics.Partition;
