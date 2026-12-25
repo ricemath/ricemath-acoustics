@@ -243,8 +243,8 @@ Part A (this task):
 `eyring_mean_coefficient`, `eyring_reverberation_time`, `mean_free_path`, `room_constant`,
 `schroeder_frequency`, `critical_distance` (all done in `Ricemath_Acoustics.Room`).
 
-Part B (still missing; next task; the reference file has no row for `frequency_weighting`, `calibration_level`, `loudness_from_power`):
-`critical_frequency`, `direct_reverberant_level`, `mass_law_normal`, `mass_law_diffuse`,
-`modal_density`, `mode_count`, `a_weighting`, `c_weighting`, `frequency_weighting`,
+Part B: `direct_reverberant_level`, `mode_count` and `modal_density` are done in `Ricemath_Acoustics.Room`. Still missing ( next task; the reference file has no row for `frequency_weighting`, `calibration_level`, `loudness_from_power`):
+`critical_frequency`, `mass_law_normal`, `mass_law_diffuse`,
+`a_weighting`, `c_weighting`, `frequency_weighting`,
 `allowed_duration`, `dose_to_twa`, `exposure_level_from_leq`, `calibration_level`,
 `loudness_from_power`.

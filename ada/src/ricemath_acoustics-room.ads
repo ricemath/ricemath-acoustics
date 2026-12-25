@@ -148,11 +148,14 @@ package Ricemath_Acoustics.Room with SPARK_Mode => Off is
       return Measured_Result;
    function Direct_Reverberant_Level
      (Power_Level, Directivity, Distance, Room_Constant : Measured;
-      R : Matrix := No_Correlation) return Measured_Result;
+      R                                                 : Matrix :=
+        No_Correlation) return Measured_Result;
    function Mode_Count
      (Volume, Area, Edge_Length, Frequency, Speed : Measured;
-      R : Matrix := No_Correlation) return Measured_Result;
+      R                                           : Matrix := No_Correlation)
+      return Measured_Result;
    function Modal_Density
      (Volume, Area, Edge_Length, Frequency, Speed : Measured;
-      R : Matrix := No_Correlation) return Measured_Result;
+      R                                           : Matrix := No_Correlation)
+      return Measured_Result;
 end Ricemath_Acoustics.Room;
