@@ -152,6 +152,10 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 | [`sosFilter`](#sosfilter) | Runs a signal through a filter that is a chain of second-order sections. |
 | [`weightedBandLevels`](#weightedbandlevels) | Applies A, C or Z weighting to a list of band levels. |
 | [`weightedTotalLevel`](#weightedtotallevel) | Gives one total level from band levels with a weighting. |
+| [`recordingBandLevels`](#recordingbandlevels) | Gives the level of each octave band of a recording. |
+| [`recordingTotalLevel`](#recordingtotallevel) | Gives the A, C or Z level of a whole recording. |
+| [`recordingLevelSeries`](#recordinglevelseries) | Gives the Fast or Slow level of a recording at each sample. |
+| [`programmeLoudness`](#programmeloudness) | Gives the loudness of a programme in LUFS. |
 
 ### `call`
 
@@ -1953,6 +1957,133 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
   ```
 
 - **Method:** It weights each band, then adds the energy of all bands.
+
+### `recordingBandLevels`
+
+- **In plain words:** Gives the level of each octave band of a recording, from its pressure samples.
+- **Call:** `m.f64.recordingBandLevels(fraction, first_index, order, sample_rate, calibration, reference, bands, samples)`. The same call exists on `m.f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `fraction` | number | none | Bands in each octave (1 for octave, 3 for third-octave). | A whole number, 1 or more. |
+  | `first_index` | number | none | Index of the first band. Band 0 is centred on 1000 Hz. | A whole number. |
+  | `order` | number | none | Order of the band filters. | A whole number from 1 to 4. 3 or 4 is usual. |
+  | `sample_rate` | number | Hz | Samples in each second. | Finite, above 0. |
+  | `calibration` | number | Pa per sample unit | Factor from sample values to pascal. Use 1 when the samples are in pascal. | Finite, above 0. |
+  | `reference` | number | Pa | Reference pressure. 0.00002 is usual for air. | Finite, above 0. |
+  | `bands` | number | none | How many bands to give, from the first index. | A whole number, 1 or more. Each band must be below half of the sample rate. |
+  | `samples` | array of numbers | sample unit | Pressure samples of the recording, one channel. | At least one value. Each value is finite. |
+
+- **Result:** Array of numbers, dB: one level for each band.
+- **Errors:** The call throws `AcousticsError` with code `invalid_input` when an input is not finite or is out of its limits, or when an array has the wrong length. `e.input` names the input: correct it. Code `no_value` means that the result has no value.
+- **Example:**
+
+  ```js
+  const x = Array.from({ length: 48000 }, (_, i) => Math.sin(2 * Math.PI * 1000 * i / 48000));
+  console.log(m.f64.recordingBandLevels(1, 0, 4, 48000, 1, 1, 1, x));
+  ```
+
+  Printed result:
+
+  ```text
+  [ -3.0160715689140556 ]
+  ```
+
+- **Method:** It filters the recording with a Butterworth band-pass filter for each band, then gives 10 log10 of the mean square over the square of the reference. The streaming forms of the Rust crate are not in this package: the caller gives the whole recording.
+
+### `recordingTotalLevel`
+
+- **In plain words:** Gives the A, C or Z level of a whole recording.
+- **Call:** `m.f64.recordingTotalLevel(weighting, sample_rate, calibration, reference, samples)`. The same call exists on `m.f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `weighting` | number | none | Weighting code: A is 0, C is 1, Z is 2. | One of 0, 1, 2. |
+  | `sample_rate` | number | Hz | Samples in each second. | Finite, above 0. |
+  | `calibration` | number | Pa per sample unit | Factor from sample values to pascal. Use 1 when the samples are in pascal. | Finite, above 0. |
+  | `reference` | number | Pa | Reference pressure. 0.00002 is usual for air. | Finite, above 0. |
+  | `samples` | array of numbers | sample unit | Pressure samples of the recording, one channel. | At least one value. Each value is finite. |
+
+- **Result:** Number, dB.
+- **Errors:** The call throws `AcousticsError` with code `invalid_input` when an input is not finite or is out of its limits, or when an array has the wrong length. `e.input` names the input: correct it. Code `no_value` means that the result has no value.
+- **Example:**
+
+  ```js
+  const x = Array.from({ length: 48000 }, (_, i) => Math.sin(2 * Math.PI * 1000 * i / 48000));
+  console.log(m.f64.recordingTotalLevel(0, 48000, 1, 1, x));
+  ```
+
+  Printed result:
+
+  ```text
+  -3.011201536535017
+  ```
+
+- **Method:** It filters the recording with the weighting filter (none for Z), then gives 10 log10 of the mean square over the square of the reference.
+
+### `recordingLevelSeries`
+
+- **In plain words:** Gives the Fast or Slow level of a recording at each sample.
+- **Call:** `m.f64.recordingLevelSeries(weighting, sample_rate, calibration, reference, time_constant, samples)`. The same call exists on `m.f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `weighting` | number | none | Weighting code: A is 0, C is 1, Z is 2. | One of 0, 1, 2. |
+  | `sample_rate` | number | Hz | Samples in each second. | Finite, above 0. |
+  | `calibration` | number | Pa per sample unit | Factor from sample values to pascal. Use 1 when the samples are in pascal. | Finite, above 0. |
+  | `reference` | number | Pa | Reference pressure. 0.00002 is usual for air. | Finite, above 0. |
+  | `time_constant` | number | s | Time constant: 0.125 is Fast, 1 is Slow. | Finite, above 0. |
+  | `samples` | array of numbers | sample unit | Pressure samples of the recording, one channel. | At least one value. Each value is finite. |
+
+- **Result:** Array of numbers, dB: one level for each sample.
+- **Errors:** The call throws `AcousticsError` with code `invalid_input` when an input is not finite or is out of its limits, or when an array has the wrong length. `e.input` names the input: correct it. Code `no_value` means that the result has no value.
+- **Example:**
+
+  ```js
+  const x = Array.from({ length: 48000 }, (_, i) => Math.sin(2 * Math.PI * 1000 * i / 48000));
+  console.log(m.f64.recordingLevelSeries(2, 48000, 1, 1, 0.125, x).slice(-1));
+  ```
+
+  Printed result:
+
+  ```text
+  [ -3.011396939811946 ]
+  ```
+
+- **Method:** It weights the recording, then takes the exponentially weighted mean square, which starts at 0 before the first sample.
+
+### `programmeLoudness`
+
+- **In plain words:** Gives the loudness of a programme in LUFS (the same unit as LKFS), with the gating of Recommendation ITU-R BS.1770. This library is not certified for any standard.
+- **Call:** `m.f64.programmeLoudness(layout, frames, sample_rate, samples)`. The same call exists on `m.f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `layout` | number | none | Channel layout: mono is 0, stereo is 1, 5.1 is 2. | One of 0, 1, 2. |
+  | `frames` | number | none | Samples in each channel. | A whole number, 1 or more. |
+  | `sample_rate` | number | Hz | Samples in each second. | Finite, above 0. |
+  | `samples` | array of numbers | full scale 1 | The channels one after the other (channel 0 first). For 5.1 the order is left, right, centre, low frequency, left surround, right surround. | Length is frames times the channels of the layout. |
+
+- **Result:** Number, LUFS.
+- **Errors:** The call throws `AcousticsError` with code `invalid_input` when an input is not finite or is out of its limits, or when an array has the wrong length. `e.input` names the input: correct it. Code `no_value` means that the result has no value. A `layout` that is not 0, 1 or 2 throws `invalid_input` with `e.input` set to `layout`.
+- **Example:**
+
+  ```js
+  const x = Array.from({ length: 96000 }, (_, i) => 0.1 * Math.sin(2 * Math.PI * 997 * i / 48000));
+  console.log(m.f64.programmeLoudness(0, 96000, 48000, x));
+  ```
+
+  Printed result:
+
+  ```text
+  -23.010251969611705
+  ```
+
+- **Method:** It applies the K-weighting filter to each channel, cuts the signal into 100 ms segments, then averages the blocks that pass the absolute gate (-70) and the relative gate (10 below the mean). A programme with no block above the gate throws `no_value`. The meter that takes a programme in pieces, and the series of momentary and short-term loudness, are not in this package: the caller gives the whole programme.
 
 
 ## Errors

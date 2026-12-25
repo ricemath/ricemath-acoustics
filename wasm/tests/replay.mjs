@@ -46,7 +46,8 @@ for (const line of readFileSync(tsvPath, 'utf8').split('\n')) {
     got.length === want.length && got.every((x, i) => bits(x) === bits(want[i]));
   if (!same) diffs.push(`${kase} ${type} ${m.functionNames[Number(id)]}: want ${status} ${detail} ${results}; got ${gotStatus} ${gotDetail} ${got.map(bits).join(',')}`);
 }
-const missing = m.functionNames.map((_, i) => i).filter((i) => !seen.has(i));
+// Numbers 63 and up (recording levels, loudness) are replayed against the reference files by recording.mjs.
+const missing = m.functionNames.map((_, i) => i).filter((i) => i < 63 && !seen.has(i));
 if (end !== count) diffs.push(`count ${count} differs from END ${end}`);
 if (missing.length) diffs.push(`no line for function numbers ${missing.join(',')}`);
 // Three named members against `call`.
