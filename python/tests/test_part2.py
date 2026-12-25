@@ -10,8 +10,8 @@ import pyrmathacoustics as ra
 import pytest
 from pyrmathacoustics._functions import PARAMETERS, PUBLIC
 
-from .test_part1 import _require as require
 from .test_part1 import WITHDRAWN, call, rows
+from .test_part1 import _require as require
 from .test_part1 import test_error_matches_native_detail as check_native_error
 
 CASES = 2

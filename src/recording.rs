@@ -84,7 +84,6 @@ fn count_of<T: Float>(n: usize) -> T {
 /// Citation: `spec/recording.yaml` (band edges from the definition; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn highest_band_index<T: Float>(fraction: u32, sample_rate: T) -> Result<i32, Error> {
-    if true { return Err(Error::NoValue { reason: "withdrawn" }); } // TEMP-PROOF
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     if fraction == 0 {
         return Err(invalid("fraction", "must be at least 1"));
@@ -213,7 +212,6 @@ pub fn band_bank_design<T: Float>(
     sample_rate: T,
     sos: &mut [[T; 6]],
 ) -> Result<usize, Error> {
-    if true { return Err(Error::NoValue { reason: "withdrawn" }); } // TEMP-PROOF
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     let n = usize::try_from(order).map_err(|_| invalid("order", "must be 1 to 4"))?;
     if !(1..=4).contains(&n) {
@@ -392,7 +390,6 @@ pub fn recording_band_levels<T: Float>(
     state: &mut [[T; 2]],
     out: &mut [T],
 ) -> Result<(), Error> {
-    if true { return Err(Error::NoValue { reason: "withdrawn" }); } // TEMP-PROOF
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     let Setup {
         sample_rate,
