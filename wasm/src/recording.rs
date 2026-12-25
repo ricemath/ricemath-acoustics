@@ -35,6 +35,7 @@ fn list<T: Float>(a: &[T]) -> Vec<f64> {
 }
 
 /// Run call `id` of 63 to 83. Other numbers are a bad call.
+#[rustfmt::skip]
 pub(super) fn call<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
     let f = T::from_f64;
     let (result, params): (Result<Vec<f64>, Error>, Names<'_>) = match (id, args) {
@@ -72,15 +73,7 @@ pub(super) fn call<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
                     &mut sos,
                 )
                 .map(|k| flat(&sos[..k * size(*order).unwrap_or(0)]).collect()),
-                &[
-                    &["fraction"],
-                    &["first_index"],
-                    &["order"],
-                    &["sample_rate"],
-                    &["sos"],
-                    &["sos_len"],
-                    &["out"],
-                ],
+                &[&["fraction"], &["first_index"], &["order"], &["sample_rate"], &["sos"], &["sos_len"], &["out"]],
             )
         }
         (67, [order, calibration, count, rest @ ..]) => {
@@ -106,18 +99,7 @@ pub(super) fn call<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
                     &mut energy,
                 )
                 .map(|()| list(&energy).into_iter().chain(flat(&state)).collect()),
-                &[
-                    &["order"],
-                    &["sos"],
-                    &["sos_len"],
-                    &["state"],
-                    &["state_len"],
-                    &["samples"],
-                    &["samples_len"],
-                    &["calibration"],
-                    &["energy"],
-                    &["energy_len"],
-                ],
+                &[&["order"], &["sos"], &["sos_len"], &["state"], &["state_len"], &["samples"], &["samples_len"], &["calibration"], &["energy"], &["energy_len"]],
             )
         }
         (68, [count, reference, energy @ ..]) => {
@@ -130,14 +112,7 @@ pub(super) fn call<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
                     &mut out,
                 )
                 .map(|()| list(&out)),
-                &[
-                    &["energy"],
-                    &["energy_len"],
-                    &["count"],
-                    &["reference"],
-                    &["out"],
-                    &["out_len"],
-                ],
+                &[&["energy"], &["energy_len"], &["count"], &["reference"], &["out"], &["out_len"]],
             )
         }
         (
@@ -176,20 +151,7 @@ pub(super) fn call<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
                     &mut out,
                 )
                 .map(|()| list(&out)),
-                &[
-                    &["fraction"],
-                    &["first_index"],
-                    &["order"],
-                    &["samples"],
-                    &["samples_len"],
-                    &["sample_rate"],
-                    &["calibration"],
-                    &["reference"],
-                    &["sos"],
-                    &["state"],
-                    &["out"],
-                    &["out_len"],
-                ],
+                &[&["fraction"], &["first_index"], &["order"], &["samples"], &["samples_len"], &["sample_rate"], &["calibration"], &["reference"], &["sos"], &["state"], &["out"], &["out_len"]],
             )
         }
         (70, [calibration, energy, count, rest @ ..]) => {
@@ -215,16 +177,7 @@ pub(super) fn call<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
                         .chain(flat(&state))
                         .collect()
                 }),
-                &[
-                    &["sos"],
-                    &["sos_len"],
-                    &["state"],
-                    &["state_len"],
-                    &["samples"],
-                    &["samples_len"],
-                    &["calibration"],
-                    &["energy"],
-                ],
+                &[&["sos"], &["sos_len"], &["state"], &["state_len"], &["samples"], &["samples_len"], &["calibration"], &["energy"]],
             )
         }
         (71, [w, rate, calibration, reference, samples @ ..]) => {
@@ -242,17 +195,7 @@ pub(super) fn call<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
                     &mut sos,
                     &mut state,
                 )),
-                &[
-                    &["weighting"],
-                    &["samples"],
-                    &["samples_len"],
-                    &["sample_rate"],
-                    &["calibration"],
-                    &["reference"],
-                    &["sos"],
-                    &["state"],
-                    &["out"],
-                ],
+                &[&["weighting"], &["samples"], &["samples_len"], &["sample_rate"], &["calibration"], &["reference"], &["sos"], &["state"], &["out"]],
             )
         }
         (72, [w, rate, calibration, reference, tau, samples @ ..]) => {
@@ -274,19 +217,7 @@ pub(super) fn call<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
                     &mut out,
                 )
                 .map(|()| list(&out)),
-                &[
-                    &["weighting"],
-                    &["samples"],
-                    &["samples_len"],
-                    &["sample_rate"],
-                    &["calibration"],
-                    &["reference"],
-                    &["time_constant"],
-                    &["sos"],
-                    &["state"],
-                    &["out"],
-                    &["out_len"],
-                ],
+                &[&["weighting"], &["samples"], &["samples_len"], &["sample_rate"], &["calibration"], &["reference"], &["time_constant"], &["sos"], &["state"], &["out"], &["out_len"]],
             )
         }
         (73, [code]) => {
@@ -337,14 +268,7 @@ pub(super) fn call<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
                             .chain(state.iter().flatten().flatten().map(|v| v.to_f64()))
                             .collect()
                     }),
-                &[
-                    &["channels"],
-                    &["weights"],
-                    &["sample_rate"],
-                    &["state"],
-                    &["out"],
-                    &["out_len"],
-                ],
+                &[&["channels"], &["weights"], &["sample_rate"], &["state"], &["out"], &["out_len"]],
             )
         }
         (77, [power]) => (
@@ -360,13 +284,7 @@ pub(super) fn call<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
             (
                 loudness::windowed_loudness(&values::<T>(segments), size(*window)?, &mut out)
                     .map(|k| list(&out[..k])),
-                &[
-                    &["segments"],
-                    &["segments_len"],
-                    &["window"],
-                    &["out"],
-                    &["out_len"],
-                ],
+                &[&["segments"], &["segments_len"], &["window"], &["out"], &["out_len"]],
             )
         }
         (80 | 81, segments) => {
@@ -402,13 +320,7 @@ pub(super) fn call<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
                     f(*rate),
                     &mut segments,
                 )),
-                &[
-                    &["channels"],
-                    &["layout"],
-                    &["sample_rate"],
-                    &["segments"],
-                    &["out"],
-                ],
+                &[&["channels"], &["layout"], &["sample_rate"], &["segments"], &["out"]],
             )
         }
         _ => return Err(bad()),
