@@ -43,9 +43,7 @@ class U:
     def covariance(self, other: U) -> float:
         """Return the covariance with `other` over the shared sources."""
         return sum(
-            c * other.terms[k][0] * v
-            for k, (c, v) in self.terms.items()
-            if k in other.terms
+            c * other.terms[k][0] * v for k, (c, v) in self.terms.items() if k in other.terms
         )
 
     def lin(self, other: object, sign: float, scale: float) -> dict:

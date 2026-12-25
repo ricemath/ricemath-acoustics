@@ -1,11 +1,14 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Replay the recording and loudness reference rows, and check the C header coverage."""
 
+# ruff: noqa: S101, PLR2004, TC003
+
 from __future__ import annotations
 
 import math
 import re
 from array import array
+from collections.abc import Callable
 from itertools import chain
 from pathlib import Path
 
@@ -48,7 +51,9 @@ def numbers(text: list[str] | str) -> list[float]:
     return [float(v) for v in (text.split(":") if isinstance(text, str) else text)]
 
 
-def channels(fs: float, count: int, freq: float, amps: list[float], gains: list[float]):
+def channels(
+    fs: float, count: int, freq: float, amps: list[float], gains: list[float]
+) -> list[array]:
     """Make the synthetic planar channels of the generator."""
     seg = ra.segment_length(fs)
     return [
@@ -91,7 +96,16 @@ def band_row(name: str, a: list[float]) -> float:
         ra.band_bank_accumulate(order, list(sos), state, samples, a[4], out)
     else:
         ra.recording_band_levels(
-            int(a[0]), int(a[1]), order, samples, a[3], a[4], a[5], sos, state, out
+            int(a[0]),
+            int(a[1]),
+            order,
+            samples,
+            a[3],
+            a[4],
+            a[5],
+            sos,
+            state,
+            out,
         )
     return out[0]
 
@@ -134,11 +148,19 @@ def _programme_row(a: list[str]) -> float:
     """Run a programme_loudness row."""
     fs, layout, _ = segments_of(a)
     chans = channels(
-        fs, len(weights_of(layout)), float(a[2]), numbers(a[3]), numbers(a[4])
+        fs,
+        len(weights_of(layout)),
+        float(a[2]),
+        numbers(a[3]),
+        numbers(a[4]),
     )
     flat = array("d", chain.from_iterable(chans))
     return ra.programme_loudness(
-        layout, flat, len(chans[0]), fs, array("d", [0.0] * 64)
+        layout,
+        flat,
+        len(chans[0]),
+        fs,
+        array("d", [0.0] * 64),
     )
 
 
@@ -155,7 +177,8 @@ _LOUDNESS_ROWS = {
     "programme_loudness": _programme_row,
     "loudness_from_power": lambda a: ra.loudness_from_power(float(a[0])),
     "loudness_from_power_u": lambda a: ra.loudness_from_power_u(
-        float(a[0]), float(a[1])
+        float(a[0]),
+        float(a[1]),
     ),
 }
 
@@ -226,7 +249,7 @@ def test_single_precision_forms_run() -> None:
         lambda: ra.calibration_level_u(-1.0, 0.1),
     ],
 )
-def test_invalid_input_raises_the_package_error(call) -> None:
+def test_invalid_input_raises_the_package_error(call: Callable[[], object]) -> None:
     """Given invalid input, when a new function is called, then the package error is raised."""
     with pytest.raises(ra.AcousticsError):
         call()
@@ -243,13 +266,11 @@ def missing_names(namespace: object) -> list[str]:
     """Return the header names that a namespace lacks (a plain and an `_f32` form)."""
     missing = []
     for name in sorted(header_names()):
-        if name in EXCEPTIONS or (
-            name.endswith(UNCERTAIN_SUFFIXES) and name not in OWN_NAME
-        ):
+        if name in EXCEPTIONS or (name.endswith(UNCERTAIN_SUFFIXES) and name not in OWN_NAME):
             continue
-        for form in (name, name + "_f32"):
-            if not callable(getattr(namespace, form, None)):
-                missing.append(form)
+        missing.extend(
+            form for form in (name, name + "_f32") if not callable(getattr(namespace, form, None))
+        )
     return missing
 
 

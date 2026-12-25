@@ -893,7 +893,8 @@ def c_weighting_f32(frequency: float | UncertainLike) -> UncertainResult: ...
 def frequency_weighting(weighting: int, frequency: F) -> F: ...
 @overload
 def frequency_weighting(
-    weighting: int, frequency: float | UncertainLike
+    weighting: int,
+    frequency: float | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def frequency_weighting_f32(weighting: int, frequency: F) -> F: ...
@@ -941,16 +942,34 @@ def calibration_factor_f32(samples: V, known_rms: float) -> F: ...
 def calibration_level_u(calibration: float, calibration_u: float) -> F: ...
 def calibration_level_u_f32(calibration: float, calibration_u: float) -> F: ...
 def band_bank_design(
-    fraction: int, first_index: int, order: int, sample_rate: float, sos: B
+    fraction: int,
+    first_index: int,
+    order: int,
+    sample_rate: float,
+    sos: B,
 ) -> int: ...
 def band_bank_design_f32(
-    fraction: int, first_index: int, order: int, sample_rate: float, sos: B
+    fraction: int,
+    first_index: int,
+    order: int,
+    sample_rate: float,
+    sos: B,
 ) -> int: ...
 def band_bank_accumulate(
-    order: int, sos: V, state: B, samples: V, calibration: float, energy: B
+    order: int,
+    sos: V,
+    state: B,
+    samples: V,
+    calibration: float,
+    energy: B,
 ) -> B: ...
 def band_bank_accumulate_f32(
-    order: int, sos: V, state: B, samples: V, calibration: float, energy: B
+    order: int,
+    sos: V,
+    state: B,
+    samples: V,
+    calibration: float,
+    energy: B,
 ) -> B: ...
 def band_bank_levels(energy: V, count: int, reference: float, out: B) -> B: ...
 def band_bank_levels_f32(energy: V, count: int, reference: float, out: B) -> B: ...
@@ -979,10 +998,18 @@ def recording_band_levels_f32(
     out: B,
 ) -> B: ...
 def weighted_energy_accumulate(
-    sos: V, state: B, samples: V, calibration: float, energy: B
+    sos: V,
+    state: B,
+    samples: V,
+    calibration: float,
+    energy: B,
 ) -> B: ...
 def weighted_energy_accumulate_f32(
-    sos: V, state: B, samples: V, calibration: float, energy: B
+    sos: V,
+    state: B,
+    samples: V,
+    calibration: float,
+    energy: B,
 ) -> B: ...
 def recording_total_level(
     weighting: int,
@@ -1061,8 +1088,16 @@ def short_term_loudness_series_f32(segments: V, out: B) -> int: ...
 def integrated_loudness(segments: V) -> F: ...
 def integrated_loudness_f32(segments: V) -> F: ...
 def programme_loudness(
-    layout: int, samples: V, frames: int, sample_rate: float, segments: B
+    layout: int,
+    samples: V,
+    frames: int,
+    sample_rate: float,
+    segments: B,
 ) -> F: ...
 def programme_loudness_f32(
-    layout: int, samples: V, frames: int, sample_rate: float, segments: B
+    layout: int,
+    samples: V,
+    frames: int,
+    sample_rate: float,
+    segments: B,
 ) -> F: ...

@@ -138,9 +138,7 @@ def canon(value: object) -> object:
     if isinstance(value, (array.array, memoryview)):
         return bytes(value)
     if hasattr(value, "centre"):
-        return tuple(
-            struct.pack("d", getattr(value, f)) for f in ("lower", "centre", "upper")
-        )
+        return tuple(struct.pack("d", getattr(value, f)) for f in ("lower", "centre", "upper"))
     return value
 
 
@@ -174,10 +172,7 @@ def test_every_public_function_has_the_same_signature() -> None:
     module = native()
     for name, func in PUBLIC.items():
         require(hasattr(module, name), f"{name} exists")
-        want = [
-            (p.name, p.kind, p.default)
-            for p in inspect.signature(func).parameters.values()
-        ]
+        want = [(p.name, p.kind, p.default) for p in inspect.signature(func).parameters.values()]
         got = inspect.signature(getattr(module, name)).parameters.values()
         require([(p.name, p.kind, p.default) for p in got] == want, f"{name} signature")
 

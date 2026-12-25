@@ -62,9 +62,7 @@ PARAMETERS = {
     "max_time_weighted_level": "pressures sample_rate time_constant reference",
     "peak_level": "pressures reference",
     "daily_exposure_level": "levels durations reference_duration",
-    "noise_dose": (
-        "levels durations criterion_level criterion_duration exchange_rate threshold"
-    ),
+    "noise_dose": ("levels durations criterion_level criterion_duration exchange_rate threshold"),
     "allowed_duration": "level criterion_level criterion_duration exchange_rate",
     "dose_to_twa": "dose criterion_level exchange_rate",
 }
@@ -180,7 +178,7 @@ def _fallback(
     return result
 
 
-def _convert(name: str, kind: str, value: Any, real: Any) -> list[object]:
+def _convert(name: str, kind: str, value: Any, real: Any) -> list[object]:  # noqa: ANN401
     """Turn one Python argument of prototype kind `kind` into C arguments."""
     if kind in "riuz":
         return [value if kind == "r" else int(value)]
