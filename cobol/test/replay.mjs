@@ -79,15 +79,29 @@ function complete(f, values) {
   });
   return values;
 }
-const defaults = (f) => complete(f, f.params.map((p) => {
-  if (p.id.endsWith('_len') || (p.kind !== 'scalar' && !['in', 'io'].includes(p.kind))) return undefined;
-  return structuredClone(DEFAULTS[p.id]);
-}));
+// Row counts of the recording functions: one band of three rows, or two rows for the accumulator.
+const SHAPES = {
+  recording_band_levels: { fraction: 1, first_index: 0, order: 3, sos_len: 3, state_len: 3, out_len: 1 },
+  recording_total_level: { sos_len: 3, state_len: 3 },
+  recording_level_series: { sos_len: 3, state_len: 3 },
+  band_bank_accumulate: { order: 2, sos: Array(2).fill([1, 0, 0, 1, 0, 0]).flat(), state_len: 2, energy_len: 1 },
+};
+const defaults = (f) => {
+  const shape = SHAPES[f.base] ?? {};
+  const values = complete(f, f.params.map((p) => {
+    if (p.id.endsWith('_len') || (p.kind !== 'scalar' && !['in', 'io'].includes(p.kind))) return undefined;
+    if (p.id in shape && !p.id.endsWith('_len')) return structuredClone(shape[p.id]);
+    if (p.id === 'state' && 'state_len' in shape) return Array(shape.state_len * 2).fill(0);
+    return structuredClone(DEFAULTS[p.id]);
+  }));
+  f.params.forEach((p, i) => { if (p.id.endsWith('_len') && p.id in shape) values[i] = shape[p.id]; });
+  return values;
+};
 // An input that the library must reject.
 function rejected(f) {
   const values = defaults(f);
-  const at = f.params.findIndex((p) => p.id === 'fraction');
-  if (at >= 0) values[at] = 0;
+  const at = f.params.findIndex((p) => ['fraction', 'layout'].includes(p.id));
+  if (at >= 0) values[at] = f.params[at].id === 'layout' ? 99 : 0;
   else {
     const i = f.params.findIndex((p) => ['double', 'float'].includes(p.type) && ['scalar', 'in', 'io'].includes(p.kind));
     if (Array.isArray(values[i])) values[i][0] = NaN;
