@@ -20,7 +20,7 @@ close $file or croak "Cannot close $path: $!";
 my $lib   = abs_path("$Bin/../lib");
 my $count = 0;
 my %seen;
-my $head   = qr/^\#\#\#[ ]`(\w+)`\n.*?/xms;
+my $head   = qr/^\#\#\#[ ]`(\w+)`\n(?:(?!^\#\#[ \#]).)*?/xms;
 my $code   = qr/^```perl\n(.*?)^```\n\n/xms;
 my $output = qr/```text\n(.*?)^```$/xms;
 while ( $document =~ /$head$code$output/xmsg ) {
