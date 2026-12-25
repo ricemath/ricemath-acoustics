@@ -2104,7 +2104,7 @@ firstIndex labels the first input band. Each next value advances the band index 
 **Method:** It sums the energies after weighting at the exact band centres.
 ### `RECORDING_BAND_LEVELS`
 
-**In plain words:** Gives the level of each octave band of a recording. Use it to see which frequencies carry the sound.
+**In plain words:** Tells you the level of each octave or fractional-octave band of a recording, in one call.
 
 **Call:** `=ACOUSTICS.RECORDING_BAND_LEVELS(fraction, firstIndex, order, sampleRate, calibration, reference, bands, samples)`.
 Use numeric cells or array constants for the samples. Band 0 is centred on 1000 Hz. The result is a column with one cell for each band.
@@ -2140,7 +2140,7 @@ Use numeric cells or array constants for the samples. Band 0 is centred on 1000 
 
 ### `RECORDING_TOTAL_LEVEL`
 
-**In plain words:** Gives the A, C or Z level of a whole recording. Use it for one number for the loudness of a recording.
+**In plain words:** Tells you the total A, C or Z level of a recording, in one call.
 
 **Call:** `=ACOUSTICS.RECORDING_TOTAL_LEVEL(weighting, sampleRate, calibration, reference, samples)`.
 Choose 0 for A, 1 for C or 2 for Z weighting.
@@ -2173,7 +2173,7 @@ Choose 0 for A, 1 for C or 2 for Z weighting.
 
 ### `RECORDING_LEVEL_SERIES`
 
-**In plain words:** Gives the level of a recording at each sample with Fast or Slow time weighting. Use it to draw level against time.
+**In plain words:** Tells you the level against time of a recording, with A, C or Z weighting and Fast or Slow time weighting.
 
 **Call:** `=ACOUSTICS.RECORDING_LEVEL_SERIES(weighting, sampleRate, calibration, reference, timeConstant, samples)`.
 Choose 0 for A, 1 for C or 2 for Z weighting. The result is a column with one cell for each sample.
@@ -2210,7 +2210,7 @@ Choose 0 for A, 1 for C or 2 for Z weighting. The result is a column with one ce
 
 ### `PROGRAMME_LOUDNESS`
 
-**In plain words:** Gives the loudness of a programme in LUFS, with the gating of Recommendation ITU-R BS.1770. This library is not certified for any standard.
+**In plain words:** Tells you the gated integrated loudness of a programme in LKFS, from its channels and the sample rate.
 
 **Call:** `=ACOUSTICS.PROGRAMME_LOUDNESS(layout, sampleRate, samples)`.
 Put one channel in each column and one frame in each row. For 5.1 the columns are left, right, centre, low frequency, left surround and right surround.

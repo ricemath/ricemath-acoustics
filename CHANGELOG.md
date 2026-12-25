@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- WebAssembly (JavaScript) and Excel: `recordingBandLevels`, `recordingTotalLevel`, `recordingLevelSeries` and `programmeLoudness` (Excel: `RECORDING_BAND_LEVELS`, `RECORDING_TOTAL_LEVEL`, `RECORDING_LEVEL_SERIES`, `PROGRAMME_LOUDNESS`). The stream forms and the steps are not in them. Present results do not change.
 - Go and Ada: the recording level functions (`recording_total_level`, `recording_band_levels`, `recording_level_series` and the stream forms) and the programme loudness functions (`programme_loudness`, `integrated_loudness` and the others), with the meter object. Present results do not change.
 - Ada: `Measured` overloads of the eight room functions of part A (`Sabine_Reverberation_Time`, `Eyring_Reverberation_Time`, `Sabine_Absorption_Area`, `Eyring_Mean_Coefficient`, `Room_Constant`, `Critical_Distance`, `Schroeder_Frequency`, `Mean_Free_Path`), tested against `tests/data/uncertain_reference.tsv`. Also `Direct_Reverberant_Level`, `Mode_Count` and `Modal_Density`. The remaining part B functions are done too, except `calibration_level` and `loudness_from_power`, which have no plain Ada function (see `docs/uncertainty-scope.md`).
 - Ada: `Measured` overloads of `Db_From_Power_Ratio`, `Db_From_Amplitude_Ratio`, `Power_Ratio_From_Db`, `Amplitude_Ratio_From_Db` and `Db_Difference`; the missing functions are listed in `docs/uncertainty-scope.md`.
