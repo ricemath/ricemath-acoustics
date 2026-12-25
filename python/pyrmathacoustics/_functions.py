@@ -181,7 +181,7 @@ def _fallback(
 def _convert(name: str, kind: str, value: object, real: type) -> list[object]:
     """Turn one Python argument of prototype kind `kind` into C arguments."""
     if kind in "riuz":
-        return [value if kind == "r" else cast("int", value)]
+        return [value if kind == "r" else int(cast("float", value))]
     seq = cast("list[float]", value)
     ctype = cast("Any", real)
     if kind == "x":
