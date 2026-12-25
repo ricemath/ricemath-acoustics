@@ -71,6 +71,7 @@ end program
 
 This program adds two levels and then takes a background away.
 
+<!-- source of the level example -->
 ```fortran
 program levels
   use, intrinsic :: iso_c_binding

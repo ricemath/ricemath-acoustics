@@ -21,7 +21,7 @@ gfortran -std=f2018 -Wall -Wextra -J "$out" -I "$out" fortran/test/check_acousti
 (cd fortran && "$out/check_acoustics")
 
 step "Fortran: example of the level calls, output as in the document"
-awk '/^```fortran$/ { n++ } n == 3 && /^```fortran$/ { block = 1; next } block && /^```$/ { exit } block { print }' fortran/README.md > "$out/example_levels.f90"
+awk '/^<!-- source of the level example -->$/ { marked = 1; next } marked && /^```fortran$/ { block = 1; next } block && /^```$/ { exit } block { print }' fortran/README.md > "$out/example_levels.f90"
 awk '/^<!-- expected output of the level example -->$/ { marked = 1; next } marked && /^```text$/ { block = 1; next } block && /^```$/ { exit } block { print }' fortran/README.md > "$out/example_levels.expected"
 test -s "$out/example_levels.f90"
 test -s "$out/example_levels.expected"
