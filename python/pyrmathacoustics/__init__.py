@@ -9,10 +9,13 @@ from __future__ import annotations
 
 import importlib
 from types import SimpleNamespace
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from ._types import DecayRange, LibraryNotFoundError
 from ._uncertain import NearLimitWarning, UncertainBindingError
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 
 def _backend() -> tuple[str, Any]:
@@ -173,7 +176,7 @@ weighting_filter_f32 = _MODULE.weighting_filter_f32
 
 # Recording and loudness functions. The ctypes layer gives them. The pyo3 module may not hold
 # them: then they come from the ctypes layer, which finds the C functions in the pyo3 file.
-def _recording(name: str) -> Any:
+def _recording(name: str) -> Callable[..., object]:
     """Return the function `name` from the backend, else from the ctypes layer."""
     if hasattr(_MODULE, name):
         return getattr(_MODULE, name)

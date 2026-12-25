@@ -178,7 +178,7 @@ def _fallback(
     return result
 
 
-def _convert(name: str, kind: str, value: Any, real: Any) -> list[object]:
+def _convert(name: str, kind: str, value: object, real: type) -> list[object]:
     """Turn one Python argument of prototype kind `kind` into C arguments."""
     if kind in "riuz":
         return [value if kind == "r" else int(value)]

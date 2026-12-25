@@ -1,17 +1,19 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Replay the recording and loudness reference rows, and check the C header coverage."""
 
-
 from __future__ import annotations
 
 import math
 import re
 from array import array
-from collections.abc import Callable
 from itertools import chain
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import pyrmathacoustics as ra
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
