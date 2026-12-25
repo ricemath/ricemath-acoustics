@@ -12,6 +12,9 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from gen_kotlin import camel  # noqa: E402
+
 ROOT = Path(__file__).resolve().parent.parent
 HEADERS = [
     ROOT / "capi/include/ricemath_acoustics.h",
@@ -91,12 +94,6 @@ def declarations(types: list[str], protos: list[Proto]) -> str:
     return "\n".join(lines) + "\n"
 
 
-def camel(name: str) -> str:
-    """Turn snake_case into camelCase."""
-    first, *rest = name.split("_")
-    return first + "".join(w[:1].upper() + w[1:] for w in rest)
-
-
 def ctype(t: str) -> str:
     """Return the base C type of a parameter type."""
     return t.replace("const", "").replace("*", "").strip()
@@ -127,7 +124,6 @@ class Build:
     """The parts of one PHP method."""
 
     short: str
-    count: int = 0
     first_array: str = ""
     args: list[str] = field(default_factory=list)
     pre: list[str] = field(default_factory=list)
@@ -378,12 +374,16 @@ def inputs_of(name: str, body: str) -> list[tuple[str, str]]:
     block = re.search(r"\*\*Inputs:\*\*[ \t]*\n((?:- [^\n]*\n?)+)", body)
     inline = re.search(r"\*\*Inputs:\*\*[ \t]+([^\n]+)", body)
     if block:
-        found = [re.match(r"- `(\w+)`: (.*)", x) for x in block.group(1).strip().splitlines()]
-        if None in found:
-            fail(f"gen_php: bad input line for {name}")
-        return [m.groups() for m in found if m]
+        out: list[tuple[str, str]] = []
+        for x in block.group(1).strip().splitlines():
+            m = re.match(r"- `(\w+)`: (.*)", x)
+            if not m:
+                fail(f"gen_php: bad input line for {name}")
+                continue
+            out.append((m.group(1), m.group(2)))
+        return out
     if inline:
-        return re.findall(r"`(\w+)`: (.*?)(?= `\w+`:|$)", inline.group(1))
+        return [(a, b) for a, b in re.findall(r"`(\w+)`: (.*?)(?= `\w+`:|$)", inline.group(1))]
     fail(f"gen_php: no inputs for {name}")
     return []
 
@@ -402,6 +402,7 @@ def table() -> str:
         result = re.search(r"\*\*Result:\*\*[ \t]*\n*([^\n]+)", body)
         if not (words and result) or f"function {name}(" not in php:
             fail(f"gen_php: no table line for {name}")
+            continue
         cells = []
         for iname, desc in inputs_of(name, body):
             first = re.split(r"(?<=[a-z)])\. ", desc, maxsplit=1)[0].rstrip(".")
