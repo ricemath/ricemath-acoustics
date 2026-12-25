@@ -15,7 +15,8 @@ use pyo3::prelude::*;
 use pyo3::types::{PyBytes, PySlice};
 use ricemath_acoustics::{
     Band, DecayRange, Error, Float, Weighting, air, bands, clarity as cl, db, decay, levels as lv,
-    partition, room, weighting as wt,
+    loudness::{self, Layout},
+    partition, recording, room, weighting as wt,
 };
 
 use crate::status_error;
@@ -990,6 +991,555 @@ py_fn!(
     }
 );
 
+/// The layout of a C code, with the error of the C library.
+fn layout_of(code: i32) -> Result<Layout, Error> {
+    match code {
+        0 => Ok(Layout::Mono),
+        1 => Ok(Layout::Stereo),
+        2 => Ok(Layout::Surround51),
+        _ => Err(Error::InvalidInput {
+            name: "layout",
+            reason: "the code is not 0, 1 or 2",
+        }),
+    }
+}
+
+/// Rows of four values as the two-by-two state of a segment filter.
+fn quads<T: Copy>(values: &[T]) -> Vec<[[T; 2]; 2]> {
+    values
+        .chunks_exact(4)
+        .map(|v| [[v[0], v[1]], [v[2], v[3]]])
+        .collect()
+}
+
+/// Put segment filter states back over the first values of `values`.
+fn unquads<T: Copy>(values: &mut [T], state: &[[[T; 2]; 2]]) {
+    for (slot, value) in values.iter_mut().zip(state.iter().flatten().flatten()) {
+        *slot = *value;
+    }
+}
+
+/// Planar channels of `frames` values each, or the error of too few samples.
+fn planar<T>(samples: &[T], frames: usize, count: usize) -> Result<Vec<&[T]>, Error> {
+    if frames.checked_mul(count).is_none_or(|n| samples.len() < n) {
+        return Err(Error::InvalidInput {
+            name: "samples",
+            reason: "fewer values than frames times channels",
+        });
+    }
+    Ok((0..count)
+        .map(|k| &samples[k * frames..(k + 1) * frames])
+        .collect())
+}
+
+py_fn!(
+    highest_band_index,
+    highest_band_index_f32,
+    (fraction, sample_rate),
+    |c| {
+        let fraction = c.bits("fraction", fraction)?;
+        let sample_rate: T = c.real("sample_rate", sample_rate)?;
+        c.out();
+        let result = c
+            .py()
+            .detach(move || recording::highest_band_index(fraction, sample_rate));
+        c.done(result, |value| value)
+    }
+);
+
+py_fn!(
+    calibration_factor,
+    calibration_factor_f32,
+    (samples, known_rms),
+    |c| {
+        let samples: Vec<T> = c.array("samples", samples)?;
+        let known_rms: T = c.real("known_rms", known_rms)?;
+        c.out();
+        let result = c
+            .py()
+            .detach(move || recording::calibration_factor(&samples, known_rms));
+        c.real_out(result)
+    }
+);
+
+py_fn!(
+    calibration_level_u,
+    calibration_level_u_f32,
+    (calibration, calibration_u),
+    |c| {
+        let calibration: T = c.real("calibration", calibration)?;
+        let calibration_u: T = c.real("calibration_u", calibration_u)?;
+        c.out();
+        let result = c
+            .py()
+            .detach(move || recording::calibration_level_u(calibration, calibration_u));
+        c.real_out(result)
+    }
+);
+
+py_fn!(
+    band_bank_design,
+    band_bank_design_f32,
+    (fraction, first_index, order, sample_rate, sos),
+    |c| {
+        let fraction = c.bits("fraction", fraction)?;
+        let first_index = c.int("first_index", first_index)?;
+        let order = c.bits("order", order)?;
+        let sample_rate: T = c.real("sample_rate", sample_rate)?;
+        let (buf, mut data) = c.buffer::<T>("sos", sos)?;
+        c.out();
+        let (result, data) = c.py().detach(move || {
+            let mut sections = rows::<T, 6>(&data);
+            let result = recording::band_bank_design(
+                fraction,
+                first_index,
+                order,
+                sample_rate,
+                &mut sections,
+            );
+            unrows(&mut data, &sections);
+            (result, data)
+        });
+        c.store(&buf, &data)?;
+        c.done(result, |count| count)
+    }
+);
+
+py_fn!(
+    band_bank_accumulate,
+    band_bank_accumulate_f32,
+    (order, sos, state, samples, calibration, energy),
+    |c| {
+        let order = c.bits("order", order)?;
+        let sos: Vec<T> = c.array("sos", sos)?;
+        let (state_buf, mut state_data) = c.buffer::<T>("state", state)?;
+        let samples: Vec<T> = c.array("samples", samples)?;
+        let calibration: T = c.real("calibration", calibration)?;
+        let (buf, mut data) = c.buffer::<T>("energy", energy)?;
+        let (result, state_data, data) = c.py().detach(move || {
+            let mut pairs = rows::<T, 2>(&state_data);
+            let result = recording::band_bank_accumulate(
+                order,
+                &rows::<T, 6>(&sos),
+                &mut pairs,
+                &samples,
+                calibration,
+                &mut data,
+            );
+            unrows(&mut state_data, &pairs);
+            (result, state_data, data)
+        });
+        c.store(&state_buf, &state_data)?;
+        c.store(&buf, &data)?;
+        c.buffer_out(result, &buf)
+    }
+);
+
+py_fn!(
+    band_bank_levels,
+    band_bank_levels_f32,
+    (energy, count, reference, out),
+    |c| {
+        let energy: Vec<T> = c.array("energy", energy)?;
+        let count = c.bits("count", count)? as usize;
+        let reference: T = c.real("reference", reference)?;
+        let (buf, mut data) = c.buffer::<T>("out", out)?;
+        let (result, data) = c.py().detach(move || {
+            let result = recording::band_bank_levels(&energy, count, reference, &mut data);
+            (result, data)
+        });
+        c.store(&buf, &data)?;
+        c.buffer_out(result, &buf)
+    }
+);
+
+py_fn!(
+    recording_band_levels,
+    recording_band_levels_f32,
+    (
+        fraction,
+        first_index,
+        order,
+        samples,
+        sample_rate,
+        calibration,
+        reference,
+        sos,
+        state,
+        out
+    ),
+    |c| {
+        let fraction = c.bits("fraction", fraction)?;
+        let first_index = c.int("first_index", first_index)?;
+        let order = c.bits("order", order)?;
+        let samples: Vec<T> = c.array("samples", samples)?;
+        let sample_rate: T = c.real("sample_rate", sample_rate)?;
+        let calibration: T = c.real("calibration", calibration)?;
+        let reference: T = c.real("reference", reference)?;
+        let (sos_buf, mut sos_data) = c.buffer::<T>("sos", sos)?;
+        let (state_buf, mut state_data) = c.buffer::<T>("state", state)?;
+        let (buf, mut data) = c.buffer::<T>("out", out)?;
+        let (result, sos_data, state_data, data) = c.py().detach(move || {
+            let setup = recording::Setup {
+                sample_rate,
+                calibration,
+                reference,
+            };
+            let mut sections = rows::<T, 6>(&sos_data);
+            let mut pairs = rows::<T, 2>(&state_data);
+            let result = recording::recording_band_levels(
+                fraction,
+                first_index,
+                order,
+                &samples,
+                setup,
+                &mut sections,
+                &mut pairs,
+                &mut data,
+            );
+            unrows(&mut sos_data, &sections);
+            unrows(&mut state_data, &pairs);
+            (result, sos_data, state_data, data)
+        });
+        c.store(&sos_buf, &sos_data)?;
+        c.store(&state_buf, &state_data)?;
+        c.store(&buf, &data)?;
+        c.buffer_out(result, &buf)
+    }
+);
+
+py_fn!(
+    weighted_energy_accumulate,
+    weighted_energy_accumulate_f32,
+    (sos, state, samples, calibration, energy),
+    |c| {
+        let sos: Vec<T> = c.array("sos", sos)?;
+        let (state_buf, mut state_data) = c.buffer::<T>("state", state)?;
+        let samples: Vec<T> = c.array("samples", samples)?;
+        let calibration: T = c.real("calibration", calibration)?;
+        let (buf, mut data) = c.buffer::<T>("energy", energy)?;
+        let (result, state_data, data) = c.py().detach(move || {
+            let mut pairs = rows::<T, 2>(&state_data);
+            let result = match data.first_mut() {
+                Some(total) => recording::weighted_energy_accumulate(
+                    &rows::<T, 6>(&sos),
+                    &mut pairs,
+                    &samples,
+                    calibration,
+                    total,
+                ),
+                None => Err(Error::InvalidInput {
+                    name: "energy",
+                    reason: "needs one value",
+                }),
+            };
+            unrows(&mut state_data, &pairs);
+            (result, state_data, data)
+        });
+        c.store(&state_buf, &state_data)?;
+        c.store(&buf, &data)?;
+        c.buffer_out(result, &buf)
+    }
+);
+
+py_fn!(
+    recording_total_level,
+    recording_total_level_f32,
+    (
+        weighting,
+        samples,
+        sample_rate,
+        calibration,
+        reference,
+        sos,
+        state
+    ),
+    |c| {
+        let weighting = c.int("weighting", weighting)?;
+        let samples: Vec<T> = c.array("samples", samples)?;
+        let sample_rate: T = c.real("sample_rate", sample_rate)?;
+        let calibration: T = c.real("calibration", calibration)?;
+        let reference: T = c.real("reference", reference)?;
+        let (sos_buf, mut sos_data) = c.buffer::<T>("sos", sos)?;
+        let (state_buf, mut state_data) = c.buffer::<T>("state", state)?;
+        c.out();
+        let (result, sos_data, state_data) = c.py().detach(move || {
+            let setup = recording::Setup {
+                sample_rate,
+                calibration,
+                reference,
+            };
+            let mut sections = rows::<T, 6>(&sos_data);
+            let mut pairs = rows::<T, 2>(&state_data);
+            let result = weighting_of(weighting).and_then(|weighting| {
+                recording::recording_total_level(
+                    weighting,
+                    &samples,
+                    setup,
+                    &mut sections,
+                    &mut pairs,
+                )
+            });
+            unrows(&mut sos_data, &sections);
+            unrows(&mut state_data, &pairs);
+            (result, sos_data, state_data)
+        });
+        c.store(&sos_buf, &sos_data)?;
+        c.store(&state_buf, &state_data)?;
+        c.real_out(result)
+    }
+);
+
+py_fn!(
+    recording_level_series,
+    recording_level_series_f32,
+    (
+        weighting,
+        samples,
+        sample_rate,
+        calibration,
+        reference,
+        time_constant,
+        sos,
+        state,
+        out
+    ),
+    |c| {
+        let weighting = c.int("weighting", weighting)?;
+        let samples: Vec<T> = c.array("samples", samples)?;
+        let sample_rate: T = c.real("sample_rate", sample_rate)?;
+        let calibration: T = c.real("calibration", calibration)?;
+        let reference: T = c.real("reference", reference)?;
+        let time_constant: T = c.real("time_constant", time_constant)?;
+        let (sos_buf, mut sos_data) = c.buffer::<T>("sos", sos)?;
+        let (state_buf, mut state_data) = c.buffer::<T>("state", state)?;
+        let (buf, mut data) = c.buffer::<T>("out", out)?;
+        let (result, sos_data, state_data, data) = c.py().detach(move || {
+            let setup = recording::Setup {
+                sample_rate,
+                calibration,
+                reference,
+            };
+            let mut sections = rows::<T, 6>(&sos_data);
+            let mut pairs = rows::<T, 2>(&state_data);
+            let result = weighting_of(weighting).and_then(|weighting| {
+                recording::recording_level_series(
+                    weighting,
+                    &samples,
+                    setup,
+                    time_constant,
+                    &mut sections,
+                    &mut pairs,
+                    &mut data,
+                )
+            });
+            unrows(&mut sos_data, &sections);
+            unrows(&mut state_data, &pairs);
+            (result, sos_data, state_data, data)
+        });
+        c.store(&sos_buf, &sos_data)?;
+        c.store(&state_buf, &state_data)?;
+        c.store(&buf, &data)?;
+        c.buffer_out(result, &buf)
+    }
+);
+
+py_fn!(
+    channel_weights,
+    channel_weights_f32,
+    (layout, weights),
+    |c| {
+        let layout = c.int("layout", layout)?;
+        let (buf, mut data) = c.buffer::<T>("weights", weights)?;
+        c.out();
+        let (result, data) = c.py().detach(move || {
+            let result =
+                layout_of(layout).and_then(|layout| loudness::channel_weights(layout, &mut data));
+            (result, data)
+        });
+        c.store(&buf, &data)?;
+        c.done(result, |count| count)
+    }
+);
+
+py_fn!(
+    k_weighting_design,
+    k_weighting_design_f32,
+    (sample_rate, out),
+    |c| {
+        let sample_rate: T = c.real("sample_rate", sample_rate)?;
+        let (buf, mut data) = c.buffer::<T>("out", out)?;
+        let (result, data) = c.py().detach(move || {
+            let result = loudness::k_weighting_design(sample_rate).and_then(|design| {
+                if data.len() < 12 {
+                    return Err(Error::InvalidInput {
+                        name: "out",
+                        reason: "needs at least twelve values",
+                    });
+                }
+                unrows(&mut data, &design);
+                Ok(())
+            });
+            (result, data)
+        });
+        c.store(&buf, &data)?;
+        c.buffer_out(result, &buf)
+    }
+);
+
+py_fn!(segment_length, segment_length_f32, (sample_rate), |c| {
+    let sample_rate: T = c.real("sample_rate", sample_rate)?;
+    c.out();
+    let result = c.py().detach(move || loudness::segment_length(sample_rate));
+    c.done(result, |count| count)
+});
+
+py_fn!(
+    segment_powers,
+    segment_powers_f32,
+    (
+        samples,
+        frames,
+        channel_count,
+        weights,
+        sample_rate,
+        state,
+        out
+    ),
+    |c| {
+        let samples: Vec<T> = c.array("samples", samples)?;
+        let frames = c.bits("frames", frames)? as usize;
+        let channel_count = c.bits("channel_count", channel_count)? as usize;
+        let weights: Vec<T> = c.array("weights", weights)?;
+        let sample_rate: T = c.real("sample_rate", sample_rate)?;
+        let (state_buf, mut state_data) = c.buffer::<T>("state", state)?;
+        let (buf, mut data) = c.buffer::<T>("out", out)?;
+        c.out();
+        let (result, state_data, data) = c.py().detach(move || {
+            let mut quad = quads(&state_data);
+            let result = planar(&samples, frames, channel_count).and_then(|channels| {
+                loudness::segment_powers(&channels, &weights, sample_rate, &mut quad, &mut data)
+            });
+            unquads(&mut state_data, &quad);
+            (result, state_data, data)
+        });
+        c.store(&state_buf, &state_data)?;
+        c.store(&buf, &data)?;
+        c.done(result, |count| count)
+    }
+);
+
+py_fn!(loudness_from_power, loudness_from_power_f32, (power), |c| {
+    let power: T = c.real("power", power)?;
+    c.out();
+    let result = c.py().detach(move || loudness::loudness_from_power(power));
+    c.real_out(result)
+});
+
+py_fn!(
+    loudness_from_power_u,
+    loudness_from_power_u_f32,
+    (power, power_u),
+    |c| {
+        let power: T = c.real("power", power)?;
+        let power_u: T = c.real("power_u", power_u)?;
+        c.out();
+        let result = c
+            .py()
+            .detach(move || loudness::loudness_from_power_u(power, power_u));
+        c.real_out(result)
+    }
+);
+
+py_fn!(
+    windowed_loudness,
+    windowed_loudness_f32,
+    (segments, window, out),
+    |c| {
+        let segments: Vec<T> = c.array("segments", segments)?;
+        let window = c.bits("window", window)? as usize;
+        let (buf, mut data) = c.buffer::<T>("out", out)?;
+        c.out();
+        let (result, data) = c.py().detach(move || {
+            let result = loudness::windowed_loudness(&segments, window, &mut data);
+            (result, data)
+        });
+        c.store(&buf, &data)?;
+        c.done(result, |count| count)
+    }
+);
+
+py_fn!(
+    momentary_loudness_series,
+    momentary_loudness_series_f32,
+    (segments, out),
+    |c| {
+        let segments: Vec<T> = c.array("segments", segments)?;
+        let (buf, mut data) = c.buffer::<T>("out", out)?;
+        c.out();
+        let (result, data) = c.py().detach(move || {
+            let result = loudness::momentary_loudness_series(&segments, &mut data);
+            (result, data)
+        });
+        c.store(&buf, &data)?;
+        c.done(result, |count| count)
+    }
+);
+
+py_fn!(
+    short_term_loudness_series,
+    short_term_loudness_series_f32,
+    (segments, out),
+    |c| {
+        let segments: Vec<T> = c.array("segments", segments)?;
+        let (buf, mut data) = c.buffer::<T>("out", out)?;
+        c.out();
+        let (result, data) = c.py().detach(move || {
+            let result = loudness::short_term_loudness_series(&segments, &mut data);
+            (result, data)
+        });
+        c.store(&buf, &data)?;
+        c.done(result, |count| count)
+    }
+);
+
+py_fn!(
+    integrated_loudness,
+    integrated_loudness_f32,
+    (segments),
+    |c| {
+        let segments: Vec<T> = c.array("segments", segments)?;
+        c.out();
+        let result = c
+            .py()
+            .detach(move || loudness::integrated_loudness(&segments));
+        c.real_out(result)
+    }
+);
+
+py_fn!(
+    programme_loudness,
+    programme_loudness_f32,
+    (layout, samples, frames, sample_rate, segments),
+    |c| {
+        let layout = c.int("layout", layout)?;
+        let samples: Vec<T> = c.array("samples", samples)?;
+        let frames = c.bits("frames", frames)? as usize;
+        let sample_rate: T = c.real("sample_rate", sample_rate)?;
+        let (buf, mut data) = c.buffer::<T>("segments", segments)?;
+        c.out();
+        let (result, data) = c.py().detach(move || {
+            let result = layout_of(layout).and_then(|layout| {
+                let channels = planar(&samples, frames, layout.channels())?;
+                loudness::programme_loudness(&channels, layout, sample_rate, &mut data)
+            });
+            (result, data)
+        });
+        c.store(&buf, &data)?;
+        c.real_out(result)
+    }
+);
+
 /// Add the f64 and f32 form of each named function to the module.
 macro_rules! add_all {
     ($module:ident, $($name:ident $name_f32:ident),* $(,)?) => {
@@ -1067,6 +1617,27 @@ pub(crate) fn add(module: &Bound<'_, PyModule>) -> PyResult<()> {
         sos_filter sos_filter_f32,
         weighted_band_levels weighted_band_levels_f32,
         weighted_total_level weighted_total_level_f32,
+        highest_band_index highest_band_index_f32,
+        calibration_factor calibration_factor_f32,
+        calibration_level_u calibration_level_u_f32,
+        band_bank_design band_bank_design_f32,
+        band_bank_accumulate band_bank_accumulate_f32,
+        band_bank_levels band_bank_levels_f32,
+        recording_band_levels recording_band_levels_f32,
+        weighted_energy_accumulate weighted_energy_accumulate_f32,
+        recording_total_level recording_total_level_f32,
+        recording_level_series recording_level_series_f32,
+        channel_weights channel_weights_f32,
+        k_weighting_design k_weighting_design_f32,
+        segment_length segment_length_f32,
+        segment_powers segment_powers_f32,
+        loudness_from_power loudness_from_power_f32,
+        loudness_from_power_u loudness_from_power_u_f32,
+        windowed_loudness windowed_loudness_f32,
+        momentary_loudness_series momentary_loudness_series_f32,
+        short_term_loudness_series short_term_loudness_series_f32,
+        integrated_loudness integrated_loudness_f32,
+        programme_loudness programme_loudness_f32,
     );
     Ok(())
 }
