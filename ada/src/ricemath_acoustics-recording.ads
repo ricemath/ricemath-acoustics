@@ -29,7 +29,7 @@ package Ricemath_Acoustics.Recording with SPARK_Mode => Off is
          when Ok =>
             Index : Band_Math.Index_Type := 0;
 
-         when Invalid_Input | No_Value =>
+         when others =>
             Err : Error;
       end case;
    end record;

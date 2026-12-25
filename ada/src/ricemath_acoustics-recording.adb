@@ -1,8 +1,26 @@
 package body Ricemath_Acoustics.Recording with SPARK_Mode => Off is
    use Math;
-   use type Interfaces.Unsigned_32;
    use type Band_Math.Fraction_Type;
    use type Band_Math.Index_Type;
+
+   function Order_Error (Order : Interfaces.Unsigned_32) return Error;
+   function Positive_Error (Name : String; X : Real) return Error;
+   function Negative_Infinity return Real;
+   function Minus_Expm1 (X : Real) return Real;
+   function Log10 (X : Real) return Real;
+   function As_Index (E : Error) return Index_Result;
+   procedure Design_Weighting
+     (Kind        : Weighting;
+      Sample_Rate : Real;
+      Sos         : in out Sections;
+      State       : in out States;
+      Count       : out Natural;
+      Err         : out Error);
+
+   function As_Index (E : Error) return Index_Result
+   is (if E.Kind = Invalid_Input
+       then (Kind => Invalid_Input, Err => E)
+       else (Kind => No_Value, Err => E));
 
    function Order_Error (Order : Interfaces.Unsigned_32) return Error
    is (if Order in 1 .. 4
@@ -45,13 +63,11 @@ package body Ricemath_Acoustics.Recording with SPARK_Mode => Off is
       E : Error;
    begin
       if Fraction = 0 then
-         return
-           (Kind => Invalid_Input,
-            Err  => Invalid ("fraction", "must be at least 1"));
+         return As_Index (Invalid ("fraction", "must be at least 1"));
       end if;
       E := Positive_Error ("sample_rate", Sample_Rate);
       if E.Kind /= Ok then
-         return (Kind => Invalid_Input, Err => E);
+         return As_Index (E);
       end if;
       declare
          Nyquist : constant Real := Sample_Rate * 0.5;
@@ -60,7 +76,7 @@ package body Ricemath_Acoustics.Recording with SPARK_Mode => Off is
          I       : Band_Math.Index_Type;
       begin
          if First.Kind /= Ok then
-            return (Kind => First.Kind, Err => First.Err);
+            return As_Index (First.Err);
          end if;
          I := First.Index;
          loop
@@ -69,7 +85,7 @@ package body Ricemath_Acoustics.Recording with SPARK_Mode => Off is
                  Band_Math.Band_Edges (Fraction, I);
             begin
                if B.Kind /= Ok then
-                  return (Kind => B.Kind, Err => B.Err);
+                  return As_Index (B.Err);
                end if;
                if B.Frequencies.Upper < Nyquist then
                   return (Kind => Ok, Index => I);
@@ -78,9 +94,8 @@ package body Ricemath_Acoustics.Recording with SPARK_Mode => Off is
             I := I - 1;
             if I < -200 then
                return
-                 (Kind => No_Value,
-                  Err  =>
-                    No_Value_Error ("no band below the Nyquist frequency"));
+                 As_Index
+                   (No_Value_Error ("no band below the Nyquist frequency"));
             end if;
          end loop;
       end;
@@ -192,12 +207,12 @@ package body Ricemath_Acoustics.Recording with SPARK_Mode => Off is
          end if;
          P := Y (1) * Calibration;
          if not Finite (P) then
-            Err := Failure (Missing).Err;
+            Err := Missing.Err;
             return;
          end if;
          Acc := P * P + Acc;
          if not Finite (Acc) then
-            Err := Failure (Missing).Err;
+            Err := Missing.Err;
             return;
          end if;
       end loop;
@@ -467,12 +482,12 @@ package body Ricemath_Acoustics.Recording with SPARK_Mode => Off is
          end if;
          P := Y (1) * Config.Calibration;
          if not Finite (P) then
-            Err := Failure (Missing).Err;
+            Err := Missing.Err;
             return;
          end if;
          M := G * (P * P - M) + M;
          if not Finite (M) then
-            Err := Failure (Missing).Err;
+            Err := Missing.Err;
             return;
          end if;
          if M = 0.0 then
