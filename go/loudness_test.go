@@ -8,8 +8,9 @@ import (
 )
 
 func loudnessList(field string) []float64 {
-	var v []float64
-	for _, s := range strings.Split(field, ":") {
+	parts := strings.Split(field, ":")
+	v := make([]float64, 0, len(parts))
+	for _, s := range parts {
 		v = append(v, num(s))
 	}
 	return v
@@ -37,20 +38,16 @@ func loudnessSegments(x [][]float64, layout Layout, fs float64) []float64 {
 	return out[:k]
 }
 
-func TestLoudnessReplaysTheReferenceFile(t *testing.T) {
-	table := repoTable(t, "tests/data/loudness.tsv")
-	if len(table.Rows) < 90 {
-		t.Fatalf("only %d rows", len(table.Rows))
-	}
-	for _, row := range table.Rows {
-		a := strings.Split(row[1], ";")
+func loudnessRow(t *testing.T, name, field string) float64 {
+	t.Helper()
+		a := strings.Split(field, ";")
 		chain := func() (float64, Layout, []float64) {
 			fs, layout := num(a[0]), loudnessLayout(num(a[1]))
 			x := loudnessChans(fs, layout.Channels(), num(a[2]), loudnessList(a[3]), loudnessList(a[4]))
 			return fs, layout, loudnessSegments(x, layout, fs)
 		}
 		nums := func(from int) []float64 {
-			var v []float64
+			v := make([]float64, 0, len(a[from:]))
 			for _, s := range a[from:] {
 				v = append(v, num(s))
 			}
@@ -58,7 +55,7 @@ func TestLoudnessReplaysTheReferenceFile(t *testing.T) {
 		}
 		out := make([]float64, 64)
 		var got float64
-		switch row[0] {
+		switch name {
 		case "channel_weights":
 			w := make([]float64, 6)
 			must(ChannelWeights(loudnessLayout(num(a[0])), w))
@@ -90,8 +87,18 @@ func TestLoudnessReplaysTheReferenceFile(t *testing.T) {
 		case "integrated_loudness":
 			got = must(IntegratedLoudness(nums(0)))
 		default:
-			t.Fatalf("unknown function %s", row[0])
+			t.Fatalf("unknown function %s", name)
 		}
+	return got
+}
+
+func TestLoudnessReplaysTheReferenceFile(t *testing.T) {
+	table := repoTable(t, "tests/data/loudness.tsv")
+	if len(table.Rows) < 90 {
+		t.Fatalf("only %d rows", len(table.Rows))
+	}
+	for _, row := range table.Rows {
+		got := loudnessRow(t, row[0], row[1])
 		nearRel(t, row[0]+" "+row[1][:min(30, len(row[1]))], got, num(row[2]), 1e-9)
 	}
 }

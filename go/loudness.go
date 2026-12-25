@@ -33,9 +33,10 @@ func (l Layout) Channels() int {
 		return 1
 	case LayoutStereo:
 		return 2
-	default:
-		return 6
+	case LayoutSurround51:
+		return loudnessChannels
 	}
+	return loudnessChannels
 }
 
 // ChannelWeights writes the channel gains of the layout (1, 1.41 for Ls and Rs, 0 for LFE) into weights
@@ -51,6 +52,7 @@ func ChannelWeights[T Float](layout Layout, weights []T) (int, error) {
 		table = [loudnessChannels]float64{1}
 	case LayoutStereo:
 		table = [loudnessChannels]float64{1, 1}
+	case LayoutSurround51:
 	}
 	for i := range n {
 		weights[i] = T(table[i])
@@ -124,33 +126,40 @@ func loudnessStep[T Float](sos *[2][6]T, st *[2][2]T, x T) T {
 	return v
 }
 
-// SegmentPowers writes into output the weighted mean power of each complete 100 ms segment of the K-weighted
-// channels and returns the number of segments. state holds the filter memory of each channel.
-// InvalidInputError checks channels, weights, state and output; NoValueError for less than one segment.
-func SegmentPowers[T Float](channels [][]T, weights []T, sampleRate T, state [][2][2]T, output []T) (int, error) {
+func checkSegmentInputs[T Float](channels [][]T, weights []T, state [][2][2]T) error {
 	if err := check(len(channels) > 0, "channels", "must not be empty"); err != nil {
-		return 0, err
+		return err
 	}
 	if err := check(len(weights) == len(channels) && len(state) >= len(channels), "weights", "one weight and one state per channel"); err != nil {
-		return 0, err
+		return err
 	}
 	for _, w := range weights {
 		if err := checkNonNegative("weights", w); err != nil {
-			return 0, err
+			return err
 		}
 	}
 	for _, ch := range channels {
 		if err := checkSlice("channels", ch); err != nil {
-			return 0, err
+			return err
 		}
 		if err := check(len(ch) == len(channels[0]), "channels", "all channels need the same length"); err != nil {
-			return 0, err
+			return err
 		}
 	}
 	for _, s := range state {
 		if err := check(isFinite(s[0][0]) && isFinite(s[0][1]) && isFinite(s[1][0]) && isFinite(s[1][1]), "state", "must be finite"); err != nil {
-			return 0, err
+			return err
 		}
+	}
+	return nil
+}
+
+// SegmentPowers writes into output the weighted mean power of each complete 100 ms segment of the K-weighted
+// channels and returns the number of segments. state holds the filter memory of each channel.
+// InvalidInputError checks channels, weights, state and output; NoValueError for less than one segment.
+func SegmentPowers[T Float](channels [][]T, weights []T, sampleRate T, state [][2][2]T, output []T) (int, error) {
+	if err := checkSegmentInputs(channels, weights, state); err != nil {
+		return 0, err
 	}
 	seg, err := SegmentLength(sampleRate)
 	if err != nil {

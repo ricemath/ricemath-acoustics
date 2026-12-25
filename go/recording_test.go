@@ -14,6 +14,22 @@ func nearRel(t *testing.T, row string, got, want, rel float64) {
 	}
 }
 
+func recordingBandRow(t *testing.T, name string, a []float64) float64 {
+	t.Helper()
+	order := uint32(a[2])
+	sos, st, out := make([][6]float64, order), make([][2]float64, order), make([]float64, 1)
+	setup := Setup[float64]{SampleRate: a[3], Calibration: a[4], Reference: a[5]}
+	if name == "band_bank_accumulate" {
+		must(BandBankDesign(uint32(a[0]), int32(a[1]), order, a[3], sos))
+		if err := BandBankAccumulate(order, sos, st, a[6:], a[4], out); err != nil {
+			t.Fatal(err)
+		}
+	} else if err := RecordingBandLevels(uint32(a[0]), int32(a[1]), order, a[6:], setup, sos, st, out); err != nil {
+		t.Fatal(err)
+	}
+	return out[0]
+}
+
 func recordingRow(t *testing.T, name string, a []float64) float64 {
 	t.Helper()
 	switch name {
@@ -22,18 +38,7 @@ func recordingRow(t *testing.T, name string, a []float64) float64 {
 		must(BandBankDesign(uint32(a[0]), int32(a[1]), uint32(a[2]), a[3], sos))
 		return sos[int(a[4])][int(a[5])]
 	case "band_bank_accumulate", "recording_band_levels":
-		order := uint32(a[2])
-		sos, st, out := make([][6]float64, order), make([][2]float64, order), make([]float64, 1)
-		setup := Setup[float64]{SampleRate: a[3], Calibration: a[4], Reference: a[5]}
-		if name == "band_bank_accumulate" {
-			must(BandBankDesign(uint32(a[0]), int32(a[1]), order, a[3], sos))
-			if err := BandBankAccumulate(order, sos, st, a[6:], a[4], out); err != nil {
-				t.Fatal(err)
-			}
-		} else if err := RecordingBandLevels(uint32(a[0]), int32(a[1]), order, a[6:], setup, sos, st, out); err != nil {
-			t.Fatal(err)
-		}
-		return out[0]
+		return recordingBandRow(t, name, a)
 	case "band_bank_levels":
 		out := make([]float64, 1)
 		if err := BandBankLevels([]float64{a[0]}, int(a[1]), a[2], out); err != nil {
