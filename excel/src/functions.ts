@@ -714,7 +714,9 @@ export function recordingLevelSeries(
 export function programmeLoudness(layout: number, sampleRate: number, samples: Range): number {
   const frames = samples.length;
   const width = samples[0]?.length ?? 0;
-  const planar = Array.from({ length: width }, (_, c) => samples.map((row) => row[c] ?? Number.NaN)).flat();
+  const planar = Array.from({ length: width }, (_, c) =>
+    samples.map((row) => row[c] ?? Number.NaN),
+  ).flat();
   return call(() => engine().f64.programmeLoudness(layout, frames, sampleRate, planar));
 }
 

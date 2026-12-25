@@ -69,7 +69,11 @@ await test("Given two valid inputs per part 3 function, Excel equals its wrapper
     check("recordingBandLevels", [1, 0, 4, 8000, 1, 1, 1, samples]);
     check("recordingTotalLevel", [v - 1, 8000, 1, 1, samples]);
     check("recordingLevelSeries", [v - 1, 8000, 1, 1, 0.125, samples]);
-    check("programmeLoudness", [0, 100, [[1], [0], [-1], [0], ...Array(36).fill([v])]], [0, 40, 100, [1, 0, -1, 0, ...Array(36).fill(v)]]);
+    check(
+      "programmeLoudness",
+      [0, 100, [[1], [0], [-1], [0], ...Array.from({ length: 36 }, () => [v])]],
+      [0, 40, 100, [1, 0, -1, 0, ...Array.from({ length: 36 }, () => v)]],
+    );
   }
 });
 await test("Given an invalid input per module, Excel returns the numeric error", () => {

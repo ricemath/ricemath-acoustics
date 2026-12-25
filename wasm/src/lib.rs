@@ -6,7 +6,10 @@ use ricemath_acoustics::{
     DecayRange, Error, Float, Weighting, air, bands, clarity, db, decay, levels, partition, room,
     weighting,
 };
-use ricemath_acoustics::{loudness::{self, Layout}, recording};
+use ricemath_acoustics::{
+    loudness::{self, Layout},
+    recording,
+};
 use ricemath_acoustics_capi as capi;
 mod uncertain;
 pub use uncertain::{UNCERTAIN_NAMES, call_u};
@@ -240,10 +243,23 @@ fn remaining<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 63] = [     c"db_from_power_ratio",     c"db_from_amplitude_ratio",     c"power_ratio_from_db",     c"amplitude_ratio_from_db",     c"db_sum",     c"db_mean",     c"db_difference",     c"speed_of_sound_air",     c"air_density",     c"characteristic_impedance_air",     c"wavelength",     c"mass_law_normal",     c"mass_law_diffuse",     c"critical_frequency",     c"exact_centre_frequency",     c"band_edges",     c"band_index",     c"a_weighting",     c"c_weighting",     c"frequency_weighting",     c"equivalent_level",     c"exposure_level",     c"exposure_level_from_leq",     c"exceedance_level",     c"absorption_area",     c"mean_absorption_coefficient",     c"sabine_reverberation_time",     c"eyring_reverberation_time",     c"millington_reverberation_time",     c"schroeder_decay",     c"decay_time",     c"decay_time_between",     c"clarity",     c"definition",     c"centre_time",     c"molar_mass_humid_air",     c"heat_capacity_ratio_humid_air",     c"speed_of_sound_humid_air",     c"humid_air_density",     c"band_filter",     c"exponential_mean_squares",     c"max_time_weighted_level",     c"peak_level",     c"daily_exposure_level",     c"noise_dose",     c"allowed_duration",     c"dose_to_twa", c"sabine_absorption_area", c"eyring_mean_coefficient", c"room_constant", c"critical_distance", c"direct_reverberant_level", c"schroeder_frequency", c"rectangular_mode_frequency", c"mode_count", c"modal_density", c"mean_free_path", c"fitzroy_reverberation_time", c"weighting_filter", c"sos_response_db", c"sos_filter", c"weighted_band_levels", c"weighted_total_level",];
 /// Numbers 63 and up: recording levels and programme loudness (the fixture replays of other languages read only `FUNCTION_NAMES`).
-pub const RECORDING_NAMES: [&CStr; 4] = [c"recording_band_levels", c"recording_total_level", c"recording_level_series", c"programme_loudness"];
+pub const RECORDING_NAMES: [&CStr; 4] = [
+    c"recording_band_levels",
+    c"recording_total_level",
+    c"recording_level_series",
+    c"programme_loudness",
+];
 /// The name of function number `i`, or none.
 #[must_use]
-pub fn name_of(i: usize) -> Option<&'static CStr> { FUNCTION_NAMES.get(i).or_else(|| i.checked_sub(FUNCTION_NAMES.len()).and_then(|k| RECORDING_NAMES.get(k))).copied() }
+pub fn name_of(i: usize) -> Option<&'static CStr> {
+    FUNCTION_NAMES
+        .get(i)
+        .or_else(|| {
+            i.checked_sub(FUNCTION_NAMES.len())
+                .and_then(|k| RECORDING_NAMES.get(k))
+        })
+        .copied()
+}
 
 #[derive(Debug)]
 #[rustfmt::skip]
@@ -444,28 +460,111 @@ mod part_two {
 #[cfg(test)]
 mod recording_calls {
     use super::*;
-    fn sine(n: usize) -> Vec<f64> { (0..n).map(|i| (core::f64::consts::TAU * 1000.0 * i as f64 / 48000.0).sin()).collect() }
-    fn run_call<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> { let mut out = Vec::new(); call::<T>(id, args, &mut out).map(|()| out) }
-    #[test] fn names_follow_the_numbers() { assert_eq!(name_of(63).unwrap().to_str().unwrap(), "recording_band_levels"); assert_eq!(name_of(66).unwrap().to_str().unwrap(), "programme_loudness"); assert!(name_of(67).is_none()); }
-    #[test] fn band_levels_match_the_core() {
-        let x = sine(4800); let args = [vec![1.0, 0.0, 3.0, 48000.0, 1.0, 1.0, 1.0], x.clone()].concat();
-        let mut out = [0.0]; recording::recording_band_levels(1, 0, 3, &x, recording::Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 }, &mut [[0.0; 6]; 3], &mut [[0.0; 2]; 3], &mut out).unwrap();
-        assert_eq!(run_call::<f64>(63, &args).unwrap()[0].to_bits(), out[0].to_bits());
+    fn sine(n: u32) -> Vec<f64> {
+        (0..n)
+            .map(|i| (core::f64::consts::TAU * 1000.0 * f64::from(i) / 48000.0).sin())
+            .collect()
     }
-    #[test] fn total_level_and_series_have_the_right_shape() {
-        let x = sine(4800); assert_eq!(run_call::<f64>(64, &[vec![0.0, 48000.0, 1.0, 1.0], x.clone()].concat()).unwrap().len(), 1);
-        assert_eq!(run_call::<f32>(65, &[vec![1.0, 48000.0, 1.0, 1.0, 0.125], x].concat()).unwrap().len(), 4800);
+    fn run_call<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
+        let mut out = Vec::new();
+        call::<T>(id, args, &mut out).map(|()| out)
     }
-    #[test] fn programme_loudness_of_a_sine() {
-        let x = sine(48000); let r = run_call::<f64>(66, &[vec![0.0, 48000.0, 48000.0], x].concat()).unwrap(); assert!(r[0] < -3.0 && r[0] > -4.0);
+    #[test]
+    fn names_follow_the_numbers() {
+        assert_eq!(
+            name_of(63).unwrap().to_str().unwrap(),
+            "recording_band_levels"
+        );
+        assert_eq!(name_of(66).unwrap().to_str().unwrap(), "programme_loudness");
+        assert!(name_of(67).is_none());
     }
-    #[test] fn invalid_input_names_the_input() {
+    #[test]
+    fn band_levels_match_the_core() {
         let x = sine(4800);
-        for (id, args, field) in [(63, [vec![1.0, 0.0, 3.0, 48000.0, 0.0, 1.0, 1.0], x.clone()].concat(), "calibration"), (64, [vec![0.0, 48000.0, 1.0, 0.0], x.clone()].concat(), "reference"),
-            (65, [vec![1.0, 48000.0, 1.0, 1.0, 0.0], x.clone()].concat(), "time_constant"), (66, [vec![1.0, 2400.0, 0.0], vec![0.5; 4800]].concat(), "sample_rate")] {
-            let Err(Fault::Core(f)) = run_call::<f64>(id, &args) else { panic!("{id} must fail") };
-            let d = f.detail(); let bytes: Vec<u8> = d.field.iter().map(|c| c.to_ne_bytes()[0]).take_while(|c| *c != 0).collect(); assert_eq!(bytes, field.as_bytes(), "{id}");
+        let args = [vec![1.0, 0.0, 3.0, 48000.0, 1.0, 1.0, 1.0], x.clone()].concat();
+        let mut out = [0.0];
+        recording::recording_band_levels(
+            1,
+            0,
+            3,
+            &x,
+            recording::Setup {
+                sample_rate: 48000.0,
+                calibration: 1.0,
+                reference: 1.0,
+            },
+            &mut [[0.0; 6]; 3],
+            &mut [[0.0; 2]; 3],
+            &mut out,
+        )
+        .unwrap();
+        assert_eq!(
+            run_call::<f64>(63, &args).unwrap()[0].to_bits(),
+            out[0].to_bits()
+        );
+    }
+    #[test]
+    fn total_level_and_series_have_the_right_shape() {
+        let x = sine(4800);
+        assert_eq!(
+            run_call::<f64>(64, &[vec![0.0, 48000.0, 1.0, 1.0], x.clone()].concat())
+                .unwrap()
+                .len(),
+            1
+        );
+        assert_eq!(
+            run_call::<f32>(65, &[vec![1.0, 48000.0, 1.0, 1.0, 0.125], x].concat())
+                .unwrap()
+                .len(),
+            4800
+        );
+    }
+    #[test]
+    fn programme_loudness_of_a_sine() {
+        let x = sine(48000);
+        let r = run_call::<f64>(66, &[vec![0.0, 48000.0, 48000.0], x].concat()).unwrap();
+        assert!(r[0] < -3.0 && r[0] > -4.0);
+    }
+    #[test]
+    fn invalid_input_names_the_input() {
+        let x = sine(4800);
+        for (id, args, field) in [
+            (
+                63,
+                [vec![1.0, 0.0, 3.0, 48000.0, 0.0, 1.0, 1.0], x.clone()].concat(),
+                "calibration",
+            ),
+            (
+                64,
+                [vec![0.0, 48000.0, 1.0, 0.0], x.clone()].concat(),
+                "reference",
+            ),
+            (
+                65,
+                [vec![1.0, 48000.0, 1.0, 1.0, 0.0], x.clone()].concat(),
+                "time_constant",
+            ),
+            (
+                66,
+                [vec![1.0, 2400.0, 0.0], vec![0.5; 4800]].concat(),
+                "sample_rate",
+            ),
+        ] {
+            let Err(Fault::Core(f)) = run_call::<f64>(id, &args) else {
+                panic!("{id} must fail")
+            };
+            let d = f.detail();
+            let bytes: Vec<u8> = d
+                .field
+                .iter()
+                .map(|c| c.to_ne_bytes()[0])
+                .take_while(|c| *c != 0)
+                .collect();
+            assert_eq!(bytes, field.as_bytes(), "{id}");
         }
-        assert!(matches!(run_call::<f64>(66, &[1.0, 5.0, 48000.0, 1.0]), Err(Fault::BadCall(_))));
+        assert!(matches!(
+            run_call::<f64>(66, &[1.0, 5.0, 48000.0, 1.0]),
+            Err(Fault::BadCall(_))
+        ));
     }
 }
