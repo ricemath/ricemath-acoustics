@@ -106,8 +106,8 @@ package Ricemath_Acoustics.Recording with SPARK_Mode => Off is
       Sos     : in out Sections;
       State   : in out States) return Result;
    --  Time-weighted level in dB after each sample; Time_Constant 0.125 s is Fast, 1 s is Slow.
-   --  Silence gives Real'First-like negative infinity is not used: Silent is set instead.
-   --  Out_Data (i) is -Infinity for silence when Real'Machine_Overflows is False, else Real'First.
+   --  Silence gives negative infinity. Invalid_Input: samples, calibration, time_constant,
+   --  reference, out, work memory. No_Value: nonfinite value.
    procedure Recording_Level_Series
      (Kind          : Weighting;
       Samples       : Vector;
