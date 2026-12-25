@@ -1027,6 +1027,95 @@ Ada.Text_IO.Put_Line (Pkg.Image (M));
 
 Give one `Measured` for each real input, in the order of the plain call. Add a correlation matrix as the last argument when the inputs are not independent. Without it the correlation is the identity. An input with `Exact` has standard deviation 0. The `Value` has the same bits as the plain result, and the plain call does not change.
 
+**Measured calls of the Db, Room, Partition, Levels and Weighting_Curves functions.** Each function below has the plain call and the call with an uncertainty. `Pkg` is the instance of the package of the function; `U` stands for `Pkg.Measure (value, std_dev)`, here with a standard deviation of 1 % of the value plus 0.01. Both forms return the same value bits. `Pkg.Exact (0.0)` is an exact input.
+
+Package Db:
+
+```ada
+R1 : constant Pkg.Result := Pkg.Db_From_Power_Ratio (2.0);                 -- plain
+M1 : constant Pkg.Measured_Result := Pkg.Db_From_Power_Ratio (U (2.0));    -- with an uncertainty
+R2 : constant Pkg.Result := Pkg.Db_From_Amplitude_Ratio (2.0);
+M2 : constant Pkg.Measured_Result := Pkg.Db_From_Amplitude_Ratio (U (2.0));
+R3 : constant Pkg.Result := Pkg.Power_Ratio_From_Db (3.0);
+M3 : constant Pkg.Measured_Result := Pkg.Power_Ratio_From_Db (U (3.0));
+R4 : constant Pkg.Result := Pkg.Amplitude_Ratio_From_Db (6.0);
+M4 : constant Pkg.Measured_Result := Pkg.Amplitude_Ratio_From_Db (U (6.0));
+R5 : constant Pkg.Result := Pkg.Db_Difference (70.0, 60.0);
+M5 : constant Pkg.Measured_Result := Pkg.Db_Difference (U (70.0), U (60.0));
+```
+
+Package Room:
+
+```ada
+R1  : constant Pkg.Result := Pkg.Sabine_Absorption_Area (100.0, 0.8, 343.0, 0.0);
+M1  : constant Pkg.Measured_Result :=
+  Pkg.Sabine_Absorption_Area (U (100.0), U (0.8), U (343.0), Pkg.Exact (0.0));
+R2  : constant Pkg.Result := Pkg.Sabine_Reverberation_Time (100.0, 20.0, 343.0, 0.0);
+M2  : constant Pkg.Measured_Result :=
+  Pkg.Sabine_Reverberation_Time (U (100.0), U (20.0), U (343.0), Pkg.Exact (0.0));
+R3  : constant Pkg.Result := Pkg.Eyring_Mean_Coefficient (100.0, 130.0, 0.8, 343.0, 0.0);
+M3  : constant Pkg.Measured_Result :=
+  Pkg.Eyring_Mean_Coefficient (U (100.0), U (130.0), U (0.8), U (343.0), Pkg.Exact (0.0));
+R4  : constant Pkg.Result := Pkg.Eyring_Reverberation_Time (100.0, 130.0, 0.2, 343.0, 0.0);
+M4  : constant Pkg.Measured_Result :=
+  Pkg.Eyring_Reverberation_Time (U (100.0), U (130.0), U (0.2), U (343.0), Pkg.Exact (0.0));
+R5  : constant Pkg.Result := Pkg.Mean_Free_Path (100.0, 130.0);
+M5  : constant Pkg.Measured_Result := Pkg.Mean_Free_Path (U (100.0), U (130.0));
+R6  : constant Pkg.Result := Pkg.Room_Constant (20.0, 0.2);
+M6  : constant Pkg.Measured_Result := Pkg.Room_Constant (U (20.0), U (0.2));
+R7  : constant Pkg.Result := Pkg.Schroeder_Frequency (0.8, 100.0, 343.0);
+M7  : constant Pkg.Measured_Result := Pkg.Schroeder_Frequency (U (0.8), U (100.0), U (343.0));
+R8  : constant Pkg.Result := Pkg.Critical_Distance (2.0, 20.0);
+M8  : constant Pkg.Measured_Result := Pkg.Critical_Distance (U (2.0), U (20.0));
+R9  : constant Pkg.Result := Pkg.Direct_Reverberant_Level (90.0, 2.0, 3.0, 20.0);
+M9  : constant Pkg.Measured_Result :=
+  Pkg.Direct_Reverberant_Level (U (90.0), U (2.0), U (3.0), U (20.0));
+R10 : constant Pkg.Result := Pkg.Mode_Count (100.0, 130.0, 40.0, 200.0, 343.0);
+M10 : constant Pkg.Measured_Result :=
+  Pkg.Mode_Count (U (100.0), U (130.0), U (40.0), U (200.0), U (343.0));
+R11 : constant Pkg.Result := Pkg.Modal_Density (100.0, 130.0, 40.0, 200.0, 343.0);
+M11 : constant Pkg.Measured_Result :=
+  Pkg.Modal_Density (U (100.0), U (130.0), U (40.0), U (200.0), U (343.0));
+```
+
+Package Partition (the thickness of 0.01 m is near its limit, so `M1.Note.Kind` is `Near_Limit`):
+
+```ada
+R1 : constant Pkg.Result := Pkg.Critical_Frequency (343.0, 0.01, 7.0E10, 2700.0, 0.3);
+M1 : constant Pkg.Measured_Result :=
+  Pkg.Critical_Frequency (U (343.0), U (0.01), U (7.0E10), U (2700.0), U (0.3));
+R2 : constant Pkg.Result := Pkg.Mass_Law_Normal (10.0, 500.0, 413.0);
+M2 : constant Pkg.Measured_Result := Pkg.Mass_Law_Normal (U (10.0), U (500.0), U (413.0));
+R3 : constant Pkg.Result := Pkg.Mass_Law_Diffuse (10.0, 500.0, 413.0, 1.3);
+M3 : constant Pkg.Measured_Result :=
+  Pkg.Mass_Law_Diffuse (U (10.0), U (500.0), U (413.0), U (1.3));
+```
+
+Package Weighting_Curves (`A` is the weighting kind):
+
+```ada
+R1 : constant Pkg.Result := Pkg.A_Weighting (1000.0);
+M1 : constant Pkg.Measured_Result := Pkg.A_Weighting (U (1000.0));
+R2 : constant Pkg.Result := Pkg.C_Weighting (1000.0);
+M2 : constant Pkg.Measured_Result := Pkg.C_Weighting (U (1000.0));
+R3 : constant Pkg.Result := Pkg.Frequency_Weighting (A, 1000.0);
+M3 : constant Pkg.Measured_Result := Pkg.Frequency_Weighting (A, U (1000.0));
+```
+
+Package Levels:
+
+```ada
+R1 : constant Pkg.Result := Pkg.Allowed_Duration (88.0, 85.0, 8.0, 3.0);
+M1 : constant Pkg.Measured_Result :=
+  Pkg.Allowed_Duration (U (88.0), U (85.0), U (8.0), U (3.0));
+R2 : constant Pkg.Result := Pkg.Dose_To_Twa (100.0, 85.0, 3.0);
+M2 : constant Pkg.Measured_Result := Pkg.Dose_To_Twa (U (100.0), U (85.0), U (3.0));
+R3 : constant Pkg.Result := Pkg.Exposure_Level_From_Leq (85.0, 8.0);
+M3 : constant Pkg.Measured_Result := Pkg.Exposure_Level_From_Leq (U (85.0), U (8.0));
+```
+
+Two functions have no Measured form in Ada: `calibration_level` and `loudness_from_power`. The reason is in `docs/uncertainty-scope.md`, and `tools/check_ada_coverage.py` in the gate keeps this list true.
+
 ### Measure
 
 **In plain words:** Makes a number with a standard deviation.

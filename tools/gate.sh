@@ -418,6 +418,10 @@ tar -xf "$module_archive" -C "$module_tmp"
 )
 rm -rf "$module_tmp"
 
+step "Ada: every function with an uncertainty form has a same-name overload or a reason"
+python3 -I tools/check_ada_coverage.py --self-test
+python3 -I tools/check_ada_coverage.py
+
 step "Ada: gate regression tests"
 node --test ada/tests/gate.mjs
 bash ada/gate.sh
