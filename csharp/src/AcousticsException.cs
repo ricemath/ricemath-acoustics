@@ -11,6 +11,9 @@ public enum AcousticsErrorKind
     NullPointer = 3,
     Panic = 4,
     UnknownError = 5,
+    BadStdDev = 16,
+    BadCorrelation = 17,
+    AllUnavailable = 18,
 }
 
 /// <summary>Error of the library, with the fields of the C error detail.</summary>
