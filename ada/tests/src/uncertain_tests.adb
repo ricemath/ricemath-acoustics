@@ -4,10 +4,13 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Acoustics.Air;
+with Ricemath_Acoustics.Db;
 package body Uncertain_Tests is
    use Ricemath_Acoustics;
    package A is new Ricemath_Acoustics.Air (Real);
+   package D is new Ricemath_Acoustics.Db (Real);
    use type A.U.Note_Kind;
+   use type D.U.Note_Kind;
 
    function Near (X : Real; Want : Long_Float) return Boolean
    is (abs (Long_Float (X) - Want) <= Eps * (abs Want + 1.0e-300));
@@ -125,12 +128,50 @@ package body Uncertain_Tests is
       return Count;
    end Reference_Rows;
 
+   procedure Db_Tests is
+      Ln10 : constant Long_Float := Ada.Numerics.Long_Elementary_Functions.Log (10.0);
+      X    : constant D.Measured := D.Measure (100.0, 2.0);
+      Pw   : constant D.Measured_Result := D.Db_From_Power_Ratio (X);
+      Am   : constant D.Measured_Result := D.Db_From_Amplitude_Ratio (X);
+      L    : constant D.Measured := D.Measure (30.0, 0.5);
+      Pr   : constant D.Measured_Result := D.Power_Ratio_From_Db (L);
+      Ar   : constant D.Measured_Result := D.Amplitude_Ratio_From_Db (L);
+      Tot  : constant D.Measured := D.Measure (60.0, 1.0);
+      Bg   : constant D.Measured := D.Measure (50.0, 0.5);
+      Df   : constant D.Measured_Result := D.Db_Difference (Tot, Bg);
+      Rc   : constant D.Matrix (1 .. 2, 1 .. 2) := [[1.0, 0.5], [0.5, 1.0]];
+      Dc   : constant D.Measured_Result := D.Db_Difference (Tot, Bg, Rc);
+      Gt   : constant Long_Float := Long_Float (Df.Gradient (1)) * 1.0;
+      Gb   : constant Long_Float := Long_Float (Df.Gradient (2)) * 0.5;
+      procedure Close (A, B : Long_Float; What : String) is
+      begin
+         Assert (abs (A - B) <= 1.0e-4 * (abs B + 1.0e-30), What);
+      end Close;
+   begin
+      Assert (Pw.Value = D.Db_From_Power_Ratio (100.0).Value, "db power value bits");
+      Assert (Am.Value = D.Db_From_Amplitude_Ratio (100.0).Value, "db amplitude value bits");
+      Assert (Pr.Value = D.Power_Ratio_From_Db (30.0).Value, "power ratio value bits");
+      Assert (Ar.Value = D.Amplitude_Ratio_From_Db (30.0).Value, "amplitude ratio value bits");
+      Assert (Df.Value = D.Db_Difference (60.0, 50.0).Value, "difference value bits");
+      Close (Long_Float (Pw.Std_Dev), 10.0 / Ln10 * 2.0 / 100.0, "power std_dev");
+      Close (Long_Float (Am.Std_Dev), 20.0 / Ln10 * 2.0 / 100.0, "amplitude std_dev");
+      Close (Long_Float (Pr.Std_Dev), Long_Float (Pr.Value) * Ln10 / 10.0 * 0.5, "power ratio std_dev");
+      Close (Long_Float (Ar.Std_Dev), Long_Float (Ar.Value) * Ln10 / 20.0 * 0.5, "amplitude ratio std_dev");
+      Close (Long_Float (Df.Gradient (1) + Df.Gradient (2)), 1.0, "difference gradients sum to 1");
+      Close (Long_Float (Df.Std_Dev) ** 2, Gt ** 2 + Gb ** 2, "difference independent");
+      Close (Long_Float (Dc.Std_Dev) ** 2, Gt ** 2 + Gb ** 2 + 2.0 * 0.5 * Gt * Gb, "difference correlated");
+      Assert (D.Db_Difference (Bg, Tot).Kind = Ricemath_Acoustics.No_Value, "plain failure kept");
+      Assert (D.Db_From_Power_Ratio (D.Measure (-1.0, 0.1)).Kind = Ricemath_Acoustics.Invalid_Input, "invalid kept");
+      Assert (D.Db_From_Power_Ratio (D.Measure (1.0, 5.0)).Note.Kind = D.U.Near_Limit, "near_limit");
+   end Db_Tests;
+
    procedure Unit_Tests is
       T  : constant A.Measured := A.Measure (293.15, 0.5);
       P  : constant A.Measured := A.Measure (101325.0, 100.0);
       Rho : constant A.Result := A.Air_Density (293.15, 101325.0);
       Raised : Boolean;
    begin
+      Db_Tests;
       --  Correlation: full covariance sum; omitted correlation is the identity.
       declare
          G  : constant A.Measured_Result := A.Air_Density (T, P);

@@ -229,3 +229,22 @@ A typical standard deviation is an illustration, never a property guaranteed by 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Ada Measured overloads still missing
+
+Made by comparing every `rm_acoustics_*_u` and `_propagate` form in `capi/include/` (a `_f32` form
+counted with its f64 form) with the Measured overloads in `ada/`. `ada/` has 8 air functions and,
+since this change, the five decibel functions of part A. 27 functions had no overload before
+this change; part A and part B are of about the same size (13 and 14).
+
+Part A (this task):
+`db_from_power_ratio`, `db_from_amplitude_ratio`, `power_ratio_from_db`, `amplitude_ratio_from_db`,
+`db_difference` (done); `sabine_absorption_area`, `sabine_reverberation_time`,
+`eyring_mean_coefficient`, `eyring_reverberation_time`, `mean_free_path`, `room_constant`,
+`schroeder_frequency`, `critical_distance` (remaining).
+
+Part B (next task):
+`critical_frequency`, `direct_reverberant_level`, `mass_law_normal`, `mass_law_diffuse`,
+`modal_density`, `mode_count`, `a_weighting`, `c_weighting`, `frequency_weighting`,
+`allowed_duration`, `dose_to_twa`, `exposure_level_from_leq`, `calibration_level`,
+`loudness_from_power`.
