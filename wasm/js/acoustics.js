@@ -89,10 +89,28 @@ const MEMBERS = [
   ['recordingTotalLevel', 'recording_total_level', 'weighting sample_rate calibration reference samples[]'],
   ['recordingLevelSeries', 'recording_level_series', 'weighting sample_rate calibration reference time_constant samples[]'],
   ['programmeLoudness', 'programme_loudness', 'layout frames sample_rate samples[]'],
+  ['highestBandIndex', 'highest_band_index', 'fraction sample_rate'],
+  ['calibrationFactor', 'calibration_factor', 'known_rms samples[]'],
+  ['calibrationLevelU', 'calibration_level_u', 'calibration calibration_u'],
+  ['bandBankDesign', 'band_bank_design', 'fraction first_index order sample_rate'],
+  ['bandBankAccumulate', 'band_bank_accumulate', 'order sos/6 state[] calibration ^energy[] samples[]'],
+  ['bandBankLevels', 'band_bank_levels', 'count reference energy[]'],
+  ['weightedEnergyAccumulate', 'weighted_energy_accumulate', 'sos/6 state[] calibration energy samples[]'],
+  ['channelWeights', 'channel_weights', 'layout'],
+  ['kWeightingDesign', 'k_weighting_design', 'sample_rate'],
+  ['segmentLength', 'segment_length', 'sample_rate'],
+  ['segmentPowers', 'segment_powers', 'frames sample_rate ^weights[] state[] samples[]'],
+  ['loudnessFromPower', 'loudness_from_power', 'power'],
+  ['loudnessFromPowerU', 'loudness_from_power_u', 'power power_u'],
+  ['windowedLoudness', 'windowed_loudness', 'window segments[]'],
+  ['momentaryLoudnessSeries', 'momentary_loudness_series', 'segments[]'],
+  ['shortTermLoudnessSeries', 'short_term_loudness_series', 'segments[]'],
+  ['integratedLoudness', 'integrated_loudness', 'segments[]'],
 ];
 const ARRAYS = new Set(['schroeder_decay', 'band_filter', 'exponential_mean_squares',
   'weighting_filter', 'sos_filter', 'weighted_band_levels', 'recording_band_levels',
-  'recording_level_series']);
+  'recording_level_series', 'band_bank_design', 'band_bank_accumulate', 'band_bank_levels', 'weighted_energy_accumulate', 'channel_weights',
+  'k_weighting_design', 'segment_powers', 'windowed_loudness', 'momentary_loudness_series', 'short_term_loudness_series']);
 /** @param {string} reason @returns {never} */
 function bad(reason) { throw new AcousticsError(STATUS.BAD_CALL, 'bad_call', '', reason); }
 
