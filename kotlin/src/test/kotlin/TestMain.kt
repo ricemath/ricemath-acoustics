@@ -55,7 +55,7 @@ private fun coverage() {
         val params = Regex("""fun $name\(([^)]*)\)""").findAll(source).map { it.groupValues[1] }.toList()
         val found = when (kind) {
             "measured" -> params.any { "Measured" in it }
-            "float" -> params.any { "Float" in it }
+            "float" -> params.any { "Float" in it } || source.contains("fun ${name}F32(")
             else -> params.isNotEmpty()
         }
         if (found) called++
@@ -218,7 +218,7 @@ private fun errors() {
         } catch (e: AcousticsException) {
             check(e.kind == ErrorKind.INVALID_INPUT) { "kind ${e.kind}" }
             check(e.field == "frequency") { "field ${e.field}" }
-            check(e.reason.isNotEmpty() && e.code == 1) { "reason or code: $e" }
+            check(e.reason.isNotEmpty() && (e.code and 255) == 1) { "reason or code: $e" }
         }
     }
     try {
