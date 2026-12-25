@@ -593,4 +593,59 @@ is
       end loop;
       Count := N;
    end Band_Filter;
+
+   --  x*x / (1 + x*x) without overflow: the weight of one pole in the slope of the curve.
+   function Pole_Weight (X : Real) return Real is
+      XX : constant Real := X * X;
+   begin
+      return (if X <= 1.0 then XX / (1.0 + XX) else 1.0 / (1.0 + 1.0 / XX));
+   end Pole_Weight;
+
+   function Slope (F : Real; A : Boolean) return Real is
+      K  : constant Real := 2.0 * 10.0 / Ln10;
+      P1 : constant Real := Pole_Weight (Real (C64_F1) / F);
+      P4 : constant Real := Pole_Weight (F / Real (C64_F4));
+   begin
+      if A then
+         return
+           (K / F)
+           * (2.0 * P1
+              + Pole_Weight (Real (C64_F2) / F)
+              + Pole_Weight (Real (C64_F3) / F)
+              - 2.0 * P4);
+      end if;
+      return (K / F) * (2.0 * P1 - 2.0 * P4);
+   end Slope;
+
+   function Weigh
+     (Plain : Result; Frequency : Measured; A : Boolean; R : Matrix)
+      return Measured_Result
+   is
+      G : U.Gradient (1 .. 1) := [others => 0.0];
+   begin
+      if Plain.Kind = Ok then
+         G := [Slope (Frequency.Value, A)];
+      end if;
+      return
+        Prop.Finish
+          (Plain,
+           [Frequency.Value],
+           [Frequency.Std_Dev],
+           G,
+           R,
+           [U.Bound ("frequency", 0.0, 0.0, True, False)]);
+   exception
+      when Constraint_Error =>
+         return Prop.Missing (1);
+   end Weigh;
+
+   function A_Weighting
+     (Frequency : Measured; R : Matrix := No_Correlation)
+      return Measured_Result
+   is (Weigh (A_Weighting (Frequency.Value), Frequency, True, R));
+
+   function C_Weighting
+     (Frequency : Measured; R : Matrix := No_Correlation)
+      return Measured_Result
+   is (Weigh (C_Weighting (Frequency.Value), Frequency, False, R));
 end Ricemath_Acoustics.Weighting_Curves;
