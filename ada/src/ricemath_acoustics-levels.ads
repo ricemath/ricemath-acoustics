@@ -1,5 +1,7 @@
 --  Sampled pressure levels and exposure levels.
 with Ricemath_Acoustics.Numeric;
+with Ricemath_Acoustics.Propagation;
+with Ricemath_Acoustics.Uncertain;
 
 generic
    type Real is digits <>;
@@ -57,4 +59,29 @@ package Ricemath_Acoustics.Levels with SPARK_Mode => Off is
    --  Invalid_Input: dose (negative), criterion_level, exchange_rate; No_Value: dose 0.
    function Dose_To_Twa
      (Dose, Criterion_Level, Exchange_Rate : Real) return Result;
+
+   --  Measured overloads: same names, one Measured per real input in plain argument order.
+   --  The value has the same bits as the plain result. R is the correlation matrix
+   --  (identity when omitted). Plain calls do not change.
+   package U is new Ricemath_Acoustics.Uncertain (Real);
+   package Prop is new Ricemath_Acoustics.Propagation (Real, Math, U);
+   subtype Measured is U.Measured;
+   subtype Matrix is U.Matrix;
+   subtype Measured_Result is Prop.Measured_Result;
+   function Measure (Value, Std_Dev : Real) return Measured renames U.Measure;
+   function Exact (Value : Real) return Measured renames U.Exact;
+   No_Correlation : Matrix renames U.No_Correlation;
+   function Image (M : Measured_Result) return String renames Prop.Image;
+
+   function Exposure_Level_From_Leq
+     (Leq, Duration : Measured; R : Matrix := No_Correlation)
+      return Measured_Result;
+   function Allowed_Duration
+     (Level, Criterion_Level, Criterion_Duration, Exchange_Rate : Measured;
+      R                                                         : Matrix :=
+        No_Correlation) return Measured_Result;
+   function Dose_To_Twa
+     (Dose, Criterion_Level, Exchange_Rate : Measured;
+      R                                    : Matrix := No_Correlation)
+      return Measured_Result;
 end Ricemath_Acoustics.Levels;
