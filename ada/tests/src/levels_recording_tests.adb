@@ -11,7 +11,8 @@ package body Levels_Recording_Tests is
    package R is new Ricemath_Acoustics.Recording (Long_Float);
    package L is new Ricemath_Acoustics.Loudness (Long_Float);
    package Fn renames Ada.Numerics.Long_Elementary_Functions;
-   use type Interfaces.Unsigned_32;
+   use type R.Band_Math.Index_Type;
+   use type R.Vector;
 
    type Numbers is array (Positive range <>) of Long_Float;
 
@@ -56,6 +57,12 @@ package body Levels_Recording_Tests is
    function Value (E : R.Result) return Long_Float is
    begin
       Assert (E.Kind = Ok, "recording call failed");
+      return E.Value;
+   end Value;
+
+   function Value (E : L.Result) return Long_Float is
+   begin
+      Assert (E.Kind = Ok, "loudness call failed");
       return E.Value;
    end Value;
 
@@ -230,7 +237,7 @@ package body Levels_Recording_Tests is
                   N : Natural;
                begin
                   if Name = "programme_loudness" then
-                     Got := Value (L.Result (L.Programme_Loudness (X, Kind, Fs, Out_D)));
+                     Got := Value (L.Programme_Loudness (X, Kind, Fs, Out_D));
                   else
                      L.Channel_Weights (Kind, W, N, E);
                      L.Segment_Powers (X, W (1 .. N), Fs, St, Out_D, Cnt, E);
