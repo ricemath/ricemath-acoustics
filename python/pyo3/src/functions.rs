@@ -1019,12 +1019,18 @@ fn unquads<T: Copy>(values: &mut [T], state: &[[[T; 2]; 2]]) {
     }
 }
 
-/// Planar channels of `frames` values each, or the error of too few samples.
+/// Planar channels of `frames` values each, with the checks and errors of the C library.
 fn planar<T>(samples: &[T], frames: usize, count: usize) -> Result<Vec<&[T]>, Error> {
-    if frames.checked_mul(count).is_none_or(|n| samples.len() < n) {
+    if count == 0 || count > 6 {
+        return Err(Error::InvalidInput {
+            name: "channel_count",
+            reason: "the count must be 1 to 6",
+        });
+    }
+    if frames.checked_mul(count) != Some(samples.len()) {
         return Err(Error::InvalidInput {
             name: "samples",
-            reason: "fewer values than frames times channels",
+            reason: "the length must be frames times channels",
         });
     }
     Ok((0..count)
@@ -1369,12 +1375,14 @@ py_fn!(
     |c| {
         let sample_rate: T = c.real("sample_rate", sample_rate)?;
         let (buf, mut data) = c.buffer::<T>("out", out)?;
+        let length_at = c.params.last().map_or(0, |last| last.1) + 1;
+        c.params.push(("out_len", length_at));
         let (result, data) = c.py().detach(move || {
             let result = loudness::k_weighting_design(sample_rate).and_then(|design| {
                 if data.len() < 12 {
                     return Err(Error::InvalidInput {
-                        name: "out",
-                        reason: "needs at least twelve values",
+                        name: "out_len",
+                        reason: "twelve slots are needed",
                     });
                 }
                 unrows(&mut data, &design);
