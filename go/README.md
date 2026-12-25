@@ -1436,6 +1436,7 @@ These functions are also in the Go package. Each one works as the sections above
 - `func SosFilter[T Float](sos [][6]T, state [][2]T, input, output []T) error`
 - `func WeightedBandLevels[T Float](weighting Weighting, fraction uint32, firstIndex int32, bandLevels, output []T) error`
 - `func WeightedTotalLevel[T Float](weighting Weighting, fraction uint32, firstIndex int32, bandLevels []T) (T, error)`
+- `func RecordingTotalLevel[T Float](weighting Weighting, samples []T, setup Setup[T], sos [][6]T, state [][2]T) (T, error)`, `RecordingBandLevels`, `RecordingLevelSeries`, `ProgrammeLoudness`, `IntegratedLoudness` and the other recording and loudness functions listed in docs/go.md
 
 ## Errors
 

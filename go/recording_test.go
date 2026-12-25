@@ -134,3 +134,12 @@ func TestRecordingToneAndSplitsAndErrors(t *testing.T) {
 		t.Errorf("fraction: %v", err)
 	}
 }
+
+func TestDocsGoHoldsTheRecordingExample(t *testing.T) {
+	source, doc := string(repoFile(t, "go/recording_example_test.go")), string(repoFile(t, "docs/go.md"))
+	_, rest, _ := strings.Cut(source, "// docs-recording:start\n")
+	code, _, _ := strings.Cut(rest, "\n// docs-recording:end")
+	if !strings.Contains(doc, "```go\n"+code+"\n```") {
+		t.Errorf("docs/go.md does not hold the example:\n%s", code)
+	}
+}
