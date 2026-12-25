@@ -970,4 +970,142 @@ is
               R,
               [Pos ("volume"), Pos ("area")]);
    end Mean_Free_Path;
+
+   function Direct_Reverberant_Level
+     (Power_Level, Directivity, Distance, Room_Constant : Measured;
+      R : Matrix := No_Correlation) return Measured_Result
+   is
+      P : constant Result :=
+        Direct_Reverberant_Level
+          (Power_Level.Value, Directivity.Value, Distance.Value,
+           Room_Constant.Value);
+      G : U.Gradient (1 .. 4) := [others => 0.0];
+   begin
+      if P.Kind = Ok then
+         declare
+            Q : constant Real := Directivity.Value;
+            D : constant Real := Distance.Value;
+            A : constant Real := Q / (4.0 * Pi * D * D);
+            B : constant Real := 4.0 / Room_Constant.Value;
+            F : constant Real := (10.0 / Ln10) / (A + B);
+         begin
+            G := [1.0, F * A / Q, -2.0 * F * A / D, -F * B / Room_Constant.Value];
+         end;
+      end if;
+      return
+        Finish
+          (P,
+           [Power_Level.Value, Directivity.Value, Distance.Value,
+            Room_Constant.Value],
+           [Power_Level.Std_Dev, Directivity.Std_Dev, Distance.Std_Dev,
+            Room_Constant.Std_Dev],
+           G, R,
+           [Pos ("power_level"), Pos ("directivity"), Pos ("distance"),
+            Pos ("room_constant")]);
+   exception
+      when Constraint_Error | Ada.Numerics.Argument_Error =>
+         return
+           Finish (Missing, [0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0],
+                   [0.0, 0.0, 0.0, 0.0], R,
+                   [Pos ("power_level"), Pos ("directivity"), Pos ("distance"),
+                    Pos ("room_constant")]);
+   end Direct_Reverberant_Level;
+
+   function Mode_Count
+     (Volume, Area, Edge_Length, Frequency, Speed : Measured;
+      R : Matrix := No_Correlation) return Measured_Result
+   is
+      P : constant Result :=
+        Mode_Count
+          (Volume.Value, Area.Value, Edge_Length.Value, Frequency.Value,
+           Speed.Value);
+      G : U.Gradient (1 .. 5) := [others => 0.0];
+   begin
+      if P.Kind = Ok then
+         declare
+            Q  : constant Real := Frequency.Value / Speed.Value;
+            C64 : constant Real := Real (C64_43) * 1.0;
+            Dn : constant Real :=
+              ((4.0 * Pi * Volume.Value * Q + Pi * Area.Value * 0.5) * Q
+               + Edge_Length.Value / 8.0)
+              / Speed.Value;
+            pragma Unreferenced (C64, Dn);
+         begin
+            G :=
+              [C64 * Q * Q * Q * Pi,
+               Pi * Q * Q / 4.0,
+               Q / 8.0,
+               Dn,
+               -Dn * Frequency.Value / Speed.Value];
+         end;
+      end if;
+      return
+        Finish
+          (P,
+           [Volume.Value, Area.Value, Edge_Length.Value, Frequency.Value,
+            Speed.Value],
+           [Volume.Std_Dev, Area.Std_Dev, Edge_Length.Std_Dev,
+            Frequency.Std_Dev, Speed.Std_Dev],
+           G, R,
+           [Pos ("volume"), Pos ("area"), Pos ("edge_length"),
+            U.Bound ("frequency", 0.0, 0.0, True, False), Pos ("speed")]);
+   exception
+      when Constraint_Error =>
+         return
+           Finish (Missing, [0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0],
+                   [0.0, 0.0, 0.0, 0.0, 0.0], R,
+                   [Pos ("volume"), Pos ("area"), Pos ("edge_length"),
+                    Pos ("frequency"), Pos ("speed")]);
+   end Mode_Count;
+
+   function Modal_Density
+     (Volume, Area, Edge_Length, Frequency, Speed : Measured;
+      R : Matrix := No_Correlation) return Measured_Result
+   is
+      P : constant Result :=
+        Modal_Density
+          (Volume.Value, Area.Value, Edge_Length.Value, Frequency.Value,
+           Speed.Value);
+      G : U.Gradient (1 .. 5) := [others => 0.0];
+   begin
+      if P.Kind = Ok then
+         declare
+            Q  : constant Real := Frequency.Value / Speed.Value;
+            C64 : constant Real := Real (C64_43) * 1.0;
+            Dn : constant Real :=
+              ((4.0 * Pi * Volume.Value * Q + Pi * Area.Value * 0.5) * Q
+               + Edge_Length.Value / 8.0)
+              / Speed.Value;
+            pragma Unreferenced (C64, Dn);
+         begin
+            G :=
+              [4.0 * Pi * Q * Q / Speed.Value,
+               Pi * Q / (2.0 * Speed.Value),
+               1.0 / (8.0 * Speed.Value),
+               (8.0 * Pi * Volume.Value * Q + Pi * Area.Value / 2.0)
+               / (Speed.Value * Speed.Value),
+               -P.Value / Speed.Value
+               - Q / Speed.Value
+                 * (8.0 * Pi * Volume.Value * Q + Pi * Area.Value / 2.0)
+                 / Speed.Value];
+         end;
+      end if;
+      return
+        Finish
+          (P,
+           [Volume.Value, Area.Value, Edge_Length.Value, Frequency.Value,
+            Speed.Value],
+           [Volume.Std_Dev, Area.Std_Dev, Edge_Length.Std_Dev,
+            Frequency.Std_Dev, Speed.Std_Dev],
+           G, R,
+           [Pos ("volume"), Pos ("area"), Pos ("edge_length"),
+            U.Bound ("frequency", 0.0, 0.0, True, False), Pos ("speed")]);
+   exception
+      when Constraint_Error =>
+         return
+           Finish (Missing, [0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0],
+                   [0.0, 0.0, 0.0, 0.0, 0.0], R,
+                   [Pos ("volume"), Pos ("area"), Pos ("edge_length"),
+                    Pos ("frequency"), Pos ("speed")]);
+   end Modal_Density;
 end Ricemath_Acoustics.Room;

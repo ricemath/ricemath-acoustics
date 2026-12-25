@@ -84,7 +84,8 @@ package body Uncertain_Tests is
    function Is_Room (Name : String) return Boolean
    is (Name in "sabine_reverberation_time" | "eyring_reverberation_time"
        | "sabine_absorption_area" | "eyring_mean_coefficient" | "room_constant"
-       | "critical_distance" | "schroeder_frequency" | "mean_free_path");
+       | "critical_distance" | "schroeder_frequency" | "mean_free_path"
+       | "direct_reverberant_level" | "mode_count" | "modal_density");
 
    function Room_Call
      (Name : String; V : A.U.Gradient; Sd : Real) return Rm.Measured_Result
@@ -105,6 +106,12 @@ package body Uncertain_Tests is
          return Rm.Critical_Distance (M (1), M (2));
       elsif Name = "schroeder_frequency" then
          return Rm.Schroeder_Frequency (M (1), M (2), M (3));
+      elsif Name = "direct_reverberant_level" then
+         return Rm.Direct_Reverberant_Level (M (1), M (2), M (3), M (4));
+      elsif Name = "mode_count" then
+         return Rm.Mode_Count (M (1), M (2), M (3), M (4), M (5));
+      elsif Name = "modal_density" then
+         return Rm.Modal_Density (M (1), M (2), M (3), M (4), M (5));
       else
          return Rm.Mean_Free_Path (M (1), M (2));
       end if;
@@ -126,6 +133,12 @@ package body Uncertain_Tests is
          return Rm.Critical_Distance (V (1), V (2));
       elsif Name = "schroeder_frequency" then
          return Rm.Schroeder_Frequency (V (1), V (2), V (3));
+      elsif Name = "direct_reverberant_level" then
+         return Rm.Direct_Reverberant_Level (V (1), V (2), V (3), V (4));
+      elsif Name = "mode_count" then
+         return Rm.Mode_Count (V (1), V (2), V (3), V (4), V (5));
+      elsif Name = "modal_density" then
+         return Rm.Modal_Density (V (1), V (2), V (3), V (4), V (5));
       else
          return Rm.Mean_Free_Path (V (1), V (2));
       end if;
