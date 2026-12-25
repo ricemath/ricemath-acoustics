@@ -1029,10 +1029,9 @@ is
               ((4.0 * Pi * Volume.Value * Q + Pi * Area.Value * 0.5) * Q
                + Edge_Length.Value / 8.0)
               / Speed.Value;
-            pragma Unreferenced (C64, Dn);
          begin
             G :=
-              [C64 * Q * Q * Q * Pi,
+              [C64 * Pi * Q * Q * Q,
                Pi * Q * Q / 4.0,
                Q / 8.0,
                Dn,
@@ -1071,12 +1070,6 @@ is
       if P.Kind = Ok then
          declare
             Q  : constant Real := Frequency.Value / Speed.Value;
-            C64 : constant Real := Real (C64_43) * 1.0;
-            Dn : constant Real :=
-              ((4.0 * Pi * Volume.Value * Q + Pi * Area.Value * 0.5) * Q
-               + Edge_Length.Value / 8.0)
-              / Speed.Value;
-            pragma Unreferenced (C64, Dn);
          begin
             G :=
               [4.0 * Pi * Q * Q / Speed.Value,
