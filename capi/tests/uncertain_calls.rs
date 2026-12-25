@@ -6,7 +6,11 @@ use core::ptr::{null, null_mut};
 use ricemath_acoustics_capi::uncertain::{RmMeasured, RmMeasuredOut, rm_acoustics_note_text};
 use ricemath_acoustics_capi::uncertain_calls::*;
 use ricemath_acoustics_capi::{RmAcousticsErrorDetail, rm_acoustics_speed_of_sound_air};
+#[cfg(unix)]
 use std::process::Command;
+
+#[cfg(unix)]
+mod tool_present;
 
 const TSV: &str = include_str!("../../tests/data/uncertain_reference.tsv");
 const SCOPE: &str = include_str!("../../docs/uncertainty-scope.md");
@@ -312,8 +316,12 @@ fn every_scoped_function_has_four_declared_forms_in_both_headers() {
     assert!(!PLAIN_H.contains("rm_measured"));
 }
 
+#[cfg(unix)]
 #[test]
 fn c99_callers_compile_with_plain_order_and_trailing_detail() {
+    if !tool_present::tool_present("cc", "--version") {
+        return;
+    }
     let root = env!("CARGO_MANIFEST_DIR");
     let ok = Command::new("cc")
         .args([

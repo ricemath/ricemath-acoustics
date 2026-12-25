@@ -2,6 +2,7 @@
 
 ## Unreleased
 - Kotlin: package `com.ricemath.acoustics.kotlin` over the Java package (made by `tools/gen_kotlin.py`), a user page `kotlin/README.md`, tests in the gate, and `docs/language-coverage.md`.
+- Tests: `cargo test` passes on a computer that has only Rust. A test that starts `cc`, `bash`, `python3`, `cobc` or `gfortran` prints a SKIP line when the program is missing. With `RICEMATH_REPO_TESTS=1` (the gate exports it before the first `cargo test`) a missing program is an error.
 - WebAssembly (JavaScript) and Excel: `recordingBandLevels`, `recordingTotalLevel`, `recordingLevelSeries` and `programmeLoudness` (Excel: `RECORDING_BAND_LEVELS`, `RECORDING_TOTAL_LEVEL`, `RECORDING_LEVEL_SERIES`, `PROGRAMME_LOUDNESS`). The stream forms and the steps are not in them. Present results do not change.
 - Go and Ada: the recording level functions (`recording_total_level`, `recording_band_levels`, `recording_level_series` and the stream forms) and the programme loudness functions (`programme_loudness`, `integrated_loudness` and the others), with the meter object. Present results do not change.
 - Ada: the gate runs `tools/check_ada_coverage.py`. It reads the C headers and fails when a function with a `_u` or `_propagate` form has no same-name overload in `ada/src/` and is not in the short list with a reason (`calibration_level`, `loudness_from_power`). Its self-test removes one form in a temporary copy and checks that the check names it. `docs/ada.md` has a plain call and a call with an uncertainty for each of the 25 new functions.
