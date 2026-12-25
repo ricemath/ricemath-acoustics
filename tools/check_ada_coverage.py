@@ -20,10 +20,14 @@ HEADERS = ["ricemath_acoustics.h", "ricemath_acoustics_uncertain.h"]
 
 # function -> reason it has no same-name Ada overload (kept equal to docs/uncertainty-scope.md)
 NO_ADA_FORM = {
-    "calibration_level": "`ada/` has no plain `calibration_factor` and no recording package. An overload "
-                         "needs a plain function of the same name, and the plain Ada library does not "
-                         "have this module.",
-    "loudness_from_power": "`ada/` has no loudness package, so there is no plain function to overload.",
+    "calibration_level": (
+        "`ada/` has no plain `calibration_factor` and no recording package. "
+        "An overload needs a plain function of the same name, "
+        "and the plain Ada library does not have this module."
+    ),
+    "loudness_from_power": (
+        "`ada/` has no loudness package, so there is no plain function to overload."
+    ),
 }
 BAD_REASONS = ("not written yet", "todo", "later", "missing")
 
@@ -44,52 +48,77 @@ def header_functions(include: pathlib.Path) -> set[str]:
 
 
 def ada_functions(src: pathlib.Path) -> set[str]:
-    """Return the lower-case names of the functions declared in the .ads files of src."""
+    """Return the lower-case names declared at least twice (the plain form and an overload)."""
+    seen: set[str] = set()
     names: set[str] = set()
     for path in src.glob("*.ads"):
-        for match in re.finditer(r"^\s*function\s+([A-Za-z0-9_]+)", path.read_text(encoding="utf-8"),
-                                 re.MULTILINE):
-            names.add(match.group(1).lower())
+        for match in re.finditer(
+            r"^\s*function\s+([A-Za-z0-9_]+)",
+            path.read_text(encoding="utf-8"),
+            re.MULTILINE,
+        ):
+            name = match.group(1).lower()
+            if name in seen:
+                names.add(name)
+            seen.add(name)
     return names
 
 
-def check(include: pathlib.Path, src: pathlib.Path, reasons: dict[str, str]) -> list[str]:
+def check(
+    include: pathlib.Path, src: pathlib.Path, reasons: dict[str, str]
+) -> list[str]:
     """Return the errors; each one names the function."""
     errors = []
     declared = header_functions(include)
     have = ada_functions(src)
     for name, reason in reasons.items():
         if name not in declared:
-            errors.append(f"{name}: in the reasoned list but not a function with a _u or _propagate form")
+            errors.append(
+                f"{name}: in the reasoned list but not a function with a _u or _propagate form"
+            )
         if not reason.strip() or any(bad in reason.lower() for bad in BAD_REASONS):
             errors.append(f"{name}: the reason is not a reason")
         if name in have:
-            errors.append(f"{name}: has an Ada form, so it must leave the reasoned list")
-    for name in sorted(declared):
-        if name not in have and name not in reasons:
-            errors.append(f"{name}: no same-name overload in ada/src/ and not in the reasoned list")
+            errors.append(
+                f"{name}: has an Ada form, so it must leave the reasoned list"
+            )
+    errors.extend(
+        f"{name}: no same-name overload in ada/src/ and not in the reasoned list"
+        for name in sorted(declared)
+        if name not in have and name not in reasons
+    )
     return errors
 
 
 def scope_errors(reasons: dict[str, str]) -> list[str]:
     """Each listed function is named in docs/uncertainty-scope.md with the text of its reason."""
     text = (ROOT / "docs" / "uncertainty-scope.md").read_text(encoding="utf-8")
-    return [f"{name}: reason differs from docs/uncertainty-scope.md"
-            for name, reason in reasons.items() if f"- `{name}`: {reason}" not in text]
+    return [
+        f"{name}: reason differs from docs/uncertainty-scope.md"
+        for name, reason in reasons.items()
+        if f"- `{name}`: {reason}" not in text
+    ]
 
 
 def self_test() -> int:
     """Remove one form in a temporary copy of ada/src and expect a named failure."""
     include = ROOT / "capi" / "include"
     have = ada_functions(ROOT / "ada" / "src")
-    target = sorted(header_functions(include) - set(NO_ADA_FORM))[0]
+    target = min(header_functions(include) - set(NO_ADA_FORM))
     with tempfile.TemporaryDirectory() as tmp:
         copy = pathlib.Path(tmp) / "src"
         shutil.copytree(ROOT / "ada" / "src", copy)
-        for path in copy.glob("*.ads"):
+        removed = 0
+        for path in sorted(copy.glob("*.ads")):
             text = path.read_text(encoding="utf-8")
-            text = re.sub(rf"\bfunction\s+{target}\b", f"function Renamed_{target}", text,
-                          flags=re.IGNORECASE)
+            text, count = re.subn(
+                rf"\bfunction\s+{target}\b",
+                f"function Renamed_{target}",
+                text,
+                count=1 - removed,
+                flags=re.IGNORECASE,
+            )
+            removed += count
             path.write_text(text, encoding="utf-8")
         errors = check(include, copy, NO_ADA_FORM)
         if not any(e.startswith(f"{target}:") for e in errors):
@@ -107,6 +136,7 @@ def self_test() -> int:
 
 
 def main() -> int:
+    """Run the check, or the self-test with --self-test."""
     if "--self-test" in sys.argv:
         return self_test()
     errors = check(ROOT / "capi" / "include", ROOT / "ada" / "src", NO_ADA_FORM)
@@ -115,7 +145,9 @@ def main() -> int:
         print(f"ada coverage: {error}")
     if errors:
         return 1
-    print(f"ada coverage ok: {len(header_functions(ROOT / 'capi' / 'include'))} functions")
+    print(
+        f"ada coverage ok: {len(header_functions(ROOT / 'capi' / 'include'))} functions"
+    )
     return 0
 
 
