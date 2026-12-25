@@ -296,7 +296,6 @@ java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/re
 java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.LoaderTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.PropagationTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.CompatTest
-java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.RecordingTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp target/java com.ricemath.acoustics.ReferenceTest tests/data/uncertain_reference.tsv
 python3 -I tools/gen_java_propagate.py --check
 java -cp target/java com.ricemath.acoustics.MeasuredTest

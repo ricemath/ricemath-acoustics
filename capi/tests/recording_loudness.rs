@@ -6,14 +6,10 @@ use ricemath_acoustics::loudness::{self, Layout};
 use ricemath_acoustics::recording::{self, Setup};
 use ricemath_acoustics_capi::*;
 
-fn tone(n: usize, amp: f64, f: f64, rate: f64) -> Vec<f64> {
+fn tone(n: u32, amp: f64, f: f64, rate: f64) -> Vec<f64> {
     (0..n)
-        .map(|i| amp * libm_sin(2.0 * core::f64::consts::PI * f * i as f64 / rate))
+        .map(|i| amp * (2.0 * core::f64::consts::PI * f * f64::from(i) / rate).sin())
         .collect()
-}
-
-fn libm_sin(x: f64) -> f64 {
-    x.sin()
 }
 
 #[test]
