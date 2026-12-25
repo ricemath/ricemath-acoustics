@@ -72,13 +72,3 @@ names an input near a limit; `UncertainBindingError` names `std_dev` for a bad d
 arrays reject uncertain elements with `TypeError`. The ctypes layer only; the pyo3 module is plain.
 
 See the [Python page](https://github.com/ricemath/ricemath-acoustics/blob/main/python/README.md) for a plain call and an uncertain call side by side. Plain calls do not change.
-
-## Recording levels and programme loudness
-
-The package has the band levels of a recording and the programme loudness in LUFS, in `f64` and with the suffix `_f32`.
-Plain call first: `recording_total_level(weighting, samples, sample_rate, calibration, reference, sos, state)` gives the
-level in dB of a recording (weighting 0 is A, 1 is C, 2 is Z; `sos` is `array('d', [0.0] * 18)` and `state` is
-`array('d', [0.0] * 6)`). `recording_band_levels` gives the levels of octave bands into `out`, `recording_level_series` gives a Fast or
-Slow level series, and `integrated_loudness(segments)` and `programme_loudness(layout, samples, frames, sample_rate,
-segments)` give LUFS (layout 0 is mono, 1 is stereo, 2 is 5.1). The stream form is `band_bank_design`,
-`band_bank_accumulate`, `band_bank_levels` and `weighted_energy_accumulate`. A bad input raises `InvalidInputError`.

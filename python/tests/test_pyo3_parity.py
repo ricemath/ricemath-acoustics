@@ -88,12 +88,8 @@ ARRAYS = {
     "sos": [1.0, 0.5, 0.0, 1.0, -0.2, 0.0],
     "band_levels": [60.0] * 10,
     "input": [math.sin(k / 3.0) for k in range(64)],
-    "samples": [math.sin(k / 5.0) for k in range(480)],
-    "weights": [1.0, 1.0],
-    "segments": [0.01, 0.02, 0.03, 0.04],
-    "energy": [0.0],
 }
-BUFFERS = {"m", "s", "t", "e"}
+BUFFERS = {"m", "s", "t"}
 
 
 def kinds(name: str) -> list[tuple[str, str]]:

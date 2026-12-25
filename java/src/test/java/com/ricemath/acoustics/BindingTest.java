@@ -39,7 +39,7 @@ public final class BindingTest {
             boolean single = nativeName.endsWith("_f32");
             List<Class<?>> parameters = new ArrayList<>();
             for (String p : functions.group(2).split(", ")) {
-                if (p.equals("void") || p.endsWith("*detail") || p.startsWith("size_t *") || p.matches("size_t \\w+_len")) continue;
+                if (p.equals("void") || p.endsWith("*detail") || p.startsWith("size_t ")) continue;
                 boolean array = p.contains("*");
                 if (array && p.endsWith("*out") && !functions.group(2).contains("size_t out_len")) continue;
                 if (p.startsWith("double") || p.startsWith("const double")) parameters.add(array ? double[].class : double.class);

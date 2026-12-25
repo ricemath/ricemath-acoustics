@@ -168,48 +168,6 @@ weighted_band_levels_f32 = _MODULE.weighted_band_levels_f32
 weighted_total_level = _MODULE.weighted_total_level
 weighted_total_level_f32 = _MODULE.weighted_total_level_f32
 weighting_filter = _MODULE.weighting_filter
-highest_band_index = _MODULE.highest_band_index
-highest_band_index_f32 = _MODULE.highest_band_index_f32
-calibration_factor = _MODULE.calibration_factor
-calibration_factor_f32 = _MODULE.calibration_factor_f32
-calibration_level_u = _MODULE.calibration_level_u
-calibration_level_u_f32 = _MODULE.calibration_level_u_f32
-band_bank_design = _MODULE.band_bank_design
-band_bank_design_f32 = _MODULE.band_bank_design_f32
-band_bank_accumulate = _MODULE.band_bank_accumulate
-band_bank_accumulate_f32 = _MODULE.band_bank_accumulate_f32
-band_bank_levels = _MODULE.band_bank_levels
-band_bank_levels_f32 = _MODULE.band_bank_levels_f32
-recording_band_levels = _MODULE.recording_band_levels
-recording_band_levels_f32 = _MODULE.recording_band_levels_f32
-weighted_energy_accumulate = _MODULE.weighted_energy_accumulate
-weighted_energy_accumulate_f32 = _MODULE.weighted_energy_accumulate_f32
-recording_total_level = _MODULE.recording_total_level
-recording_total_level_f32 = _MODULE.recording_total_level_f32
-recording_level_series = _MODULE.recording_level_series
-recording_level_series_f32 = _MODULE.recording_level_series_f32
-channel_weights = _MODULE.channel_weights
-channel_weights_f32 = _MODULE.channel_weights_f32
-k_weighting_design = _MODULE.k_weighting_design
-k_weighting_design_f32 = _MODULE.k_weighting_design_f32
-segment_length = _MODULE.segment_length
-segment_length_f32 = _MODULE.segment_length_f32
-segment_powers = _MODULE.segment_powers
-segment_powers_f32 = _MODULE.segment_powers_f32
-loudness_from_power = _MODULE.loudness_from_power
-loudness_from_power_f32 = _MODULE.loudness_from_power_f32
-loudness_from_power_u = _MODULE.loudness_from_power_u
-loudness_from_power_u_f32 = _MODULE.loudness_from_power_u_f32
-windowed_loudness = _MODULE.windowed_loudness
-windowed_loudness_f32 = _MODULE.windowed_loudness_f32
-momentary_loudness_series = _MODULE.momentary_loudness_series
-momentary_loudness_series_f32 = _MODULE.momentary_loudness_series_f32
-short_term_loudness_series = _MODULE.short_term_loudness_series
-short_term_loudness_series_f32 = _MODULE.short_term_loudness_series_f32
-integrated_loudness = _MODULE.integrated_loudness
-integrated_loudness_f32 = _MODULE.integrated_loudness_f32
-programme_loudness = _MODULE.programme_loudness
-programme_loudness_f32 = _MODULE.programme_loudness_f32
 weighting_filter_f32 = _MODULE.weighting_filter_f32
 
 __all__ = [
@@ -234,12 +192,6 @@ __all__ = [
     "allowed_duration_f32",
     "amplitude_ratio_from_db",
     "amplitude_ratio_from_db_f32",
-    "band_bank_accumulate",
-    "band_bank_accumulate_f32",
-    "band_bank_design",
-    "band_bank_design_f32",
-    "band_bank_levels",
-    "band_bank_levels_f32",
     "band_edges",
     "band_edges_f32",
     "band_filter",
@@ -248,14 +200,8 @@ __all__ = [
     "band_index_f32",
     "c_weighting",
     "c_weighting_f32",
-    "calibration_factor",
-    "calibration_factor_f32",
-    "calibration_level_u",
-    "calibration_level_u_f32",
     "centre_time",
     "centre_time_f32",
-    "channel_weights",
-    "channel_weights_f32",
     "characteristic_impedance_air",
     "characteristic_impedance_air_f32",
     "clarity",
@@ -308,18 +254,8 @@ __all__ = [
     "frequency_weighting_f32",
     "heat_capacity_ratio_humid_air",
     "heat_capacity_ratio_humid_air_f32",
-    "highest_band_index",
-    "highest_band_index_f32",
     "humid_air_density",
     "humid_air_density_f32",
-    "integrated_loudness",
-    "integrated_loudness_f32",
-    "k_weighting_design",
-    "k_weighting_design_f32",
-    "loudness_from_power",
-    "loudness_from_power_f32",
-    "loudness_from_power_u",
-    "loudness_from_power_u_f32",
     "mass_law_diffuse",
     "mass_law_diffuse_f32",
     "mass_law_normal",
@@ -338,22 +274,12 @@ __all__ = [
     "mode_count_f32",
     "molar_mass_humid_air",
     "molar_mass_humid_air_f32",
-    "momentary_loudness_series",
-    "momentary_loudness_series_f32",
     "noise_dose",
     "noise_dose_f32",
     "peak_level",
     "peak_level_f32",
     "power_ratio_from_db",
     "power_ratio_from_db_f32",
-    "programme_loudness",
-    "programme_loudness_f32",
-    "recording_band_levels",
-    "recording_band_levels_f32",
-    "recording_level_series",
-    "recording_level_series_f32",
-    "recording_total_level",
-    "recording_total_level_f32",
     "rectangular_mode_frequency",
     "rectangular_mode_frequency_f32",
     "room_constant",
@@ -366,12 +292,6 @@ __all__ = [
     "schroeder_decay_f32",
     "schroeder_frequency",
     "schroeder_frequency_f32",
-    "segment_length",
-    "segment_length_f32",
-    "segment_powers",
-    "segment_powers_f32",
-    "short_term_loudness_series",
-    "short_term_loudness_series_f32",
     "sos_filter",
     "sos_filter_f32",
     "sos_response_db",
@@ -384,12 +304,8 @@ __all__ = [
     "wavelength_f32",
     "weighted_band_levels",
     "weighted_band_levels_f32",
-    "weighted_energy_accumulate",
-    "weighted_energy_accumulate_f32",
     "weighted_total_level",
     "weighted_total_level_f32",
     "weighting_filter",
     "weighting_filter_f32",
-    "windowed_loudness",
-    "windowed_loudness_f32",
 ]
