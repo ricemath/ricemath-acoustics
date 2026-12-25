@@ -525,4 +525,348 @@ is
       when Constraint_Error =>
          return Missing;
    end Fitzroy_Reverberation_Time;
+
+   --  Measured overloads. The value is the plain result; the gradient is analytic.
+   function Image (M : Measured_Result) return String is
+   begin
+      if M.Kind /= Ok then
+         return Display (M.Err);
+      end if;
+      declare
+         Base : constant String :=
+           Real'Image (M.Value) & " +/- " & Real'Image (M.Std_Dev);
+         Text : constant String := U.Image (M.Note);
+      begin
+         return
+           (if Text = "" then Base else Base & " (warning: " & Text & ")");
+      end;
+   end Image;
+
+   function Finish
+     (Plain : Result; Values, Us, G : U.Gradient; R : Matrix; L : U.Limits)
+      return Measured_Result;
+   function Finish
+     (Plain : Result; Values, Us, G : U.Gradient; R : Matrix; L : U.Limits)
+      return Measured_Result is
+   begin
+      if Plain.Kind /= Ok then
+         return
+           (if Plain.Kind = Invalid_Input
+            then (Kind => Invalid_Input, N => G'Length, Err => Plain.Err)
+            else (Kind => No_Value, N => G'Length, Err => Plain.Err));
+      end if;
+      for I in Us'Range loop
+         U.Check_Std_Dev (Image (L (I).Name), Us (I));
+      end loop;
+      U.Check_Correlation (R, Us'Length);
+      for I in G'Range loop
+         if not Finite (G (I)) then
+            raise U.Unavailable_Output
+              with "unavailable: the derivative is not finite at this point";
+         end if;
+      end loop;
+      return
+        (Kind     => Ok,
+         N        => G'Length,
+         Value    => Plain.Value,
+         Std_Dev  => U.Combine (G, Us, R),
+         Gradient => G,
+         Note     => U.Near_Limit_Note (Values, Us, L));
+   end Finish;
+
+   function Pos (Name : String) return U.Limit
+   is (U.Bound (Name, 0.0, 0.0, True, False));
+   function Coef (Name : String) return U.Limit
+   is (U.Bound (Name, 0.0, 1.0, True, True));
+
+   function Sabine_Reverberation_Time
+     (Volume, Absorption_Area, Speed, Attenuation : Measured;
+      R : Matrix := No_Correlation) return Measured_Result
+   is
+      P : constant Result :=
+        Sabine_Reverberation_Time
+          (Volume.Value, Absorption_Area.Value, Speed.Value, Attenuation.Value);
+      G : U.Gradient (1 .. 4) := [others => 0.0];
+   begin
+      if P.Kind = Ok then
+         declare
+            V : constant Real := Volume.Value;
+            A : constant Real := Absorption_Area.Value;
+            C : constant Real := Speed.Value;
+            M : constant Real := Attenuation.Value;
+            D : constant Real := A + 4.0 * M * V;
+         begin
+            G :=
+              [K * A / (C * D * D),
+               -(K * V) / (C * D * D),
+               -P.Value / C,
+               -4.0 * V * P.Value / D];
+         end;
+      end if;
+      return
+        Finish
+          (P,
+           [Volume.Value, Absorption_Area.Value, Speed.Value, Attenuation.Value],
+           [Volume.Std_Dev, Absorption_Area.Std_Dev, Speed.Std_Dev,
+            Attenuation.Std_Dev],
+           G, R,
+           [Pos ("volume"), U.Bound ("absorption_area", 0.0, 0.0, True, False),
+            Pos ("speed"), U.Bound ("attenuation", 0.0, 0.0, True, False)]);
+   exception
+      when Constraint_Error =>
+         return
+           Finish (Missing, [0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0],
+                   [0.0, 0.0, 0.0, 0.0], R,
+                   [Pos ("volume"), Pos ("absorption_area"), Pos ("speed"),
+                    Pos ("attenuation")]);
+   end Sabine_Reverberation_Time;
+
+   function Eyring_Reverberation_Time
+     (Volume, Surface_Area, Mean_Coefficient, Speed, Attenuation : Measured;
+      R : Matrix := No_Correlation) return Measured_Result
+   is
+      P : constant Result :=
+        Eyring_Reverberation_Time
+          (Volume.Value, Surface_Area.Value, Mean_Coefficient.Value,
+           Speed.Value, Attenuation.Value);
+      G : U.Gradient (1 .. 5) := [others => 0.0];
+   begin
+      if P.Kind = Ok then
+         declare
+            V : constant Real := Volume.Value;
+            S : constant Real := Surface_Area.Value;
+            Al : constant Real := Mean_Coefficient.Value;
+            C : constant Real := Speed.Value;
+            M : constant Real := Attenuation.Value;
+            L : constant Real := -Log1p (-Al);
+            D : constant Real := S * L + 4.0 * M * V;
+            T : constant Real := P.Value;
+         begin
+            G :=
+              [(K / (C * D)) * (1.0 - 4.0 * M * V / D),
+               -T * L / D,
+               -T / D * S / (1.0 - Al),
+               -T / C,
+               -4.0 * V * T / D];
+         end;
+      end if;
+      return
+        Finish
+          (P,
+           [Volume.Value, Surface_Area.Value, Mean_Coefficient.Value,
+            Speed.Value, Attenuation.Value],
+           [Volume.Std_Dev, Surface_Area.Std_Dev, Mean_Coefficient.Std_Dev,
+            Speed.Std_Dev, Attenuation.Std_Dev],
+           G, R,
+           [Pos ("volume"), Pos ("surface_area"), Coef ("mean_coefficient"),
+            Pos ("speed"), Pos ("attenuation")]);
+   exception
+      when Constraint_Error =>
+         return
+           Finish (Missing, [0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0],
+                   [0.0, 0.0, 0.0, 0.0, 0.0], R,
+                   [Pos ("volume"), Pos ("surface_area"),
+                    Coef ("mean_coefficient"), Pos ("speed"),
+                    Pos ("attenuation")]);
+   end Eyring_Reverberation_Time;
+
+   function Sabine_Absorption_Area
+     (Volume, Reverberation_Time, Speed, Attenuation : Measured;
+      R : Matrix := No_Correlation) return Measured_Result
+   is
+      P : constant Result :=
+        Sabine_Absorption_Area
+          (Volume.Value, Reverberation_Time.Value, Speed.Value, Attenuation.Value);
+      G : U.Gradient (1 .. 4) := [others => 0.0];
+   begin
+      if P.Kind = Ok then
+         declare
+            V : constant Real := Volume.Value;
+            T : constant Real := Reverberation_Time.Value;
+            C : constant Real := Speed.Value;
+            M : constant Real := Attenuation.Value;
+         begin
+            G :=
+              [K / (C * T) - 4.0 * M,
+               -(K * V) / (C * T * T),
+               -(K * V) / (C * C * T),
+               -4.0 * V];
+         end;
+      end if;
+      return
+        Finish
+          (P,
+           [Volume.Value, Reverberation_Time.Value, Speed.Value,
+            Attenuation.Value],
+           [Volume.Std_Dev, Reverberation_Time.Std_Dev, Speed.Std_Dev,
+            Attenuation.Std_Dev],
+           G, R,
+           [Pos ("volume"), Pos ("reverberation_time"), Pos ("speed"),
+            U.Bound ("attenuation", 0.0, 0.0, True, False)]);
+   exception
+      when Constraint_Error =>
+         return
+           Finish (Missing, [0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0],
+                   [0.0, 0.0, 0.0, 0.0], R,
+                   [Pos ("volume"), Pos ("reverberation_time"), Pos ("speed"),
+                    Pos ("attenuation")]);
+   end Sabine_Absorption_Area;
+
+   function Eyring_Mean_Coefficient
+     (Volume, Surface_Area, Reverberation_Time, Speed, Attenuation : Measured;
+      R : Matrix := No_Correlation) return Measured_Result
+   is
+      P : constant Result :=
+        Eyring_Mean_Coefficient
+          (Volume.Value, Surface_Area.Value, Reverberation_Time.Value,
+           Speed.Value, Attenuation.Value);
+      G : U.Gradient (1 .. 5) := [others => 0.0];
+   begin
+      if P.Kind = Ok then
+         declare
+            V : constant Real := Volume.Value;
+            S : constant Real := Surface_Area.Value;
+            T : constant Real := Reverberation_Time.Value;
+            C : constant Real := Speed.Value;
+            M : constant Real := Attenuation.Value;
+            X : constant Real := K * V / (C * T) - 4.0 * M * V;
+            Q : constant Real := (1.0 - P.Value) / S;
+         begin
+            G :=
+              [Q * (K / (C * T) - 4.0 * M),
+               -Q * X / S,
+               -Q * K * V / (C * T * T),
+               -Q * K * V / (C * C * T),
+               -Q * 4.0 * V];
+         end;
+      end if;
+      return
+        Finish
+          (P,
+           [Volume.Value, Surface_Area.Value, Reverberation_Time.Value,
+            Speed.Value, Attenuation.Value],
+           [Volume.Std_Dev, Surface_Area.Std_Dev, Reverberation_Time.Std_Dev,
+            Speed.Std_Dev, Attenuation.Std_Dev],
+           G, R,
+           [Pos ("volume"), Pos ("surface_area"), Pos ("reverberation_time"),
+            Pos ("speed"), U.Bound ("attenuation", 0.0, 0.0, True, False)]);
+   exception
+      when Constraint_Error =>
+         return
+           Finish (Missing, [0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0],
+                   [0.0, 0.0, 0.0, 0.0, 0.0], R,
+                   [Pos ("volume"), Pos ("surface_area"),
+                    Pos ("reverberation_time"), Pos ("speed"),
+                    Pos ("attenuation")]);
+   end Eyring_Mean_Coefficient;
+
+   function Room_Constant
+     (Absorption_Area, Mean_Coefficient : Measured;
+      R : Matrix := No_Correlation) return Measured_Result
+   is
+      P : constant Result :=
+        Room_Constant (Absorption_Area.Value, Mean_Coefficient.Value);
+      G : U.Gradient (1 .. 2) := [others => 0.0];
+   begin
+      if P.Kind = Ok then
+         declare
+            Q : constant Real := 1.0 - Mean_Coefficient.Value;
+         begin
+            G := [1.0 / Q, Absorption_Area.Value / (Q * Q)];
+         end;
+      end if;
+      return
+        Finish
+          (P,
+           [Absorption_Area.Value, Mean_Coefficient.Value],
+           [Absorption_Area.Std_Dev, Mean_Coefficient.Std_Dev],
+           G, R,
+           [Pos ("absorption_area"), Coef ("mean_coefficient")]);
+   exception
+      when Constraint_Error =>
+         return
+           Finish (Missing, [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], R,
+                   [Pos ("absorption_area"), Coef ("mean_coefficient")]);
+   end Room_Constant;
+
+   function Critical_Distance
+     (Directivity, Room_Constant : Measured; R : Matrix := No_Correlation)
+      return Measured_Result
+   is
+      P : constant Result :=
+        Critical_Distance (Directivity.Value, Room_Constant.Value);
+      G : U.Gradient (1 .. 2) := [others => 0.0];
+   begin
+      if P.Kind = Ok then
+         G :=
+           [P.Value / (2.0 * Directivity.Value),
+            P.Value / (2.0 * Room_Constant.Value)];
+      end if;
+      return
+        Finish
+          (P,
+           [Directivity.Value, Room_Constant.Value],
+           [Directivity.Std_Dev, Room_Constant.Std_Dev],
+           G, R,
+           [Pos ("directivity"), Pos ("room_constant")]);
+   exception
+      when Constraint_Error =>
+         return
+           Finish (Missing, [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], R,
+                   [Pos ("directivity"), Pos ("room_constant")]);
+   end Critical_Distance;
+
+   function Schroeder_Frequency
+     (Reverberation_Time, Volume, Speed : Measured;
+      R : Matrix := No_Correlation) return Measured_Result
+   is
+      P : constant Result :=
+        Schroeder_Frequency
+          (Reverberation_Time.Value, Volume.Value, Speed.Value);
+      G : U.Gradient (1 .. 3) := [others => 0.0];
+   begin
+      if P.Kind = Ok then
+         G :=
+           [P.Value / (2.0 * Reverberation_Time.Value),
+            -P.Value / (2.0 * Volume.Value),
+            1.5 * P.Value / Speed.Value];
+      end if;
+      return
+        Finish
+          (P,
+           [Reverberation_Time.Value, Volume.Value, Speed.Value],
+           [Reverberation_Time.Std_Dev, Volume.Std_Dev, Speed.Std_Dev],
+           G, R,
+           [Pos ("reverberation_time"), Pos ("volume"), Pos ("speed")]);
+   exception
+      when Constraint_Error =>
+         return
+           Finish (Missing, [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], R,
+                   [Pos ("reverberation_time"), Pos ("volume"), Pos ("speed")]);
+   end Schroeder_Frequency;
+
+   function Mean_Free_Path
+     (Volume, Area : Measured; R : Matrix := No_Correlation)
+      return Measured_Result
+   is
+      P : constant Result := Mean_Free_Path (Volume.Value, Area.Value);
+      G : U.Gradient (1 .. 2) := [others => 0.0];
+   begin
+      if P.Kind = Ok then
+         G :=
+           [4.0 / Area.Value, -4.0 * Volume.Value / (Area.Value * Area.Value)];
+      end if;
+      return
+        Finish
+          (P,
+           [Volume.Value, Area.Value],
+           [Volume.Std_Dev, Area.Std_Dev],
+           G, R,
+           [Pos ("volume"), Pos ("area")]);
+   exception
+      when Constraint_Error =>
+         return
+           Finish (Missing, [0.0, 0.0], [0.0, 0.0], [0.0, 0.0], R,
+                   [Pos ("volume"), Pos ("area")]);
+   end Mean_Free_Path;
 end Ricemath_Acoustics.Room;

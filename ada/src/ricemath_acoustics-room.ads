@@ -1,6 +1,7 @@
 --  Reverberation time, room constant and room modes. Port of src/room.rs.
 with Interfaces;
 with Ricemath_Acoustics.Numeric;
+with Ricemath_Acoustics.Uncertain;
 
 generic
    type Real is digits <>;
@@ -84,4 +85,59 @@ package Ricemath_Acoustics.Room with SPARK_Mode => Off is
    --  coefficients (above 0 and at most 1), speed. No_Value: nonfinite.
    function Fitzroy_Reverberation_Time
      (Volume : Real; Areas, Coefficients : Triple; Speed : Real) return Result;
+
+   --  Measured overloads: same names, one Measured per real input in plain argument order.
+   --  The value has the same bits as the plain result. R is the correlation matrix
+   --  (identity when omitted). Plain calls do not change.
+   package U is new Ricemath_Acoustics.Uncertain (Real);
+   subtype Measured is U.Measured;
+   subtype Matrix is U.Matrix;
+   function Measure (Value, Std_Dev : Real) return Measured renames U.Measure;
+   function Exact (Value : Real) return Measured renames U.Exact;
+   No_Correlation : Matrix renames U.No_Correlation;
+
+   --  Value, std_dev, gradient (also for an exact input) and the note of the output.
+   type Measured_Result
+     (Kind : Status_Kind;
+      N    : Natural)
+   is record
+      case Kind is
+         when Ok =>
+            Value    : Real;
+            Std_Dev  : Real;
+            Gradient : U.Gradient (1 .. N);
+            Note     : U.Note;
+
+         when Invalid_Input | No_Value =>
+            Err : Error;
+      end case;
+   end record;
+
+   --  "value +/- std_dev" and, with a note, " (warning: near_limit: input)".
+   function Image (M : Measured_Result) return String;
+
+   function Sabine_Reverberation_Time
+     (Volume, Absorption_Area, Speed, Attenuation : Measured;
+      R : Matrix := No_Correlation) return Measured_Result;
+   function Eyring_Reverberation_Time
+     (Volume, Surface_Area, Mean_Coefficient, Speed, Attenuation : Measured;
+      R : Matrix := No_Correlation) return Measured_Result;
+   function Sabine_Absorption_Area
+     (Volume, Reverberation_Time, Speed, Attenuation : Measured;
+      R : Matrix := No_Correlation) return Measured_Result;
+   function Eyring_Mean_Coefficient
+     (Volume, Surface_Area, Reverberation_Time, Speed, Attenuation : Measured;
+      R : Matrix := No_Correlation) return Measured_Result;
+   function Room_Constant
+     (Absorption_Area, Mean_Coefficient : Measured;
+      R : Matrix := No_Correlation) return Measured_Result;
+   function Critical_Distance
+     (Directivity, Room_Constant : Measured; R : Matrix := No_Correlation)
+      return Measured_Result;
+   function Schroeder_Frequency
+     (Reverberation_Time, Volume, Speed : Measured;
+      R : Matrix := No_Correlation) return Measured_Result;
+   function Mean_Free_Path
+     (Volume, Area : Measured; R : Matrix := No_Correlation)
+      return Measured_Result;
 end Ricemath_Acoustics.Room;
