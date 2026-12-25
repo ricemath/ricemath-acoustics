@@ -1,2 +1,3 @@
 Remove module expect in capi/src/uncertain.rs, fix clippy, lower baseline.
 removed expect, fixed code, baseline lowered; running gate
+- 2026-12-25T11:20:23Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: capi/src/uncertain.rs, docs/worker-notes/demand-90a16f4cd83d4f88982ee987fd0adece.md, tools/lint/baseline.txt.
