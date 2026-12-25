@@ -141,6 +141,8 @@ is
 
    --  tau of the diffuse field and its derivatives with respect to A = a*a and the angle.
    procedure Diffuse_Tau
+     (A2, Theta : Real; Tau, D_A, D_Theta : out Real);
+   procedure Diffuse_Tau
      (A2, Theta : Real; Tau, D_A, D_Theta : out Real)
    is
       S  : constant Real := Fn.Sin (Theta);

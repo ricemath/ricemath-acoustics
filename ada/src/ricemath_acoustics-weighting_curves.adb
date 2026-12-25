@@ -595,6 +595,11 @@ is
    end Band_Filter;
 
    --  x*x / (1 + x*x) without overflow: the weight of one pole in the slope of the curve.
+   function Pole_Weight (X : Real) return Real;
+   function Slope (F : Real; A : Boolean) return Real;
+   function Weigh
+     (Plain : Result; Frequency : Measured; A : Boolean; R : Matrix)
+      return Measured_Result;
    function Pole_Weight (X : Real) return Real is
       XX : constant Real := X * X;
    begin

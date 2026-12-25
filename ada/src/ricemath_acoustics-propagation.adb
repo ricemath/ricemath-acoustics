@@ -2,6 +2,7 @@ package body Ricemath_Acoustics.Propagation
   with SPARK_Mode => Off
 is
    use Math;
+   use type U.Note_Kind;
 
    function Image (M : Measured_Result) return String is
    begin
