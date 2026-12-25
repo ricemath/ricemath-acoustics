@@ -70,7 +70,10 @@ await test("Given an invalid input, each part function throws an Excel error tha
 });
 
 await test("Given the C header, each function is a custom function or has a reason on this page", () => {
-  const header = readFileSync(new URL("../../capi/include/ricemath_acoustics.h", import.meta.url), "utf8");
+  const header = readFileSync(
+    new URL("../../capi/include/ricemath_acoustics.h", import.meta.url),
+    "utf8",
+  );
   const c = [...header.matchAll(/^int32_t rm_acoustics_(\w+?)\(/gm)].map((m) => m[1] ?? "");
   const camel = (s: string): string => s.replace(/_(\w)/g, (_, k: string) => k.toUpperCase());
   const renamed = new Map([
