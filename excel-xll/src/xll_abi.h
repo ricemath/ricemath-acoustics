@@ -29,7 +29,7 @@ _Static_assert(offsetof(XLOPER12, xltype) == 24, "Excel operand type offset");
 enum { xltypeNum = 0x0001, xltypeStr = 0x0002, xltypeBool = 0x0004,
        xltypeErr = 0x0010, xltypeMulti = 0x0040, xltypeMissing = 0x0080,
        xltypeNil = 0x0100, xltypeInt = 0x0800, xlbitDLLFree = 0x4000,
-       xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0, xlSpecial = 0x4000,
+       xlerrValue = 15, xlerrNA = 42, xlerrNum = 36, xlretSuccess = 0, xlSpecial = 0x4000,
        xlFree = xlSpecial, xlCoerce = xlSpecial | 2, xlGetName = xlSpecial | 9,
        xlfRegister = 149, xlfUnregister = 201 };
 /* MdCallBack12 orders its arguments differently from the public Excel12v. */

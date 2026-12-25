@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import * as functions from "../../src/functions.ts";
 
-type Value = number | number[][];
+type Value = number | (number | string)[][];
 type WorksheetCall = (...args: Value[]) => Value;
 
 /** Split worksheet arguments while preserving array constants. */
@@ -37,5 +37,13 @@ export function calculate(formula: string): Value {
 export function display(value: Value): string {
   return typeof value === "number"
     ? value.toFixed(6)
-    : value.map((row) => row.map((cell) => cell.toFixed(6)).join("\t")).join("\n");
+    : value
+        .map((row) =>
+          row
+            .map((cell) =>
+              typeof cell === "number" ? cell.toFixed(6) : cell === "" ? "(empty)" : cell,
+            )
+            .join("\t"),
+        )
+        .join("\n");
 }
