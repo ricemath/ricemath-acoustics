@@ -141,7 +141,7 @@ Nothing is exported by default. Request names from C<@EXPORT_OK>:
 
     use Math::RiceMath::Acoustics qw(db_sum band_edges);
 
-Each of the 63 functions has a C<_f32> twin with the same arguments. Each pair shares the notes below. Replace the name in its call and example with the C<_f32> name for single precision. Arguments, domains, return structures and errors stay the same.
+Each of the 84 functions has a C<_f32> twin with the same arguments. Each pair shares the notes below. Replace the name in its call and example with the C<_f32> name for single precision. Arguments, domains, return structures and errors stay the same.
 
 =head1 FUNCTIONS
 
@@ -402,6 +402,90 @@ Adds A, C or Z corrections at exact band centres. Return: undef; writes weighted
 =head2 weighted_total_level / weighted_total_level_f32
 
 Sums band energies after applying A, C or Z corrections. Return: Total weighted level in dB. Call: C<weighted_total_level($weighting, $fraction, $first_index, $band_levels)>. Inputs: Weighting is 0, 1 or 2. Fraction is an unsigned 32-bit integer of at least 1. First index and all subsequent band indices fit signed 32-bit integers. Band levels are nonempty and finite. Errors follow L</ERRORS>. Example: C<< print weighted_total_level(0, 3, 0, [60, 60]), "\n"; >>
+
+=head2 highest_band_index / highest_band_index_f32
+
+Gives you the number of the highest band of one octave fraction that the sample rate can hold. Return: the index of the highest band. Call: C<highest_band_index($fraction,$sample_rate)>. Inputs: C<fraction> (none): A whole number of 1 or more.; C<sample_rate> (Hz): Finite and above 0. Errors follow L</ERRORS>. Example: C<< print highest_band_index( 1, 22050 ), "\n"; >>
+
+=head2 calibration_factor / calibration_factor_f32
+
+Gives you the factor from sample values to pascal, from a recording of a known RMS pressure. Return: the factor in pascal for each sample unit. Call: C<calibration_factor($samples,$known_rms)>. Inputs: C<samples> (sample units): At least one value. Not all zero.; C<known_rms> (Pa): Finite and above 0. Errors follow L</ERRORS>. Example: C<< printf "%.2f\n", calibration_factor( [ 1, -1, 1, -1 ], 2 ); >>
+
+=head2 calibration_level_u / calibration_level_u_f32
+
+Gives you the uncertainty of a calibration factor in dB, to the first order. Return: the uncertainty in dB. Call: C<calibration_level_u($calibration,$calibration_u)>. Inputs: C<calibration> (none): Finite and above 0.; C<calibration_u> (none): Finite and 0 or more. Errors follow L</ERRORS>. Example: C<< printf "%.4f dB\n", calibration_level_u( 1, 0.01 ); >>
+
+=head2 band_bank_design / band_bank_design_f32
+
+Designs a bank of band filters and writes the sections to a buffer. Return: the number of bands written. Call: C<band_bank_design($fraction,$first_index,$order,$sample_rate,$sos)>. Inputs: C<fraction> (none): A whole number of 1 or more.; C<first_index> (none): Any whole number.; C<order> (none): A whole number of 1 or more.; C<sample_rate> (Hz): Finite and above 0.; C<sos> (none): At least `6 * order` values. Errors follow L</ERRORS>. Example: C<< print band_bank_design( 1, 0, 2, 48000, $sos ), "\n"; >>
+
+=head2 band_bank_accumulate / band_bank_accumulate_f32
+
+Adds the band energies of a part of a recording to the sums in `energy`. Call it for each part in order. Return: `energy`, changed in place. Call: C<band_bank_accumulate($order,$sos,$state,$samples,$calibration,$energy)>. Inputs: C<order> (none): A whole number of 1 or more.; C<sos> (none): Six values for each section.; C<state> (none): Zero at the start. The call changes it.; C<samples> (sample units): Finite values.; C<calibration> (Pa per unit): Finite and above 0.; C<energy> (Pa²): One value for each band. The call adds to it. Errors follow L</ERRORS>. Example: C<< printf "%.3e\n", $energy->[0]; >>
+
+=head2 band_bank_levels / band_bank_levels_f32
+
+Gives you the band levels in dB from the summed energies of a recording. Return: `out`, written in place. Call: C<band_bank_levels($energy,$count,$reference,$out)>. Inputs: C<energy> (Pa²): Finite and 0 or more.; C<count> (none): A whole number of 1 or more.; C<reference> (Pa): Finite and above 0.; C<out> (dB): One value for each band. Errors follow L</ERRORS>. Example: C<< printf "%.1f\n", $out->[0]; >>
+
+=head2 recording_band_levels / recording_band_levels_f32
+
+Gives you the band levels in dB of a whole recording, in one call. Return: `out`, written in place. Call: C<recording_band_levels($fraction,$first_index,$order,$samples,$sample_rate,$calibration,$reference,$sos,$state,$out)>. Inputs: C<fraction> (none): A whole number of 1 or more.; C<first_index> (none): Any whole number.; C<order> (none): A whole number of 1 or more.; C<samples> (sample units): At least one finite value.; C<sample_rate> (Hz): Finite and above 0.; C<calibration> (Pa per unit): Finite and above 0.; C<reference> (Pa): Finite and above 0.; C<sos> (none): At least `6 * order` values.; C<state> (none): At least `2 * order` values.; C<out> (dB): One value for each band. Errors follow L</ERRORS>. Example: C<< printf "%.2f dB\n", $out->[0]; >>
+
+=head2 weighted_energy_accumulate / weighted_energy_accumulate_f32
+
+Adds the weighted energy of a part of a recording to a sum in `energy`. Return: `energy`, changed in place. Call: C<weighted_energy_accumulate($sos,$state,$samples,$calibration,$energy_sum)>. Inputs: C<sos> (none): Six values for each section. An empty list means no weighting.; C<state> (none): The call changes it.; C<samples> (sample units): Finite values.; C<calibration> (Pa per unit): Finite and above 0.; C<energy_sum> (Pa²): Exactly one value. The call adds to it. Errors follow L</ERRORS>. Example: C<< printf "%.1f\n", weighted_energy_accumulate( [], [], [ 1, -1 ], 1, 0 ); >>
+
+=head2 recording_total_level / recording_total_level_f32
+
+Gives you the weighted total level of a recording in dB. Return: the level in dB. Call: C<recording_total_level($weighting,$samples,$sample_rate,$calibration,$reference,$sos,$state)>. Inputs: C<weighting> (none): A whole number from 0 to 2.; C<samples> (sample units): At least one finite value.; C<sample_rate> (Hz): Finite and above 0.; C<calibration> (Pa per unit): Finite and above 0.; C<reference> (Pa): Finite and above 0.; C<sos> (none): At least 18 values.; C<state> (none): At least 6 values. Errors follow L</ERRORS>. Example: C<< printf "%.2f dB\n", recording_total_level( 2, [ (0.1) x 480 ], 48000, 1, 2e-5, $sos, $state ); >>
+
+=head2 recording_level_series / recording_level_series_f32
+
+Gives you the time-weighted level of a recording at each sample, in dB. Return: `out`, written in place. Call: C<recording_level_series($weighting,$samples,$sample_rate,$calibration,$reference,$time_constant,$sos,$state,$out)>. Inputs: C<weighting> (none): A whole number from 0 to 2.; C<samples> (sample units): At least one finite value.; C<sample_rate> (Hz): Finite and above 0.; C<calibration> (Pa per unit): Finite and above 0.; C<reference> (Pa): Finite and above 0.; C<time_constant> (s): Finite and above 0.; C<sos> (none): At least 18 values.; C<state> (none): At least 6 values.; C<out> (dB): One value for each sample. Errors follow L</ERRORS>. Example: C<< printf "%.2f dB\n", $out->[-1]; >>
+
+=head2 channel_weights / channel_weights_f32
+
+Gives you the channel weights of a layout, as BS.1770 sets them. Return: the number of weights written. Call: C<channel_weights($layout,$weights)>. Inputs: C<layout> (none): A whole number from 0 to 2.; C<weights> (none): At least six values. Errors follow L</ERRORS>. Example: C<< print "$n @{$w}\n"; >>
+
+=head2 k_weighting_design / k_weighting_design_f32
+
+Designs the two K-weighting filter sections for a sample rate. Return: `out`, written in place. Call: C<k_weighting_design($sample_rate,$out)>. Inputs: C<sample_rate> (Hz): Finite and above 0.; C<out> (none): At least 12 values. Errors follow L</ERRORS>. Example: C<< printf "%.6f\n", $k->[0]; >>
+
+=head2 segment_length / segment_length_f32
+
+Gives you the number of samples in one segment of 100 ms. Return: the number of samples. Call: C<segment_length($sample_rate)>. Inputs: C<sample_rate> (Hz): Finite and above 0. Errors follow L</ERRORS>. Example: C<< print segment_length(8000), "\n"; >>
+
+=head2 segment_powers / segment_powers_f32
+
+Gives you the weighted power of each 100 ms segment of planar channels. Return: the number of segments written. Call: C<segment_powers($samples,$frames,$channel_count,$weights,$sample_rate,$state,$out)>. Inputs: C<samples> (sample units): `frames * channel_count` values.; C<frames> (none): A whole number of 1 or more.; C<channel_count> (none): A whole number of 1 or more.; C<weights> (none): One value for each channel.; C<sample_rate> (Hz): Finite and above 0.; C<state> (none): The call changes it.; C<out> (none): One value for each segment. Errors follow L</ERRORS>. Example: C<< print segment_powers( [ (0.1) x 9600 ], 9600, 1, [1], 48000, [ [ 0, 0, 0, 0 ] ], $out ), "\n"; >>
+
+=head2 loudness_from_power / loudness_from_power_f32
+
+Gives you the loudness in LUFS from a weighted power. Return: the loudness in LUFS. Call: C<loudness_from_power($power)>. Inputs: C<power> (none): Finite and above 0. Errors follow L</ERRORS>. Example: C<< printf "%.4f\n", loudness_from_power(0.5); >>
+
+=head2 loudness_from_power_u / loudness_from_power_u_f32
+
+Gives you the uncertainty of a loudness in LU from a power and its uncertainty. Return: the uncertainty in LU. Call: C<loudness_from_power_u($power,$power_u)>. Inputs: C<power> (none): Finite and above 0.; C<power_u> (none): Finite and 0 or more. Errors follow L</ERRORS>. Example: C<< printf "%.4f\n", loudness_from_power_u( 1, 0.1 ); >>
+
+=head2 windowed_loudness / windowed_loudness_f32
+
+Gives you the loudness of each sliding window of segments, in LUFS. Return: the number of values written. Call: C<windowed_loudness($segments,$window,$out)>. Inputs: C<segments> (none): At least `window` values.; C<window> (none): A whole number of 1 or more.; C<out> (LUFS): One value for each window. Errors follow L</ERRORS>. Example: C<< print windowed_loudness( [ (0.02) x 6 ], 4, $out ), "\n"; >>
+
+=head2 momentary_loudness_series / momentary_loudness_series_f32
+
+Gives you the momentary loudness (400 ms windows) in LUFS. Return: the number of values written. Call: C<momentary_loudness_series($segments,$out)>. Inputs: C<segments> (none): At least four values.; C<out> (LUFS): One value for each window. Errors follow L</ERRORS>. Example: C<< print momentary_loudness_series( [ (0.02) x 6 ], $out ), "\n"; >>
+
+=head2 short_term_loudness_series / short_term_loudness_series_f32
+
+Gives you the short-term loudness (3 s windows) in LUFS. Return: the number of values written. Call: C<short_term_loudness_series($segments,$out)>. Inputs: C<segments> (none): At least thirty values.; C<out> (LUFS): One value for each window. Errors follow L</ERRORS>. Example: C<< print short_term_loudness_series( [ (0.02) x 32 ], $out ), "\n"; >>
+
+=head2 integrated_loudness / integrated_loudness_f32
+
+Gives you the gated integrated loudness in LUFS. Return: the loudness in LUFS. Call: C<integrated_loudness($segments)>. Inputs: C<segments> (none): At least four values. At least one passes the gates. Errors follow L</ERRORS>. Example: C<< printf "%.2f LUFS\n", integrated_loudness( [ (0.02) x 8 ] ); >>
+
+=head2 programme_loudness / programme_loudness_f32
+
+Gives you the gated loudness in LUFS of a programme of planar channels. Return: the loudness in LUFS. Call: C<programme_loudness($layout,$samples,$frames,$sample_rate,$segments)>. Inputs: C<layout> (none): A whole number from 0 to 2.; C<samples> (sample units): `frames` values for each channel.; C<frames> (none): At least four segments.; C<sample_rate> (Hz): Finite and above 0.; C<segments> (none): One value for each segment. Errors follow L</ERRORS>. Example: C<< printf "%.2f LUFS\n", programme_loudness( 0, $x, 48000, 48000, [ (0) x 16 ] ); >>
 
 =head1 ERRORS
 
