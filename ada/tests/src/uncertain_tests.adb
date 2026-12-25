@@ -10,6 +10,7 @@ package body Uncertain_Tests is
    package A is new Ricemath_Acoustics.Air (Real);
    package D is new Ricemath_Acoustics.Db (Real);
    use type A.U.Note_Kind;
+   use type D.U.Note_Kind;
 
    function Near (X : Real; Want : Long_Float) return Boolean
    is (abs (Long_Float (X) - Want) <= Eps * (abs Want + 1.0e-300));
@@ -161,7 +162,7 @@ package body Uncertain_Tests is
       Close (Long_Float (Dc.Std_Dev) ** 2, Gt ** 2 + Gb ** 2 + 2.0 * 0.5 * Gt * Gb, "difference correlated");
       Assert (D.Db_Difference (Bg, Tot).Kind = Ricemath_Acoustics.No_Value, "plain failure kept");
       Assert (D.Db_From_Power_Ratio (D.Measure (-1.0, 0.1)).Kind = Ricemath_Acoustics.Invalid_Input, "invalid kept");
-      Assert (D.Db_From_Power_Ratio (D.Measure (1.0, 5.0)).Note.Kind = A.U.Near_Limit, "near_limit");
+      Assert (D.Db_From_Power_Ratio (D.Measure (1.0, 5.0)).Note.Kind = D.U.Near_Limit, "near_limit");
    end Db_Tests;
 
    procedure Unit_Tests is
