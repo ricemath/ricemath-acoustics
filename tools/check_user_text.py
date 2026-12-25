@@ -100,10 +100,8 @@ def citation_lines(text):
 
 def markdown_targets():
     """Return the list of (path, kind) to read. kind is 'prose' or 'doc' or 'citation'."""
-    targets = []
-    for name in ("README.md", "CHANGELOG.md"):
-        targets.append((ROOT / name, "prose"))
-    targets += [(p, "prose") for p in sorted(ROOT.glob("*/README.md"))]
+    targets = [(ROOT / name, "prose") for name in ("README.md", "CHANGELOG.md")]
+    targets +=[(p, "prose") for p in sorted(ROOT.glob("*/README.md"))]
     for p in sorted((ROOT / "docs").glob("*.md")):
         if p.name not in WORK_NOTES:
             targets.append((p, "prose"))
@@ -187,7 +185,7 @@ def main(argv):
     failures = check_repository()
     if failures:
         report(failures)
-        print("check_user_text: %d line(s) with internal names" % len(failures))
+        print(f"check_user_text: {len(failures)} line(s) with internal names")
         return 1
     print("check_user_text: ok")
     return 0
