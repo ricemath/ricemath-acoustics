@@ -20,8 +20,10 @@ is
    end Image;
 
    function Finish
-     (Plain : Math.Result; Values, Us, G : U.Gradient; R : U.Matrix; L : U.Limits)
-      return Measured_Result is
+     (Plain         : Math.Result;
+      Values, Us, G : U.Gradient;
+      R             : U.Matrix;
+      L             : U.Limits) return Measured_Result is
    begin
       if Plain.Kind /= Ok then
          return
@@ -49,9 +51,7 @@ is
    end Finish;
 
    function Missing (N : Natural) return Measured_Result
-   is (Kind => No_Value,
-       N    => N,
-       Err  => Math.Missing.Err);
+   is (Kind => No_Value, N => N, Err => Math.Missing.Err);
 
    function Corner_Or_Jump
      (P : Measured_Result; Step : Real; Input : String) return Measured_Result

@@ -614,7 +614,8 @@ is
       if A then
          return
            (K / F)
-           * (2.0 * P1
+           * (2.0
+              * P1
               + Pole_Weight (Real (C64_F2) / F)
               + Pole_Weight (Real (C64_F3) / F)
               - 2.0 * P4);

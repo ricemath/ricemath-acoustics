@@ -32,8 +32,10 @@ package Ricemath_Acoustics.Propagation with SPARK_Mode => Off is
    --  Plain failure, or the value, the std_dev from G, U and R, and the near_limit note.
    --  Raises U.Unavailable_Output when a gradient entry is not finite.
    function Finish
-     (Plain : Math.Result; Values, Us, G : U.Gradient; R : U.Matrix; L : U.Limits)
-      return Measured_Result;
+     (Plain         : Math.Result;
+      Values, Us, G : U.Gradient;
+      R             : U.Matrix;
+      L             : U.Limits) return Measured_Result;
 
    --  The result for a Constraint_Error in the gradient: no value.
    function Missing (N : Natural) return Measured_Result;

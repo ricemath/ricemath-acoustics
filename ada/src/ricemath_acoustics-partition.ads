@@ -48,6 +48,6 @@ package Ricemath_Acoustics.Partition with SPARK_Mode => Off is
         No_Correlation) return Measured_Result;
    function Critical_Frequency
      (Speed, Thickness, Young_Modulus, Density, Poisson_Ratio : Measured;
-      R                                                        : Matrix :=
+      R                                                       : Matrix :=
         No_Correlation) return Measured_Result;
 end Ricemath_Acoustics.Partition;

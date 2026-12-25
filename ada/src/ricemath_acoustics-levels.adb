@@ -438,7 +438,8 @@ is
    begin
       if P.Kind = Ok then
          G :=
-           [Exchange_Rate.Value / (Dose.Value * Real (0.693147180559945309417232121458)),
+           [Exchange_Rate.Value
+            / (Dose.Value * Real (0.693147180559945309417232121458)),
             1.0,
             Fn.Log (Dose.Value, 2.0) - Fn.Log (100.0, 2.0)];
       end if;

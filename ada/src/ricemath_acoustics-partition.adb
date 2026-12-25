@@ -108,8 +108,7 @@ is
       return Measured_Result
    is
       P : constant Result :=
-        Mass_Law_Normal
-          (Surface_Mass.Value, Frequency.Value, Impedance.Value);
+        Mass_Law_Normal (Surface_Mass.Value, Frequency.Value, Impedance.Value);
       G : U.Gradient (1 .. 3) := [others => 0.0];
    begin
       if P.Kind = Ok then
@@ -140,26 +139,23 @@ is
    end Mass_Law_Normal;
 
    --  tau of the diffuse field and its derivatives with respect to A = a*a and the angle.
-   procedure Diffuse_Tau
-     (A2, Theta : Real; Tau, D_A, D_Theta : out Real);
-   procedure Diffuse_Tau
-     (A2, Theta : Real; Tau, D_A, D_Theta : out Real)
-   is
+   procedure Diffuse_Tau (A2, Theta : Real; Tau, D_A, D_Theta : out Real);
+   procedure Diffuse_Tau (A2, Theta : Real; Tau, D_A, D_Theta : out Real) is
       S  : constant Real := Fn.Sin (Theta);
       C  : constant Real := Fn.Cos (Theta);
       CC : constant Real := C * C;
    begin
       if A2 < 1.0E-3 then
          declare
-            D_C                : Real := 0.0;
-            Power, Prev, Sign  : Real := 1.0;
+            D_C               : Real := 0.0;
+            Power, Prev, Sign : Real := 1.0;
          begin
             Tau := 0.0;
             D_A := 0.0;
             Prev := 0.0;
             for N in 1 .. 14 loop
                declare
-                  Nf         : constant Real := Real (N);
+                  Nf          : constant Real := Real (N);
                   Sn, Dsn, Cj : Real := 0.0;
                begin
                   Cj := 1.0;
@@ -278,7 +274,7 @@ is
 
    function Critical_Frequency
      (Speed, Thickness, Young_Modulus, Density, Poisson_Ratio : Measured;
-      R                                                        : Matrix :=
+      R                                                       : Matrix :=
         No_Correlation) return Measured_Result
    is
       P : constant Result :=
