@@ -78,7 +78,9 @@ sub withdrawn {
     my $path = __FILE__;
     $path =~ s{/t/lib/Replay[.]pm\z}{/../docs/withdrawn.txt}xms;
     open my $file, '<', $path or croak "Cannot open withdrawn list: $!";
-    my %names = map { ( split /\t/xms, $_ )[0] => 1 } grep { /\S/xms } map { chomp; $_ } <$file>;
+    my @lines = <$file>;
+    chomp @lines;
+    my %names = map { ( split /\t/xms, $_ )[0] => 1 } grep {/\S/xms} @lines;
     close $file or croak "Cannot close withdrawn list: $!";
     return \%names;
 }

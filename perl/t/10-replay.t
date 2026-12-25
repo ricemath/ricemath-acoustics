@@ -12,8 +12,8 @@ plan( skip_all => 'repository checkout and RICEMATH_ACOUSTICS_RESULTS required' 
 
 my ( $rows, $end ) = Replay::fixture_rows();
 my ( %seen, @differences );
-my $count = 0;
-my %closed = %{ Replay::withdrawn() };
+my $count     = 0;
+my %closed    = %{ Replay::withdrawn() };
 my @all_names = Replay::function_names();
 for my $row ( @{$rows} ) {
     next if $closed{ $all_names[ $row->[2] ] };
