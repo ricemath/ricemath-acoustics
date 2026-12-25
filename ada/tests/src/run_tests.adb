@@ -21,6 +21,7 @@ with Doc_Tests;
 with Levels_Partition_Tests;
 with Room_Tests;
 with Weighting_Tests;
+with Levels_Recording_Tests;
 
 procedure Run_Tests is
 
@@ -326,9 +327,17 @@ procedure Run_Tests is
       WT64.Replay; WT32.Replay; WT64.Properties; WT32.Properties;
       WT64.Band_Filter_Replay; WT32.Band_Filter_Replay;
    end Test_Weighting;
+   procedure Test_Recording_Loudness (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Levels_Recording_Tests.Replay_Recording;
+      Levels_Recording_Tests.Replay_Loudness;
+      Levels_Recording_Tests.Errors_And_Splits;
+   end Test_Recording_Loudness;
    overriding
    procedure Register_Tests (T : in out Case_Type) is
    begin
+      AUnit.Test_Cases.Registration.Register_Routine (T, Test_Recording_Loudness'Unrestricted_Access, "recording levels and programme loudness");
       AUnit.Test_Cases.Registration.Register_Routine (T, Test_Uncertain'Unrestricted_Access, "measured air overloads");
       AUnit.Test_Cases.Registration.Register_Routine (T, Test_Weighting'Unrestricted_Access, "weighting fixtures and properties");
       AUnit.Test_Cases.Registration.Register_Routine (T, Test_Room'Unrestricted_Access, "room fixtures and properties");
