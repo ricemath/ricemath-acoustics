@@ -65,6 +65,11 @@ await test("Given two valid inputs per part 3 function, Excel equals its wrapper
     check("sosFilter", [sos, [[0.2, -0.1]], [[v, 0], [-1]]]);
     check("weightedBandLevels", [v - 1, 3, -2, [[60, 70], [80]]]);
     check("weightedTotalLevel", [v - 1, 3, -2, [[60, 70], [80]]]);
+    const samples = [[1], [0], [-1], [0], [v], [0], [-1], [0]];
+    check("recordingBandLevels", [1, 0, 4, 8000, 1, 1, 1, samples]);
+    check("recordingTotalLevel", [v - 1, 8000, 1, 1, samples]);
+    check("recordingLevelSeries", [v - 1, 8000, 1, 1, 0.125, samples]);
+    check("programmeLoudness", [0, 100, [[1], [0], [-1], [0], ...Array(36).fill([v])]], [0, 40, 100, [1, 0, -1, 0, ...Array(36).fill(v)]]);
   }
 });
 await test("Given an invalid input per module, Excel returns the numeric error", () => {
@@ -73,6 +78,10 @@ await test("Given an invalid input per module, Excel returns the numeric error",
     ["massLawNormal", [-1, 500, 400]],
     ["meanFreePath", [100, 0]],
     ["aWeighting", [0]],
+    ["recordingBandLevels", [1, 0, 4, 8000, 0, 1, 1, [[1], [0]]]],
+    ["recordingTotalLevel", [0, 8000, 1, 0, [[1], [0]]]],
+    ["recordingLevelSeries", [0, 8000, 1, 1, 0, [[1], [0]]]],
+    ["programmeLoudness", [0, 0, [[1], [0]]]],
   ] as const) {
     assert.throws(() => bound[name]?.(...args), /#NUM!/, name);
   }
