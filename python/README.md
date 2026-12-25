@@ -108,6 +108,27 @@ In the tables, `float` means a Python number. A level of a sound is in dB.
 | [`exponential_mean_squares`](#exponential_mean_squares) | Sound levels |
 | [`max_time_weighted_level`](#max_time_weighted_level) | Sound levels |
 | [`peak_level`](#peak_level) | Sound levels |
+| [`highest_band_index`](#highest_band_index) | Recordings and loudness |
+| [`calibration_factor`](#calibration_factor) | Recordings and loudness |
+| [`calibration_level_u`](#calibration_level_u) | Recordings and loudness |
+| [`band_bank_design`](#band_bank_design) | Recordings and loudness |
+| [`band_bank_accumulate`](#band_bank_accumulate) | Recordings and loudness |
+| [`band_bank_levels`](#band_bank_levels) | Recordings and loudness |
+| [`recording_band_levels`](#recording_band_levels) | Recordings and loudness |
+| [`weighted_energy_accumulate`](#weighted_energy_accumulate) | Recordings and loudness |
+| [`recording_total_level`](#recording_total_level) | Recordings and loudness |
+| [`recording_level_series`](#recording_level_series) | Recordings and loudness |
+| [`channel_weights`](#channel_weights) | Recordings and loudness |
+| [`k_weighting_design`](#k_weighting_design) | Recordings and loudness |
+| [`segment_length`](#segment_length) | Recordings and loudness |
+| [`segment_powers`](#segment_powers) | Recordings and loudness |
+| [`loudness_from_power`](#loudness_from_power) | Recordings and loudness |
+| [`loudness_from_power_u`](#loudness_from_power_u) | Recordings and loudness |
+| [`windowed_loudness`](#windowed_loudness) | Recordings and loudness |
+| [`momentary_loudness_series`](#momentary_loudness_series) | Recordings and loudness |
+| [`short_term_loudness_series`](#short_term_loudness_series) | Recordings and loudness |
+| [`integrated_loudness`](#integrated_loudness) | Recordings and loudness |
+| [`programme_loudness`](#programme_loudness) | Recordings and loudness |
 | [`daily_exposure_level`](#daily_exposure_level) | Noise exposure |
 | [`noise_dose`](#noise_dose) | Noise exposure |
 | [`allowed_duration`](#allowed_duration) | Noise exposure |
@@ -2304,6 +2325,777 @@ print(f"{ra.critical_frequency(343.0, 0.012, 7.0e10, 2500.0, 0.22):.0f} Hz")
 ```
 
 - **Method:** It uses the plate bending formula for the frequency where the plate wave and the air wave match.
+
+
+### `highest_band_index`
+
+- **In plain words:** Gives you the number of the highest band of one octave fraction that the sample rate can hold.
+- **Call:** `def highest_band_index(fraction: int, sample_rate: float) -> int`
+- **Also:** `highest_band_index_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `fraction` | `int` | none | the band size as a part of an octave | A whole number of 1 or more. |
+| `sample_rate` | `float` | Hz | the sample rate | Finite and above 0. |
+
+- **Result:** `int`, the index of the highest band.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+
+print(ra.highest_band_index(1, 22050.0))
+```
+
+```text
+2
+```
+
+- **Method:** It finds the last band whose upper edge is below half of the sample rate.
+
+
+### `calibration_factor`
+
+- **In plain words:** Gives you the factor from sample values to pascal, from a recording of a known RMS pressure.
+- **Call:** `def calibration_factor(samples: Sequence[float], known_rms: float) -> float`
+- **Also:** `calibration_factor_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `samples` | `Sequence[float]` | sample units | the recording of the calibrator | At least one value. Not all zero. |
+| `known_rms` | `float` | Pa | the known RMS pressure | Finite and above 0. |
+
+- **Result:** `float`, the factor in pascal for each sample unit.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+
+print(f"{ra.calibration_factor([1.0, -1.0, 1.0, -1.0], 2.0):.2f}")
+```
+
+```text
+2.00
+```
+
+- **Method:** It divides the known RMS value by the RMS value of the samples.
+
+
+### `calibration_level_u`
+
+- **In plain words:** Gives you the uncertainty of a calibration factor in dB, to the first order.
+- **Call:** `def calibration_level_u(calibration: float, calibration_u: float) -> float`
+- **Also:** `calibration_level_u_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `calibration` | `float` | none | the calibration factor | Finite and above 0. |
+| `calibration_u` | `float` | none | its standard uncertainty | Finite and 0 or more. |
+
+- **Result:** `float`, the uncertainty in dB.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+
+print(f"{ra.calibration_level_u(1.0, 0.01):.4f} dB")
+```
+
+```text
+0.0869 dB
+```
+
+- **Method:** It scales the relative uncertainty by 20 / ln(10).
+
+
+### `band_bank_design`
+
+- **In plain words:** Designs a bank of band filters and writes the sections to a buffer.
+- **Call:** `def band_bank_design(fraction: int, first_index: int, order: int, sample_rate: float, sos: array[float]) -> int`
+- **Also:** `band_bank_design_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `fraction` | `int` | none | the band size as a part of an octave | A whole number of 1 or more. |
+| `first_index` | `int` | none | the band number of the first filter | Any whole number. |
+| `order` | `int` | none | the filter order, which is the number of bands in the bank | A whole number of 1 or more. |
+| `sample_rate` | `float` | Hz | the sample rate | Finite and above 0. |
+| `sos` | `array[float]` | none | the buffer for the sections, six values for each section | At least `6 * order` values. |
+
+- **Result:** `int`, the number of bands written.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+sos = array('d', [0.0] * 12)
+print(ra.band_bank_design(1, 0, 2, 48000.0, sos))
+```
+
+```text
+1
+```
+
+- **Method:** It designs one band filter for each band and writes its sections.
+
+
+### `band_bank_accumulate`
+
+- **In plain words:** Adds the band energies of a part of a recording to the sums in `energy`. Call it for each part in order.
+- **Call:** `def band_bank_accumulate(order: int, sos: Sequence[float], state: array[float], samples: Sequence[float], calibration: float, energy: array[float]) -> array[float]`
+- **Also:** `band_bank_accumulate_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `order` | `int` | none | the number of bands | A whole number of 1 or more. |
+| `sos` | `Sequence[float]` | none | the section values from `band_bank_design` | Six values for each section. |
+| `state` | `array[float]` | none | the filter state, two values for each section | Zero at the start. The call changes it. |
+| `samples` | `Sequence[float]` | sample units | the part of the recording | Finite values. |
+| `calibration` | `float` | Pa per unit | the calibration factor | Finite and above 0. |
+| `energy` | `array[float]` | Pa² | the energy of each band | One value for each band. The call adds to it. |
+
+- **Result:** `array[float]`, `energy`, changed in place.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+sos = array('d', [0.0] * 12)
+ra.band_bank_design(1, 0, 2, 48000.0, sos)
+energy = array('d', [0.0])
+ra.band_bank_accumulate(2, sos, array('d', [0.0] * 4), [0.1] * 480, 1.0, energy)
+print(f"{energy[0]:.3e}")
+```
+
+```text
+1.906e-02
+```
+
+- **Method:** It filters each band and adds the squares of the output.
+
+
+### `band_bank_levels`
+
+- **In plain words:** Gives you the band levels in dB from the summed energies of a recording.
+- **Call:** `def band_bank_levels(energy: Sequence[float], count: int, reference: float, out: array[float]) -> array[float]`
+- **Also:** `band_bank_levels_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `energy` | `Sequence[float]` | Pa² | the summed energy of each band | Finite and 0 or more. |
+| `count` | `int` | none | the number of samples that were summed | A whole number of 1 or more. |
+| `reference` | `float` | Pa | the reference pressure | Finite and above 0. |
+| `out` | `array[float]` | dB | the buffer for the levels | One value for each band. |
+
+- **Result:** `array[float]`, `out`, written in place.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+out = array('d', [0.0])
+ra.band_bank_levels([4.0], 4, 1.0, out)
+print(out[0])
+```
+
+```text
+0.0
+```
+
+- **Method:** It divides each energy by the count and turns the mean square into a level.
+
+
+### `recording_band_levels`
+
+- **In plain words:** Gives you the band levels in dB of a whole recording, in one call.
+- **Call:** `def recording_band_levels(fraction: int, first_index: int, order: int, samples: Sequence[float], sample_rate: float, calibration: float, reference: float, sos: array[float], state: array[float], out: array[float]) -> array[float]`
+- **Also:** `recording_band_levels_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `fraction` | `int` | none | the band size as a part of an octave | A whole number of 1 or more. |
+| `first_index` | `int` | none | the band number of the first band | Any whole number. |
+| `order` | `int` | none | the number of bands | A whole number of 1 or more. |
+| `samples` | `Sequence[float]` | sample units | the recording | At least one finite value. |
+| `sample_rate` | `float` | Hz | the sample rate | Finite and above 0. |
+| `calibration` | `float` | Pa per unit | the calibration factor | Finite and above 0. |
+| `reference` | `float` | Pa | the reference pressure | Finite and above 0. |
+| `sos` | `array[float]` | none | work buffer, six values for each band | At least `6 * order` values. |
+| `state` | `array[float]` | none | work buffer, two values for each band | At least `2 * order` values. |
+| `out` | `array[float]` | dB | the buffer for the levels | One value for each band. |
+
+- **Result:** `array[float]`, `out`, written in place.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+sos = array('d', [0.0] * 12)
+state = array('d', [0.0] * 4)
+out = array('d', [0.0])
+ra.recording_band_levels(1, 0, 2, [0.1] * 480, 48000.0, 1.0, 1.0, sos, state, out)
+print(f"{out[0]:.2f} dB")
+```
+
+```text
+-44.01 dB
+```
+
+- **Method:** It designs the bank, runs the filters over the samples and turns the energies into levels.
+
+
+### `weighted_energy_accumulate`
+
+- **In plain words:** Adds the weighted energy of a part of a recording to a sum in `energy`.
+- **Call:** `def weighted_energy_accumulate(sos: Sequence[float], state: array[float], samples: Sequence[float], calibration: float, energy: array[float]) -> array[float]`
+- **Also:** `weighted_energy_accumulate_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sos` | `Sequence[float]` | none | the weighting sections | Six values for each section. An empty list means no weighting. |
+| `state` | `array[float]` | none | the filter state, two values for each section | The call changes it. |
+| `samples` | `Sequence[float]` | sample units | the part of the recording | Finite values. |
+| `calibration` | `float` | Pa per unit | the calibration factor | Finite and above 0. |
+| `energy` | `array[float]` | Pa² | the sum | Exactly one value. The call adds to it. |
+
+- **Result:** `array[float]`, `energy`, changed in place.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+energy = array('d', [0.0])
+ra.weighted_energy_accumulate([], array('d'), [1.0, -1.0], 1.0, energy)
+print(energy[0])
+```
+
+```text
+2.0
+```
+
+- **Method:** It filters the samples, squares them and adds the squares.
+
+
+### `recording_total_level`
+
+- **In plain words:** Gives you the weighted total level of a recording in dB.
+- **Call:** `def recording_total_level(weighting: int, samples: Sequence[float], sample_rate: float, calibration: float, reference: float, sos: array[float], state: array[float]) -> float`
+- **Also:** `recording_total_level_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `weighting` | `int` | none | the weighting: 0 for A, 1 for C, 2 for Z | A whole number from 0 to 2. |
+| `samples` | `Sequence[float]` | sample units | the recording | At least one finite value. |
+| `sample_rate` | `float` | Hz | the sample rate | Finite and above 0. |
+| `calibration` | `float` | Pa per unit | the calibration factor | Finite and above 0. |
+| `reference` | `float` | Pa | the reference pressure | Finite and above 0. |
+| `sos` | `array[float]` | none | work buffer, six values for each section | At least 18 values. |
+| `state` | `array[float]` | none | work buffer, two values for each section | At least 6 values. |
+
+- **Result:** `float`, the level in dB.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+print(f"{ra.recording_total_level(2, [0.1] * 480, 48000.0, 1.0, 2e-5, array('d', [0.0] * 18), array('d', [0.0] * 6)):.2f} dB")
+```
+
+```text
+73.98 dB
+```
+
+- **Method:** It filters, adds the energy and turns the mean square into a level.
+
+
+### `recording_level_series`
+
+- **In plain words:** Gives you the time-weighted level of a recording at each sample, in dB.
+- **Call:** `def recording_level_series(weighting: int, samples: Sequence[float], sample_rate: float, calibration: float, reference: float, time_constant: float, sos: array[float], state: array[float], out: array[float]) -> array[float]`
+- **Also:** `recording_level_series_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `weighting` | `int` | none | the weighting: 0 for A, 1 for C, 2 for Z | A whole number from 0 to 2. |
+| `samples` | `Sequence[float]` | sample units | the recording | At least one finite value. |
+| `sample_rate` | `float` | Hz | the sample rate | Finite and above 0. |
+| `calibration` | `float` | Pa per unit | the calibration factor | Finite and above 0. |
+| `reference` | `float` | Pa | the reference pressure | Finite and above 0. |
+| `time_constant` | `float` | s | the time constant, 0.125 for F and 1 for S | Finite and above 0. |
+| `sos` | `array[float]` | none | work buffer, six values for each section | At least 18 values. |
+| `state` | `array[float]` | none | work buffer, two values for each section | At least 6 values. |
+| `out` | `array[float]` | dB | the buffer for the levels | One value for each sample. |
+
+- **Result:** `array[float]`, `out`, written in place.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+out = array('d', [0.0] * 480)
+ra.recording_level_series(2, [0.1] * 480, 48000.0, 1.0, 2e-5, 0.125, array('d', [0.0] * 18), array('d', [0.0] * 6), out)
+print(f"{out[-1]:.2f} dB")
+```
+
+```text
+62.84 dB
+```
+
+- **Method:** It weights the samples, smooths the squares with the time constant and turns them into levels.
+
+
+### `channel_weights`
+
+- **In plain words:** Gives you the channel weights of a layout, as BS.1770 sets them.
+- **Call:** `def channel_weights(layout: int, weights: array[float]) -> int`
+- **Also:** `channel_weights_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `layout` | `int` | none | the layout: 0 mono, 1 stereo, 2 five channels and a low-frequency channel | A whole number from 0 to 2. |
+| `weights` | `array[float]` | none | the buffer for the weights | At least six values. |
+
+- **Result:** `int`, the number of weights written.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+w = array('d', [0.0] * 6)
+n = ra.channel_weights(2, w)
+print(n, list(w))
+```
+
+```text
+6 [1.0, 1.0, 1.0, 0.0, 1.41, 1.41]
+```
+
+- **Method:** It gives 1 for a front channel, 1.41 for a surround channel and 0 for the low-frequency channel.
+
+
+### `k_weighting_design`
+
+- **In plain words:** Designs the two K-weighting filter sections for a sample rate.
+- **Call:** `def k_weighting_design(sample_rate: float, out: array[float]) -> array[float]`
+- **Also:** `k_weighting_design_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sample_rate` | `float` | Hz | the sample rate | Finite and above 0. |
+| `out` | `array[float]` | none | the buffer for two sections of six values | At least 12 values. |
+
+- **Result:** `array[float]`, `out`, written in place.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+k = array('d', [0.0] * 12)
+ra.k_weighting_design(48000.0, k)
+print(f"{k[0]:.6f}")
+```
+
+```text
+1.535125
+```
+
+- **Method:** It maps the analogue stage and the high-pass stage to a sample rate with the bilinear transform.
+
+
+### `segment_length`
+
+- **In plain words:** Gives you the number of samples in one segment of 100 ms.
+- **Call:** `def segment_length(sample_rate: float) -> int`
+- **Also:** `segment_length_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sample_rate` | `float` | Hz | the sample rate | Finite and above 0. |
+
+- **Result:** `int`, the number of samples.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+
+print(ra.segment_length(8000.0))
+```
+
+```text
+800
+```
+
+- **Method:** It rounds 0.1 s times the sample rate.
+
+
+### `segment_powers`
+
+- **In plain words:** Gives you the weighted power of each 100 ms segment of planar channels.
+- **Call:** `def segment_powers(samples: Sequence[float], frames: int, channel_count: int, weights: Sequence[float], sample_rate: float, state: array[float], out: array[float]) -> int`
+- **Also:** `segment_powers_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `samples` | `Sequence[float]` | sample units | the channels one after the other: channel c starts at `c * frames` | `frames * channel_count` values. |
+| `frames` | `int` | none | the samples in each channel | A whole number of 1 or more. |
+| `channel_count` | `int` | none | the number of channels | A whole number of 1 or more. |
+| `weights` | `Sequence[float]` | none | the weight of each channel | One value for each channel. |
+| `sample_rate` | `float` | Hz | the sample rate | Finite and above 0. |
+| `state` | `array[float]` | none | the filter state, four values for each channel | The call changes it. |
+| `out` | `array[float]` | none | the buffer for the powers | One value for each segment. |
+
+- **Result:** `int`, the number of segments written.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+out = array('d', [0.0] * 2)
+n = ra.segment_powers([0.1] * 9600, 9600, 1, [1.0], 48000.0, array('d', [0.0] * 4), out)
+print(n)
+```
+
+```text
+2
+```
+
+- **Method:** It filters each channel with the K-weighting and takes the weighted mean square of each segment.
+
+
+### `loudness_from_power`
+
+- **In plain words:** Gives you the loudness in LUFS from a weighted power.
+- **Call:** `def loudness_from_power(power: float) -> float`
+- **Also:** `loudness_from_power_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `power` | `float` | none | the weighted mean square | Finite and above 0. |
+
+- **Result:** `float`, the loudness in LUFS.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+
+print(f"{ra.loudness_from_power(0.5):.4f}")
+```
+
+```text
+-3.7013
+```
+
+- **Method:** It computes -0.691 + 10 log10(power).
+
+
+### `loudness_from_power_u`
+
+- **In plain words:** Gives you the uncertainty of a loudness in LU from a power and its uncertainty.
+- **Call:** `def loudness_from_power_u(power: float, power_u: float) -> float`
+- **Also:** `loudness_from_power_u_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `power` | `float` | none | the weighted mean square | Finite and above 0. |
+| `power_u` | `float` | none | its standard uncertainty | Finite and 0 or more. |
+
+- **Result:** `float`, the uncertainty in LU.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+
+print(f"{ra.loudness_from_power_u(1.0, 0.1):.4f}")
+```
+
+```text
+0.4343
+```
+
+- **Method:** It scales the relative uncertainty by 10 / ln(10).
+
+
+### `windowed_loudness`
+
+- **In plain words:** Gives you the loudness of each sliding window of segments, in LUFS.
+- **Call:** `def windowed_loudness(segments: Sequence[float], window: int, out: array[float]) -> int`
+- **Also:** `windowed_loudness_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `segments` | `Sequence[float]` | none | the segment powers | At least `window` values. |
+| `window` | `int` | none | the segments in one window | A whole number of 1 or more. |
+| `out` | `array[float]` | LUFS | the buffer for the loudness values | One value for each window. |
+
+- **Result:** `int`, the number of values written.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+out = array('d', [0.0] * 4)
+print(ra.windowed_loudness([0.02] * 6, 4, out))
+```
+
+```text
+3
+```
+
+- **Method:** It averages the powers in each window and converts the mean.
+
+
+### `momentary_loudness_series`
+
+- **In plain words:** Gives you the momentary loudness (400 ms windows) in LUFS.
+- **Call:** `def momentary_loudness_series(segments: Sequence[float], out: array[float]) -> int`
+- **Also:** `momentary_loudness_series_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `segments` | `Sequence[float]` | none | the segment powers | At least four values. |
+| `out` | `array[float]` | LUFS | the buffer for the loudness values | One value for each window. |
+
+- **Result:** `int`, the number of values written.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+out = array('d', [0.0] * 4)
+print(ra.momentary_loudness_series([0.02] * 6, out))
+```
+
+```text
+3
+```
+
+- **Method:** It is `windowed_loudness` with a window of four segments.
+
+
+### `short_term_loudness_series`
+
+- **In plain words:** Gives you the short-term loudness (3 s windows) in LUFS.
+- **Call:** `def short_term_loudness_series(segments: Sequence[float], out: array[float]) -> int`
+- **Also:** `short_term_loudness_series_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `segments` | `Sequence[float]` | none | the segment powers | At least thirty values. |
+| `out` | `array[float]` | LUFS | the buffer for the loudness values | One value for each window. |
+
+- **Result:** `int`, the number of values written.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+out = array('d', [0.0] * 4)
+print(ra.short_term_loudness_series([0.02] * 32, out))
+```
+
+```text
+3
+```
+
+- **Method:** It is `windowed_loudness` with a window of thirty segments.
+
+
+### `integrated_loudness`
+
+- **In plain words:** Gives you the gated integrated loudness in LUFS.
+- **Call:** `def integrated_loudness(segments: Sequence[float]) -> float`
+- **Also:** `integrated_loudness_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `segments` | `Sequence[float]` | none | the segment powers | At least four values. At least one passes the gates. |
+
+- **Result:** `float`, the loudness in LUFS.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+
+print(f"{ra.integrated_loudness([0.02] * 8):.2f} LUFS")
+```
+
+```text
+-17.68 LUFS
+```
+
+- **Method:** It applies the absolute gate and the relative gate of BS.1770 to the 400 ms blocks.
+
+
+### `programme_loudness`
+
+- **In plain words:** Gives you the gated loudness in LUFS of a programme of planar channels.
+- **Call:** `def programme_loudness(layout: int, samples: Sequence[float], frames: int, sample_rate: float, segments: array[float]) -> float`
+- **Also:** `programme_loudness_f32` takes and returns 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `layout` | `int` | none | the layout: 0 mono, 1 stereo, 2 five channels and a low-frequency channel | A whole number from 0 to 2. |
+| `samples` | `Sequence[float]` | sample units | the channels one after the other | `frames` values for each channel. |
+| `frames` | `int` | none | the samples in each channel | At least four segments. |
+| `sample_rate` | `float` | Hz | the sample rate | Finite and above 0. |
+| `segments` | `array[float]` | none | work buffer for the segment powers | One value for each segment. |
+
+- **Result:** `float`, the loudness in LUFS.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+import math
+x = [0.1 * math.sin(2 * math.pi * 997.0 * i / 48000.0) for i in range(48000)]
+print(f"{ra.programme_loudness(0, x, 48000, 48000.0, array('d', [0.0] * 16)):.2f} LUFS")
+```
+
+```text
+-23.01 LUFS
+```
+
+- **Method:** It makes the segment powers, then gates them and converts the result.
 
 
 ## Numbers with a known spread
