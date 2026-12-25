@@ -131,7 +131,11 @@ func checkSmoothRow(t *testing.T, c smoothCase, x, want []float64) {
 			t.Fatalf("%s %v: gradient %d is %g, want %g", c.name, x, i, p.Gradient[i], w)
 		}
 	}
-	if e, _ := c.u(exact); e.StdDev != 0 || math.Float64bits(e.Value) != math.Float64bits(plain) {
+	e, errExact := c.u(exact)
+	if errExact != nil {
+		t.Fatalf("%s: exact inputs fail: %v", c.name, errExact)
+	}
+	if e.StdDev != 0 || math.Float64bits(e.Value) != math.Float64bits(plain) {
 		t.Fatalf("%s: exact inputs give std_dev %v", c.name, e.StdDev)
 	}
 	checkSmoothCorrelation(t, c, x, sds, corr, p, u)
