@@ -17,7 +17,7 @@ domains and numerical methods.
 
 ## Functions
 
-The table lists all 63 registered UDFs, their arguments in call order and their C
+The table lists the 63 plain UDFs, their arguments in call order and their C
 functions. All numbers use double precision. Ratios and coefficients have no unit.
 Use your locale's argument separator (the example uses semicolons).
 A range is a rectangular numeric range, flattened in row order; ranges are copied,
@@ -120,6 +120,63 @@ Decay times extrapolate the fitted slope to a 60 dB drop. Other enum numbers are
 | `ACOUSTICS.SOS_FILTER` | sos (numeric SOS range), state (two values per section), input (pressure range), out (numeric capacity range) | `rm_acoustics_sos_filter` |
 | `ACOUSTICS.WEIGHTED_BAND_LEVELS` | weighting (enum), fraction (positive integer b), first_index (integer), band_levels (range, dB), out (numeric capacity range) | `rm_acoustics_weighted_band_levels` |
 | `ACOUSTICS.WEIGHTED_TOTAL_LEVEL` | weighting (enum), fraction (positive integer b), first_index (integer), band_levels (range, dB) | `rm_acoustics_weighted_total_level` |
+
+## Uncertain forms
+
+Existing formulas do not change. The same name cannot return a value and a standard
+deviation, because a cell holds one number. A function that has an uncertain form therefore has a
+second function with `_U` at the end. It takes the inputs in the order of the plain function,
+then one standard deviation for each real input in the same order. An empty standard
+deviation cell counts as 0, which is an exact input. The weighting code of
+`FREQUENCY_WEIGHTING_U` is a whole number and has no standard deviation.
+
+The result is one row of three cells: value, std_dev and note. The value has the bits of the plain
+result. The note cell is empty, or holds `near_limit: <input>` when the input plus or minus two
+standard deviations leaves its range. An output that is unavailable shows `#N/A` in the first two
+cells and the reason in the note cell. A refused call shows `#NUM!`, as the plain call does.
+
+Plain and uncertain call side by side (select three cells for the second one):
+
+```text
+=ACOUSTICS.SPEED_OF_SOUND_AIR(293.15)
+=ACOUSTICS.SPEED_OF_SOUND_AIR_U(293.15;0.5)
+```
+
+| Function | Arguments in call order | C function |
+| --- | --- | --- |
+| `ACOUSTICS.SPEED_OF_SOUND_AIR_U` | temperature, then temperature std_dev | `rm_acoustics_speed_of_sound_air_u` |
+| `ACOUSTICS.AIR_DENSITY_U` | temperature, pressure, then temperature std_dev, pressure std_dev | `rm_acoustics_air_density_u` |
+| `ACOUSTICS.CHARACTERISTIC_IMPEDANCE_AIR_U` | temperature, pressure, then temperature std_dev, pressure std_dev | `rm_acoustics_characteristic_impedance_air_u` |
+| `ACOUSTICS.WAVELENGTH_U` | speed, frequency, then speed std_dev, frequency std_dev | `rm_acoustics_wavelength_u` |
+| `ACOUSTICS.MOLAR_MASS_HUMID_AIR_U` | vapour_fraction, then vapour_fraction std_dev | `rm_acoustics_molar_mass_humid_air_u` |
+| `ACOUSTICS.HEAT_CAPACITY_RATIO_HUMID_AIR_U` | vapour_fraction, then vapour_fraction std_dev | `rm_acoustics_heat_capacity_ratio_humid_air_u` |
+| `ACOUSTICS.SPEED_OF_SOUND_HUMID_AIR_U` | temperature, vapour_fraction, then temperature std_dev, vapour_fraction std_dev | `rm_acoustics_speed_of_sound_humid_air_u` |
+| `ACOUSTICS.HUMID_AIR_DENSITY_U` | temperature, pressure, vapour_fraction, then temperature std_dev, pressure std_dev, vapour_fraction std_dev | `rm_acoustics_humid_air_density_u` |
+| `ACOUSTICS.DB_FROM_POWER_RATIO_U` | ratio, then ratio std_dev | `rm_acoustics_db_from_power_ratio_u` |
+| `ACOUSTICS.DB_FROM_AMPLITUDE_RATIO_U` | ratio, then ratio std_dev | `rm_acoustics_db_from_amplitude_ratio_u` |
+| `ACOUSTICS.POWER_RATIO_FROM_DB_U` | level, then level std_dev | `rm_acoustics_power_ratio_from_db_u` |
+| `ACOUSTICS.AMPLITUDE_RATIO_FROM_DB_U` | level, then level std_dev | `rm_acoustics_amplitude_ratio_from_db_u` |
+| `ACOUSTICS.DB_DIFFERENCE_U` | total, background, then total std_dev, background std_dev | `rm_acoustics_db_difference_u` |
+| `ACOUSTICS.EXPOSURE_LEVEL_FROM_LEQ_U` | leq, duration, then leq std_dev, duration std_dev | `rm_acoustics_exposure_level_from_leq_u` |
+| `ACOUSTICS.ALLOWED_DURATION_U` | level, criterion_level, criterion_duration, exchange_rate, then level std_dev, criterion_level std_dev, criterion_duration std_dev, exchange_rate std_dev | `rm_acoustics_allowed_duration_u` |
+| `ACOUSTICS.DOSE_TO_TWA_U` | dose, criterion_level, exchange_rate, then dose std_dev, criterion_level std_dev, exchange_rate std_dev | `rm_acoustics_dose_to_twa_u` |
+| `ACOUSTICS.MASS_LAW_NORMAL_U` | surface_mass, frequency, impedance, then surface_mass std_dev, frequency std_dev, impedance std_dev | `rm_acoustics_mass_law_normal_u` |
+| `ACOUSTICS.MASS_LAW_DIFFUSE_U` | surface_mass, frequency, impedance, limit_angle, then surface_mass std_dev, frequency std_dev, impedance std_dev, limit_angle std_dev | `rm_acoustics_mass_law_diffuse_u` |
+| `ACOUSTICS.CRITICAL_FREQUENCY_U` | speed, thickness, young_modulus, density, poisson_ratio, then speed std_dev, thickness std_dev, young_modulus std_dev, density std_dev, poisson_ratio std_dev | `rm_acoustics_critical_frequency_u` |
+| `ACOUSTICS.SABINE_REVERBERATION_TIME_U` | volume, absorption_area, speed, attenuation, then volume std_dev, absorption_area std_dev, speed std_dev, attenuation std_dev | `rm_acoustics_sabine_reverberation_time_u` |
+| `ACOUSTICS.EYRING_REVERBERATION_TIME_U` | volume, surface_area, mean_coefficient, speed, attenuation, then volume std_dev, surface_area std_dev, mean_coefficient std_dev, speed std_dev, attenuation std_dev | `rm_acoustics_eyring_reverberation_time_u` |
+| `ACOUSTICS.SABINE_ABSORPTION_AREA_U` | volume, reverberation_time, speed, attenuation, then volume std_dev, reverberation_time std_dev, speed std_dev, attenuation std_dev | `rm_acoustics_sabine_absorption_area_u` |
+| `ACOUSTICS.EYRING_MEAN_COEFFICIENT_U` | volume, surface_area, reverberation_time, speed, attenuation, then volume std_dev, surface_area std_dev, reverberation_time std_dev, speed std_dev, attenuation std_dev | `rm_acoustics_eyring_mean_coefficient_u` |
+| `ACOUSTICS.ROOM_CONSTANT_U` | absorption_area, mean_coefficient, then absorption_area std_dev, mean_coefficient std_dev | `rm_acoustics_room_constant_u` |
+| `ACOUSTICS.CRITICAL_DISTANCE_U` | directivity, room_constant, then directivity std_dev, room_constant std_dev | `rm_acoustics_critical_distance_u` |
+| `ACOUSTICS.DIRECT_REVERBERANT_LEVEL_U` | power_level, directivity, distance, room_constant, then power_level std_dev, directivity std_dev, distance std_dev, room_constant std_dev | `rm_acoustics_direct_reverberant_level_u` |
+| `ACOUSTICS.SCHROEDER_FREQUENCY_U` | reverberation_time, volume, speed, then reverberation_time std_dev, volume std_dev, speed std_dev | `rm_acoustics_schroeder_frequency_u` |
+| `ACOUSTICS.MODE_COUNT_U` | volume, area, edge_length, frequency, speed, then volume std_dev, area std_dev, edge_length std_dev, frequency std_dev, speed std_dev | `rm_acoustics_mode_count_u` |
+| `ACOUSTICS.MODAL_DENSITY_U` | volume, area, edge_length, frequency, speed, then volume std_dev, area std_dev, edge_length std_dev, frequency std_dev, speed std_dev | `rm_acoustics_modal_density_u` |
+| `ACOUSTICS.MEAN_FREE_PATH_U` | volume, area, then volume std_dev, area std_dev | `rm_acoustics_mean_free_path_u` |
+| `ACOUSTICS.A_WEIGHTING_U` | frequency, then frequency std_dev | `rm_acoustics_a_weighting_u` |
+| `ACOUSTICS.C_WEIGHTING_U` | frequency, then frequency std_dev | `rm_acoustics_c_weighting_u` |
+| `ACOUSTICS.FREQUENCY_WEIGHTING_U` | weighting, frequency, then frequency std_dev | `rm_acoustics_frequency_weighting_u` |
 
 ## Errors
 
