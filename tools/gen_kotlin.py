@@ -124,8 +124,10 @@ def table() -> str:
                 if m is None:
                     raise SystemExit(f"gen_kotlin: bad input line for {name}")
                 items.append(m.groups())
-        else:
+        elif inline:
             items = re.findall(r"`(\w+)`: (.*?)(?= `\w+`:|$)", inline.group(1))
+        else:
+            raise SystemExit(f"gen_kotlin: no inputs for {name}")
         for iname, desc in items:
             cells.append(f"`{camel(iname)}`: " + re.split(r"(?<=[a-z)])\. ", desc, maxsplit=1)[0].rstrip("."))
         row = [f"`{name}`", "<br>".join(cells), result.group(1).rstrip("."), plain.group(1)]
