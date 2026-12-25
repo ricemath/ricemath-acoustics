@@ -1,3 +1,5 @@
+with Ricemath_Acoustics.Numeric;
+
 --  Programme loudness in LUFS (ITU-R BS.1770 K-weighting, gated). Port of src/loudness.rs.
 --  The library is not certified for any standard. An error is a value.
 generic
