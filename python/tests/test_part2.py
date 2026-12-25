@@ -16,7 +16,7 @@ from .test_part1 import test_error_matches_native_detail as check_native_error
 
 CASES = 2
 # The extension appends exactly the 27 part-2 functions to the factory table.
-NAMES = tuple(PARAMETERS)[-27:]
+NAMES = tuple(PARAMETERS)[36:63]
 
 
 def replay(name: str, row: list[str], *, single: bool) -> list[float]:
