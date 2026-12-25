@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- Go, Ada, WebAssembly (JavaScript) and Excel: the recording level functions (`recording_total_level`, `recording_band_levels`, `recording_level_series` and the stream forms) and the programme loudness functions (`programme_loudness`, `integrated_loudness` and the others). The meter object is in Go and Ada only; WebAssembly and Excel give the stream form with `segment_powers`. Present results do not change.
 - Python: `wheels.yml` builds a source package and wheels for free-threaded Python 3.14t only (feature `free-threaded`); they are not published. PyO3 does not support free-threaded CPython below 3.14.
 - Python: an install from the source package works without a built C library. The pyo3 module `_native_pyo3` holds the `rm_acoustics_*` functions, and `_native.load()` uses the file of that module as its last step.
 - Ada: `Decay_Time`, `Decay_Time_Between`, `Clarity`, `Definition` and `Centre_Time` in the package `Decay`, tested against the fixtures in both precisions. `Band_Filter` (the band-pass design) is in the package `Weighting_Curves`, tested against `tests/data/band_filters.tsv`.

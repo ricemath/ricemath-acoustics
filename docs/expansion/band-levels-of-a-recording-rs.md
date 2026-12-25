@@ -61,3 +61,7 @@ No constant was written from memory.
 - PLAN.md: the "Later" list does not name this item, so no entry was removed there; the table has a new row.
 - `tools/gate.sh` was not run in full here (it needs wine, qemu, Go, Java and other tools). `cargo fmt`, `clippy
   --all-targets`, `tests/recording.rs`, the doc tests, `check_specs.py` and `check_pages.py` pass.
+
+## Languages that have the functions now
+
+Rust, Go, Ada, WebAssembly (JavaScript) and Excel have all the functions of this note. Not offered by a language, with the reason: none.

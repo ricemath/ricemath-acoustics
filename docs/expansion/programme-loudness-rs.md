@@ -70,3 +70,7 @@ three read methods. Channel order of `Surround51`: L, R, C, LFE, Ls, Rs.
 - `f32`: the functions are generic and work; the oracle rows are for `f64` only (`types: [f64]`); a smoke test
   checks `f32` within 1e-3 LU.
 - The C header, the Java and other languages: the next tasks.
+
+## Languages that have the functions now
+
+Rust, Go, Ada, WebAssembly (JavaScript) and Excel have all the functions of this note. Not offered by a language, with the reason: `LoudnessMeter` in WebAssembly and Excel, because those two keep no object between calls; use `segment_powers` with its state. Go and Ada have the meter.
