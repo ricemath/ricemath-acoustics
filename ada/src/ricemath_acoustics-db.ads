@@ -1,5 +1,7 @@
 --  Decibel arithmetic. Ratios are dimensionless; levels are in dB.
 
+with Ricemath_Acoustics.Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Acoustics.Db with SPARK_Mode => Off is
@@ -29,4 +31,46 @@ package Ricemath_Acoustics.Db with SPARK_Mode => Off is
    --  10 log10(10**(total/10)-10**(background/10)); checks total then background.
    --  Invalid_Input for nonfinite levels; No_Value for total <= background or nonfinite output.
    function Db_Difference (Total, Background : Real) return Result;
+
+   --  Measured overloads: same names, one Measured per real input in plain argument order.
+   --  The value has the same bits as the plain result. R is the correlation matrix
+   --  (identity when omitted). Plain calls do not change.
+   package U is new Ricemath_Acoustics.Uncertain (Real);
+   subtype Measured is U.Measured;
+   subtype Matrix is U.Matrix;
+   function Measure (Value, Std_Dev : Real) return Measured renames U.Measure;
+   function Exact (Value : Real) return Measured renames U.Exact;
+   No_Correlation : Matrix renames U.No_Correlation;
+
+   --  Value, std_dev, gradient (also for an exact input) and the note of the output.
+   type Measured_Result
+     (Kind : Status_Kind;
+      N    : Natural)
+   is record
+      case Kind is
+         when Ok =>
+            Value    : Real;
+            Std_Dev  : Real;
+            Gradient : U.Gradient (1 .. N);
+            Note     : U.Note;
+
+         when Invalid_Input | No_Value =>
+            Err : Error;
+      end case;
+   end record;
+
+   --  "value +/- std_dev" and, with a note, " (warning: near_limit: input)".
+   function Image (M : Measured_Result) return String;
+
+   function Db_From_Power_Ratio
+     (Ratio : Measured; R : Matrix := No_Correlation) return Measured_Result;
+   function Db_From_Amplitude_Ratio
+     (Ratio : Measured; R : Matrix := No_Correlation) return Measured_Result;
+   function Power_Ratio_From_Db
+     (Level : Measured; R : Matrix := No_Correlation) return Measured_Result;
+   function Amplitude_Ratio_From_Db
+     (Level : Measured; R : Matrix := No_Correlation) return Measured_Result;
+   function Db_Difference
+     (Total, Background : Measured; R : Matrix := No_Correlation)
+      return Measured_Result;
 end Ricemath_Acoustics.Db;
