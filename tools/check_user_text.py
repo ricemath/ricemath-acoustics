@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the text a user reads has no internal names.
 
 Pages for users must not show the names of tasks, the words "plan row", or the
@@ -69,7 +68,7 @@ def doc_comment_lines(text):
     fenced = False
     for number, line in enumerate(text.splitlines(), 1):
         stripped = line.lstrip()
-        if not (stripped.startswith("//!") or stripped.startswith("///")):
+        if not stripped.startswith(("//!", "///")):
             continue
         body = stripped[3:]
         if body.lstrip().startswith("```"):
@@ -84,7 +83,8 @@ def citation_lines(text):
 
     A field is its key line plus any more-indented lines under it (block scalars).
     """
-    key_pattern = re.compile(r"^(\s*)(?:-\s+)?(%s):(.*)$" % "|".join(CITATION_KEYS))
+    keys = "|".join(CITATION_KEYS)
+    key_pattern = re.compile(rf"^(\s*)(?:-\s+)?({keys}):(.*)$")
     field_indent = None
     for number, line in enumerate(text.splitlines(), 1):
         if field_indent is not None:
@@ -107,10 +107,12 @@ def markdown_targets():
     for p in sorted((ROOT / "docs").glob("*.md")):
         if p.name not in WORK_NOTES:
             targets.append((p, "prose"))
-    for folder in ("docs/pages", "docs/guide", "docs/validation"):
-        for p in sorted((ROOT / folder).rglob("*")):
-            if p.is_file():
-                targets.append((p, "prose"))
+    targets += [
+        (p, "prose")
+        for folder in ("docs/pages", "docs/guide", "docs/validation")
+        for p in sorted((ROOT / folder).rglob("*"))
+        if p.is_file()
+    ]
     for p in sorted((ROOT / "spec").glob("*.yaml")):
         targets.append((p, "citation"))
     for p in sorted((ROOT / "src").rglob("*.rs")):
@@ -140,7 +142,7 @@ def check_repository():
 
 def report(failures):
     for where, number, text, rule in failures:
-        print("%s:%d: %s: %s" % (where, number, rule, text))
+        print(f"{where}:{number}: {rule}: {text}")
 
 
 def self_test():
@@ -167,7 +169,7 @@ def self_test():
         failed = bool(list(scan_lines(lines, "self-test")))
         if failed != should_fail:
             ok = False
-            print("self-test: wrong result for %r: failed=%s" % (text, failed))
+            print(f"self-test: wrong result for {text!r}: failed={failed}")
     spec_text = "source: plan row\nnote: |\n  ACOUSTICS-WEIGHTED-BAND-SPECTRUM-TOTAL\nrow: ACOUSTICS-PROGRAMME-LOUDNESS-RS\n"
     spec_failed = bool(list(scan_lines(citation_lines(spec_text), "self-test")))
     if not spec_failed:
