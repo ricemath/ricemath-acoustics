@@ -45,7 +45,7 @@ BANNED = [
 ]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
 PAGES += ["cobol/README.md", "java/README.md", "csharp/README.md"]
-PAGES += ["docs/*.md", "docs/pages/*.md"]
+PAGES += ["docs/*.md", "docs/pages/*.md", "docs/guide/numbers-with-an-uncertainty.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)")
 

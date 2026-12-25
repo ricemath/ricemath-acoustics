@@ -13,6 +13,7 @@ Compute sound levels (dB), band frequencies (Hz), room reverberation times (s) a
 - [Measure EDT, T20 and T30 from an impulse response](schroeder-decay-and-reverberation-time.md): Integrate a Schroeder energy decay curve and fit a reverberation time.
 - [Compute C50, C80, D50 and centre time](clarity-definition-and-centre-time.md): Split early and late impulse-response energy and find its time centroid.
 - [Estimate partition transmission loss and critical frequency](mass-law-and-critical-frequency.md): Compute normal or diffuse mass law and thin-plate coincidence frequency.
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): Give a measured value and its std_dev, and get the std_dev of the result. The plain call does not change.
 
 ## Which function do I need?
 

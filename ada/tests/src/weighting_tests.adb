@@ -1,5 +1,6 @@
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
+with Interfaces;
 with Fixture_Reader;
 with Ricemath_Acoustics.Weighting_Curves;
 
@@ -188,4 +189,48 @@ package body Weighting_Tests is
       end loop;
       Filter_Properties;
    end Properties;
+
+   --  Given every row of tests/data/band_filters.tsv, when the band filter is designed and its
+   --  response is read, then the dB value or the named error meets the bound of the row.
+   procedure Band_Filter_Replay is
+      Tab : constant Fixture_Reader.Table := Fixture_Reader.Read ("tests/data/band_filters.tsv");
+      function Field (R : Fixture_Reader.Fields_Vectors.Vector; N : String) return String
+      is (To_String (R (Fixture_Reader.Col (Tab, N))));
+      Valid, Bad : Natural := 0;
+   begin
+      for R of Tab.Rows loop
+         if Field (R, "function") = "band_filter" then
+            declare
+               Raw : constant String := Field (R, "args"); V : array (1 .. 6) of Real := [others => 0.0];
+               Start : Positive := Raw'First; N : Natural := 0; X, O, Sc, K : Long_Float; P : Boolean;
+               E : Error; Cnt : Natural; Got : Real := 0.0;
+            begin
+               for I in Raw'First .. Raw'Last + 1 loop
+                  if I = Raw'Last + 1 or else Raw (I) = ';' then
+                     Fixture_Reader.Parse (Raw (Start .. I - 1), X, P); N := N + 1; V (N) := Real (X); Start := I + 1;
+                  end if;
+               end loop;
+               declare
+                  Sos : W.Sections (1 .. Natural (V (6))) := [others => [others => 0.0]];
+                  Res : W.Result;
+               begin
+                  W.Band_Filter (W.Band_Math.Fraction_Type (V (1)), W.Band_Math.Index_Type (V (2)),
+                                 Interfaces.Unsigned_32 (V (3)), V (4), Sos, Cnt, E);
+                  if E.Kind = Ok then
+                     Res := W.Sos_Response_Db (Sos (1 .. Cnt), V (5), V (4));
+                     if Res.Kind = Ok then Got := Res.Value; else E := Res.Err; end if;
+                  end if;
+               end;
+               Check (E, Field (R, "error"));
+               if E.Kind = Ok then
+                  Valid := Valid + 1;
+                  Fixture_Reader.Parse (Field (R, "o"), O, P); Fixture_Reader.Parse (Field (R, "scale"), Sc, P);
+                  Fixture_Reader.Parse (Field (R, (if Real'Machine_Mantissa = 24 then "k32" else "k64")), K, P);
+                  Assert (Fixture_Reader.Matches (Long_Float (Got), O, K * Eps * Sc), "band_filter " & Raw & Real'Image (Got));
+               else Bad := Bad + 1; end if;
+            end;
+         end if;
+      end loop;
+      Assert (Valid = 40 and then Bad = 5, "band_filter rows");
+   end Band_Filter_Replay;
 end Weighting_Tests;

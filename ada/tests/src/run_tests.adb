@@ -285,6 +285,7 @@ procedure Run_Tests is
       pragma Unreferenced (T);
    begin
       DC64.Replay; DC32.Replay; DC64.Properties; DC32.Properties;
+      DC64.Replay_Times; DC32.Replay_Times; DC64.Time_Errors; DC32.Time_Errors;
    end Test_Db_Decay;
    procedure Test_Bands (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -323,6 +324,7 @@ procedure Run_Tests is
       pragma Unreferenced (T);
    begin
       WT64.Replay; WT32.Replay; WT64.Properties; WT32.Properties;
+      WT64.Band_Filter_Replay; WT32.Band_Filter_Replay;
    end Test_Weighting;
    overriding
    procedure Register_Tests (T : in out Case_Type) is
