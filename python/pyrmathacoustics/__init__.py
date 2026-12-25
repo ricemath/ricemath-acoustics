@@ -170,6 +170,69 @@ weighted_total_level_f32 = _MODULE.weighted_total_level_f32
 weighting_filter = _MODULE.weighting_filter
 weighting_filter_f32 = _MODULE.weighting_filter_f32
 
+# Recording and loudness functions. The ctypes layer gives them. The pyo3 module does not hold
+# them yet: then the first use loads the ctypes layer, which finds the C functions in the pyo3 file.
+_RECORDING = (
+    "band_bank_accumulate",
+    "band_bank_accumulate_f32",
+    "band_bank_design",
+    "band_bank_design_f32",
+    "band_bank_levels",
+    "band_bank_levels_f32",
+    "calibration_factor",
+    "calibration_factor_f32",
+    "calibration_level_u",
+    "calibration_level_u_f32",
+    "channel_weights",
+    "channel_weights_f32",
+    "highest_band_index",
+    "highest_band_index_f32",
+    "integrated_loudness",
+    "integrated_loudness_f32",
+    "k_weighting_design",
+    "k_weighting_design_f32",
+    "loudness_from_power",
+    "loudness_from_power_f32",
+    "loudness_from_power_u",
+    "loudness_from_power_u_f32",
+    "momentary_loudness_series",
+    "momentary_loudness_series_f32",
+    "programme_loudness",
+    "programme_loudness_f32",
+    "recording_band_levels",
+    "recording_band_levels_f32",
+    "recording_level_series",
+    "recording_level_series_f32",
+    "recording_total_level",
+    "recording_total_level_f32",
+    "segment_length",
+    "segment_length_f32",
+    "segment_powers",
+    "segment_powers_f32",
+    "short_term_loudness_series",
+    "short_term_loudness_series_f32",
+    "weighted_energy_accumulate",
+    "weighted_energy_accumulate_f32",
+    "windowed_loudness",
+    "windowed_loudness_f32",
+)
+
+
+def __getattr__(name: str) -> Any:  # noqa: ANN401
+    """Give a recording or loudness function from the ctypes layer when the backend lacks it."""
+    if name in _RECORDING:
+        functions = importlib.import_module(f"{__name__}._functions")
+        value = functions.PUBLIC[name]
+        globals()[name] = value
+        return value
+    msg = f"module {__name__!r} has no attribute {name!r}"
+    raise AttributeError(msg)
+
+
+for _name in _RECORDING:
+    if hasattr(_MODULE, _name):
+        globals()[_name] = getattr(_MODULE, _name)
+
 __all__ = [
     "AcousticsError",
     "Band",
@@ -308,4 +371,5 @@ __all__ = [
     "weighted_total_level_f32",
     "weighting_filter",
     "weighting_filter_f32",
+    *_RECORDING,
 ]
