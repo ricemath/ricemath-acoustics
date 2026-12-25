@@ -110,15 +110,16 @@ def self_test() -> int:
         shutil.copytree(ROOT / "ada" / "src", copy)
         removed = 0
         for path in sorted(copy.glob("*.ads")):
+            if removed:
+                break
             text = path.read_text(encoding="utf-8")
-            text, count = re.subn(
+            text, removed = re.subn(
                 rf"\bfunction\s+{target}\b",
                 f"function Renamed_{target}",
                 text,
-                count=1 - removed,
+                count=1,
                 flags=re.IGNORECASE,
             )
-            removed += count
             path.write_text(text, encoding="utf-8")
         errors = check(include, copy, NO_ADA_FORM)
         if not any(e.startswith(f"{target}:") for e in errors):
