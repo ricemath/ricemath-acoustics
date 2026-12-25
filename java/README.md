@@ -8,8 +8,26 @@ It does not read audio files. The package is `com.ricemath.acoustics`.
 
 ## Install
 
-Use JDK 22 or later. The jar on Maven Central holds the C library for each platform below, so
-you install no C library. There are no Java dependencies.
+Use JDK 22 or later. There are no Java dependencies.
+
+The package is not on Maven Central yet. Until then, build it from the source. Run these commands in a copy of the [Java source directory](https://github.com/ricemath/ricemath-acoustics/tree/main/java) of this repository:
+
+```sh
+cargo build --release -p ricemath-acoustics-capi
+mkdir -p target/java
+javac --release 22 -d target/java java/src/main/java/com/ricemath/acoustics/*.java
+jar --create --file target/acoustics.jar -C target/java com/ricemath/acoustics
+```
+
+Put `target/acoustics.jar` on your class path. Enable native access when you run Java.
+Set the system property `ricemath.acoustics.lib` to the path of the C library file, for example
+`-Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so"`.
+On Linux the C library file is `libricemath_acoustics_capi.so`. On macOS it is
+`libricemath_acoustics_capi.dylib`. On Windows it is `ricemath_acoustics_capi.dll`.
+The C library and Java runtime must use the same architecture.
+
+When the package is on Maven Central, this command installs it. The jar then holds the C library for each platform below, so
+you install no C library.
 
 Maven:
 
@@ -32,20 +50,6 @@ Windows x86_64. The loader reads `native/<os>-<arch>/<file>` from the jar (`os` 
 `macos` or `windows`; `arch` is `x86_64` or `aarch64`), writes it to a private temporary folder,
 loads it and removes it when the program ends. On another platform the loader error names the
 platform and the property `ricemath.acoustics.lib`.
-
-To build the jar from the source instead, build from the [Java source directory](https://github.com/ricemath/ricemath-acoustics/tree/main/java):
-
-```sh
-cargo build --release -p ricemath-acoustics-capi
-mkdir -p target/java
-javac --release 22 -d target/java java/src/main/java/com/ricemath/acoustics/*.java
-jar --create --file target/acoustics.jar -C target/java com/ricemath/acoustics
-```
-
-Put `target/acoustics.jar` on your class path. Enable native access when you run Java.
-On Linux the C library file is `libricemath_acoustics_capi.so`. On macOS it is
-`libricemath_acoustics_capi.dylib`. On Windows it is `ricemath_acoustics_capi.dll`.
-The C library and Java runtime must use the same architecture.
 
 The loader tries these locations in order:
 
