@@ -135,21 +135,24 @@ sub opaque_name {
     my $rows   = qr/sos|areas|coefficients/xms;
     my $geom   = qr/lengths|orders|band_levels/xms;
     my $flow   = qr/state|input/xms;
-    return $name =~ /\A(?:$sound|$time|$rows|$geom|$flow)\z/xms;
+    my $record = qr/samples|segments|energy|weights/xms;
+    return $name =~ /\A(?:$sound|$time|$rows|$geom|$flow|$record)\z/xms;
 }
 
 sub argument_type {
     my ( $name, $float ) = @_;
     return 'opaque' if opaque_name($name);
     return 'uint32' if $name eq 'fraction' || $name eq 'order';
+    return 'size_t' if $name =~ /\A(?:count|window|frames|channel_count)\z/xms;
     return 'sint32'
-        if $name eq 'index' || $name eq 'range' || $name eq 'weighting' || $name eq 'first_index';
+        if $name =~ /\A(?:index|range|weighting|first_index|layout)\z/xms;
     return $float;
 }
 
 sub row_width {
-    my ($name) = @_;
+    my ( $name, $function ) = @_;
     return 6 if $name eq 'sos';
+    return 4 if $name eq 'state' && ( $function // q{} ) =~ /\Asegment_powers/xms;
     return 2 if $name eq 'state';
     return 0;
 }
@@ -157,15 +160,18 @@ sub row_width {
 sub writes_back {
     my ( $function, $arg ) = @_;
     return 1 if $arg                          =~ /\A(?:scratch|out|sos|state)\z/xms;
-    return 1 if $arg eq 'levels' && $function =~ /exceedance/xms;
+    return 1 if $arg eq 'levels'  && $function =~ /exceedance/xms;
+    return 1 if $arg eq 'energy'  && $function =~ /accumulate/xms;
+    return 1 if $arg eq 'weights' && $function =~ /channel_weights/xms;
     return 0;
 }
 
 sub flatten_rows {
-    my ( $arg, $rows ) = @_;
-    my $width = row_width($arg);
+    my ( $arg, $rows, $function ) = @_;
+    my $width = row_width( $arg, $function );
     return @{$rows} if !$width;
-    my $bad = $arg eq 'sos' ? 'sos rows need six coefficients' : 'state rows need two values';
+    my $bad
+        = $arg eq 'sos' ? 'sos rows need six coefficients' : "state rows need $width values";
     croak $bad if grep { ref $_ ne 'ARRAY' || @{$_} != $width } @{$rows};
     return map         { @{$_} } @{$rows};
 }
@@ -173,22 +179,30 @@ sub flatten_rows {
 sub marshal {
     my ( $name, $args, $values, $float, $pack ) = @_;
     my @values = @{$values};
-    my ( @native, @storage, @arrays );
+    my ( @native, @storage, @arrays, @cells );
     for my $i ( 0 .. $#values ) {
         my $arg = $args->[$i];
+        if ( $arg eq 'energy_sum' ) {
+            croak "$name: energy_sum must be a number" if ref $values[$i];
+            my $cell = $values[$i];
+            push @cells,  \$cell;
+            push @native, \$cell;
+            next;
+        }
         if ( argument_type( $arg, $float ) ne 'opaque' ) {
             push @native, $values[$i];
             next;
         }
         croak "$name: array reference required" if ref $values[$i] ne 'ARRAY';
-        my @flat = flatten_rows( $arg, $values[$i] );
+        my @flat = flatten_rows( $arg, $values[$i], $name );
         my $code = $arg eq 'orders' ? 'L*' : $pack;
         $storage[$i] = pack $code, @flat, 0;
         my ($pointer) = scalar_to_buffer( $storage[$i] );
         push @native, $pointer, scalar @{ $values[$i] };
-        push @arrays, [ $i, row_width($arg), scalar @flat, $code ] if writes_back( $name, $arg );
+        push @arrays, [ $i, row_width( $arg, $name ), scalar @flat, $code ]
+            if writes_back( $name, $arg );
     }
-    return ( \@native, \@storage, \@arrays );
+    return ( \@native, \@storage, \@arrays, \@cells );
 }
 
 sub restore_array {
@@ -208,14 +222,18 @@ sub buffer_result {
     my ($name) = @_;
     my $curve  = qr/schroeder_decay|exponential_mean_squares/xms;
     my $bands  = qr/sos_filter|weighted_band_levels/xms;
-    return $name =~ /\A(?:$curve|$bands)(?:_f32)?\z/xms;
+    my $record = qr/band_bank_accumulate|band_bank_levels|recording_band_levels/xms;
+    my $total  = qr/weighted_energy_accumulate|recording_level_series|k_weighting_design/xms;
+    return $name =~ /\A(?:$curve|$bands|$record|$total)(?:_f32)?\z/xms;
 }
 
 sub scalar_result {
     my ( $symbol, $single, $float ) = @_;
     return $single ? 'band32' : 'band' if $symbol =~ /band_edges/xms;
     return 'sint32*'                   if $symbol =~ /band_index/xms;
-    return 'size_t*' if $symbol =~ /band_filter/xms || $symbol =~ /weighting_filter/xms;
+    return 'size_t*' if $symbol =~ /band_filter|weighting_filter|band_bank_design/xms;
+    return 'size_t*' if $symbol =~ /channel_weights|segment_length|segment_powers/xms;
+    return 'size_t*' if $symbol =~ /windowed_loudness|loudness_series/xms;
     return "$float*";
 }
 
@@ -230,7 +248,7 @@ sub invoke {
     my ( $native_fn, $meta, @values ) = @_;
     my ( $name, $args, $float, $pack, $result, $buffer ) = @{$meta};
     croak "$name: wrong argument count" if @values != @{$args};
-    my ( $native_args, $storage, $arrays ) = marshal( $name, $args, \@values, $float, $pack );
+    my ( $native_args, $storage, $arrays, $cells ) = marshal( $name, $args, \@values, $float, $pack );
     my @native = @{$native_args};
     my $out    = fresh_output($result);
     push @native, ref $out ? $out : \$out if !$buffer;
@@ -238,7 +256,8 @@ sub invoke {
     my $status = $native_fn->( @native, $detail );
     restore_array( $_, $storage, \@values ) for @{$arrays};
     Math::RiceMath::Acoustics::Error->throw( $status, $detail ) if $status;
-    return                                                      if $buffer;
+    return ${ $cells->[0] } if $buffer && @{$cells};
+    return                  if $buffer;
     return { map { $_ => $out->$_ } qw(lower centre upper) }    if ref $out;
     return $out;
 }
