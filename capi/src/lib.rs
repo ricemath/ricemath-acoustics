@@ -8,6 +8,8 @@ use core::ffi::c_char;
 use ricemath_acoustics::{
     Band, DecayRange, Error, Float, Weighting, air, bands, clarity, db, decay, levels, partition,
     room, weighting,
+    loudness::{self, Layout},
+    recording::{self, Setup},
 };
 
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -291,6 +293,65 @@ unsafe fn triple<T: Copy>(p: *const T, n: usize, name: &'static str) -> Result<[
     })
 }
 
+/// Mono layout code.
+pub const RM_ACOUSTICS_LAYOUT_MONO: i32 = 0;
+/// Stereo layout code.
+pub const RM_ACOUSTICS_LAYOUT_STEREO: i32 = 1;
+/// 5.1 surround layout code (L, R, C, LFE, Ls, Rs).
+pub const RM_ACOUSTICS_LAYOUT_SURROUND51: i32 = 2;
+
+fn layout_of(code: i32) -> Result<Layout, Error> {
+    match code {
+        RM_ACOUSTICS_LAYOUT_MONO => Ok(Layout::Mono),
+        RM_ACOUSTICS_LAYOUT_STEREO => Ok(Layout::Stereo),
+        RM_ACOUSTICS_LAYOUT_SURROUND51 => Ok(Layout::Surround51),
+        _ => Err(Error::InvalidInput {
+            name: "layout",
+            reason: "the code is not 0, 1 or 2",
+        }),
+    }
+}
+
+/// Call `f` with planar channels: channel `c` is `samples[c * frames..(c + 1) * frames]`.
+fn with_planar<T: Copy, R>(
+    samples: &[T],
+    frames: usize,
+    channels: usize,
+    f: impl FnOnce(&[&[T]]) -> Result<R, Error>,
+) -> Result<R, Error> {
+    let bad = |reason| Error::InvalidInput { name: "samples", reason };
+    if channels == 0 || channels > 6 {
+        return Err(Error::InvalidInput {
+            name: "channel_count",
+            reason: "the count must be 1 to 6",
+        });
+    }
+    if frames.checked_mul(channels) != Some(samples.len()) {
+        return Err(bad("the length must be frames times channels"));
+    }
+    let mut list: [&[T]; 6] = [&[]; 6];
+    for (c, slot) in list.iter_mut().take(channels).enumerate() {
+        *slot = samples.get(c * frames..(c + 1) * frames).ok_or(bad("short"))?;
+    }
+    f(list.get(..channels).ok_or(bad("short"))?)
+}
+
+unsafe fn put_k_weighting<T: Float>(sample_rate: T, out: *mut T, out_len: usize) -> Result<(), Error> {
+    let design = loudness::k_weighting_design(sample_rate)?;
+    if out_len < 12 {
+        return Err(Error::InvalidInput {
+            name: "out_len",
+            reason: "twelve slots are needed",
+        });
+    }
+    // SAFETY: The caller guarantees out_len writable slots.
+    let out = unsafe { slice_mut(out, out_len) };
+    for (slot, v) in out.iter_mut().zip(design.iter().flatten()) {
+        *slot = *v;
+    }
+    Ok(())
+}
+
 #[rustfmt::skip]
 macro_rules! abi {
     (val, $t:ty) => { $t };
@@ -428,6 +489,27 @@ export!("SOS response in dB; `sos_len` counts six-scalar rows.", rm_acoustics_so
 export!("SOS filter; `sos_len` and `state_len` count rows of six and two scalars; writes `input_len` output slots and updates state.", rm_acoustics_sos_filter, rm_acoustics_sos_filter_f32, (sos: arr, sos_len: len, state: buf, state_len: len, input: arr, input_len: len, out: buf, out_len: len), weighting::sos_filter(slice(sos.cast::<[_; 6]>(), sos_len), slice_mut(state.cast::<[_; 2]>(), state_len), slice(input, input_len), slice_mut(out, out_len)));
 export!("Weighted band levels in dB; writes `band_levels_len` slots.", rm_acoustics_weighted_band_levels, rm_acoustics_weighted_band_levels_f32, (weighting: code, fraction: uint, first_index: int, band_levels: arr, band_levels_len: len, out: buf, out_len: len), weighting::weighted_band_levels(weighting_of(weighting)?, fraction, first_index, slice(band_levels, band_levels_len), slice_mut(out, out_len)));
 export!("Weighted total level in dB.", rm_acoustics_weighted_total_level, rm_acoustics_weighted_total_level_f32, (weighting: code, fraction: uint, first_index: int, band_levels: arr, band_levels_len: len, out: out), put(out, weighting::weighted_total_level(weighting_of(weighting)?, fraction, first_index, slice(band_levels, band_levels_len))));
+export!("Highest octave-fraction band index that the sample rate can give.", rm_acoustics_highest_band_index, rm_acoustics_highest_band_index_f32, (fraction: uint, sample_rate: val, out: out_int), put(out, recording::highest_band_index(fraction, sample_rate)));
+export!("Calibration factor from samples to pascal, from the known RMS in pascal.", rm_acoustics_calibration_factor, rm_acoustics_calibration_factor_f32, (samples: arr, samples_len: len, known_rms: val, out: out), put(out, recording::calibration_factor(slice(samples, samples_len), known_rms)));
+export!("Calibration factor uncertainty in dB, first order.", rm_acoustics_calibration_level_u, rm_acoustics_calibration_level_u_f32, (calibration: val, calibration_u: val, out: out), put(out, recording::calibration_level_u(calibration, calibration_u)));
+export!("Band-bank filter design; `sos_len` counts six-scalar rows; out receives the written row count.", rm_acoustics_band_bank_design, rm_acoustics_band_bank_design_f32, (fraction: uint, first_index: int, order: uint, sample_rate: val, sos: buf, sos_len: len, out: out_len), put(out, recording::band_bank_design(fraction, first_index, order, sample_rate, slice_mut(sos.cast::<[_; 6]>(), sos_len))));
+export!("Add the band energies of a part of a recording; `sos_len` and `state_len` count rows of six and two scalars; `energy_len` counts bands.", rm_acoustics_band_bank_accumulate, rm_acoustics_band_bank_accumulate_f32, (order: uint, sos: arr, sos_len: len, state: buf, state_len: len, samples: arr, samples_len: len, calibration: val, energy: buf, energy_len: len), recording::band_bank_accumulate(order, slice(sos.cast::<[_; 6]>(), sos_len), slice_mut(state.cast::<[_; 2]>(), state_len), slice(samples, samples_len), calibration, slice_mut(energy, energy_len)));
+export!("Band levels in dB from summed energies; `count` is the sample count; writes the bands of `out_len`.", rm_acoustics_band_bank_levels, rm_acoustics_band_bank_levels_f32, (energy: arr, energy_len: len, count: len, reference: val, out: buf, out_len: len), recording::band_bank_levels(slice(energy, energy_len), count, reference, slice_mut(out, out_len)));
+export!("Octave-band levels of a recording in dB; `sos_len` and `state_len` count rows; `out_len` counts bands.", rm_acoustics_recording_band_levels, rm_acoustics_recording_band_levels_f32, (fraction: uint, first_index: int, order: uint, samples: arr, samples_len: len, sample_rate: val, calibration: val, reference: val, sos: buf, sos_len: len, state: buf, state_len: len, out: buf, out_len: len), recording::recording_band_levels(fraction, first_index, order, slice(samples, samples_len), Setup { sample_rate, calibration, reference }, slice_mut(sos.cast::<[_; 6]>(), sos_len), slice_mut(state.cast::<[_; 2]>(), state_len), slice_mut(out, out_len)));
+export!("Add the weighted energy of a part of a recording; rows as in the SOS filter.", rm_acoustics_weighted_energy_accumulate, rm_acoustics_weighted_energy_accumulate_f32, (sos: arr, sos_len: len, state: buf, state_len: len, samples: arr, samples_len: len, calibration: val, energy: out), recording::weighted_energy_accumulate(slice(sos.cast::<[_; 6]>(), sos_len), slice_mut(state.cast::<[_; 2]>(), state_len), slice(samples, samples_len), calibration, &mut *energy));
+export!("Weighted total level of a recording in dB.", rm_acoustics_recording_total_level, rm_acoustics_recording_total_level_f32, (weighting: code, samples: arr, samples_len: len, sample_rate: val, calibration: val, reference: val, sos: buf, sos_len: len, state: buf, state_len: len, out: out), put(out, recording::recording_total_level(weighting_of(weighting)?, slice(samples, samples_len), Setup { sample_rate, calibration, reference }, slice_mut(sos.cast::<[_; 6]>(), sos_len), slice_mut(state.cast::<[_; 2]>(), state_len))));
+export!("Time-weighted level series of a recording in dB; writes `out_len` slots.", rm_acoustics_recording_level_series, rm_acoustics_recording_level_series_f32, (weighting: code, samples: arr, samples_len: len, sample_rate: val, calibration: val, reference: val, time_constant: val, sos: buf, sos_len: len, state: buf, state_len: len, out: buf, out_len: len), recording::recording_level_series(weighting_of(weighting)?, slice(samples, samples_len), Setup { sample_rate, calibration, reference }, time_constant, slice_mut(sos.cast::<[_; 6]>(), sos_len), slice_mut(state.cast::<[_; 2]>(), state_len), slice_mut(out, out_len)));
+export!("Channel weights of a layout; out receives the written count.", rm_acoustics_channel_weights, rm_acoustics_channel_weights_f32, (layout: code, weights: buf, weights_len: len, out: out_len), put(out, loudness::channel_weights(layout_of(layout)?, slice_mut(weights, weights_len))));
+export!("K-weighting filter rows, twelve scalars: two rows of six; `out_len` must be at least twelve.", rm_acoustics_k_weighting_design, rm_acoustics_k_weighting_design_f32, (sample_rate: val, out: buf, out_len: len), put_k_weighting(sample_rate, out, out_len));
+export!("Samples in one 100 ms segment.", rm_acoustics_segment_length, rm_acoustics_segment_length_f32, (sample_rate: val, out: out_len), put(out, loudness::segment_length(sample_rate)));
+export!("Segment powers of planar channels (channel c at samples[c * frames..]); `state_len` counts channels of four scalars; `written` receives the segment count.", rm_acoustics_segment_powers, rm_acoustics_segment_powers_f32, (samples: arr, samples_len: len, frames: len, channel_count: len, weights: arr, weights_len: len, sample_rate: val, state: buf, state_len: len, out: buf, out_len: len, written: out_len), put(written, with_planar(slice(samples, samples_len), frames, channel_count, |channels| loudness::segment_powers(channels, slice(weights, weights_len), sample_rate, slice_mut(state.cast::<[[_; 2]; 2]>(), state_len), slice_mut(out, out_len)))));
+export!("Loudness in LUFS from a weighted power.", rm_acoustics_loudness_from_power, rm_acoustics_loudness_from_power_f32, (power: val, out: out), put(out, loudness::loudness_from_power(power)));
+export!("Loudness uncertainty in LU from a power and its uncertainty.", rm_acoustics_loudness_from_power_u, rm_acoustics_loudness_from_power_u_f32, (power: val, power_u: val, out: out), put(out, loudness::loudness_from_power_u(power, power_u)));
+export!("Loudness of sliding windows of segments in LUFS; `written` receives the count.", rm_acoustics_windowed_loudness, rm_acoustics_windowed_loudness_f32, (segments: arr, segments_len: len, window: len, out: buf, out_len: len, written: out_len), put(written, loudness::windowed_loudness(slice(segments, segments_len), window, slice_mut(out, out_len))));
+export!("Momentary loudness series in LUFS; `written` receives the count.", rm_acoustics_momentary_loudness_series, rm_acoustics_momentary_loudness_series_f32, (segments: arr, segments_len: len, out: buf, out_len: len, written: out_len), put(written, loudness::momentary_loudness_series(slice(segments, segments_len), slice_mut(out, out_len))));
+export!("Short-term loudness series in LUFS; `written` receives the count.", rm_acoustics_short_term_loudness_series, rm_acoustics_short_term_loudness_series_f32, (segments: arr, segments_len: len, out: buf, out_len: len, written: out_len), put(written, loudness::short_term_loudness_series(slice(segments, segments_len), slice_mut(out, out_len))));
+export!("Gated integrated loudness in LUFS.", rm_acoustics_integrated_loudness, rm_acoustics_integrated_loudness_f32, (segments: arr, segments_len: len, out: out), put(out, loudness::integrated_loudness(slice(segments, segments_len))));
+export!("Programme loudness in LUFS of planar channels; `segments_len` slots of work memory.", rm_acoustics_programme_loudness, rm_acoustics_programme_loudness_f32, (layout: code, samples: arr, samples_len: len, frames: len, sample_rate: val, segments: buf, segments_len: len, out: out), put(out, with_planar(slice(samples, samples_len), frames, layout_of(layout)?.channels(), |channels| loudness::programme_loudness(channels, layout_of(layout)?, sample_rate, slice_mut(segments, segments_len)))));
 
 /// Extract the kind from a full error code.
 #[must_use]

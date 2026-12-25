@@ -44,6 +44,9 @@ extern "C" {
 #define RM_ACOUSTICS_DECAY_RANGE_EARLY_DECAY 0
 #define RM_ACOUSTICS_DECAY_RANGE_T20 1
 #define RM_ACOUSTICS_DECAY_RANGE_T30 2
+#define RM_ACOUSTICS_LAYOUT_MONO 0
+#define RM_ACOUSTICS_LAYOUT_STEREO 1
+#define RM_ACOUSTICS_LAYOUT_SURROUND51 2
 typedef struct { double lower; double centre; double upper; } rm_acoustics_band;
 typedef struct { float lower; float centre; float upper; } rm_acoustics_band_f32;
 typedef struct { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_acoustics_error_detail;
@@ -236,6 +239,69 @@ int32_t rm_acoustics_weighted_band_levels_f32(int32_t weighting, uint32_t fracti
 /* Weighted total level in dB. */
 int32_t rm_acoustics_weighted_total_level(int32_t weighting, uint32_t fraction, int32_t first_index, const double *band_levels, size_t band_levels_len, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_weighted_total_level_f32(int32_t weighting, uint32_t fraction, int32_t first_index, const float *band_levels, size_t band_levels_len, float *out, rm_acoustics_error_detail *detail);
+/* Highest octave-fraction band index that the sample rate can give. */
+int32_t rm_acoustics_highest_band_index(uint32_t fraction, double sample_rate, int32_t *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_highest_band_index_f32(uint32_t fraction, float sample_rate, int32_t *out, rm_acoustics_error_detail *detail);
+/* Calibration factor from samples to pascal, from the known RMS in pascal. */
+int32_t rm_acoustics_calibration_factor(const double *samples, size_t samples_len, double known_rms, double *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_calibration_factor_f32(const float *samples, size_t samples_len, float known_rms, float *out, rm_acoustics_error_detail *detail);
+/* Calibration factor uncertainty in dB, first order. */
+int32_t rm_acoustics_calibration_level_u(double calibration, double calibration_u, double *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_calibration_level_u_f32(float calibration, float calibration_u, float *out, rm_acoustics_error_detail *detail);
+/* Band-bank filter design; `sos_len` counts six-scalar rows; out receives the written row count. */
+int32_t rm_acoustics_band_bank_design(uint32_t fraction, int32_t first_index, uint32_t order, double sample_rate, double *sos, size_t sos_len, size_t *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_band_bank_design_f32(uint32_t fraction, int32_t first_index, uint32_t order, float sample_rate, float *sos, size_t sos_len, size_t *out, rm_acoustics_error_detail *detail);
+/* Add the band energies of a part of a recording; `sos_len` and `state_len` count rows of six and two scalars; `energy_len` counts bands. */
+int32_t rm_acoustics_band_bank_accumulate(uint32_t order, const double *sos, size_t sos_len, double *state, size_t state_len, const double *samples, size_t samples_len, double calibration, double *energy, size_t energy_len, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_band_bank_accumulate_f32(uint32_t order, const float *sos, size_t sos_len, float *state, size_t state_len, const float *samples, size_t samples_len, float calibration, float *energy, size_t energy_len, rm_acoustics_error_detail *detail);
+/* Band levels in dB from summed energies; `count` is the sample count; writes the bands of `out_len`. */
+int32_t rm_acoustics_band_bank_levels(const double *energy, size_t energy_len, size_t count, double reference, double *out, size_t out_len, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_band_bank_levels_f32(const float *energy, size_t energy_len, size_t count, float reference, float *out, size_t out_len, rm_acoustics_error_detail *detail);
+/* Octave-band levels of a recording in dB; `sos_len` and `state_len` count rows; `out_len` counts bands. */
+int32_t rm_acoustics_recording_band_levels(uint32_t fraction, int32_t first_index, uint32_t order, const double *samples, size_t samples_len, double sample_rate, double calibration, double reference, double *sos, size_t sos_len, double *state, size_t state_len, double *out, size_t out_len, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_recording_band_levels_f32(uint32_t fraction, int32_t first_index, uint32_t order, const float *samples, size_t samples_len, float sample_rate, float calibration, float reference, float *sos, size_t sos_len, float *state, size_t state_len, float *out, size_t out_len, rm_acoustics_error_detail *detail);
+/* Add the weighted energy of a part of a recording; rows as in the SOS filter. */
+int32_t rm_acoustics_weighted_energy_accumulate(const double *sos, size_t sos_len, double *state, size_t state_len, const double *samples, size_t samples_len, double calibration, double *energy, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_weighted_energy_accumulate_f32(const float *sos, size_t sos_len, float *state, size_t state_len, const float *samples, size_t samples_len, float calibration, float *energy, rm_acoustics_error_detail *detail);
+/* Weighted total level of a recording in dB. */
+int32_t rm_acoustics_recording_total_level(int32_t weighting, const double *samples, size_t samples_len, double sample_rate, double calibration, double reference, double *sos, size_t sos_len, double *state, size_t state_len, double *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_recording_total_level_f32(int32_t weighting, const float *samples, size_t samples_len, float sample_rate, float calibration, float reference, float *sos, size_t sos_len, float *state, size_t state_len, float *out, rm_acoustics_error_detail *detail);
+/* Time-weighted level series of a recording in dB; writes `out_len` slots. */
+int32_t rm_acoustics_recording_level_series(int32_t weighting, const double *samples, size_t samples_len, double sample_rate, double calibration, double reference, double time_constant, double *sos, size_t sos_len, double *state, size_t state_len, double *out, size_t out_len, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_recording_level_series_f32(int32_t weighting, const float *samples, size_t samples_len, float sample_rate, float calibration, float reference, float time_constant, float *sos, size_t sos_len, float *state, size_t state_len, float *out, size_t out_len, rm_acoustics_error_detail *detail);
+/* Channel weights of a layout; out receives the written count. */
+int32_t rm_acoustics_channel_weights(int32_t layout, double *weights, size_t weights_len, size_t *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_channel_weights_f32(int32_t layout, float *weights, size_t weights_len, size_t *out, rm_acoustics_error_detail *detail);
+/* K-weighting filter rows, twelve scalars: two rows of six; `out_len` must be at least twelve. */
+int32_t rm_acoustics_k_weighting_design(double sample_rate, double *out, size_t out_len, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_k_weighting_design_f32(float sample_rate, float *out, size_t out_len, rm_acoustics_error_detail *detail);
+/* Samples in one 100 ms segment. */
+int32_t rm_acoustics_segment_length(double sample_rate, size_t *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_segment_length_f32(float sample_rate, size_t *out, rm_acoustics_error_detail *detail);
+/* Segment powers of planar channels (channel c at samples[c * frames..]); `state_len` counts channels of four scalars; `written` receives the segment count. */
+int32_t rm_acoustics_segment_powers(const double *samples, size_t samples_len, size_t frames, size_t channel_count, const double *weights, size_t weights_len, double sample_rate, double *state, size_t state_len, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_segment_powers_f32(const float *samples, size_t samples_len, size_t frames, size_t channel_count, const float *weights, size_t weights_len, float sample_rate, float *state, size_t state_len, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail);
+/* Loudness in LUFS from a weighted power. */
+int32_t rm_acoustics_loudness_from_power(double power, double *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_loudness_from_power_f32(float power, float *out, rm_acoustics_error_detail *detail);
+/* Loudness uncertainty in LU from a power and its uncertainty. */
+int32_t rm_acoustics_loudness_from_power_u(double power, double power_u, double *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_loudness_from_power_u_f32(float power, float power_u, float *out, rm_acoustics_error_detail *detail);
+/* Loudness of sliding windows of segments in LUFS; `written` receives the count. */
+int32_t rm_acoustics_windowed_loudness(const double *segments, size_t segments_len, size_t window, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_windowed_loudness_f32(const float *segments, size_t segments_len, size_t window, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail);
+/* Momentary loudness series in LUFS; `written` receives the count. */
+int32_t rm_acoustics_momentary_loudness_series(const double *segments, size_t segments_len, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_momentary_loudness_series_f32(const float *segments, size_t segments_len, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail);
+/* Short-term loudness series in LUFS; `written` receives the count. */
+int32_t rm_acoustics_short_term_loudness_series(const double *segments, size_t segments_len, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_short_term_loudness_series_f32(const float *segments, size_t segments_len, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail);
+/* Gated integrated loudness in LUFS. */
+int32_t rm_acoustics_integrated_loudness(const double *segments, size_t segments_len, double *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_integrated_loudness_f32(const float *segments, size_t segments_len, float *out, rm_acoustics_error_detail *detail);
+/* Programme loudness in LUFS of planar channels; `segments_len` slots of work memory. */
+int32_t rm_acoustics_programme_loudness(int32_t layout, const double *samples, size_t samples_len, size_t frames, double sample_rate, double *segments, size_t segments_len, double *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_programme_loudness_f32(int32_t layout, const float *samples, size_t samples_len, size_t frames, float sample_rate, float *segments, size_t segments_len, float *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_error_kind(int32_t code);
 const char *rm_acoustics_error_kind_name(int32_t code);
 const char *rm_acoustics_version(void);
