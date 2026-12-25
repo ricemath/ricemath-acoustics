@@ -6,7 +6,7 @@ namespace RiceMath.Acoustics;
 
 public static unsafe partial class Acoustics
 {
-    private static readonly string[] Inputs_AirDensity = ["temperature", "pressure"];
+    private static readonly string[] InputsAirDensity = ["temperature", "pressure"];
 
     /// <summary>AirDensity with measured inputs and independent errors.</summary>
     public static MeasuredResult AirDensity(Measured temperature, Measured pressure)
@@ -14,13 +14,14 @@ public static unsafe partial class Acoustics
         return AirDensityPropagate([temperature.Value, pressure.Value], [temperature.StdDev, pressure.StdDev]);
     }
 
-    /// <summary>AirDensity with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>AirDensity with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult AirDensityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_air_density", "AirDensity", null, Inputs_AirDensity, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_air_density", "AirDensity", null, InputsAirDensity, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_CharacteristicImpedanceAir = ["temperature", "pressure"];
+    private static readonly string[] InputsCharacteristicImpedanceAir = ["temperature", "pressure"];
 
     /// <summary>CharacteristicImpedanceAir with measured inputs and independent errors.</summary>
     public static MeasuredResult CharacteristicImpedanceAir(Measured temperature, Measured pressure)
@@ -28,13 +29,14 @@ public static unsafe partial class Acoustics
         return CharacteristicImpedanceAirPropagate([temperature.Value, pressure.Value], [temperature.StdDev, pressure.StdDev]);
     }
 
-    /// <summary>CharacteristicImpedanceAir with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>CharacteristicImpedanceAir with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult CharacteristicImpedanceAirPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_characteristic_impedance_air", "CharacteristicImpedanceAir", null, Inputs_CharacteristicImpedanceAir, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_characteristic_impedance_air", "CharacteristicImpedanceAir", null, InputsCharacteristicImpedanceAir, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_HeatCapacityRatioHumidAir = ["vapour_fraction"];
+    private static readonly string[] InputsHeatCapacityRatioHumidAir = ["vapour_fraction"];
 
     /// <summary>HeatCapacityRatioHumidAir with measured inputs and independent errors.</summary>
     public static MeasuredResult HeatCapacityRatioHumidAir(Measured vapourFraction)
@@ -42,13 +44,14 @@ public static unsafe partial class Acoustics
         return HeatCapacityRatioHumidAirPropagate([vapourFraction.Value], [vapourFraction.StdDev]);
     }
 
-    /// <summary>HeatCapacityRatioHumidAir with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>HeatCapacityRatioHumidAir with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult HeatCapacityRatioHumidAirPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_heat_capacity_ratio_humid_air", "HeatCapacityRatioHumidAir", null, Inputs_HeatCapacityRatioHumidAir, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_heat_capacity_ratio_humid_air", "HeatCapacityRatioHumidAir", null, InputsHeatCapacityRatioHumidAir, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_HumidAirDensity = ["temperature", "pressure", "vapour_fraction"];
+    private static readonly string[] InputsHumidAirDensity = ["temperature", "pressure", "vapour_fraction"];
 
     /// <summary>HumidAirDensity with measured inputs and independent errors.</summary>
     public static MeasuredResult HumidAirDensity(Measured temperature, Measured pressure, Measured vapourFraction)
@@ -56,13 +59,14 @@ public static unsafe partial class Acoustics
         return HumidAirDensityPropagate([temperature.Value, pressure.Value, vapourFraction.Value], [temperature.StdDev, pressure.StdDev, vapourFraction.StdDev]);
     }
 
-    /// <summary>HumidAirDensity with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>HumidAirDensity with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult HumidAirDensityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_humid_air_density", "HumidAirDensity", null, Inputs_HumidAirDensity, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_humid_air_density", "HumidAirDensity", null, InputsHumidAirDensity, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_MolarMassHumidAir = ["vapour_fraction"];
+    private static readonly string[] InputsMolarMassHumidAir = ["vapour_fraction"];
 
     /// <summary>MolarMassHumidAir with measured inputs and independent errors.</summary>
     public static MeasuredResult MolarMassHumidAir(Measured vapourFraction)
@@ -70,13 +74,14 @@ public static unsafe partial class Acoustics
         return MolarMassHumidAirPropagate([vapourFraction.Value], [vapourFraction.StdDev]);
     }
 
-    /// <summary>MolarMassHumidAir with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>MolarMassHumidAir with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult MolarMassHumidAirPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_molar_mass_humid_air", "MolarMassHumidAir", null, Inputs_MolarMassHumidAir, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_molar_mass_humid_air", "MolarMassHumidAir", null, InputsMolarMassHumidAir, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_SpeedOfSoundAir = ["temperature"];
+    private static readonly string[] InputsSpeedOfSoundAir = ["temperature"];
 
     /// <summary>SpeedOfSoundAir with measured inputs and independent errors.</summary>
     public static MeasuredResult SpeedOfSoundAir(Measured temperature)
@@ -84,13 +89,14 @@ public static unsafe partial class Acoustics
         return SpeedOfSoundAirPropagate([temperature.Value], [temperature.StdDev]);
     }
 
-    /// <summary>SpeedOfSoundAir with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>SpeedOfSoundAir with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult SpeedOfSoundAirPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_speed_of_sound_air", "SpeedOfSoundAir", null, Inputs_SpeedOfSoundAir, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_speed_of_sound_air", "SpeedOfSoundAir", null, InputsSpeedOfSoundAir, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_SpeedOfSoundHumidAir = ["temperature", "vapour_fraction"];
+    private static readonly string[] InputsSpeedOfSoundHumidAir = ["temperature", "vapour_fraction"];
 
     /// <summary>SpeedOfSoundHumidAir with measured inputs and independent errors.</summary>
     public static MeasuredResult SpeedOfSoundHumidAir(Measured temperature, Measured vapourFraction)
@@ -98,13 +104,14 @@ public static unsafe partial class Acoustics
         return SpeedOfSoundHumidAirPropagate([temperature.Value, vapourFraction.Value], [temperature.StdDev, vapourFraction.StdDev]);
     }
 
-    /// <summary>SpeedOfSoundHumidAir with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>SpeedOfSoundHumidAir with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult SpeedOfSoundHumidAirPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_speed_of_sound_humid_air", "SpeedOfSoundHumidAir", null, Inputs_SpeedOfSoundHumidAir, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_speed_of_sound_humid_air", "SpeedOfSoundHumidAir", null, InputsSpeedOfSoundHumidAir, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_Wavelength = ["speed", "frequency"];
+    private static readonly string[] InputsWavelength = ["speed", "frequency"];
 
     /// <summary>Wavelength with measured inputs and independent errors.</summary>
     public static MeasuredResult Wavelength(Measured speed, Measured frequency)
@@ -112,13 +119,14 @@ public static unsafe partial class Acoustics
         return WavelengthPropagate([speed.Value, frequency.Value], [speed.StdDev, frequency.StdDev]);
     }
 
-    /// <summary>Wavelength with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>Wavelength with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult WavelengthPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_wavelength", "Wavelength", null, Inputs_Wavelength, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_wavelength", "Wavelength", null, InputsWavelength, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_AmplitudeRatioFromDb = ["level"];
+    private static readonly string[] InputsAmplitudeRatioFromDb = ["level"];
 
     /// <summary>AmplitudeRatioFromDb with measured inputs and independent errors.</summary>
     public static MeasuredResult AmplitudeRatioFromDb(Measured level)
@@ -126,13 +134,14 @@ public static unsafe partial class Acoustics
         return AmplitudeRatioFromDbPropagate([level.Value], [level.StdDev]);
     }
 
-    /// <summary>AmplitudeRatioFromDb with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>AmplitudeRatioFromDb with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult AmplitudeRatioFromDbPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_amplitude_ratio_from_db", "AmplitudeRatioFromDb", null, Inputs_AmplitudeRatioFromDb, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_amplitude_ratio_from_db", "AmplitudeRatioFromDb", null, InputsAmplitudeRatioFromDb, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_DbDifference = ["total", "background"];
+    private static readonly string[] InputsDbDifference = ["total", "background"];
 
     /// <summary>DbDifference with measured inputs and independent errors.</summary>
     public static MeasuredResult DbDifference(Measured total, Measured background)
@@ -140,13 +149,14 @@ public static unsafe partial class Acoustics
         return DbDifferencePropagate([total.Value, background.Value], [total.StdDev, background.StdDev]);
     }
 
-    /// <summary>DbDifference with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>DbDifference with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult DbDifferencePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_db_difference", "DbDifference", null, Inputs_DbDifference, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_db_difference", "DbDifference", null, InputsDbDifference, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_DbFromAmplitudeRatio = ["ratio"];
+    private static readonly string[] InputsDbFromAmplitudeRatio = ["ratio"];
 
     /// <summary>DbFromAmplitudeRatio with measured inputs and independent errors.</summary>
     public static MeasuredResult DbFromAmplitudeRatio(Measured ratio)
@@ -154,13 +164,14 @@ public static unsafe partial class Acoustics
         return DbFromAmplitudeRatioPropagate([ratio.Value], [ratio.StdDev]);
     }
 
-    /// <summary>DbFromAmplitudeRatio with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>DbFromAmplitudeRatio with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult DbFromAmplitudeRatioPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_db_from_amplitude_ratio", "DbFromAmplitudeRatio", null, Inputs_DbFromAmplitudeRatio, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_db_from_amplitude_ratio", "DbFromAmplitudeRatio", null, InputsDbFromAmplitudeRatio, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_DbFromPowerRatio = ["ratio"];
+    private static readonly string[] InputsDbFromPowerRatio = ["ratio"];
 
     /// <summary>DbFromPowerRatio with measured inputs and independent errors.</summary>
     public static MeasuredResult DbFromPowerRatio(Measured ratio)
@@ -168,13 +179,14 @@ public static unsafe partial class Acoustics
         return DbFromPowerRatioPropagate([ratio.Value], [ratio.StdDev]);
     }
 
-    /// <summary>DbFromPowerRatio with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>DbFromPowerRatio with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult DbFromPowerRatioPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_db_from_power_ratio", "DbFromPowerRatio", null, Inputs_DbFromPowerRatio, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_db_from_power_ratio", "DbFromPowerRatio", null, InputsDbFromPowerRatio, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_PowerRatioFromDb = ["level"];
+    private static readonly string[] InputsPowerRatioFromDb = ["level"];
 
     /// <summary>PowerRatioFromDb with measured inputs and independent errors.</summary>
     public static MeasuredResult PowerRatioFromDb(Measured level)
@@ -182,13 +194,14 @@ public static unsafe partial class Acoustics
         return PowerRatioFromDbPropagate([level.Value], [level.StdDev]);
     }
 
-    /// <summary>PowerRatioFromDb with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>PowerRatioFromDb with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult PowerRatioFromDbPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_power_ratio_from_db", "PowerRatioFromDb", null, Inputs_PowerRatioFromDb, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_power_ratio_from_db", "PowerRatioFromDb", null, InputsPowerRatioFromDb, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_AllowedDuration = ["level", "criterion_level", "criterion_duration", "exchange_rate"];
+    private static readonly string[] InputsAllowedDuration = ["level", "criterion_level", "criterion_duration", "exchange_rate"];
 
     /// <summary>AllowedDuration with measured inputs and independent errors.</summary>
     public static MeasuredResult AllowedDuration(Measured level, Measured criterionLevel, Measured criterionDuration, Measured exchangeRate)
@@ -196,13 +209,14 @@ public static unsafe partial class Acoustics
         return AllowedDurationPropagate([level.Value, criterionLevel.Value, criterionDuration.Value, exchangeRate.Value], [level.StdDev, criterionLevel.StdDev, criterionDuration.StdDev, exchangeRate.StdDev]);
     }
 
-    /// <summary>AllowedDuration with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>AllowedDuration with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult AllowedDurationPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_allowed_duration", "AllowedDuration", null, Inputs_AllowedDuration, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_allowed_duration", "AllowedDuration", null, InputsAllowedDuration, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_DoseToTwa = ["dose", "criterion_level", "exchange_rate"];
+    private static readonly string[] InputsDoseToTwa = ["dose", "criterion_level", "exchange_rate"];
 
     /// <summary>DoseToTwa with measured inputs and independent errors.</summary>
     public static MeasuredResult DoseToTwa(Measured dose, Measured criterionLevel, Measured exchangeRate)
@@ -210,13 +224,14 @@ public static unsafe partial class Acoustics
         return DoseToTwaPropagate([dose.Value, criterionLevel.Value, exchangeRate.Value], [dose.StdDev, criterionLevel.StdDev, exchangeRate.StdDev]);
     }
 
-    /// <summary>DoseToTwa with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>DoseToTwa with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult DoseToTwaPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_dose_to_twa", "DoseToTwa", null, Inputs_DoseToTwa, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_dose_to_twa", "DoseToTwa", null, InputsDoseToTwa, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_ExposureLevelFromLeq = ["leq", "duration"];
+    private static readonly string[] InputsExposureLevelFromLeq = ["leq", "duration"];
 
     /// <summary>ExposureLevelFromLeq with measured inputs and independent errors.</summary>
     public static MeasuredResult ExposureLevelFromLeq(Measured leq, Measured duration)
@@ -224,13 +239,14 @@ public static unsafe partial class Acoustics
         return ExposureLevelFromLeqPropagate([leq.Value, duration.Value], [leq.StdDev, duration.StdDev]);
     }
 
-    /// <summary>ExposureLevelFromLeq with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>ExposureLevelFromLeq with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult ExposureLevelFromLeqPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_exposure_level_from_leq", "ExposureLevelFromLeq", null, Inputs_ExposureLevelFromLeq, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_exposure_level_from_leq", "ExposureLevelFromLeq", null, InputsExposureLevelFromLeq, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_CriticalFrequency = ["speed", "thickness", "young_modulus", "density", "poisson_ratio"];
+    private static readonly string[] InputsCriticalFrequency = ["speed", "thickness", "young_modulus", "density", "poisson_ratio"];
 
     /// <summary>CriticalFrequency with measured inputs and independent errors.</summary>
     public static MeasuredResult CriticalFrequency(Measured speed, Measured thickness, Measured youngModulus, Measured density, Measured poissonRatio)
@@ -238,13 +254,14 @@ public static unsafe partial class Acoustics
         return CriticalFrequencyPropagate([speed.Value, thickness.Value, youngModulus.Value, density.Value, poissonRatio.Value], [speed.StdDev, thickness.StdDev, youngModulus.StdDev, density.StdDev, poissonRatio.StdDev]);
     }
 
-    /// <summary>CriticalFrequency with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>CriticalFrequency with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult CriticalFrequencyPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_critical_frequency", "CriticalFrequency", null, Inputs_CriticalFrequency, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_critical_frequency", "CriticalFrequency", null, InputsCriticalFrequency, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_MassLawDiffuse = ["surface_mass", "frequency", "impedance", "limit_angle"];
+    private static readonly string[] InputsMassLawDiffuse = ["surface_mass", "frequency", "impedance", "limit_angle"];
 
     /// <summary>MassLawDiffuse with measured inputs and independent errors.</summary>
     public static MeasuredResult MassLawDiffuse(Measured surfaceMass, Measured frequency, Measured impedance, Measured limitAngle)
@@ -252,13 +269,14 @@ public static unsafe partial class Acoustics
         return MassLawDiffusePropagate([surfaceMass.Value, frequency.Value, impedance.Value, limitAngle.Value], [surfaceMass.StdDev, frequency.StdDev, impedance.StdDev, limitAngle.StdDev]);
     }
 
-    /// <summary>MassLawDiffuse with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>MassLawDiffuse with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult MassLawDiffusePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_mass_law_diffuse", "MassLawDiffuse", null, Inputs_MassLawDiffuse, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_mass_law_diffuse", "MassLawDiffuse", null, InputsMassLawDiffuse, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_MassLawNormal = ["surface_mass", "frequency", "impedance"];
+    private static readonly string[] InputsMassLawNormal = ["surface_mass", "frequency", "impedance"];
 
     /// <summary>MassLawNormal with measured inputs and independent errors.</summary>
     public static MeasuredResult MassLawNormal(Measured surfaceMass, Measured frequency, Measured impedance)
@@ -266,13 +284,14 @@ public static unsafe partial class Acoustics
         return MassLawNormalPropagate([surfaceMass.Value, frequency.Value, impedance.Value], [surfaceMass.StdDev, frequency.StdDev, impedance.StdDev]);
     }
 
-    /// <summary>MassLawNormal with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>MassLawNormal with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult MassLawNormalPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_mass_law_normal", "MassLawNormal", null, Inputs_MassLawNormal, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_mass_law_normal", "MassLawNormal", null, InputsMassLawNormal, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_CriticalDistance = ["directivity", "room_constant"];
+    private static readonly string[] InputsCriticalDistance = ["directivity", "room_constant"];
 
     /// <summary>CriticalDistance with measured inputs and independent errors.</summary>
     public static MeasuredResult CriticalDistance(Measured directivity, Measured roomConstant)
@@ -280,13 +299,14 @@ public static unsafe partial class Acoustics
         return CriticalDistancePropagate([directivity.Value, roomConstant.Value], [directivity.StdDev, roomConstant.StdDev]);
     }
 
-    /// <summary>CriticalDistance with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>CriticalDistance with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult CriticalDistancePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_critical_distance", "CriticalDistance", null, Inputs_CriticalDistance, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_critical_distance", "CriticalDistance", null, InputsCriticalDistance, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_DirectReverberantLevel = ["power_level", "directivity", "distance", "room_constant"];
+    private static readonly string[] InputsDirectReverberantLevel = ["power_level", "directivity", "distance", "room_constant"];
 
     /// <summary>DirectReverberantLevel with measured inputs and independent errors.</summary>
     public static MeasuredResult DirectReverberantLevel(Measured powerLevel, Measured directivity, Measured distance, Measured roomConstant)
@@ -294,13 +314,14 @@ public static unsafe partial class Acoustics
         return DirectReverberantLevelPropagate([powerLevel.Value, directivity.Value, distance.Value, roomConstant.Value], [powerLevel.StdDev, directivity.StdDev, distance.StdDev, roomConstant.StdDev]);
     }
 
-    /// <summary>DirectReverberantLevel with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>DirectReverberantLevel with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult DirectReverberantLevelPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_direct_reverberant_level", "DirectReverberantLevel", null, Inputs_DirectReverberantLevel, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_direct_reverberant_level", "DirectReverberantLevel", null, InputsDirectReverberantLevel, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_EyringMeanCoefficient = ["volume", "surface_area", "reverberation_time", "speed", "attenuation"];
+    private static readonly string[] InputsEyringMeanCoefficient = ["volume", "surface_area", "reverberation_time", "speed", "attenuation"];
 
     /// <summary>EyringMeanCoefficient with measured inputs and independent errors.</summary>
     public static MeasuredResult EyringMeanCoefficient(Measured volume, Measured surfaceArea, Measured reverberationTime, Measured speed, Measured attenuation)
@@ -308,13 +329,14 @@ public static unsafe partial class Acoustics
         return EyringMeanCoefficientPropagate([volume.Value, surfaceArea.Value, reverberationTime.Value, speed.Value, attenuation.Value], [volume.StdDev, surfaceArea.StdDev, reverberationTime.StdDev, speed.StdDev, attenuation.StdDev]);
     }
 
-    /// <summary>EyringMeanCoefficient with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>EyringMeanCoefficient with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult EyringMeanCoefficientPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_eyring_mean_coefficient", "EyringMeanCoefficient", null, Inputs_EyringMeanCoefficient, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_eyring_mean_coefficient", "EyringMeanCoefficient", null, InputsEyringMeanCoefficient, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_EyringReverberationTime = ["volume", "surface_area", "mean_coefficient", "speed", "attenuation"];
+    private static readonly string[] InputsEyringReverberationTime = ["volume", "surface_area", "mean_coefficient", "speed", "attenuation"];
 
     /// <summary>EyringReverberationTime with measured inputs and independent errors.</summary>
     public static MeasuredResult EyringReverberationTime(Measured volume, Measured surfaceArea, Measured meanCoefficient, Measured speed, Measured attenuation)
@@ -322,13 +344,14 @@ public static unsafe partial class Acoustics
         return EyringReverberationTimePropagate([volume.Value, surfaceArea.Value, meanCoefficient.Value, speed.Value, attenuation.Value], [volume.StdDev, surfaceArea.StdDev, meanCoefficient.StdDev, speed.StdDev, attenuation.StdDev]);
     }
 
-    /// <summary>EyringReverberationTime with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>EyringReverberationTime with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult EyringReverberationTimePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_eyring_reverberation_time", "EyringReverberationTime", null, Inputs_EyringReverberationTime, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_eyring_reverberation_time", "EyringReverberationTime", null, InputsEyringReverberationTime, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_MeanFreePath = ["volume", "area"];
+    private static readonly string[] InputsMeanFreePath = ["volume", "area"];
 
     /// <summary>MeanFreePath with measured inputs and independent errors.</summary>
     public static MeasuredResult MeanFreePath(Measured volume, Measured area)
@@ -336,13 +359,14 @@ public static unsafe partial class Acoustics
         return MeanFreePathPropagate([volume.Value, area.Value], [volume.StdDev, area.StdDev]);
     }
 
-    /// <summary>MeanFreePath with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>MeanFreePath with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult MeanFreePathPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_mean_free_path", "MeanFreePath", null, Inputs_MeanFreePath, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_mean_free_path", "MeanFreePath", null, InputsMeanFreePath, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_ModalDensity = ["volume", "area", "edge_length", "frequency", "speed"];
+    private static readonly string[] InputsModalDensity = ["volume", "area", "edge_length", "frequency", "speed"];
 
     /// <summary>ModalDensity with measured inputs and independent errors.</summary>
     public static MeasuredResult ModalDensity(Measured volume, Measured area, Measured edgeLength, Measured frequency, Measured speed)
@@ -350,13 +374,14 @@ public static unsafe partial class Acoustics
         return ModalDensityPropagate([volume.Value, area.Value, edgeLength.Value, frequency.Value, speed.Value], [volume.StdDev, area.StdDev, edgeLength.StdDev, frequency.StdDev, speed.StdDev]);
     }
 
-    /// <summary>ModalDensity with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>ModalDensity with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult ModalDensityPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_modal_density", "ModalDensity", null, Inputs_ModalDensity, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_modal_density", "ModalDensity", null, InputsModalDensity, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_ModeCount = ["volume", "area", "edge_length", "frequency", "speed"];
+    private static readonly string[] InputsModeCount = ["volume", "area", "edge_length", "frequency", "speed"];
 
     /// <summary>ModeCount with measured inputs and independent errors.</summary>
     public static MeasuredResult ModeCount(Measured volume, Measured area, Measured edgeLength, Measured frequency, Measured speed)
@@ -364,13 +389,14 @@ public static unsafe partial class Acoustics
         return ModeCountPropagate([volume.Value, area.Value, edgeLength.Value, frequency.Value, speed.Value], [volume.StdDev, area.StdDev, edgeLength.StdDev, frequency.StdDev, speed.StdDev]);
     }
 
-    /// <summary>ModeCount with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>ModeCount with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult ModeCountPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_mode_count", "ModeCount", null, Inputs_ModeCount, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_mode_count", "ModeCount", null, InputsModeCount, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_RoomConstant = ["absorption_area", "mean_coefficient"];
+    private static readonly string[] InputsRoomConstant = ["absorption_area", "mean_coefficient"];
 
     /// <summary>RoomConstant with measured inputs and independent errors.</summary>
     public static MeasuredResult RoomConstant(Measured absorptionArea, Measured meanCoefficient)
@@ -378,13 +404,14 @@ public static unsafe partial class Acoustics
         return RoomConstantPropagate([absorptionArea.Value, meanCoefficient.Value], [absorptionArea.StdDev, meanCoefficient.StdDev]);
     }
 
-    /// <summary>RoomConstant with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>RoomConstant with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult RoomConstantPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_room_constant", "RoomConstant", null, Inputs_RoomConstant, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_room_constant", "RoomConstant", null, InputsRoomConstant, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_SabineAbsorptionArea = ["volume", "reverberation_time", "speed", "attenuation"];
+    private static readonly string[] InputsSabineAbsorptionArea = ["volume", "reverberation_time", "speed", "attenuation"];
 
     /// <summary>SabineAbsorptionArea with measured inputs and independent errors.</summary>
     public static MeasuredResult SabineAbsorptionArea(Measured volume, Measured reverberationTime, Measured speed, Measured attenuation)
@@ -392,13 +419,14 @@ public static unsafe partial class Acoustics
         return SabineAbsorptionAreaPropagate([volume.Value, reverberationTime.Value, speed.Value, attenuation.Value], [volume.StdDev, reverberationTime.StdDev, speed.StdDev, attenuation.StdDev]);
     }
 
-    /// <summary>SabineAbsorptionArea with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>SabineAbsorptionArea with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult SabineAbsorptionAreaPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_sabine_absorption_area", "SabineAbsorptionArea", null, Inputs_SabineAbsorptionArea, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_sabine_absorption_area", "SabineAbsorptionArea", null, InputsSabineAbsorptionArea, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_SabineReverberationTime = ["volume", "absorption_area", "speed", "attenuation"];
+    private static readonly string[] InputsSabineReverberationTime = ["volume", "absorption_area", "speed", "attenuation"];
 
     /// <summary>SabineReverberationTime with measured inputs and independent errors.</summary>
     public static MeasuredResult SabineReverberationTime(Measured volume, Measured absorptionArea, Measured speed, Measured attenuation)
@@ -406,13 +434,14 @@ public static unsafe partial class Acoustics
         return SabineReverberationTimePropagate([volume.Value, absorptionArea.Value, speed.Value, attenuation.Value], [volume.StdDev, absorptionArea.StdDev, speed.StdDev, attenuation.StdDev]);
     }
 
-    /// <summary>SabineReverberationTime with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>SabineReverberationTime with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult SabineReverberationTimePropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_sabine_reverberation_time", "SabineReverberationTime", null, Inputs_SabineReverberationTime, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_sabine_reverberation_time", "SabineReverberationTime", null, InputsSabineReverberationTime, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_SchroederFrequency = ["reverberation_time", "volume", "speed"];
+    private static readonly string[] InputsSchroederFrequency = ["reverberation_time", "volume", "speed"];
 
     /// <summary>SchroederFrequency with measured inputs and independent errors.</summary>
     public static MeasuredResult SchroederFrequency(Measured reverberationTime, Measured volume, Measured speed)
@@ -420,13 +449,14 @@ public static unsafe partial class Acoustics
         return SchroederFrequencyPropagate([reverberationTime.Value, volume.Value, speed.Value], [reverberationTime.StdDev, volume.StdDev, speed.StdDev]);
     }
 
-    /// <summary>SchroederFrequency with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>SchroederFrequency with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult SchroederFrequencyPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_schroeder_frequency", "SchroederFrequency", null, Inputs_SchroederFrequency, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_schroeder_frequency", "SchroederFrequency", null, InputsSchroederFrequency, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_AWeighting = ["frequency"];
+    private static readonly string[] InputsAWeighting = ["frequency"];
 
     /// <summary>AWeighting with measured inputs and independent errors.</summary>
     public static MeasuredResult AWeighting(Measured frequency)
@@ -434,13 +464,14 @@ public static unsafe partial class Acoustics
         return AWeightingPropagate([frequency.Value], [frequency.StdDev]);
     }
 
-    /// <summary>AWeighting with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>AWeighting with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult AWeightingPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_a_weighting", "AWeighting", null, Inputs_AWeighting, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_a_weighting", "AWeighting", null, InputsAWeighting, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_CWeighting = ["frequency"];
+    private static readonly string[] InputsCWeighting = ["frequency"];
 
     /// <summary>CWeighting with measured inputs and independent errors.</summary>
     public static MeasuredResult CWeighting(Measured frequency)
@@ -448,13 +479,14 @@ public static unsafe partial class Acoustics
         return CWeightingPropagate([frequency.Value], [frequency.StdDev]);
     }
 
-    /// <summary>CWeighting with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>CWeighting with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult CWeightingPropagate(ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_c_weighting", "CWeighting", null, Inputs_CWeighting, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_c_weighting", "CWeighting", null, InputsCWeighting, values, stdDevs, correlation);
     }
 
-    private static readonly string[] Inputs_FrequencyWeighting = ["frequency"];
+    private static readonly string[] InputsFrequencyWeighting = ["frequency"];
 
     /// <summary>FrequencyWeighting with measured inputs and independent errors.</summary>
     public static MeasuredResult FrequencyWeighting(Weighting weighting, Measured frequency)
@@ -462,9 +494,10 @@ public static unsafe partial class Acoustics
         return FrequencyWeightingPropagate(weighting, [frequency.Value], [frequency.StdDev]);
     }
 
-    /// <summary>FrequencyWeighting with inputs in plain-call order and a row-major correlation matrix (empty: identity).</summary>
+    /// <summary>FrequencyWeighting with inputs in plain-call order and a row-major
+    /// correlation matrix (empty: identity).</summary>
     public static MeasuredResult FrequencyWeightingPropagate(Weighting weighting, ReadOnlySpan<double> values, ReadOnlySpan<double> stdDevs, ReadOnlySpan<double> correlation = default)
     {
-        return Propagate("rm_acoustics_frequency_weighting", "FrequencyWeighting", (int)weighting, Inputs_FrequencyWeighting, values, stdDevs, correlation);
+        return Propagate("rm_acoustics_frequency_weighting", "FrequencyWeighting", (int)weighting, InputsFrequencyWeighting, values, stdDevs, correlation);
     }
 }
