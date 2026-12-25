@@ -9,6 +9,9 @@ use ricemath_acoustics_capi::uncertain::{
 };
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn text(p: *const c_char) -> String {
     // SAFETY: the function returns a static nul-terminated string.
     unsafe { CStr::from_ptr(p) }.to_string_lossy().into_owned()
@@ -83,13 +86,16 @@ fn frozen_layouts_in_rust_and_c99() {
         ),
         (12, 8)
     );
-    assert!(cc("cc", "-std=c99", "c", "layout.c", &[]));
     let path = concat!(
         env!("CARGO_MANIFEST_DIR"),
         "/include/ricemath_acoustics_uncertain.h"
     );
     let header = std::fs::read_to_string(path).unwrap_or_default();
     assert!(header.contains("FROZEN LAYOUTS"));
+    if !tool_present("cc", "--version") {
+        return;
+    }
+    assert!(cc("cc", "-std=c99", "c", "layout.c", &[]));
 }
 
 #[test]
@@ -107,8 +113,13 @@ fn note_text_decodes_every_form() {
 
 #[test]
 fn shared_types_compile_in_both_orders_in_c_and_cpp() {
-    assert!(cc("cc", "-std=c99", "c", "shared.c", &[]));
-    assert!(cc("cc", "-std=c99", "c", "shared.c", &["-DOTHER_FIRST"]));
+    if tool_present("cc", "--version") {
+        assert!(cc("cc", "-std=c99", "c", "shared.c", &[]));
+        assert!(cc("cc", "-std=c99", "c", "shared.c", &["-DOTHER_FIRST"]));
+    }
+    if !tool_present("c++", "--version") {
+        return;
+    }
     assert!(cc("c++", "-std=c++11", "c++", "shared.c", &[]));
     assert!(cc(
         "c++",
