@@ -66,7 +66,10 @@ function complete(f, values) {
     if (p.kind === 'scalar' || p.len < 0) return;
     const given = values[f.params.indexOf(p)];
     if (given) values[p.len] = given.length / p.row;
-    else if (p.id === 'out') values[p.len] = values[f.params.findIndex((q) => q.kind === 'in' && q.id !== 'sos')].length;
+    else if (p.id === 'out') {
+      const source = f.params.findIndex((q) => q.kind === 'in' && q.id !== 'sos');
+      values[p.len] = source >= 0 ? values[source].length : 12;
+    }
     else if (p.id === 'scratch') values[p.len] = values[f.params.findIndex((q) => q.id === 'impulse')].length;
     else values[p.len] = CAPACITY[`${p.id}_len`];
   });
