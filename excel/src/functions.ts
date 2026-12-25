@@ -751,8 +751,16 @@ export function calibrationLevelU(calibration: number, calibrationU: number): nu
  * @param sampleRate Sample rate; finite and positive.
  * @param bands Number of bands; integer, at least 1.
  * @returns Column of numbers: b0,b1,b2,a0,a1,a2 for each section, `order` sections for each band. */
-export function bandBankDesign(fraction: number, firstIndex: number, order: number, sampleRate: number, bands: number): Range {
-  return call(() => engine().f64.bandBankDesign(fraction, firstIndex, order, sampleRate, bands)).map(column);
+export function bandBankDesign(
+  fraction: number,
+  firstIndex: number,
+  order: number,
+  sampleRate: number,
+  bands: number,
+): Range {
+  return call(() =>
+    engine().f64.bandBankDesign(fraction, firstIndex, order, sampleRate, bands),
+  ).map(column);
 }
 /** Adds the energy of a part of a recording to the energy of each band.
  * @customfunction BAND_BANK_ACCUMULATE
@@ -763,8 +771,24 @@ export function bandBankDesign(fraction: number, firstIndex: number, order: numb
  * @param energy Energy of each band so far; zeros for the first part; one finite value for each band.
  * @param samples The part of the recording; finite range.
  * @returns Column of numbers: the new state, then the new energy of each band. */
-export function bandBankAccumulate(order: number, sos: Range, state: Range, calibration: number, energy: Range, samples: Range): Range {
-  return call(() => engine().f64.bandBankAccumulate(order, sos.flat(), state.flat(), calibration, energy.flat(), samples.flat())).map(column);
+export function bandBankAccumulate(
+  order: number,
+  sos: Range,
+  state: Range,
+  calibration: number,
+  energy: Range,
+  samples: Range,
+): Range {
+  return call(() =>
+    engine().f64.bandBankAccumulate(
+      order,
+      sos.flat(),
+      state.flat(),
+      calibration,
+      energy.flat(),
+      samples.flat(),
+    ),
+  ).map(column);
 }
 /** Gives the band levels in dB from the summed energies.
  * @customfunction BAND_BANK_LEVELS
@@ -783,8 +807,22 @@ export function bandBankLevels(count: number, reference: number, energy: Range):
  * @param energy Energy so far; 0 for the first part; finite.
  * @param samples The part of the recording; finite range.
  * @returns Column of numbers: the new state, then the new energy as the last cell. */
-export function weightedEnergyAccumulate(sos: Range, state: Range, calibration: number, energy: number, samples: Range): Range {
-  return call(() => engine().f64.weightedEnergyAccumulate(sos.flat(), state.flat(), calibration, energy, samples.flat())).map(column);
+export function weightedEnergyAccumulate(
+  sos: Range,
+  state: Range,
+  calibration: number,
+  energy: number,
+  samples: Range,
+): Range {
+  return call(() =>
+    engine().f64.weightedEnergyAccumulate(
+      sos.flat(),
+      state.flat(),
+      calibration,
+      energy,
+      samples.flat(),
+    ),
+  ).map(column);
 }
 /** Gives the weight of each channel of a layout for loudness.
  * @customfunction CHANNEL_WEIGHTS
@@ -814,7 +852,12 @@ export function segmentLength(sampleRate: number): number {
  * @param state Filter state; zeros for the first part; four values for each channel.
  * @param samples One row for each frame and one column for each channel; finite range.
  * @returns Column of numbers: the power of each segment, then the new state (four cells for each channel). */
-export function segmentPowers(sampleRate: number, weights: Range, state: Range, samples: Range): Range {
+export function segmentPowers(
+  sampleRate: number,
+  weights: Range,
+  state: Range,
+  samples: Range,
+): Range {
   const frames = samples.length;
   const width = samples[0]?.length ?? 0;
   const planar = Array.from({ length: width }, (_, c) =>
