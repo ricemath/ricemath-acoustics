@@ -2395,7 +2395,7 @@ print(f"{ra.calibration_factor([1.0, -1.0, 1.0, -1.0], 2.0):.2f}")
 
 ### `calibration_level_u`
 
-- **In plain words:** Gives you the uncertainty of a calibration factor in dB, to the first order.
+- **In plain words:** Gives you the spread of a calibration factor in dB, to the first order.
 - **Call:** `def calibration_level_u(calibration: float, calibration_u: float) -> float`
 - **Also:** `calibration_level_u_f32` takes and returns 32-bit floats, with the same arguments.
 - **Inputs:**
@@ -2403,9 +2403,9 @@ print(f"{ra.calibration_factor([1.0, -1.0, 1.0, -1.0], 2.0):.2f}")
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `calibration` | `float` | none | the calibration factor | Finite and above 0. |
-| `calibration_u` | `float` | none | its standard uncertainty | Finite and 0 or more. |
+| `calibration_u` | `float` | none | its standard spread | Finite and 0 or more. |
 
-- **Result:** `float`, the uncertainty in dB.
+- **Result:** `float`, the spread in dB.
 - **Errors:**
 
 - `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
@@ -2423,7 +2423,7 @@ print(f"{ra.calibration_level_u(1.0, 0.01):.4f} dB")
 0.0869 dB
 ```
 
-- **Method:** It scales the relative uncertainty by 20 / ln(10).
+- **Method:** It scales the relative spread by 20 / ln(10).
 
 
 ### `band_bank_design`
@@ -2890,7 +2890,7 @@ print(f"{ra.loudness_from_power(0.5):.4f}")
 
 ### `loudness_from_power_u`
 
-- **In plain words:** Gives you the uncertainty of a loudness in LU from a power and its uncertainty.
+- **In plain words:** Gives you the spread of a loudness in LU from a power and its spread.
 - **Call:** `def loudness_from_power_u(power: float, power_u: float) -> float`
 - **Also:** `loudness_from_power_u_f32` takes and returns 32-bit floats, with the same arguments.
 - **Inputs:**
@@ -2898,9 +2898,9 @@ print(f"{ra.loudness_from_power(0.5):.4f}")
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
 | `power` | `float` | none | the weighted mean square | Finite and above 0. |
-| `power_u` | `float` | none | its standard uncertainty | Finite and 0 or more. |
+| `power_u` | `float` | none | its standard spread | Finite and 0 or more. |
 
-- **Result:** `float`, the uncertainty in LU.
+- **Result:** `float`, the spread in LU.
 - **Errors:**
 
 - `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
@@ -2918,7 +2918,7 @@ print(f"{ra.loudness_from_power_u(1.0, 0.1):.4f}")
 0.4343
 ```
 
-- **Method:** It scales the relative uncertainty by 10 / ln(10).
+- **Method:** It scales the relative spread by 10 / ln(10).
 
 
 ### `windowed_loudness`
