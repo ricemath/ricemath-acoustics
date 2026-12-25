@@ -67,8 +67,8 @@ print(json.dumps({"backend": p._BACKEND, "names": names, "pyo3_functions": same}
         text=True,
         check=False,
         timeout=50,
-        env={
-            **os.environ,
+        env=os.environ
+        | {
             "PYTHONPATH": str(Path(ra.__file__).resolve().parents[1]),
             "RICEMATH_ACOUSTICS_PROBE": mode,
         },
@@ -125,7 +125,7 @@ def test_stubs_have_the_same_names_and_signatures() -> None:
     for node in tree.body:
         if isinstance(node, ast.FunctionDef):
             arguments = node.args
-            stubs[node.name] = [a.arg for a in [*arguments.args, *arguments.kwonlyargs]]
+            stubs[node.name] = [a.arg for a in (*arguments.args, *arguments.kwonlyargs)]
         elif isinstance(node, (ast.Assign, ast.AugAssign)):
             target = node.targets[0] if isinstance(node, ast.Assign) else node.target
             if isinstance(target, ast.Name) and target.id == "__all__":
