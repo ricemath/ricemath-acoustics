@@ -30,7 +30,7 @@ def rows(name: str) -> list[tuple[str, list[str], float]]:
     """Return (function, args, oracle) of each row of a reference file, read in place."""
     out = []
     for line in (DATA / name).read_text().splitlines():
-        if line.startswith("#") or line.startswith("function\t"):
+        if line.startswith(("#", "function\t")):
             continue
         fields = line.split("\t")
         out.append((fields[0], fields[1].split(";"), float(fields[2])))
@@ -52,9 +52,7 @@ def channels(fs: float, count: int, freq: float, amps: list[float], gains: list[
     seg = ra.segment_length(fs)
     return [
         [
-            amps[c]
-            * gains[i // seg]
-            * math.sin(math.tau * (freq + 137.0 * c) * i / fs)
+            amps[c] * gains[i // seg] * math.sin(math.tau * (freq + 137.0 * c) * i / fs)
             for i in range(seg * len(gains))
         ]
         for c in range(count)
@@ -128,7 +126,9 @@ def loudness_row(name: str, a: list[str]) -> float:
         return segments_of(a)[2][int(float(a[5]))]
     if name == "programme_loudness":
         fs, layout, _ = segments_of(a)
-        chans = channels(fs, len(weights_of(layout)), float(a[2]), numbers(a[3]), numbers(a[4]))
+        chans = channels(
+            fs, len(weights_of(layout)), float(a[2]), numbers(a[3]), numbers(a[4])
+        )
         flat = array("d", [v for ch in chans for v in ch])
         return ra.programme_loudness(layout, flat, len(chans[0]), fs, out)
     if name == "loudness_from_power":
@@ -204,7 +204,7 @@ def test_single_precision_forms_run() -> None:
         lambda: ra.calibration_level_u(-1.0, 0.1),
     ],
 )
-def test_invalid_input_raises_the_package_error(call) -> None:  # noqa: ANN001
+def test_invalid_input_raises_the_package_error(call) -> None:
     """Given invalid input, when a new function is called, then the package error is raised."""
     with pytest.raises(ra.AcousticsError):
         call()
@@ -221,7 +221,9 @@ def missing_names(namespace: object) -> list[str]:
     """Return the header names that a namespace lacks (a plain and an `_f32` form)."""
     missing = []
     for name in sorted(header_names()):
-        if name in EXCEPTIONS or (name.endswith(UNCERTAIN_SUFFIXES) and name not in OWN_NAME):
+        if name in EXCEPTIONS or (
+            name.endswith(UNCERTAIN_SUFFIXES) and name not in OWN_NAME
+        ):
             continue
         for form in (name, name + "_f32"):
             if not callable(getattr(namespace, form, None)):
