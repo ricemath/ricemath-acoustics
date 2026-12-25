@@ -1133,7 +1133,7 @@ A RiceMath Uncertain handle that is stored in plain doubles cannot be recognized
 
 ## Accuracy
 
-Each result has the same bits as the Rust function for the same inputs. The Octave test replays every row of the test data through the package and compares the result bits, the status code and the detail fields. The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) lists the accuracy of every function against a reference worked out with 60 decimal digits. These checks describe the test data. They do not promise the same accuracy for every input.
+Each result has the same bits as the Rust function for the same inputs. The Octave test replays every row of the test data through the package and compares the result bits, the status code and the detail fields. The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) lists the accuracy of each function that has reference rows against a reference worked out with 60 decimal digits. These checks describe the test data. They do not promise the same accuracy for every input.
 
 ## Release notes
 
