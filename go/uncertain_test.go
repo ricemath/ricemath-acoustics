@@ -23,7 +23,7 @@ func TestPropagateCorrelatedAndExact(t *testing.T) {
 		t.Fatalf("omitted: %v %v", p.Output, err)
 	}
 	ident := [][]float64{{1, 0}, {0, 1}}
-	q, _ := Propagate(5.0, in, ident, lim, g, nil)
+	q := propOK(t, 5.0, in, ident, lim, g, nil)
 	if q.Output.StdDev != p.Output.StdDev {
 		t.Fatal("identity differs from omitted")
 	}
@@ -34,12 +34,12 @@ func TestPropagateCorrelatedAndExact(t *testing.T) {
 		t.Fatalf("correlated: %v %v", c.Output, err)
 	}
 	in[0].StdDev = 0
-	e, _ := Propagate(5.0, in, r, lim, g, nil)
+	e := propOK(t, 5.0, in, r, lim, g, nil)
 	if !closeTo(e.Output.StdDev, 0.75) || e.Gradient[0] != 2 {
 		t.Fatalf("exact: %v", e)
 	}
 	in[1].StdDev = 0
-	z, _ := Propagate(5.0, in, r, lim, g, nil)
+	z := propOK(t, 5.0, in, r, lim, g, nil)
 	if z.Output.StdDev != 0 {
 		t.Fatal("all exact must give 0")
 	}
@@ -53,7 +53,7 @@ func TestPropagateCorrelatedAndExact(t *testing.T) {
 			t.Fatalf("matrix %v: %v", m, err)
 		}
 	}
-	if x, _ := Propagate(float32(5), []Measured[float32]{{1, 0.5}}, nil, lim[:1], g[:1], nil); x.Output.StdDev != 1 {
+	if x := propOK(t, float32(5), []Measured[float32]{{1, 0.5}}, nil, lim[:1], g[:1], nil); x.Output.StdDev != 1 {
 		t.Fatal("float32")
 	}
 }
@@ -96,13 +96,23 @@ func TestRangeChecks(t *testing.T) {
 	if s := p.Output.String(); !strings.Contains(s, "near_limit") || !strings.Contains(s, "t") || p.Output.Warning.Input != "t" {
 		t.Fatal(s)
 	}
-	q, _ := Propagate(1.0, []Measured[float64]{{5, 0.4}}, nil, lim, g, nil)
+	q := propOK(t, 1.0, []Measured[float64]{{5, 0.4}}, nil, lim, g, nil)
 	if q.Output.Warning != nil || strings.Contains(q.Output.String(), "warning") {
 		t.Fatal("unexpected warning")
 	}
-	if r, _ := Propagate(1.0, []Measured[float64]{{0, 0}}, nil, lim, g, nil); r.Output.Warning != nil {
+	if r := propOK(t, 1.0, []Measured[float64]{{0, 0}}, nil, lim, g, nil); r.Output.Warning != nil {
 		t.Fatal("exact input at a bound warns")
 	}
+}
+
+// propOK calls Propagate and stops the test when it returns an error.
+func propOK[T Float](t *testing.T, value T, in []Measured[T], correlation [][]T, limits []Limit, gradient []float64, extra *Warning) Propagated[T] {
+	t.Helper()
+	p, err := Propagate(value, in, correlation, limits, gradient, extra)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return p
 }
 
 func seam(decision float64, sides ...Side) Seam {
@@ -113,7 +123,7 @@ func seam(decision float64, sides ...Side) Seam {
 func TestSeamCorners(t *testing.T) {
 	in, lim := twoInputs()
 	corr := [][]float64{{1, 1}, {1, 1}}
-	base, _ := Propagate(1.0, in, corr, lim, []float64{1, 1}, nil)
+	base := propOK(t, 1.0, in, corr, lim, []float64{1, 1}, nil)
 	// Side A: gradient (1,1), side B: (1,-1). Linked inputs: A gives u=0.75, B gives 0.25.
 	a := Side{Value: 1, Gradient: []float64{1, 1}}
 	b := Side{Value: 1.001, Gradient: []float64{1, -1}}
@@ -136,7 +146,7 @@ func TestSeamCorners(t *testing.T) {
 	}
 	// Exact inputs: no division by zero.
 	ex := []Measured[float64]{Exact(1.0), Exact(2.0)}
-	be, _ := Propagate(1.0, ex, corr, lim, []float64{1, 1}, nil)
+	be := propOK(t, 1.0, ex, corr, lim, []float64{1, 1}, nil)
 	x := ApplySeams(be, ex, corr, []Seam{seam(0, a, a)})
 	if x.Output.Err != nil || x.Output.StdDev != 0 || math.IsNaN(float64(x.Gradient[0])) {
 		t.Fatalf("exact %v", x)
@@ -146,7 +156,7 @@ func TestSeamCorners(t *testing.T) {
 // Scenario: Discontinuous outputs.
 func TestSeamJumps(t *testing.T) {
 	in, lim := twoInputs()
-	base, _ := Propagate(1.0, in, nil, lim, []float64{1, 1}, nil)
+	base := propOK(t, 1.0, in, nil, lim, []float64{1, 1}, nil)
 	a := Side{Value: 1, Gradient: []float64{1, 1}}
 	b := Side{Value: 2, Gradient: []float64{1, 1}}
 	j := ApplySeams(base, in, nil, []Seam{seam(0, a, b)})
@@ -187,7 +197,7 @@ func TestPropagateLengthsAndGradient(t *testing.T) {
 		t.Fatal(err)
 	}
 	w := &Warning{Kind: WarningNearLimit, Input: "x"}
-	if p, _ := Propagate(1.0, in, nil, lim, []float64{1, 1}, w); p.Output.Warning != w {
+	if p := propOK(t, 1.0, in, nil, lim, []float64{1, 1}, w); p.Output.Warning != w {
 		t.Fatal("extra warning dropped")
 	}
 }
