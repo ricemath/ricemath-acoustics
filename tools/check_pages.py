@@ -11,7 +11,7 @@ _LANGS = re.split(
     ";",
     "Rust|README.md;Go|go/README.md;Python|python/README.md;"
     "JavaScript and TypeScript|wasm/js/README.md;C|docs/c-api.md;R|r/README.md;Perl|docs/perl.md;"
-    "Java|java/README.md;Ada|docs/ada.md;Kotlin|#kotlin;Fortran|fortran/README.md;"
+    "Java|java/README.md;Ada|docs/ada.md;Kotlin|kotlin/README.md;Fortran|fortran/README.md;"
     "MATLAB and Octave|docs/matlab.md;"
     "C# and .NET|csharp/README.md;Excel|docs/excel.md;PHP|#php;Swift|#swift;"
     "Visual Basic|#vb;COBOL|cobol/README.md",
@@ -46,6 +46,7 @@ BANNED = [
 ]
 PAGES = ["README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md"]
 PAGES += ["cobol/README.md", "java/README.md", "csharp/README.md", "fortran/README.md"]
+PAGES += ["kotlin/README.md"]
 # These pages must name every function of docs/pages/functions.md:
 # a section or a Not in this language line.
 FULL_PAGES = ("cobol/README.md", "csharp/README.md", "fortran/README.md")
