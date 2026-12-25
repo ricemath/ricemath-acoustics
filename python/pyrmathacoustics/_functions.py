@@ -6,7 +6,7 @@ from __future__ import annotations
 import ctypes as c
 import inspect
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from . import _uncertain
 from ._errors import check
@@ -15,7 +15,7 @@ from ._native import Band as NativeBand
 from ._types import DecayRange
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Sequence
 
 
 @dataclass(frozen=True, slots=True)
@@ -181,21 +181,23 @@ def _fallback(
 def _convert(name: str, kind: str, value: object, real: type) -> list[object]:
     """Turn one Python argument of prototype kind `kind` into C arguments."""
     if kind in "riuz":
-        return [value if kind == "r" else int(value)]
+        return [value if kind == "r" else int(cast("int", value))]
+    seq = cast("Sequence[float]", value)
+    ctype = cast("Any", real)
     if kind == "x":
-        if len(value) != 1:
+        if len(seq) != 1:
             msg = f"{PARAMETERS[name].split()[-1]} must hold exactly one value"
             raise ValueError(msg)
-        return [(real * 1).from_buffer(value)]
+        return [(ctype * 1).from_buffer(seq)]
     divisor = _DIVISOR.get(kind, 1)
     if kind in {"a", "c", "U", "S"}:
-        element = c.c_uint32 if kind == "U" else real
+        element = cast("Any", c.c_uint32 if kind == "U" else real)
         try:
-            return [(element * len(value))(*value), len(value) // divisor]
+            return [(element * len(seq))(*seq), len(seq) // divisor]
         except TypeError:
             _uncertain.reject_batch(name, "array", value)
             raise
-    return [(real * len(value)).from_buffer(value), len(value) // divisor]
+    return [(ctype * len(seq)).from_buffer(seq), len(seq) // divisor]
 
 
 def _make(name: str, *, single: bool) -> Callable[..., object]:
