@@ -146,8 +146,13 @@ fn hex(v: &[f64]) -> String { if v.is_empty() { "-".into() } else { v.iter() .ma
             .collect::<Vec<_>>() .join(",") } }
 
 #[rustfmt::skip]
+/// True when docs/withdrawn.txt closes the function: its rows are not replayed.
+fn closed(name: &str) -> bool {
+    include_str!("../../docs/withdrawn.txt").lines().any(|l| l.split('\t').next() == Some(name))
+}
 fn main() { let (mut count, mut failures) = (0_usize, 0_usize); for (name, text, single) in FILES.iter().filter(|f| !f.0.is_empty()) {
         let ty = if *single { "f32" } else { "f64" }; for row in rows(name, text) { let (function, args, cap) = flat(&row, *single);
+            if closed(&function) { continue; }
             let id = FUNCTION_NAMES .iter() .position(|n| n.to_str() == Ok(function.as_str()))
                 .unwrap_or_else(|| die(format!("no function {function}"))); let mut out = Vec::new(); let result = if *single {
                 call_with_buffers::<f32>(small(id), &args, &cap, &mut out) } else {
