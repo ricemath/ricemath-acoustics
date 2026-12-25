@@ -153,6 +153,10 @@ They illustrate the calculation; use the full measured response for a room.
 | [SOS_FILTER](#sos_filter) | Filter a sample block with a normalized SOS cascade. |
 | [WEIGHTED_BAND_LEVELS](#weighted_band_levels) | Frequency weighted fractional octave band levels. |
 | [WEIGHTED_TOTAL_LEVEL](#weighted_total_level) | Energy total of frequency weighted bands. |
+| [RECORDING_BAND_LEVELS](#recording_band_levels) | Level of each fractional octave band of a recording. |
+| [RECORDING_TOTAL_LEVEL](#recording_total_level) | A, C or Z level of a whole recording. |
+| [RECORDING_LEVEL_SERIES](#recording_level_series) | Weighted level of a recording at each sample, with Fast or Slow time weighting. |
+| [PROGRAMME_LOUDNESS](#programme_loudness) | Integrated loudness of a programme in LUFS. |
 
 ### `SPEED_OF_SOUND_AIR`
 
@@ -2098,6 +2102,142 @@ firstIndex labels the first input band. Each next value advances the band index 
 ```
 
 **Method:** It sums the energies after weighting at the exact band centres.
+### `RECORDING_BAND_LEVELS`
+
+**In plain words:** Tells you the level of each octave or fractional-octave band of a recording, in one call.
+
+**Call:** `=ACOUSTICS.RECORDING_BAND_LEVELS(fraction, firstIndex, order, sampleRate, calibration, reference, bands, samples)`.
+Use numeric cells or array constants for the samples. Band 0 is centred on 1000 Hz. The result is a column with one cell for each band.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `fraction` | Number or numeric cell | 1 | Bands in each octave (1 for octave, 3 for third-octave) | Integer in [1, 4294967295] |
+| `firstIndex` | Number or numeric cell | 1 | Index of the first band | Integer in [-2147483648, 2147483647] |
+| `order` | Number or numeric cell | 1 | Order of the band filters. 3 or 4 is usual | Integer in [1, 4] |
+| `sampleRate` | Number or numeric cell | Hz | Sample rate | Finite and positive |
+| `calibration` | Number or numeric cell | Pa per sample unit | Factor from sample values to pascal. Use 1 when the samples are in pascal | Finite and positive |
+| `reference` | Number or numeric cell | Pa | Reference pressure. 0.00002 is usual for air | Finite and positive |
+| `bands` | Number or numeric cell | 1 | Number of bands to give, from the first index | Integer, at least 1 |
+| `samples` | Numeric range | sample unit | Pressure samples in time order | Nonempty finite range |
+
+**Result:** Column of numbers. Levels in dB.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. A band above half of the sample rate gives `#NUM!` naming `sampleRate`. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.RECORDING_BAND_LEVELS(1,0,4,8000,1,1,1,{1;0;-1;0;1;0;-1;0})
+```
+
+```text
+-21.967764
+```
+
+**Method:** It filters the samples with a Butterworth band-pass filter for each band, then gives 10 log10 of the mean square over the square of the reference.
+
+### `RECORDING_TOTAL_LEVEL`
+
+**In plain words:** Tells you the total A, C or Z level of a recording, in one call.
+
+**Call:** `=ACOUSTICS.RECORDING_TOTAL_LEVEL(weighting, sampleRate, calibration, reference, samples)`.
+Choose 0 for A, 1 for C or 2 for Z weighting.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `weighting` | Number or numeric cell | 1 | Weighting enum: 0 A, 1 C, 2 Z | Integer: 0 A, 1 C, 2 Z |
+| `sampleRate` | Number or numeric cell | Hz | Sample rate | Finite and positive |
+| `calibration` | Number or numeric cell | Pa per sample unit | Factor from sample values to pascal. Use 1 when the samples are in pascal | Finite and positive |
+| `reference` | Number or numeric cell | Pa | Reference pressure. 0.00002 is usual for air | Finite and positive |
+| `samples` | Numeric range | sample unit | Pressure samples in time order | Nonempty finite range |
+
+**Result:** Number. Level in dB.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.RECORDING_TOTAL_LEVEL(2,8000,1,1,{1;0;-1;0;1;0;-1;0})
+```
+
+```text
+-3.010300
+```
+
+**Method:** It weights the samples with the weighting filter (none for Z), then gives 10 log10 of the mean square over the square of the reference.
+
+### `RECORDING_LEVEL_SERIES`
+
+**In plain words:** Tells you the level against time of a recording, with A, C or Z weighting and Fast or Slow time weighting.
+
+**Call:** `=ACOUSTICS.RECORDING_LEVEL_SERIES(weighting, sampleRate, calibration, reference, timeConstant, samples)`.
+Choose 0 for A, 1 for C or 2 for Z weighting. The result is a column with one cell for each sample.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `weighting` | Number or numeric cell | 1 | Weighting enum: 0 A, 1 C, 2 Z | Integer: 0 A, 1 C, 2 Z |
+| `sampleRate` | Number or numeric cell | Hz | Sample rate | Finite and positive |
+| `calibration` | Number or numeric cell | Pa per sample unit | Factor from sample values to pascal. Use 1 when the samples are in pascal | Finite and positive |
+| `reference` | Number or numeric cell | Pa | Reference pressure. 0.00002 is usual for air | Finite and positive |
+| `timeConstant` | Number or numeric cell | s | Time constant: 0.125 is Fast, 1 is Slow | Finite and positive |
+| `samples` | Numeric range | sample unit | Pressure samples in time order | Nonempty finite range |
+
+**Result:** Column of numbers. Levels in dB.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.RECORDING_LEVEL_SERIES(2,8000,1,1,0.125,{1;0;-1;0})
+```
+
+```text
+-30.002171
+-30.006514
+-26.996212
+-27.000555
+```
+
+**Method:** It weights the samples, then takes the exponentially weighted mean square, which starts at 0 before the first sample.
+
+### `PROGRAMME_LOUDNESS`
+
+**In plain words:** Tells you the gated integrated loudness of a programme in LKFS, from its channels and the sample rate.
+
+**Call:** `=ACOUSTICS.PROGRAMME_LOUDNESS(layout, sampleRate, samples)`.
+Put one channel in each column and one frame in each row. For 5.1 the columns are left, right, centre, low frequency, left surround and right surround.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `layout` | Number or numeric cell | 1 | Layout enum: 0 mono, 1 stereo, 2 5.1 | Integer: 0, 1 or 2 |
+| `sampleRate` | Number or numeric cell | Hz | Sample rate | Finite and positive |
+| `samples` | Numeric range | full scale 1 | One column for each channel of the layout, one row for each frame | Finite; at least one segment of 100 ms |
+
+**Result:** Number. Loudness in LUFS.
+
+**Errors:** `#NUM!` if an input violates a limit above, or if the programme is shorter than one segment of 100 ms, or if no block is loud enough to count. `#VALUE!` if the number of columns differs from the channels of the layout. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.PROGRAMME_LOUDNESS(0,100,{1;0;-1;0;1;0;-1;0;1;0;-1;0;1;0;-1;0;1;0;-1;0;1;0;-1;0;1;0;-1;0;1;0;-1;0;1;0;-1;0;1;0;-1;0})
+```
+
+```text
+-11.279354
+```
+
+**Method:** It applies the K-weighting filter to each channel, cuts the signal into 100 ms segments, then averages the blocks above the absolute gate (-70) and the relative gate (10 below the mean).
 
 ## Errors
 

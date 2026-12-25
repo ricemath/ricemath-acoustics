@@ -85,9 +85,14 @@ const MEMBERS = [
   ['sosFilter', 'sos_filter', 'sos/6 state[] input[]'],
   ['weightedBandLevels', 'weighted_band_levels', 'weighting fraction first_index band_levels[]'],
   ['weightedTotalLevel', 'weighted_total_level', 'weighting fraction first_index band_levels[]'],
+  ['recordingBandLevels', 'recording_band_levels', 'fraction first_index order sample_rate calibration reference bands samples[]'],
+  ['recordingTotalLevel', 'recording_total_level', 'weighting sample_rate calibration reference samples[]'],
+  ['recordingLevelSeries', 'recording_level_series', 'weighting sample_rate calibration reference time_constant samples[]'],
+  ['programmeLoudness', 'programme_loudness', 'layout frames sample_rate samples[]'],
 ];
 const ARRAYS = new Set(['schroeder_decay', 'band_filter', 'exponential_mean_squares',
-  'weighting_filter', 'sos_filter', 'weighted_band_levels']);
+  'weighting_filter', 'sos_filter', 'weighted_band_levels', 'recording_band_levels',
+  'recording_level_series']);
 /** @param {string} reason @returns {never} */
 function bad(reason) { throw new AcousticsError(STATUS.BAD_CALL, 'bad_call', '', reason); }
 

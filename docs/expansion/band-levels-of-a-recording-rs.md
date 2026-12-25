@@ -64,4 +64,6 @@ No constant was written from memory.
 
 ## Languages that have the functions now
 
-C (`capi/`), C# (`csharp/`), Java (`java/`) and Python (`ctypes` layer and pyo3 module). Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet.
+Rust, Go and Ada have all the functions of this note. WebAssembly (JavaScript) and Excel have `recording_band_levels`, `recording_total_level` and `recording_level_series`. They do not have the stream forms and the helpers: the one-call functions give the same results, and the caller gives the whole recording.
+
+C (`capi/`), C# (`csharp/`), Java (`java/`) and Python (`ctypes` layer and pyo3 module) also have them. Perl, MATLAB and Octave, R, Fortran and COBOL do not have them yet.

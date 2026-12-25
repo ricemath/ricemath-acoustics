@@ -624,6 +624,102 @@ export function weightedTotalLevel(
   );
 }
 
+/** Level of each fractional octave band of a recording.
+ * @customfunction RECORDING_BAND_LEVELS
+ * @param fraction Octave denominator; integer in [1, 4294967295].
+ * @param firstIndex First band index; integer in [-2147483648, 2147483647].
+ * @param order Filter order; integer in [1, 4].
+ * @param sampleRate Sample rate in Hz; finite and positive.
+ * @param calibration Factor from sample values to pascal; finite and positive.
+ * @param reference Reference pressure in Pa; finite and positive.
+ * @param bands Number of bands to give; integer, at least 1.
+ * @param samples Nonempty finite range of pressure samples, in time order.
+ * @returns Levels in dB as a column, one for each band. */
+export function recordingBandLevels(
+  fraction: number,
+  firstIndex: number,
+  order: number,
+  sampleRate: number,
+  calibration: number,
+  reference: number,
+  bands: number,
+  samples: Range,
+): Range {
+  return call(() =>
+    engine().f64.recordingBandLevels(
+      fraction,
+      firstIndex,
+      order,
+      sampleRate,
+      calibration,
+      reference,
+      bands,
+      samples.flat(),
+    ),
+  ).map(column);
+}
+/** A, C or Z level of a whole recording.
+ * @customfunction RECORDING_TOTAL_LEVEL
+ * @param weighting Weighting enum: 0 A, 1 C, 2 Z.
+ * @param sampleRate Sample rate in Hz; finite and positive.
+ * @param calibration Factor from sample values to pascal; finite and positive.
+ * @param reference Reference pressure in Pa; finite and positive.
+ * @param samples Nonempty finite range of pressure samples, in time order.
+ * @returns Level in dB. */
+export function recordingTotalLevel(
+  weighting: number,
+  sampleRate: number,
+  calibration: number,
+  reference: number,
+  samples: Range,
+): number {
+  return call(() =>
+    engine().f64.recordingTotalLevel(weighting, sampleRate, calibration, reference, samples.flat()),
+  );
+}
+/** Weighted level of a recording at each sample, with Fast or Slow time weighting.
+ * @customfunction RECORDING_LEVEL_SERIES
+ * @param weighting Weighting enum: 0 A, 1 C, 2 Z.
+ * @param sampleRate Sample rate in Hz; finite and positive.
+ * @param calibration Factor from sample values to pascal; finite and positive.
+ * @param reference Reference pressure in Pa; finite and positive.
+ * @param timeConstant Time constant in s: 0.125 is Fast, 1 is Slow; finite and positive.
+ * @param samples Nonempty finite range of pressure samples, in time order.
+ * @returns Levels in dB as a column, one for each sample. */
+export function recordingLevelSeries(
+  weighting: number,
+  sampleRate: number,
+  calibration: number,
+  reference: number,
+  timeConstant: number,
+  samples: Range,
+): Range {
+  return call(() =>
+    engine().f64.recordingLevelSeries(
+      weighting,
+      sampleRate,
+      calibration,
+      reference,
+      timeConstant,
+      samples.flat(),
+    ),
+  ).map(column);
+}
+/** Integrated loudness of a programme in LUFS.
+ * @customfunction PROGRAMME_LOUDNESS
+ * @param layout Layout enum: 0 mono, 1 stereo, 2 5.1.
+ * @param sampleRate Sample rate in Hz; finite and positive.
+ * @param samples Finite range with one row for each frame and one column for each channel of the layout.
+ * @returns Loudness in LUFS. */
+export function programmeLoudness(layout: number, sampleRate: number, samples: Range): number {
+  const frames = samples.length;
+  const width = samples[0]?.length ?? 0;
+  const planar = Array.from({ length: width }, (_, c) =>
+    samples.map((row) => row[c] ?? Number.NaN),
+  ).flat();
+  return call(() => engine().f64.programmeLoudness(layout, frames, sampleRate, planar));
+}
+
 // Uncertain forms: the plain inputs in order, then one standard deviation for each real input.
 // The result is one row: value, std_dev, note. An empty standard deviation cell is 0.
 /** Speed of sound in dry air at a temperature. With standard deviations.

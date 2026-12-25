@@ -92,7 +92,7 @@ use `f64::from_bits` transport, for a future wrapper to decode as BigInt.
 Scalars precede a trailing slice. With two slices, scalars precede the first-slice length,
 then first-slice elements and second-slice elements. Scratch/output arrays are allocated internally.
 Band filters return flattened SOS rows in coefficient order `[b0,b1,b2,a0,a1,a2]`.
-The current C export set has 63 stems. Numbers 0 through 46 retain their original positions.
+The current C export set has 63 stems. Numbers 0 through 46 retain their original positions. Numbers 63 to 66 are the recording levels and the programme loudness: they are named by `RECORDING_NAMES`, so the fixture replays of other languages, which read `FUNCTION_NAMES`, do not change. The streaming forms (`band_bank_*`, `weighted_energy_accumulate`, the loudness meter), the calibration helpers and the single-step loudness functions are not in the module: the one-call functions give the same bits, and the caller gives the whole recording.
 Weighting codes are A=0, C=1, Z=2. Fixed arrays are flattened in component order.
 For SOS response, trailing coefficients must form complete rows of six scalars.
 SOS filtering accepts a row count, then six coefficients and two initial state scalars per row,
@@ -164,6 +164,10 @@ A zero-row cascade passes the input through. Weighting filters return only activ
 | 60 | `sos_filter` | `sos_row_count, sos…, state…, input…` | input length samples, then 2 × rows state |
 | 61 | `weighted_band_levels` | `weighting, fraction, first_index, band_levels…` | one per band |
 | 62 | `weighted_total_level` | `weighting, fraction, first_index, band_levels…` | scalar |
+| 63 | `recording_band_levels` | `fraction, first_index, order, sample_rate, calibration, reference, bands, samples…` | one level per band |
+| 64 | `recording_total_level` | `weighting, sample_rate, calibration, reference, samples…` | scalar |
+| 65 | `recording_level_series` | `weighting, sample_rate, calibration, reference, time_constant, samples…` | one level per sample |
+| 66 | `programme_loudness` | `layout, frames, sample_rate, samples…` (channels one after the other) | scalar |
 
 ## JavaScript wrapper
 
@@ -243,6 +247,10 @@ Here `[]` means an array, `[3]` three elements; other arguments are numbers. The
 | `sosFilter` | `sos[], state[], input[]` |
 | `weightedBandLevels` | `weighting, fraction, first_index, band_levels[]` |
 | `weightedTotalLevel` | `weighting, fraction, first_index, band_levels[]` |
+| `recordingBandLevels` | `fraction, first_index, order, sample_rate, calibration, reference, bands, samples[]` |
+| `recordingTotalLevel` | `weighting, sample_rate, calibration, reference, samples[]` |
+| `recordingLevelSeries` | `weighting, sample_rate, calibration, reference, time_constant, samples[]` |
+| `programmeLoudness` | `layout, frames, sample_rate, samples[]` |
 
 `AcousticsError` extends `Error`: `status` is the full C code, `code` its kind name,
 `input` the detail field, and `reason` the core explanation. Unknown names and malformed

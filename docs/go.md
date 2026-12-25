@@ -134,10 +134,64 @@ The function names map one-to-one; units are listed by group. Other consistent u
 | Weighting | `sos_filter` | `SosFilter` |
 | Weighting | `weighted_band_levels` | `WeightedBandLevels` |
 | Weighting | `weighted_total_level` | `WeightedTotalLevel` |
+| Recording | `highest_band_index` | `HighestBandIndex` |
+| Recording | `calibration_factor` | `CalibrationFactor` |
+| Recording | `calibration_level_u` | `CalibrationLevelU` |
+| Recording | `band_bank_design` | `BandBankDesign` |
+| Recording | `band_bank_accumulate` | `BandBankAccumulate` |
+| Recording | `band_bank_levels` | `BandBankLevels` |
+| Recording | `recording_band_levels` | `RecordingBandLevels` |
+| Recording | `weighted_energy_accumulate` | `WeightedEnergyAccumulate` |
+| Recording | `recording_total_level` | `RecordingTotalLevel` |
+| Recording | `recording_level_series` | `RecordingLevelSeries` |
+| Loudness | `channel_weights` | `ChannelWeights` |
+| Loudness | `k_weighting_design` | `KWeightingDesign` |
+| Loudness | `segment_length` | `SegmentLength` |
+| Loudness | `segment_powers` | `SegmentPowers` |
+| Loudness | `loudness_from_power` | `LoudnessFromPower` |
+| Loudness | `loudness_from_power_u` | `LoudnessFromPowerU` |
+| Loudness | `windowed_loudness` | `WindowedLoudness` |
+| Loudness | `momentary_loudness_series` | `MomentaryLoudnessSeries` |
+| Loudness | `short_term_loudness_series` | `ShortTermLoudnessSeries` |
+| Loudness | `integrated_loudness` | `IntegratedLoudness` |
+| Loudness | `programme_loudness` | `ProgrammeLoudness` |
+| Loudness | `LoudnessMeter::new` | `NewLoudnessMeter` |
 
 Callers supply output, scratch and SOS state slices. `ExceedanceLevel` sorts its input in place.
 `SchroederDecay` can write negative infinity for a zero-energy tail. Impulses start at the direct sound.
 Function comments specify validation order, buffer sizes and updates retained after errors.
+
+## Recording levels and programme loudness
+
+`RecordingTotalLevel` gives the level in dB of a recording through the A, C or Z weighting. `RecordingBandLevels`
+gives the level of each octave or 1/b-octave band. `RecordingLevelSeries` gives the Fast or Slow level after each
+sample. `ProgrammeLoudness` gives the integrated loudness in LKFS of a programme (`LayoutMono`, `LayoutStereo` or
+`LayoutSurround51`). `Setup` holds the sample rate (Hz), the calibration factor (Pa for each sample unit) and the
+reference pressure (Pa). You give the work memory (`sos`, `state`, output and segment slices); nothing is allocated for
+you. A function that has no result returns `ErrInvalidInput` (a bad input, named in `Name`) or `ErrNoValue`
+(for example a band with no energy). Call the plain function first; the stream forms (`BandBankAccumulate`,
+`WeightedEnergyAccumulate`, `LoudnessMeter`) give the same bits for any split of a recording. The function
+`LoudnessMeter.Process`, `Momentary`, `ShortTerm` and `Integrated` are methods of `NewLoudnessMeter`.
+
+```go
+func Example_recordingLevels() {
+	samples := []float64{2, 2, 2, 2, 2, 2, 2, 2}
+	setup := acoustics.Setup[float64]{SampleRate: 48000, Calibration: 1, Reference: 1}
+	sos, state := make([][6]float64, 3), make([][2]float64, 3)
+	level, err := acoustics.RecordingTotalLevel(acoustics.WeightingZ, samples, setup, sos, state)
+	if err != nil {
+		panic(err)
+	}
+	loudness, err := acoustics.LoudnessFromPower(1.0)
+	if err != nil {
+		panic(err)
+	}
+	fmt.Printf("%.4f dB\n%.3f LKFS\n", level, loudness)
+	// Output:
+	// 6.0206 dB
+	// -0.691 LKFS
+}
+```
 
 ## Errors
 

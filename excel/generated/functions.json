@@ -1721,6 +1721,182 @@
       }
     },
     {
+      "id": "RECORDING_BAND_LEVELS",
+      "name": "RECORDING_BAND_LEVELS",
+      "description": "Level of each fractional octave band of a recording. Levels in dB as a column, one for each band.",
+      "parameters": [
+        {
+          "name": "fraction",
+          "description": "Octave denominator; integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "firstIndex",
+          "description": "First band index; integer in [-2147483648, 2147483647].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order",
+          "description": "Filter order; integer in [1, 4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "calibration",
+          "description": "Factor from sample values to pascal; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reference",
+          "description": "Reference pressure in Pa; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bands",
+          "description": "Number of bands to give; integer, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "samples",
+          "description": "Nonempty finite range of pressure samples, in time order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RECORDING_TOTAL_LEVEL",
+      "name": "RECORDING_TOTAL_LEVEL",
+      "description": "A, C or Z level of a whole recording. Level in dB.",
+      "parameters": [
+        {
+          "name": "weighting",
+          "description": "Weighting enum: 0 A, 1 C, 2 Z.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "calibration",
+          "description": "Factor from sample values to pascal; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reference",
+          "description": "Reference pressure in Pa; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "samples",
+          "description": "Nonempty finite range of pressure samples, in time order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RECORDING_LEVEL_SERIES",
+      "name": "RECORDING_LEVEL_SERIES",
+      "description": "Weighted level of a recording at each sample, with Fast or Slow time weighting. Levels in dB as a column, one for each sample.",
+      "parameters": [
+        {
+          "name": "weighting",
+          "description": "Weighting enum: 0 A, 1 C, 2 Z.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "calibration",
+          "description": "Factor from sample values to pascal; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reference",
+          "description": "Reference pressure in Pa; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "timeConstant",
+          "description": "Time constant in s: 0.125 is Fast, 1 is Slow; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "samples",
+          "description": "Nonempty finite range of pressure samples, in time order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "PROGRAMME_LOUDNESS",
+      "name": "PROGRAMME_LOUDNESS",
+      "description": "Integrated loudness of a programme in LUFS. Loudness in LUFS.",
+      "parameters": [
+        {
+          "name": "layout",
+          "description": "Layout enum: 0 mono, 1 stereo, 2 5.1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate in Hz; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "samples",
+          "description": "Finite range with one row for each frame and one column for each channel of the layout.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "SPEED_OF_SOUND_AIR_U",
       "name": "SPEED_OF_SOUND_AIR_U",
       "description": "Speed of sound in dry air at a temperature. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",

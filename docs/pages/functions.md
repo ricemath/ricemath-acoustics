@@ -886,6 +886,8 @@ Functions: `mass_law_normal_u`, `mass_law_diffuse_u`, `critical_frequency_u`, `s
 
 ## Levels of a recording
 
+**In other languages:** Go and Ada have these functions as well as Rust. WebAssembly (JavaScript) and Excel have the one-call functions `recording_band_levels`, `recording_total_level` and `recording_level_series`. The stream forms, the helpers and the steps are not in WebAssembly and Excel: the one-call functions give the same results, and the caller gives the whole recording. The page of each language gives the call and an example. `LoudnessMeter` is in Rust and Go: the Ada `Meter` type is the same idea.
+
 These functions go from the samples of a recording to levels. Call `recording_band_levels` for the level of each octave or fractional-octave band, `recording_total_level` for one A, C or Z level, and `recording_level_series` for the level against time. The other functions are the stream form for a recording that comes in parts, and the helpers for the calibration. Samples are in the unit that `calibration` turns into pascal. Each function is in `ricemath_acoustics::recording`.
 
 ### highest_band_index
@@ -1164,6 +1166,8 @@ assert!(out[3] > out[0] && out[3] < 0.0);
 **Uncertain form:** `recording_level_series` takes plain numbers only. It has no uncertain form and no warning.
 
 ## Programme loudness
+
+**In other languages:** Go and Ada have these functions as well as Rust. WebAssembly (JavaScript) and Excel have the one-call functions `programme_loudness`. The stream forms, the helpers and the steps are not in WebAssembly and Excel: the one-call functions give the same results, and the caller gives the whole recording. The page of each language gives the call and an example. `LoudnessMeter` is in Rust and Go: the Ada `Meter` type is the same idea.
 
 These functions give the loudness of a sound programme (music, speech, a film) in LKFS, the same unit as LUFS. Call `programme_loudness` for the gated loudness of a whole programme in one call. The other functions are the steps of it: the filter, the weights of the channels, the powers of the 100 ms segments, and the momentary (400 ms) and short-term (3 s) loudness. `LoudnessMeter` is the stream form with a fixed memory for a programme that comes in pieces. The true-peak level and the loudness range are not in this group. Each function is in `ricemath_acoustics::loudness`. The library is not certified for any standard.
 

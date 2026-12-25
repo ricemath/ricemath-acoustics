@@ -1855,6 +1855,13 @@ fn d6_7_wasm_document_names_exist_and_name_every_export() {
         .filter(|n| !n.is_empty())
         .collect();
     assert_eq!(names.len(), 63);
+    let mut names = names;
+    names.extend([
+        "recording_band_levels",
+        "recording_total_level",
+        "recording_level_series",
+        "programme_loudness",
+    ]);
     let mut numbered = 0;
     for row in doc_rows(&doc) {
         let [number, function, ..] = &row[..] else {
@@ -1870,7 +1877,7 @@ fn d6_7_wasm_document_names_exist_and_name_every_export() {
         );
         numbered += 1;
     }
-    assert_eq!(numbered, 63, "docs/wasm.md numbers every module function");
+    assert_eq!(numbered, 67, "docs/wasm.md numbers every module function");
     for (kind, code) in [
         ("OK", 0),
         ("INVALID_INPUT", 1),
@@ -1925,7 +1932,7 @@ fn d6_7_go_document_names_exist_and_name_every_function() {
             table.insert(go.clone());
         }
     }
-    assert_eq!(table.len(), 63, "docs/go.md maps 63 functions");
+    assert_eq!(table.len(), 84, "docs/go.md maps 84 functions");
     for f in pure_fns.iter().filter(|f| !matches!(f.as_str(), "Version")) {
         assert!(
             table.contains(f) || doc.contains(&format!("`{f}`")),

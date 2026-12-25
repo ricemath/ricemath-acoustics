@@ -124,6 +124,10 @@ export interface Functions {
   sosFilter(sos: NumericArray, state: NumericArray, input: NumericArray): number[];
   weightedBandLevels(weighting: number, fraction: number, first_index: number, band_levels: NumericArray): number[];
   weightedTotalLevel(weighting: number, fraction: number, first_index: number, band_levels: NumericArray): number;
+  recordingBandLevels(fraction: number, first_index: number, order: number, sample_rate: number, calibration: number, reference: number, bands: number, samples: NumericArray): number[];
+  recordingTotalLevel(weighting: number, sample_rate: number, calibration: number, reference: number, samples: NumericArray): number;
+  recordingLevelSeries(weighting: number, sample_rate: number, calibration: number, reference: number, time_constant: number, samples: NumericArray): number[];
+  programmeLoudness(layout: number, frames: number, sample_rate: number, samples: NumericArray): number;
 }
 export interface Acoustics {
   version: string;

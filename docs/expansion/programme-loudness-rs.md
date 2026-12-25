@@ -73,4 +73,6 @@ three read methods. Channel order of `Surround51`: L, R, C, LFE, Ls, Rs.
 
 ## Languages that have the functions now
 
-C (`capi/`), C# (`csharp/`), Java (`java/`) and Python (`ctypes` layer and pyo3 module). Perl, MATLAB and Octave, R, Fortran, COBOL and the Excel XLL do not have them yet.
+Rust, Go and Ada have all the functions of this note. WebAssembly (JavaScript) and Excel have `programme_loudness`. They do not have the other functions or the meter: the caller gives the whole programme.
+
+C (`capi/`), C# (`csharp/`), Java (`java/`) and Python (`ctypes` layer and pyo3 module) also have them. Perl, MATLAB and Octave, R, Fortran and COBOL do not have them yet.
