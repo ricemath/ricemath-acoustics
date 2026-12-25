@@ -125,7 +125,7 @@ def self_test() -> int:
         if not any(e.startswith(f"{target}:") for e in errors):
             print(f"self-test failed: removing {target} was not found: {errors}")
             return 1
-        bad = check(include, copy, {**NO_ADA_FORM, target: "not written yet"})
+        bad = check(include, copy, NO_ADA_FORM | {target: "not written yet"})
         if not any("not a reason" in e for e in bad):
             print("self-test failed: a bad reason was accepted")
             return 1
