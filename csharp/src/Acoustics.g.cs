@@ -1717,7 +1717,7 @@ public static unsafe partial class Acoustics
     public static int BandBankDesign(uint fraction, int firstIndex, uint order, double sampleRate, Span<double> sos)
     {
         ErrorDetail detail = default;
-        int result = default;
+        nuint result = default;
         double dummy = 0;
         fixed (double* pSosRaw = sos)
         {
@@ -1732,7 +1732,7 @@ public static unsafe partial class Acoustics
     public static int BandBankDesign(uint fraction, int firstIndex, uint order, float sampleRate, Span<float> sos)
     {
         ErrorDetail detail = default;
-        int result = default;
+        nuint result = default;
         double dummy = 0;
         fixed (float* pSosRaw = sos)
         {
@@ -2027,7 +2027,7 @@ public static unsafe partial class Acoustics
     public static int ChannelWeights(Layout layout, Span<double> weights)
     {
         ErrorDetail detail = default;
-        int result = default;
+        nuint result = default;
         double dummy = 0;
         fixed (double* pWeightsRaw = weights)
         {
@@ -2042,7 +2042,7 @@ public static unsafe partial class Acoustics
     public static int ChannelWeights(Layout layout, Span<float> weights)
     {
         ErrorDetail detail = default;
-        int result = default;
+        nuint result = default;
         double dummy = 0;
         fixed (float* pWeightsRaw = weights)
         {
@@ -2083,7 +2083,7 @@ public static unsafe partial class Acoustics
     public static int SegmentLength(double sampleRate)
     {
         ErrorDetail detail = default;
-        int result = default;
+        nuint result = default;
         int status = Native.rm_acoustics_segment_length(sampleRate, &result, &detail);
         Check(status, in detail);
         return (int)result;
@@ -2093,7 +2093,7 @@ public static unsafe partial class Acoustics
     public static int SegmentLength(float sampleRate)
     {
         ErrorDetail detail = default;
-        int result = default;
+        nuint result = default;
         int status = Native.rm_acoustics_segment_length_f32(sampleRate, &result, &detail);
         Check(status, in detail);
         return (int)result;
