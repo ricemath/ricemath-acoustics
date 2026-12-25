@@ -511,8 +511,8 @@ is
       Count       : out Natural;
       Err         : out Error)
    is
-      Band : Band_Math.Result;
-      N    : Natural;
+      Band                                           : Band_Math.Result;
+      N                                              : Natural;
       Two_Fs, W1, W2, W0, Half_Bw, Nf, T, C, S, Gain : Real;
       function Warp (F : Real) return Real;
       function Warp (F : Real) return Real is
@@ -541,7 +541,8 @@ is
          return;
       end if;
       if Band.Frequencies.Upper >= Sample_Rate * 0.5 then
-         Err := Invalid ("sample_rate", "must exceed twice the upper band edge");
+         Err :=
+           Invalid ("sample_rate", "must exceed twice the upper band edge");
          return;
       end if;
       N := Natural (Order);
@@ -561,8 +562,7 @@ is
       Gain := 1.0;
       for K in 1 .. N loop
          declare
-            Angle : constant Real :=
-              Pi * Real (2 * K + N - 1) / (2.0 * Nf);
+            Angle : constant Real := Pi * Real (2 * K + N - 1) / (2.0 * Nf);
             Q     : constant Cx :=
               (Fn.Cos (Angle) * Half_Bw, Fn.Sin (Angle) * Half_Bw);
             D     : constant Cx := Cmul (Q, Q);

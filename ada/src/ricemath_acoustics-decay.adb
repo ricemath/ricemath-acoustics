@@ -75,13 +75,19 @@ is
    end Positive_Error;
 
    procedure Fit
-     (Curve : Vector; N : Natural; Sample_Rate, Start_Db, End_Db : Real;
-      Value : out Real; Status : out Error);
+     (Curve                         : Vector;
+      N                             : Natural;
+      Sample_Rate, Start_Db, End_Db : Real;
+      Value                         : out Real;
+      Status                        : out Error);
    procedure Fit
-     (Curve : Vector; N : Natural; Sample_Rate, Start_Db, End_Db : Real;
-      Value : out Real; Status : out Error)
+     (Curve                         : Vector;
+      N                             : Natural;
+      Sample_Rate, Start_Db, End_Db : Real;
+      Value                         : out Real;
+      Status                        : out Error)
    is
-      Sum_X, Sum_L, Cross, Square : Kahan;
+      Sum_X, Sum_L, Cross, Square     : Kahan;
       Count, X, X_Mean, L_Mean, Slope : Real := 0.0;
       function In_Window (L : Real) return Boolean
       is (End_Db <= L and then L <= Start_Db);
@@ -127,22 +133,30 @@ is
    end Fit;
 
    procedure Decay_Time_Between
-     (Impulse : Vector; Sample_Rate, Start_Db, End_Db : Real;
-      Scratch : in out Vector; Value : out Real; Status : out Error) is
+     (Impulse                       : Vector;
+      Sample_Rate, Start_Db, End_Db : Real;
+      Scratch                       : in out Vector;
+      Value                         : out Real;
+      Status                        : out Error) is
    begin
       Value := 0.0;
       Status := Check (Impulse);
       if Status.Kind = Ok then
          Status := Positive_Error ("sample_rate", Sample_Rate);
       end if;
-      if Status.Kind = Ok and then not (Finite (Start_Db) and then Start_Db <= 0.0) then
+      if Status.Kind = Ok
+        and then not (Finite (Start_Db) and then Start_Db <= 0.0)
+      then
          Status := Invalid ("start_db", "must be finite and at most 0");
       end if;
-      if Status.Kind = Ok and then not (Finite (End_Db) and then End_Db < Start_Db) then
+      if Status.Kind = Ok
+        and then not (Finite (End_Db) and then End_Db < Start_Db)
+      then
          Status := Invalid ("end_db", "must be finite and less than start_db");
       end if;
       if Status.Kind = Ok and then Scratch'Length < Impulse'Length then
-         Status := Invalid ("scratch", "must be at least as long as the impulse");
+         Status :=
+           Invalid ("scratch", "must be at least as long as the impulse");
       end if;
       if Status.Kind /= Ok then
          return;
@@ -151,20 +165,36 @@ is
       if Status.Kind /= Ok then
          return;
       end if;
-      Fit (Scratch, Impulse'Length, Sample_Rate, Start_Db, End_Db, Value, Status);
+      Fit
+        (Scratch,
+         Impulse'Length,
+         Sample_Rate,
+         Start_Db,
+         End_Db,
+         Value,
+         Status);
    end Decay_Time_Between;
 
    procedure Decay_Time
-     (Impulse : Vector; Sample_Rate : Real; Kind : Decay_Range;
-      Scratch : in out Vector; Value : out Real; Status : out Error) is
+     (Impulse     : Vector;
+      Sample_Rate : Real;
+      Kind        : Decay_Range;
+      Scratch     : in out Vector;
+      Value       : out Real;
+      Status      : out Error) is
    begin
       case Kind is
          when Early_Decay =>
-            Decay_Time_Between (Impulse, Sample_Rate, 0.0, -10.0, Scratch, Value, Status);
-         when T20 =>
-            Decay_Time_Between (Impulse, Sample_Rate, -5.0, -25.0, Scratch, Value, Status);
-         when T30 =>
-            Decay_Time_Between (Impulse, Sample_Rate, -5.0, -35.0, Scratch, Value, Status);
+            Decay_Time_Between
+              (Impulse, Sample_Rate, 0.0, -10.0, Scratch, Value, Status);
+
+         when T20         =>
+            Decay_Time_Between
+              (Impulse, Sample_Rate, -5.0, -25.0, Scratch, Value, Status);
+
+         when T30         =>
+            Decay_Time_Between
+              (Impulse, Sample_Rate, -5.0, -35.0, Scratch, Value, Status);
       end case;
    end Decay_Time;
 
@@ -177,7 +207,7 @@ is
    procedure Energies
      (Impulse : Vector; Limit : Real; S : out Sums; Status : out Error)
    is
-      M, G, Index, Scaled : Real := 0.0;
+      M, G, Index, Scaled         : Real := 0.0;
       Early, Late, Energy, Moment : Kahan;
    begin
       S := (others => 0.0);
@@ -205,11 +235,15 @@ is
    end Energies;
 
    procedure Split
-     (Impulse : Vector; Sample_Rate, Early_Time : Real; S : out Sums;
-      Status  : out Error);
+     (Impulse                 : Vector;
+      Sample_Rate, Early_Time : Real;
+      S                       : out Sums;
+      Status                  : out Error);
    procedure Split
-     (Impulse : Vector; Sample_Rate, Early_Time : Real; S : out Sums;
-      Status  : out Error) is
+     (Impulse                 : Vector;
+      Sample_Rate, Early_Time : Real;
+      S                       : out Sums;
+      Status                  : out Error) is
    begin
       S := (others => 0.0);
       Status := Check (Impulse);
@@ -234,8 +268,10 @@ is
    end Finish;
 
    procedure Clarity
-     (Impulse : Vector; Sample_Rate, Early_Time : Real; Value : out Real;
-      Status  : out Error)
+     (Impulse                 : Vector;
+      Sample_Rate, Early_Time : Real;
+      Value                   : out Real;
+      Status                  : out Error)
    is
       S : Sums;
       R : Real := 0.0;
@@ -243,7 +279,8 @@ is
       Split (Impulse, Sample_Rate, Early_Time, S, Status);
       if Status.Kind = Ok then
          if S.Early <= 0.0 or else S.Late <= 0.0 then
-            Status := No_Value_Error ("the early energy or the late energy is zero");
+            Status :=
+              No_Value_Error ("the early energy or the late energy is zero");
          else
             R := 10.0 * Fn.Log (S.Early / S.Late, 10.0);
          end if;
@@ -252,8 +289,10 @@ is
    end Clarity;
 
    procedure Definition
-     (Impulse : Vector; Sample_Rate, Early_Time : Real; Value : out Real;
-      Status  : out Error)
+     (Impulse                 : Vector;
+      Sample_Rate, Early_Time : Real;
+      Value                   : out Real;
+      Status                  : out Error)
    is
       S : Sums;
       R : Real := 0.0;
@@ -266,8 +305,10 @@ is
    end Definition;
 
    procedure Centre_Time
-     (Impulse : Vector; Sample_Rate : Real; Value : out Real;
-      Status  : out Error)
+     (Impulse     : Vector;
+      Sample_Rate : Real;
+      Value       : out Real;
+      Status      : out Error)
    is
       S : Sums;
       R : Real := 0.0;

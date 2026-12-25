@@ -91,17 +91,32 @@ def check_trigger(top: list[str], errors: list[str]) -> None:
 def check_jobs(jobs: Jobs, errors: list[str]) -> None:
     """Check the job order and the settings of the publish job."""
     names = [name for name, _ in jobs]
-    if names != ["wheels", "publish"]:
-        errors.append(f"jobs must be wheels then publish, found {names}")
+    if names != ["wheels", "sdist", "freethreaded", "publish"]:
+        errors.append(f"jobs must be wheels, sdist, freethreaded, publish; found {names}")
         return
+    errors.extend(check_extra_jobs(jobs[1:3]))
     if "id-token" in "\n".join(jobs[0][1]):
         errors.append("id-token permission must be only on publish")
-    publish_lines = jobs[1][1]
+    publish_lines = jobs[3][1]
     publish = "\n".join(publish_lines) + "\n"
     errors.extend(message for rule, message in PUBLISH_RULES if not re.search(rule, publish, ML))
     if re.search(r"secrets\.|password:|api-token", publish):
         errors.append("publish must not use a token or a secret")
     check_publish_steps(publish_lines, errors)
+
+
+def check_extra_jobs(extra: Jobs) -> list[str]:
+    """Check that the extra build jobs publish only artifacts named extra-."""
+    errors = []
+    for name, lines in extra:
+        text = "\n".join(lines)
+        pattern = r"upload-artifact@.*\n\s+with:\n(?:\s+.*\n)*?\s+name: (\S+)"
+        artifacts = re.findall(pattern, text + "\n")
+        if not artifacts or not all(a.startswith("extra-") for a in artifacts):
+            errors.append(f"job {name} must upload only artifacts named extra-*")
+        if "id-token" in text or "secrets." in text:
+            errors.append(f"job {name} must not use id-token or secrets")
+    return errors
 
 
 def step_lines(lines: list[str], number: int) -> list[str]:
@@ -198,6 +213,8 @@ MUTATIONS = (
     ("9000827ccba6bdab643e8b6fd33ac0654aef8333", "v8"),
     (" # v7.0.2", ""),
     ("  publish:\n", "  upload:\n"),
+    ("name: extra-sdist", "name: wheels-sdist"),
+    ("name: extra-freethreaded-", "name: wheels-freethreaded-"),
     ("macos-15-intel", "macos-13"),
     ("os: macos-15,", "os: macos-14,"),
 )

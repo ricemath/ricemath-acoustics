@@ -27,6 +27,14 @@ Then add this line to your program: `import pyrmathacoustics as ra`.
 
 For more data, read the [install guide](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python-notes.md). The [Python document](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python.md) also tells how the package works inside.
 
+Packages by platform:
+
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows with Python 3.11 or later | abi3 wheels | on PyPI |
+| Any platform that has Rust (for example FreeBSD, riscv64, ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.13t and 3.14t | wheels with the feature `free-threaded` | built, not on PyPI yet |
+
 ## Quick start
 
 This program adds two sources of 90 dB.
@@ -2297,6 +2305,49 @@ print(f"{ra.critical_frequency(343.0, 0.012, 7.0e10, 2500.0, 0.22):.0f} Hz")
 
 - **Method:** It uses the plate bending formula for the frequency where the plate wave and the air wave match.
 
+
+## Numbers with a known spread
+
+A measured number often has a spread, for example a temperature of 20 degrees plus or minus 0.5.
+You can pass such a number to a function. Any object with numeric `nominal` and `std_dev` attributes works.
+The call then gives a result that carries the spread of the answer. A plain call is the same as before.
+The two calls below show both forms side by side.
+
+```python
+import pyrmathacoustics as ra
+
+
+class Measured:
+    """A number with a spread. Only the sums that the call needs are defined."""
+
+    def __init__(self, nominal, std_dev, slope=1.0):
+        self.nominal, self.std_dev, self.slope = nominal, std_dev, slope
+
+    def __sub__(self, other):
+        return Measured(self.nominal - getattr(other, "nominal", other), self.std_dev, self.slope)
+
+    def __rmul__(self, factor):
+        return Measured(factor * self.nominal, self.std_dev, factor * self.slope)
+
+    def __radd__(self, base):
+        return Measured(base + self.nominal, abs(self.slope) * self.std_dev)
+
+
+measured_temperature = Measured(293.15, 0.5)
+plain = ra.speed_of_sound_air(293.15)
+spread = ra.speed_of_sound_air(measured_temperature)
+print(f"plain:  {plain:.3f}")
+print(f"spread: {spread.nominal:.3f} +- {spread.std_dev:.3f}")
+```
+
+```text
+plain:  343.236
+spread: 343.236 +- 0.293
+```
+
+Plain calls do not change. A call with plain numbers does not load the uncertainty code.
+If a number is close to a limit or to a change of formula, the call gives a `NearLimitWarning` that names the input.
+If the answer jumps at that point, the call raises the error class of the package. Read [the Python document](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/python.md) for the rules.
 
 ## Errors
 
