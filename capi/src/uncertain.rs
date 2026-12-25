@@ -4,15 +4,8 @@
 //! Output variance is the full sum over i and j of `g[i] g[j] u[i] u[j] r[i][j]`; a missing
 //! correlation is the identity; `r` is row-major. A call checks the nominal inputs with the plain
 //! function first, so the plain error is kept, then calls [`propagate`].
-#![expect(
-    clippy::indexing_slicing,
-    clippy::float_cmp,
-    clippy::cast_possible_truncation,
-    clippy::cast_possible_wrap,
-    clippy::cast_sign_loss,
-    reason = "arrays indexed by loops over their const length; exact matrix and note checks; small positions"
-)]
 
+use core::cmp::Ordering;
 use core::ffi::c_char;
 use ricemath_acoustics::Float;
 use ricemath_acoustics::uncertain::Measured;
@@ -53,7 +46,15 @@ pub struct RmMeasuredOut<T> {
 /// Makes a code or note: `kind`, plus 256 * (position + 1) when a position is named.
 #[must_use]
 pub fn code(kind: i32, position: Option<usize>) -> i32 {
-    position.map_or(kind, |p| kind + 256 * (p as i32 + 1))
+    position.map_or(kind, |p| {
+        let p = i32::try_from(p).unwrap_or(i32::MAX);
+        kind + 256_i32.saturating_mul(p.saturating_add(1))
+    })
+}
+
+/// Exact `a != b` for floats, written without `!=` (a NaN is unequal to everything).
+fn differs(a: f64, b: f64) -> bool {
+    a.partial_cmp(&b) != Some(Ordering::Equal)
 }
 
 /// Static text for a note; the input position is not part of the text.
@@ -166,9 +167,12 @@ const MAX_SEAMS: usize = 8;
 /// input outside its range.
 #[must_use]
 pub fn nominal_error<const N: usize>(spec: &Spec<'_, N>) -> Option<i32> {
-    (0..N)
-        .find(|&i| !spec.limits[i].contains(spec.values[i]))
-        .map(|i| code(1, Some(spec.positions[i])))
+    spec.limits
+        .iter()
+        .zip(&spec.values)
+        .zip(&spec.positions)
+        .find(|((limit, v), _)| !limit.contains(**v))
+        .map(|(_, &position)| code(1, Some(position)))
 }
 
 /// Reads a `std_dev` array of any precision. Uses the core check; the error names the input.
@@ -181,50 +185,70 @@ pub fn read_std_devs<T: Float, const N: usize>(
     positions: [usize; N],
 ) -> Result<[f64; N], i32> {
     let mut out = [0.0; N];
-    for i in 0..N {
-        if Measured::new(T::ZERO, std_devs[i]).is_err() {
-            return Err(code(RM_ACOUSTICS_BAD_STD_DEV, Some(positions[i])));
+    for ((slot, &sd), &position) in out.iter_mut().zip(&std_devs).zip(&positions) {
+        if Measured::new(T::ZERO, sd).is_err() {
+            return Err(code(RM_ACOUSTICS_BAD_STD_DEV, Some(position)));
         }
-        out[i] = std_devs[i].to_f64();
+        *slot = sd.to_f64();
     }
     Ok(out)
 }
 
 fn correlation_ok<const N: usize>(r: &[[f64; N]; N]) -> bool {
-    for i in 0..N {
-        if !r[i].iter().all(|v| v.is_finite()) || r[i][i] != 1.0 {
+    for (i, row) in r.iter().enumerate() {
+        if !row.iter().all(|v| v.is_finite()) || row.get(i).is_none_or(|&d| differs(d, 1.0)) {
             return false;
         }
-        for j in 0..i {
-            if r[i][j] != r[j][i] {
+        for (j, &rij) in row.iter().enumerate().take(i) {
+            if cell(r, j, i).is_nan() || differs(rij, cell(r, j, i)) {
                 return false;
             }
         }
     }
     let mut l = [[0.0_f64; N]; N];
-    for i in 0..N {
-        for j in 0..=i {
-            let mut s = r[i][j];
+    for (i, row) in r.iter().enumerate() {
+        for (j, &rij) in row.iter().enumerate().take(i + 1) {
+            let mut s = rij;
             for k in 0..j {
-                s -= l[i][k] * l[j][k];
+                s -= cell(&l, i, k) * cell(&l, j, k);
             }
             if i == j {
                 if s < -1e-10 {
                     return false;
                 }
-                l[i][i] = if s > 0.0 {
-                    <f64 as Float>::sqrt(s)
-                } else {
-                    0.0
-                };
-            } else if l[j][j] > 1e-8 {
-                l[i][j] = s / l[j][j];
+                set_cell(
+                    &mut l,
+                    i,
+                    i,
+                    if s > 0.0 {
+                        <f64 as Float>::sqrt(s)
+                    } else {
+                        0.0
+                    },
+                );
+            } else if cell(&l, j, j) > 1e-8 {
+                let q = s / cell(&l, j, j);
+                set_cell(&mut l, i, j, q);
             } else if <f64 as Float>::abs(s) > 1e-8 {
                 return false;
             }
         }
     }
     true
+}
+
+/// Reads `m[i][j]`; an index outside the matrix reads NaN (never reached for loop indices).
+fn cell<const N: usize>(m: &[[f64; N]; N], i: usize, j: usize) -> f64 {
+    m.get(i)
+        .and_then(|row| row.get(j))
+        .copied()
+        .unwrap_or(f64::NAN)
+}
+
+fn set_cell<const N: usize>(m: &mut [[f64; N]; N], i: usize, j: usize, v: f64) {
+    if let Some(c) = m.get_mut(i).and_then(|row| row.get_mut(j)) {
+        *c = v;
+    }
 }
 
 /// The standard deviation for a gradient: sqrt of the full covariance sum. `None` when not finite.
@@ -235,15 +259,15 @@ pub fn std_dev_of<const N: usize>(
     correlation: Option<&[[f64; N]; N]>,
 ) -> Option<f64> {
     let mut var = 0.0_f64;
-    for i in 0..N {
-        for j in 0..N {
+    for (i, (&gi, &ui)) in gradient.iter().zip(std_devs).enumerate() {
+        for (j, (&gj, &uj)) in gradient.iter().zip(std_devs).enumerate() {
             let r = match correlation {
-                Some(m) => m[i][j],
+                Some(m) => cell(m, i, j),
                 None if i == j => 1.0,
                 None => 0.0,
             };
-            if r != 0.0 {
-                var += gradient[i] * gradient[j] * std_devs[i] * std_devs[j] * r;
+            if differs(r, 0.0) {
+                var += gi * gj * ui * uj * r;
             }
         }
     }
@@ -252,25 +276,28 @@ pub fn std_dev_of<const N: usize>(
 }
 
 fn interval_note<const N: usize>(spec: &Spec<'_, N>) -> i32 {
-    for i in 0..N {
-        let (v, u) = (spec.values[i], spec.std_devs[i]);
-        let l = spec.limits[i];
+    for (((&v, &u), &l), &position) in spec
+        .values
+        .iter()
+        .zip(&spec.std_devs)
+        .zip(&spec.limits)
+        .zip(&spec.positions)
+    {
         let low = l.lo.is_some_and(|b| v - 2.0 * u < b);
         let high = l.hi.is_some_and(|b| v + 2.0 * u > b);
         if u > 0.0 && (low || high) {
-            return code(RM_ACOUSTICS_NOTE_NEAR_LIMIT, Some(spec.positions[i]));
+            return code(RM_ACOUSTICS_NOTE_NEAR_LIMIT, Some(position));
         }
     }
     0
 }
 
 fn validate<const N: usize>(spec: &Spec<'_, N>) -> Result<(), Failure> {
-    for i in 0..N {
-        let s = spec.std_devs[i];
+    for (&s, &position) in spec.std_devs.iter().zip(&spec.positions) {
         if !(s.is_finite() && s >= 0.0) {
             return Err(Failure::Error(code(
                 RM_ACOUSTICS_BAD_STD_DEV,
-                Some(spec.positions[i]),
+                Some(position),
             )));
         }
     }
@@ -308,22 +335,25 @@ pub fn propagate<const N: usize>(
     let mut k = 0;
     for (n, s) in seams.iter().enumerate() {
         if <f64 as Float>::abs(s.quantity - s.threshold) <= 2.0 * s.quantity_std_dev {
-            nearby[k] = n;
+            if let Some(slot) = nearby.get_mut(k) {
+                *slot = n;
+            }
             k += 1;
         } else if s.quantity >= s.threshold {
             base |= 1 << n;
         }
     }
-    let named = nearby[..k]
+    let nearby = nearby.get(..k).unwrap_or(&[]);
+    let named = nearby
         .iter()
-        .find_map(|&n| seams[n].input)
+        .find_map(|&n| seams.get(n).and_then(|s| s.input))
         .and_then(|i| spec.positions.get(i).copied());
     let seam_note = |kind| code(kind, named);
     let mut best: Option<(f64, [f64; N])> = None;
     let (mut vmin, mut vmax) = (f64::INFINITY, f64::NEG_INFINITY);
     for combo in 0..(1_u32 << k) {
         let mut mask = base;
-        for (b, &n) in nearby[..k].iter().enumerate() {
+        for (b, &n) in nearby.iter().enumerate() {
             if (combo >> b) & 1 == 1 {
                 mask |= 1 << n;
             }
@@ -419,7 +449,10 @@ pub fn stage<T: Float, const M: usize>(
             .iter()
             .all(|o| o.note & 255 == RM_ACOUSTICS_NOTE_UNAVAILABLE)
     {
-        let position = (staged[0].note >> 8).checked_sub(1).map(|p| p as usize);
+        let position = staged
+            .first()
+            .and_then(|o| (o.note >> 8).checked_sub(1))
+            .and_then(|p| usize::try_from(p).ok());
         return Err(code(RM_ACOUSTICS_ALL_UNAVAILABLE, position));
     }
     Ok(staged)
