@@ -1,6 +1,7 @@
 """Check docs/withdrawn.txt.
 
-Each name exists in src/, its rustdoc starts with "Withdrawn:" and links the page.
+Each name exists in src/, its rustdoc starts with "Withdrawn:"
+and links the page.
 """
 
 import re
@@ -11,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def doc_start(lines: list[str], idx: int) -> tuple[str, str]:
-    """Return the first rustdoc line and the whole rustdoc block above line idx."""
+    """Return the first rustdoc line and the rustdoc block above line idx."""
     j = idx - 1
     while j >= 0 and (
         lines[j].startswith("#[")
@@ -30,7 +31,8 @@ def check(names: list[str], sources: list[str]) -> list[str]:
     errors = []
     lines = [x for text in sources for x in text.split("\n")]
     for name in names:
-        idx = [i for i, x in enumerate(lines) if re.match(rf"pub fn {re.escape(name)}\b", x)]
+        pat = rf"pub fn {re.escape(name)}\b"
+        idx = [i for i, x in enumerate(lines) if re.match(pat, x)]
         if not idx:
             errors.append(f"{name}: not found in src/")
             continue
@@ -45,15 +47,20 @@ def check(names: list[str], sources: list[str]) -> list[str]:
 def main() -> int:
     """Run the self-test or the check of the repository."""
     if "--self-test" in sys.argv:
-        good = "/// Withdrawn: x. See [p](../docs/WITHDRAWN.md).\n// c\npub fn f() {}"
+        good = (
+            "/// Withdrawn: x. See [p](../docs/WITHDRAWN.md).\n"
+            "// c\npub fn f() {}"
+        )
         bad = "/// Plain.\npub fn f() {}"
         assert not check(["f"], [good])
         assert len(check(["f"], [bad])) == 2
         assert check(["g"], [good]) == ["g: not found in src/"]
         print("check_withdrawn self-test ok")
         return 0
-    names = [x.split("\t")[0] for x in (ROOT / "docs/withdrawn.txt").read_text().splitlines() if x]
-    sources = [p.read_text() for p in sorted((ROOT / "src").glob("**/*.rs"))]
+    rows = (ROOT / "docs/withdrawn.txt").read_text().splitlines()
+    names = [x.split("\t")[0] for x in rows if x]
+    files = sorted((ROOT / "src").glob("**/*.rs"))
+    sources = [p.read_text() for p in files]
     errors = check(names, sources)
     for e in errors:
         print(e)
