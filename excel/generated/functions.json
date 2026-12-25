@@ -1897,6 +1897,433 @@
       }
     },
     {
+      "id": "HIGHEST_BAND_INDEX",
+      "name": "HIGHEST_BAND_INDEX",
+      "description": "Tells you the highest octave-fraction band that a sample rate can show. Band index, a whole number.",
+      "parameters": [
+        {
+          "name": "fraction",
+          "description": "Bands in each octave; integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CALIBRATION_FACTOR",
+      "name": "CALIBRATION_FACTOR",
+      "description": "Gives the factor from sample values to pascal, from a recording of a calibrator. Pascal per sample unit.",
+      "parameters": [
+        {
+          "name": "knownRms",
+          "description": "Known RMS pressure of the calibrator; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "samples",
+          "description": "Recording of the calibrator; nonempty finite range, not all zero.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CALIBRATION_LEVEL_UNCERTAINTY",
+      "name": "CALIBRATION_LEVEL_UNCERTAINTY",
+      "description": "Gives the uncertainty in dB of a calibration factor that has an uncertainty. Uncertainty in dB.",
+      "parameters": [
+        {
+          "name": "calibration",
+          "description": "Calibration factor; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "calibrationU",
+          "description": "Standard uncertainty of the factor; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BAND_BANK_DESIGN",
+      "name": "BAND_BANK_DESIGN",
+      "description": "Gives the filter sections of a bank of adjacent bands. Column of numbers: b0,b1,b2,a0,a1,a2 for each section, `order` sections for each band.",
+      "parameters": [
+        {
+          "name": "fraction",
+          "description": "Bands in each octave; integer in [1, 4294967295].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "firstIndex",
+          "description": "Index of the first band; integer in [-2147483648, 2147483647].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "order",
+          "description": "Order of the band filters; integer in [1, 4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sampleRate",
+          "description": "Sample rate; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "bands",
+          "description": "Number of bands; integer, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BAND_BANK_ACCUMULATE",
+      "name": "BAND_BANK_ACCUMULATE",
+      "description": "Adds the energy of a part of a recording to the energy of each band. Column of numbers: the new state, then the new energy of each band.",
+      "parameters": [
+        {
+          "name": "order",
+          "description": "Order of the band filters; integer in [1, 4].",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sos",
+          "description": "Sections from BAND_BANK_DESIGN; six values for each section; a multiple of the order.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "state",
+          "description": "Filter state; zeros for the first part; two values for each section.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "calibration",
+          "description": "Factor from sample values to pascal; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "energy",
+          "description": "Energy of each band so far; zeros for the first part; one finite value for each band.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "samples",
+          "description": "The part of the recording; finite range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "BAND_BANK_LEVELS",
+      "name": "BAND_BANK_LEVELS",
+      "description": "Gives the band levels in dB from the summed energies. Column of numbers. Levels in dB.",
+      "parameters": [
+        {
+          "name": "count",
+          "description": "Count of samples that made the energies; integer, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "reference",
+          "description": "Reference pressure; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "energy",
+          "description": "Summed energy of each band; finite range, not negative.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WEIGHTED_ENERGY_ACCUMULATE",
+      "name": "WEIGHTED_ENERGY_ACCUMULATE",
+      "description": "Adds the weighted energy of a part of a recording. Column of numbers: the new state, then the new energy as the last cell.",
+      "parameters": [
+        {
+          "name": "sos",
+          "description": "Sections of the weighting filter; six values for each section.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "state",
+          "description": "Filter state; zeros for the first part; two values for each section.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "calibration",
+          "description": "Factor from sample values to pascal; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "energy",
+          "description": "Energy so far; 0 for the first part; finite.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "samples",
+          "description": "The part of the recording; finite range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CHANNEL_WEIGHTS",
+      "name": "CHANNEL_WEIGHTS",
+      "description": "Gives the weight of each channel of a layout for loudness. Column of numbers: one weight for each channel.",
+      "parameters": [
+        {
+          "name": "layout",
+          "description": "Layout enum: 0 mono, 1 stereo, 2 5.1; one of 0, 1, 2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "K_WEIGHTING_DESIGN",
+      "name": "K_WEIGHTING_DESIGN",
+      "description": "Gives the two filter sections of the K-weighting for loudness. Column of 12 numbers: two sections of b0,b1,b2,a0,a1,a2.",
+      "parameters": [
+        {
+          "name": "sampleRate",
+          "description": "Sample rate; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SEGMENT_LENGTH",
+      "name": "SEGMENT_LENGTH",
+      "description": "Gives the count of samples in one segment of 100 ms. Count of samples.",
+      "parameters": [
+        {
+          "name": "sampleRate",
+          "description": "Sample rate; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SEGMENT_POWERS",
+      "name": "SEGMENT_POWERS",
+      "description": "Gives the weighted power of each segment of 100 ms of a programme. Column of numbers: the power of each segment, then the new state (four cells for each channel).",
+      "parameters": [
+        {
+          "name": "sampleRate",
+          "description": "Sample rate; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "weights",
+          "description": "Weight of each channel from CHANNEL_WEIGHTS; one finite value for each channel.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "state",
+          "description": "Filter state; zeros for the first part; four values for each channel.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "samples",
+          "description": "One row for each frame and one column for each channel; finite range.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LOUDNESS_FROM_POWER",
+      "name": "LOUDNESS_FROM_POWER",
+      "description": "Gives the loudness in LUFS of a weighted power. Loudness in LUFS.",
+      "parameters": [
+        {
+          "name": "power",
+          "description": "Weighted mean square; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "LOUDNESS_FROM_POWER_UNCERTAINTY",
+      "name": "LOUDNESS_FROM_POWER_UNCERTAINTY",
+      "description": "Gives the uncertainty in LU of a loudness from a power and its uncertainty. Uncertainty in LU.",
+      "parameters": [
+        {
+          "name": "power",
+          "description": "Weighted mean square; finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "powerU",
+          "description": "Standard uncertainty of the power; finite, not negative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WINDOWED_LOUDNESS",
+      "name": "WINDOWED_LOUDNESS",
+      "description": "Gives the loudness of each sliding window of segments. Column of numbers. Loudness in LUFS for each window.",
+      "parameters": [
+        {
+          "name": "window",
+          "description": "Segments in each window; integer, at least 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "segments",
+          "description": "Segment powers from SEGMENT_POWERS; finite range, not negative, at least `window` values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOMENTARY_LOUDNESS_SERIES",
+      "name": "MOMENTARY_LOUDNESS_SERIES",
+      "description": "Gives the momentary loudness (400 ms) at each segment from the fourth. Column of numbers. Loudness in LUFS.",
+      "parameters": [
+        {
+          "name": "segments",
+          "description": "Segment powers from SEGMENT_POWERS; finite range, not negative, at least 4 values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHORT_TERM_LOUDNESS_SERIES",
+      "name": "SHORT_TERM_LOUDNESS_SERIES",
+      "description": "Gives the short-term loudness (3 s) at each segment from the 30th. Column of numbers. Loudness in LUFS.",
+      "parameters": [
+        {
+          "name": "segments",
+          "description": "Segment powers from SEGMENT_POWERS; finite range, not negative, at least 30 values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INTEGRATED_LOUDNESS",
+      "name": "INTEGRATED_LOUDNESS",
+      "description": "Gives the gated loudness of a programme from its segment powers. Loudness in LUFS.",
+      "parameters": [
+        {
+          "name": "segments",
+          "description": "Segment powers from SEGMENT_POWERS; finite range, not negative, at least 4 values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
       "id": "SPEED_OF_SOUND_AIR_U",
       "name": "SPEED_OF_SOUND_AIR_U",
       "description": "Speed of sound in dry air at a temperature. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
