@@ -28,7 +28,7 @@ CTYPES_ONLY = frozenset(tuple(PARAMETERS)[63:])
 
 
 def shared(module: object) -> dict[str, Callable[..., object]]:
-    """Return the public functions that the pyo3 module holds, and require the others to be ctypes-only."""
+    """Return the functions that the pyo3 module holds; the others must be ctypes-only."""
     held = {n: f for n, f in PUBLIC.items() if hasattr(module, n)}
     left = {n.removesuffix("_f32") for n in PUBLIC if n not in held}
     require(left <= CTYPES_ONLY, f"pyo3 lacks {sorted(left - CTYPES_ONLY)}")
