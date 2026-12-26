@@ -1,5 +1,6 @@
 import com.ricemath.acoustics.kotlin.AcousticsException
 import com.ricemath.acoustics.kotlin.ErrorKind
+import com.ricemath.acoustics.kotlin.decayTime
 import com.ricemath.acoustics.kotlin.measured
 import com.ricemath.acoustics.kotlin.propagate
 import com.ricemath.acoustics.kotlin.speedOfSoundAir
