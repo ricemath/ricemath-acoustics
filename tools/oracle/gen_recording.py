@@ -1,6 +1,7 @@
 """Write tests/data/recording.tsv (row ACOUSTICS-BAND-LEVELS-OF-A-RECORDING-RS).
 
-The references are mpmath at 50 digits (route O, no crate code is used). Run: python3 -I tools/oracle/gen_recording.py --date YYYY-MM-DD
+The references are mpmath at 50 digits (route O, no crate code is used).
+Run: python3 -I tools/oracle/gen_recording.py --date YYYY-MM-DD
 """
 
 import argparse
