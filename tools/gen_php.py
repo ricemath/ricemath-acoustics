@@ -414,13 +414,6 @@ def build_table(tag: str, code: str, marker: str, label: str, cell: str) -> str:
     return "\n".join(rows)
 
 
-def table() -> str:
-    """Return the table of php/README.md."""
-    path = SRC / "Acoustics.php"
-    php = path.read_text(encoding="utf-8") if path.is_file() else ""
-    return build_table("gen_php", php, "function ", "`Acoustics::{}`", "`${}`")
-
-
 def run(tag: str, files: dict[Path, str], readme: Path, make_table) -> int:
     """Write or check the files and the table of the README (`--check` compares only)."""
     check = "--check" in sys.argv
@@ -450,7 +443,13 @@ def run(tag: str, files: dict[Path, str], readme: Path, make_table) -> int:
 
 def main() -> int:
     """Write or check the files."""
-    return run("gen_php", render(), README, table)
+    path = SRC / "Acoustics.php"
+    return run(
+        "gen_php",
+        render(),
+        README,
+        lambda: build_table("gen_php", path.read_text(encoding="utf-8") if path.is_file() else "", "function ", "`Acoustics::{}`", "`${}`"),
+    )
 
 
 if __name__ == "__main__":

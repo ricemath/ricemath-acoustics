@@ -408,16 +408,15 @@ def render() -> dict[Path, str]:
     }
 
 
-def table() -> str:
-    """Return the table of swift/README.md."""
-    path = SRC / "Acoustics.swift"
-    code = path.read_text(encoding="utf-8") if path.is_file() else ""
-    return build_table("gen_swift", code, "func ", "`Acoustics.{}`", "`{}`")
-
-
 def main() -> int:
     """Write or check the files."""
-    return run("gen_swift", render(), README, table)
+    path = SRC / "Acoustics.swift"
+    return run(
+        "gen_swift",
+        render(),
+        README,
+        lambda: build_table("gen_swift", path.read_text(encoding="utf-8") if path.is_file() else "", "func ", "`Acoustics.{}`", "`{}`"),
+    )
 
 
 if __name__ == "__main__":
