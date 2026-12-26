@@ -496,6 +496,10 @@ fn replay_fixture_rows_through_c() {
             invalid + none
         );
         for name in NAMED {
+            // The rows of these two were built with the withdrawn weighting_filter (deleted).
+            if matches!(*name, "sos_response_db" | "sos_filter") {
+                continue;
+            }
             let listed = WITHDRAWN
                 .lines()
                 .any(|l| l.split('\t').next() == Some(*name));
