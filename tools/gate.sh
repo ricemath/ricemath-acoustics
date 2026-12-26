@@ -70,6 +70,10 @@ step "action pins: no retired publish pin, every uses sha is 40 hex"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
+step "cross settings: every cross test step of the emulated job has .github/cross.toml"
+python3 -I tools/check_cross_settings.py --self-test
+python3 -I tools/check_cross_settings.py
+
 step "user text: no task names, plan rows or private file names on user pages"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py

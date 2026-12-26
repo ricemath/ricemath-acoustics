@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- CI: the job `emulated` of `.github/workflows/release-ci.yml` sets `CROSS_CONFIG` to `.github/cross.toml`, so every `cross test` step reads that file; s390x and powerpc64le run natively there (the QEMU 5.1.0 of the cross images computes these wrongly). `tools/check_cross_settings.py` runs in the gate and fails when a step has no settings or a target has no native runner. The workflow itself was not run here (no network); the next platform run is the proof.
 - Swift: package `RiceMathAcoustics` (Swift 6, Linux) over the C library (made by `tools/gen_swift.py`), a user page `swift/README.md`, tests in the gate; Swift is no longer under construction.
 - Rust library: module `whole_task` (not re-exported at the crate root) with `level_sum_and_distance`: the level of several close incoherent sources together at a distance, in one record (sum at the reference distance, attenuation, level, loudest source, excess over the loudest), and `level_sum_and_distance_u` for measured inputs. Tests replay `tests/data/whole_task.tsv`, made by `tools/oracle/gen_whole_task.py`. The other languages do not have it yet.
 
