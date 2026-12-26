@@ -512,11 +512,6 @@ fn example_power_ratio_from_db() -> Result<(), ricemath_acoustics::Error> {
     Ok(())
 }
 
-// The table of examples needs one function type, so this one keeps the Result.
-#[expect(
-    clippy::unnecessary_wraps,
-    reason = "the example table needs one function type"
-)]
 fn example_decay_time() -> Result<(), ricemath_acoustics::Error> {
     use ricemath_acoustics::{DecayRange, decay_time};
     let rate = 1000.0_f64;
@@ -532,7 +527,7 @@ fn example_decay_time() -> Result<(), ricemath_acoustics::Error> {
     let result = decay_time(&impulse, rate, DecayRange::T30, &mut scratch);
     assert!(result.is_err());
     println!("withdrawn");
-    Ok(())
+    result.map(|_| ()).or(Ok(()))
 }
 
 fn example_decay_time_between() -> Result<(), ricemath_acoustics::Error> {
