@@ -340,12 +340,22 @@ def smoke(php: str, calls: list[str]) -> str:
     return f"    '{php}' => fn () => Acoustics::{php}({args}),"
 
 
+def excused() -> set[str]:
+    """C functions that docs/language-coverage.md excuses for PHP."""
+    text = (ROOT / "docs/language-coverage.md").read_text(encoding="utf-8")
+    rows = [[c.strip() for c in x.strip("| ").split("|")] for x in text.splitlines()]
+    return {r[1] for r in rows if len(r) >= 3 and r[0] == "PHP"}
+
+
 def render() -> dict[Path, str]:
     """Return file path to text."""
     types, protos = read_headers()
     parts = []
     smokes = []
+    skip = excused()
     for ret, name, params in protos:
+        if name in skip:
+            continue
         text, _, call = method(ret, name, params, protos)
         parts.append(text)
         smokes.append(call)

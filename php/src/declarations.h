@@ -3,6 +3,8 @@
 
 typedef struct { double lower; double centre; double upper; } rm_acoustics_band;
 typedef struct { float lower; float centre; float upper; } rm_acoustics_band_f32;
+typedef struct { double level_sum; double attenuation; double level; size_t loudest; double above_loudest; } rm_acoustics_level_at_distance;
+typedef struct { float level_sum; float attenuation; float level; size_t loudest; float above_loudest; } rm_acoustics_level_at_distance_f32;
 typedef struct { int32_t code; uint32_t set; uint64_t expected; uint64_t found; uint64_t index; double expected_value; double found_value; char field[32]; char reason[128]; } rm_acoustics_error_detail;
 typedef struct { double value, std_dev; } rm_measured;
 typedef struct { double value, std_dev; int32_t note; } rm_measured_out;
@@ -176,6 +178,8 @@ int32_t rm_acoustics_integrated_loudness(const double *segments, size_t segments
 int32_t rm_acoustics_integrated_loudness_f32(const float *segments, size_t segments_len, float *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_programme_loudness(int32_t layout, const double *samples, size_t samples_len, size_t frames, double sample_rate, double *segments, size_t segments_len, double *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_programme_loudness_f32(int32_t layout, const float *samples, size_t samples_len, size_t frames, float sample_rate, float *segments, size_t segments_len, float *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_level_sum_and_distance(const double *levels, size_t levels_len, double reference_distance, double distance, rm_acoustics_level_at_distance *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_level_sum_and_distance_f32(const float *levels, size_t levels_len, float reference_distance, float distance, rm_acoustics_level_at_distance_f32 *out, rm_acoustics_error_detail *detail);
 int32_t rm_acoustics_error_kind(int32_t code);
 const char * rm_acoustics_error_kind_name(int32_t code);
 const char * rm_acoustics_version(void);
