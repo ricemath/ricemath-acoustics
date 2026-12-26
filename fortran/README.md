@@ -1035,6 +1035,7 @@ The call `frequency_weighting_f32` has the same arguments with `real(c_float)`.
 
 **Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
 
+Not in this language: `level_sum_and_distance`.
 The loudness and recording functions follow. Their reference data are in `tests/data/loudness.tsv` and `tests/data/recording.tsv`; the test `fortran/test/check_loudness.f90` replays them.
 
 ### highest_band_index

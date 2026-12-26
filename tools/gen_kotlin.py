@@ -116,6 +116,8 @@ def table() -> str:
     for i in range(1, len(parts), 2):
         name = camel(parts[i].strip("` "))
         body = parts[i + 1]
+        if "**Available in:** Rust now" in body and f"fun {name}(" not in kotlin:
+            continue
         plain = re.search(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)", body)
         result = re.search(r"\*\*Result:\*\*[ \t]*\n*([^\n]+)", body)
         inputs = re.search(r"\*\*Inputs:\*\*[ \t]*\n((?:- [^\n]*\n?)+)", body)

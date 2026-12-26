@@ -24,7 +24,15 @@ foreach (['Maven Central', 'Packagist', 'NuGet', 'under construction', 'package 
 }
 $functions = file_get_contents(root() . '/docs/pages/functions.md');
 check($functions !== false, 'cannot read functions.md');
-preg_match_all('~^### `?(\w+)`?\s*$~m', $functions, $found);
+preg_match_all('~^### `?(\w+)`?\s*$(.*?)(?=^#{2,3} |\z)~ms', $functions, $sections, PREG_SET_ORDER);
+$found = [[]];
+foreach ($sections as $section) {
+    // A function that is only in Rust for now (as gen_php.py does) has no PHP table line yet.
+    if (str_contains($section[2], '**Available in:** Rust now')) {
+        continue;
+    }
+    $found[1][] = $section[1];
+}
 check(count($found[1]) > 0, 'no function in functions.md');
 foreach ($found[1] as $name) {
     check(str_contains($page, '`Acoustics::' . camel($name) . '`'), "no table line for $name");

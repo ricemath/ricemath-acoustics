@@ -145,6 +145,7 @@ not a promise of usable uncertainty propagation at the representable extremes.
 | `loudness::momentary` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/loudness.rs#L823) |
 | `loudness::short_term` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/loudness.rs#L844) |
 | `loudness::integrated` | out: arrays or slices (including fixed arrays and output buffers) | not applicable | not applicable; [source](../src/loudness.rs#L867) |
+| `whole_task::level_sum_and_distance` | out: not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers | not applicable | not applicable; [source](../src/whole_task.rs#L72) |
 
 ## Interpreting the seam calculations
 
