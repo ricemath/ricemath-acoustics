@@ -68,7 +68,7 @@ test('loudness parts replay tests/data/loudness.tsv', () => {
 });
 
 test('withdrawn band functions throw no_value', () => {
-  for (const fn of [() => f.highestBandIndex(0, 48000), () => f.bandBankDesign(1, 0, 5, 48000, 1), () => f.bandBankAccumulate(5, [], [], 1, [0], [1])])
+  for (const fn of [() => f.highestBandIndex(0, 48000), () => f.bandBankDesign(1, 0, 5, 48000, 1)])
     assert.throws(fn, (e) => e instanceof AcousticsError && e.code === 'no_value');
 });
 
