@@ -16,3 +16,8 @@ source-dir = "src"
 name = "check_acoustics"
 source-dir = "test"
 main = "check_acoustics.f90"
+
+[[test]]
+name = "check_loudness"
+source-dir = "test"
+main = "check_loudness.f90"

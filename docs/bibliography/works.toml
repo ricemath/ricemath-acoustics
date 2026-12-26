@@ -70,3 +70,36 @@ volume = "1"
 pages = "081201"
 doi = "10.1121/10.0005818"
 checked = "no"
+
+[iec61672_1]
+kind = "standard"
+authors = ["IEC"]
+title = "IEC 61672-1, Electroacoustics - Sound level meters - Part 1: Specifications"
+publisher = "International Electrotechnical Commission"
+checked = "no"
+
+[hedegaard1997]
+kind = "paper"
+authors = ["Hedegaard"]
+title = "title not recorded; see spec/weighting.yaml"
+year = 1997
+container = "Proceedings of the Institute of Acoustics"
+volume = "19"
+issue = "4"
+checked = "no"
+
+[owusu1976]
+kind = "report"
+authors = ["Owusu-Ansah"]
+title = "title not recorded; PhD thesis, Georgia Institute of Technology"
+year = 1976
+url = "http://hdl.handle.net/1853/27560"
+checked = "no"
+
+[magrab1976]
+kind = "report"
+authors = ["Magrab"]
+title = "NBS Technical Note 931 (Magrab, editor); title not recorded"
+year = 1976
+publisher = "National Bureau of Standards"
+checked = "no"

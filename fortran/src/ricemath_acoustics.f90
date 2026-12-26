@@ -145,6 +145,48 @@ module ricemath_acoustics
   public :: weighted_band_levels_f32
   public :: weighted_total_level
   public :: weighted_total_level_f32
+  public :: highest_band_index
+  public :: highest_band_index_f32
+  public :: calibration_factor
+  public :: calibration_factor_f32
+  public :: calibration_level_u
+  public :: calibration_level_u_f32
+  public :: band_bank_design
+  public :: band_bank_design_f32
+  public :: band_bank_accumulate
+  public :: band_bank_accumulate_f32
+  public :: band_bank_levels
+  public :: band_bank_levels_f32
+  public :: recording_band_levels
+  public :: recording_band_levels_f32
+  public :: weighted_energy_accumulate
+  public :: weighted_energy_accumulate_f32
+  public :: recording_total_level
+  public :: recording_total_level_f32
+  public :: recording_level_series
+  public :: recording_level_series_f32
+  public :: programme_loudness
+  public :: programme_loudness_f32
+  public :: channel_weights
+  public :: channel_weights_f32
+  public :: k_weighting_design
+  public :: k_weighting_design_f32
+  public :: segment_length
+  public :: segment_length_f32
+  public :: segment_powers
+  public :: segment_powers_f32
+  public :: loudness_from_power
+  public :: loudness_from_power_f32
+  public :: loudness_from_power_u
+  public :: loudness_from_power_u_f32
+  public :: windowed_loudness
+  public :: windowed_loudness_f32
+  public :: momentary_loudness_series
+  public :: momentary_loudness_series_f32
+  public :: short_term_loudness_series
+  public :: short_term_loudness_series_f32
+  public :: integrated_loudness
+  public :: integrated_loudness_f32
 
   interface
     function c_error_kind(code) bind(C, name="rm_acoustics_error_kind") result(kind)
@@ -2292,6 +2334,870 @@ module ricemath_acoustics
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function
+    function c_highest_band_index(fraction, &
+        sample_rate, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_highest_band_index") &
+        result(status)
+      import
+      implicit none
+      integer(c_int32_t), value :: fraction
+      real(c_double), value :: sample_rate
+      integer(c_int32_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_highest_band_index_f32(fraction, &
+        sample_rate, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_highest_band_index_f32") &
+        result(status)
+      import
+      implicit none
+      integer(c_int32_t), value :: fraction
+      real(c_float), value :: sample_rate
+      integer(c_int32_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_calibration_factor(samples, &
+        samples_len, &
+        known_rms, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_calibration_factor") &
+        result(status)
+      import
+      implicit none
+      real(c_double), intent(in) :: samples(*)
+      integer(c_size_t), value :: samples_len
+      real(c_double), value :: known_rms
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_calibration_factor_f32(samples, &
+        samples_len, &
+        known_rms, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_calibration_factor_f32") &
+        result(status)
+      import
+      implicit none
+      real(c_float), intent(in) :: samples(*)
+      integer(c_size_t), value :: samples_len
+      real(c_float), value :: known_rms
+      real(c_float), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_calibration_level_u(calibration, &
+        calibration_u, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_calibration_level_u") &
+        result(status)
+      import
+      implicit none
+      real(c_double), value :: calibration
+      real(c_double), value :: calibration_u
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_calibration_level_u_f32(calibration, &
+        calibration_u, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_calibration_level_u_f32") &
+        result(status)
+      import
+      implicit none
+      real(c_float), value :: calibration
+      real(c_float), value :: calibration_u
+      real(c_float), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_band_bank_design(fraction, &
+        first_index, &
+        order, &
+        sample_rate, &
+        sos, &
+        sos_len, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_band_bank_design") &
+        result(status)
+      import
+      implicit none
+      integer(c_int32_t), value :: fraction
+      integer(c_int32_t), value :: first_index
+      integer(c_int32_t), value :: order
+      real(c_double), value :: sample_rate
+      real(c_double), intent(inout) :: sos(*)
+      integer(c_size_t), value :: sos_len
+      integer(c_size_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_band_bank_design_f32(fraction, &
+        first_index, &
+        order, &
+        sample_rate, &
+        sos, &
+        sos_len, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_band_bank_design_f32") &
+        result(status)
+      import
+      implicit none
+      integer(c_int32_t), value :: fraction
+      integer(c_int32_t), value :: first_index
+      integer(c_int32_t), value :: order
+      real(c_float), value :: sample_rate
+      real(c_float), intent(inout) :: sos(*)
+      integer(c_size_t), value :: sos_len
+      integer(c_size_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_band_bank_accumulate(order, &
+        sos, &
+        sos_len, &
+        state, &
+        state_len, &
+        samples, &
+        samples_len, &
+        calibration, &
+        energy, &
+        energy_len, &
+        detail) &
+        bind(C, name="rm_acoustics_band_bank_accumulate") &
+        result(status)
+      import
+      implicit none
+      integer(c_int32_t), value :: order
+      real(c_double), intent(in) :: sos(*)
+      integer(c_size_t), value :: sos_len
+      real(c_double), intent(inout) :: state(*)
+      integer(c_size_t), value :: state_len
+      real(c_double), intent(in) :: samples(*)
+      integer(c_size_t), value :: samples_len
+      real(c_double), value :: calibration
+      real(c_double), intent(inout) :: energy(*)
+      integer(c_size_t), value :: energy_len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_band_bank_accumulate_f32(order, &
+        sos, &
+        sos_len, &
+        state, &
+        state_len, &
+        samples, &
+        samples_len, &
+        calibration, &
+        energy, &
+        energy_len, &
+        detail) &
+        bind(C, name="rm_acoustics_band_bank_accumulate_f32") &
+        result(status)
+      import
+      implicit none
+      integer(c_int32_t), value :: order
+      real(c_float), intent(in) :: sos(*)
+      integer(c_size_t), value :: sos_len
+      real(c_float), intent(inout) :: state(*)
+      integer(c_size_t), value :: state_len
+      real(c_float), intent(in) :: samples(*)
+      integer(c_size_t), value :: samples_len
+      real(c_float), value :: calibration
+      real(c_float), intent(inout) :: energy(*)
+      integer(c_size_t), value :: energy_len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_band_bank_levels(energy, &
+        energy_len, &
+        count, &
+        reference, &
+        out, &
+        out_len, &
+        detail) &
+        bind(C, name="rm_acoustics_band_bank_levels") &
+        result(status)
+      import
+      implicit none
+      real(c_double), intent(in) :: energy(*)
+      integer(c_size_t), value :: energy_len
+      integer(c_size_t), value :: count
+      real(c_double), value :: reference
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_band_bank_levels_f32(energy, &
+        energy_len, &
+        count, &
+        reference, &
+        out, &
+        out_len, &
+        detail) &
+        bind(C, name="rm_acoustics_band_bank_levels_f32") &
+        result(status)
+      import
+      implicit none
+      real(c_float), intent(in) :: energy(*)
+      integer(c_size_t), value :: energy_len
+      integer(c_size_t), value :: count
+      real(c_float), value :: reference
+      real(c_float), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_recording_band_levels(fraction, &
+        first_index, &
+        order, &
+        samples, &
+        samples_len, &
+        sample_rate, &
+        calibration, &
+        reference, &
+        sos, &
+        sos_len, &
+        state, &
+        state_len, &
+        out, &
+        out_len, &
+        detail) &
+        bind(C, name="rm_acoustics_recording_band_levels") &
+        result(status)
+      import
+      implicit none
+      integer(c_int32_t), value :: fraction
+      integer(c_int32_t), value :: first_index
+      integer(c_int32_t), value :: order
+      real(c_double), intent(in) :: samples(*)
+      integer(c_size_t), value :: samples_len
+      real(c_double), value :: sample_rate
+      real(c_double), value :: calibration
+      real(c_double), value :: reference
+      real(c_double), intent(inout) :: sos(*)
+      integer(c_size_t), value :: sos_len
+      real(c_double), intent(inout) :: state(*)
+      integer(c_size_t), value :: state_len
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_recording_band_levels_f32(fraction, &
+        first_index, &
+        order, &
+        samples, &
+        samples_len, &
+        sample_rate, &
+        calibration, &
+        reference, &
+        sos, &
+        sos_len, &
+        state, &
+        state_len, &
+        out, &
+        out_len, &
+        detail) &
+        bind(C, name="rm_acoustics_recording_band_levels_f32") &
+        result(status)
+      import
+      implicit none
+      integer(c_int32_t), value :: fraction
+      integer(c_int32_t), value :: first_index
+      integer(c_int32_t), value :: order
+      real(c_float), intent(in) :: samples(*)
+      integer(c_size_t), value :: samples_len
+      real(c_float), value :: sample_rate
+      real(c_float), value :: calibration
+      real(c_float), value :: reference
+      real(c_float), intent(inout) :: sos(*)
+      integer(c_size_t), value :: sos_len
+      real(c_float), intent(inout) :: state(*)
+      integer(c_size_t), value :: state_len
+      real(c_float), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_weighted_energy_accumulate(sos, &
+        sos_len, &
+        state, &
+        state_len, &
+        samples, &
+        samples_len, &
+        calibration, &
+        energy, &
+        detail) &
+        bind(C, name="rm_acoustics_weighted_energy_accumulate") &
+        result(status)
+      import
+      implicit none
+      real(c_double), intent(in) :: sos(*)
+      integer(c_size_t), value :: sos_len
+      real(c_double), intent(inout) :: state(*)
+      integer(c_size_t), value :: state_len
+      real(c_double), intent(in) :: samples(*)
+      integer(c_size_t), value :: samples_len
+      real(c_double), value :: calibration
+      real(c_double), intent(out) :: energy
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_weighted_energy_accumulate_f32(sos, &
+        sos_len, &
+        state, &
+        state_len, &
+        samples, &
+        samples_len, &
+        calibration, &
+        energy, &
+        detail) &
+        bind(C, name="rm_acoustics_weighted_energy_accumulate_f32") &
+        result(status)
+      import
+      implicit none
+      real(c_float), intent(in) :: sos(*)
+      integer(c_size_t), value :: sos_len
+      real(c_float), intent(inout) :: state(*)
+      integer(c_size_t), value :: state_len
+      real(c_float), intent(in) :: samples(*)
+      integer(c_size_t), value :: samples_len
+      real(c_float), value :: calibration
+      real(c_float), intent(out) :: energy
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_recording_total_level(weighting, &
+        samples, &
+        samples_len, &
+        sample_rate, &
+        calibration, &
+        reference, &
+        sos, &
+        sos_len, &
+        state, &
+        state_len, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_recording_total_level") &
+        result(status)
+      import
+      implicit none
+      integer(c_int32_t), value :: weighting
+      real(c_double), intent(in) :: samples(*)
+      integer(c_size_t), value :: samples_len
+      real(c_double), value :: sample_rate
+      real(c_double), value :: calibration
+      real(c_double), value :: reference
+      real(c_double), intent(inout) :: sos(*)
+      integer(c_size_t), value :: sos_len
+      real(c_double), intent(inout) :: state(*)
+      integer(c_size_t), value :: state_len
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_recording_total_level_f32(weighting, &
+        samples, &
+        samples_len, &
+        sample_rate, &
+        calibration, &
+        reference, &
+        sos, &
+        sos_len, &
+        state, &
+        state_len, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_recording_total_level_f32") &
+        result(status)
+      import
+      implicit none
+      integer(c_int32_t), value :: weighting
+      real(c_float), intent(in) :: samples(*)
+      integer(c_size_t), value :: samples_len
+      real(c_float), value :: sample_rate
+      real(c_float), value :: calibration
+      real(c_float), value :: reference
+      real(c_float), intent(inout) :: sos(*)
+      integer(c_size_t), value :: sos_len
+      real(c_float), intent(inout) :: state(*)
+      integer(c_size_t), value :: state_len
+      real(c_float), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_recording_level_series(weighting, &
+        samples, &
+        samples_len, &
+        sample_rate, &
+        calibration, &
+        reference, &
+        time_constant, &
+        sos, &
+        sos_len, &
+        state, &
+        state_len, &
+        out, &
+        out_len, &
+        detail) &
+        bind(C, name="rm_acoustics_recording_level_series") &
+        result(status)
+      import
+      implicit none
+      integer(c_int32_t), value :: weighting
+      real(c_double), intent(in) :: samples(*)
+      integer(c_size_t), value :: samples_len
+      real(c_double), value :: sample_rate
+      real(c_double), value :: calibration
+      real(c_double), value :: reference
+      real(c_double), value :: time_constant
+      real(c_double), intent(inout) :: sos(*)
+      integer(c_size_t), value :: sos_len
+      real(c_double), intent(inout) :: state(*)
+      integer(c_size_t), value :: state_len
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_recording_level_series_f32(weighting, &
+        samples, &
+        samples_len, &
+        sample_rate, &
+        calibration, &
+        reference, &
+        time_constant, &
+        sos, &
+        sos_len, &
+        state, &
+        state_len, &
+        out, &
+        out_len, &
+        detail) &
+        bind(C, name="rm_acoustics_recording_level_series_f32") &
+        result(status)
+      import
+      implicit none
+      integer(c_int32_t), value :: weighting
+      real(c_float), intent(in) :: samples(*)
+      integer(c_size_t), value :: samples_len
+      real(c_float), value :: sample_rate
+      real(c_float), value :: calibration
+      real(c_float), value :: reference
+      real(c_float), value :: time_constant
+      real(c_float), intent(inout) :: sos(*)
+      integer(c_size_t), value :: sos_len
+      real(c_float), intent(inout) :: state(*)
+      integer(c_size_t), value :: state_len
+      real(c_float), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_programme_loudness(layout, &
+        samples, &
+        samples_len, &
+        frames, &
+        sample_rate, &
+        segments, &
+        segments_len, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_programme_loudness") &
+        result(status)
+      import
+      implicit none
+      integer(c_int32_t), value :: layout
+      real(c_double), intent(in) :: samples(*)
+      integer(c_size_t), value :: samples_len
+      integer(c_size_t), value :: frames
+      real(c_double), value :: sample_rate
+      real(c_double), intent(inout) :: segments(*)
+      integer(c_size_t), value :: segments_len
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_programme_loudness_f32(layout, &
+        samples, &
+        samples_len, &
+        frames, &
+        sample_rate, &
+        segments, &
+        segments_len, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_programme_loudness_f32") &
+        result(status)
+      import
+      implicit none
+      integer(c_int32_t), value :: layout
+      real(c_float), intent(in) :: samples(*)
+      integer(c_size_t), value :: samples_len
+      integer(c_size_t), value :: frames
+      real(c_float), value :: sample_rate
+      real(c_float), intent(inout) :: segments(*)
+      integer(c_size_t), value :: segments_len
+      real(c_float), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_channel_weights(layout, &
+        weights, &
+        weights_len, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_channel_weights") &
+        result(status)
+      import
+      implicit none
+      integer(c_int32_t), value :: layout
+      real(c_double), intent(inout) :: weights(*)
+      integer(c_size_t), value :: weights_len
+      integer(c_size_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_channel_weights_f32(layout, &
+        weights, &
+        weights_len, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_channel_weights_f32") &
+        result(status)
+      import
+      implicit none
+      integer(c_int32_t), value :: layout
+      real(c_float), intent(inout) :: weights(*)
+      integer(c_size_t), value :: weights_len
+      integer(c_size_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_k_weighting_design(sample_rate, &
+        out, &
+        out_len, &
+        detail) &
+        bind(C, name="rm_acoustics_k_weighting_design") &
+        result(status)
+      import
+      implicit none
+      real(c_double), value :: sample_rate
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_k_weighting_design_f32(sample_rate, &
+        out, &
+        out_len, &
+        detail) &
+        bind(C, name="rm_acoustics_k_weighting_design_f32") &
+        result(status)
+      import
+      implicit none
+      real(c_float), value :: sample_rate
+      real(c_float), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_segment_length(sample_rate, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_segment_length") &
+        result(status)
+      import
+      implicit none
+      real(c_double), value :: sample_rate
+      integer(c_size_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_segment_length_f32(sample_rate, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_segment_length_f32") &
+        result(status)
+      import
+      implicit none
+      real(c_float), value :: sample_rate
+      integer(c_size_t), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_segment_powers(samples, &
+        samples_len, &
+        frames, &
+        channel_count, &
+        weights, &
+        weights_len, &
+        sample_rate, &
+        state, &
+        state_len, &
+        out, &
+        out_len, &
+        written, &
+        detail) &
+        bind(C, name="rm_acoustics_segment_powers") &
+        result(status)
+      import
+      implicit none
+      real(c_double), intent(in) :: samples(*)
+      integer(c_size_t), value :: samples_len
+      integer(c_size_t), value :: frames
+      integer(c_size_t), value :: channel_count
+      real(c_double), intent(in) :: weights(*)
+      integer(c_size_t), value :: weights_len
+      real(c_double), value :: sample_rate
+      real(c_double), intent(inout) :: state(*)
+      integer(c_size_t), value :: state_len
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: written
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_segment_powers_f32(samples, &
+        samples_len, &
+        frames, &
+        channel_count, &
+        weights, &
+        weights_len, &
+        sample_rate, &
+        state, &
+        state_len, &
+        out, &
+        out_len, &
+        written, &
+        detail) &
+        bind(C, name="rm_acoustics_segment_powers_f32") &
+        result(status)
+      import
+      implicit none
+      real(c_float), intent(in) :: samples(*)
+      integer(c_size_t), value :: samples_len
+      integer(c_size_t), value :: frames
+      integer(c_size_t), value :: channel_count
+      real(c_float), intent(in) :: weights(*)
+      integer(c_size_t), value :: weights_len
+      real(c_float), value :: sample_rate
+      real(c_float), intent(inout) :: state(*)
+      integer(c_size_t), value :: state_len
+      real(c_float), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: written
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_loudness_from_power(power, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_loudness_from_power") &
+        result(status)
+      import
+      implicit none
+      real(c_double), value :: power
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_loudness_from_power_f32(power, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_loudness_from_power_f32") &
+        result(status)
+      import
+      implicit none
+      real(c_float), value :: power
+      real(c_float), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_loudness_from_power_u(power, &
+        power_u, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_loudness_from_power_u") &
+        result(status)
+      import
+      implicit none
+      real(c_double), value :: power
+      real(c_double), value :: power_u
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_loudness_from_power_u_f32(power, &
+        power_u, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_loudness_from_power_u_f32") &
+        result(status)
+      import
+      implicit none
+      real(c_float), value :: power
+      real(c_float), value :: power_u
+      real(c_float), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_windowed_loudness(segments, &
+        segments_len, &
+        window, &
+        out, &
+        out_len, &
+        written, &
+        detail) &
+        bind(C, name="rm_acoustics_windowed_loudness") &
+        result(status)
+      import
+      implicit none
+      real(c_double), intent(in) :: segments(*)
+      integer(c_size_t), value :: segments_len
+      integer(c_size_t), value :: window
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: written
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_windowed_loudness_f32(segments, &
+        segments_len, &
+        window, &
+        out, &
+        out_len, &
+        written, &
+        detail) &
+        bind(C, name="rm_acoustics_windowed_loudness_f32") &
+        result(status)
+      import
+      implicit none
+      real(c_float), intent(in) :: segments(*)
+      integer(c_size_t), value :: segments_len
+      integer(c_size_t), value :: window
+      real(c_float), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: written
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_momentary_loudness_series(segments, &
+        segments_len, &
+        out, &
+        out_len, &
+        written, &
+        detail) &
+        bind(C, name="rm_acoustics_momentary_loudness_series") &
+        result(status)
+      import
+      implicit none
+      real(c_double), intent(in) :: segments(*)
+      integer(c_size_t), value :: segments_len
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: written
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_momentary_loudness_series_f32(segments, &
+        segments_len, &
+        out, &
+        out_len, &
+        written, &
+        detail) &
+        bind(C, name="rm_acoustics_momentary_loudness_series_f32") &
+        result(status)
+      import
+      implicit none
+      real(c_float), intent(in) :: segments(*)
+      integer(c_size_t), value :: segments_len
+      real(c_float), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: written
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_short_term_loudness_series(segments, &
+        segments_len, &
+        out, &
+        out_len, &
+        written, &
+        detail) &
+        bind(C, name="rm_acoustics_short_term_loudness_series") &
+        result(status)
+      import
+      implicit none
+      real(c_double), intent(in) :: segments(*)
+      integer(c_size_t), value :: segments_len
+      real(c_double), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: written
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_short_term_loudness_series_f32(segments, &
+        segments_len, &
+        out, &
+        out_len, &
+        written, &
+        detail) &
+        bind(C, name="rm_acoustics_short_term_loudness_series_f32") &
+        result(status)
+      import
+      implicit none
+      real(c_float), intent(in) :: segments(*)
+      integer(c_size_t), value :: segments_len
+      real(c_float), intent(inout) :: out(*)
+      integer(c_size_t), value :: out_len
+      integer(c_size_t), intent(out) :: written
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_integrated_loudness(segments, &
+        segments_len, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_integrated_loudness") &
+        result(status)
+      import
+      implicit none
+      real(c_double), intent(in) :: segments(*)
+      integer(c_size_t), value :: segments_len
+      real(c_double), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
+    function c_integrated_loudness_f32(segments, &
+        segments_len, &
+        out, &
+        detail) &
+        bind(C, name="rm_acoustics_integrated_loudness_f32") &
+        result(status)
+      import
+      implicit none
+      real(c_float), intent(in) :: segments(*)
+      integer(c_size_t), value :: segments_len
+      real(c_float), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function
   end interface
 
 contains
@@ -4343,6 +5249,818 @@ contains
         first_index, &
         band_levels, &
         int(size(band_levels), c_size_t), &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine highest_band_index(fraction, &
+        sample_rate, &
+        out, &
+        status)
+    integer(c_int32_t), intent(in) :: fraction
+    real(c_double), intent(in) :: sample_rate
+    integer(c_int32_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_highest_band_index(fraction, &
+        sample_rate, &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine highest_band_index_f32(fraction, &
+        sample_rate, &
+        out, &
+        status)
+    integer(c_int32_t), intent(in) :: fraction
+    real(c_float), intent(in) :: sample_rate
+    integer(c_int32_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_highest_band_index_f32(fraction, &
+        sample_rate, &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine calibration_factor(samples, &
+        known_rms, &
+        out, &
+        status)
+    real(c_double), intent(in) :: samples(:)
+    real(c_double), intent(in) :: known_rms
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_calibration_factor(samples, &
+        int(size(samples), c_size_t), &
+        known_rms, &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine calibration_factor_f32(samples, &
+        known_rms, &
+        out, &
+        status)
+    real(c_float), intent(in) :: samples(:)
+    real(c_float), intent(in) :: known_rms
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_calibration_factor_f32(samples, &
+        int(size(samples), c_size_t), &
+        known_rms, &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine calibration_level_u(calibration, &
+        calibration_u, &
+        out, &
+        status)
+    real(c_double), intent(in) :: calibration
+    real(c_double), intent(in) :: calibration_u
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_calibration_level_u(calibration, &
+        calibration_u, &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine calibration_level_u_f32(calibration, &
+        calibration_u, &
+        out, &
+        status)
+    real(c_float), intent(in) :: calibration
+    real(c_float), intent(in) :: calibration_u
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_calibration_level_u_f32(calibration, &
+        calibration_u, &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine band_bank_design(fraction, &
+        first_index, &
+        order, &
+        sample_rate, &
+        sos, &
+        out, &
+        status)
+    integer(c_int32_t), intent(in) :: fraction
+    integer(c_int32_t), intent(in) :: first_index
+    integer(c_int32_t), intent(in) :: order
+    real(c_double), intent(in) :: sample_rate
+    real(c_double), intent(inout) :: sos(:)
+    integer(c_size_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_band_bank_design(fraction, &
+        first_index, &
+        order, &
+        sample_rate, &
+        sos, &
+        int(size(sos) / 6, c_size_t), &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine band_bank_design_f32(fraction, &
+        first_index, &
+        order, &
+        sample_rate, &
+        sos, &
+        out, &
+        status)
+    integer(c_int32_t), intent(in) :: fraction
+    integer(c_int32_t), intent(in) :: first_index
+    integer(c_int32_t), intent(in) :: order
+    real(c_float), intent(in) :: sample_rate
+    real(c_float), intent(inout) :: sos(:)
+    integer(c_size_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_band_bank_design_f32(fraction, &
+        first_index, &
+        order, &
+        sample_rate, &
+        sos, &
+        int(size(sos) / 6, c_size_t), &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine band_bank_accumulate(order, &
+        sos, &
+        state, &
+        samples, &
+        calibration, &
+        energy, &
+        status)
+    integer(c_int32_t), intent(in) :: order
+    real(c_double), intent(in) :: sos(:)
+    real(c_double), intent(inout) :: state(:)
+    real(c_double), intent(in) :: samples(:)
+    real(c_double), intent(in) :: calibration
+    real(c_double), intent(inout) :: energy(:)
+    integer(c_int32_t), intent(out) :: status
+    status = c_band_bank_accumulate(order, &
+        sos, &
+        int(size(sos) / 6, c_size_t), &
+        state, &
+        int(size(state) / 2, c_size_t), &
+        samples, &
+        int(size(samples), c_size_t), &
+        calibration, &
+        energy, &
+        int(size(energy), c_size_t), &
+        c_null_ptr)
+  end subroutine
+  subroutine band_bank_accumulate_f32(order, &
+        sos, &
+        state, &
+        samples, &
+        calibration, &
+        energy, &
+        status)
+    integer(c_int32_t), intent(in) :: order
+    real(c_float), intent(in) :: sos(:)
+    real(c_float), intent(inout) :: state(:)
+    real(c_float), intent(in) :: samples(:)
+    real(c_float), intent(in) :: calibration
+    real(c_float), intent(inout) :: energy(:)
+    integer(c_int32_t), intent(out) :: status
+    status = c_band_bank_accumulate_f32(order, &
+        sos, &
+        int(size(sos) / 6, c_size_t), &
+        state, &
+        int(size(state) / 2, c_size_t), &
+        samples, &
+        int(size(samples), c_size_t), &
+        calibration, &
+        energy, &
+        int(size(energy), c_size_t), &
+        c_null_ptr)
+  end subroutine
+  subroutine band_bank_levels(energy, &
+        count, &
+        reference, &
+        out, &
+        status)
+    real(c_double), intent(in) :: energy(:)
+    integer(c_size_t), intent(in) :: count
+    real(c_double), intent(in) :: reference
+    real(c_double), intent(out) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    status = c_band_bank_levels(energy, &
+        int(size(energy), c_size_t), &
+        count, &
+        reference, &
+        out, &
+        int(size(out), c_size_t), &
+        c_null_ptr)
+  end subroutine
+  subroutine band_bank_levels_f32(energy, &
+        count, &
+        reference, &
+        out, &
+        status)
+    real(c_float), intent(in) :: energy(:)
+    integer(c_size_t), intent(in) :: count
+    real(c_float), intent(in) :: reference
+    real(c_float), intent(out) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    status = c_band_bank_levels_f32(energy, &
+        int(size(energy), c_size_t), &
+        count, &
+        reference, &
+        out, &
+        int(size(out), c_size_t), &
+        c_null_ptr)
+  end subroutine
+  subroutine recording_band_levels(fraction, &
+        first_index, &
+        order, &
+        samples, &
+        sample_rate, &
+        calibration, &
+        reference, &
+        sos, &
+        state, &
+        out, &
+        status)
+    integer(c_int32_t), intent(in) :: fraction
+    integer(c_int32_t), intent(in) :: first_index
+    integer(c_int32_t), intent(in) :: order
+    real(c_double), intent(in) :: samples(:)
+    real(c_double), intent(in) :: sample_rate
+    real(c_double), intent(in) :: calibration
+    real(c_double), intent(in) :: reference
+    real(c_double), intent(inout) :: sos(:)
+    real(c_double), intent(inout) :: state(:)
+    real(c_double), intent(out) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    status = c_recording_band_levels(fraction, &
+        first_index, &
+        order, &
+        samples, &
+        int(size(samples), c_size_t), &
+        sample_rate, &
+        calibration, &
+        reference, &
+        sos, &
+        int(size(sos) / 6, c_size_t), &
+        state, &
+        int(size(state) / 2, c_size_t), &
+        out, &
+        int(size(out), c_size_t), &
+        c_null_ptr)
+  end subroutine
+  subroutine recording_band_levels_f32(fraction, &
+        first_index, &
+        order, &
+        samples, &
+        sample_rate, &
+        calibration, &
+        reference, &
+        sos, &
+        state, &
+        out, &
+        status)
+    integer(c_int32_t), intent(in) :: fraction
+    integer(c_int32_t), intent(in) :: first_index
+    integer(c_int32_t), intent(in) :: order
+    real(c_float), intent(in) :: samples(:)
+    real(c_float), intent(in) :: sample_rate
+    real(c_float), intent(in) :: calibration
+    real(c_float), intent(in) :: reference
+    real(c_float), intent(inout) :: sos(:)
+    real(c_float), intent(inout) :: state(:)
+    real(c_float), intent(out) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    status = c_recording_band_levels_f32(fraction, &
+        first_index, &
+        order, &
+        samples, &
+        int(size(samples), c_size_t), &
+        sample_rate, &
+        calibration, &
+        reference, &
+        sos, &
+        int(size(sos) / 6, c_size_t), &
+        state, &
+        int(size(state) / 2, c_size_t), &
+        out, &
+        int(size(out), c_size_t), &
+        c_null_ptr)
+  end subroutine
+  subroutine weighted_energy_accumulate(sos, &
+        state, &
+        samples, &
+        calibration, &
+        energy, &
+        status)
+    real(c_double), intent(in) :: sos(:)
+    real(c_double), intent(inout) :: state(:)
+    real(c_double), intent(in) :: samples(:)
+    real(c_double), intent(in) :: calibration
+    real(c_double), intent(out) :: energy
+    integer(c_int32_t), intent(out) :: status
+    status = c_weighted_energy_accumulate(sos, &
+        int(size(sos) / 6, c_size_t), &
+        state, &
+        int(size(state) / 2, c_size_t), &
+        samples, &
+        int(size(samples), c_size_t), &
+        calibration, &
+        energy, &
+        c_null_ptr)
+  end subroutine
+  subroutine weighted_energy_accumulate_f32(sos, &
+        state, &
+        samples, &
+        calibration, &
+        energy, &
+        status)
+    real(c_float), intent(in) :: sos(:)
+    real(c_float), intent(inout) :: state(:)
+    real(c_float), intent(in) :: samples(:)
+    real(c_float), intent(in) :: calibration
+    real(c_float), intent(out) :: energy
+    integer(c_int32_t), intent(out) :: status
+    status = c_weighted_energy_accumulate_f32(sos, &
+        int(size(sos) / 6, c_size_t), &
+        state, &
+        int(size(state) / 2, c_size_t), &
+        samples, &
+        int(size(samples), c_size_t), &
+        calibration, &
+        energy, &
+        c_null_ptr)
+  end subroutine
+  subroutine recording_total_level(weighting, &
+        samples, &
+        sample_rate, &
+        calibration, &
+        reference, &
+        sos, &
+        state, &
+        out, &
+        status)
+    integer(c_int32_t), intent(in) :: weighting
+    real(c_double), intent(in) :: samples(:)
+    real(c_double), intent(in) :: sample_rate
+    real(c_double), intent(in) :: calibration
+    real(c_double), intent(in) :: reference
+    real(c_double), intent(inout) :: sos(:)
+    real(c_double), intent(inout) :: state(:)
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_recording_total_level(weighting, &
+        samples, &
+        int(size(samples), c_size_t), &
+        sample_rate, &
+        calibration, &
+        reference, &
+        sos, &
+        int(size(sos) / 6, c_size_t), &
+        state, &
+        int(size(state) / 2, c_size_t), &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine recording_total_level_f32(weighting, &
+        samples, &
+        sample_rate, &
+        calibration, &
+        reference, &
+        sos, &
+        state, &
+        out, &
+        status)
+    integer(c_int32_t), intent(in) :: weighting
+    real(c_float), intent(in) :: samples(:)
+    real(c_float), intent(in) :: sample_rate
+    real(c_float), intent(in) :: calibration
+    real(c_float), intent(in) :: reference
+    real(c_float), intent(inout) :: sos(:)
+    real(c_float), intent(inout) :: state(:)
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_recording_total_level_f32(weighting, &
+        samples, &
+        int(size(samples), c_size_t), &
+        sample_rate, &
+        calibration, &
+        reference, &
+        sos, &
+        int(size(sos) / 6, c_size_t), &
+        state, &
+        int(size(state) / 2, c_size_t), &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine recording_level_series(weighting, &
+        samples, &
+        sample_rate, &
+        calibration, &
+        reference, &
+        time_constant, &
+        sos, &
+        state, &
+        out, &
+        status)
+    integer(c_int32_t), intent(in) :: weighting
+    real(c_double), intent(in) :: samples(:)
+    real(c_double), intent(in) :: sample_rate
+    real(c_double), intent(in) :: calibration
+    real(c_double), intent(in) :: reference
+    real(c_double), intent(in) :: time_constant
+    real(c_double), intent(inout) :: sos(:)
+    real(c_double), intent(inout) :: state(:)
+    real(c_double), intent(out) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    status = c_recording_level_series(weighting, &
+        samples, &
+        int(size(samples), c_size_t), &
+        sample_rate, &
+        calibration, &
+        reference, &
+        time_constant, &
+        sos, &
+        int(size(sos) / 6, c_size_t), &
+        state, &
+        int(size(state) / 2, c_size_t), &
+        out, &
+        int(size(out), c_size_t), &
+        c_null_ptr)
+  end subroutine
+  subroutine recording_level_series_f32(weighting, &
+        samples, &
+        sample_rate, &
+        calibration, &
+        reference, &
+        time_constant, &
+        sos, &
+        state, &
+        out, &
+        status)
+    integer(c_int32_t), intent(in) :: weighting
+    real(c_float), intent(in) :: samples(:)
+    real(c_float), intent(in) :: sample_rate
+    real(c_float), intent(in) :: calibration
+    real(c_float), intent(in) :: reference
+    real(c_float), intent(in) :: time_constant
+    real(c_float), intent(inout) :: sos(:)
+    real(c_float), intent(inout) :: state(:)
+    real(c_float), intent(out) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    status = c_recording_level_series_f32(weighting, &
+        samples, &
+        int(size(samples), c_size_t), &
+        sample_rate, &
+        calibration, &
+        reference, &
+        time_constant, &
+        sos, &
+        int(size(sos) / 6, c_size_t), &
+        state, &
+        int(size(state) / 2, c_size_t), &
+        out, &
+        int(size(out), c_size_t), &
+        c_null_ptr)
+  end subroutine
+  subroutine programme_loudness(layout, &
+        samples, &
+        frames, &
+        sample_rate, &
+        segments, &
+        out, &
+        status)
+    integer(c_int32_t), intent(in) :: layout
+    real(c_double), intent(in) :: samples(:)
+    integer(c_size_t), intent(in) :: frames
+    real(c_double), intent(in) :: sample_rate
+    real(c_double), intent(inout) :: segments(:)
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_programme_loudness(layout, &
+        samples, &
+        int(size(samples), c_size_t), &
+        frames, &
+        sample_rate, &
+        segments, &
+        int(size(segments), c_size_t), &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine programme_loudness_f32(layout, &
+        samples, &
+        frames, &
+        sample_rate, &
+        segments, &
+        out, &
+        status)
+    integer(c_int32_t), intent(in) :: layout
+    real(c_float), intent(in) :: samples(:)
+    integer(c_size_t), intent(in) :: frames
+    real(c_float), intent(in) :: sample_rate
+    real(c_float), intent(inout) :: segments(:)
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_programme_loudness_f32(layout, &
+        samples, &
+        int(size(samples), c_size_t), &
+        frames, &
+        sample_rate, &
+        segments, &
+        int(size(segments), c_size_t), &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine channel_weights(layout, &
+        weights, &
+        out, &
+        status)
+    integer(c_int32_t), intent(in) :: layout
+    real(c_double), intent(inout) :: weights(:)
+    integer(c_size_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_channel_weights(layout, &
+        weights, &
+        int(size(weights), c_size_t), &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine channel_weights_f32(layout, &
+        weights, &
+        out, &
+        status)
+    integer(c_int32_t), intent(in) :: layout
+    real(c_float), intent(inout) :: weights(:)
+    integer(c_size_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_channel_weights_f32(layout, &
+        weights, &
+        int(size(weights), c_size_t), &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine k_weighting_design(sample_rate, &
+        out, &
+        status)
+    real(c_double), intent(in) :: sample_rate
+    real(c_double), intent(out) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    status = c_k_weighting_design(sample_rate, &
+        out, &
+        int(size(out), c_size_t), &
+        c_null_ptr)
+  end subroutine
+  subroutine k_weighting_design_f32(sample_rate, &
+        out, &
+        status)
+    real(c_float), intent(in) :: sample_rate
+    real(c_float), intent(out) :: out(:)
+    integer(c_int32_t), intent(out) :: status
+    status = c_k_weighting_design_f32(sample_rate, &
+        out, &
+        int(size(out), c_size_t), &
+        c_null_ptr)
+  end subroutine
+  subroutine segment_length(sample_rate, &
+        out, &
+        status)
+    real(c_double), intent(in) :: sample_rate
+    integer(c_size_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_segment_length(sample_rate, &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine segment_length_f32(sample_rate, &
+        out, &
+        status)
+    real(c_float), intent(in) :: sample_rate
+    integer(c_size_t), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_segment_length_f32(sample_rate, &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine segment_powers(samples, &
+        frames, &
+        channel_count, &
+        weights, &
+        sample_rate, &
+        state, &
+        out, &
+        written, &
+        status)
+    real(c_double), intent(in) :: samples(:)
+    integer(c_size_t), intent(in) :: frames
+    integer(c_size_t), intent(in) :: channel_count
+    real(c_double), intent(in) :: weights(:)
+    real(c_double), intent(in) :: sample_rate
+    real(c_double), intent(inout) :: state(:)
+    real(c_double), intent(out) :: out(:)
+    integer(c_size_t), intent(out) :: written
+    integer(c_int32_t), intent(out) :: status
+    status = c_segment_powers(samples, &
+        int(size(samples), c_size_t), &
+        frames, &
+        channel_count, &
+        weights, &
+        int(size(weights), c_size_t), &
+        sample_rate, &
+        state, &
+        int(size(state) / 4, c_size_t), &
+        out, &
+        int(size(out), c_size_t), &
+        written, &
+        c_null_ptr)
+  end subroutine
+  subroutine segment_powers_f32(samples, &
+        frames, &
+        channel_count, &
+        weights, &
+        sample_rate, &
+        state, &
+        out, &
+        written, &
+        status)
+    real(c_float), intent(in) :: samples(:)
+    integer(c_size_t), intent(in) :: frames
+    integer(c_size_t), intent(in) :: channel_count
+    real(c_float), intent(in) :: weights(:)
+    real(c_float), intent(in) :: sample_rate
+    real(c_float), intent(inout) :: state(:)
+    real(c_float), intent(out) :: out(:)
+    integer(c_size_t), intent(out) :: written
+    integer(c_int32_t), intent(out) :: status
+    status = c_segment_powers_f32(samples, &
+        int(size(samples), c_size_t), &
+        frames, &
+        channel_count, &
+        weights, &
+        int(size(weights), c_size_t), &
+        sample_rate, &
+        state, &
+        int(size(state) / 4, c_size_t), &
+        out, &
+        int(size(out), c_size_t), &
+        written, &
+        c_null_ptr)
+  end subroutine
+  subroutine loudness_from_power(power, &
+        out, &
+        status)
+    real(c_double), intent(in) :: power
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_loudness_from_power(power, &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine loudness_from_power_f32(power, &
+        out, &
+        status)
+    real(c_float), intent(in) :: power
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_loudness_from_power_f32(power, &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine loudness_from_power_u(power, &
+        power_u, &
+        out, &
+        status)
+    real(c_double), intent(in) :: power
+    real(c_double), intent(in) :: power_u
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_loudness_from_power_u(power, &
+        power_u, &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine loudness_from_power_u_f32(power, &
+        power_u, &
+        out, &
+        status)
+    real(c_float), intent(in) :: power
+    real(c_float), intent(in) :: power_u
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_loudness_from_power_u_f32(power, &
+        power_u, &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine windowed_loudness(segments, &
+        window, &
+        out, &
+        written, &
+        status)
+    real(c_double), intent(in) :: segments(:)
+    integer(c_size_t), intent(in) :: window
+    real(c_double), intent(out) :: out(:)
+    integer(c_size_t), intent(out) :: written
+    integer(c_int32_t), intent(out) :: status
+    status = c_windowed_loudness(segments, &
+        int(size(segments), c_size_t), &
+        window, &
+        out, &
+        int(size(out), c_size_t), &
+        written, &
+        c_null_ptr)
+  end subroutine
+  subroutine windowed_loudness_f32(segments, &
+        window, &
+        out, &
+        written, &
+        status)
+    real(c_float), intent(in) :: segments(:)
+    integer(c_size_t), intent(in) :: window
+    real(c_float), intent(out) :: out(:)
+    integer(c_size_t), intent(out) :: written
+    integer(c_int32_t), intent(out) :: status
+    status = c_windowed_loudness_f32(segments, &
+        int(size(segments), c_size_t), &
+        window, &
+        out, &
+        int(size(out), c_size_t), &
+        written, &
+        c_null_ptr)
+  end subroutine
+  subroutine momentary_loudness_series(segments, &
+        out, &
+        written, &
+        status)
+    real(c_double), intent(in) :: segments(:)
+    real(c_double), intent(out) :: out(:)
+    integer(c_size_t), intent(out) :: written
+    integer(c_int32_t), intent(out) :: status
+    status = c_momentary_loudness_series(segments, &
+        int(size(segments), c_size_t), &
+        out, &
+        int(size(out), c_size_t), &
+        written, &
+        c_null_ptr)
+  end subroutine
+  subroutine momentary_loudness_series_f32(segments, &
+        out, &
+        written, &
+        status)
+    real(c_float), intent(in) :: segments(:)
+    real(c_float), intent(out) :: out(:)
+    integer(c_size_t), intent(out) :: written
+    integer(c_int32_t), intent(out) :: status
+    status = c_momentary_loudness_series_f32(segments, &
+        int(size(segments), c_size_t), &
+        out, &
+        int(size(out), c_size_t), &
+        written, &
+        c_null_ptr)
+  end subroutine
+  subroutine short_term_loudness_series(segments, &
+        out, &
+        written, &
+        status)
+    real(c_double), intent(in) :: segments(:)
+    real(c_double), intent(out) :: out(:)
+    integer(c_size_t), intent(out) :: written
+    integer(c_int32_t), intent(out) :: status
+    status = c_short_term_loudness_series(segments, &
+        int(size(segments), c_size_t), &
+        out, &
+        int(size(out), c_size_t), &
+        written, &
+        c_null_ptr)
+  end subroutine
+  subroutine short_term_loudness_series_f32(segments, &
+        out, &
+        written, &
+        status)
+    real(c_float), intent(in) :: segments(:)
+    real(c_float), intent(out) :: out(:)
+    integer(c_size_t), intent(out) :: written
+    integer(c_int32_t), intent(out) :: status
+    status = c_short_term_loudness_series_f32(segments, &
+        int(size(segments), c_size_t), &
+        out, &
+        int(size(out), c_size_t), &
+        written, &
+        c_null_ptr)
+  end subroutine
+  subroutine integrated_loudness(segments, &
+        out, &
+        status)
+    real(c_double), intent(in) :: segments(:)
+    real(c_double), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_integrated_loudness(segments, &
+        int(size(segments), c_size_t), &
+        out, &
+        c_null_ptr)
+  end subroutine
+  subroutine integrated_loudness_f32(segments, &
+        out, &
+        status)
+    real(c_float), intent(in) :: segments(:)
+    real(c_float), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_integrated_loudness_f32(segments, &
+        int(size(segments), c_size_t), &
         out, &
         c_null_ptr)
   end subroutine

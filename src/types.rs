@@ -75,6 +75,11 @@ impl DecayRange {
     ///
     /// [`crate::decay_time`] fits a standard range;
     /// [`crate::decay_time_between`] accepts arbitrary valid dB bounds.
+    ///
+    /// # References
+    ///
+    /// - definition: the equation is in the method section.
+    /// - Method: `docs/methods/types.md#decayrange::levels_db`.
     #[must_use]
     pub fn levels_db(self) -> (f64, f64) {
         match self {
