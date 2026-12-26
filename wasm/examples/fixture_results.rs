@@ -6,7 +6,7 @@
 //! give the error of its column; a `BadCall` is a failure (stderr, exit 1).
 use ricemath_acoustics::weighting::weighting_filter;
 use ricemath_acoustics::{Float, Weighting};
-use ricemath_acoustics_wasm::{FUNCTION_NAMES, Fault, call_with_buffers};
+use ricemath_acoustics_wasm::{call_with_buffers, Fault, FUNCTION_NAMES};
 use std::io::Write;
 
 struct Row {
@@ -152,7 +152,11 @@ fn closed(name: &str) -> bool {
 }
 /// Text of a NUL-ended detail field.
 fn field_text(field: &[core::ffi::c_char]) -> String {
-    let bytes: Vec<u8> = field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
+    let bytes: Vec<u8> = field
+        .iter()
+        .take_while(|c| **c != 0)
+        .map(|c| c.to_ne_bytes()[0])
+        .collect();
     String::from_utf8_lossy(&bytes).into_owned()
 }
 fn main() {
@@ -182,9 +186,7 @@ fn main() {
                     failures += 1;
                     (100, "-".to_string())
                 }
-                Err(Fault::Detail(d)) => {
-                    (d.code, field_text(&d.field))
-                }
+                Err(Fault::Detail(d)) => (d.code, field_text(&d.field)),
                 Err(Fault::Core(f)) => {
                     let d = f.detail();
                     (d.code, field_text(&d.field))
