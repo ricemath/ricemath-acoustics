@@ -52,7 +52,6 @@ func pairs() []pair {
 		{"eyring_reverberation_time", EyringReverberationTime, acoustics.EyringReverberationTime[float64], EyringReverberationTimeF32, acoustics.EyringReverberationTime[float32]},
 		{"millington_reverberation_time", MillingtonReverberationTime, acoustics.MillingtonReverberationTime[float64], MillingtonReverberationTimeF32, acoustics.MillingtonReverberationTime[float32]},
 		{"schroeder_decay", SchroederDecay, acoustics.SchroederDecay[float64], SchroederDecayF32, acoustics.SchroederDecay[float32]},
-		{"decay_time", DecayTime, acoustics.DecayTime[float64], DecayTimeF32, acoustics.DecayTime[float32]},
 		{"decay_time_between", DecayTimeBetween, acoustics.DecayTimeBetween[float64], DecayTimeBetweenF32, acoustics.DecayTimeBetween[float32]},
 		{"clarity", Clarity, acoustics.Clarity[float64], ClarityF32, acoustics.Clarity[float32]},
 		{"definition", Definition, acoustics.Definition[float64], DefinitionF32, acoustics.Definition[float32]},

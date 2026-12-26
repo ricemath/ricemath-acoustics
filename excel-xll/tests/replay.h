@@ -185,7 +185,7 @@ static size_t fields_of(char *line, char **fields) {
 }
 /* Withdrawn functions (docs/withdrawn.txt): the result file holds no rows for them. */
 static int withdrawn(const char *name) {
-    static const char *const closed[] = {"exact_centre_frequency", "band_edges", "band_index", "a_weighting", "c_weighting", "frequency_weighting", "decay_time", "band_filter", "highest_band_index", "band_bank_design", "recording_band_levels", "weighted_band_levels", "weighted_total_level", "weighting_filter", "recording_total_level", "recording_level_series", "frequency_weighting_propagate", "frequency_weighting_u"};
+    static const char *const closed[] = {"decay_time"};
     for (size_t i = 0; i < sizeof(closed) / sizeof(closed[0]); ++i) { if (strcmp(name, closed[i]) == 0) { return 1; } }
     return 0;
 }
