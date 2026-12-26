@@ -6,7 +6,7 @@
 //! give the error of its column; a `BadCall` is a failure (stderr, exit 1).
 use ricemath_acoustics::weighting::weighting_filter;
 use ricemath_acoustics::{Float, Weighting};
-use ricemath_acoustics_wasm::{call_with_buffers, Fault, FUNCTION_NAMES};
+use ricemath_acoustics_wasm::{FUNCTION_NAMES, Fault, call_with_buffers};
 use std::io::Write;
 
 struct Row {
