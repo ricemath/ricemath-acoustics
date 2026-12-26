@@ -577,7 +577,7 @@ public enum Acoustics {
     public static func schroederDecay(impulse: [Double], outLen: Int) throws -> [Double] {
         let impulseC = Native.copy(impulse)
         defer { impulseC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Double(0))
         defer { outC.deallocate() }
         var detail = rm_acoustics_error_detail()
@@ -590,7 +590,7 @@ public enum Acoustics {
     public static func schroederDecay(impulse: [Float], outLen: Int) throws -> [Float] {
         let impulseC = Native.copy(impulse)
         defer { impulseC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Float(0))
         defer { outC.deallocate() }
         var detail = rm_acoustics_error_detail()
@@ -821,7 +821,7 @@ public enum Acoustics {
     public static func exponentialMeanSquares(pressures: [Double], sampleRate: Double, timeConstant: Double, outLen: Int) throws -> [Double] {
         let pressuresC = Native.copy(pressures)
         defer { pressuresC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Double(0))
         defer { outC.deallocate() }
         var detail = rm_acoustics_error_detail()
@@ -834,7 +834,7 @@ public enum Acoustics {
     public static func exponentialMeanSquares(pressures: [Float], sampleRate: Float, timeConstant: Float, outLen: Int) throws -> [Float] {
         let pressuresC = Native.copy(pressures)
         defer { pressuresC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Float(0))
         defer { outC.deallocate() }
         var detail = rm_acoustics_error_detail()
@@ -1243,7 +1243,7 @@ public enum Acoustics {
         defer { stateC.deallocate() }
         let inputC = Native.copy(input)
         defer { inputC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Double(0))
         defer { outC.deallocate() }
         var detail = rm_acoustics_error_detail()
@@ -1261,7 +1261,7 @@ public enum Acoustics {
         defer { stateC.deallocate() }
         let inputC = Native.copy(input)
         defer { inputC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Float(0))
         defer { outC.deallocate() }
         var detail = rm_acoustics_error_detail()
@@ -1275,7 +1275,7 @@ public enum Acoustics {
     public static func weightedBandLevels(weighting: Int32, fraction: UInt32, firstIndex: Int32, bandLevels: [Double], outLen: Int) throws -> [Double] {
         let bandLevelsC = Native.copy(bandLevels)
         defer { bandLevelsC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Double(0))
         defer { outC.deallocate() }
         var detail = rm_acoustics_error_detail()
@@ -1288,7 +1288,7 @@ public enum Acoustics {
     public static func weightedBandLevels(weighting: Int32, fraction: UInt32, firstIndex: Int32, bandLevels: [Float], outLen: Int) throws -> [Float] {
         let bandLevelsC = Native.copy(bandLevels)
         defer { bandLevelsC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Float(0))
         defer { outC.deallocate() }
         var detail = rm_acoustics_error_detail()
@@ -1439,7 +1439,7 @@ public enum Acoustics {
     public static func bandBankLevels(energy: [Double], count: Int, reference: Double, outLen: Int) throws -> [Double] {
         let energyC = Native.copy(energy)
         defer { energyC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Double(0))
         defer { outC.deallocate() }
         var detail = rm_acoustics_error_detail()
@@ -1452,7 +1452,7 @@ public enum Acoustics {
     public static func bandBankLevels(energy: [Float], count: Int, reference: Float, outLen: Int) throws -> [Float] {
         let energyC = Native.copy(energy)
         defer { energyC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Float(0))
         defer { outC.deallocate() }
         var detail = rm_acoustics_error_detail()
@@ -1469,7 +1469,7 @@ public enum Acoustics {
         defer { sosC.deallocate() }
         let stateC = Native.copy(state)
         defer { stateC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Double(0))
         defer { outC.deallocate() }
         var detail = rm_acoustics_error_detail()
@@ -1488,7 +1488,7 @@ public enum Acoustics {
         defer { sosC.deallocate() }
         let stateC = Native.copy(state)
         defer { stateC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Float(0))
         defer { outC.deallocate() }
         var detail = rm_acoustics_error_detail()
@@ -1569,7 +1569,7 @@ public enum Acoustics {
         defer { sosC.deallocate() }
         let stateC = Native.copy(state)
         defer { stateC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Double(0))
         defer { outC.deallocate() }
         var detail = rm_acoustics_error_detail()
@@ -1588,7 +1588,7 @@ public enum Acoustics {
         defer { sosC.deallocate() }
         let stateC = Native.copy(state)
         defer { stateC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Float(0))
         defer { outC.deallocate() }
         var detail = rm_acoustics_error_detail()
@@ -1625,7 +1625,7 @@ public enum Acoustics {
 
     /// Calls the C function `rm_acoustics_k_weighting_design`. Throws `AcousticsError` when the library rejects an input.
     public static func kWeightingDesign(sampleRate: Double, outLen: Int) throws -> [Double] {
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Double(0))
         defer { outC.deallocate() }
         var detail = rm_acoustics_error_detail()
@@ -1636,7 +1636,7 @@ public enum Acoustics {
 
     /// Calls the C function `rm_acoustics_k_weighting_design_f32`. Throws `AcousticsError` when the library rejects an input.
     public static func kWeightingDesign(sampleRate: Float, outLen: Int) throws -> [Float] {
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Float(0))
         defer { outC.deallocate() }
         var detail = rm_acoustics_error_detail()
@@ -1671,7 +1671,7 @@ public enum Acoustics {
         defer { weightsC.deallocate() }
         let stateC = Native.copy(state)
         defer { stateC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Double(0))
         defer { outC.deallocate() }
         var written = Int()
@@ -1690,7 +1690,7 @@ public enum Acoustics {
         defer { weightsC.deallocate() }
         let stateC = Native.copy(state)
         defer { stateC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Float(0))
         defer { outC.deallocate() }
         var written = Int()
@@ -1741,7 +1741,7 @@ public enum Acoustics {
     public static func windowedLoudness(segments: [Double], window: Int, outLen: Int) throws -> (out: [Double], written: Int) {
         let segmentsC = Native.copy(segments)
         defer { segmentsC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Double(0))
         defer { outC.deallocate() }
         var written = Int()
@@ -1755,7 +1755,7 @@ public enum Acoustics {
     public static func windowedLoudness(segments: [Float], window: Int, outLen: Int) throws -> (out: [Float], written: Int) {
         let segmentsC = Native.copy(segments)
         defer { segmentsC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Float(0))
         defer { outC.deallocate() }
         var written = Int()
@@ -1769,7 +1769,7 @@ public enum Acoustics {
     public static func momentaryLoudnessSeries(segments: [Double], outLen: Int) throws -> (out: [Double], written: Int) {
         let segmentsC = Native.copy(segments)
         defer { segmentsC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Double(0))
         defer { outC.deallocate() }
         var written = Int()
@@ -1783,7 +1783,7 @@ public enum Acoustics {
     public static func momentaryLoudnessSeries(segments: [Float], outLen: Int) throws -> (out: [Float], written: Int) {
         let segmentsC = Native.copy(segments)
         defer { segmentsC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Float(0))
         defer { outC.deallocate() }
         var written = Int()
@@ -1797,7 +1797,7 @@ public enum Acoustics {
     public static func shortTermLoudnessSeries(segments: [Double], outLen: Int) throws -> (out: [Double], written: Int) {
         let segmentsC = Native.copy(segments)
         defer { segmentsC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Double(0))
         defer { outC.deallocate() }
         var written = Int()
@@ -1811,7 +1811,7 @@ public enum Acoustics {
     public static func shortTermLoudnessSeries(segments: [Float], outLen: Int) throws -> (out: [Float], written: Int) {
         let segmentsC = Native.copy(segments)
         defer { segmentsC.deallocate() }
-        try Native.size(outLen, "out")
+        _ = try Native.size(outLen, "out")
         let outC = Native.buffer(outLen, Float(0))
         defer { outC.deallocate() }
         var written = Int()

@@ -143,7 +143,7 @@ def add_out_buffer(b: Build, base: str) -> None:
     sw = SW[base]
     b.sig.append("outLen: Int")
     b.pre += [
-        'try Native.size(outLen, "out")',
+        '_ = try Native.size(outLen, "out")',
         f"let outC = Native.buffer(outLen, {sw}(0))",
         "defer { outC.deallocate() }",
     ]
