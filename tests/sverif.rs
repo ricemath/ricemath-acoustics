@@ -74,21 +74,6 @@ fn nonfinite_scalars<T: Float>() {
     check!(wavelength, [343.0, 731.0], ["speed", "frequency"], |a| {
         ac::wavelength(a[0], a[1])
     });
-    check!(band_index, [731.0], ["frequency"], |a| ac::band_index(
-        3, a[0]
-    )
-    .map(|v| T::from_f64(f64::from(v))));
-    check!(a_weighting, [731.0], ["frequency"], |a| ac::a_weighting(
-        a[0]
-    ));
-    check!(c_weighting, [731.0], ["frequency"], |a| ac::c_weighting(
-        a[0]
-    ));
-    for weighting in [Weighting::A, Weighting::C, Weighting::Z] {
-        check!(frequency_weighting, [731.0], ["frequency"], |a| {
-            ac::frequency_weighting(weighting, a[0])
-        });
-    }
 }
 fn nonfinite_levels_room<T: Float>() {
     check!(
@@ -162,20 +147,6 @@ fn nonfinite_impulse<T: Float>() {
             T::from_f64(0.0001),
         ]
     };
-    for range in [DecayRange::EarlyDecay, DecayRange::T20, DecayRange::T30] {
-        // EarlyDecay needs more than one point above -10 dB.
-        check!(decay_time, [1.0, 1200.0], ["impulse", "sample_rate"], |a| {
-            let h = [
-                a[0],
-                T::from_f64(0.5),
-                T::from_f64(0.2),
-                T::from_f64(0.05),
-                T::from_f64(0.01),
-                T::from_f64(0.001),
-            ];
-            ac::decay_time(&h, a[1], range, &mut [T::ZERO; 6])
-        });
-    }
     check!(
         decay_time_between,
         [1.0, 1200.0, -5.0, -55.0],
@@ -262,10 +233,6 @@ fn slice_edges<T: Float>() {
         (
             ac::schroeder_decay(&[T::ONE], &mut []).map(|()| T::ZERO),
             "out",
-        ),
-        (
-            ac::decay_time(&[T::ONE], T::ONE, DecayRange::T30, &mut []),
-            "scratch",
         ),
         (
             ac::decay_time_between(&[T::ONE], T::ONE, T::ZERO, -T::ONE, &mut []),
@@ -962,6 +929,9 @@ fn f3_every_public_function_names_citation_and_float_policy() {
     let functions = public_functions();
     assert_eq!(functions.len(), 63);
     for (name, doc) in &functions {
+        if is_withdrawn(name) {
+            continue; // withdrawn (docs/WITHDRAWN.md): the rustdoc names no citation
+        }
         let doc = doc.split_whitespace().collect::<Vec<_>>().join(" ");
         let spec = doc
             .split("Citation: `spec/")
@@ -1812,4 +1782,18 @@ fn d6_7_go_document_names_exist_and_name_every_function() {
             "docs/go.md names {name}, which pure Go lacks"
         );
     }
+}
+
+/// The functions that return `Error::NoValue` for every input (docs/WITHDRAWN.md).
+fn is_withdrawn(name: &str) -> bool {
+    const WITHDRAWN: [&str; 7] = [
+        "exact_centre_frequency",
+        "band_edges",
+        "band_index",
+        "a_weighting",
+        "c_weighting",
+        "frequency_weighting",
+        "decay_time",
+    ];
+    WITHDRAWN.contains(&name)
 }
