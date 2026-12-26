@@ -33,9 +33,11 @@ fn every_measured_binding_has_reference_rows() {
     let prefix = "static int32_t prop_";
     for line in TABLE.lines().filter(|l| l.starts_with(prefix)) {
         let name = line[prefix.len()..].split('(').next().unwrap();
-        // The selector call has no reference rows: its value is a weighting choice.
+        // The withdrawn weighting calls keep their binding but have no reference rows
+        // (docs/WITHDRAWN.md): every call returns the withdrawn error.
+        let withdrawn = ["a_weighting", "c_weighting", "frequency_weighting"];
         assert!(
-            reference.contains(name) || name == "frequency_weighting",
+            reference.contains(name) || withdrawn.contains(&name),
             "{name} has no reference rows"
         );
     }
