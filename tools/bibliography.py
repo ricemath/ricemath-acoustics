@@ -16,7 +16,6 @@ READS = {"direct", "via", "none"}
 ROLES = {"formula", "algorithm", "constants", "range", "see-also"}
 RANK = {"none": 0, "via": 1, "direct": 2}
 BEGIN = "/// # References"
-LEAD = "/// "
 
 
 def load(root: Path) -> dict:
@@ -107,7 +106,7 @@ def spec_citations(root: Path) -> list[tuple[str, str, str, str]]:
     out = []
     for p in sorted((root / "spec").glob("*.yaml")):
         cur: dict = {}
-        for ln in [*p.read_text().splitlines(), "- end"]:
+        for ln in (*p.read_text().splitlines(), "- end"):
             m = re.match(r"^\s+- source:\s*(.*)$", ln)
             if m or ln.startswith("- end") or re.match(r"^\S", ln):
                 if cur.get("work"):
@@ -282,8 +281,7 @@ def bib(d: dict) -> str:
     for key, w in sorted(d["works"].items()):
         out.append(f"@{kinds.get(w.get('kind'), 'misc')}{{{key},")
         out.append("  author = {" + " and ".join(w.get("authors", [])) + "},")
-        out.append("  title = {" + w.get("title", "") + "},")
-        out.append("  year = {" + str(w.get("year", "")) + "},")
+        out.extend(("  title = {" + w.get("title", "") + "},", "  year = {" + str(w.get("year", "")) + "},"))
         for k, b in BIBFIELDS:
             if w.get(k):
                 out.append(f"  {b} = {{{w[k]}}},")
@@ -338,11 +336,10 @@ def page(d: dict, funcs: dict, root: Path) -> str:
     ]
     for key, w in sorted(d["works"].items()):
         out += [f"## {short(w)} (`{key}`)", "", cite(w), ""]
-        out.append(f"Publication data checked: {w.get('checked', 'no')}.")
-        out.append("")
+        out.extend((f"Publication data checked: {w.get('checked', 'no')}.", ""))
         for name, r in use.get(key, []):
             via = f" (via `{r['via']}`)" if r.get("via") else ""
-            words = READ_WORDS.get(r.get("read"), "")
+            words = READ_WORDS.get(str(r.get("read")), "")
             out.append(f"- `{name}`: {r.get('role')}, {r.get('locator', 'missing')}; {words}{via}.")
         if key not in use:
             out.append("- No function uses it.")

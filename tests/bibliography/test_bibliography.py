@@ -13,6 +13,7 @@ from pathlib import Path
 
 TOOL = Path(__file__).resolve().parent.parent.parent / "tools" / "bibliography.py"
 _SPEC = importlib.util.spec_from_file_location("bibliography", TOOL)
+assert _SPEC is not None and _SPEC.loader is not None
 bib = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(bib)
 
@@ -20,7 +21,6 @@ SRC = "pub fn alpha(x: f64) -> f64 { x }\npub fn beta(x: f64) -> f64 { x }\n"
 WORKS = '[w1]\nkind = "paper"\nauthors = ["Doe, J."]\ntitle = "T"\nyear = 2000\nchecked = "no"\n'
 ALPHA = 'refs = [{{ work = "w1", locator = "{loc}", read = "{read}", role = "formula" }}]'
 BETA = '["beta"]\nkind = "same-as"\nof = "alpha"\n'
-GAP = 'locator = "missing", read = "none"'
 
 
 def alpha(loc: str = "eq. 1", read: str = "direct", work: str = "w1") -> str:
