@@ -49,17 +49,16 @@ fn every_pinned_scalar_has_three_points_per_precision() {
             continue;
         }
         let name = key.trim_start_matches("rust/");
+        if is_withdrawn(name) {
+            continue; // withdrawn: every call returns an error, so no value is pinned
+        }
         for precision in ["f64", "f32"] {
             let prefix = format!("value/{precision}/{name}/");
             let entries: Vec<_> = baseline
                 .lines()
                 .filter(|row| row.starts_with(&prefix))
                 .collect();
-            let expected = if name == "weighting/frequency_weighting" {
-                9
-            } else {
-                3
-            };
+            let expected = 3;
             assert_eq!(
                 entries.len(),
                 expected,
@@ -152,4 +151,17 @@ fn differences(expected: &str, actual: &str) -> Vec<String> {
             })
         })
         .collect()
+}
+
+/// The functions that return `Error::NoValue` for every input (docs/WITHDRAWN.md).
+fn is_withdrawn(name: &str) -> bool {
+    const WITHDRAWN: [&str; 6] = [
+        "bands/exact_centre_frequency",
+        "weighting/a_weighting",
+        "weighting/c_weighting",
+        "weighting/frequency_weighting",
+        "bands/band_index",
+        "bands/band_edges",
+    ];
+    WITHDRAWN.contains(&name)
 }

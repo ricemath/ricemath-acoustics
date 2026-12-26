@@ -1,6 +1,6 @@
 //! Shared, read-only snapshot collection for the test and the explicit generator.
 use core::fmt::Write;
-use ricemath_acoustics::{Float, Weighting, air, bands, db, levels, partition, room, weighting};
+use ricemath_acoustics::{Float, air, db, levels, partition, room};
 use std::collections::BTreeMap;
 use std::fs;
 
@@ -216,51 +216,16 @@ fn room_values<T: Float>(
         modal_density(t(100.0), t(150.0), t(60.0), t(n * 100.0), t(343.0));
         mean_free_path(t(100.0 * n), t(150.0));
     );
-    pin!(out, precision, point, weighting;
-        a_weighting(t(n * 500.0));
-        c_weighting(t(n * 500.0));
-    );
     Ok(())
 }
 
 fn scalar_values<T: Float>(out: &mut Pins, precision: &str) -> Result<(), Failure> {
     for (point, n) in [1.0, 2.0, 3.0].into_iter().enumerate() {
-        let t = T::from_f64;
         air_values::<T>(out, precision, point, n)?;
         level_values::<T>(out, precision, point, n)?;
         partition_values::<T>(out, precision, point, n)?;
         reverberation_values::<T>(out, precision, point, n)?;
         room_values::<T>(out, precision, point, n)?;
-        for (variant, weight) in [
-            ("A", Weighting::A),
-            ("C", Weighting::C),
-            ("Z", Weighting::Z),
-        ] {
-            out.insert(
-                format!("value/{precision}/weighting/frequency_weighting/{variant}/{point}"),
-                bits(weighting::frequency_weighting(weight, t(n * 500.0))?),
-            );
-        }
-        let index = i32::try_from(point)? - 1;
-        out.insert(
-            format!("value/{precision}/bands/exact_centre_frequency/{point}"),
-            bits(bands::exact_centre_frequency::<T>(3, index)?),
-        );
-        let band = bands::band_edges::<T>(3, index)?;
-        for (field, value) in [
-            ("lower", band.lower),
-            ("centre", band.centre),
-            ("upper", band.upper),
-        ] {
-            out.insert(
-                format!("value/{precision}/bands/band_edges/{field}/{point}"),
-                bits(value),
-            );
-        }
-        out.insert(
-            format!("value/{precision}/bands/band_index/{point}"),
-            bands::band_index(3, t(500.0 * n))?.to_string(),
-        );
     }
     Ok(())
 }
