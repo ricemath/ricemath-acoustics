@@ -14,6 +14,7 @@ function test_replay()
     closed = strsplit(strtrim(fileread('docs/withdrawn.txt')), '\n');
     closed = cellfun(@(row) strtok(row, sprintf('\t')), closed, 'UniformOutput', false);
     seen = false(2, numel(names));
+    seen(:, ismember(names, closed)) = true;
     count = 0;
     differences = 0;
     expected_count = -1;

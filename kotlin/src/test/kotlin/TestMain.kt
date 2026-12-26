@@ -192,7 +192,8 @@ private fun replay(args: List<String>) {
         else throw AssertionError("malformed native result row: $line")
     }
     check(end) { "missing native END count" }
-    for (n in names) for (p in listOf("f32", "f64")) check(covered.contains(n + p)) { "no replay: $n$p" }
+    val closed = withdrawn()
+    for (n in names) for (p in listOf("f32", "f64")) if (n !in closed) check(covered.contains(n + p)) { "no replay: $n$p" }
     check(count > 0) { "no result compared" }
     var rows = 0
     for (line in Files.readAllLines(Path.of(args[1]))) {

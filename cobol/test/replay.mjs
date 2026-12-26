@@ -10,6 +10,9 @@ const root = resolve(import.meta.dirname, '../..');
 const out = join(root, 'target/cobol');
 mkdirSync(out, { recursive: true });
 const header = readFileSync(join(root, 'capi/include/ricemath_acoustics.h'), 'utf8');
+// docs/withdrawn.txt closes these functions: no row and no default call of them is replayed.
+const closed = new Set(readFileSync(join(root, 'docs/withdrawn.txt'), 'utf8').split('\n')
+  .filter((line) => line.trim() && !line.startsWith('#')).map((line) => line.split('\t')[0]));
 const failures = [];
 const fail = (message) => failures.push(message);
 
@@ -141,6 +144,7 @@ for (const [file, f32, eps] of [['values.tsv', false, 2 ** -52], ['values_f32.ts
   for (const line of readFileSync(join(root, 'tests/fixtures', file), 'utf8').split('\n')) {
     if (!line || line.startsWith('#') || line.startsWith('function\t')) continue;
     const [base, variant, args, error, o, , scale, k] = line.split('\t');
+    if (closed.has(base)) continue;
     const id = functions.findIndex((f) => f.base === base && f.f32 === f32);
     if (id < 0) { fail(`${file}: no function ${base}`); continue; }
     cases.push({ id, ...fixtureCase(functions[id], variant, args),
@@ -222,7 +226,7 @@ for (const [file, names] of Object.entries(DATA_FILES)) {
         ? line.split('\t').slice(1).map((cell) => [line.split('\t')[0], ...cell.split('|')])
         : [line.split('\t').flatMap((c, i) => (i === 5 ? [c, c] : [c]))];
       for (const [base, variant, args, error, o, , scale, k] of cells) {
-        if (!names.includes(base)) continue;
+        if (!names.includes(base) || closed.has(base)) continue;
         const id = functions.findIndex((f) => f.base === base && f.f32 === f32);
         if (id < 0) { fail(`${file}${suffix}: no function ${base}`); continue; }
         const made = dataCase(file, functions[id], variant, args, error);
@@ -235,6 +239,7 @@ for (const [file, names] of Object.entries(DATA_FILES)) {
   }
 }
 functions.forEach((f, id) => {
+  if (closed.has(f.base)) return;
   cases.push({ id, values: defaults(f), accept: true });
   cases.push({ id, values: rejected(f), reject: true });
 });
@@ -550,6 +555,7 @@ for (const test of cases) {
 }
 if (offset !== results.length) fail(`result file: read ${offset} of ${results.length} bytes`);
 for (const f of functions) {
+  if (closed.has(f.base)) continue;
   if (!accepted.has(f.name) || !refused.has(f.name)) fail(`${f.name}: not called with both outcomes`);
 }
 if (failures.length) {

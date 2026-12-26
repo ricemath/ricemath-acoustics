@@ -580,6 +580,8 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `exactCentreFrequency`
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md).
+
 - **In plain words:** Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum.
 - **Call:** `m.f64.exactCentreFrequency(fraction, index)`. The same call exists on `m.f32`.
 - **Inputs:**
@@ -606,6 +608,8 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 - **Method:** It uses the base-10 octave ratio from 1000 Hz.
 
 ### `bandEdges`
+
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers.
 - **Call:** `m.f64.bandEdges(fraction, index)`. The same call exists on `m.f32`.
@@ -634,6 +638,8 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `bandIndex`
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md).
+
 - **In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
 - **Call:** `m.f64.bandIndex(fraction, frequency)`. The same call exists on `m.f32`.
 - **Inputs:**
@@ -661,6 +667,8 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `aWeighting`
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md).
+
 - **In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street.
 - **Call:** `m.f64.aWeighting(frequency)`. The same call exists on `m.f32`.
 - **Inputs:**
@@ -687,6 +695,8 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `cWeighting`
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md).
+
 - **In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise.
 - **Call:** `m.f64.cWeighting(frequency)`. The same call exists on `m.f32`.
 - **Inputs:**
@@ -712,6 +722,8 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 - **Method:** It uses the standard C curve with two fixed pole frequencies.
 
 ### `frequencyWeighting`
+
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings.
 - **Call:** `m.f64.frequencyWeighting(weighting, frequency)`. The same call exists on `m.f32`.
@@ -1018,6 +1030,8 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `decayTime`
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md).
+
 - **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
 - **Call:** `m.f64.decayTime(sample_rate, range, impulse)`. The same call exists on `m.f32`.
 - **Inputs:**
@@ -1264,6 +1278,8 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 - **Method:** It uses the ideal-gas rule with the molar mass of humid air.
 
 ### `bandFilter`
+
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Gives you the filter that picks one octave or third-octave band from a signal.
 - **Call:** `m.f64.bandFilter(fraction, index, order, sample_rate)`. The same call exists on `m.f32`.
@@ -1826,6 +1842,8 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `weightingFilter`
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md).
+
 - **In plain words:** Gives the filter that applies A or C weighting to a signal.
 - **Call:** `m.f64.weightingFilter(weighting, sample_rate)`. The same call exists on `m.f32`.
 - **Inputs:**
@@ -1919,6 +1937,8 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `weightedBandLevels`
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md).
+
 - **In plain words:** Applies A, C or Z weighting to a list of band levels.
 - **Call:** `m.f64.weightedBandLevels(weighting, fraction, first_index, band_levels)`. The same call exists on `m.f32`.
 - **Inputs:**
@@ -1948,6 +1968,8 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `weightedTotalLevel`
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md).
+
 - **In plain words:** Gives one total level from band levels with a weighting.
 - **Call:** `m.f64.weightedTotalLevel(weighting, fraction, first_index, band_levels)`. The same call exists on `m.f32`.
 - **Inputs:**
@@ -1976,6 +1998,8 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 - **Method:** It weights each band, then adds the energy of all bands.
 
 ### `recordingBandLevels`
+
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Gives the level of each octave band of a recording, from its pressure samples.
 - **Call:** `m.f64.recordingBandLevels(fraction, first_index, order, sample_rate, calibration, reference, bands, samples)`. The same call exists on `m.f32`.
@@ -2011,6 +2035,8 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 ### `recordingTotalLevel`
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md).
+
 - **In plain words:** Gives the A, C or Z level of a whole recording.
 - **Call:** `m.f64.recordingTotalLevel(weighting, sample_rate, calibration, reference, samples)`. The same call exists on `m.f32`.
 - **Inputs:**
@@ -2041,6 +2067,8 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 - **Method:** It filters the recording with the weighting filter (none for Z), then gives 10 log10 of the mean square over the square of the reference.
 
 ### `recordingLevelSeries`
+
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Gives the Fast or Slow level of a recording at each sample.
 - **Call:** `m.f64.recordingLevelSeries(weighting, sample_rate, calibration, reference, time_constant, samples)`. The same call exists on `m.f32`.
@@ -2104,6 +2132,8 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 
 
 ### `highestBandIndex`
+
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give.
 - **Call:** `m.f64.highestBandIndex(fraction, sample_rate)`. The same call exists on `m.f32`.
@@ -2185,6 +2215,8 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 - **Method:** First order: 20 log10(e) times `calibration_u` over `calibration`. This is the C function `calibration_level_u`. The uncertain call form (a record with `value` and `stdDev`) is not offered for it.
 
 ### `bandBankDesign`
+
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md).
 
 - **In plain words:** Designs the band filters of consecutive bands for a sample rate.
 - **Call:** `m.f64.bandBankDesign(fraction, first_index, order, sample_rate, bands)`. The same call exists on `m.f32`.

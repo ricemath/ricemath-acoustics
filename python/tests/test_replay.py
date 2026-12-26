@@ -353,9 +353,11 @@ def test_every_function_covered() -> None:
         "Replay table differs from the Rust function catalog",
     )
     require(len(rows) == end, f"R count {len(rows)} differs from END {end}")
+    replayed = names - withdrawn_names()
     for precision in ("f32", "f64"):
         require(
-            {row.name for row in rows if row.precision == precision} == names,
+            {row.name for row in rows if row.precision == precision} - withdrawn_names()
+            == replayed,
             "Replay contract mismatch",
         )
         for name in names:
