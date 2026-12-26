@@ -1,4 +1,4 @@
-//! Withdrawn on 2026-12-25 (docs/WITHDRAWN.md): the value tests of a_weighting, c_weighting and frequency_weighting are deleted.
+//! Withdrawn on 2026-12-25 (docs/WITHDRAWN.md): the value tests of `a_weighting`, `c_weighting` and `frequency_weighting` are deleted.
 //! Given a call of the withdrawn function, when it runs, then it gives the withdrawn error.
 
 use ricemath_acoustics::Error;

@@ -1,4 +1,4 @@
-//! Withdrawn on 2026-12-25 (docs/WITHDRAWN.md): the value tests of exact_centre_frequency, band_edges and band_index are deleted.
+//! Withdrawn on 2026-12-25 (docs/WITHDRAWN.md): the value tests of `exact_centre_frequency`, `band_edges` and `band_index` are deleted.
 //! Given a call of the withdrawn function, when it runs, then it gives the withdrawn error.
 
 use ricemath_acoustics::Error;
