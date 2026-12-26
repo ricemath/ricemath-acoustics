@@ -1478,6 +1478,7 @@ print band_bank_design( 1, 0, 2, 48000, $sos ), "\n";
 ```perl
 use strict;
 use warnings;
+use Math::RiceMath::Acoustics qw(band_bank_design);
 use Math::RiceMath::Acoustics qw(band_bank_accumulate);
 
 my $sos = [ map { [ (0) x 6 ] } 1 .. 2 ];

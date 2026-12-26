@@ -6,7 +6,7 @@ use Carp    qw(croak);
 use FindBin qw($Bin);
 use Test2::V0;
 use lib "$Bin/lib";
-use Recording ();
+use Recording                 ();
 use Math::RiceMath::Acoustics ();
 
 plan( skip_all => 'repository checkout required' )
@@ -144,6 +144,7 @@ open my $pod, '<', "$Bin/../lib/Math/RiceMath/Acoustics.pm" or croak "Cannot ope
 my $text = do { local $/ = undef; <$pod> };
 $text =~ s/.*__END__//xms;
 close $pod or croak "Cannot close POD: $!";
+
 # t/05-recording.t proves the recording and loudness functions against tests/data.
 my %own = map { $_ => 1 } Recording::names();
 for my $name (@Math::RiceMath::Acoustics::EXPORT_OK) {
