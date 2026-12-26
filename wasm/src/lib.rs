@@ -692,3 +692,37 @@ mod recording_calls {
         ));
     }
 }
+
+#[cfg(test)]
+#[rustfmt::skip]
+mod whole_task_tests {
+    use super::*;
+    fn run_call<T: Float>(args: &[f64]) -> i32 {
+        STATE.with_borrow_mut(|s| { s.args = args.to_vec(); s.out = vec![99.0]; });
+        run::<T>(84)
+    }
+    #[test]
+    fn level_sum_and_distance_has_the_bits_of_the_core() {
+        let r = whole_task::level_sum_and_distance(&[85.0_f64, 88.0, 80.0], 1.0, 10.0).unwrap();
+        assert_eq!(run_call::<f64>(&[1.0, 10.0, 85.0, 88.0, 80.0]), 0);
+        STATE.with_borrow(|s| {
+            let bits: Vec<u64> = s.out.iter().map(|v| v.to_bits()).collect();
+            assert_eq!(bits, [r.level_sum.to_bits(), r.attenuation.to_bits(), r.level.to_bits(), 1.0_f64.to_bits(), r.above_loudest.to_bits()]);
+        });
+        let g = whole_task::level_sum_and_distance(&[70.0_f64, 70.0], 2.0, 1.0).unwrap();
+        assert_eq!(run_call::<f64>(&[2.0, 1.0, 70.0, 70.0]), 0);
+        STATE.with_borrow(|s| { assert_eq!(s.out[2].to_bits(), g.level.to_bits()); assert_eq!(s.out[3].to_bits(), 0.0_f64.to_bits()); });
+        assert_eq!(run_call::<f32>(&[1.0, 10.0, 85.0, 88.0, 80.0]), 0);
+        assert_eq!(name_of(84).unwrap().to_str().unwrap(), "level_sum_and_distance");
+    }
+    #[test]
+    fn level_sum_and_distance_names_the_argument() {
+        for (args, field, code) in [(vec![1.0, 10.0], "levels", 257), (vec![0.0, 10.0, 80.0], "reference_distance", 769), (vec![1.0, f64::NAN, 80.0], "distance", 1025)] {
+            assert_ne!(run_call::<f64>(&args), 0);
+            STATE.with_borrow(|s| {
+                let bytes: Vec<u8> = s.detail.field.iter().map(|c| c.to_ne_bytes()[0]).take_while(|c| *c != 0).collect();
+                assert_eq!(bytes, field.as_bytes(), "{code}");
+            });
+        }
+    }
+}
