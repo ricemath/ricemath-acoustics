@@ -10,24 +10,25 @@ fn near(a: f64, b: f64) -> bool {
     (a - b).abs() <= 1e-9 * b.abs().max(1.0)
 }
 
+/// Replays `tests/data/whole_task.tsv`; its first two rows are the worked examples of the row.
 #[test]
-fn worked_example_three_sources() {
-    let r = level_sum_and_distance(&[85.0_f64, 88.0, 80.0], 1.0, 10.0).unwrap();
-    assert!(near(r.level_sum, 90.2002345853));
-    assert!(near(r.attenuation, 20.0));
-    assert!(near(r.level, 70.2002345853));
-    assert_eq!(r.loudest, 1);
-    assert!(near(r.above_loudest, 2.20023458528));
-}
-
-#[test]
-fn worked_example_closer_than_reference() {
-    let r = level_sum_and_distance(&[70.0_f64, 70.0], 2.0, 1.0).unwrap();
-    assert!(near(r.level_sum, 73.0102999566));
-    assert!(near(r.attenuation, -6.02059991328));
-    assert!(near(r.level, 79.0308998699));
-    assert_eq!(r.loudest, 0);
-    assert!(near(r.above_loudest, 3.01029995664));
+fn replay_reference_rows() {
+    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/data/whole_task.tsv");
+    let text = std::fs::read_to_string(path).unwrap();
+    let mut rows = 0;
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<&str> = line.split('\t').collect();
+        let num = |i: usize| f[i].parse::<f64>().unwrap();
+        let levels: Vec<f64> = f[1].split(';').map(|x| x.parse().unwrap()).collect();
+        let r = level_sum_and_distance(&levels, num(2), num(3)).unwrap();
+        assert!(near(r.level_sum, num(4)), "{line}");
+        assert!(near(r.attenuation, num(5)), "{line}");
+        assert!(near(r.level, num(6)), "{line}");
+        assert_eq!(r.loudest, f[7].parse::<usize>().unwrap(), "{line}");
+        assert!(near(r.above_loudest, num(8)), "{line}");
+        rows += 1;
+    }
+    assert_eq!(rows, 5);
 }
 
 #[test]
