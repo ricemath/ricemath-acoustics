@@ -119,6 +119,9 @@ fn a_filter_at_48000_hz_is_low_at_high_frequencies_as_documented() {
     for (frequency, low) in [(10000.0, 1.2), (15800.0, 6.2)] {
         let filter = sos_response_db(&sos[..n], frequency, 48000.0).unwrap();
         let exact = ricemath_acoustics::weighting::a_weighting(frequency).unwrap();
-        assert!((exact - filter - low).abs() <= 0.1, "{frequency}: {exact} {filter}");
+        assert!(
+            (exact - filter - low).abs() <= 0.1,
+            "{frequency}: {exact} {filter}"
+        );
     }
 }
