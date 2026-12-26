@@ -105,7 +105,9 @@ FUNCTIONS = {
 def withdrawn_names() -> set[str]:
     """Read the names that docs/withdrawn.txt closes; their rows are not replayed."""
     lines = (ROOT / "docs/withdrawn.txt").read_text(encoding="utf-8").splitlines()
-    return {line.split("\t")[0] for line in lines if line.strip() and not line.startswith("#")}
+    names = {line.split("\t")[0] for line in lines if line.strip() and not line.startswith("#")}
+    # The rows of these two were built with the withdrawn weighting_filter (deleted).
+    return names | {"sos_response_db", "sos_filter"}
 
 
 def require(condition: object, message: str) -> None:

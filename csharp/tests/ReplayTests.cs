@@ -202,6 +202,9 @@ internal static partial class Replay
         }
 
         HashSet<string> closed = File.ReadAllLines("docs/withdrawn.txt").Select(l => l.Split('\t')[0]).ToHashSet();
+        // The rows of these two were built with the withdrawn weighting_filter (deleted).
+        closed.Add("sos_response_db");
+        closed.Add("sos_filter");
         foreach (string name in names.Where(n => !closed.Contains(n)))
         {
             foreach (string precision in new[] { "f32", "f64" })

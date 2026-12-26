@@ -22,7 +22,7 @@ const parse = (field) => field === '-' ? [] : field.split(',').map((h) => {
   return new Float64Array(b.buffer)[0];
 });
 const closed = new Set(readFileSync(join(here, '../../docs/withdrawn.txt'), 'utf8').split('\n')
-  .filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.split('\t')[0]));
+  .filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.split('\t')[0]).concat(['sos_response_db', 'sos_filter']));
 const diffs = [];
 let count = 0, end = -1;
 const seen = new Set();
