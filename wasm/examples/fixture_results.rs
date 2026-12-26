@@ -159,6 +159,23 @@ fn field_text(field: &[core::ffi::c_char]) -> String {
         .collect();
     String::from_utf8_lossy(&bytes).into_owned()
 }
+/// Status code and detail text of one call result; counts a bad call.
+fn outcome(result: &Result<(), Fault>, case: &str, failures: &mut usize) -> (i32, String) {
+    match result {
+        Ok(()) => (0, "-".to_string()),
+        Err(Fault::BadCall(why)) => {
+            writeln!(std::io::stderr(), "{case}: BadCall {why}")
+                .unwrap_or_else(|e| die(e.to_string()));
+            *failures += 1;
+            (100, "-".to_string())
+        }
+        Err(Fault::Detail(d)) => (d.code, field_text(&d.field)),
+        Err(Fault::Core(f)) => {
+            let d = f.detail();
+            (d.code, field_text(&d.field))
+        }
+    }
+}
 fn main() {
     let (mut count, mut failures) = (0_usize, 0_usize);
     for (name, text, single) in FILES.iter().filter(|f| !f.0.is_empty()) {
@@ -178,20 +195,7 @@ fn main() {
             } else {
                 call_with_buffers::<f64>(small(id), &args, &cap, &mut out)
             };
-            let (status, detail) = match &result {
-                Ok(()) => (0, "-".to_string()),
-                Err(Fault::BadCall(why)) => {
-                    writeln!(std::io::stderr(), "{}: BadCall {why}", row.case)
-                        .unwrap_or_else(|e| die(e.to_string()));
-                    failures += 1;
-                    (100, "-".to_string())
-                }
-                Err(Fault::Detail(d)) => (d.code, field_text(&d.field)),
-                Err(Fault::Core(f)) => {
-                    let d = f.detail();
-                    (d.code, field_text(&d.field))
-                }
-            };
+            let (status, detail) = outcome(&result, &row.case, &mut failures);
             let kind = status & 0xff;
             let ok = match row.error.as_str() {
                 "-" => status == 0,
