@@ -404,10 +404,13 @@ def table() -> str:
     path = SRC / "Acoustics.php"
     php = path.read_text(encoding="utf-8") if path.is_file() else ""
     rows = ["| Function | Inputs | Result | What it does |", "| --- | --- | --- | --- |"]
+    left_out = {camel(x.removeprefix("rm_acoustics_")) for x in excused()}
     parts = re.split(r"^### (.+)$", text, flags=re.MULTILINE)
     for i in range(1, len(parts), 2):
         name = camel(parts[i].strip("` "))
         body = parts[i + 1]
+        if name in left_out:
+            continue
         words = re.search(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)", body)
         result = re.search(r"\*\*Result:\*\*[ \t]*\n*([^\n]+)", body)
         if not (words and result) or f"function {name}(" not in php:
