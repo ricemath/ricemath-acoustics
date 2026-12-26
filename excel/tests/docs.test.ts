@@ -94,7 +94,15 @@ await test("Given worksheet examples, the real adapter returns every displayed c
   const wasm = process.env.RICEMATH_ACOUSTICS_WASM;
   assert.ok(wasm, "RICEMATH_ACOUSTICS_WASM is not set");
   setEngine(await load(await readFile(wasm)));
+  // docs/withdrawn.txt names the functions whose examples are no longer run.
+  const withdrawn = new Set(
+    (await readFile(new URL("../../docs/withdrawn.txt", import.meta.url), "utf8"))
+      .split("\n")
+      .map((line) => line.split("\t")[0]?.toUpperCase() ?? "")
+      .filter((name) => name !== ""),
+  );
   for (const { id } of metadata.functions) {
+    if (withdrawn.has(id) || withdrawn.has(id.replace(/_U$/, ""))) continue;
     const section = sections.get(id) ?? "";
     const example =
       /\*\*Example:\*\*[\s\S]*?```excel\n([^\n]+)\n```[\s\S]*?```text\n([\s\S]*?)\n```/.exec(
