@@ -1,0 +1,6 @@
+module CRiceMathAcoustics [system] {
+    header "../../../capi/include/ricemath_acoustics.h"
+    header "../../../capi/include/ricemath_acoustics_uncertain.h"
+    link "ricemath_acoustics_capi"
+    export *
+}

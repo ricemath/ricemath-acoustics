@@ -357,6 +357,19 @@ for php_test in coverage replay errors loader page; do
   RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" php -d ffi.enable=1 "php/tests/$php_test.php" $php_arg
 done
 
+step "Swift: generated files are current, no skip and no unsafe flag, tests, example and page"
+command -v swift >/dev/null 2>&1 || { echo "ERROR: required tool swift is not installed"; exit 1; }
+python3 -I tools/gen_swift.py --check
+if grep -rIE 'XCTSkip|unsafeFlags' swift --include='*.swift' --exclude-dir=.build; then fail "Swift: XCTSkip and unsafeFlags are not allowed in swift/"; fi
+swift_flags=(--package-path swift --scratch-path "$PWD/target/swift" -Xswiftc -warnings-as-errors -Xlinker -L -Xlinker "$PWD/target/release" -Xlinker -rpath -Xlinker "$PWD/target/release")
+mkdir -p target/swift
+swift test "${swift_flags[@]}" > target/swift/test.log 2>&1 || { cat target/swift/test.log; fail "Swift: tests failed"; }
+cat target/swift/test.log
+if grep -Eiq 'skipped' target/swift/test.log; then fail "Swift: a test was skipped"; fi
+grep -Eq 'Executed [1-9][0-9]* tests?' target/swift/test.log || fail "Swift: zero tests executed"
+swift run "${swift_flags[@]}" RiceMathAcousticsExample > target/swift/example.out
+python3 -I tools/check_swift_page.py target/swift/example.out
+
 step "C#: build with no package source, format check, tests"
 mkdir -p target/csharp/nosrc
 cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/csharp/fixture_results.tsv
