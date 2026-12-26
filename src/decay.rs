@@ -171,7 +171,7 @@ pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Err
 /// [`decay_time_between`] accepts custom bounds; [`schroeder_decay`] returns the curve;
 /// [`DecayRange::levels_db`] gives the endpoints of each named range.
 ///
-/// Citation: none; the function is withdrawn (`spec/decay.yaml`).
+/// Citation: `spec/decay.yaml` (the function is withdrawn; read: none, locator: missing).
 /// Float policy (D45): returns an error before any arithmetic.
 pub fn decay_time<T: Float>(
     impulse: &[T],
