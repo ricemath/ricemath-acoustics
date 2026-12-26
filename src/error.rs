@@ -84,6 +84,13 @@ pub(crate) fn check_slice<T: Float>(name: &'static str, values: &[T]) -> Result<
     }
 }
 
+/// The error of a withdrawn function (owner decision of 2026-12-25; see `docs/WITHDRAWN.md`).
+pub(crate) fn withdrawn<R>() -> Result<R, Error> {
+    Err(Error::NoValue {
+        reason: "withdrawn: no clear free source, see docs/WITHDRAWN.md",
+    })
+}
+
 /// Returns `v` when it is finite, else [`Error::NoValue`] (design point C3: a result that is
 /// infinite, for example above the largest value of the type, or NaN).
 pub(crate) fn value<T: Float>(v: T) -> Result<T, Error> {
