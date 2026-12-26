@@ -1154,6 +1154,8 @@ with no result (for example a band with no energy). Call the plain function firs
 `Loudness_From_Power_U`, `Windowed_Loudness`, `Momentary_Loudness_Series`, `Short_Term_Loudness_Series` and
 `Integrated_Loudness`.
 
+At a rate other than 48000 Hz, `K_Weighting_Design` gives the same response as at 48 kHz, with exact poles and a three-point fit of the numerator. The largest error is 0.025 dB at 8000 Hz and 0.24 dB at 4000 Hz. Below 4000 Hz the filter is less exact. Below about 100 Hz it is not usable, because the high-pass is near half the rate.
+
 <!-- recording-example -->
 ```ada
 package R is new Ricemath_Acoustics.Recording (Long_Float);

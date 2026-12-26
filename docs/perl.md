@@ -1736,7 +1736,7 @@ printf "%.6f\n", $k->[0];
 1.535125
 ```
 
-- **Method:** It maps the analogue stage and the high-pass stage to a sample rate with the bilinear transform.
+- **Method:** At 48000 Hz it gives the table of the standard. At another rate it gives the same response as at 48 kHz, with exact poles and a three-point fit of the numerator. The largest error is 0.025 dB at 8000 Hz and 0.24 dB at 4000 Hz. Below 4000 Hz the filter is less exact. Below about 100 Hz it is not usable, because the high-pass is near half the rate.
 
 ### `segment_length`
 
