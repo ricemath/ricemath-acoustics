@@ -9,8 +9,11 @@ Run: python3 -I tools/oracle/gen_loudness.py --date YYYY-MM-DD
 import argparse
 import pathlib
 import platform
+from typing import Any
 
 import mpmath as mp
+
+Num = Any
 
 SHELF = (
     "1.53512485958697",
@@ -24,7 +27,7 @@ HIGH_PASS = ("1", "-2", "1", "1", "-1.99004745483398", "0.99007225036621")
 WEIGHTS = {0: [1], 1: [1, 1], 2: [1, 1, 1, 0, 1.41, 1.41]}
 
 
-def psq(d: list, s: mp.mpf) -> mp.mpf:
+def psq(d: list, s: Num) -> Num:
     """Return |d0 + d1 z + d2 z^2|^2 with s = sin^2(pi f / fs)."""
     return (
         (d[0] + d[1] + d[2]) ** 2 * (1 - s)
@@ -47,10 +50,10 @@ def stage(table: tuple, fs: int, kind: str) -> list:
     theta = mp.acos(-t[4] / (2 * mp.sqrt(t[5])))
     anew = [mp.mpf(1), -2 * t[5] ** (k / 2) * mp.cos(k * theta), t[5] ** k]
 
-    def s_of(f: mp.mpf) -> mp.mpf:
+    def s_of(f: Num) -> Num:
         return mp.sin(mp.pi * f / fs) ** 2
 
-    def y_of(f: mp.mpf) -> mp.mpf:
+    def y_of(f: Num) -> Num:
         big = mp.sin(mp.pi * f / 48000) ** 2
         return psq(t[:3], big) / psq(t[3:], big) * psq(anew, s_of(f))
 
@@ -118,7 +121,7 @@ def segments(fs: int, layout: int, chans: list) -> list:
     return [a / seg for a in acc]
 
 
-def loud(p: mp.mpf) -> mp.mpf:
+def loud(p: Num) -> Num:
     """Return the loudness of a power."""
     return -mp.mpf("0.691") + 10 * mp.log10(p)
 
@@ -147,9 +150,9 @@ def lst(values: list) -> str:
     return ";".join(repr(v) for v in values)
 
 
-def num(v: mp.mpf) -> str:
+def num(v: Num) -> str:
     """Return a number with 40 digits."""
-    return mp.nstr(v, 40)
+    return str(mp.nstr(v, 40))
 
 
 # (fs, layout, f, amps, gains per segment)
