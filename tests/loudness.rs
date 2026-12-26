@@ -410,3 +410,152 @@ fn the_meter_integrated_loudness_is_within_0_02_lu_of_the_exact_gating() {
         got - exact
     );
 }
+
+#[test]
+fn response_at_each_rate_follows_the_48_khz_response() {
+    let reference = k_weighting_design(48000.0_f64).unwrap();
+    let cases = [
+        (8000.0, 0.030),
+        (11025.0, 0.010),
+        (16000.0, 0.005),
+        (22050.0, 0.003),
+        (32000.0, 0.001),
+        (44100.0, 0.001),
+        (88200.0, 0.002),
+        (96000.0, 0.002),
+        (192000.0, 0.002),
+    ];
+    for (fs, bound) in cases {
+        let sos = k_weighting_design(fs).unwrap();
+        let top = (0.499 * fs).min(23900.0);
+        let mut worst = 0.0_f64;
+        for i in 0..200 {
+            let f = 20.0 * (top / 20.0).powf(fl(i) / 199.0);
+            let a = sos_response_db(&sos, f, fs).unwrap();
+            let b = sos_response_db(&reference, f, 48000.0).unwrap();
+            worst = worst.max((a - b).abs());
+        }
+        assert!(common::within(worst, bound), "{fs}: {worst} > {bound}");
+    }
+}
+
+#[test]
+fn coefficients_of_the_design_match_the_listed_values() {
+    let cases: [(f64, [f64; 6], [f64; 6]); 4] = [
+        (
+            8000.0,
+            [
+                1.313369770197917,
+                -0.9208657706981261,
+                0.2995001309196531,
+                1.0,
+                -0.4624421239323054,
+                0.1544462543517489,
+            ],
+            [
+                0.9754775667613648,
+                -1.95095513352273,
+                0.9754775667613648,
+                1.0,
+                -1.941021768682247,
+                0.9418924809008541,
+            ],
+        ),
+        (
+            22050.0,
+            [
+                1.478593246163371,
+                -2.176142237953442,
+                0.8625423011752066,
+                1.0,
+                -1.342790521936156,
+                0.5077838313212915,
+            ],
+            [
+                0.9941592853710419,
+                -1.988318570742084,
+                0.9941592853710419,
+                1.0,
+                -1.978397935352163,
+                0.9785147486617762,
+            ],
+        ),
+        (
+            44100.0,
+            [
+                1.530804238621167,
+                -2.65106424598668,
+                1.169127929522344,
+                1.0,
+                -1.663721602970567,
+                0.7125895251273987,
+            ],
+            [
+                0.9995597703162564,
+                -1.999119540632513,
+                0.9995597703162564,
+                1.0,
+                -1.989169681893314,
+                0.9891990440056926,
+            ],
+        ),
+        (
+            96000.0,
+            [
+                1.559785834743427,
+                -2.926638774532735,
+                1.378154821154923,
+                1.0,
+                -1.844549025168841,
+                0.8558509065344559,
+            ],
+            [
+                1.002494759808105,
+                -2.00498951961621,
+                1.002494759808105,
+                1.0,
+                -1.995017529264498,
+                0.9950237436193219,
+            ],
+        ),
+    ];
+    for (fs, shelf, high_pass) in cases {
+        let sos = k_weighting_design(fs).unwrap();
+        for (got, want) in sos[0].iter().zip(shelf).chain(sos[1].iter().zip(high_pass)) {
+            assert!(
+                common::within((got - want).abs(), 1e-12),
+                "{fs}: {got} {want}"
+            );
+        }
+    }
+}
+
+#[test]
+fn the_pole_angle_constants_match_the_48_khz_poles() {
+    // Constants of src/loudness.rs; cos(theta) must equal -a1 / (2 sqrt(a2)) of the table.
+    let table = [
+        (
+            0.156_962_436_773_335_45_f64,
+            -1.690_659_293_182_41_f64,
+            0.732_480_774_215_85_f64,
+        ),
+        (
+            0.000_180_462_528_568_749_42,
+            -1.990_047_454_833_98,
+            0.990_072_250_366_21,
+        ),
+    ];
+    for (theta, a1, a2) in table {
+        let want = -a1 / (2.0 * a2.sqrt());
+        assert!(common::within((theta.cos() - want).abs(), 1e-15));
+    }
+}
+
+#[test]
+fn the_48_khz_design_is_the_table() {
+    let sos = k_weighting_design(48000.0_f64).unwrap();
+    assert_eq!(sos[0][0].to_bits(), 1.535_124_859_586_97_f64.to_bits());
+    assert_eq!(sos[0][5].to_bits(), 0.732_480_774_215_85_f64.to_bits());
+    assert_eq!(sos[1][4].to_bits(), (-1.990_047_454_833_98_f64).to_bits());
+    assert_eq!(sos[1][5].to_bits(), 0.990_072_250_366_21_f64.to_bits());
+}
