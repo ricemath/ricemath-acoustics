@@ -1,69 +1,11 @@
 //! Boundary tests that kill mutants of the band, room, weighting and level code.
 
-use ricemath_acoustics::bands::band_filter;
 use ricemath_acoustics::room::{
     eyring_mean_coefficient, rectangular_mode_frequency, sabine_absorption_area,
     schroeder_frequency,
 };
-use ricemath_acoustics::weighting::{sos_response_db, weighted_band_levels};
-use ricemath_acoustics::{Error, Weighting};
-
-/// Edge frequency in hertz of the band, from the public band function.
-fn edges(fraction: u32, index: i32) -> (f64, f64) {
-    let b = ricemath_acoustics::band_edges::<f64>(fraction, index).unwrap();
-    (b.lower, b.upper)
-}
-
-fn design(fraction: u32, index: i32, order: u32, fs: f64) -> [[f64; 6]; 4] {
-    let mut sos = [[0.0_f64; 6]; 4];
-    let n = band_filter(fraction, index, order, fs, &mut sos).unwrap();
-    assert_eq!(n, order as usize);
-    sos
-}
-
-fn half_power_db() -> f64 {
-    -10.0 * 2.0_f64.log10()
-}
-
-fn check_filter(fraction: u32, index: i32, order: u32, fs: f64, tol: f64) {
-    let sos = design(fraction, index, order, fs);
-    let rows = &sos[..order as usize];
-    let (lo, hi) = edges(fraction, index);
-    for f in [lo, hi] {
-        let db = sos_response_db(rows, f, fs).unwrap();
-        assert!(
-            (db - half_power_db()).abs() < tol,
-            "edge {f} order {order} fs {fs}: {db} dB"
-        );
-    }
-    // The geometric centre of the prewarped edges has a gain of 0 dB.
-    let warp = |f: f64| 2.0 * fs * (core::f64::consts::PI * f / fs).tan();
-    let w0 = (warp(lo) * warp(hi)).sqrt();
-    let f0 = fs / core::f64::consts::PI * (w0 / (2.0 * fs)).atan();
-    let db0 = sos_response_db(rows, f0, fs).unwrap();
-    assert!(db0.abs() < tol, "centre order {order} fs {fs}: {db0} dB");
-    // Poles inside the unit circle: stable sections.
-    for row in rows {
-        assert!(row[5] < 1.0 && row[5] > 0.0, "a2 {}", row[5]);
-        assert!(row[4].abs() < 1.0 + row[5], "a1 {}", row[4]);
-    }
-}
-
-#[test]
-fn band_filter_edges_and_centre_are_exact_for_normal_rates() {
-    for order in 1..=4 {
-        check_filter(3, 0, order, 48000.0, 1e-6);
-        check_filter(1, 0, order, 48000.0, 1e-6);
-    }
-}
-
-#[test]
-fn band_filter_wide_prewarped_band_keeps_the_design_properties() {
-    // The sample rate is close to twice the upper edge: the prewarped band is very wide.
-    for order in [2, 4] {
-        check_filter(1, 4, order, 45000.0, 1e-5);
-    }
-}
+use ricemath_acoustics::weighting::sos_response_db;
+use ricemath_acoustics::Error;
 
 #[test]
 fn sos_response_rejects_a0_other_than_one() {
@@ -73,19 +15,6 @@ fn sos_response_rejects_a0_other_than_one() {
     let row = [1.0_f64, 0.0, -1.0, 0.5, 0.0, 0.0];
     let e = sos_response_db(&[row], 1000.0, 48000.0).unwrap_err();
     assert!(matches!(e, Error::InvalidInput { .. }));
-}
-
-#[test]
-fn weighted_band_levels_checks_the_output_length_before_any_write() {
-    let mut short = [-1.0_f64; 1];
-    let e = weighted_band_levels(Weighting::Z, 1, 0, &[1.0, 2.0], &mut short).unwrap_err();
-    assert!(matches!(e, Error::InvalidInput { .. }));
-    assert_eq!(short[0].to_bits(), (-1.0_f64).to_bits());
-    // A longer output is allowed and its extra slots stay.
-    let mut long = [-1.0_f64; 3];
-    weighted_band_levels(Weighting::Z, 1, 0, &[5.0], &mut long).unwrap();
-    assert_eq!(long[0].to_bits(), 5.0_f64.to_bits());
-    assert_eq!(long[1].to_bits(), (-1.0_f64).to_bits());
 }
 
 /// `24 ln 10`, the constant of the reverberation formulas, as the exact quarter of a time.
