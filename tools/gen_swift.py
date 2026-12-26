@@ -321,9 +321,15 @@ def replay_case(b: Build, sw_name: str, *, plain: bool) -> str:
     call = call_text(sw_name, b.replay_args)
     lines = [f"            {x}" for x in b.replay_pre]
     if short in ("band_filter", "weighting_filter"):
-        lines.extend((f"            let r = try {call}", "            return sos.prefix(r * 6).map { Double($0) }"))
+        lines.extend((
+            f"            let r = try {call}",
+            "            return sos.prefix(r * 6).map { Double($0) }",
+        ))
     elif short == "sos_filter":
-        lines.extend((f"            let r = try {call}", "            return Replay.nums(r) + Replay.nums(state)"))
+        lines.extend((
+            f"            let r = try {call}",
+            "            return Replay.nums(r) + Replay.nums(state)",
+        ))
     elif not b.outs:
         lines += [f"            try {call}", "            return []"]
     else:
@@ -415,7 +421,13 @@ def main() -> int:
         "gen_swift",
         render(),
         README,
-        lambda: build_table("gen_swift", path.read_text(encoding="utf-8") if path.is_file() else "", "func ", "`Acoustics.{}`", "`{}`"),
+        lambda: build_table(
+            "gen_swift",
+            path.read_text(encoding="utf-8") if path.is_file() else "",
+            "func ",
+            "`Acoustics.{}`",
+            "`{}`",
+        ),
     )
 
 

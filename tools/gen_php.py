@@ -9,6 +9,7 @@ and the function table of php/README.md. Use --check to compare without writing.
 
 import re
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -414,7 +415,7 @@ def build_table(tag: str, code: str, marker: str, label: str, cell: str) -> str:
     return "\n".join(rows)
 
 
-def run(tag: str, files: dict[Path, str], readme: Path, make_table) -> int:
+def run(tag: str, files: dict[Path, str], readme: Path, make_table: Callable[[], str]) -> int:
     """Write or check the files and the table of the README (`--check` compares only)."""
     check = "--check" in sys.argv
     bad = 0
@@ -448,7 +449,13 @@ def main() -> int:
         "gen_php",
         render(),
         README,
-        lambda: build_table("gen_php", path.read_text(encoding="utf-8") if path.is_file() else "", "function ", "`Acoustics::{}`", "`${}`"),
+        lambda: build_table(
+            "gen_php",
+            path.read_text(encoding="utf-8") if path.is_file() else "",
+            "function ",
+            "`Acoustics::{}`",
+            "`${}`",
+        ),
     )
 
 
