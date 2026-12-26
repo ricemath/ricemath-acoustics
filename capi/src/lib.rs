@@ -10,7 +10,7 @@ use ricemath_acoustics::{
     loudness::{self, Layout},
     partition,
     recording::{self, Setup},
-    room, weighting,
+    room, weighting, whole_task,
 };
 
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -70,6 +70,34 @@ pub struct RmAcousticsBand<T> {
     pub centre: T,
     /// Upper band edge.
     pub upper: T,
+}
+
+/// The record of `level_sum_and_distance`, in C field order.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmAcousticsLevelAtDistance<T> {
+    /// Level of all sources together at the reference distance, in dB.
+    pub level_sum: T,
+    /// Fall of the level from the reference distance to the distance, in dB.
+    pub attenuation: T,
+    /// Level of all sources together at the distance, in dB.
+    pub level: T,
+    /// Index of the largest level, from 0.
+    pub loudest: usize,
+    /// How much level_sum is above the largest single level, in dB.
+    pub above_loudest: T,
+}
+
+impl<T> From<whole_task::LevelAtDistance<T>> for RmAcousticsLevelAtDistance<T> {
+    fn from(r: whole_task::LevelAtDistance<T>) -> Self {
+        Self {
+            level_sum: r.level_sum,
+            attenuation: r.attenuation,
+            level: r.level,
+            loudest: r.loudest,
+            above_loudest: r.above_loudest,
+        }
+    }
 }
 
 impl<T> From<Band<T>> for RmAcousticsBand<T> {
@@ -376,6 +404,7 @@ macro_rules! abi {
     (out_int, $t:ty) => { *mut i32 };
     (out_len, $t:ty) => { *mut usize };
     (out_band, $t:ty) => { *mut RmAcousticsBand<$t> };
+    (out_level_at_distance, $t:ty) => { *mut RmAcousticsLevelAtDistance<$t> };
 }
 #[rustfmt::skip]
 macro_rules! null {
@@ -391,6 +420,7 @@ macro_rules! null {
     ($a:ident, out_int) => { $a.is_null() };
     ($a:ident, out_len) => { $a.is_null() };
     ($a:ident, out_band) => { $a.is_null() };
+    ($a:ident, out_level_at_distance) => { $a.is_null() };
 }
 #[rustfmt::skip]
 macro_rules! names {
@@ -449,6 +479,7 @@ export!("Diffuse mass-law loss for kg/m^2, Hz, rayl and radian inputs, in dB.", 
 export!("Plate critical frequency for m/s, m, Pa, kg/m^3 and dimensionless inputs, in Hz.", rm_acoustics_critical_frequency, rm_acoustics_critical_frequency_f32, (speed: val, thickness: val, young_modulus: val, density: val, poisson_ratio: val, out: out), put(out, partition::critical_frequency(speed, thickness, young_modulus, density, poisson_ratio)));
 
 export!("Exact band centre in Hz.", rm_acoustics_exact_centre_frequency, rm_acoustics_exact_centre_frequency_f32, (fraction: uint, index: int, out: out), put_centre(out, fraction, index));
+export!("Level of several sources together at a distance, in one record, in dB.", rm_acoustics_level_sum_and_distance, rm_acoustics_level_sum_and_distance_f32, (levels: arr, levels_len: len, reference_distance: val, distance: val, out: out_level_at_distance), put(out, whole_task::level_sum_and_distance(slice(levels, levels_len), reference_distance, distance)));
 export!("Band edges and centre in Hz.", rm_acoustics_band_edges, rm_acoustics_band_edges_f32, (fraction: uint, index: int, out: out_band), put(out, bands::band_edges(fraction, index)));
 export!("Band index at frequency in Hz.", rm_acoustics_band_index, rm_acoustics_band_index_f32, (fraction: uint, frequency: val, out: out_int), put(out, bands::band_index(fraction, frequency)));
 export!("A frequency weighting in dB.", rm_acoustics_a_weighting, rm_acoustics_a_weighting_f32, (frequency: val, out: out), put(out, weighting::a_weighting(frequency)));
