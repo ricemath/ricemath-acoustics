@@ -135,8 +135,8 @@ sub opaque_name {
     my $rows   = qr/sos|areas|coefficients/xms;
     my $geom   = qr/lengths|orders|band_levels/xms;
     my $flow   = qr/state|input/xms;
-    my $record = qr/samples|segments|energy|weights/xms;
-    return $name =~ /\A(?:$sound|$time|$rows|$geom|$flow|$record)\z/xms;
+    my $sample = qr/samples|segments|energy|weights/xms;
+    return $name =~ /\A(?:$sound|$time|$rows|$geom|$flow|$sample)\z/xms;
 }
 
 sub argument_type {
@@ -159,7 +159,7 @@ sub row_width {
 
 sub writes_back {
     my ( $function, $arg ) = @_;
-    return 1 if $arg                          =~ /\A(?:scratch|out|sos|state)\z/xms;
+    return 1 if $arg =~ /\A(?:scratch|out|sos|state)\z/xms;
     return 1 if $arg eq 'levels'  && $function =~ /exceedance/xms;
     return 1 if $arg eq 'energy'  && $function =~ /accumulate/xms;
     return 1 if $arg eq 'weights' && $function =~ /channel_weights/xms;
@@ -170,8 +170,7 @@ sub flatten_rows {
     my ( $arg, $rows, $function ) = @_;
     my $width = row_width( $arg, $function );
     return @{$rows} if !$width;
-    my $bad
-        = $arg eq 'sos' ? 'sos rows need six coefficients' : "state rows need $width values";
+    my $bad = $arg eq 'sos' ? 'sos rows need six coefficients' : "state rows need $width values";
     croak $bad if grep { ref $_ ne 'ARRAY' || @{$_} != $width } @{$rows};
     return map         { @{$_} } @{$rows};
 }
@@ -220,11 +219,13 @@ sub restore_array {
 
 sub buffer_result {
     my ($name) = @_;
-    my $curve  = qr/schroeder_decay|exponential_mean_squares/xms;
-    my $bands  = qr/sos_filter|weighted_band_levels/xms;
-    my $record = qr/band_bank_accumulate|band_bank_levels|recording_band_levels/xms;
-    my $total  = qr/weighted_energy_accumulate|recording_level_series|k_weighting_design/xms;
-    return $name =~ /\A(?:$curve|$bands|$record|$total)(?:_f32)?\z/xms;
+    my %buffer = map { $_ => 1 } qw(
+        schroeder_decay exponential_mean_squares sos_filter weighted_band_levels
+        band_bank_accumulate band_bank_levels recording_band_levels
+        weighted_energy_accumulate recording_level_series k_weighting_design
+    );
+    ( my $base = $name ) =~ s/_f32\z//xms;
+    return $buffer{$base} ? 1 : 0;
 }
 
 sub scalar_result {
@@ -248,7 +249,8 @@ sub invoke {
     my ( $native_fn, $meta, @values ) = @_;
     my ( $name, $args, $float, $pack, $result, $buffer ) = @{$meta};
     croak "$name: wrong argument count" if @values != @{$args};
-    my ( $native_args, $storage, $arrays, $cells ) = marshal( $name, $args, \@values, $float, $pack );
+    my ( $native_args, $storage, $arrays, $cells )
+        = marshal( $name, $args, \@values, $float, $pack );
     my @native = @{$native_args};
     my $out    = fresh_output($result);
     push @native, ref $out ? $out : \$out if !$buffer;
@@ -256,8 +258,8 @@ sub invoke {
     my $status = $native_fn->( @native, $detail );
     restore_array( $_, $storage, \@values ) for @{$arrays};
     Math::RiceMath::Acoustics::Error->throw( $status, $detail ) if $status;
-    return ${ $cells->[0] } if $buffer && @{$cells};
-    return                  if $buffer;
+    return ${ $cells->[0] }                                     if $buffer && @{$cells};
+    return                                                      if $buffer;
     return { map { $_ => $out->$_ } qw(lower centre upper) }    if ref $out;
     return $out;
 }
