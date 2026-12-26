@@ -1,4 +1,5 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+
 package body Ricemath_Acoustics.Loudness
   with SPARK_Mode => Off
 is
@@ -19,7 +20,7 @@ is
 
    package LF is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
 
-   Shelf_Theta    : constant Long_Float := 0.15696243677333545;
+   Shelf_Theta     : constant Long_Float := 0.15696243677333545;
    High_Pass_Theta : constant Long_Float := 0.00018046252856874942;
 
    function Log10 (X : Real) return Real;
@@ -115,12 +116,12 @@ is
       end S_Of;
 
       function Y_Of (F : Long_Float) return Long_Float is
-         X   : constant Long_Float :=
-           LF.Sin (Math.C64_Pi * F / 48000.0);
+         X   : constant Long_Float := LF.Sin (Math.C64_Pi * F / 48000.0);
          Big : constant Long_Float := X * X;
       begin
          return
-           Poly_Size (Num, Big) / Poly_Size (Den, Big)
+           Poly_Size (Num, Big)
+           / Poly_Size (Den, Big)
            * Poly_Size (A_New, S_Of (F));
       end Y_Of;
 
@@ -128,11 +129,16 @@ is
    begin
       if not Shelf then
          declare
-            G : constant Long_Float := LF.Sqrt (Y_Of (F_Hi)) / (4.0 * S_Of (F_Hi));
+            G : constant Long_Float :=
+              LF.Sqrt (Y_Of (F_Hi)) / (4.0 * S_Of (F_Hi));
          begin
             return
-              [Real (G), Real (-2.0 * G), Real (G), 1.0,
-               Real (A_New (2)), Real (A_New (3))];
+              [Real (G),
+               Real (-2.0 * G),
+               Real (G),
+               1.0,
+               Real (A_New (2)),
+               Real (A_New (3))];
          end;
       end if;
       declare
@@ -154,8 +160,12 @@ is
          N2   : constant Long_Float := -C2 / (4.0 * N0);
       begin
          return
-           [Real (N0), Real (N1), Real (N2), 1.0,
-            Real (A_New (2)), Real (A_New (3))];
+           [Real (N0),
+            Real (N1),
+            Real (N2),
+            1.0,
+            Real (A_New (2)),
+            Real (A_New (3))];
       end;
    end Stage;
 
