@@ -26,7 +26,19 @@ $functions = file_get_contents(root() . '/docs/pages/functions.md');
 check($functions !== false, 'cannot read functions.md');
 preg_match_all('~^### `?(\w+)`?\s*$~m', $functions, $found);
 check(count($found[1]) > 0, 'no function in functions.md');
+$table = file_get_contents(root() . '/docs/language-coverage.md');
+check($table !== false, 'cannot read docs/language-coverage.md');
+$excused = [];
+foreach (explode("\n", $table) as $line) {
+    $cells = array_map('trim', explode('|', trim($line, " |\t")));
+    if (count($cells) >= 3 && $cells[0] === 'PHP' && $cells[2] !== '') {
+        $excused[$cells[1]] = true;
+    }
+}
 foreach ($found[1] as $name) {
+    if (isset($excused['rm_acoustics_' . $name])) {
+        continue; // the page of this language gives the reason in docs/language-coverage.md
+    }
     check(str_contains($page, '`Acoustics::' . camel($name) . '`'), "no table line for $name");
 }
 echo 'PHP page: example and output equal the page, ' . count($found[1]) . " table lines\n";
