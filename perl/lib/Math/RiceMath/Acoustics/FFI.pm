@@ -142,6 +142,7 @@ sub opaque_name {
 sub argument_type {
     my ( $name, $float ) = @_;
     return 'opaque' if opaque_name($name);
+    return $float . '*' if $name eq 'energy_sum';
     return 'uint32' if $name eq 'fraction' || $name eq 'order';
     return 'size_t' if $name =~ /\A(?:count|window|frames|channel_count)\z/xms;
     return 'sint32'
