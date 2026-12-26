@@ -20,11 +20,10 @@ from gen_php import (
     Param,
     Proto,
     arity,
-    build_table,
     ctype,
     fail,
     read_headers,
-    run,
+    run_for,
 )
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -415,20 +414,9 @@ def render() -> dict[Path, str]:
 
 
 def main() -> int:
-    """Write or check the files."""
-    path = SRC / "Acoustics.swift"
-    return run(
-        "gen_swift",
-        render(),
-        README,
-        lambda: build_table(
-            "gen_swift",
-            path.read_text(encoding="utf-8") if path.is_file() else "",
-            "func ",
-            "`Acoustics.{}`",
-            "`{}`",
-        ),
-    )
+    """Write or check the Swift files."""
+    spec = ("func ", "`Acoustics.{}`", "`{}`")
+    return run_for("gen_swift", render(), SRC / "Acoustics.swift", README, spec)
 
 
 if __name__ == "__main__":

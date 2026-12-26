@@ -442,21 +442,27 @@ def run(tag: str, files: dict[Path, str], readme: Path, make_table: Callable[[],
     return 1 if bad else 0
 
 
-def main() -> int:
-    """Write or check the files."""
-    path = SRC / "Acoustics.php"
+def run_for(tag: str, files: dict[Path, str], api: Path, readme: Path, spec: tuple[str, str, str]) -> int:
+    """Write or check the files and the table, for one language."""
+    marker, label, cell = spec
     return run(
-        "gen_php",
-        render(),
-        README,
+        tag,
+        files,
+        readme,
         lambda: build_table(
-            "gen_php",
-            path.read_text(encoding="utf-8") if path.is_file() else "",
-            "function ",
-            "`Acoustics::{}`",
-            "`${}`",
+            tag,
+            api.read_text(encoding="utf-8") if api.is_file() else "",
+            marker,
+            label,
+            cell,
         ),
     )
+
+
+def main() -> int:
+    """Write or check the PHP files."""
+    spec = ("function ", "`Acoustics::{}`", "`${}`")
+    return run_for("gen_php", render(), SRC / "Acoustics.php", README, spec)
 
 
 if __name__ == "__main__":
