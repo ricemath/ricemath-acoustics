@@ -47,7 +47,6 @@ use crate::Weighting;
 use crate::error::{Error, check_positive, value, withdrawn};
 use crate::float::Float;
 
-
 /// Withdrawn: the numbers of the curves were chosen by a committee, and no free source was found for their derivation. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 ///
 /// Tells you the A-weighting correction in dB at one frequency. A is the common weighting for noise

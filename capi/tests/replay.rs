@@ -451,28 +451,22 @@ fn replay_fixture_rows_through_c() {
     let mut failures = Vec::new();
     let all64 = [
         F64_ROWS,
-        include_str!("../../tests/data/weighting_filters.tsv"),
-        include_str!("../../tests/data/weighted_bands.tsv"),
         include_str!("../../tests/data/humid_air.tsv"),
         include_str!("../../tests/data/time_weighting.tsv"),
         include_str!("../../tests/data/noise_dose.tsv"),
         include_str!("../../tests/data/room_inverse.tsv"),
         include_str!("../../tests/data/room_field.tsv"),
         include_str!("../../tests/data/room_modes.tsv"),
-        include_str!("../../tests/data/band_filters.tsv"),
     ]
     .join("\n");
     let all32 = [
         F32_ROWS,
-        include_str!("../../tests/data/weighting_filters_f32.tsv"),
-        include_str!("../../tests/data/weighted_bands_f32.tsv"),
         include_str!("../../tests/data/humid_air_f32.tsv"),
         include_str!("../../tests/data/time_weighting_f32.tsv"),
         include_str!("../../tests/data/noise_dose_f32.tsv"),
         include_str!("../../tests/data/room_inverse_f32.tsv"),
         include_str!("../../tests/data/room_field_f32.tsv"),
         include_str!("../../tests/data/room_modes_f32.tsv"),
-        include_str!("../../tests/data/band_filters.tsv"),
     ]
     .join("\n");
     for (file, text, is32) in [

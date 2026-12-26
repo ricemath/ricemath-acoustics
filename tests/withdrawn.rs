@@ -48,7 +48,13 @@ fn band_and_weighting_functions_refuse_every_input() {
     }
     let mut out = [0.0_f64; 4];
     plain(weighted_total_level(Weighting::Z, 1, 0, &[1.0_f64]));
-    plain(weighted_band_levels(Weighting::A, 1, 0, &[1.0_f64], &mut out));
+    plain(weighted_band_levels(
+        Weighting::A,
+        1,
+        0,
+        &[1.0_f64],
+        &mut out,
+    ));
     plain(weighted_total_level::<f64>(Weighting::A, 0, 0, &[]));
 }
 
@@ -84,15 +90,37 @@ fn filters_and_recording_functions_refuse() {
     plain(highest_band_index(1, 48_000.0_f64));
     plain(band_bank_design(1, 0, 3, 48_000.0_f64, &mut sos));
     plain(recording_band_levels(
-        1, 0, 3, &[1.0_f64; 8], setup, &mut sos, &mut state, &mut out[..1],
+        1,
+        0,
+        3,
+        &[1.0_f64; 8],
+        setup,
+        &mut sos,
+        &mut state,
+        &mut out[..1],
     ));
     plain(weighting_filter(Weighting::A, 48_000.0_f64, &mut sos));
     plain(weighting_filter(Weighting::C, 48_000.0_f64, &mut sos));
-    assert_eq!(weighting_filter(Weighting::Z, 48_000.0_f64, &mut sos), Ok(0));
+    assert_eq!(
+        weighting_filter(Weighting::Z, 48_000.0_f64, &mut sos),
+        Ok(0)
+    );
     for w in [Weighting::A, Weighting::C] {
-        plain(recording_total_level(w, &[1.0_f64; 8], setup, &mut sos, &mut state));
+        plain(recording_total_level(
+            w,
+            &[1.0_f64; 8],
+            setup,
+            &mut sos,
+            &mut state,
+        ));
         plain(recording_level_series(
-            w, &[1.0_f64; 8], setup, 0.125, &mut sos, &mut state, &mut out,
+            w,
+            &[1.0_f64; 8],
+            setup,
+            0.125,
+            &mut sos,
+            &mut state,
+            &mut out,
         ));
     }
     let z = recording_total_level(Weighting::Z, &[1.0_f64; 8], setup, &mut sos, &mut state);
@@ -104,7 +132,12 @@ fn uncertain_forms_of_withdrawn_functions_refuse() {
     // Given a measured frequency, when a dependent uncertain form is called, then it refuses.
     let f = Measured::new(1000.0_f64, 10.0).unwrap();
     refused(frequency_weighting_u(Weighting::A, f));
-    refused(frequency_weighting_propagate(Weighting::Z, [1000.0_f64], [10.0], None));
+    refused(frequency_weighting_propagate(
+        Weighting::Z,
+        [1000.0_f64],
+        [10.0],
+        None,
+    ));
     refused(a_weighting_u(f));
     refused(c_weighting_u(f));
     refused(a_weighting_propagate([1000.0_f64], [10.0], None));
