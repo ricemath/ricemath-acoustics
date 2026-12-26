@@ -146,6 +146,11 @@ pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Err
 ///
 /// Always returns an error. Use [`decay_time_between`] and give the range yourself.
 ///
+/// # Usage
+///
+/// Do not call it. Call [`decay_time_between`] with the start and end level in dB; `DecayRange::levels_db`
+/// gives the endpoints of a named range.
+///
 /// # Errors
 ///
 /// [`Error::NoValue`] for every input, also for a wrong one.
