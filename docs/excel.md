@@ -2616,13 +2616,13 @@ Use numeric cells or array constants for each range.
 =ACOUSTICS.SEGMENT_POWERS(100,{1},{0;0;0;0},{1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1})
 ```
 
+```text
 0.005319
 0.000000
 0.000000
 0.000000
 -0.177165
 0.177165
-0.206855
 ```
 
 **Method:** It applies the K-weighting filter to each channel, then gives the weighted mean square of each segment.
