@@ -483,6 +483,11 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 ///
 /// Always returns an error: [`a_weighting`] is withdrawn.
 ///
+/// # Usage
+///
+/// Call this only to confirm that the withdrawn error is returned. [`a_weighting`] is withdrawn,
+/// so no value is available for any input.
+///
 /// # Errors
 ///
 /// [`UncertainError::Plain`] with [`Error::NoValue`] for every input.
@@ -494,6 +499,10 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 /// use ricemath_acoustics::weighting::a_weighting_u;
 /// assert!(a_weighting_u(Measured::new(1000.0_f64, 10.0).unwrap()).is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`a_weighting`]: the withdrawn function this one depends on.
 pub fn a_weighting_u<T: Float>(frequency: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let _ = frequency;
     withdrawn().map_err(UncertainError::from)
@@ -502,6 +511,11 @@ pub fn a_weighting_u<T: Float>(frequency: Measured<T>) -> Result<Uncertain<T>, U
 /// Withdrawn: depends on the withdrawn function `a_weighting`. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 ///
 /// Always returns an error: [`a_weighting`] is withdrawn.
+///
+/// # Usage
+///
+/// Call this only to confirm that the withdrawn error is returned. [`a_weighting`] is withdrawn,
+/// so no value is available for any input.
 ///
 /// # Errors
 ///
@@ -513,6 +527,10 @@ pub fn a_weighting_u<T: Float>(frequency: Measured<T>) -> Result<Uncertain<T>, U
 /// use ricemath_acoustics::weighting::a_weighting_propagate;
 /// assert!(a_weighting_propagate([1000.0_f64], [10.0], None).is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`a_weighting`]: the withdrawn function this one depends on.
 pub fn a_weighting_propagate<T: Float>(
     values: [T; 1],
     std_devs: [T; 1],
@@ -526,6 +544,11 @@ pub fn a_weighting_propagate<T: Float>(
 ///
 /// Always returns an error: [`c_weighting`] is withdrawn.
 ///
+/// # Usage
+///
+/// Call this only to confirm that the withdrawn error is returned. [`c_weighting`] is withdrawn,
+/// so no value is available for any input.
+///
 /// # Errors
 ///
 /// [`UncertainError::Plain`] with [`Error::NoValue`] for every input.
@@ -537,6 +560,10 @@ pub fn a_weighting_propagate<T: Float>(
 /// use ricemath_acoustics::weighting::c_weighting_u;
 /// assert!(c_weighting_u(Measured::new(1000.0_f64, 10.0).unwrap()).is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`c_weighting`]: the withdrawn function this one depends on.
 pub fn c_weighting_u<T: Float>(frequency: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     let _ = frequency;
     withdrawn().map_err(UncertainError::from)
@@ -545,6 +572,11 @@ pub fn c_weighting_u<T: Float>(frequency: Measured<T>) -> Result<Uncertain<T>, U
 /// Withdrawn: depends on the withdrawn function `c_weighting`. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 ///
 /// Always returns an error: [`c_weighting`] is withdrawn.
+///
+/// # Usage
+///
+/// Call this only to confirm that the withdrawn error is returned. [`c_weighting`] is withdrawn,
+/// so no value is available for any input.
 ///
 /// # Errors
 ///
@@ -556,6 +588,10 @@ pub fn c_weighting_u<T: Float>(frequency: Measured<T>) -> Result<Uncertain<T>, U
 /// use ricemath_acoustics::weighting::c_weighting_propagate;
 /// assert!(c_weighting_propagate([1000.0_f64], [10.0], None).is_err());
 /// ```
+///
+/// # See also
+///
+/// - [`c_weighting`]: the withdrawn function this one depends on.
 pub fn c_weighting_propagate<T: Float>(
     values: [T; 1],
     std_devs: [T; 1],
