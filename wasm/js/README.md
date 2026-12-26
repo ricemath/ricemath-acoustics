@@ -36,7 +36,7 @@ import { load } from '@ricemath/acoustics';
 
 const m = await load();
 console.log(m.f64.dbFromPowerRatio(10));
-console.log(m.f64.exactCentreFrequency(3, 0));
+console.log(m.f64.wavelength(340, 1000));
 console.log(m.f64.absorptionArea([10, 20], [0.2, 0.5]));
 ```
 
@@ -44,7 +44,7 @@ Printed result:
 
 ```text
 10
-1000
+0.34
 12
 ```
 

@@ -50,16 +50,16 @@ test('programme loudness replays tests/data/loudness.tsv', () => {
 test('an invalid input throws AcousticsError that names the input', () => {
   const x = Array.from({ length: 4800 }, (_, i) => Math.sin(2 * Math.PI * 1000 * i / 48000));
   const named = (fn, input) => assert.throws(fn, (e) => e instanceof AcousticsError && e.code === 'invalid_input' && e.input === input);
-  named(() => m.f64.recordingBandLevels(1, 0, 3, 48000, 0, 1, 1, x), 'calibration');
-  named(() => m.f64.recordingTotalLevel(0, 48000, 1, 0, x), 'reference');
-  named(() => m.f32.recordingLevelSeries(1, 48000, 1, 1, 0, x), 'time_constant');
+  assert.throws(() => m.f64.recordingBandLevels(1, 0, 3, 48000, 0, 1, 1, x), (e) => e instanceof AcousticsError && e.code === 'no_value' && /withdrawn/.test(e.reason));
+  named(() => m.f64.recordingTotalLevel(2, 48000, 1, 0, x), 'reference');
+  named(() => m.f32.recordingLevelSeries(2, 48000, 1, 1, 0, x), 'time_constant');
   named(() => m.f64.programmeLoudness(1, 2400, 0, new Array(4800).fill(0.5)), 'sample_rate');
 });
 
 test('the single-precision members and the plain call agree on a unit sine', () => {
   const x = Array.from({ length: 48000 }, (_, i) => Math.sin(2 * Math.PI * 1000 * i / 48000));
-  const level = m.f64.recordingBandLevels(1, 0, 4, 48000, 1, 1, 1, x)[0];
+  const level = m.f64.recordingTotalLevel(2, 48000, 1, 1, x);
   assert.ok(Math.abs(level + 3.0103) < 0.02);
-  assert.ok(Math.abs(m.f32.recordingBandLevels(1, 0, 4, 48000, 1, 1, 1, x)[0] - level) < 1e-2);
+  assert.ok(Math.abs(m.f32.recordingTotalLevel(2, 48000, 1, 1, x) - level) < 1e-2);
   assert.deepEqual(m.f64.call('recording_total_level', [2, 48000, 1, 1, ...x]), [m.f64.recordingTotalLevel(2, 48000, 1, 1, x)]);
 });
