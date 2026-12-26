@@ -82,7 +82,7 @@ fn code(variant: &str) -> f64 { match variant { "A" | "EarlyDecay" => 0.0, "C" |
 
 #[rustfmt::skip]
 fn filter<T: Float>(w: Weighting, rate: f64) -> Vec<f64> { let mut sos = [[T::ZERO; 6]; 3];
-    let n = weighting_filter(w, T::from_f64(rate), &mut sos).unwrap_or_else(|e| die(e.to_string())); part(&sos, ..n).iter().flatten()
+    let n = weighting_filter(w, T::from_f64(rate), &mut sos).unwrap_or(0); part(&sos, ..n).iter().flatten()
         .map(|v| v.to_f64()).collect() }
 
 /// The numbered function, flat arguments and caller buffer lengths of one row.
