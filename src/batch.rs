@@ -92,6 +92,10 @@ fn check2(a: usize, b: usize, out: usize) -> Result<(), BatchError> {
 /// # See also
 ///
 /// [`crate::air::speed_of_sound_air`]: the scalar function.
+///
+/// # References
+///
+/// Same as [`speed_of_sound_air`]: see the references there.
 pub fn speed_of_sound_air_batch<T: Float>(
     temperature: &[T],
     out: &mut [Result<T, Error>],
@@ -132,6 +136,10 @@ pub fn speed_of_sound_air_batch<T: Float>(
 /// # See also
 ///
 /// [`crate::air::air_density`]: the scalar function.
+///
+/// # References
+///
+/// Same as [`air_density`]: see the references there.
 pub fn air_density_batch<T: Float>(
     temperature: &[T],
     pressure: &[T],
@@ -173,6 +181,10 @@ pub fn air_density_batch<T: Float>(
 /// # See also
 ///
 /// [`crate::air::characteristic_impedance_air`]: the scalar function.
+///
+/// # References
+///
+/// Same as [`characteristic_impedance_air`]: see the references there.
 pub fn characteristic_impedance_air_batch<T: Float>(
     temperature: &[T],
     pressure: &[T],
@@ -214,6 +226,10 @@ pub fn characteristic_impedance_air_batch<T: Float>(
 /// # See also
 ///
 /// [`crate::air::wavelength`]: the scalar function.
+///
+/// # References
+///
+/// Same as [`wavelength`]: see the references there.
 pub fn wavelength_batch<T: Float>(
     speed: &[T],
     frequency: &[T],

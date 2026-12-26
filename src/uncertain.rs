@@ -47,6 +47,11 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured::exact`]: a value with no uncertainty.
+    ///
+    /// # References
+    ///
+    /// - definition: the equation is in the method section.
+    /// - Method: `docs/methods/uncertain.md#measured::new`.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         if std_dev.is_finite() && std_dev >= T::ZERO {
             Ok(Self { value, std_dev })
@@ -71,6 +76,11 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured::new`]: a value with a standard deviation.
+    ///
+    /// # References
+    ///
+    /// - definition: the equation is in the method section.
+    /// - Method: `docs/methods/uncertain.md#measured::exact`.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -95,6 +105,11 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured::std_dev`]: the standard deviation.
+    ///
+    /// # References
+    ///
+    /// - definition: the equation is in the method section.
+    /// - Method: `docs/methods/uncertain.md#measured::value`.
     #[must_use]
     pub fn value(&self) -> T {
         self.value
@@ -116,6 +131,11 @@ impl<T: Float> Measured<T> {
     /// # See also
     ///
     /// [`Measured::value`]: the value.
+    ///
+    /// # References
+    ///
+    /// - definition: the equation is in the method section.
+    /// - Method: `docs/methods/uncertain.md#measured::std_dev`.
     #[must_use]
     pub fn std_dev(&self) -> T {
         self.std_dev

@@ -120,6 +120,11 @@ fn time<T: Float>(volume: T, area: T, speed: T, attenuation: T) -> Result<T, Err
 ///
 /// Citation: `spec/room.yaml` (Sabine, Eyring, Millington; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/room.md#absorption_area`.
 pub fn absorption_area<T: Float>(areas: &[T], coefficients: &[T]) -> Result<T, Error> {
     check_surfaces(areas, coefficients)?;
     let mut area = T::ZERO;
@@ -169,6 +174,11 @@ pub fn absorption_area<T: Float>(areas: &[T], coefficients: &[T]) -> Result<T, E
 ///
 /// Citation: `spec/room.yaml` (Sabine, Eyring, Millington; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/room.md#mean_absorption_coefficient`.
 pub fn mean_absorption_coefficient<T: Float>(areas: &[T], coefficients: &[T]) -> Result<T, Error> {
     check_surfaces(areas, coefficients)?;
     let (mut absorption, mut total) = (T::ZERO, T::ZERO);
@@ -228,6 +238,12 @@ pub fn mean_absorption_coefficient<T: Float>(areas: &[T], coefficients: &[T]) ->
 ///
 /// Citation: `spec/room.yaml` (Sabine, Eyring, Millington; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - published: the equation is in the method section.
+/// - Method: `docs/methods/room.md#sabine_reverberation_time`.
+/// - Gap: no source read for the Sabine formula.
 pub fn sabine_reverberation_time<T: Float>(
     volume: T,
     absorption_area: T,
@@ -284,6 +300,12 @@ pub fn sabine_reverberation_time<T: Float>(
 ///
 /// Citation: `spec/room.yaml` (Sabine, Eyring, Millington; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - published: the equation is in the method section.
+/// - Method: `docs/methods/room.md#eyring_reverberation_time`.
+/// - Gap: no source read for the Eyring formula.
 pub fn eyring_reverberation_time<T: Float>(
     volume: T,
     surface_area: T,
@@ -337,6 +359,11 @@ pub fn eyring_reverberation_time<T: Float>(
 ///
 /// Citation: `spec/room_inverse.yaml` (supplied formula; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/room.md#sabine_absorption_area`.
 pub fn sabine_absorption_area<T: Float>(
     volume: T,
     reverberation_time: T,
@@ -391,6 +418,11 @@ pub fn sabine_absorption_area<T: Float>(
 ///
 /// Citation: `spec/room_inverse.yaml` (supplied formula; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/room.md#eyring_mean_coefficient`.
 pub fn eyring_mean_coefficient<T: Float>(
     volume: T,
     surface_area: T,
@@ -457,6 +489,12 @@ pub fn eyring_mean_coefficient<T: Float>(
 ///
 /// Citation: `spec/room.yaml` (Sabine, Eyring, Millington; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - published: the equation is in the method section.
+/// - Method: `docs/methods/room.md#millington_reverberation_time`.
+/// - Gap: no source read for the Millington formula.
 pub fn millington_reverberation_time<T: Float>(
     volume: T,
     areas: &[T],
@@ -507,6 +545,11 @@ pub fn millington_reverberation_time<T: Float>(
 ///
 /// Citation: `spec/room_field.yaml` (Hopkins-Stryker, Schroeder; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/room.md#room_constant`.
 pub fn room_constant<T: Float>(absorption_area: T, mean_coefficient: T) -> Result<T, Error> {
     check_positive("absorption_area", absorption_area)?;
     check_coefficient("mean_coefficient", mean_coefficient)?;
@@ -550,6 +593,12 @@ pub fn room_constant<T: Float>(absorption_area: T, mean_coefficient: T) -> Resul
 ///
 /// Citation: `spec/room_field.yaml` (Hopkins-Stryker, Schroeder; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - textbook: the equation is in the method section.
+/// - Method: `docs/methods/room.md#critical_distance`.
+/// - Gap: no source read for the direct and diffuse field model.
 pub fn critical_distance<T: Float>(directivity: T, room_constant: T) -> Result<T, Error> {
     check_positive("directivity", directivity)?;
     check_positive("room_constant", room_constant)?;
@@ -589,6 +638,12 @@ pub fn critical_distance<T: Float>(directivity: T, room_constant: T) -> Result<T
 ///
 /// Citation: `spec/room_field.yaml` (Hopkins-Stryker, Schroeder; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - textbook: the equation is in the method section.
+/// - Method: `docs/methods/room.md#direct_reverberant_level`.
+/// - Gap: no source read for the direct and diffuse field model.
 pub fn direct_reverberant_level<T: Float>(
     power_level: T,
     directivity: T,
@@ -642,6 +697,12 @@ pub fn direct_reverberant_level<T: Float>(
 ///
 /// Citation: `spec/room_field.yaml` (Hopkins-Stryker, Schroeder; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - published: the equation is in the method section.
+/// - Method: `docs/methods/room.md#schroeder_frequency`.
+/// - Gap: no source read for the Schroeder frequency.
 pub fn schroeder_frequency<T: Float>(
     reverberation_time: T,
     volume: T,
@@ -688,6 +749,11 @@ pub fn schroeder_frequency<T: Float>(
 ///
 /// Citation: `spec/room_modes.yaml` (Weyl and Fitzroy relations; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/room.md#rectangular_mode_frequency`.
 pub fn rectangular_mode_frequency<T: Float>(
     lengths: [T; 3],
     orders: [u32; 3],
@@ -751,6 +817,12 @@ fn check_modal<T: Float>(v: T, s: T, edge: T, f: T, c: T) -> Result<(), Error> {
 ///
 /// Citation: `spec/room_modes.yaml` (Weyl and Fitzroy relations; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - published: the equation is in the method section.
+/// - Method: `docs/methods/room.md#mode_count`.
+/// - Gap: no source read for the asymptotic mode count.
 pub fn mode_count<T: Float>(
     volume: T,
     area: T,
@@ -788,6 +860,11 @@ pub fn mode_count<T: Float>(
 ///
 /// Citation: `spec/room_modes.yaml` (Weyl and Fitzroy relations; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/room.md#modal_density`.
 pub fn modal_density<T: Float>(
     volume: T,
     area: T,
@@ -826,6 +903,12 @@ pub fn modal_density<T: Float>(
 ///
 /// Citation: `spec/room_modes.yaml` (Weyl and Fitzroy relations; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - textbook: the equation is in the method section.
+/// - Method: `docs/methods/room.md#mean_free_path`.
+/// - Gap: no source read for the 4V/S mean free path.
 pub fn mean_free_path<T: Float>(volume: T, area: T) -> Result<T, Error> {
     check_positive("volume", volume)?;
     check_positive("area", area)?;
@@ -856,6 +939,12 @@ pub fn mean_free_path<T: Float>(volume: T, area: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/room_modes.yaml` (Weyl and Fitzroy relations; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - published: the equation is in the method section.
+/// - Method: `docs/methods/room.md#fitzroy_reverberation_time`.
+/// - Gap: no source read for the Fitzroy formula.
 pub fn fitzroy_reverberation_time<T: Float>(
     volume: T,
     areas: [T; 3],
@@ -1032,6 +1121,10 @@ fn eyring_reverberation_time_core<T: Float>(
 ///
 /// Citation: `spec/room.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`eyring_reverberation_time`]: see the references there.
 pub fn eyring_reverberation_time_u<T: Float>(
     volume: Measured<T>,
     surface_area: Measured<T>,
@@ -1091,6 +1184,10 @@ pub fn eyring_reverberation_time_u<T: Float>(
 ///
 /// Citation: `spec/room.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`eyring_reverberation_time`]: see the references there.
 pub fn eyring_reverberation_time_propagate<T: Float>(
     values: [T; 5],
     std_devs: [T; 5],

@@ -120,7 +120,7 @@ Equation: L = L_W + 10 log10 (Q / (4 pi r^2) + 4 / R) (r in m, R in m^2, L_W the
 
 Steps: both terms in the log domain: direct = ln Q - ln 4 - ln pi - 2 ln r; diffuse = ln 4 - ln R; energy_log = max + ln_1p(exp(min - max)); L = L_W + (10 / ln 10) energy_log. No overflow for an extreme input.
 
-Range and errors: power_level, directivity, distance and room_constant > 0 (check_positive for each, also power_level); NoValue when not finite.
+Range and errors: power_level, directivity, distance and room_constant > 0 (check_positive for each; the code also rejects a power_level of 0 dB or less, a limit of the code that the physics does not need); NoValue when not finite.
 
 Source: no source read for the sum of the two fields; this is the model of critical_distance.
 
@@ -128,9 +128,9 @@ Source: no source read for the sum of the two fields; this is the model of criti
 
 Frequency above which the modes of a room overlap.
 
-Equation: f_S = 2000 sqrt(T / V) for c = 343 m/s; the code uses f_S = c^(3/2) sqrt(T) / (2 sqrt(ln 10) sqrt(V)).
+Equation: f_S = c^(3/2) sqrt(T) / (2 sqrt(ln 10) sqrt(V)) (about 2093 sqrt(T / V) for c = 343 m/s; T in s, V in m^3, f_S in Hz).
 
-Steps: check T, V, c > 0; the product form in f64-type arithmetic; when it is not finite or not positive, the same value in the log domain exp(((3 ln c + ln T - ln V - ln(4 ln 10)) / 2)).
+Steps: check T, V, c > 0; the product form in the caller's type; when it is not finite or not positive, the same value in the log domain exp(((3 ln c + ln T - ln V - ln(4 ln 10)) / 2)).
 
 Range and errors: InvalidInput with the name; NoValue when not finite.
 
