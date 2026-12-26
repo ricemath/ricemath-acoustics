@@ -1,1 +1,2 @@
 Plan: write src/whole_task.rs, tests, docs, spec, bibliography. Start.
+src/whole_task.rs written, lib.rs mod added; next tests, docs, spec
