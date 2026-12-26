@@ -930,7 +930,7 @@ The A curve removes much of the low-frequency part of a level. The C curve chang
 
 **Sources:** method in `docs/methods/whole_task.md#level_sum_and_distance` (complete).
 
-**Available in:** Rust now (module `whole_task`; not at the crate root). The other languages do not have it yet.
+**Available in:** Rust (module `whole_task`; not at the crate root), C (`rm_acoustics_level_sum_and_distance`), WebAssembly (`levelSumAndDistance`) and Python (`level_sum_and_distance`). The other languages do not have it yet: they give the single functions that it joins.
 
 **In plain words:** Tells you how loud several machines are together, at a place farther away or closer than where you measured them. One call gives the whole answer in one record.
 
@@ -946,6 +946,8 @@ The A curve removes much of the low-frequency part of a level. The C curve chang
 **Result:** a record with `level_sum` (dB at the reference distance), `attenuation` (dB; below 0 when `distance` is shorter than `reference_distance`), `level` (dB at the distance), `loudest` (index of the largest level, the first if equal) and `above_loudest` (dB).
 
 **It fails when:** an input is empty, not finite, or 0 or less (invalid input, with the name of the input). It also fails when a result is not a finite number (no value).
+
+**Measured input:** C, WebAssembly and Python take plain numbers here. The standard deviation of one level goes to the sum with the weight 10^(L_i/10) / sum of 10^(L_j/10).
 
 **Method:** It adds the energies, then removes the spreading loss of a point source.
 
