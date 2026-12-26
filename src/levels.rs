@@ -393,7 +393,7 @@ pub fn exponential_mean_squares<T: Float>(
 ///
 /// - algorithm: the equation is in the method section.
 /// - Method: `docs/methods/levels.md#max_time_weighted_level`.
-/// - Gap: depends on exponential_mean_squares, which has no source read.
+/// - Gap: depends on `exponential_mean_squares`, which has no source read.
 pub fn max_time_weighted_level<T: Float>(
     pressures: &[T],
     sample_rate: T,

@@ -96,10 +96,11 @@ impl Layout {
     /// use ricemath_acoustics::loudness::Layout;
     /// assert_eq!(Layout::Surround51.channels(), 6);
     /// ```
-/// # References
-///
-/// - definition: the equation is in the method section.
-/// - Method: `docs/methods/loudness.md#layout::channels`.
+    ///
+    /// # References
+    ///
+    /// - definition: the equation is in the method section.
+    /// - Method: `docs/methods/loudness.md#layout::channels`.
     #[must_use]
     pub const fn channels(self) -> usize {
         match self {
@@ -738,11 +739,12 @@ impl<T: Float> LoudnessMeter<T> {
     /// meter.process(&[&silence[..], &silence[..]]).unwrap();
     /// assert!(meter.momentary().is_err()); // fewer than 400 ms so far
     /// ```
-/// # References
-///
-/// - algorithm: the equation is in the method section.
-/// - Method: `docs/methods/loudness.md#loudnessmeter::new`.
-/// - Gap: the stream form is our own design; the standard gives the gating, not this meter.
+    ///
+    /// # References
+    ///
+    /// - algorithm: the equation is in the method section.
+    /// - Method: `docs/methods/loudness.md#loudnessmeter::new`.
+    /// - Gap: the stream form is our own design; the standard gives the gating, not this meter.
     pub fn new(layout: Layout, sample_rate: T) -> Result<Self, Error> {
         let seg_len = segment_length(sample_rate)?;
         let mut weights = [T::ZERO; MAX_CHANNELS];
@@ -784,11 +786,12 @@ impl<T: Float> LoudnessMeter<T> {
     /// let mut meter = LoudnessMeter::new(Layout::Mono, 48000.0_f64).unwrap();
     /// meter.process(&[&[0.5_f64; 100][..]]).unwrap();
     /// ```
-/// # References
-///
-/// - algorithm: the equation is in the method section.
-/// - Method: `docs/methods/loudness.md#loudnessmeter::process`.
-/// - Gap: the stream form is our own design; the standard gives the gating, not this meter.
+    ///
+    /// # References
+    ///
+    /// - algorithm: the equation is in the method section.
+    /// - Method: `docs/methods/loudness.md#loudnessmeter::process`.
+    /// - Gap: the stream form is our own design; the standard gives the gating, not this meter.
     pub fn process(&mut self, channels: &[&[T]]) -> Result<(), Error> {
         if channels.len() != self.channels {
             return Err(invalid("channels", "the count differs from the layout"));
@@ -888,11 +891,12 @@ impl<T: Float> LoudnessMeter<T> {
     /// meter.process(&[&[0.0_f64; 19200][..]]).unwrap();
     /// assert!(meter.momentary().unwrap().is_infinite());
     /// ```
-/// # References
-///
-/// - algorithm: the equation is in the method section.
-/// - Method: `docs/methods/loudness.md#loudnessmeter::momentary`.
-/// - Gap: the stream form is our own design; the standard gives the gating, not this meter.
+    ///
+    /// # References
+    ///
+    /// - algorithm: the equation is in the method section.
+    /// - Method: `docs/methods/loudness.md#loudnessmeter::momentary`.
+    /// - Gap: the stream form is our own design; the standard gives the gating, not this meter.
     pub fn momentary(&self) -> Result<T, Error> {
         self.window_loudness(BLOCK)
     }
@@ -914,11 +918,12 @@ impl<T: Float> LoudnessMeter<T> {
     /// let meter = LoudnessMeter::new(Layout::Mono, 48000.0_f64).unwrap();
     /// assert!(meter.short_term().is_err());
     /// ```
-/// # References
-///
-/// - algorithm: the equation is in the method section.
-/// - Method: `docs/methods/loudness.md#loudnessmeter::short_term`.
-/// - Gap: the stream form is our own design; the standard gives the gating, not this meter.
+    ///
+    /// # References
+    ///
+    /// - algorithm: the equation is in the method section.
+    /// - Method: `docs/methods/loudness.md#loudnessmeter::short_term`.
+    /// - Gap: the stream form is our own design; the standard gives the gating, not this meter.
     pub fn short_term(&self) -> Result<T, Error> {
         self.window_loudness(SHORT)
     }
@@ -942,11 +947,12 @@ impl<T: Float> LoudnessMeter<T> {
     /// meter.process(&[&[0.1_f64; 48000][..]]).unwrap();
     /// assert!(meter.integrated().is_ok());
     /// ```
-/// # References
-///
-/// - algorithm: the equation is in the method section.
-/// - Method: `docs/methods/loudness.md#loudnessmeter::integrated`.
-/// - Gap: the stream form is our own design; the standard gives the gating, not this meter.
+    ///
+    /// # References
+    ///
+    /// - algorithm: the equation is in the method section.
+    /// - Method: `docs/methods/loudness.md#loudnessmeter::integrated`.
+    /// - Gap: the stream form is our own design; the standard gives the gating, not this meter.
     pub fn integrated(&self) -> Result<T, Error> {
         let totals = |floor: Option<T>| -> (T, u64) {
             let mut sum = T::ZERO;

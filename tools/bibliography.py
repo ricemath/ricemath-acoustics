@@ -289,7 +289,8 @@ def refs_lines(name: str, d: dict) -> list[str]:
     if e.get("method"):
         out.append(f"/// - Method: `{e['method']}`.")
     if name in d["gaps"]:
-        out.append(f"/// - Gap: {d['gaps'][name]}.")
+        why = re.sub(r"\b([a-z]+(?:_[a-z]+)+)\b", r"`\1`", d["gaps"][name])
+        out.append(f"/// - Gap: {why}.")
     return out
 
 
@@ -302,10 +303,11 @@ def rust_text(path: Path, spots: list[tuple[str, int]], d: dict) -> str:
             j -= 1
         end = j
         k = end
-        while k >= 0 and lines[k].startswith("///"):
+        while k >= 0 and lines[k].lstrip().startswith("///"):
             k -= 1
         start = k + 1
-        block = lines[start:end + 1]
+        pad = lines[idx][: len(lines[idx]) - len(lines[idx].lstrip())]
+        block = [x.strip() for x in lines[start:end + 1]]
         if BEGIN in block:
             cut = block.index(BEGIN)
             block = block[:cut]
@@ -316,6 +318,7 @@ def rust_text(path: Path, spots: list[tuple[str, int]], d: dict) -> str:
             if block:
                 block.append("///")
             block += new
+        block = [pad + x for x in block]
         lines[start:end + 1] = block
     return "\n".join(lines)
 
