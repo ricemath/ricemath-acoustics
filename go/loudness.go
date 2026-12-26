@@ -60,19 +60,48 @@ func ChannelWeights[T Float](layout Layout, weights []T) (int, error) {
 	return n, nil
 }
 
-func loudnessRetarget[T Float](p0, p1, p2, cFrom, cTo T) [3]T {
-	s2 := (p0 - p1) + p2
-	s1 := T(2*cFrom) * (p0 - p2)
-	s0 := T(cFrom*cFrom) * ((p0 + p1) + p2)
-	k := T(s2*cTo) * cTo
-	return [3]T{T(k+T(s1*cTo)) + s0, 2 * (s0 - k), T(k-T(s1*cTo)) + s0}
+const (
+	loudnessShelfTheta    = 0.15696243677333545
+	loudnessHighPassTheta = 0.00018046252856874942
+)
+
+func loudnessPolySize(d [3]float64, s float64) float64 {
+	p, q := d[0]+d[1]+d[2], d[0]-d[1]+d[2]
+	return p*p*(1-s) + q*q*s - 16*d[0]*d[2]*s*(1-s)
 }
 
-func loudnessStage[T Float](table [6]float64, sampleRate T) [6]T {
-	cFrom, cTo := T(96000), T(2*sampleRate)
-	n := loudnessRetarget(T(table[0]), T(table[1]), T(table[2]), cFrom, cTo)
-	d := loudnessRetarget(T(table[3]), T(table[4]), T(table[5]), cFrom, cTo)
-	return [6]T{n[0] / d[0], n[1] / d[0], n[2] / d[0], 1, d[1] / d[0], d[2] / d[0]}
+// loudnessStage moves one 48 kHz section to the rate fs (not 48000); the work is in float64.
+func loudnessStage(table [6]float64, theta, fs float64, shelf bool) [6]float64 {
+	k := 48000 / fs
+	aNew := [3]float64{1, -2 * math.Pow(table[5], k/2) * math.Cos(k*theta), math.Pow(table[5], k)}
+	m := math.Min(fs, 48000)
+	sOf := func(f float64) float64 {
+		x := math.Sin(math.Pi * f / fs)
+		return x * x
+	}
+	yOf := func(f float64) float64 {
+		x := math.Sin(math.Pi * f / 48000)
+		big := x * x
+		return loudnessPolySize([3]float64{table[0], table[1], table[2]}, big) /
+			loudnessPolySize([3]float64{1, table[4], table[5]}, big) * loudnessPolySize(aNew, sOf(f))
+	}
+	fHi := 0.45 * m
+	if !shelf {
+		g := math.Sqrt(yOf(fHi)) / (4 * sOf(fHi))
+		return [6]float64{g, -2 * g, g, 1, aNew[1], aNew[2]}
+	}
+	fLo := 0.15 * m
+	y0, ya, yb := yOf(0), yOf(fLo), yOf(fHi)
+	sa, sb := sOf(fLo), sOf(fHi)
+	ra := (ya - y0*(1-sa)) / sa
+	rb := (yb - y0*(1-sb)) / sb
+	c2 := (ra - rb) / (4 * (sb - sa))
+	c1 := math.Max(0, ra-4*c2*(1-sa))
+	w := (math.Sqrt(y0) + math.Sqrt(c1)) / 2
+	n0 := (w + math.Sqrt(math.Max(0, w*w+c2))) / 2
+	n1 := (math.Sqrt(y0) - math.Sqrt(c1)) / 2
+	n2 := -c2 / (4 * n0)
+	return [6]float64{n0, n1, n2, 1, aNew[1], aNew[2]}
 }
 
 // KWeightingDesign returns the two K-weighting sections (shelf, high-pass) for the sample rate in Hz.
@@ -83,13 +112,14 @@ func KWeightingDesign[T Float](sampleRate T) ([2][6]T, error) {
 		return [2][6]T{}, err
 	}
 	var result [2][6]T
-	for k, table := range [2][6]float64{loudnessShelf, loudnessHighPass} {
-		if sampleRate == 48000 {
-			for j, v := range table {
-				result[k][j] = T(v)
-			}
-		} else {
-			result[k] = loudnessStage(table, sampleRate)
+	tables := [2][6]float64{loudnessShelf, loudnessHighPass}
+	thetas := [2]float64{loudnessShelfTheta, loudnessHighPassTheta}
+	for k, table := range tables {
+		if sampleRate != 48000 {
+			table = loudnessStage(table, thetas[k], float64(sampleRate), k == 0)
+		}
+		for j, v := range table {
+			result[k][j] = T(v)
 		}
 		for _, v := range result[k] {
 			if _, err := out(v); err != nil {
