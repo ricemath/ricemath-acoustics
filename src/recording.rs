@@ -28,8 +28,7 @@
 //! Units: samples times `calibration` are in pascal; `reference` is in pascal (20e-6 usual);
 //! `sample_rate` in hertz; `time_constant` in seconds; levels in decibels.
 use crate::Weighting;
-use crate::bands::{band_edges, band_filter};
-use crate::error::{Error, check_finite, check_positive, check_slice, invalid, value};
+use crate::error::{Error, check_finite, check_positive, check_slice, invalid, value, withdrawn};
 use crate::float::Float;
 use crate::weighting::{sos_filter, weighting_filter};
 
@@ -77,8 +76,7 @@ fn count_of<T: Float>(n: usize) -> T {
 /// # Examples
 /// ```
 /// use ricemath_acoustics::recording::highest_band_index;
-/// // Octave bands at 48 kHz: the 16 kHz band (index 4) has its upper edge below 24 kHz.
-/// assert_eq!(highest_band_index(1, 48000.0_f64).unwrap(), 4);
+/// assert!(highest_band_index(1, 48000.0_f64).is_err());
 /// ```
 ///
 /// Citation: `spec/recording.yaml` (band edges from the definition; read: none, locator: missing).
@@ -182,7 +180,7 @@ pub fn calibration_level_u<T: Float>(calibration: T, calibration_u: T) -> Result
 /// ```
 /// use ricemath_acoustics::recording::band_bank_design;
 /// let mut sos = [[0.0_f64; 6]; 6];
-/// assert_eq!(band_bank_design(1, 0, 3, 48000.0, &mut sos).unwrap(), 2);
+/// assert!(band_bank_design(1, 0, 3, 48000.0, &mut sos).is_err());
 /// ```
 ///
 /// Citation: `spec/recording.yaml` (uses `spec/band_filters.yaml`; read: none, locator: missing).
@@ -195,24 +193,8 @@ pub fn band_bank_design<T: Float>(
     sos: &mut [[T; 6]],
 ) -> Result<usize, Error> {
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    let n = usize::try_from(order).map_err(|_| invalid("order", "must be 1 to 4"))?;
-    if !(1..=4).contains(&n) {
-        return Err(invalid("order", "must be 1 to 4"));
-    }
-    if sos.len() < n {
-        return Err(invalid("sos", "must hold order sections"));
-    }
-    let bands = sos.len() / n;
-    for (k, rows) in sos.chunks_exact_mut(n).enumerate() {
-        let offset = i32::try_from(k).map_err(|_| Error::NoValue {
-            reason: "band index overflow",
-        })?;
-        let index = first_index.checked_add(offset).ok_or(Error::NoValue {
-            reason: "band index overflow",
-        })?;
-        band_filter(fraction, index, order, sample_rate, rows)?;
-    }
-    Ok(bands)
+    let _ = (fraction, first_index, order, sample_rate, sos);
+    withdrawn()
 }
 
 /// Adds the squares of the filtered, calibrated samples of every band to `energy`.
@@ -235,11 +217,11 @@ pub fn band_bank_design<T: Float>(
 ///
 /// # Examples
 /// ```
-/// use ricemath_acoustics::recording::{band_bank_accumulate, band_bank_design};
-/// let mut sos = [[0.0_f64; 6]; 2];
-/// band_bank_design(1, 0, 2, 48000.0, &mut sos).unwrap();
-/// let (mut state, mut energy) = ([[0.0_f64; 2]; 2], [0.0_f64; 1]);
-/// band_bank_accumulate(2, &sos, &mut state, &[0.0, 1.0, 0.0], 1.0, &mut energy).unwrap();
+/// use ricemath_acoustics::recording::band_bank_accumulate;
+/// // One pass-through section: b0 = 1, every other coefficient 0.
+/// let sos = [[1.0_f64, 0.0, 0.0, 1.0, 0.0, 0.0]];
+/// let (mut state, mut energy) = ([[0.0_f64; 2]; 1], [0.0_f64; 1]);
+/// band_bank_accumulate(1, &sos, &mut state, &[0.0, 1.0, 0.0], 1.0, &mut energy).unwrap();
 /// assert!(energy[0] > 0.0);
 /// ```
 ///
@@ -350,14 +332,10 @@ pub fn band_bank_levels<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_acoustics::recording::{Setup, recording_band_levels};
-/// let fs = 48000.0_f64;
-/// let x: Vec<f64> = (0..48000)
-///     .map(|n| (2.0 * core::f64::consts::PI * 1000.0 * n as f64 / fs).sin())
-///     .collect();
+/// let x = [1.0_f64; 8];
 /// let (mut sos, mut state, mut out) = ([[0.0; 6]; 3], [[0.0; 2]; 3], [0.0; 1]);
-/// let setup = Setup { sample_rate: fs, calibration: 1.0, reference: 1.0 };
-/// recording_band_levels(1, 0, 3, &x, setup, &mut sos, &mut state, &mut out).unwrap();
-/// assert!((out[0] + 3.0103).abs() < 0.01); // unit sine: rms^2 = 1/2
+/// let setup = Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 };
+/// assert!(recording_band_levels(1, 0, 3, &x, setup, &mut sos, &mut state, &mut out).is_err());
 /// ```
 ///
 /// Citation: `spec/recording.yaml` (definition of the band level; read: none, locator: missing).
@@ -373,53 +351,8 @@ pub fn recording_band_levels<T: Float>(
     out: &mut [T],
 ) -> Result<(), Error> {
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    let Setup {
-        sample_rate,
-        calibration,
-        reference,
-    } = setup;
-    check_slice("samples", samples)?;
-    check_positive("calibration", calibration)?;
-    check_positive("reference", reference)?;
-    let n = usize::try_from(order).map_err(|_| invalid("order", "must be 1 to 4"))?;
-    if !(1..=4).contains(&n) {
-        return Err(invalid("order", "must be 1 to 4"));
-    }
-    let need = out
-        .len()
-        .checked_mul(n)
-        .ok_or_else(|| invalid("out", "too long"))?;
-    if out.is_empty() {
-        return Err(invalid("out", "must hold at least one band"));
-    }
-    let sos = sos
-        .get_mut(..need)
-        .ok_or_else(|| invalid("sos", "must hold out.len() * order"))?;
-    let state = state
-        .get_mut(..need)
-        .ok_or_else(|| invalid("state", "must hold out.len() * order"))?;
-    band_bank_design(fraction, first_index, order, sample_rate, sos)?;
-    for s in state.iter_mut() {
-        *s = [T::ZERO; 2];
-    }
-    for e in out.iter_mut() {
-        *e = T::ZERO;
-    }
-    band_bank_accumulate(order, sos, state, samples, calibration, out)?;
-    let energy_len = out.len();
-    for e in out.iter_mut().take(energy_len) {
-        // Keep the energy in place: convert below, one band at a time.
-        *e = *e / count_of::<T>(samples.len());
-    }
-    for e in out.iter_mut() {
-        if *e <= T::ZERO {
-            return Err(Error::NoValue {
-                reason: "a band has no energy",
-            });
-        }
-        *e = value(T::TEN * (*e / (reference * reference)).log10())?;
-    }
-    Ok(())
+    let _ = (fraction, first_index, order, samples, setup, sos, state, out);
+    withdrawn()
 }
 
 /// Adds the squares of a filtered, calibrated recording to one energy: the stream step of a
