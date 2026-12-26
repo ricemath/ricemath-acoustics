@@ -177,7 +177,12 @@ fn outcome(result: &Result<(), Fault>, case: &str, failures: &mut usize) -> (i32
     }
 }
 /// Call one function on one row; returns the result line and counts failures.
-fn replay_row(row: &Row, single: bool, call: (&str, Vec<f64>, Vec<usize>), failures: &mut usize) -> String {
+fn replay_row(
+    row: &Row,
+    single: bool,
+    call: (&str, Vec<f64>, Vec<usize>),
+    failures: &mut usize,
+) -> String {
     let (function, args, cap) = call;
     let ty = if single { "f32" } else { "f64" };
     let id = FUNCTION_NAMES
@@ -198,13 +203,31 @@ fn replay_row(row: &Row, single: bool, call: (&str, Vec<f64>, Vec<usize>), failu
         e => kind == 1 && e.strip_prefix("InvalidInput:") == Some(detail.as_str()),
     };
     if !ok {
-        writeln!(std::io::stderr(), "{}: {function} expected {} got {status} {detail}", row.case, row.error)
-            .unwrap_or_else(|e| die(e.to_string()));
+        writeln!(
+            std::io::stderr(),
+            "{}: {function} expected {} got {status} {detail}",
+            row.case,
+            row.error
+        )
+        .unwrap_or_else(|e| die(e.to_string()));
         *failures += 1;
     }
-    let detail = if detail.is_empty() { "-".to_string() } else { detail };
-    let caps = cap.iter().map(usize::to_string).collect::<Vec<_>>().join(",");
-    format!("R\t{ty}\t{id}\t{}\t{}\t{}\t{status}\t{detail}\t{caps}", row.case, hex(&args), hex(&out))
+    let detail = if detail.is_empty() {
+        "-".to_string()
+    } else {
+        detail
+    };
+    let caps = cap
+        .iter()
+        .map(usize::to_string)
+        .collect::<Vec<_>>()
+        .join(",");
+    format!(
+        "R\t{ty}\t{id}\t{}\t{}\t{}\t{status}\t{detail}\t{caps}",
+        row.case,
+        hex(&args),
+        hex(&out)
+    )
 }
 fn main() {
     let (mut count, mut failures) = (0_usize, 0_usize);
