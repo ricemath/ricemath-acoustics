@@ -726,7 +726,7 @@ fn replay_fresh_points_through_c() {
         }
     }
     let ext = counts.keys().filter(|(_, n)| EXTENSION.contains(n)).count();
-    assert_eq!(counts.len() - ext, 56, "28 functions in two types");
+    assert_eq!(counts.len() - ext, 68, "34 functions in two types");
     assert_eq!(ext, 44, "22 extension functions in two types");
     for ((is32, name), (p, b)) in &counts {
         // The extension rows have at least 5 points per type (tests/sverif.rs D2.28).

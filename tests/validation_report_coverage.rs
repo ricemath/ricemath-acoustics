@@ -1,17 +1,9 @@
 //! Each documented function is in `docs/validation-report.json` or in `NOT_IN_REPORT`.
 
-/// Documented functions with no reference rows, each with the reason. The withdrawn functions
-/// are listed. Every other documented function has rows in `tests/fixtures/values.tsv`, `tests/data/loudness.tsv` or
+/// Documented functions with no reference rows, each with the reason. The withdrawn function
+/// (`decay_time`) is listed. Every other documented function has rows in `tests/fixtures/values.tsv`, `tests/data/loudness.tsv` or
 /// `tests/data/recording.tsv`. An open fault is listed here with the words "open fault".
-const NOT_IN_REPORT: &[(&str, &str)] = &[
-    ("a_weighting", "withdrawn: see docs/WITHDRAWN.md"),
-    ("band_edges", "withdrawn: see docs/WITHDRAWN.md"),
-    ("band_index", "withdrawn: see docs/WITHDRAWN.md"),
-    ("c_weighting", "withdrawn: see docs/WITHDRAWN.md"),
-    ("decay_time", "withdrawn: see docs/WITHDRAWN.md"),
-    ("exact_centre_frequency", "withdrawn: see docs/WITHDRAWN.md"),
-    ("frequency_weighting", "withdrawn: see docs/WITHDRAWN.md"),
-];
+const NOT_IN_REPORT: &[(&str, &str)] = &[("decay_time", "withdrawn: see docs/WITHDRAWN.md")];
 
 fn read(path: &str) -> String {
     std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()

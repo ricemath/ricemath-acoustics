@@ -41,6 +41,14 @@ def check(names: list[str], sources: list[str]) -> list[str]:
             errors.append(f"{name}: rustdoc does not start with 'Withdrawn:'")
         if "docs/WITHDRAWN.md" not in block:
             errors.append(f"{name}: rustdoc has no link to docs/WITHDRAWN.md")
+    listed = set(names)
+    for i, line in enumerate(lines):
+        m = re.match(r"pub fn (\w+)", line)
+        if m and m.group(1) not in listed:
+            first, _ = doc_start(lines, i)
+            if first.startswith("/// Withdrawn:"):
+                name = m.group(1)
+                errors.append(f"{name}: has 'Withdrawn:', not in docs/withdrawn.txt")
     return errors
 
 
@@ -54,7 +62,11 @@ def main() -> int:
         bad = "/// Plain.\npub fn f() {}"
         assert not check(["f"], [good])
         assert len(check(["f"], [bad])) == 2
-        assert check(["g"], [good]) == ["g: not found in src/"]
+        assert "g: not found in src/" in check(["g"], [good])
+        stray = "/// Withdrawn: x.\npub fn s() {}"
+        assert check(["f"], [good, stray]) == [
+            "s: has 'Withdrawn:', not in docs/withdrawn.txt"
+        ]
         print("check_withdrawn self-test ok")
         return 0
     rows = (ROOT / "docs/withdrawn.txt").read_text().splitlines()

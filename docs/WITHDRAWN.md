@@ -2,44 +2,44 @@
 
 ## What is withdrawn and why
 
-The functions in the list below are withdrawn. In the last row of the chain, each call returns an error, and
-nobody works on them. This is caution. It is no statement that the code infringed a right.
+Only `decay_time` is withdrawn. It returns the error `Error::NoValue` for every input, also for a wrong one,
+with the reason "withdrawn: no clear free source, see docs/WITHDRAWN.md; use decay_time_between". Its name,
+signature and C symbol stay. This is caution. It is no statement that the code infringed a right.
 
-The list with one reason for each function is in `docs/withdrawn.txt` (name, TAB, reason).
+The list with one reason is in `docs/withdrawn.txt` (name, TAB, reason).
 
-- `exact_centre_frequency`: no free source was found for the band rule with an even fraction and for the rule that a band holds its lower edge.
-- `band_edges`: no free source was found for the band rule with an even fraction and for the rule that a band holds its lower edge.
-- `band_index`: no free source was found for the band rule with an even fraction and for the rule that a band holds its lower edge.
-- `a_weighting`: the numbers of the curves were chosen by a committee, and no free source was found for their derivation.
-- `c_weighting`: the numbers of the curves were chosen by a committee, and no free source was found for their derivation.
-- `frequency_weighting`: the numbers of the curves were chosen by a committee, and no free source was found for their derivation.
-- `decay_time`: the fixed evaluation ranges are a choice of a standard; decay_time_between, where the caller gives the range, stays.
-- `band_filter`: depends on the withdrawn band functions.
-- `highest_band_index`: depends on the withdrawn band functions.
-- `band_bank_design`: depends on the withdrawn band functions.
-- `recording_band_levels`: depends on the withdrawn band functions.
-- `weighted_band_levels`: depends on the withdrawn band functions.
-- `weighted_total_level`: depends on the withdrawn band functions.
-- `weighting_filter`: depends on the withdrawn weighting curves A and C (weighting Z has no filter and stays).
-- `recording_total_level`: depends on the withdrawn weighting curves A and C (weighting Z has no filter and stays).
-- `recording_level_series`: depends on the withdrawn weighting curves A and C (weighting Z has no filter and stays).
-- `frequency_weighting_propagate`: depends on the withdrawn function frequency_weighting.
-- `frequency_weighting_u`: depends on the withdrawn function frequency_weighting.
+- `decay_time`: no free source with its own origin was found for the 20 dB and 30 dB ranges.
 
-These stay and keep their values: centre_time, clarity, definition, schroeder_decay, decay_time_between, and
-all loudness functions (ITU-R BS.1770 is a free recommendation).
+## The way around it
 
-## The decision
+Call `decay_time_between`, where the caller gives the range (start and end level in dB). It does the same
+work. `DecayRange` and `DecayRange::levels_db` stay, so a caller can pass the endpoints of a named range
+itself. `schroeder_decay`, `decay_time_between`, `centre_time`, `clarity`, `definition` and all loudness
+functions (ITU-R BS.1770 is a free recommendation) keep their values.
 
-Owner decision of 2026-12-25: this library uses only public academic, government and open source works.
-Functions without a clear free source are withdrawn, to respect the rights of other people.
+## Returned on 2026-12-26
 
-## What a user can do
+On 2026-12-25 the owner withdrew 18 functions because no free source was known. A source search then found
+free works. Owner decision of 2026-12-26: these 17 functions come back, with no change of formula or result:
+`exact_centre_frequency`, `band_edges`, `band_index`, `band_filter`, `highest_band_index`, `band_bank_design`,
+`recording_band_levels`, `weighted_band_levels`, `weighted_total_level`, `a_weighting`, `c_weighting`,
+`frequency_weighting`, `frequency_weighting_u`, `frequency_weighting_propagate`, `weighting_filter`,
+`recording_total_level`, `recording_level_series`.
 
-- Give the value as an input (for example the band edges, the weighting values or the decay range).
-- Use the standard that you own, and take the numbers from it yourself.
+Sources (read for the project on 2026-12-26 by a separate reader; the run itself did not read them):
 
-## What must be true before a function can come back
-
-- A free source that was read, with the origin of each number.
-- A new written decision of the owner.
+- Bands: Martin and others 2021, erratum, JASA Express Letters 1, 081201, DOI 10.1121/10.0005818, eq. 2 and
+  Table 1 (CC BY 4.0). Our own derivation: an octave has the ratio 10^(3/10); N equal parts on a logarithmic
+  scale have the ratio 10^(3/(10 N)); for an odd N a band centre is at 1000 Hz, for an even N a band edge is
+  at 1000 Hz. We define that a band holds its lower edge.
+- A and C curves, design values: Owusu-Ansah 1976, PhD thesis, Georgia Institute of Technology,
+  http://hdl.handle.net/1853/27560, pages 41, 45, 46; Hedegaard 1997, Proceedings of the Institute of
+  Acoustics 19(4), page 16.
+- A and C curves, poles: Magrab (editor) 1976, NBS Technical Note 931, pages 102 and 105. Its printed
+  equation has a misprint (the two double poles are not squared); only its pole values are used.
+- A and C curves, values: 40 CFR 211.207, Figure 2; Bennett and Pearsons 1981, NASA CR-3406, pages 22 and 35
+  (tables), pages 19 to 21.
+- The same rules are also in IEC 61260-1 and IEC 61672-1, which were not read.
+- Loudness: Recommendation ITU-R BS.1770 is a permitted source (owner exception of 2026-12-26). It is free to
+  read and ITU keeps the copyright: the formulas and numbers are used, no text, table or figure is copied. The
+  edition that was read is 5 (11/2023).

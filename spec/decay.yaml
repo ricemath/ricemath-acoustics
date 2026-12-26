@@ -2,6 +2,7 @@
 name: decay
 module: decay
 status: implemented
+withdrawn: "decay_time is withdrawn: it returns Error::NoValue for every input; use decay_time_between (see docs/WITHDRAWN.md)"
 row: SCHROEDER-DECAY-AND-REVERBERATION-TIMES
 functions: [schroeder_decay, decay_time, decay_time_between]
 signatures: |

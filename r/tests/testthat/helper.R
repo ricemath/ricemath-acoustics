@@ -48,6 +48,8 @@ call_row <- function(name, variant, a, single) {
     },
     rectangular_mode_frequency = run(a[1:3], a[4:6], a[7]),
     fitzroy_reverberation_time = run(a[1], a[2:4], a[5:7], a[8]),
+    band_edges = run(a[1], a[2])[[variant]],
+    frequency_weighting = run(variant, a[1]),
     schroeder_decay = run(h())[a[5] + 1],
     decay_time_between = run(h(), a[5], a[6], a[7]),
     clarity = , definition = run(h(), a[5], a[6]),

@@ -863,12 +863,14 @@ for sample in &mut impulse {
     time += 1.0 / rate;
 }
 let mut scratch = [0.0_f64; 1000];
-let t30 = decay_time(&impulse, rate, DecayRange::T30, &mut scratch)?;
-println!("{t30:.3} s");
+// `decay_time` is withdrawn: it returns an error; use `decay_time_between`.
+let result = decay_time(&impulse, rate, DecayRange::T30, &mut scratch);
+assert!(result.is_err());
+println!("withdrawn");
 ```
 
 ```text
-0.500 s
+withdrawn
 ```
 
 - **Method:** It fits a straight line to the decay curve over the range and scales its slope to 60 dB.
@@ -1682,11 +1684,11 @@ The report has no comparison against standard tables and no speed measurement.
 
 ## Sources
 
-Note: some functions are withdrawn because no free source was found. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
+Note: only `decay_time` is withdrawn (it returns an error; use `decay_time_between`). Seventeen functions returned on 2026-12-26 with free sources. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
 
 The methods are standard physics and maths: the logarithm rules of the decibel, the ideal gas law for dry air, the energy rules for Leq and SEL, Schroeder backward integration for the decay curve, and the Sabine, Eyring and Millington room formulas.
-The band and weighting functions use the equations of the IEC 61260-1 and IEC 61672-1 standards. The decay and clarity functions use the ideas of ISO 3382-1.
-The author did not read these standards or the Schroeder paper. These pages do not claim conformance or certification.
+The band rule is published in Martin and others 2021 (JASA Express Letters 1, 081201). The A and C curves are published in Owusu-Ansah 1976, Hedegaard 1997, NBS Technical Note 931 and NASA CR-3406. The same rules are also in IEC 61260-1 and IEC 61672-1, which were not read. The decay and clarity functions use the ideas of ISO 3382-1.
+The author did not read ISO 3382-1 or the Schroeder paper. These pages do not claim conformance or certification.
 The author wrote the code new from the mathematics. The author did not read or copy the code of any other acoustics library.
 The test values come from the Python libraries mpmath, numpy and `acoustics` (all BSD-3-Clause). The test data generator calls them. It does not copy their code.
 [PROVENANCE.md](https://github.com/ricemath/ricemath-acoustics/blob/main/PROVENANCE.md) lists each source with its licence, and the citation table with its Read column.

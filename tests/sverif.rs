@@ -164,6 +164,7 @@ fn nonfinite_impulse<T: Float>() {
     };
     for range in [DecayRange::EarlyDecay, DecayRange::T20, DecayRange::T30] {
         // EarlyDecay needs more than one point above -10 dB.
+        let (start, end) = range.levels_db();
         check!(decay_time, [1.0, 1200.0], ["impulse", "sample_rate"], |a| {
             let h = [
                 a[0],
@@ -173,7 +174,13 @@ fn nonfinite_impulse<T: Float>() {
                 T::from_f64(0.01),
                 T::from_f64(0.001),
             ];
-            ac::decay_time(&h, a[1], range, &mut [T::ZERO; 6])
+            ac::decay_time_between(
+                &h,
+                a[1],
+                T::from_f64(start),
+                T::from_f64(end),
+                &mut [T::ZERO; 6],
+            )
         });
     }
     check!(
@@ -264,10 +271,6 @@ fn slice_edges<T: Float>() {
             "out",
         ),
         (
-            ac::decay_time(&[T::ONE], T::ONE, DecayRange::T30, &mut []),
-            "scratch",
-        ),
-        (
             ac::decay_time_between(&[T::ONE], T::ONE, T::ZERO, -T::ONE, &mut []),
             "scratch",
         ),
@@ -285,7 +288,13 @@ fn slice_edges<T: Float>() {
         ac::db_difference(T::ZERO, T::ONE),
         ac::equivalent_level(&[T::ZERO], T::ONE),
         ac::schroeder_decay(&[T::ZERO], &mut [T::ZERO]).map(|()| T::ZERO),
-        ac::decay_time(&[T::ONE], T::ONE, DecayRange::T30, &mut [T::ZERO]),
+        ac::decay_time_between(
+            &[T::ONE],
+            T::ONE,
+            T::from_f64(-5.0),
+            T::from_f64(-35.0),
+            &mut [T::ZERO],
+        ),
         ac::centre_time(&[T::ZERO], T::ONE),
     ] {
         let error = result.unwrap_err();
@@ -585,7 +594,11 @@ fn fresh_call_signal<T: Float>(function: &str, variant: &str, a: &[T]) -> Option
     Some(match function {
         "schroeder_decay" => ac::decay::schroeder_decay(&h, &mut s)
             .map(|()| s[usize::try_from(common::uint(a[4])).unwrap_or(0)]),
-        "decay_time" => ac::decay::decay_time(&h, a[4], common::decay_range(variant), &mut s),
+        "decay_time" => {
+            // `decay_time` is withdrawn; the fixed range goes through `decay_time_between`.
+            let (start, end) = common::decay_range(variant).levels_db();
+            ac::decay::decay_time_between(&h, a[4], T::from_f64(start), T::from_f64(end), &mut s)
+        }
         "decay_time_between" => ac::decay::decay_time_between(&h, a[4], a[5], a[6], &mut s),
         "clarity" => ac::clarity::clarity(&h, a[4], a[5]),
         "definition" => ac::clarity::definition(&h, a[4], a[5]),
@@ -1025,7 +1038,8 @@ fn f3_every_public_function_names_citation_and_float_policy() {
             .any(|w| w == name);
         assert!(listed, "{name}: spec/{spec}.yaml does not list it");
         assert!(
-            doc.contains("read: none") && doc.contains("locator: missing"),
+            (doc.contains("read: none") && doc.contains("locator: missing"))
+                || doc.contains("read for the project on 2026-12-26"),
             "{name}: citation provenance"
         );
         assert!(doc.contains("Float policy (D45):"), "{name}: float policy");
@@ -1304,9 +1318,16 @@ fn decay_grid<T: Float>() {
             .collect();
         let (mut scratch, rate) = (vec![T::ZERO; h.len()], T::from_f64(fs));
         for range in [DecayRange::EarlyDecay, DecayRange::T20, DecayRange::T30] {
-            let got = ac::decay_time(&h, rate, range, &mut scratch)
-                .unwrap()
-                .to_f64();
+            let (start, end) = range.levels_db();
+            let got = ac::decay_time_between(
+                &h,
+                rate,
+                T::from_f64(start),
+                T::from_f64(end),
+                &mut scratch,
+            )
+            .unwrap()
+            .to_f64();
             // The route O value of the same rounded response; T within its sampling error.
             let row = rows
                 .iter()
@@ -1324,7 +1345,8 @@ fn decay_grid<T: Float>() {
                 "D4.23 T {t}"
             );
         }
-        let edt = ac::decay_time(&h, rate, DecayRange::EarlyDecay, &mut scratch).unwrap();
+        let edt =
+            ac::decay_time_between(&h, rate, T::ZERO, T::from_f64(-10.0), &mut scratch).unwrap();
         let ten_db = T::from_f64(-10.0);
         let between = ac::decay_time_between(&h, rate, T::ZERO, ten_db, &mut scratch).unwrap();
         close(edt, between, 0.0, "D4.24 equal");
@@ -1477,7 +1499,7 @@ fn result_table<T: Float>() -> Vec<T> {
         ac::exceedance_level(&mut lv, p(50.0)).unwrap(),
         ac::sabine_reverberation_time(p(200.0), p(40.0), p(343.0), p(0.0)).unwrap(),
         ac::eyring_reverberation_time(p(200.0), p(220.0), p(0.2), p(343.0), p(0.0)).unwrap(),
-        ac::decay_time(&h, p(1000.0), DecayRange::T20, &mut scratch).unwrap(),
+        ac::decay_time_between(&h, p(1000.0), p(-5.0), p(-25.0), &mut scratch).unwrap(),
         out[150],
         ac::clarity(&h, p(1000.0), p(0.05)).unwrap(),
         ac::centre_time(&h, p(1000.0)).unwrap(),

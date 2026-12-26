@@ -56,8 +56,6 @@ fn count_of<T: Float>(n: usize) -> T {
     T::from_u32(hi) * T::from_f64(4_294_967_296.0) + T::from_u32(lo)
 }
 
-/// Withdrawn: depends on the withdrawn band functions. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-///
 /// The highest band index of the 1/`fraction`-octave bands that `sample_rate` can give.
 ///
 /// Tells you which bands a recording cannot give: band index `i` is available when its upper edge
@@ -84,7 +82,6 @@ fn count_of<T: Float>(n: usize) -> T {
 /// Citation: `spec/recording.yaml` (band edges from the definition; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn highest_band_index<T: Float>(fraction: u32, sample_rate: T) -> Result<i32, Error> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     if fraction == 0 {
         return Err(invalid("fraction", "must be at least 1"));
     }
@@ -178,8 +175,6 @@ pub fn calibration_level_u<T: Float>(calibration: T, calibration_u: T) -> Result
     value(T::from_f64(20.0) / T::LN_10 * (calibration_u / calibration))
 }
 
-/// Withdrawn: depends on the withdrawn band functions. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-///
 /// Designs the band-pass sections of consecutive bands, `order` sections for each band.
 ///
 /// Band `k` has index `first_index + k`; the sections of band `k` are
@@ -212,7 +207,6 @@ pub fn band_bank_design<T: Float>(
     sample_rate: T,
     sos: &mut [[T; 6]],
 ) -> Result<usize, Error> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     let n = usize::try_from(order).map_err(|_| invalid("order", "must be 1 to 4"))?;
     if !(1..=4).contains(&n) {
         return Err(invalid("order", "must be 1 to 4"));
@@ -345,8 +339,6 @@ pub fn band_bank_levels<T: Float>(
     Ok(())
 }
 
-/// Withdrawn: depends on the withdrawn band functions. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-///
 /// The equivalent level of each octave or 1/b-octave band of a recording, in one call.
 ///
 /// Band `k` has index `first_index + k`; `out.len()` bands are computed (all of `out`).
@@ -390,7 +382,6 @@ pub fn recording_band_levels<T: Float>(
     state: &mut [[T; 2]],
     out: &mut [T],
 ) -> Result<(), Error> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     let Setup {
         sample_rate,
         calibration,
@@ -486,8 +477,6 @@ pub fn weighted_energy_accumulate<T: Float>(
     Ok(())
 }
 
-/// Withdrawn: depends on the withdrawn weighting curves A and C (weighting Z has no filter and stays). See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-///
 /// The total equivalent level of a recording with A, C or Z frequency weighting, in one call.
 ///
 /// `10 log10(mean((c y_n)^2) / pref^2)` with `y` the recording through the weighting filter
@@ -512,6 +501,11 @@ pub fn weighted_energy_accumulate<T: Float>(
 /// assert_eq!(l, 0.0);
 /// ```
 ///
+/// # Accuracy
+///
+/// The digital filter for A at a sample rate of 48000 Hz is about 1.2 dB low at 10000 Hz and about
+/// 6.2 dB low at 15800 Hz; [`crate::weighting::a_weighting`] is exact there.
+///
 /// Citation: `spec/recording.yaml` (uses `spec/weighting_filters.yaml`; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn recording_total_level<T: Float>(
@@ -521,7 +515,6 @@ pub fn recording_total_level<T: Float>(
     sos: &mut [[T; 6]],
     state: &mut [[T; 2]],
 ) -> Result<T, Error> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     let Setup {
         sample_rate,
         calibration,
@@ -567,8 +560,6 @@ fn design<T: Float>(
     Ok(n)
 }
 
-/// Withdrawn: depends on the withdrawn weighting curves A and C (weighting Z has no filter and stays). See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-///
 /// The level against time of a recording with A, C or Z weighting and Fast or Slow time weighting.
 ///
 /// `out[n] = 10 log10(m_n / pref^2)` in dB, with `m_n = m_(n-1) + g ((c y_n)^2 - m_(n-1))`,
@@ -598,6 +589,11 @@ fn design<T: Float>(
 /// assert!(out[3] > out[0] && out[3] < 0.0);
 /// ```
 ///
+/// # Accuracy
+///
+/// The digital filter for A at a sample rate of 48000 Hz is about 1.2 dB low at 10000 Hz and about
+/// 6.2 dB low at 15800 Hz; [`crate::weighting::a_weighting`] is exact there.
+///
 /// Citation: `spec/recording.yaml` (definition of time weighting; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn recording_level_series<T: Float>(
@@ -609,7 +605,6 @@ pub fn recording_level_series<T: Float>(
     state: &mut [[T; 2]],
     out: &mut [T],
 ) -> Result<(), Error> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     let Setup {
         sample_rate,
         calibration,
