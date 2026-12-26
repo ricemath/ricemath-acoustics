@@ -3,14 +3,12 @@
 //! The reference derivatives come from `tests/data/uncertain_reference.tsv`, made by
 //! `tools/oracle/uncertain_reference.py` (mpmath, 50 digits).
 
-use ricemath_acoustics::Weighting;
 use ricemath_acoustics::air::*;
 use ricemath_acoustics::db::*;
 use ricemath_acoustics::levels::*;
 use ricemath_acoustics::partition::*;
 use ricemath_acoustics::room::*;
 use ricemath_acoustics::uncertain::{Measured, UncertainError, WarningKind};
-use ricemath_acoustics::weighting::*;
 
 type Case = (
     &'static str,
@@ -61,8 +59,6 @@ fn gradient(name: &str, x: &[f64]) -> Vec<f64> {
         "mode_count" => g!(mode_count_propagate, 5),
         "modal_density" => g!(modal_density_propagate, 5),
         "mean_free_path" => g!(mean_free_path_propagate, 2),
-        "a_weighting" => g!(a_weighting_propagate, 1),
-        "c_weighting" => g!(c_weighting_propagate, 1),
         _ => panic!("unknown function {name}"),
     }
 }
@@ -76,6 +72,9 @@ fn reference_derivatives_agree_with_mpmath() {
     let mut rows = 0;
     for line in TSV.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
         let cols: Vec<&str> = line.split('\t').collect();
+        if matches!(cols[0], "a_weighting" | "c_weighting") {
+            continue; // withdrawn (docs/WITHDRAWN.md): the call returns an error
+        }
         let (x, want) = (parse(cols[1]), parse(cols[2]));
         let got = gradient(cols[0], &x);
         assert_eq!(got.len(), want.len(), "{}", cols[0]);
@@ -89,7 +88,7 @@ fn reference_derivatives_agree_with_mpmath() {
         }
         rows += 1;
     }
-    assert!(rows >= 70);
+    assert!(rows >= 60);
 }
 
 #[test]
@@ -306,31 +305,10 @@ fn part2_values_have_the_bits_of_the_plain_result_and_exact_inputs_give_zero() {
     )
     .unwrap();
     assert_eq!(r.std_dev.to_bits(), 0.0_f64.to_bits());
-    for w in [Weighting::A, Weighting::C, Weighting::Z] {
-        let r = frequency_weighting_u(w, m(1000.0, 10.0)).unwrap();
-        assert_eq!(
-            r.value.to_bits(),
-            frequency_weighting(w, 1000.0_f64).unwrap().to_bits()
-        );
-    }
-    assert_eq!(
-        frequency_weighting_u(Weighting::Z, m(1000.0, 10.0))
-            .unwrap()
-            .std_dev
-            .to_bits(),
-        0.0_f64.to_bits()
-    );
-    let f = a_weighting_u(Measured::new(1000.0_f32, 10.0).unwrap()).unwrap();
-    assert_eq!(
-        f.value.to_bits(),
-        a_weighting(1000.0_f32).unwrap().to_bits()
-    );
 }
 
 #[test]
 fn part2_near_limit_names_the_input() {
-    let w = a_weighting_u(m(10.0, 6.0)).unwrap().warning.unwrap();
-    assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "frequency"));
     let w = room_constant_u(m(40.0, 1.0), m(0.97, 0.02))
         .unwrap()
         .warning
