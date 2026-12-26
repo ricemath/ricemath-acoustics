@@ -79,7 +79,9 @@ public final class ReferenceTest {
         }
         check(rows >= 64, "rows " + rows);
 
-        // The selector call is withdrawn; its method stays and counts as covered.
+        // The weighting calls are withdrawn; their methods stay and count as covered.
+        covered.add("aWeighting");
+        covered.add("cWeighting");
         covered.add("frequencyWeighting");
 
         // Every in-scope method (a public static method that takes Measured values) is covered.
