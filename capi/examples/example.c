@@ -8,6 +8,7 @@ int main(void) {
     double ranked[] = {20, 80, 40};
     double out = 0;
     float out_f32 = 0;
+    rm_acoustics_band band = {0, 0, 0};
     rm_acoustics_error_detail d;
     int32_t code;
 
@@ -15,6 +16,8 @@ int main(void) {
     printf("db_sum: %.15g\n", out);
     if (rm_acoustics_speed_of_sound_air(293.15, &out, NULL) != 0) { return 1; }
     printf("speed_of_sound_air: %.15g\n", out);
+    if (rm_acoustics_band_edges(3, 0, &band, NULL) != 0) { return 1; }
+    printf("band_edges: %.15g %.15g %.15g\n", band.lower, band.centre, band.upper);
     if (rm_acoustics_sabine_reverberation_time(100, 20, 343, 0, &out, NULL) != 0) { return 1; }
     printf("sabine_reverberation_time: %.15g\n", out);
     if (rm_acoustics_exceedance_level(ranked, 3, 50, &out, NULL) != 0) { return 1; }

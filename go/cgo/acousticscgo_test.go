@@ -36,6 +36,12 @@ func pairs() []pair {
 		{"mass_law_normal", MassLawNormal, acoustics.MassLawNormal[float64], MassLawNormalF32, acoustics.MassLawNormal[float32]},
 		{"mass_law_diffuse", MassLawDiffuse, acoustics.MassLawDiffuse[float64], MassLawDiffuseF32, acoustics.MassLawDiffuse[float32]},
 		{"critical_frequency", CriticalFrequency, acoustics.CriticalFrequency[float64], CriticalFrequencyF32, acoustics.CriticalFrequency[float32]},
+		{"exact_centre_frequency", ExactCentreFrequency, acoustics.ExactCentreFrequency[float64], ExactCentreFrequencyF32, acoustics.ExactCentreFrequency[float32]},
+		{"band_edges", BandEdges, acoustics.BandEdges[float64], BandEdgesF32, acoustics.BandEdges[float32]},
+		{"band_index", BandIndex, acoustics.BandIndex[float64], BandIndexF32, acoustics.BandIndex[float32]},
+		{"a_weighting", AWeighting, acoustics.AWeighting[float64], AWeightingF32, acoustics.AWeighting[float32]},
+		{"c_weighting", CWeighting, acoustics.CWeighting[float64], CWeightingF32, acoustics.CWeighting[float32]},
+		{"frequency_weighting", FrequencyWeighting, acoustics.FrequencyWeighting[float64], FrequencyWeightingF32, acoustics.FrequencyWeighting[float32]},
 		{"equivalent_level", EquivalentLevel, acoustics.EquivalentLevel[float64], EquivalentLevelF32, acoustics.EquivalentLevel[float32]},
 		{"exposure_level", ExposureLevel, acoustics.ExposureLevel[float64], ExposureLevelF32, acoustics.ExposureLevel[float32]},
 		{"exposure_level_from_leq", ExposureLevelFromLeq, acoustics.ExposureLevelFromLeq[float64], ExposureLevelFromLeqF32, acoustics.ExposureLevelFromLeq[float32]},
@@ -46,6 +52,7 @@ func pairs() []pair {
 		{"eyring_reverberation_time", EyringReverberationTime, acoustics.EyringReverberationTime[float64], EyringReverberationTimeF32, acoustics.EyringReverberationTime[float32]},
 		{"millington_reverberation_time", MillingtonReverberationTime, acoustics.MillingtonReverberationTime[float64], MillingtonReverberationTimeF32, acoustics.MillingtonReverberationTime[float32]},
 		{"schroeder_decay", SchroederDecay, acoustics.SchroederDecay[float64], SchroederDecayF32, acoustics.SchroederDecay[float32]},
+		{"decay_time", DecayTime, acoustics.DecayTime[float64], DecayTimeF32, acoustics.DecayTime[float32]},
 		{"decay_time_between", DecayTimeBetween, acoustics.DecayTimeBetween[float64], DecayTimeBetweenF32, acoustics.DecayTimeBetween[float32]},
 		{"clarity", Clarity, acoustics.Clarity[float64], ClarityF32, acoustics.Clarity[float32]},
 		{"definition", Definition, acoustics.Definition[float64], DefinitionF32, acoustics.Definition[float32]},
@@ -250,13 +257,8 @@ func bench(b *testing.B, name string, f func(float64) (float64, error)) {
 	}
 	b.Fatal("no successful fixture row")
 }
-
-func BenchmarkDbFromPowerRatioGo(b *testing.B) {
-	bench(b, "db_from_power_ratio", acoustics.DbFromPowerRatio[float64])
-}
-
-func BenchmarkDbFromPowerRatioCgo(b *testing.B) { bench(b, "db_from_power_ratio", DbFromPowerRatio) }
-
+func BenchmarkAWeightingGo(b *testing.B)  { bench(b, "a_weighting", acoustics.AWeighting[float64]) }
+func BenchmarkAWeightingCgo(b *testing.B) { bench(b, "a_weighting", AWeighting) }
 func BenchmarkSpeedOfSoundAirGo(b *testing.B) {
 	bench(b, "speed_of_sound_air", acoustics.SpeedOfSoundAir[float64])
 }

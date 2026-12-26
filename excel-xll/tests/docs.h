@@ -3,7 +3,7 @@ static int docs_example(HMODULE module, char lines[4][256]) {
     static const struct { const char *function; const char *formula; double first; double second; } examples[] = {
         {"db_from_power_ratio", "ACOUSTICS.DB_FROM_POWER_RATIO(2)", 2, 0},
         {"speed_of_sound_air", "ACOUSTICS.SPEED_OF_SOUND_AIR(293.15)", 293.15, 0},
-        {"power_ratio_from_db", "ACOUSTICS.POWER_RATIO_FROM_DB(10)", 10, 0},
+        {"a_weighting", "ACOUSTICS.A_WEIGHTING(1000)", 1000, 0},
         {"db_from_power_ratio", "ACOUSTICS.DB_FROM_POWER_RATIO(-1)", -1, 0}
     };
     for (size_t i = 0; i < 4; ++i) {

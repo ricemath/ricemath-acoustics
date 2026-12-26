@@ -21,8 +21,6 @@ const parse = (field) => field === '-' ? [] : field.split(',').map((h) => {
   const b = new BigUint64Array([BigInt(`0x${h}`)]);
   return new Float64Array(b.buffer)[0];
 });
-const closed = new Set(readFileSync(join(here, '../../docs/withdrawn.txt'), 'utf8').split('\n')
-  .filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.split('\t')[0]));
 const diffs = [];
 let count = 0, end = -1;
 const seen = new Set();
@@ -49,14 +47,16 @@ for (const line of readFileSync(tsvPath, 'utf8').split('\n')) {
   if (!same) diffs.push(`${kase} ${type} ${m.functionNames[Number(id)]}: want ${status} ${detail} ${results}; got ${gotStatus} ${gotDetail} ${got.map(bits).join(',')}`);
 }
 // Numbers 63 and up (recording levels, loudness) are replayed against the reference files by recording.mjs.
-const missing = m.functionNames.map((_, i) => i).filter((i) => i < 63 && !seen.has(i) && !closed.has(m.functionNames[i]));
+const missing = m.functionNames.map((_, i) => i).filter((i) => i < 63 && !seen.has(i));
 if (end !== count) diffs.push(`count ${count} differs from END ${end}`);
 if (missing.length) diffs.push(`no line for function numbers ${missing.join(',')}`);
-// Two named members against `call`.
+// Three named members against `call`.
 const same = (a, b) => a.length === b.length && a.every((x, i) => bits(x) === bits(b[i]));
+const edges = m.f64.bandEdges(3, 4);
 const checks = [
   [m.f64.dbFromPowerRatio(2.5), m.f64.call('db_from_power_ratio', [2.5])[0]],
   [m.f32.exposureLevelFromLeq(70, 8), m.f32.call('exposure_level_from_leq', [70, 8])[0]],
+  [edges.centre, m.f64.call('band_edges', [3, 4])[1]],
 ];
 for (const [a, b] of checks) if (!same([a], [b])) diffs.push(`member differs from call: ${a} ${b}`);
 if (diffs.length) {

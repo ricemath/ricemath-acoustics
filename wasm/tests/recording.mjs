@@ -22,13 +22,14 @@ test('recording levels replay tests/data/recording.tsv', () => {
   for (const [name, args, want] of rows('recording.tsv')) {
     const a = args.split(';').map(Number);
     let got;
-    if (name === 'recording_total_level') got = m.f64.recordingTotalLevel(2, a[0], a[1], a[2], a.slice(3));
+    if (name === 'recording_band_levels') got = m.f64.recordingBandLevels(a[0], a[1], a[2], a[3], a[4], a[5], 1, a.slice(6))[0];
+    else if (name === 'recording_total_level') got = m.f64.recordingTotalLevel(2, a[0], a[1], a[2], a.slice(3));
     else if (name === 'recording_level_series') got = m.f64.recordingLevelSeries(2, a[0], a[1], a[3], a[2], a.slice(4)).at(-1);
     else continue;
     near(`${name} ${args.slice(0, 30)}`, got, Number(want));
     count++;
   }
-  assert.ok(count > 0, `only ${count} rows`);
+  assert.ok(count >= 20, `only ${count} rows`);
 });
 
 test('programme loudness replays tests/data/loudness.tsv', () => {

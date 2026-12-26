@@ -8,6 +8,7 @@ with Ricemath_Acoustics.Db;
 with Ricemath_Acoustics.Levels;
 with Ricemath_Acoustics.Partition;
 with Ricemath_Acoustics.Room;
+with Ricemath_Acoustics.Weighting_Curves;
 package body Uncertain_Tests is
    use Ricemath_Acoustics;
    package A is new Ricemath_Acoustics.Air (Real);
@@ -18,8 +19,10 @@ package body Uncertain_Tests is
    use type Rm.U.Note_Kind;
    package Pt is new Ricemath_Acoustics.Partition (Real);
    package Lv is new Ricemath_Acoustics.Levels (Real);
+   package Wc is new Ricemath_Acoustics.Weighting_Curves (Real);
    use type Pt.U.Note_Kind;
    use type Lv.U.Note_Kind;
+   use type Wc.U.Note_Kind;
 
    --  One new-form row reduced to what the reference check needs.
    type Out_Row is record
@@ -32,7 +35,7 @@ package body Uncertain_Tests is
 
    function Is_New (Name : String) return Boolean
    is (Name in "mass_law_normal" | "mass_law_diffuse" | "critical_frequency"
-       | "allowed_duration" | "dose_to_twa"
+       | "a_weighting" | "c_weighting" | "allowed_duration" | "dose_to_twa"
        | "exposure_level_from_leq");
 
    function Pack_Pt (R : Pt.Measured_Result; P : Pt.Result) return Out_Row is
@@ -65,10 +68,26 @@ package body Uncertain_Tests is
       return O;
    end Pack_Lv;
 
+   function Pack_Wc (R : Wc.Measured_Result; P : Wc.Result) return Out_Row is
+      O : Out_Row;
+   begin
+      O.Ok := R.Kind = Ricemath_Acoustics.Ok and then P.Kind = Ricemath_Acoustics.Ok;
+      if O.Ok then
+         O.Bits := R.Value = P.Value;
+         O.N := R.N;
+         O.Std_Dev := R.Std_Dev;
+         for I in 1 .. R.N loop
+            O.Grad (I) := R.Gradient (I);
+         end loop;
+      end if;
+      return O;
+   end Pack_Wc;
+
    --  Calls the new Measured form and the plain form of one function (V is the input row).
    function New_Row (Name : String; V : A.U.Gradient; Sd : Real) return Out_Row is
       function Mp (I : Positive) return Pt.Measured is (Pt.Measure (V (I), Sd));
       function Ml (I : Positive) return Lv.Measured is (Lv.Measure (V (I), Sd));
+      function Mw (I : Positive) return Wc.Measured is (Wc.Measure (V (I), Sd));
    begin
       if Name = "mass_law_normal" then
          return Pack_Pt (Pt.Mass_Law_Normal (Mp (1), Mp (2), Mp (3)),
@@ -79,6 +98,10 @@ package body Uncertain_Tests is
       elsif Name = "critical_frequency" then
          return Pack_Pt (Pt.Critical_Frequency (Mp (1), Mp (2), Mp (3), Mp (4), Mp (5)),
                          Pt.Critical_Frequency (V (1), V (2), V (3), V (4), V (5)));
+      elsif Name = "a_weighting" then
+         return Pack_Wc (Wc.A_Weighting (Mw (1)), Wc.A_Weighting (V (1)));
+      elsif Name = "c_weighting" then
+         return Pack_Wc (Wc.C_Weighting (Mw (1)), Wc.C_Weighting (V (1)));
       elsif Name = "allowed_duration" then
          return Pack_Lv (Lv.Allowed_Duration (Ml (1), Ml (2), Ml (3), Ml (4)),
                          Lv.Allowed_Duration (V (1), V (2), V (3), V (4)));
@@ -434,7 +457,28 @@ package body Uncertain_Tests is
       Assert (Lv.Allowed_Duration (Lv.Measure (90.0, 1.0), Lv.Measure (85.0, 0.5),
                                    Lv.Measure (-8.0, 0.1), Lv.Measure (3.0, 0.1)).Kind
               = Ricemath_Acoustics.Invalid_Input, "allowed duration invalid kept");
-      --  The weighting functions are withdrawn (docs/WITHDRAWN.md): no test reads their values.
+      --  Weighting: near limit at 10 Hz +- 6, and the correlation matrix of 1 x 1.
+      Assert (Wc.A_Weighting (Wc.Measure (10.0, 6.0)).Note.Kind = Wc.U.Near_Limit, "a weighting near_limit");
+      Assert (Wc.C_Weighting (Wc.Measure (1000.0, 10.0), Wc.Matrix'(1 => [1 => 1.0])).Value
+              = Wc.C_Weighting (1000.0).Value, "c weighting bits");
+      --  Frequency_Weighting: A and C equal the named forms, Z is 0 with no spread.
+      declare
+         F  : constant Wc.Measured := Wc.Measure (1000.0, 10.0);
+         Fa : constant Wc.Measured_Result := Wc.Frequency_Weighting (Ricemath_Acoustics.A, F);
+         Fc : constant Wc.Measured_Result := Wc.Frequency_Weighting (Ricemath_Acoustics.C, F);
+         Fz : constant Wc.Measured_Result := Wc.Frequency_Weighting (Ricemath_Acoustics.Z, F);
+      begin
+         Assert (Fa.Value = Wc.A_Weighting (F).Value and then Fa.Std_Dev = Wc.A_Weighting (F).Std_Dev,
+                 "frequency weighting a");
+         Assert (Fc.Value = Wc.C_Weighting (F).Value and then Fc.Std_Dev = Wc.C_Weighting (F).Std_Dev,
+                 "frequency weighting c");
+         Assert (Fz.Kind = Ricemath_Acoustics.Ok and then Fz.Value = 0.0 and then Fz.Std_Dev = 0.0,
+                 "frequency weighting z");
+         Assert (Wc.Frequency_Weighting (Ricemath_Acoustics.Z, Wc.Measure (-1.0, 0.1)).Kind
+                 = Ricemath_Acoustics.Invalid_Input, "frequency weighting z invalid");
+         Assert (Wc.Frequency_Weighting (Ricemath_Acoustics.A, Wc.Measure (10.0, 6.0)).Note.Kind
+                 = Wc.U.Near_Limit, "frequency weighting near_limit");
+      end;
       --  Partition: critical frequency near limit (poisson 0.98 +- 0.02) and correlation.
       declare
          N : constant Pt.Measured_Result :=

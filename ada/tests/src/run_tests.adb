@@ -261,9 +261,9 @@ procedure Run_Tests is
    procedure Test_Uncertain (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Assert (Unc64.Reference_Rows = 54, "f64 reference rows");
+      Assert (Unc64.Reference_Rows = 61, "f64 reference rows");
       Unc64.Unit_Tests;
-      Assert (Unc32.Reference_Rows = 54, "f32 reference rows");
+      Assert (Unc32.Reference_Rows = 61, "f32 reference rows");
       Unc32.Unit_Tests;
    end Test_Uncertain;
 

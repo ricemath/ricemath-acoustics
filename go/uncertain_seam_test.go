@@ -31,6 +31,8 @@ var seamCases = []smoothCase{
 	{"schroeder_frequency", func(v []float64) (float64, error) { return SchroederFrequency(v[0], v[1], v[2]) }, SchroederFrequencyPropagate[float64], func(m []Measured[float64]) (Uncertain[float64], error) {
 		return SchroederFrequencyU(m[0], m[1], m[2])
 	}},
+	{"a_weighting", f1(AWeighting[float64]), AWeightingPropagate[float64], func(m []Measured[float64]) (Uncertain[float64], error) { return AWeightingU(m[0]) }},
+	{"c_weighting", f1(CWeighting[float64]), CWeightingPropagate[float64], func(m []Measured[float64]) (Uncertain[float64], error) { return CWeightingU(m[0]) }},
 }
 
 // Scenarios: Complete Go uncertainty API; Replay the complete reference table.
@@ -40,7 +42,6 @@ func TestSeamReplayCompleteTable(t *testing.T) {
 	for _, c := range append(append([]smoothCase(nil), smoothCases...), seamCases...) {
 		byName[c.name] = c
 	}
-	closed := withdrawnNames(t)
 	raw := must(os.ReadFile(repoPath(t, "tests/data/uncertain_reference.tsv")))
 	rows, seamRows := 0, 0
 	for _, line := range strings.Split(string(raw), "\n") {
@@ -48,9 +49,6 @@ func TestSeamReplayCompleteTable(t *testing.T) {
 			continue
 		}
 		cols := strings.Split(line, "\t")
-		if closed[cols[0]] {
-			continue // docs/withdrawn.txt closes this function
-		}
 		c, ok := byName[cols[0]]
 		if !ok {
 			t.Fatalf("the reference table has %s and Go has no case for it", cols[0])
@@ -63,8 +61,23 @@ func TestSeamReplayCompleteTable(t *testing.T) {
 			}
 		}
 	}
-	if rows < 60 || seamRows < 15 {
+	if rows < 70 || seamRows < 20 {
 		t.Fatalf("only %d rows (%d seam rows) replayed", rows, seamRows)
+	}
+	// The weighting selector gives the same bits and the same gradient as A and C; Z has gradient 0.
+	for _, w := range []struct {
+		w     Weighting
+		plain func(float64) (float64, error)
+	}{{WeightingA, AWeighting[float64]}, {WeightingC, CWeighting[float64]}} {
+		u, err := FrequencyWeightingU(w.w, mm(1000, 10))
+		want := must(w.plain(1000))
+		if err != nil || math.Float64bits(u.Value) != math.Float64bits(want) || u.StdDev <= 0 {
+			t.Fatalf("frequency weighting %v: %+v %v", w.w, u, err)
+		}
+	}
+	z, err := FrequencyWeightingPropagate(WeightingZ, []float64{1000}, []float64{10}, nil)
+	if err != nil || z.Output.StdDev != 0 || z.Gradient[0] != 0 {
+		t.Fatalf("Z weighting: %+v %v", z, err)
 	}
 }
 
@@ -89,7 +102,9 @@ func warns(t *testing.T, name, input string, u Uncertain[float64], err error) {
 // Scenario: All diagnostics match Rust. Each case is the Go copy of a Rust test of the same name.
 func TestSeamDiagnosticsMatchRust(t *testing.T) {
 	// near_limit names the input
-	u, err := MassLawDiffuseU(mm(10, 0.5), mm(500, 5), mm(413, 4), mm(1.55, 0.02))
+	u, err := AWeightingU(mm(10, 6))
+	warns(t, "a_weighting", "frequency", u, err)
+	u, err = MassLawDiffuseU(mm(10, 0.5), mm(500, 5), mm(413, 4), mm(1.55, 0.02))
 	warns(t, "mass_law_diffuse", "limit_angle", u, err)
 	u, err = MassLawDiffuseU(mm(10, 0.5), mm(500, 5), mm(413, 4), mm(1, 0.02))
 	if err != nil || u.Warning != nil {
@@ -151,6 +166,15 @@ func diagnosticsInverse(t *testing.T) {
 	var ni *NoValueError
 	if !errors.As(err, &ni) || !math.IsNaN(u.Value) || u.Err == nil {
 		t.Fatalf("negative area: %+v %v", u, err)
+	}
+	// Errors of the plain call come back with no usable output, also for the weightings.
+	var ie *InvalidInputError
+	u, err = AWeightingU(mm(-1, 0.1))
+	if !errors.As(err, &ie) || !errors.As(u.Err, &ie) || !math.IsNaN(u.Value) {
+		t.Fatalf("a_weighting error: %+v %v", u, err)
+	}
+	if err := CheckOutputs(u); !errors.As(err, &ie) {
+		t.Fatalf("CheckOutputs of a sole failed output: %v", err)
 	}
 }
 

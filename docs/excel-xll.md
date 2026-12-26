@@ -282,8 +282,8 @@ an Excel installation; loading it in Excel is the owner's installation check.
 
 ## Example
 
-The harness prints these three exported UDF results from the decibel and air modules,
-and a `#NUM!` case. Numeric output uses 12 significant digits
+The harness prints these three exported UDF results from the decibel, air and
+frequency-weighting modules, then a `#NUM!` case. Numeric output uses 12 significant digits
 (`%.12g`), which may omit trailing zeros. The harness also prints replay and
 registration summaries outside this checked block.
 
@@ -291,6 +291,6 @@ registration summaries outside this checked block.
 ```text
 ACOUSTICS.DB_FROM_POWER_RATIO(2) = 3.01029995664
 ACOUSTICS.SPEED_OF_SOUND_AIR(293.15) = 343.236165599
-ACOUSTICS.POWER_RATIO_FROM_DB(10) = 10
+ACOUSTICS.A_WEIGHTING(1000) = 0.000344464332758
 ACOUSTICS.DB_FROM_POWER_RATIO(-1) = #NUM!
 ```

@@ -1942,12 +1942,6 @@ fn d6_7_go_document_names_exist_and_name_every_function() {
     let mut table = std::collections::BTreeSet::new();
     for row in doc_rows(&doc) {
         let [_, rust, go] = &row[..] else { continue };
-        let go = &go
-            .split(" (withdrawn:")
-            .next()
-            .unwrap_or_default()
-            .trim_matches('`')
-            .to_owned();
         let snake = !rust.is_empty() && rust.chars().all(|c| c.is_ascii_lowercase() || c == '_');
         if snake
             && go.chars().all(|c| c.is_ascii_alphanumeric())

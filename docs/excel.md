@@ -407,8 +407,6 @@ They illustrate the calculation; use the full measured response for a room.
 
 ### `EXACT_CENTRE_FREQUENCY`
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
-
 **In plain words:** Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum.
 
 **Call:** `=ACOUSTICS.EXACT_CENTRE_FREQUENCY(fraction, index)`.
@@ -437,8 +435,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 **Method:** It uses the base-10 octave ratio from 1000 Hz.
 
 ### `BAND_EDGES`
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers.
 
@@ -470,8 +466,6 @@ The result is one row with lower edge, centre and upper edge, in that order.
 
 ### `BAND_INDEX`
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
-
 **In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
 
 **Call:** `=ACOUSTICS.BAND_INDEX(fraction, frequency)`.
@@ -501,8 +495,6 @@ The lower edge belongs to the band. The upper edge belongs to the next band.
 **Method:** It estimates the band with a logarithm and checks the estimate against the band edges.
 
 ### `BAND_FILTER`
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Gives you filter numbers that keep sound in one frequency band. Use them with SOS_FILTER to process samples.
 
@@ -867,8 +859,6 @@ Use numeric cells or array constants for each range.
 **Method:** It adds the squared samples from the end to the start and divides by the total (backward integration).
 
 ### `DECAY_TIME`
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
 
@@ -1866,8 +1856,6 @@ Use numeric cells or array constants for each range.
 
 ### `A_WEIGHTING`
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
-
 **In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street.
 
 **Call:** `=ACOUSTICS.A_WEIGHTING(frequency)`.
@@ -1896,8 +1884,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### `C_WEIGHTING`
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
-
 **In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise.
 
 **Call:** `=ACOUSTICS.C_WEIGHTING(frequency)`.
@@ -1925,8 +1911,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 **Method:** It uses the standard C curve with two fixed pole frequencies.
 
 ### `FREQUENCY_WEIGHTING`
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings.
 
@@ -1957,8 +1941,6 @@ Choose 0 for A, 1 for C or 2 for Z weighting.
 **Method:** It calls the A function, the C function or returns 0 for Z.
 
 ### `WEIGHTING_FILTER`
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Gives you filter numbers for A, C or Z frequency weighting. Use them with SOS_FILTER to process pressure samples.
 
@@ -2070,8 +2052,6 @@ The first output cells are the filtered samples. The final two cells per section
 
 ### `WEIGHTED_BAND_LEVELS`
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
-
 **In plain words:** Adds an A, C or Z correction to each band level. Give bands in order from low to high frequency.
 
 **Call:** `=ACOUSTICS.WEIGHTED_BAND_LEVELS(weighting, fraction, firstIndex, bandLevels)`.
@@ -2108,8 +2088,6 @@ firstIndex labels the first input band. Each next value advances the band index 
 
 ### `WEIGHTED_TOTAL_LEVEL`
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
-
 **In plain words:** Combines band levels after A, C or Z correction. Use it for a total level from a spectrum.
 
 **Call:** `=ACOUSTICS.WEIGHTED_TOTAL_LEVEL(weighting, fraction, firstIndex, bandLevels)`.
@@ -2142,8 +2120,6 @@ firstIndex labels the first input band. Each next value advances the band index 
 
 **Method:** It sums the energies after weighting at the exact band centres.
 ### `RECORDING_BAND_LEVELS`
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you the level of each octave or fractional-octave band of a recording, in one call.
 
@@ -2181,8 +2157,6 @@ Use numeric cells or array constants for the samples. Band 0 is centred on 1000 
 
 ### `RECORDING_TOTAL_LEVEL`
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
-
 **In plain words:** Tells you the total A, C or Z level of a recording, in one call.
 
 **Call:** `=ACOUSTICS.RECORDING_TOTAL_LEVEL(weighting, sampleRate, calibration, reference, samples)`.
@@ -2215,8 +2189,6 @@ Choose 0 for A, 1 for C or 2 for Z weighting.
 **Method:** It weights the samples with the weighting filter (none for Z), then gives 10 log10 of the mean square over the square of the reference.
 
 ### `RECORDING_LEVEL_SERIES`
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you the level against time of a recording, with A, C or Z weighting and Fast or Slow time weighting.
 
@@ -2285,8 +2257,6 @@ Put one channel in each column and one frame in each row. For 5.1 the columns ar
 **Method:** It applies the K-weighting filter to each channel, cuts the signal into 100 ms segments, then averages the blocks above the absolute gate (-70) and the relative gate (10 below the mean).
 
 ### `HIGHEST_BAND_INDEX`
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give.
 
@@ -2377,8 +2347,6 @@ Use numeric cells or array constants for each range.
 **Method:** First order: 20 log10(e) times the uncertainty over the factor. This is the C function `calibration_level_u`. It returns one number, not a row: the `_U` functions of the 33 measured functions return a row of value, std_dev and note.
 
 ### `BAND_BANK_DESIGN`
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Designs the band filters of consecutive bands for a sample rate.
 
@@ -3957,8 +3925,6 @@ Give the inputs in the same order as the plain function, then one standard devia
 **Method:** It propagates the standard deviations through the partial derivatives of the plain function, with independent inputs.
 
 ### `FREQUENCY_WEIGHTING_U`
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings. This form also takes the standard deviation of each measured input.
 

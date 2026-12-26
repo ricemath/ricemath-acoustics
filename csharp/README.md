@@ -338,8 +338,6 @@ Every function of the C header has a method, except two that have no method of t
 
 ### ExactCentreFrequency
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 `double ExactCentreFrequency(uint fraction, int index)`
 **In plain words:** Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum.
 
@@ -354,8 +352,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 **Method:** It uses the base-10 octave ratio from 1000 Hz.
 
 ### BandEdges
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 `Band BandEdges(uint fraction, int index)`
 **In plain words:** Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers.
@@ -372,8 +368,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### BandIndex
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 `int BandIndex(uint fraction, double frequency)`
 **In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
 
@@ -389,8 +383,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### AWeighting
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 `double AWeighting(double frequency)`
 **In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street.
 
@@ -405,8 +397,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### CWeighting
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 `double CWeighting(double frequency)`
 **In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise.
 
@@ -420,8 +410,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 **Method:** It uses the standard C curve with two fixed pole frequencies.
 
 ### FrequencyWeighting
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 `double FrequencyWeighting(Weighting weighting, double frequency)`
 **In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings.
@@ -604,8 +592,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### DecayTime
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 `double DecayTime(ReadOnlySpan<double> impulse, double sampleRate, DecayRange range, Span<double> scratch)`
 **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
 
@@ -726,8 +712,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 **Result:** Density in kg/m³.
 
 ### BandFilter
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 `int BandFilter(uint fraction, int index, uint order, double sampleRate, Span<double> sos)`
 **Inputs:**
@@ -951,8 +935,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### WeightingFilter
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 `int WeightingFilter(Weighting weighting, double sampleRate, Span<double> sos)`
 **Inputs:**
 
@@ -987,8 +969,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### WeightedBandLevels
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 `void WeightedBandLevels(Weighting weighting, uint fraction, int firstIndex, ReadOnlySpan<double> bandLevels, Span<double> output)`
 **Inputs:**
 
@@ -1002,8 +982,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### WeightedTotalLevel
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 `double WeightedTotalLevel(Weighting weighting, uint fraction, int firstIndex, ReadOnlySpan<double> bandLevels)`
 **Inputs:**
 
@@ -1015,8 +993,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 **Result:** Energy sum of weighted band levels in dB.
 
 ### HighestBandIndex
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 `int HighestBandIndex(uint fraction, double sampleRate)`
 **In plain words:** Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give.
@@ -1057,8 +1033,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### BandBankDesign
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 `int BandBankDesign(uint fraction, int firstIndex, uint order, double sampleRate, Span<double> sos)`
 **In plain words:** Designs the band filters of consecutive bands for a sample rate.
 
@@ -1098,8 +1072,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### RecordingBandLevels
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 `void RecordingBandLevels(uint fraction, int firstIndex, uint order, ReadOnlySpan<double> samples, double sampleRate, double calibration, double reference, Span<double> sos, Span<double> state, Span<double> output)`
 **In plain words:** Tells you the level of each octave or fractional-octave band of a recording, in one call.
 
@@ -1126,8 +1098,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### RecordingTotalLevel
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 `double RecordingTotalLevel(Weighting weighting, ReadOnlySpan<double> samples, double sampleRate, double calibration, double reference, Span<double> sos, Span<double> state)`
 **In plain words:** Tells you the total A, C or Z level of a recording, in one call.
 
@@ -1140,8 +1110,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 **Method:** A `float` overload has the same name. A call that fails throws `AcousticsException`; read `Kind` for the error kind.
 
 ### RecordingLevelSeries
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 `void RecordingLevelSeries(Weighting weighting, ReadOnlySpan<double> samples, double sampleRate, double calibration, double reference, double timeConstant, Span<double> sos, Span<double> state, Span<double> output)`
 **In plain words:** Tells you the level against time of a recording, with A, C or Z weighting and Fast or Slow time weighting.
@@ -1534,8 +1502,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### decayTime
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 `double decayTime(double[] impulse, double sampleRate, int range, double[] scratch)`
 
 **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
@@ -1665,8 +1631,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 **Result:** Density in kg/m³.
 
 ### bandFilter
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 `int bandFilter(int fraction, int index, int order, double sampleRate, double[] sos)`
 
@@ -1909,8 +1873,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### weightingFilter
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 `int weightingFilter(int weighting, double sampleRate, double[] sos)`
 
 **Inputs:**
@@ -1948,8 +1910,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### weightedBandLevels
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 `double[] weightedBandLevels(int weighting, int fraction, int firstIndex, double[] bandLevels, double[] out)`
 
 **Inputs:**
@@ -1963,8 +1923,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 **Result:** The `out` array of weighted band levels in dB, one per input band.
 
 ### weightedTotalLevel
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 `double weightedTotalLevel(int weighting, int fraction, int firstIndex, double[] bandLevels)`
 

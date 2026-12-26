@@ -58,7 +58,7 @@ test('JavaScript gradient propagation: variance is the sum of squared weighted d
   assert.ok(Number.isFinite(correlated));
   const mixed = api.f64.airDensity(293.15, { value: 101325, stdDev: 100 });
   assert.ok(near(mixed.stdDev, Math.abs(mixed.gradient[1]) * 100, 1e-12));
-  assert.equal(api.f64.speedOfSoundAir({ value: 293.15, stdDev: 1 }).gradient.length, 1);
+  assert.equal(api.f64.frequencyWeighting(0, { value: 1000, stdDev: 1 }).gradient.length, 1);
 });
 
 test('JavaScript input errors: reasons, invalid deviations and Uncertain objects', () => {
@@ -78,6 +78,7 @@ test('JavaScript input errors: reasons, invalid deviations and Uncertain objects
   fails(() => api.f64.airDensity({ value: 293, stdDev: 1, gradient: [1] }, 101325), (e) => assert.equal(e.code, 'bad_call'));
   fails(() => api.f64.dbSum([{ value: 1, stdDev: 1 }]), () => {});
   fails(() => api.f64.airDensity({ value: 293, stdDev: 1 }, 'x'), (e) => assert.equal(e.code, 'bad_call'));
+  fails(() => api.f64.frequencyWeighting(7, { value: 1000, stdDev: 1 }), (e) => assert.equal(e.input, 'weighting'));
 });
 
 test('JavaScript input limit: near_limit names the input and console.warn emits it', () => {
@@ -105,7 +106,7 @@ test('JavaScript corners and jumps: seams keep a finite result or raise an error
 
 test('JavaScript release checks: the plain overload comes first in the declarations', () => {
   const dts = readFileSync(join(root, 'wasm', 'js', 'acoustics.d.ts'), 'utf8');
-  for (const name of ['airDensity', 'speedOfSoundAir', 'wavelength']) {
+  for (const name of ['airDensity', 'speedOfSoundAir', 'frequencyWeighting']) {
     const lines = dts.split('\n').filter((l) => l.startsWith(`  ${name}(`));
     assert.equal(lines.length, 2, name);
     assert.ok(lines[0].endsWith(': number;') && lines[1].endsWith(': Measured;'), name);

@@ -67,8 +67,6 @@ contains
       t1 = index(line, char(9))
       t2 = t1 + index(line(t1 + 1:), char(9))
       name = line(1:t1 - 1)
-      ! docs/withdrawn.txt closes these two weightings: their rows are not replayed.
-      if (trim(name) == 'a_weighting' .or. trim(name) == 'c_weighting') cycle
       call split(line(t1 + 1:t2 - 1), v, n)
       call split(trim(line(t2 + 1:)), g, ng)
       sd = 0.001_c_double * abs(v)

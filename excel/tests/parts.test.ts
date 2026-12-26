@@ -26,6 +26,7 @@ const x = col(...Array.from({ length: 240 }, (_, i) => Math.sin((2 * Math.PI * 7
 const power = col(0.02, 0.03, 0.04, 0.03, 0.02, 0.01);
 
 await test("Given valid inputs, each part function equals its wasm member bit for bit", () => {
+  check("highestBandIndex", "highestBandIndex", [1, 8000]);
   check("calibrationFactor", "calibrationFactor", [1, col(1, -1, 1, -1)]);
   check("calibrationLevelU", "calibrationLevelU", [1, 0.01]);
   check("bandBankDesign", "bandBankDesign", [1, 0, 2, 48000, 1]);
@@ -56,6 +57,7 @@ await test("Given an invalid input, each part function throws an Excel error tha
   const named = (fn: () => unknown, input: string): void => {
     assert.throws(fn, (e: Error) => e.message.startsWith("#NUM!") && e.message.includes(input));
   };
+  named(() => functions.highestBandIndex(0, 48000), "fraction");
   named(() => functions.calibrationFactor(0, col(1)), "known_rms");
   named(() => functions.calibrationLevelU(1, -1), "calibration_u");
   named(() => functions.bandBankDesign(1, 0, 5, 48000, 1), "order");

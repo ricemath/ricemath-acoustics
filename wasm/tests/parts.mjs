@@ -24,16 +24,22 @@ test('recording parts replay tests/data/recording.tsv', () => {
   for (const [name, args, want] of rows('recording.tsv')) {
     const a = args.split(';').map(Number);
     let got;
-    // Rows of the band bank (design, accumulate) and of highest_band_index depend on withdrawn band functions.
-    if (name === 'band_bank_levels') got = f.bandBankLevels(a[1], a[2], [a[0]])[0];
+    if (name === 'band_bank_design') {
+      got = f.bandBankDesign(a[0], a[1], a[2], a[3], 1)[a[4] * 6 + a[5]];
+    } else if (name === 'band_bank_accumulate') {
+      const sos = f.bandBankDesign(a[0], a[1], a[2], a[3], 1);
+      const r = f.bandBankAccumulate(a[2], sos, new Array(2 * a[2]).fill(0), a[4], [0], a.slice(6));
+      got = r.at(-1);
+    } else if (name === 'band_bank_levels') got = f.bandBankLevels(a[1], a[2], [a[0]])[0];
     else if (name === 'weighted_energy_accumulate') got = f.weightedEnergyAccumulate([], [], a[0], 0, a.slice(1))[0];
     else if (name === 'calibration_factor') got = f.calibrationFactor(a[0], a.slice(1));
     else if (name === 'calibration_level_u') got = f.calibrationLevelU(a[0], a[1]);
+    else if (name === 'highest_band_index') got = f.highestBandIndex(a[0], a[1]);
     else continue;
     near(`${name} ${args.slice(0, 30)}`, got, Number(want));
     seen.add(name);
   }
-  assert.equal(seen.size, 4);
+  assert.equal(seen.size, 7);
 });
 
 test('loudness parts replay tests/data/loudness.tsv', () => {

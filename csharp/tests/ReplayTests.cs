@@ -201,8 +201,7 @@ internal static partial class Replay
             throw new InvalidOperationException("Missing native END count");
         }
 
-        HashSet<string> closed = File.ReadAllLines("docs/withdrawn.txt").Select(l => l.Split('\t')[0]).ToHashSet();
-        foreach (string name in names.Where(n => !closed.Contains(n)))
+        foreach (string name in names)
         {
             foreach (string precision in new[] { "f32", "f64" })
             {

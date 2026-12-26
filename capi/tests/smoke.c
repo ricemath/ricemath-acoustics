@@ -58,6 +58,7 @@ static void calls##TN(void) \
     const T ar[2] = {(T)10, (T)20}; \
     const T co[2] = {(T)0.1, (T)0.2}; \
     int32_t code; \
+    rm_acoustics_band##S band; \
     size_t i; \
     size_t sections = 0; \
     T sos[18]; \
@@ -77,13 +78,16 @@ static void calls##TN(void) \
     GOOD(FN(modal_density, S)((T)100, (T)200, (T)40, (T)1000, (T)343, &o, NULL)); \
     GOOD(FN(mean_free_path, S)((T)100, (T)200, &o, NULL)); \
     GOOD(FN(fitzroy_reverberation_time, S)((T)100, lengths, 3, axis_co, 3, (T)343, &o, NULL)); \
-    sos[0] = (T)1; sos[1] = 0; sos[2] = 0; sos[3] = (T)1; sos[4] = 0; sos[5] = 0; sections = 1; \
+    GOOD(FN(weighting_filter, S)(RM_ACOUSTICS_WEIGHTING_A, (T)48000, sos, 3, &sections, NULL)); \
     GOOD(FN(sos_response_db, S)(sos, sections, (T)1000, (T)48000, &o, NULL)); \
     GOOD(FN(sos_filter, S)(sos, sections, state, 3, pr, 3, scr, N, NULL)); \
+    GOOD(FN(weighted_band_levels, S)(RM_ACOUSTICS_WEIGHTING_A, 3, 0, lv, 3, scr, N, NULL)); \
+    GOOD(FN(weighted_total_level, S)(RM_ACOUSTICS_WEIGHTING_A, 3, 0, lv, 3, &o, NULL)); \
     GOOD(FN(molar_mass_humid_air, S)((T)0.01, &o, NULL)); \
     GOOD(FN(heat_capacity_ratio_humid_air, S)((T)0.01, &o, NULL)); \
     GOOD(FN(speed_of_sound_humid_air, S)((T)293, (T)0.01, &o, NULL)); \
     GOOD(FN(humid_air_density, S)((T)293, (T)101325, (T)0.01, &o, NULL)); \
+    GOOD(FN(band_filter, S)(3, 0, 2, (T)48000, sos, 2, &sections, NULL)); \
     GOOD(FN(exponential_mean_squares, S)(pr, 3, (T)1000, (T)0.125, scr, N, NULL)); \
     GOOD(FN(max_time_weighted_level, S)(pr, 3, (T)1000, (T)0.125, (T)1, &o, NULL)); \
     GOOD(FN(peak_level, S)(pr, 3, (T)1, &o, NULL)); \
@@ -105,6 +109,9 @@ static void calls##TN(void) \
     GOOD(FN(mass_law_normal, S)((T)10, (T)1000, (T)413, &o, NULL)); \
     GOOD(FN(mass_law_diffuse, S)((T)10, (T)1000, (T)413, (T)1.3, &o, NULL)); \
     GOOD(FN(critical_frequency, S)((T)343, (T)0.01, (T)7e10, (T)2700, (T)0.3, &o, NULL)); \
+    GOOD(FN(a_weighting, S)((T)100, &o, NULL)); \
+    GOOD(FN(c_weighting, S)((T)100, &o, NULL)); \
+    GOOD(FN(frequency_weighting, S)(RM_ACOUSTICS_WEIGHTING_A, (T)100, &o, NULL)); \
     GOOD(FN(equivalent_level, S)(pr, 3, (T)2e-5, &o, NULL)); \
     GOOD(FN(exposure_level, S)(pr, 3, (T)1000, (T)2e-5, &o, NULL)); \
     GOOD(FN(exposure_level_from_leq, S)((T)60, (T)10, &o, NULL)); \
@@ -113,8 +120,15 @@ static void calls##TN(void) \
     GOOD(FN(sabine_reverberation_time, S)((T)100, (T)20, (T)343, (T)0, &o, NULL)); \
     GOOD(FN(eyring_reverberation_time, S)((T)100, (T)120, (T)0.2, (T)343, (T)0, &o, NULL)); \
     GOOD(FN(millington_reverberation_time, S)((T)100, ar, 2, co, 2, (T)343, (T)0, &o, NULL)); \
+    GOOD(FN(decay_time, S)(imp, N, (T)1000, RM_ACOUSTICS_DECAY_RANGE_T20, scr, N, &o, NULL)); \
+    GOOD(FN(decay_time, S)(imp, N, (T)1000, RM_ACOUSTICS_DECAY_RANGE_T30, scr, N, &o, NULL)); \
+    GOOD(FN(decay_time, S)(imp, N, (T)1000, RM_ACOUSTICS_DECAY_RANGE_EARLY_DECAY, scr, N, &o, NULL)); \
     GOOD(FN(decay_time_between, S)(imp, N, (T)1000, (T)-5, (T)-15, scr, N, &o, NULL)); \
+    GOOD(FN(band_edges, S)(3, 0, &band, NULL)); \
+    GOOD(FN(exact_centre_frequency, S)(3, 4, &o, NULL)); \
     GOOD(FN(schroeder_decay, S)(imp, N, scr, N, NULL)); \
+    check(band.lower < band.centre, "band order", __LINE__); \
+    check(band.centre < band.upper, "band order", __LINE__); \
 }
 
 #define VALUES(TN, S, T) \
@@ -146,6 +160,19 @@ static void values##TN(void) \
     CHECK(FN(sos_filter, S)(identity, 1, state, 1, four, 1, &o, 1, NULL) == 0); \
     CHECK(o == (T)4); \
     CHECK(FN(sos_filter, S)(identity, 1, state, 0, four, 1, &o, 1, NULL) == 769); \
+    CHECK(FN(weighted_band_levels, S)(RM_ACOUSTICS_WEIGHTING_Z, 1, 0, four, 1, &o, 1, NULL) == 0); \
+    CHECK(o == (T)4); \
+    CHECK(FN(weighted_band_levels, S)(RM_ACOUSTICS_WEIGHTING_Z, 0, 0, four, 1, &o, 1, NULL) == 513); \
+    CHECK(FN(weighted_total_level, S)(RM_ACOUSTICS_WEIGHTING_Z, 1, 0, four, 1, &o, NULL) == 0); \
+    CHECK(o == (T)4); \
+    CHECK(FN(weighted_total_level, S)(RM_ACOUSTICS_WEIGHTING_Z, 0, 0, four, 1, &o, NULL) == 513); \
+    int32_t idx = 7; \
+    CHECK(FN(exact_centre_frequency, S)(3, 0, &o, NULL) == 0); \
+    CHECK(o == (T)1000); \
+    CHECK(FN(band_index, S)(3, (T)1000, &idx, NULL) == 0); \
+    CHECK(idx == 0); \
+    CHECK(FN(frequency_weighting, S)(RM_ACOUSTICS_WEIGHTING_Z, (T)1000, &o, NULL) == 0); \
+    CHECK(o == 0); \
     o = 9; \
     CHECK(FN(clarity, S)(one, 2, (T)1, (T)1, &o, NULL) == 0); \
     CHECK(o == 0); \
@@ -174,6 +201,7 @@ static void errors##TN(void) \
     FILL(T) \
     CHECK(FN(db_from_power_ratio, S)((T)-1, &o, NULL) == at(1, 0)); \
     CHECK(FN(db_from_power_ratio, S)((T)-1, &o, NULL) == 257); \
+    CHECK(FN(frequency_weighting, S)(3, (T)1000, &o, NULL) == 257); \
     CHECK(FN(decay_time_between, S)(imp, 3, (T)1000, (T)-5, (T)-15, scr, 2, &o, NULL) == 1537); \
     CHECK(FN(db_sum, S)(NULL, 3, &o, NULL) == 259); \
     CHECK(FN(db_sum, S)(NULL, 3, &o, NULL) == at(3, 0)); \
@@ -246,7 +274,9 @@ static void new_calls##TN(void) \
     const T p[8] = {1, 1, 1, 1, 1, 1, 1, 1}; \
     const T l[1] = {0}; \
     const T d[1] = {8}; \
+    T sos[18] = {0}; \
     T y[9] = {0}; \
+    size_t written = 99; \
     const T lengths[3] = {7, 5, 3}; \
     const uint32_t orders[3] = {1, 0, 0}; \
     CHECK(FN(allowed_duration, S)((T)85, (T)85, (T)1, (T)3, &o, NULL) == 0 && o == (T)1); \
@@ -280,6 +310,8 @@ static void new_calls##TN(void) \
     CHECK(FN(air_density, S)((T)293.15, (T)101325, &expected, NULL) == 0); \
     CHECK(FN(humid_air_density, S)((T)293.15, (T)101325, (T)0, &o, NULL) == 0 && o == expected); \
     CHECK(FN(humid_air_density, S)((T)0, (T)101325, (T)0, &o, NULL) == 257); \
+    CHECK(FN(band_filter, S)(3, 0, 2, (T)48000, sos, 3, &written, NULL) == 0 && written == 2 && sos[3] == (T)1); \
+    CHECK(FN(band_filter, S)(0, 0, 2, (T)48000, sos, 3, &written, NULL) == 257); \
     CHECK(FN(exponential_mean_squares, S)(p, 8, (T)0.001, (T)0.001, y, 9, NULL) == 0 && y[0] == (T)1 && y[7] == (T)1 && y[8] == (T)0); \
     CHECK(FN(exponential_mean_squares, S)(p, 8, (T)0, (T)1, y, 9, NULL) == 769); \
     CHECK(FN(max_time_weighted_level, S)(p, 8, (T)0.001, (T)0.001, (T)1, &o, NULL) == 0 && o == (T)0); \

@@ -82,9 +82,9 @@ contains
       case ('db_from_power_ratio', 'db_from_amplitude_ratio', 'power_ratio_from_db', &
             'amplitude_ratio_from_db', 'db_difference', 'speed_of_sound_air', 'air_density', &
             'characteristic_impedance_air', 'wavelength', 'mass_law_normal', 'mass_law_diffuse', &
-            'critical_frequency', &
-            'sabine_reverberation_time', 'eyring_reverberation_time', &
-            'exposure_level_from_leq')
+            'critical_frequency', 'a_weighting', 'c_weighting', 'exact_centre_frequency', &
+            'sabine_reverberation_time', 'eyring_reverberation_time', 'band_index', &
+            'frequency_weighting', 'exposure_level_from_leq')
         call split_numbers(trim(args), ';', a, n)
         status = -1
         y = 0
@@ -100,7 +100,11 @@ contains
             read (ocol, *) o
             read (scol, *) scale
             read (kcol, *) k
-            call check_close(trim(fname)//' '//trim(args), y, o, k*eps*scale)
+            if (trim(fname) == 'band_index') then
+              if (real(idx, c_double) /= o) call fail('band_index '//trim(args))
+            else
+              call check_close(trim(fname)//' '//trim(args), y, o, k*eps*scale)
+            end if
           end if
         end if
       end select
@@ -154,9 +158,20 @@ contains
     case ('mass_law_normal'); call mass_law_normal(a(1), a(2), a(3), y, status)
     case ('mass_law_diffuse'); call mass_law_diffuse(a(1), a(2), a(3), a(4), y, status)
     case ('critical_frequency'); call critical_frequency(a(1), a(2), a(3), a(4), a(5), y, status)
+    case ('a_weighting'); call a_weighting(a(1), y, status)
+    case ('c_weighting'); call c_weighting(a(1), y, status)
+    case ('exact_centre_frequency'); call exact_centre_frequency(int(a(1), c_int32_t), int(a(2), c_int32_t), y, status)
     case ('sabine_reverberation_time'); call sabine_reverberation_time(a(1), a(2), a(3), a(4), y, status)
     case ('eyring_reverberation_time'); call eyring_reverberation_time(a(1), a(2), a(3), a(4), a(5), y, status)
     case ('exposure_level_from_leq'); call exposure_level_from_leq(a(1), a(2), y, status)
+    case ('band_index'); call band_index(int(a(1), c_int32_t), a(2), idx, status)
+    case ('frequency_weighting')
+      select case (variant)
+      case ('A'); w = RA_WEIGHTING_A
+      case ('C'); w = RA_WEIGHTING_C
+      case default; w = RA_WEIGHTING_Z
+      end select
+      call frequency_weighting(w, a(1), y, status)
     case default
       status = -1
     end select
@@ -195,6 +210,13 @@ contains
     call exceedance_level(sorted, 20.0_c_double, y, status)
     if (status /= RA_OK) call fail('exceedance_level status')
 
+    call exact_centre_frequency(1, 0, y, status)
+    call check_close('exact_centre_frequency', y, 1000.0_c_double, 1.0e-9_c_double)
+    call band_edges(1, 0, b, status)
+    if (status /= RA_OK) call fail('band_edges status')
+    call check_close('band_edges centre', b%centre, 1000.0_c_double, 1.0e-9_c_double)
+    if (.not. (b%lower < b%centre .and. b%centre < b%upper)) call fail('band_edges order')
+
     imp = [(exp(-0.5_c_double*real(i, c_double)), i=0, 7)]
     call schroeder_decay(imp, dec, status)
     if (status /= RA_OK) call fail('schroeder_decay status')
@@ -229,6 +251,10 @@ contains
     neg = [1.0_c_double, -1.0_c_double]
     call absorption_area(neg, neg, y, status)
     if (status == RA_OK) call fail('absorption_area accepted a negative area')
+    call frequency_weighting(99, 1000.0_c_double, y, status)
+    if (status == RA_OK) call fail('frequency_weighting accepted weighting 99')
+    call band_edges(0, 0, bedge, status)
+    if (status == RA_OK) call fail('band_edges accepted fraction 0')
     ! the program is still running: a good call works after the bad ones
     call wavelength(343.0_c_double, 1000.0_c_double, y, status)
     call check_close('wavelength after error', y, 0.343_c_double, 1.0e-12_c_double)
