@@ -46,8 +46,8 @@ fn fields_equal_direct_calls_bitwise() {
     assert!(f.above_loudest.abs() < 1e-6);
 }
 
-fn name_of(e: Result<impl Sized, Error>) -> &'static str {
-    match e {
+fn name_of(e: &Result<impl Sized, Error>) -> &'static str {
+    match *e {
         Err(Error::InvalidInput { name, .. }) => name,
         Err(Error::NoValue { .. }) => "novalue",
         Err(_) => "other",
@@ -59,33 +59,33 @@ fn name_of(e: Result<impl Sized, Error>) -> &'static str {
 fn bad_inputs_name_the_argument() {
     let ok = [80.0_f64];
     assert_eq!(
-        name_of(level_sum_and_distance::<f64>(&[], 1.0, 1.0)),
+        name_of(&level_sum_and_distance::<f64>(&[], 1.0, 1.0)),
         "levels"
     );
     for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
         assert_eq!(
-            name_of(level_sum_and_distance(&[80.0, bad], 1.0, 1.0)),
+            name_of(&level_sum_and_distance(&[80.0, bad], 1.0, 1.0)),
             "levels"
         );
         assert_eq!(
-            name_of(level_sum_and_distance(&ok, bad, 1.0)),
+            name_of(&level_sum_and_distance(&ok, bad, 1.0)),
             "reference_distance"
         );
-        assert_eq!(name_of(level_sum_and_distance(&ok, 1.0, bad)), "distance");
+        assert_eq!(name_of(&level_sum_and_distance(&ok, 1.0, bad)), "distance");
     }
     for bad in [0.0_f64, -1.0] {
         assert_eq!(
-            name_of(level_sum_and_distance(&ok, bad, 1.0)),
+            name_of(&level_sum_and_distance(&ok, bad, 1.0)),
             "reference_distance"
         );
-        assert_eq!(name_of(level_sum_and_distance(&ok, 1.0, bad)), "distance");
+        assert_eq!(name_of(&level_sum_and_distance(&ok, 1.0, bad)), "distance");
     }
 }
 
 #[test]
 fn overflow_gives_no_value() {
     let e = level_sum_and_distance(&[80.0_f64], f64::MIN_POSITIVE, f64::MAX);
-    assert_eq!(name_of(e), "novalue");
+    assert_eq!(name_of(&e), "novalue");
 }
 
 #[test]

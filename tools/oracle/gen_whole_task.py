@@ -1,4 +1,4 @@
-"""Generate reference rows for whole_task.level_sum_and_distance from mpmath only, never crate code."""
+"""Generate reference rows for level_sum_and_distance from mpmath only, never crate code."""
 
 import argparse
 import pathlib
@@ -14,8 +14,12 @@ CASES = [
 ]
 
 
+COLUMNS = ["function", "levels", "reference_distance", "distance", "level_sum", "attenuation",
+           "level", "loudest", "above_loudest"]
+
+
 def reference(levels: list, ref: float, dist: float) -> dict:
-    """The five fields, at 50 digits, from the definitions."""
+    """Return the five fields, at 50 digits, from the definitions."""
     energy = mp.fsum(mp.power(10, mp.mpf(x) / 10) for x in levels)
     total = 10 * mp.log10(energy)
     att = 20 * mp.log10(mp.mpf(dist) / mp.mpf(ref))
@@ -36,7 +40,7 @@ def main() -> None:
         "# generator: tools/oracle/gen_whole_task.py version 1",
         f"# mpmath {mp.__version__}; date {args.date}; dps 50",
         "# bound: |y-o| <= 1e-9 max(1, |o|)",
-        "function\tlevels\treference_distance\tdistance\tlevel_sum\tattenuation\tlevel\tloudest\tabove_loudest",
+        "\t".join(COLUMNS),
     ]
     with mp.workdps(50):
         for levels, ref, dist in CASES:
