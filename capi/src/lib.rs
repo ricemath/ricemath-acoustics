@@ -660,6 +660,19 @@ mod tests {
                     for (code, weight) in [(0, Weighting::A), (1, Weighting::C), (2, Weighting::Z)] {
                         let mut expected = [[-123.0; 6]; 4];
                         let mut actual = expected;
+                        if weight != Weighting::Z {
+                            // Withdrawn: the A and C filters, the band levels and the total refuse with NoValue.
+                            let mut written = usize::MAX;
+                            // SAFETY: Buffers and outputs are live, aligned and disjoint.
+                            assert_eq!(unsafe { $design(code, 48000.0, actual.as_mut_ptr().cast(), 4, &raw mut written, ptr::null_mut()) }, 2);
+                            assert_eq!(written, usize::MAX);
+                            let input: [$t; 3] = [1.0, 2.0, 3.0];
+                            let mut output = [-123.0; 4];
+                            // SAFETY: Input and output storage are live and disjoint.
+                            assert_eq!(unsafe { $bands(code, 3, 0, input.as_ptr(), 3, output.as_mut_ptr(), 4, ptr::null_mut()) }, 2);
+                            fails!($t, $total, 2, code, 3, 0, input.as_ptr(), 3);
+                            continue;
+                        }
                         let n = weighting::weighting_filter(weight, 48000.0, &mut expected).unwrap();
                         let mut written = usize::MAX;
                         let mut detail = dirty();
@@ -683,11 +696,9 @@ mod tests {
                         }
                         assert_eq!(state.map(|r| r.map($t::to_bits)), want_state.map(|r| r.map($t::to_bits)));
                         assert_eq!(output.map($t::to_bits), want.map($t::to_bits));
-                        weighting::weighted_band_levels(weight, 3, 0, &input, &mut want).unwrap();
                         // SAFETY: Input and output storage are live and disjoint.
-                        assert_eq!(unsafe { $bands(code, 3, 0, input.as_ptr(), 3, output.as_mut_ptr(), 4, ptr::null_mut()) }, 0);
-                        assert_eq!(output.map($t::to_bits), want.map($t::to_bits));
-                        same!($t, $total, weighting::weighted_total_level(weight, 3, 0, &input), code, 3, 0, input.as_ptr(), 3);
+                        assert_eq!(unsafe { $bands(code, 3, 0, input.as_ptr(), 3, output.as_mut_ptr(), 4, ptr::null_mut()) }, 2);
+                        fails!($t, $total, 2, code, 3, 0, input.as_ptr(), 3);
                     }
                 }
                 #[test]
@@ -704,11 +715,11 @@ mod tests {
                         (boundary_call!($density, -1.0, 142.0, 60.0, 500.0, 343.0, buffer.as_mut_ptr(), &raw mut detail), 257, "volume", detail),
                         (boundary_call!($path, 105.0, 0.0, buffer.as_mut_ptr(), &raw mut detail), 513, "area", detail),
                         (boundary_call!($fit, 105.0, areas.as_ptr(), 2, coefficients.as_ptr(), 3, 343.0, buffer.as_mut_ptr(), &raw mut detail), 513, "areas", detail),
-                        (boundary_call!($design, 0, 48000.0, buffer.as_mut_ptr(), 2, &raw mut written, &raw mut detail), 769, "sos", detail),
+                        (boundary_call!($design, 0, 48000.0, buffer.as_mut_ptr(), 2, &raw mut written, &raw mut detail), 2, "", detail),
                         (boundary_call!($response, sos.as_ptr().cast(), 1, 0.0, 48000.0, buffer.as_mut_ptr(), &raw mut detail), 769, "frequency", detail),
                         (boundary_call!($filter, sos.as_ptr().cast(), 1, state.as_mut_ptr(), 0, areas.as_ptr(), 3, buffer.as_mut_ptr(), 3, &raw mut detail), 769, "state", detail),
-                        (boundary_call!($bands, 0, 0, 0, areas.as_ptr(), 3, buffer.as_mut_ptr(), 3, &raw mut detail), 513, "fraction", detail),
-                        (boundary_call!($total, 0, 0, 0, areas.as_ptr(), 3, buffer.as_mut_ptr(), &raw mut detail), 513, "fraction", detail),
+                        (boundary_call!($bands, 0, 0, 0, areas.as_ptr(), 3, buffer.as_mut_ptr(), 3, &raw mut detail), 2, "", detail),
+                        (boundary_call!($total, 0, 0, 0, areas.as_ptr(), 3, buffer.as_mut_ptr(), &raw mut detail), 2, "", detail),
                     ];
                     for (code, expected, field, d) in errors {
                         assert_eq!(code, expected);
@@ -771,23 +782,24 @@ mod tests {
                 use ricemath_acoustics::{bands, weighting, levels, room, decay, clarity, DecayRange, Weighting};
                 #[test]
                 fn scalar_and_band_outputs_match_core() {
-                    for (fraction, index) in [(3, 0), (24, 5)] {
-                        same!($t, $centre, bands::exact_centre_frequency::<$t>(fraction, index), fraction, index);
-                        let mut out = RmAcousticsBand { lower: 0.0, centre: 0.0, upper: 0.0 };
-                        // SAFETY: out is live writable storage; detail is optional.
-                        assert_eq!(unsafe { $edges(fraction, index, &raw mut out, ptr::null_mut()) }, 0);
-                        let expected = bands::band_edges::<$t>(fraction, index).map(|b| [b.lower.to_bits(), b.centre.to_bits(), b.upper.to_bits()]);
-                        assert_eq!(Ok([out.lower.to_bits(), out.centre.to_bits(), out.upper.to_bits()]), expected);
-                    }
+                    // Withdrawn: each returns NoValue (code 2) for every input.
+                    let mut out = RmAcousticsBand { lower: 0.0, centre: 0.0, upper: 0.0 };
+                    let mut value: $t = -123.0;
                     let mut index = -123;
+                    for (fraction, i) in [(3, 0), (24, 5)] {
+                        // SAFETY: out and value are live writable storage.
+                        assert_eq!(unsafe { $centre(fraction, i, &raw mut value, ptr::null_mut()) }, 2);
+                        // SAFETY: out is live writable storage; detail is optional.
+                        assert_eq!(unsafe { $edges(fraction, i, &raw mut out, ptr::null_mut()) }, 2);
+                    }
                     // SAFETY: index is live writable storage.
-                    assert_eq!(unsafe { $index(3, 1000.0, &raw mut index, ptr::null_mut()) }, 0);
-                    assert_eq!(Ok(index), bands::band_index::<$t>(3, 1000.0));
+                    assert_eq!(unsafe { $index(3, 1000.0, &raw mut index, ptr::null_mut()) }, 2);
+                    assert_eq!(index, -123);
                     for frequency in [10.0, 1000.0, 10_000.0] {
-                        same!($t, $a, weighting::a_weighting(frequency), frequency);
-                        same!($t, $c, weighting::c_weighting(frequency), frequency);
-                        for (code, weight) in [(RM_ACOUSTICS_WEIGHTING_A, Weighting::A), (RM_ACOUSTICS_WEIGHTING_C, Weighting::C), (RM_ACOUSTICS_WEIGHTING_Z, Weighting::Z)] {
-                            same!($t, $weight, weighting::frequency_weighting(weight, frequency), code, frequency);
+                        fails!($t, $a, 2, frequency);
+                        fails!($t, $c, 2, frequency);
+                        for code in [RM_ACOUSTICS_WEIGHTING_A, RM_ACOUSTICS_WEIGHTING_C, RM_ACOUSTICS_WEIGHTING_Z] {
+                            fails!($t, $weight, 2, code, frequency);
                         }
                     }
                     let pressures: [$t; 8] = [1.0; 8];
@@ -839,15 +851,12 @@ mod tests {
                     let mut levels: [$t; 3] = [20.0, 80.0, 40.0];
                     detailed_failure!($t, $exceed, 769, "percent", "must be between 0 and 100", levels.as_mut_ptr(), 3, 101.0);
                     assert_eq!(levels.map($t::to_bits), [20.0, 80.0, 40.0].map($t::to_bits));
-                    detailed_failure!($t, $weight, 257, "weighting", "the code is not 0, 1 or 2", 3, 1000.0);
                     detailed_failure!($t, $between, 1025, "start_db", "must be finite and at most 0", impulse.as_ptr(), 3, 1.0, 1.0, -10.0, scratch.as_mut_ptr(), 3);
                     detailed_failure!($t, $between, 1539, "scratch", "the pointer is null", impulse.as_ptr(), 3, 1.0, 0.0, -10.0, ptr::null_mut(), 3);
                     fails!($t, $time, 1025, impulse.as_ptr(), 3, 1.0, 7, scratch.as_mut_ptr(), 3);
                     let mut index = -123;
-                    // SAFETY: Output is live and the inputs are values.
-                    assert_eq!(unsafe { $index(0, 1000.0, &raw mut index, ptr::null_mut()) }, 257);
-                    // SAFETY: Output is live and the inputs are values.
-                    assert_eq!(unsafe { $index(3, 0.0, &raw mut index, ptr::null_mut()) }, 513);
+                    // SAFETY: Output is live; the withdrawn function refuses every input.
+                    assert_eq!(unsafe { $index(0, 1000.0, &raw mut index, ptr::null_mut()) }, 2);
                     assert_eq!(index, -123);
                     fails!($t, $area, 769, [8.0, 4.0].as_ptr(), 2, [0.5].as_ptr(), 1);
                     fails!($t, $between, 1537, impulse.as_ptr(), 3, 1.0, 0.0, -10.0, scratch.as_mut_ptr(), 2);
@@ -1389,36 +1398,13 @@ mod tests {
                 assert_eq!(unsafe { $squares(ptr::null(), 0, 0.0, 1.0, ptr::null_mut(), 0, &raw mut d) }, 259);
                 assert_eq!(d.code, 259);
                 text(&d.field, "pressures");
-                let mut expected = [[-123.0; 6]; 3];
+                // Withdrawn: band_filter refuses every input with NoValue (code 2) and leaves storage alone.
                 let mut sos = [[-123.0; 6]; 3];
-                let n = bands::band_filter(3, 0, 2, 48_000.0, &mut expected).unwrap();
                 let mut out = 99;
                 // SAFETY: SOS storage holds three contiguous six-coefficient sections.
-                assert_eq!(unsafe { $filter(3, 0, 2, 48_000.0, sos.as_mut_ptr().cast(), 3, &raw mut out, &raw mut d) }, 0);
-                assert_eq!(out, n);
-                assert_eq!(sos.map(|r| r.map($t::to_bits)), expected.map(|r| r.map($t::to_bits)));
-                sos.fill([-123.0; 6]);
-                out = 99;
-                // SAFETY: Live disjoint storage; invalid fraction is checked first.
-                assert_eq!(unsafe { $filter(0, 0, 2, 48_000.0, sos.as_mut_ptr().cast(), 3, &raw mut out, &raw mut d) }, 257);
-                assert_eq!(d.code, 257);
-                text(&d.field, "fraction");
+                assert_eq!(unsafe { $filter(3, 0, 2, 48_000.0, sos.as_mut_ptr().cast(), 3, &raw mut out, &raw mut d) }, 2);
                 assert_eq!(out, 99);
                 assert_eq!(sos.map(|r| r.map($t::to_bits)), [[-123.0; 6]; 3].map(|r| r.map($t::to_bits)));
-                // SAFETY: Null count output is rejected before buffer access.
-                assert_eq!(unsafe { $filter(3, 0, 2, 48_000.0, sos.as_mut_ptr().cast(), 3, ptr::null_mut(), &raw mut d) }, 1795);
-                text(&d.field, "out");
-                assert_eq!(d.code, 1795);
-                // SAFETY: The buffer is live; its declared capacity cannot hold two sections.
-                assert_eq!(unsafe { $filter(3, 0, 2, 48_000.0, sos.as_mut_ptr().cast(), 1, &raw mut out, &raw mut d) }, 1281);
-                assert_eq!(d.code, 1281);
-                text(&d.field, "sos");
-                assert_eq!(out, 99);
-                assert_eq!(sos.map(|r| r.map($t::to_bits)), [[-123.0; 6]; 3].map(|r| r.map($t::to_bits)));
-                // SAFETY: Null SOS storage is rejected before invalid fraction and null count.
-                assert_eq!(unsafe { $filter(0, 0, 2, 48_000.0, ptr::null_mut(), 0, ptr::null_mut(), &raw mut d) }, 1283);
-                assert_eq!(d.code, 1283);
-                text(&d.field, "sos");
             }
         };
     }
