@@ -7,7 +7,10 @@ const HEADER: &str = include_str!("../capi/include/ricemath_acoustics.h");
 const PAGE: &str = include_str!("../cobol/README.md");
 
 /// C functions that have no section of their own on the page, each with its reason.
-const EXCEPTIONS: &[(&str, &str)] = &[];
+const EXCEPTIONS: &[(&str, &str)] = &[(
+    "error_kind",
+    "takes a status and returns a kind, with no status of its own and no f32 form; the page names it in the section on errors",
+)];
 
 fn c_names(header: &str) -> Vec<String> {
     let mut names: Vec<String> = header

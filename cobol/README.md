@@ -1820,6 +1820,327 @@ Note: near_limit (input temperature)
 | `out` | BY REFERENCE | COMP-2 |
 | `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
 
+### allowed_duration
+
+**In plain words:** Tells you how long a person may stay at a level before the dose reaches 100 percent. Use it to see how fast the allowed time falls as the level rises.
+
+**Inputs:** `level` in dB. `criterion_level` in dB. `criterion_duration`: more than 0, the allowed time at the criterion level. `exchange_rate`: more than 0, in dB for each halving of the time.
+
+**Result:** the allowed duration, in the unit of `criterion_duration`.
+
+**It fails when:** `level` is not finite, or `criterion_duration` or `exchange_rate` is not finite and positive (invalid input). A result of zero, or one that is not finite, gives no value.
+
+**Call:** `rm_acoustics_allowed_duration` and `rm_acoustics_allowed_duration_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `level` | BY VALUE | COMP-2 |
+| `criterion_level` | BY VALUE | COMP-2 |
+| `criterion_duration` | BY VALUE | COMP-2 |
+| `exchange_rate` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### critical_distance
+
+**In plain words:** Tells you the distance from a source at which the direct sound and the reverberant sound have the same level, in metres. Use it to know where a room starts to dominate.
+
+**Inputs:** `directivity`: the factor `Q` of the source, more than 0. `room_constant`: `R` in square metres, more than 0.
+
+**Result:** the critical distance in metres.
+
+**It fails when:** an input is not finite or not positive (invalid input). A result that is not finite gives no value.
+
+**Call:** `rm_acoustics_critical_distance` and `rm_acoustics_critical_distance_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `directivity` | BY VALUE | COMP-2 |
+| `room_constant` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### direct_reverberant_level
+
+**In plain words:** Tells you the sound level in dB at a distance from a source in a room, with the direct sound and the reverberant sound added. Use it to predict the level in a room.
+
+**Inputs:** `power_level`: the sound power level of the source in dB. `directivity`: `Q`, more than 0. `distance` in metres, more than 0. `room_constant`: `R` in square metres, more than 0.
+
+**Result:** the level in dB.
+
+**It fails when:** an input is not finite or not positive, also `power_level` (invalid input). A result that is not finite gives no value.
+
+**Call:** `rm_acoustics_direct_reverberant_level` and `rm_acoustics_direct_reverberant_level_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `power_level` | BY VALUE | COMP-2 |
+| `directivity` | BY VALUE | COMP-2 |
+| `distance` | BY VALUE | COMP-2 |
+| `room_constant` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### dose_to_twa
+
+**In plain words:** Turns a noise dose in percent into a time-weighted average level in dB. Use it to report a dose as a level.
+
+**Inputs:** `dose` in percent, more than 0. `criterion_level` in dB. `exchange_rate`: more than 0, in dB for each halving of the time.
+
+**Result:** the time-weighted average level in dB.
+
+**It fails when:** an input is not valid (invalid input). A dose of zero, or a result that is not finite, gives no value.
+
+**Call:** `rm_acoustics_dose_to_twa` and `rm_acoustics_dose_to_twa_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `dose` | BY VALUE | COMP-2 |
+| `criterion_level` | BY VALUE | COMP-2 |
+| `exchange_rate` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### eyring_mean_coefficient
+
+**In plain words:** Tells you the mean absorption coefficient of a room that gives a wanted reverberation time by the Eyring rule. Use it to find how absorbent the walls must be.
+
+**Inputs:** `volume` in cubic metres. `surface_area` in square metres. `reverberation_time` in seconds. `speed` of sound in m/s. `attenuation`: the air absorption in 1/m, 0 or more (0 leaves it out).
+
+**Result:** the mean absorption coefficient.
+
+**It fails when:** `volume`, `surface_area`, `reverberation_time` or `speed` is not positive and finite, or `attenuation` is negative or not finite (invalid input). Air absorption alone is more than the wanted decay, or the result is not finite (no value).
+
+**Call:** `rm_acoustics_eyring_mean_coefficient` and `rm_acoustics_eyring_mean_coefficient_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `volume` | BY VALUE | COMP-2 |
+| `surface_area` | BY VALUE | COMP-2 |
+| `reverberation_time` | BY VALUE | COMP-2 |
+| `speed` | BY VALUE | COMP-2 |
+| `attenuation` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### heat_capacity_ratio_humid_air
+
+**In plain words:** Tells you the heat capacity ratio of humid air from its water vapour fraction. Use it for the speed of sound of humid air.
+
+**Inputs:** `vapour_fraction`: the mole fraction of water vapour, from 0 to 1.
+
+**Result:** the heat capacity ratio (no unit).
+
+**It fails when:** `vapour_fraction` is not finite or is outside 0 to 1 (invalid input). A result that is not finite gives no value.
+
+**Call:** `rm_acoustics_heat_capacity_ratio_humid_air` and `rm_acoustics_heat_capacity_ratio_humid_air_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `vapour_fraction` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### humid_air_density
+
+**In plain words:** Tells you the density of humid air in kg/m3 from the temperature, the pressure and the water vapour fraction.
+
+**Inputs:** `temperature` in kelvin. `pressure` in pascal. `vapour_fraction`: the mole fraction of water vapour, from 0 to 1.
+
+**Result:** the density in kg/m3.
+
+**It fails when:** the temperature, the pressure or the vapour fraction is not valid (invalid input). A result that is not finite gives no value.
+
+**Call:** `rm_acoustics_humid_air_density` and `rm_acoustics_humid_air_density_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `temperature` | BY VALUE | COMP-2 |
+| `pressure` | BY VALUE | COMP-2 |
+| `vapour_fraction` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### mean_free_path
+
+**In plain words:** Tells you the average distance that a sound ray travels between two wall reflections, in metres. Use it for a rough picture of a room.
+
+**Inputs:** `volume` in cubic metres. `area`: the total wall area in square metres. Both more than 0.
+
+**Result:** the mean free path in metres, `4 V / S`.
+
+**It fails when:** `volume` or `area` is not positive and finite (invalid input). A result that is not finite gives no value.
+
+**Call:** `rm_acoustics_mean_free_path` and `rm_acoustics_mean_free_path_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `volume` | BY VALUE | COMP-2 |
+| `area` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### modal_density
+
+**In plain words:** Tells you the estimated number of room modes for each hertz at a frequency. Use it to see how close the modes lie.
+
+**Inputs:** `volume` in cubic metres. `area`: the surface area in square metres. `edge_length`: the total edge length in metres. `frequency` in Hz. `speed` of sound in m/s.
+
+**Result:** the number of modes for each hertz (Weyl estimate).
+
+**It fails when:** an input is not valid (invalid input). A result that is not finite gives no value.
+
+**Call:** `rm_acoustics_modal_density` and `rm_acoustics_modal_density_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `volume` | BY VALUE | COMP-2 |
+| `area` | BY VALUE | COMP-2 |
+| `edge_length` | BY VALUE | COMP-2 |
+| `frequency` | BY VALUE | COMP-2 |
+| `speed` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### mode_count
+
+**In plain words:** Tells you the estimated number of room modes up to a frequency. Use it to see how crowded the spectrum of a room is.
+
+**Inputs:** `volume` in cubic metres. `area`: the surface area in square metres. `edge_length`: the total edge length in metres. `frequency` in Hz. `speed` of sound in m/s.
+
+**Result:** the number of modes up to `frequency` (Weyl estimate).
+
+**It fails when:** an input is not valid (invalid input). A result that is not finite gives no value.
+
+**Call:** `rm_acoustics_mode_count` and `rm_acoustics_mode_count_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `volume` | BY VALUE | COMP-2 |
+| `area` | BY VALUE | COMP-2 |
+| `edge_length` | BY VALUE | COMP-2 |
+| `frequency` | BY VALUE | COMP-2 |
+| `speed` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### molar_mass_humid_air
+
+**In plain words:** Tells you the molar mass of humid air in kg/mol from its water vapour fraction.
+
+**Inputs:** `vapour_fraction`: the mole fraction of water vapour, from 0 to 1.
+
+**Result:** the molar mass in kg/mol.
+
+**It fails when:** `vapour_fraction` is not finite or is outside 0 to 1 (invalid input). A result that is not finite gives no value.
+
+**Call:** `rm_acoustics_molar_mass_humid_air` and `rm_acoustics_molar_mass_humid_air_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `vapour_fraction` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### peak_level
+
+**In plain words:** Tells you the peak level of a pressure signal in dB, from its largest absolute pressure. Use it for short loud sounds.
+
+**Inputs:** `pressures`: the signal in pascal. `reference`: the reference pressure, usually 0.00002 Pa.
+
+**Result:** the peak level in dB.
+
+**It fails when:** `pressures` is empty or not finite, or `reference` is not finite and positive (invalid input). All pressures 0, or a result that is not finite, gives no value.
+
+**Call:** `rm_acoustics_peak_level` and `rm_acoustics_peak_level_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `pressures` | BY REFERENCE | COMP-2 table |
+| `pressures_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `reference` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### room_constant
+
+**In plain words:** Tells you the room constant `R` in square metres from the absorption area and the mean absorption coefficient. Use it for the critical distance and for the direct plus reverberant level.
+
+**Inputs:** `absorption_area` in square metres, more than 0. `mean_coefficient`: from 0 up to but not including 1.
+
+**Result:** the room constant in square metres.
+
+**It fails when:** `absorption_area` is not positive and finite, or `mean_coefficient` is outside 0 to 1 (invalid input). An overflow gives no value.
+
+**Call:** `rm_acoustics_room_constant` and `rm_acoustics_room_constant_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `absorption_area` | BY VALUE | COMP-2 |
+| `mean_coefficient` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### sabine_absorption_area
+
+**In plain words:** Tells you the absorption area in square metres that a room needs for a wanted reverberation time by the Sabine rule.
+
+**Inputs:** `volume` in cubic metres. `reverberation_time` in seconds. `speed` of sound in m/s. `attenuation`: the air absorption in 1/m, 0 or more (0 leaves it out).
+
+**Result:** the absorption area in square metres.
+
+**It fails when:** `volume`, `reverberation_time` or `speed` is not positive and finite, or `attenuation` is negative or not finite (invalid input). Air absorption alone is more than the wanted decay, or the result is not finite (no value).
+
+**Call:** `rm_acoustics_sabine_absorption_area` and `rm_acoustics_sabine_absorption_area_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `volume` | BY VALUE | COMP-2 |
+| `reverberation_time` | BY VALUE | COMP-2 |
+| `speed` | BY VALUE | COMP-2 |
+| `attenuation` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### schroeder_frequency
+
+**In plain words:** Tells you the Schroeder frequency of a room in Hz. Above it the modes of the room overlap and the sound field is diffuse.
+
+**Inputs:** `reverberation_time` in seconds. `volume` in cubic metres. `speed` of sound in m/s. All more than 0.
+
+**Result:** the Schroeder frequency in Hz.
+
+**It fails when:** an input is not finite or not positive (invalid input). A result that is not finite gives no value.
+
+**Call:** `rm_acoustics_schroeder_frequency` and `rm_acoustics_schroeder_frequency_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `reverberation_time` | BY VALUE | COMP-2 |
+| `volume` | BY VALUE | COMP-2 |
+| `speed` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### speed_of_sound_humid_air
+
+**In plain words:** Tells you the speed of sound in humid air in m/s from the temperature and the water vapour fraction.
+
+**Inputs:** `temperature` in kelvin. `vapour_fraction`: the mole fraction of water vapour, from 0 to 1.
+
+**Result:** the speed of sound in m/s.
+
+**It fails when:** the temperature or the vapour fraction is not valid (invalid input). A result that is not finite gives no value.
+
+**Call:** `rm_acoustics_speed_of_sound_humid_air` and `rm_acoustics_speed_of_sound_humid_air_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `temperature` | BY VALUE | COMP-2 |
+| `vapour_fraction` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
 ## Release notes
 
 ### 0.1.1
