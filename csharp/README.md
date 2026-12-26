@@ -127,6 +127,8 @@ Loudness: -0.691
 The signatures use the double form; the float form has the same name.
 Every function of the C header has a method, except two that have no method of their own. `rm_acoustics_error_kind` and `rm_acoustics_error_kind_name` turn a status code into an error kind and its name. The library calls them for you and puts the result in `AcousticsException.Kind`, because a status code never comes back as a number. The header has no callback.
 
+`rm_acoustics_level_sum_and_distance` and `rm_acoustics_level_sum_and_distance_f32` have no method here. It gives a record of several results; the single functions that it joins are in this language.
+
 ### DbFromPowerRatio
 
 `double DbFromPowerRatio(double ratio)`
