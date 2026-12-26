@@ -1,0 +1,74 @@
+DecayRange::levels_db	next part
+LoudnessMeter::integrated	the stream form is our own design; the standard gives the gating, not this meter
+LoudnessMeter::momentary	the stream form is our own design; the standard gives the gating, not this meter
+LoudnessMeter::new	the stream form is our own design; the standard gives the gating, not this meter
+LoudnessMeter::process	the stream form is our own design; the standard gives the gating, not this meter
+LoudnessMeter::short_term	the stream form is our own design; the standard gives the gating, not this meter
+Measured::exact	next part
+Measured::new	next part
+Measured::std_dev	next part
+Measured::value	next part
+a_weighting	next part
+absorption_area	next part
+air_density	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
+air_density_batch	next part
+air_density_propagate	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
+air_density_u	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
+allowed_duration	no source read for the exchange-rate rule
+allowed_duration_propagate	no source read for the exchange-rate rule
+allowed_duration_u	no source read for the exchange-rate rule
+band_bank_accumulate	next part
+band_bank_design	next part
+band_bank_levels	next part
+band_filter	no source read for the Butterworth band-pass by the bilinear transform
+c_weighting	next part
+calibration_factor	next part
+calibration_level_u	next part
+characteristic_impedance_air	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
+characteristic_impedance_air_batch	next part
+characteristic_impedance_air_propagate	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
+characteristic_impedance_air_u	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
+critical_distance	next part
+daily_exposure_level	no source read for the exposure definition
+direct_reverberant_level	next part
+dose_to_twa	no source read for the exchange-rate rule
+dose_to_twa_propagate	no source read for the exchange-rate rule
+dose_to_twa_u	no source read for the exchange-rate rule
+exceedance_level	no source read for the nearest-rank rule
+exponential_mean_squares	no source read for the exponential time weighting
+eyring_mean_coefficient	next part
+eyring_reverberation_time	next part
+eyring_reverberation_time_propagate	next part
+eyring_reverberation_time_u	next part
+fitzroy_reverberation_time	next part
+force_scalar_for_current_thread	next part
+frequency_weighting	next part
+frequency_weighting_propagate	next part
+frequency_weighting_u	next part
+highest_band_index	next part
+max_time_weighted_level	depends on exponential_mean_squares, which has no source read
+mean_absorption_coefficient	next part
+mean_free_path	next part
+millington_reverberation_time	next part
+modal_density	next part
+mode_count	next part
+noise_dose	no source read for the exchange-rate rule
+recording_band_levels	next part
+recording_level_series	next part
+recording_total_level	next part
+rectangular_mode_frequency	next part
+room_constant	next part
+sabine_absorption_area	next part
+sabine_reverberation_time	next part
+schroeder_frequency	next part
+sos_filter	next part
+sos_response_db	next part
+speed_of_sound_air	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
+speed_of_sound_air_batch	next part
+speed_of_sound_air_propagate	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
+speed_of_sound_air_u	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
+wavelength_batch	next part
+weighted_band_levels	next part
+weighted_energy_accumulate	next part
+weighted_total_level	next part
+weighting_filter	next part

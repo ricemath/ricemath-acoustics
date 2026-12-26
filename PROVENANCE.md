@@ -40,3 +40,7 @@ Statement: the authors did not read, translate or run the source or tests of any
 Numerical Recipes or of `acoustics` while writing this repository. Nothing was downloaded.
 
 Bands: an octave has the ratio 10^(3/10); N equal parts on a logarithmic scale have the ratio 10^(3/(10 N)); for an odd N a band centre is at 1000 Hz, for an even N a band edge is at 1000 Hz. We define that a band holds its lower edge. A committee chose the curves of the A and C weightings; the four poles follow from the design values 10^1.5, 10^3.9 and 10^2.45 Hz with half power at the two corner frequencies.
+
+| Hak, Wenmaekers, van Luxemburg 2012, Acta Acustica united with Acustica 98(6), 907-915, DOI 10.3813/AAA.918574 | 2012 | paper (cite only) | text | Table I, p. 909: the formulas of clarity, definition, centre time and the decay curve; read directly on 2026-12-25 |
+| Goswami, AcoustiVision Pro, arXiv:2602.12299 | 2026 | CC BY 4.0 | text | eq. 2 to 4 (decay curve), eq. 7 (decay time), eq. 9 to 11 (clarity, definition); read directly on 2026-12-25; formulas only, no text copied |
+| Masovic, Room Acoustics, TU Berlin, arXiv:2111.01900 | 2021 | open access (cite only) | text | eq. 6.22 (centre time); read directly on 2026-12-25 |

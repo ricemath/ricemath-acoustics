@@ -114,6 +114,13 @@ impl<T: Float> Kahan<T> {
 ///
 /// Citation: `spec/decay.yaml` (Schroeder 1965 and ISO 3382-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - Hak and others 2012, Table I, p. 909 (formula; read: direct).
+/// - Goswami 2026, eq. 2 to 4 (formula; read: direct).
+/// - Schroeder 1965, missing (see-also; read: none).
+/// - Method: `docs/methods/decay.md#schroeder_decay`.
 pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Error> {
     check_slice("impulse", impulse)?;
     if out.len() < impulse.len() {
@@ -173,6 +180,10 @@ pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Err
 ///
 /// Citation: `spec/decay.yaml` (the function is withdrawn; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T`; it returns an error before any arithmetic.
+///
+/// # References
+///
+/// Withdrawn: closed by the owner; see `docs/withdrawn.txt`.
 pub fn decay_time<T: Float>(
     impulse: &[T],
     sample_rate: T,
@@ -233,6 +244,12 @@ pub fn decay_time<T: Float>(
 ///
 /// Citation: `spec/decay.yaml` (Schroeder 1965 and ISO 3382-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - Goswami 2026, eq. 7 and T = -60/slope (formula; read: direct).
+/// - Schroeder 1965, missing (see-also; read: none).
+/// - Method: `docs/methods/decay.md#decay_time_between`.
 pub fn decay_time_between<T: Float>(
     impulse: &[T],
     sample_rate: T,

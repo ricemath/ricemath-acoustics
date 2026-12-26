@@ -200,6 +200,10 @@ python3 -I tools/check_withdrawn.py
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
+step "sources and methods of the public functions (standard-library check)"
+python3 -I tools/bibliography.py --check
+python3 -I tests/bibliography/test_bibliography.py
+
 step "user pages: function sections, plain words, footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py

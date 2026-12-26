@@ -88,6 +88,11 @@ use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, f
 ///
 /// Citation: `spec/levels.yaml` (definitions of Leq, SEL and Ln; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/levels.md#equivalent_level`.
 pub fn equivalent_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Error> {
     check_slice("pressures", pressures)?;
     check_positive("reference", reference)?;
@@ -137,6 +142,11 @@ pub fn equivalent_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Er
 ///
 /// Citation: `spec/levels.yaml` (definitions of Leq, SEL and Ln; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/levels.md#exposure_level`.
 pub fn exposure_level<T: Float>(pressures: &[T], sample_rate: T, reference: T) -> Result<T, Error> {
     check_slice("pressures", pressures)?;
     check_positive("sample_rate", sample_rate)?;
@@ -183,6 +193,11 @@ pub fn exposure_level<T: Float>(pressures: &[T], sample_rate: T, reference: T) -
 ///
 /// Citation: `spec/levels.yaml` (definitions of Leq, SEL and Ln; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/levels.md#exposure_level_from_leq`.
 pub fn exposure_level_from_leq<T: Float>(leq: T, duration: T) -> Result<T, Error> {
     check_finite("leq", leq)?;
     check_positive("duration", duration)?;
@@ -231,6 +246,12 @@ pub fn exposure_level_from_leq<T: Float>(leq: T, duration: T) -> Result<T, Error
 ///
 /// Citation: `spec/levels.yaml` (definitions of Leq, SEL and Ln; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/levels.md#exceedance_level`.
+/// - Gap: no source read for the nearest-rank rule.
 pub fn exceedance_level<T: Float>(levels: &mut [T], percent: T) -> Result<T, Error> {
     check_slice("levels", levels)?;
     check_finite("percent", percent)?;
@@ -301,6 +322,12 @@ pub const TIME_CONSTANT_SLOW: f64 = 1.0;
 /// Citation: `spec/time_weighting.yaml` (definitions of time weighting and the peak level; read:
 /// none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/levels.md#exponential_mean_squares`.
+/// - Gap: no source read for the exponential time weighting.
 pub fn exponential_mean_squares<T: Float>(
     pressures: &[T],
     sample_rate: T,
@@ -361,6 +388,12 @@ pub fn exponential_mean_squares<T: Float>(
 /// Citation: `spec/time_weighting.yaml` (definitions of time weighting and the peak level; read:
 /// none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/levels.md#max_time_weighted_level`.
+/// - Gap: depends on `exponential_mean_squares`, which has no source read.
 pub fn max_time_weighted_level<T: Float>(
     pressures: &[T],
     sample_rate: T,
@@ -420,6 +453,11 @@ pub fn max_time_weighted_level<T: Float>(
 /// Citation: `spec/time_weighting.yaml` (definitions of time weighting and the peak level; read:
 /// none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/levels.md#peak_level`.
 pub fn peak_level<T: Float>(pressures: &[T], reference: T) -> Result<T, Error> {
     check_slice("pressures", pressures)?;
     check_positive("reference", reference)?;
@@ -475,6 +513,12 @@ fn scaled_squares<T: Float>(pressures: &[T]) -> Result<(T, T, T), Error> {
 ///
 /// Citation: `spec/noise_dose.yaml` (dose definitions; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/levels.md#daily_exposure_level`.
+/// - Gap: no source read for the exposure definition.
 pub fn daily_exposure_level<T: Float>(
     levels: &[T],
     durations: &[T],
@@ -512,6 +556,12 @@ pub fn daily_exposure_level<T: Float>(
 ///
 /// Citation: `spec/noise_dose.yaml` (dose definitions; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/levels.md#noise_dose`.
+/// - Gap: no source read for the exchange-rate rule.
 pub fn noise_dose<T: Float>(
     levels: &[T],
     durations: &[T],
@@ -555,6 +605,12 @@ pub fn noise_dose<T: Float>(
 ///
 /// Citation: `spec/noise_dose.yaml` (dose definitions; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/levels.md#allowed_duration`.
+/// - Gap: no source read for the exchange-rate rule.
 pub fn allowed_duration<T: Float>(
     level: T,
     criterion_level: T,
@@ -594,6 +650,12 @@ pub fn allowed_duration<T: Float>(
 ///
 /// Citation: `spec/noise_dose.yaml` (dose definitions; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/levels.md#dose_to_twa`.
+/// - Gap: no source read for the exchange-rate rule.
 pub fn dose_to_twa<T: Float>(dose: T, criterion_level: T, exchange_rate: T) -> Result<T, Error> {
     crate::error::check_non_negative("dose", dose)?;
     check_finite("criterion_level", criterion_level)?;
@@ -663,6 +725,10 @@ fn positive_result<T: Float>(result: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/levels.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`exposure_level_from_leq`]: see the references there.
 pub fn exposure_level_from_leq_u<T: Float>(
     leq: Measured<T>,
     duration: Measured<T>,
@@ -705,6 +771,10 @@ pub fn exposure_level_from_leq_u<T: Float>(
 ///
 /// Citation: `spec/levels.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`exposure_level_from_leq`]: see the references there.
 pub fn exposure_level_from_leq_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],
@@ -759,6 +829,10 @@ pub fn exposure_level_from_leq_propagate<T: Float>(
 ///
 /// Citation: `spec/levels.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`allowed_duration`]: see the references there.
 pub fn allowed_duration_u<T: Float>(
     level: Measured<T>,
     criterion_level: Measured<T>,
@@ -813,6 +887,10 @@ pub fn allowed_duration_u<T: Float>(
 ///
 /// Citation: `spec/levels.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`allowed_duration`]: see the references there.
 pub fn allowed_duration_propagate<T: Float>(
     values: [T; 4],
     std_devs: [T; 4],
@@ -879,6 +957,10 @@ pub fn allowed_duration_propagate<T: Float>(
 ///
 /// Citation: `spec/levels.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`dose_to_twa`]: see the references there.
 pub fn dose_to_twa_u<T: Float>(
     dose: Measured<T>,
     criterion_level: Measured<T>,
@@ -926,6 +1008,10 @@ pub fn dose_to_twa_u<T: Float>(
 ///
 /// Citation: `spec/levels.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`dose_to_twa`]: see the references there.
 pub fn dose_to_twa_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],

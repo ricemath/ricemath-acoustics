@@ -103,6 +103,8 @@
     test programs with native access enabled, and check Javadoc with all documentation lint checks.
     Each call owns a confined arena; no call argument memory survives the call.
 
+12. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in `docs/methods/<module>.md`, or a line in `docs/missing-citations.txt` with a reason (the file `docs/bibliography/first-gaps.txt` only gets shorter). `tools/bibliography.py --check` is in the gate; `--write` makes the generated files (do not edit them by hand). The form is in `docs/bibliography/README.md`.
+
 ## 7. Where things are
 
 | Path | Content |
