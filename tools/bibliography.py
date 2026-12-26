@@ -279,9 +279,12 @@ def bib(d: dict) -> str:
     kinds = {"paper": "article", "book": "book", "report": "techreport", "standard": "misc"}
     out = ["% Made by tools/bibliography.py --write. Do not edit by hand.\n"]
     for key, w in sorted(d["works"].items()):
-        out.append(f"@{kinds.get(w.get('kind'), 'misc')}{{{key},")
-        out.append("  author = {" + " and ".join(w.get("authors", [])) + "},")
-        out.extend(("  title = {" + w.get("title", "") + "},", "  year = {" + str(w.get("year", "")) + "},"))
+        out.extend((
+            f"@{kinds.get(w.get('kind'), 'misc')}{{{key},",
+            "  author = {" + " and ".join(w.get("authors", [])) + "},",
+            "  title = {" + w.get("title", "") + "},",
+            "  year = {" + str(w.get("year", "")) + "},",
+        ))
         for k, b in BIBFIELDS:
             if w.get(k):
                 out.append(f"  {b} = {{{w[k]}}},")
