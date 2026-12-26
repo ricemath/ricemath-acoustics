@@ -110,7 +110,7 @@ final class ReplayTests: XCTestCase {
                 let row = line.components(separatedBy: "\t")
                 let single = row[1] == "f32"
                 let name = names[Int(row[2])!]
-                covered.insert(name + row[1])
+                covered.insert(name + row[1]); FileHandle.standardError.write(Data("DBG \(name) \(row[1]) \(row[3])\n".utf8))
                 var args = try Replay.arguments(name, Replay.decode(row[4]))
                 let capacity = row.count > 8 && !row[8].isEmpty ? row[8].split(separator: ",").map { Int($0)! } : []
                 var size: Int
