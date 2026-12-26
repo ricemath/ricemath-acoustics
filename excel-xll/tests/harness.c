@@ -137,6 +137,7 @@ static void error_mapping(void) {
 }
 #include "docs.h"
 #include "uncertain.h"
+#include "loudness.h"
 int main(int argc, char **argv) {
     if (argc < 3) { return 1; }
     wchar_t path[1024];
@@ -158,6 +159,7 @@ int main(int argc, char **argv) {
     failures += replay_coverage(module);
     failures += docs_check(module);
     failures += uncertain_check(module);
+    failures += loudness_check(module);
     for (size_t i = 0; i < ROW_COUNT; ++i) { check(registrations[i] == 1); }
     unary(module, "xll_speed_of_sound_air", 293.15, rm_acoustics_speed_of_sound_air);
     density(module);
