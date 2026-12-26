@@ -282,7 +282,7 @@ an Excel installation; loading it in Excel is the owner's installation check.
 
 ## Example
 
-The harness prints these three exported UDF results from the decibel and air modules, then
+The harness prints these three exported UDF results from the decibel and air modules,
 and a `#NUM!` case. Numeric output uses 12 significant digits
 (`%.12g`), which may omit trailing zeros. The harness also prints replay and
 registration summaries outside this checked block.
