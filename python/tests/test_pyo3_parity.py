@@ -23,6 +23,18 @@ from .test_replay import require
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+# The recording and loudness functions come from the ctypes layer: the pyo3 module has the rest.
+CTYPES_ONLY = frozenset(tuple(PARAMETERS)[63:])
+
+
+def shared(module: object) -> dict[str, Callable[..., object]]:
+    """Return the functions that the pyo3 module holds; the others must be ctypes-only."""
+    held = {n: f for n, f in PUBLIC.items() if hasattr(module, n)}
+    left = {n.removesuffix("_f32") for n in PUBLIC if n not in held}
+    require(left <= CTYPES_ONLY, f"pyo3 lacks {sorted(left - CTYPES_ONLY)}")
+    return held
+
+
 # Sample scalar values by parameter name; other scalars are 0.5.
 SCALARS = {
     "ratio": 2.0,
@@ -170,7 +182,7 @@ def outcome(func: Callable[..., object], args: list[object]) -> tuple[object, ..
 def test_every_public_function_has_the_same_signature() -> None:
     """Scenario: every public function has the same signature."""
     module = native()
-    for name, func in PUBLIC.items():
+    for name, func in shared(module).items():
         require(hasattr(module, name), f"{name} exists")
         want = [(p.name, p.kind, p.default) for p in inspect.signature(func).parameters.values()]
         got = inspect.signature(getattr(module, name)).parameters.values()
@@ -182,6 +194,8 @@ def test_f64_and_f32_forms_exist() -> None:
     module = native()
     for name in PARAMETERS:
         require(name in PUBLIC and f"{name}_f32" in PUBLIC, f"{name} ctypes forms")
+        if name in CTYPES_ONLY:
+            continue
         require(callable(getattr(module, name, None)), f"{name} pyo3")
         require(callable(getattr(module, f"{name}_f32", None)), f"{name}_f32 pyo3")
 
@@ -212,7 +226,7 @@ def bad_inputs(name: str, *, single: bool) -> list[list[object]]:
 def test_incorrect_input_raises_the_same_error() -> None:
     """Scenario: incorrect input raises the same error."""
     module = native()
-    for name, func in PUBLIC.items():
+    for name, func in shared(module).items():
         single = name.endswith("_f32")
         base = name.removesuffix("_f32")
         cases = bad_inputs(base, single=single) + bad_inputs(base, single=single)[:0]
@@ -226,7 +240,7 @@ def test_incorrect_input_raises_the_same_error() -> None:
 def test_buffer_inputs_give_equal_results() -> None:
     """Scenario: buffer inputs give equal results."""
     module = native()
-    for name, func in PUBLIC.items():
+    for name, func in shared(module).items():
         single = name.endswith("_f32")
         base = name.removesuffix("_f32")
         for view in (False, True):
@@ -261,6 +275,6 @@ def test_gil_is_released_around_pure_math() -> None:
         body = text.split(f"macro_rules! {helper}", 1)[1].split("\n}\n", 1)[0]
         require(".detach(" in body, f"{helper} runs inside detach")
     require(
-        defined == len(PARAMETERS),
-        f"{defined} definitions for {len(PARAMETERS)} functions",
+        defined == len(PARAMETERS) - len(CTYPES_ONLY),
+        f"{defined} definitions for {len(PARAMETERS) - len(CTYPES_ONLY)} functions",
     )

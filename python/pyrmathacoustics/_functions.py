@@ -6,7 +6,7 @@ from __future__ import annotations
 import ctypes as c
 import inspect
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 from . import _uncertain
 from ._errors import check
@@ -102,14 +102,50 @@ _PART2 = {
     "weighted_band_levels": "i u i a m|weighting fraction first_index band_levels out",
     "weighted_total_level": "i u i a >r|weighting fraction first_index band_levels",
 }
-for _name, _layout in _PART2.items():
+# Recording and loudness layouts: z size_t scalar, x pointer to one mutable real (no length),
+# q mutable state quadruples (four scalars per channel).
+_PART3 = {
+    "highest_band_index": "u r >i|fraction sample_rate",
+    "calibration_factor": "a r >r|samples known_rms",
+    "calibration_level_u": "r r >r|calibration calibration_u",
+    "band_bank_design": "u i u r s >n|fraction first_index order sample_rate sos",
+    "band_bank_accumulate": "u S t a r m|order sos state samples calibration energy",
+    "band_bank_levels": "a z r m|energy count reference out",
+    "recording_band_levels": (
+        "u i u a r r r s t m|fraction first_index order samples sample_rate calibration "
+        "reference sos state out"
+    ),
+    "weighted_energy_accumulate": "S t a r x|sos state samples calibration energy",
+    "recording_total_level": (
+        "i a r r r s t >r|weighting samples sample_rate calibration reference sos state"
+    ),
+    "recording_level_series": (
+        "i a r r r r s t m|weighting samples sample_rate calibration reference "
+        "time_constant sos state out"
+    ),
+    "channel_weights": "i m >n|layout weights",
+    "k_weighting_design": "r m|sample_rate out",
+    "segment_length": "r >n|sample_rate",
+    "segment_powers": (
+        "a z z a r q m >n|samples frames channel_count weights sample_rate state out"
+    ),
+    "loudness_from_power": "r >r|power",
+    "loudness_from_power_u": "r r >r|power power_u",
+    "windowed_loudness": "a z m >n|segments window out",
+    "momentary_loudness_series": "a m >n|segments out",
+    "short_term_loudness_series": "a m >n|segments out",
+    "integrated_loudness": "a >r|segments",
+    "programme_loudness": "i a z r m >r|layout samples frames sample_rate segments",
+}
+_DIVISOR = {"s": 6, "S": 6, "t": 2, "q": 4}
+for _name, _layout in (_PART2 | _PART3).items():
     PROTOTYPES[_name], PARAMETERS[_name] = _layout.split("|")
 
 
 def _argtypes(kinds: list[str], real: type, *, single: bool) -> list[Any]:
     """Return the ctypes argument types of a prototype."""
     # Configure here as well: the extension table is registered after the loader runs.
-    scalars = {"r": real, "i": c.c_int32, "u": c.c_uint32}
+    scalars = {"r": real, "i": c.c_int32, "u": c.c_uint32, "z": c.c_size_t}
     outputs = scalars | {"n": c.c_size_t, "b": BandF32 if single else NativeBand}
     argtypes: list[Any] = []
     for kind in kinds:
@@ -117,6 +153,8 @@ def _argtypes(kinds: list[str], real: type, *, single: bool) -> list[Any]:
             argtypes.append(c.POINTER(outputs[kind[1:]]))
         elif kind in scalars:
             argtypes.append(scalars[kind])
+        elif kind == "x":
+            argtypes.append(c.POINTER(real))
         else:
             argtypes.extend(
                 (c.POINTER(c.c_uint32 if kind == "U" else real), c.c_size_t),
@@ -138,6 +176,28 @@ def _fallback(
     if result is NotImplemented:
         raise error
     return result
+
+
+def _convert(name: str, kind: str, value: object, real: type) -> list[object]:
+    """Turn one Python argument of prototype kind `kind` into C arguments."""
+    if kind in "riuz":
+        return [value if kind == "r" else int(cast("float", value))]
+    seq = cast("list[float]", value)
+    ctype = cast("Any", real)
+    if kind == "x":
+        if len(seq) != 1:
+            msg = f"{PARAMETERS[name].split()[-1]} must hold exactly one value"
+            raise ValueError(msg)
+        return [(ctype * 1).from_buffer(seq)]
+    divisor = _DIVISOR.get(kind, 1)
+    if kind in {"a", "c", "U", "S"}:
+        element = cast("Any", c.c_uint32 if kind == "U" else real)
+        try:
+            return [(element * len(seq))(*seq), len(seq) // divisor]
+        except TypeError:
+            _uncertain.reject_batch(name, "array", value)
+            raise
+    return [(ctype * len(seq)).from_buffer(seq), len(seq) // divisor]
 
 
 def _make(name: str, *, single: bool) -> Callable[..., object]:
@@ -170,24 +230,9 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
                 c_args.append(c.byref(out))
                 continue
             value = next(values)
-            if kind in "riu":
-                c_args.append(value if kind == "r" else int(value))
-            elif kind in {"a", "c", "U", "S"}:
-                element = c.c_uint32 if kind == "U" else real
-                try:
-                    c_args += [
-                        (element * len(value))(*value),
-                        len(value) // (6 if kind == "S" else 1),
-                    ]
-                except TypeError:
-                    _uncertain.reject_batch(name, "array", value)
-                    raise
-            else:
+            if kind not in "riuz" and kind not in {"a", "c", "U", "S"}:
                 buffer = value
-                c_args += [
-                    (real * len(value)).from_buffer(value),
-                    len(value) // {"s": 6, "t": 2}.get(kind, 1),
-                ]
+            c_args += _convert(name, kind, value, real)
         detail = ErrorDetail()
         try:
             status = cfunc(*c_args, c.byref(detail))
