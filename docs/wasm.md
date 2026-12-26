@@ -352,7 +352,8 @@ The gate compares this block with the example output byte for byte.
 ```text
 Power ratio 10: 10 dB
 Sound speed at 293.15 K: 343.23616559880764 m/s
-Power ratio at 10 dB: 10
+Third-octave centre at index 0: 1000 Hz
+A weighting at 1000 Hz: 0.00034446433275821947 dB
 Absorption area: 12 m^2
 Error: status=513 code=invalid_input input=pressure reason=must be finite and greater than 0
 ```

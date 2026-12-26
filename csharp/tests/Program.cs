@@ -105,6 +105,12 @@ internal static class Program
         Near(63.0102999566398, Acoustics.DbSum([60.0, 60.0]), 1e-9, "DbSum f64");
         Near(63.0103, Acoustics.DbSum([60.0f, 60.0f]), 1e-3, "DbSum f32");
         Near(0.343, Acoustics.Wavelength(343.0, 1000.0), 1e-12, "Wavelength");
+        Band band = Acoustics.BandEdges(3, 0);
+        Near(1000.0, band.Centre, 1e-9, "BandEdges centre");
+        Require(band.Lower < band.Centre && band.Centre < band.Upper, "band order");
+        BandF32 bandF32 = Acoustics.BandEdgesF32(3, 0);
+        Near(1000.0, bandF32.Centre, 1e-3, "BandEdgesF32 centre");
+        Near(0.0, Acoustics.FrequencyWeighting(Weighting.A, 1000.0), 0.01, "A weighting at 1 kHz");
         double[] levels = [50.0, 70.0, 60.0];
         Near(70.0, Acoustics.ExceedanceLevel(levels, 0.0), 1e-9, "ExceedanceLevel");
         Require(Acoustics.Version().Length > 0, "version text");

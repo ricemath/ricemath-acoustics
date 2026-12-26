@@ -1,25 +1,90 @@
+with Ada.Numerics.Generic_Elementary_Functions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
-with Fixture_Reader;
+with Interfaces; with Fixture_Reader;
+with Ricemath_Acoustics.Bands;
 package body Bands_Tests is
-   --  The band functions are withdrawn (docs/WITHDRAWN.md). No value of them is read here.
-   Withdrawn : constant array (1 .. 3) of Unbounded_String :=
-     [To_Unbounded_String ("exact_centre_frequency"), To_Unbounded_String ("band_edges"),
-      To_Unbounded_String ("band_index")];
-   --  Given the fixture file, when it is read, then the rows of the withdrawn band functions are skipped.
+   use Ricemath_Acoustics;
+   use type Interfaces.Integer_32;
+   package B is new Ricemath_Acoustics.Bands (Real);
+   package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
+   procedure Check_Error (E : Error; Want, Context : String) is
+   begin
+      Assert ((if Want = "-" then E.Kind = Ok
+               elsif Want = "NoValue" then E.Kind = No_Value
+               else E.Kind = Invalid_Input and then "InvalidInput:" & Image (E.Name) = Want),
+              Context & " expected " & Want);
+   end Check_Error;
+   Tab : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
+      function Field (Row : Fixture_Reader.Fields_Vectors.Vector; Name : String) return String
+      is (To_String (Row (Fixture_Reader.Col (Tab, Name))));
+      procedure Row_Check (Row : Fixture_Reader.Fields_Vectors.Vector; Op : Positive) is
+         Raw : constant String := Field (Row, "args"); Want : constant String := Field (Row, "error"); V : array (1 .. 2) of Real := [others => 0.0];
+         Start : Positive := Raw'First; N : Natural := 0; X, O, Scale, K : Long_Float; Present : Boolean; Got : Real := 0.0; E : Error;
+      begin
+         for I in Raw'First .. Raw'Last + 1 loop
+            if I = Raw'Last + 1 or else Raw (I) = ';' then
+               Fixture_Reader.Parse (Raw (Start .. I - 1), X, Present); Assert (Present, "argument"); N := N + 1; V (N) := Real (X); Start := I + 1; end if;
+         end loop;
+            declare R : constant B.Result :=
+                 (case Op is
+                    when 1 => B.Exact_Centre_Frequency (Interfaces.Unsigned_32 (V (1)), Interfaces.Integer_32 (V (2))),
+                    when 2 => B.Band_Edges (Interfaces.Unsigned_32 (V (1)), Interfaces.Integer_32 (V (2))),
+                    when others => B.Band_Index (Interfaces.Unsigned_32 (V (1)), V (2)));
+            begin
+               if R.Kind /= Ok then E := R.Err; elsif Op = 3 then Got := Real (R.Index); elsif Op = 1 then Got := R.Value;
+               else
+                  Got := (if Field (Row, "variant") = "lower" then R.Frequencies.Lower
+                          elsif Field (Row, "variant") = "upper" then R.Frequencies.Upper
+                          else R.Frequencies.Centre); end if; end;
+         Check_Error (E, Want, Field (Row, "function") & " " & Raw);
+         if Want = "-" then
+            Fixture_Reader.Parse (Field (Row, "o"), O, Present); Fixture_Reader.Parse (Field (Row, "scale"), Scale, Present);
+            Fixture_Reader.Parse (Field (Row, "k"), K, Present);
+            Assert (Fixture_Reader.Matches (Long_Float (Got), O, K * Eps * Scale),
+                    "route O " & Field (Row, "function") & " " & Raw & Real'Image (Got)); Fixture_Reader.Parse (Field (Row, "x"), X, Present);
+            Assert (not Present or else Fixture_Reader.Matches (Long_Float (Got), X,
+                    K * Eps * Scale + abs (X - O)), "route X " & Raw); end if; end Row_Check;
+      Names : constant array (1 .. 3) of Unbounded_String :=
+        [To_Unbounded_String ("exact_centre_frequency"), To_Unbounded_String ("band_edges"),
+         To_Unbounded_String ("band_index")];
+   --  Given every fixture row, when both types replay it, then values and named errors match.
    procedure Replay is
-      Tab : constant Fixture_Reader.Table := Fixture_Reader.Read (Fixture);
-      Skipped : Natural := 0;
+      Counts : array (1 .. 3) of Natural := [others => 0];
    begin
       for Row of Tab.Rows loop
-         for Name of Withdrawn loop
-            if To_String (Row (Fixture_Reader.Col (Tab, "function"))) = To_String (Name) then
-               Skipped := Skipped + 1; end if; end loop; end loop;
-      Assert (Skipped >= 0 and then Real (Eps) > 0.0, "withdrawn band rows skipped");
-   end Replay;
-   --  Given the withdrawn band functions, when the properties run, then nothing is called.
+         for Op in Names'Range loop
+            if Field (Row, "function") = To_String (Names (Op)) then
+               Row_Check (Row, Op); Counts (Op) := Counts (Op) + 1; end if; end loop; end loop;
+      Assert (Counts = [56, 168, (if Real'Machine_Mantissa = 24 then 78 else 82)],
+              "all fixture rows replayed"); end Replay;
+   --  Given bands, when transformed, then the Rust band properties hold.
    procedure Properties is
+      Fractions : constant array (1 .. 4) of Interfaces.Unsigned_32 := [1, 3, 6, 12];
+      procedure Near (Got, Want : Real; K : Real := 64.0) is
+      begin Assert (abs (Got - Want) <= K * Real (Eps) * Real'Max (1.0, abs Want), "property value"); end Near;
    begin
-      Assert (Withdrawn'Length = 3, "three withdrawn band functions");
+      for F of Fractions loop
+         for I in Interfaces.Integer_32 range -20 .. 20 loop
+            declare R : constant B.Result := B.Band_Edges (F, I); Next : constant B.Result := B.Band_Edges (F, I + 1);
+               Centre : constant B.Result := B.Exact_Centre_Frequency (F, I); Step : constant Real := 64.0 * Real (Eps);
+            begin
+               Assert (B.Band_Index (F, R.Frequencies.Lower).Index in I - 1 .. I,
+                       "rounded lower boundary");
+               Assert (B.Band_Index (F, R.Frequencies.Upper).Index in I .. I + 1,
+                       "rounded upper boundary");
+               Near (R.Frequencies.Upper, Next.Frequencies.Lower); Assert (B.Band_Index (F, Centre.Value).Index = I, "centre round trip");
+               Assert (B.Band_Index (F, R.Frequencies.Lower * (1.0 + Step)).Index = I, "above lower");
+               Assert (B.Band_Index (F, R.Frequencies.Lower * (1.0 - Step)).Index = I - 1, "below lower");
+               Assert (B.Band_Index (F, R.Frequencies.Upper * (1.0 - Step)).Index = I, "below upper");
+               Assert (B.Band_Index (F, R.Frequencies.Upper * (1.0 + Step)).Index = I + 1, "above upper");
+               Near (Fn.Sqrt (R.Frequencies.Lower * R.Frequencies.Upper), R.Frequencies.Centre);
+               Near (B.Exact_Centre_Frequency (F, I + Interfaces.Integer_32 (F)).Value / Centre.Value,
+                     Fn."**" (10.0, 0.3)); end; end loop; end loop;
+      declare X : Long_Float; Present : Boolean;
+      begin
+         Fixture_Reader.Parse ("nan", X, Present);
+         Check_Error (B.Band_Index (0, Real (X)).Err, "InvalidInput:fraction", "fraction first");
+      end;
    end Properties;
 end Bands_Tests;

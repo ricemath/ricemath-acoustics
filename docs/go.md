@@ -79,10 +79,10 @@ The function names map one-to-one; units are listed by group. Other consistent u
 | Air | `humid_air_density` | `HumidAirDensity` |
 | Air | `characteristic_impedance_air` | `CharacteristicImpedanceAir` |
 | Air | `wavelength` | `Wavelength` |
-| Bands | `exact_centre_frequency` | `ExactCentreFrequency` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) |
-| Bands | `band_edges` | `BandEdges` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) |
-| Bands | `band_index` | `BandIndex` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) |
-| Bands | `band_filter` | `BandFilter` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) |
+| Bands | `exact_centre_frequency` | `ExactCentreFrequency` |
+| Bands | `band_edges` | `BandEdges` |
+| Bands | `band_index` | `BandIndex` |
+| Bands | `band_filter` | `BandFilter` |
 | Db | `db_from_power_ratio` | `DbFromPowerRatio` |
 | Db | `db_from_amplitude_ratio` | `DbFromAmplitudeRatio` |
 | Db | `power_ratio_from_db` | `PowerRatioFromDb` |
@@ -126,24 +126,24 @@ The function names map one-to-one; units are listed by group. Other consistent u
 | Partition | `mass_law_normal` | `MassLawNormal` |
 | Partition | `mass_law_diffuse` | `MassLawDiffuse` |
 | Partition | `critical_frequency` | `CriticalFrequency` |
-| Weighting | `aweighting` | `AWeighting` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) |
-| Weighting | `cweighting` | `CWeighting` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) |
-| Weighting | `frequency_weighting` | `FrequencyWeighting` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) |
-| Weighting | `weighting_filter` | `WeightingFilter` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) |
+| Weighting | `aweighting` | `AWeighting` |
+| Weighting | `cweighting` | `CWeighting` |
+| Weighting | `frequency_weighting` | `FrequencyWeighting` |
+| Weighting | `weighting_filter` | `WeightingFilter` |
 | Weighting | `sos_response_db` | `SosResponseDb` |
 | Weighting | `sos_filter` | `SosFilter` |
-| Weighting | `weighted_band_levels` | `WeightedBandLevels` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) |
-| Weighting | `weighted_total_level` | `WeightedTotalLevel` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) |
-| Recording | `highest_band_index` | `HighestBandIndex` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) |
+| Weighting | `weighted_band_levels` | `WeightedBandLevels` |
+| Weighting | `weighted_total_level` | `WeightedTotalLevel` |
+| Recording | `highest_band_index` | `HighestBandIndex` |
 | Recording | `calibration_factor` | `CalibrationFactor` |
 | Recording | `calibration_level_u` | `CalibrationLevelU` |
-| Recording | `band_bank_design` | `BandBankDesign` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) |
+| Recording | `band_bank_design` | `BandBankDesign` |
 | Recording | `band_bank_accumulate` | `BandBankAccumulate` |
 | Recording | `band_bank_levels` | `BandBankLevels` |
-| Recording | `recording_band_levels` | `RecordingBandLevels` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) |
+| Recording | `recording_band_levels` | `RecordingBandLevels` |
 | Recording | `weighted_energy_accumulate` | `WeightedEnergyAccumulate` |
-| Recording | `recording_total_level` | `RecordingTotalLevel` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) |
-| Recording | `recording_level_series` | `RecordingLevelSeries` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) |
+| Recording | `recording_total_level` | `RecordingTotalLevel` |
+| Recording | `recording_level_series` | `RecordingLevelSeries` |
 | Loudness | `channel_weights` | `ChannelWeights` |
 | Loudness | `k_weighting_design` | `KWeightingDesign` |
 | Loudness | `segment_length` | `SegmentLength` |
@@ -341,29 +341,27 @@ the same real function, so they have no seam. `FrequencyWeighting*` takes the `W
 | `EyringMeanCoefficient` | `EyringMeanCoefficientU` | `EyringMeanCoefficientPropagate` |
 | `DirectReverberantLevel` | `DirectReverberantLevelU` | `DirectReverberantLevelPropagate` |
 | `SchroederFrequency` | `SchroederFrequencyU` | `SchroederFrequencyPropagate` |
-| `AWeighting` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) | `AWeightingU` | `AWeightingPropagate` |
-| `CWeighting` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) | `CWeightingU` | `CWeightingPropagate` |
-| `FrequencyWeighting` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) | `FrequencyWeightingU` | `FrequencyWeightingPropagate` |
+| `AWeighting` | `AWeightingU` | `AWeightingPropagate` |
+| `CWeighting` | `CWeightingU` | `CWeightingPropagate` |
+| `FrequencyWeighting` | `FrequencyWeightingU` | `FrequencyWeightingPropagate` |
 
 ### Plain and uncertain calls side by side
 
 Plain calls do not change. The first call below is the plain one; the second gives the same value and adds the standard deviation.
 
 ```go
-plain, err := acoustics.SabineReverberationTime(200.0, 40, 343, 0.001)
+plain, err := acoustics.AWeighting(1000.0)
 if err != nil {
 	panic(err)
 }
-measured, err := acoustics.SabineReverberationTimeU(
-	acoustics.Measured[float64]{Value: 200, StdDev: 2}, acoustics.Measured[float64]{Value: 40, StdDev: 1},
-	acoustics.Measured[float64]{Value: 343, StdDev: 1}, acoustics.Measured[float64]{Value: 0.001, StdDev: 0.0001})
+measured, err := acoustics.AWeightingU(acoustics.Measured[float64]{Value: 1000, StdDev: 10})
 if err != nil {
 	panic(err)
 }
 fmt.Printf("%.6f %.6f %.6f\n", plain, measured.Value, measured.StdDev)
 ```
 
-The output is `0.789774 0.789774 0.021032`: the value and the standard deviation in seconds.
+The output is `0.000344 0.000344 0.030528`: the value and the standard deviation in dB.
 
 
 ## cgo package

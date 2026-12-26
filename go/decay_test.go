@@ -108,3 +108,10 @@ func TestDecayErrorsNameTheInput(t *testing.T) {
 		require(t, matchesError(c.err, c.want), "got %v want %s", c.err, c.want)
 	}
 }
+
+// Given the withdrawn decay_time, when it runs, then it returns the NoValue error.
+func TestDecayTimeIsWithdrawn(t *testing.T) {
+	h := exponential[float64](40)
+	_, err := DecayTime(h, 1000, DecayRangeT20, make([]float64, len(h)))
+	require(t, matchesError(err, "NoValue"), "decay_time error: %v", err)
+}

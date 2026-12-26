@@ -14,9 +14,31 @@ func nearRel(t *testing.T, row string, got, want, rel float64) {
 	}
 }
 
+func recordingBandRow(t *testing.T, name string, a []float64) float64 {
+	t.Helper()
+	order := uint32(a[2])
+	sos, st, out := make([][6]float64, order), make([][2]float64, order), make([]float64, 1)
+	setup := Setup[float64]{SampleRate: a[3], Calibration: a[4], Reference: a[5]}
+	if name == "band_bank_accumulate" {
+		must(BandBankDesign(uint32(a[0]), int32(a[1]), order, a[3], sos))
+		if err := BandBankAccumulate(order, sos, st, a[6:], a[4], out); err != nil {
+			t.Fatal(err)
+		}
+	} else if err := RecordingBandLevels(uint32(a[0]), int32(a[1]), order, a[6:], setup, sos, st, out); err != nil {
+		t.Fatal(err)
+	}
+	return out[0]
+}
+
 func recordingRow(t *testing.T, name string, a []float64) float64 {
 	t.Helper()
 	switch name {
+	case "band_bank_design":
+		sos := make([][6]float64, uint32(a[2]))
+		must(BandBankDesign(uint32(a[0]), int32(a[1]), uint32(a[2]), a[3], sos))
+		return sos[int(a[4])][int(a[5])]
+	case "band_bank_accumulate", "recording_band_levels":
+		return recordingBandRow(t, name, a)
 	case "band_bank_levels":
 		out := make([]float64, 1)
 		if err := BandBankLevels([]float64{a[0]}, int(a[1]), a[2], out); err != nil {
@@ -43,6 +65,8 @@ func recordingRow(t *testing.T, name string, a []float64) float64 {
 		return must(CalibrationFactor(a[1:], a[0]))
 	case "calibration_level_u":
 		return must(CalibrationLevelU(a[0], a[1]))
+	case "highest_band_index":
+		return float64(must(HighestBandIndex(uint32(a[0]), a[1])))
 	}
 	t.Fatalf("unknown function %s", name)
 	return 0
@@ -50,35 +74,17 @@ func recordingRow(t *testing.T, name string, a []float64) float64 {
 
 func TestRecordingReplaysTheReferenceFile(t *testing.T) {
 	table := repoTable(t, "tests/data/recording.tsv")
-	closed := withdrawnNames(t)
-	rows := 0
+	if len(table.Rows) < 100 {
+		t.Fatalf("only %d rows", len(table.Rows))
+	}
 	for _, row := range table.Rows {
-		// Rows of a withdrawn function, and rows that need a band bank, are not replayed.
-		if closed[row[0]] || row[0] == "band_bank_accumulate" {
-			continue
-		}
-		rows++
 		a := args[float64](row[1])
 		rel := 1e-9
+		if row[0] == "band_bank_design" {
+			rel = 1e-12
+		}
 		nearRel(t, row[0]+" "+row[1][:min(30, len(row[1]))], recordingRow(t, row[0], a), num(row[2]), rel)
 	}
-}
-
-// withdrawnNames reads the names that docs/withdrawn.txt closes.
-func withdrawnNames(t *testing.T) map[string]bool {
-	t.Helper()
-	names := map[string]bool{}
-	for _, line := range strings.Split(string(repoFile(t, "docs/withdrawn.txt")), "\n") {
-		if name, _, _ := strings.Cut(line, "\t"); strings.TrimSpace(name) != "" && !strings.HasPrefix(name, "#") {
-			names[name] = true
-		}
-	}
-	// The Go package does not hold these 17 returned functions yet; the rows are replayed
-	// again when the language folders get them back (a later row).
-	for _, n := range strings.Fields("exact_centre_frequency band_edges band_index band_filter highest_band_index band_bank_design recording_band_levels weighted_band_levels weighted_total_level a_weighting c_weighting frequency_weighting frequency_weighting_u frequency_weighting_propagate weighting_filter recording_total_level recording_level_series") {
-		names[n] = true
-	}
-	return names
 }
 
 func tone(f, amp float64, n int) []float64 {
@@ -89,15 +95,48 @@ func tone(f, amp float64, n int) []float64 {
 	return x
 }
 
-func TestRecordingToneAndErrors(t *testing.T) {
+func TestRecordingToneAndSplitsAndErrors(t *testing.T) {
 	x := tone(1000, 1, 48000)
 	setup := Setup[float64]{SampleRate: 48000, Calibration: 1, Reference: 1}
-	l := must(RecordingTotalLevel(WeightingZ, x, setup, make([][6]float64, 3), make([][2]float64, 3)))
-	if math.Abs(l-10*math.Log10(0.5)) > 0.05 {
-		t.Errorf("Z: %v", l)
+	out := make([]float64, 3)
+	if err := RecordingBandLevels(1, -1, 4, x, setup, make([][6]float64, 12), make([][2]float64, 12), out); err != nil {
+		t.Fatal(err)
+	}
+	if math.Abs(out[1]-10*math.Log10(0.5)) > 0.02 || out[1]-out[0] < 20 {
+		t.Errorf("levels %v", out)
+	}
+	for _, w := range []Weighting{WeightingA, WeightingC, WeightingZ} {
+		l := must(RecordingTotalLevel(w, x, setup, make([][6]float64, 3), make([][2]float64, 3)))
+		if math.Abs(l-10*math.Log10(0.5)) > 0.05 {
+			t.Errorf("%v: %v", w, l)
+		}
+	}
+	// Two parts of a recording give the same bits as one.
+	sos, whole := make([][6]float64, 8), make([]float64, 2)
+	must(BandBankDesign(1, 0, 4, 48000, sos))
+	st1, st2, e2 := make([][2]float64, 8), make([][2]float64, 8), make([]float64, 2)
+	if err := BandBankAccumulate(4, sos, st1, x, 1, whole); err != nil {
+		t.Fatal(err)
+	}
+	_ = BandBankAccumulate(4, sos, st2, x[:77], 1, e2)
+	_ = BandBankAccumulate(4, sos, st2, x[77:], 1, e2)
+	if math.Float64bits(whole[0]) != math.Float64bits(e2[0]) || math.Float64bits(whole[1]) != math.Float64bits(e2[1]) {
+		t.Errorf("split differs: %v %v", whole, e2)
+	}
+	// One invalid input for each of the main errors.
+	err := RecordingBandLevels(1, 0, 5, x, setup, make([][6]float64, 4), make([][2]float64, 4), out[:1])
+	var bad *InvalidInputError
+	if !errors.As(err, &bad) || bad.Name != "order" || !errors.Is(err, ErrInvalidInput) {
+		t.Errorf("order: %v", err)
 	}
 	if _, err := CalibrationFactor(make([]float64, 3), 1); !errors.Is(err, ErrNoValue) {
 		t.Errorf("zero samples: %v", err)
+	}
+	if err := RecordingLevelSeries(WeightingA, x, setup, 0, make([][6]float64, 3), make([][2]float64, 3), make([]float64, len(x))); err == nil || !strings.Contains(err.Error(), "time_constant") {
+		t.Errorf("time constant: %v", err)
+	}
+	if _, err := HighestBandIndex(0, 48000.0); !errors.Is(err, ErrInvalidInput) {
+		t.Errorf("fraction: %v", err)
 	}
 }
 

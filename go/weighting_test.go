@@ -56,8 +56,28 @@ func filterFixture[T Float](v string, a []T) (T, error) {
 	return output[0], err
 }
 
-// The replays of the withdrawn weighting, band and filter functions are gone (docs/withdrawn.txt).
 func weightingReplays[T Float](t *testing.T) {
+	calls := weightingCalls[T]()
+	for _, group := range []struct {
+		file, names string
+		rows        int
+	}{
+		{"values", "a_weighting c_weighting frequency_weighting", 70},
+		{"weighted_bands", "weighted_band_levels weighted_total_level", 0},
+		{"weighting_filters", "weighting_filter sos_response_db sos_filter", 380},
+	} {
+		table := readTable[T](t, "values")
+		if group.file != "values" {
+			table = repoTable(t, "tests/data/"+group.file+pick(is32[T](), "_f32", "")+".tsv")
+		}
+		total := 0
+		for _, name := range strings.Fields(group.names) {
+			r := replay(t, table, name, calls[name])
+			total += r.Rows
+			t.Logf("float32=%v %s: %+v", is32[T](), name, r)
+		}
+		require(t, total == pick(group.rows > 0, group.rows, len(table.Rows)), "%s missing rows: %d", group.file, total)
+	}
 	input, output := []T{1, -2, 3}, make([]T, 3)
 	state := [][2]T{{0, 0}}
 	require(t, SosFilter([][6]T{{1, 0, 0, 1, 0, 0}}, state, input, output) == nil && reflect.DeepEqual(input, output), "identity SOS")

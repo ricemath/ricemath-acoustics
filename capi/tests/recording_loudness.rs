@@ -20,9 +20,36 @@ fn band_levels_match_rust_bits() {
         calibration: 1.0,
         reference: 2e-5,
     };
-    // recording_band_levels is withdrawn (docs/WITHDRAWN.md): no value of it is read here.
-    assert_eq!(samples.len(), 4800);
-    assert!(setup.sample_rate > 0.0);
+    let mut sos = [[0.0; 6]; 12];
+    let mut state = [[0.0; 2]; 12];
+    let mut want = [0.0; 3];
+    recording::recording_band_levels(1, 0, 4, &samples, setup, &mut sos, &mut state, &mut want)
+        .unwrap();
+    let mut sos2 = [0.0f64; 72];
+    let mut state2 = [0.0f64; 24];
+    let mut got = [0.0f64; 3];
+    // SAFETY: all buffers are live and sized as passed.
+    let code = unsafe {
+        rm_acoustics_recording_band_levels(
+            1,
+            0,
+            4,
+            samples.as_ptr(),
+            samples.len(),
+            48000.0,
+            1.0,
+            2e-5,
+            sos2.as_mut_ptr(),
+            12,
+            state2.as_mut_ptr(),
+            12,
+            got.as_mut_ptr(),
+            3,
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    assert_eq!(got.map(f64::to_bits), want.map(f64::to_bits));
 }
 
 #[test]
@@ -36,7 +63,7 @@ fn total_level_matches_and_bad_code_is_invalid() {
     let mut sos = [[0.0; 6]; 4];
     let mut state = [[0.0; 2]; 4];
     let want =
-        recording::recording_total_level(Weighting::Z, &samples, setup, &mut sos, &mut state)
+        recording::recording_total_level(Weighting::A, &samples, setup, &mut sos, &mut state)
             .unwrap();
     let mut sos2 = [0.0f64; 24];
     let mut state2 = [0.0f64; 8];
@@ -44,7 +71,7 @@ fn total_level_matches_and_bad_code_is_invalid() {
     // SAFETY: all buffers are live and sized as passed.
     let code = unsafe {
         rm_acoustics_recording_total_level(
-            2,
+            0,
             samples.as_ptr(),
             samples.len(),
             48000.0,

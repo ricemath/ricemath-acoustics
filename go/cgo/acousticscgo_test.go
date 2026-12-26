@@ -36,6 +36,12 @@ func pairs() []pair {
 		{"mass_law_normal", MassLawNormal, acoustics.MassLawNormal[float64], MassLawNormalF32, acoustics.MassLawNormal[float32]},
 		{"mass_law_diffuse", MassLawDiffuse, acoustics.MassLawDiffuse[float64], MassLawDiffuseF32, acoustics.MassLawDiffuse[float32]},
 		{"critical_frequency", CriticalFrequency, acoustics.CriticalFrequency[float64], CriticalFrequencyF32, acoustics.CriticalFrequency[float32]},
+		{"exact_centre_frequency", ExactCentreFrequency, acoustics.ExactCentreFrequency[float64], ExactCentreFrequencyF32, acoustics.ExactCentreFrequency[float32]},
+		{"band_edges", BandEdges, acoustics.BandEdges[float64], BandEdgesF32, acoustics.BandEdges[float32]},
+		{"band_index", BandIndex, acoustics.BandIndex[float64], BandIndexF32, acoustics.BandIndex[float32]},
+		{"a_weighting", AWeighting, acoustics.AWeighting[float64], AWeightingF32, acoustics.AWeighting[float32]},
+		{"c_weighting", CWeighting, acoustics.CWeighting[float64], CWeightingF32, acoustics.CWeighting[float32]},
+		{"frequency_weighting", FrequencyWeighting, acoustics.FrequencyWeighting[float64], FrequencyWeightingF32, acoustics.FrequencyWeighting[float32]},
 		{"equivalent_level", EquivalentLevel, acoustics.EquivalentLevel[float64], EquivalentLevelF32, acoustics.EquivalentLevel[float32]},
 		{"exposure_level", ExposureLevel, acoustics.ExposureLevel[float64], ExposureLevelF32, acoustics.ExposureLevel[float32]},
 		{"exposure_level_from_leq", ExposureLevelFromLeq, acoustics.ExposureLevelFromLeq[float64], ExposureLevelFromLeqF32, acoustics.ExposureLevelFromLeq[float32]},
@@ -250,13 +256,8 @@ func bench(b *testing.B, name string, f func(float64) (float64, error)) {
 	}
 	b.Fatal("no successful fixture row")
 }
-
-func BenchmarkDbFromPowerRatioGo(b *testing.B) {
-	bench(b, "db_from_power_ratio", acoustics.DbFromPowerRatio[float64])
-}
-
-func BenchmarkDbFromPowerRatioCgo(b *testing.B) { bench(b, "db_from_power_ratio", DbFromPowerRatio) }
-
+func BenchmarkAWeightingGo(b *testing.B)  { bench(b, "a_weighting", acoustics.AWeighting[float64]) }
+func BenchmarkAWeightingCgo(b *testing.B) { bench(b, "a_weighting", AWeighting) }
 func BenchmarkSpeedOfSoundAirGo(b *testing.B) {
 	bench(b, "speed_of_sound_air", acoustics.SpeedOfSoundAir[float64])
 }

@@ -386,8 +386,6 @@ Note: near_limit (input temperature)
 
 ### exact_centre_frequency
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 **In plain words:** Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum.
 
 **Inputs:**
@@ -409,8 +407,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### band_edges
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 **In plain words:** Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers.
 
 **Inputs:**
@@ -431,8 +427,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 | `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
 
 ### band_index
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
 
@@ -613,8 +607,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 | `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
 
 ### decay_time
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
 
@@ -1033,8 +1025,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### a_weighting
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 **In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street.
 
 **Inputs:**
@@ -1054,8 +1044,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### c_weighting
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 **In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise.
 
 **Inputs:**
@@ -1074,8 +1062,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 | `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
 
 ### frequency_weighting
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings.
 
@@ -1097,8 +1083,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 | `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
 
 ### highest_band_index
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give.
 
@@ -1157,8 +1141,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 | `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
 
 ### band_bank_design
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Designs the band filters of consecutive bands for a sample rate.
 
@@ -1231,8 +1213,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### recording_band_levels
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 **In plain words:** Tells you the level of each octave or fractional-octave band of a recording, in one call.
 
 **Inputs:** `fraction`, `first_index`, `order` (3 or 4 is usual), `samples`, a `Setup` with `sample_rate`, `calibration` (1 if the samples are in pascal) and `reference` (0.00002 Pa usual), then work memory `sos` and `state` of `bands * order` entries and `out` with one slot for each band.
@@ -1287,8 +1267,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 
 ### recording_total_level
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 **In plain words:** Tells you the total A, C or Z level of a recording, in one call.
 
 **Inputs:** `weighting`, `samples`, a `Setup`, and work memory `sos` and `state` of at least 3 entries.
@@ -1315,8 +1293,6 @@ Withdrawn: this function stays bound but is no longer maintained. See [docs/WITH
 | `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
 
 ### recording_level_series
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the level against time of a recording, with A, C or Z weighting and Fast or Slow time weighting.
 

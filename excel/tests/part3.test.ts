@@ -53,15 +53,22 @@ await test("Given two valid inputs per part 3 function, Excel equals its wrapper
     check("modalDensity", [100, 120, 48, 100 * v, 343]);
     check("meanFreePath", [100 * v, 120]);
     check("fitzroyReverberationTime", [100 * v, areas, coefficients, 343], [100 * v, 343, a, c]);
+    check("aWeighting", [100 * v]);
+    check("cWeighting", [100 * v]);
+    check("frequencyWeighting", [v - 1, 100 * v]);
+    check("weightingFilter", [v - 1, 48000]);
     const sos = [
       [1, 0, 0],
       [1, -0.5, 0.1],
     ];
     check("sosResponseDb", [sos, 100 * v, 48000], [100 * v, 48000, sos.flat()]);
     check("sosFilter", [sos, [[0.2, -0.1]], [[v, 0], [-1]]]);
+    check("weightedBandLevels", [v - 1, 3, -2, [[60, 70], [80]]]);
+    check("weightedTotalLevel", [v - 1, 3, -2, [[60, 70], [80]]]);
     const samples = [[1], [0], [-1], [0], [v], [0], [-1], [0]];
-    check("recordingTotalLevel", [2, 8000, 1, 1, samples]);
-    check("recordingLevelSeries", [2, 8000, 1, 1, 0.125, samples]);
+    check("recordingBandLevels", [1, 0, 4, 8000, 1, 1, 1, samples]);
+    check("recordingTotalLevel", [v - 1, 8000, 1, 1, samples]);
+    check("recordingLevelSeries", [v - 1, 8000, 1, 1, 0.125, samples]);
     check(
       "programmeLoudness",
       [0, 100, [[1], [0], [-1], [0], ...Array.from({ length: 36 }, () => [v])]],
@@ -74,8 +81,10 @@ await test("Given an invalid input per module, Excel returns the numeric error",
     ["allowedDuration", [85, 85, 0, 3]],
     ["massLawNormal", [-1, 500, 400]],
     ["meanFreePath", [100, 0]],
-    ["recordingTotalLevel", [2, 8000, 1, 0, [[1], [0]]]],
-    ["recordingLevelSeries", [2, 8000, 1, 1, 0, [[1], [0]]]],
+    ["aWeighting", [0]],
+    ["recordingBandLevels", [1, 0, 4, 8000, 0, 1, 1, [[1], [0]]]],
+    ["recordingTotalLevel", [0, 8000, 1, 0, [[1], [0]]]],
+    ["recordingLevelSeries", [0, 8000, 1, 1, 0, [[1], [0]]]],
     ["programmeLoudness", [0, 0, [[1], [0]]]],
   ];
   for (const [name, args] of invalid) {

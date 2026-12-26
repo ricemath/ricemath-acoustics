@@ -1,6 +1,7 @@
 with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
+with Interfaces;
 with Fixture_Reader;
 with Ricemath_Acoustics.Loudness;
 with Ricemath_Acoustics.Recording;
@@ -69,7 +70,6 @@ package body Levels_Recording_Tests is
    procedure Replay_Recording is
       T    : constant Fixture_Reader.Table := Fixture_Reader.Read ("tests/data/recording.tsv");
       Rows : Natural := 0;
-      Skipped : Natural := 0;
    begin
       for Row of T.Rows loop
          declare
@@ -81,12 +81,36 @@ package body Levels_Recording_Tests is
             Rel  : constant Long_Float := (if Name = "band_bank_design" then 1.0e-12 else 1.0e-9);
          begin
             Rows := Rows + 1;
-            if Name in "band_bank_design" | "band_bank_accumulate" | "recording_band_levels"
-              | "highest_band_index"
-            then
-               --  Withdrawn, or built on the withdrawn band functions: the row is skipped.
-               Skipped := Skipped + 1;
-               Got := Want;
+            if Name = "band_bank_design" then
+               declare
+                  Order : constant Natural := Natural (A (3));
+                  Sos   : R.Sections (1 .. Order) := [others => [others => 0.0]];
+                  Cnt   : Natural;
+               begin
+                  R.Band_Bank_Design (R.Band_Math.Fraction_Type (A (1)), R.Band_Math.Index_Type (A (2)),
+                                      Interfaces.Unsigned_32 (Order), A (4), Sos, Cnt, E);
+                  Got := Sos (1 + Natural (A (5))) (1 + Natural (A (6)));
+               end;
+            elsif Name = "band_bank_accumulate" or else Name = "recording_band_levels" then
+               declare
+                  Order : constant Natural := Natural (A (3));
+                  Sos   : R.Sections (1 .. Order) := [others => [others => 0.0]];
+                  St    : R.States (1 .. Order) := [others => [0.0, 0.0]];
+                  Out_D : R.Vector (1 .. 1) := [others => 0.0];
+                  Cnt   : Natural;
+                  Fr    : constant R.Band_Math.Fraction_Type := R.Band_Math.Fraction_Type (A (1));
+                  Ix    : constant R.Band_Math.Index_Type := R.Band_Math.Index_Type (A (2));
+                  Setup : constant R.Setup := (Sample_Rate => A (4), Calibration => A (5), Reference => A (6));
+               begin
+                  if Name = "band_bank_accumulate" then
+                     R.Band_Bank_Design (Fr, Ix, Interfaces.Unsigned_32 (Order), A (4), Sos, Cnt, E);
+                     Assert (E.Kind = Ok, "design");
+                     R.Band_Bank_Accumulate (Interfaces.Unsigned_32 (Order), Sos, St, R.Vector (Tail (A, 7)), A (5), Out_D, E);
+                  else
+                     R.Recording_Band_Levels (Fr, Ix, Interfaces.Unsigned_32 (Order), R.Vector (Tail (A, 7)), Setup, Sos, St, Out_D, E);
+                  end if;
+                  Got := Out_D (1);
+               end;
             elsif Name = "band_bank_levels" then
                declare
                   Out_D : R.Vector (1 .. 1) := [others => 0.0];
@@ -124,6 +148,13 @@ package body Levels_Recording_Tests is
                Got := Value (R.Calibration_Factor (R.Vector (Tail (A, 2)), A (1)));
             elsif Name = "calibration_level_u" then
                Got := Value (R.Calibration_Level_U (A (1), A (2)));
+            elsif Name = "highest_band_index" then
+               declare
+                  Res : constant R.Index_Result := R.Highest_Band_Index (R.Band_Math.Fraction_Type (A (1)), A (2));
+               begin
+                  Assert (Res.Kind = Ok, "highest_band_index");
+                  Got := Long_Float (Res.Index);
+               end;
             else
                Assert (False, "unknown function " & Name);
             end if;
@@ -131,7 +162,7 @@ package body Levels_Recording_Tests is
             Near (Name, Got, Want, Rel);
          end;
       end loop;
-      Assert (Rows - Skipped >= 25 and then Skipped = 120, "recording rows");
+      Assert (Rows >= 100, "recording rows");
    end Replay_Recording;
 
    function Layout_Of (Code : Long_Float) return L.Layout

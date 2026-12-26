@@ -204,8 +204,6 @@ The call `wavelength_f32` has the same arguments with `real(c_float)`.
 
 ### exact_centre_frequency
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 **In plain words:** Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum.
 
 **Call:**
@@ -232,8 +230,6 @@ The call `exact_centre_frequency_f32` has the same arguments with `real(c_float)
 
 ### band_edges
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 **In plain words:** Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers.
 
 **Call:**
@@ -259,8 +255,6 @@ The call `band_edges_f32` has the same arguments with `real(c_float)`.
 **Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
 
 ### band_index
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
 
@@ -482,8 +476,6 @@ The call `schroeder_decay_f32` has the same arguments with `real(c_float)`.
 **Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
 
 ### decay_time
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
 
@@ -971,8 +963,6 @@ The call `centre_time_f32` has the same arguments with `real(c_float)`.
 
 ### a_weighting
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 **In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street.
 
 **Call:**
@@ -997,8 +987,6 @@ The call `a_weighting_f32` has the same arguments with `real(c_float)`.
 
 ### c_weighting
 
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-
 **In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise.
 
 **Call:**
@@ -1022,8 +1010,6 @@ The call `c_weighting_f32` has the same arguments with `real(c_float)`.
 **Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
 
 ### frequency_weighting
-
-Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 
 **In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings.
 
