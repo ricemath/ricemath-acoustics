@@ -43,11 +43,7 @@ def replay(name: str, row: list[str], *, single: bool) -> list[float]:
 @pytest.mark.parametrize("single", [False, True])
 @pytest.mark.parametrize(
     "name",
-    [
-        n
-        for n in NAMES
-        if n not in ("sos_filter", "sos_response_db") and n not in WITHDRAWN
-    ],
+    [n for n in NAMES if n not in ("sos_filter", "sos_response_db") and n not in WITHDRAWN],
 )
 def test_function_returns_core_bits(name: str, *, single: bool) -> None:
     """Given two valid inputs, when called, then return the Rust core bits."""
@@ -56,9 +52,7 @@ def test_function_returns_core_bits(name: str, *, single: bool) -> None:
     chosen = rows(name, single=single, ok=True)[:2]
     require(len(chosen) == CASES)
     for row in chosen:
-        expected = [
-            struct.unpack("<d", bytes.fromhex(h)[::-1])[0] for h in row[5].split(",")
-        ]
+        expected = [struct.unpack("<d", bytes.fromhex(h)[::-1])[0] for h in row[5].split(",")]
         fmt = "<f" if single else "<d"
         require(
             [struct.pack(fmt, v) for v in replay(name, row, single=single)]
