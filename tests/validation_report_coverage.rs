@@ -1,7 +1,7 @@
 //! Each documented function is in `docs/validation-report.json` or in `NOT_IN_REPORT`.
 
 /// Documented functions with no reference rows, each with the reason. The withdrawn function
-/// (decay_time) is listed. Every other documented function has rows in `tests/fixtures/values.tsv`, `tests/data/loudness.tsv` or
+/// (`decay_time`) is listed. Every other documented function has rows in `tests/fixtures/values.tsv`, `tests/data/loudness.tsv` or
 /// `tests/data/recording.tsv`. An open fault is listed here with the words "open fault".
 const NOT_IN_REPORT: &[(&str, &str)] = &[("decay_time", "withdrawn: see docs/WITHDRAWN.md")];
 
