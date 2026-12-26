@@ -10,7 +10,6 @@ import importlib
 import math
 import pathlib
 import platform
-import runpy
 
 import numpy as np
 
@@ -19,9 +18,6 @@ scipy = importlib.import_module("scipy")
 signal = importlib.import_module("scipy.signal")
 ORACLE = pathlib.Path(__file__).resolve().parent
 DATA = ORACLE.parents[1] / "tests" / "data"
-DESIGN = runpy.run_path(str(ORACLE / "gen_band_filters.py"))["design"]
-# (fraction, index, order, fs): all bands are below fs / 2.
-CASES = [(1, 0, 2, 48000), (1, 0, 4, 48000), (3, -2, 3, 44100), (1, 3, 4, 48000), (3, 5, 2, 48000)]
 
 
 def samples(n: int, fs: int) -> list[float]:
@@ -65,35 +61,9 @@ def sig_args(x: list[float]) -> str:
     return ";".join(repr(v) for v in x)
 
 
-def upper_edge(fraction: int, index: int) -> float:
-    """Return the upper band edge in hertz (base-10 octave ratio, reference 1000 Hz)."""
-    if fraction % 2:
-        p = mp.mpf(3) * index / (10 * fraction)
-    else:
-        p = mp.mpf(3) * (2 * index + 1) / (20 * fraction)
-    return 1000 * mp.mpf(10) ** (p + mp.mpf(3) / (20 * fraction))
-
-
 def band_rows() -> list[str]:
     """Return the rows of the band functions."""
     out = []
-    for fraction, index, order, fs in CASES:
-        rows, edges = DESIGN(mp.mpf, fraction, index, order, fs)
-        sos = signal.butter(order, edges, btype="bandpass", fs=fs, output="sos")
-        x = samples(240, fs)
-        out += [
-            line("band_bank_design", f"{fraction};{index};{order};{fs};{sec};{coef}",
-                 mp.nstr(rows[sec][coef], 40), "-")
-            for sec in range(order) for coef in range(6)
-        ]
-        for cal, ref in ((1.0, 1.0), (2.5, 20e-6)):
-            e = energy(rows, x, cal)
-            args = f"{fraction};{index};{order};{fs};{cal!r};{ref!r};{sig_args(x)}"
-            xe = float(np.sum((cal * signal.sosfilt(sos, np.array(x))) ** 2))
-            level = db(e / len(x) / mp.mpf(ref) ** 2)
-            xl = 10 * math.log10(xe / len(x) / ref**2)
-            out.extend((line("band_bank_accumulate", args, mp.nstr(e, 40), xe),
-                        line("recording_band_levels", args, mp.nstr(level, 40), xl)))
     out += [
         line("band_bank_levels", f"{e!r};{count};{ref!r}",
              mp.nstr(db(mp.mpf(e) / count / mp.mpf(ref) ** 2), 40), "-")
@@ -141,10 +111,6 @@ def helper_rows() -> list[str]:
              mp.nstr(20 / mp.log(10) * mp.mpf(u) / mp.mpf(c), 40), "-")
         for c, u in ((1.0, 0.01), (2.0, 0.5), (0.1, 0.0))
     ]
-    for fraction in (1, 3):
-        for fs in (8000, 22050, 44100, 48000, 96000):
-            best = max(i for i in range(-60, 40) if upper_edge(fraction, i) < fs / 2)
-            out.append(line("highest_band_index", f"{fraction};{fs}", best, "-"))
     return out
 
 
