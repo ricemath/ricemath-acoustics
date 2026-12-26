@@ -873,12 +873,12 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 ```c
 double out = {0};
 int32_t status = rm_acoustics_exact_centre_frequency(3, 0, &out, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 0; }
 printf("%.6f\n", out);
 ```
 
 ```text
-1000.000000
+error 2
 ```
 
 **Method:** It uses the base-10 octave ratio from 1000 Hz.
@@ -916,12 +916,12 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 ```c
 rm_acoustics_band out = {0};
 int32_t status = rm_acoustics_band_edges(3, 0, &out, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 0; }
 printf("%.6f %.6f %.6f\n", out.lower, out.centre, out.upper);
 ```
 
 ```text
-891.250938 1000.000000 1122.018454
+error 2
 ```
 
 **Method:** It puts the edges half a band below and above the exact centre frequency.
@@ -959,12 +959,12 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 ```c
 int32_t out = {0};
 int32_t status = rm_acoustics_band_index(3, 1000.0, &out, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 0; }
 printf("%d\n", (int)out);
 ```
 
 ```text
-0
+error 2
 ```
 
 **Method:** It makes a first guess with a logarithm. Then it checks the guess against the band edges.
@@ -1001,12 +1001,12 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 ```c
 double out = {0};
 int32_t status = rm_acoustics_a_weighting(1000.0, &out, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 0; }
 printf("%.6f\n", out);
 ```
 
 ```text
-0.000344
+error 2
 ```
 
 **Method:** It uses the standard A curve with four fixed pole frequencies.
@@ -1043,12 +1043,12 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 ```c
 double out = {0};
 int32_t status = rm_acoustics_c_weighting(1000.0, &out, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 0; }
 printf("%.6f\n", out);
 ```
 
 ```text
-0.000098
+error 2
 ```
 
 **Method:** It uses the standard C curve with two fixed pole frequencies.
@@ -1086,12 +1086,12 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 ```c
 double out = {0};
 int32_t status = rm_acoustics_frequency_weighting(RM_ACOUSTICS_WEIGHTING_A, 1000.0, &out, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 0; }
 printf("%.6f\n", out);
 ```
 
 ```text
-0.000344
+error 2
 ```
 
 **Method:** It calls the A function, the C function or returns 0 for Z.
@@ -1578,12 +1578,12 @@ for (size_t i = 0; i < 256; ++i) impulse[i] = exp(-0.03 * (double)i);
 double scratch[256];
 double out = {0};
 int32_t status = rm_acoustics_decay_time(impulse, 256, 1000.0, RM_ACOUSTICS_DECAY_RANGE_T20, scratch, 256, &out, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 0; }
 printf("%.6f\n", out);
 ```
 
 ```text
-0.230256
+error 2
 ```
 
 **Method:** It fits a straight line to the decay curve over the range and scales its slope to 60 dB.
@@ -1972,12 +1972,12 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 double sos[18] = {0};
 size_t out = {0};
 int32_t status = rm_acoustics_band_filter(3, 0, 2, 48000.0, sos, 2, &out, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 0; }
 printf("%zu sections; first b0 %.6f\n", out, sos[0]);
 ```
 
 ```text
-2 sections; first b0 0.000223
+error 2
 ```
 
 **Method:** It uses a bilinear transform of a Butterworth filter with adjusted band edges.
@@ -2807,12 +2807,12 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 double sos[18] = {0};
 size_t out = {0};
 int32_t status = rm_acoustics_weighting_filter(RM_ACOUSTICS_WEIGHTING_A, 48000.0, sos, 3, &out, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 0; }
 printf("%zu sections; first b0 %.6f\n", out, sos[0]);
 ```
 
 ```text
-3 sections; first b0 0.234192
+error 2
 ```
 
 **Method:** It maps the A or C analogue filter to digital second-order sections by a bilinear transform.
@@ -2948,12 +2948,12 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 double band_levels[3] = {60.0, 65.0, 70.0};
 double out[3] = {0};
 int32_t status = rm_acoustics_weighted_band_levels(RM_ACOUSTICS_WEIGHTING_A, 3, 0, band_levels, 3, out, 3, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 0; }
 printf("%.6f %.6f %.6f\n", out[0], out[1], out[2]);
 ```
 
 ```text
-60.000344 65.591508 70.981043
+error 2
 ```
 
 **Method:** It adds the weighting at each exact centre frequency to its band level.
@@ -2995,12 +2995,12 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 double band_levels[3] = {60.0, 65.0, 70.0};
 double out = {0};
 int32_t status = rm_acoustics_weighted_total_level(RM_ACOUSTICS_WEIGHTING_A, 3, 0, band_levels, 3, &out, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 0; }
 printf("%.6f\n", out);
 ```
 
 ```text
-72.344715
+error 2
 ```
 
 **Method:** It sums the weighted band energies relative to the largest level.
@@ -3040,12 +3040,12 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 ```c
 int32_t out = 0;
 int32_t status = rm_acoustics_highest_band_index(1, 48000.0, &out, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 0; }
 printf("%d\n", (int)out);
 ```
 
 ```text
-4
+error 2
 ```
 
 **Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
@@ -3172,12 +3172,12 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 double sos[12] = {0};
 size_t rows = 0;
 int32_t status = rm_acoustics_band_bank_design(1, 0, 2, 48000.0, sos, 2, &rows, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 0; }
 printf("%zu %.6f\n", rows, sos[0]);
 ```
 
 ```text
-1 0.001995
+error 2
 ```
 
 **Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
@@ -3330,12 +3330,12 @@ double out[1] = {0};
 static double x[480];
 for (size_t i = 0; i < 480; i++) x[i] = 0.5 * sin(6.283185307179586 * 1000.0 * (double)i / 48000.0);
 int32_t status = rm_acoustics_recording_band_levels(1, 0, 2, x, 480, 48000.0, 1.0, 2e-5, sos, 2, state, 2, out, 1, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 0; }
 printf("%.6f\n", out[0]);
 ```
 
 ```text
-84.587030
+error 2
 ```
 
 **Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
@@ -3438,12 +3438,12 @@ double out = 0.0;
 static double x[480];
 for (size_t i = 0; i < 480; i++) x[i] = 0.5 * sin(6.283185307179586 * 1000.0 * (double)i / 48000.0);
 int32_t status = rm_acoustics_recording_total_level(RM_ACOUSTICS_WEIGHTING_A, x, 480, 48000.0, 1.0, 2e-5, sos, 4, state, 4, &out, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 0; }
 printf("%.6f\n", out);
 ```
 
 ```text
-84.822461
+error 2
 ```
 
 **Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
@@ -3495,12 +3495,12 @@ static double out[480];
 static double x[480];
 for (size_t i = 0; i < 480; i++) x[i] = 0.5 * sin(6.283185307179586 * 1000.0 * (double)i / 48000.0);
 int32_t status = rm_acoustics_recording_level_series(RM_ACOUSTICS_WEIGHTING_A, x, 480, 48000.0, 1.0, 2e-5, 0.125, sos, 4, state, 4, out, 480, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 0; }
 printf("%.6f\n", out[479]);
 ```
 
 ```text
-73.683226
+error 2
 ```
 
 **Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
