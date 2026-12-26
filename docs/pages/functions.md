@@ -668,6 +668,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 ### absorption_area
 
+**Sources:** method in `docs/methods/room.md#absorption_area` (complete).
+
 **In plain words:** Tells you how much sound all the surfaces of a room take in, as one number. You need it for the Sabine reverberation time.
 
 **More detail:** Each surface takes in a part of the sound that hits it. The [absorption coefficient](https://en.wikipedia.org/wiki/Absorption_(acoustics)) says how large that part is. The absorption area is the sum of `S_i * alpha_i` over all surfaces. Two walls of 80 m^2 and 120 m^2 with a coefficient of 0.2 give 40 m^2. The unit is the unit of the areas.
@@ -688,6 +690,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 ### mean_absorption_coefficient
 
+**Sources:** method in `docs/methods/room.md#mean_absorption_coefficient` (complete).
+
 **In plain words:** Tells you the average absorption of a room, when large surfaces count more than small ones. You need it for the Eyring reverberation time.
 
 **More detail:** The result is the absorption coefficient that one surface of the same total area would need to take in the same amount of sound: `sum(S_i alpha_i) / sum(S_i)`. Large surfaces count more than small ones. The two walls of the example under [absorption_area](#absorption_area) give 0.2. The total area must be greater than 0.
@@ -707,6 +711,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 **Uncertain form:** `mean_absorption_coefficient` takes plain numbers only. It has no uncertain form and no warning.
 
 ### sabine_reverberation_time
+
+**Sources:** method in `docs/methods/room.md#sabine_reverberation_time` (gap: no source read for the Sabine formula).
 
 **In plain words:** Tells you how long sound rings in a room, when you know the room volume and its absorption area. It works best in rooms with little absorption.
 
@@ -730,6 +736,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 ### eyring_reverberation_time
 
+**Sources:** method in `docs/methods/room.md#eyring_reverberation_time` (gap: no source read for the Eyring formula).
+
 **In plain words:** Tells you how long sound rings in a room, when you know the room volume, the total surface area and the mean absorption. It is better than Sabine for rooms with much absorption.
 
 **More detail:** The Eyring formula replaces the absorption area of Sabine by `-S ln(1 - alpha)`, with the total surface `S` and the mean coefficient `alpha`: `T = 24 ln(10) V / (c (-S ln(1 - alpha) + 4 m V))`. For a small `alpha` the two formulas agree. For `alpha` = 1 the time is 0, as in a room with no echo. A room of 200 m^3 and 100 m^2 of surface with a mean coefficient of 0.145 gives 2.057 s. See [reverberation](https://en.wikipedia.org/wiki/Reverberation).
@@ -752,6 +760,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 **Uncertain form:** `eyring_reverberation_time_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: volume, surface_area, speed > 0; mean_coefficient in [0,1]; attenuation >= 0; denominator > 0. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: B: mean_coefficient = 1 endpoint, value 0, left slope -infinity. Near this place the std_dev is the larger one with a near_limit warning (a corner). When the step of the value is large the output is unavailable, with the reason (a jump).
 
 ### millington_reverberation_time
+
+**Sources:** method in `docs/methods/room.md#millington_reverberation_time` (gap: no source read for the Millington formula).
 
 **In plain words:** Tells you how long sound rings in a room, with the absorption of each surface counted on its own. Use it when the surfaces are very different.
 
@@ -852,6 +862,8 @@ The A curve removes much of the low-frequency part of a level. The C curve chang
 
 ### a_weighting
 
+**Sources:** IEC , page 16 of hedegaard1997 (design values and poles); pages 41, 45 and 46 of owusu1976; pages 102 and 105 of magrab1976 (pole values only) (via); method in `docs/methods/weighting.md#a_weighting` (complete).
+
 **In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street.
 
 **More detail:** The human ear hears low sounds less well than mid sounds. The [A-weighting](https://en.wikipedia.org/wiki/A-weighting) curve models this with four fixed pole frequencies: 20.6, 107.7, 737.9 and 12194 Hz. It is normalized so that the value at 1000 Hz is 0.000344 dB, not exactly 0. At 100 Hz the correction is -19.14 dB, and at 50 Hz it is -30.27 dB. The code evaluates in `f64` and rounds once.
@@ -871,6 +883,8 @@ The A curve removes much of the low-frequency part of a level. The C curve chang
 
 ### c_weighting
 
+**Sources:** IEC , page 16 of hedegaard1997 (design values and poles); pages 41, 45 and 46 of owusu1976; pages 102 and 105 of magrab1976 (pole values only) (via); method in `docs/methods/weighting.md#c_weighting` (complete).
+
 **In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise.
 
 **More detail:** The C curve is flatter than the [A-weighting](https://en.wikipedia.org/wiki/A-weighting) curve. It uses only the two outer pole frequencies, 20.6 Hz and 12194 Hz. At 100 Hz the correction is -0.30 dB, where A gives -19.14 dB. The value at 1000 Hz is about 0 dB, not exactly 0. Meters use C for peak levels and for noise with much bass.
@@ -889,6 +903,8 @@ The A curve removes much of the low-frequency part of a level. The C curve chang
 **Uncertain form:** `c_weighting_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: frequency > 0 Hz; intermediate pole/frequency finite. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: W: f1, f4 (stable-form switches). Near this place the std_dev is the larger one with a near_limit warning (a corner). When the step of the value is large the output is unavailable, with the reason (a jump).
 
 ### frequency_weighting
+
+**Sources:** method in `docs/methods/weighting.md#frequency_weighting` (complete).
 
 **In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings.
 
@@ -946,6 +962,8 @@ These functions go from the samples of a recording to levels. Call `recording_ba
 
 ### highest_band_index
 
+**Sources:** method in `docs/methods/recording.md#highest_band_index` (complete).
+
 **In plain words:** Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give.
 
 **More detail:** The level is `10 log10(mean square / reference squared)` of the calibrated samples after the filter. The band filters are Butterworth band-pass filters from [band_filter](https://en.wikipedia.org/wiki/Butterworth_filter) with the base-10 octave ratio.
@@ -970,6 +988,8 @@ assert_eq!(highest_band_index(1, 48000.0_f64).unwrap(), 4);
 **Uncertain form:** `highest_band_index` takes plain numbers only. It has no uncertain form and no warning.
 
 ### calibration_factor
+
+**Sources:** method in `docs/methods/recording.md#calibration_factor` (complete).
 
 **In plain words:** Tells you the factor that turns your samples into pascal, from a recording of a calibrator.
 
@@ -997,6 +1017,8 @@ assert!((c - 2.0).abs() < 1e-15);
 
 ### calibration_level_u
 
+**Sources:** method in `docs/methods/recording.md#calibration_level_u` (complete).
+
 **In plain words:** Tells you how many decibels of uncertainty a calibration factor adds to every level.
 
 **More detail:** The level is `10 log10(mean square / reference squared)` of the calibrated samples after the filter. The band filters are Butterworth band-pass filters from [band_filter](https://en.wikipedia.org/wiki/Butterworth_filter) with the base-10 octave ratio.
@@ -1023,6 +1045,8 @@ assert!((u - 0.0868589).abs() < 1e-6);
 
 ### band_bank_design
 
+**Sources:** method in `docs/methods/recording.md#band_bank_design` (gap: depends on band_filter, which has no source read).
+
 **In plain words:** Designs the band filters of consecutive bands for a sample rate.
 
 **More detail:** The level is `10 log10(mean square / reference squared)` of the calibrated samples after the filter. The band filters are Butterworth band-pass filters from [band_filter](https://en.wikipedia.org/wiki/Butterworth_filter) with the base-10 octave ratio.
@@ -1048,6 +1072,8 @@ assert_eq!(band_bank_design(1, 0, 3, 48000.0, &mut sos).unwrap(), 2);
 **Uncertain form:** `band_bank_design` takes plain numbers only. It has no uncertain form and no warning.
 
 ### band_bank_accumulate
+
+**Sources:** method in `docs/methods/recording.md#band_bank_accumulate` (complete).
 
 **In plain words:** Adds the energy of a part of a recording to each band. Call it for each part of a recording that comes in parts.
 
@@ -1078,6 +1104,8 @@ assert!(energy[0] > 0.0);
 
 ### band_bank_levels
 
+**Sources:** method in `docs/methods/recording.md#band_bank_levels` (complete).
+
 **In plain words:** Turns the band energies of a recording into levels in decibels.
 
 **More detail:** The level is `10 log10(mean square / reference squared)` of the calibrated samples after the filter. The band filters are Butterworth band-pass filters from [band_filter](https://en.wikipedia.org/wiki/Butterworth_filter) with the base-10 octave ratio.
@@ -1104,6 +1132,8 @@ assert_eq!(out[0], 0.0);
 **Uncertain form:** `band_bank_levels` takes plain numbers only. It has no uncertain form and no warning.
 
 ### recording_band_levels
+
+**Sources:** method in `docs/methods/recording.md#recording_band_levels` (gap: depends on band_filter, which has no source read).
 
 **In plain words:** Tells you the level of each octave or fractional-octave band of a recording, in one call.
 
@@ -1137,6 +1167,8 @@ assert!((out[0] + 3.0103).abs() < 0.01);
 
 ### weighted_energy_accumulate
 
+**Sources:** method in `docs/methods/recording.md#weighted_energy_accumulate` (complete).
+
 **In plain words:** Adds the energy of a part of a recording after one filter (a weighting, or none). It is the stream form of the total level.
 
 **More detail:** The level is `10 log10(mean square / reference squared)` of the calibrated samples after the filter. The band filters are Butterworth band-pass filters from [band_filter](https://en.wikipedia.org/wiki/Butterworth_filter) with the base-10 octave ratio.
@@ -1163,6 +1195,8 @@ assert_eq!(e, 25.0);
 **Uncertain form:** `weighted_energy_accumulate` takes plain numbers only. It has no uncertain form and no warning.
 
 ### recording_total_level
+
+**Sources:** method in `docs/methods/recording.md#recording_total_level` (gap: depends on weighting_filter, which has no source read).
 
 **In plain words:** Tells you the total A, C or Z level of a recording, in one call.
 
@@ -1191,6 +1225,8 @@ assert_eq!(l, 0.0);
 **Uncertain form:** `recording_total_level` takes plain numbers only. It has no uncertain form and no warning.
 
 ### recording_level_series
+
+**Sources:** method in `docs/methods/recording.md#recording_level_series` (gap: no source read for the exponential time weighting).
 
 **In plain words:** Tells you the level against time of a recording, with A, C or Z weighting and Fast or Slow time weighting.
 

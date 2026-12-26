@@ -30,6 +30,11 @@ std::thread_local! {
 /// # See also
 ///
 /// [`crate::batch::batch_kernel`]: the selected kernel.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/batch.md#force_scalar_for_current_thread`.
 #[cfg(feature = "std")]
 #[doc(hidden)]
 pub fn force_scalar_for_current_thread(force: bool) {
