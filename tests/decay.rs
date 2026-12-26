@@ -149,12 +149,9 @@ fn early_decay_is_shorter_than_t30_for_two_slopes() {
             )
             .unwrap()
             .to_f64(),
-            time_of::<f64>(
-                &common::signal(&[1500.0, 300.0, 9.0, 3000.0]),
-                Range::T30,
-            )
-            .unwrap()
-            .to_f64(),
+            time_of::<f64>(&common::signal(&[1500.0, 300.0, 9.0, 3000.0]), Range::T30)
+                .unwrap()
+                .to_f64(),
         ),
         (
             time_of::<f32>(
@@ -163,12 +160,9 @@ fn early_decay_is_shorter_than_t30_for_two_slopes() {
             )
             .unwrap()
             .to_f64(),
-            time_of::<f32>(
-                &common::signal(&[1500.0, 300.0, 9.0, 3000.0]),
-                Range::T30,
-            )
-            .unwrap()
-            .to_f64(),
+            time_of::<f32>(&common::signal(&[1500.0, 300.0, 9.0, 3000.0]), Range::T30)
+                .unwrap()
+                .to_f64(),
         ),
     ] {
         assert!(edt < t30);

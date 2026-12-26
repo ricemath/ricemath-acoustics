@@ -3,8 +3,8 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_acoustics::room::{fitzroy_reverberation_time, rectangular_mode_frequency};
 use ricemath_acoustics::Float;
+use ricemath_acoustics::room::{fitzroy_reverberation_time, rectangular_mode_frequency};
 
 #[test]
 fn quiet_nan_conversion_preserves_sign_and_payload() {

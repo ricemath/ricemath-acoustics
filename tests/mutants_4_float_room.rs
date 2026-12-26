@@ -3,8 +3,8 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_acoustics::room::{fitzroy_reverberation_time, rectangular_mode_frequency};
 use ricemath_acoustics::Float;
+use ricemath_acoustics::room::{fitzroy_reverberation_time, rectangular_mode_frequency};
 
 /// `<f32 as Float>::from_f64` at the limits of each branch; every expected value is exact.
 #[test]
@@ -61,4 +61,3 @@ fn fitzroy_coefficient_at_the_upper_limit() {
     let t = fitzroy_reverberation_time(200.0_f32, [40.0, 50.0, 60.0], [1.0; 3], 343.0).unwrap();
     assert_eq!(t.to_bits(), 0.0_f32.to_bits());
 }
-

@@ -7,7 +7,7 @@ Each call returns `Error::NoValue`. See [docs/WITHDRAWN.md](../WITHDRAWN.md).
 ## What a call returns
 
 ```rust
-use ricemath_acoustics::{Error, Weighting, a_weighting, c_weighting, frequency_weighting};
+use ricemath_acoustics::{Weighting, a_weighting, c_weighting, frequency_weighting};
 let a = a_weighting(100.0_f64).unwrap_err();
 let c = c_weighting(100.0_f64).unwrap_err();
 let z = frequency_weighting(Weighting::Z, 100.0_f64).unwrap_err();
@@ -16,7 +16,6 @@ println!("{c}");
 println!("{z}");
 assert_eq!(a, c);
 assert_eq!(a, z);
-Ok::<(), Error>(())
 ```
 
 Prints:

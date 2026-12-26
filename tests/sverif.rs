@@ -2,7 +2,7 @@
 //! Fresh O/X points and the statement report await the separately scoped generator/report row.
 #[cfg(test)]
 mod common;
-use ricemath_acoustics::{self as ac, DecayRange, Error, Float, Weighting};
+use ricemath_acoustics::{self as ac, DecayRange, Error, Float};
 // Given valid arguments, when each float argument is nonfinite, then it is named;
 // when a later argument is also invalid, the earlier argument still wins (D3.1/2/32).
 fn check_inputs<T: Float, const N: usize>(
@@ -771,28 +771,6 @@ fn f4_fresh_points_route_o_both_types() {
     assert!(n64 >= 600 && n32 >= 600);
 }
 
-fn bands_misses<T: Float>(text: &str, type_name: &str) -> Vec<String> {
-    let mut misses = Vec::new();
-    for line in text.lines().skip(2) {
-        let f: Vec<&str> = line.split('\t').collect();
-        if f[0] != type_name || !matches!(f[1], "exact_centre_frequency" | "band_index") {
-            continue;
-        }
-        let a = common::args::<T>(f[3]);
-        let Some(got) = fresh_call::<T>(f[1], f[2], &a) else {
-            continue;
-        };
-        let (o, bound) = (
-            common::num(f[4]),
-            common::num(f[6]) * common::eps::<T>() * common::num(f[5]),
-        );
-        if !matches!(got, Ok(y) if common::within((y.to_f64() - o).abs(), bound)) {
-            misses.push(format!("{line}: got {got:?}"));
-        }
-    }
-    misses
-}
-
 /// Finding F3 (D1.6, D1.23, D6.1, D6.3, D6.5, D6.6): the 35 release functions of 0.1.
 const RELEASE_FUNCTIONS: &str = "speed_of_sound_air air_density characteristic_impedance_air \
     wavelength exact_centre_frequency band_edges band_index clarity definition centre_time \
@@ -1004,7 +982,6 @@ fn fixture_k(function: &str) -> f64 {
 }
 /// One route O property row of the generated table: variant, arguments, o, `k eps scale`.
 struct PropRow {
-    variant: String,
     args: Vec<f64>,
     o: f64,
     k: f64,
@@ -1028,7 +1005,6 @@ fn prop_rows<T: Float>(function: &str) -> Vec<PropRow> {
         .map(|l| l.split('\t').collect::<Vec<_>>())
         .filter(|f| f[0] == type_name && f[1] == function)
         .map(|f| PropRow {
-            variant: f[2].to_string(),
             args: common::args::<f64>(f[3]),
             o: common::num(f[4]),
             k: common::num(f[6]),

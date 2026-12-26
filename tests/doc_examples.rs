@@ -119,7 +119,7 @@ fn sound_speed_in_dry_air_block_1() -> Result<(), ricemath_acoustics::Error> {
 
 #[test]
 fn fractional_octave_band_frequencies_block_1() {
-    use ricemath_acoustics::{Error, band_edges, band_index, exact_centre_frequency};
+    use ricemath_acoustics::{band_edges, band_index, exact_centre_frequency};
     let edges = band_edges::<f64>(3, 0).unwrap_err();
     let index = band_index::<f64>(3, 500.0).unwrap_err();
     let exact = exact_centre_frequency::<f64>(3, 0).unwrap_err();
@@ -132,7 +132,7 @@ fn fractional_octave_band_frequencies_block_1() {
 
 #[test]
 fn a_c_z_frequency_weightings_block_1() {
-    use ricemath_acoustics::{Error, Weighting, a_weighting, c_weighting, frequency_weighting};
+    use ricemath_acoustics::{Weighting, a_weighting, c_weighting, frequency_weighting};
     let a = a_weighting(100.0_f64).unwrap_err();
     let c = c_weighting(100.0_f64).unwrap_err();
     let z = frequency_weighting(Weighting::Z, 100.0_f64).unwrap_err();
@@ -665,9 +665,18 @@ fn example_cases() -> [(&'static str, Run); 37] {
         ),
         ("speed_of_sound_air", example_speed_of_sound_air),
         ("wavelength", example_wavelength),
-        ("band_edges", example_band_edges),
-        ("band_index", example_band_index),
-        ("exact_centre_frequency", example_exact_centre_frequency),
+        ("band_edges", || {
+            example_band_edges();
+            Ok(())
+        }),
+        ("band_index", || {
+            example_band_index();
+            Ok(())
+        }),
+        ("exact_centre_frequency", || {
+            example_exact_centre_frequency();
+            Ok(())
+        }),
         ("centre_time", example_centre_time),
         ("clarity", example_clarity),
         ("definition", example_definition),
@@ -678,7 +687,10 @@ fn example_cases() -> [(&'static str, Run); 37] {
         ("db_mean", example_db_mean),
         ("db_sum", example_db_sum),
         ("power_ratio_from_db", example_power_ratio_from_db),
-        ("decay_time", example_decay_time),
+        ("decay_time", || {
+            example_decay_time();
+            Ok(())
+        }),
         ("decay_time_between", example_decay_time_between),
         ("schroeder_decay", example_schroeder_decay),
         ("equivalent_level", example_equivalent_level),
@@ -705,9 +717,18 @@ fn example_cases() -> [(&'static str, Run); 37] {
             "sabine_reverberation_time",
             example_sabine_reverberation_time,
         ),
-        ("a_weighting", example_a_weighting),
-        ("c_weighting", example_c_weighting),
-        ("frequency_weighting", example_frequency_weighting),
+        ("a_weighting", || {
+            example_a_weighting();
+            Ok(())
+        }),
+        ("c_weighting", || {
+            example_c_weighting();
+            Ok(())
+        }),
+        ("frequency_weighting", || {
+            example_frequency_weighting();
+            Ok(())
+        }),
     ]
 }
 

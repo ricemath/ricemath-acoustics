@@ -51,4 +51,3 @@ fn calibration_factor_and_its_uncertainty() {
 
 #[cfg(test)]
 mod common;
-

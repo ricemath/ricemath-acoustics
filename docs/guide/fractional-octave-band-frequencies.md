@@ -7,7 +7,7 @@ Each call returns `Error::NoValue`. See [docs/WITHDRAWN.md](../WITHDRAWN.md).
 ## What a call returns
 
 ```rust
-use ricemath_acoustics::{Error, band_edges, band_index, exact_centre_frequency};
+use ricemath_acoustics::{band_edges, band_index, exact_centre_frequency};
 let edges = band_edges::<f64>(3, 0).unwrap_err();
 let index = band_index::<f64>(3, 500.0).unwrap_err();
 let exact = exact_centre_frequency::<f64>(3, 0).unwrap_err();
@@ -16,7 +16,6 @@ println!("{index}");
 println!("{exact}");
 assert_eq!(edges, index);
 assert_eq!(edges, exact);
-Ok::<(), Error>(())
 ```
 
 Prints:

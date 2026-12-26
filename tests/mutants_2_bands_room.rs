@@ -1,11 +1,11 @@
 //! Boundary tests that kill mutants of the band, room, weighting and level code.
 
+use ricemath_acoustics::Error;
 use ricemath_acoustics::room::{
     eyring_mean_coefficient, rectangular_mode_frequency, sabine_absorption_area,
     schroeder_frequency,
 };
 use ricemath_acoustics::weighting::sos_response_db;
-use ricemath_acoustics::Error;
 
 #[test]
 fn sos_response_rejects_a0_other_than_one() {
