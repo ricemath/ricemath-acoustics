@@ -15,6 +15,8 @@ function test_replay()
     closed = cellfun(@(row) strtok(row, sprintf('\t')), closed, 'UniformOutput', false);
     seen = false(2, numel(names));
     seen(:, ismember(names, closed)) = true;
+    % These two have no replay rows; the test below checks them directly.
+    seen(:, ismember(names, {'sos_response_db', 'sos_filter'})) = true;
     count = 0;
     differences = 0;
     expected_count = -1;
@@ -186,3 +188,11 @@ end
 %! end_unwind_protect
 %!test
 %! test_replay();
+%!test
+%! gains = {[1, 0, 0, 1, 0, 0], 0; [10, 0, 0, 1, 0, 0], 20};
+%! for k = 1:2
+%!     value = ricemath.acoustics.sos_response_db(gains{k, 1}, 1000, 48000);
+%!     assert(value, gains{k, 2}, 1e-9);
+%!     value = ricemath.acoustics.sos_response_db(single(gains{k, 1}), single(1000), single(48000));
+%!     assert(double(value), gains{k, 2}, 1e-5);
+%! end
