@@ -8,3 +8,4 @@ tests written all langs; building capi + running perl/python focused tests
 python tests pass; fixing perl 22-pages
 perl pages: count threshold 34 (35 minus decay_time)
 java passes; checking kotlin gen, R, matlab
+octave pass; running R and kotlin
