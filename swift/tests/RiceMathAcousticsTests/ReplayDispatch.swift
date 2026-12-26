@@ -146,11 +146,11 @@ enum ReplayDispatch {
             let r = try Acoustics.exposureLevelFromLeq(leq: a.f("leq"), duration: a.f("duration"))
             return Replay.nums(r)
         case "exceedance_level":
-            var levels = a.dl("levels")
+            var levels = try a.dl("levels")
             let r = try Acoustics.exceedanceLevel(levels: &levels, percent: a.d("percent"))
             return Replay.nums(r)
         case "exceedance_level_f32":
-            var levels = a.fl("levels")
+            var levels = try a.fl("levels")
             let r = try Acoustics.exceedanceLevel(levels: &levels, percent: a.f("percent"))
             return Replay.nums(r)
         case "absorption_area":
@@ -244,11 +244,11 @@ enum ReplayDispatch {
             let r = try Acoustics.humidAirDensity(temperature: a.f("temperature"), pressure: a.f("pressure"), vapourFraction: a.f("vapour_fraction"))
             return Replay.nums(r)
         case "band_filter":
-            var sos = a.dl("sos")
+            var sos = try a.dl("sos")
             let r = try Acoustics.bandFilter(fraction: a.u32("fraction"), index: a.i32("index"), order: a.u32("order"), sampleRate: a.d("sample_rate"), sos: &sos)
             return sos.prefix(r * 6).map { Double($0) }
         case "band_filter_f32":
-            var sos = a.fl("sos")
+            var sos = try a.fl("sos")
             let r = try Acoustics.bandFilter(fraction: a.u32("fraction"), index: a.i32("index"), order: a.u32("order"), sampleRate: a.f("sample_rate"), sos: &sos)
             return sos.prefix(r * 6).map { Double($0) }
         case "exponential_mean_squares":
@@ -360,11 +360,11 @@ enum ReplayDispatch {
             let r = try Acoustics.fitzroyReverberationTime(volume: a.f("volume"), areas: a.fl("areas"), coefficients: a.fl("coefficients"), speed: a.f("speed"))
             return Replay.nums(r)
         case "weighting_filter":
-            var sos = a.dl("sos")
+            var sos = try a.dl("sos")
             let r = try Acoustics.weightingFilter(weighting: a.i32("weighting"), sampleRate: a.d("sample_rate"), sos: &sos)
             return sos.prefix(r * 6).map { Double($0) }
         case "weighting_filter_f32":
-            var sos = a.fl("sos")
+            var sos = try a.fl("sos")
             let r = try Acoustics.weightingFilter(weighting: a.i32("weighting"), sampleRate: a.f("sample_rate"), sos: &sos)
             return sos.prefix(r * 6).map { Double($0) }
         case "sos_response_db":
@@ -374,11 +374,11 @@ enum ReplayDispatch {
             let r = try Acoustics.sosResponseDb(sos: a.fl("sos"), frequency: a.f("frequency"), sampleRate: a.f("sample_rate"))
             return Replay.nums(r)
         case "sos_filter":
-            var state = a.dl("state")
+            var state = try a.dl("state")
             let r = try Acoustics.sosFilter(sos: a.dl("sos"), state: &state, input: a.dl("input"), outLen: a.outLen)
             return Replay.nums(r) + Replay.nums(state)
         case "sos_filter_f32":
-            var state = a.fl("state")
+            var state = try a.fl("state")
             let r = try Acoustics.sosFilter(sos: a.fl("sos"), state: &state, input: a.fl("input"), outLen: a.outLen)
             return Replay.nums(r) + Replay.nums(state)
         case "weighted_band_levels":
@@ -406,23 +406,23 @@ enum ReplayDispatch {
             let r = try Acoustics.calibrationFactor(samples: a.fl("samples"), knownRms: a.f("known_rms"))
             return Replay.nums(r)
         case "band_bank_design":
-            var sos = a.dl("sos")
+            var sos = try a.dl("sos")
             let r = try Acoustics.bandBankDesign(fraction: a.u32("fraction"), firstIndex: a.i32("first_index"), order: a.u32("order"), sampleRate: a.d("sample_rate"), sos: &sos)
             return Replay.nums(r)
         case "band_bank_design_f32":
-            var sos = a.fl("sos")
+            var sos = try a.fl("sos")
             let r = try Acoustics.bandBankDesign(fraction: a.u32("fraction"), firstIndex: a.i32("first_index"), order: a.u32("order"), sampleRate: a.f("sample_rate"), sos: &sos)
             return Replay.nums(r)
         case "band_bank_accumulate":
-            var state = a.dl("state")
-            var energy = a.dl("energy")
-            let r = try Acoustics.bandBankAccumulate(order: a.u32("order"), sos: a.dl("sos"), state: &state, samples: a.dl("samples"), calibration: a.d("calibration"), energy: &energy)
-            return Replay.nums(r)
+            var state = try a.dl("state")
+            var energy = try a.dl("energy")
+            try Acoustics.bandBankAccumulate(order: a.u32("order"), sos: a.dl("sos"), state: &state, samples: a.dl("samples"), calibration: a.d("calibration"), energy: &energy)
+            return []
         case "band_bank_accumulate_f32":
-            var state = a.fl("state")
-            var energy = a.fl("energy")
-            let r = try Acoustics.bandBankAccumulate(order: a.u32("order"), sos: a.fl("sos"), state: &state, samples: a.fl("samples"), calibration: a.f("calibration"), energy: &energy)
-            return Replay.nums(r)
+            var state = try a.fl("state")
+            var energy = try a.fl("energy")
+            try Acoustics.bandBankAccumulate(order: a.u32("order"), sos: a.fl("sos"), state: &state, samples: a.fl("samples"), calibration: a.f("calibration"), energy: &energy)
+            return []
         case "band_bank_levels":
             let r = try Acoustics.bandBankLevels(energy: a.dl("energy"), count: a.int("count"), reference: a.d("reference"), outLen: a.outLen)
             return Replay.nums(r)
@@ -430,51 +430,51 @@ enum ReplayDispatch {
             let r = try Acoustics.bandBankLevels(energy: a.fl("energy"), count: a.int("count"), reference: a.f("reference"), outLen: a.outLen)
             return Replay.nums(r)
         case "recording_band_levels":
-            var sos = a.dl("sos")
-            var state = a.dl("state")
+            var sos = try a.dl("sos")
+            var state = try a.dl("state")
             let r = try Acoustics.recordingBandLevels(fraction: a.u32("fraction"), firstIndex: a.i32("first_index"), order: a.u32("order"), samples: a.dl("samples"), sampleRate: a.d("sample_rate"), calibration: a.d("calibration"), reference: a.d("reference"), sos: &sos, state: &state, outLen: a.outLen)
             return Replay.nums(r)
         case "recording_band_levels_f32":
-            var sos = a.fl("sos")
-            var state = a.fl("state")
+            var sos = try a.fl("sos")
+            var state = try a.fl("state")
             let r = try Acoustics.recordingBandLevels(fraction: a.u32("fraction"), firstIndex: a.i32("first_index"), order: a.u32("order"), samples: a.fl("samples"), sampleRate: a.f("sample_rate"), calibration: a.f("calibration"), reference: a.f("reference"), sos: &sos, state: &state, outLen: a.outLen)
             return Replay.nums(r)
         case "weighted_energy_accumulate":
-            var state = a.dl("state")
-            var energy = a.d("energy")
-            let r = try Acoustics.weightedEnergyAccumulate(sos: a.dl("sos"), state: &state, samples: a.dl("samples"), calibration: a.d("calibration"), energy: &energy)
-            return Replay.nums(r)
+            var state = try a.dl("state")
+            var energy = try a.d("energy")
+            try Acoustics.weightedEnergyAccumulate(sos: a.dl("sos"), state: &state, samples: a.dl("samples"), calibration: a.d("calibration"), energy: &energy)
+            return []
         case "weighted_energy_accumulate_f32":
-            var state = a.fl("state")
-            var energy = a.f("energy")
-            let r = try Acoustics.weightedEnergyAccumulate(sos: a.fl("sos"), state: &state, samples: a.fl("samples"), calibration: a.f("calibration"), energy: &energy)
-            return Replay.nums(r)
+            var state = try a.fl("state")
+            var energy = try a.f("energy")
+            try Acoustics.weightedEnergyAccumulate(sos: a.fl("sos"), state: &state, samples: a.fl("samples"), calibration: a.f("calibration"), energy: &energy)
+            return []
         case "recording_total_level":
-            var sos = a.dl("sos")
-            var state = a.dl("state")
+            var sos = try a.dl("sos")
+            var state = try a.dl("state")
             let r = try Acoustics.recordingTotalLevel(weighting: a.i32("weighting"), samples: a.dl("samples"), sampleRate: a.d("sample_rate"), calibration: a.d("calibration"), reference: a.d("reference"), sos: &sos, state: &state)
             return Replay.nums(r)
         case "recording_total_level_f32":
-            var sos = a.fl("sos")
-            var state = a.fl("state")
+            var sos = try a.fl("sos")
+            var state = try a.fl("state")
             let r = try Acoustics.recordingTotalLevel(weighting: a.i32("weighting"), samples: a.fl("samples"), sampleRate: a.f("sample_rate"), calibration: a.f("calibration"), reference: a.f("reference"), sos: &sos, state: &state)
             return Replay.nums(r)
         case "recording_level_series":
-            var sos = a.dl("sos")
-            var state = a.dl("state")
+            var sos = try a.dl("sos")
+            var state = try a.dl("state")
             let r = try Acoustics.recordingLevelSeries(weighting: a.i32("weighting"), samples: a.dl("samples"), sampleRate: a.d("sample_rate"), calibration: a.d("calibration"), reference: a.d("reference"), timeConstant: a.d("time_constant"), sos: &sos, state: &state, outLen: a.outLen)
             return Replay.nums(r)
         case "recording_level_series_f32":
-            var sos = a.fl("sos")
-            var state = a.fl("state")
+            var sos = try a.fl("sos")
+            var state = try a.fl("state")
             let r = try Acoustics.recordingLevelSeries(weighting: a.i32("weighting"), samples: a.fl("samples"), sampleRate: a.f("sample_rate"), calibration: a.f("calibration"), reference: a.f("reference"), timeConstant: a.f("time_constant"), sos: &sos, state: &state, outLen: a.outLen)
             return Replay.nums(r)
         case "channel_weights":
-            var weights = a.dl("weights")
+            var weights = try a.dl("weights")
             let r = try Acoustics.channelWeights(layout: a.i32("layout"), weights: &weights)
             return Replay.nums(r)
         case "channel_weights_f32":
-            var weights = a.fl("weights")
+            var weights = try a.fl("weights")
             let r = try Acoustics.channelWeights(layout: a.i32("layout"), weights: &weights)
             return Replay.nums(r)
         case "k_weighting_design":
@@ -490,11 +490,11 @@ enum ReplayDispatch {
             let r = try Acoustics.segmentLength(sampleRate: a.f("sample_rate"))
             return Replay.nums(r)
         case "segment_powers":
-            var state = a.dl("state")
+            var state = try a.dl("state")
             let r = try Acoustics.segmentPowers(samples: a.dl("samples"), frames: a.int("frames"), channelCount: a.int("channel_count"), weights: a.dl("weights"), sampleRate: a.d("sample_rate"), state: &state, outLen: a.outLen)
             return Replay.nums(r.out) + Replay.nums(r.written)
         case "segment_powers_f32":
-            var state = a.fl("state")
+            var state = try a.fl("state")
             let r = try Acoustics.segmentPowers(samples: a.fl("samples"), frames: a.int("frames"), channelCount: a.int("channel_count"), weights: a.fl("weights"), sampleRate: a.f("sample_rate"), state: &state, outLen: a.outLen)
             return Replay.nums(r.out) + Replay.nums(r.written)
         case "loudness_from_power":
@@ -528,11 +528,11 @@ enum ReplayDispatch {
             let r = try Acoustics.integratedLoudness(segments: a.fl("segments"))
             return Replay.nums(r)
         case "programme_loudness":
-            var segments = a.dl("segments")
+            var segments = try a.dl("segments")
             let r = try Acoustics.programmeLoudness(layout: a.i32("layout"), samples: a.dl("samples"), frames: a.int("frames"), sampleRate: a.d("sample_rate"), segments: &segments)
             return Replay.nums(r)
         case "programme_loudness_f32":
-            var segments = a.fl("segments")
+            var segments = try a.fl("segments")
             let r = try Acoustics.programmeLoudness(layout: a.i32("layout"), samples: a.fl("samples"), frames: a.int("frames"), sampleRate: a.f("sample_rate"), segments: &segments)
             return Replay.nums(r)
         default:

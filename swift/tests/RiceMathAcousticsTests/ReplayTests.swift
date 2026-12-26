@@ -96,9 +96,9 @@ final class ReplayTests: XCTestCase {
             throw TestFailure("no function catalog in wasm/src/lib.rs")
         }
         let tail = String(catalog[start.lowerBound...])
-        let block = tail.prefix(upTo: tail.range(of: "];")!.upperBound)
+        let block = String(tail.prefix(upTo: tail.range(of: "];")!.upperBound))
         let names = try NSRegularExpression(pattern: "c\"(\\w+)\"").matches(
-            in: String(block), range: NSRange(block.startIndex..., in: block)
+            in: block, range: NSRange(block.startIndex..., in: block)
         ).map { String(block[Range($0.range(at: 1), in: block)!]) }
         XCTAssertFalse(names.isEmpty, "empty function catalog")
 

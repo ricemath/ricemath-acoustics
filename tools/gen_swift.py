@@ -180,7 +180,7 @@ def add_list(b: Build, c: str, v: str, base: str, *, const: bool) -> None:
         b.post.append(f"{v} = Native.read({v}C, {v}.count)")
         b.smoke_pre.append(f"var {v} = [{sw}]([{SMOKE_VALUES}].map {{ {sw}($0) }})")
         b.smoke_args.append(f"{v}: &{v}")
-        b.replay_pre.append(f'var {v} = a.{getter}("{c}")')
+        b.replay_pre.append(f'var {v} = try a.{getter}("{c}")')
         b.replay_args.append(f"{v}: &{v}")
 
 
@@ -196,7 +196,7 @@ def add_pointer(b: Build, c: str, v: str, base: str) -> None:
         b.cargs.append(f"&{v}")
         b.smoke_pre.append(f"var {v} = {sw}(0)")
         b.smoke_args.append(f"{v}: &{v}")
-        b.replay_pre.append(f'var {v} = a.{ {"Double": "d", "Float": "f"}[sw] }("{c}")')
+        b.replay_pre.append(f'var {v} = try a.{ {"Double": "d", "Float": "f"}[sw] }("{c}")')
         b.replay_args.append(f"{v}: &{v}")
 
 
@@ -314,6 +314,8 @@ def replay_case(b: Build, sw_name: str, name: str, plain: bool) -> str:
     elif short == "sos_filter":
         lines.append(f"            let r = try {call}")
         lines.append("            return Replay.nums(r) + Replay.nums(state)")
+    elif not b.outs:
+        lines += [f"            try {call}", "            return []"]
     else:
         lines.append(f"            let r = try {call}")
         if len(b.outs) > 1:
