@@ -513,7 +513,7 @@ fn example_power_ratio_from_db() -> Result<(), ricemath_acoustics::Error> {
 }
 
 // The table of examples needs one function type, so this one keeps the Result.
-#[allow(
+#[expect(
     clippy::unnecessary_wraps,
     reason = "the example table needs one function type"
 )]
