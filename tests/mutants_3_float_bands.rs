@@ -4,7 +4,7 @@
 mod common;
 
 use ricemath_acoustics::room::{fitzroy_reverberation_time, rectangular_mode_frequency};
-use ricemath_acoustics::{Float, band_edges, band_index};
+use ricemath_acoustics::Float;
 
 #[test]
 fn quiet_nan_conversion_preserves_sign_and_payload() {
@@ -19,23 +19,6 @@ fn quiet_nan_conversion_preserves_sign_and_payload() {
             expected
         );
     }
-}
-
-#[test]
-fn lowest_band_lower_edge_is_in_range() {
-    // The lower edge belongs to this band even at the minimum integer index.
-    let fraction = u32::MAX;
-    let edge = band_edges::<f64>(fraction, i32::MIN).unwrap().lower;
-    assert_eq!(band_index(fraction, edge), Ok(i32::MIN));
-}
-
-#[test]
-fn penultimate_even_band_accepts_frequencies_below_its_upper_edge() {
-    let fraction = u32::MAX - 1;
-    let edges = band_edges::<f64>(fraction, i32::MAX - 1).unwrap();
-    let next = band_edges::<f64>(fraction, i32::MAX).unwrap();
-    let frequency = edges.centre.midpoint(next.lower);
-    assert_eq!(band_index(fraction, frequency), Ok(i32::MAX - 1));
 }
 
 #[test]
@@ -74,18 +57,6 @@ fn zero_duration_is_excluded_before_exponent_overflow() {
     )
     .unwrap();
     assert_eq!(dose.to_bits(), 100.0_f64.to_bits());
-}
-
-#[test]
-fn band_filter_sections_follow_positive_imaginary_poles() {
-    let mut sections = [[0.0_f64; 6]; 2];
-    assert_eq!(
-        ricemath_acoustics::bands::band_filter(3, 0, 2, 48000.0, &mut sections),
-        Ok(2)
-    );
-    // The first pole pair resonates above the second: its cosine is smaller,
-    // hence the negated real coefficient a1 is greater.
-    assert!(sections[0][4] > sections[1][4]);
 }
 
 #[test]

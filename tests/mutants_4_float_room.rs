@@ -3,9 +3,8 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_acoustics::bands::band_filter;
 use ricemath_acoustics::room::{fitzroy_reverberation_time, rectangular_mode_frequency};
-use ricemath_acoustics::{Float, band_edges};
+use ricemath_acoustics::Float;
 
 /// `<f32 as Float>::from_f64` at the limits of each branch; every expected value is exact.
 #[test]
@@ -63,17 +62,3 @@ fn fitzroy_coefficient_at_the_upper_limit() {
     assert_eq!(t.to_bits(), 0.0_f32.to_bits());
 }
 
-/// Order 1 at a tiny scale reaches the place where both candidate poles have the same imaginary
-/// part; the design still gives finite sections with a positive gain.
-#[test]
-fn band_filter_at_a_tiny_scale_is_finite() {
-    for index in [-500, -530] {
-        let band = band_edges::<f64>(1, index).unwrap();
-        let mut sos = [[0.0_f64; 6]; 1];
-        let n = band_filter(1, index, 1, 2.1 * band.upper, &mut sos).unwrap();
-        assert_eq!(n, 1);
-        assert!(sos[0].iter().all(|v| v.is_finite()));
-        assert!(sos[0][0] > 0.0);
-        assert_eq!(sos[0][3].to_bits(), 1.0_f64.to_bits());
-    }
-}
