@@ -47,26 +47,6 @@ use crate::Weighting;
 use crate::error::{Error, check_positive, value};
 use crate::float::Float;
 
-/// Pole `f1` in hertz: the `f64` value nearest to the exact pole.
-const F1: f64 = 20.598_997_057_568_145;
-/// Pole `f2` in hertz: the `f64` value nearest to the exact pole.
-const F2: f64 = 107.652_648_643_046_28;
-/// Pole `f3` in hertz: the `f64` value nearest to the exact pole.
-const F3: f64 = 737.862_230_736_289_9;
-/// Pole `f4` in hertz: the `f64` value nearest to the exact pole.
-const F4: f64 = 12_194.217_147_998_01;
-
-// `L(x) = 10 log10(1 + x^2)` without overflow. Keep this branch and this order: the fixture
-// tolerances were measured for it (`tools/oracle/mirror.py`).
-fn l_term(x: f64) -> f64 {
-    let k = 10.0 / core::f64::consts::LN_10;
-    if x <= 1.0 {
-        k * Float::ln_1p(x * x)
-    } else {
-        let y = 1.0 / x;
-        20.0 * Float::log10(x) + k * Float::ln_1p(y * y)
-    }
-}
 
 /// Withdrawn: the numbers of the curves were chosen by a committee, and no free source was found for their derivation. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 ///
@@ -216,11 +196,7 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// ```
 /// use ricemath_acoustics::{frequency_weighting, Weighting};
 ///
-/// fn main() -> Result<(), ricemath_acoustics::Error> {
-///     let z = frequency_weighting(Weighting::Z, 1000.0_f64)?;
-///     assert_eq!(z.to_bits(), 0.0_f64.to_bits());
-///     Ok(())
-/// }
+/// assert!(frequency_weighting(Weighting::Z, 1000.0_f64).is_err());
 /// ```
 ///
 /// # How it fits
@@ -239,14 +215,8 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// poles); Z is exactly zero.
 pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Result<T, Error> {
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    match weighting {
-        Weighting::A => a_weighting(frequency),
-        Weighting::C => c_weighting(frequency),
-        Weighting::Z => {
-            check_positive("frequency", frequency)?;
-            Ok(T::ZERO)
-        }
-    }
+    let _ = (weighting, frequency);
+    withdrawn()
 }
 
 /// Withdrawn: depends on the withdrawn weighting curves A and C (weighting Z has no filter and stays). See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
