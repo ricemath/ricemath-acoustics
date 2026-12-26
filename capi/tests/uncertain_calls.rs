@@ -623,9 +623,9 @@ fn public_errors_keep_outputs_unchanged() {
         // invalid nominal value: the plain invalid_input, input position
         let rc = density(m(-5.0, 0.5), m(101_325.0, 1.0), &mut keep, null_mut());
         assert_eq!(rc, 1 + 256);
-        // withdrawn: the weighting call refuses every input, also a wrong code, with no_value
+        // withdrawn: the weighting call refuses a good code with no_value; a wrong code is invalid input
         let rc = weighting(9, m(1000.0, 1.0), &mut keep, null_mut());
-        assert_eq!(rc, 2);
+        assert_eq!(rc, 1 + 256);
         assert!(untouched(&keep));
         let rc = weighting(0, m(1000.0, 1.0), &mut keep, null_mut());
         assert_eq!(rc, 2);
