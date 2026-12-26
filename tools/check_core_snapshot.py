@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the vendored ricemath-core copy against its SNAPSHOT file.
 
 Usage: tools/check_core_snapshot.py [folder]   (default: vendor/generated/num-core)
@@ -11,45 +10,57 @@ import hashlib
 import os
 import shutil
 import sys
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT = os.path.join(ROOT, "vendor", "generated", "num-core")
 
 
-def check(folder):
-    """Return a list of problem texts; empty when the folder matches SNAPSHOT."""
-    problems = []
-    snap = os.path.join(folder, "SNAPSHOT")
-    if not os.path.isfile(snap) or os.path.islink(snap):
-        return ["SNAPSHOT: missing"]
+def _read_expected(snap):
     expected = {}
     with open(snap, encoding="utf-8") as fh:
         for line in fh:
             parts = line.rstrip("\n").split(" ", 2)
             if parts[0] == "file" and len(parts) == 3:
-                digest, path = parts[1], parts[2]
-                expected[path] = digest
+                expected[parts[2]] = parts[1]
+    return expected
+
+
+def _check_listed(folder, expected):
+    problems = []
     for path, digest in sorted(expected.items()):
         full = os.path.join(folder, path)
         if os.path.islink(full):
             problems.append(f"{path}: is a link")
         elif not os.path.isfile(full):
             problems.append(f"{path}: missing")
-        else:
-            with open(full, "rb") as fh:
-                got = hashlib.sha256(fh.read()).hexdigest()
-            if got != digest:
-                problems.append(f"{path}: changed")
+        elif hashlib.sha256(Path(full).read_bytes()).hexdigest() != digest:
+            problems.append(f"{path}: changed")
+    return problems
+
+
+def _check_extra(folder, expected):
+    problems = []
     for dirpath, dirnames, filenames in os.walk(folder):
         for name in dirnames + filenames:
             full = os.path.join(dirpath, name)
             rel = os.path.relpath(full, folder).replace(os.sep, "/")
+            if rel in expected or rel == "SNAPSHOT":
+                continue
             if os.path.islink(full):
-                if rel not in expected:
-                    problems.append(f"{rel}: is a link")
-            elif os.path.isfile(full) and rel != "SNAPSHOT" and rel not in expected:
+                problems.append(f"{rel}: is a link")
+            elif os.path.isfile(full):
                 problems.append(f"{rel}: extra")
     return problems
+
+
+def check(folder):
+    """Return a list of problem texts; empty when the folder matches SNAPSHOT."""
+    snap = os.path.join(folder, "SNAPSHOT")
+    if not os.path.isfile(snap) or os.path.islink(snap):
+        return ["SNAPSHOT: missing"]
+    expected = _read_expected(snap)
+    return _check_listed(folder, expected) + _check_extra(folder, expected)
 
 
 def self_test():
@@ -66,8 +77,8 @@ def self_test():
         with open(os.path.join(work, "extra.txt"), "w", encoding="utf-8") as fh:
             fh.write("x")
         assert check(work) == ["extra.txt: extra"], "extra file"
-        os.remove(os.path.join(work, "extra.txt"))
-        os.remove(os.path.join(work, "src", "dual.rs"))
+        Path(work, "extra.txt").unlink()
+        Path(work, "src", "dual.rs").unlink()
         assert check(work) == ["src/dual.rs: missing"], "missing file"
         os.symlink(target, os.path.join(work, "src", "dual.rs"))
         assert check(work) == ["src/dual.rs: is a link"], "linked file"
