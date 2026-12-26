@@ -120,9 +120,6 @@ static void calls##TN(void) \
     GOOD(FN(sabine_reverberation_time, S)((T)100, (T)20, (T)343, (T)0, &o, NULL)); \
     GOOD(FN(eyring_reverberation_time, S)((T)100, (T)120, (T)0.2, (T)343, (T)0, &o, NULL)); \
     GOOD(FN(millington_reverberation_time, S)((T)100, ar, 2, co, 2, (T)343, (T)0, &o, NULL)); \
-    GOOD(FN(decay_time, S)(imp, N, (T)1000, RM_ACOUSTICS_DECAY_RANGE_T20, scr, N, &o, NULL)); \
-    GOOD(FN(decay_time, S)(imp, N, (T)1000, RM_ACOUSTICS_DECAY_RANGE_T30, scr, N, &o, NULL)); \
-    GOOD(FN(decay_time, S)(imp, N, (T)1000, RM_ACOUSTICS_DECAY_RANGE_EARLY_DECAY, scr, N, &o, NULL)); \
     GOOD(FN(decay_time_between, S)(imp, N, (T)1000, (T)-5, (T)-15, scr, N, &o, NULL)); \
     GOOD(FN(band_edges, S)(3, 0, &band, NULL)); \
     GOOD(FN(exact_centre_frequency, S)(3, 4, &o, NULL)); \
@@ -203,6 +200,7 @@ static void errors##TN(void) \
     CHECK(FN(db_from_power_ratio, S)((T)-1, &o, NULL) == 257); \
     CHECK(FN(frequency_weighting, S)(3, (T)1000, &o, NULL) == 257); \
     CHECK(FN(decay_time_between, S)(imp, 3, (T)1000, (T)-5, (T)-15, scr, 2, &o, NULL) == 1537); \
+    CHECK(FN(decay_time, S)(imp, N, (T)1000, RM_ACOUSTICS_DECAY_RANGE_T20, scr, N, &o, NULL) != 0); \
     CHECK(FN(db_sum, S)(NULL, 3, &o, NULL) == 259); \
     CHECK(FN(db_sum, S)(NULL, 3, &o, NULL) == at(3, 0)); \
     CHECK(FN(db_sum, S)(lv, 3, NULL, NULL) == 771); \

@@ -171,6 +171,7 @@ package body Db_Decay_Tests is
       C.Decay_Time_Between (H, 1000.0, 1.0, -10.0, S, V, E); Check (E, "InvalidInput:start_db");
       C.Decay_Time_Between (H, 1000.0, -10.0, -10.0, S, V, E); Check (E, "InvalidInput:end_db");
       C.Decay_Time_Between (H, 1000.0, 0.0, -10.0, Short, V, E); Check (E, "InvalidInput:scratch");
+      C.Decay_Time (H, 1000.0, C.T30, S, V, E); Check (E, "NoValue");
       C.Centre_Time ([0.0, 0.0], 1000.0, V, E); Check (E, "NoValue");
    end Time_Errors;
 end Db_Decay_Tests;

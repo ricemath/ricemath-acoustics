@@ -118,7 +118,7 @@ The function names map one-to-one; units are listed by group. Other consistent u
 | Room | `mean_free_path` | `MeanFreePath` |
 | Room | `fitzroy_reverberation_time` | `FitzroyReverberationTime` |
 | Decay | `schroeder_decay` | `SchroederDecay` |
-| Decay | `decay_time` | `DecayTime` |
+| Decay | `decay_time` | `DecayTime` (withdrawn: [docs/WITHDRAWN.md](WITHDRAWN.md)) |
 | Decay | `decay_time_between` | `DecayTimeBetween` |
 | Clarity | `clarity` | `Clarity` |
 | Clarity | `definition` | `Definition` |
