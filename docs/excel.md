@@ -174,6 +174,7 @@ They illustrate the calculation; use the full measured response for a room.
 | [MOMENTARY_LOUDNESS_SERIES](#momentary_loudness_series) | Tells you the momentary loudness (the last 400 ms) at each segment. |
 | [SHORT_TERM_LOUDNESS_SERIES](#short_term_loudness_series) | Tells you the short-term loudness (the last 3 s) at each segment. |
 | [INTEGRATED_LOUDNESS](#integrated_loudness) | Tells you the gated loudness of a programme from its segment powers: blocks at or below -70 LKFS and blocks 10 LU below the rest are left out. |
+| [LEVEL_SUM_AND_DISTANCE](#level_sum_and_distance) | Tells you how loud several machines are together, at a place farther away or closer than where you measured them. One call gives the whole answer. |
 
 ### `SPEED_OF_SOUND_AIR`
 
@@ -2805,6 +2806,41 @@ Use numeric cells or array constants for each range.
 ```
 
 **Method:** It applies the absolute gate (-70) and the relative gate (10 below the mean) to blocks of 400 ms. A programme with no block above the gate gives `#NUM!`.
+
+### `LEVEL_SUM_AND_DISTANCE`
+
+**In plain words:** Tells you how loud several machines are together, at a place farther away or closer than where you measured them. One call gives the whole answer in one record.
+
+**Call:** `=ACOUSTICS.LEVEL_SUM_AND_DISTANCE(levels, referenceDistance, distance)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `levels` | Numeric range | dB | Source levels, each one measured alone at the reference distance | Finite range, at least one value |
+| `referenceDistance` | Number | m | Distance of the measurement | Finite and above zero |
+| `distance` | Number | m | Distance where you want the level | Finite and above zero |
+
+**Result:** One column of five numbers: the level sum in dB, the attenuation in dB, the level in dB at the distance, the index of the loudest source from 0, and the level sum above the loudest source in dB.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.LEVEL_SUM_AND_DISTANCE({85;88;80},1,10)
+```
+
+```text
+90.200235
+20.000000
+70.200235
+1.000000
+2.200235
+```
+
+**Method:** It adds the energies, then removes the spreading loss of a point source.
 
 ## Errors
 
