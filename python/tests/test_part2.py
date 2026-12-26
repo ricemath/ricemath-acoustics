@@ -41,7 +41,14 @@ def replay(name: str, row: list[str], *, single: bool) -> list[float]:
 
 
 @pytest.mark.parametrize("single", [False, True])
-@pytest.mark.parametrize("name", [n for n in NAMES if n != "sos_filter" and n not in WITHDRAWN])
+@pytest.mark.parametrize(
+    "name",
+    [
+        n
+        for n in NAMES
+        if n not in ("sos_filter", "sos_response_db") and n not in WITHDRAWN
+    ],
+)
 def test_function_returns_core_bits(name: str, *, single: bool) -> None:
     """Given two valid inputs, when called, then return the Rust core bits."""
     # Hex patterns come from one Rust core fixture_results run, never typed here.
@@ -49,12 +56,28 @@ def test_function_returns_core_bits(name: str, *, single: bool) -> None:
     chosen = rows(name, single=single, ok=True)[:2]
     require(len(chosen) == CASES)
     for row in chosen:
-        expected = [struct.unpack("<d", bytes.fromhex(h)[::-1])[0] for h in row[5].split(",")]
+        expected = [
+            struct.unpack("<d", bytes.fromhex(h)[::-1])[0] for h in row[5].split(",")
+        ]
         fmt = "<f" if single else "<d"
         require(
             [struct.pack(fmt, v) for v in replay(name, row, single=single)]
             == [struct.pack(fmt, v) for v in expected],
         )
+
+
+@pytest.mark.parametrize("single", [False, True])
+@pytest.mark.parametrize(
+    ("section", "expected"),
+    [([1.0, 0, 0, 1.0, 0, 0], 0.0), ([10.0, 0, 0, 1.0, 0, 0], 20.0)],
+)
+def test_sos_response_db_known_gain(
+    section: list[float], expected: float, *, single: bool
+) -> None:
+    """Given one gain section, when evaluated at 1000 Hz, then return its gain in dB."""
+    func = ra.sos_response_db_f32 if single else ra.sos_response_db
+    got = func(section, 1000.0, 48000.0)
+    require(abs(got - expected) <= (1e-5 if single else 1e-9))
 
 
 @pytest.mark.parametrize("single", [False, True])
