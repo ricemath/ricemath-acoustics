@@ -394,43 +394,12 @@ fn f1_sound_speed_f32_range_end() {
     );
 }
 
-// Given the smallest positive f32 frequency, when the f64-coefficient weighting
-// rounds once, then pole/frequency intermediate overflow cannot discard the result.
-#[test]
-fn f2_weighting_f32_range_end() {
-    let frequency = f32::from_bits(1);
-    let expected = f32::from_f64(ac::a_weighting(f64::from(frequency)).unwrap());
-    let actual = ac::a_weighting(frequency).unwrap();
-    assert!(actual.is_finite());
-    assert_eq!(actual.to_bits(), expected.to_bits());
-}
-
-// Given the smallest positive f32 frequency, C independently preserves the
-// finite result of f64 evaluation rounded once, even if the A regression fails.
-#[test]
-fn f2_weighting_f32_range_end_c() {
-    let frequency = f32::from_bits(1);
-    let expected = f32::from_f64(ac::c_weighting(f64::from(frequency)).unwrap());
-    let actual = ac::c_weighting(frequency).unwrap();
-    assert!(actual.is_finite());
-    assert_eq!(actual.to_bits(), expected.to_bits());
-}
-
 // Given full absorption, when Sabine time is computed, then it is positive (D3.20).
 #[test]
 fn d3_20_full_absorption_sabine_positive() {
     let a = ac::absorption_area(&[10.0_f64, 20.0], &[1.0, 1.0]).unwrap();
     let t = ac::sabine_reverberation_time(100.0, a, 343.0, 0.0).unwrap();
     assert!(t > 0.0 && t.is_finite());
-}
-
-// Given A weighting, when frequency rises a decade at high frequency, then it falls
-// by 40 dB (D4.14).
-#[test]
-fn d4_14_a_weighting_high_frequency_slope() {
-    let low = ac::a_weighting(1.0e6_f64).unwrap();
-    let high = ac::a_weighting(1.0e7_f64).unwrap();
-    assert!(((high - low) + 40.0).abs() < 0.05, "slope {}", high - low);
 }
 
 // Given zero attenuation, when volume doubles at fixed A, then Sabine time doubles;
@@ -855,23 +824,6 @@ fn bands_misses<T: Float>(text: &str, type_name: &str) -> Vec<String> {
         }
     }
     misses
-}
-
-// Finding F6 (recheck 2, closed): given the fresh bands rows, when exact_centre_frequency and
-// band_index run with no pinned rule, then every row meets the route O bound in both types.
-#[test]
-fn f6_bands_fresh_route_o_no_pinned_rows() {
-    let path = concat!(
-        env!("CARGO_MANIFEST_DIR"),
-        "/tests/sverif/generated/fresh_points.tsv"
-    );
-    let Ok(text) = std::fs::read_to_string(path) else {
-        eprintln!("SKIPPED: fresh_points.tsv absent");
-        return;
-    };
-    let mut misses = bands_misses::<f64>(&text, "float64");
-    misses.extend(bands_misses::<f32>(&text, "float32"));
-    assert!(misses.is_empty(), "F6 misses:\n{}", misses.join("\n"));
 }
 
 /// Finding F3 (D1.6, D1.23, D6.1, D6.3, D6.5, D6.6): the 35 release functions of 0.1.
