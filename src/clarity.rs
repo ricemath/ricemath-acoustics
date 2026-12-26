@@ -143,6 +143,12 @@ fn energies<T: Float>(impulse: &[T], limit: T) -> Result<Energies<T>, Error> {
 ///
 /// Citation: `spec/clarity.yaml` (ISO 3382-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - Hak and others 2012, Table I, p. 909 (formula; read: direct).
+/// - Goswami 2026, eq. 9 to 11 (formula; read: direct).
+/// - Method: `docs/methods/clarity.md#clarity`.
 pub fn clarity<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Result<T, Error> {
     check_slice("impulse", impulse)?;
     check_positive("sample_rate", sample_rate)?;
@@ -200,6 +206,12 @@ pub fn clarity<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Result
 ///
 /// Citation: `spec/clarity.yaml` (ISO 3382-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - Hak and others 2012, Table I, p. 909 (formula; read: direct).
+/// - Goswami 2026, eq. 9 to 11 (formula; read: direct).
+/// - Method: `docs/methods/clarity.md#definition`.
 pub fn definition<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Result<T, Error> {
     check_slice("impulse", impulse)?;
     check_positive("sample_rate", sample_rate)?;
@@ -251,6 +263,12 @@ pub fn definition<T: Float>(impulse: &[T], sample_rate: T, early_time: T) -> Res
 ///
 /// Citation: `spec/clarity.yaml` (ISO 3382-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - Hak and others 2012, Table I, p. 909 (formula; read: direct).
+/// - Masovic 2021, eq. 6.22 (formula; read: direct).
+/// - Method: `docs/methods/clarity.md#centre_time`.
 pub fn centre_time<T: Float>(impulse: &[T], sample_rate: T) -> Result<T, Error> {
     check_slice("impulse", impulse)?;
     check_positive("sample_rate", sample_rate)?;

@@ -241,6 +241,11 @@ fn normal_frequency<T: Float>(frequency: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/bands.yaml` (Martin and others 2021, JASA Express Letters 1, 081201, eq. 2 and Table 1; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - IEC 2014, eq. 2 and Table 1 of martin2021 (formula; read: via, via `martin2021`).
+/// - Method: `docs/methods/bands.md#exact_centre_frequency`.
 pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, Error> {
     check_fraction(fraction)?;
     let (numerator, denominator) = exponent_ratio(fraction, index, false);
@@ -293,6 +298,11 @@ pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, 
 ///
 /// Citation: `spec/bands.yaml` (Martin and others 2021, JASA Express Letters 1, 081201, eq. 2 and Table 1; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - IEC 2014, eq. 2 and Table 1 of martin2021 (formula; read: via, via `martin2021`).
+/// - Method: `docs/methods/bands.md#band_edges`.
 pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error> {
     check_fraction(fraction)?;
     let p = exponent::<T>(fraction, index);
@@ -346,6 +356,11 @@ pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error>
 ///
 /// Citation: `spec/bands.yaml` (Martin and others 2021, JASA Express Letters 1, 081201, eq. 2 and Table 1; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - IEC 2014, eq. 2 and Table 1 of martin2021 (formula; read: via, via `martin2021`).
+/// - Method: `docs/methods/bands.md#band_index`.
 pub fn band_index<T: Float>(fraction: u32, frequency: T) -> Result<i32, Error> {
     check_fraction(fraction)?;
     check_positive("frequency", frequency)?;
@@ -442,6 +457,12 @@ fn csqrt<T: Float>(a: Cx<T>) -> Cx<T> {
 ///
 /// Citation: `spec/band_filters.yaml` (Butterworth bilinear; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/bands.md#band_filter`.
+/// - Gap: no source read for the Butterworth band-pass by the bilinear transform.
 pub fn band_filter<T: Float>(
     fraction: u32,
     index: i32,
