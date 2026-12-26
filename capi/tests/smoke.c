@@ -246,9 +246,7 @@ static void new_calls##TN(void) \
     const T p[8] = {1, 1, 1, 1, 1, 1, 1, 1}; \
     const T l[1] = {0}; \
     const T d[1] = {8}; \
-    T sos[18] = {0}; \
     T y[9] = {0}; \
-    size_t written = 99; \
     const T lengths[3] = {7, 5, 3}; \
     const uint32_t orders[3] = {1, 0, 0}; \
     CHECK(FN(allowed_duration, S)((T)85, (T)85, (T)1, (T)3, &o, NULL) == 0 && o == (T)1); \
