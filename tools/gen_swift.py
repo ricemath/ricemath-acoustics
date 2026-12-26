@@ -35,11 +35,6 @@ SW = {
 SMOKE_VALUES = "0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125, 0.00390625"
 
 
-def swift_name(short: str, protos_short: list[str]) -> str:
-    """Return the Swift name: the _f32 mark is dropped, because the types tell the forms apart."""
-    return camel(short.replace("_f32", ""))
-
-
 def struct_types(base: str) -> tuple[str, str]:
     """Return the Swift input type and result type of a measured struct."""
     if base.endswith("_f32"):
@@ -113,11 +108,9 @@ def add_struct_out(b: Build, base: str) -> None:
     b.cargs.append("&out")
     if "band" in base:
         t = "BandFloat" if base.endswith("_f32") else "Band"
-        b.has_float = b.has_float or t == "BandFloat"
         b.outs.append(("out", f"{t}(lower: out.lower, centre: out.centre, upper: out.upper)", t))
         return
     _, t = struct_types(base)
-    b.has_float = b.has_float or t == "MeasuredResultFloat"
     grad = ", gradient: Native.read(gradC, n)" if b.propagate else ""
     b.outs.append(("out", f"{t}(value: out.value, stdDev: out.std_dev, note: out.note{grad})", t))
 
@@ -148,7 +141,6 @@ def add_correlation(b: Build, v: str, base: str) -> None:
 def add_out_buffer(b: Build, base: str) -> None:
     """Add the `out` buffer: the caller gives its size and gets a list."""
     sw = SW[base]
-    b.has_float = b.has_float or sw == "Float"
     b.sig.append("outLen: Int")
     b.pre += [
         'try Native.size(outLen, "out")',
@@ -188,14 +180,13 @@ def add_list(b: Build, c: str, v: str, base: str, *, const: bool) -> None:
         b.post.append(f"{v} = Native.read({v}C, {v}.count)")
         b.smoke_pre.append(f"var {v} = [{sw}]([{SMOKE_VALUES}].map {{ {sw}($0) }})")
         b.smoke_args.append(f"{v}: &{v}")
-        b.replay_pre.append(f'var {v} = a.{getter}("{c}", sosFor: "{b.short}")')
+        b.replay_pre.append(f'var {v} = a.{getter}("{c}")')
         b.replay_args.append(f"{v}: &{v}")
 
 
 def add_pointer(b: Build, c: str, v: str, base: str) -> None:
     """Add a pointer to one number: a result, or a value that the call changes."""
     sw = SW[base]
-    b.has_float = b.has_float or sw == "Float"
     if c in ("out", "written"):
         b.pre.append(f"var {v} = {sw}()")
         b.cargs.append(f"&{v}")
@@ -358,9 +349,7 @@ def render() -> dict[Path, str]:
     funcs = [build(r, n, p, protos) for r, n, p in protos]
     seen: dict[str, str] = {}
     for f in funcs:
-        key = f"{f.sw_name}({f.sig})".replace("inout ", "")
-        label_types = re.sub(r"\w+: ", "", key)
-        key = key.split("(")[0] + "(" + label_types.split("(", 1)[1]
+        key = f.sw_name + "(" + ",".join(re.findall(r": (?:inout )?([^,]+)", f.sig)) + ")"
         if key in seen:
             fail(f"gen_swift: {f.c_name} and {seen[key]} have the same Swift signature")
         seen[key] = f.c_name
@@ -385,7 +374,7 @@ def render() -> dict[Path, str]:
         header("import RiceMathAcoustics\n\n")
         + "/// One replay call of each plain function. Name: the C name without `rm_acoustics_`.\n"
         + "enum ReplayDispatch {\n"
-        + "    static func run(_ name: String, single: Bool, _ a: ReplayArgs) throws -> [Double]? {\n"
+        + "    static func run(_ name: String, _ a: ReplayArgs) throws -> [Double]? {\n"
         + "        switch name {\n"
         + "".join(
             f'        case "{f.c_name.removeprefix("rm_acoustics_")}":\n{f.replay}\n'
@@ -399,3 +388,78 @@ def render() -> dict[Path, str]:
         TESTS / "CallsList.swift": calls,
         TESTS / "ReplayDispatch.swift": replay,
     }
+
+
+def inputs_of(name: str, body: str) -> list[tuple[str, str]]:
+    """Return the (name, description) pairs of the Inputs of one function section."""
+    block = re.search(r"\*\*Inputs:\*\*[ \t]*\n((?:- [^\n]*\n?)+)", body)
+    inline = re.search(r"\*\*Inputs:\*\*[ \t]+([^\n]+)", body)
+    if block:
+        out: list[tuple[str, str]] = []
+        for x in block.group(1).strip().splitlines():
+            m = re.match(r"- `(\w+)`: (.*)", x)
+            if not m:
+                fail(f"gen_swift: bad input line for {name}")
+                continue
+            out.append((m.group(1), m.group(2)))
+        return out
+    if inline:
+        return [(a, b) for a, b in re.findall(r"`(\w+)`: (.*?)(?= `\w+`:|$)", inline.group(1))]
+    fail(f"gen_swift: no inputs for {name}")
+    return []
+
+
+def table() -> str:
+    """Return one table line for each function of docs/pages/functions.md."""
+    text = FUNCTIONS.read_text(encoding="utf-8")
+    path = SRC / "Acoustics.swift"
+    code = path.read_text(encoding="utf-8") if path.is_file() else ""
+    rows = ["| Function | Inputs | Result | What it does |", "| --- | --- | --- | --- |"]
+    parts = re.split(r"^### (.+)$", text, flags=re.MULTILINE)
+    for i in range(1, len(parts), 2):
+        name = camel(parts[i].strip("` "))
+        body = parts[i + 1]
+        words = re.search(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)", body)
+        result = re.search(r"\*\*Result:\*\*[ \t]*\n*([^\n]+)", body)
+        if not (words and result) or f"func {name}(" not in code:
+            fail(f"gen_swift: no table line for {name}")
+            continue
+        cells = []
+        for iname, desc in inputs_of(name, body):
+            first = re.split(r"(?<=[a-z)])\. ", desc, maxsplit=1)[0].rstrip(".")
+            cells.append(f"`{camel(iname)}`: " + first)
+        row = [f"`Acoustics.{name}`", "<br>".join(cells), result.group(1).rstrip("."), words.group(1)]
+        rows.append("| " + " | ".join(c.replace("|", "/") for c in row) + " |")
+    return "\n".join(rows)
+
+
+def main() -> int:
+    """Write or check the files."""
+    files = render()
+    check = "--check" in sys.argv
+    bad = 0
+    for path, text in files.items():
+        if check:
+            if not path.is_file() or path.read_text(encoding="utf-8") != text:
+                print(f"gen_swift: {path.relative_to(ROOT)} is not current")
+                bad += 1
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+    if README.is_file() and START in README.read_text(encoding="utf-8"):
+        now = README.read_text(encoding="utf-8")
+        head, _, rest = now.partition(START)
+        _, _, tail = rest.partition(END)
+        new = f"{head}{START}\n{table()}\n{END}{tail}"
+        if check and new != now:
+            print("gen_swift: the table of swift/README.md is not current")
+            bad += 1
+        elif not check:
+            README.write_text(new, encoding="utf-8")
+    if check and not bad:
+        print("gen_swift: files are current")
+    return 1 if bad else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
