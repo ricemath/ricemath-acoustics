@@ -281,7 +281,7 @@ def refs_lines(name: str, d: dict) -> list[str]:
         out.append("/// Withdrawn: closed by the owner; see `docs/withdrawn.txt`.")
         return out
     for r in e.get("refs", []):
-        w = d["works"][r["work"]]
+        w = d["works"].get(r["work"], {})
         via = f", via `{r['via']}`" if r.get("via") else ""
         out.append(f"/// - {short(w)}, {r.get('locator', 'missing')} ({r.get('role')}; read: {r.get('read')}{via}).")
     if not e.get("refs"):
@@ -349,7 +349,7 @@ def sources_line(name: str, d: dict) -> str:
         return f"**Sources:** same as [{e['of']}](#{e['of'].lower()})."
     if e.get("note") == "withdrawn":
         return "**Sources:** withdrawn; see the page of closed functions."
-    ws = "; ".join(f"{short(d['works'][r['work']])}, {r.get('locator')} ({r.get('read')})" for r in e.get("refs", []))
+    ws = "; ".join(f"{short(d["works"].get(r["work"], {}))}, {r.get('locator')} ({r.get('read')})" for r in e.get("refs", []))
     state = "gap: " + d["gaps"][name] if name in d["gaps"] else "complete"
     return f"**Sources:** {ws + '; ' if ws else ''}method in `{e.get('method', 'none')}` ({state})."
 
