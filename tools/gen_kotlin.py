@@ -26,9 +26,8 @@ TYPES = {
     "LevelAtDistance": "LevelAtDistance",
     "LevelAtDistanceF32": "LevelAtDistanceF32", "AcousticsException.Kind": "ErrorKind",
 }
-LEVEL_F32_ALIAS = (
-    "typealias LevelAtDistanceF32 = com.ricemath.acoustics.Acoustics.LevelAtDistanceF32\n"
-)  # noqa: E501
+ACOUSTICS_CLASS = "com.ricemath.acoustics.Acoustics"
+LEVEL_F32_ALIAS = f"typealias LevelAtDistanceF32 = {ACOUSTICS_CLASS}.LevelAtDistanceF32\n"
 DEFAULTS = {"correlation": "null"}
 METHOD = re.compile(
     r"((?:/\*\*(?:(?!\*/).)*?\*/)\s*)public static ([\w.\[\]]+) (\w+)\(([^)]*)\)\s*\{", re.DOTALL
