@@ -279,10 +279,9 @@ fn schroeder_decay_and_reverberation_time_block_1() -> Result<(), ricemath_acous
     let mut scratch = [0.0; 128]; // caller-owned storage
     schroeder_decay(&impulse, &mut scratch)?;
     assert!(scratch.windows(2).all(|pair| pair[1] <= pair[0]));
-    for range in [DecayRange::EarlyDecay, DecayRange::T20, DecayRange::T30] {
-        let seconds = decay_time(&impulse, sample_rate, range, &mut scratch)?;
-        assert!(seconds > 0.0);
-    }
+    // `decay_time` is withdrawn and returns an error; give the range to `decay_time_between`.
+    let withdrawn = decay_time(&impulse, sample_rate, DecayRange::T20, &mut scratch);
+    assert!(withdrawn.is_err());
     assert!(decay_time_between(&impulse, sample_rate, -5.0, -25.0, &mut scratch)? > 0.0);
     assert!(schroeder_decay(&impulse, &mut []).is_err());
     Ok::<(), Error>(())

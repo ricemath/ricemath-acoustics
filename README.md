@@ -863,12 +863,14 @@ for sample in &mut impulse {
     time += 1.0 / rate;
 }
 let mut scratch = [0.0_f64; 1000];
-let t30 = decay_time(&impulse, rate, DecayRange::T30, &mut scratch)?;
-println!("{t30:.3} s");
+// `decay_time` is withdrawn: it returns an error; use `decay_time_between`.
+let result = decay_time(&impulse, rate, DecayRange::T30, &mut scratch);
+assert!(result.is_err());
+println!("withdrawn");
 ```
 
 ```text
-0.500 s
+withdrawn
 ```
 
 - **Method:** It fits a straight line to the decay curve over the range and scales its slope to 60 dB.
