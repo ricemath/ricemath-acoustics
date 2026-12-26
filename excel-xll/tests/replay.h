@@ -95,6 +95,32 @@ static XLOPER12 *call_U4(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(
 static XLOPER12 *call_U5(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,double,double,double,double,double,double,double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,(a)[3].val.num,(a)[4].val.num,(a)[5].val.num,(a)[6].val.num,(a)[7].val.num,(a)[8].val.num,(a)[9].val.num); }
 #define UW_TYPES "QBBB$"
 static XLOPER12 *call_UW(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num); }
+#define HA_TYPES "QBBBB$"
+#define call_HA call_S4
+#define HC_TYPES "QQBB$"
+#define call_HC call_S25
+#define HD_TYPES "QB$"
+#define call_HD call_S0
+#define HE_TYPES "QQ$"
+#define call_HE call_S1
+#define HF_TYPES "QQB$"
+#define call_HF call_S10
+#define HL_TYPES "QBB$"
+#define call_HL call_S2
+#define HB_TYPES "QBQQQBQ$"
+static XLOPER12 *call_HB(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,XLOPER12 *,XLOPER12 *,XLOPER12 *,double,XLOPER12 *) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,&(a)[1],&(a)[2],&(a)[3],(a)[4].val.num,&(a)[5]); }
+#define HG_TYPES "QBQBB$"
+static XLOPER12 *call_HG(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,XLOPER12 *,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,&(a)[1],(a)[2].val.num,(a)[3].val.num); }
+#define HH_TYPES "QBQBBBB$"
+static XLOPER12 *call_HH(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,XLOPER12 *,double,double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,&(a)[1],(a)[2].val.num,(a)[3].val.num,(a)[4].val.num,(a)[5].val.num); }
+#define HI_TYPES "QBQBBB$"
+static XLOPER12 *call_HI(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,XLOPER12 *,double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,&(a)[1],(a)[2].val.num,(a)[3].val.num,(a)[4].val.num); }
+#define HJ_TYPES "QQBBQBQ$"
+static XLOPER12 *call_HJ(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double,double,XLOPER12 *,double,XLOPER12 *) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(&(a)[0],(a)[1].val.num,(a)[2].val.num,&(a)[3],(a)[4].val.num,&(a)[5]); }
+#define HK_TYPES "QQQQBB$"
+static XLOPER12 *call_HK(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *,XLOPER12 *,XLOPER12 *,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(&(a)[0],&(a)[1],&(a)[2],(a)[3].val.num,(a)[4].val.num); }
+#define HM_TYPES "QBBBQBBB$"
+static XLOPER12 *call_HM(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,double,double,XLOPER12 *,double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,&(a)[3],(a)[4].val.num,(a)[5].val.num,(a)[6].val.num); }
 static const struct { const char *name; XLOPER12 *(*call)(FARPROC, XLOPER12 *); } replay_calls[] = {
 #define UDF(function, id, shape, help) {#function, call_##shape},
 #include "udf_list.h"
@@ -213,29 +239,3 @@ static int replay(HMODULE module, const char *path) {
     (void)fclose(file); free(line); free(x); free(want);
     (void)printf("XLL replay: %llu rows, %llu skipped (f32/unregistered/integer >2^53), %d differences\n", (unsigned long long)count, (unsigned long long)skipped, differences); return differences;
 }
-#define HA_TYPES "QBBBB$"
-#define call_HA call_S4
-#define HC_TYPES "QQBB$"
-#define call_HC call_S25
-#define HD_TYPES "QB$"
-#define call_HD call_S0
-#define HE_TYPES "QQ$"
-#define call_HE call_S1
-#define HF_TYPES "QQB$"
-#define call_HF call_S10
-#define HL_TYPES "QBB$"
-#define call_HL call_S2
-#define HB_TYPES "QBQQQBQ$"
-static XLOPER12 *call_HB(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,XLOPER12 *,XLOPER12 *,XLOPER12 *,double,XLOPER12 *) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,&(a)[1],&(a)[2],&(a)[3],(a)[4].val.num,&(a)[5]); }
-#define HG_TYPES "QBQBB$"
-static XLOPER12 *call_HG(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,XLOPER12 *,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,&(a)[1],(a)[2].val.num,(a)[3].val.num); }
-#define HH_TYPES "QBQBBBB$"
-static XLOPER12 *call_HH(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,XLOPER12 *,double,double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,&(a)[1],(a)[2].val.num,(a)[3].val.num,(a)[4].val.num,(a)[5].val.num); }
-#define HI_TYPES "QBQBBB$"
-static XLOPER12 *call_HI(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,XLOPER12 *,double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,&(a)[1],(a)[2].val.num,(a)[3].val.num,(a)[4].val.num); }
-#define HJ_TYPES "QQBBQBQ$"
-static XLOPER12 *call_HJ(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double,double,XLOPER12 *,double,XLOPER12 *) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(&(a)[0],(a)[1].val.num,(a)[2].val.num,&(a)[3],(a)[4].val.num,&(a)[5]); }
-#define HK_TYPES "QQQQBB$"
-static XLOPER12 *call_HK(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *,XLOPER12 *,XLOPER12 *,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(&(a)[0],&(a)[1],&(a)[2],(a)[3].val.num,(a)[4].val.num); }
-#define HM_TYPES "QBBBQBBB$"
-static XLOPER12 *call_HM(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,double,double,XLOPER12 *,double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,&(a)[3],(a)[4].val.num,(a)[5].val.num,(a)[6].val.num); }
