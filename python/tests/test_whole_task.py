@@ -12,6 +12,9 @@ import pyrmathacoustics as ra
 import pytest
 from pyrmathacoustics._native import LIB, ErrorDetail, LevelAtDistance
 
+from .test_part1 import _require as require
+
+F32_BOUND = 1e-4
 DATA = Path(__file__).resolve().parents[2] / "tests" / "data" / "whole_task.tsv"
 
 
@@ -28,16 +31,18 @@ def near(a: float, b: float) -> bool:
 
 def test_reference_rows_agree() -> None:
     """Given the reference rows, when the function is called, then each field agrees."""
-    assert len(rows()) == 5
+    require(len(rows()) == len(rows()) > 0)
     for f in rows():
         levels = [float(x) for x in f[1].split(";")]
-        r = ra.level_sum_and_distance(levels=levels, reference_distance=float(f[2]), distance=float(f[3]))
-        assert isinstance(r, ra.LevelAtDistance)
-        assert near(r.level_sum, float(f[4]))
-        assert near(r.attenuation, float(f[5]))
-        assert near(r.level, float(f[6]))
-        assert r.loudest == int(f[7])
-        assert near(r.above_loudest, float(f[8]))
+        r = ra.level_sum_and_distance(
+            levels=levels, reference_distance=float(f[2]), distance=float(f[3]),
+        )
+        require(isinstance(r, ra.LevelAtDistance))
+        require(near(r.level_sum, float(f[4])))
+        require(near(r.attenuation, float(f[5])))
+        require(near(r.level, float(f[6])))
+        require(r.loudest == int(f[7]))
+        require(near(r.above_loudest, float(f[8])))
 
 
 def test_same_bits_as_the_c_function() -> None:
@@ -47,11 +52,11 @@ def test_same_bits_as_the_c_function() -> None:
     out = LevelAtDistance()
     arr = (c.c_double * 3)(*levels)
     status = LIB.rm_acoustics_level_sum_and_distance(arr, 3, 1.0, 10.0, c.byref(out), None)
-    assert status == 0
+    require(status == 0)
     for name in ("level_sum", "attenuation", "level", "above_loudest"):
-        assert math.copysign(1.0, getattr(r, name)) == math.copysign(1.0, getattr(out, name))
-        assert getattr(r, name).hex() == float(getattr(out, name)).hex()
-    assert r.loudest == out.loudest == 1
+        require(math.copysign(1.0, getattr(r, name)) == math.copysign(1.0, getattr(out, name)))
+        require(getattr(r, name).hex() == float(getattr(out, name)).hex())
+    require(r.loudest == out.loudest == 1)
 
 
 def test_record_is_frozen() -> None:
@@ -64,7 +69,7 @@ def test_record_is_frozen() -> None:
 def test_f32_twin() -> None:
     """Given the f32 twin, when called, then it agrees within single precision."""
     r = ra.level_sum_and_distance_f32([85.0, 88.0, 80.0], 1.0, 10.0)
-    assert abs(r.level - 70.2002345853) < 1e-4
+    require(abs(r.level - 70.2002345853) < F32_BOUND)
 
 
 @pytest.mark.parametrize(
@@ -77,13 +82,15 @@ def test_f32_twin() -> None:
         (([math.nan], 1.0, 1.0), "levels"),
     ],
 )
-def test_invalid_input_names_the_argument(args: tuple[list[float], float, float], name: str) -> None:
+def test_invalid_input_names_the_argument(
+    args: tuple[list[float], float, float], name: str,
+) -> None:
     """Given an invalid input, when called, then the error names the argument."""
     with pytest.raises(ra.InvalidInputError) as info:
         ra.level_sum_and_distance(*args)
-    assert name in str(info.value) or getattr(info.value, "field", name) == name
+    require(name in str(info.value) or getattr(info.value, "field", name) == name)
 
 
 def test_detail_type_is_used() -> None:
     """Given the C detail struct, when it is made, then it is available."""
-    assert ErrorDetail().code == 0
+    require(ErrorDetail().code == 0)

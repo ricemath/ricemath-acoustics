@@ -19,6 +19,7 @@ __all__ = [
     "Band",
     "DecayRange",
     "InvalidInputError",
+    "LevelAtDistance",
     "LibraryNotFoundError",
     "NearLimitWarning",
     "NoValueError",
@@ -114,13 +115,12 @@ __all__ = [
     "highest_band_index_f32",
     "humid_air_density",
     "humid_air_density_f32",
-    "LevelAtDistance",
     "integrated_loudness",
     "integrated_loudness_f32",
-    "level_sum_and_distance",
-    "level_sum_and_distance_f32",
     "k_weighting_design",
     "k_weighting_design_f32",
+    "level_sum_and_distance",
+    "level_sum_and_distance_f32",
     "loudness_from_power",
     "loudness_from_power_f32",
     "loudness_from_power_u",
@@ -231,12 +231,6 @@ class Band:
 
 @dataclass(frozen=True, slots=True)
 class LevelAtDistance:
-    """Level of several sources together at a distance, as one record.
-
-    level_sum, attenuation, level and above_loudest are in dB; loudest is the index from 0.
-    Example: level_sum_and_distance([85, 88, 80], 1, 10).level is 70.2002345853.
-    """
-
     level_sum: float
     attenuation: float
     level: float
@@ -1105,10 +1099,10 @@ def short_term_loudness_series_f32(segments: V, out: B) -> int: ...
 def integrated_loudness(segments: V) -> F: ...
 def integrated_loudness_f32(segments: V) -> F: ...
 def level_sum_and_distance(
-    levels: V, reference_distance: float, distance: float
+    levels: V, reference_distance: float, distance: float,
 ) -> LevelAtDistance: ...
 def level_sum_and_distance_f32(
-    levels: V, reference_distance: float, distance: float
+    levels: V, reference_distance: float, distance: float,
 ) -> LevelAtDistance: ...
 def programme_loudness(
     layout: int,

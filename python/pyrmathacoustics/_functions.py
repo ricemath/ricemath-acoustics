@@ -11,8 +11,8 @@ from typing import TYPE_CHECKING, Any, cast
 from . import _uncertain
 from ._errors import check
 from ._native import LIB, PROTOTYPES, BandF32, ErrorDetail, LevelAtDistanceF32
-from ._native import LevelAtDistance as NativeLevelAtDistance
 from ._native import Band as NativeBand
+from ._native import LevelAtDistance as NativeLevelAtDistance
 from ._types import DecayRange
 
 if TYPE_CHECKING:
@@ -169,7 +169,9 @@ def _argtypes(kinds: list[str], real: type, *, single: bool) -> list[Any]:
     """Return the ctypes argument types of a prototype."""
     # Configure here as well: the extension table is registered after the loader runs.
     scalars = {"r": real, "i": c.c_int32, "u": c.c_uint32, "z": c.c_size_t}
-    outputs = scalars | {"n": c.c_size_t, "b": BandF32 if single else NativeBand,
+    outputs = scalars | {
+        "n": c.c_size_t,
+        "b": BandF32 if single else NativeBand,
         "l": LevelAtDistanceF32 if single else NativeLevelAtDistance,
     }
     argtypes: list[Any] = []
@@ -270,7 +272,11 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
             return Band(out.lower, out.centre, out.upper)
         if kinds[-1] == ">l" and out is not None:
             return LevelAtDistance(
-                out.level_sum, out.attenuation, out.level, out.loudest, out.above_loudest,
+                out.level_sum,
+                out.attenuation,
+                out.level,
+                out.loudest,
+                out.above_loudest,
             )
         return buffer if out is None else getattr(out, "value", out)
 
