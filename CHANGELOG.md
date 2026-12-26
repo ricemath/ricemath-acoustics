@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- C, WebAssembly and Python: `level_sum_and_distance` (`rm_acoustics_level_sum_and_distance` and its `_f32` twin with the record `rm_acoustics_level_at_distance`, `levelSumAndDistance` and `level_sum_and_distance` with the frozen record `LevelAtDistance`): the level of several sources together and at a distance, in one call. Kotlin and PHP name the reason in `docs/language-coverage.md`.
 - Rust library: module `whole_task` (not re-exported at the crate root) with `level_sum_and_distance`: the level of several close incoherent sources together at a distance, in one record (sum at the reference distance, attenuation, level, loudest source, excess over the loudest), and `level_sum_and_distance_u` for measured inputs. Tests replay `tests/data/whole_task.tsv`, made by `tools/oracle/gen_whole_task.py`. The other languages do not have it yet.
 - PHP: package `ricemath/acoustics` (namespace `RiceMath\Acoustics`) over the C library with `ext-ffi` (made by `tools/gen_php.py`), a user page `php/README.md`, tests in the gate; PHP is no longer under construction.
 - Excel XLL: the 19 recording and loudness functions of the C header (`ACOUSTICS.BAND_BANK_DESIGN`, `ACOUSTICS.PROGRAMME_LOUDNESS` and the others), `ACOUSTICS.LOUDNESS_FROM_POWER_U`, `ACOUSTICS.CALIBRATION_LEVEL_U` and `ACOUSTICS.RECORDING_BAND_LEVELS`; the coverage test reads the C header and checks each XLL export. See `docs/excel-xll.md`.

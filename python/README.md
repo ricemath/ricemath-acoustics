@@ -129,6 +129,7 @@ In the tables, `float` means a Python number. A level of a sound is in dB.
 | [`short_term_loudness_series`](#short_term_loudness_series) | Recordings and loudness |
 | [`integrated_loudness`](#integrated_loudness) | Recordings and loudness |
 | [`programme_loudness`](#programme_loudness) | Recordings and loudness |
+| [`level_sum_and_distance`](#level_sum_and_distance) | Levels and distance |
 | [`daily_exposure_level`](#daily_exposure_level) | Noise exposure |
 | [`noise_dose`](#noise_dose) | Noise exposure |
 | [`allowed_duration`](#allowed_duration) | Noise exposure |
@@ -3047,6 +3048,41 @@ print(f"{ra.integrated_loudness([0.02] * 8):.2f} LUFS")
 ```
 
 - **Method:** It applies the absolute gate and the relative gate of BS.1770 to the 400 ms blocks.
+
+
+### `level_sum_and_distance`
+
+- **In plain words:** Gives you the level of several sources together and the level of all of them at another distance, in one call and one record.
+- **Call:** `def level_sum_and_distance(levels: Sequence[float], reference_distance: float, distance: float) -> LevelAtDistance`
+- **Also:** `level_sum_and_distance_f32` takes 32-bit floats, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `levels` | `Sequence[float]` | dB | the level of each source, each one measured alone at `reference_distance`. A measured level goes in as a plain number; its standard deviation goes to the sum with the weight 10^(L_i/10) / sum of 10^(L_j/10). | At least one value. Each value is finite. |
+| `reference_distance` | `float` | m | the distance of the measurement | Finite and above 0. |
+| `distance` | `float` | m | the distance where you want the level | Finite and above 0. |
+
+- **Result:** `LevelAtDistance`, a frozen record with `level_sum` (dB), `attenuation` (dB; below 0 when `distance` is shorter), `level` (dB), `loudest` (the index of the largest level, from 0) and `above_loudest` (dB). No field is `None`.
+- **Errors:**
+
+- `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
+- `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+
+r = ra.level_sum_and_distance(levels=[85, 88, 80], reference_distance=1, distance=10)
+print(f"{r.level:.6f} dB, loudest {r.loudest}")
+```
+
+```text
+70.200235 dB, loudest 1
+```
+
+- **Method:** It adds the energies of the levels, then removes the spreading loss of a point source in a free field: 20 log10 of `distance / reference_distance`. It is not right near a large source, in a room, over a reflecting ground, or for equal tones that are coherent.
 
 
 ### `programme_loudness`
