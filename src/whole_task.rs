@@ -65,6 +65,11 @@ pub struct LevelAtDistance<T> {
 /// assert_eq!(r.loudest, 1);
 /// ```
 ///
+/// # See also
+///
+/// - [`crate::db::db_sum`]: the sum of levels.
+/// - [`crate::db::db_from_amplitude_ratio`]: the attenuation.
+///
 /// # References
 ///
 /// - derived: the equation is in the method section.
@@ -145,6 +150,10 @@ pub struct LevelAtDistanceU<T> {
 /// let r = level_sum_and_distance_u(&l, Measured::exact(2.0), Measured::exact(1.0)).unwrap();
 /// assert!(r.level.std_dev > 0.0);
 /// ```
+///
+/// # See also
+///
+/// - [`level_sum_and_distance`]: the plain form.
 ///
 /// # References
 ///
