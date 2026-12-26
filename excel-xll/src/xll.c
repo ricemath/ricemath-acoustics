@@ -163,6 +163,7 @@ static XLOPER12 *measured_row(int32_t status, const double *out, int32_t note, c
     if (!whole(a0, INT32_MIN, INT32_MAX)) { return finish(RM_ACOUSTICS_INVALID_INPUT, 0); } \
     const int32_t status = rm_acoustics_##name((int32_t)a0, M(a1, s1), &out, NULL); const double pair[2] = {out.value, out.std_dev}; return measured_row(status, pair, out.note, help); }
 #define UW_TYPES "QBBB$"
+#include "loudness_udf.h"
 #define UDF(name, id, shape, help) shape(name, help)
 #include "udf_list.h"
 #undef UDF

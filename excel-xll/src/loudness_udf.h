@@ -162,3 +162,20 @@ XLOPER12 *WINAPI xll_loudness_from_power_u(double a0, double s0) {
     if (status == RM_ACOUSTICS_OK) { status = rm_acoustics_loudness_from_power_u(a0, s0, &pair[1], NULL); }
     return measured_row(status, pair, 0, "");
 }
+#define HI(name, help)
+#define HM(name, help)
+#define HM_TYPES "QBBBQBBB$"
+/* The band count comes from the design call, so the caller gives no work memory. */
+__declspec(dllexport) XLOPER12 *WINAPI xll_recording_band_levels(double a0, double a1, double a2, XLOPER12 *a3, double a4, double a5, double a6);
+XLOPER12 *WINAPI xll_recording_band_levels(double a0, double a1, double a2, XLOPER12 *a3, double a4, double a5, double a6) {
+    int32_t status = RM_ACOUSTICS_INVALID_INPUT; double *v3 = NULL; double *sos = NULL; double *state = NULL; double *out = NULL; size_t n3 = 0; size_t bands = 0; size_t rows = 0;
+    if (!whole(a0, 0, UINT32_MAX) || !whole(a1, INT32_MIN, INT32_MAX) || !whole(a2, 1, 4) || !slice(a3, &v3, &n3)) { goto done; }
+    sos = calloc(H_ROWS_MAX * 6, sizeof(*sos)); if (sos == NULL) { status = RM_ACOUSTICS_UNKNOWN_ERROR; goto done; }
+    status = rm_acoustics_band_bank_design((uint32_t)a0, (int32_t)a1, (uint32_t)a2, a4, sos, H_ROWS_MAX, &bands, NULL);
+    if (status != RM_ACOUSTICS_OK) { goto done; }
+    rows = bands * (size_t)a2; state = calloc(rows * 2 + 2, sizeof(*state)); out = calloc(bands + 1, sizeof(*out));
+    if (state == NULL || out == NULL) { status = RM_ACOUSTICS_UNKNOWN_ERROR; goto done; }
+    status = rm_acoustics_recording_band_levels((uint32_t)a0, (int32_t)a1, (uint32_t)a2, v3, n3, a4, a5, a6, sos, rows, state, rows, out, bands, NULL);
+    if (status == RM_ACOUSTICS_OK) { array_result(out, bands); }
+done: free(v3); free(sos); free(state); free(out); return status == RM_ACOUSTICS_OK ? &result : finish(status, 0);
+}
