@@ -9,7 +9,7 @@ For example, you want to know how long sound rings in a classroom. You give the 
 The library works with plain numbers. It does not read audio files or draw graphs.
 Each function checks its inputs. It gives an error when an input is wrong. It never gives a wrong number without a warning.
 
-This page is for MATLAB and GNU Octave. The package is `ricemath.acoustics`. It has 63 functions. Each call goes to the Rust core through a C library and one MEX file. No MATLAB code does numeric work.
+This page is for MATLAB and GNU Octave. The package is `ricemath.acoustics`. It has 75 functions. Each call goes to the Rust core through a C library and one MEX file. No MATLAB code does numeric work.
 
 ## Install
 
@@ -1065,6 +1065,20 @@ These functions are in the package too. They work with filters and with lists of
 | `weighted_band_levels` | `rm_acoustics_weighted_band_levels` | `ricemath.acoustics.weighted_band_levels(weighting, fraction, first_index, band_levels)` | column vector |
 | `weighted_total_level` | `rm_acoustics_weighted_total_level` | `ricemath.acoustics.weighted_total_level(weighting, fraction, first_index, band_levels)` | column vector |
 | `weighting_filter` | `rm_acoustics_weighting_filter` | `ricemath.acoustics.weighting_filter(weighting, sample_rate)` | column vector |
+| `highest_band_index` | `rm_acoustics_highest_band_index` | `ricemath.acoustics.highest_band_index(fraction, sample_rate)` | numeric array |
+| `calibration_factor` | `rm_acoustics_calibration_factor` | `ricemath.acoustics.calibration_factor(samples, known_rms)` | numeric array |
+| `calibration_level_u` | `rm_acoustics_calibration_level_u` | `ricemath.acoustics.calibration_level_u(calibration, calibration_u)` | numeric array |
+| `band_bank_levels` | `rm_acoustics_band_bank_levels` | `ricemath.acoustics.band_bank_levels(energy, count, reference)` | column vector |
+| `loudness_from_power` | `rm_acoustics_loudness_from_power` | `ricemath.acoustics.loudness_from_power(power)` | numeric array |
+| `loudness_from_power_u` | `rm_acoustics_loudness_from_power_u` | `ricemath.acoustics.loudness_from_power_u(power, power_u)` | numeric array |
+| `k_weighting_design` | `rm_acoustics_k_weighting_design` | `ricemath.acoustics.k_weighting_design(sample_rate)` | column vector |
+| `segment_length` | `rm_acoustics_segment_length` | `ricemath.acoustics.segment_length(sample_rate)` | numeric array |
+| `windowed_loudness` | `rm_acoustics_windowed_loudness` | `ricemath.acoustics.windowed_loudness(segments, window)` | column vector |
+| `momentary_loudness_series` | `rm_acoustics_momentary_loudness_series` | `ricemath.acoustics.momentary_loudness_series(segments)` | column vector |
+| `short_term_loudness_series` | `rm_acoustics_short_term_loudness_series` | `ricemath.acoustics.short_term_loudness_series(segments)` | column vector |
+| `integrated_loudness` | `rm_acoustics_integrated_loudness` | `ricemath.acoustics.integrated_loudness(segments)` | numeric array |
+
+These functions are not in the package yet: `band_bank_design`, `band_bank_accumulate`, `recording_band_levels`, `weighted_energy_accumulate`, `recording_total_level`, `recording_level_series`, `channel_weights`, `segment_powers` and `programme_loudness`. Each one needs filter state or work memory that the one MEX file cannot pass to the C library yet. Use the C library or one of the other languages for them.
 
 The table at the start of this part and the sections above also name the C export of each function. The C export has the name `rm_acoustics_` and then the function name, for example `rm_acoustics_wavelength`. The names of the functions above are: `air_density` (`rm_acoustics_air_density`), `characteristic_impedance_air` (`rm_acoustics_characteristic_impedance_air`), `speed_of_sound_air` (`rm_acoustics_speed_of_sound_air`), `wavelength` (`rm_acoustics_wavelength`), `band_edges` (`rm_acoustics_band_edges`), `band_index` (`rm_acoustics_band_index`), `exact_centre_frequency` (`rm_acoustics_exact_centre_frequency`), `centre_time` (`rm_acoustics_centre_time`), `clarity` (`rm_acoustics_clarity`), `definition` (`rm_acoustics_definition`), `amplitude_ratio_from_db` (`rm_acoustics_amplitude_ratio_from_db`), `db_difference` (`rm_acoustics_db_difference`), `db_from_amplitude_ratio` (`rm_acoustics_db_from_amplitude_ratio`), `db_from_power_ratio` (`rm_acoustics_db_from_power_ratio`), `db_mean` (`rm_acoustics_db_mean`), `db_sum` (`rm_acoustics_db_sum`), `power_ratio_from_db` (`rm_acoustics_power_ratio_from_db`), `decay_time` (`rm_acoustics_decay_time`), `decay_time_between` (`rm_acoustics_decay_time_between`), `schroeder_decay` (`rm_acoustics_schroeder_decay`), `equivalent_level` (`rm_acoustics_equivalent_level`), `exceedance_level` (`rm_acoustics_exceedance_level`), `exposure_level` (`rm_acoustics_exposure_level`), `exposure_level_from_leq` (`rm_acoustics_exposure_level_from_leq`), `critical_frequency` (`rm_acoustics_critical_frequency`), `mass_law_diffuse` (`rm_acoustics_mass_law_diffuse`), `mass_law_normal` (`rm_acoustics_mass_law_normal`), `absorption_area` (`rm_acoustics_absorption_area`), `eyring_reverberation_time` (`rm_acoustics_eyring_reverberation_time`), `mean_absorption_coefficient` (`rm_acoustics_mean_absorption_coefficient`), `millington_reverberation_time` (`rm_acoustics_millington_reverberation_time`), `sabine_reverberation_time` (`rm_acoustics_sabine_reverberation_time`), `a_weighting` (`rm_acoustics_a_weighting`), `c_weighting` (`rm_acoustics_c_weighting`), `frequency_weighting` (`rm_acoustics_frequency_weighting`).
 

@@ -699,6 +699,125 @@ static int32_t call_weighted_total_level(const Vec *a, double *out, size_t out_l
     return status;
 }
 static int32_t call_weighted_total_level_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {     (void)a; (void)out; (void)out_len; (void)written;     const int32_t status = rm_acoustics_weighted_total_level_f32((int32_t)a[0].p[0], (uint32_t)a[1].p[0], (int32_t)a[2].p[0], a[3].f, a[3].n, out, detail);     return status; }
+
+static int32_t call_highest_band_index(const double *a, double *out, rm_acoustics_error_detail *detail) {
+    int32_t result = {0};
+    const int32_t status = rm_acoustics_highest_band_index((uint32_t)a[0], (double)a[1], &result, detail);
+    out[0] = (double)result;
+    return status;
+}
+
+static int32_t call_highest_band_index_f32(const double *a, double *out, rm_acoustics_error_detail *detail) {
+    int32_t result = {0};
+    const int32_t status = rm_acoustics_highest_band_index_f32((uint32_t)a[0], (float)a[1], &result, detail);
+    out[0] = (double)result;
+    return status;
+}
+
+static int32_t call_calibration_factor(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_calibration_factor(a[0].p, a[0].n, (double)a[1].p[0], out, detail);
+    return status;
+}
+static int32_t call_calibration_factor_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {     (void)a; (void)out; (void)out_len; (void)written;     const int32_t status = rm_acoustics_calibration_factor_f32(a[0].f, a[0].n, (float)a[1].p[0], out, detail);     return status; }
+
+static int32_t call_calibration_level_u(const double *a, double *out, rm_acoustics_error_detail *detail) {
+    double result = {0};
+    const int32_t status = rm_acoustics_calibration_level_u((double)a[0], (double)a[1], &result, detail);
+    out[0] = result;
+    return status;
+}
+
+static int32_t call_calibration_level_u_f32(const double *a, double *out, rm_acoustics_error_detail *detail) {
+    float result = {0};
+    const int32_t status = rm_acoustics_calibration_level_u_f32((float)a[0], (float)a[1], &result, detail);
+    out[0] = (double)result;
+    return status;
+}
+
+static int32_t call_band_bank_levels(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_band_bank_levels(a[0].p, a[0].n, (size_t)a[1].p[0], (double)a[2].p[0], out, out_len, detail);
+    return status;
+}
+static int32_t call_band_bank_levels_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {     (void)a; (void)out; (void)out_len; (void)written;     const int32_t status = rm_acoustics_band_bank_levels_f32(a[0].f, a[0].n, (size_t)a[1].p[0], (float)a[2].p[0], out, out_len, detail);     return status; }
+
+static int32_t call_k_weighting_design(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_k_weighting_design((double)a[0].p[0], out, out_len, detail);
+    return status;
+}
+static int32_t call_k_weighting_design_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {     (void)a; (void)out; (void)out_len; (void)written;     const int32_t status = rm_acoustics_k_weighting_design_f32((float)a[0].p[0], out, out_len, detail);     return status; }
+
+static int32_t call_segment_length(const double *a, double *out, rm_acoustics_error_detail *detail) {
+    size_t result = {0};
+    const int32_t status = rm_acoustics_segment_length((double)a[0], &result, detail);
+    out[0] = (double)result;
+    return status;
+}
+
+static int32_t call_segment_length_f32(const double *a, double *out, rm_acoustics_error_detail *detail) {
+    size_t result = {0};
+    const int32_t status = rm_acoustics_segment_length_f32((float)a[0], &result, detail);
+    out[0] = (double)result;
+    return status;
+}
+
+static int32_t call_loudness_from_power(const double *a, double *out, rm_acoustics_error_detail *detail) {
+    double result = {0};
+    const int32_t status = rm_acoustics_loudness_from_power((double)a[0], &result, detail);
+    out[0] = result;
+    return status;
+}
+
+static int32_t call_loudness_from_power_f32(const double *a, double *out, rm_acoustics_error_detail *detail) {
+    float result = {0};
+    const int32_t status = rm_acoustics_loudness_from_power_f32((float)a[0], &result, detail);
+    out[0] = (double)result;
+    return status;
+}
+
+static int32_t call_loudness_from_power_u(const double *a, double *out, rm_acoustics_error_detail *detail) {
+    double result = {0};
+    const int32_t status = rm_acoustics_loudness_from_power_u((double)a[0], (double)a[1], &result, detail);
+    out[0] = result;
+    return status;
+}
+
+static int32_t call_loudness_from_power_u_f32(const double *a, double *out, rm_acoustics_error_detail *detail) {
+    float result = {0};
+    const int32_t status = rm_acoustics_loudness_from_power_u_f32((float)a[0], (float)a[1], &result, detail);
+    out[0] = (double)result;
+    return status;
+}
+
+static int32_t call_windowed_loudness(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_windowed_loudness(a[0].p, a[0].n, (size_t)a[1].p[0], out, out_len, written, detail);
+    return status;
+}
+static int32_t call_windowed_loudness_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {     (void)a; (void)out; (void)out_len; (void)written;     const int32_t status = rm_acoustics_windowed_loudness_f32(a[0].f, a[0].n, (size_t)a[1].p[0], out, out_len, written, detail);     return status; }
+
+static int32_t call_momentary_loudness_series(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_momentary_loudness_series(a[0].p, a[0].n, out, out_len, written, detail);
+    return status;
+}
+static int32_t call_momentary_loudness_series_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {     (void)a; (void)out; (void)out_len; (void)written;     const int32_t status = rm_acoustics_momentary_loudness_series_f32(a[0].f, a[0].n, out, out_len, written, detail);     return status; }
+
+static int32_t call_short_term_loudness_series(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_short_term_loudness_series(a[0].p, a[0].n, out, out_len, written, detail);
+    return status;
+}
+static int32_t call_short_term_loudness_series_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {     (void)a; (void)out; (void)out_len; (void)written;     const int32_t status = rm_acoustics_short_term_loudness_series_f32(a[0].f, a[0].n, out, out_len, written, detail);     return status; }
+
+static int32_t call_integrated_loudness(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
+    (void)a; (void)out; (void)out_len; (void)written;
+    const int32_t status = rm_acoustics_integrated_loudness(a[0].p, a[0].n, out, detail);
+    return status;
+}
+static int32_t call_integrated_loudness_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {     (void)a; (void)out; (void)out_len; (void)written;     const int32_t status = rm_acoustics_integrated_loudness_f32(a[0].f, a[0].n, out, detail);     return status; }
 static const Binding bindings[] = {
     {"db_from_power_ratio", "d", 'd', call_db_from_power_ratio, call_db_from_power_ratio_f32},
     {"db_from_amplitude_ratio", "d", 'd', call_db_from_amplitude_ratio, call_db_from_amplitude_ratio_f32},
@@ -736,6 +855,11 @@ static const Binding bindings[] = {
     {"mode_count", "ddddd", 'd', call_mode_count, call_mode_count_f32},
     {"modal_density", "ddddd", 'd', call_modal_density, call_modal_density_f32},
     {"mean_free_path", "dd", 'd', call_mean_free_path, call_mean_free_path_f32},
+    {"highest_band_index", "ud", 'i', call_highest_band_index, call_highest_band_index_f32},
+    {"calibration_level_u", "dd", 'd', call_calibration_level_u, call_calibration_level_u_f32},
+    {"segment_length", "d", 'i', call_segment_length, call_segment_length_f32},
+    {"loudness_from_power", "d", 'd', call_loudness_from_power, call_loudness_from_power_f32},
+    {"loudness_from_power_u", "dd", 'd', call_loudness_from_power_u, call_loudness_from_power_u_f32},
 };
 static const SliceBinding slice_bindings[] = {
     {"db_sum", "v", 's', call_db_sum, call_db_sum_f32},
@@ -765,6 +889,13 @@ static const SliceBinding slice_bindings[] = {
     {"sos_filter", "mtv", 'V', call_sos_filter, call_sos_filter_f32},
     {"weighted_band_levels", "iuiv", 'V', call_weighted_band_levels, call_weighted_band_levels_f32},
     {"weighted_total_level", "iuiv", 's', call_weighted_total_level, call_weighted_total_level_f32},
+    {"calibration_factor", "vd", 's', call_calibration_factor, call_calibration_factor_f32},
+    {"band_bank_levels", "vud", 'V', call_band_bank_levels, call_band_bank_levels_f32},
+    {"k_weighting_design", "d", 'V', call_k_weighting_design, call_k_weighting_design_f32},
+    {"windowed_loudness", "vu", 'V', call_windowed_loudness, call_windowed_loudness_f32},
+    {"momentary_loudness_series", "v", 'V', call_momentary_loudness_series, call_momentary_loudness_series_f32},
+    {"short_term_loudness_series", "v", 'V', call_short_term_loudness_series, call_short_term_loudness_series_f32},
+    {"integrated_loudness", "v", 's', call_integrated_loudness, call_integrated_loudness_f32},
 };
 static int32_t prop_air_density(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
     (void)selector;
