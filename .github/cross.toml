@@ -1,0 +1,15 @@
+# Settings for `cross`, read through CROSS_CONFIG in the job `emulated` of release-ci.yml.
+# s390x and powerpc64le run natively: the QEMU 5.1.0 of the cross images computes these wrongly.
+# One table for each target of the emulated matrix; the other targets keep the cross defaults.
+
+[target.i686-unknown-linux-gnu]
+
+[target.armv7-unknown-linux-gnueabihf]
+
+[target.s390x-unknown-linux-gnu]
+runner = "native"
+
+[target.riscv64gc-unknown-linux-gnu]
+
+[target.powerpc64le-unknown-linux-gnu]
+runner = "native"
