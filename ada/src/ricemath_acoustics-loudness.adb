@@ -26,7 +26,7 @@ is
    function Log10 (X : Real) return Real;
    function Negative_Infinity return Real;
    function Absolute_Gate return Real;
-   function Stage
+   function Design_Section
      (Table : Table6; Theta : Long_Float; Fs : Long_Float; Shelf : Boolean)
       return Section;
    function Poly_Size (D : Triple; S : Long_Float) return Long_Float;
@@ -92,7 +92,7 @@ is
         P * P * (1.0 - S) + Q * Q * S - 16.0 * D (1) * D (3) * S * (1.0 - S);
    end Poly_Size;
 
-   function Stage
+   function Design_Section
      (Table : Table6; Theta : Long_Float; Fs : Long_Float; Shelf : Boolean)
       return Section
    is
@@ -167,7 +167,7 @@ is
             Real (A_New (2)),
             Real (A_New (3))];
       end;
-   end Stage;
+   end Design_Section;
 
    procedure K_Weighting_Design
      (Sample_Rate : Real; Sos : out K_Sections; Err : out Error) is
@@ -189,7 +189,7 @@ is
                end loop;
             else
                Sos (K) :=
-                 Stage
+                 Design_Section
                    (Table,
                     (if K = 1 then Shelf_Theta else High_Pass_Theta),
                     Long_Float (Sample_Rate),

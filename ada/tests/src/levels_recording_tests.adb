@@ -284,6 +284,22 @@ package body Levels_Recording_Tests is
          end;
       end loop;
       Assert (Rows >= 90, "loudness rows");
+      --  Given 8000 Hz, when the design is made, then it agrees with the worked example within 1e-12.
+      declare
+         Want : constant array (1 .. 2, 1 .. 6) of Long_Float :=
+           [[1.313369770197917, -0.9208657706981261, 0.2995001309196531, 1.0, -0.4624421239323054, 0.1544462543517489],
+            [0.9754775667613648, -1.95095513352273, 0.9754775667613648, 1.0, -1.941021768682247, 0.9418924809008541]];
+         Sos  : L.K_Sections;
+         E    : Error;
+      begin
+         L.K_Weighting_Design (8000.0, Sos, E);
+         Assert (E.Kind = Ok, "design 8000");
+         for K in 1 .. 2 loop
+            for J in 1 .. 6 loop
+               Assert (abs (Long_Float (Sos (K) (J)) - Want (K, J)) <= 1.0e-12, "design 8000 coefficient");
+            end loop;
+         end loop;
+      end;
    end Replay_Loudness;
 
    --  Given a tone and invalid inputs, when called, then levels are right, a split of a
