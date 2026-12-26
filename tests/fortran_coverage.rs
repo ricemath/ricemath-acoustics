@@ -15,6 +15,10 @@ const EXCEPTIONS: &[(&str, &str)] = &[
         "has no f32 form; the module has the procedure error_kind_name",
     ),
     (
+        "level_sum_and_distance",
+        "It gives a record of several results; the single functions that it joins are in this language.",
+    ),
+    (
         "version",
         "has no f32 form; the module has the procedure version",
     ),
