@@ -479,7 +479,6 @@ export!("Diffuse mass-law loss for kg/m^2, Hz, rayl and radian inputs, in dB.", 
 export!("Plate critical frequency for m/s, m, Pa, kg/m^3 and dimensionless inputs, in Hz.", rm_acoustics_critical_frequency, rm_acoustics_critical_frequency_f32, (speed: val, thickness: val, young_modulus: val, density: val, poisson_ratio: val, out: out), put(out, partition::critical_frequency(speed, thickness, young_modulus, density, poisson_ratio)));
 
 export!("Exact band centre in Hz.", rm_acoustics_exact_centre_frequency, rm_acoustics_exact_centre_frequency_f32, (fraction: uint, index: int, out: out), put_centre(out, fraction, index));
-export!("Level of several sources together at a distance, in one record, in dB.", rm_acoustics_level_sum_and_distance, rm_acoustics_level_sum_and_distance_f32, (levels: arr, levels_len: len, reference_distance: val, distance: val, out: out_level_at_distance), put(out, whole_task::level_sum_and_distance(slice(levels, levels_len), reference_distance, distance)));
 export!("Band edges and centre in Hz.", rm_acoustics_band_edges, rm_acoustics_band_edges_f32, (fraction: uint, index: int, out: out_band), put(out, bands::band_edges(fraction, index)));
 export!("Band index at frequency in Hz.", rm_acoustics_band_index, rm_acoustics_band_index_f32, (fraction: uint, frequency: val, out: out_int), put(out, bands::band_index(fraction, frequency)));
 export!("A frequency weighting in dB.", rm_acoustics_a_weighting, rm_acoustics_a_weighting_f32, (frequency: val, out: out), put(out, weighting::a_weighting(frequency)));
@@ -551,6 +550,7 @@ export!("Momentary loudness series in LUFS; `written` receives the count.", rm_a
 export!("Short-term loudness series in LUFS; `written` receives the count.", rm_acoustics_short_term_loudness_series, rm_acoustics_short_term_loudness_series_f32, (segments: arr, segments_len: len, out: buf, out_len: len, written: out_len), put(written, loudness::short_term_loudness_series(slice(segments, segments_len), slice_mut(out, out_len))));
 export!("Gated integrated loudness in LUFS.", rm_acoustics_integrated_loudness, rm_acoustics_integrated_loudness_f32, (segments: arr, segments_len: len, out: out), put(out, loudness::integrated_loudness(slice(segments, segments_len))));
 export!("Programme loudness in LUFS of planar channels; `segments_len` slots of work memory.", rm_acoustics_programme_loudness, rm_acoustics_programme_loudness_f32, (layout: code, samples: arr, samples_len: len, frames: len, sample_rate: val, segments: buf, segments_len: len, out: out), put(out, with_planar(slice(samples, samples_len), frames, layout_of(layout)?.channels(), |channels| loudness::programme_loudness(channels, layout_of(layout)?, sample_rate, slice_mut(segments, segments_len)))));
+export!("Level of several sources together at a distance, in one record, in dB.", rm_acoustics_level_sum_and_distance, rm_acoustics_level_sum_and_distance_f32, (levels: arr, levels_len: len, reference_distance: val, distance: val, out: out_level_at_distance), put(out, whole_task::level_sum_and_distance(slice(levels, levels_len), reference_distance, distance)));
 
 /// Extract the kind from a full error code.
 #[must_use]
