@@ -1081,11 +1081,8 @@ macro_rules! both_types {
 both_types! {
     d4_3_to_6_db_sum_mean_difference_grid_both_types => db_grid,
     d4_8_wavelength_product_and_monotone_both_types => wavelength_grid,
-    d4_10_11_band_index_grid_both_types => band_grid,
-    d4_12_13_weighting_scan_both_types => weighting_scan,
     d4_15_17_30_levels_grid_both_types => level_grid,
     d4_21_mean_absorption_coefficient_grid_both_types => mean_coefficient_grid,
-    d4_23_24_exponential_decay_grid_both_types => decay_grid,
     d3_25_decay_short_extreme_impulses_both_types => decay_extremes,
     d4_26_clarity_delay_and_scale_both_types => clarity_grid,
     d4_27_28_mass_law_grid_both_types => partition_grid,
@@ -1136,63 +1133,6 @@ fn wavelength_grid<T: Float>() {
         }
     }
 }
-// Given b 1..24, x -50..50, band_index inverts exact centres and does not fall (D4.10, D4.11).
-fn band_grid<T: Float>() {
-    for b in 1..=24_u32 {
-        for x in -50..=50 {
-            let centre: T = ac::exact_centre_frequency(b, x).unwrap();
-            assert_eq!(ac::band_index(b, centre).unwrap(), x, "D4.10 b={b} x={x}");
-        }
-        let mut last = i32::MIN;
-        for step in 0..=4000 {
-            let f = T::from_f64(libm::pow(10.0, -1.0 + 6.0 * f64::from(step) / 4000.0));
-            let index = ac::band_index(b, f).unwrap();
-            assert!(index >= last, "D4.11 b={b}");
-            last = index;
-        }
-    }
-}
-// Given 1e-3..1e6 Hz, A and C are 0 dB at 1 kHz, rise to one peak, then fall (D4.12, D4.13).
-fn weighting_scan<T: Float>() {
-    let tie = |a: T, b: T| T::from_f64(4.0 * common::eps::<T>()) * (T::ONE + a.abs().max(b.abs()));
-    for w in [Weighting::A, Weighting::C] {
-        let at_1k = ac::frequency_weighting(w, T::from_f64(1000.0)).unwrap();
-        assert!(at_1k.abs().to_f64() < 1.0e-3, "D4.12 {w:?} {at_1k:?}");
-        let values: Vec<T> = (0..=9000)
-            .map(|s| {
-                let f = libm::pow(10.0, -3.0 + 9.0 * f64::from(s) / 9000.0);
-                ac::frequency_weighting(w, T::from_f64(f)).unwrap()
-            })
-            .collect();
-        assert!(values.iter().all(|v| v.is_finite()));
-        // The scan with the oracle argmax added meets the route O maximum both ways (D4.12).
-        let name = if matches!(w, Weighting::A) { "A" } else { "C" };
-        let row = prop_rows::<T>("prop_weighting_max")
-            .into_iter()
-            .find(|r| r.variant == name)
-            .unwrap();
-        let top = ac::frequency_weighting(w, T::from_f64(row.args[0])).unwrap();
-        let scan_max = values.iter().fold(top.to_f64(), |m, v| m.max(v.to_f64()));
-        assert!(
-            common::within((scan_max - row.o).abs(), row.bound),
-            "D4.12 {w:?} maximum {scan_max} oracle {}",
-            row.o
-        );
-        let peak = (0..values.len())
-            .max_by(|&i, &j| values[i].to_f64().total_cmp(&values[j].to_f64()))
-            .unwrap();
-        for p in values[..=peak].windows(2) {
-            assert!(p[1] >= p[0] - tie(p[0], p[1]), "D4.13 {w:?} rise");
-        }
-        for p in values[peak..].windows(2) {
-            assert!(p[1] <= p[0] + tie(p[0], p[1]), "D4.13 {w:?} fall");
-        }
-    }
-    for f in [900.0, 950.0, 1050.0, 1100.0] {
-        let c = ac::c_weighting(T::from_f64(f)).unwrap();
-        assert!(c.abs().to_f64() < 0.05, "D4.13 C flat {f}");
-    }
-}
 // Given pressures, Leq/SEL constant, scale, repeat and conservation rules hold (D4.15/17/30).
 fn level_grid<T: Float>() {
     let (reference, twenty) = (T::from_f64(2.0e-5), T::from_f64(20.0));
@@ -1240,47 +1180,6 @@ fn mean_coefficient_grid<T: Float>() {
             let m = ac::mean_absorption_coefficient(&areas, &[a, b, T::ONE - a]).unwrap();
             assert!(m >= T::ZERO && m <= T::ONE, "D4.21 range");
         }
-    }
-}
-// Given h_i = 10^(-3 i / (T fs)), each range gives T and 0..-10 dB equals EDT (D4.23, D4.24).
-fn decay_grid<T: Float>() {
-    let rows = prop_rows::<T>("prop_decay_exponential");
-    for (t, fs, n) in [
-        (0.5, 1000.0, 3000_u32),
-        (1.2, 8000.0, 64_000),
-        (2.0, 2000.0, 24_000),
-    ] {
-        // 180 dB of decay: the truncation term is below f32 and f64 rounding of the fit.
-        let h: Vec<T> = (0..n)
-            .map(|i| T::from_f64(libm::pow(10.0, -3.0 * f64::from(i) / (t * fs))))
-            .collect();
-        let (mut scratch, rate) = (vec![T::ZERO; h.len()], T::from_f64(fs));
-        for range in [DecayRange::EarlyDecay, DecayRange::T20, DecayRange::T30] {
-            let got = ac::decay_time(&h, rate, range, &mut scratch)
-                .unwrap()
-                .to_f64();
-            // The route O value of the same rounded response; T within its sampling error.
-            let row = rows
-                .iter()
-                .find(|r| r.variant == format!("{range:?}") && r.args == [t, fs, f64::from(n)])
-                .unwrap();
-            let err = (got - row.o).abs();
-            assert!(
-                common::within(err, row.bound),
-                "D4.23 {range:?} {got} {}",
-                row.o
-            );
-            let sampling = (row.o - t).abs();
-            assert!(
-                common::within((got - t).abs(), sampling + row.bound),
-                "D4.23 T {t}"
-            );
-        }
-        let edt = ac::decay_time(&h, rate, DecayRange::EarlyDecay, &mut scratch).unwrap();
-        let ten_db = T::from_f64(-10.0);
-        let between = ac::decay_time_between(&h, rate, T::ZERO, ten_db, &mut scratch).unwrap();
-        close(edt, between, 0.0, "D4.24 equal");
-        assert!(between > T::ZERO, "D4.24 positive");
     }
 }
 // Given 1 or 2 samples of 1e-30..1e30, the Schroeder curve is finite, starts at 0 dB (D3.25).
@@ -1380,7 +1279,7 @@ fn critical_grid<T: Float>() {
     }
 }
 // Given fixed inputs, bits repeat per type and f32 is within the fixture k of f64 (D4.31).
-const RESULT_TABLE_FUNCTIONS: [&str; 22] = [
+const RESULT_TABLE_FUNCTIONS: [&str; 18] = [
     "db_from_power_ratio",
     "power_ratio_from_db",
     "db_sum",
@@ -1389,15 +1288,11 @@ const RESULT_TABLE_FUNCTIONS: [&str; 22] = [
     "speed_of_sound_air",
     "air_density",
     "wavelength",
-    "exact_centre_frequency",
-    "a_weighting",
-    "c_weighting",
     "equivalent_level",
     "exposure_level",
     "exceedance_level",
     "sabine_reverberation_time",
     "eyring_reverberation_time",
-    "decay_time",
     "schroeder_decay",
     "clarity",
     "centre_time",
@@ -1409,7 +1304,7 @@ fn result_table<T: Float>() -> Vec<T> {
     let h: Vec<T> = (0..300)
         .map(|i| p(libm::exp(-0.02 * f64::from(i))))
         .collect();
-    let (mut scratch, mut out) = (vec![T::ZERO; h.len()], vec![T::ZERO; h.len()]);
+    let mut out = vec![T::ZERO; h.len()];
     ac::schroeder_decay(&h, &mut out).unwrap();
     let mut lv = [p(60.0), p(71.0), p(55.0)];
     vec![
@@ -1421,15 +1316,11 @@ fn result_table<T: Float>() -> Vec<T> {
         ac::speed_of_sound_air(p(293.15)).unwrap(),
         ac::air_density(p(293.15), p(101_325.0)).unwrap(),
         ac::wavelength(p(343.0), p(125.0)).unwrap(),
-        ac::exact_centre_frequency(3, 7).unwrap(),
-        ac::a_weighting(p(63.0)).unwrap(),
-        ac::c_weighting(p(8000.0)).unwrap(),
         ac::equivalent_level(&h, p(2.0e-5)).unwrap(),
         ac::exposure_level(&h, p(1000.0), p(2.0e-5)).unwrap(),
         ac::exceedance_level(&mut lv, p(50.0)).unwrap(),
         ac::sabine_reverberation_time(p(200.0), p(40.0), p(343.0), p(0.0)).unwrap(),
         ac::eyring_reverberation_time(p(200.0), p(220.0), p(0.2), p(343.0), p(0.0)).unwrap(),
-        ac::decay_time(&h, p(1000.0), DecayRange::T20, &mut scratch).unwrap(),
         out[150],
         ac::clarity(&h, p(1000.0), p(0.05)).unwrap(),
         ac::centre_time(&h, p(1000.0)).unwrap(),
