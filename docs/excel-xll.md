@@ -120,10 +120,31 @@ Decay times extrapolate the fitted slope to a 60 dB drop. Other enum numbers are
 | `ACOUSTICS.SOS_FILTER` | sos (numeric SOS range), state (two values per section), input (pressure range), out (numeric capacity range) | `rm_acoustics_sos_filter` |
 | `ACOUSTICS.WEIGHTED_BAND_LEVELS` | weighting (enum), fraction (positive integer b), first_index (integer), band_levels (range, dB), out (numeric capacity range) | `rm_acoustics_weighted_band_levels` |
 | `ACOUSTICS.WEIGHTED_TOTAL_LEVEL` | weighting (enum), fraction (positive integer b), first_index (integer), band_levels (range, dB) | `rm_acoustics_weighted_total_level` |
+| `ACOUSTICS.BAND_BANK_DESIGN` | fraction (positive integer b), first_index (integer), order (1 to 4), sample_rate (Hz) | `rm_acoustics_band_bank_design` |
+| `ACOUSTICS.BAND_BANK_ACCUMULATE` | order, sos (SOS range), state (two values per section), samples (range, Pa), calibration (factor), energy (range, one for each band) | `rm_acoustics_band_bank_accumulate` |
+| `ACOUSTICS.BAND_BANK_LEVELS` | energy (range), count (bands), reference (Pa) | `rm_acoustics_band_bank_levels` |
+| `ACOUSTICS.CALIBRATION_FACTOR` | samples (range, Pa), known_rms (Pa) | `rm_acoustics_calibration_factor` |
+| `ACOUSTICS.CALIBRATION_LEVEL_U` | calibration (factor), calibration_u (factor) | `rm_acoustics_calibration_level_u` |
+| `ACOUSTICS.CHANNEL_WEIGHTS` | layout (0 mono, 1 stereo, 2 5.1) | `rm_acoustics_channel_weights` |
+| `ACOUSTICS.HIGHEST_BAND_INDEX` | fraction (positive integer b), sample_rate (Hz) | `rm_acoustics_highest_band_index` |
+| `ACOUSTICS.INTEGRATED_LOUDNESS` | segments (range, segment powers) | `rm_acoustics_integrated_loudness` |
+| `ACOUSTICS.K_WEIGHTING_DESIGN` | sample_rate (Hz) | `rm_acoustics_k_weighting_design` |
+| `ACOUSTICS.LOUDNESS_FROM_POWER` | power (mean square) | `rm_acoustics_loudness_from_power` |
+| `ACOUSTICS.LOUDNESS_FROM_POWER_U` | power, power_std_dev | `rm_acoustics_loudness_from_power_u` |
+| `ACOUSTICS.MOMENTARY_LOUDNESS_SERIES` | segments (range, segment powers) | `rm_acoustics_momentary_loudness_series` |
+| `ACOUSTICS.PROGRAMME_LOUDNESS` | layout (enum), samples (range, planar), frames, sample_rate (Hz) | `rm_acoustics_programme_loudness` |
+| `ACOUSTICS.RECORDING_BAND_LEVELS` | fraction, first_index, order, samples (range, Pa), sample_rate (Hz), calibration, reference (Pa) | `rm_acoustics_recording_band_levels` |
+| `ACOUSTICS.RECORDING_LEVEL_SERIES` | weighting (enum), samples (range, Pa), sample_rate (Hz), calibration, reference (Pa), time_constant (s) | `rm_acoustics_recording_level_series` |
+| `ACOUSTICS.RECORDING_TOTAL_LEVEL` | weighting (enum), samples (range, Pa), sample_rate (Hz), calibration, reference (Pa) | `rm_acoustics_recording_total_level` |
+| `ACOUSTICS.SEGMENT_LENGTH` | sample_rate (Hz) | `rm_acoustics_segment_length` |
+| `ACOUSTICS.SEGMENT_POWERS` | samples (range, planar), frames, channel_count, weights (range), sample_rate (Hz), state (four values for each channel) | `rm_acoustics_segment_powers` |
+| `ACOUSTICS.SHORT_TERM_LOUDNESS_SERIES` | segments (range, segment powers) | `rm_acoustics_short_term_loudness_series` |
+| `ACOUSTICS.WEIGHTED_ENERGY_ACCUMULATE` | sos (SOS range), state (two values per section), samples (range, Pa), calibration (factor), energy | `rm_acoustics_weighted_energy_accumulate` |
+| `ACOUSTICS.WINDOWED_LOUDNESS` | segments (range, segment powers), window (segments) | `rm_acoustics_windowed_loudness` |
 
-### Functions the XLL does not offer yet
+### Recording and loudness functions
 
-The recording-level and programme-loudness functions are not in the XLL. Each one needs caller buffers for filter rows, filter state or a sample series, and the Excel registration table has no shape for that. Use the C library, C#, Java or Python for these functions: `rm_acoustics_band_bank_accumulate`, `rm_acoustics_band_bank_design`, `rm_acoustics_band_bank_levels`, `rm_acoustics_calibration_factor`, `rm_acoustics_calibration_level_u`, `rm_acoustics_channel_weights`, `rm_acoustics_highest_band_index`, `rm_acoustics_integrated_loudness`, `rm_acoustics_k_weighting_design`, `rm_acoustics_loudness_from_power`, `rm_acoustics_loudness_from_power_u`, `rm_acoustics_momentary_loudness_series`, `rm_acoustics_programme_loudness`, `rm_acoustics_recording_band_levels`, `rm_acoustics_recording_level_series`, `rm_acoustics_recording_total_level`, `rm_acoustics_segment_length`, `rm_acoustics_segment_powers`, `rm_acoustics_short_term_loudness_series`, `rm_acoustics_weighted_energy_accumulate`, `rm_acoustics_windowed_loudness`.
+Each function in this group makes its own work memory (filter rows, filter state, output). The caller gives no buffer. A filter starts at rest in `RECORDING_TOTAL_LEVEL`, `RECORDING_LEVEL_SERIES` and `RECORDING_BAND_LEVELS`. A function with filter state (`BAND_BANK_ACCUMULATE`, `WEIGHTED_ENERGY_ACCUMULATE`, `SEGMENT_POWERS`) takes the state as an input and returns the result, then the new state values, in one row. An invalid input gives `#NUM!`. `CALIBRATION_LEVEL_U` gives only the std_dev of the level, because the C library has no plain calibration level. No function of the C header is left out.
 
 ## Uncertain forms
 
