@@ -22,7 +22,8 @@ TYPES = {
     "double": "Double", "float": "Float", "int": "Int", "void": "Unit", "String": "String",
     "double[]": "DoubleArray", "float[]": "FloatArray", "int[]": "IntArray",
     "double[][]": "Array<DoubleArray>?", "Measured": "Measured", "MeasuredResult": "MeasuredResult",
-    "Band": "Band", "BandF32": "BandF32", "AcousticsException.Kind": "ErrorKind",
+    "Band": "Band", "BandF32": "BandF32",
+    "LevelAtDistance": "LevelAtDistance", "LevelAtDistanceF32": "LevelAtDistanceF32", "AcousticsException.Kind": "ErrorKind",
 }
 DEFAULTS = {"correlation": "null"}
 METHOD = re.compile(
@@ -68,7 +69,9 @@ def render(src: str) -> dict[str, str]:
         "typealias AcousticsException = com.ricemath.acoustics.AcousticsException",
         "typealias ErrorKind = com.ricemath.acoustics.AcousticsException.Kind",
         "typealias Band = com.ricemath.acoustics.Acoustics.Band",
-        "typealias BandF32 = com.ricemath.acoustics.Acoustics.BandF32\n",
+        "typealias BandF32 = com.ricemath.acoustics.Acoustics.BandF32",
+        "typealias LevelAtDistance = com.ricemath.acoustics.Acoustics.LevelAtDistance",
+        "typealias LevelAtDistanceF32 = com.ricemath.acoustics.Acoustics.LevelAtDistanceF32\n",
         (
             "/** A value with a standard deviation."
             " Use a zero standard deviation for an exact value.\n"
