@@ -779,7 +779,7 @@ mod tests {
          $clarity:ident, $definition:ident, $centre_time:ident) => {
             mod $module {
                 use super::*;
-                use ricemath_acoustics::{bands, weighting, levels, room, decay, clarity, DecayRange, Weighting};
+                use ricemath_acoustics::{levels, room, decay, clarity, DecayRange};
                 #[test]
                 fn scalar_and_band_outputs_match_core() {
                     // Withdrawn: each returns NoValue (code 2) for every input.
