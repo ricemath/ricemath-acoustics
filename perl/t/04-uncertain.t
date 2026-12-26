@@ -6,7 +6,7 @@ use Carp    qw(croak);
 use FindBin qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Acoustics qw(
-    speed_of_sound_air air_density wavelength_f32
+    speed_of_sound_air air_density frequency_weighting a_weighting_f32
     eyring_reverberation_time db_from_power_ratio wavelength
 );
 
@@ -69,9 +69,10 @@ my $mixed = air_density( 293.15, { value => 101325, std_dev => 100 } );
 ok( close_to( $mixed->{std_dev}, abs( $mixed->{gradient}[1] ) * 100 ),
     'plain argument counts as exact' );
 
-# Given the single-precision twin, when a record is given, then it works.
-is( scalar @{ wavelength_f32( 343, { value => 1000, std_dev => 1 } )->{gradient} },
-    2, 'f32 gradient' );
+# Given the single-precision twin and frequency_weighting, when records are given, then they work.
+is( scalar @{ a_weighting_f32( { value => 1000, std_dev => 1 } )->{gradient} }, 1, 'f32 gradient' );
+is( scalar @{ frequency_weighting( 0, { value => 1000, std_dev => 1 } )->{gradient} },
+    1, 'weighting code stays plain' );
 
 # Given bad records, when called, then errors explain the reason.
 like( dies { speed_of_sound_air( { value => 293.15, std_dev => -1 } ) },

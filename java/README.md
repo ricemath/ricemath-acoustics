@@ -358,8 +358,6 @@ No C functions are excluded. The current C header declares no callbacks.
 
 ### exactCentreFrequency
 
-**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
-
 `double exactCentreFrequency(int fraction, int index)`
 
 **In plain words:** Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum.
@@ -375,8 +373,6 @@ No C functions are excluded. The current C header declares no callbacks.
 **Method:** It uses the base-10 octave ratio from 1000 Hz.
 
 ### bandEdges
-
-**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
 
 `Band bandEdges(int fraction, int index)`
 
@@ -394,8 +390,6 @@ No C functions are excluded. The current C header declares no callbacks.
 
 ### bandIndex
 
-**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
-
 `int bandIndex(int fraction, double frequency)`
 
 **In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
@@ -412,8 +406,6 @@ No C functions are excluded. The current C header declares no callbacks.
 
 ### aWeighting
 
-**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
-
 `double aWeighting(double frequency)`
 
 **In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street.
@@ -429,8 +421,6 @@ No C functions are excluded. The current C header declares no callbacks.
 
 ### cWeighting
 
-**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
-
 `double cWeighting(double frequency)`
 
 **In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise.
@@ -445,8 +435,6 @@ No C functions are excluded. The current C header declares no callbacks.
 **Method:** It uses the standard C curve with two fixed pole frequencies.
 
 ### frequencyWeighting
-
-**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
 
 `double frequencyWeighting(int weighting, double frequency)`
 
@@ -640,8 +628,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### decayTime
 
-**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
-
 `double decayTime(double[] impulse, double sampleRate, int range, double[] scratch)`
 
 **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
@@ -771,8 +757,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** Density in kg/m³.
 
 ### bandFilter
-
-**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
 
 `int bandFilter(int fraction, int index, int order, double sampleRate, double[] sos)`
 
@@ -1015,8 +999,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### weightingFilter
 
-**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
-
 `int weightingFilter(int weighting, double sampleRate, double[] sos)`
 
 **Inputs:**
@@ -1054,8 +1036,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### weightedBandLevels
 
-**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
-
 `double[] weightedBandLevels(int weighting, int fraction, int firstIndex, double[] bandLevels, double[] out)`
 
 **Inputs:**
@@ -1069,8 +1049,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Result:** The `out` array of weighted band levels in dB, one per input band.
 
 ### weightedTotalLevel
-
-**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
 
 `double weightedTotalLevel(int weighting, int fraction, int firstIndex, double[] bandLevels)`
 
@@ -1135,8 +1113,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### highestBandIndex
 
-**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
-
 `int highestBandIndex(int fraction, double sampleRate)`
 
 **In plain words:** Highest octave-fraction band index that the sample rate can give.
@@ -1178,8 +1154,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Method:** Calls the C function `rm_acoustics_calibration_level_u`.
 
 ### bandBankDesign
-
-**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
 
 `int bandBankDesign(int fraction, int firstIndex, int order, double sampleRate, double[] sos)`
 
@@ -1223,8 +1197,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### recordingBandLevels
 
-**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
-
 `double[] recordingBandLevels(int fraction, int firstIndex, int order, double[] samples, double sampleRate, double calibration, double reference, double[] sos, double[] state, double[] out)`
 
 **In plain words:** Octave-band levels of a recording in dB; `sos_len` and `state_len` count rows; `out_len` counts bands.
@@ -1253,8 +1225,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### recordingTotalLevel
 
-**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
-
 `double recordingTotalLevel(int weighting, double[] samples, double sampleRate, double calibration, double reference, double[] sos, double[] state)`
 
 **In plain words:** Weighted total level of a recording in dB.
@@ -1268,8 +1238,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **Method:** Calls the C function `rm_acoustics_recording_total_level`.
 
 ### recordingLevelSeries
-
-**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
 
 `double[] recordingLevelSeries(int weighting, double[] samples, double sampleRate, double calibration, double reference, double timeConstant, double[] sos, double[] state, double[] out)`
 

@@ -1,0 +1,2 @@
+Plan: restore 17 functions' tests/examples/docs from b81d3a33^1 in 6 language folders; keep decay_time withdrawn.
+restored 30 files from 2fb4115f; now re-adding decay_time withdrawn marks + error tests

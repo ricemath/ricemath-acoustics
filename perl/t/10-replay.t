@@ -12,11 +12,8 @@ plan( skip_all => 'repository checkout and RICEMATH_ACOUSTICS_RESULTS required' 
 
 my ( $rows, $end ) = Replay::fixture_rows();
 my ( %seen, @differences );
-my $count     = 0;
-my %closed    = %{ Replay::withdrawn() };
-my @all_names = Replay::function_names();
+my $count = 0;
 for my $row ( @{$rows} ) {
-    next if $closed{ $all_names[ $row->[2] ] };
     $seen{ $row->[1] . ':' . $row->[2] }++;
     my $difference = Replay::compare_row($row);
     next if !defined $difference;
@@ -36,7 +33,7 @@ my @missing;
 
 for my $type (qw(f64 f32)) {
     for my $id ( 0 .. Replay::function_count() - 1 ) {
-        push @missing, "$type:$id" if !$seen{"$type:$id"} && !$closed{ $all_names[$id] };
+        push @missing, "$type:$id" if !$seen{"$type:$id"};
     }
 }
 is( \@missing, [], 'Given the file, when indexed, then every function and precision has a line' );

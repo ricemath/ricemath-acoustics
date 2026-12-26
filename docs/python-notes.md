@@ -10,9 +10,15 @@ A scalar of a wrong type, for example a `str`, raises `ctypes.ArgumentError`.
 
 ## Integer arguments
 
-The package converts a single integer argument, for example a band `fraction` or `index`, with `int()`.
+The package converts a single integer argument, for example `fraction` or `index`, with `int()`.
 Thus it removes the fraction part of a `float`.
 It keeps only 32 bits of the value, so give values in the 32-bit range.
+
+```python
+import pyrmathacoustics as ra
+
+assert ra.band_edges(3.9, 0) == ra.band_edges(3, 0)
+```
 
 ## Input sequences
 
@@ -122,11 +128,19 @@ print(ra._BACKEND)
 - Each function has a 64-bit name and an `_f32` name. The Rust function is generic.
 - A weighting is an integer: 0 for A, 1 for C, 2 for Z.
 - A decay range is a `DecayRange` value (`EARLY_DECAY`, `T20`, `T30`) or 0, 1 or 2.
-- `band_edges` (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) returns a frozen data class `Band` with `lower`, `centre` and `upper` in Hz.
+- `band_edges` returns a frozen data class `Band` with `lower`, `centre` and `upper` in Hz.
 - Filter sections are one flat sequence with six numbers for each section.
 - The filter state is one flat buffer with two numbers for each section.
 - A function that only fills a buffer, for example `sos_filter`, returns the output buffer.
 - Units are SI, as in the Rust crate.
+
+```python
+import pyrmathacoustics as ra
+
+band = ra.band_edges(3, 0)
+assert band.lower < band.centre < band.upper
+assert ra.frequency_weighting(0, 1000.0) == ra.a_weighting(1000.0)
+```
 
 ## Source package and free-threaded builds
 

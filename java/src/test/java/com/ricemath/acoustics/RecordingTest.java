@@ -22,6 +22,33 @@ public final class RecordingTest {
 
     public static void main(String[] args) throws Exception {
         int rows = 0;
+        for (String line : Files.readAllLines(Path.of("tests/data/recording.tsv"))) {
+            if (line.startsWith("#") || line.startsWith("function")) continue;
+            String[] f = line.split("\t");
+            double want = Double.parseDouble(f[2]);
+            double[] a = numbers(f[1], ";");
+            switch (f[0]) {
+                case "highest_band_index" -> {
+                    check(Acoustics.highestBandIndex((int)a[0], a[1]) == (int)want, line);
+                    rows++;
+                }
+                case "recording_band_levels" -> {
+                    int order = (int)a[2];
+                    double[] samples = java.util.Arrays.copyOfRange(a, 6, a.length);
+                    double[] out = Acoustics.recordingBandLevels((int)a[0], (int)a[1], order, samples, a[3], a[4], a[5],
+                            new double[order * 6], new double[order * 2], new double[1]);
+                    near(out[0], want, f[0]);
+                    rows++;
+                }
+                case "recording_total_level" -> {
+                    double[] samples = java.util.Arrays.copyOfRange(a, 3, a.length);
+                    double got = Acoustics.recordingTotalLevel(2, samples, a[0], a[1], a[2], new double[18], new double[6]);
+                    near(got, want, f[0]);
+                    rows++;
+                }
+                default -> { }
+            }
+        }
         for (String line : Files.readAllLines(Path.of("tests/data/loudness.tsv"))) {
             if (line.startsWith("#") || line.startsWith("function")) continue;
             String[] f = line.split("\t");
@@ -30,8 +57,20 @@ public final class RecordingTest {
                 rows++;
             }
         }
-        check(rows > 0, "rows replayed: " + rows);
-        System.out.println("Java recording replay: " + rows + " rows");
+        check(rows > 20, "rows replayed: " + rows);
+        try {
+            Acoustics.highestBandIndex(1, -1.0);
+            throw new AssertionError("Expected invalid input");
+        } catch (AcousticsException error) {
+            check(error.kind == AcousticsException.Kind.INVALID_INPUT, "kind");
+        }
+        try {
+            Acoustics.recordingTotalLevel(7, new double[] {1.0}, 48000.0, 1.0, 2e-5, new double[18], new double[6]);
+            throw new AssertionError("Expected invalid weighting");
+        } catch (AcousticsException error) {
+            check(error.kind == AcousticsException.Kind.INVALID_INPUT, "weighting kind");
+        }
+        System.out.println("Java recording replay: " + rows + " rows, invalid input ok");
     }
 
     private static void check(boolean ok, String message) {

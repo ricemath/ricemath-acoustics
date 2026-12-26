@@ -41,14 +41,6 @@ public final class ReferenceTest {
      * @param args the path of uncertain_reference.tsv
      * @throws Exception if the table cannot be read
      */
-    private static Set<String> withdrawn() throws java.io.IOException {
-        Set<String> names = new HashSet<>();
-        for (String line : Files.readAllLines(Path.of("docs/withdrawn.txt"))) {
-            if (!line.isBlank()) names.add(line.split("\t")[0]);
-        }
-        return names;
-    }
-
     public static void main(String[] args) throws Exception {
         Set<String> covered = new HashSet<>();
         int rows = 0;
@@ -59,7 +51,6 @@ public final class ReferenceTest {
             double[] want = parse(cols[2]);
             String name = camel(cols[0]);
             covered.add(name);
-            if (withdrawn().contains(cols[0])) continue;
             // Unit standard deviations: the standard deviation is the norm of the gradient.
             double[] sd = new double[x.length];
             for (int i = 0; i < x.length; i++) sd[i] = 1e-6 * Math.max(Math.abs(x[i]), 1.0);
@@ -77,9 +68,17 @@ public final class ReferenceTest {
             check(r.value() == r.value(), name + " value is a number");
             rows++;
         }
-        check(rows >= 64, "rows " + rows);
+        check(rows >= 70, "rows " + rows);
 
-        // The selector call is withdrawn; its method stays and counts as covered.
+        // The selector call frequencyWeighting is covered through the A and C rows.
+        for (int code = 0; code < 2; code++) {
+            String plain = code == 0 ? "aWeighting" : "cWeighting";
+            MeasuredResult sel = Acoustics.propagate("frequencyWeighting", code, new double[] {1000.0},
+                    new double[] {1.0}, null);
+            MeasuredResult direct = Acoustics.propagate(plain, new double[] {1000.0}, new double[] {1.0}, null);
+            check(Double.doubleToRawLongBits(sel.gradient()[0])
+                    == Double.doubleToRawLongBits(direct.gradient()[0]), "selector " + plain);
+        }
         covered.add("frequencyWeighting");
 
         // Every in-scope method (a public static method that takes Measured values) is covered.

@@ -73,18 +73,6 @@ weighted_band_levels 0 1 2
 weighted_total_level 0 1 2
 FUNCTIONS
 
-# Names that docs/withdrawn.txt closes; their rows are not replayed.
-sub withdrawn {
-    my $path = __FILE__;
-    $path =~ s{/t/lib/Replay[.]pm\z}{/../docs/withdrawn.txt}xms;
-    open my $file, '<', $path or croak "Cannot open withdrawn list: $!";
-    my @lines = <$file>;
-    chomp @lines;
-    my %names = map { ( split /\t/xms, $_ )[0] => 1 } grep {/\S/xms} @lines;
-    close $file or croak "Cannot close withdrawn list: $!";
-    return \%names;
-}
-
 sub function_count { return scalar @functions; }
 
 sub function_names {

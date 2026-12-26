@@ -30,14 +30,18 @@ public final class CompatTest {
         float f = Acoustics.wavelength(343.0f, 1000.0f);
         double dt = Acoustics.speedOfSoundAir(293.15);
         float ft = Acoustics.speedOfSoundAir(293.15f);
+        double da = Acoustics.aWeighting(1000.0);
+        float fa = Acoustics.aWeighting(1000.0f);
         // The plain double result has the bits of the measured result with exact inputs.
         check(Double.doubleToRawLongBits(d) == Double.doubleToRawLongBits(
                 Acoustics.wavelength(Measured.exact(343.0), Measured.exact(1000.0)).value()), "wavelength bits");
         check(Double.doubleToRawLongBits(dt) == Double.doubleToRawLongBits(
                 Acoustics.speedOfSoundAir(Measured.exact(293.15)).value()), "speed bits");
+        check(Double.doubleToRawLongBits(da) == Double.doubleToRawLongBits(
+                Acoustics.aWeighting(Measured.exact(1000.0)).value()), "weighting bits");
         // The single-precision result is close to the double one and is a different, own computation.
-        check(Math.abs(f - d) <= 1e-5 * Math.abs(d) && Math.abs(ft - dt) <= 1e-5 * Math.abs(dt),
-                "float results");
+        check(Math.abs(f - d) <= 1e-5 * Math.abs(d) && Math.abs(ft - dt) <= 1e-5 * Math.abs(dt)
+                && Math.abs(fa - da) <= 1e-4, "float results");
 
         // Every measured method keeps its plain double and float partners with unchanged return types.
         int checked = 0;

@@ -28,13 +28,13 @@ my @names = qw(db_from_power_ratio db_from_amplitude_ratio power_ratio_from_db
 
 # Part 3 stems: the id table is shared with t/02-part2.t; this file proves the later ones.
 my %later = map { $_ => 1 } qw(
-    mass_law_normal mass_law_diffuse critical_frequency
-    absorption_area mean_absorption_coefficient
+    mass_law_normal mass_law_diffuse critical_frequency a_weighting c_weighting
+    frequency_weighting absorption_area mean_absorption_coefficient
     sabine_reverberation_time eyring_reverberation_time millington_reverberation_time
     sabine_absorption_area eyring_mean_coefficient room_constant critical_distance
     direct_reverberant_level schroeder_frequency rectangular_mode_frequency mode_count
-    modal_density mean_free_path fitzroy_reverberation_time
-    sos_response_db sos_filter
+    modal_density mean_free_path fitzroy_reverberation_time weighting_filter
+    sos_response_db sos_filter weighted_band_levels weighted_total_level
 );
 
 sub sos_rows {
