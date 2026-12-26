@@ -131,6 +131,11 @@ fn l_term(x: f64) -> f64 {
 ///
 /// Citation: `spec/weighting.yaml` (Owusu-Ansah 1976, pages 41, 45, 46; Hedegaard 1997, page 16; NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
+///
+/// # References
+///
+/// - IEC , page 16 of hedegaard1997 (design values and poles); pages 41, 45 and 46 of owusu1976; pages 102 and 105 of magrab1976 (pole values only) (formula; read: via, via `hedegaard1997`).
+/// - Method: `docs/methods/weighting.md#a_weighting`.
 pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     check_positive("frequency", frequency)?;
     let frequency = frequency.to_f64();
@@ -194,6 +199,11 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/weighting.yaml` (Owusu-Ansah 1976, pages 41, 45, 46; Hedegaard 1997, page 16; NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
+///
+/// # References
+///
+/// - IEC , page 16 of hedegaard1997 (design values and poles); pages 41, 45 and 46 of owusu1976; pages 102 and 105 of magrab1976 (pole values only) (formula; read: via, via `hedegaard1997`).
+/// - Method: `docs/methods/weighting.md#c_weighting`.
 pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     check_positive("frequency", frequency)?;
     let frequency = frequency.to_f64();
@@ -253,6 +263,11 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// Citation: `spec/weighting.yaml` (Owusu-Ansah 1976, pages 41, 45, 46; Hedegaard 1997, page 16; NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): A and C: evaluates in `f64` and rounds once to `T` (published `f64`
 /// poles); Z is exactly zero.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/weighting.md#frequency_weighting`.
 pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Result<T, Error> {
     match weighting {
         Weighting::A => a_weighting(frequency),
@@ -300,6 +315,12 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
 ///
 /// Citation: `spec/weighting_filters.yaml` (bilinear poles of the A and C curves; Magrab 1976, NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/weighting.md#weighting_filter`.
+/// - Gap: no source read for the digital A and C filter design (bilinear map of the poles, gain match at 1000 Hz).
 pub fn weighting_filter<T: Float>(
     weighting: Weighting,
     sample_rate: T,
@@ -368,6 +389,11 @@ pub fn weighting_filter<T: Float>(
 ///
 /// Citation: `spec/weighting_filters.yaml` (bilinear poles of the A and C curves; Magrab 1976, NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/weighting.md#sos_response_db`.
 pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -> Result<T, Error> {
     for r in sos {
         for &v in r {
@@ -421,6 +447,11 @@ pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -
 ///
 /// Citation: `spec/weighting_filters.yaml` (bilinear poles of the A and C curves; Magrab 1976, NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/weighting.md#sos_filter`.
 pub fn sos_filter<T: Float>(
     sos: &[[T; 6]],
     state: &mut [[T; 2]],
@@ -494,6 +525,11 @@ pub fn sos_filter<T: Float>(
 ///
 /// Citation: `spec/weighted_bands.yaml` (weighting on band levels; Bennett and Pearsons 1981, NASA CR-3406, pages 19 to 21; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/weighting.md#weighted_band_levels`.
 pub fn weighted_band_levels<T: Float>(
     weighting: Weighting,
     fraction: u32,
@@ -560,6 +596,11 @@ pub fn weighted_band_levels<T: Float>(
 ///
 /// Citation: `spec/weighted_bands.yaml` (weighting on band levels; Bennett and Pearsons 1981, NASA CR-3406, pages 19 to 21; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/weighting.md#weighted_total_level`.
 pub fn weighted_total_level<T: Float>(
     weighting: Weighting,
     fraction: u32,
@@ -715,6 +756,10 @@ u_forms!(
 ///
 /// Citation: `spec/weighting.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`frequency_weighting`]: see the references there.
 pub fn frequency_weighting_u<T: Float>(
     weighting: Weighting,
     frequency: Measured<T>,
@@ -754,6 +799,10 @@ pub fn frequency_weighting_u<T: Float>(
 ///
 /// Citation: `spec/weighting.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`frequency_weighting`]: see the references there.
 pub fn frequency_weighting_propagate<T: Float>(
     weighting: Weighting,
     values: [T; 1],

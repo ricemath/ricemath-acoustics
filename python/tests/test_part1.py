@@ -175,8 +175,7 @@ def test_version_is_cargo_version() -> None:
 
 def test_missing_library_fails_import() -> None:
     """Given an absent override path, fail import with the loader error."""
-    env = {
-        **os.environ,
+    env = os.environ | {
         "PYTHONPATH": str(ROOT / "python"),
         "RICEMATH_ACOUSTICS_LIB": str(ROOT / "none.so"),
     }

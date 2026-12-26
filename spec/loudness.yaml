@@ -24,6 +24,7 @@ citations:
   - source: "Recommendation ITU-R BS.1770-5 (11/2023), Annex 1, tables 1 to 3 and equations 2 to 7; the facts in our words, the text is not stored or copied"
     locator: "Annex 1, tables 1 to 3, equations 2 to 7"
     read: direct
+    work: itu_bs1770
   - source: "mpmath (BSD-3-Clause)"
     locator: "route O of tools/oracle/gen_loudness.py; documentation only"
     read: none

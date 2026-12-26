@@ -5,6 +5,8 @@ use warnings;
 use Carp    qw(croak);
 use FindBin qw($Bin);
 use Test2::V0;
+use lib "$Bin/lib";
+use Recording                 ();
 use Math::RiceMath::Acoustics ();
 
 plan( skip_all => 'repository checkout required' )
@@ -136,15 +138,18 @@ sub check_bits {
     );
     return;
 }
-is( scalar @Math::RiceMath::Acoustics::EXPORT_OK, 126, 'all function twins exported' );
+is( scalar @Math::RiceMath::Acoustics::EXPORT_OK, 168, 'all function twins exported' );
 my $seen = replay();
 open my $pod, '<', "$Bin/../lib/Math/RiceMath/Acoustics.pm" or croak "Cannot open POD: $!";
 my $text = do { local $/ = undef; <$pod> };
 $text =~ s/.*__END__//xms;
 close $pod or croak "Cannot close POD: $!";
+
+# t/05-recording.t proves the recording and loudness functions against tests/data.
+my %own = map { $_ => 1 } Recording::names();
 for my $name (@Math::RiceMath::Acoustics::EXPORT_OK) {
     ( my $stem = $name ) =~ s/_f32\z//xms;
-    next if $later{$stem};
+    next if $later{$stem} || $own{$stem};
     ok( ( $seen->{"$name:0"} // 0 ) >= 2, "$name has two valid Rust cases" );
     like( $text, qr/\b\Q$name\E\b/xms, "$name has POD" );
 }
