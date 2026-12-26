@@ -5,12 +5,12 @@ import pathlib
 
 import mpmath as mp
 
-CASES = [
-    ([85, 88, 80], 1, 10),
-    ([70, 70], 2, 1),
-    ([60], 1, 1),
-    ([61.5, 74.25, 74.25, 50], 3, 17),
-    ([-10, 5.5, 5.5], 0.5, 200),
+CASES: list[tuple[list[float], float, float]] = [
+    ([85.0, 88.0, 80.0], 1.0, 10.0),
+    ([70.0, 70.0], 2.0, 1.0),
+    ([60.0], 1.0, 1.0),
+    ([61.5, 74.25, 74.25, 50.0], 3.0, 17.0),
+    ([-10.0, 5.5, 5.5], 0.5, 200.0),
 ]
 
 
@@ -18,15 +18,16 @@ COLUMNS = ["function", "levels", "reference_distance", "distance", "level_sum", 
            "level", "loudest", "above_loudest"]
 
 
-def reference(levels: list, ref: float, dist: float) -> dict:
+def reference(levels: list[float], ref: float, dist: float) -> dict[str, str]:
     """Return the five fields, at 50 digits, from the definitions."""
     energy = mp.fsum(mp.power(10, mp.mpf(x) / 10) for x in levels)
     total = 10 * mp.log10(energy)
     att = 20 * mp.log10(mp.mpf(dist) / mp.mpf(ref))
     top = max(levels)
     return {
-        "level_sum": total, "attenuation": att, "level": total - att,
-        "loudest": levels.index(top), "above_loudest": total - mp.mpf(top),
+        "level_sum": mp.nstr(total, 20), "attenuation": mp.nstr(att, 20),
+        "level": mp.nstr(total - att, 20), "loudest": str(levels.index(top)),
+        "above_loudest": mp.nstr(total - mp.mpf(top), 20),
     }
 
 
@@ -46,10 +47,9 @@ def main() -> None:
         for levels, ref, dist in CASES:
             r = reference(levels, ref, dist)
             lines.append("\t".join([
-                "level_sum_and_distance", ";".join(repr(float(x)) for x in levels),
-                repr(float(ref)), repr(float(dist)),
-                *(mp.nstr(r[k], 20) for k in ("level_sum", "attenuation", "level")),
-                str(r["loudest"]), mp.nstr(r["above_loudest"], 20)]))
+                "level_sum_and_distance", ";".join(repr(x) for x in levels),
+                repr(ref), repr(dist),
+                *(r[k] for k in ("level_sum", "attenuation", "level", "loudest", "above_loudest"))]))
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
