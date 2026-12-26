@@ -273,7 +273,7 @@ test('Given the CI workflow, when inspected, then both events run setup, tests a
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stdout + result.stderr);
   assert.match(workflow, /^name: gate$/m);
-  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /^on:\n  push:\n    branches: \[main, 'dev-\*', 'release\/\*\*'\]\n    tags: \['\*\*'\]\n  pull_request:$/m);
   assert.match(workflow, /^permissions:\n  contents: read$/m);
   assert.match(workflow, /^  gate:\n    runs-on: ubuntu-24.04$/m);
   assert.equal((workflow.match(/uses:/g) ?? []).length, 4);
