@@ -1550,6 +1550,276 @@ Note: near_limit (input temperature)
 | `out` | BY REFERENCE | COMP-2 |
 | `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
 
+### band_filter
+
+**In plain words:** Designs a band-pass filter for one octave or fractional-octave band, as second-order sections. Use it to cut one band out of a sampled signal.
+
+**Inputs:** `fraction`, `index` (the band, as for `band_edges`), `order` (1 to 4), `sample_rate` in Hz, and `sos`: work memory of `order` rows of 6 numbers.
+
+**Result:** the number of rows written, in `out`. Each row is `b0, b1, b2, 1, a1, a2`. Pass the rows to `sos_response_db` and `sos_filter`.
+
+**It fails when:** `fraction` is 0, `order` is not 1 to 4, `sample_rate` is not finite and positive or is at most twice the upper band edge, or `sos` is too short (invalid input). A band edge or a coefficient that is not finite gives no value.
+
+**Call:** `rm_acoustics_band_filter` and `rm_acoustics_band_filter_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `fraction` | BY VALUE | BINARY-LONG UNSIGNED |
+| `index` | BY VALUE | BINARY-LONG SIGNED |
+| `order` | BY VALUE | BINARY-LONG UNSIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `sos` | BY REFERENCE | COMP-2 table |
+| `sos_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### exponential_mean_squares
+
+**In plain words:** Writes the time-weighted mean square of a pressure signal, as a sound level meter with Fast or Slow response does. Use it to follow how the level changes with time.
+
+**Inputs:** `pressures`: the signal in pascal. `sample_rate` in Hz. `time_constant` in seconds (0.125 for Fast, 1 for Slow). `out`: one slot for each sample.
+
+**Result:** the mean square of each sample, in `out`, in Pa squared.
+
+**It fails when:** `pressures` is empty or not finite, `sample_rate` or `time_constant` is not finite and positive, or `out` is shorter than `pressures` (invalid input). A mean square that is not finite gives no value.
+
+**Call:** `rm_acoustics_exponential_mean_squares` and `rm_acoustics_exponential_mean_squares_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `pressures` | BY REFERENCE | COMP-2 table |
+| `pressures_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `time_constant` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 table |
+| `out_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### max_time_weighted_level
+
+**In plain words:** Tells you the largest time-weighted level of a pressure signal (Lmax), in dB. Use it for the loudest moment with Fast or Slow response.
+
+**Inputs:** `pressures`, `sample_rate` and `time_constant` as for `exponential_mean_squares`, and `reference`: the reference pressure, usually 0.00002 Pa.
+
+**Result:** the largest time-weighted level in dB.
+
+**It fails when:** an argument is invalid, or `reference` is not finite and positive (invalid input). A largest mean square of zero, or a result that is not finite, gives no value.
+
+**Call:** `rm_acoustics_max_time_weighted_level` and `rm_acoustics_max_time_weighted_level_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `pressures` | BY REFERENCE | COMP-2 table |
+| `pressures_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `time_constant` | BY VALUE | COMP-2 |
+| `reference` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### daily_exposure_level
+
+**In plain words:** Tells you the exposure level of a day from the levels and the durations of its parts, scaled to a reference duration. Use it for a work shift with different noise periods.
+
+**Inputs:** `levels`: the level of each part in dB. `durations`: the length of each part, 0 or more, in one time unit. `reference_duration`: more than 0, in the same unit.
+
+**Result:** the daily exposure level in dB.
+
+**It fails when:** a level is not finite, a duration is negative, the tables are empty or have different lengths, or `reference_duration` is not positive (invalid input). No exposure, or a result that is not finite, gives no value.
+
+**Call:** `rm_acoustics_daily_exposure_level` and `rm_acoustics_daily_exposure_level_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `levels` | BY REFERENCE | COMP-2 table |
+| `levels_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `durations` | BY REFERENCE | COMP-2 table |
+| `durations_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `reference_duration` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### noise_dose
+
+**In plain words:** Tells you the noise dose in percent from the levels and the durations of the parts of a day. Use it to compare an exposure with a criterion.
+
+**Inputs:** `levels` and `durations` as for `daily_exposure_level`, `criterion_level` in dB, `criterion_duration` (more than 0), `exchange_rate` in dB (more than 0), `threshold` in dB. Parts below the threshold do not count.
+
+**Result:** the dose in percent. 100 is the criterion.
+
+**It fails when:** an argument is invalid (invalid input). No part at or above the threshold, a dose of zero, or a result that is not finite, gives no value.
+
+**Call:** `rm_acoustics_noise_dose` and `rm_acoustics_noise_dose_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `levels` | BY REFERENCE | COMP-2 table |
+| `levels_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `durations` | BY REFERENCE | COMP-2 table |
+| `durations_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `criterion_level` | BY VALUE | COMP-2 |
+| `criterion_duration` | BY VALUE | COMP-2 |
+| `exchange_rate` | BY VALUE | COMP-2 |
+| `threshold` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### rectangular_mode_frequency
+
+**In plain words:** Tells you the frequency of one standing-wave mode of a box-shaped room, in Hz. Use it to find the low-frequency problems of a room.
+
+**Inputs:** `lengths`: the three sides in metres. `orders`: the mode numbers for the three sides, 0 or more. `speed`: speed of sound in m/s.
+
+**Result:** the mode frequency in Hz.
+
+**It fails when:** a length or the speed is not positive and finite (invalid input). All orders 0, or a result that is not finite, gives no value.
+
+**Call:** `rm_acoustics_rectangular_mode_frequency` and `rm_acoustics_rectangular_mode_frequency_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `lengths` | BY REFERENCE | COMP-2 table |
+| `lengths_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `orders` | BY REFERENCE | BINARY-LONG UNSIGNED table |
+| `orders_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `speed` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### fitzroy_reverberation_time
+
+**In plain words:** Tells you how long sound rings in a box-shaped room where the pairs of opposite walls differ in absorption. Use it when the three directions of the room differ.
+
+**Inputs:** `volume` in cubic metres. `areas`: the area of each pair of walls in square metres. `coefficients`: the absorption coefficient of each pair, more than 0 and at most 1. `speed` in m/s.
+
+**Result:** the reverberation time in seconds.
+
+**It fails when:** an argument is invalid (invalid input). A result that is not finite gives no value.
+
+**Call:** `rm_acoustics_fitzroy_reverberation_time` and `rm_acoustics_fitzroy_reverberation_time_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `volume` | BY VALUE | COMP-2 |
+| `areas` | BY REFERENCE | COMP-2 table |
+| `areas_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `coefficients` | BY REFERENCE | COMP-2 table |
+| `coefficients_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `speed` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### weighting_filter
+
+**In plain words:** Designs a digital A or C weighting filter as second-order sections. Use it to weight a sampled signal in the time domain.
+
+**Inputs:** `weighting`: A, C or Z as in `frequency_weighting`. `sample_rate` in Hz, more than 2000 for A and C. `sos`: work memory of 3 rows (A) or 2 rows (C) of 6 numbers.
+
+**Result:** the number of rows written, in `out`. Z writes no row.
+
+**It fails when:** `sample_rate` is not valid or `sos` is too short (invalid input). A design that cannot be shown gives no value.
+
+**Call:** `rm_acoustics_weighting_filter` and `rm_acoustics_weighting_filter_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `weighting` | BY VALUE | BINARY-LONG SIGNED |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `sos` | BY REFERENCE | COMP-2 table |
+| `sos_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### sos_response_db
+
+**In plain words:** Tells you the magnitude response in dB of a filter that is given as second-order sections, at one frequency. Use it to check a filter design.
+
+**Inputs:** `sos`: the rows of the filter. `frequency` and `sample_rate` in Hz.
+
+**Result:** the response in dB. A filter with no rows gives 0 dB.
+
+**It fails when:** `sos` is not valid, `frequency` or `sample_rate` is not finite and positive, or the frequency is at or above half the sample rate (invalid input). A response of zero, or one that is not finite, gives no value.
+
+**Call:** `rm_acoustics_sos_response_db` and `rm_acoustics_sos_response_db_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `sos` | BY REFERENCE | COMP-2 table |
+| `sos_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `frequency` | BY VALUE | COMP-2 |
+| `sample_rate` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### sos_filter
+
+**In plain words:** Filters a block of samples with second-order sections and keeps the filter state between calls. Use it to process a signal in blocks.
+
+**Inputs:** `sos`: the rows of the filter. `state`: 2 numbers for each row, 0 at the start. `input`: the samples. `out`: one slot for each sample.
+
+**Result:** the filtered samples, in `out`. The new state is in `state`: pass it to the next call.
+
+**It fails when:** `sos` is not valid, `state` is short or not finite, `input` is not finite, or `out` is short (invalid input). An overflow gives no value.
+
+**Call:** `rm_acoustics_sos_filter` and `rm_acoustics_sos_filter_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `sos` | BY REFERENCE | COMP-2 table |
+| `sos_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `state` | BY REFERENCE | COMP-2 table |
+| `state_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `input` | BY REFERENCE | COMP-2 table |
+| `input_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 table |
+| `out_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### weighted_band_levels
+
+**In plain words:** Adds the A, C or Z correction to each band level of an octave or fractional-octave spectrum. Use it to weight a spectrum.
+
+**Inputs:** `weighting`, `fraction`, `first_index` (the number of the first band) and `band_levels` in dB, in rising band order. `out`: one slot for each band.
+
+**Result:** the weighted level of each band in dB, in `out`.
+
+**It fails when:** `fraction` is 0, `band_levels` is not valid, or `out` is short (invalid input). A centre frequency or a result that cannot be shown gives no value.
+
+**Call:** `rm_acoustics_weighted_band_levels` and `rm_acoustics_weighted_band_levels_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `weighting` | BY VALUE | BINARY-LONG SIGNED |
+| `fraction` | BY VALUE | BINARY-LONG UNSIGNED |
+| `first_index` | BY VALUE | BINARY-LONG SIGNED |
+| `band_levels` | BY REFERENCE | COMP-2 table |
+| `band_levels_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 table |
+| `out_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
+### weighted_total_level
+
+**In plain words:** Tells you the total level in dB of a weighted octave or fractional-octave spectrum. Use it to get one number from a spectrum.
+
+**Inputs:** `weighting`, `fraction`, `first_index` and `band_levels` as for `weighted_band_levels`.
+
+**Result:** the weighted total level in dB.
+
+**It fails when:** `fraction` is 0 or `band_levels` is not valid (invalid input). A centre frequency or a result that cannot be shown gives no value.
+
+**Call:** `rm_acoustics_weighted_total_level` and `rm_acoustics_weighted_total_level_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `weighting` | BY VALUE | BINARY-LONG SIGNED |
+| `fraction` | BY VALUE | BINARY-LONG UNSIGNED |
+| `first_index` | BY VALUE | BINARY-LONG SIGNED |
+| `band_levels` | BY REFERENCE | COMP-2 table |
+| `band_levels_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `out` | BY REFERENCE | COMP-2 |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
+
 ## Release notes
 
 ### 0.1.1
