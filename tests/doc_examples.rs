@@ -118,7 +118,7 @@ fn sound_speed_in_dry_air_block_1() -> Result<(), ricemath_acoustics::Error> {
 }
 
 #[test]
-fn fractional_octave_band_frequencies_block_1() -> Result<(), ricemath_acoustics::Error> {
+fn fractional_octave_band_frequencies_block_1() {
     use ricemath_acoustics::{Error, band_edges, band_index, exact_centre_frequency};
     let edges = band_edges::<f64>(3, 0).unwrap_err();
     let index = band_index::<f64>(3, 500.0).unwrap_err();
@@ -128,11 +128,10 @@ fn fractional_octave_band_frequencies_block_1() -> Result<(), ricemath_acoustics
     println!("{exact}");
     assert_eq!(edges, index);
     assert_eq!(edges, exact);
-    Ok::<(), Error>(())
 }
 
 #[test]
-fn a_c_z_frequency_weightings_block_1() -> Result<(), ricemath_acoustics::Error> {
+fn a_c_z_frequency_weightings_block_1() {
     use ricemath_acoustics::{Error, Weighting, a_weighting, c_weighting, frequency_weighting};
     let a = a_weighting(100.0_f64).unwrap_err();
     let c = c_weighting(100.0_f64).unwrap_err();
@@ -142,7 +141,6 @@ fn a_c_z_frequency_weightings_block_1() -> Result<(), ricemath_acoustics::Error>
     println!("{z}");
     assert_eq!(a, c);
     assert_eq!(a, z);
-    Ok::<(), Error>(())
 }
 
 /// Given every guide, when its Rust blocks change, then each body matches its named test.
@@ -393,25 +391,22 @@ fn example_wavelength() -> Result<(), ricemath_acoustics::Error> {
     Ok(())
 }
 
-fn example_band_edges() -> Result<(), ricemath_acoustics::Error> {
+fn example_band_edges() {
     use ricemath_acoustics::band_edges;
     let error = band_edges::<f64>(3, 0).unwrap_err();
     println!("{error}");
-    Ok(())
 }
 
-fn example_band_index() -> Result<(), ricemath_acoustics::Error> {
+fn example_band_index() {
     use ricemath_acoustics::band_index;
     let error = band_index::<f64>(3, 1000.0).unwrap_err();
     println!("{error}");
-    Ok(())
 }
 
-fn example_exact_centre_frequency() -> Result<(), ricemath_acoustics::Error> {
+fn example_exact_centre_frequency() {
     use ricemath_acoustics::exact_centre_frequency;
     let error = exact_centre_frequency::<f64>(3, 1).unwrap_err();
     println!("{error}");
-    Ok(())
 }
 
 fn example_centre_time() -> Result<(), ricemath_acoustics::Error> {
@@ -508,13 +503,12 @@ fn example_power_ratio_from_db() -> Result<(), ricemath_acoustics::Error> {
     Ok(())
 }
 
-fn example_decay_time() -> Result<(), ricemath_acoustics::Error> {
+fn example_decay_time() {
     use ricemath_acoustics::{DecayRange, decay_time};
     let impulse = [1.0_f64, 0.5, 0.25];
     let mut scratch = [0.0_f64; 3];
     let error = decay_time(&impulse, 1000.0, DecayRange::T30, &mut scratch).unwrap_err();
     println!("{error}");
-    Ok(())
 }
 
 fn example_decay_time_between() -> Result<(), ricemath_acoustics::Error> {
@@ -640,25 +634,22 @@ fn example_sabine_reverberation_time() -> Result<(), ricemath_acoustics::Error> 
     Ok(())
 }
 
-fn example_a_weighting() -> Result<(), ricemath_acoustics::Error> {
+fn example_a_weighting() {
     use ricemath_acoustics::a_weighting;
     let error = a_weighting(100.0_f64).unwrap_err();
     println!("{error}");
-    Ok(())
 }
 
-fn example_c_weighting() -> Result<(), ricemath_acoustics::Error> {
+fn example_c_weighting() {
     use ricemath_acoustics::c_weighting;
     let error = c_weighting(100.0_f64).unwrap_err();
     println!("{error}");
-    Ok(())
 }
 
-fn example_frequency_weighting() -> Result<(), ricemath_acoustics::Error> {
+fn example_frequency_weighting() {
     use ricemath_acoustics::{Weighting, frequency_weighting};
     let error = frequency_weighting(Weighting::A, 100.0_f64).unwrap_err();
     println!("{error}");
-    Ok(())
 }
 
 type Run = fn() -> Result<(), ricemath_acoustics::Error>;
