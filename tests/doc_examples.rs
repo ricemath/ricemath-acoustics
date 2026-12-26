@@ -512,6 +512,8 @@ fn example_power_ratio_from_db() -> Result<(), ricemath_acoustics::Error> {
     Ok(())
 }
 
+// The table of examples needs one function type, so this one keeps the Result.
+#[allow(clippy::unnecessary_wraps)]
 fn example_decay_time() -> Result<(), ricemath_acoustics::Error> {
     use ricemath_acoustics::{DecayRange, decay_time};
     let rate = 1000.0_f64;
