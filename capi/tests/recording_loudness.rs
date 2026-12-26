@@ -223,7 +223,12 @@ fn level_sum_and_distance_errors_and_null_pointer() {
             &raw mut d,
         );
         assert_eq!(code & 255, RM_ACOUSTICS_INVALID_INPUT);
-        let name: Vec<u8> = d.field.iter().map(|c| c.to_ne_bytes()[0]).take_while(|c| *c != 0).collect();
+        let name: Vec<u8> = d
+            .field
+            .iter()
+            .map(|c| c.to_ne_bytes()[0])
+            .take_while(|c| *c != 0)
+            .collect();
         assert_eq!(name, b"reference_distance");
         let code = rm_acoustics_level_sum_and_distance(
             levels.as_ptr(),
