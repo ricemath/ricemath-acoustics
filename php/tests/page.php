@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+// Page: the example of php/README.md equals php/examples/example.php, its output equals the page,
+// every function has a table line, and the page says nothing false about packages.
+
+require __DIR__ . '/common.php';
+
+$page = file_get_contents(root() . '/php/README.md');
+check($page !== false, 'cannot read php/README.md');
+preg_match('~```php\n(.*?)```\n+Output:\n+```text\n(.*?)```~s', $page, $m);
+check(count($m) === 3, 'the page needs a php block, then "Output:" and a text block');
+$program = file_get_contents(root() . '/php/examples/example.php');
+check($program === $m[1], 'the program on the page is not php/examples/example.php');
+$run = shell_exec(escapeshellarg(PHP_BINARY) . ' -d ffi.enable=1 ' . escapeshellarg(root() . '/php/examples/example.php') . ' 2>&1');
+check(is_string($run) && $run === $m[2], "the output of the example differs from the page:\n$run");
+
+foreach (['## Release notes', 'ffi.enable', 'preload', 'composer.json', 'tree/main/php'] as $needle) {
+    check(str_contains($page, $needle), "the page lacks: $needle");
+}
+foreach (['Maven Central', 'Packagist', 'NuGet', 'under construction', 'package index'] as $banned) {
+    check(!str_contains(strtolower(preg_replace('~\*\*Languages:\*\*[^\n]*~', '', $page)), strtolower($banned)), "the page says: $banned");
+}
+$functions = file_get_contents(root() . '/docs/pages/functions.md');
+check($functions !== false, 'cannot read functions.md');
+preg_match_all('~^### `?(\w+)`?\s*$~m', $functions, $found);
+check(count($found[1]) > 0, 'no function in functions.md');
+foreach ($found[1] as $name) {
+    check(str_contains($page, '`Acoustics::' . camel($name) . '`'), "no table line for $name");
+}
+echo 'PHP page: example and output equal the page, ' . count($found[1]) . " table lines\n";
