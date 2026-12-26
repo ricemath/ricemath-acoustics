@@ -139,7 +139,8 @@ jobs:
 
 ENV_BLOCK = "    env:\n      CROSS_CONFIG: " + SETTINGS_REF + "\n"
 
-NEW_WORKFLOW = OLD_WORKFLOW.replace("    runs-on: ubuntu-24.04\n", "    runs-on: ubuntu-24.04\n" + ENV_BLOCK)
+RUNS_ON = "    runs-on: ubuntu-24.04\n"
+NEW_WORKFLOW = OLD_WORKFLOW.replace(RUNS_ON, RUNS_ON + ENV_BLOCK)
 
 BINFMT_AFTER_CROSS = NEW_WORKFLOW.replace(
     "          docker run --privileged --rm tonistiigi/binfmt --install all\n", ""
