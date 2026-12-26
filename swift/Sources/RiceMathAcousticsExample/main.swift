@@ -16,7 +16,7 @@ print("Air density: \(density.value) +/- \(density.stdDev) kg/m^3, note kind: \(
 
 // An input that the library rejects gives an error. The program goes on.
 do {
-    _ = try Acoustics.dbSum(levels: [])
+    _ = try Acoustics.dbSum(levels: [Double]())
 } catch let error as AcousticsError {
     print("Error: kind \(error.kind), input \(error.field), code \(error.code)")
 }
