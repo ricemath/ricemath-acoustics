@@ -1039,7 +1039,7 @@ The loudness and recording functions follow. Their reference data are in `tests/
 
 ### highest_band_index
 
-**In plain words:** Highest octave-fraction band index that the sample rate can give. This is the call of the C library function `rm_acoustics_highest_band_index`.
+**In plain words:** Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give.
 
 **Call:**
 
@@ -1061,7 +1061,7 @@ The call `highest_band_index_f32` has the same arguments with `real(c_float)`. T
 
 ### calibration_factor
 
-**In plain words:** Calibration factor from samples to pascal, from the known RMS in pascal. This is the call of the C library function `rm_acoustics_calibration_factor`.
+**In plain words:** Tells you the factor that turns your samples into pascal, from a recording of a calibrator.
 
 **Call:**
 
@@ -1083,7 +1083,7 @@ The call `calibration_factor_f32` has the same arguments with `real(c_float)`. T
 
 ### calibration_level_u
 
-**In plain words:** Calibration factor uncertainty in dB, first order. This is the call of the C library function `rm_acoustics_calibration_level_u`.
+**In plain words:** Tells you how many decibels of uncertainty a calibration factor adds to every level.
 
 **Call:**
 
@@ -1105,7 +1105,7 @@ The call `calibration_level_u_f32` has the same arguments with `real(c_float)`. 
 
 ### band_bank_design
 
-**In plain words:** Band-bank filter design; `sos_len` counts six-scalar rows; out receives the written row count. This is the call of the C library function `rm_acoustics_band_bank_design`.
+**In plain words:** Designs the band filters of consecutive bands for a sample rate.
 
 **Call:**
 
@@ -1130,7 +1130,7 @@ The call `band_bank_design_f32` has the same arguments with `real(c_float)`. The
 
 ### band_bank_accumulate
 
-**In plain words:** Add the band energies of a part of a recording; `sos_len` and `state_len` count rows of six and two scalars; `energy_len` counts bands. This is the call of the C library function `rm_acoustics_band_bank_accumulate`.
+**In plain words:** Adds the energy of a part of a recording to each band. Call it for each part of a recording that comes in parts.
 
 **Call:**
 
@@ -1155,7 +1155,7 @@ The call `band_bank_accumulate_f32` has the same arguments with `real(c_float)`.
 
 ### band_bank_levels
 
-**In plain words:** Band levels in dB from summed energies; `count` is the sample count; writes the bands of `out_len`. This is the call of the C library function `rm_acoustics_band_bank_levels`.
+**In plain words:** Turns the band energies of a recording into levels in decibels.
 
 **Call:**
 
@@ -1178,7 +1178,7 @@ The call `band_bank_levels_f32` has the same arguments with `real(c_float)`. The
 
 ### recording_band_levels
 
-**In plain words:** Octave-band levels of a recording in dB; `sos_len` and `state_len` count rows; `out_len` counts bands. This is the call of the C library function `rm_acoustics_recording_band_levels`.
+**In plain words:** Tells you the level of each octave or fractional-octave band of a recording, in one call.
 
 **Call:**
 
@@ -1207,7 +1207,7 @@ The call `recording_band_levels_f32` has the same arguments with `real(c_float)`
 
 ### weighted_energy_accumulate
 
-**In plain words:** Add the weighted energy of a part of a recording; rows as in the SOS filter. This is the call of the C library function `rm_acoustics_weighted_energy_accumulate`.
+**In plain words:** Adds the energy of a part of a recording after one filter (a weighting, or none). It is the stream form of the total level.
 
 **Call:**
 
@@ -1231,7 +1231,7 @@ The call `weighted_energy_accumulate_f32` has the same arguments with `real(c_fl
 
 ### recording_total_level
 
-**In plain words:** Weighted total level of a recording in dB. This is the call of the C library function `rm_acoustics_recording_total_level`.
+**In plain words:** Tells you the total A, C or Z level of a recording, in one call.
 
 **Call:**
 
@@ -1258,7 +1258,7 @@ The call `recording_total_level_f32` has the same arguments with `real(c_float)`
 
 ### recording_level_series
 
-**In plain words:** Time-weighted level series of a recording in dB; writes `out_len` slots. This is the call of the C library function `rm_acoustics_recording_level_series`.
+**In plain words:** Tells you the level against time of a recording, with A, C or Z weighting and Fast or Slow time weighting.
 
 **Call:**
 
@@ -1286,7 +1286,7 @@ The call `recording_level_series_f32` has the same arguments with `real(c_float)
 
 ### programme_loudness
 
-**In plain words:** Programme loudness in LUFS of planar channels; `segments_len` slots of work memory. This is the call of the C library function `rm_acoustics_programme_loudness`.
+**In plain words:** Tells you the gated integrated loudness of a programme in LKFS, from its channels and the sample rate.
 
 **Call:**
 
@@ -1311,7 +1311,7 @@ The call `programme_loudness_f32` has the same arguments with `real(c_float)`. T
 
 ### channel_weights
 
-**In plain words:** Channel weights of a layout; out receives the written count. This is the call of the C library function `rm_acoustics_channel_weights`.
+**In plain words:** Tells you the weight of each channel of a layout: 1 for left, right and centre, 1.41 for the surround channels and 0 for the low-frequency channel.
 
 **Call:**
 
@@ -1333,7 +1333,7 @@ The call `channel_weights_f32` has the same arguments with `real(c_float)`. The 
 
 ### k_weighting_design
 
-**In plain words:** K-weighting filter rows, twelve scalars: two rows of six; `out_len` must be at least twelve. This is the call of the C library function `rm_acoustics_k_weighting_design`.
+**In plain words:** Tells you the two filter sections of the K-weighting (a high shelf and a high-pass) for a sample rate.
 
 **Call:**
 
@@ -1354,7 +1354,7 @@ The call `k_weighting_design_f32` has the same arguments with `real(c_float)`. T
 
 ### segment_length
 
-**In plain words:** Samples in one 100 ms segment. This is the call of the C library function `rm_acoustics_segment_length`.
+**In plain words:** Tells you how many samples are in a segment of 100 ms.
 
 **Call:**
 
@@ -1375,7 +1375,7 @@ The call `segment_length_f32` has the same arguments with `real(c_float)`. The l
 
 ### segment_powers
 
-**In plain words:** Segment powers of planar channels (channel c at samples[c * frames..]); `state_len` counts channels of four scalars; `written` receives the segment count. This is the call of the C library function `rm_acoustics_segment_powers`.
+**In plain words:** Tells you the weighted mean power of each 100 ms segment of the filtered channels.
 
 **Call:**
 
@@ -1402,7 +1402,7 @@ The call `segment_powers_f32` has the same arguments with `real(c_float)`. The l
 
 ### loudness_from_power
 
-**In plain words:** Loudness in LUFS from a weighted power. This is the call of the C library function `rm_acoustics_loudness_from_power`.
+**In plain words:** Turns a mean power into a loudness in LKFS: `-0.691 + 10 log10(power)`.
 
 **Call:**
 
@@ -1423,7 +1423,7 @@ The call `loudness_from_power_f32` has the same arguments with `real(c_float)`. 
 
 ### loudness_from_power_u
 
-**In plain words:** Loudness uncertainty in LU from a power and its uncertainty. This is the call of the C library function `rm_acoustics_loudness_from_power_u`.
+**In plain words:** Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power.
 
 **Call:**
 
@@ -1445,7 +1445,7 @@ The call `loudness_from_power_u_f32` has the same arguments with `real(c_float)`
 
 ### windowed_loudness
 
-**In plain words:** Loudness of sliding windows of segments in LUFS; `written` receives the count. This is the call of the C library function `rm_acoustics_windowed_loudness`.
+**In plain words:** Tells you the loudness of each window of successive segments.
 
 **Call:**
 
@@ -1468,7 +1468,7 @@ The call `windowed_loudness_f32` has the same arguments with `real(c_float)`. Th
 
 ### momentary_loudness_series
 
-**In plain words:** Momentary loudness series in LUFS; `written` receives the count. This is the call of the C library function `rm_acoustics_momentary_loudness_series`.
+**In plain words:** Tells you the momentary loudness (the last 400 ms) at each segment.
 
 **Call:**
 
@@ -1490,7 +1490,7 @@ The call `momentary_loudness_series_f32` has the same arguments with `real(c_flo
 
 ### short_term_loudness_series
 
-**In plain words:** Short-term loudness series in LUFS; `written` receives the count. This is the call of the C library function `rm_acoustics_short_term_loudness_series`.
+**In plain words:** Tells you the short-term loudness (the last 3 s) at each segment.
 
 **Call:**
 
@@ -1512,7 +1512,7 @@ The call `short_term_loudness_series_f32` has the same arguments with `real(c_fl
 
 ### integrated_loudness
 
-**In plain words:** Gated integrated loudness in LUFS. This is the call of the C library function `rm_acoustics_integrated_loudness`.
+**In plain words:** Tells you the gated loudness of a programme from its segment powers: blocks at or below -70 LKFS and blocks 10 LU below the rest are left out.
 
 **Call:**
 
