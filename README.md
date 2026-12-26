@@ -1664,7 +1664,7 @@ let t = Measured::new(293.15_f64, 0.5).unwrap();
 let u = speed_of_sound_air_u(t).unwrap(); // 343.236 m/s +/- 0.293 m/s
 ```
 
-The value is the same as in the plain call. See the [guide](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+The `Measured` type is the shared type of the ricemath libraries (`ricemath_core::measured`, alias `num_core`); this library exports it again at `ricemath_acoustics::uncertain`. `Measured::from_fraction` gives an input with no uncertainty. The value is the same as in the plain call. See the [guide](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 ## Accuracy
 

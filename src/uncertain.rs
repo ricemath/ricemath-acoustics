@@ -8,7 +8,7 @@
 //! derivatives, `u` the standard deviations, `r` the correlation matrix (identity when none is
 //! given). A standard deviation of 0 is an exact input. The `std_dev` has the unit of its input.
 //!
-//! The module needs no allocation and no dependency beyond `libm`.
+//! The module needs no allocation. The types are the shared types of `ricemath-core` (alias `num_core`).
 
 use crate::error::Error;
 use crate::float::Float;

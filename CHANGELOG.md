@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Rust API change (for release 0.2.0; the package version is unchanged): `ricemath_acoustics::uncertain::{Measured, Warning, WarningKind, Uncertain, Unavailable}` are the shared types of `ricemath-core` (`ricemath_core::measured`), exported again at the same paths, with `Fraction` so that `Measured::from_fraction` works. `Measured::new` now returns the shared error; `From<ricemath_core::measured::UncertainError>` for the local `UncertainError` keeps the `?` form. `WarningKind` has one more variant (`OutsideCalibration`). No result, warning or error text changes. `tools/check_core_snapshot.py` checks the vendored copy in the gate.
 - CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on each `task/...` branch push; a newer run cancels an older one except for tags and release branches.
 - Withdrawn function: only `decay_time` is withdrawn (it returns an error; use `decay_time_between`). The 17 other functions withdrawn on 2026-12-25 came back on 2026-12-26 with free sources. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
 - Kotlin: package `com.ricemath.acoustics.kotlin` over the Java package (made by `tools/gen_kotlin.py`), a user page `kotlin/README.md`, tests in the gate, and `docs/language-coverage.md`.
