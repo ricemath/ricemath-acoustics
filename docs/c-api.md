@@ -3218,21 +3218,18 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 **Example:**
 
 ```c
-double sos[12] = {0};
+double sos[12] = {1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0};
 double state[4] = {0};
 double energy[1] = {0};
-size_t rows = 0;
 static double x[480];
 for (size_t i = 0; i < 480; i++) x[i] = 0.5 * sin(6.283185307179586 * 1000.0 * (double)i / 48000.0);
-int32_t status = rm_acoustics_band_bank_design(1, 0, 2, 48000.0, sos, 2, &rows, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
-status = rm_acoustics_band_bank_accumulate(2, sos, 2, state, 2, x, 480, 1.0, energy, 1, NULL);
+int32_t status = rm_acoustics_band_bank_accumulate(2, sos, 2, state, 2, x, 480, 1.0, energy, 1, NULL);
 if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
 printf("%.6f\n", energy[0]);
 ```
 
 ```text
-55.208279
+60.000000
 ```
 
 **Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
@@ -3380,7 +3377,7 @@ double energy = 0.0;
 size_t rows = 0;
 static double x[480];
 for (size_t i = 0; i < 480; i++) x[i] = 0.5 * sin(6.283185307179586 * 1000.0 * (double)i / 48000.0);
-int32_t status = rm_acoustics_weighting_filter(RM_ACOUSTICS_WEIGHTING_A, 48000.0, sos, 4, &rows, NULL);
+int32_t status = rm_acoustics_weighting_filter(RM_ACOUSTICS_WEIGHTING_Z, 48000.0, sos, 4, &rows, NULL);
 if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
 status = rm_acoustics_weighted_energy_accumulate(sos, rows, state, rows, x, 480, 1.0, &energy, NULL);
 if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
@@ -3388,7 +3385,7 @@ printf("%.6f\n", energy);
 ```
 
 ```text
-58.283730
+60.000000
 ```
 
 **Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
