@@ -56,6 +56,7 @@ POSITION_FLAG = 1 << 8
 MODULES = [
     "db_from_power_ratio",
     "speed_of_sound_air",
+    "exact_centre_frequency",
     "decay_time_between",
     "clarity",
     "equivalent_level",
@@ -197,6 +198,7 @@ def test_missing_library_fails_import() -> None:
         ("db_from_power_ratio", (-1.0,)),
         ("db_from_power_ratio", (0.0,)),
         ("speed_of_sound_air", (0.0,)),
+        ("exact_centre_frequency", (0, 0)),
         ("decay_time_between", ([1.0], 1.0, 0.0, 1.0, [0.0])),
         ("clarity", ([], 1.0, 0.1)),
         ("equivalent_level", ([1.0], 0.0)),

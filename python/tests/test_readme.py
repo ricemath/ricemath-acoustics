@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     import pytest
 
 DESCRIPTION_LIMIT = 120
-MIN_EXAMPLES = 57
+MIN_EXAMPLES = 65
 PYTHON = Path(__file__).resolve().parents[1]
 README = (PYTHON / "README.md").read_text(encoding="utf-8")
 PROJECT = tomllib.loads((PYTHON / "pyproject.toml").read_text(encoding="utf-8"))["project"]

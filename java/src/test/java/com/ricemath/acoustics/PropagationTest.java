@@ -39,6 +39,9 @@ public final class PropagationTest {
         MeasuredResult w = Acoustics.wavelength(Measured.exact(343.0), Measured.exact(1000.0));
         check(Double.doubleToRawLongBits(w.value())
                 == Double.doubleToRawLongBits(Acoustics.wavelength(343.0, 1000.0)), "wavelength bits");
+        MeasuredResult a = Acoustics.frequencyWeighting(0, Measured.exact(1000.0));
+        check(Double.doubleToRawLongBits(a.value())
+                == Double.doubleToRawLongBits(Acoustics.frequencyWeighting(0, 1000.0)), "weighting bits");
         // All inputs exact: zero standard deviation.
         check(w.stdDev() == 0.0 && w.warnings().isEmpty(), "exact inputs");
 
@@ -61,6 +64,9 @@ public final class PropagationTest {
         check(near(c.stdDev(), Math.sqrt(variance)), "correlated variance");
         check(near(Acoustics.propagate("wavelength", new double[] {343.0, 1000.0},
                 new double[] {2.0, 10.0}, null).stdDev(), identity), "null is identity");
+        MeasuredResult fw = Acoustics.propagate("frequencyWeighting", 0, new double[] {1000.0},
+                new double[] {1.0}, null);
+        check(fw.gradient().length == 1 && fw.stdDev() > 0.0, "selector call");
 
         // near_limit warning names the input and logs one WARNING.
         List<LogRecord> records = new ArrayList<>();

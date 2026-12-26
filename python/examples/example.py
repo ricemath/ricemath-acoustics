@@ -19,7 +19,7 @@ def main() -> None:
     ranked = [20.0, 80.0, 40.0]
     total = ra.db_sum(levels)
     speed = ra.speed_of_sound_air(293.15)
-    length = ra.wavelength(343.0, 1000.0)
+    band = ra.band_edges(3, 0)
     sabine = ra.sabine_reverberation_time(100.0, 20.0, 343.0, 0.0)
     # The binding copies this array. The C function reorders its own buffer, largest first.
     level = ra.exceedance_level(ranked, 50.0)
@@ -27,7 +27,9 @@ def main() -> None:
     narrow = ra.db_sum_f32(levels)
     sys.stdout.write(f"db_sum: {_show(total, 15)}\n")
     sys.stdout.write(f"speed_of_sound_air: {_show(speed, 15)}\n")
-    sys.stdout.write(f"wavelength: {_show(length, 15)}\n")
+    sys.stdout.write(
+        f"band_edges: {_show(band.lower, 15)} {_show(band.centre, 15)} {_show(band.upper, 15)}\n",
+    )
     sys.stdout.write(f"sabine_reverberation_time: {_show(sabine, 15)}\n")
     sys.stdout.write(
         "exceedance_level: "

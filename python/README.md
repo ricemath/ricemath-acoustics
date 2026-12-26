@@ -89,18 +89,18 @@ In the tables, `float` means a Python number. A level of a sound is in dB.
 | [`heat_capacity_ratio_humid_air`](#heat_capacity_ratio_humid_air) | Humid air |
 | [`speed_of_sound_humid_air`](#speed_of_sound_humid_air) | Humid air |
 | [`humid_air_density`](#humid_air_density) | Humid air |
-| [`exact_centre_frequency`](#exact_centre_frequency) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency bands and filters |
-| [`band_edges`](#band_edges) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency bands and filters |
-| [`band_index`](#band_index) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency bands and filters |
-| [`band_filter`](#band_filter) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency bands and filters |
+| [`exact_centre_frequency`](#exact_centre_frequency) | Frequency bands and filters |
+| [`band_edges`](#band_edges) | Frequency bands and filters |
+| [`band_index`](#band_index) | Frequency bands and filters |
+| [`band_filter`](#band_filter) | Frequency bands and filters |
 | [`sos_filter`](#sos_filter) | Frequency bands and filters |
 | [`sos_response_db`](#sos_response_db) | Frequency bands and filters |
-| [`a_weighting`](#a_weighting) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency weightings |
-| [`c_weighting`](#c_weighting) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency weightings |
-| [`frequency_weighting`](#frequency_weighting) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency weightings |
-| [`weighting_filter`](#weighting_filter) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency weightings |
-| [`weighted_band_levels`](#weighted_band_levels) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency weightings |
-| [`weighted_total_level`](#weighted_total_level) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Frequency weightings |
+| [`a_weighting`](#a_weighting) | Frequency weightings |
+| [`c_weighting`](#c_weighting) | Frequency weightings |
+| [`frequency_weighting`](#frequency_weighting) | Frequency weightings |
+| [`weighting_filter`](#weighting_filter) | Frequency weightings |
+| [`weighted_band_levels`](#weighted_band_levels) | Frequency weightings |
+| [`weighted_total_level`](#weighted_total_level) | Frequency weightings |
 | [`equivalent_level`](#equivalent_level) | Sound levels |
 | [`exposure_level`](#exposure_level) | Sound levels |
 | [`exposure_level_from_leq`](#exposure_level_from_leq) | Sound levels |
@@ -629,8 +629,6 @@ print(f"{ra.humid_air_density(293.15, 101325.0, 0.01):.4f} kg/m^3")
 
 ### `exact_centre_frequency`
 
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
-
 - **In plain words:** Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum.
 - **Call:** `def exact_centre_frequency(fraction: int, index: int) -> float`
 - **Also:** `exact_centre_frequency_f32` takes and returns 32-bit floats, with the same arguments.
@@ -647,12 +645,22 @@ print(f"{ra.humid_air_density(293.15, 101325.0, 0.01):.4f} kg/m^3")
 - `InvalidInputError` (also a `ValueError`): `fraction` is 0. Correct the input so that it follows the limits in the table.
 - `NoValueError` (also an `ArithmeticError`): the frequency is not finite or is too small for the float type. The result does not exist for these inputs. Use other values.
 
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+
+print(f"{ra.exact_centre_frequency(3, 3):.2f} Hz")
+```
+
+```text
+1995.26 Hz
+```
+
 - **Method:** It uses the base-10 octave ratio from 1000 Hz.
 
 
 ### `band_edges`
-
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers.
 - **Call:** `def band_edges(fraction: int, index: int) -> Band`
@@ -670,12 +678,23 @@ print(f"{ra.humid_air_density(293.15, 101325.0, 0.01):.4f} kg/m^3")
 - `InvalidInputError` (also a `ValueError`): `fraction` is 0. Correct the input so that it follows the limits in the table.
 - `NoValueError` (also an `ArithmeticError`): one value is not finite or is too small for the float type. The result does not exist for these inputs. Use other values.
 
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+
+band = ra.band_edges(3, 0)
+print(f"{band.lower:.1f} {band.centre:.1f} {band.upper:.1f}")
+```
+
+```text
+891.3 1000.0 1122.0
+```
+
 - **Method:** It puts the edges half a band below and above the exact centre frequency.
 
 
 ### `band_index`
-
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
 - **Call:** `def band_index(fraction: int, frequency: float) -> int`
@@ -693,12 +712,22 @@ print(f"{ra.humid_air_density(293.15, 101325.0, 0.01):.4f} kg/m^3")
 - `InvalidInputError` (also a `ValueError`): `fraction` is 0, or the frequency is not finite or is 0 or less. Correct the input so that it follows the limits in the table.
 - `NoValueError` (also an `ArithmeticError`): the band number does not fit in a 32-bit whole number or an edge is not usable. The result does not exist for these inputs. Use other values.
 
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+
+print(ra.band_index(3, 1000.0))
+```
+
+```text
+0
+```
+
 - **Method:** It makes a first guess with a logarithm. Then it checks the guess against the band edges.
 
 
 ### `band_filter`
-
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Designs a filter that lets one band of frequencies pass and blocks the others. You use it to split a sound signal into bands.
 - **Call:** `def band_filter(fraction: int, index: int, order: int, sample_rate: float, sos: array[float]) -> int`
@@ -718,6 +747,21 @@ print(f"{ra.humid_air_density(293.15, 101325.0, 0.01):.4f} kg/m^3")
 
 - `InvalidInputError` (also a `ValueError`): an input is outside its limits, or `sos` is too short. Correct the input so that it follows the limits in the table.
 - `NoValueError` (also an `ArithmeticError`): a result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+sos = array("d", [0.0] * 24)
+sections = ra.band_filter(3, 0, 2, 48000.0, sos)
+print(sections, f"{sos[0]:.6f}")
+```
+
+```text
+2 0.000223
+```
 
 - **Method:** It is a Butterworth band-pass filter, made with the bilinear transform and written as second-order sections.
 
@@ -748,7 +792,8 @@ print(f"{ra.humid_air_density(293.15, 101325.0, 0.01):.4f} kg/m^3")
 import pyrmathacoustics as ra
 from array import array
 
-sos = array("d", [0.5, 0.5, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0])
+sos = array("d", [0.0] * 12)
+ra.band_filter(3, 0, 2, 48000.0, sos)
 state = array("d", [0.0] * 4)
 out = array("d", [0.0] * 4)
 ra.sos_filter(sos, state, [1.0, 0.0, 0.0, 0.0], out)
@@ -756,7 +801,7 @@ print([f"{v:.6f}" for v in out])
 ```
 
 ```text
-['0.500000', '0.500000', '0.000000', '0.000000']
+['0.000223', '0.000876', '0.001694', '0.002418']
 ```
 
 - **Method:** It uses the transposed direct form II of each section, one after the other.
@@ -787,20 +832,19 @@ print([f"{v:.6f}" for v in out])
 import pyrmathacoustics as ra
 from array import array
 
-sos = array("d", [0.5, 0.5, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0, 1.0, 0.0, 0.0])
+sos = array("d", [0.0] * 12)
+ra.band_filter(3, 0, 2, 48000.0, sos)
 print(f"{ra.sos_response_db(sos, 1000.0, 48000.0):.3f} dB")
 ```
 
 ```text
--0.019 dB
+0.000 dB
 ```
 
 - **Method:** It evaluates the transfer function of the sections on the unit circle and adds the gains in dB.
 
 
 ### `a_weighting`
-
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street.
 - **Call:** `def a_weighting(frequency: float) -> float`
@@ -817,12 +861,22 @@ print(f"{ra.sos_response_db(sos, 1000.0, 48000.0):.3f} dB")
 - `InvalidInputError` (also a `ValueError`): the frequency is not finite or is 0 or less. Correct the input so that it follows the limits in the table.
 - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. The result does not exist for these inputs. Use other values.
 
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+
+print(f"{ra.a_weighting(1000.0):.3f} dB")
+```
+
+```text
+0.000 dB
+```
+
 - **Method:** It uses the standard A curve with four fixed pole frequencies.
 
 
 ### `c_weighting`
-
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise.
 - **Call:** `def c_weighting(frequency: float) -> float`
@@ -839,12 +893,22 @@ print(f"{ra.sos_response_db(sos, 1000.0, 48000.0):.3f} dB")
 - `InvalidInputError` (also a `ValueError`): the frequency is not finite or is 0 or less. Correct the input so that it follows the limits in the table.
 - `NoValueError` (also an `ArithmeticError`): the result is not a finite number. The result does not exist for these inputs. Use other values.
 
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+
+print(f"{ra.c_weighting(100.0):.3f} dB")
+```
+
+```text
+-0.300 dB
+```
+
 - **Method:** It uses the standard C curve with two fixed pole frequencies.
 
 
 ### `frequency_weighting`
-
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings.
 - **Call:** `def frequency_weighting(weighting: int, frequency: float) -> float`
@@ -862,12 +926,22 @@ print(f"{ra.sos_response_db(sos, 1000.0, 48000.0):.3f} dB")
 - `InvalidInputError` (also a `ValueError`): the frequency is not finite or is 0 or less, also for Z. Correct the input so that it follows the limits in the table.
 - `NoValueError` (also an `ArithmeticError`): For A and C it also fails when the result is not a finite number. The result does not exist for these inputs. Use other values.
 
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+
+print(f"{ra.frequency_weighting(0, 100.0):.2f} dB")
+```
+
+```text
+-19.14 dB
+```
+
 - **Method:** It calls the A function, the C function or returns 0 for Z.
 
 
 ### `weighting_filter`
-
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Designs a filter that applies the A or C weighting to a sound signal. Use it to weight a recording before you measure it.
 - **Call:** `def weighting_filter(weighting: int, sample_rate: float, sos: array[float]) -> int`
@@ -886,12 +960,24 @@ print(f"{ra.sos_response_db(sos, 1000.0, 48000.0):.3f} dB")
 - `InvalidInputError` (also a `ValueError`): an input is outside its limits, or `sos` is too short. Correct the input so that it follows the limits in the table.
 - `NoValueError` (also an `ArithmeticError`): a result is not finite. The result does not exist for these inputs. Use other values.
 
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+sos = array("d", [0.0] * 18)
+print(ra.weighting_filter(0, 48000.0, sos))
+```
+
+```text
+3
+```
+
 - **Method:** It maps the analogue weighting to a digital filter with the bilinear transform. Z gives no filtering.
 
 
 ### `weighted_band_levels`
-
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Adds the A, C or Z weighting to the level of each band of a spectrum.
 - **Call:** `def weighted_band_levels(weighting: int, fraction: int, first_index: int, band_levels: Sequence[float], out: array[float]) -> array[float]`
@@ -912,12 +998,25 @@ print(f"{ra.sos_response_db(sos, 1000.0, 48000.0):.3f} dB")
 - `InvalidInputError` (also a `ValueError`): an input is outside its limits, or `out` is too short. Correct the input so that it follows the limits in the table.
 - `NoValueError` (also an `ArithmeticError`): a result is not finite. The result does not exist for these inputs. Use other values.
 
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+from array import array
+
+out = array("d", [0.0] * 3)
+ra.weighted_band_levels(0, 3, -3, [60.0, 60.0, 60.0], out)
+print([f"{v:.2f}" for v in out])
+```
+
+```text
+['56.77', '58.10', '59.18']
+```
+
 - **Method:** It adds the weighting of the exact centre frequency of each band to the level of the band.
 
 
 ### `weighted_total_level`
-
-- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
 
 - **In plain words:** Gives you one total level from the levels of the bands of a spectrum, after the A, C or Z weighting.
 - **Call:** `def weighted_total_level(weighting: int, fraction: int, first_index: int, band_levels: Sequence[float]) -> float`
@@ -936,6 +1035,18 @@ print(f"{ra.sos_response_db(sos, 1000.0, 48000.0):.3f} dB")
 
 - `InvalidInputError` (also a `ValueError`): an input is outside its limits. Correct the input so that it follows the limits in the table.
 - `NoValueError` (also an `ArithmeticError`): the result is not finite. The result does not exist for these inputs. Use other values.
+
+- **Example:**
+
+```python
+import pyrmathacoustics as ra
+
+print(f"{ra.weighted_total_level(0, 3, -3, [60.0, 60.0, 60.0]):.2f} dB")
+```
+
+```text
+62.90 dB
+```
 
 - **Method:** It weights each band, then adds the band energies and turns the sum back into dB.
 

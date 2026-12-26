@@ -66,8 +66,8 @@ total = ricemath.acoustics.db_sum([60, 60]);
 fprintf('db_sum %.12g\n', total);
 speed = ricemath.acoustics.speed_of_sound_air(293.15);
 fprintf('speed_of_sound_air %.12g\n', speed);
-length = ricemath.acoustics.wavelength(343, 500);
-fprintf('wavelength %.12g\n', length);
+weight = ricemath.acoustics.a_weighting(1000);
+fprintf('a_weighting %.12g\n', weight);
 rt = ricemath.acoustics.sabine_reverberation_time(200, 100, 343, 0);
 fprintf('sabine_reverberation_time %.12g\n', rt);
 [value, err] = ricemath.acoustics.db_from_power_ratio(-1);
@@ -79,7 +79,7 @@ fprintf('empty %d status %d %s\n', isempty(value), err.status, err.message);
 wavelength 0.343
 db_sum 63.0102999566
 speed_of_sound_air 343.236165599
-wavelength 0.686
+a_weighting 0.000344464332758
 sabine_reverberation_time 0.322227651498
 empty 1 status 257 invalid input ratio: must be finite and at least 0
 ```
@@ -108,9 +108,9 @@ Each function is in the package `ricemath.acoustics`. Each takes `double` or `si
 | [`characteristic_impedance_air`](#characteristic_impedance_air) | Tells you how much the air resists a sound wave. |
 | [`speed_of_sound_air`](#speed_of_sound_air) | Tells you how fast sound moves through dry air at a given temperature. |
 | [`wavelength`](#wavelength) | Tells you how long one sound wave is, when you know the speed of sound and the frequency. |
-| [`band_edges`](#band_edges) (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)) | Tells you the lowest frequency, the middle frequency and the highest frequency of one band. |
-| [`band_index`](#band_index) (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)) | Tells you which band a frequency is in. |
-| [`exact_centre_frequency`](#exact_centre_frequency) (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)) | Tells you the exact middle frequency of one band, for example one third-octave band. |
+| [`band_edges`](#band_edges) | Tells you the lowest frequency, the middle frequency and the highest frequency of one band. |
+| [`band_index`](#band_index) | Tells you which band a frequency is in. |
+| [`exact_centre_frequency`](#exact_centre_frequency) | Tells you the exact middle frequency of one band, for example one third-octave band. |
 | [`centre_time`](#centre_time) | Tells you the average time at which the sound energy arrives. |
 | [`clarity`](#clarity) | Tells you how clear a room sounds. |
 | [`definition`](#definition) | Tells you what part of the sound energy comes early. |
@@ -136,9 +136,9 @@ Each function is in the package `ricemath.acoustics`. Each takes `double` or `si
 | [`mean_absorption_coefficient`](#mean_absorption_coefficient) | Tells you the average absorption of a room, when large surfaces count more than small ones. |
 | [`millington_reverberation_time`](#millington_reverberation_time) | Tells you how long sound rings in a room, with the absorption of each surface counted on its own. |
 | [`sabine_reverberation_time`](#sabine_reverberation_time) | Tells you how long sound rings in a room, when you know the room volume and its absorption area. |
-| [`a_weighting`](#a_weighting) (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)) | Tells you the correction that makes a level match how a person hears at one frequency. |
-| [`c_weighting`](#c_weighting) (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)) | Tells you the correction for the C weighting at one frequency. |
-| [`frequency_weighting`](#frequency_weighting) (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)) | Gives you the A, C or Z correction, and you choose which one when you call it. |
+| [`a_weighting`](#a_weighting) | Tells you the correction that makes a level match how a person hears at one frequency. |
+| [`c_weighting`](#c_weighting) | Tells you the correction for the C weighting at one frequency. |
+| [`frequency_weighting`](#frequency_weighting) | Gives you the A, C or Z correction, and you choose which one when you call it. |
 
 The sections below show one function each. The table at the end of this part lists the other functions of the package.
 
@@ -254,7 +254,16 @@ fprintf('%.4f m\n', ricemath.acoustics.wavelength(343, 1000));
 
 - **Result:** A struct with the fields `lower`, `centre` and `upper`. Each value is a number in Hz. It is the band that has three values in Hz.
 - **Errors:** With one output, a bad call throws an exception. Its identifier is `ricemath:acoustics:invalid_input` for a bad input and `ricemath:acoustics:no_value` when no result exists. Catch it with `try` and `catch`, as the Quick start shows. Causes: `fraction` is 0 (invalid input). It also fails when one value is not finite or is too small for the float type (no value). To fix the fault, change the input that the message names.
-- **Example:** None. This function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
+- **Example:**
+
+```matlab
+band = ricemath.acoustics.band_edges(3, 0);
+fprintf('%.3f %.3f %.3f Hz\n', band.lower, band.centre, band.upper);
+```
+
+```text
+891.251 1000.000 1122.018 Hz
+```
 
 - **Method:** It puts the edges half a band below and above the exact centre frequency.
 
@@ -271,7 +280,15 @@ fprintf('%.4f m\n', ricemath.acoustics.wavelength(343, 1000));
 
 - **Result:** A numeric array with the same size as the inputs. The band number, a whole number.
 - **Errors:** With one output, a bad call throws an exception. Its identifier is `ricemath:acoustics:invalid_input` for a bad input and `ricemath:acoustics:no_value` when no result exists. Catch it with `try` and `catch`, as the Quick start shows. Causes: `fraction` is 0, or the frequency is not finite or is 0 or less (invalid input). It also fails when the band number does not fit in a 32-bit whole number or an edge is not usable (no value). To fix the fault, change the input that the message names.
-- **Example:** None. This function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
+- **Example:**
+
+```matlab
+fprintf('%d\n', ricemath.acoustics.band_index(3, 1000));
+```
+
+```text
+0
+```
 
 - **Method:** It makes a first guess with a logarithm. Then it checks the guess against the band edges.
 
@@ -288,7 +305,15 @@ fprintf('%.4f m\n', ricemath.acoustics.wavelength(343, 1000));
 
 - **Result:** A numeric array with the same size as the inputs. The exact centre frequency in Hz.
 - **Errors:** With one output, a bad call throws an exception. Its identifier is `ricemath:acoustics:invalid_input` for a bad input and `ricemath:acoustics:no_value` when no result exists. Catch it with `try` and `catch`, as the Quick start shows. Causes: `fraction` is 0 (invalid input). It also fails when the frequency is not finite or is too small for the float type (no value). To fix the fault, change the input that the message names.
-- **Example:** None. This function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
+- **Example:**
+
+```matlab
+fprintf('%.3f Hz\n', ricemath.acoustics.exact_centre_frequency(3, 0));
+```
+
+```text
+1000.000 Hz
+```
 
 - **Method:** It uses the base-10 octave ratio from 1000 Hz.
 
@@ -945,7 +970,15 @@ fprintf('%.3f s\n', ricemath.acoustics.sabine_reverberation_time(200, 20, 343, 0
 
 - **Result:** A numeric array with the same size as the inputs. The A correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
 - **Errors:** With one output, a bad call throws an exception. Its identifier is `ricemath:acoustics:invalid_input` for a bad input and `ricemath:acoustics:no_value` when no result exists. Catch it with `try` and `catch`, as the Quick start shows. Causes: the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value). To fix the fault, change the input that the message names.
-- **Example:** None. This function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
+- **Example:**
+
+```matlab
+fprintf('%.3f dB\n', ricemath.acoustics.a_weighting(100));
+```
+
+```text
+-19.142 dB
+```
 
 - **Method:** It uses the standard A curve with four fixed pole frequencies.
 
@@ -961,7 +994,15 @@ fprintf('%.3f s\n', ricemath.acoustics.sabine_reverberation_time(200, 20, 343, 0
 
 - **Result:** A numeric array with the same size as the inputs. The C correction in dB. Add it to the level at this frequency. It is about 0 dB at 1000 Hz, not exactly 0.
 - **Errors:** With one output, a bad call throws an exception. Its identifier is `ricemath:acoustics:invalid_input` for a bad input and `ricemath:acoustics:no_value` when no result exists. Catch it with `try` and `catch`, as the Quick start shows. Causes: the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value). To fix the fault, change the input that the message names.
-- **Example:** None. This function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
+- **Example:**
+
+```matlab
+fprintf('%.3f dB\n', ricemath.acoustics.c_weighting(100));
+```
+
+```text
+-0.300 dB
+```
 
 - **Method:** It uses the standard C curve with two fixed pole frequencies.
 
@@ -978,7 +1019,15 @@ fprintf('%.3f s\n', ricemath.acoustics.sabine_reverberation_time(200, 20, 343, 0
 
 - **Result:** A numeric array with the same size as the inputs. The correction in dB. For Z it is exactly 0.
 - **Errors:** With one output, a bad call throws an exception. Its identifier is `ricemath:acoustics:invalid_input` for a bad input and `ricemath:acoustics:no_value` when no result exists. Catch it with `try` and `catch`, as the Quick start shows. Causes: the frequency is not finite or is 0 or less, also for Z (invalid input). For A and C it also fails when the result is not a finite number (no value). To fix the fault, change the input that the message names.
-- **Example:** None. This function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
+- **Example:**
+
+```matlab
+fprintf('%.3f dB\n', ricemath.acoustics.frequency_weighting(0, 100));
+```
+
+```text
+-19.142 dB
+```
 
 - **Method:** It calls the A function, the C function or returns 0 for Z.
 

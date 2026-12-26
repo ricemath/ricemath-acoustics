@@ -13,10 +13,14 @@
 #define REFERENCE(T, S, F)                                               \
     static int reference##S(void) {                                      \
         const T p[8] = {0, 1, 0.5, -1, -0.5, 0.25, 0.75, -0.25};         \
-        T sos[12] = {0.5, 0.5, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0};          \
-        T state[16 * 2] = {0}, out[8], value = 0;           \
-        size_t n = 2;                                                    \
+        const T levels[4] = {60, 65, 70, 55};                            \
+        T sos[16 * 6], state[16 * 2] = {0}, out[8], value = 0;           \
+        size_t n = 0;                                                    \
         int code = 0;                                                    \
+        code |= rm_acoustics_band_filter##F(3, 0, 2, 48000, sos, 16, &n, 0); \
+        SHOW("band_filter" #S, sos, n * 6);                              \
+        code |= rm_acoustics_weighting_filter##F(0, 48000, sos, 16, &n, 0); \
+        SHOW("weighting_filter" #S, sos, n * 6);                         \
         code |= rm_acoustics_sos_response_db##F(sos, n, 1000, 48000, &value, 0); \
         SHOW("sos_response_db" #S, &value, 1);                           \
         code |= rm_acoustics_sos_filter##F(sos, n, state, n, p, 8, out, 8, 0); \
@@ -30,6 +34,10 @@
         SHOW("max_time_weighted_level" #S, &value, 1);                   \
         code |= rm_acoustics_peak_level##F(p, 8, (T)2e-5, &value, 0);    \
         SHOW("peak_level" #S, &value, 1);                                \
+        code |= rm_acoustics_weighted_band_levels##F(0, 1, -2, levels, 4, out, 4, 0); \
+        SHOW("weighted_band_levels" #S, out, 4);                         \
+        code |= rm_acoustics_weighted_total_level##F(1, 1, -2, levels, 4, &value, 0); \
+        SHOW("weighted_total_level" #S, &value, 1);                      \
         return code;                                                     \
     }
 

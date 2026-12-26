@@ -138,8 +138,6 @@ wavelength(speed, frequency)
 
 ### exact_centre_frequency
 
-**Withdrawn:** this function is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
-
 ```r
 exact_centre_frequency(fraction, index)
 ```
@@ -156,8 +154,6 @@ exact_centre_frequency(fraction, index)
 
 ### band_edges
 
-**Withdrawn:** this function is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
-
 ```r
 band_edges(fraction, index)
 ```
@@ -173,8 +169,6 @@ band_edges(fraction, index)
 **It fails when:** `fraction` is 0 (invalid input). It also fails when one value is not finite or is too small for the float type (no value).
 
 ### band_index
-
-**Withdrawn:** this function is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
 
 ```r
 band_index(fraction, frequency)
@@ -621,8 +615,6 @@ centre_time(impulse, sample_rate)
 
 ### a_weighting
 
-**Withdrawn:** this function is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
-
 ```r
 a_weighting(frequency)
 ```
@@ -638,8 +630,6 @@ a_weighting(frequency)
 
 ### c_weighting
 
-**Withdrawn:** this function is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
-
 ```r
 c_weighting(frequency)
 ```
@@ -654,8 +644,6 @@ c_weighting(frequency)
 **It fails when:** the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 
 ### frequency_weighting
-
-**Withdrawn:** this function is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
 
 ```r
 frequency_weighting(weighting, frequency)
@@ -708,8 +696,6 @@ humid_air_density(temperature, pressure, vapour_fraction)
 Humid-air density in kg/m^3 at temperature in K and pressure in Pa.
 
 ### band_filter
-
-**Withdrawn:** this function is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
 
 ```r
 band_filter(fraction, index, order, sample_rate)
@@ -863,8 +849,6 @@ Fitzroy time in seconds; areas and coefficients each require exactly three eleme
 
 ### weighting_filter
 
-**Withdrawn:** this function is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
-
 ```r
 weighting_filter(weighting, sample_rate)
 ```
@@ -889,8 +873,6 @@ Filters a signal. The result is a list: `out` is the filtered signal and `state`
 
 ### weighted_band_levels
 
-**Withdrawn:** this function is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
-
 ```r
 weighted_band_levels(weighting, fraction, first_index, band_levels)
 ```
@@ -898,8 +880,6 @@ weighted_band_levels(weighting, fraction, first_index, band_levels)
 Weighted band levels in dB, one for each band.
 
 ### weighted_total_level
-
-**Withdrawn:** this function is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
 
 ```r
 weighted_total_level(weighting, fraction, first_index, band_levels)

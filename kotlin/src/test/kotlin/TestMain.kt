@@ -1,5 +1,6 @@
 import com.ricemath.acoustics.kotlin.AcousticsException
 import com.ricemath.acoustics.kotlin.ErrorKind
+import com.ricemath.acoustics.kotlin.decayTime
 import com.ricemath.acoustics.kotlin.measured
 import com.ricemath.acoustics.kotlin.propagate
 import com.ricemath.acoustics.kotlin.speedOfSoundAir
@@ -213,7 +214,7 @@ private fun replay(args: List<String>) {
         check(abs(r.stdDev() - sqrt(sum)) <= 1e-9 * max(sqrt(sum), 1e-300)) { "${cols[0]} stdDev" }
         rows++
     }
-    check(rows >= 64) { "reference rows $rows" }
+    check(rows >= 70) { "reference rows $rows" }
     println("Kotlin replay: $count rows, both precisions, identical bits; $rows reference rows compared")
 }
 
@@ -233,6 +234,12 @@ private fun errors() {
         throw AssertionError("a negative standard deviation was accepted")
     } catch (e: AcousticsException) {
         check(e.kind == ErrorKind.BAD_STD_DEV && e.field == "std_dev") { "bad std dev: $e" }
+    }
+    try {
+        decayTime(DoubleArray(1000) { Math.exp(-it / 100.0) }, 1000.0, 1, DoubleArray(1000))
+        throw AssertionError("the withdrawn decayTime returned a value")
+    } catch (e: AcousticsException) {
+        check(e.kind == ErrorKind.NO_VALUE) { "decayTime kind ${e.kind}" }
     }
     check(speedOfSoundAir(temperature = 293.15) > 340.0) { "the library still works after an error" }
     println("Kotlin errors: kind and fields read, process continues")
