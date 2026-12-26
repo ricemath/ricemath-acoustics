@@ -14,9 +14,10 @@ formula: "C(f) = 20 log10(f4^2 f^2 / ((f^2 + f1^2)(f^2 + f4^2))) - C1000; A(f) =
 evaluation: "D45: validate frequency in the caller type first; evaluate A and C in f64 using the published f64 poles and rounded normalization constants, preserving the L-term branches and subtraction order; round once to the result type and check finiteness. Z remains exactly zero."
 range_note: "frequency finite and > 0 (else InvalidInput frequency); fixtures from 1e-30 Hz to 1e30 Hz"
 citations:
-  - source: "IEC 61672-1, Electroacoustics - Sound level meters - Part 1: Specifications (the weighting equations and their constants; the standard was not read in the seed session; the derivation of the poles was checked with mpmath)"
-    locator: "missing"
-    read: none
+  - source: "Owusu-Ansah 1976, PhD thesis, Georgia Institute of Technology, http://hdl.handle.net/1853/27560 (design values 31.62 Hz, 7942 Hz, 281.84 Hz; cite only; it names ANSI S1.4-1971); Hedegaard 1997, Proceedings of the Institute of Acoustics 19(4) (10^1.5 Hz and 10^3.9 Hz and the poles 20.6, 107.7, 737.9 and 12194.2 Hz; cite only; it names IEC 1672); Magrab (editor) 1976, NBS Technical Note 931 (pole values only: its printed equation has a misprint, the two double poles are not squared); 40 CFR 211.207, Figure 2; Bennett and Pearsons 1981, NASA CR-3406. The same rule is also in IEC 61672-1, which was not read. A committee chose the curves."
+    locator: "Owusu-Ansah pages 41, 45, 46; Hedegaard page 16; NBS TN 931 pages 102 and 105; NASA CR-3406 pages 22 and 35 and 19 to 21"
+    read: via
+    via: "read for the project on 2026-12-26 by a separate reader; the run did not read it"
   - source: "mpmath 1.4.1 (BSD-3-Clause)"
     locator: "routes O and S of the generator; documentation only"
     read: none

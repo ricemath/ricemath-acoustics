@@ -109,3 +109,16 @@ fn oracle_normalization_sine_streaming_and_z() {
     properties::<f64>();
     properties::<f32>();
 }
+
+/// The A filter at 48000 Hz is about 1.2 dB low at 10000 Hz and about 6.2 dB low at 15800 Hz
+/// (the bilinear transform without prewarping); `a_weighting` is exact there.
+#[test]
+fn a_filter_at_48000_hz_is_low_at_high_frequencies_as_documented() {
+    let mut sos = [[0.0_f64; 6]; 3];
+    let n = weighting_filter(Weighting::A, 48000.0, &mut sos).unwrap();
+    for (frequency, low) in [(10000.0, 1.2), (15800.0, 6.2)] {
+        let filter = sos_response_db(&sos[..n], frequency, 48000.0).unwrap();
+        let exact = ricemath_acoustics::weighting::a_weighting(frequency).unwrap();
+        assert!((exact - filter - low).abs() <= 0.1, "{frequency}: {exact} {filter}");
+    }
+}

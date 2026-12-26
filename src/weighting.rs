@@ -121,7 +121,7 @@ fn l_term(x: f64) -> f64 {
 /// - [`c_weighting`]: the C correction at one frequency.
 /// - [`frequency_weighting`]: select A, C or flat Z weighting.
 ///
-/// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
+/// Citation: `spec/weighting.yaml` (Owusu-Ansah 1976, pages 41, 45, 46; Hedegaard 1997, page 16; NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
 pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     check_positive("frequency", frequency)?;
@@ -184,7 +184,7 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// - [`a_weighting`]: the A correction at one frequency.
 /// - [`frequency_weighting`]: select A, C or flat Z weighting.
 ///
-/// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
+/// Citation: `spec/weighting.yaml` (Owusu-Ansah 1976, pages 41, 45, 46; Hedegaard 1997, page 16; NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
 pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     check_positive("frequency", frequency)?;
@@ -242,7 +242,7 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// - [`a_weighting`]: use the A curve directly.
 /// - [`c_weighting`]: use the C curve directly.
 ///
-/// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
+/// Citation: `spec/weighting.yaml` (Owusu-Ansah 1976, pages 41, 45, 46; Hedegaard 1997, page 16; NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): A and C: evaluates in `f64` and rounds once to `T` (published `f64`
 /// poles); Z is exactly zero.
 pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Result<T, Error> {
