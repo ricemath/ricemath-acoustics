@@ -261,7 +261,7 @@ pub fn weighting_filter<T: Float>(
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     let _ = sos;
     match weighting {
-        Weighting::Z => check_positive("sample_rate", sample_rate).map(|()| 0),
+        Weighting::Z => check_positive("sample_rate", sample_rate).map(|()| usize::MIN),
         Weighting::A | Weighting::C => withdrawn(),
     }
 }

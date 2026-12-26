@@ -44,6 +44,48 @@ def check(names: list[str], sources: list[str]) -> list[str]:
     return errors
 
 
+Z_NAMES = {"weighting_filter", "recording_total_level", "recording_level_series"}
+BODY_OK = re.compile(
+    r"^(let _ = .*;|withdrawn\(\)|withdrawn\(\)\.map_err\(UncertainError::from\))$"
+)
+
+
+def body_of(lines: list[str], name: str) -> list[str]:
+    """Return the code lines of the body of `pub fn name`, comments removed."""
+    pat = rf"pub fn {re.escape(name)}\b"
+    start = next(i for i, x in enumerate(lines) if re.match(pat, x))
+    end = next(i for i in range(start, len(lines)) if lines[i] == "}")
+    body = []
+    for x in lines[start:end]:
+        code = x.split("//")[0].strip()
+        if code:
+            body.append(code)
+    return body
+
+
+def check_bodies(names: list[str], sources: list[str]) -> list[str]:
+    """Return the names whose body holds a numeric constant or a branch.
+
+    A function that always refuses holds only `let _ = ...;` and `withdrawn()`.
+    The functions that keep the weighting Z hold no numeric literal.
+    """
+    errors = []
+    lines = [x for text in sources for x in text.split("\n")]
+    for name in names:
+        try:
+            body = body_of(lines, name)
+        except StopIteration:
+            continue
+        # The signature lines end at the first line that holds the opening brace.
+        brace = next((i for i, x in enumerate(body) if x.endswith("{")), 0)
+        for x in body[brace + 1 :]:
+            if re.search(r"(?<![\w\"\[])\d", re.sub(r'"[^"]*"', '""', x)):
+                errors.append(f"{name}: numeric constant in the body: {x}")
+            if name not in Z_NAMES and not BODY_OK.match(x):
+                errors.append(f"{name}: body is not a plain refusal: {x}")
+    return errors
+
+
 def main() -> int:
     """Run the self-test or the check of the repository."""
     if "--self-test" in sys.argv:
@@ -55,13 +97,17 @@ def main() -> int:
         assert not check(["f"], [good])
         assert len(check(["f"], [bad])) == 2
         assert check(["g"], [good]) == ["g: not found in src/"]
+        clean = "pub fn f() {\n    let _ = x;\n    withdrawn()\n}"
+        dirty = "pub fn f() {\n    if x { 2.0 } else { 3.0 }\n}"
+        assert not check_bodies(["f"], [clean])
+        assert len(check_bodies(["f"], [dirty])) == 2
         print("check_withdrawn self-test ok")
         return 0
     rows = (ROOT / "docs/withdrawn.txt").read_text().splitlines()
     names = [x.split("\t")[0] for x in rows if x]
     files = sorted((ROOT / "src").glob("**/*.rs"))
     sources = [p.read_text() for p in files]
-    errors = check(names, sources)
+    errors = check(names, sources) + check_bodies(names, sources)
     for e in errors:
         print(e)
     return 1 if errors else 0
