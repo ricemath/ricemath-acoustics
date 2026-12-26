@@ -43,7 +43,7 @@ def psq(d: list, s: mp.mpf) -> mp.mpf:
     )
 
 
-def stage(table: tuple, fs: int, shelf: bool) -> list:
+def stage(table: tuple, fs: int, kind: str) -> list:
     """Return [b0, b1, b2, 1, a1, a2] of one stage at the sample rate fs.
 
     The poles are moved to the new rate (a2^k, angle k theta, k = 48000 / fs); the numerator
@@ -64,7 +64,7 @@ def stage(table: tuple, fs: int, shelf: bool) -> list:
         big = mp.sin(mp.pi * f / 48000) ** 2
         return psq(t[:3], big) / psq(t[3:], big) * psq(anew, s_of(f))
 
-    if not shelf:
+    if kind != "shelf":
         f = mp.mpf("0.45") * m
         g = mp.sqrt(y_of(f)) / (4 * s_of(f))
         return [g, -2 * g, g, mp.mpf(1), anew[1], anew[2]]
@@ -84,7 +84,7 @@ def stage(table: tuple, fs: int, shelf: bool) -> list:
 
 def design(fs: int) -> list:
     """Return the two K-weighting sections."""
-    return [stage(SHELF, fs, True), stage(HIGH_PASS, fs, False)]
+    return [stage(SHELF, fs, "shelf"), stage(HIGH_PASS, fs, "high_pass")]
 
 
 def seg_len(fs: int) -> int:
