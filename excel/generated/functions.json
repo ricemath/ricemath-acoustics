@@ -2324,6 +2324,35 @@
       }
     },
     {
+      "id": "LEVEL_SUM_AND_DISTANCE",
+      "name": "LEVEL_SUM_AND_DISTANCE",
+      "description": "Gives the sum of sound sources and the level at a distance in one call. Column: level sum in dB, attenuation in dB, level in dB, loudest source index from 0, excess of the sum above the loudest source in dB.",
+      "parameters": [
+        {
+          "name": "levels",
+          "description": "Source levels in dB; finite range, at least one value.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "referenceDistance",
+          "description": "Distance of the source levels in m; finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "distance",
+          "description": "Distance of the listener in m; finite and above zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "SPEED_OF_SOUND_AIR_U",
       "name": "SPEED_OF_SOUND_AIR_U",
       "description": "Speed of sound in dry air at a temperature. With standard deviations. One row: value, std_dev, note. The note is empty or a near_limit warning.",
