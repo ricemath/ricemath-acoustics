@@ -38,7 +38,7 @@ while ( $document =~ /$head$code$output/xmsg ) {
     like( $source, qr/qw\(\Q$name\E\)/xms, "$name example imports the function" );
 }
 ok( $count >= 35, 'every function section has an example' );
-for my $name (qw(speed_of_sound_air db_sum band_edges decay_time frequency_weighting)) {
+for my $name (qw(speed_of_sound_air db_sum band_edges decay_time_between frequency_weighting)) {
     ok( $seen{$name}, "$name section found" );
 }
 done_testing;

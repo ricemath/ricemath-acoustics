@@ -112,3 +112,10 @@ def test_public_exports_match_factory() -> None:
     require(set(PUBLIC).issubset(vars(ra)["__all__"]))
     for name, func in PUBLIC.items():
         require(getattr(ra, name) is func)
+
+
+def test_decay_time_stays_withdrawn() -> None:
+    """Given decay_time is withdrawn, when it is called, then it raises NoValueError."""
+    impulse = [0.99**n for n in range(1000)]
+    with pytest.raises(ra.NoValueError):
+        ra.decay_time(impulse, 1000.0, ra.DecayRange.T20, array("d", [0.0] * 1000))
