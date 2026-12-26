@@ -62,6 +62,11 @@ use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, f
 ///
 /// Citation: `spec/db.yaml` (definitions of the decibel; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/db.md#db_from_power_ratio`.
 pub fn db_from_power_ratio<T: Float>(ratio: T) -> Result<T, Error> {
     check_non_negative("ratio", ratio)?;
     value(T::TEN * ratio.log10())
@@ -105,6 +110,11 @@ pub fn db_from_power_ratio<T: Float>(ratio: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/db.yaml` (definitions of the decibel; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/db.md#db_from_amplitude_ratio`.
 pub fn db_from_amplitude_ratio<T: Float>(ratio: T) -> Result<T, Error> {
     check_non_negative("ratio", ratio)?;
     value(T::TEN * T::TWO * ratio.log10())
@@ -148,6 +158,11 @@ pub fn db_from_amplitude_ratio<T: Float>(ratio: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/db.yaml` (definitions of the decibel; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/db.md#power_ratio_from_db`.
 pub fn power_ratio_from_db<T: Float>(level: T) -> Result<T, Error> {
     check_finite("level", level)?;
     value((level / T::TEN).exp10())
@@ -190,6 +205,11 @@ pub fn power_ratio_from_db<T: Float>(level: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/db.yaml` (definitions of the decibel; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/db.md#amplitude_ratio_from_db`.
 pub fn amplitude_ratio_from_db<T: Float>(level: T) -> Result<T, Error> {
     check_finite("level", level)?;
     value((level / (T::TEN * T::TWO)).exp10())
@@ -240,6 +260,11 @@ fn largest<T: Float>(levels: &[T]) -> T {
 ///
 /// Citation: `spec/db.yaml` (definitions of the decibel; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/db.md#db_sum`.
 pub fn db_sum<T: Float>(levels: &[T]) -> Result<T, Error> {
     check_slice("levels", levels)?;
     let m = largest(levels);
@@ -287,6 +312,11 @@ pub fn db_sum<T: Float>(levels: &[T]) -> Result<T, Error> {
 ///
 /// Citation: `spec/db.yaml` (definitions of the decibel; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/db.md#db_mean`.
 pub fn db_mean<T: Float>(levels: &[T]) -> Result<T, Error> {
     check_slice("levels", levels)?;
     let m = largest(levels);
@@ -336,6 +366,11 @@ pub fn db_mean<T: Float>(levels: &[T]) -> Result<T, Error> {
 ///
 /// Citation: `spec/db.yaml` (definitions of the decibel; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/db.md#db_difference`.
 pub fn db_difference<T: Float>(total: T, background: T) -> Result<T, Error> {
     check_finite("total", total)?;
     check_finite("background", background)?;
@@ -380,6 +415,10 @@ pub fn db_difference<T: Float>(total: T, background: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`db_from_power_ratio`]: see the references there.
 pub fn db_from_power_ratio_u<T: Float>(ratio: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     db_from_power_ratio_propagate([ratio.value()], [ratio.std_dev()], None).map(|p| p.output)
 }
@@ -414,6 +453,10 @@ pub fn db_from_power_ratio_u<T: Float>(ratio: Measured<T>) -> Result<Uncertain<T
 ///
 /// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`db_from_power_ratio`]: see the references there.
 pub fn db_from_power_ratio_propagate<T: Float>(
     values: [T; 1],
     std_devs: [T; 1],
@@ -465,6 +508,10 @@ pub fn db_from_power_ratio_propagate<T: Float>(
 ///
 /// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`db_from_amplitude_ratio`]: see the references there.
 pub fn db_from_amplitude_ratio_u<T: Float>(
     ratio: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -501,6 +548,10 @@ pub fn db_from_amplitude_ratio_u<T: Float>(
 ///
 /// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`db_from_amplitude_ratio`]: see the references there.
 pub fn db_from_amplitude_ratio_propagate<T: Float>(
     values: [T; 1],
     std_devs: [T; 1],
@@ -552,6 +603,10 @@ pub fn db_from_amplitude_ratio_propagate<T: Float>(
 ///
 /// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`power_ratio_from_db`]: see the references there.
 pub fn power_ratio_from_db_u<T: Float>(level: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
     power_ratio_from_db_propagate([level.value()], [level.std_dev()], None).map(|p| p.output)
 }
@@ -586,6 +641,10 @@ pub fn power_ratio_from_db_u<T: Float>(level: Measured<T>) -> Result<Uncertain<T
 ///
 /// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`power_ratio_from_db`]: see the references there.
 pub fn power_ratio_from_db_propagate<T: Float>(
     values: [T; 1],
     std_devs: [T; 1],
@@ -639,6 +698,10 @@ pub fn power_ratio_from_db_propagate<T: Float>(
 ///
 /// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`amplitude_ratio_from_db`]: see the references there.
 pub fn amplitude_ratio_from_db_u<T: Float>(
     level: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -675,6 +738,10 @@ pub fn amplitude_ratio_from_db_u<T: Float>(
 ///
 /// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`amplitude_ratio_from_db`]: see the references there.
 pub fn amplitude_ratio_from_db_propagate<T: Float>(
     values: [T; 1],
     std_devs: [T; 1],
@@ -728,6 +795,10 @@ pub fn amplitude_ratio_from_db_propagate<T: Float>(
 ///
 /// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`db_difference`]: see the references there.
 pub fn db_difference_u<T: Float>(
     total: Measured<T>,
     background: Measured<T>,
@@ -770,6 +841,10 @@ pub fn db_difference_u<T: Float>(
 ///
 /// Citation: `spec/db.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`db_difference`]: see the references there.
 pub fn db_difference_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],

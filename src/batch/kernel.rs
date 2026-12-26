@@ -37,6 +37,11 @@ impl Operation {
 /// # See also
 ///
 /// [`crate::batch`]: the batch functions.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/batch.md#batch_kernel`.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

@@ -82,6 +82,12 @@ const K_Z: f64 = 0.004_877_080_078_778_941;
 ///
 /// Citation: `spec/air.yaml` (ideal-gas relations; read: none, locator: missing).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` constants).
+///
+/// # References
+///
+/// - published: the equation is in the method section.
+/// - Method: `docs/methods/air.md#speed_of_sound_air`.
+/// - Gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol.
 pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     value(T::from_f64(libm::sqrt(K_C * temperature.to_f64())))
@@ -127,6 +133,12 @@ pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/air.yaml` (ideal-gas relations; read: none, locator: missing).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` constants).
+///
+/// # References
+///
+/// - published: the equation is in the method section.
+/// - Method: `docs/methods/air.md#air_density`.
+/// - Gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol.
 pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_positive("pressure", pressure)?;
@@ -170,6 +182,11 @@ pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/humid_air.yaml` (ideal-gas mixture definitions; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/air.md#molar_mass_humid_air`.
 pub fn molar_mass_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error> {
     check_fraction(vapour_fraction)?;
     value(
@@ -212,6 +229,11 @@ pub fn molar_mass_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/humid_air.yaml` (ideal-gas mixture definitions; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/air.md#heat_capacity_ratio_humid_air`.
 pub fn heat_capacity_ratio_humid_air<T: Float>(vapour_fraction: T) -> Result<T, Error> {
     check_fraction(vapour_fraction)?;
     value(T::ONE + T::TWO / (T::from_f64(5.0) + vapour_fraction))
@@ -252,6 +274,11 @@ pub fn heat_capacity_ratio_humid_air<T: Float>(vapour_fraction: T) -> Result<T, 
 ///
 /// Citation: `spec/humid_air.yaml` (ideal-gas mixture definitions; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/air.md#speed_of_sound_humid_air`.
 pub fn speed_of_sound_humid_air<T: Float>(temperature: T, vapour_fraction: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_fraction(vapour_fraction)?;
@@ -296,6 +323,11 @@ pub fn speed_of_sound_humid_air<T: Float>(temperature: T, vapour_fraction: T) ->
 ///
 /// Citation: `spec/humid_air.yaml` (ideal-gas mixture definitions; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/air.md#humid_air_density`.
 pub fn humid_air_density<T: Float>(
     temperature: T,
     pressure: T,
@@ -361,6 +393,12 @@ fn check_fraction<T: Float>(vapour_fraction: T) -> Result<(), Error> {
 ///
 /// Citation: `spec/air.yaml` (ideal-gas relations; read: none, locator: missing).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` constants).
+///
+/// # References
+///
+/// - published: the equation is in the method section.
+/// - Method: `docs/methods/air.md#characteristic_impedance_air`.
+/// - Gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol.
 pub fn characteristic_impedance_air<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_positive("pressure", pressure)?;
@@ -406,6 +444,11 @@ pub fn characteristic_impedance_air<T: Float>(temperature: T, pressure: T) -> Re
 ///
 /// Citation: `spec/air.yaml` (ideal-gas relations; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/air.md#wavelength`.
 pub fn wavelength<T: Float>(speed: T, frequency: T) -> Result<T, Error> {
     check_positive("speed", speed)?;
     check_positive("frequency", frequency)?;
@@ -443,6 +486,10 @@ pub fn wavelength<T: Float>(speed: T, frequency: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`speed_of_sound_air`]: see the references there.
 pub fn speed_of_sound_air_u<T: Float>(
     temperature: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -480,6 +527,10 @@ pub fn speed_of_sound_air_u<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`speed_of_sound_air`]: see the references there.
 pub fn speed_of_sound_air_propagate<T: Float>(
     values: [T; 1],
     std_devs: [T; 1],
@@ -534,6 +585,10 @@ pub fn speed_of_sound_air_propagate<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`air_density`]: see the references there.
 pub fn air_density_u<T: Float>(
     temperature: Measured<T>,
     pressure: Measured<T>,
@@ -576,6 +631,10 @@ pub fn air_density_u<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`air_density`]: see the references there.
 pub fn air_density_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],
@@ -633,6 +692,10 @@ pub fn air_density_propagate<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`molar_mass_humid_air`]: see the references there.
 pub fn molar_mass_humid_air_u<T: Float>(
     vapour_fraction: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -670,6 +733,10 @@ pub fn molar_mass_humid_air_u<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`molar_mass_humid_air`]: see the references there.
 pub fn molar_mass_humid_air_propagate<T: Float>(
     values: [T; 1],
     std_devs: [T; 1],
@@ -721,6 +788,10 @@ pub fn molar_mass_humid_air_propagate<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`heat_capacity_ratio_humid_air`]: see the references there.
 pub fn heat_capacity_ratio_humid_air_u<T: Float>(
     vapour_fraction: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
@@ -762,6 +833,10 @@ pub fn heat_capacity_ratio_humid_air_u<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`heat_capacity_ratio_humid_air`]: see the references there.
 pub fn heat_capacity_ratio_humid_air_propagate<T: Float>(
     values: [T; 1],
     std_devs: [T; 1],
@@ -813,6 +888,10 @@ pub fn heat_capacity_ratio_humid_air_propagate<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`speed_of_sound_humid_air`]: see the references there.
 pub fn speed_of_sound_humid_air_u<T: Float>(
     temperature: Measured<T>,
     vapour_fraction: Measured<T>,
@@ -855,6 +934,10 @@ pub fn speed_of_sound_humid_air_u<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`speed_of_sound_humid_air`]: see the references there.
 pub fn speed_of_sound_humid_air_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],
@@ -919,6 +1002,10 @@ pub fn speed_of_sound_humid_air_propagate<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`humid_air_density`]: see the references there.
 pub fn humid_air_density_u<T: Float>(
     temperature: Measured<T>,
     pressure: Measured<T>,
@@ -970,6 +1057,10 @@ pub fn humid_air_density_u<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`humid_air_density`]: see the references there.
 pub fn humid_air_density_propagate<T: Float>(
     values: [T; 3],
     std_devs: [T; 3],
@@ -1034,6 +1125,10 @@ pub fn humid_air_density_propagate<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`characteristic_impedance_air`]: see the references there.
 pub fn characteristic_impedance_air_u<T: Float>(
     temperature: Measured<T>,
     pressure: Measured<T>,
@@ -1076,6 +1171,10 @@ pub fn characteristic_impedance_air_u<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`characteristic_impedance_air`]: see the references there.
 pub fn characteristic_impedance_air_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],
@@ -1133,6 +1232,10 @@ pub fn characteristic_impedance_air_propagate<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`wavelength`]: see the references there.
 pub fn wavelength_u<T: Float>(
     speed: Measured<T>,
     frequency: Measured<T>,
@@ -1175,6 +1278,10 @@ pub fn wavelength_u<T: Float>(
 ///
 /// Citation: `spec/air.yaml` (derivatives of the formula of the plain function; read: none, locator: missing).
 /// Float policy (D45): the derivatives are evaluated in `f64` and rounded once.
+///
+/// # References
+///
+/// Same as [`wavelength`]: see the references there.
 pub fn wavelength_propagate<T: Float>(
     values: [T; 2],
     std_devs: [T; 2],
