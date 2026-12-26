@@ -118,74 +118,122 @@ def spec_citations(root: Path) -> list[tuple[str, str, str, str]]:
     return out
 
 
-def check_data(root: Path, d: dict, funcs: dict) -> list[str]:
-    """Return the problems of the register, as `name: what to write`."""
+def _check_entry(root: Path, name: str, e: dict, works: dict, funcs: dict) -> list[str]:
+    """Return the problems of one entry."""
     bad = []
-    works, ents, gaps = d["works"], d["funcs"], d["gaps"]
-    for name in sorted(funcs):
-        if name not in ents and name not in gaps and name not in d["withdrawn"]:
-            bad.append(f"{name}: public function with no entry; add it to docs/bibliography/functions.toml "
-                       "or to docs/missing-citations.txt with a reason")
-    for name, e in sorted(ents.items()):
-        if name.endswith("::*"):
-            continue
-        if name not in funcs:
-            bad.append(f"{name}: not a public function of src/; remove its entry")
-        if e.get("kind") not in KINDS:
-            bad.append(f"{name}: kind must be one of {sorted(KINDS)}")
-        if e.get("kind") == "same-as":
-            if e.get("of") not in ents:
-                bad.append(f"{name}: same-as needs `of` = an entry")
-            continue
-        if e.get("note") == "withdrawn":
-            continue
-        if e.get("kind") in ("definition", "derived") or e.get("method"):
-            if not headings(root, e.get("method", "")):
-                bad.append(f"{name}: method heading missing; write the section {e.get('method', 'docs/methods/<module>.md#<heading>')}")
-        for r in e.get("refs", []):
-            w = r.get("work")
-            if w not in works:
-                bad.append(f"{name}: ref names no work `{w}`; add [{w}] to works.toml")
-            if r.get("read") not in READS:
-                bad.append(f"{name}: read of `{w}` must be direct, via or none")
-            if r.get("role") not in ROLES:
-                bad.append(f"{name}: role of `{w}` must be one of {sorted(ROLES)}")
-            if r.get("read") == "via" and r.get("via") not in works:
-                bad.append(f"{name}: read via needs `via` = the key of the work that was read")
-            if r.get("read") in ("direct", "via") and r.get("locator", "missing") == "missing":
-                bad.append(f"{name}: a direct or via ref to `{w}` needs a locator")
-    for name, why in sorted(gaps.items()):
+    if name not in funcs:
+        bad.append(f"{name}: not a public function of src/; remove its entry")
+    if e.get("kind") not in KINDS:
+        bad.append(f"{name}: kind must be one of {sorted(KINDS)}")
+    if e.get("kind") == "same-as" or e.get("note") == "withdrawn":
+        return bad
+    needs = e.get("kind") in ("definition", "derived") or e.get("method")
+    if needs and not headings(root, e.get("method", "")):
+        want = e.get("method", "docs/methods/<module>.md#<heading>")
+        bad.append(f"{name}: method heading missing; write the section {want}")
+    for r in e.get("refs", []):
+        w = r.get("work")
+        if w not in works:
+            bad.append(f"{name}: ref names no work `{w}`; add [{w}] to works.toml")
+        if r.get("read") not in READS:
+            bad.append(f"{name}: read of `{w}` must be direct, via or none")
+        if r.get("role") not in ROLES:
+            bad.append(f"{name}: role of `{w}` must be one of {sorted(ROLES)}")
+        if r.get("read") == "via" and r.get("via") not in works:
+            bad.append(f"{name}: read via needs `via` = the key of the work that was read")
+        if r.get("read") in ("direct", "via") and r.get("locator", "missing") == "missing":
+            bad.append(f"{name}: a direct or via ref to `{w}` needs a locator")
+    return bad
+
+
+def _check_gaps(root: Path, d: dict, funcs: dict) -> list[str]:
+    """Return the problems of the gap lists."""
+    bad = []
+    ents = d["funcs"]
+    for name, why in sorted(d["gaps"].items()):
         if name not in funcs:
             bad.append(f"{name}: gap name is not in src/; remove the line")
         if name not in d["first"]:
-            bad.append(f"{name}: gap name is not in first-gaps.txt; the list only gets shorter, so complete the function instead")
+            bad.append(
+                f"{name}: gap name is not in first-gaps.txt; the list only gets shorter, "
+                "so complete the function instead",
+            )
         if name in ents and complete(name, d, root):
             bad.append(f"{name}: complete function is in the gap list; remove the line")
         if not why.strip():
             bad.append(f"{name}: gap line needs a reason after a tab")
-    for name in sorted(d["first"]):
-        if name not in funcs:
-            bad.append(f"{name}: first-gaps.txt names no function of src/; remove it")
+    bad.extend(
+        f"{n}: first-gaps.txt names no function of src/; remove it"
+        for n in sorted(d["first"])
+        if n not in funcs
+    )
+    return bad
+
+
+def _check_covered(root: Path, d: dict, funcs: dict) -> list[str]:
+    """Return the functions with no entry or with an entry that is not complete."""
+    bad = []
     for name in sorted(funcs):
-        if name in ents and name not in gaps and not complete(name, d, root) and name not in d["withdrawn"]:
-            if not name.endswith("::*"):
-                bad.append(f"{name}: not complete and not in docs/missing-citations.txt; add it with a reason")
+        if name in d["withdrawn"]:
+            continue
+        if name not in d["funcs"] and name not in d["gaps"]:
+            bad.append(
+                f"{name}: public function with no entry; add it to "
+                "docs/bibliography/functions.toml or to docs/missing-citations.txt "
+                "with a reason",
+            )
+        elif name in d["funcs"] and name not in d["gaps"] and not complete(name, d, root):
+            bad.append(
+                f"{name}: not complete and not in docs/missing-citations.txt; "
+                "add it with a reason",
+            )
+    return bad
+
+
+def _check_withdrawn(d: dict) -> list[str]:
+    """Return the problems of the closed functions."""
+    bad = []
     for name in sorted(d["withdrawn"]):
-        e = ents.get(name)
-        if e is None or e.get("kind") != "definition" or e.get("note") != "withdrawn" or e.get("refs"):
-            bad.append(f"{name}: withdrawn function needs kind \"definition\", note \"withdrawn\" and no refs")
-        if name in gaps:
+        e = d["funcs"].get(name)
+        if e is None or e.get("kind") != "definition" or e.get("note") != "withdrawn" \
+                or e.get("refs"):
+            bad.append(
+                f'{name}: withdrawn function needs kind "definition", note "withdrawn" '
+                "and no refs",
+            )
+        if name in d["gaps"]:
             bad.append(f"{name}: withdrawn function is not in the gap list")
+    return bad
+
+
+def _check_specs(root: Path, d: dict) -> list[str]:
+    """Return the spec citations that name no work or say more than the register."""
     best: dict[str, int] = {}
-    for e in ents.values():
+    for e in d["funcs"].values():
         for r in e.get("refs", []):
-            best[r.get("work", "")] = max(best.get(r.get("work", ""), 0), RANK.get(r.get("read"), 0))
+            w = r.get("work", "")
+            best[w] = max(best.get(w, 0), RANK.get(r.get("read"), 0))
+    bad = []
     for f, w, read, _src in spec_citations(root):
-        if w not in works:
+        if w not in d["works"]:
             bad.append(f"spec/{f}: citation names no work `{w}`")
         elif RANK.get(read, 0) > best.get(w, 0):
-            bad.append(f"spec/{f}: read `{read}` of `{w}` says more than the register; write the register state")
+            bad.append(
+                f"spec/{f}: read `{read}` of `{w}` says more than the register; "
+                "write the register state",
+            )
     return bad
+
+
+def check_data(root: Path, d: dict, funcs: dict) -> list[str]:
+    """Return the problems of the register, as `name: what to write`."""
+    bad = _check_covered(root, d, funcs)
+    for name, e in sorted(d["funcs"].items()):
+        if not name.endswith("::*"):
+            if e.get("kind") == "same-as" and e.get("of") not in d["funcs"]:
+                bad.append(f"{name}: same-as needs `of` = an entry")
+            bad.extend(_check_entry(root, name, e, d["works"], funcs))
+    return bad + _check_gaps(root, d, funcs) + _check_withdrawn(d) + _check_specs(root, d)
 
 
 def short(w: dict) -> str:
