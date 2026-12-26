@@ -137,6 +137,8 @@ def check_data(root: Path, d: dict, funcs: dict) -> list[str]:
             if e.get("of") not in ents:
                 bad.append(f"{name}: same-as needs `of` = an entry")
             continue
+        if e.get("note") == "withdrawn":
+            continue
         if e.get("kind") in ("definition", "derived") or e.get("method"):
             if not headings(root, e.get("method", "")):
                 bad.append(f"{name}: method heading missing; write the section {e.get('method', 'docs/methods/<module>.md#<heading>')}")

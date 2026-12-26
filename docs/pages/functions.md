@@ -128,6 +128,8 @@ The usual order of calls for a room is: air, then absorption, then reverberation
 
 **It fails when:** the temperature is not a finite number or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 
+**Sources:** method in `docs/methods/air.md#speed_of_sound_air` (gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol).
+
 **Method:** It uses the ideal-gas rule for dry air.
 
 **Uncertain form:** `speed_of_sound_air_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: temperature > 0 K. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: none, so every output is available.
@@ -147,6 +149,8 @@ The usual order of calls for a room is: air, then absorption, then reverberation
 **Result:** density in kilograms per cubic metre (kg/m^3).
 
 **It fails when:** the temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+
+**Sources:** method in `docs/methods/air.md#air_density` (gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol).
 
 **Method:** It uses the ideal-gas rule for dry air.
 
@@ -168,6 +172,8 @@ The usual order of calls for a room is: air, then absorption, then reverberation
 
 **It fails when:** the temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 
+**Sources:** method in `docs/methods/air.md#characteristic_impedance_air` (gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol).
+
 **Method:** It multiplies the air density by the speed of sound.
 
 **Uncertain form:** `characteristic_impedance_air_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: temperature > 0 K; pressure > 0 Pa. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: none, so every output is available.
@@ -187,6 +193,8 @@ The usual order of calls for a room is: air, then absorption, then reverberation
 **Result:** wavelength in metres (m) when the inputs are in m/s and Hz.
 
 **It fails when:** the speed or the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
+
+**Sources:** method in `docs/methods/air.md#wavelength` (complete).
 
 **Method:** It divides the speed by the frequency.
 
@@ -214,6 +222,8 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 
 **It fails when:** `fraction` is 0 (invalid input). It also fails when the frequency is not finite or is too small for the float type (no value).
 
+**Sources:** IEC 2014, eq. 2 and Table 1 of martin2021 (via); method in `docs/methods/bands.md#exact_centre_frequency` (complete).
+
 **Method:** It uses the base-10 octave ratio from 1000 Hz.
 
 **Uncertain form:** `exact_centre_frequency` takes plain numbers only. It has no uncertain form and no warning.
@@ -234,6 +244,8 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 
 **It fails when:** `fraction` is 0 (invalid input). It also fails when one value is not finite or is too small for the float type (no value).
 
+**Sources:** IEC 2014, eq. 2 and Table 1 of martin2021 (via); method in `docs/methods/bands.md#band_edges` (complete).
+
 **Method:** It puts the edges half a band below and above the exact centre frequency.
 
 **Uncertain form:** `band_edges` takes plain numbers only. It has no uncertain form and no warning.
@@ -253,6 +265,8 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 **Result:** the band number, a whole number.
 
 **It fails when:** `fraction` is 0, or the frequency is not finite or is 0 or less (invalid input). It also fails when the band number does not fit in a 32-bit whole number or an edge is not usable (no value).
+
+**Sources:** IEC 2014, eq. 2 and Table 1 of martin2021 (via); method in `docs/methods/bands.md#band_index` (complete).
 
 **Method:** It makes a first guess with a logarithm. Then it checks the guess against the band edges.
 
@@ -275,6 +289,8 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 
 **It fails when:** the ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value).
 
+**Sources:** method in `docs/methods/db.md#db_from_power_ratio` (complete).
+
 **Method:** It computes 10 times the base-10 logarithm of the ratio.
 
 **Uncertain form:** `db_from_power_ratio_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: ratio >= 0; zero produces NoValue. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: none, so every output is available.
@@ -293,6 +309,8 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 **Result:** the level in dB.
 
 **It fails when:** the ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value).
+
+**Sources:** method in `docs/methods/db.md#db_from_amplitude_ratio` (complete).
 
 **Method:** It computes 20 times the base-10 logarithm of the ratio.
 
@@ -313,6 +331,8 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 
 **It fails when:** the level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value).
 
+**Sources:** method in `docs/methods/db.md#power_ratio_from_db` (complete).
+
 **Method:** It computes 10 to the power of the level divided by 10.
 
 **Uncertain form:** `power_ratio_from_db_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: finite level; finite output (underflow to zero is accepted). The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: none, so every output is available.
@@ -331,6 +351,8 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 **Result:** the amplitude ratio, no unit.
 
 **It fails when:** the level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value).
+
+**Sources:** method in `docs/methods/db.md#amplitude_ratio_from_db` (complete).
 
 **Method:** It computes 10 to the power of the level divided by 20.
 
@@ -351,6 +373,8 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 
 **It fails when:** the list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value).
 
+**Sources:** method in `docs/methods/db.md#db_sum` (complete).
+
 **Method:** It adds the energies of the levels and turns the sum back into dB.
 
 **Uncertain form:** `db_sum` takes plain numbers only. It has no uncertain form and no warning.
@@ -369,6 +393,8 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 **Result:** the mean level in dB.
 
 **It fails when:** the list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value).
+
+**Sources:** method in `docs/methods/db.md#db_mean` (complete).
 
 **Method:** It takes the mean of the energies of the levels and turns it back into dB.
 
@@ -389,6 +415,8 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 **Result:** the level of the source alone, in dB.
 
 **It fails when:** an input is not finite (invalid input). It also fails when `total` is not greater than `background` (no value).
+
+**Sources:** method in `docs/methods/db.md#db_difference` (complete).
 
 **Method:** It subtracts the energy of the background from the energy of the total.
 
@@ -416,6 +444,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** `impulse` is empty or has a value that is not finite, or `out` is too short (invalid input). It also fails when all samples are 0 (no value).
 
+**Sources:** Hak and others 2012, Table I, p. 909 (direct); Goswami 2026, eq. 2 to 4 (direct); Schroeder 1965, missing (none); method in `docs/methods/decay.md#schroeder_decay` (complete).
+
 **Method:** It adds the squared samples from the end to the start and divides by the total (backward integration).
 
 **Uncertain form:** `schroeder_decay` takes plain numbers only. It has no uncertain form and no warning.
@@ -437,6 +467,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 **Result:** the reverberation time in seconds.
 
 **It fails when:** `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, or `scratch` is too short (invalid input). It also fails when all samples are 0, the curve does not reach the end of the range, fewer than two samples are in the range, or the slope does not fall (no value).
+
+**Sources:** withdrawn; see the page of closed functions.
 
 **Method:** It fits a straight line to the decay curve over the range and scales its slope to 60 dB.
 
@@ -461,6 +493,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, `scratch` is too short, a level is not finite, `start_db` is above 0, or `end_db` is not below `start_db` (invalid input). It also fails when all samples are 0, the curve does not reach `end_db`, fewer than two samples are in the range, or the slope does not fall (no value).
 
+**Sources:** Goswami 2026, eq. 7 and T = -60/slope (direct); Schroeder 1965, missing (none); method in `docs/methods/decay.md#decay_time_between` (complete).
+
 **Method:** It fits a straight line to the decay curve between the two levels and scales its slope to 60 dB.
 
 **Uncertain form:** `decay_time_between` takes plain numbers only. It has no uncertain form and no warning.
@@ -483,6 +517,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** `pressures` is empty or not finite, or `reference` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
 
+**Sources:** method in `docs/methods/levels.md#equivalent_level` (complete).
+
 **Method:** It takes the mean of the squared pressures and compares it to the squared reference.
 
 **Uncertain form:** `equivalent_level` takes plain numbers only. It has no uncertain form and no warning.
@@ -504,6 +540,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** `pressures` is empty or not finite, or `sample_rate` or `reference` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
 
+**Sources:** method in `docs/methods/levels.md#exposure_level` (complete).
+
 **Method:** It adds the squared pressures, divides by the sample rate and compares the result to the squared reference.
 
 **Uncertain form:** `exposure_level` takes plain numbers only. It has no uncertain form and no warning.
@@ -524,6 +562,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** `leq` is not finite, or `duration` is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 
+**Sources:** method in `docs/methods/levels.md#exposure_level_from_leq` (complete).
+
 **Method:** It adds 10 times the base-10 logarithm of the duration in seconds to the level.
 
 **Uncertain form:** `exposure_level_from_leq_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: finite leq; duration > 0. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: none, so every output is available.
@@ -543,6 +583,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 **Result:** the level in dB.
 
 **It fails when:** `levels` is empty or not finite, or `percent` is not finite or is outside 0 to 100 (invalid input). The list is not changed in that case.
+
+**Sources:** method in `docs/methods/levels.md#exceedance_level` (gap: no source read for the nearest-rank rule).
 
 **Method:** It sorts the levels and picks the one at the nearest rank.
 
@@ -567,6 +609,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** an input is not finite or is 0 or less (invalid input). It also fails when an inner value or the result is not a finite number (no value).
 
+**Sources:** method in `docs/methods/partition.md#mass_law_normal` (complete).
+
 **Method:** It uses the mass law for a limp wall at normal incidence.
 
 **Uncertain form:** `mass_law_normal_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: surface_mass, frequency, impedance > 0; finite a = pi frequency surface_mass / impedance. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: N: a = 1 (stable-form switch). Near this place the std_dev is the larger one with a near_limit warning (a corner). When the step of the value is large the output is unavailable, with the reason (a jump).
@@ -588,6 +632,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 **Result:** transmission loss in dB.
 
 **It fails when:** an input is not finite or is 0 or less, or the angle is above pi/2 (invalid input). It also fails when an inner value or the result is not a finite number (no value).
+
+**Sources:** method in `docs/methods/partition.md#mass_law_diffuse` (complete).
 
 **Method:** It uses the mass law for a limp wall and averages it over all angles up to the limit angle.
 
@@ -611,6 +657,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 **Result:** the critical frequency in Hz.
 
 **It fails when:** an input is not finite, one of the first four inputs is 0 or less, or the Poisson ratio is outside 0 to 1 (invalid input). It also fails when the result is not a finite number (no value).
+
+**Sources:** method in `docs/methods/partition.md#critical_frequency` (complete).
 
 **Method:** It uses the plate bending formula for the frequency where the plate wave and the air wave match.
 
@@ -745,6 +793,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** `impulse` is empty or not finite, or `sample_rate` or `early_time` is not finite or is 0 or less (invalid input). It also fails when all samples are 0, or the early or late part has no energy (no value).
 
+**Sources:** Hak and others 2012, Table I, p. 909 (direct); Goswami 2026, eq. 9 to 11 (direct); method in `docs/methods/clarity.md#clarity` (complete).
+
 **Method:** It computes 10 times the base-10 logarithm of the early energy divided by the late energy.
 
 **Uncertain form:** `clarity` takes plain numbers only. It has no uncertain form and no warning.
@@ -766,6 +816,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** `impulse` is empty or not finite, or `sample_rate` or `early_time` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
 
+**Sources:** Hak and others 2012, Table I, p. 909 (direct); Goswami 2026, eq. 9 to 11 (direct); method in `docs/methods/clarity.md#definition` (complete).
+
 **Method:** It divides the early energy by the total energy.
 
 **Uncertain form:** `definition` takes plain numbers only. It has no uncertain form and no warning.
@@ -785,6 +837,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 **Result:** the centre time in seconds.
 
 **It fails when:** `impulse` is empty or not finite, or `sample_rate` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
+
+**Sources:** Hak and others 2012, Table I, p. 909 (direct); Masovic 2021, eq. 6.22 (direct); method in `docs/methods/clarity.md#centre_time` (complete).
 
 **Method:** It weights each sample time by the sample energy and divides by the total energy.
 
@@ -1185,6 +1239,8 @@ These functions give the loudness of a sound programme (music, speech, a film) i
 
 **It fails when:** the number of channels differs from the layout, an input is invalid (invalid input), or the programme is silent, shorter than 400 ms or below the gate (no value).
 
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#programme_loudness` (complete).
+
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
@@ -1213,6 +1269,8 @@ assert!((l + 3.01).abs() < 0.01);
 
 **It fails when:** `weights` is too short (invalid input).
 
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#channel_weights` (complete).
+
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
@@ -1240,6 +1298,8 @@ assert!((w[4] - 1.41).abs() < 1e-15);
 
 **It fails when:** `sample_rate` is not positive and finite (invalid input).
 
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#k_weighting_design` (complete).
+
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
@@ -1266,6 +1326,8 @@ assert!((sos[1][4] + 1.99004745483398).abs() < 1e-14);
 
 **It fails when:** `sample_rate` is outside the range (invalid input).
 
+**Sources:** method in `docs/methods/loudness.md#segment_length` (complete).
+
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
@@ -1290,6 +1352,8 @@ assert_eq!(segment_length(48000.0_f64).unwrap(), 4800);
 **Result:** the number of segments, and their powers in `out`.
 
 **It fails when:** an input is invalid (invalid input), or there is less than one segment (no value).
+
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#segment_powers` (complete).
 
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
@@ -1319,6 +1383,8 @@ assert_eq!(segment_powers(&[&x[..]], &[1.0], 48000.0, &mut state, &mut out).unwr
 
 **It fails when:** `power` is negative or not finite (invalid input), or 0 (no value).
 
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#loudness_from_power` (complete).
+
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
@@ -1344,6 +1410,8 @@ assert!((loudness_from_power(0.5_f64).unwrap() + 3.701).abs() < 1e-3);
 
 **It fails when:** `power` is not positive or `power_u` is negative (invalid input).
 
+**Sources:** same as [loudness_from_power](#loudness_from_power).
+
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
@@ -1368,6 +1436,8 @@ assert!((loudness_from_power_u(1.0_f64, 0.1).unwrap() - 0.434294).abs() < 1e-6);
 **Result:** the number of values, and the loudness of each window in `out` (negative infinity for silence).
 
 **It fails when:** `window` is 0, a segment is negative, or `out` is too short (invalid input); fewer segments than the window (no value).
+
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#windowed_loudness` (complete).
 
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
@@ -1395,6 +1465,8 @@ assert_eq!(windowed_loudness(&[1.0_f64, 1.0, 1.0, 1.0], 2, &mut out).unwrap(), 3
 
 **It fails when:** as `windowed_loudness`.
 
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#momentary_loudness_series` (complete).
+
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
@@ -1421,6 +1493,8 @@ assert_eq!(momentary_loudness_series(&[1.0_f64; 4], &mut out).unwrap(), 1);
 
 **It fails when:** as `windowed_loudness`.
 
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#short_term_loudness_series` (complete).
+
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
@@ -1446,6 +1520,8 @@ assert_eq!(short_term_loudness_series(&[1.0_f64; 30], &mut out).unwrap(), 1);
 **Result:** the loudness in LKFS.
 
 **It fails when:** a segment is negative or not finite (invalid input); fewer than 4 segments or no block above the gate (no value).
+
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#integrated_loudness` (complete).
 
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 

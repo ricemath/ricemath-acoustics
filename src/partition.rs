@@ -90,6 +90,11 @@ use crate::float::Float;
 ///
 /// Citation: `spec/partition.yaml` (mass law, coincidence; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/partition.md#mass_law_normal`.
 pub fn mass_law_normal<T: Float>(surface_mass: T, frequency: T, impedance: T) -> Result<T, Error> {
     check_positive("surface_mass", surface_mass)?;
     check_positive("frequency", frequency)?;
@@ -149,6 +154,11 @@ pub fn mass_law_normal<T: Float>(surface_mass: T, frequency: T, impedance: T) ->
 ///
 /// Citation: `spec/partition.yaml` (mass law, coincidence; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/partition.md#mass_law_diffuse`.
 pub fn mass_law_diffuse<T: Float>(
     surface_mass: T,
     frequency: T,
@@ -219,6 +229,11 @@ pub fn mass_law_diffuse<T: Float>(
 ///
 /// Citation: `spec/partition.yaml` (mass law, coincidence; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/partition.md#critical_frequency`.
 pub fn critical_frequency<T: Float>(
     speed: T,
     thickness: T,

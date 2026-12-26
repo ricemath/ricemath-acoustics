@@ -96,6 +96,10 @@ impl Layout {
     /// use ricemath_acoustics::loudness::Layout;
     /// assert_eq!(Layout::Surround51.channels(), 6);
     /// ```
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/loudness.md#layout::channels`.
     #[must_use]
     pub const fn channels(self) -> usize {
         match self {
@@ -135,6 +139,11 @@ fn count_of<T: Float>(n: usize) -> T {
 ///
 /// Citation: `spec/loudness.yaml` (channel weights; read: direct, locator: Annex 1).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (constants; read: direct).
+/// - Method: `docs/methods/loudness.md#channel_weights`.
 pub fn channel_weights<T: Float>(layout: Layout, weights: &mut [T]) -> Result<usize, Error> {
     let n = layout.channels();
     if weights.len() < n {
@@ -201,6 +210,11 @@ fn stage<T: Float>(table: [f64; 6], sample_rate: T) -> [T; 6] {
 ///
 /// Citation: `spec/loudness.yaml` (filter tables; read: direct, locator: Annex 1, tables 1 and 2).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (constants; read: direct).
+/// - Method: `docs/methods/loudness.md#k_weighting_design`.
 pub fn k_weighting_design<T: Float>(sample_rate: T) -> Result<[[T; 6]; 2], Error> {
     check_positive("sample_rate", sample_rate)?;
     let at_reference = (sample_rate - T::from_f64(48_000.0)).abs() <= T::ZERO;
@@ -239,6 +253,11 @@ pub fn k_weighting_design<T: Float>(sample_rate: T) -> Result<[[T; 6]; 2], Error
 ///
 /// Citation: `spec/loudness.yaml` (our segment design; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/loudness.md#segment_length`.
 pub fn segment_length<T: Float>(sample_rate: T) -> Result<usize, Error> {
     check_positive("sample_rate", sample_rate)?;
     let r = (sample_rate * T::from_f64(0.1) + T::HALF).floor();
@@ -293,6 +312,11 @@ fn k_step<T: Float>(sos: &[[T; 6]; 2], st: &mut [[T; 2]; 2], x: T) -> T {
 ///
 /// Citation: `spec/loudness.yaml` (equation of the block loudness; read: direct, locator: Annex 1).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (formula; read: direct).
+/// - Method: `docs/methods/loudness.md#segment_powers`.
 pub fn segment_powers<T: Float>(
     channels: &[&[T]],
     weights: &[T],
@@ -372,6 +396,11 @@ pub fn segment_powers<T: Float>(
 ///
 /// Citation: `spec/loudness.yaml` (loudness equation; read: direct, locator: Annex 1).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (formula; read: direct).
+/// - Method: `docs/methods/loudness.md#loudness_from_power`.
 pub fn loudness_from_power<T: Float>(power: T) -> Result<T, Error> {
     check_non_negative("power", power)?;
     if power <= T::ZERO {
@@ -403,6 +432,10 @@ pub fn loudness_from_power<T: Float>(power: T) -> Result<T, Error> {
 ///
 /// Citation: `spec/loudness.yaml` (first-order propagation; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// Same as [`loudness_from_power`]: see the references there.
 pub fn loudness_from_power_u<T: Float>(power: T, power_u: T) -> Result<T, Error> {
     check_positive("power", power)?;
     check_non_negative("power_u", power_u)?;
@@ -435,6 +468,11 @@ pub fn loudness_from_power_u<T: Float>(power: T, power_u: T) -> Result<T, Error>
 ///
 /// Citation: `spec/loudness.yaml` (our window design; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (algorithm; read: direct).
+/// - Method: `docs/methods/loudness.md#windowed_loudness`.
 pub fn windowed_loudness<T: Float>(
     segments: &[T],
     window: usize,
@@ -486,6 +524,11 @@ pub fn windowed_loudness<T: Float>(
 ///
 /// Citation: `spec/loudness.yaml` (momentary window; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (algorithm; read: direct).
+/// - Method: `docs/methods/loudness.md#momentary_loudness_series`.
 pub fn momentary_loudness_series<T: Float>(segments: &[T], out: &mut [T]) -> Result<usize, Error> {
     windowed_loudness(segments, BLOCK, out)
 }
@@ -510,6 +553,11 @@ pub fn momentary_loudness_series<T: Float>(segments: &[T], out: &mut [T]) -> Res
 ///
 /// Citation: `spec/loudness.yaml` (short-term window; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (algorithm; read: direct).
+/// - Method: `docs/methods/loudness.md#short_term_loudness_series`.
 pub fn short_term_loudness_series<T: Float>(segments: &[T], out: &mut [T]) -> Result<usize, Error> {
     windowed_loudness(segments, SHORT, out)
 }
@@ -552,6 +600,11 @@ fn absolute_gate<T: Float>() -> T {
 ///
 /// Citation: `spec/loudness.yaml` (gating; read: direct, locator: Annex 1).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (algorithm; read: direct).
+/// - Method: `docs/methods/loudness.md#integrated_loudness`.
 pub fn integrated_loudness<T: Float>(segments: &[T]) -> Result<T, Error> {
     for &s in segments {
         check_non_negative("segments", s)?;
@@ -618,6 +671,11 @@ pub fn integrated_loudness<T: Float>(segments: &[T]) -> Result<T, Error> {
 ///
 /// Citation: `spec/loudness.yaml` (whole chain; read: direct, locator: Annex 1).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (algorithm; read: direct).
+/// - Method: `docs/methods/loudness.md#programme_loudness`.
 pub fn programme_loudness<T: Float>(
     channels: &[&[T]],
     layout: Layout,
@@ -680,6 +738,11 @@ impl<T: Float> LoudnessMeter<T> {
     /// meter.process(&[&silence[..], &silence[..]]).unwrap();
     /// assert!(meter.momentary().is_err()); // fewer than 400 ms so far
     /// ```
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/loudness.md#loudnessmeter::new`.
+/// - Gap: the stream form is our own design; the standard gives the gating, not this meter.
     pub fn new(layout: Layout, sample_rate: T) -> Result<Self, Error> {
         let seg_len = segment_length(sample_rate)?;
         let mut weights = [T::ZERO; MAX_CHANNELS];
@@ -721,6 +784,11 @@ impl<T: Float> LoudnessMeter<T> {
     /// let mut meter = LoudnessMeter::new(Layout::Mono, 48000.0_f64).unwrap();
     /// meter.process(&[&[0.5_f64; 100][..]]).unwrap();
     /// ```
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/loudness.md#loudnessmeter::process`.
+/// - Gap: the stream form is our own design; the standard gives the gating, not this meter.
     pub fn process(&mut self, channels: &[&[T]]) -> Result<(), Error> {
         if channels.len() != self.channels {
             return Err(invalid("channels", "the count differs from the layout"));
@@ -820,6 +888,11 @@ impl<T: Float> LoudnessMeter<T> {
     /// meter.process(&[&[0.0_f64; 19200][..]]).unwrap();
     /// assert!(meter.momentary().unwrap().is_infinite());
     /// ```
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/loudness.md#loudnessmeter::momentary`.
+/// - Gap: the stream form is our own design; the standard gives the gating, not this meter.
     pub fn momentary(&self) -> Result<T, Error> {
         self.window_loudness(BLOCK)
     }
@@ -841,6 +914,11 @@ impl<T: Float> LoudnessMeter<T> {
     /// let meter = LoudnessMeter::new(Layout::Mono, 48000.0_f64).unwrap();
     /// assert!(meter.short_term().is_err());
     /// ```
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/loudness.md#loudnessmeter::short_term`.
+/// - Gap: the stream form is our own design; the standard gives the gating, not this meter.
     pub fn short_term(&self) -> Result<T, Error> {
         self.window_loudness(SHORT)
     }
@@ -864,6 +942,11 @@ impl<T: Float> LoudnessMeter<T> {
     /// meter.process(&[&[0.1_f64; 48000][..]]).unwrap();
     /// assert!(meter.integrated().is_ok());
     /// ```
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/loudness.md#loudnessmeter::integrated`.
+/// - Gap: the stream form is our own design; the standard gives the gating, not this meter.
     pub fn integrated(&self) -> Result<T, Error> {
         let totals = |floor: Option<T>| -> (T, u64) {
             let mut sum = T::ZERO;
