@@ -70,8 +70,15 @@ macro_rules! calls {
                     $(($id, $pattern) => { let direct = || -> Result<Vec<f64>, Fault> {
                         let r: Result<Vec<f64>, Error> = $direct;
                         r.map_err(|e| Fault::Core(capi::fault_of(&e, $params)))
-                    }; direct().unwrap() },)*
+                    }; direct() },)*
                     _ => panic!("missing case"),
+                };
+                // A withdrawn function (docs/WITHDRAWN.md) gives an error in the core and through the call.
+                let Ok(direct) = direct else {
+                    let mut actual = Vec::new();
+                    assert!(call::<T>(id, args, &mut actual).is_err());
+                    STATE.with_borrow_mut(|s| s.args = args.to_vec()); assert_ne!(run::<T>(id), 0);
+                    return;
                 };
                 let mut actual = Vec::new(); call::<T>(id, args, &mut actual).unwrap();
                 let expected: Vec<_> = direct.iter().map(|x| x.to_bits()).collect();
