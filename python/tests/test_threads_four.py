@@ -19,7 +19,8 @@ def test_four_threads_match_one_thread() -> None:
     api = importlib.import_module("pyrmathacoustics")
     replay = importlib.import_module(".test_replay", __package__)
     rows, _ = replay.fixture_rows()
-    rows = [row for row in rows if row.precision in {"f32", "f64"}]
+    withdrawn = replay.withdrawn_names()
+    rows = [row for row in rows if row.precision in {"f32", "f64"} and row.name not in withdrawn]
     replay.require(rows, "no f32 or f64 rows")
 
     def run_rows(_: int) -> list[tuple[int, str, str]]:

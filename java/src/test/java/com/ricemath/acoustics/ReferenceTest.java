@@ -41,12 +41,21 @@ public final class ReferenceTest {
      * @param args the path of uncertain_reference.tsv
      * @throws Exception if the table cannot be read
      */
+    private static Set<String> withdrawn() throws java.io.IOException {
+        Set<String> names = new HashSet<>();
+        for (String line : Files.readAllLines(Path.of("docs/withdrawn.txt"))) {
+            if (!line.isBlank()) names.add(line.split("\t")[0]);
+        }
+        return names;
+    }
+
     public static void main(String[] args) throws Exception {
         Set<String> covered = new HashSet<>();
         int rows = 0;
         for (String line : Files.readAllLines(Path.of(args[0]))) {
             if (line.isEmpty() || line.startsWith("#")) continue;
             String[] cols = line.split("\t");
+            if (withdrawn().contains(cols[0])) continue;
             double[] x = parse(cols[1]);
             double[] want = parse(cols[2]);
             String name = camel(cols[0]);

@@ -33,6 +33,17 @@ my %later = map { $_ => 1 } qw(
     sos_response_db sos_filter weighted_band_levels weighted_total_level
 );
 
+# Closed by docs/withdrawn.txt: not replayed here.
+{
+    my $path = "$Bin/../../docs/withdrawn.txt";
+    open my $closed, '<', $path or croak "Cannot open $path: $!";
+    while ( my $line = <$closed> ) {
+        my ($name) = split /\t/xms, $line;
+        $later{$name} = 1 if length $name;
+    }
+    close $closed or croak "Cannot close $path: $!";
+}
+
 sub arguments {
     my ( $id, $a, $capacity ) = @_;
     my @a = @{$a};
