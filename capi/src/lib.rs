@@ -84,7 +84,7 @@ pub struct RmAcousticsLevelAtDistance<T> {
     pub level: T,
     /// Index of the largest level, from 0.
     pub loudest: usize,
-    /// How much level_sum is above the largest single level, in dB.
+    /// How much `level_sum` is above the largest single level, in dB.
     pub above_loudest: T,
 }
 

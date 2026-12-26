@@ -212,16 +212,20 @@ fn level_sum_and_distance_errors_and_null_pointer() {
     let levels = [80.0_f64];
     let mut out = core::mem::MaybeUninit::<RmAcousticsLevelAtDistance<f64>>::zeroed();
     // SAFETY: all pointers are live or null as the test intends.
-    unsafe {
-        let mut d = core::mem::zeroed::<RmAcousticsErrorDetail>();
-        let code = rm_acoustics_level_sum_and_distance(
-            levels.as_ptr(),
-            1,
-            f64::NAN,
-            1.0,
-            out.as_mut_ptr(),
-            &raw mut d,
-        );
+    // SAFETY: a zeroed plain-data error record is valid.
+    let mut d = unsafe { core::mem::zeroed::<RmAcousticsErrorDetail>() };
+    {
+        // SAFETY: the pointers are valid or null, as the test intends.
+        let code = unsafe {
+            rm_acoustics_level_sum_and_distance(
+                levels.as_ptr(),
+                1,
+                f64::NAN,
+                1.0,
+                out.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
         assert_eq!(code & 255, RM_ACOUSTICS_INVALID_INPUT);
         let name: Vec<u8> = d
             .field
@@ -230,32 +234,41 @@ fn level_sum_and_distance_errors_and_null_pointer() {
             .take_while(|c| *c != 0)
             .collect();
         assert_eq!(name, b"reference_distance");
-        let code = rm_acoustics_level_sum_and_distance(
-            levels.as_ptr(),
-            1,
-            1.0,
-            f64::INFINITY,
-            out.as_mut_ptr(),
-            &raw mut d,
-        );
+        // SAFETY: the pointers are valid or null, as the test intends.
+        let code = unsafe {
+            rm_acoustics_level_sum_and_distance(
+                levels.as_ptr(),
+                1,
+                1.0,
+                f64::INFINITY,
+                out.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
         assert_eq!(code & 255, RM_ACOUSTICS_INVALID_INPUT);
-        let code = rm_acoustics_level_sum_and_distance(
-            ptr::null(),
-            1,
-            1.0,
-            1.0,
-            out.as_mut_ptr(),
-            ptr::null_mut(),
-        );
+        // SAFETY: the pointers are valid or null, as the test intends.
+        let code = unsafe {
+            rm_acoustics_level_sum_and_distance(
+                ptr::null(),
+                1,
+                1.0,
+                1.0,
+                out.as_mut_ptr(),
+                ptr::null_mut(),
+            )
+        };
         assert_eq!(code, RM_ACOUSTICS_NULL_POINTER + 256);
-        let code = rm_acoustics_level_sum_and_distance(
-            levels.as_ptr(),
-            1,
-            1.0,
-            1.0,
-            ptr::null_mut(),
-            ptr::null_mut(),
-        );
+        // SAFETY: the pointers are valid or null, as the test intends.
+        let code = unsafe {
+            rm_acoustics_level_sum_and_distance(
+                levels.as_ptr(),
+                1,
+                1.0,
+                1.0,
+                ptr::null_mut(),
+                ptr::null_mut(),
+            )
+        };
         assert_eq!(code, RM_ACOUSTICS_NULL_POINTER + 256 * 5);
     }
 }
