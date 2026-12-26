@@ -17,7 +17,8 @@ DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 SCALARS = {"double": ("d", "double"), "int32_t": ("i", "int32_t"), "uint32_t": ("u", "uint32_t"),
            "size_t": ("u", "size_t")}
-# Functions that need work memory or state buffers that the gateway cannot give yet: the page names them.
+# Functions that need work memory or state buffers that the gateway cannot give yet:
+# the page names them.
 NOT_YET = frozenset({
     "band_bank_design",
     "band_bank_accumulate",
