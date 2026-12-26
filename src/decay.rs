@@ -45,7 +45,7 @@
 //! decay_time: decay_time_between with the levels of range.levels_db() through T::from_f64
 //! ```
 
-use crate::error::{Error, check_positive, check_slice, invalid, value};
+use crate::error::{Error, check_positive, check_slice, invalid, value, withdrawn};
 use crate::float::Float;
 use crate::types::DecayRange;
 
@@ -171,12 +171,8 @@ pub fn schroeder_decay<T: Float>(impulse: &[T], out: &mut [T]) -> Result<(), Err
 ///
 /// ```
 /// use ricemath_acoustics::{decay_time, DecayRange};
-/// // A short illustrative response sampled at 48 kHz.
 /// let mut scratch = [0.0; 3];
-/// let t = decay_time(&[4.0_f64, 2.0, 1.0], 48_000.0, DecayRange::EarlyDecay, &mut scratch).unwrap();
-/// // The first two integrated energies are 21 and 5.
-/// let expected = 6.0 / ((21.0_f64 / 5.0).log10() * 48_000.0);
-/// assert!((t - expected).abs() <= 16.0 * f64::EPSILON * expected);
+/// assert!(decay_time(&[4.0_f64, 2.0, 1.0], 48_000.0, DecayRange::EarlyDecay, &mut scratch).is_err());
 /// ```
 ///
 /// # How it fits
@@ -200,14 +196,8 @@ pub fn decay_time<T: Float>(
     scratch: &mut [T],
 ) -> Result<T, Error> {
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    let (start, end) = range.levels_db();
-    decay_time_between(
-        impulse,
-        sample_rate,
-        T::from_f64(start),
-        T::from_f64(end),
-        scratch,
-    )
+    let _ = (impulse, sample_rate, range, scratch);
+    withdrawn()
 }
 
 /// Tells you the reverberation time of a room from its impulse response, for a range of levels that

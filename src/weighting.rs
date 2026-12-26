@@ -44,7 +44,7 @@
 //! of polynomials overflows for a large frequency and loses accuracy near 1000 Hz in `f32`.
 
 use crate::Weighting;
-use crate::error::{Error, check_positive, value};
+use crate::error::{Error, check_positive, value, withdrawn};
 use crate::float::Float;
 
 
@@ -644,20 +644,6 @@ pub fn frequency_weighting_propagate<T: Float>(
     correlation: Option<&[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    match weighting {
-        Weighting::A => a_weighting_core(values, std_devs, correlation),
-        Weighting::C => c_weighting_core(values, std_devs, correlation),
-        Weighting::Z => {
-            let value = frequency_weighting(Weighting::Z, values[0])?;
-            finish(
-                value,
-                values,
-                std_devs,
-                correlation,
-                [FREQUENCY],
-                [0.0],
-                None,
-            )
-        }
-    }
+    let _ = (weighting, values, std_devs, correlation);
+    withdrawn().map_err(UncertainError::from)
 }
