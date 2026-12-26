@@ -11,17 +11,12 @@ fn counts(r: &common::Report) -> (usize, usize) {
     (r.rows, r.error_rows)
 }
 
-fn replay_all<T: Float>() -> [(usize, usize); 3] {
+fn replay_all<T: Float>() -> [(usize, usize); 2] {
     [
         counts(&common::replay::<T, _>("schroeder_decay", |_, a| {
             let h = common::signal(&a[..4]);
             let mut s = vec![T::ZERO; h.len()];
             schroeder_decay(&h, &mut s).map(|()| s[usize::try_from(common::uint(a[4])).unwrap()])
-        })),
-        counts(&common::replay::<T, _>("decay_time", |v, a| {
-            let h = common::signal(&a[..4]);
-            let mut s = vec![T::ZERO; h.len()];
-            decay_time(&h, a[4], common::decay_range(v), &mut s)
         })),
         counts(&common::replay::<T, _>("decay_time_between", |_, a| {
             let h = common::signal(&a[..4]);
@@ -33,7 +28,7 @@ fn replay_all<T: Float>() -> [(usize, usize); 3] {
 
 #[test]
 fn replay_f64() {
-    assert_eq!(replay_all::<f64>(), [(37, 1), (20, 7), (31, 12)]);
+    assert_eq!(replay_all::<f64>(), [(37, 1), (31, 12)]);
 }
 
 #[test]
@@ -82,7 +77,33 @@ fn exponential<T: Float>(n: f64) -> Vec<T> {
 
 fn time_of<T: Float>(impulse: &[T], range: DecayRange) -> Result<T, Error> {
     let mut scratch = vec![T::ZERO; impulse.len()];
-    decay_time(impulse, T::from_f64(1000.0), range, &mut scratch)
+    let (start, end) = range.levels_db();
+    decay_time_between(
+        impulse,
+        T::from_f64(1000.0),
+        T::from_f64(start),
+        T::from_f64(end),
+        &mut scratch,
+    )
+}
+
+/// `decay_time` is withdrawn: it returns the error for every input; `decay_time_between` gives a value.
+#[test]
+fn decay_time_is_withdrawn_and_between_still_works() {
+    let impulse = exponential::<f64>(2500.0);
+    let mut scratch = vec![0.0; impulse.len()];
+    for input in [&impulse[..], &[][..], &[f64::NAN][..]] {
+        let mut s = vec![0.0; input.len()];
+        match decay_time(input, 1000.0, DecayRange::T20, &mut s) {
+            Err(Error::NoValue { reason }) => {
+                assert!(reason.contains("docs/WITHDRAWN.md"));
+                assert!(reason.contains("decay_time_between"));
+            }
+            other => panic!("expected NoValue, got {other:?}"),
+        }
+    }
+    let t = decay_time_between(&impulse, 1000.0, -5.0, -25.0, &mut scratch).unwrap();
+    assert!((t - 1.0).abs() <= 1e-3);
 }
 
 /// Route P: `ma = 1000` samples per 60 dB at 1000 Hz gives T20 and T30 within a relative 1e-3 of 1 s.

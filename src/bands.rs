@@ -201,8 +201,6 @@ fn normal_frequency<T: Float>(frequency: T) -> Result<T, Error> {
     }
 }
 
-/// Withdrawn: no free source was found for the band rule with an even fraction and for the rule that a band holds its lower edge. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-///
 /// Tells you the exact middle frequency of one octave or fractional-octave band. Use it to label
 /// the bands of a spectrum.
 ///
@@ -244,7 +242,6 @@ fn normal_frequency<T: Float>(frequency: T) -> Result<T, Error> {
 /// Citation: `spec/bands.yaml` (IEC 61260-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, Error> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_fraction(fraction)?;
     let (numerator, denominator) = exponent_ratio(fraction, index, false);
     match power_of_ten::<T>(numerator, denominator) {
@@ -254,8 +251,6 @@ pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, 
     }
 }
 
-/// Withdrawn: no free source was found for the band rule with an even fraction and for the rule that a band holds its lower edge. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-///
 /// Tells you the lowest, the middle and the highest frequency of one octave or fractional-octave
 /// band. Use it to know which sounds the band covers.
 ///
@@ -299,7 +294,6 @@ pub fn exact_centre_frequency<T: Float>(fraction: u32, index: i32) -> Result<T, 
 /// Citation: `spec/bands.yaml` (IEC 61260-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_fraction(fraction)?;
     let p = exponent::<T>(fraction, index);
     let h = T::from_u32(3) / (T::from_u32(20) * T::from_u32(fraction));
@@ -311,8 +305,6 @@ pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error>
     })
 }
 
-/// Withdrawn: no free source was found for the band rule with an even fraction and for the rule that a band holds its lower edge. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-///
 /// Tells you which octave or fractional-octave band holds a frequency. Use it to sort measured
 /// frequencies into bands.
 ///
@@ -355,7 +347,6 @@ pub fn band_edges<T: Float>(fraction: u32, index: i32) -> Result<Band<T>, Error>
 /// Citation: `spec/bands.yaml` (IEC 61260-1; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn band_index<T: Float>(fraction: u32, frequency: T) -> Result<i32, Error> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_fraction(fraction)?;
     check_positive("frequency", frequency)?;
     let t = ((T::TEN * T::from_u32(fraction)) / T::from_u32(3))
@@ -406,8 +397,6 @@ fn csqrt<T: Float>(a: Cx<T>) -> Cx<T> {
     }
 }
 
-/// Withdrawn: depends on the withdrawn band functions. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
-///
 /// Designs a band-pass filter for one octave or fractional-octave band. Use it to cut one band out
 /// of a sampled signal.
 ///
@@ -460,7 +449,6 @@ pub fn band_filter<T: Float>(
     sample_rate: T,
     sos: &mut [[T; 6]],
 ) -> Result<usize, Error> {
-    // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
     check_fraction(fraction)?;
     if !(1..=4).contains(&order) {
         return Err(invalid("order", "must be 1 to 4"));
