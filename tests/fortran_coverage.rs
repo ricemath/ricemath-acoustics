@@ -6,17 +6,18 @@ const MODULE: &str = include_str!("../fortran/src/ricemath_acoustics.f90");
 
 /// C functions that the Fortran module does not wrap, each with its reason.
 const EXCEPTIONS: &[(&str, &str)] = &[
-    ("error_kind", "wrapped as the procedure error_kind with a character result"),
-    ("error_kind_name", "wrapped as the procedure error_kind_name"),
-    ("version", "wrapped as the procedure version"),
+    ("error_kind", "has no f32 form; the module has the procedure error_kind"),
+    ("error_kind_name", "has no f32 form; the module has the procedure error_kind_name"),
+    ("version", "has no f32 form; the module has the procedure version"),
 ];
 
 fn c_names(header: &str) -> Vec<String> {
     let mut names: Vec<String> = header
         .lines()
         .filter_map(|l| l.split("rm_acoustics_").nth(1))
+        .filter(|r| r.contains('('))
         .filter_map(|r| r.split('(').next())
-        .filter(|n| !n.contains(' ') && !n.ends_with("_f32") && !n.ends_with("_detail"))
+        .filter(|n| !n.ends_with("_f32"))
         .map(str::to_owned)
         .collect();
     names.sort();
