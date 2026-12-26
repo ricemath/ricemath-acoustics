@@ -29,15 +29,13 @@ internal static class MeasuredTests
         float f = Acoustics.AirDensity(293.15f, 101325.0f);
         double w = Acoustics.Wavelength(343.0, 1000.0);
         float wf = Acoustics.Wavelength(343.0f, 1000.0f);
-        double a = Acoustics.FrequencyWeighting(Weighting.A, 1000.0);
-        float af = Acoustics.FrequencyWeighting(Weighting.A, 1000.0f);
-        Require(d > 1.0 && f > 1.0f && w > 0.3 && wf > 0.3f && double.IsFinite(a) && float.IsFinite(af), "plain calls give numbers");
+        Require(d > 1.0 && f > 1.0f && w > 0.3 && wf > 0.3f, "plain calls give numbers");
         MeasuredResult m = Acoustics.AirDensity(new Measured(293.15, 0.5), new Measured(101325.0, 100.0));
         Require(BitConverter.DoubleToInt64Bits(m.Value) == BitConverter.DoubleToInt64Bits(d), "value bits equal the plain result");
         MeasuredResult exact = Acoustics.AirDensity(Measured.Exact(293.15), Measured.Exact(101325.0));
         Require(exact.StdDev == 0.0, "all inputs exact give std_dev 0");
-        MeasuredResult sel = Acoustics.FrequencyWeighting(Weighting.A, new Measured(1000.0, 1.0));
-        Require(BitConverter.DoubleToInt64Bits(sel.Value) == BitConverter.DoubleToInt64Bits(a), "weighting value bits");
+        MeasuredResult wm = Acoustics.Wavelength(new Measured(343.0, 0.5), new Measured(1000.0, 1.0));
+        Require(BitConverter.DoubleToInt64Bits(wm.Value) == BitConverter.DoubleToInt64Bits(w), "wavelength value bits");
     }
 
     /// <summary>Replay of tests/data/uncertain_reference.tsv through the Propagate methods.</summary>
