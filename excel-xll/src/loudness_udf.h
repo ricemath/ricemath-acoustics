@@ -13,15 +13,26 @@ static int segment_capacity(double sample_rate, size_t frames, size_t *capacity)
     if (rm_acoustics_segment_length(sample_rate, &step, NULL) != RM_ACOUSTICS_OK || step == 0) { return 0; }
     *capacity = frames / step + 2; return 1;
 }
+/* The bank has one band for each index from first_index to the highest index of the rate; sos holds order rows for each band. */
+static int32_t design_bank(double fraction, double first, double order, double sample_rate, double *sos, size_t *bands) {
+    int32_t highest = 0; size_t rows = 0;
+    if (!whole(fraction, 0, UINT32_MAX) || !whole(first, INT32_MIN, INT32_MAX) || !whole(order, 1, 4)) { return RM_ACOUSTICS_INVALID_INPUT; }
+    const int32_t status = rm_acoustics_highest_band_index((uint32_t)fraction, sample_rate, &highest, NULL);
+    if (status != RM_ACOUSTICS_OK) { return status; }
+    const int64_t count = (int64_t)highest - (int64_t)first + 1;
+    if (count < 1 || count > 2048) { return RM_ACOUSTICS_INVALID_INPUT; }
+    rows = (size_t)count * (size_t)order;
+    const int32_t made = rm_acoustics_band_bank_design((uint32_t)fraction, (int32_t)first, (uint32_t)order, sample_rate, sos, rows, bands, NULL);
+    return made;
+}
 #define HA(name, help)
 #define HA_TYPES "QBBBB$"
 __declspec(dllexport) XLOPER12 *WINAPI xll_band_bank_design(double a0, double a1, double a2, double a3);
 XLOPER12 *WINAPI xll_band_bank_design(double a0, double a1, double a2, double a3) {
-    if (!whole(a0, 0, UINT32_MAX) || !whole(a1, INT32_MIN, INT32_MAX) || !whole(a2, 1, 4)) { return finish(RM_ACOUSTICS_INVALID_INPUT, 0); }
     double *sos = calloc((size_t)H_ROWS_MAX * 6U, sizeof(*sos)); size_t bands = 0;
     if (sos == NULL) { return finish(RM_ACOUSTICS_UNKNOWN_ERROR, 0); }
-    const int32_t status = rm_acoustics_band_bank_design((uint32_t)a0, (int32_t)a1, (uint32_t)a2, a3, sos, H_ROWS_MAX, &bands, NULL);
-    if (status == RM_ACOUSTICS_OK) { array_result(sos, bands * (size_t)a2 * 6); }
+    const int32_t status = design_bank(a0, a1, a2, a3, sos, &bands);
+    if (status == RM_ACOUSTICS_OK) { array_result(sos, bands * (size_t)a2 * 6U); }
     free(sos); return status == RM_ACOUSTICS_OK ? &result : finish(status, 0);
 }
 #define HB(name, help)
@@ -169,9 +180,9 @@ XLOPER12 *WINAPI xll_loudness_from_power_u(double a0, double s0) {
 __declspec(dllexport) XLOPER12 *WINAPI xll_recording_band_levels(double a0, double a1, double a2, XLOPER12 *a3, double a4, double a5, double a6);
 XLOPER12 *WINAPI xll_recording_band_levels(double a0, double a1, double a2, XLOPER12 *a3, double a4, double a5, double a6) {
     int32_t status = RM_ACOUSTICS_INVALID_INPUT; double *v3 = NULL; double *sos = NULL; double *state = NULL; double *out = NULL; size_t n3 = 0; size_t bands = 0; size_t sections = 0;
-    if (!whole(a0, 0, UINT32_MAX) || !whole(a1, INT32_MIN, INT32_MAX) || !whole(a2, 1, 4) || !slice(a3, &v3, &n3)) { goto done; }
+    if (!slice(a3, &v3, &n3)) { goto done; }
     sos = calloc((size_t)H_ROWS_MAX * 6U, sizeof(*sos)); if (sos == NULL) { status = RM_ACOUSTICS_UNKNOWN_ERROR; goto done; }
-    status = rm_acoustics_band_bank_design((uint32_t)a0, (int32_t)a1, (uint32_t)a2, a4, sos, H_ROWS_MAX, &bands, NULL);
+    status = design_bank(a0, a1, a2, a4, sos, &bands);
     if (status != RM_ACOUSTICS_OK) { goto done; }
     sections = bands * (size_t)a2; state = calloc(sections * 2 + 2, sizeof(*state)); out = calloc(bands + 1, sizeof(*out));
     if (state == NULL || out == NULL) { status = RM_ACOUSTICS_UNKNOWN_ERROR; goto done; }

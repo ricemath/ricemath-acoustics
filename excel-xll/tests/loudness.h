@@ -1,6 +1,6 @@
 /* Given the C library, When the recording and loudness UDFs run, Then the bits are the same; an invalid input gives #NUM!. */
 #include <math.h>
-#define LN_FRAMES 96000U
+#define LN_FRAMES 192000U
 #define LN_SEGMENTS 64U
 #define LN_STEREO ((size_t)LN_FRAMES * 2U)
 static double ln_samples[LN_FRAMES];
@@ -45,7 +45,7 @@ static int ln_scalars(HMODULE module) {
 static int ln_design(HMODULE module) {
     int bad = 0; XLOPER12 a[8] = {0}; static double sos[24 * 6]; size_t bands = 0;
     scalar(a, 0, 1); scalar(a, 1, 0); scalar(a, 2, 3); scalar(a, 3, 48000);
-    bad += !ln_ok(rm_acoustics_band_bank_design(1, 0, 3, 48000, sos, 24, &bands, NULL));
+    bad += !ln_ok(rm_acoustics_band_bank_design(1, 0, 3, 48000, sos, 15, &bands, NULL));
     bad += ln_same(invoke(module, "band_bank_design", a), sos, bands * 3 * 6, "band_bank_design");
     scalar(a, 2, 0); bad += ln_bad(invoke(module, "band_bank_design", a), "band_bank_design");
     double weights[6] = {0}; size_t count = 0; scalar(a, 0, 2);
@@ -61,7 +61,7 @@ static int ln_design(HMODULE module) {
 static int ln_bank(HMODULE module) {
     int bad = 0; XLOPER12 a[8] = {0}; static double sos[24 * 6]; double state[24 * 2] = {0}; double energy[8] = {0}; const double stateful[24 * 2] = {0};
     size_t bands = 0; const size_t part = 4800;
-    bad += !ln_ok(rm_acoustics_band_bank_design(1, 0, 2, 48000, sos, 24, &bands, NULL)); const size_t rows = bands * 2;
+    bad += !ln_ok(rm_acoustics_band_bank_design(1, 0, 2, 48000, sos, 10, &bands, NULL)); const size_t rows = bands * 2;
     bad += !ln_ok(rm_acoustics_band_bank_accumulate(2, sos, rows, state, rows, ln_samples, part, 1.0, energy, bands, NULL));
     double want[8 + 24 * 2] = {0}; memcpy(want, energy, bands * sizeof(double)); memcpy(want + bands, state, rows * 2 * sizeof(double));
     scalar(a, 0, 2); range(a, 1, sos, rows * 6); range(a, 2, stateful, rows * 2); range(a, 3, ln_samples, part); scalar(a, 4, 1.0); range(a, 5, NULL, bands);
@@ -92,7 +92,7 @@ static int ln_recording(HMODULE module) {
     bad += ln_same(invoke(module, "recording_level_series", a), series, LN_FRAMES, "recording_level_series");
     scalar(a, 5, -1); bad += ln_bad(invoke(module, "recording_level_series", a), "recording_level_series"); ln_free(a, 2);
     XLOPER12 b[8] = {0}; static double bank[24 * 6]; double bstate[24 * 2] = {0}; size_t bands = 0;
-    bad += !ln_ok(rm_acoustics_band_bank_design(1, 0, 3, 48000, bank, 24, &bands, NULL));
+    bad += !ln_ok(rm_acoustics_band_bank_design(1, 0, 3, 48000, bank, 15, &bands, NULL));
     bad += !ln_ok(rm_acoustics_recording_band_levels(1, 0, 3, ln_samples, LN_FRAMES, 48000, 1, 2e-5, bank, bands * 3, bstate, bands * 3, levels, bands, NULL));
     scalar(b, 0, 1); scalar(b, 1, 0); scalar(b, 2, 3); range(b, 3, ln_samples, LN_FRAMES); scalar(b, 4, 48000); scalar(b, 5, 1); scalar(b, 6, 2e-5);
     bad += ln_same(invoke(module, "recording_band_levels", b), levels, bands, "recording_band_levels");
