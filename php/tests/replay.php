@@ -222,6 +222,9 @@ foreach ($lines as $line) {
 check($end, 'Missing END count');
 check($count > 0, 'zero results compared');
 foreach ($names as $name) {
+    if ($name === 'decay_time') {
+        continue; // withdrawn: always the no_value error, so the fixture has no row for it
+    }
     foreach (['f32', 'f64'] as $precision) {
         check(isset($covered[$name . $precision]), "No replay: $name $precision");
     }
