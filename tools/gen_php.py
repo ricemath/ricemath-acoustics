@@ -9,6 +9,7 @@ and the function table of php/README.md. Use --check to compare without writing.
 
 import re
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -388,63 +389,84 @@ def inputs_of(name: str, body: str) -> list[tuple[str, str]]:
     return []
 
 
-def table() -> str:
-    """Return one table line for each function of docs/pages/functions.md."""
+def build_table(tag: str, code: str, marker: str, label: str, cell: str) -> str:
+    """Return one table line for each function of docs/pages/functions.md.
+
+    `marker` is the text that starts a function in the wrapper code, `label` and `cell` are
+    format strings for the function column and an input name (each with one `{}`).
+    """
     text = FUNCTIONS.read_text(encoding="utf-8")
-    path = SRC / "Acoustics.php"
-    php = path.read_text(encoding="utf-8") if path.is_file() else ""
     rows = ["| Function | Inputs | Result | What it does |", "| --- | --- | --- | --- |"]
     parts = re.split(r"^### (.+)$", text, flags=re.MULTILINE)
     for i in range(1, len(parts), 2):
         name = camel(parts[i].strip("` "))
         body = parts[i + 1]
-        if "**Available in:** Rust now" in body and f"function {name}(" not in php:
+        if "**Available in:** Rust now" in body and f"{marker}{name}(" not in code:
             continue
         words = re.search(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)", body)
         result = re.search(r"\*\*Result:\*\*[ \t]*\n*([^\n]+)", body)
-        if not (words and result) or f"function {name}(" not in php:
-            fail(f"gen_php: no table line for {name}")
+        if not (words and result) or f"{marker}{name}(" not in code:
+            fail(f"{tag}: no table line for {name}")
             continue
         cells = []
         for iname, desc in inputs_of(name, body):
             first = re.split(r"(?<=[a-z)])\. ", desc, maxsplit=1)[0].rstrip(".")
-            cells.append(f"`${camel(iname)}`: " + first)
-        row = [
-            f"`Acoustics::{name}`",
-            "<br>".join(cells),
-            result.group(1).rstrip("."),
-            words.group(1),
-        ]
+            cells.append(cell.format(camel(iname)) + ": " + first)
+        row = [label.format(name), "<br>".join(cells), result.group(1).rstrip("."), words.group(1)]
         rows.append("| " + " | ".join(c.replace("|", "/") for c in row) + " |")
     return "\n".join(rows)
 
 
-def main() -> int:
-    """Write or check the files."""
-    files = render()
+def run(tag: str, files: dict[Path, str], readme: Path, make_table: Callable[[], str]) -> int:
+    """Write or check the files and the table of the README (`--check` compares only)."""
     check = "--check" in sys.argv
     bad = 0
     for path, text in files.items():
         if check:
             if not path.is_file() or path.read_text(encoding="utf-8") != text:
-                print(f"gen_php: {path.relative_to(ROOT)} is not current")
+                print(f"{tag}: {path.relative_to(ROOT)} is not current")
                 bad += 1
         else:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
-    if README.is_file() and START in README.read_text(encoding="utf-8"):
-        now = README.read_text(encoding="utf-8")
+    if readme.is_file() and START in readme.read_text(encoding="utf-8"):
+        now = readme.read_text(encoding="utf-8")
         head, _, rest = now.partition(START)
         _, _, tail = rest.partition(END)
-        new = f"{head}{START}\n{table()}\n{END}{tail}"
+        new = f"{head}{START}\n{make_table()}\n{END}{tail}"
         if check and new != now:
-            print("gen_php: the table of php/README.md is not current")
+            print(f"{tag}: the table of {readme.relative_to(ROOT)} is not current")
             bad += 1
         elif not check:
-            README.write_text(new, encoding="utf-8")
+            readme.write_text(new, encoding="utf-8")
     if check and not bad:
-        print("gen_php: files are current")
+        print(f"{tag}: files are current")
     return 1 if bad else 0
+
+
+def run_for(
+    tag: str, files: dict[Path, str], api: Path, readme: Path, spec: tuple[str, str, str]
+) -> int:
+    """Write or check the files and the table, for one language."""
+    marker, label, cell = spec
+    return run(
+        tag,
+        files,
+        readme,
+        lambda: build_table(
+            tag,
+            api.read_text(encoding="utf-8") if api.is_file() else "",
+            marker,
+            label,
+            cell,
+        ),
+    )
+
+
+def main() -> int:
+    """Write or check the PHP files."""
+    spec = ("function ", "`Acoustics::{}`", "`${}`")
+    return run_for("gen_php", render(), SRC / "Acoustics.php", README, spec)
 
 
 if __name__ == "__main__":

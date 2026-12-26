@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- Swift: package `RiceMathAcoustics` (Swift 6, Linux) over the C library (made by `tools/gen_swift.py`), a user page `swift/README.md`, tests in the gate; Swift is no longer under construction.
 - Rust library: module `whole_task` (not re-exported at the crate root) with `level_sum_and_distance`: the level of several close incoherent sources together at a distance, in one record (sum at the reference distance, attenuation, level, loudest source, excess over the loudest), and `level_sum_and_distance_u` for measured inputs. Tests replay `tests/data/whole_task.tsv`, made by `tools/oracle/gen_whole_task.py`. The other languages do not have it yet.
 
 - Rust API change (for release 0.2.0; the package version is unchanged): `ricemath_acoustics::uncertain::{Measured, Warning, WarningKind, Uncertain, Unavailable}` are the shared types of `ricemath-core` (`ricemath_core::measured`), exported again at the same paths, with `Fraction` so that `Measured::from_fraction` works. `Measured::new` now returns the shared error; `From<ricemath_core::measured::UncertainError>` for the local `UncertainError` keeps the `?` form. `WarningKind` has one more variant (`OutsideCalibration`). No result, warning or error text changes. `tools/check_core_snapshot.py` checks the vendored copy in the gate.
