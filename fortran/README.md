@@ -1035,7 +1035,503 @@ The call `frequency_weighting_f32` has the same arguments with `real(c_float)`.
 
 **Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
 
-Not in this language: `level_sum_and_distance`, `highest_band_index`, `calibration_factor`, `calibration_level_u`, `band_bank_design`, `band_bank_accumulate`, `band_bank_levels`, `recording_band_levels`, `weighted_energy_accumulate`, `recording_total_level`, `recording_level_series`, `programme_loudness`, `channel_weights`, `k_weighting_design`, `segment_length`, `segment_powers`, `loudness_from_power`, `loudness_from_power_u`, `windowed_loudness`, `momentary_loudness_series`, `short_term_loudness_series`, `integrated_loudness`.
+Not in this language: `level_sum_and_distance`.
+The loudness and recording functions follow. Their reference data are in `tests/data/loudness.tsv` and `tests/data/recording.tsv`; the test `fortran/test/check_loudness.f90` replays them.
+
+### highest_band_index
+
+**In plain words:** Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give.
+
+**Call:**
+
+```fortran
+call highest_band_index(fraction, sample_rate, out, status)
+integer(c_int32_t), intent(in) :: fraction
+real(c_double), intent(in) :: sample_rate
+integer(c_int32_t), intent(out) :: out
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `highest_band_index_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### calibration_factor
+
+**In plain words:** Tells you the factor that turns your samples into pascal, from a recording of a calibrator.
+
+**Call:**
+
+```fortran
+call calibration_factor(samples, known_rms, out, status)
+real(c_double), intent(in) :: samples(:)
+real(c_double), intent(in) :: known_rms
+real(c_double), intent(out) :: out
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `calibration_factor_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### calibration_level_u
+
+**In plain words:** Tells you how many decibels of uncertainty a calibration factor adds to every level.
+
+**Call:**
+
+```fortran
+call calibration_level_u(calibration, calibration_u, out, status)
+real(c_double), intent(in) :: calibration
+real(c_double), intent(in) :: calibration_u
+real(c_double), intent(out) :: out
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `calibration_level_u_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### band_bank_design
+
+**In plain words:** Designs the band filters of consecutive bands for a sample rate.
+
+**Call:**
+
+```fortran
+call band_bank_design(fraction, first_index, order, sample_rate, sos, out, status)
+integer(c_int32_t), intent(in) :: fraction
+integer(c_int32_t), intent(in) :: first_index
+integer(c_int32_t), intent(in) :: order
+real(c_double), intent(in) :: sample_rate
+real(c_double), intent(inout) :: sos(:)
+integer(c_size_t), intent(out) :: out
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `band_bank_design_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### band_bank_accumulate
+
+**In plain words:** Adds the energy of a part of a recording to each band. Call it for each part of a recording that comes in parts.
+
+**Call:**
+
+```fortran
+call band_bank_accumulate(order, sos, state, samples, calibration, energy, status)
+integer(c_int32_t), intent(in) :: order
+real(c_double), intent(in) :: sos(:)
+real(c_double), intent(inout) :: state(:)
+real(c_double), intent(in) :: samples(:)
+real(c_double), intent(in) :: calibration
+real(c_double), intent(inout) :: energy(:)
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `band_bank_accumulate_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### band_bank_levels
+
+**In plain words:** Turns the band energies of a recording into levels in decibels.
+
+**Call:**
+
+```fortran
+call band_bank_levels(energy, count, reference, out, status)
+real(c_double), intent(in) :: energy(:)
+integer(c_size_t), intent(in) :: count
+real(c_double), intent(in) :: reference
+real(c_double), intent(out) :: out(:)
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `band_bank_levels_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### recording_band_levels
+
+**In plain words:** Tells you the level of each octave or fractional-octave band of a recording, in one call.
+
+**Call:**
+
+```fortran
+call recording_band_levels(fraction, first_index, order, samples, sample_rate, calibration, reference, sos, state, out, status)
+integer(c_int32_t), intent(in) :: fraction
+integer(c_int32_t), intent(in) :: first_index
+integer(c_int32_t), intent(in) :: order
+real(c_double), intent(in) :: samples(:)
+real(c_double), intent(in) :: sample_rate
+real(c_double), intent(in) :: calibration
+real(c_double), intent(in) :: reference
+real(c_double), intent(inout) :: sos(:)
+real(c_double), intent(inout) :: state(:)
+real(c_double), intent(out) :: out(:)
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `recording_band_levels_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### weighted_energy_accumulate
+
+**In plain words:** Adds the energy of a part of a recording after one filter (a weighting, or none). It is the stream form of the total level.
+
+**Call:**
+
+```fortran
+call weighted_energy_accumulate(sos, state, samples, calibration, energy, status)
+real(c_double), intent(in) :: sos(:)
+real(c_double), intent(inout) :: state(:)
+real(c_double), intent(in) :: samples(:)
+real(c_double), intent(in) :: calibration
+real(c_double), intent(out) :: energy
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `weighted_energy_accumulate_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### recording_total_level
+
+**In plain words:** Tells you the total A, C or Z level of a recording, in one call.
+
+**Call:**
+
+```fortran
+call recording_total_level(weighting, samples, sample_rate, calibration, reference, sos, state, out, status)
+integer(c_int32_t), intent(in) :: weighting
+real(c_double), intent(in) :: samples(:)
+real(c_double), intent(in) :: sample_rate
+real(c_double), intent(in) :: calibration
+real(c_double), intent(in) :: reference
+real(c_double), intent(inout) :: sos(:)
+real(c_double), intent(inout) :: state(:)
+real(c_double), intent(out) :: out
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `recording_total_level_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### recording_level_series
+
+**In plain words:** Tells you the level against time of a recording, with A, C or Z weighting and Fast or Slow time weighting.
+
+**Call:**
+
+```fortran
+call recording_level_series(weighting, samples, sample_rate, calibration, reference, time_constant, sos, state, out, status)
+integer(c_int32_t), intent(in) :: weighting
+real(c_double), intent(in) :: samples(:)
+real(c_double), intent(in) :: sample_rate
+real(c_double), intent(in) :: calibration
+real(c_double), intent(in) :: reference
+real(c_double), intent(in) :: time_constant
+real(c_double), intent(inout) :: sos(:)
+real(c_double), intent(inout) :: state(:)
+real(c_double), intent(out) :: out(:)
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `recording_level_series_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### programme_loudness
+
+**In plain words:** Tells you the gated integrated loudness of a programme in LKFS, from its channels and the sample rate.
+
+**Call:**
+
+```fortran
+call programme_loudness(layout, samples, frames, sample_rate, segments, out, status)
+integer(c_int32_t), intent(in) :: layout
+real(c_double), intent(in) :: samples(:)
+integer(c_size_t), intent(in) :: frames
+real(c_double), intent(in) :: sample_rate
+real(c_double), intent(inout) :: segments(:)
+real(c_double), intent(out) :: out
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `programme_loudness_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### channel_weights
+
+**In plain words:** Tells you the weight of each channel of a layout: 1 for left, right and centre, 1.41 for the surround channels and 0 for the low-frequency channel.
+
+**Call:**
+
+```fortran
+call channel_weights(layout, weights, out, status)
+integer(c_int32_t), intent(in) :: layout
+real(c_double), intent(inout) :: weights(:)
+integer(c_size_t), intent(out) :: out
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `channel_weights_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### k_weighting_design
+
+**In plain words:** Tells you the two filter sections of the K-weighting (a high shelf and a high-pass) for a sample rate.
+
+**Call:**
+
+```fortran
+call k_weighting_design(sample_rate, out, status)
+real(c_double), intent(in) :: sample_rate
+real(c_double), intent(out) :: out(:)
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `k_weighting_design_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### segment_length
+
+**In plain words:** Tells you how many samples are in a segment of 100 ms.
+
+**Call:**
+
+```fortran
+call segment_length(sample_rate, out, status)
+real(c_double), intent(in) :: sample_rate
+integer(c_size_t), intent(out) :: out
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `segment_length_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### segment_powers
+
+**In plain words:** Tells you the weighted mean power of each 100 ms segment of the filtered channels.
+
+**Call:**
+
+```fortran
+call segment_powers(samples, frames, channel_count, weights, sample_rate, state, out, written, status)
+real(c_double), intent(in) :: samples(:)
+integer(c_size_t), intent(in) :: frames
+integer(c_size_t), intent(in) :: channel_count
+real(c_double), intent(in) :: weights(:)
+real(c_double), intent(in) :: sample_rate
+real(c_double), intent(inout) :: state(:)
+real(c_double), intent(out) :: out(:)
+integer(c_size_t), intent(out) :: written
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `segment_powers_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### loudness_from_power
+
+**In plain words:** Turns a mean power into a loudness in LKFS: `-0.691 + 10 log10(power)`.
+
+**Call:**
+
+```fortran
+call loudness_from_power(power, out, status)
+real(c_double), intent(in) :: power
+real(c_double), intent(out) :: out
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `loudness_from_power_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### loudness_from_power_u
+
+**In plain words:** Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power.
+
+**Call:**
+
+```fortran
+call loudness_from_power_u(power, power_u, out, status)
+real(c_double), intent(in) :: power
+real(c_double), intent(in) :: power_u
+real(c_double), intent(out) :: out
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `loudness_from_power_u_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### windowed_loudness
+
+**In plain words:** Tells you the loudness of each window of successive segments.
+
+**Call:**
+
+```fortran
+call windowed_loudness(segments, window, out, written, status)
+real(c_double), intent(in) :: segments(:)
+integer(c_size_t), intent(in) :: window
+real(c_double), intent(out) :: out(:)
+integer(c_size_t), intent(out) :: written
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `windowed_loudness_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### momentary_loudness_series
+
+**In plain words:** Tells you the momentary loudness (the last 400 ms) at each segment.
+
+**Call:**
+
+```fortran
+call momentary_loudness_series(segments, out, written, status)
+real(c_double), intent(in) :: segments(:)
+real(c_double), intent(out) :: out(:)
+integer(c_size_t), intent(out) :: written
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `momentary_loudness_series_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### short_term_loudness_series
+
+**In plain words:** Tells you the short-term loudness (the last 3 s) at each segment.
+
+**Call:**
+
+```fortran
+call short_term_loudness_series(segments, out, written, status)
+real(c_double), intent(in) :: segments(:)
+real(c_double), intent(out) :: out(:)
+integer(c_size_t), intent(out) :: written
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `short_term_loudness_series_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
+### integrated_loudness
+
+**In plain words:** Tells you the gated loudness of a programme from its segment powers: blocks at or below -70 LKFS and blocks 10 LU below the rest are left out.
+
+**Call:**
+
+```fortran
+call integrated_loudness(segments, out, status)
+real(c_double), intent(in) :: segments(:)
+real(c_double), intent(out) :: out
+integer(c_int32_t), intent(out) :: status
+```
+
+The call `integrated_loudness_f32` has the same arguments with `real(c_float)`. The lengths of the arrays come from the arrays.
+
+**Result:** the argument before `status`, or the arrays that the call fills. The checks and the numbers are those of the C library.
+
+**It fails when:** an input is not valid, for example a rate or a count that is 0 or less, a value that is not finite, or an array that is too short (invalid input). The caller gets the error code in `status`; the program goes on.
+
+**Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
+
 
 ## Release notes
 
