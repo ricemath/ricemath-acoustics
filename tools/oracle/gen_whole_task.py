@@ -18,6 +18,9 @@ COLUMNS = ["function", "levels", "reference_distance", "distance", "level_sum", 
            "level", "loudest", "above_loudest"]
 
 
+FIELDS = ("level_sum", "attenuation", "level", "loudest", "above_loudest")
+
+
 def reference(levels: list[float], ref: float, dist: float) -> dict[str, str]:
     """Return the five fields, at 50 digits, from the definitions."""
     energy = mp.fsum(mp.power(10, mp.mpf(x) / 10) for x in levels)
@@ -49,7 +52,7 @@ def main() -> None:
             lines.append("\t".join([
                 "level_sum_and_distance", ";".join(repr(x) for x in levels),
                 repr(ref), repr(dist),
-                *(r[k] for k in ("level_sum", "attenuation", "level", "loudest", "above_loudest"))]))
+                *(r[k] for k in FIELDS)]))
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
