@@ -15,14 +15,14 @@ static int segment_capacity(double sample_rate, size_t frames, size_t *capacity)
 }
 /* The bank has one band for each index from first_index to the highest index of the rate; sos holds order rows for each band. */
 static int32_t design_bank(double fraction, double first, double order, double sample_rate, double *sos, size_t *bands) {
-    int32_t highest = 0; size_t rows = 0;
+    int32_t highest = 0; size_t sections = 0;
     if (!whole(fraction, 0, UINT32_MAX) || !whole(first, INT32_MIN, INT32_MAX) || !whole(order, 1, 4)) { return RM_ACOUSTICS_INVALID_INPUT; }
     const int32_t status = rm_acoustics_highest_band_index((uint32_t)fraction, sample_rate, &highest, NULL);
     if (status != RM_ACOUSTICS_OK) { return status; }
     const int64_t count = (int64_t)highest - (int64_t)first + 1;
     if (count < 1 || count > 2048) { return RM_ACOUSTICS_INVALID_INPUT; }
-    rows = (size_t)count * (size_t)order;
-    const int32_t made = rm_acoustics_band_bank_design((uint32_t)fraction, (int32_t)first, (uint32_t)order, sample_rate, sos, rows, bands, NULL);
+    sections = (size_t)count * (size_t)order;
+    const int32_t made = rm_acoustics_band_bank_design((uint32_t)fraction, (int32_t)first, (uint32_t)order, sample_rate, sos, sections, bands, NULL);
     return made;
 }
 #define HA(name, help)
