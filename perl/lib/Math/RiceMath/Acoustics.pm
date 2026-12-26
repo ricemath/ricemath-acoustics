@@ -96,7 +96,7 @@ Version v0.1.1.
     use Math::RiceMath::Acoustics qw(db_sum speed_of_sound_air air_density);
     printf "Combined level: %.3f dB\n", db_sum([60, 60]);
     printf "Dry-air speed: %.3f m/s\n", speed_of_sound_air(293.15);
-    printf "Air density: %.4f kg/m3\n", air_density(293.15, 101325, 0.5);
+    printf "Air density: %.4f kg/m3\n", air_density(293.15, 101325);
 
 =head1 DESCRIPTION
 
