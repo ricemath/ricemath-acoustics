@@ -207,6 +207,9 @@ loudness_from_power_u = _recording("loudness_from_power_u")
 loudness_from_power_u_f32 = _recording("loudness_from_power_u_f32")
 momentary_loudness_series = _recording("momentary_loudness_series")
 momentary_loudness_series_f32 = _recording("momentary_loudness_series_f32")
+level_sum_and_distance = _recording("level_sum_and_distance")
+level_sum_and_distance_f32 = _recording("level_sum_and_distance_f32")
+LevelAtDistance = importlib.import_module(f"{__name__}._functions").LevelAtDistance
 programme_loudness = _recording("programme_loudness")
 programme_loudness_f32 = _recording("programme_loudness_f32")
 recording_band_levels = _recording("recording_band_levels")
@@ -326,8 +329,11 @@ __all__ = [
     "highest_band_index_f32",
     "humid_air_density",
     "humid_air_density_f32",
+    "LevelAtDistance",
     "integrated_loudness",
     "integrated_loudness_f32",
+    "level_sum_and_distance",
+    "level_sum_and_distance_f32",
     "k_weighting_design",
     "k_weighting_design_f32",
     "loudness_from_power",

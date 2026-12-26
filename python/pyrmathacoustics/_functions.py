@@ -10,7 +10,8 @@ from typing import TYPE_CHECKING, Any, cast
 
 from . import _uncertain
 from ._errors import check
-from ._native import LIB, PROTOTYPES, BandF32, ErrorDetail
+from ._native import LIB, PROTOTYPES, BandF32, ErrorDetail, LevelAtDistanceF32
+from ._native import LevelAtDistance as NativeLevelAtDistance
 from ._native import Band as NativeBand
 from ._types import DecayRange
 
@@ -25,6 +26,27 @@ class Band:
     lower: float
     centre: float
     upper: float
+
+
+@dataclass(frozen=True, slots=True)
+class LevelAtDistance:
+    """The answer of `level_sum_and_distance`.
+
+    `level_sum` is the level of all sources together at the reference distance, in dB.
+    `attenuation` is the fall of the level to the distance, in dB (below 0 for a shorter
+    distance). `level` is the level at the distance, in dB. `loudest` is the index, from 0, of
+    the largest level (the first one when several are equal). `above_loudest` is how much
+    `level_sum` is above the largest single level, in dB.
+
+    Example: `level_sum_and_distance([85, 88, 80], 1, 10)` gives `level` 70.2002345853 and
+    `loudest` 1.
+    """
+
+    level_sum: float
+    attenuation: float
+    level: float
+    loudest: int
+    above_loudest: float
 
 
 # name -> parameter names in C order (arrays count once, outputs are not parameters).
@@ -135,6 +157,7 @@ _PART3 = {
     "momentary_loudness_series": "a m >n|segments out",
     "short_term_loudness_series": "a m >n|segments out",
     "integrated_loudness": "a >r|segments",
+    "level_sum_and_distance": "a r r >l|levels reference_distance distance",
     "programme_loudness": "i a z r m >r|layout samples frames sample_rate segments",
 }
 _DIVISOR = {"s": 6, "S": 6, "t": 2, "q": 4}
@@ -146,7 +169,9 @@ def _argtypes(kinds: list[str], real: type, *, single: bool) -> list[Any]:
     """Return the ctypes argument types of a prototype."""
     # Configure here as well: the extension table is registered after the loader runs.
     scalars = {"r": real, "i": c.c_int32, "u": c.c_uint32, "z": c.c_size_t}
-    outputs = scalars | {"n": c.c_size_t, "b": BandF32 if single else NativeBand}
+    outputs = scalars | {"n": c.c_size_t, "b": BandF32 if single else NativeBand,
+        "l": LevelAtDistanceF32 if single else NativeLevelAtDistance,
+    }
     argtypes: list[Any] = []
     for kind in kinds:
         if kind.startswith(">"):
@@ -226,6 +251,7 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
                     "i": c.c_int32,
                     "n": c.c_size_t,
                     "b": BandF32 if single else NativeBand,
+                    "l": LevelAtDistanceF32 if single else NativeLevelAtDistance,
                 }[kind[1]]()
                 c_args.append(c.byref(out))
                 continue
@@ -242,6 +268,10 @@ def _make(name: str, *, single: bool) -> Callable[..., object]:
         check(status, detail)
         if kinds[-1] == ">b" and out is not None:
             return Band(out.lower, out.centre, out.upper)
+        if kinds[-1] == ">l" and out is not None:
+            return LevelAtDistance(
+                out.level_sum, out.attenuation, out.level, out.loudest, out.above_loudest,
+            )
         return buffer if out is None else getattr(out, "value", out)
 
     call.__name__ = name + suffix
@@ -255,4 +285,4 @@ PUBLIC: dict[str, Callable[..., object]] = {
     for name in PARAMETERS
     for suffix in ("", "_f32")
 }
-__all__ = ["PUBLIC", "Band", "DecayRange"]
+__all__ = ["PUBLIC", "Band", "DecayRange", "LevelAtDistance"]
