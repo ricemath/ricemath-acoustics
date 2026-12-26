@@ -9,3 +9,4 @@ python tests pass; fixing perl 22-pages
 perl pages: count threshold 34 (35 minus decay_time)
 java passes; checking kotlin gen, R, matlab
 octave pass; running R and kotlin
+kotlin pass; R test fix range T20; rerun R

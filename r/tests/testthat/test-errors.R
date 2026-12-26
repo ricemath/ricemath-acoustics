@@ -33,6 +33,6 @@ test_that("every function survives empty and missing input", {
 })
 
 test_that("decay_time stays withdrawn and raises a no_value error", {
-  e <- tryCatch(decay_time(exp(-(0:999) / 100), 1000, 1L), ricemath_acoustics_error = identity)
+  e <- tryCatch(decay_time(exp(-(0:999) / 100), 1000, "T20"), ricemath_acoustics_error = identity)
   expect_identical(e$kind, "no_value")
 })
