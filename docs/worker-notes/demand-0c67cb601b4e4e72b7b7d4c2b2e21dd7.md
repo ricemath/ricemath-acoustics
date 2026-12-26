@@ -7,3 +7,4 @@ Fixed replay.mjs: SIZE for record structs, reference_distance default; cobol gat
 - 2026-12-26T20:11:07Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: CHANGELOG.md, cobol/README.md, cobol/test/replay.mjs, docs/worker-notes/demand-0c67cb601b4e4e72b7b7d4c2b2e21dd7.md, tests/cobol_coverage.rs, tests/fortran_coverage.rs, tests/sverif.rs.
 - 2026-12-26T20:12:07Z launcher: no commit for 60 s; 575 s elapsed. Files changed so far: CHANGELOG.md, cobol/README.md, cobol/test/replay.mjs, docs/worker-notes/demand-0c67cb601b4e4e72b7b7d4c2b2e21dd7.md, tests/cobol_coverage.rs, tests/fortran_coverage.rs, tests/sverif.rs.
 - 2026-12-26T20:13:08Z launcher: no commit for 60 s; 636 s elapsed. Files changed so far: CHANGELOG.md, cobol/README.md, cobol/test/replay.mjs, docs/worker-notes/demand-0c67cb601b4e4e72b7b7d4c2b2e21dd7.md, tests/cobol_coverage.rs, tests/fortran_coverage.rs, tests/sverif.rs.
+Fixed cobol, fortran exception, sverif count; now Java BindingTest.
