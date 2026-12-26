@@ -2251,7 +2251,7 @@ Put one channel in each column and one frame in each row. For 5.1 the columns ar
 ```
 
 ```text
--11.279354
+-12.763827
 ```
 
 **Method:** It applies the K-weighting filter to each channel, cuts the signal into 100 ms segments, then averages the blocks above the absolute gate (-70) and the relative gate (10 below the mean).
