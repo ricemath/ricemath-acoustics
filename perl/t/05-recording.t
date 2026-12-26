@@ -181,7 +181,6 @@ for my $row (@recording) {
     my ( $name, $a, $want ) = @{$row};
     my @n = map { $_ + 0 } @{$a};
     my ( $got, $bound ) = recording_row( $name, \@n );
-    (XX, $bound ) = recording_row( $name, \@n );
     ok( near( $got, $want, $bound ), "$name @{$a}[0..2]" );
 }
 
