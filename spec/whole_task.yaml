@@ -1,0 +1,28 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: whole_task
+module: whole_task
+status: implemented
+row: ACOUSTICS-WHOLE-LEVEL-SUM-AND-DISTANCE-1-RS
+functions: [level_sum_and_distance]
+signatures: |
+  pub fn level_sum_and_distance<T: Float>(levels: &[T], reference_distance: T, distance: T) -> Result<LevelAtDistance<T>, Error>
+  pub fn level_sum_and_distance_u<T: Float>(levels: &[Measured<T>], reference_distance: Measured<T>, distance: Measured<T>) -> Result<LevelAtDistanceU<T>, UncertainError>
+summary: "the level of several close incoherent sources together at a distance, in one record: sum at the reference distance, attenuation, level, loudest source, excess over the loudest"
+fixture: ../data/whole_task.tsv level_sum_and_distance
+formula: "level_sum = 10 log10(sum 10^(L_i/10)); attenuation = 20 log10(distance / reference_distance); level = level_sum - attenuation; above_loudest = level_sum - max L_i"
+range_note: "levels not empty and finite; reference_distance and distance finite and > 0; NoValue when a result is not finite"
+citations:
+  - source: "The definitions of the decibel and the spherical spreading of a point source in a free field, derived in docs/methods/whole_task.md; no source text was read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 50 digits from the definitions, tests/data/whole_task.tsv made by tools/oracle/gen_whole_task.py; bound 1e-9 relative"
+    test: tests/whole_task.rs
+  - route: X
+    what: "same rows; no second library is used"
+    test: tests/whole_task.rs
+  - route: P
+    what: "each field has the same bits as the direct call of db_sum and db_from_amplitude_ratio; the uncertain form gives the stated derivatives; each bad input names its argument"
+    test: tests/whole_task.rs
+types: [f32, f64]

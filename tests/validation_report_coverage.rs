@@ -3,7 +3,13 @@
 /// Documented functions with no reference rows, each with the reason. The withdrawn function
 /// (`decay_time`) is listed. Every other documented function has rows in `tests/fixtures/values.tsv`, `tests/data/loudness.tsv` or
 /// `tests/data/recording.tsv`. An open fault is listed here with the words "open fault".
-const NOT_IN_REPORT: &[(&str, &str)] = &[("decay_time", "withdrawn: see docs/WITHDRAWN.md")];
+const NOT_IN_REPORT: &[(&str, &str)] = &[
+    ("decay_time", "withdrawn: see docs/WITHDRAWN.md"),
+    (
+        "level_sum_and_distance",
+        "the result is a record; its rows are in tests/data/whole_task.tsv, and each part is in the report under its own function",
+    ),
+];
 
 fn read(path: &str) -> String {
     std::fs::read_to_string(format!("{}/{path}", env!("CARGO_MANIFEST_DIR"))).unwrap()

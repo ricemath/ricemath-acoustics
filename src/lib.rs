@@ -83,6 +83,7 @@ pub mod recording;
 pub mod room;
 pub mod uncertain;
 pub mod weighting;
+pub mod whole_task;
 
 pub use error::Error;
 pub use float::Float;

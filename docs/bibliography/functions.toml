@@ -611,3 +611,11 @@ of = "frequency_weighting"
 ["frequency_weighting_propagate"]
 kind = "same-as"
 of = "frequency_weighting"
+
+["level_sum_and_distance"]
+kind = "derived"
+method = "docs/methods/whole_task.md#level_sum_and_distance"
+
+["level_sum_and_distance_u"]
+kind = "same-as"
+of = "level_sum_and_distance"

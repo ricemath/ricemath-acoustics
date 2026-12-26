@@ -926,6 +926,33 @@ The A curve removes much of the low-frequency part of a level. The C curve chang
 
 **Uncertain form:** `frequency_weighting_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: frequency > 0 Hz; A/C limits as above; Z exactly zero. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: W for A/C. Near this place the std_dev is the larger one with a near_limit warning (a corner). When the step of the value is large the output is unavailable, with the reason (a jump).
 
+## Whole tasks in one call
+
+### level_sum_and_distance
+
+**Sources:** method in `docs/methods/whole_task.md#level_sum_and_distance` (complete).
+
+**Available in:** Rust now (module `whole_task`; not at the crate root). The other languages do not have it yet.
+
+**In plain words:** Tells you how loud several machines are together, at a place farther away or closer than where you measured them. One call gives the whole answer in one record.
+
+**More detail:** The sound energy of separate sources adds, so the level of all together at the measuring distance is `10 log10(sum of 10^(L_i / 10))`. A small source in open air spreads its sound over a sphere, so the level falls by `20 log10(distance / reference_distance)`. The record also names the loudest source and says how much the total is above it. Example: levels of 85, 88 and 80 dB at 1 m give 90.20 dB together at 1 m and 70.20 dB at 10 m.
+
+**How it fits:** It joins [db_sum](#db_sum) and [db_from_amplitude_ratio](#db_from_amplitude_ratio). It is not right near a large source (closer than some times its size), in a room (use `room::direct_reverberant_level`), with a reflecting ground, a wall, wind, or air absorption over long distances, and for equal tones that are coherent.
+
+**Inputs:**
+- `levels`: sound pressure levels in dB, each one measured alone at `reference_distance`. At least one value. Each value is finite.
+- `reference_distance`: distance of the measurement, in m. Finite and greater than 0.
+- `distance`: distance where you want the level, in m. Finite and greater than 0.
+
+**Result:** a record with `level_sum` (dB at the reference distance), `attenuation` (dB; below 0 when `distance` is shorter than `reference_distance`), `level` (dB at the distance), `loudest` (index of the largest level, the first if equal) and `above_loudest` (dB).
+
+**It fails when:** an input is empty, not finite, or 0 or less (invalid input, with the name of the input). It also fails when a result is not a finite number (no value).
+
+**Method:** It adds the energies, then removes the spreading loss of a point source.
+
+**Uncertain form:** `level_sum_and_distance_u` takes one measured number (value, std_dev) for each input and gives each part with its std_dev. All inputs are independent.
+
 ## Uncertainty
 
 Each function of the air, decibel and level groups that takes real numbers has an uncertain form. Give one measured number (a value and a standard deviation) for each input, in the order of the plain function. The result has the same value as the plain call, a standard deviation and an optional warning. The plain call does not change.
