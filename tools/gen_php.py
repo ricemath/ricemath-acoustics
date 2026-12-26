@@ -442,7 +442,9 @@ def run(tag: str, files: dict[Path, str], readme: Path, make_table: Callable[[],
     return 1 if bad else 0
 
 
-def run_for(tag: str, files: dict[Path, str], api: Path, readme: Path, spec: tuple[str, str, str]) -> int:
+def run_for(
+    tag: str, files: dict[Path, str], api: Path, readme: Path, spec: tuple[str, str, str]
+) -> int:
     """Write or check the files and the table, for one language."""
     marker, label, cell = spec
     return run(
