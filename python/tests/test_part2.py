@@ -72,7 +72,10 @@ def test_function_returns_core_bits(name: str, *, single: bool) -> None:
     [([1.0, 0, 0, 1.0, 0, 0], 0.0), ([10.0, 0, 0, 1.0, 0, 0], 20.0)],
 )
 def test_sos_response_db_known_gain(
-    section: list[float], expected: float, *, single: bool
+    section: list[float],
+    expected: float,
+    *,
+    single: bool,
 ) -> None:
     """Given one gain section, when evaluated at 1000 Hz, then return its gain in dB."""
     func = ra.sos_response_db_f32 if single else ra.sos_response_db
