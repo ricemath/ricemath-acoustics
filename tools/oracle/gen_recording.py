@@ -1,8 +1,6 @@
 """Write tests/data/recording.tsv (row ACOUSTICS-BAND-LEVELS-OF-A-RECORDING-RS).
 
-The references are mpmath at 50 digits (route O: the band filters of gen_band_filters.py are
-designed and run in mpmath, so no crate code is used) and scipy.signal.butter with sosfilt in
-float64 (route X). Run: python3 -I tools/oracle/gen_recording.py --date YYYY-MM-DD
+The references are mpmath at 50 digits (route O, no crate code is used). Run: python3 -I tools/oracle/gen_recording.py --date YYYY-MM-DD
 """
 
 import argparse
@@ -15,7 +13,6 @@ import numpy as np
 
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
-signal = importlib.import_module("scipy.signal")
 ORACLE = pathlib.Path(__file__).resolve().parent
 DATA = ORACLE.parents[1] / "tests" / "data"
 
@@ -24,26 +21,6 @@ def samples(n: int, fs: int) -> list[float]:
     """Return a deterministic test signal: two tones and an offset ramp (float64 values)."""
     return [math.sin(2 * math.pi * 1000 * i / fs) + 0.5 * math.sin(2 * math.pi * 2500 * i / fs)
             + 0.01 * (i % 7) for i in range(n)]
-
-
-def run_bank(rows: list, x: list[float]) -> list:
-    """Run the cascade (transposed direct form II) in mpmath; return the output samples."""
-    state = [[mp.mpf(0), mp.mpf(0)] for _ in rows]
-    out = []
-    for v in x:
-        s = mp.mpf(v)
-        for r, st in zip(rows, state, strict=True):
-            y = r[0] * s + st[0]
-            st[0] = r[1] * s - r[4] * y + st[1]
-            st[1] = r[2] * s - r[5] * y
-            s = y
-        out.append(s)
-    return out
-
-
-def energy(rows: list, x: list[float], cal: float) -> float:
-    """Return the sum of squares of the calibrated filtered samples."""
-    return mp.fsum((mp.mpf(cal) * y) ** 2 for y in run_bank(rows, x))
 
 
 def db(q: float) -> float:
