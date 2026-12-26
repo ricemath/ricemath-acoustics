@@ -818,13 +818,6 @@ static int32_t call_integrated_loudness(const Vec *a, double *out, size_t out_le
     return status;
 }
 static int32_t call_integrated_loudness_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {     (void)a; (void)out; (void)out_len; (void)written;     const int32_t status = rm_acoustics_integrated_loudness_f32(a[0].f, a[0].n, out, detail);     return status; }
-
-static int32_t call_level_sum_and_distance(const Vec *a, double *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {
-    (void)a; (void)out; (void)out_len; (void)written;
-    const int32_t status = rm_acoustics_level_sum_and_distance(a[0].p, a[0].n, (double)a[1].p[0], (double)a[2].p[0], out, detail);
-    return status;
-}
-static int32_t call_level_sum_and_distance_f32(const Vec *a, float *out, size_t out_len, size_t *written, rm_acoustics_error_detail *detail) {     (void)a; (void)out; (void)out_len; (void)written;     const int32_t status = rm_acoustics_level_sum_and_distance_f32(a[0].f, a[0].n, (float)a[1].p[0], (float)a[2].p[0], out, detail);     return status; }
 static const Binding bindings[] = {
     {"db_from_power_ratio", "d", 'd', call_db_from_power_ratio, call_db_from_power_ratio_f32},
     {"db_from_amplitude_ratio", "d", 'd', call_db_from_amplitude_ratio, call_db_from_amplitude_ratio_f32},
@@ -903,7 +896,6 @@ static const SliceBinding slice_bindings[] = {
     {"momentary_loudness_series", "v", 'V', call_momentary_loudness_series, call_momentary_loudness_series_f32},
     {"short_term_loudness_series", "v", 'V', call_short_term_loudness_series, call_short_term_loudness_series_f32},
     {"integrated_loudness", "v", 's', call_integrated_loudness, call_integrated_loudness_f32},
-    {"level_sum_and_distance", "vdd", 's', call_level_sum_and_distance, call_level_sum_and_distance_f32},
 };
 static int32_t prop_air_density(int32_t selector, const double *v, const double *s, rm_measured_out *o, double *g, rm_acoustics_error_detail *d) {
     (void)selector;
