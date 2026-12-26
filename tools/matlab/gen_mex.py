@@ -15,8 +15,20 @@ _SPEC.loader.exec_module(_MODULE)
 measured_bindings = _MODULE.measured_bindings
 DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
-SCALARS = {"double": ("d", "double"), "int32_t": ("i", "int32_t"), "uint32_t": ("u", "uint32_t")}
-NOT_YET = frozenset()
+SCALARS = {"double": ("d", "double"), "int32_t": ("i", "int32_t"), "uint32_t": ("u", "uint32_t"),
+           "size_t": ("u", "size_t")}
+# Functions that need work memory or state buffers that the gateway cannot give yet: the page names them.
+NOT_YET = frozenset({
+    "band_bank_design",
+    "band_bank_accumulate",
+    "recording_band_levels",
+    "weighted_energy_accumulate",
+    "recording_total_level",
+    "recording_level_series",
+    "channel_weights",
+    "segment_powers",
+    "programme_loudness",
+})
 def wrapper(name: str, help_text: str, usage: str, helps: tuple[str, str, str]) -> str:
     """Return the text of one wrapper file; helps is input, output and shape help."""
     input_help, output_help, shape_help = helps
@@ -40,7 +52,7 @@ def slice_binding(name: str, params: list[str], *,
         kind, star, label = items[position]
         position += 1
         index = len(spec)
-        if label == "out" and kind == "size_t":
+        if label in ("out", "written") and kind == "size_t" and star:
             call.append("written")
         elif label == "out":
             vector = position < len(items) and items[position][2] == "out_len"
@@ -114,7 +126,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             raise ValueError
         inputs = [p.rsplit(" ", 1) for p in params[:-2]]
         output = params[-2].split(" *")[0]
-        kind = "b" if output == "rm_acoustics_band" else "i" if output == "int32_t" else "d"
+        kind = ("b" if output == "rm_acoustics_band"
+                else "i" if output in ("int32_t", "size_t") else "d")
         kinds = "".join({"double": "d", "int32_t": "i", "uint32_t": "u"}[t] for t, _ in inputs)
         for single in (False, True):
             suffix = "_f32" if single else ""

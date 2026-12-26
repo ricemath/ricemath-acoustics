@@ -212,8 +212,9 @@ static mxArray *slice_output(const SliceBinding *binding, const Vec *vecs, const
     *state = NULL;
     if (binding->output == 'S') { return matrix_out(out, written, 6); }
     if (binding->output == 'V') {
-        mxArray *column = mxCreateDoubleMatrix((mwSize)capacity, 1, mxREAL);
-        if (capacity > 0) { memcpy(mxGetPr(column), out, capacity * sizeof(double)); }
+        const size_t count = written == (size_t)-1 ? capacity : written;
+        mxArray *column = mxCreateDoubleMatrix((mwSize)count, 1, mxREAL);
+        if (count > 0) { memcpy(mxGetPr(column), out, count * sizeof(double)); }
         for (int j = 0; (size_t)j < strlen(binding->args); ++j) {
             if (binding->args[j] == 't') { *state = matrix_out(vecs[j].p, vecs[j].n / 2, 2); }
         }
@@ -231,8 +232,9 @@ static mxArray *evaluate_slice(const SliceBinding *binding, int count, const mxA
         if (binding->args[j] == 'v' && length == 0 && binding->output == 'V') { length = vecs[j].n; }
     }
     rm_acoustics_error_detail detail = {0};
-    size_t written = 0;
+    size_t written = (size_t)-1;
     size_t capacity = binding->output == 'S' ? 8 : length;
+    if (strcmp(binding->name, "k_weighting_design") == 0) { capacity = 12; }
     if (strcmp(binding->name, "band_filter") == 0) { capacity += 2 * (size_t)fmin(vecs[2].p[0], 1024.0); }
     capacity = buffer_capacity(options, capacity);
     double *out = mxCalloc(capacity * 6 + 1, sizeof(double));
