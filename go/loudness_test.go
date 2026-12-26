@@ -146,3 +146,22 @@ func TestLoudnessMeterMatchesTheOneCallFormAndErrors(t *testing.T) {
 		t.Errorf("nan: %v", err)
 	}
 }
+
+// Given 8000 Hz, when the design is made, then the coefficients agree with the worked example within 1e-12.
+func TestKWeightingDesign8000(t *testing.T) {
+	want := [2][6]float64{
+		{1.313369770197917, -0.9208657706981261, 0.2995001309196531, 1.0, -0.4624421239323054, 0.1544462543517489},
+		{0.9754775667613648, -1.95095513352273, 0.9754775667613648, 1.0, -1.941021768682247, 0.9418924809008541},
+	}
+	got, err := KWeightingDesign(8000.0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for k := range want {
+		for j := range want[k] {
+			if math.Abs(got[k][j]-want[k][j]) > 1e-12 {
+				t.Errorf("section %d coefficient %d: got %v want %v", k, j, got[k][j], want[k][j])
+			}
+		}
+	}
+}
