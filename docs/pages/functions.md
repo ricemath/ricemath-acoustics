@@ -132,6 +132,8 @@ The usual order of calls for a room is: air, then absorption, then reverberation
 
 **Method:** It uses the ideal-gas rule for dry air.
 
+The `Measured` type is the shared type of the ricemath libraries (`ricemath_core::measured`, alias `num_core`); this library exports it again at `ricemath_acoustics::uncertain`. `Measured::from_fraction` gives an input with no uncertainty.
+
 **Uncertain form:** `speed_of_sound_air_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: temperature > 0 K. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: none, so every output is available.
 
 ### air_density

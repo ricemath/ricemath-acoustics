@@ -51,7 +51,9 @@ module-name = "pyrmathacoustics._native_pyo3"
 python-source = "."
 python-packages = ["pyrmathacoustics"]
 features = ["pyo3/extension-module"]
-include = [{ path = "pyrmathacoustics/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathacoustics/_lib/*", format = "wheel" },
+]
 exclude = ["pyrmathacoustics/__pycache__/**"]
 
 [tool.ruff.lint.isort]

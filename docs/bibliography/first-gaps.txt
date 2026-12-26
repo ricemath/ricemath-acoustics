@@ -4,10 +4,6 @@ LoudnessMeter::momentary
 LoudnessMeter::new
 LoudnessMeter::process
 LoudnessMeter::short_term
-Measured::exact
-Measured::new
-Measured::std_dev
-Measured::value
 a_weighting
 absorption_area
 air_density

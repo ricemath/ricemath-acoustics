@@ -1,6 +1,7 @@
 # ricemath-acoustics
 
-Sources: 94 of 139 public functions have a read source or a full derivation; see the [bibliography](docs/pages/bibliography.md).
+Sources: 90 of 135 public functions have a read source or a full derivation; see the [bibliography](docs/pages/bibliography.md).
+
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-acoustics/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-acoustics/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-acoustics/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-acoustics/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-acoustics/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-acoustics/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-acoustics/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-acoustics/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-acoustics/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-acoustics/blob/main/php/README.md) | [Swift (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-acoustics/blob/main/cobol/README.md)
 
@@ -1667,7 +1668,7 @@ let t = Measured::new(293.15_f64, 0.5).unwrap();
 let u = speed_of_sound_air_u(t).unwrap(); // 343.236 m/s +/- 0.293 m/s
 ```
 
-The value is the same as in the plain call. See the [guide](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/guide/numbers-with-an-uncertainty.md).
+The `Measured` type is the shared type of the ricemath libraries (`ricemath_core::measured`, alias `num_core`); this library exports it again at `ricemath_acoustics::uncertain`. `Measured::from_fraction` gives an input with no uncertainty. The value is the same as in the plain call. See the [guide](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
 ## Accuracy
 

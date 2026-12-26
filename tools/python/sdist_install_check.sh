@@ -15,13 +15,17 @@ python3 -m venv --system-site-packages "$work/venv"
 (
   cd "$work"
   export CARGO_NET_OFFLINE="${CARGO_NET_OFFLINE:-true}"
+  # Unpack the source package and build in that folder (outside the repository). The package cannot
+  # carry vendor/ (maturin refuses a ".." include), so the checked copy of the shared crate that its
+  # [patch.crates-io] path names is copied in from the repository, until ricemath-core 0.1.3 is published.
+  mkdir "$work/src" "$work/wheels"
+  tar -xzf "${archives[0]}" -C "$work/src" --strip-components=1
+  mkdir -p "$work/src/vendor/generated"
+  cp -R "$root/vendor/generated/num-core" "$work/src/vendor/generated/num-core"
   if "$work/venv/bin/python" -c 'import maturin' 2>/dev/null; then
-    "$work/venv/bin/python" -m pip install --quiet --no-deps --no-build-isolation "${archives[0]}"
+    "$work/venv/bin/python" -m pip install --quiet --no-deps --no-build-isolation "$work/src"
   else
-    # maturin is only a program here (no Python module for pip): unpack the source package, build in
-    # that folder (outside the repository) and install the wheel. The source package is the only input.
-    mkdir "$work/src" "$work/wheels"
-    tar -xzf "${archives[0]}" -C "$work/src" --strip-components=1
+    # maturin is only a program here (no Python module for pip): build the wheel and install it.
     (cd "$work/src" && maturin build --release --offline --out "$work/wheels")
     "$work/venv/bin/python" -m pip install --quiet --no-deps --no-index "$work"/wheels/*.whl
   fi

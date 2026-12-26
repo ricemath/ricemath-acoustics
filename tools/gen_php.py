@@ -409,7 +409,9 @@ def table() -> str:
     for i in range(1, len(parts), 2):
         name = camel(parts[i].strip("` "))
         body = parts[i + 1]
-        if name in left_out:
+        if name in left_out or (
+            "**Available in:** Rust now" in body and f"function {name}(" not in php
+        ):
             continue
         words = re.search(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)", body)
         result = re.search(r"\*\*Result:\*\*[ \t]*\n*([^\n]+)", body)
