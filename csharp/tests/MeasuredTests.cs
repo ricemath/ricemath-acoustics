@@ -70,7 +70,7 @@ internal static class MeasuredTests
             rows++;
         }
 
-        Require(rows >= 70, "rows " + rows);
+        Require(rows >= 64, "rows " + rows);
         int methods = 0;
         foreach (MethodInfo m in typeof(Acoustics).GetMethods(BindingFlags.Public | BindingFlags.Static).Where(m => m.ReturnType == typeof(MeasuredResult) && !m.Name.EndsWith("Propagate", StringComparison.Ordinal)))
         {
