@@ -47,7 +47,11 @@ enum Replay {
         (a.isNaN && b.isNaN) || a.bitPattern == b.bitPattern
     }
 
-    static func camelKey(_ text: String) -> String { text }
+    /// Like a slice of a list that may be shorter than asked.
+    static func slice(_ flat: [Double], _ offset: Int, _ size: Int) -> [Double] {
+        guard offset < flat.count else { return [] }
+        return Array(flat[offset..<min(flat.count, offset + max(0, size))])
+    }
 
     /// Split the numbers of a row by the layout of the function.
     static func arguments(_ name: String, _ flat: [Double]) throws -> ReplayArgs {
@@ -57,24 +61,24 @@ enum Replay {
         var count: Int?
         for parameter in layout.split(separator: " ").map(String.init) {
             if parameter == "^" {
-                count = Int(flat[offset])
+                count = Int(offset < flat.count ? flat[offset] : 0)
                 offset += 1
             } else if parameter == "sos/6" {
-                let rows = Int(flat[offset])
+                let rows = Int(offset < flat.count ? flat[offset] : 0)
                 offset += 1
-                result.values["sos"] = Array(flat[offset..<(offset + rows * 6)])
+                result.values["sos"] = slice(flat, offset, rows * 6)
                 offset += rows * 6
-                result.values["state"] = Array(flat[offset..<(offset + rows * 2)])
+                result.values["state"] = slice(flat, offset, rows * 2)
                 offset += rows * 2
-                result.values["input"] = Array(flat[offset...])
+                result.values["input"] = slice(flat, offset, flat.count)
                 break
             } else if parameter.hasSuffix("[]") || parameter.hasSuffix(":3") {
                 let size = parameter.hasSuffix(":3") ? 3 : (count ?? flat.count - offset)
-                result.values[String(parameter.dropLast(parameter.hasSuffix(":3") ? 2 : 2))] =
-                    Array(flat[offset..<(offset + size)])
+                result.values[String(parameter.dropLast(2))] =
+                    slice(flat, offset, size)
                 offset += size
             } else {
-                result.values[parameter] = [flat[offset]]
+                result.values[parameter] = [offset < flat.count ? flat[offset] : .nan]
                 offset += 1
             }
         }
@@ -110,7 +114,7 @@ final class ReplayTests: XCTestCase {
                 let row = line.components(separatedBy: "\t")
                 let single = row[1] == "f32"
                 let name = names[Int(row[2])!]
-                covered.insert(name + row[1]); FileHandle.standardError.write(Data("DBG \(name) \(row[1]) \(row[3])\n".utf8))
+                covered.insert(name + row[1])
                 var args = try Replay.arguments(name, Replay.decode(row[4]))
                 let capacity = row.count > 8 && !row[8].isEmpty ? row[8].split(separator: ",").map { Int($0)! } : []
                 var size: Int
