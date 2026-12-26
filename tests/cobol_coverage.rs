@@ -32,7 +32,9 @@ fn missing(header: &str, page: &str) -> Vec<String> {
         .filter(|n| EXCEPTIONS.iter().all(|(e, _)| e != n))
         .filter(|n| {
             !page.lines().any(|l| l == format!("### {n}"))
-                || !page.contains(&format!("**Call:** `rm_acoustics_{n}` and `rm_acoustics_{n}_f32`"))
+                || !page.contains(&format!(
+                    "**Call:** `rm_acoustics_{n}` and `rm_acoustics_{n}_f32`"
+                ))
         })
         .collect()
 }
