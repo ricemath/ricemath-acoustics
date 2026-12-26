@@ -1550,6 +1550,8 @@ Note: near_limit (input temperature)
 | `out` | BY REFERENCE | COMP-2 |
 | `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
 
+Not in this language: `level_sum_and_distance`.
+
 ## Release notes
 
 ### 0.1.1

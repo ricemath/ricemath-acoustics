@@ -1035,7 +1035,7 @@ The call `frequency_weighting_f32` has the same arguments with `real(c_float)`.
 
 **Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
 
-Not in this language: `highest_band_index`, `calibration_factor`, `calibration_level_u`, `band_bank_design`, `band_bank_accumulate`, `band_bank_levels`, `recording_band_levels`, `weighted_energy_accumulate`, `recording_total_level`, `recording_level_series`, `programme_loudness`, `channel_weights`, `k_weighting_design`, `segment_length`, `segment_powers`, `loudness_from_power`, `loudness_from_power_u`, `windowed_loudness`, `momentary_loudness_series`, `short_term_loudness_series`, `integrated_loudness`.
+Not in this language: `level_sum_and_distance`, `highest_band_index`, `calibration_factor`, `calibration_level_u`, `band_bank_design`, `band_bank_accumulate`, `band_bank_levels`, `recording_band_levels`, `weighted_energy_accumulate`, `recording_total_level`, `recording_level_series`, `programme_loudness`, `channel_weights`, `k_weighting_design`, `segment_length`, `segment_powers`, `loudness_from_power`, `loudness_from_power_u`, `windowed_loudness`, `momentary_loudness_series`, `short_term_loudness_series`, `integrated_loudness`.
 
 ## Release notes
 
