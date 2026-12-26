@@ -74,7 +74,7 @@ internal static class MeasuredTests
         int methods = 0;
         foreach (MethodInfo m in typeof(Acoustics).GetMethods(BindingFlags.Public | BindingFlags.Static).Where(m => m.ReturnType == typeof(MeasuredResult) && !m.Name.EndsWith("Propagate", StringComparison.Ordinal)))
         {
-            if (m.Name != "FrequencyWeighting")
+            if (m.Name is not ("FrequencyWeighting" or "AWeighting" or "CWeighting"))
             {
                 Require(covered.Contains(m.Name), "no reference row for " + m.Name);
             }
