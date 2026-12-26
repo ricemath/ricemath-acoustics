@@ -8,6 +8,7 @@ import math
 import struct
 import sys
 import warnings
+from itertools import starmap
 from pathlib import Path
 from typing import TYPE_CHECKING, override
 
@@ -103,13 +104,19 @@ def _nom(o: object) -> float:
 
 
 def _near(value: float, expect: float, rel: float = 1e-6, abs_: float = 1e-12) -> None:
-    _is(value == pytest.approx(expect, rel=rel, abs=abs_), f"{value} is not near {expect}")
+    _is(
+        value == pytest.approx(expect, rel=rel, abs=abs_),
+        f"{value} is not near {expect}",
+    )
 
 
 def test_plain_path_keeps_types_and_bits() -> None:
     """The plain path keeps result types, bits and errors."""
     _is(isinstance(ra.speed_of_sound_air(293.15), float), "result is not a float")
-    _is(ra.speed_of_sound_air(293) == ra.speed_of_sound_air(293.0), "int and float differ")
+    _is(
+        ra.speed_of_sound_air(293) == ra.speed_of_sound_air(293.0),
+        "int and float differ",
+    )
     with pytest.raises(ra.InvalidInputError):
         ra.speed_of_sound_air(-1.0)
     with pytest.raises(ctypes.ArgumentError):
@@ -124,7 +131,7 @@ def test_reference_std_dev_and_nominal_bits(
 ) -> None:
     """Each reference row gives the plain nominal bits and the reference standard deviation."""
     sds = [abs(x) * 1e-3 or 1e-3 for x in inputs]
-    args = [U.source(x, s) for x, s in zip(inputs, sds, strict=True)]
+    args = list(starmap(U.source, zip(inputs, sds, strict=True)))
     try:
         plain = getattr(ra, name)(*inputs)
         result = getattr(ra, name)(*args)
@@ -140,7 +147,10 @@ def test_mixed_and_exact_inputs() -> None:
     t = U.source(293.15, 0.5)
     r = ra.air_density(t, 101325.0)
     _near(r.std_dev, 0.004107415769998348 * 0.5, rel=1e-9)
-    _is(ra.air_density(U.source(293.15, 0.0), U.source(101325.0, 0.0)).std_dev == 0.0, "not 0")
+    _is(
+        ra.air_density(U.source(293.15, 0.0), U.source(101325.0, 0.0)).std_dev == 0.0,
+        "not 0",
+    )
     r2 = ra.air_density(293.15, U.source(101325.0, 10.0))
     _near(r2.std_dev, 0.00001188343383148300 * 10.0, rel=1e-9)
 
@@ -148,7 +158,10 @@ def test_mixed_and_exact_inputs() -> None:
 def test_correlation_and_cancellation() -> None:
     """Shared sources cancel exactly and linked sources use the covariance."""
     t = U.source(293.15, 0.5)
-    _is((ra.speed_of_sound_air(t) - ra.speed_of_sound_air(t)).std_dev == 0.0, "not cancelled")
+    _is(
+        (ra.speed_of_sound_air(t) - ra.speed_of_sound_air(t)).std_dev == 0.0,
+        "not cancelled",
+    )
     shared = object()
     a, b = U.source(300.0, 1.0, shared), U.source(300.0, 1.0, shared)
     d = ra.speed_of_sound_air(a) - ra.speed_of_sound_air(b)

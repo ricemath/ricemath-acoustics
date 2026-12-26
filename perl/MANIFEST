@@ -20,3 +20,5 @@ README.md
 t/01-smoke.t
 t/04-uncertain.t
 t/22-pod.t
+t/05-recording.t
+t/lib/Recording.pm
