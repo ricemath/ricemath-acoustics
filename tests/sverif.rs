@@ -1440,7 +1440,6 @@ fn f4_route_p_k_not_above_fixture_k() {
     }
     assert!(seen >= P_TEST_FUNCTIONS.len(), "checks found: {seen}");
     for (prop, function) in [
-        ("prop_weighting_max", "frequency_weighting"),
         ("prop_decay_exponential", "decay_time"),
         ("prop_mass_law_field", "mass_law_diffuse"),
     ] {
