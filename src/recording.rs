@@ -85,26 +85,8 @@ fn count_of<T: Float>(n: usize) -> T {
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn highest_band_index<T: Float>(fraction: u32, sample_rate: T) -> Result<i32, Error> {
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    if fraction == 0 {
-        return Err(invalid("fraction", "must be at least 1"));
-    }
-    check_positive("sample_rate", sample_rate)?;
-    let nyquist = sample_rate * T::HALF;
-    // Start from the band that holds the Nyquist frequency, then step down.
-    let mut i = crate::bands::band_index(fraction, nyquist)?;
-    loop {
-        if band_edges::<T>(fraction, i)?.upper < nyquist {
-            return Ok(i);
-        }
-        i = i.checked_sub(1).ok_or(Error::NoValue {
-            reason: "no band below the Nyquist frequency",
-        })?;
-        if i < -200 {
-            return Err(Error::NoValue {
-                reason: "no band below the Nyquist frequency",
-            });
-        }
-    }
+    let _ = (fraction, sample_rate);
+    withdrawn()
 }
 
 /// The factor `c` from samples to pascal, from a recording of a calibrator of known rms pressure.
