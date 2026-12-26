@@ -2,7 +2,7 @@
 //! (`docs/WITHDRAWN.md`). The test names stay; each test now expects the withdrawn error, also
 //! for the edge inputs that the old tests used.
 
-use ricemath_acoustics::{band_index, exact_centre_frequency, Error};
+use ricemath_acoustics::{Error, band_index, exact_centre_frequency};
 
 /// Withdrawn: the exact lower edge 1 Hz is refused.
 #[test]
