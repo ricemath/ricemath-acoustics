@@ -81,7 +81,7 @@ def length(c: str, short: str, v: str) -> str:
     return f"{v}.count / {divisor}" if divisor > 1 else f"{v}.count"
 
 
-def add_measured(b: Build, v: str, base: str, c: str) -> None:
+def add_measured(b: Build, v: str, base: str, _c: str) -> None:
     """Add a measured input (a struct passed by value)."""
     inp, _ = struct_types(base)
     b.has_float = b.has_float or inp == "MeasuredFloat"
@@ -136,7 +136,10 @@ def add_correlation(b: Build, v: str, base: str) -> None:
     sw = SW[base]
     b.sig.append(f"{v}: [[{sw}]]? = nil")
     b.pre += [
-        f"let {v}C: UnsafeMutablePointer<{sw}>? = try {v}.map {{ Native.copy(try Native.flat($0, n)) }}",
+        (
+            f"let {v}C: UnsafeMutablePointer<{sw}>? = "
+            f"try {v}.map {{ Native.copy(try Native.flat($0, n)) }}"
+        ),
         f"defer {{ {v}C?.deallocate() }}",
     ]
     b.cargs.append(f"{v}C")
@@ -299,17 +302,17 @@ def build(ret: str, name: str, params: list[Param], protos: list[Proto]) -> Func
     body += ["        try Native.check(status, detail)", *[f"        {x}" for x in b.post]]
     if b.outs:
         body.append(f"        return {expr}")
-    head = f"    /// Calls the C function `{name}`. Throws `AcousticsError` when the library rejects an input.\n"
+    head = f"    /// Calls the C function `{name}`. Throws `AcousticsError` on a rejected input.\n"
     head += f"    public static func {sw_name}({', '.join(b.sig)}) throws -> {rtype} {{\n"
     text = head + "\n".join(body) + "\n    }\n"
     call = call_text(sw_name, b.smoke_args)
     smoke = "\n".join([*[f"            {x}" for x in b.smoke_pre], f"            _ = try {call}"])
     plain = not b.propagate and not short.endswith("_u") and not short.endswith("_u_f32")
-    replay = replay_case(b, sw_name, name, plain)
+    replay = replay_case(b, sw_name, plain=plain)
     return Func(name, sw_name, text, smoke, replay, plain, ", ".join(b.sig))
 
 
-def replay_case(b: Build, sw_name: str, name: str, plain: bool) -> str:
+def replay_case(b: Build, sw_name: str, *, plain: bool) -> str:
     """Return the replay case of a plain function: it returns the result as a list of Double."""
     if not plain:
         return ""
@@ -345,9 +348,11 @@ def plain_function(ret: str, name: str, short: str, params: list[Param]) -> Func
         text = f"{doc}    public static func {sw_name}({sig}) -> String {{\n"
         text += f"        Native.string({name}({call}))\n    }}\n"
     else:
-        text = f"{doc}    public static func {sw_name}({sig}) -> Int32 {{\n        {name}({call})\n    }}\n"
+        text = f"{doc}    public static func {sw_name}({sig}) -> Int32 {{\n"
+        text += f"        {name}({call})\n    }}\n"
     args = ", ".join(f"{camel(c)}: {scalar_literal(SW[ctype(t)])}" for t, c in params)
-    return Func(name, sw_name, text, f"            _ = Acoustics.{sw_name}({args})", "", False, sig)
+    smoke = f"            _ = Acoustics.{sw_name}({args})"
+    return Func(name, sw_name, text, smoke, "", plain=False, sig=sig)
 
 
 def header(extra: str = "") -> str:
