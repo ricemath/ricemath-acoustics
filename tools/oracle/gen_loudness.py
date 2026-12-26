@@ -34,46 +34,57 @@ def pmul(p: list, q: list) -> list:
     return out
 
 
-def to_s(coef: list, c: mp.mpf) -> list:
-    """Return the analogue polynomial in s of sum coef[k] z^-k, with z = (c + s) / (c - s)."""
-    # sum coef[k] (c - s)^k (c + s)^(2 - k), lowest power of s first
-    total = [mp.mpf(0)] * 3
-    for k, a in enumerate(coef):
-        term = [mp.mpf(1)]
-        for _ in range(k):
-            term = pmul(term, [c, -1])
-        for _ in range(2 - k):
-            term = pmul(term, [c, 1])
-        total = [t + a * x for t, x in zip(total, term, strict=True)]
-    return total
+def psq(d: list, s: mp.mpf) -> mp.mpf:
+    """Return |d0 + d1 z + d2 z^2|^2 with s = sin^2(pi f / fs)."""
+    return (
+        (d[0] + d[1] + d[2]) ** 2 * (1 - s)
+        + (d[0] - d[1] + d[2]) ** 2 * s
+        - 16 * d[0] * d[2] * s * (1 - s)
+    )
 
 
-def to_z(poly: list, c: mp.mpf) -> list:
-    """Return sum q[k] z^-k of the polynomial in s, with s = c (1 - z^-1) / (1 + z^-1)."""
-    total = [mp.mpf(0)] * 3
-    for k, a in enumerate(poly):
-        term = [mp.mpf(1)]
-        for _ in range(k):
-            term = pmul(term, [c, -c])
-        for _ in range(2 - k):
-            term = pmul(term, [1, 1])
-        total = [t + a * x for t, x in zip(total, term, strict=True)]
-    return total
+def stage(table: tuple, fs: int, shelf: bool) -> list:
+    """Return [b0, b1, b2, 1, a1, a2] of one stage at the sample rate fs.
 
-
-def stage(table: tuple, fs: int) -> list:
-    """Return [b0, b1, b2, 1, a1, a2] of one stage at the sample rate fs."""
+    The poles are moved to the new rate (a2^k, angle k theta, k = 48000 / fs); the numerator
+    is fitted so that the response equals the 48 kHz response at three frequencies.
+    """
     t = [mp.mpf(v) for v in table]
     if fs == 48000:
         return [t[0] / t[3], t[1] / t[3], t[2] / t[3], mp.mpf(1), t[4] / t[3], t[5] / t[3]]
-    b = to_z(to_s(t[:3], mp.mpf(96000)), mp.mpf(2 * fs))
-    a = to_z(to_s(t[3:], mp.mpf(96000)), mp.mpf(2 * fs))
-    return [b[0] / a[0], b[1] / a[0], b[2] / a[0], mp.mpf(1), a[1] / a[0], a[2] / a[0]]
+    k = mp.mpf(48000) / fs
+    m = min(mp.mpf(fs), mp.mpf(48000))
+    theta = mp.acos(-t[4] / (2 * mp.sqrt(t[5])))
+    anew = [mp.mpf(1), -2 * t[5] ** (k / 2) * mp.cos(k * theta), t[5] ** k]
+
+    def s_of(f: mp.mpf) -> mp.mpf:
+        return mp.sin(mp.pi * f / fs) ** 2
+
+    def y_of(f: mp.mpf) -> mp.mpf:
+        big = mp.sin(mp.pi * f / 48000) ** 2
+        return psq(t[:3], big) / psq(t[3:], big) * psq(anew, s_of(f))
+
+    if not shelf:
+        f = mp.mpf("0.45") * m
+        g = mp.sqrt(y_of(f)) / (4 * s_of(f))
+        return [g, -2 * g, g, mp.mpf(1), anew[1], anew[2]]
+    fa, fb = mp.mpf("0.15") * m, mp.mpf("0.45") * m
+    y0, ya, yb = y_of(mp.mpf(0)), y_of(fa), y_of(fb)
+    sa, sb = s_of(fa), s_of(fb)
+    ra = (ya - y0 * (1 - sa)) / sa
+    rb = (yb - y0 * (1 - sb)) / sb
+    b2sq = (ra - rb) / (4 * (sb - sa))
+    b1sq = max(mp.mpf(0), ra - 4 * b2sq * (1 - sa))
+    w = (mp.sqrt(y0) + mp.sqrt(b1sq)) / 2
+    b0 = (w + mp.sqrt(max(mp.mpf(0), w * w + b2sq))) / 2
+    b1 = (mp.sqrt(y0) - mp.sqrt(b1sq)) / 2
+    b2 = -b2sq / (4 * b0)
+    return [b0, b1, b2, mp.mpf(1), anew[1], anew[2]]
 
 
 def design(fs: int) -> list:
     """Return the two K-weighting sections."""
-    return [stage(SHELF, fs), stage(HIGH_PASS, fs)]
+    return [stage(SHELF, fs, True), stage(HIGH_PASS, fs, False)]
 
 
 def seg_len(fs: int) -> int:
@@ -233,7 +244,7 @@ def list_rows() -> list[str]:
         line("segment_length", repr(float(fs)), seg_len(fs), "-")
         for fs in (8000, 22050, 44100, 48000, 96000, 11)
     ]
-    for fs in (48000, 44100, 8000, 96000):
+    for fs in (48000, 44100, 8000, 96000, 11025, 22050, 192000):
         sos = design(fs)
         out += [
             line("k_weighting_design", f"{fs};{s};{c}", num(sos[s][c]), "-")
