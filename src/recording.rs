@@ -81,6 +81,11 @@ fn count_of<T: Float>(n: usize) -> T {
 ///
 /// Citation: `spec/recording.yaml` (band edges from the definition; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/recording.md#highest_band_index`.
 pub fn highest_band_index<T: Float>(fraction: u32, sample_rate: T) -> Result<i32, Error> {
     if fraction == 0 {
         return Err(invalid("fraction", "must be at least 1"));
@@ -129,6 +134,11 @@ pub fn highest_band_index<T: Float>(fraction: u32, sample_rate: T) -> Result<i32
 ///
 /// Citation: `spec/recording.yaml` (definition of rms; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/recording.md#calibration_factor`.
 pub fn calibration_factor<T: Float>(samples: &[T], known_rms: T) -> Result<T, Error> {
     check_slice("samples", samples)?;
     check_positive("known_rms", known_rms)?;
@@ -169,6 +179,11 @@ pub fn calibration_factor<T: Float>(samples: &[T], known_rms: T) -> Result<T, Er
 ///
 /// Citation: `spec/recording.yaml` (first-order propagation; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/recording.md#calibration_level_u`.
 pub fn calibration_level_u<T: Float>(calibration: T, calibration_u: T) -> Result<T, Error> {
     check_positive("calibration", calibration)?;
     crate::error::check_non_negative("calibration_u", calibration_u)?;
@@ -200,6 +215,12 @@ pub fn calibration_level_u<T: Float>(calibration: T, calibration_u: T) -> Result
 ///
 /// Citation: `spec/recording.yaml` (uses `spec/band_filters.yaml`; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/recording.md#band_bank_design`.
+/// - Gap: depends on `band_filter`, which has no source read.
 pub fn band_bank_design<T: Float>(
     fraction: u32,
     first_index: i32,
@@ -257,6 +278,11 @@ pub fn band_bank_design<T: Float>(
 ///
 /// Citation: `spec/recording.yaml` (definition of the band level; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/recording.md#band_bank_accumulate`.
 pub fn band_bank_accumulate<T: Float>(
     order: u32,
     sos: &[[T; 6]],
@@ -312,6 +338,11 @@ pub fn band_bank_accumulate<T: Float>(
 ///
 /// Citation: `spec/recording.yaml` (definition of the level; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/recording.md#band_bank_levels`.
 pub fn band_bank_levels<T: Float>(
     energy: &[T],
     count: usize,
@@ -372,6 +403,12 @@ pub fn band_bank_levels<T: Float>(
 ///
 /// Citation: `spec/recording.yaml` (definition of the band level; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/recording.md#recording_band_levels`.
+/// - Gap: depends on `band_filter`, which has no source read.
 pub fn recording_band_levels<T: Float>(
     fraction: u32,
     first_index: i32,
@@ -457,6 +494,11 @@ pub fn recording_band_levels<T: Float>(
 ///
 /// Citation: `spec/recording.yaml` (definition of the level; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - definition: the equation is in the method section.
+/// - Method: `docs/methods/recording.md#weighted_energy_accumulate`.
 pub fn weighted_energy_accumulate<T: Float>(
     sos: &[[T; 6]],
     state: &mut [[T; 2]],
@@ -508,6 +550,12 @@ pub fn weighted_energy_accumulate<T: Float>(
 ///
 /// Citation: `spec/recording.yaml` (uses `spec/weighting_filters.yaml`; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/recording.md#recording_total_level`.
+/// - Gap: depends on `weighting_filter`, which has no source read.
 pub fn recording_total_level<T: Float>(
     weighting: Weighting,
     samples: &[T],
@@ -596,6 +644,12 @@ fn design<T: Float>(
 ///
 /// Citation: `spec/recording.yaml` (definition of time weighting; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+///
+/// # References
+///
+/// - algorithm: the equation is in the method section.
+/// - Method: `docs/methods/recording.md#recording_level_series`.
+/// - Gap: no source read for the exponential time weighting.
 pub fn recording_level_series<T: Float>(
     weighting: Weighting,
     samples: &[T],
