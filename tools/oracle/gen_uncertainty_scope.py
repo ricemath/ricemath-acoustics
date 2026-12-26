@@ -119,7 +119,7 @@ def scope_rows() -> list[str]:
                 assert "[" in signature, f"unclassified scalar {name}"
             decision, limits, seam = f"out: {reason}", "not applicable", "not applicable"
         rows.append(f"| `{module}::{name}` | {decision} | {limits} | {seam}; {link} |")
-    return [*rows, *module_rows("recording"), *module_rows("loudness")]
+    return [*rows, *module_rows("recording"), *module_rows("loudness"), *module_rows("whole_task")]
 
 
 def module_rows(module: str) -> list[str]:
@@ -131,6 +131,8 @@ def module_rows(module: str) -> list[str]:
         if not match:
             continue
         name = match.group(1)
+        if module == "whole_task" and name.endswith("_u"):
+            continue
         if name in LIMITS:
             decision, limits = "in scope", LIMITS[name]
             seam = "none in valid interior; smooth formula"
@@ -138,6 +140,11 @@ def module_rows(module: str) -> list[str]:
             reason = "arrays or slices (including fixed arrays and output buffers)"
             if name == "loudness_from_power":
                 reason = "Rust only (`loudness_from_power_u`); the other languages are later rows"
+            elif module == "whole_task":
+                reason = (
+                    "not in scope for the C forms: the result is a record; "
+                    "each part has its own form for uncertain numbers"
+                )
             elif name in {"highest_band_index", "segment_length"}:
                 reason = "integer output; discrete band membership"
             decision, limits, seam = f"out: {reason}", "not applicable", "not applicable"
