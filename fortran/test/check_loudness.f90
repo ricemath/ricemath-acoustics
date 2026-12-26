@@ -135,7 +135,7 @@ contains
     character(len=*), intent(in) :: name, args, ocol
     real(c_double), allocatable :: a(:), x(:), amps(:), gains(:)
     real(c_double) :: o, y, w(6), out(512), sos(12), st4(24), ymore(1), tol
-    real(c_double) :: sosb(64, 6)
+    real(c_double) :: sosb(64, 6), s3b(2)
     real(c_double), allocatable :: sosflat(:), seg(:), s3(:)
     integer :: n, frames, nch, ia, ib
     integer(c_size_t) :: written, cnt
@@ -211,6 +211,20 @@ contains
     case ('highest_band_index')
       call highest_band_index(int(a(1), c_int32_t), a(2), idx, st)
       y = real(idx, c_double)
+    case ('weighted_energy_accumulate')
+      y = 0
+      call weighted_energy_accumulate(sos(1:0), s3b(1:0), a(2:), a(1), y, st)
+    case ('recording_total_level')
+      allocate (sosflat(18), s3(6))
+      sosflat = 0
+      s3 = 0
+      call recording_total_level(RA_WEIGHTING_Z, a(4:), a(1), a(2), a(3), sosflat, s3, y, st)
+    case ('recording_level_series')
+      allocate (sosflat(18), s3(6), seg(size(a) - 4))
+      sosflat = 0
+      s3 = 0
+      call recording_level_series(RA_WEIGHTING_Z, a(5:), a(1), a(2), a(4), a(3), sosflat, s3, seg, st)
+      y = seg(size(seg))
     case default
       return
     end select
@@ -220,7 +234,7 @@ contains
     else
       call near(name, y, o, tol)
     end if
-    if (.false.) st4 = sosb(1, 1)
+    if (.false.) st4 = sosb(1, 1) + s3b(1)
   end subroutine
 
   ! The accumulate and recording calls: checked against each other and a known level.
