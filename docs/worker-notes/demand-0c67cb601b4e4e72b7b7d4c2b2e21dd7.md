@@ -1,2 +1,3 @@
 Start: fix ruff lint findings in python/ (S101 asserts in tests, E501, format) and gate failure (cobol calls.c 'undefined').
 Fixed ruff; cobol test passes; running gate
+- 2026-12-26T20:48:38Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: CHANGELOG.md, cobol/README.md, cobol/test/replay.mjs, csharp/README.md, docs/language-coverage.md, docs/worker-notes/demand-0c67cb601b4e4e72b7b7d4c2b2e21dd7.md, java/README.md, java/src/main/java/com/ricemath/acoustics/Acoustics.java, java/src/main/java/com/ricemath/acoustics/Native.java, kotlin/README.md, kotlin/src/main/kotlin/com/ricemath/acoustics/kotlin/Acoustics.kt, php/src/declarations.h.
