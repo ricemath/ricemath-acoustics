@@ -354,29 +354,34 @@ def sources_line(name: str, d: dict) -> str:
     return f"**Sources:** {ws + '; ' if ws else ''}method in `{e.get('method', 'none')}` ({state})."
 
 
+def strip_marked(text: str, prefix: str) -> list[str]:
+    """Lines of text without the lines that start with prefix and the blank line after each."""
+    out: list[str] = []
+    skip = False
+    for ln in text.split("\n"):
+        if skip and ln == "":
+            skip = False
+            continue
+        skip = False
+        if ln.startswith(prefix):
+            skip = True
+            continue
+        out.append(ln)
+    return out
+
+
 def pages_text(root: Path, d: dict) -> str | None:
     """docs/pages/functions.md with a Sources line in each section."""
     p = root / "docs" / "pages" / "functions.md"
     if not p.exists():
         return None
-    text = p.read_text()
-    text = "\n".join(ln for ln in text.split("\n") if not ln.startswith("**Sources:** "))
+    text = "\n".join(strip_marked(p.read_text(), "**Sources:** "))
     for name in sorted(d["funcs"]):
-        a, b = section(text, name)
+        a, _b = section(text, name)
         if a < 0 or d["funcs"][name].get("kind") is None:
             continue
         lines = text.split("\n")
-        at = b
-        for i in range(a, b):
-            if lines[i].startswith("**Method:**"):
-                at = i
-                break
-        ins = [sources_line(name, d), ""]
-        if at == b:
-            while at > a and lines[at - 1] == "":
-                at -= 1
-            ins = ["", sources_line(name, d)]
-        lines[at:at] = ins
+        lines[a + 2:a + 2] = [sources_line(name, d), ""]
         text = "\n".join(lines)
     return text
 
@@ -389,13 +394,13 @@ def readme_text(root: Path, d: dict, funcs: dict) -> str | None:
     done = sum(1 for n in funcs if complete(n, d, root))
     line = (f"Sources: {done} of {len(funcs)} public functions have a read source or a full derivation; "
             "see the [bibliography](docs/pages/bibliography.md).")
-    out = [ln for ln in p.read_text().split("\n") if not ln.startswith("Sources: ")]
+    out = strip_marked(p.read_text(), "Sources: ")
     for i, ln in enumerate(out):
         if ln.startswith("## In plain words"):
-            out[i + 1:i + 1] = ["", line]
+            out[i + 2:i + 2] = [line, ""]
             break
     else:
-        out[1:1] = ["", line]
+        out[2:2] = [line, ""]
     return "\n".join(out)
 
 

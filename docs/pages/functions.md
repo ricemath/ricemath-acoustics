@@ -115,6 +115,8 @@ The usual order of calls for a room is: air, then absorption, then reverberation
 
 ### speed_of_sound_air
 
+**Sources:** method in `docs/methods/air.md#speed_of_sound_air` (gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol).
+
 **In plain words:** Tells you how fast sound moves through dry air at a given temperature. You need it to find wavelengths or echo delays.
 
 **More detail:** The result is how fast a sound wave travels through dry air at that temperature. The speed grows with the square root of the temperature: `c = sqrt(gamma R T / M)`, with `gamma = 1.4`, `R = 8.314462618 J/(mol K)` and `M = 0.0289645 kg/mol`. The method is the [ideal gas](https://en.wikipedia.org/wiki/Ideal_gas_law) model of the [speed of sound](https://en.wikipedia.org/wiki/Speed_of_sound). At 293.15 K (20 degrees Celsius) the result is about 343.2 m/s. The model has no humidity term.
@@ -128,13 +130,13 @@ The usual order of calls for a room is: air, then absorption, then reverberation
 
 **It fails when:** the temperature is not a finite number or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 
-**Sources:** method in `docs/methods/air.md#speed_of_sound_air` (gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol).
-
 **Method:** It uses the ideal-gas rule for dry air.
 
 **Uncertain form:** `speed_of_sound_air_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: temperature > 0 K. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: none, so every output is available.
 
 ### air_density
+
+**Sources:** method in `docs/methods/air.md#air_density` (gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol).
 
 **In plain words:** Tells you how heavy a cubic metre of dry air is, when you know the temperature and the pressure. You need it for impedance and for sound models.
 
@@ -150,13 +152,13 @@ The usual order of calls for a room is: air, then absorption, then reverberation
 
 **It fails when:** the temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 
-**Sources:** method in `docs/methods/air.md#air_density` (gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol).
-
 **Method:** It uses the ideal-gas rule for dry air.
 
 **Uncertain form:** `air_density_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: temperature > 0 K; pressure > 0 Pa. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: none, so every output is available.
 
 ### characteristic_impedance_air
+
+**Sources:** method in `docs/methods/air.md#characteristic_impedance_air` (gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol).
 
 **In plain words:** Tells you how much the air resists a sound wave. You need it when you compare sound in air with sound in a wall or a device.
 
@@ -172,13 +174,13 @@ The usual order of calls for a room is: air, then absorption, then reverberation
 
 **It fails when:** the temperature or the pressure is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 
-**Sources:** method in `docs/methods/air.md#characteristic_impedance_air` (gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol).
-
 **Method:** It multiplies the air density by the speed of sound.
 
 **Uncertain form:** `characteristic_impedance_air_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: temperature > 0 K; pressure > 0 Pa. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: none, so every output is available.
 
 ### wavelength
+
+**Sources:** method in `docs/methods/air.md#wavelength` (complete).
 
 **In plain words:** Tells you how long one sound wave is, when you know the speed of sound and the frequency. You need it to size absorbers and to find where room problems start.
 
@@ -194,8 +196,6 @@ The usual order of calls for a room is: air, then absorption, then reverberation
 
 **It fails when:** the speed or the frequency is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 
-**Sources:** method in `docs/methods/air.md#wavelength` (complete).
-
 **Method:** It divides the speed by the frequency.
 
 **Uncertain form:** `wavelength_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: speed > 0; frequency > 0. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: none, so every output is available.
@@ -207,6 +207,8 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 ![Two bars on a logarithmic frequency axis: the octave band from 707.9 to 1412.5 Hz and the third-octave band from 891.3 to 1122.0 Hz, both centred on 1000 Hz.](../images/acoustics-octave-bands.svg)
 
 ### exact_centre_frequency
+
+**Sources:** IEC 2014, eq. 2 and Table 1 of martin2021 (via); method in `docs/methods/bands.md#exact_centre_frequency` (complete).
 
 **In plain words:** Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum.
 
@@ -222,13 +224,13 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 
 **It fails when:** `fraction` is 0 (invalid input). It also fails when the frequency is not finite or is too small for the float type (no value).
 
-**Sources:** IEC 2014, eq. 2 and Table 1 of martin2021 (via); method in `docs/methods/bands.md#exact_centre_frequency` (complete).
-
 **Method:** It uses the base-10 octave ratio from 1000 Hz.
 
 **Uncertain form:** `exact_centre_frequency` takes plain numbers only. It has no uncertain form and no warning.
 
 ### band_edges
+
+**Sources:** IEC 2014, eq. 2 and Table 1 of martin2021 (via); method in `docs/methods/bands.md#band_edges` (complete).
 
 **In plain words:** Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers.
 
@@ -244,13 +246,13 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 
 **It fails when:** `fraction` is 0 (invalid input). It also fails when one value is not finite or is too small for the float type (no value).
 
-**Sources:** IEC 2014, eq. 2 and Table 1 of martin2021 (via); method in `docs/methods/bands.md#band_edges` (complete).
-
 **Method:** It puts the edges half a band below and above the exact centre frequency.
 
 **Uncertain form:** `band_edges` takes plain numbers only. It has no uncertain form and no warning.
 
 ### band_index
+
+**Sources:** IEC 2014, eq. 2 and Table 1 of martin2021 (via); method in `docs/methods/bands.md#band_index` (complete).
 
 **In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
 
@@ -266,8 +268,6 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 
 **It fails when:** `fraction` is 0, or the frequency is not finite or is 0 or less (invalid input). It also fails when the band number does not fit in a 32-bit whole number or an edge is not usable (no value).
 
-**Sources:** IEC 2014, eq. 2 and Table 1 of martin2021 (via); method in `docs/methods/bands.md#band_index` (complete).
-
 **Method:** It makes a first guess with a logarithm. Then it checks the guess against the band edges.
 
 **Uncertain form:** `band_index` takes plain numbers only. It has no uncertain form and no warning.
@@ -275,6 +275,8 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 ## Decibel arithmetic
 
 ### db_from_power_ratio
+
+**Sources:** method in `docs/methods/db.md#db_from_power_ratio` (complete).
 
 **In plain words:** Turns a power ratio into decibels. You need it when you compare two powers, for example the power after and before an amplifier.
 
@@ -289,13 +291,13 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 
 **It fails when:** the ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value).
 
-**Sources:** method in `docs/methods/db.md#db_from_power_ratio` (complete).
-
 **Method:** It computes 10 times the base-10 logarithm of the ratio.
 
 **Uncertain form:** `db_from_power_ratio_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: ratio >= 0; zero produces NoValue. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: none, so every output is available.
 
 ### db_from_amplitude_ratio
+
+**Sources:** method in `docs/methods/db.md#db_from_amplitude_ratio` (complete).
 
 **In plain words:** Turns a pressure ratio or a voltage ratio into decibels. You need it to show a sound pressure as a level.
 
@@ -310,13 +312,13 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 
 **It fails when:** the ratio is negative or not finite (invalid input). It also fails when the ratio is 0 (no value).
 
-**Sources:** method in `docs/methods/db.md#db_from_amplitude_ratio` (complete).
-
 **Method:** It computes 20 times the base-10 logarithm of the ratio.
 
 **Uncertain form:** `db_from_amplitude_ratio_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: ratio >= 0; zero produces NoValue. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: none, so every output is available.
 
 ### power_ratio_from_db
+
+**Sources:** method in `docs/methods/db.md#power_ratio_from_db` (complete).
 
 **In plain words:** Turns decibels back into a power ratio. You need it when you must work with real power values again.
 
@@ -331,13 +333,13 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 
 **It fails when:** the level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value).
 
-**Sources:** method in `docs/methods/db.md#power_ratio_from_db` (complete).
-
 **Method:** It computes 10 to the power of the level divided by 10.
 
 **Uncertain form:** `power_ratio_from_db_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: finite level; finite output (underflow to zero is accepted). The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: none, so every output is available.
 
 ### amplitude_ratio_from_db
+
+**Sources:** method in `docs/methods/db.md#amplitude_ratio_from_db` (complete).
 
 **In plain words:** Turns decibels back into a pressure ratio or a voltage ratio. You need it to find a pressure from a level.
 
@@ -352,13 +354,13 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 
 **It fails when:** the level is not finite (invalid input). It also fails when the ratio is too large for the float type (no value).
 
-**Sources:** method in `docs/methods/db.md#amplitude_ratio_from_db` (complete).
-
 **Method:** It computes 10 to the power of the level divided by 20.
 
 **Uncertain form:** `amplitude_ratio_from_db_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: finite level; finite output (underflow to zero is accepted). The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: none, so every output is available.
 
 ### db_sum
+
+**Sources:** method in `docs/methods/db.md#db_sum` (complete).
 
 **In plain words:** Tells you the total level of several sounds that play at the same time. Two equal sounds of 60 dB give 63 dB, not 120 dB.
 
@@ -373,13 +375,13 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 
 **It fails when:** the list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value).
 
-**Sources:** method in `docs/methods/db.md#db_sum` (complete).
-
 **Method:** It adds the energies of the levels and turns the sum back into dB.
 
 **Uncertain form:** `db_sum` takes plain numbers only. It has no uncertain form and no warning.
 
 ### db_mean
+
+**Sources:** method in `docs/methods/db.md#db_mean` (complete).
 
 **In plain words:** Tells you the average level of several sounds of equal length. It is not the plain average of the dB numbers.
 
@@ -394,13 +396,13 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 
 **It fails when:** the list is empty or has a value that is not finite (invalid input). It also fails when the result is not a finite number (no value).
 
-**Sources:** method in `docs/methods/db.md#db_mean` (complete).
-
 **Method:** It takes the mean of the energies of the levels and turns it back into dB.
 
 **Uncertain form:** `db_mean` takes plain numbers only. It has no uncertain form and no warning.
 
 ### db_difference
+
+**Sources:** method in `docs/methods/db.md#db_difference` (complete).
 
 **In plain words:** Tells you the level of a sound source when you know the total level and the level of the background noise. You need it to remove the noise from a measurement.
 
@@ -416,8 +418,6 @@ Bands cut the pitch range into groups of equal width on a logarithmic scale. The
 
 **It fails when:** an input is not finite (invalid input). It also fails when `total` is not greater than `background` (no value).
 
-**Sources:** method in `docs/methods/db.md#db_difference` (complete).
-
 **Method:** It subtracts the energy of the background from the energy of the total.
 
 **Uncertain form:** `db_difference_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: finite total > finite background; computed difference > 0. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: none, so every output is available.
@@ -429,6 +429,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 ![A falling decay curve from 0 dB to -60 dB with three bars that mark the fit ranges of EDT (0 to -10 dB), T20 (-5 to -25 dB) and T30 (-5 to -35 dB).](../images/acoustics-decay-ranges.svg)
 
 ### schroeder_decay
+
+**Sources:** Hak and others 2012, Table I, p. 909 (direct); Goswami 2026, eq. 2 to 4 (direct); Schroeder 1965, missing (none); method in `docs/methods/decay.md#schroeder_decay` (complete).
 
 **In plain words:** Turns the response of a room into a decay curve. The curve shows how the sound energy falls with time. You need it to see the echo of a room.
 
@@ -444,13 +446,13 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** `impulse` is empty or has a value that is not finite, or `out` is too short (invalid input). It also fails when all samples are 0 (no value).
 
-**Sources:** Hak and others 2012, Table I, p. 909 (direct); Goswami 2026, eq. 2 to 4 (direct); Schroeder 1965, missing (none); method in `docs/methods/decay.md#schroeder_decay` (complete).
-
 **Method:** It adds the squared samples from the end to the start and divides by the total (backward integration).
 
 **Uncertain form:** `schroeder_decay` takes plain numbers only. It has no uncertain form and no warning.
 
 ### decay_time
+
+**Sources:** withdrawn; see the page of closed functions.
 
 **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
 
@@ -468,13 +470,13 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, or `scratch` is too short (invalid input). It also fails when all samples are 0, the curve does not reach the end of the range, fewer than two samples are in the range, or the slope does not fall (no value).
 
-**Sources:** withdrawn; see the page of closed functions.
-
 **Method:** It fits a straight line to the decay curve over the range and scales its slope to 60 dB.
 
 **Uncertain form:** `decay_time` takes plain numbers only. It has no uncertain form and no warning.
 
 ### decay_time_between
+
+**Sources:** Goswami 2026, eq. 7 and T = -60/slope (direct); Schroeder 1965, missing (none); method in `docs/methods/decay.md#decay_time_between` (complete).
 
 **In plain words:** Tells you the reverberation time of a room from its impulse response, for a range of levels that you choose. Use it when EDT, T20 and T30 do not fit.
 
@@ -493,8 +495,6 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, `scratch` is too short, a level is not finite, `start_db` is above 0, or `end_db` is not below `start_db` (invalid input). It also fails when all samples are 0, the curve does not reach `end_db`, fewer than two samples are in the range, or the slope does not fall (no value).
 
-**Sources:** Goswami 2026, eq. 7 and T = -60/slope (direct); Schroeder 1965, missing (none); method in `docs/methods/decay.md#decay_time_between` (complete).
-
 **Method:** It fits a straight line to the decay curve between the two levels and scales its slope to 60 dB.
 
 **Uncertain form:** `decay_time_between` takes plain numbers only. It has no uncertain form and no warning.
@@ -502,6 +502,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 ## Sound levels over time
 
 ### equivalent_level
+
+**Sources:** method in `docs/methods/levels.md#equivalent_level` (complete).
 
 **In plain words:** Tells you the steady level that has the same energy as a sound that changes. Use it to give one number for a noisy hour.
 
@@ -517,13 +519,13 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** `pressures` is empty or not finite, or `reference` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
 
-**Sources:** method in `docs/methods/levels.md#equivalent_level` (complete).
-
 **Method:** It takes the mean of the squared pressures and compares it to the squared reference.
 
 **Uncertain form:** `equivalent_level` takes plain numbers only. It has no uncertain form and no warning.
 
 ### exposure_level
+
+**Sources:** method in `docs/methods/levels.md#exposure_level` (complete).
 
 **In plain words:** Tells you the total sound energy of an event. It is shown as the level of a sound that lasts one second. A long event gives a higher number than a short one.
 
@@ -540,13 +542,13 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** `pressures` is empty or not finite, or `sample_rate` or `reference` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
 
-**Sources:** method in `docs/methods/levels.md#exposure_level` (complete).
-
 **Method:** It adds the squared pressures, divides by the sample rate and compares the result to the squared reference.
 
 **Uncertain form:** `exposure_level` takes plain numbers only. It has no uncertain form and no warning.
 
 ### exposure_level_from_leq
+
+**Sources:** method in `docs/methods/levels.md#exposure_level_from_leq` (complete).
 
 **In plain words:** Turns a known average level and a duration into the exposure level. Use it when you do not have the pressure samples.
 
@@ -562,13 +564,13 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** `leq` is not finite, or `duration` is not finite or is 0 or less (invalid input). It also fails when the result is not a finite number (no value).
 
-**Sources:** method in `docs/methods/levels.md#exposure_level_from_leq` (complete).
-
 **Method:** It adds 10 times the base-10 logarithm of the duration in seconds to the level.
 
 **Uncertain form:** `exposure_level_from_leq_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: finite leq; duration > 0. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: none, so every output is available.
 
 ### exceedance_level
+
+**Sources:** method in `docs/methods/levels.md#exceedance_level` (gap: no source read for the nearest-rank rule).
 
 **In plain words:** Tells you the level that a sound is louder than for a chosen percent of the time. For example, L10 is the level that is exceeded for 10 percent of the time. It shows the loud peaks of a noise.
 
@@ -584,8 +586,6 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** `levels` is empty or not finite, or `percent` is not finite or is outside 0 to 100 (invalid input). The list is not changed in that case.
 
-**Sources:** method in `docs/methods/levels.md#exceedance_level` (gap: no source read for the nearest-rank rule).
-
 **Method:** It sorts the levels and picks the one at the nearest rank.
 
 **Uncertain form:** `exceedance_level` takes plain numbers only. It has no uncertain form and no warning.
@@ -593,6 +593,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 ## Wall sound insulation
 
 ### mass_law_normal
+
+**Sources:** method in `docs/methods/partition.md#mass_law_normal` (complete).
 
 **In plain words:** Tells you how much sound a heavy, thin wall stops when the sound hits it straight on. A heavier wall and a higher frequency give a higher number.
 
@@ -609,13 +611,13 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** an input is not finite or is 0 or less (invalid input). It also fails when an inner value or the result is not a finite number (no value).
 
-**Sources:** method in `docs/methods/partition.md#mass_law_normal` (complete).
-
 **Method:** It uses the mass law for a limp wall at normal incidence.
 
 **Uncertain form:** `mass_law_normal_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: surface_mass, frequency, impedance > 0; finite a = pi frequency surface_mass / impedance. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: N: a = 1 (stable-form switch). Near this place the std_dev is the larger one with a near_limit warning (a corner). When the step of the value is large the output is unavailable, with the reason (a jump).
 
 ### mass_law_diffuse
+
+**Sources:** method in `docs/methods/partition.md#mass_law_diffuse` (complete).
 
 **In plain words:** Tells you how much sound a heavy, thin wall stops when the sound comes from all directions, as in a room.
 
@@ -633,13 +635,13 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** an input is not finite or is 0 or less, or the angle is above pi/2 (invalid input). It also fails when an inner value or the result is not a finite number (no value).
 
-**Sources:** method in `docs/methods/partition.md#mass_law_diffuse` (complete).
-
 **Method:** It uses the mass law for a limp wall and averages it over all angles up to the limit angle.
 
 **Uncertain form:** `mass_law_diffuse_u` takes one measured number (value, std_dev) for each input, in the order of the plain call, and gives the value, its std_dev and an optional warning. Limits that give a near_limit warning: surface_mass, frequency, impedance > 0; 0 < limit_angle <= T::PI/2; finite a and q. The warning names the input when its nominal value plus or minus 2 std_dev leaves the range. Corners and jumps: D: q = MIN_POSITIVE (zero clamp). Near this place the std_dev is the larger one with a near_limit warning (a corner). When the step of the value is large the output is unavailable, with the reason (a jump).
 
 ### critical_frequency
+
+**Sources:** method in `docs/methods/partition.md#critical_frequency` (complete).
 
 **In plain words:** Tells you the frequency where a plate, such as glass or a board, lets much more sound through. You need it to avoid weak spots in a wall.
 
@@ -657,8 +659,6 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 **Result:** the critical frequency in Hz.
 
 **It fails when:** an input is not finite, one of the first four inputs is 0 or less, or the Poisson ratio is outside 0 to 1 (invalid input). It also fails when the result is not a finite number (no value).
-
-**Sources:** method in `docs/methods/partition.md#critical_frequency` (complete).
 
 **Method:** It uses the plate bending formula for the frequency where the plate wave and the air wave match.
 
@@ -778,6 +778,8 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 ### clarity
 
+**Sources:** Hak and others 2012, Table I, p. 909 (direct); Goswami 2026, eq. 9 to 11 (direct); method in `docs/methods/clarity.md#clarity` (complete).
+
 **In plain words:** Tells you how clear a room sounds. It compares the early sound with the late sound. A high number means clear speech or music. Use 0.05 s for speech (C50) and 0.08 s for music (C80).
 
 **More detail:** Clarity compares the energy that arrives early with the energy that arrives late: `C = 10 log10(Ee / El)`. A sample is early when `i + 1/2 < early_time * sample_rate`. Use 0.05 s for C50 (speech) and 0.08 s for C80 (music). The toy response 1, 0.5, 0.25, 0.125 at 4 Hz with an early time of 0.5 s has `Ee` = 1.25 and `El` = 0.078125, so the clarity is 12.04 dB. See [architectural acoustics](https://en.wikipedia.org/wiki/Architectural_acoustics).
@@ -793,13 +795,13 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** `impulse` is empty or not finite, or `sample_rate` or `early_time` is not finite or is 0 or less (invalid input). It also fails when all samples are 0, or the early or late part has no energy (no value).
 
-**Sources:** Hak and others 2012, Table I, p. 909 (direct); Goswami 2026, eq. 9 to 11 (direct); method in `docs/methods/clarity.md#clarity` (complete).
-
 **Method:** It computes 10 times the base-10 logarithm of the early energy divided by the late energy.
 
 **Uncertain form:** `clarity` takes plain numbers only. It has no uncertain form and no warning.
 
 ### definition
+
+**Sources:** Hak and others 2012, Table I, p. 909 (direct); Goswami 2026, eq. 9 to 11 (direct); method in `docs/methods/clarity.md#definition` (complete).
 
 **In plain words:** Tells you what part of the sound energy comes early. A value near 1 means that most energy comes early. Use 0.05 s for D50.
 
@@ -816,13 +818,13 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 **It fails when:** `impulse` is empty or not finite, or `sample_rate` or `early_time` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
 
-**Sources:** Hak and others 2012, Table I, p. 909 (direct); Goswami 2026, eq. 9 to 11 (direct); method in `docs/methods/clarity.md#definition` (complete).
-
 **Method:** It divides the early energy by the total energy.
 
 **Uncertain form:** `definition` takes plain numbers only. It has no uncertain form and no warning.
 
 ### centre_time
+
+**Sources:** Hak and others 2012, Table I, p. 909 (direct); Masovic 2021, eq. 6.22 (direct); method in `docs/methods/clarity.md#centre_time` (complete).
 
 **In plain words:** Tells you the average time at which the sound energy arrives. A small time means a clear, direct sound. You do not need to choose an early time.
 
@@ -837,8 +839,6 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 **Result:** the centre time in seconds.
 
 **It fails when:** `impulse` is empty or not finite, or `sample_rate` is not finite or is 0 or less (invalid input). It also fails when all samples are 0 (no value).
-
-**Sources:** Hak and others 2012, Table I, p. 909 (direct); Masovic 2021, eq. 6.22 (direct); method in `docs/methods/clarity.md#centre_time` (complete).
 
 **Method:** It weights each sample time by the sample energy and divides by the total energy.
 
@@ -1227,6 +1227,8 @@ These functions give the loudness of a sound programme (music, speech, a film) i
 
 ### programme_loudness
 
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#programme_loudness` (complete).
+
 **In plain words:** Tells you the gated integrated loudness of a programme in LKFS, from its channels and the sample rate.
 
 **More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
@@ -1238,8 +1240,6 @@ These functions give the loudness of a sound programme (music, speech, a film) i
 **Result:** the loudness in LKFS.
 
 **It fails when:** the number of channels differs from the layout, an input is invalid (invalid input), or the programme is silent, shorter than 400 ms or below the gate (no value).
-
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#programme_loudness` (complete).
 
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
@@ -1257,6 +1257,8 @@ assert!((l + 3.01).abs() < 0.01);
 
 ### channel_weights
 
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#channel_weights` (complete).
+
 **In plain words:** Tells you the weight of each channel of a layout: 1 for left, right and centre, 1.41 for the surround channels and 0 for the low-frequency channel.
 
 **More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
@@ -1268,8 +1270,6 @@ assert!((l + 3.01).abs() < 0.01);
 **Result:** the number of channels, and the weights in `weights`.
 
 **It fails when:** `weights` is too short (invalid input).
-
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#channel_weights` (complete).
 
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
@@ -1286,6 +1286,8 @@ assert!((w[4] - 1.41).abs() < 1e-15);
 
 ### k_weighting_design
 
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#k_weighting_design` (complete).
+
 **In plain words:** Tells you the two filter sections of the K-weighting (a high shelf and a high-pass) for a sample rate.
 
 **More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
@@ -1297,8 +1299,6 @@ assert!((w[4] - 1.41).abs() < 1e-15);
 **Result:** two sections `[b0, b1, b2, 1, a1, a2]`.
 
 **It fails when:** `sample_rate` is not positive and finite (invalid input).
-
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#k_weighting_design` (complete).
 
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
@@ -1314,6 +1314,8 @@ assert!((sos[1][4] + 1.99004745483398).abs() < 1e-14);
 
 ### segment_length
 
+**Sources:** method in `docs/methods/loudness.md#segment_length` (complete).
+
 **In plain words:** Tells you how many samples are in a segment of 100 ms.
 
 **More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
@@ -1325,8 +1327,6 @@ assert!((sos[1][4] + 1.99004745483398).abs() < 1e-14);
 **Result:** the number of samples (the rate times 0.1, rounded).
 
 **It fails when:** `sample_rate` is outside the range (invalid input).
-
-**Sources:** method in `docs/methods/loudness.md#segment_length` (complete).
 
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
@@ -1341,6 +1341,8 @@ assert_eq!(segment_length(48000.0_f64).unwrap(), 4800);
 
 ### segment_powers
 
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#segment_powers` (complete).
+
 **In plain words:** Tells you the weighted mean power of each 100 ms segment of the filtered channels.
 
 **More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
@@ -1352,8 +1354,6 @@ assert_eq!(segment_length(48000.0_f64).unwrap(), 4800);
 **Result:** the number of segments, and their powers in `out`.
 
 **It fails when:** an input is invalid (invalid input), or there is less than one segment (no value).
-
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#segment_powers` (complete).
 
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
@@ -1371,6 +1371,8 @@ assert_eq!(segment_powers(&[&x[..]], &[1.0], 48000.0, &mut state, &mut out).unwr
 
 ### loudness_from_power
 
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#loudness_from_power` (complete).
+
 **In plain words:** Turns a mean power into a loudness in LKFS: `-0.691 + 10 log10(power)`.
 
 **More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
@@ -1382,8 +1384,6 @@ assert_eq!(segment_powers(&[&x[..]], &[1.0], 48000.0, &mut state, &mut out).unwr
 **Result:** the loudness in LKFS.
 
 **It fails when:** `power` is negative or not finite (invalid input), or 0 (no value).
-
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#loudness_from_power` (complete).
 
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
@@ -1398,6 +1398,8 @@ assert!((loudness_from_power(0.5_f64).unwrap() + 3.701).abs() < 1e-3);
 
 ### loudness_from_power_u
 
+**Sources:** same as [loudness_from_power](#loudness_from_power).
+
 **In plain words:** Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power.
 
 **More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
@@ -1409,8 +1411,6 @@ assert!((loudness_from_power(0.5_f64).unwrap() + 3.701).abs() < 1e-3);
 **Result:** the uncertainty in LKFS.
 
 **It fails when:** `power` is not positive or `power_u` is negative (invalid input).
-
-**Sources:** same as [loudness_from_power](#loudness_from_power).
 
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
@@ -1425,6 +1425,8 @@ assert!((loudness_from_power_u(1.0_f64, 0.1).unwrap() - 0.434294).abs() < 1e-6);
 
 ### windowed_loudness
 
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#windowed_loudness` (complete).
+
 **In plain words:** Tells you the loudness of each window of successive segments.
 
 **More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
@@ -1436,8 +1438,6 @@ assert!((loudness_from_power_u(1.0_f64, 0.1).unwrap() - 0.434294).abs() < 1e-6);
 **Result:** the number of values, and the loudness of each window in `out` (negative infinity for silence).
 
 **It fails when:** `window` is 0, a segment is negative, or `out` is too short (invalid input); fewer segments than the window (no value).
-
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#windowed_loudness` (complete).
 
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
@@ -1453,6 +1453,8 @@ assert_eq!(windowed_loudness(&[1.0_f64, 1.0, 1.0, 1.0], 2, &mut out).unwrap(), 3
 
 ### momentary_loudness_series
 
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#momentary_loudness_series` (complete).
+
 **In plain words:** Tells you the momentary loudness (the last 400 ms) at each segment.
 
 **More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
@@ -1464,8 +1466,6 @@ assert_eq!(windowed_loudness(&[1.0_f64, 1.0, 1.0, 1.0], 2, &mut out).unwrap(), 3
 **Result:** the number of values, and the loudness in `out`.
 
 **It fails when:** as `windowed_loudness`.
-
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#momentary_loudness_series` (complete).
 
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
@@ -1481,6 +1481,8 @@ assert_eq!(momentary_loudness_series(&[1.0_f64; 4], &mut out).unwrap(), 1);
 
 ### short_term_loudness_series
 
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#short_term_loudness_series` (complete).
+
 **In plain words:** Tells you the short-term loudness (the last 3 s) at each segment.
 
 **More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
@@ -1492,8 +1494,6 @@ assert_eq!(momentary_loudness_series(&[1.0_f64; 4], &mut out).unwrap(), 1);
 **Result:** the number of values, and the loudness in `out`.
 
 **It fails when:** as `windowed_loudness`.
-
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#short_term_loudness_series` (complete).
 
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
@@ -1509,6 +1509,8 @@ assert_eq!(short_term_loudness_series(&[1.0_f64; 30], &mut out).unwrap(), 1);
 
 ### integrated_loudness
 
+**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#integrated_loudness` (complete).
+
 **In plain words:** Tells you the gated loudness of a programme from its segment powers: blocks at or below -70 LKFS and blocks 10 LU below the rest are left out.
 
 **More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
@@ -1520,8 +1522,6 @@ assert_eq!(short_term_loudness_series(&[1.0_f64; 30], &mut out).unwrap(), 1);
 **Result:** the loudness in LKFS.
 
 **It fails when:** a segment is negative or not finite (invalid input); fewer than 4 segments or no block above the gate (no value).
-
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#integrated_loudness` (complete).
 
 **Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
 
