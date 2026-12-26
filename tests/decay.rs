@@ -7,21 +7,24 @@ mod common;
 use ricemath_acoustics::decay::{decay_time, decay_time_between, schroeder_decay};
 use ricemath_acoustics::{DecayRange, Error, Float};
 
+/// Ranges that the caller gives to `decay_time_between` (the tests own them; the library has none).
+#[derive(Clone, Copy)]
+enum Range {
+    EarlyDecay,
+    T20,
+    T30,
+}
+
 fn counts(r: &common::Report) -> (usize, usize) {
     (r.rows, r.error_rows)
 }
 
-fn replay_all<T: Float>() -> [(usize, usize); 3] {
+fn replay_all<T: Float>() -> [(usize, usize); 2] {
     [
         counts(&common::replay::<T, _>("schroeder_decay", |_, a| {
             let h = common::signal(&a[..4]);
             let mut s = vec![T::ZERO; h.len()];
             schroeder_decay(&h, &mut s).map(|()| s[usize::try_from(common::uint(a[4])).unwrap()])
-        })),
-        counts(&common::replay::<T, _>("decay_time", |v, a| {
-            let h = common::signal(&a[..4]);
-            let mut s = vec![T::ZERO; h.len()];
-            decay_time(&h, a[4], common::decay_range(v), &mut s)
         })),
         counts(&common::replay::<T, _>("decay_time_between", |_, a| {
             let h = common::signal(&a[..4]);
@@ -33,12 +36,12 @@ fn replay_all<T: Float>() -> [(usize, usize); 3] {
 
 #[test]
 fn replay_f64() {
-    assert_eq!(replay_all::<f64>(), [(37, 1), (20, 7), (31, 12)]);
+    assert_eq!(replay_all::<f64>(), [(37, 1), (31, 12)]);
 }
 
 #[test]
 fn replay_f32() {
-    assert_eq!(replay_all::<f32>(), [(37, 1), (20, 7), (28, 12)]);
+    assert_eq!(replay_all::<f32>(), [(37, 1), (28, 12)]);
 }
 
 fn assert_curve<T: Float>(impulse: &[T]) {
@@ -80,9 +83,20 @@ fn exponential<T: Float>(n: f64) -> Vec<T> {
     ])
 }
 
-fn time_of<T: Float>(impulse: &[T], range: DecayRange) -> Result<T, Error> {
+fn time_of<T: Float>(impulse: &[T], range: Range) -> Result<T, Error> {
+    let (start, end) = match range {
+        Range::EarlyDecay => (0.0, -10.0),
+        Range::T20 => (-5.0, -25.0),
+        Range::T30 => (-5.0, -35.0),
+    };
     let mut scratch = vec![T::ZERO; impulse.len()];
-    decay_time(impulse, T::from_f64(1000.0), range, &mut scratch)
+    decay_time_between(
+        impulse,
+        T::from_f64(1000.0),
+        T::from_f64(start),
+        T::from_f64(end),
+        &mut scratch,
+    )
 }
 
 /// Route P: `ma = 1000` samples per 60 dB at 1000 Hz gives T20 and T30 within a relative 1e-3 of 1 s.
@@ -90,18 +104,18 @@ fn time_of<T: Float>(impulse: &[T], range: DecayRange) -> Result<T, Error> {
 fn exponential_t20_and_t30_are_near_one_second() {
     for (t20, t30) in [
         (
-            time_of::<f64>(&exponential(2500.0), DecayRange::T20)
+            time_of::<f64>(&exponential(2500.0), Range::T20)
                 .unwrap()
                 .to_f64(),
-            time_of::<f64>(&exponential(2500.0), DecayRange::T30)
+            time_of::<f64>(&exponential(2500.0), Range::T30)
                 .unwrap()
                 .to_f64(),
         ),
         (
-            time_of::<f32>(&exponential(2500.0), DecayRange::T20)
+            time_of::<f32>(&exponential(2500.0), Range::T20)
                 .unwrap()
                 .to_f64(),
-            time_of::<f32>(&exponential(2500.0), DecayRange::T30)
+            time_of::<f32>(&exponential(2500.0), Range::T30)
                 .unwrap()
                 .to_f64(),
         ),
@@ -115,11 +129,11 @@ fn exponential_t20_and_t30_are_near_one_second() {
 #[test]
 fn scaled_impulse_keeps_the_decay_time() {
     let impulse = exponential::<f64>(2500.0);
-    let t20 = time_of(&impulse, DecayRange::T20).unwrap();
-    let t30 = time_of(&impulse, DecayRange::T30).unwrap();
+    let t20 = time_of(&impulse, Range::T20).unwrap();
+    let t30 = time_of(&impulse, Range::T30).unwrap();
     let scaled: Vec<f64> = impulse.iter().map(|sample| sample * 1e10).collect();
-    let t20_scaled = time_of(&scaled, DecayRange::T20).unwrap();
-    let t30_scaled = time_of(&scaled, DecayRange::T30).unwrap();
+    let t20_scaled = time_of(&scaled, Range::T20).unwrap();
+    let t30_scaled = time_of(&scaled, Range::T30).unwrap();
     assert!((t20_scaled - t20).abs() <= 1e-12 * t20.abs());
     assert!((t30_scaled - t30).abs() <= 1e-12 * t30.abs());
 }
@@ -131,13 +145,13 @@ fn early_decay_is_shorter_than_t30_for_two_slopes() {
         (
             time_of::<f64>(
                 &common::signal(&[1500.0, 300.0, 9.0, 3000.0]),
-                DecayRange::EarlyDecay,
+                Range::EarlyDecay,
             )
             .unwrap()
             .to_f64(),
             time_of::<f64>(
                 &common::signal(&[1500.0, 300.0, 9.0, 3000.0]),
-                DecayRange::T30,
+                Range::T30,
             )
             .unwrap()
             .to_f64(),
@@ -145,13 +159,13 @@ fn early_decay_is_shorter_than_t30_for_two_slopes() {
         (
             time_of::<f32>(
                 &common::signal(&[1500.0, 300.0, 9.0, 3000.0]),
-                DecayRange::EarlyDecay,
+                Range::EarlyDecay,
             )
             .unwrap()
             .to_f64(),
             time_of::<f32>(
                 &common::signal(&[1500.0, 300.0, 9.0, 3000.0]),
-                DecayRange::T30,
+                Range::T30,
             )
             .unwrap()
             .to_f64(),
@@ -165,13 +179,13 @@ fn early_decay_is_shorter_than_t30_for_two_slopes() {
 #[test]
 fn t30_needs_the_curve_to_reach_minus_35() {
     let impulse = exponential::<f64>(40.0);
-    assert!(time_of(&impulse, DecayRange::EarlyDecay).is_ok());
+    assert!(time_of(&impulse, Range::EarlyDecay).is_ok());
     assert!(matches!(
-        time_of(&impulse, DecayRange::T30),
+        time_of(&impulse, Range::T30),
         Err(Error::NoValue { .. })
     ));
     assert!(matches!(
-        time_of(&exponential::<f32>(40.0), DecayRange::T30),
+        time_of(&exponential::<f32>(40.0), Range::T30),
         Err(Error::NoValue { .. })
     ));
 }
@@ -189,11 +203,15 @@ fn short_out_is_invalid_input() {
         Err(Error::InvalidInput { name: "out", .. })
     ));
     assert!(matches!(
-        decay_time(&impulse, 1000.0, DecayRange::T20, &mut [0.0; 3]),
+        decay_time_between(&impulse, 1000.0, -5.0, -25.0, &mut [0.0; 3]),
         Err(Error::InvalidInput {
             name: "scratch",
             ..
         })
+    ));
+    assert!(matches!(
+        decay_time(&impulse, 1000.0, DecayRange::T20, &mut [0.0; 3]),
+        Err(Error::NoValue { .. })
     ));
     assert!(matches!(
         decay_time_between(&impulse, 0.0, 1.0, 1.0, &mut []),
