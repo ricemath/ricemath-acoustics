@@ -3,9 +3,19 @@
 static const char *const replay_names[] = {
     "db_from_power_ratio", "db_from_amplitude_ratio", "power_ratio_from_db", "amplitude_ratio_from_db", "db_sum", "db_mean", "db_difference", "speed_of_sound_air", "air_density", "characteristic_impedance_air", "wavelength", "mass_law_normal", "mass_law_diffuse", "critical_frequency", "exact_centre_frequency", "band_edges", "band_index", "a_weighting", "c_weighting", "frequency_weighting", "equivalent_level", "exposure_level", "exposure_level_from_leq", "exceedance_level", "absorption_area", "mean_absorption_coefficient", "sabine_reverberation_time", "eyring_reverberation_time", "millington_reverberation_time", "schroeder_decay", "decay_time", "decay_time_between", "clarity", "definition", "centre_time", "molar_mass_humid_air", "heat_capacity_ratio_humid_air", "speed_of_sound_humid_air", "humid_air_density", "band_filter", "exponential_mean_squares", "max_time_weighted_level", "peak_level", "daily_exposure_level", "noise_dose", "allowed_duration", "dose_to_twa", "sabine_absorption_area", "eyring_mean_coefficient", "room_constant", "critical_distance", "direct_reverberant_level", "schroeder_frequency", "rectangular_mode_frequency", "mode_count", "modal_density", "mean_free_path", "fitzroy_reverberation_time", "weighting_filter", "sos_response_db", "sos_filter", "weighted_band_levels", "weighted_total_level",
  };
+/* Exceptions: a C function that has no XLL export needs a reason here. Callback functions would be listed; none is. */
 static const char *const not_offered[] = {
-    "band_bank_accumulate", "band_bank_design", "band_bank_levels", "calibration_factor", "calibration_level_u", "channel_weights", "highest_band_index", "integrated_loudness", "k_weighting_design", "loudness_from_power", "loudness_from_power_u", "momentary_loudness_series", "programme_loudness", "recording_band_levels", "recording_level_series", "recording_total_level", "segment_length", "segment_powers", "short_term_loudness_series", "weighted_energy_accumulate", "windowed_loudness"
+    "(none: every C function has an XLL export)"
 };
+static int in_list(const char *const *list, size_t count, const char *name) {
+    for (size_t i = 0; i < count; ++i) { if (strcmp(name, list[i]) == 0) { return 1; } }
+    return 0;
+}
+/* A header function is covered by a fixture name, an exception with a reason, or an XLL export. */
+static int header_covered(HMODULE module, const char *name) {
+    char export_name[160]; (void)snprintf(export_name, sizeof(export_name), "xll_%s", name);
+    return in_list(replay_names, sizeof(replay_names) / sizeof(replay_names[0]), name) || in_list(not_offered, sizeof(not_offered) / sizeof(not_offered[0]), name) || GetProcAddress(module, export_name) != NULL;
+}
 static int replay_coverage(HMODULE module) {
     int missing = 0;
     for (size_t i = 0; i < sizeof(replay_names) / sizeof(replay_names[0]); ++i) {
@@ -16,8 +26,7 @@ static int replay_coverage(HMODULE module) {
     char line[2048];
     while (fgets(line, sizeof(line), header) != NULL) {
         char name[128] = {0}; if (sscanf(line, "int32_t rm_acoustics_%127[^ (]", name) != 1 || strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
-        int found = 0; for (size_t i = 0; i < sizeof(replay_names) / sizeof(replay_names[0]); ++i) { if (strcmp(name, replay_names[i]) == 0) { found = 1; break; } }
-        for (size_t i = 0; i < sizeof(not_offered) / sizeof(not_offered[0]); ++i) { if (strcmp(name, not_offered[i]) == 0) { found = 1; break; } }
+        const int found = header_covered(module, name);
         if (!found) { (void)fprintf(stderr, "missing C export row: rm_acoustics_%s\n", name); ++missing; }
     } (void)fclose(header);
     return missing;
@@ -92,6 +101,32 @@ static XLOPER12 *call_U4(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(
 static XLOPER12 *call_U5(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,double,double,double,double,double,double,double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,(a)[3].val.num,(a)[4].val.num,(a)[5].val.num,(a)[6].val.num,(a)[7].val.num,(a)[8].val.num,(a)[9].val.num); }
 #define UW_TYPES "QBBB$"
 static XLOPER12 *call_UW(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num); }
+#define HA_TYPES "QBBBB$"
+#define call_HA call_S4
+#define HC_TYPES "QQBB$"
+#define call_HC call_S25
+#define HD_TYPES "QB$"
+#define call_HD call_S0
+#define HE_TYPES "QQ$"
+#define call_HE call_S1
+#define HF_TYPES "QQB$"
+#define call_HF call_S10
+#define HL_TYPES "QBB$"
+#define call_HL call_S2
+#define HB_TYPES "QBQQQBQ$"
+static XLOPER12 *call_HB(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,XLOPER12 *,XLOPER12 *,XLOPER12 *,double,XLOPER12 *) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,&(a)[1],&(a)[2],&(a)[3],(a)[4].val.num,&(a)[5]); }
+#define HG_TYPES "QBQBB$"
+static XLOPER12 *call_HG(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,XLOPER12 *,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,&(a)[1],(a)[2].val.num,(a)[3].val.num); }
+#define HH_TYPES "QBQBBBB$"
+static XLOPER12 *call_HH(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,XLOPER12 *,double,double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,&(a)[1],(a)[2].val.num,(a)[3].val.num,(a)[4].val.num,(a)[5].val.num); }
+#define HI_TYPES "QBQBBB$"
+static XLOPER12 *call_HI(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,XLOPER12 *,double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,&(a)[1],(a)[2].val.num,(a)[3].val.num,(a)[4].val.num); }
+#define HJ_TYPES "QQBBQBQ$"
+static XLOPER12 *call_HJ(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *,double,double,XLOPER12 *,double,XLOPER12 *) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(&(a)[0],(a)[1].val.num,(a)[2].val.num,&(a)[3],(a)[4].val.num,&(a)[5]); }
+#define HK_TYPES "QQQQBB$"
+static XLOPER12 *call_HK(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *,XLOPER12 *,XLOPER12 *,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(&(a)[0],&(a)[1],&(a)[2],(a)[3].val.num,(a)[4].val.num); }
+#define HM_TYPES "QBBBQBBB$"
+static XLOPER12 *call_HM(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,double,double,XLOPER12 *,double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,&(a)[3],(a)[4].val.num,(a)[5].val.num,(a)[6].val.num); }
 static const struct { const char *name; XLOPER12 *(*call)(FARPROC, XLOPER12 *); } replay_calls[] = {
 #define UDF(function, id, shape, help) {#function, call_##shape},
 #include "udf_list.h"
