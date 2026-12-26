@@ -351,16 +351,8 @@ pub fn recording_band_levels<T: Float>(
     out: &mut [T],
 ) -> Result<(), Error> {
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    let _ = (
-        fraction,
-        first_index,
-        order,
-        samples,
-        setup,
-        sos,
-        state,
-        out,
-    );
+    let _ = (fraction, first_index, order, samples);
+    let _ = (setup, sos, state, out);
     withdrawn()
 }
 
