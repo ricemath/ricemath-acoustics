@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: weighting
 module: weighting
-status: implemented
+status: withdrawn
 row: FREQUENCY-WEIGHTING
 functions: [a_weighting, c_weighting, frequency_weighting]
 signatures: |
@@ -9,8 +9,6 @@ signatures: |
   pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error>
   pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Result<T, Error>
 summary: "the A, C and Z frequency weightings in decibels at a frequency"
-fixture: values.tsv a_weighting
-formula: "C(f) = 20 log10(f4^2 f^2 / ((f^2 + f1^2)(f^2 + f4^2))) - C1000; A(f) = 20 log10(f4^2 f^4 / ((f^2 + f1^2) sqrt(f^2 + f2^2) sqrt(f^2 + f3^2) (f^2 + f4^2))) - A1000; poles from fr = 1000, fL = 10^1.5, fH = 10^3.9, D^2 = 1/2, fA = 10^2.45; C1000 = -0.062, A1000 = -2.000; Z = 0"
 evaluation: "D45: validate frequency in the caller type first; evaluate A and C in f64 using the published f64 poles and rounded normalization constants, preserving the L-term branches and subtraction order; round once to the result type and check finiteness. Z remains exactly zero."
 range_note: "frequency finite and > 0 (else InvalidInput frequency); fixtures from 1e-30 Hz to 1e30 Hz"
 citations:

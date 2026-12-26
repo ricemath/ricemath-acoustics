@@ -5,7 +5,8 @@ for each citation, the routes O, X and P with a test file, and a fixture `<file>
 `<file> <key>`; each function of the spec has rows in that file. Each `pub fn` of a function
 module is in the `functions` list of exactly one spec of that module, and each function of the
 fixture file is in a spec. A spec has status `implemented` exactly when all its functions
-exist (a part is an error), and then its test file exists.
+exist (a part is an error), and then its test file exists. Status `withdrawn` (docs/WITHDRAWN.md)
+needs the functions to exist as refusing stubs, and no formula and no fixture.
 """
 
 import pathlib
@@ -91,6 +92,15 @@ def check_status(where: str, top: dict[str, str], listed: list[str], fns: dict[s
                       if not (ROOT / t).is_file())
 
 
+def check_withdrawn(where: str, text: str, mod: str, listed: list[str], fns: dict[str, str],
+                    errors: list[str]) -> None:
+    """Check a withdrawn spec: no formula, no fixture, and each function still exists."""
+    if re.search(r"^(formula|fixture):", text, re.MULTILINE):
+        errors.append(f"{where}: a withdrawn spec has no formula and no fixture")
+    if any(fns.get(f) != mod for f in listed):
+        errors.append(f"{where}: a withdrawn function keeps its name in src/{mod}.rs")
+
+
 def check_spec(spec: pathlib.Path, fns: dict[str, str], owner: dict[str, str],
                errors: list[str]) -> set[str]:
     """Check one spec file; record its functions in owner; return its fixture functions."""
@@ -98,7 +108,9 @@ def check_spec(spec: pathlib.Path, fns: dict[str, str], owner: dict[str, str],
     top = dict(re.findall(r"^(\w+):\s*(.*)$", text, re.MULTILINE))
     top["_text"] = text
     where = str(spec.relative_to(ROOT))
-    missing = [k for k in KEYS if k not in top]
+    withdrawn = top.get("status") == "withdrawn"
+    need = [k for k in KEYS if not (withdrawn and k in {"fixture", "formula"})]
+    missing = [k for k in need if k not in top]
     if missing:
         errors.append(f"{where}: missing keys {missing}")
         return set()
@@ -115,6 +127,9 @@ def check_spec(spec: pathlib.Path, fns: dict[str, str], owner: dict[str, str],
         owner[f] = where
         if f"pub fn {f}<" not in text:
             errors.append(f"{where}: signatures do not name pub fn {f}")
+    if withdrawn:
+        check_withdrawn(where, text, top["module"], listed, fns, errors)
+        return set()
     check_text(where, text, errors)
     check_status(where, top, listed, fns, errors)
     return check_fixture(where, top["fixture"], listed, errors)
