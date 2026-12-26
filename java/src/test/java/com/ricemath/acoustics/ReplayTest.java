@@ -193,7 +193,13 @@ public final class ReplayTest {
             else throw new AssertionError("Malformed native result row: " + line);
         }
         if (!end) throw new AssertionError("Missing native END count");
+        Set<String> withdrawn = new HashSet<>();
+        for (String w : Files.readAllLines(Path.of("docs/withdrawn.txt"))) {
+            if (!w.startsWith("#") && !w.isEmpty()) withdrawn.add(w.split("\t", -1)[0]);
+        }
         for (String name : names) for (String precision : new String[]{"f32", "f64"}) {
+            // Withdrawn functions have no fixture rows; docs/withdrawn.txt names them.
+            if (withdrawn.contains(name)) continue;
             if (!covered.contains(name + precision)) throw new AssertionError("No replay: " + name + precision);
         }
         System.out.println("Java replay: " + count + " rows, both precisions, identical bits");
