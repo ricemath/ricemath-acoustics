@@ -65,21 +65,6 @@ package body Uncertain_Tests is
       return O;
    end Pack_Lv;
 
-   function Pack_Wc (R : Wc.Measured_Result; P : Wc.Result) return Out_Row is
-      O : Out_Row;
-   begin
-      O.Ok := R.Kind = Ricemath_Acoustics.Ok and then P.Kind = Ricemath_Acoustics.Ok;
-      if O.Ok then
-         O.Bits := R.Value = P.Value;
-         O.N := R.N;
-         O.Std_Dev := R.Std_Dev;
-         for I in 1 .. R.N loop
-            O.Grad (I) := R.Gradient (I);
-         end loop;
-      end if;
-      return O;
-   end Pack_Wc;
-
    --  Calls the new Measured form and the plain form of one function (V is the input row).
    function New_Row (Name : String; V : A.U.Gradient; Sd : Real) return Out_Row is
       function Mp (I : Positive) return Pt.Measured is (Pt.Measure (V (I), Sd));

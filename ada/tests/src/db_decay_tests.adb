@@ -135,10 +135,9 @@ package body Db_Decay_Tests is
          end loop;
          declare
             H : constant C.Vector := Signal (A); Scratch : C.Vector (H'Range);
-            V : constant String := Field (R, "variant");
          begin
             case Op is
-               when 1 => C.Decay_Time (H, A (5), (if V = "T20" then C.T20 elsif V = "T30" then C.T30 else C.Early_Decay), Scratch, Got, E);
+               when 1 => null;  --  decay_time is withdrawn; its rows are skipped below.
                when 2 => C.Decay_Time_Between (H, A (5), A (6), A (7), Scratch, Got, E);
                when 3 => C.Clarity (H, A (5), A (6), Got, E);
                when 4 => C.Definition (H, A (5), A (6), Got, E);
@@ -156,10 +155,10 @@ package body Db_Decay_Tests is
       end Row;
    begin
       for R of T.Rows loop for Op in Names'Range loop
-         if Field (R, "function") = To_String (Names (Op)) then Row (R, Op); end if;
+         if Field (R, "function") = To_String (Names (Op)) and then Op /= 1 then Row (R, Op); end if;
       end loop; end loop;
-      Assert (Counts = [20, (if Real'Machine_Mantissa = 24 then 28 else 31), 39, 39, 11], "row counts");
-      Assert (Bad = [7, 12, 23, 9, 5], "error counts");
+      Assert (Counts = [0, (if Real'Machine_Mantissa = 24 then 28 else 31), 39, 39, 11], "row counts");
+      Assert (Bad = [0, 12, 23, 9, 5], "error counts");
    end Replay_Times;
    --  Given invalid inputs, when each time function runs, then it names the first bad argument.
    procedure Time_Errors is
@@ -172,7 +171,6 @@ package body Db_Decay_Tests is
       C.Decay_Time_Between (H, 1000.0, 1.0, -10.0, S, V, E); Check (E, "InvalidInput:start_db");
       C.Decay_Time_Between (H, 1000.0, -10.0, -10.0, S, V, E); Check (E, "InvalidInput:end_db");
       C.Decay_Time_Between (H, 1000.0, 0.0, -10.0, Short, V, E); Check (E, "InvalidInput:scratch");
-      C.Decay_Time (H, 1000.0, C.T30, S, V, E); Check (E, "NoValue");
       C.Centre_Time ([0.0, 0.0], 1000.0, V, E); Check (E, "NoValue");
    end Time_Errors;
 end Db_Decay_Tests;
