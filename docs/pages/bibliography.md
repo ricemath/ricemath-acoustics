@@ -2,7 +2,7 @@
 
 Made by `tools/bibliography.py --write`. Do not edit by hand.
 
-63 of 137 public functions are complete: each has a source that was read and a locator, or a full derivation in its method section. The others are listed in `docs/missing-citations.txt`.
+63 of 133 public functions are complete: each has a source that was read and a locator, or a full derivation in its method section. The others are listed in `docs/missing-citations.txt`.
 A free paper gives us the formula, not the right to copy its text, tables or figures.
 
 ## Goswami 2026 (`goswami2026`)

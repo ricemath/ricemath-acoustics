@@ -4,10 +4,6 @@ LoudnessMeter::momentary	the stream form is our own design; the standard gives t
 LoudnessMeter::new	the stream form is our own design; the standard gives the gating, not this meter
 LoudnessMeter::process	the stream form is our own design; the standard gives the gating, not this meter
 LoudnessMeter::short_term	the stream form is our own design; the standard gives the gating, not this meter
-Measured::exact	next part
-Measured::new	next part
-Measured::std_dev	next part
-Measured::value	next part
 a_weighting	next part
 absorption_area	next part
 air_density	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
