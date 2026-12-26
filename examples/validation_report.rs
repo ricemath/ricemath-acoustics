@@ -267,7 +267,10 @@ fn replay<T: Float>(path: &str, failures: &mut Vec<String>) -> BTreeMap<String, 
         }
     }
     if stats.len() + skipped.len() != FUNCTIONS {
-        failures.push(format!("{path}: {} of {FUNCTIONS} functions", stats.len() + skipped.len()));
+        failures.push(format!(
+            "{path}: {} of {FUNCTIONS} functions",
+            stats.len() + skipped.len()
+        ));
     }
     stats
 }

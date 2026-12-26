@@ -368,8 +368,13 @@ const WITHDRAWN: &str = include_str!("../../docs/withdrawn.txt");
 /// True when docs/withdrawn.txt closes the function; the weighting Z rows of the filter and
 /// recording functions have no weighting curve and stay.
 fn closed(name: &str, variant: &str) -> bool {
-    let listed = WITHDRAWN.lines().any(|l| !l.starts_with('#') && l.split('\t').next() == Some(name));
-    let z_stays = matches!(name, "weighting_filter" | "recording_total_level" | "recording_level_series") && variant == "Z";
+    let listed = WITHDRAWN
+        .lines()
+        .any(|l| !l.starts_with('#') && l.split('\t').next() == Some(name));
+    let z_stays = matches!(
+        name,
+        "weighting_filter" | "recording_total_level" | "recording_level_series"
+    ) && variant == "Z";
     listed && !z_stays
 }
 
@@ -497,7 +502,9 @@ fn replay_fixture_rows_through_c() {
             invalid + none
         );
         for name in NAMED {
-            let listed = WITHDRAWN.lines().any(|l| l.split('\t').next() == Some(*name));
+            let listed = WITHDRAWN
+                .lines()
+                .any(|l| l.split('\t').next() == Some(*name));
             assert!(listed || seen.contains(name), "{file}: no row of {name}");
         }
     }

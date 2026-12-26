@@ -150,24 +150,92 @@ fn hex(v: &[f64]) -> String { if v.is_empty() { "-".into() } else { v.iter() .ma
 fn closed(name: &str) -> bool {
     include_str!("../../docs/withdrawn.txt").lines().any(|l| l.split('\t').next() == Some(name))
 }
-fn main() { let (mut count, mut failures) = (0_usize, 0_usize); for (name, text, single) in FILES.iter().filter(|f| !f.0.is_empty()) {
-        let ty = if *single { "f32" } else { "f64" }; for row in rows(name, text) { let (function, args, cap) = flat(&row, *single);
-            if closed(&function) { continue; }
-            let id = FUNCTION_NAMES .iter() .position(|n| n.to_str() == Ok(function.as_str()))
-                .unwrap_or_else(|| die(format!("no function {function}"))); let mut out = Vec::new(); let result = if *single {
-                call_with_buffers::<f32>(small(id), &args, &cap, &mut out) } else {
-                call_with_buffers::<f64>(small(id), &args, &cap, &mut out) }; let (status, detail) = match &result {
-                Ok(()) => (0, "-".to_string()), Err(Fault::BadCall(why)) => {
-                    writeln!(std::io::stderr(), "{}: BadCall {why}", row.case) .unwrap_or_else(|e| die(e.to_string())); failures += 1;
-                    (100, "-".to_string()) } Err(Fault::Detail(d)) => { let field: Vec<u8> = d.field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect(); (d.code, String::from_utf8_lossy(&field).into_owned()) } Err(Fault::Core(f)) => { let d = f.detail(); let field: Vec<u8> = d .field .iter()
-                        .take_while(|c| **c != 0) .map(|c| c.to_ne_bytes()[0]) .collect();
-                    (d.code, String::from_utf8_lossy(&field).into_owned()) } }; let kind = status & 0xff;
-            let ok = match row.error.as_str() { "-" => status == 0, "NoValue" => kind == 2,
-                e => kind == 1 && e.strip_prefix("InvalidInput:") == Some(detail.as_str()), }; if !ok { writeln!( std::io::stderr(),
-                    "{}: {function} expected {} got {status} {detail}", row.case, row.error ) .unwrap_or_else(|e| die(e.to_string()));
-                failures += 1; } let detail = if detail.is_empty() { "-".to_string() } else { detail }; let caps = cap .iter()
-                .map(usize::to_string) .collect::<Vec<_>>() .join(","); writeln!( std::io::stdout(),
-                "R\t{ty}\t{id}\t{}\t{}\t{}\t{status}\t{detail}\t{caps}", row.case, hex(&args), hex(&out) )
-            .unwrap_or_else(|e| die(e.to_string())); count += 1; } }
-    writeln!(std::io::stdout(), "END {count}").unwrap_or_else(|e| die(e.to_string())); if failures > 0 {
-        die(format!("{failures} failing rows")); } }
+fn main() {
+    let (mut count, mut failures) = (0_usize, 0_usize);
+    for (name, text, single) in FILES.iter().filter(|f| !f.0.is_empty()) {
+        let ty = if *single { "f32" } else { "f64" };
+        for row in rows(name, text) {
+            let (function, args, cap) = flat(&row, *single);
+            if closed(&function) {
+                continue;
+            }
+            let id = FUNCTION_NAMES
+                .iter()
+                .position(|n| n.to_str() == Ok(function.as_str()))
+                .unwrap_or_else(|| die(format!("no function {function}")));
+            let mut out = Vec::new();
+            let result = if *single {
+                call_with_buffers::<f32>(small(id), &args, &cap, &mut out)
+            } else {
+                call_with_buffers::<f64>(small(id), &args, &cap, &mut out)
+            };
+            let (status, detail) = match &result {
+                Ok(()) => (0, "-".to_string()),
+                Err(Fault::BadCall(why)) => {
+                    writeln!(std::io::stderr(), "{}: BadCall {why}", row.case)
+                        .unwrap_or_else(|e| die(e.to_string()));
+                    failures += 1;
+                    (100, "-".to_string())
+                }
+                Err(Fault::Detail(d)) => {
+                    let field: Vec<u8> = d
+                        .field
+                        .iter()
+                        .take_while(|c| **c != 0)
+                        .map(|c| c.to_ne_bytes()[0])
+                        .collect();
+                    (d.code, String::from_utf8_lossy(&field).into_owned())
+                }
+                Err(Fault::Core(f)) => {
+                    let d = f.detail();
+                    let field: Vec<u8> = d
+                        .field
+                        .iter()
+                        .take_while(|c| **c != 0)
+                        .map(|c| c.to_ne_bytes()[0])
+                        .collect();
+                    (d.code, String::from_utf8_lossy(&field).into_owned())
+                }
+            };
+            let kind = status & 0xff;
+            let ok = match row.error.as_str() {
+                "-" => status == 0,
+                "NoValue" => kind == 2,
+                e => kind == 1 && e.strip_prefix("InvalidInput:") == Some(detail.as_str()),
+            };
+            if !ok {
+                writeln!(
+                    std::io::stderr(),
+                    "{}: {function} expected {} got {status} {detail}",
+                    row.case,
+                    row.error
+                )
+                .unwrap_or_else(|e| die(e.to_string()));
+                failures += 1;
+            }
+            let detail = if detail.is_empty() {
+                "-".to_string()
+            } else {
+                detail
+            };
+            let caps = cap
+                .iter()
+                .map(usize::to_string)
+                .collect::<Vec<_>>()
+                .join(",");
+            writeln!(
+                std::io::stdout(),
+                "R\t{ty}\t{id}\t{}\t{}\t{}\t{status}\t{detail}\t{caps}",
+                row.case,
+                hex(&args),
+                hex(&out)
+            )
+            .unwrap_or_else(|e| die(e.to_string()));
+            count += 1;
+        }
+    }
+    writeln!(std::io::stdout(), "END {count}").unwrap_or_else(|e| die(e.to_string()));
+    if failures > 0 {
+        die(format!("{failures} failing rows"));
+    }
+}
