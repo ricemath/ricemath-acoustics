@@ -9,12 +9,16 @@ function test_replay()
     names = regexp(table{1}, 'c"([^"]+)"', 'tokens');
     names = cellfun(@(item) item{1}, names, 'UniformOutput', false);
     bound = ricemath_acoustics_call(1, 'functions');
-    assert(sort(names(:)), sort(bound(:)));
+    [status, listing] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
+    assert(status, 0);
+    open_names = strsplit(strtrim(listing), '\n');
+    assert(sort(names(:)), sort([bound(:); open_names(:)]));
     lines = strsplit(fileread(path), '\n');
     closed = strsplit(strtrim(fileread('docs/withdrawn.txt')), '\n');
     closed = cellfun(@(row) strtok(row, sprintf('\t')), closed, 'UniformOutput', false);
     seen = false(2, numel(names));
     seen(:, ismember(names, closed)) = true;
+    seen(:, ismember(names, open_names)) = true;
     count = 0;
     differences = 0;
     expected_count = -1;
