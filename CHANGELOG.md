@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on each `task/...` branch push; a newer run cancels an older one except for tags and release branches.
 - Withdrawn functions: some functions lack a free source and are withdrawn by the owner's decision of 2026-12-25. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
 - Kotlin: package `com.ricemath.acoustics.kotlin` over the Java package (made by `tools/gen_kotlin.py`), a user page `kotlin/README.md`, tests in the gate, and `docs/language-coverage.md`.
 - WebAssembly (JavaScript) and Excel: the 17 part functions of the recording levels and the programme loudness (`highestBandIndex`, `calibrationFactor`, `calibrationLevelU`, `bandBankDesign`, `bandBankAccumulate`, `bandBankLevels`, `weightedEnergyAccumulate`, `channelWeights`, `kWeightingDesign`, `segmentLength`, `segmentPowers`, `loudnessFromPower`, `loudnessFromPowerU`, `windowedLoudness`, `momentaryLoudnessSeries`, `shortTermLoudnessSeries`, `integratedLoudness`; Excel `HIGHEST_BAND_INDEX` and so on). Tests replay `tests/data/recording.tsv` and `tests/data/loudness.tsv`, and a coverage test reads the C header.
