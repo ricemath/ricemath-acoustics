@@ -102,6 +102,12 @@ FUNCTIONS = {
 }
 
 
+def withdrawn_names() -> set[str]:
+    """Read the names that docs/withdrawn.txt closes; their rows are not replayed."""
+    lines = (ROOT / "docs/withdrawn.txt").read_text(encoding="utf-8").splitlines()
+    return {line.split("\t")[0] for line in lines if line.strip() and not line.startswith("#")}
+
+
 def require(condition: object, message: str) -> None:
     """Fail with a contract diagnostic, including in optimized Python runs."""
     if not condition:
@@ -313,7 +319,8 @@ def pyo3_module() -> ModuleType:
 def replay(api: ModuleType, precisions: set[str]) -> None:
     """Replay every R row of the given precisions through `api`; fail on any difference."""
     rows, _ = fixture_rows()
-    rows = [row for row in rows if row.precision in precisions]
+    closed = withdrawn_names()
+    rows = [row for row in rows if row.precision in precisions and row.name not in closed]
     require(rows, f"no R rows for {sorted(precisions)}")
     differences = []
     count = 0
@@ -346,9 +353,11 @@ def test_every_function_covered() -> None:
         "Replay table differs from the Rust function catalog",
     )
     require(len(rows) == end, f"R count {len(rows)} differs from END {end}")
+    replayed = names - withdrawn_names()
     for precision in ("f32", "f64"):
         require(
-            {row.name for row in rows if row.precision == precision} == names,
+            {row.name for row in rows if row.precision == precision} - withdrawn_names()
+            == replayed,
             "Replay contract mismatch",
         )
         for name in names:

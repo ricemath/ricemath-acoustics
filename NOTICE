@@ -8,9 +8,12 @@ repository: the Rust code is written new from the mathematical relations.
 1. The formulas are the relations of acoustics as the standards and the textbooks give them
    (the decibel, the base-10 fractional-octave bands, the A and C weighting equations, the
    equivalent and exposure levels, the Sabine, Eyring and Millington formulas, the Schroeder
-   backward integration and the ISO 3382 energy ratios, the ideal gas, the mass law). No
-   text source was read for the seed: IEC 61260-1, IEC 61672-1 and ISO 3382-1 are cited in
-   spec/*.yaml as not read.
+   backward integration and the ISO 3382 energy ratios, the ideal gas, the mass law). The
+   band rule is published in Martin and others 2021 (JASA Express Letters 1, 081201, DOI
+   10.1121/10.0005818, CC BY 4.0). The curves are published in Owusu-Ansah 1976 (hdl.handle.net/1853/27560),
+   Hedegaard 1997, NBS Technical Note 931 (1976), 40 CFR 211.207 and NASA CR-3406 (1981); these were read for
+   the project on 2026-12-26. The same rules are also in IEC 61260-1 and IEC 61672-1, which were not read.
+   ISO 3382-1 is cited in spec/*.yaml as not read.
 
 2. acoustics (Python package, python-acoustics), version 0.2.6, BSD-3-Clause, archived
    Called only for route X values of the fixtures. Its source was not read and no code of it

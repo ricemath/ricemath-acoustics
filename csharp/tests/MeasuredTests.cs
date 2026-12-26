@@ -135,6 +135,23 @@ internal static class MeasuredTests
         throw new InvalidOperationException("no exception");
     }
 
+    /// <summary>The README shows the output of the recording and loudness example.</summary>
+    internal static void RecordingExample()
+    {
+        string readme = File.ReadAllText("csharp/README.md");
+        double factor = Acoustics.CalibrationFactor(new double[] { 0.5, -0.5, 0.5, -0.5 }, 1.0);
+        double loudness = Acoustics.LoudnessFromPower(1.0);
+        string[] lines =
+        {
+            FormattableString.Invariant($"Calibration factor: {factor:G6}"),
+            FormattableString.Invariant($"Loudness: {loudness:G6}"),
+        };
+        foreach (string line in lines)
+        {
+            Require(readme.Contains(line, StringComparison.Ordinal), "README lacks the output line: " + line);
+        }
+    }
+
     /// <summary>The README shows the output that the example prints.</summary>
     internal static void ReadmeExample()
     {

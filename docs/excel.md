@@ -157,6 +157,23 @@ They illustrate the calculation; use the full measured response for a room.
 | [RECORDING_TOTAL_LEVEL](#recording_total_level) | A, C or Z level of a whole recording. |
 | [RECORDING_LEVEL_SERIES](#recording_level_series) | Weighted level of a recording at each sample, with Fast or Slow time weighting. |
 | [PROGRAMME_LOUDNESS](#programme_loudness) | Integrated loudness of a programme in LUFS. |
+| [HIGHEST_BAND_INDEX](#highest_band_index) | Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give. |
+| [CALIBRATION_FACTOR](#calibration_factor) | Tells you the factor that turns your samples into pascal, from a recording of a calibrator. |
+| [CALIBRATION_LEVEL_U](#calibration_level_u) | Tells you how many decibels of uncertainty a calibration factor adds to every level. |
+| [BAND_BANK_DESIGN](#band_bank_design) | Designs the band filters of consecutive bands for a sample rate. |
+| [BAND_BANK_ACCUMULATE](#band_bank_accumulate) | Adds the energy of a part of a recording to each band. Call it for each part of a recording that comes in parts. |
+| [BAND_BANK_LEVELS](#band_bank_levels) | Turns the band energies of a recording into levels in decibels. |
+| [WEIGHTED_ENERGY_ACCUMULATE](#weighted_energy_accumulate) | Adds the energy of a part of a recording after one filter (a weighting, or none). It is the stream form of the total level. |
+| [CHANNEL_WEIGHTS](#channel_weights) | Tells you the weight of each channel of a layout: 1 for left, right and centre, 1.41 for the surround channels and 0 for the low-frequency channel. |
+| [K_WEIGHTING_DESIGN](#k_weighting_design) | Tells you the two filter sections of the K-weighting (a high shelf and a high-pass) for a sample rate. |
+| [SEGMENT_LENGTH](#segment_length) | Tells you how many samples are in a segment of 100 ms. |
+| [SEGMENT_POWERS](#segment_powers) | Tells you the weighted mean power of each 100 ms segment of the filtered channels. |
+| [LOUDNESS_FROM_POWER](#loudness_from_power) | Turns a mean power into a loudness in LKFS: `-0.691 + 10 log10(power)`. |
+| [LOUDNESS_FROM_POWER_U](#loudness_from_power_u) | Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power. |
+| [WINDOWED_LOUDNESS](#windowed_loudness) | Tells you the loudness of each window of successive segments. |
+| [MOMENTARY_LOUDNESS_SERIES](#momentary_loudness_series) | Tells you the momentary loudness (the last 400 ms) at each segment. |
+| [SHORT_TERM_LOUDNESS_SERIES](#short_term_loudness_series) | Tells you the short-term loudness (the last 3 s) at each segment. |
+| [INTEGRATED_LOUDNESS](#integrated_loudness) | Tells you the gated loudness of a programme from its segment powers: blocks at or below -70 LKFS and blocks 10 LU below the rest are left out. |
 
 ### `SPEED_OF_SOUND_AIR`
 
@@ -2238,6 +2255,556 @@ Put one channel in each column and one frame in each row. For 5.1 the columns ar
 ```
 
 **Method:** It applies the K-weighting filter to each channel, cuts the signal into 100 ms segments, then averages the blocks above the absolute gate (-70) and the relative gate (10 below the mean).
+
+### `HIGHEST_BAND_INDEX`
+
+**In plain words:** Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give.
+
+**Call:** `=ACOUSTICS.HIGHEST_BAND_INDEX(fraction, sampleRate)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `fraction` | Number or numeric cell | 1 | Bands in each octave | Integer in [1, 4294967295] |
+| `sampleRate` | Number or numeric cell | Hz | Sample rate | Finite and positive |
+
+**Result:** Band index, a whole number.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.HIGHEST_BAND_INDEX(1,8000)
+```
+
+```text
+1.000000
+```
+
+**Method:** It finds the last band whose upper edge is below half of the sample rate.
+
+### `CALIBRATION_FACTOR`
+
+**In plain words:** Tells you the factor that turns your samples into pascal, from a recording of a calibrator.
+
+**Call:** `=ACOUSTICS.CALIBRATION_FACTOR(knownRms, samples)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `knownRms` | Number or numeric cell | Pa | Known RMS pressure of the calibrator | Finite and positive |
+| `samples` | Numeric range | sample unit | Recording of the calibrator | Nonempty finite range, not all zero |
+
+**Result:** Pascal per sample unit.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.CALIBRATION_FACTOR(1,{1;-1;1;-1})
+```
+
+```text
+1.000000
+```
+
+**Method:** It divides the known RMS by the RMS of the samples.
+
+### `CALIBRATION_LEVEL_U`
+
+**In plain words:** Tells you how many decibels of uncertainty a calibration factor adds to every level.
+
+**Call:** `=ACOUSTICS.CALIBRATION_LEVEL_U(calibration, calibrationU)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `calibration` | Number or numeric cell | Pa per sample unit | Calibration factor | Finite and positive |
+| `calibrationU` | Number or numeric cell | Pa per sample unit | Standard uncertainty of the factor | Finite, not negative |
+
+**Result:** Uncertainty in dB.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.CALIBRATION_LEVEL_U(1,0.01)
+```
+
+```text
+0.086859
+```
+
+**Method:** First order: 20 log10(e) times the uncertainty over the factor. This is the C function `calibration_level_u`. It returns one number, not a row: the `_U` functions of the 33 measured functions return a row of value, std_dev and note.
+
+### `BAND_BANK_DESIGN`
+
+**In plain words:** Designs the band filters of consecutive bands for a sample rate.
+
+**Call:** `=ACOUSTICS.BAND_BANK_DESIGN(fraction, firstIndex, order, sampleRate, bands)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `fraction` | Number or numeric cell | 1 | Bands in each octave | Integer in [1, 4294967295] |
+| `firstIndex` | Number or numeric cell | 1 | Index of the first band | Integer in [-2147483648, 2147483647] |
+| `order` | Number or numeric cell | 1 | Order of the band filters | Integer in [1, 4] |
+| `sampleRate` | Number or numeric cell | Hz | Sample rate | Finite and positive |
+| `bands` | Number or numeric cell | 1 | Number of bands | Integer, at least 1 |
+
+**Result:** Column of numbers: b0,b1,b2,a0,a1,a2 for each section, `order` sections for each band.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.BAND_BANK_DESIGN(1,0,1,48000,1)
+```
+
+```text
+0.044112
+0.000000
+-0.044112
+1.000000
+-1.895408
+0.911775
+```
+
+**Method:** It designs a Butterworth band-pass filter for each band.
+
+### `BAND_BANK_ACCUMULATE`
+
+**In plain words:** Adds the energy of a part of a recording to each band. Call it for each part of a recording that comes in parts.
+
+**Call:** `=ACOUSTICS.BAND_BANK_ACCUMULATE(order, sos, state, calibration, energy, samples)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `order` | Number or numeric cell | 1 | Order of the band filters | Integer in [1, 4] |
+| `sos` | Numeric range | 1 | Sections from BAND_BANK_DESIGN | Six values for each section; a multiple of the order |
+| `state` | Numeric range | signal unit | Filter state; zeros for the first part | Two values for each section |
+| `calibration` | Number or numeric cell | Pa per sample unit | Factor from sample values to pascal | Finite and positive |
+| `energy` | Numeric range | Pa squared | Energy of each band so far; zeros for the first part | One finite value for each band |
+| `samples` | Numeric range | sample unit | The part of the recording | Finite range |
+
+**Result:** Column of numbers: the new state, then the new energy of each band.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.BAND_BANK_ACCUMULATE(1,{1;0;0;1;0;0},{0;0},1,{0},{1;2;2})
+```
+
+```text
+0.000000
+0.000000
+9.000000
+```
+
+**Method:** It runs each band filter over the samples and adds the squares. Any split into parts gives the same result as one call.
+
+### `BAND_BANK_LEVELS`
+
+**In plain words:** Turns the band energies of a recording into levels in decibels.
+
+**Call:** `=ACOUSTICS.BAND_BANK_LEVELS(count, reference, energy)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `count` | Number or numeric cell | 1 | Count of samples that made the energies | Integer, at least 1 |
+| `reference` | Number or numeric cell | Pa | Reference pressure | Finite and positive |
+| `energy` | Numeric range | Pa squared | Summed energy of each band | Finite range, not negative |
+
+**Result:** Column of numbers. Levels in dB.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.BAND_BANK_LEVELS(4,1,{4;8})
+```
+
+```text
+0.000000
+3.010300
+```
+
+**Method:** For each band it gives 10 log10 of the mean square (energy over count) over the square of the reference.
+
+### `WEIGHTED_ENERGY_ACCUMULATE`
+
+**In plain words:** Adds the energy of a part of a recording after one filter (a weighting, or none). It is the stream form of the total level.
+
+**Call:** `=ACOUSTICS.WEIGHTED_ENERGY_ACCUMULATE(sos, state, calibration, energy, samples)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sos` | Numeric range | 1 | Sections of the weighting filter | Six values for each section |
+| `state` | Numeric range | signal unit | Filter state; zeros for the first part | Two values for each section |
+| `calibration` | Number or numeric cell | Pa per sample unit | Factor from sample values to pascal | Finite and positive |
+| `energy` | Number or numeric cell | Pa squared | Energy so far; 0 for the first part | Finite |
+| `samples` | Numeric range | sample unit | The part of the recording | Finite range |
+
+**Result:** Column of numbers: the new state, then the new energy as the last cell.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.WEIGHTED_ENERGY_ACCUMULATE({1;0;0;1;0;0},{0;0},1,0,{1;2})
+```
+
+```text
+0.000000
+0.000000
+5.000000
+```
+
+**Method:** It filters each sample, calibrates it and adds the square.
+
+### `CHANNEL_WEIGHTS`
+
+**In plain words:** Tells you the weight of each channel of a layout: 1 for left, right and centre, 1.41 for the surround channels and 0 for the low-frequency channel.
+
+**Call:** `=ACOUSTICS.CHANNEL_WEIGHTS(layout)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `layout` | Number or numeric cell | 1 | Layout enum: 0 mono, 1 stereo, 2 5.1 | One of 0, 1, 2 |
+
+**Result:** Column of numbers: one weight for each channel.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.CHANNEL_WEIGHTS(2)
+```
+
+```text
+1.000000
+1.000000
+1.000000
+0.000000
+1.410000
+1.410000
+```
+
+**Method:** The weights are 1 for the front channels, about 1.41 for the surround channels and 0 for the low frequency channel.
+
+### `K_WEIGHTING_DESIGN`
+
+**In plain words:** Tells you the two filter sections of the K-weighting (a high shelf and a high-pass) for a sample rate.
+
+**Call:** `=ACOUSTICS.K_WEIGHTING_DESIGN(sampleRate)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sampleRate` | Number or numeric cell | Hz | Sample rate | Finite and positive |
+
+**Result:** Column of 12 numbers: two sections of b0,b1,b2,a0,a1,a2.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.K_WEIGHTING_DESIGN(48000)
+```
+
+```text
+1.535125
+-2.691696
+1.198393
+1.000000
+-1.690659
+0.732481
+1.000000
+-2.000000
+1.000000
+1.000000
+-1.990047
+0.990072
+```
+
+**Method:** It scales the filter of the Recommendation to the sample rate.
+
+### `SEGMENT_LENGTH`
+
+**In plain words:** Tells you how many samples are in a segment of 100 ms.
+
+**Call:** `=ACOUSTICS.SEGMENT_LENGTH(sampleRate)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sampleRate` | Number or numeric cell | Hz | Sample rate | Finite and positive |
+
+**Result:** Count of samples.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.SEGMENT_LENGTH(48000)
+```
+
+```text
+4800.000000
+```
+
+**Method:** It rounds the sample rate over 10.
+
+### `SEGMENT_POWERS`
+
+**In plain words:** Tells you the weighted mean power of each 100 ms segment of the filtered channels.
+
+**Call:** `=ACOUSTICS.SEGMENT_POWERS(sampleRate, weights, state, samples)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `sampleRate` | Number or numeric cell | Hz | Sample rate | Finite and positive |
+| `weights` | Numeric range | 1 | Weight of each channel from CHANNEL_WEIGHTS | One finite value for each channel |
+| `state` | Numeric range | signal unit | Filter state; zeros for the first part | Four values for each channel |
+| `samples` | Numeric range | full scale 1 | One row for each frame and one column for each channel | Finite range |
+
+**Result:** Column of numbers: the power of each segment, then the new state (four cells for each channel).
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.SEGMENT_POWERS(100,{1},{0;0;0;0},{1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1;1})
+```
+
+```text
+0.010936
+0.000044
+-0.000889
+-0.000703
+-0.203155
+0.206855
+```
+
+**Method:** It applies the K-weighting filter to each channel, then gives the weighted mean square of each segment.
+
+### `LOUDNESS_FROM_POWER`
+
+**In plain words:** Turns a mean power into a loudness in LKFS: `-0.691 + 10 log10(power)`.
+
+**Call:** `=ACOUSTICS.LOUDNESS_FROM_POWER(power)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `power` | Number or numeric cell | 1 | Weighted mean square | Finite and positive |
+
+**Result:** Loudness in LUFS.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.LOUDNESS_FROM_POWER(0.5)
+```
+
+```text
+-3.701300
+```
+
+**Method:** It gives -0.691 plus 10 log10 of the power.
+
+### `LOUDNESS_FROM_POWER_U`
+
+**In plain words:** Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power.
+
+**Call:** `=ACOUSTICS.LOUDNESS_FROM_POWER_U(power, powerU)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `power` | Number or numeric cell | 1 | Weighted mean square | Finite and positive |
+| `powerU` | Number or numeric cell | 1 | Standard uncertainty of the power | Finite, not negative |
+
+**Result:** Uncertainty in LU.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.LOUDNESS_FROM_POWER_U(1,0.1)
+```
+
+```text
+0.434294
+```
+
+**Method:** First order: 10 log10(e) times the uncertainty over the power. This is the C function `loudness_from_power_u`. It returns one number, not a row: the `_U` functions of the 33 measured functions return a row of value, std_dev and note.
+
+### `WINDOWED_LOUDNESS`
+
+**In plain words:** Tells you the loudness of each window of successive segments.
+
+**Call:** `=ACOUSTICS.WINDOWED_LOUDNESS(window, segments)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `window` | Number or numeric cell | 1 | Segments in each window | Integer, at least 1 |
+| `segments` | Numeric range | 1 | Segment powers from SEGMENT_POWERS | Finite range, not negative, at least `window` values |
+
+**Result:** Column of numbers. Loudness in LUFS for each window.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.WINDOWED_LOUDNESS(2,{0.02;0.03;0.04})
+```
+
+```text
+-16.711600
+-15.250320
+```
+
+**Method:** It averages the powers of each window, then gives the loudness.
+
+### `MOMENTARY_LOUDNESS_SERIES`
+
+**In plain words:** Tells you the momentary loudness (the last 400 ms) at each segment.
+
+**Call:** `=ACOUSTICS.MOMENTARY_LOUDNESS_SERIES(segments)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `segments` | Numeric range | 1 | Segment powers from SEGMENT_POWERS | Finite range, not negative, at least 4 values |
+
+**Result:** Column of numbers. Loudness in LUFS.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.MOMENTARY_LOUDNESS_SERIES({0.02;0.03;0.04;0.03;0.02})
+```
+
+```text
+-15.919787
+-15.919787
+```
+
+**Method:** It is WINDOWED_LOUDNESS with a window of 4 segments.
+
+### `SHORT_TERM_LOUDNESS_SERIES`
+
+**In plain words:** Tells you the short-term loudness (the last 3 s) at each segment.
+
+**Call:** `=ACOUSTICS.SHORT_TERM_LOUDNESS_SERIES(segments)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `segments` | Numeric range | 1 | Segment powers from SEGMENT_POWERS | Finite range, not negative, at least 30 values |
+
+**Result:** Column of numbers. Loudness in LUFS.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.SHORT_TERM_LOUDNESS_SERIES({0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02})
+```
+
+```text
+-17.680700
+-17.680700
+```
+
+**Method:** It is WINDOWED_LOUDNESS with a window of 30 segments.
+
+### `INTEGRATED_LOUDNESS`
+
+**In plain words:** Tells you the gated loudness of a programme from its segment powers: blocks at or below -70 LKFS and blocks 10 LU below the rest are left out.
+
+**Call:** `=ACOUSTICS.INTEGRATED_LOUDNESS(segments)`.
+Use numeric cells or array constants for each range.
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `segments` | Numeric range | 1 | Segment powers from SEGMENT_POWERS | Finite range, not negative, at least 4 values |
+
+**Result:** Loudness in LUFS.
+
+**Errors:** `#NUM!` if an input violates a limit above; the message names the input. Correct that input. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
+
+**Example:** Enter this formula in an empty cell.
+
+```excel
+=ACOUSTICS.INTEGRATED_LOUDNESS({0.02;0.02;0.02;0.02;0.02;0.02;0.02;0.02})
+```
+
+```text
+-17.680700
+```
+
+**Method:** It applies the absolute gate (-70) and the relative gate (10 below the mean) to blocks of 400 ms. A programme with no block above the gate gives `#NUM!`.
 
 ## Errors
 

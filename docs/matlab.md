@@ -121,7 +121,7 @@ Each function is in the package `ricemath.acoustics`. Each takes `double` or `si
 | [`db_mean`](#db_mean) | Tells you the average level of several sounds of equal length. |
 | [`db_sum`](#db_sum) | Tells you the total level of several sounds that play at the same time. |
 | [`power_ratio_from_db`](#power_ratio_from_db) | Turns decibels back into a power ratio. |
-| [`decay_time`](#decay_time) | Tells you the reverberation time of a room from its measured impulse response. |
+| [`decay_time`](#decay_time) (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)) | Tells you the reverberation time of a room from its measured impulse response. |
 | [`decay_time_between`](#decay_time_between) | Tells you the reverberation time of a room from its impulse response, for a range of levels that you choose. |
 | [`schroeder_decay`](#schroeder_decay) | Turns the response of a room into a decay curve. |
 | [`equivalent_level`](#equivalent_level) | Tells you the steady level that has the same energy as a sound that changes. |
@@ -581,16 +581,7 @@ fprintf('%.3f\n', ricemath.acoustics.power_ratio_from_db(30));
 
 - **Result:** A numeric array with the same size as the inputs. The reverberation time in seconds.
 - **Errors:** With one output, a bad call throws an exception. Its identifier is `ricemath:acoustics:invalid_input` for a bad input and `ricemath:acoustics:no_value` when no result exists. Catch it with `try` and `catch`, as the Quick start shows. Causes: `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, or `scratch` is too short (invalid input). It also fails when all samples are 0, the curve does not reach the end of the range, fewer than two samples are in the range, or the slope does not fall (no value). To fix the fault, change the input that the message names.
-- **Example:**
-
-```matlab
-impulse = exp(-(0:999) / 100);
-fprintf('%.4f s\n', ricemath.acoustics.decay_time(impulse, 1000, 1));
-```
-
-```text
-0.6908 s
-```
+- **Example:** None. This function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
 
 - **Method:** It fits a straight line to the decay curve over the range and scales its slope to 60 dB.
 

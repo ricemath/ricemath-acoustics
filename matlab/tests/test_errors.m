@@ -32,3 +32,9 @@ end
 %! assert(isempty(result)); assert(err.field, 'levels');
 %! [result, err] = ricemath.acoustics.wavelength([300, -1], 100);
 %! assert(isempty(result)); assert(err.field, 'speed');
+
+%!test
+%! % decay_time stays withdrawn: it returns the no_value error.
+%! impulse = exp(-(0:999) / 100);
+%! [result, err] = ricemath.acoustics.decay_time(impulse, 1000, 1);
+%! assert(isempty(result)); assert(err.kind_name, 'no_value');

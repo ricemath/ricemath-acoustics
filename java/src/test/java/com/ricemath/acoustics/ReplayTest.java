@@ -74,6 +74,21 @@ public final class ReplayTest {
         return result;
     }
 
+    /** Names that docs/withdrawn.txt closes: their rows are not replayed. */
+    private static final Set<String> WITHDRAWN = withdrawn();
+
+    private static Set<String> withdrawn() {
+        try {
+            Set<String> names = new HashSet<>();
+            for (String line : Files.readAllLines(Path.of("docs/withdrawn.txt"))) {
+                if (!line.isBlank()) names.add(line.split("\t")[0]);
+            }
+            return names;
+        } catch (java.io.IOException error) {
+            throw new IllegalStateException(error);
+        }
+    }
+
     private static Method method(String name, boolean single) {
         List<Method> found = Arrays.stream(Acoustics.class.getDeclaredMethods())
                 .filter(m -> m.getName().equals(camel(name)) || m.getName().equals(camel(name) + "F32"))
@@ -98,6 +113,7 @@ public final class ReplayTest {
         boolean single = row[1].equals("f32");
         String name = names.get(Integer.parseInt(row[2]));
         covered.add(name + row[1]);
+        if (WITHDRAWN.contains(name)) return;
         Map<String, double[]> values = arguments(name, decode(row[4]));
         int[] capacity = row.length > 8 && !row[8].isEmpty() ? Arrays.stream(row[8].split(",")).mapToInt(Integer::parseInt).toArray()
                                         : new int[0];
@@ -177,7 +193,13 @@ public final class ReplayTest {
             else throw new AssertionError("Malformed native result row: " + line);
         }
         if (!end) throw new AssertionError("Missing native END count");
+        Set<String> withdrawn = new HashSet<>();
+        for (String w : Files.readAllLines(Path.of("docs/withdrawn.txt"))) {
+            if (!w.startsWith("#") && !w.isEmpty()) withdrawn.add(w.split("\t", -1)[0]);
+        }
         for (String name : names) for (String precision : new String[]{"f32", "f64"}) {
+            // Withdrawn functions have no fixture rows; docs/withdrawn.txt names them.
+            if (withdrawn.contains(name)) continue;
             if (!covered.contains(name + precision)) throw new AssertionError("No replay: " + name + precision);
         }
         System.out.println("Java replay: " + count + " rows, both precisions, identical bits");

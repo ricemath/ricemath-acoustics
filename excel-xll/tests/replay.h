@@ -183,6 +183,12 @@ static size_t fields_of(char *line, char **fields) {
     size_t nf = 1; fields[0] = line;
     for (char *cursor = line; *cursor != '\0' && nf < 9; ++cursor) { if (*cursor == '\t') { *cursor = '\0'; fields[nf++] = cursor + 1; } } return nf;
 }
+/* Withdrawn functions (docs/withdrawn.txt): the result file holds no rows for them. */
+static int withdrawn(const char *name) {
+    static const char *const closed[] = {"decay_time"};
+    for (size_t i = 0; i < sizeof(closed) / sizeof(closed[0]); ++i) { if (strcmp(name, closed[i]) == 0) { return 1; } }
+    return 0;
+}
 static int replay(HMODULE module, const char *path) {
     FILE *file = fopen(path, "r"); if (file == NULL) { (void)fprintf(stderr, "missing results file: %s\n", path); return 1; }
     char *line = malloc(16777216); double *x = malloc(8388608); double *want = malloc(8388608);
@@ -199,7 +205,7 @@ static int replay(HMODULE module, const char *path) {
         int difference = replay_row(module, fields, nf, id, x, want, valid, differences);
         if (difference < 0) { ++skipped; continue; } differences += difference; ++count;
     }
-    for (size_t i = 0; i < 63; ++i) { if (valid[i] == 0) { (void)fprintf(stderr, "no valid replay: %s\n", replay_names[i]); ++differences; } }
+    for (size_t i = 0; i < 63; ++i) { if (valid[i] == 0 && !withdrawn(replay_names[i])) { (void)fprintf(stderr, "no valid replay: %s\n", replay_names[i]); ++differences; } }
     differences += (end != total); differences += (ferror(file) != 0);
     (void)fclose(file); free(line); free(x); free(want);
     (void)printf("XLL replay: %llu rows, %llu skipped (f32/unregistered/integer >2^53), %d differences\n", (unsigned long long)count, (unsigned long long)skipped, differences); return differences;

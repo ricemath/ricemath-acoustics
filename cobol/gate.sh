@@ -27,6 +27,18 @@ diff -u "$out/example.expected" "$out/example.actual"
 awk '/^<!-- source of cobol\/examples\/example.cob -->$/ { marked = 1; next } marked && /^```cobol$/ { block = 1; next } block && /^```$/ { exit } block { print }' cobol/README.md > "$out/example.readme.cob"
 diff -u cobol/examples/example.cob "$out/example.readme.cob"
 
+step "COBOL: example of the recording and loudness calls, output as in the document"
+cobc -x -fstatic-call -fno-gen-c-decl-static-call \
+  -A "-include ricemath_acoustics.h -I$PWD/capi/include -Wno-incompatible-pointer-types" \
+  -I cobol/copy cobol/examples/example_recording.cob target/release/libricemath_acoustics_capi.a \
+  -ldl -lpthread -lm -o "$out/example_recording"
+awk '/^<!-- expected output of cobol\/examples\/example_recording.cob -->$/ { marked = 1; next } marked && /^```text$/ { block = 1; next } block && /^```$/ { exit } block { print }' cobol/README.md > "$out/example_recording.expected"
+test -s "$out/example_recording.expected"
+"$out/example_recording" > "$out/example_recording.actual"
+diff -u "$out/example_recording.expected" "$out/example_recording.actual"
+awk '/^<!-- source of cobol\/examples\/example_recording.cob -->$/ { marked = 1; next } marked && /^```cobol$/ { block = 1; next } block && /^```$/ { exit } block { print }' cobol/README.md > "$out/example_recording.readme.cob"
+diff -u cobol/examples/example_recording.cob "$out/example_recording.readme.cob"
+
 step "COBOL: -U calls (generated copybooks), reference rows, covariance, notes"
 python3 -I tools/gen_cobol_measured.py --check
 cobc -x -fstatic-call -fno-gen-c-decl-static-call \

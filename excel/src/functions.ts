@@ -719,6 +719,198 @@ export function programmeLoudness(layout: number, sampleRate: number, samples: R
   ).flat();
   return call(() => engine().f64.programmeLoudness(layout, frames, sampleRate, planar));
 }
+/** Tells you the highest octave-fraction band that a sample rate can show.
+ * @customfunction HIGHEST_BAND_INDEX
+ * @param fraction Bands in each octave; integer in [1, 4294967295].
+ * @param sampleRate Sample rate; finite and positive.
+ * @returns Band index, a whole number. */
+export function highestBandIndex(fraction: number, sampleRate: number): number {
+  return call(() => engine().f64.highestBandIndex(fraction, sampleRate));
+}
+/** Gives the factor from sample values to pascal, from a recording of a calibrator.
+ * @customfunction CALIBRATION_FACTOR
+ * @param knownRms Known RMS pressure of the calibrator; finite and positive.
+ * @param samples Recording of the calibrator; nonempty finite range, not all zero.
+ * @returns Pascal per sample unit. */
+export function calibrationFactor(knownRms: number, samples: Range): number {
+  return call(() => engine().f64.calibrationFactor(knownRms, samples.flat()));
+}
+/** Gives the uncertainty in dB of a calibration factor that has an uncertainty.
+ * @customfunction CALIBRATION_LEVEL_U
+ * @param calibration Calibration factor; finite and positive.
+ * @param calibrationU Standard uncertainty of the factor; finite, not negative.
+ * @returns Uncertainty in dB. */
+export function calibrationLevelU(calibration: number, calibrationU: number): number {
+  return call(() => engine().f64.calibrationLevelU(calibration, calibrationU));
+}
+/** Gives the filter sections of a bank of adjacent bands.
+ * @customfunction BAND_BANK_DESIGN
+ * @param fraction Bands in each octave; integer in [1, 4294967295].
+ * @param firstIndex Index of the first band; integer in [-2147483648, 2147483647].
+ * @param order Order of the band filters; integer in [1, 4].
+ * @param sampleRate Sample rate; finite and positive.
+ * @param bands Number of bands; integer, at least 1.
+ * @returns Column of numbers: b0,b1,b2,a0,a1,a2 for each section, `order` sections for each band. */
+export function bandBankDesign(
+  fraction: number,
+  firstIndex: number,
+  order: number,
+  sampleRate: number,
+  bands: number,
+): Range {
+  return call(() =>
+    engine().f64.bandBankDesign(fraction, firstIndex, order, sampleRate, bands),
+  ).map(column);
+}
+/** Adds the energy of a part of a recording to the energy of each band.
+ * @customfunction BAND_BANK_ACCUMULATE
+ * @param order Order of the band filters; integer in [1, 4].
+ * @param sos Sections from BAND_BANK_DESIGN; six values for each section; a multiple of the order.
+ * @param state Filter state; zeros for the first part; two values for each section.
+ * @param calibration Factor from sample values to pascal; finite and positive.
+ * @param energy Energy of each band so far; zeros for the first part; one finite value for each band.
+ * @param samples The part of the recording; finite range.
+ * @returns Column of numbers: the new state, then the new energy of each band. */
+export function bandBankAccumulate(
+  order: number,
+  sos: Range,
+  state: Range,
+  calibration: number,
+  energy: Range,
+  samples: Range,
+): Range {
+  return call(() =>
+    engine().f64.bandBankAccumulate(
+      order,
+      sos.flat(),
+      state.flat(),
+      calibration,
+      energy.flat(),
+      samples.flat(),
+    ),
+  ).map(column);
+}
+/** Gives the band levels in dB from the summed energies.
+ * @customfunction BAND_BANK_LEVELS
+ * @param count Count of samples that made the energies; integer, at least 1.
+ * @param reference Reference pressure; finite and positive.
+ * @param energy Summed energy of each band; finite range, not negative.
+ * @returns Column of numbers. Levels in dB. */
+export function bandBankLevels(count: number, reference: number, energy: Range): Range {
+  return call(() => engine().f64.bandBankLevels(count, reference, energy.flat())).map(column);
+}
+/** Adds the weighted energy of a part of a recording.
+ * @customfunction WEIGHTED_ENERGY_ACCUMULATE
+ * @param sos Sections of the weighting filter; six values for each section.
+ * @param state Filter state; zeros for the first part; two values for each section.
+ * @param calibration Factor from sample values to pascal; finite and positive.
+ * @param energy Energy so far; 0 for the first part; finite.
+ * @param samples The part of the recording; finite range.
+ * @returns Column of numbers: the new state, then the new energy as the last cell. */
+export function weightedEnergyAccumulate(
+  sos: Range,
+  state: Range,
+  calibration: number,
+  energy: number,
+  samples: Range,
+): Range {
+  return call(() =>
+    engine().f64.weightedEnergyAccumulate(
+      sos.flat(),
+      state.flat(),
+      calibration,
+      energy,
+      samples.flat(),
+    ),
+  ).map(column);
+}
+/** Gives the weight of each channel of a layout for loudness.
+ * @customfunction CHANNEL_WEIGHTS
+ * @param layout Layout enum: 0 mono, 1 stereo, 2 5.1; one of 0, 1, 2.
+ * @returns Column of numbers: one weight for each channel. */
+export function channelWeights(layout: number): Range {
+  return call(() => engine().f64.channelWeights(layout)).map(column);
+}
+/** Gives the two filter sections of the K-weighting for loudness.
+ * @customfunction K_WEIGHTING_DESIGN
+ * @param sampleRate Sample rate; finite and positive.
+ * @returns Column of 12 numbers: two sections of b0,b1,b2,a0,a1,a2. */
+export function kWeightingDesign(sampleRate: number): Range {
+  return call(() => engine().f64.kWeightingDesign(sampleRate)).map(column);
+}
+/** Gives the count of samples in one segment of 100 ms.
+ * @customfunction SEGMENT_LENGTH
+ * @param sampleRate Sample rate; finite and positive.
+ * @returns Count of samples. */
+export function segmentLength(sampleRate: number): number {
+  return call(() => engine().f64.segmentLength(sampleRate));
+}
+/** Gives the weighted power of each segment of 100 ms of a programme.
+ * @customfunction SEGMENT_POWERS
+ * @param sampleRate Sample rate; finite and positive.
+ * @param weights Weight of each channel from CHANNEL_WEIGHTS; one finite value for each channel.
+ * @param state Filter state; zeros for the first part; four values for each channel.
+ * @param samples One row for each frame and one column for each channel; finite range.
+ * @returns Column of numbers: the power of each segment, then the new state (four cells for each channel). */
+export function segmentPowers(
+  sampleRate: number,
+  weights: Range,
+  state: Range,
+  samples: Range,
+): Range {
+  const frames = samples.length;
+  const width = samples[0]?.length ?? 0;
+  const planar = Array.from({ length: width }, (_, c) =>
+    samples.map((row) => row[c] ?? Number.NaN),
+  ).flat();
+  return call(() =>
+    engine().f64.segmentPowers(frames, sampleRate, weights.flat(), state.flat(), planar),
+  ).map(column);
+}
+/** Gives the loudness in LUFS of a weighted power.
+ * @customfunction LOUDNESS_FROM_POWER
+ * @param power Weighted mean square; finite and positive.
+ * @returns Loudness in LUFS. */
+export function loudnessFromPower(power: number): number {
+  return call(() => engine().f64.loudnessFromPower(power));
+}
+/** Gives the uncertainty in LU of a loudness from a power and its uncertainty.
+ * @customfunction LOUDNESS_FROM_POWER_U
+ * @param power Weighted mean square; finite and positive.
+ * @param powerU Standard uncertainty of the power; finite, not negative.
+ * @returns Uncertainty in LU. */
+export function loudnessFromPowerU(power: number, powerU: number): number {
+  return call(() => engine().f64.loudnessFromPowerU(power, powerU));
+}
+/** Gives the loudness of each sliding window of segments.
+ * @customfunction WINDOWED_LOUDNESS
+ * @param window Segments in each window; integer, at least 1.
+ * @param segments Segment powers from SEGMENT_POWERS; finite range, not negative, at least `window` values.
+ * @returns Column of numbers. Loudness in LUFS for each window. */
+export function windowedLoudness(window: number, segments: Range): Range {
+  return call(() => engine().f64.windowedLoudness(window, segments.flat())).map(column);
+}
+/** Gives the momentary loudness (400 ms) at each segment from the fourth.
+ * @customfunction MOMENTARY_LOUDNESS_SERIES
+ * @param segments Segment powers from SEGMENT_POWERS; finite range, not negative, at least 4 values.
+ * @returns Column of numbers. Loudness in LUFS. */
+export function momentaryLoudnessSeries(segments: Range): Range {
+  return call(() => engine().f64.momentaryLoudnessSeries(segments.flat())).map(column);
+}
+/** Gives the short-term loudness (3 s) at each segment from the 30th.
+ * @customfunction SHORT_TERM_LOUDNESS_SERIES
+ * @param segments Segment powers from SEGMENT_POWERS; finite range, not negative, at least 30 values.
+ * @returns Column of numbers. Loudness in LUFS. */
+export function shortTermLoudnessSeries(segments: Range): Range {
+  return call(() => engine().f64.shortTermLoudnessSeries(segments.flat())).map(column);
+}
+/** Gives the gated loudness of a programme from its segment powers.
+ * @customfunction INTEGRATED_LOUDNESS
+ * @param segments Segment powers from SEGMENT_POWERS; finite range, not negative, at least 4 values.
+ * @returns Loudness in LUFS. */
+export function integratedLoudness(segments: Range): number {
+  return call(() => engine().f64.integratedLoudness(segments.flat()));
+}
 
 // Uncertain forms: the plain inputs in order, then one standard deviation for each real input.
 // The result is one row: value, std_dev, note. An empty standard deviation cell is 0.

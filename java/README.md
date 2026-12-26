@@ -628,6 +628,8 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 ### decayTime
 
+**Withdrawn:** this method is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
+
 `double decayTime(double[] impulse, double sampleRate, int range, double[] scratch)`
 
 **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.

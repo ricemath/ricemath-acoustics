@@ -311,6 +311,8 @@ schroeder_decay(impulse)
 
 ### decay_time
 
+**Withdrawn:** this function is withdrawn. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md). The binding stays.
+
 ```r
 decay_time(impulse, sample_rate, range)
 ```

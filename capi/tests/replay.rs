@@ -363,9 +363,24 @@ fn rows(text: &str) -> Vec<(&str, &str, &str, bool)> {
         .collect()
 }
 
+const WITHDRAWN: &str = include_str!("../../docs/withdrawn.txt");
+
+/// True when docs/withdrawn.txt closes the function; the weighting Z rows of the filter and
+/// recording functions have no weighting curve and stay.
+fn closed(name: &str, variant: &str) -> bool {
+    let listed = WITHDRAWN
+        .lines()
+        .any(|l| !l.starts_with('#') && l.split('\t').next() == Some(name));
+    let z_stays = matches!(
+        name,
+        "weighting_filter" | "recording_total_level" | "recording_level_series"
+    ) && variant == "Z";
+    listed && !z_stays
+}
+
 #[rustfmt::skip]
 fn run(is32: bool, row: (&str, &str, &str, bool)) -> Option<Out> {
-    if !NAMED.contains(&row.0) { return None; }
+    if !NAMED.contains(&row.0) || closed(row.0, row.1) { return None; }
     let raw = if matches!(row.0, "daily_exposure_level" | "noise_dose") {
         let groups: Vec<Vec<&str>> = row.2.split(';').map(|g| g.split(',').filter(|s| !s.is_empty() && *s != "-" && *s != "_").collect()).collect();
         let [l, d, tail @ ..] = groups.as_slice() else { panic!("interval row") };
@@ -487,7 +502,10 @@ fn replay_fixture_rows_through_c() {
             invalid + none
         );
         for name in NAMED {
-            assert!(seen.contains(name), "{file}: no row of {name}");
+            let listed = WITHDRAWN
+                .lines()
+                .any(|l| l.split('\t').next() == Some(*name));
+            assert!(listed || seen.contains(name), "{file}: no row of {name}");
         }
     }
     failures.truncate(20);
@@ -497,7 +515,7 @@ fn replay_fixture_rows_through_c() {
 #[test]
 #[rustfmt::skip]
 fn threads_match_one_thread() {
-    let names = ["db_sum", "band_edges", "exceedance_level", "clarity", "decay_time"];
+    let names = ["db_sum", "decay_time_between", "exceedance_level", "clarity", "centre_time"];
     let picked: Vec<_> = rows(F64_ROWS).into_iter().filter(|r| names.contains(&r.0)).collect();
     let single: Vec<Out> = picked.iter().map(|r| run(false, *r).expect("named")).collect();
     assert!(single.iter().any(|o| matches!(o.core, Err(Error::InvalidInput { .. }))));
@@ -666,6 +684,9 @@ fn replay_fresh_points_through_c() {
         if name.starts_with("prop_") {
             continue; // property rows of the D4 grids (tests/sverif.rs), not C function points
         }
+        if closed(name, variant) {
+            continue; // withdrawn function (docs/WITHDRAWN.md): no value is read
+        }
         let is32 = typ == "float32";
         let base: Vec<f64> = args
             .split(';')
@@ -705,7 +726,7 @@ fn replay_fresh_points_through_c() {
         }
     }
     let ext = counts.keys().filter(|(_, n)| EXTENSION.contains(n)).count();
-    assert_eq!(counts.len() - ext, 70, "35 functions in two types");
+    assert_eq!(counts.len() - ext, 68, "34 functions in two types");
     assert_eq!(ext, 44, "22 extension functions in two types");
     for ((is32, name), (p, b)) in &counts {
         // The extension rows have at least 5 points per type (tests/sverif.rs D2.28).

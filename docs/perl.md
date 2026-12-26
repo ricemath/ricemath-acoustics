@@ -151,7 +151,7 @@ returned decay times extrapolate to 60 dB. `fraction` is the denominator of a
 | [`db_mean`](#db_mean), `db_mean_f32` | `levels` | Energy mean (dB) |
 | [`db_difference`](#db_difference), `db_difference_f32` | `total, background` | Source level (dB) |
 | [`schroeder_decay`](#schroeder_decay), `schroeder_decay_f32` | `impulse, out` | `undef`; writes decay (dB) to `out` |
-| [`decay_time`](#decay_time), `decay_time_f32` | `impulse, sample_rate, range, scratch` | Time (s) |
+| [`decay_time`](#decay_time) (withdrawn, see [WITHDRAWN.md](WITHDRAWN.md)), `decay_time_f32` | `impulse, sample_rate, range, scratch` | Time (s) |
 | [`decay_time_between`](#decay_time_between), `decay_time_between_f32` | `impulse, sample_rate, start_db, end_db, scratch` | Time (s) |
 | [`equivalent_level`](#equivalent_level), `equivalent_level_f32` | `pressures, reference` | Leq (dB re reference) |
 | [`exposure_level`](#exposure_level), `exposure_level_f32` | `pressures, sample_rate, reference` | SEL (dB re reference² × 1 s) |
@@ -689,6 +689,7 @@ printf "%.3f\n", $_ for @out;
 
 ### `decay_time`
 
+- **Withdrawn:** this function is withdrawn. See [WITHDRAWN.md](WITHDRAWN.md). The binding stays.
 - **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
 - **Call:** `decay_time( impulse, sample_rate, range, scratch )` from module `Math::RiceMath::Acoustics`. Import it with `use Math::RiceMath::Acoustics qw(decay_time);`. The single-precision twin is `decay_time_f32`. It takes the same arguments.
 - **Inputs:**
@@ -702,22 +703,6 @@ printf "%.3f\n", $_ for @out;
 
 - **Result:** Perl number. The reverberation time in seconds.
 - **Errors:** The call throws an exception object. Class `Math::RiceMath::Acoustics::Error::InvalidInput` means a bad input: correct the input that the `field` method names. Class `Math::RiceMath::Acoustics::Error::NoValue` means that no result exists for these inputs: change the inputs. Causes: `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, or `scratch` is too short (invalid input). It also fails when all samples are 0, the curve does not reach the end of the range, fewer than two samples are in the range, or the slope does not fall (no value).
-- **Example:**
-
-```perl
-use strict;
-use warnings;
-use Math::RiceMath::Acoustics qw(decay_time);
-
-my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ];
-my @scratch = (0) x 1000;
-printf "%.4f s\n", decay_time( $impulse, 1000, 1, \@scratch );
-```
-
-```text
-0.6908 s
-```
-
 - **Method:** It fits a straight line to the decay curve over the range and scales its slope to 60 dB.
 
 ### `decay_time_between`

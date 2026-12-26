@@ -10,8 +10,8 @@ import pyrmathacoustics as ra
 import pytest
 from pyrmathacoustics._functions import PARAMETERS, PUBLIC
 
+from .test_part1 import WITHDRAWN, call, rows
 from .test_part1 import _require as require
-from .test_part1 import call, rows
 from .test_part1 import test_error_matches_native_detail as check_native_error
 
 CASES = 2
@@ -41,7 +41,7 @@ def replay(name: str, row: list[str], *, single: bool) -> list[float]:
 
 
 @pytest.mark.parametrize("single", [False, True])
-@pytest.mark.parametrize("name", [n for n in NAMES if n != "sos_filter"])
+@pytest.mark.parametrize("name", [n for n in NAMES if n != "sos_filter" and n not in WITHDRAWN])
 def test_function_returns_core_bits(name: str, *, single: bool) -> None:
     """Given two valid inputs, when called, then return the Rust core bits."""
     # Hex patterns come from one Rust core fixture_results run, never typed here.
@@ -112,3 +112,10 @@ def test_public_exports_match_factory() -> None:
     require(set(PUBLIC).issubset(vars(ra)["__all__"]))
     for name, func in PUBLIC.items():
         require(getattr(ra, name) is func)
+
+
+def test_decay_time_stays_withdrawn() -> None:
+    """Given decay_time is withdrawn, when it is called, then it raises NoValueError."""
+    impulse = [0.99**n for n in range(1000)]
+    with pytest.raises(ra.NoValueError):
+        ra.decay_time(impulse, 1000.0, ra.DecayRange.T20, array("d", [0.0] * 1000))

@@ -25,6 +25,11 @@ public final class CompatTest {
      * @param args unused
      */
     public static void main(String[] args) {
+        // decay_time stays withdrawn: it returns the no_value error.
+        double[] decay = new double[1000];
+        for (int i = 0; i < decay.length; i++) decay[i] = Math.exp(-i / 100.0);
+        check(error(() -> Acoustics.decayTime(decay, 1000.0, 1, new double[1000])).kind
+                == AcousticsException.Kind.NO_VALUE, "decayTime withdrawn");
         // No cast: the literal type picks the overload, and the result type is the argument type.
         double d = Acoustics.wavelength(343.0, 1000.0);
         float f = Acoustics.wavelength(343.0f, 1000.0f);

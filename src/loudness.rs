@@ -2,7 +2,7 @@
 //! and short-term (3 s) loudness, gated integrated loudness, channel weights for mono, stereo and
 //! 5.1, and a stream form with a fixed memory ([`LoudnessMeter`]).
 //!
-//! Row: `ACOUSTICS-PROGRAMME-LOUDNESS-RS`. Spec: `spec/loudness.yaml`.
+//! The specification is in `spec/loudness.yaml` and the tests are in `tests/loudness.rs`.
 //!
 //! ```text
 //! pub fn channel_weights<T: Float>(layout: Layout, weights: &mut [T]) -> Result<usize, Error>
