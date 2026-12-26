@@ -93,15 +93,14 @@ Version v0.1.1.
 
     use strict;
     use warnings;
-    use Math::RiceMath::Acoustics qw(db_sum speed_of_sound_air band_edges);
+    use Math::RiceMath::Acoustics qw(db_sum speed_of_sound_air air_density);
     printf "Combined level: %.3f dB\n", db_sum([60, 60]);
     printf "Dry-air speed: %.3f m/s\n", speed_of_sound_air(293.15);
-    my $band = band_edges(3, 0);
-    printf "Band centre: %.3f Hz\n", $band->{centre};
+    printf "Air density: %.4f kg/m3\n", air_density(293.15, 101325, 0.5);
 
 =head1 DESCRIPTION
 
-Calculate sound levels, frequency bands, A/C/Z weightings, air properties, noise exposure, room reverberation, impulse-response metrics and wall sound loss. The module calls the verified Rust core through the C shared library C<ricemath-acoustics-capi> with L<FFI::Platypus>. It works with numbers and arrays. It does not read audio files.
+Calculate sound levels, air properties, noise exposure, room reverberation, impulse-response metrics and wall sound loss. The module calls the verified Rust core through the C shared library C<ricemath-acoustics-capi> with L<FFI::Platypus>. It works with numbers and arrays. It does not read audio files.
 
 Prebuilt C libraries are at L<https://github.com/ricemath/ricemath-acoustics/releases>.
 Set C<RICEMATH_ACOUSTICS_LIB> to select a shared library.

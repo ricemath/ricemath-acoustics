@@ -161,8 +161,9 @@ for my $name (@Math::RiceMath::Acoustics::EXPORT_OK) {
     ( my $stem = $name ) =~ s/_f32\z//xms;
     next if !$later{$stem};
 
-    # The Rust fixtures hold no valid sos_filter case; its error cases still run above.
-    my $need = $stem eq 'sos_filter' ? 0 : 2;
+    # The Rust fixtures hold no valid sos_filter or sos_response_db case (its old rows used
+    # the withdrawn weighting_filter); the error cases still run above.
+    my $need = ( $stem eq 'sos_filter' || $stem eq 'sos_response_db' ) ? 0 : 2;
     ok( ( $seen->{"$name:0"} // 0 ) >= $need, "$name has $need valid Rust cases" );
     like( $text, qr/\b\Q$name\E\b/xms, "$name has POD" );
 }
