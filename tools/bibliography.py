@@ -350,6 +350,18 @@ def page(d: dict, funcs: dict, root: Path) -> str:
     return "\n".join(out)
 
 
+_HOME: dict[str, str] = {}
+_HERE: list[str] = [""]
+
+
+def link_target(of: str) -> str:
+    """Return the rustdoc link path of a function: crate path when in another module."""
+    mod = _HOME.get(of, "")
+    if mod and mod != _HERE[0]:
+        return f"crate::{mod}::{of}"
+    return of
+
+
 def refs_lines(name: str, d: dict) -> list[str]:
     """Return the rustdoc lines of the References part of a function."""
     e = d["funcs"].get(name)
@@ -357,7 +369,7 @@ def refs_lines(name: str, d: dict) -> list[str]:
         return []
     out = [BEGIN, "///"]
     if e.get("kind") == "same-as":
-        out.append(f"/// Same as [`{e['of']}`]: see the references there.")
+        out.append(f"/// Same as [`{link_target(e['of'])}`]: see the references there.")
         return out
     if e.get("note") == "withdrawn":
         out.append("/// Withdrawn: closed by the owner; see `docs/withdrawn.txt`.")
@@ -380,6 +392,7 @@ def refs_lines(name: str, d: dict) -> list[str]:
 def rust_text(path: Path, spots: list[tuple[str, int]], d: dict) -> str:
     """Return the file text with the References part of each function set."""
     lines = path.read_text().split("\n")
+    _HERE[0] = path.stem
     for name, idx in sorted(spots, key=lambda s: -s[1]):
         j = idx - 1
         while j >= 0 and lines[j].lstrip().startswith("#["):
@@ -409,6 +422,10 @@ def rust_text(path: Path, spots: list[tuple[str, int]], d: dict) -> str:
 def rustdoc_files(d: dict, funcs: dict) -> dict[Path, str]:
     """Map src path -> new text, for the files that hold an entry."""
     by: dict[Path, list[tuple[str, int]]] = {}
+    _HOME.clear()
+    for name, places in funcs.items():
+        if len(places) == 1 and "::" not in name:
+            _HOME[name] = places[0][0].stem
     for name, places in funcs.items():
         if name in d["funcs"]:
             for p, i in places:
