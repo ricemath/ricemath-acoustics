@@ -221,9 +221,11 @@ sub missing_names {
     close $handle or croak "Cannot close header: $!";
     my %have   = map { $_ => 1 } @{$exports};
     my %except = (
-        error_kind      => 'the error classes of the module give the kind',
-        error_kind_name => 'the error classes of the module give the kind name',
-        version         => 'the module variable $VERSION gives the version',
+        error_kind             => 'the error classes of the module give the kind',
+        error_kind_name        => 'the error classes of the module give the kind name',
+        version                => 'the module variable $VERSION gives the version',
+        level_sum_and_distance => 'It gives a record of several results; '
+            . 'the single functions that it joins are in this language.',
     );
     my %seen;
     my @missing;
