@@ -67,13 +67,15 @@ test('loudness parts replay tests/data/loudness.tsv', () => {
   assert.equal(seen.size, 10);
 });
 
+test('withdrawn band functions throw no_value', () => {
+  for (const fn of [() => f.highestBandIndex(0, 48000), () => f.bandBankDesign(1, 0, 5, 48000, 1), () => f.bandBankAccumulate(5, [], [], 1, [0], [1])])
+    assert.throws(fn, (e) => e instanceof AcousticsError && e.code === 'no_value');
+});
+
 test('an invalid input throws AcousticsError that names the input', () => {
   const named = (fn, input) => assert.throws(fn, (e) => e instanceof AcousticsError && e.code === 'invalid_input' && e.input === input);
-  named(() => f.highestBandIndex(0, 48000), 'fraction');
   named(() => f.calibrationFactor(0, [1, 2]), 'known_rms');
   named(() => f.calibrationLevelU(1, -1), 'calibration_u');
-  named(() => f.bandBankDesign(1, 0, 5, 48000, 1), 'order');
-  named(() => f.bandBankAccumulate(5, [], [], 1, [0], [1]), 'order');
   named(() => f.bandBankLevels(0, 1, [1]), 'count');
   named(() => f.weightedEnergyAccumulate([], [], 0, 0, [1]), 'calibration');
   named(() => f.channelWeights(7), 'layout');
