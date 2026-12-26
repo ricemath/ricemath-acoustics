@@ -576,7 +576,7 @@ method = "docs/methods/uncertain.md#measured::std_dev"
 kind = "published"
 method = "docs/methods/weighting.md#a_weighting"
 refs = [
-  { work = "iec61672_1", locator = "pages 16 of hedegaard1997 (design values and poles); pages 41, 45 and 46 of owusu1976; pages 102 and 105 of magrab1976 (pole values only)", read = "via", role = "formula", via = "hedegaard1997" },
+  { work = "iec61672_1", locator = "page 16 of hedegaard1997 (design values and poles); pages 41, 45 and 46 of owusu1976; pages 102 and 105 of magrab1976 (pole values only)", read = "via", role = "formula", via = "hedegaard1997" },
 ]
 note = "The weighting equations of IEC 61672-1 were taken from free papers that name the standard; the standard itself was not read. The pole values are those of the spec; the spec read state via is kept."
 
@@ -584,7 +584,7 @@ note = "The weighting equations of IEC 61672-1 were taken from free papers that 
 kind = "published"
 method = "docs/methods/weighting.md#c_weighting"
 refs = [
-  { work = "iec61672_1", locator = "pages 16 of hedegaard1997 (design values and poles); pages 41, 45 and 46 of owusu1976; pages 102 and 105 of magrab1976 (pole values only)", read = "via", role = "formula", via = "hedegaard1997" },
+  { work = "iec61672_1", locator = "page 16 of hedegaard1997 (design values and poles); pages 41, 45 and 46 of owusu1976; pages 102 and 105 of magrab1976 (pole values only)", read = "via", role = "formula", via = "hedegaard1997" },
 ]
 note = "The weighting equations of IEC 61672-1 were taken from free papers that name the standard; the standard itself was not read. The pole values are those of the spec; the spec read state via is kept."
 
