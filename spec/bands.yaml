@@ -13,9 +13,10 @@ fixture: values.tsv exact_centre_frequency
 formula: "G = 10^(3/10); odd b: fm = 1000 G^(x/b); even b: fm = 1000 G^((2x + 1)/(2b)); edges fm G^(-+1/(2b)); band_index: lower(x) <= f < lower(x + 1)"
 range_note: "fraction >= 1 (else InvalidInput fraction); frequency finite and > 0 (else InvalidInput frequency); NoValue for a result that is not finite or below the smallest normal value; band_index rows within 1024 eps of a band edge are not in the fixtures"
 citations:
-  - source: "IEC 61260-1, Electroacoustics - Octave-band and fractional-octave-band filters - Part 1: Specifications (the equations of the exact mid-band frequencies; the standard was not read in the seed session)"
-    locator: "missing"
-    read: none
+  - source: "Martin and others 2021, erratum, JASA Express Letters 1, 081201, DOI 10.1121/10.0005818 (CC BY 4.0; it names IEC 61260-1 as its origin). Our own derivation: an octave has the ratio 10^(3/10); N equal parts on a logarithmic scale have the ratio 10^(3/(10 N)); for an odd N a band centre is at 1000 Hz, for an even N a band edge is at 1000 Hz. We define that a band holds its lower edge. The same rule is also in IEC 61260-1, which was not read."
+    locator: "eq. 2 and Table 1"
+    read: via
+    via: "read for the project on 2026-12-26 by a separate reader; the run did not read it"
   - source: "mpmath 1.4.1 (BSD-3-Clause)"
     locator: "routes O and S of the generator; documentation only"
     read: none

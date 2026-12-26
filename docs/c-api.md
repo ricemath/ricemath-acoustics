@@ -1564,12 +1564,12 @@ for (size_t i = 0; i < 256; ++i) impulse[i] = exp(-0.03 * (double)i);
 double scratch[256];
 double out = {0};
 int32_t status = rm_acoustics_decay_time(impulse, 256, 1000.0, RM_ACOUSTICS_DECAY_RANGE_T20, scratch, 256, &out, NULL);
-if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
-printf("%.6f\n", out);
+/* decay_time is withdrawn: it always fails. Use decay_time_between. */
+printf("%s\n", status == RM_ACOUSTICS_OK ? "value" : "withdrawn");
 ```
 
 ```text
-0.230256
+withdrawn
 ```
 
 **Method:** It fits a straight line to the decay curve over the range and scales its slope to 60 dB.

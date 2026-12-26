@@ -236,12 +236,22 @@ fn replay<T: Float>(path: &str, failures: &mut Vec<String>) -> BTreeMap<String, 
             return stats;
         }
     };
+    // The functions that docs/withdrawn.txt names are skipped: they are no longer replayed.
+    let withdrawn: std::collections::BTreeSet<&str> = include_str!("../docs/withdrawn.txt")
+        .lines()
+        .filter_map(|l| l.split('\t').next())
+        .collect();
+    let mut skipped: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     let columns: Vec<&str> = lines.next().unwrap_or("").split('\t').collect();
     for line in lines {
         let row: BTreeMap<&str, &str> = columns.iter().copied().zip(line.split('\t')).collect();
         let cell = |c: &str| row.get(c).copied().unwrap_or("");
         let (name, variant, list) = (cell("function"), cell("variant"), cell("args"));
+        if withdrawn.contains(name) {
+            skipped.insert(name.to_string());
+            continue;
+        }
         let args: Vec<T> = if list == "-" {
             Vec::new()
         } else {
@@ -256,8 +266,11 @@ fn replay<T: Float>(path: &str, failures: &mut Vec<String>) -> BTreeMap<String, 
             failures.push(format!("{path}: {name} variant={variant} args={list}: {f}"));
         }
     }
-    if stats.len() != FUNCTIONS {
-        failures.push(format!("{path}: {} of {FUNCTIONS} functions", stats.len()));
+    if stats.len() + skipped.len() != FUNCTIONS {
+        failures.push(format!(
+            "{path}: {} of {FUNCTIONS} functions",
+            stats.len() + skipped.len()
+        ));
     }
     stats
 }

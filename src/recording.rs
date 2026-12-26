@@ -501,6 +501,11 @@ pub fn weighted_energy_accumulate<T: Float>(
 /// assert_eq!(l, 0.0);
 /// ```
 ///
+/// # Accuracy
+///
+/// The digital filter for A at a sample rate of 48000 Hz is about 1.2 dB low at 10000 Hz and about
+/// 6.2 dB low at 15800 Hz; [`crate::weighting::a_weighting`] is exact there.
+///
 /// Citation: `spec/recording.yaml` (uses `spec/weighting_filters.yaml`; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn recording_total_level<T: Float>(
@@ -583,6 +588,11 @@ fn design<T: Float>(
 ///     &mut out).unwrap();
 /// assert!(out[3] > out[0] && out[3] < 0.0);
 /// ```
+///
+/// # Accuracy
+///
+/// The digital filter for A at a sample rate of 48000 Hz is about 1.2 dB low at 10000 Hz and about
+/// 6.2 dB low at 15800 Hz; [`crate::weighting::a_weighting`] is exact there.
 ///
 /// Citation: `spec/recording.yaml` (definition of time weighting; read: none, locator: missing).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.

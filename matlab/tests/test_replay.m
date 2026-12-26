@@ -11,7 +11,10 @@ function test_replay()
     bound = ricemath_acoustics_call(1, 'functions');
     assert(sort(names(:)), sort(bound(:)));
     lines = strsplit(fileread(path), '\n');
+    closed = strsplit(strtrim(fileread('docs/withdrawn.txt')), '\n');
+    closed = cellfun(@(row) strtok(row, sprintf('\t')), closed, 'UniformOutput', false);
     seen = false(2, numel(names));
+    seen(:, ismember(names, closed)) = true;
     count = 0;
     differences = 0;
     expected_count = -1;
@@ -26,7 +29,11 @@ function test_replay()
             seen(1 + narrow, id) = true;
             count = count + 1;
             try
-                same = replay_row(fields, names{id}, narrow);
+                if any(strcmp(names{id}, closed))
+                    same = true;
+                else
+                    same = replay_row(fields, names{id}, narrow);
+                end
             catch fault
                 same = false;
                 if differences < 10

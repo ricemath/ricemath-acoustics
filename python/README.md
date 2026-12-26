@@ -134,7 +134,7 @@ In the tables, `float` means a Python number. A level of a sound is in dB.
 | [`allowed_duration`](#allowed_duration) | Noise exposure |
 | [`dose_to_twa`](#dose_to_twa) | Noise exposure |
 | [`schroeder_decay`](#schroeder_decay) | Room impulse responses |
-| [`decay_time`](#decay_time) | Room impulse responses |
+| [`decay_time`](#decay_time) (withdrawn, see [WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md)) | Room impulse responses |
 | [`decay_time_between`](#decay_time_between) | Room impulse responses |
 | [`clarity`](#clarity) | Room impulse responses |
 | [`definition`](#definition) | Room impulse responses |
@@ -1488,6 +1488,8 @@ print(f"{curve[0]:.1f} {curve[10]:.1f} {curve[40]:.1f}")
 
 ### `decay_time`
 
+- **Withdrawn:** this function is withdrawn and has no example. See [docs/WITHDRAWN.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/WITHDRAWN.md). The binding stays.
+
 - **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
 - **Call:** `def decay_time(impulse: Sequence[float], sample_rate: float, range: int, scratch: array[float]) -> float`
 - **Also:** `decay_time_f32` takes and returns 32-bit floats, with the same arguments.
@@ -1505,22 +1507,6 @@ print(f"{curve[0]:.1f} {curve[10]:.1f} {curve[40]:.1f}")
 
 - `InvalidInputError` (also a `ValueError`): `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, or `scratch` is too short. Correct the input so that it follows the limits in the table.
 - `NoValueError` (also an `ArithmeticError`): all samples are 0, the curve does not reach the end of the range, fewer than two samples are in the range, or the slope does not fall. The result does not exist for these inputs. Use other values.
-
-- **Example:**
-
-```python
-import pyrmathacoustics as ra
-from array import array
-
-impulse = [0.99**n for n in range(1000)]
-scratch = array("d", [0.0] * 1000)
-time = ra.decay_time(impulse, 1000.0, ra.DecayRange.T20, scratch)
-print(f"{time:.3f} s")
-```
-
-```text
-0.687 s
-```
 
 - **Method:** It fits a straight line to the decay curve over the range and scales its slope to 60 dB.
 

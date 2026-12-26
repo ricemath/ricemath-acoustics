@@ -33,6 +33,17 @@ my %later = map { $_ => 1 } qw(
     sos_response_db sos_filter weighted_band_levels weighted_total_level
 );
 
+# Closed by docs/withdrawn.txt: not replayed here.
+{
+    my $path = "$Bin/../../docs/withdrawn.txt";
+    open my $closed, '<', $path or croak "Cannot open $path: $!";
+    while ( my $line = <$closed> ) {
+        my ($name) = split /\t/xms, $line;
+        $later{$name} = 1 if length $name;
+    }
+    close $closed or croak "Cannot close $path: $!";
+}
+
 sub arguments {
     my ( $id, $a, $capacity ) = @_;
     my @a = @{$a};
@@ -136,6 +147,24 @@ for my $name (@Math::RiceMath::Acoustics::EXPORT_OK) {
     next if $later{$stem};
     ok( ( $seen->{"$name:0"} // 0 ) >= 2, "$name has two valid Rust cases" );
     like( $text, qr/\b\Q$name\E\b/xms, "$name has POD" );
+}
+
+# Given decay_time is withdrawn, when it is called, then it throws a NoValue error.
+{
+    my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ];
+    my @scratch = (0) x 1000;
+    my $error;
+    {
+        local $@ = q{};
+        eval { Math::RiceMath::Acoustics::decay_time( $impulse, 1000, 1, \@scratch ); 1 }
+            or $error = $@;
+    }
+    if ( ref $error && $error->isa('Math::RiceMath::Acoustics::Error::LibraryNotFound') ) {
+        diag('No native library found: decay_time error test skipped');
+    }
+    else {
+        isa_ok( $error, ['Math::RiceMath::Acoustics::Error::NoValue'] );
+    }
 }
 done_testing;
 1;

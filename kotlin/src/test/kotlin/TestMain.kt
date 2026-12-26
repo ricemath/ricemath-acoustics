@@ -1,5 +1,6 @@
 import com.ricemath.acoustics.kotlin.AcousticsException
 import com.ricemath.acoustics.kotlin.ErrorKind
+import com.ricemath.acoustics.kotlin.decayTime
 import com.ricemath.acoustics.kotlin.measured
 import com.ricemath.acoustics.kotlin.propagate
 import com.ricemath.acoustics.kotlin.speedOfSoundAir
@@ -118,10 +119,15 @@ private fun numbers(r: Any?): DoubleArray = when (r) {
     else -> throw AssertionError("result type $r")
 }
 
+// Names that docs/withdrawn.txt closes: their rows are not replayed.
+private fun withdrawn(): Set<String> =
+    Files.readAllLines(Path.of("docs/withdrawn.txt")).filter { it.isNotBlank() }.map { it.substringBefore('\t') }.toSet()
+
 private fun replayRow(row: List<String>, names: List<String>, layouts: Map<String, String>, covered: MutableSet<String>) {
     val single = row[1] == "f32"
     val name = names[row[2].toInt()]
     covered.add(name + row[1])
+    if (name in withdrawn()) return
     val values = HashMap(arguments(layouts[name] ?: throw AssertionError("unknown $name"), decode(row[4])))
     val capacity = if (row.size > 8 && row[8].isNotEmpty()) row[8].split(",").map { it.toInt() } else emptyList()
     var outputSize = when (name) {
@@ -187,12 +193,14 @@ private fun replay(args: List<String>) {
         else throw AssertionError("malformed native result row: $line")
     }
     check(end) { "missing native END count" }
-    for (n in names) for (p in listOf("f32", "f64")) check(covered.contains(n + p)) { "no replay: $n$p" }
+    val closed = withdrawn()
+    for (n in names) for (p in listOf("f32", "f64")) if (n !in closed) check(covered.contains(n + p)) { "no replay: $n$p" }
     check(count > 0) { "no result compared" }
     var rows = 0
     for (line in Files.readAllLines(Path.of(args[1]))) {
         if (line.isEmpty() || line.startsWith("#")) continue
         val cols = line.split("\t")
+        if (cols[0] in withdrawn()) continue
         val x = cols[1].split(",").map { it.toDouble() }.toDoubleArray()
         val want = cols[2].split(",").map { it.toDouble() }.toDoubleArray()
         val sd = DoubleArray(x.size) { 1e-6 * max(abs(x[it]), 1.0) }
@@ -226,6 +234,12 @@ private fun errors() {
         throw AssertionError("a negative standard deviation was accepted")
     } catch (e: AcousticsException) {
         check(e.kind == ErrorKind.BAD_STD_DEV && e.field == "std_dev") { "bad std dev: $e" }
+    }
+    try {
+        decayTime(DoubleArray(1000) { Math.exp(-it / 100.0) }, 1000.0, 1, DoubleArray(1000))
+        throw AssertionError("the withdrawn decayTime returned a value")
+    } catch (e: AcousticsException) {
+        check(e.kind == ErrorKind.NO_VALUE) { "decayTime kind ${e.kind}" }
     }
     check(speedOfSoundAir(temperature = 293.15) > 340.0) { "the library still works after an error" }
     println("Kotlin errors: kind and fields read, process continues")

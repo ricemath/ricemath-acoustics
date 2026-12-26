@@ -20,7 +20,7 @@ close $file or croak "Cannot close $path: $!";
 my $lib   = abs_path("$Bin/../lib");
 my $count = 0;
 my %seen;
-my $head   = qr/^\#\#\#[ ]`(\w+)`\n.*?/xms;
+my $head   = qr/^\#\#\#[ ]`(\w+)`\n(?:(?!^\#\#[ \#]).)*?/xms;
 my $code   = qr/^```perl\n(.*?)^```\n\n/xms;
 my $output = qr/```text\n(.*?)^```$/xms;
 while ( $document =~ /$head$code$output/xmsg ) {
@@ -37,8 +37,8 @@ while ( $document =~ /$head$code$output/xmsg ) {
     is( $actual, $expected, "$name example output equals the page" );
     like( $source, qr/qw\(\Q$name\E\)/xms, "$name example imports the function" );
 }
-ok( $count >= 35, 'every function section has an example' );
-for my $name (qw(speed_of_sound_air db_sum band_edges decay_time frequency_weighting)) {
+ok( $count >= 34, 'every function section has an example' );
+for my $name (qw(speed_of_sound_air db_sum band_edges decay_time_between frequency_weighting)) {
     ok( $seen{$name}, "$name section found" );
 }
 done_testing;

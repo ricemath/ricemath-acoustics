@@ -190,6 +190,8 @@ PY_PACKAGE
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
+python3 -I tools/check_withdrawn.py --self-test
+python3 -I tools/check_withdrawn.py
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py

@@ -9,9 +9,10 @@ fixture: ../data/weighting_filters.tsv sos_response_db
 formula: "p=(1-pi f/fs)/(1+pi f/fs); zeros at +1 (A four, C two) and -1 (two); normalize at 1000 Hz to the analog weighting; transposed direct form II"
 range_note: "finite positive sample_rate; A/C design requires fs>2000 Hz; 0<frequency<fs/2; finite normalized SOS; state and out sufficiently long; NoValue for zero/nonfinite response or arithmetic overflow"
 citations:
-  - source: "Bilinear transform of weighting poles; no source text read"
-    locator: missing
-    read: none
+  - source: "Bilinear transform of the poles of the A and C curves; the pole values are in Magrab (editor) 1976, NBS Technical Note 931 and Hedegaard 1997 (see spec/weighting.yaml)"
+    locator: "pages 102 and 105"
+    read: via
+    via: "read for the project on 2026-12-26 by a separate reader; the run did not read it"
 validation:
   - route: O # mpmath 50 digits, measured numpy bounds, both types and errors
     test: tests/weighting_filters.rs

@@ -44,7 +44,12 @@ LAYOUT = {
     )
 }
 # Keep the legacy replay on its original functions; part 2 has its own decoder.
-PART1_NAMES = tuple(PARAMETERS)[:36]
+WITHDRAWN = {
+    line.split("\t")[0]
+    for line in (ROOT / "docs/withdrawn.txt").read_text(encoding="utf-8").splitlines()
+    if line.strip() and not line.startswith("#")
+}
+PART1_NAMES = tuple(n for n in tuple(PARAMETERS)[:36] if n not in WITHDRAWN)
 BUFFERS = {"out", "scratch", "sos"}
 CASES = 2
 POSITION_FLAG = 1 << 8

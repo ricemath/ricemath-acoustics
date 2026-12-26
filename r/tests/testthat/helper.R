@@ -51,7 +51,6 @@ call_row <- function(name, variant, a, single) {
     band_edges = run(a[1], a[2])[[variant]],
     frequency_weighting = run(variant, a[1]),
     schroeder_decay = run(h())[a[5] + 1],
-    decay_time = run(h(), a[5], variant),
     decay_time_between = run(h(), a[5], a[6], a[7]),
     clarity = , definition = run(h(), a[5], a[6]),
     centre_time = run(h(), a[5]),
@@ -64,12 +63,19 @@ defaults <- c(molar_mass_humid_air = "-0.01",
               speed_of_sound_humid_air = "200;-0.01",
               humid_air_density = "200;50000;-0.01")
 
+# Names that docs/withdrawn.txt closes: their rows are not replayed.
+withdrawn <- local({
+  rows <- readLines(file.path(root, "docs/withdrawn.txt"))
+  sub("\t.*$", "", rows[nzchar(rows)])
+})
+
 replay <- function(table, single) {
   eps <- if (single) 2^-23 else 2^-52
   bad <- character()
   for (i in seq_len(nrow(table))) {
     row <- table[i, ]
     name <- row[["function"]]
+    if (name %in% withdrawn) next
     text <- row$args
     if (text == "-" && name %in% names(defaults)) text <- defaults[[name]]
     if (text == "-") text <- ""  # an empty list

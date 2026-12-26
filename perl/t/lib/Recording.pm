@@ -14,3 +14,16 @@ my @names = qw(band_bank_accumulate band_bank_design band_bank_levels calibratio
 
 sub names { return @names; }
 1;
+
+__END__
+
+=head1 NAME
+
+Recording - names of the recording and loudness functions for the tests
+
+=head1 DESCRIPTION
+
+This test helper gives the names of the functions that t/05-recording.t checks
+against the reference data.
+
+=cut

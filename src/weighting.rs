@@ -27,6 +27,14 @@
 //! that the weighting equations state, rounded to 0.001 dB; so the A weighting at 1000 Hz is
 //! `0.000_344` dB, not exactly 0).
 //!
+//! Derivation of the poles (we derive them; a committee chose the curves). The design values are `fr = 1000` Hz,
+//! `fL = 10^1.5` Hz, `fH = 10^3.9` Hz and `fA = 10^2.45` Hz (Owusu-Ansah 1976, pages 41, 45, 46; Hedegaard
+//! 1997, page 16; read for the project on 2026-12-26). The C curve has half power (-3 dB) at the two corner
+//! frequencies `fL` and `fH`; this fixes the two poles `f1` and `f4` as the roots of a quadratic in `f^2`.
+//! The A curve adds a double pole pair at `fA`, giving `f2` and `f3`. The pole values 20.6, 107.7, 737.9
+//! and 12194.2 Hz agree with Magrab (editor) 1976, NBS Technical Note 931, pages 102 and 105 (we use only
+//! its pole values: its printed equation does not square the two double poles).
+//!
 //! Method (keep the operation order: the tolerance factors of the fixture rows were measured
 //! for it, `tools/oracle/mirror.py`). Evaluate in `f64` using the published poles, then
 //! round the result once to the caller's type (D45). `k = 10 / ln(10)` and the private helper
@@ -121,7 +129,7 @@ fn l_term(x: f64) -> f64 {
 /// - [`c_weighting`]: the C correction at one frequency.
 /// - [`frequency_weighting`]: select A, C or flat Z weighting.
 ///
-/// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
+/// Citation: `spec/weighting.yaml` (Owusu-Ansah 1976, pages 41, 45, 46; Hedegaard 1997, page 16; NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
 pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     check_positive("frequency", frequency)?;
@@ -184,7 +192,7 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// - [`a_weighting`]: the A correction at one frequency.
 /// - [`frequency_weighting`]: select A, C or flat Z weighting.
 ///
-/// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
+/// Citation: `spec/weighting.yaml` (Owusu-Ansah 1976, pages 41, 45, 46; Hedegaard 1997, page 16; NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
 pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     check_positive("frequency", frequency)?;
@@ -242,7 +250,7 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// - [`a_weighting`]: use the A curve directly.
 /// - [`c_weighting`]: use the C curve directly.
 ///
-/// Citation: `spec/weighting.yaml` (IEC 61672-1; read: none, locator: missing).
+/// Citation: `spec/weighting.yaml` (Owusu-Ansah 1976, pages 41, 45, 46; Hedegaard 1997, page 16; NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): A and C: evaluates in `f64` and rounds once to `T` (published `f64`
 /// poles); Z is exactly zero.
 pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Result<T, Error> {
@@ -264,6 +272,11 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
 /// The spectrum functions are `weighted_band_levels` and `weighted_total_level`.
 ///
 /// Bilinear A/C sections `[b0,b1,b2,1,a1,a2]` without prewarping; Z returns zero rows.
+/// # Accuracy
+///
+/// The digital filter for A at a sample rate of 48000 Hz is about 1.2 dB low at 10000 Hz and about
+/// 6.2 dB low at 15800 Hz; [`a_weighting`] is exact there. A test checks both numbers.
+///
 /// # Usage
 /// Supply three rows (A) or two (C), rate >2000 Hz. Only returned prefix is written.
 /// # Errors
@@ -285,7 +298,7 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
 /// # See also
 /// [`sos_response_db`], [`sos_filter`].
 ///
-/// Citation: `spec/weighting_filters.yaml` (bilinear poles; read: none, locator: missing).
+/// Citation: `spec/weighting_filters.yaml` (bilinear poles of the A and C curves; Magrab 1976, NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn weighting_filter<T: Float>(
     weighting: Weighting,
@@ -353,7 +366,7 @@ pub fn weighting_filter<T: Float>(
 /// # See also
 /// [`weighting_filter`], [`sos_filter`].
 ///
-/// Citation: `spec/weighting_filters.yaml` (bilinear poles; read: none, locator: missing).
+/// Citation: `spec/weighting_filters.yaml` (bilinear poles of the A and C curves; Magrab 1976, NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -> Result<T, Error> {
     for r in sos {
@@ -406,7 +419,7 @@ pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -
 /// # See also
 /// [`weighting_filter`], [`sos_response_db`].
 ///
-/// Citation: `spec/weighting_filters.yaml` (bilinear poles; read: none, locator: missing).
+/// Citation: `spec/weighting_filters.yaml` (bilinear poles of the A and C curves; Magrab 1976, NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn sos_filter<T: Float>(
     sos: &[[T; 6]],
@@ -479,7 +492,7 @@ pub fn sos_filter<T: Float>(
 /// assert_eq!(out[0], 42.0);
 /// ```
 ///
-/// Citation: `spec/weighted_bands.yaml` (weighting equations; read: none, locator: missing).
+/// Citation: `spec/weighted_bands.yaml` (weighting on band levels; Bennett and Pearsons 1981, NASA CR-3406, pages 19 to 21; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn weighted_band_levels<T: Float>(
     weighting: Weighting,
@@ -545,7 +558,7 @@ pub fn weighted_band_levels<T: Float>(
 /// assert_eq!(level, 42.0);
 /// ```
 ///
-/// Citation: `spec/weighted_bands.yaml` (weighting equations; read: none, locator: missing).
+/// Citation: `spec/weighted_bands.yaml` (weighting on band levels; Bennett and Pearsons 1981, NASA CR-3406, pages 19 to 21; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 pub fn weighted_total_level<T: Float>(
     weighting: Weighting,
