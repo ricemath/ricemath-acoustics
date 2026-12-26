@@ -325,11 +325,15 @@ def page(d: dict, funcs: dict, root: Path) -> str:
         "",
         "Made by `tools/bibliography.py --write`. Do not edit by hand.",
         "",
-        f"{done} of {len(funcs)} public functions are complete: each has a source that was "
-        "read and a locator, or a full derivation in its method section. The others are "
-        "listed in `docs/missing-citations.txt`.",
-        "A free paper gives us the formula, not the right to copy its text, tables or "
-        "figures.",
+        (
+            f"{done} of {len(funcs)} public functions are complete: each has a source that "
+            "was read and a locator, or a full derivation in its method section. The others "
+            "are listed in `docs/missing-citations.txt`."
+        ),
+        (
+            "A free paper gives us the formula, not the right to copy its text, tables or "
+            "figures."
+        ),
         "",
     ]
     for key, w in sorted(d["works"].items()):
