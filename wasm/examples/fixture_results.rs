@@ -150,6 +150,11 @@ fn hex(v: &[f64]) -> String { if v.is_empty() { "-".into() } else { v.iter() .ma
 fn closed(name: &str) -> bool {
     include_str!("../../docs/withdrawn.txt").lines().any(|l| l.split('\t').next() == Some(name))
 }
+/// Text of a NUL-ended detail field.
+fn field_text(field: &[core::ffi::c_char]) -> String {
+    let bytes: Vec<u8> = field.iter().take_while(|c| **c != 0).map(|c| c.to_ne_bytes()[0]).collect();
+    String::from_utf8_lossy(&bytes).into_owned()
+}
 fn main() {
     let (mut count, mut failures) = (0_usize, 0_usize);
     for (name, text, single) in FILES.iter().filter(|f| !f.0.is_empty()) {
@@ -178,23 +183,11 @@ fn main() {
                     (100, "-".to_string())
                 }
                 Err(Fault::Detail(d)) => {
-                    let field: Vec<u8> = d
-                        .field
-                        .iter()
-                        .take_while(|c| **c != 0)
-                        .map(|c| c.to_ne_bytes()[0])
-                        .collect();
-                    (d.code, String::from_utf8_lossy(&field).into_owned())
+                    (d.code, field_text(&d.field))
                 }
                 Err(Fault::Core(f)) => {
                     let d = f.detail();
-                    let field: Vec<u8> = d
-                        .field
-                        .iter()
-                        .take_while(|c| **c != 0)
-                        .map(|c| c.to_ne_bytes()[0])
-                        .collect();
-                    (d.code, String::from_utf8_lossy(&field).into_owned())
+                    (d.code, field_text(&d.field))
                 }
             };
             let kind = status & 0xff;
