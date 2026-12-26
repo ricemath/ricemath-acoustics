@@ -28,7 +28,6 @@ const power = col(0.02, 0.03, 0.04, 0.03, 0.02, 0.01);
 await test("Given valid inputs, each part function equals its wasm member bit for bit", () => {
   check("calibrationFactor", "calibrationFactor", [1, col(1, -1, 1, -1)]);
   check("calibrationLevelU", "calibrationLevelU", [1, 0.01]);
-  check("bandBankDesign", "bandBankDesign", [1, 0, 2, 48000, 1]);
   const sos = col(1, 0, 0, 1, 0, 0);
   check("bandBankAccumulate", "bandBankAccumulate", [1, sos, col(0, 0), 1, col(0), x]);
   check("bandBankLevels", "bandBankLevels", [4, 1, col(4, 8)]);
@@ -58,7 +57,7 @@ await test("Given an invalid input, each part function throws an Excel error tha
   };
   named(() => functions.calibrationFactor(0, col(1)), "known_rms");
   named(() => functions.calibrationLevelU(1, -1), "calibration_u");
-  named(() => functions.bandBankDesign(1, 0, 5, 48000, 1), "order");
+  named(() => functions.bandBankDesign(1, 0, 2, 48000, 1), "withdrawn");
   named(() => functions.bandBankLevels(0, 1, col(1)), "count");
   named(() => functions.weightedEnergyAccumulate(col(), col(), 0, 0, col(1)), "calibration");
   named(() => functions.channelWeights(7), "layout");
