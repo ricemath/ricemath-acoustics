@@ -1,7 +1,6 @@
 with Ada.Numerics.Long_Elementary_Functions;
 with Ada.Strings.Unbounded; use Ada.Strings.Unbounded;
 with AUnit.Assertions; use AUnit.Assertions;
-with Interfaces;
 with Fixture_Reader;
 with Ricemath_Acoustics.Loudness;
 with Ricemath_Acoustics.Recording;
