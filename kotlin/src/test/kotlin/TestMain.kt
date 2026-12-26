@@ -214,7 +214,7 @@ private fun replay(args: List<String>) {
         check(abs(r.stdDev() - sqrt(sum)) <= 1e-9 * max(sqrt(sum), 1e-300)) { "${cols[0]} stdDev" }
         rows++
     }
-    check(rows >= 64) { "reference rows $rows" }
+    check(rows >= 70) { "reference rows $rows" }
     println("Kotlin replay: $count rows, both precisions, identical bits; $rows reference rows compared")
 }
 
