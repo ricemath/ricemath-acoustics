@@ -1,10 +1,7 @@
 # Release notes
 
 ## Unreleased
-<<<<<<< HEAD
 - Swift: package `RiceMathAcoustics` (Swift 6, Linux) over the C library (made by `tools/gen_swift.py`), a user page `swift/README.md`, tests in the gate; Swift is no longer under construction.
-=======
->>>>>>> cec15a34b58c74daa98e903dcc886f2c72dcd01c
 - PHP: package `ricemath/acoustics` (namespace `RiceMath\Acoustics`) over the C library with `ext-ffi` (made by `tools/gen_php.py`), a user page `php/README.md`, tests in the gate; PHP is no longer under construction.
 - Python and Perl: the 21 recording and loudness functions of the C header that these languages lacked (`highest_band_index`, `calibration_factor`, `calibration_level_u`, `band_bank_design`, `band_bank_accumulate`, `band_bank_levels`, `recording_band_levels`, `weighted_energy_accumulate`, `recording_total_level`, `recording_level_series`, `channel_weights`, `k_weighting_design`, `segment_length`, `segment_powers`, `loudness_from_power`, `loudness_from_power_u`, `windowed_loudness`, `momentary_loudness_series`, `short_term_loudness_series`, `integrated_loudness`, `programme_loudness`), each with an `_f32` form, a test against `tests/data/loudness.tsv` and `tests/data/recording.tsv`, and a coverage test that reads the C header. `calibration_level` has no plain C function: the C name is `calibration_level_u`, and both languages have it under that name.
 - CI: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests, not on each `task/...` branch push; a newer run cancels an older one except for tags and release branches.
