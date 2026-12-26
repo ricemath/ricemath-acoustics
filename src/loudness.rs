@@ -161,26 +161,57 @@ pub fn channel_weights<T: Float>(layout: Layout, weights: &mut [T]) -> Result<us
     Ok(n)
 }
 
-/// One biquad of the z-plane through the analogue form to the rate with constant `c_to`.
-///
-/// `c = 2 fs` of the rate; the result is not yet divided by its first denominator value.
-fn retarget<T: Float>(p: [T; 3], c_from: T, c_to: T) -> [T; 3] {
-    let [p0, p1, p2] = p;
-    let s2 = p0 - p1 + p2;
-    let s1 = T::TWO * c_from * (p0 - p2);
-    let s0 = c_from * c_from * (p0 + p1 + p2);
-    let k = s2 * c_to * c_to;
-    [k + s1 * c_to + s0, T::TWO * (s0 - k), k - s1 * c_to + s0]
+/// The pole angle of the 48 kHz shelf: `acos(-a1 / (2 sqrt(a2)))` (mpmath, 17 digits).
+const SHELF_THETA: f64 = 0.156_962_436_773_335_45;
+/// The pole angle of the 48 kHz high-pass: `acos(-a1 / (2 sqrt(a2)))` (mpmath, 17 digits).
+const HIGH_PASS_THETA: f64 = 0.000_180_462_528_568_749_42;
+
+/// The squared size `|d0 + d1 z + d2 z^2|^2` for `s = sin^2(pi f / fs)`.
+fn poly_size<T: Float>(d: [T; 3], s: T) -> T {
+    let (p, q) = (d[0] + d[1] + d[2], d[0] - d[1] + d[2]);
+    p * p * (T::ONE - s) + q * q * s - T::from_f64(16.0) * d[0] * d[2] * s * (T::ONE - s)
 }
 
-/// One stage (numerator, denominator) at the rate `sample_rate`, as a section `[b0, b1, b2, 1, a1, a2]`.
-fn stage<T: Float>(table: [f64; 6], sample_rate: T) -> [T; 6] {
-    let [b0, b1, b2, a0, a1, a2] = table.map(T::from_f64);
-    let c_from = T::from_f64(96_000.0);
-    let c_to = T::TWO * sample_rate;
-    let [n0, n1, n2] = retarget([b0, b1, b2], c_from, c_to);
-    let [d0, d1, d2] = retarget([a0, a1, a2], c_from, c_to);
-    [n0 / d0, n1 / d0, n2 / d0, T::ONE, d1 / d0, d2 / d0]
+/// One stage at the rate `fs` (not 48000), as a section `[b0, b1, b2, 1, a1, a2]`, in type `T`.
+///
+/// The poles of the 48 kHz section go to radius `a2^(k/2)` and angle `k theta` with
+/// `k = 48000 / fs`; the numerator is fitted to the 48 kHz response (three points for the
+/// shelf, one for the high-pass).
+fn stage<T: Float>(table: [f64; 6], theta: f64, fs: T, shelf: bool) -> [T; 6] {
+    let [b0, b1, b2, _, a1, a2] = table.map(T::from_f64);
+    let k = T::from_f64(48_000.0) / fs;
+    let a_new = [
+        T::ONE,
+        -T::TWO * a2.powf(k / T::TWO) * (k * T::from_f64(theta)).cos(),
+        a2.powf(k),
+    ];
+    let m = fs.min(T::from_f64(48_000.0));
+    let s_of = |f: T| {
+        let x = (T::PI * f / fs).sin();
+        x * x
+    };
+    let y_of = |f: T| {
+        let x = (T::PI * f / T::from_f64(48_000.0)).sin();
+        let big = x * x;
+        poly_size([b0, b1, b2], big) / poly_size([T::ONE, a1, a2], big) * poly_size(a_new, s_of(f))
+    };
+    let f_hi = T::from_f64(0.45) * m;
+    if !shelf {
+        let g = y_of(f_hi).sqrt() / (T::from_f64(4.0) * s_of(f_hi));
+        return [g, -T::TWO * g, g, T::ONE, a_new[1], a_new[2]];
+    }
+    let f_lo = T::from_f64(0.15) * m;
+    let (y0, ya, yb) = (y_of(T::ZERO), y_of(f_lo), y_of(f_hi));
+    let (sa, sb) = (s_of(f_lo), s_of(f_hi));
+    let ra = (ya - y0 * (T::ONE - sa)) / sa;
+    let rb = (yb - y0 * (T::ONE - sb)) / sb;
+    let c2 = (ra - rb) / (T::from_f64(4.0) * (sb - sa));
+    let c1 = (ra - T::from_f64(4.0) * c2 * (T::ONE - sa)).max(T::ZERO);
+    let w = (y0.sqrt() + c1.sqrt()) / T::TWO;
+    let n0 = (w + (w * w + c2).max(T::ZERO).sqrt()) / T::TWO;
+    let n1 = (y0.sqrt() - c1.sqrt()) / T::TWO;
+    let n2 = -c2 / (T::from_f64(4.0) * n0);
+    [n0, n1, n2, T::ONE, a_new[1], a_new[2]]
 }
 
 /// The two K-weighting sections for `sample_rate`: the shelf, then the high-pass.
@@ -188,8 +219,9 @@ fn stage<T: Float>(table: [f64; 6], sample_rate: T) -> [T; 6] {
 /// Each section is `[b0, b1, b2, 1, a1, a2]` for the transposed direct form II of
 /// [`crate::weighting::sos_filter`]. At exactly 48000 Hz the result is the table of the
 /// standard (the digits of its tables 1 and 2). At another rate each 48 kHz section is changed to
-/// the analogue form with the inverse bilinear transform and then to the new rate with the
-/// bilinear transform, without frequency pre-warping; this is our choice.
+/// the new rate: the poles keep their time response (radius `a2^(k/2)`, angle `k theta`, with
+/// `k = 48000 / fs`) and the numerator is fitted so that the response equals the 48 kHz response
+/// at three frequencies (shelf) or one (high-pass). The work is in `f64`, rounded once to `T`.
 ///
 /// # Usage
 /// Call it once for a sample rate; the two sections together have a gain of 0.691 dB at 997 Hz
@@ -219,18 +251,22 @@ fn stage<T: Float>(table: [f64; 6], sample_rate: T) -> [T; 6] {
 pub fn k_weighting_design<T: Float>(sample_rate: T) -> Result<[[T; 6]; 2], Error> {
     check_positive("sample_rate", sample_rate)?;
     let at_reference = (sample_rate - T::from_f64(48_000.0)).abs() <= T::ZERO;
-    let make = |table: [f64; 6]| -> Result<[T; 6], Error> {
+    let fs = sample_rate.to_f64();
+    let make = |table: [f64; 6], theta: f64, shelf: bool| -> Result<[T; 6], Error> {
         let s = if at_reference {
             table.map(T::from_f64)
         } else {
-            stage(table, sample_rate)
+            stage(table, theta, fs, shelf).map(T::from_f64)
         };
         for v in s {
             value(v)?;
         }
         Ok(s)
     };
-    Ok([make(SHELF)?, make(HIGH_PASS)?])
+    Ok([
+        make(SHELF, SHELF_THETA, true)?,
+        make(HIGH_PASS, HIGH_PASS_THETA, false)?,
+    ])
 }
 
 /// The number of samples in a segment of 100 ms: `round(0.1 sample_rate)`.

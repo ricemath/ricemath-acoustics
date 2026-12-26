@@ -2251,7 +2251,7 @@ Put one channel in each column and one frame in each row. For 5.1 the columns ar
 ```
 
 ```text
--11.279354
+-12.763827
 ```
 
 **Method:** It applies the K-weighting filter to each channel, cuts the signal into 100 ms segments, then averages the blocks above the absolute gate (-70) and the relative gate (10 below the mean).
@@ -2617,12 +2617,12 @@ Use numeric cells or array constants for each range.
 ```
 
 ```text
-0.010936
-0.000044
--0.000889
--0.000703
--0.203155
-0.206855
+0.005319
+0.000000
+0.000000
+0.000000
+-0.177165
+0.177165
 ```
 
 **Method:** It applies the K-weighting filter to each channel, then gives the weighted mean square of each segment.

@@ -1,3 +1,5 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+
 package body Ricemath_Acoustics.Loudness
   with SPARK_Mode => Off
 is
@@ -14,13 +16,20 @@ is
    C64_High_Pass : constant Table6 :=
      [1.0, -2.0, 1.0, 1.0, -1.99004745483398, 0.99007225036621];
 
-   type Triple is array (1 .. 3) of Real;
+   type Triple is array (1 .. 3) of Long_Float;
+
+   package LF is new Ada.Numerics.Generic_Elementary_Functions (Long_Float);
+
+   Shelf_Theta     : constant Long_Float := 0.15696243677333545;
+   High_Pass_Theta : constant Long_Float := 0.00018046252856874942;
 
    function Log10 (X : Real) return Real;
    function Negative_Infinity return Real;
    function Absolute_Gate return Real;
-   function Retarget (P0, P1, P2, C_From, C_To : Real) return Triple;
-   function Stage (Table : Table6; Sample_Rate : Real) return Section;
+   function Stage
+     (Table : Table6; Theta : Long_Float; Fs : Long_Float; Shelf : Boolean)
+      return Section;
+   function Poly_Size (D : Triple; S : Long_Float) return Long_Float;
    procedure Step
      (Sos : K_Sections; St : in out Channel_State; X : Real; Y : out Real);
    function Block_Power (Segments : Vector; J : Natural) return Real;
@@ -75,33 +84,89 @@ is
       Count := N;
    end Channel_Weights;
 
-   function Retarget (P0, P1, P2, C_From, C_To : Real) return Triple is
-      S2 : constant Real := (P0 - P1) + P2;
-      S1 : constant Real := (2.0 * C_From) * (P0 - P2);
-      S0 : constant Real := (C_From * C_From) * ((P0 + P1) + P2);
-      K  : constant Real := (S2 * C_To) * C_To;
+   function Poly_Size (D : Triple; S : Long_Float) return Long_Float is
+      P : constant Long_Float := D (1) + D (2) + D (3);
+      Q : constant Long_Float := D (1) - D (2) + D (3);
    begin
       return
-        [((K + (S1 * C_To)) + S0), 2.0 * (S0 - K), ((K - (S1 * C_To)) + S0)];
-   end Retarget;
+        P * P * (1.0 - S) + Q * Q * S - 16.0 * D (1) * D (3) * S * (1.0 - S);
+   end Poly_Size;
 
-   function Stage (Table : Table6; Sample_Rate : Real) return Section is
-      C_From : constant Real := 96000.0;
-      C_To   : constant Real := 2.0 * Sample_Rate;
-      N      : constant Triple :=
-        Retarget
-          (Real (Table (1)), Real (Table (2)), Real (Table (3)), C_From, C_To);
-      D      : constant Triple :=
-        Retarget
-          (Real (Table (4)), Real (Table (5)), Real (Table (6)), C_From, C_To);
+   function Stage
+     (Table : Table6; Theta : Long_Float; Fs : Long_Float; Shelf : Boolean)
+      return Section
+   is
+      K     : constant Long_Float := 48000.0 / Fs;
+      A2    : constant Long_Float := Table (6);
+      A_New : constant Triple :=
+        [1.0,
+         -2.0 * LF."**" (A2, K / 2.0) * LF.Cos (K * Theta),
+         LF."**" (A2, K)];
+      M     : constant Long_Float := Long_Float'Min (Fs, 48000.0);
+      Num   : constant Triple := [Table (1), Table (2), Table (3)];
+      Den   : constant Triple := [1.0, Table (5), Table (6)];
+
+      function S_Of (F : Long_Float) return Long_Float;
+      function Y_Of (F : Long_Float) return Long_Float;
+
+      function S_Of (F : Long_Float) return Long_Float is
+         X : constant Long_Float := LF.Sin (Math.C64_Pi * F / Fs);
+      begin
+         return X * X;
+      end S_Of;
+
+      function Y_Of (F : Long_Float) return Long_Float is
+         X   : constant Long_Float := LF.Sin (Math.C64_Pi * F / 48000.0);
+         Big : constant Long_Float := X * X;
+      begin
+         return
+           Poly_Size (Num, Big)
+           / Poly_Size (Den, Big)
+           * Poly_Size (A_New, S_Of (F));
+      end Y_Of;
+
+      F_Hi : constant Long_Float := 0.45 * M;
    begin
-      return
-        [N (1) / D (1),
-         N (2) / D (1),
-         N (3) / D (1),
-         1.0,
-         D (2) / D (1),
-         D (3) / D (1)];
+      if not Shelf then
+         declare
+            G : constant Long_Float :=
+              LF.Sqrt (Y_Of (F_Hi)) / (4.0 * S_Of (F_Hi));
+         begin
+            return
+              [Real (G),
+               Real (-2.0 * G),
+               Real (G),
+               1.0,
+               Real (A_New (2)),
+               Real (A_New (3))];
+         end;
+      end if;
+      declare
+         F_Lo : constant Long_Float := 0.15 * M;
+         Y0   : constant Long_Float := Y_Of (0.0);
+         Ya   : constant Long_Float := Y_Of (F_Lo);
+         Yb   : constant Long_Float := Y_Of (F_Hi);
+         Sa   : constant Long_Float := S_Of (F_Lo);
+         Sb   : constant Long_Float := S_Of (F_Hi);
+         Ra   : constant Long_Float := (Ya - Y0 * (1.0 - Sa)) / Sa;
+         Rb   : constant Long_Float := (Yb - Y0 * (1.0 - Sb)) / Sb;
+         C2   : constant Long_Float := (Ra - Rb) / (4.0 * (Sb - Sa));
+         C1   : constant Long_Float :=
+           Long_Float'Max (0.0, Ra - 4.0 * C2 * (1.0 - Sa));
+         W    : constant Long_Float := (LF.Sqrt (Y0) + LF.Sqrt (C1)) / 2.0;
+         N0   : constant Long_Float :=
+           (W + LF.Sqrt (Long_Float'Max (0.0, W * W + C2))) / 2.0;
+         N1   : constant Long_Float := (LF.Sqrt (Y0) - LF.Sqrt (C1)) / 2.0;
+         N2   : constant Long_Float := -C2 / (4.0 * N0);
+      begin
+         return
+           [Real (N0),
+            Real (N1),
+            Real (N2),
+            1.0,
+            Real (A_New (2)),
+            Real (A_New (3))];
+      end;
    end Stage;
 
    procedure K_Weighting_Design
@@ -123,7 +188,12 @@ is
                   Sos (K) (J) := Real (Table (J));
                end loop;
             else
-               Sos (K) := Stage (Table, Sample_Rate);
+               Sos (K) :=
+                 Stage
+                   (Table,
+                    (if K = 1 then Shelf_Theta else High_Pass_Theta),
+                    Long_Float (Sample_Rate),
+                    K = 1);
             end if;
             for V of Sos (K) loop
                if not Finite (V) then
