@@ -1810,7 +1810,7 @@ fn d6_7_c_document_names_exist_and_name_every_export() {
         .iter()
         .filter(|s| functions.contains(&*format!("{s}_f32")))
         .count();
-    assert_eq!(numeric, 84, "84 numeric C stems");
+    assert_eq!(numeric, 85, "85 numeric C stems");
     for stem in &stems {
         assert!(
             doc.contains(&format!("`{stem}`")) || doc.contains(&format!("rm_acoustics_{stem}")),
