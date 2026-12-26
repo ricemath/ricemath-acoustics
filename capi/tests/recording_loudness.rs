@@ -36,7 +36,7 @@ fn total_level_matches_and_bad_code_is_invalid() {
     let mut sos = [[0.0; 6]; 4];
     let mut state = [[0.0; 2]; 4];
     let want =
-        recording::recording_total_level(Weighting::A, &samples, setup, &mut sos, &mut state)
+        recording::recording_total_level(Weighting::Z, &samples, setup, &mut sos, &mut state)
             .unwrap();
     let mut sos2 = [0.0f64; 24];
     let mut state2 = [0.0f64; 8];
@@ -44,7 +44,7 @@ fn total_level_matches_and_bad_code_is_invalid() {
     // SAFETY: all buffers are live and sized as passed.
     let code = unsafe {
         rm_acoustics_recording_total_level(
-            0,
+            2,
             samples.as_ptr(),
             samples.len(),
             48000.0,
