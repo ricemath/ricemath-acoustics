@@ -35,7 +35,9 @@ def test_reference_rows_agree() -> None:
     for f in rows():
         levels = [float(x) for x in f[1].split(";")]
         r = ra.level_sum_and_distance(
-            levels=levels, reference_distance=float(f[2]), distance=float(f[3]),
+            levels=levels,
+            reference_distance=float(f[2]),
+            distance=float(f[3]),
         )
         require(isinstance(r, ra.LevelAtDistance))
         require(near(r.level_sum, float(f[4])))
@@ -83,7 +85,8 @@ def test_f32_twin() -> None:
     ],
 )
 def test_invalid_input_names_the_argument(
-    args: tuple[list[float], float, float], name: str,
+    args: tuple[list[float], float, float],
+    name: str,
 ) -> None:
     """Given an invalid input, when called, then the error names the argument."""
     with pytest.raises(ra.InvalidInputError) as info:

@@ -1099,10 +1099,14 @@ def short_term_loudness_series_f32(segments: V, out: B) -> int: ...
 def integrated_loudness(segments: V) -> F: ...
 def integrated_loudness_f32(segments: V) -> F: ...
 def level_sum_and_distance(
-    levels: V, reference_distance: float, distance: float,
+    levels: V,
+    reference_distance: float,
+    distance: float,
 ) -> LevelAtDistance: ...
 def level_sum_and_distance_f32(
-    levels: V, reference_distance: float, distance: float,
+    levels: V,
+    reference_distance: float,
+    distance: float,
 ) -> LevelAtDistance: ...
 def programme_loudness(
     layout: int,
