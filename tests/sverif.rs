@@ -260,19 +260,8 @@ fn slice_edges<T: Float>() {
         let dynamic: &dyn core::error::Error = &error;
         assert_ne!(dynamic.to_string(), "");
     }
-    // D3.10: integer-only band APIs have no float input to poison.
-    for result in [
-        ac::exact_centre_frequency::<T>(0, 0),
-        ac::band_edges::<T>(0, 0).map(|b| b.centre),
-    ] {
-        assert!(matches!(
-            result,
-            Err(Error::InvalidInput {
-                name: "fraction",
-                ..
-            })
-        ));
-    }
+    // D3.10: the integer-only band APIs are withdrawn (docs/WITHDRAWN.md); the plain refusal
+    // is tested in tests/withdrawn.rs.
 }
 #[test]
 fn d3_slice_domains_and_errors_both_types() {
@@ -1762,7 +1751,14 @@ fn d6_7_go_document_names_exist_and_name_every_function() {
 
 /// The functions that return `Error::NoValue` for every input (docs/WITHDRAWN.md).
 fn is_withdrawn(name: &str) -> bool {
-    const WITHDRAWN: [&str; 7] = [
+    const WITHDRAWN: [&str; 14] = [
+        "band_filter",
+        "highest_band_index",
+        "band_bank_design",
+        "recording_band_levels",
+        "weighted_band_levels",
+        "weighted_total_level",
+        "weighting_filter",
         "exact_centre_frequency",
         "band_edges",
         "band_index",
