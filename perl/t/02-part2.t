@@ -148,5 +148,21 @@ for my $name (@Math::RiceMath::Acoustics::EXPORT_OK) {
     ok( ( $seen->{"$name:0"} // 0 ) >= 2, "$name has two valid Rust cases" );
     like( $text, qr/\b\Q$name\E\b/xms, "$name has POD" );
 }
+# Given decay_time is withdrawn, when it is called, then it throws a NoValue error.
+{
+    my $impulse = [ map { exp( -$_ / 100 ) } 0 .. 999 ];
+    my @scratch = (0) x 1000;
+    my $error;
+    {
+        local $@ = q{};
+        eval { Math::RiceMath::Acoustics::decay_time( $impulse, 1000, 1, \@scratch ); 1 } or $error = $@;
+    }
+    if ( ref $error && $error->isa('Math::RiceMath::Acoustics::Error::LibraryNotFound') ) {
+        diag('No native library found: decay_time error test skipped');
+    }
+    else {
+        isa_ok( $error, ['Math::RiceMath::Acoustics::Error::NoValue'] );
+    }
+}
 done_testing;
 1;
