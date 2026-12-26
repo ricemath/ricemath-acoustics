@@ -20,7 +20,7 @@ plan( skip_all => 'repository checkout required' ) if !-e "$Bin/../../.git";
 my $found = Math::RiceMath::Acoustics::FFI::find_library();
 plan( skip_all => 'native library is absent on this machine' ) if !$found->{path};
 
-use constant TAU => 8 * atan2( 1, 1 );
+my $tau = 8 * atan2( 1, 1 );
 
 sub rows {
     my ($file) = @_;
@@ -42,7 +42,10 @@ sub near {
     return abs( $got - $want ) <= $bound * $scale;
 }
 
-sub list { return map { $_ + 0 } split /:/xms, $_[0]; }
+sub list {
+    my ($text) = @_;
+    return map { $_ + 0 } split /:/xms, $text;
+}
 
 sub weights_of {
     my ($layout) = @_;
@@ -55,16 +58,15 @@ sub weights_of {
 sub channels {
     my ( $fs, $count, $freq, $amps, $gains ) = @_;
     my $seg = segment_length($fs);
-    return [
-        map {
-            my $c = $_;
-            [   map {
-                    $amps->[$c] * $gains->[ int( $_ / $seg ) ]
-                        * sin( TAU * ( $freq + 137 * $c ) * $_ / $fs )
-                } 0 .. $seg * @{$gains} - 1
-            ]
-        } 0 .. $count - 1
-    ];
+    my @all;
+    for my $c ( 0 .. $count - 1 ) {
+        my @one;
+        for my $i ( 0 .. $seg * @{$gains} - 1 ) {
+            push @one, $amps->[$c] * $gains->[ int( $i / $seg ) ] * sin( $tau * ( $freq + 137 * $c ) * $i / $fs );
+        }
+        push @all, \@one;
+    }
+    return \@all;
 }
 
 sub chain {
@@ -143,6 +145,27 @@ sub total_row {
     return $out->[-1];
 }
 
+# Given a row of recording.tsv, then the function of the row gives its result and a bound.
+sub recording_row {
+    my ( $name, $n ) = @_;
+    my @n = @{$n};
+    if ( $name eq 'band_bank_design' ) {
+        my $sos = [ map { [ (0) x 6 ] } 1 .. $n[2] ];
+        band_bank_design( int $n[0], int $n[1], int $n[2], $n[3], $sos );
+        return ( $sos->[ int $n[4] ][ int $n[5] ], 1e-12 );
+    }
+    return ( band_row( $name, \@n ), 1e-9 ) if $name eq 'band_bank_accumulate' || $name eq 'recording_band_levels';
+    if ( $name eq 'band_bank_levels' ) {
+        my $out = [0];
+        band_bank_levels( [ $n[0] ], int $n[1], $n[2], $out );
+        return ( $out->[0], 1e-9 );
+    }
+    return ( calibration_factor( [ @n[ 1 .. $#n ] ], $n[0] ), 1e-9 ) if $name eq 'calibration_factor';
+    return ( calibration_level_u( $n[0], $n[1] ), 1e-9 ) if $name eq 'calibration_level_u';
+    return ( highest_band_index( int $n[0], $n[1] ), 1e-9 ) if $name eq 'highest_band_index';
+    return ( total_row( $name, \@n ), 1e-9 );
+}
+
 # Given the loudness rows, when replayed, then each matches the oracle to 1e-9.
 my @loudness = rows('loudness.tsv');
 ok( @loudness > 90, 'loudness rows were read' );
@@ -157,26 +180,8 @@ ok( @recording > 100, 'recording rows were read' );
 for my $row (@recording) {
     my ( $name, $a, $want ) = @{$row};
     my @n = map { $_ + 0 } @{$a};
-    my ( $got, $bound ) = ( undef, 1e-9 );
-    if ( $name eq 'band_bank_design' ) {
-        my $sos = [ map { [ (0) x 6 ] } 1 .. $n[2] ];
-        band_bank_design( int $n[0], int $n[1], int $n[2], $n[3], $sos );
-        ( $got, $bound ) = ( $sos->[ int $n[4] ][ int $n[5] ], 1e-12 );
-    }
-    elsif ( $name eq 'band_bank_accumulate' || $name eq 'recording_band_levels' ) {
-        $got = band_row( $name, \@n );
-    }
-    elsif ( $name eq 'band_bank_levels' ) {
-        my $out = [0];
-        band_bank_levels( [ $n[0] ], int $n[1], $n[2], $out );
-        $got = $out->[0];
-    }
-    elsif ( $name eq 'calibration_factor' ) {
-        $got = calibration_factor( [ @n[ 1 .. $#n ] ], $n[0] );
-    }
-    elsif ( $name eq 'calibration_level_u' ) { $got = calibration_level_u( $n[0], $n[1] ); }
-    elsif ( $name eq 'highest_band_index' )  { $got = highest_band_index( int $n[0], $n[1] ); }
-    else                                     { $got = total_row( $name, \@n ); }
+    my ( $got, $bound ) = recording_row( $name, \@n );
+    (XX, $bound ) = recording_row( $name, \@n );
     ok( near( $got, $want, $bound ), "$name @{$a}[0..2]" );
 }
 
