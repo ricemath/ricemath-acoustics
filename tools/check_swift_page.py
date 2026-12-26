@@ -2,7 +2,7 @@
 
 Usage: python3 -I tools/check_swift_page.py <file with the output of the example>
 The program on the page must equal the example file, the output on the page must equal the given
-output, every function of docs/pages/functions.md must have a table line, and the page must not
+output, every C export documented in docs/pages/functions.md must have a table line, and the page must not
 say that a package is on a package index.
 """
 
@@ -12,6 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_kotlin import camel
+from gen_php import read_headers
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = ROOT / "swift/Sources/RiceMathAcousticsExample/main.swift"
@@ -36,6 +37,11 @@ def table_problems(page: str) -> tuple[list[str], int]:
     names = re.findall(r"^### `?(\w+)`?\s*$", functions, re.MULTILINE)
     if not names:
         return ["no function in functions.md"], 0
+    _, prototypes = read_headers()
+    exports = {name.removeprefix("rm_acoustics_") for _, name, _ in prototypes}
+    names = [name for name in names if name in exports]
+    if not names:
+        return ["no documented C export in functions.md"], 0
     return [f"no table line for {n}" for n in names if f"`Acoustics.{camel(n)}`" not in page], len(
         names
     )

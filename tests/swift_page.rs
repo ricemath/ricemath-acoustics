@@ -11,7 +11,7 @@ fn swift_page_requires_c_exports_and_ignores_rust_only_functions() {
         .args([
             "-I",
             "-c",
-            r#"
+            r"
 import sys
 sys.path.insert(0, 'tools')
 from check_swift_page import ROOT, table_problems
@@ -25,7 +25,7 @@ missing = page.replace('`Acoustics.dbSum`', '`Removed.dbSum`')
 problems, missing_count = table_problems(missing)
 assert problems == ['no table line for db_sum'], problems
 assert missing_count == count, (missing_count, count)
-"#,
+",
         ])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
