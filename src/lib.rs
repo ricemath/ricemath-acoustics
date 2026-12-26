@@ -38,12 +38,12 @@
 //! assert!((source - 90.0).abs() < 1e-11);
 //! ```
 //!
-//! One function of each function module, through the root path:
+//! One function of each function module, through the root path (the withdrawn ones return an error):
 //!
 //! ```
 //! use ricemath_acoustics as a;
-//! assert!(a::exact_centre_frequency::<f64>(3, 0).is_ok()); // bands
-//! assert!(a::a_weighting(1000.0_f64).is_ok()); // weighting
+//! assert!(a::band_edges::<f64>(3, 0).is_err()); // bands: withdrawn, see docs/WITHDRAWN.md
+//! assert!(a::a_weighting(1000.0_f64).is_err()); // weighting: withdrawn, see docs/WITHDRAWN.md
 //! assert!(a::equivalent_level(&[1.0_f64, 1.0], 1.0).is_ok()); // levels
 //! assert!(a::absorption_area(&[10.0_f64], &[0.5]).is_ok()); // room
 //! let h = [1.0_f64, 0.5, 0.25, 0.125];

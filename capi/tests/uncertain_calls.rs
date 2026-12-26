@@ -623,14 +623,13 @@ fn public_errors_keep_outputs_unchanged() {
         // invalid nominal value: the plain invalid_input, input position
         let rc = density(m(-5.0, 0.5), m(101_325.0, 1.0), &mut keep, null_mut());
         assert_eq!(rc, 1 + 256);
-        // invalid code in a leading non-real parameter
+        // withdrawn: the weighting call refuses every input, also a wrong code, with no_value
         let rc = weighting(9, m(1000.0, 1.0), &mut keep, null_mut());
-        assert_eq!(rc, 1 + 256);
+        assert_eq!(rc, 2);
         assert!(untouched(&keep));
-        // a good call still works and uses the position after the non-real parameter
         let rc = weighting(0, m(1000.0, 1.0), &mut keep, null_mut());
-        assert_eq!(rc, 0);
-        assert!(keep.std_dev.is_finite() && keep.note == 0);
+        assert_eq!(rc, 2);
+        assert!(untouched(&keep));
     }
 }
 
