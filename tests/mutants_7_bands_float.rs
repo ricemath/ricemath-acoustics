@@ -8,8 +8,14 @@ use ricemath_acoustics::{band_index, exact_centre_frequency, Error};
 #[test]
 fn one_hertz_on_an_exact_lower_edge_belongs_to_the_higher_band() {
     for fraction in [2_u32, 4, 12] {
-        assert!(matches!(band_index(fraction, 1.0_f64), Err(Error::NoValue { .. })));
-        assert!(matches!(band_index(fraction, 1.0_f32), Err(Error::NoValue { .. })));
+        assert!(matches!(
+            band_index(fraction, 1.0_f64),
+            Err(Error::NoValue { .. })
+        ));
+        assert!(matches!(
+            band_index(fraction, 1.0_f32),
+            Err(Error::NoValue { .. })
+        ));
     }
 }
 
