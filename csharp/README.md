@@ -1320,6 +1320,8 @@ throws `AcousticsException` of kind `BadStdDev`. For inputs that are correlated,
 with the ending `Propagate`, for example `Acoustics.WavelengthPropagate(values, stdDevs, correlation)`:
 spans in plain-call order and a row-major correlation matrix (empty means independent inputs).
 
+Not in this language: `level_sum_and_distance`.
+
 ## Release notes
 
 0.1.2: C# bindings for the C library, with `double` and `float` methods, structured errors and spans for slices.
