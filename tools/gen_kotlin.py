@@ -23,8 +23,12 @@ TYPES = {
     "double[]": "DoubleArray", "float[]": "FloatArray", "int[]": "IntArray",
     "double[][]": "Array<DoubleArray>?", "Measured": "Measured", "MeasuredResult": "MeasuredResult",
     "Band": "Band", "BandF32": "BandF32",
-    "LevelAtDistance": "LevelAtDistance", "LevelAtDistanceF32": "LevelAtDistanceF32", "AcousticsException.Kind": "ErrorKind",
+    "LevelAtDistance": "LevelAtDistance",
+    "LevelAtDistanceF32": "LevelAtDistanceF32", "AcousticsException.Kind": "ErrorKind",
 }
+LEVEL_F32_ALIAS = (
+    "typealias LevelAtDistanceF32 = com.ricemath.acoustics.Acoustics.LevelAtDistanceF32\n"
+)  # noqa: E501
 DEFAULTS = {"correlation": "null"}
 METHOD = re.compile(
     r"((?:/\*\*(?:(?!\*/).)*?\*/)\s*)public static ([\w.\[\]]+) (\w+)\(([^)]*)\)\s*\{", re.DOTALL
@@ -71,7 +75,7 @@ def render(src: str) -> dict[str, str]:
         "typealias Band = com.ricemath.acoustics.Acoustics.Band",
         "typealias BandF32 = com.ricemath.acoustics.Acoustics.BandF32",
         "typealias LevelAtDistance = com.ricemath.acoustics.Acoustics.LevelAtDistance",
-        "typealias LevelAtDistanceF32 = com.ricemath.acoustics.Acoustics.LevelAtDistanceF32\n",
+        LEVEL_F32_ALIAS,
         (
             "/** A value with a standard deviation."
             " Use a zero standard deviation for an exact value.\n"
