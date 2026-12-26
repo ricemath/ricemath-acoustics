@@ -600,7 +600,7 @@ mod recording_calls {
             "recording_band_levels"
         );
         assert_eq!(name_of(66).unwrap().to_str().unwrap(), "programme_loudness");
-        assert!(name_of(84).is_none());
+        assert!(name_of(85).is_none());
     }
     #[test]
     fn band_levels_match_the_core() {
