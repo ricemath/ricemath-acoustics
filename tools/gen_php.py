@@ -341,11 +341,11 @@ def smoke(php: str, calls: list[str]) -> str:
     return f"    '{php}' => fn () => Acoustics::{php}({args}),"
 
 
-def excused() -> set[str]:
-    """C functions that docs/language-coverage.md excuses for PHP."""
+def excused(language: str = "PHP") -> set[str]:
+    """C functions that docs/language-coverage.md excuses for a language."""
     text = (ROOT / "docs/language-coverage.md").read_text(encoding="utf-8")
     rows = [[c.strip() for c in x.strip("| ").split("|")] for x in text.splitlines()]
-    return {r[1] for r in rows if len(r) >= 3 and r[0] == "PHP"}
+    return {r[1] for r in rows if len(r) >= 3 and r[0] == language}
 
 
 def render() -> dict[Path, str]:

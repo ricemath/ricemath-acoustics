@@ -21,6 +21,7 @@ from gen_php import (
     Proto,
     arity,
     ctype,
+    excused,
     fail,
     read_headers,
     run_for,
@@ -367,7 +368,8 @@ def header(extra: str = "") -> str:
 def render() -> dict[Path, str]:
     """Return file path to text."""
     _, protos = read_headers()
-    funcs = [build(r, n, p, protos) for r, n, p in protos]
+    skip = excused("Swift")
+    funcs = [build(r, n, p, protos) for r, n, p in protos if n not in skip]
     seen: dict[str, str] = {}
     for f in funcs:
         key = f.sw_name + "(" + ",".join(re.findall(r": (?:inout )?([^,]+)", f.sig)) + ")"
