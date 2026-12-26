@@ -33,7 +33,7 @@ fn replay_f64() {
 
 #[test]
 fn replay_f32() {
-    assert_eq!(replay_all::<f32>(), [(37, 1), (20, 7), (28, 12)]);
+    assert_eq!(replay_all::<f32>(), [(37, 1), (28, 12)]);
 }
 
 fn assert_curve<T: Float>(impulse: &[T]) {

@@ -1,18 +1,1 @@
-exact_centre_frequency	no free source was found for the band rule with an even fraction and for the rule that a band holds its lower edge
-band_edges	no free source was found for the band rule with an even fraction and for the rule that a band holds its lower edge
-band_index	no free source was found for the band rule with an even fraction and for the rule that a band holds its lower edge
-a_weighting	the numbers of the curves were chosen by a committee, and no free source was found for their derivation
-c_weighting	the numbers of the curves were chosen by a committee, and no free source was found for their derivation
-frequency_weighting	the numbers of the curves were chosen by a committee, and no free source was found for their derivation
-decay_time	the fixed evaluation ranges are a choice of a standard; decay_time_between, where the caller gives the range, stays
-band_filter	depends on the withdrawn band functions
-highest_band_index	depends on the withdrawn band functions
-band_bank_design	depends on the withdrawn band functions
-recording_band_levels	depends on the withdrawn band functions
-weighted_band_levels	depends on the withdrawn band functions
-weighted_total_level	depends on the withdrawn band functions
-weighting_filter	depends on the withdrawn weighting curves A and C (weighting Z has no filter and stays)
-recording_total_level	depends on the withdrawn weighting curves A and C (weighting Z has no filter and stays)
-recording_level_series	depends on the withdrawn weighting curves A and C (weighting Z has no filter and stays)
-frequency_weighting_propagate	depends on the withdrawn function frequency_weighting
-frequency_weighting_u	depends on the withdrawn function frequency_weighting
+decay_time	no clear free source with its own origin was found for the 20 dB and 30 dB ranges; decay_time_between, where the caller gives the range, stays

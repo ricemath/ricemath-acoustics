@@ -585,7 +585,11 @@ fn fresh_call_signal<T: Float>(function: &str, variant: &str, a: &[T]) -> Option
     Some(match function {
         "schroeder_decay" => ac::decay::schroeder_decay(&h, &mut s)
             .map(|()| s[usize::try_from(common::uint(a[4])).unwrap_or(0)]),
-        "decay_time" => ac::decay::decay_time(&h, a[4], common::decay_range(variant), &mut s),
+        "decay_time" => {
+            // `decay_time` is withdrawn; the fixed range goes through `decay_time_between`.
+            let (start, end) = common::decay_range(variant).levels_db();
+            ac::decay::decay_time_between(&h, a[4], T::from_f64(start), T::from_f64(end), &mut s)
+        }
         "decay_time_between" => ac::decay::decay_time_between(&h, a[4], a[5], a[6], &mut s),
         "clarity" => ac::clarity::clarity(&h, a[4], a[5]),
         "definition" => ac::clarity::definition(&h, a[4], a[5]),
