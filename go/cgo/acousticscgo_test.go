@@ -250,10 +250,13 @@ func bench(b *testing.B, name string, f func(float64) (float64, error)) {
 	}
 	b.Fatal("no successful fixture row")
 }
+
 func BenchmarkDbFromPowerRatioGo(b *testing.B) {
 	bench(b, "db_from_power_ratio", acoustics.DbFromPowerRatio[float64])
 }
+
 func BenchmarkDbFromPowerRatioCgo(b *testing.B) { bench(b, "db_from_power_ratio", DbFromPowerRatio) }
+
 func BenchmarkSpeedOfSoundAirGo(b *testing.B) {
 	bench(b, "speed_of_sound_air", acoustics.SpeedOfSoundAir[float64])
 }
