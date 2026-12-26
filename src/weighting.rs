@@ -414,8 +414,7 @@ pub fn sos_filter<T: Float>(
 /// ```
 /// use ricemath_acoustics::{weighting::weighted_band_levels, Weighting};
 /// let mut out = [0.0_f64; 1];
-/// weighted_band_levels(Weighting::Z, 1, 0, &[42.0], &mut out).unwrap();
-/// assert_eq!(out[0], 42.0);
+/// assert!(weighted_band_levels(Weighting::Z, 1, 0, &[42.0], &mut out).is_err());
 /// ```
 ///
 /// Citation: `spec/weighted_bands.yaml` (weighting equations; read: none, locator: missing).
@@ -428,30 +427,8 @@ pub fn weighted_band_levels<T: Float>(
     out: &mut [T],
 ) -> Result<(), Error> {
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    if fraction == 0 {
-        return Err(crate::error::invalid("fraction", "must be at least 1"));
-    }
-    crate::error::check_slice("band_levels", band_levels)?;
-    if out.len() < band_levels.len() {
-        return Err(crate::error::invalid(
-            "out",
-            "must be at least as long as band_levels",
-        ));
-    }
-    for (i, level) in band_levels.iter().enumerate() {
-        let slot = out.get_mut(i).ok_or_else(|| {
-            crate::error::invalid("out", "must be at least as long as band_levels")
-        })?;
-        let offset = i32::try_from(i).map_err(|_| Error::NoValue {
-            reason: "band index overflow",
-        })?;
-        let index = first_index.checked_add(offset).ok_or(Error::NoValue {
-            reason: "band index overflow",
-        })?;
-        let frequency = crate::bands::exact_centre_frequency(fraction, index)?;
-        *slot = value(*level + frequency_weighting(weighting, frequency)?)?;
-    }
-    Ok(())
+    let _ = (weighting, fraction, first_index, band_levels, out);
+    withdrawn()
 }
 
 /// Withdrawn: depends on the withdrawn band functions. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
@@ -483,8 +460,7 @@ pub fn weighted_band_levels<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_acoustics::{weighting::weighted_total_level, Weighting};
-/// let level = weighted_total_level(Weighting::Z, 1, 0, &[42.0_f64]).unwrap();
-/// assert_eq!(level, 42.0);
+/// assert!(weighted_total_level(Weighting::Z, 1, 0, &[42.0_f64]).is_err());
 /// ```
 ///
 /// Citation: `spec/weighted_bands.yaml` (weighting equations; read: none, locator: missing).
@@ -496,34 +472,8 @@ pub fn weighted_total_level<T: Float>(
     band_levels: &[T],
 ) -> Result<T, Error> {
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    if fraction == 0 {
-        return Err(crate::error::invalid("fraction", "must be at least 1"));
-    }
-    crate::error::check_slice("band_levels", band_levels)?;
-    let mut maximum = T::NEG_INFINITY;
-    for (i, level) in band_levels.iter().enumerate() {
-        let offset = i32::try_from(i).map_err(|_| Error::NoValue {
-            reason: "band index overflow",
-        })?;
-        let index = first_index.checked_add(offset).ok_or(Error::NoValue {
-            reason: "band index overflow",
-        })?;
-        let frequency = crate::bands::exact_centre_frequency(fraction, index)?;
-        maximum = maximum.max(*level + frequency_weighting(weighting, frequency)?);
-    }
-    let mut sum = T::ZERO;
-    for (i, level) in band_levels.iter().enumerate() {
-        let offset = i32::try_from(i).map_err(|_| Error::NoValue {
-            reason: "band index overflow",
-        })?;
-        let index = first_index.checked_add(offset).ok_or(Error::NoValue {
-            reason: "band index overflow",
-        })?;
-        let frequency = crate::bands::exact_centre_frequency(fraction, index)?;
-        let value = *level + frequency_weighting(weighting, frequency)?;
-        sum = sum + ((value - maximum) / T::TEN).exp10();
-    }
-    value(maximum + T::TEN * sum.log10())
+    let _ = (weighting, fraction, first_index, band_levels);
+    withdrawn()
 }
 
 // ---- Uncertain forms (`_u`, `_propagate`) ----
