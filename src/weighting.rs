@@ -478,91 +478,93 @@ pub fn weighted_total_level<T: Float>(
 
 // ---- Uncertain forms (`_u`, `_propagate`) ----
 
-use crate::uncertain::{Limit, Measured, Propagated, Uncertain, UncertainError, finish, u_forms};
+use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 
-/// `x^2 / (1 + x^2)` without overflow: the weight of one pole in the slope of the curve.
-fn pole_weight(x: f64) -> f64 {
-    let xx = x * x;
-    if x <= 1.0 {
-        xx / (1.0 + xx)
-    } else {
-        1.0 / (1.0 + 1.0 / xx)
-    }
+/// Withdrawn: depends on the withdrawn function `a_weighting`. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
+/// Always returns an error: [`a_weighting`] is withdrawn.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with [`Error::NoValue`] for every input.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::weighting::a_weighting_u;
+/// assert!(a_weighting_u(Measured::new(1000.0_f64, 10.0).unwrap()).is_err());
+/// ```
+pub fn a_weighting_u<T: Float>(frequency: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let _ = frequency;
+    withdrawn().map_err(UncertainError::from)
 }
 
-const SLOPE_K: f64 = 2.0 * 10.0 / core::f64::consts::LN_10;
-const FREQUENCY: Limit = Limit::new("frequency", Some(0.0), None);
-
-fn a_weighting_core<T: Float>(
+/// Withdrawn: depends on the withdrawn function `a_weighting`. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
+/// Always returns an error: [`a_weighting`] is withdrawn.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with [`Error::NoValue`] for every input.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::weighting::a_weighting_propagate;
+/// assert!(a_weighting_propagate([1000.0_f64], [10.0], None).is_err());
+/// ```
+pub fn a_weighting_propagate<T: Float>(
     values: [T; 1],
     std_devs: [T; 1],
     correlation: Option<&[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    let value = a_weighting(values[0])?;
-    let [f] = values.map(Float::to_f64);
-    // The two forms of `l_term` are the same real function: no seam at the poles.
-    let slope = (SLOPE_K / f)
-        * (2.0 * pole_weight(F1 / f) + pole_weight(F2 / f) + pole_weight(F3 / f)
-            - 2.0 * pole_weight(f / F4));
-    finish(
-        value,
-        values,
-        std_devs,
-        correlation,
-        [FREQUENCY],
-        [slope],
-        None,
-    )
+    let _ = (values, std_devs, correlation);
+    withdrawn().map_err(UncertainError::from)
 }
 
-u_forms!(
-    "weighting",
-    a_weighting,
-    a_weighting_u,
-    a_weighting_propagate,
-    a_weighting_core,
-    1,
-    [frequency],
-    "The A weighting",
-    "Measured::new(1000.0_f64, 10.0).unwrap()",
-    "1000.0_f64",
-    "[1000.0_f64]",
-    "[10.0]"
-);
+/// Withdrawn: depends on the withdrawn function `c_weighting`. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
+/// Always returns an error: [`c_weighting`] is withdrawn.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with [`Error::NoValue`] for every input.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// use ricemath_acoustics::weighting::c_weighting_u;
+/// assert!(c_weighting_u(Measured::new(1000.0_f64, 10.0).unwrap()).is_err());
+/// ```
+pub fn c_weighting_u<T: Float>(frequency: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let _ = frequency;
+    withdrawn().map_err(UncertainError::from)
+}
 
-fn c_weighting_core<T: Float>(
+/// Withdrawn: depends on the withdrawn function `c_weighting`. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
+///
+/// Always returns an error: [`c_weighting`] is withdrawn.
+///
+/// # Errors
+///
+/// [`UncertainError::Plain`] with [`Error::NoValue`] for every input.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_acoustics::weighting::c_weighting_propagate;
+/// assert!(c_weighting_propagate([1000.0_f64], [10.0], None).is_err());
+/// ```
+pub fn c_weighting_propagate<T: Float>(
     values: [T; 1],
     std_devs: [T; 1],
     correlation: Option<&[[T; 1]; 1]>,
 ) -> Result<Propagated<T, 1>, UncertainError> {
-    let value = c_weighting(values[0])?;
-    let [f] = values.map(Float::to_f64);
-    let slope = (SLOPE_K / f) * (2.0 * pole_weight(F1 / f) - 2.0 * pole_weight(f / F4));
-    finish(
-        value,
-        values,
-        std_devs,
-        correlation,
-        [FREQUENCY],
-        [slope],
-        None,
-    )
+    let _ = (values, std_devs, correlation);
+    withdrawn().map_err(UncertainError::from)
 }
-
-u_forms!(
-    "weighting",
-    c_weighting,
-    c_weighting_u,
-    c_weighting_propagate,
-    c_weighting_core,
-    1,
-    [frequency],
-    "The C weighting",
-    "Measured::new(1000.0_f64, 10.0).unwrap()",
-    "1000.0_f64",
-    "[1000.0_f64]",
-    "[10.0]"
-);
 
 /// Withdrawn: depends on the withdrawn function `frequency_weighting`. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
 ///
@@ -583,11 +585,9 @@ u_forms!(
 /// ```
 /// use ricemath_acoustics::Weighting;
 /// use ricemath_acoustics::uncertain::Measured;
-/// use ricemath_acoustics::weighting::{frequency_weighting, frequency_weighting_u};
+/// use ricemath_acoustics::weighting::frequency_weighting_u;
 /// let f = Measured::new(1000.0_f64, 10.0).unwrap();
-/// let r = frequency_weighting_u(Weighting::A, f).unwrap();
-/// assert_eq!(r.value.to_bits(), frequency_weighting(Weighting::A, 1000.0_f64).unwrap().to_bits());
-/// assert!(r.std_dev > 0.0);
+/// assert!(frequency_weighting_u(Weighting::A, f).is_err());
 /// ```
 ///
 /// # See also
@@ -602,8 +602,8 @@ pub fn frequency_weighting_u<T: Float>(
     frequency: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    frequency_weighting_propagate(weighting, [frequency.value()], [frequency.std_dev()], None)
-        .map(|p| p.output)
+    let _ = (weighting, frequency);
+    withdrawn().map_err(UncertainError::from)
 }
 
 /// Withdrawn: depends on the withdrawn function `frequency_weighting`. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
@@ -627,9 +627,7 @@ pub fn frequency_weighting_u<T: Float>(
 /// ```
 /// use ricemath_acoustics::Weighting;
 /// use ricemath_acoustics::weighting::frequency_weighting_propagate;
-/// let p = frequency_weighting_propagate(Weighting::C, [1000.0_f64], [10.0], None).unwrap();
-/// assert!(p.output.std_dev > 0.0);
-/// assert!(p.gradient[0].is_finite());
+/// assert!(frequency_weighting_propagate(Weighting::C, [1000.0_f64], [10.0], None).is_err());
 /// ```
 ///
 /// # See also
