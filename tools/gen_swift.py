@@ -14,7 +14,18 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_kotlin import camel
-from gen_php import OUT_STRUCTS, STRUCTS, Param, Proto, ctype, fail, read_headers
+from gen_php import (
+    OUT_STRUCTS,
+    STRUCTS,
+    Param,
+    Proto,
+    arity,
+    build_table,
+    ctype,
+    fail,
+    read_headers,
+    run,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "swift/Sources/RiceMathAcoustics"
@@ -241,16 +252,6 @@ def add_param(b: Build, params: list[Param], i: int, n: int) -> int:
     return 2 if has_len else 1
 
 
-def arity(protos: list[Proto], name: str) -> int:
-    """Return the number of measured inputs of a propagate function, from its `_u` sibling."""
-    sibling = name.replace("_propagate", "_u")
-    for _, n, params in protos:
-        if n == sibling:
-            return sum(1 for t, _ in params if ctype(t) in STRUCTS)
-    fail(f"gen_swift: no sibling for {name}")
-    return 0
-
-
 def result_type(outs: list[tuple[str, str, str]]) -> tuple[str, str]:
     """Return the return expression and the return type."""
     if not outs:
@@ -307,7 +308,7 @@ def build(ret: str, name: str, params: list[Param], protos: list[Proto]) -> Func
     text = head + "\n".join(body) + "\n    }\n"
     call = call_text(sw_name, b.smoke_args)
     smoke = "\n".join([*[f"            {x}" for x in b.smoke_pre], f"            _ = try {call}"])
-    plain = not b.propagate and not short.endswith("_u") and not short.endswith("_u_f32")
+    plain = not b.propagate and not short.endswith(("_u", "_u_f32"))
     replay = replay_case(b, sw_name, plain=plain)
     return Func(name, sw_name, text, smoke, replay, plain, ", ".join(b.sig))
 
@@ -320,11 +321,9 @@ def replay_case(b: Build, sw_name: str, *, plain: bool) -> str:
     call = call_text(sw_name, b.replay_args)
     lines = [f"            {x}" for x in b.replay_pre]
     if short in ("band_filter", "weighting_filter"):
-        lines.append(f"            let r = try {call}")
-        lines.append("            return sos.prefix(r * 6).map { Double($0) }")
+        lines.extend((f"            let r = try {call}", "            return sos.prefix(r * 6).map { Double($0) }"))
     elif short == "sos_filter":
-        lines.append(f"            let r = try {call}")
-        lines.append("            return Replay.nums(r) + Replay.nums(state)")
+        lines.extend((f"            let r = try {call}", "            return Replay.nums(r) + Replay.nums(state)"))
     elif not b.outs:
         lines += [f"            try {call}", "            return []"]
     else:
@@ -409,80 +408,16 @@ def render() -> dict[Path, str]:
     }
 
 
-def inputs_of(name: str, body: str) -> list[tuple[str, str]]:
-    """Return the (name, description) pairs of the Inputs of one function section."""
-    block = re.search(r"\*\*Inputs:\*\*[ \t]*\n((?:- [^\n]*\n?)+)", body)
-    inline = re.search(r"\*\*Inputs:\*\*[ \t]+([^\n]+)", body)
-    if block:
-        out: list[tuple[str, str]] = []
-        for x in block.group(1).strip().splitlines():
-            m = re.match(r"- `(\w+)`: (.*)", x)
-            if not m:
-                fail(f"gen_swift: bad input line for {name}")
-                continue
-            out.append((m.group(1), m.group(2)))
-        return out
-    if inline:
-        return [(a, b) for a, b in re.findall(r"`(\w+)`: (.*?)(?= `\w+`:|$)", inline.group(1))]
-    fail(f"gen_swift: no inputs for {name}")
-    return []
-
-
 def table() -> str:
-    """Return one table line for each function of docs/pages/functions.md."""
-    text = FUNCTIONS.read_text(encoding="utf-8")
+    """Return the table of swift/README.md."""
     path = SRC / "Acoustics.swift"
     code = path.read_text(encoding="utf-8") if path.is_file() else ""
-    rows = ["| Function | Inputs | Result | What it does |", "| --- | --- | --- | --- |"]
-    parts = re.split(r"^### (.+)$", text, flags=re.MULTILINE)
-    for i in range(1, len(parts), 2):
-        name = camel(parts[i].strip("` "))
-        body = parts[i + 1]
-        words = re.search(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)", body)
-        result = re.search(r"\*\*Result:\*\*[ \t]*\n*([^\n]+)", body)
-        if not (words and result) or f"func {name}(" not in code:
-            fail(f"gen_swift: no table line for {name}")
-            continue
-        cells = []
-        for iname, desc in inputs_of(name, body):
-            first = re.split(r"(?<=[a-z)])\. ", desc, maxsplit=1)[0].rstrip(".")
-            cells.append(f"`{camel(iname)}`: " + first)
-        row = [
-            f"`Acoustics.{name}`",
-            "<br>".join(cells),
-            result.group(1).rstrip("."),
-            words.group(1),
-        ]
-        rows.append("| " + " | ".join(c.replace("|", "/") for c in row) + " |")
-    return "\n".join(rows)
+    return build_table("gen_swift", code, "func ", "`Acoustics.{}`", "`{}`")
 
 
 def main() -> int:
     """Write or check the files."""
-    files = render()
-    check = "--check" in sys.argv
-    bad = 0
-    for path, text in files.items():
-        if check:
-            if not path.is_file() or path.read_text(encoding="utf-8") != text:
-                print(f"gen_swift: {path.relative_to(ROOT)} is not current")
-                bad += 1
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(text, encoding="utf-8")
-    if README.is_file() and START in README.read_text(encoding="utf-8"):
-        now = README.read_text(encoding="utf-8")
-        head, _, rest = now.partition(START)
-        _, _, tail = rest.partition(END)
-        new = f"{head}{START}\n{table()}\n{END}{tail}"
-        if check and new != now:
-            print("gen_swift: the table of swift/README.md is not current")
-            bad += 1
-        elif not check:
-            README.write_text(new, encoding="utf-8")
-    if check and not bad:
-        print("gen_swift: files are current")
-    return 1 if bad else 0
+    return run("gen_swift", render(), README, table)
 
 
 if __name__ == "__main__":
