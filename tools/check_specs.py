@@ -92,10 +92,12 @@ def check_status(where: str, top: dict[str, str], listed: list[str], fns: dict[s
                       if not (ROOT / t).is_file())
 
 
-def check_withdrawn(where: str, text: str, mod: str, listed: list[str], fns: dict[str, str],
+def check_withdrawn(where: str, top: dict[str, str], fns: dict[str, str],
                     errors: list[str]) -> None:
     """Check a withdrawn spec: no formula, no fixture, and each function still exists."""
-    if re.search(r"^(formula|fixture):", text, re.MULTILINE):
+    mod = top["module"]
+    listed = [f.strip() for f in top["functions"].strip("[]").split(",") if f.strip()]
+    if re.search(r"^(formula|fixture):", top["_text"], re.MULTILINE):
         errors.append(f"{where}: a withdrawn spec has no formula and no fixture")
     if any(fns.get(f) != mod for f in listed):
         errors.append(f"{where}: a withdrawn function keeps its name in src/{mod}.rs")
@@ -128,7 +130,7 @@ def check_spec(spec: pathlib.Path, fns: dict[str, str], owner: dict[str, str],
         if f"pub fn {f}<" not in text:
             errors.append(f"{where}: signatures do not name pub fn {f}")
     if withdrawn:
-        check_withdrawn(where, text, top["module"], listed, fns, errors)
+        check_withdrawn(where, top, fns, errors)
         return set()
     check_text(where, text, errors)
     check_status(where, top, listed, fns, errors)
