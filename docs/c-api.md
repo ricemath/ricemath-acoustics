@@ -842,6 +842,8 @@ printf("%.6f\n", out);
 
 ### exact_centre_frequency
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
+
 **In plain words:** Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum.
 
 **Call:**
@@ -882,6 +884,8 @@ printf("%.6f\n", out);
 **Method:** It uses the base-10 octave ratio from 1000 Hz.
 
 ### band_edges
+
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers.
 
@@ -924,6 +928,8 @@ printf("%.6f %.6f %.6f\n", out.lower, out.centre, out.upper);
 
 ### band_index
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
+
 **In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
 
 **Call:**
@@ -965,6 +971,8 @@ printf("%d\n", (int)out);
 
 ### a_weighting
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
+
 **In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street.
 
 **Call:**
@@ -1005,6 +1013,8 @@ printf("%.6f\n", out);
 
 ### c_weighting
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
+
 **In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise.
 
 **Call:**
@@ -1044,6 +1054,8 @@ printf("%.6f\n", out);
 **Method:** It uses the standard C curve with two fixed pole frequencies.
 
 ### frequency_weighting
+
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings.
 
@@ -1528,6 +1540,8 @@ printf("%.6f %.6f %.6f\n", out[0], out[1], out[2]);
 
 ### decay_time
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
+
 **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
 
 **Call:**
@@ -1921,6 +1935,8 @@ printf("%.6f\n", out);
 **Method:** It uses the ideal-gas density formula with the mixture molar mass.
 
 ### band_filter
+
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Makes a filter that keeps one frequency band and reduces sound outside it.
 
@@ -2757,6 +2773,8 @@ printf("%.6f\n", out);
 
 ### weighting_filter
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
+
 **In plain words:** Makes a filter that applies A, C or Z frequency weighting to sampled sound.
 
 **Call:**
@@ -2894,6 +2912,8 @@ printf("%.6f %.6f %.6f\n", out[0], out[1], out[2]);
 
 ### weighted_band_levels
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
+
 **In plain words:** Adds A, C or Z weighting to each band of a measured spectrum.
 
 **Call:**
@@ -2939,6 +2959,8 @@ printf("%.6f %.6f %.6f\n", out[0], out[1], out[2]);
 **Method:** It adds the weighting at each exact centre frequency to its band level.
 
 ### weighted_total_level
+
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Combines frequency-weighted band levels into one sound level.
 
@@ -2986,6 +3008,8 @@ printf("%.6f\n", out);
 These calls work on a recording: band levels, A, C and Z levels, Fast and Slow level against time, a calibration factor, and programme loudness in LUFS (ITU-R BS.1770-5; the library is not certified for any standard). The caller gives all work memory (`sos`, `state`, `out`, `segments`); nothing is allocated. Call `rm_acoustics_recording_band_levels`, `rm_acoustics_recording_total_level`, `rm_acoustics_recording_level_series` or `rm_acoustics_programme_loudness` first; the other calls are the step and stream forms. Layout codes: mono 0, stereo 1, 5.1 2 (`RM_ACOUSTICS_LAYOUT_*`; order L, R, C, LFE, Ls, Rs). Several channels are passed planar: channel `c` is `samples[c * frames .. (c + 1) * frames]`. The stateful `LoudnessMeter` of Rust has no C call; use `rm_acoustics_segment_powers` with caller-owned `state` for the stream form.
 
 ### highest_band_index
+
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Highest octave-fraction band index that the sample rate can give.
 
@@ -3111,6 +3135,8 @@ printf("%.6f\n", out);
 **Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
 
 ### band_bank_design
+
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Band-bank filter design; `sos_len` counts six-scalar rows; out receives the written row count.
 
@@ -3258,6 +3284,8 @@ printf("%.6f\n", out[0]);
 
 ### recording_band_levels
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
+
 **In plain words:** Octave-band levels of a recording in dB; `sos_len` and `state_len` count rows; `out_len` counts bands.
 
 **Call:**
@@ -3367,6 +3395,8 @@ printf("%.6f\n", energy);
 
 ### recording_total_level
 
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
+
 **In plain words:** Weighted total level of a recording in dB.
 
 **Call:**
@@ -3419,6 +3449,8 @@ printf("%.6f\n", out);
 **Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
 
 ### recording_level_series
+
+Withdrawn: this function stays bound but is no longer maintained. See [docs/WITHDRAWN.md](WITHDRAWN.md).
 
 **In plain words:** Time-weighted level series of a recording in dB; writes `out_len` slots.
 
