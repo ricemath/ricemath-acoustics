@@ -13,7 +13,8 @@ from pathlib import Path
 
 TOOL = Path(__file__).resolve().parent.parent.parent / "tools" / "bibliography.py"
 _SPEC = importlib.util.spec_from_file_location("bibliography", TOOL)
-assert _SPEC is not None and _SPEC.loader is not None
+assert _SPEC is not None
+assert _SPEC.loader is not None
 bib = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(bib)
 
