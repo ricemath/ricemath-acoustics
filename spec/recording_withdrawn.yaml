@@ -1,0 +1,19 @@
+name: recording_withdrawn
+module: recording
+status: withdrawn
+row: ACOUSTICS-WITHDRAWN-4-THE-LIBRARY-REFUSES
+functions: [highest_band_index, band_bank_design, recording_band_levels]
+signatures: |
+  pub fn highest_band_index<T: Float>(fraction: u32, sample_rate: T) -> Result<i32, Error>
+  pub fn band_bank_design<T: Float>(fraction: u32, first_index: i32, order: u32, sample_rate: T, sos: &mut [[T; 6]]) -> Result<usize, Error>
+  pub fn recording_band_levels<T: Float>(fraction: u32, first_index: i32, order: u32, samples: &[T], setup: Setup<T>, sos: &mut [[T; 6]], state: &mut [[T; 2]], out: &mut [T]) -> Result<(), Error>
+summary: "withdrawn on 2026-12-25 (docs/WITHDRAWN.md): they need the fractional-octave band rule; each call returns NoValue"
+range_note: "every input, also a wrong one, gives NoValue with the reason withdrawn: no clear free source, see docs/WITHDRAWN.md"
+citations:
+  - source: "docs/WITHDRAWN.md"
+    locator: missing
+    read: none
+validation:
+  - route: P # each call returns the withdrawn error
+    test: tests/withdrawn.rs
+types: [f32, f64]

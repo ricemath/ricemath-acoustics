@@ -33,6 +33,7 @@
     "absorption_area": {"bound_k": 16.000, "error_rows": 5, "rows": 10, "worst_error": 0.000, "x_rows": 5},
     "air_density": {"bound_k": 16.000, "error_rows": 8, "rows": 32, "worst_error": 0.321, "x_rows": 24},
     "amplitude_ratio_from_db": {"bound_k": 16.000, "error_rows": 3, "rows": 23, "worst_error": 0.526, "x_rows": 20},
+    "band_bank_accumulate": {"bound_k": 4503599.627, "error_rows": 0, "rows": 3, "worst_error": 4.657, "x_rows": 0},
     "band_bank_levels": {"bound_k": 4503599.627, "error_rows": 0, "rows": 3, "worst_error": 1.005, "x_rows": 0},
     "calibration_factor": {"bound_k": 4503599.627, "error_rows": 0, "rows": 4, "worst_error": 0.792, "x_rows": 0},
     "calibration_level_u": {"bound_k": 4503599.627, "error_rows": 0, "rows": 3, "worst_error": 0.921, "x_rows": 0},

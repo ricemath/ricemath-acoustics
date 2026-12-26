@@ -13,6 +13,7 @@ import numpy as np
 
 mp = importlib.import_module("mpmath")
 scipy = importlib.import_module("scipy")
+importlib.import_module("scipy.signal")
 ORACLE = pathlib.Path(__file__).resolve().parent
 DATA = ORACLE.parents[1] / "tests" / "data"
 
@@ -46,6 +47,34 @@ def band_rows() -> list[str]:
              mp.nstr(db(mp.mpf(e) / count / mp.mpf(ref) ** 2), 40), "-")
         for e, count, ref in ((4.0, 4, 1.0), (1e-6, 1000, 20e-6), (123.5, 7, 0.5))
     ]
+    return out
+
+
+def accumulate_rows() -> list[str]:
+    """Return rows of band_bank_accumulate: one band-pass from scipy at explicit edges.
+
+    Route O runs the printed coefficients in mpmath at 50 digits (direct form II transposed).
+    """
+    out = []
+    fs = 48000
+    for order, cal in ((1, 1.0), (2, 2.5), (4, 1.0)):
+        sos = scipy.signal.butter(order, [700.0, 1400.0], "bandpass", fs=fs, output="sos")
+        coefs = [float(c) for c in sos.ravel()]
+        x = samples(200, fs)
+        energy = mp.mpf(0)
+        state = [[mp.mpf(0), mp.mpf(0)] for _ in range(order)]
+        for v in x:
+            y = mp.mpf(cal) * mp.mpf(v)
+            for k in range(order):
+                b0, b1, b2, a0, a1, a2 = (mp.mpf(c) for c in coefs[6 * k:6 * k + 6])
+                w = (b0 * y + state[k][0]) / a0
+                state[k][0] = b1 * y - a1 * w + state[k][1]
+                state[k][1] = b2 * y - a2 * w
+                y = w
+            energy += y * y
+        out.append(line("band_bank_accumulate",
+                        f"{order};{cal!r};{';'.join(repr(c) for c in coefs)};{sig_args(x)}",
+                        mp.nstr(energy, 40), "-"))
     return out
 
 
@@ -102,6 +131,7 @@ def main(date: str) -> None:
         "# args: see the test; samples are repr floats",
         "function\targs\to\tx",
         *band_rows(),
+        *accumulate_rows(),
         *total_rows(),
         *helper_rows(),
     ]

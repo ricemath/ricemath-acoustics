@@ -3,15 +3,12 @@ name: recording
 module: recording
 status: implemented
 row: ACOUSTICS-BAND-LEVELS-OF-A-RECORDING-RS
-functions: [highest_band_index, calibration_factor, calibration_level_u, band_bank_design, band_bank_accumulate, band_bank_levels, recording_band_levels, weighted_energy_accumulate, recording_total_level, recording_level_series]
+functions: [calibration_factor, calibration_level_u, band_bank_accumulate, band_bank_levels, weighted_energy_accumulate, recording_total_level, recording_level_series]
 signatures: |
-  pub fn highest_band_index<T: Float>(fraction: u32, sample_rate: T) -> Result<i32, Error>
   pub fn calibration_factor<T: Float>(samples: &[T], known_rms: T) -> Result<T, Error>
   pub fn calibration_level_u<T: Float>(calibration: T, calibration_u: T) -> Result<T, Error>
-  pub fn band_bank_design<T: Float>(fraction: u32, first_index: i32, order: u32, sample_rate: T, sos: &mut [[T; 6]]) -> Result<usize, Error>
   pub fn band_bank_accumulate<T: Float>(order: u32, sos: &[[T; 6]], state: &mut [[T; 2]], samples: &[T], calibration: T, energy: &mut [T]) -> Result<(), Error>
   pub fn band_bank_levels<T: Float>(energy: &[T], count: usize, reference: T, out: &mut [T]) -> Result<(), Error>
-  pub fn recording_band_levels<T: Float>(fraction: u32, first_index: i32, order: u32, samples: &[T], setup: Setup<T>, sos: &mut [[T; 6]], state: &mut [[T; 2]], out: &mut [T]) -> Result<(), Error>
   pub fn weighted_energy_accumulate<T: Float>(sos: &[[T; 6]], state: &mut [[T; 2]], samples: &[T], calibration: T, energy: &mut T) -> Result<(), Error>
   pub fn recording_total_level<T: Float>(weighting: Weighting, samples: &[T], setup: Setup<T>, sos: &mut [[T; 6]], state: &mut [[T; 2]]) -> Result<T, Error>
   pub fn recording_level_series<T: Float>(weighting: Weighting, samples: &[T], setup: Setup<T>, time_constant: T, sos: &mut [[T; 6]], state: &mut [[T; 2]], out: &mut [T]) -> Result<(), Error>

@@ -16,8 +16,8 @@ use ricemath_acoustics::loudness::{
     segment_powers, short_term_loudness_series, windowed_loudness,
 };
 use ricemath_acoustics::recording::{
-    Setup, band_bank_levels, calibration_factor, calibration_level_u, recording_level_series,
-    recording_total_level, weighted_energy_accumulate,
+    Setup, band_bank_accumulate, band_bank_levels, calibration_factor, calibration_level_u,
+    recording_level_series, recording_total_level, weighted_energy_accumulate,
 };
 use ricemath_acoustics::{
     Band, DecayRange, Error, Float, Weighting, a_weighting, absorption_area, air_density,
@@ -419,6 +419,28 @@ fn recording_row(name: &str, a: &[f64]) -> Option<f64> {
             let mut out = [0.0];
             band_bank_levels(&[at(0)?], ix(at(1)?), at(2)?, &mut out).ok()?;
             out[0]
+        }
+        "band_bank_accumulate" => {
+            let order = ix(at(0)?);
+            let used = 2 + 6 * order;
+            let mut sos = Vec::new();
+            for k in 0..order {
+                let c: [f64; 6] = a.get(2 + 6 * k..8 + 6 * k)?.try_into().ok()?;
+                sos.push(c);
+            }
+            let mut state = vec![[0.0; 2]; order];
+            let mut energy = [0.0];
+            let order32 = u32::try_from(order).ok()?;
+            band_bank_accumulate(
+                order32,
+                &sos,
+                &mut state,
+                a.get(used..)?,
+                at(1)?,
+                &mut energy,
+            )
+            .ok()?;
+            energy[0]
         }
         "weighted_energy_accumulate" | "recording_total_level" | "recording_level_series" => {
             total_row(name, a)?
