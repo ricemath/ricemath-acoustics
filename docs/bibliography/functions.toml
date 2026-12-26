@@ -556,22 +556,6 @@ method = "docs/methods/room.md#fitzroy_reverberation_time"
 kind = "definition"
 method = "docs/methods/types.md#decayrange::levels_db"
 
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured::new"
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured::exact"
-
-["Measured::value"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured::value"
-
-["Measured::std_dev"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured::std_dev"
-
 ["a_weighting"]
 kind = "published"
 method = "docs/methods/weighting.md#a_weighting"

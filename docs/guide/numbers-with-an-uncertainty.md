@@ -8,6 +8,10 @@ The library then gives the result and the spread of the result. You do not need 
 The plain call stays as it is. It has the same name, the same arguments and the same result type. It gives the same bits and is no slower.
 It has no new argument, and you install nothing more. Programs that use the plain call need no change.
 
+## One type for all ricemath libraries
+
+The `Measured` type is the shared type of the ricemath libraries (`ricemath_core::measured`, alias `num_core`); this library exports it again at `ricemath_acoustics::uncertain`. `Measured::from_fraction` gives an input with no uncertainty.
+
 ## When to use it
 
 Use the uncertain call when you know how far each input can be wrong and you want to know how far the result can be wrong.
