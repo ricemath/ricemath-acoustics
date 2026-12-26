@@ -69,7 +69,7 @@ def self_test() -> int:
     shutil.rmtree(work, ignore_errors=True)
     shutil.copytree(DEFAULT, work)
     try:
-        assert check(work) == [], "clean copy must pass"
+        assert not check(work), "clean copy must pass"
         target = work / "src" / "measured.rs"
         with target.open("ab") as fh:
             fh.write(b" ")
