@@ -400,22 +400,22 @@ fn example_wavelength() -> Result<(), ricemath_acoustics::Error> {
 
 fn example_band_edges() -> Result<(), ricemath_acoustics::Error> {
     use ricemath_acoustics::band_edges;
-    let band = band_edges::<f64>(3, 0)?;
-    println!("{:.2} {:.2} {:.2}", band.lower, band.centre, band.upper);
+    let error = band_edges::<f64>(3, 0).unwrap_err();
+    println!("{error}");
     Ok(())
 }
 
 fn example_band_index() -> Result<(), ricemath_acoustics::Error> {
     use ricemath_acoustics::band_index;
-    let index = band_index::<f64>(3, 1000.0)?;
-    println!("{index}");
+    let error = band_index::<f64>(3, 1000.0).unwrap_err();
+    println!("{error}");
     Ok(())
 }
 
 fn example_exact_centre_frequency() -> Result<(), ricemath_acoustics::Error> {
     use ricemath_acoustics::exact_centre_frequency;
-    let centre = exact_centre_frequency::<f64>(3, 1)?;
-    println!("{centre:.2} Hz");
+    let error = exact_centre_frequency::<f64>(3, 1).unwrap_err();
+    println!("{error}");
     Ok(())
 }
 
@@ -515,17 +515,10 @@ fn example_power_ratio_from_db() -> Result<(), ricemath_acoustics::Error> {
 
 fn example_decay_time() -> Result<(), ricemath_acoustics::Error> {
     use ricemath_acoustics::{DecayRange, decay_time};
-    let rate = 1000.0_f64;
-    let rate_of_fall = 3.0 * core::f64::consts::LN_10 / 0.5;
-    let mut impulse = [0.0_f64; 1000];
-    let mut time = 0.0_f64;
-    for sample in &mut impulse {
-        *sample = (-rate_of_fall * time).exp();
-        time += 1.0 / rate;
-    }
-    let mut scratch = [0.0_f64; 1000];
-    let t30 = decay_time(&impulse, rate, DecayRange::T30, &mut scratch)?;
-    println!("{t30:.3} s");
+    let impulse = [1.0_f64, 0.5, 0.25];
+    let mut scratch = [0.0_f64; 3];
+    let error = decay_time(&impulse, 1000.0, DecayRange::T30, &mut scratch).unwrap_err();
+    println!("{error}");
     Ok(())
 }
 
@@ -654,23 +647,22 @@ fn example_sabine_reverberation_time() -> Result<(), ricemath_acoustics::Error> 
 
 fn example_a_weighting() -> Result<(), ricemath_acoustics::Error> {
     use ricemath_acoustics::a_weighting;
-    let a = a_weighting(100.0_f64)?;
-    println!("{a:.2} dB");
+    let error = a_weighting(100.0_f64).unwrap_err();
+    println!("{error}");
     Ok(())
 }
 
 fn example_c_weighting() -> Result<(), ricemath_acoustics::Error> {
     use ricemath_acoustics::c_weighting;
-    let c = c_weighting(100.0_f64)?;
-    println!("{c:.2} dB");
+    let error = c_weighting(100.0_f64).unwrap_err();
+    println!("{error}");
     Ok(())
 }
 
 fn example_frequency_weighting() -> Result<(), ricemath_acoustics::Error> {
     use ricemath_acoustics::{Weighting, frequency_weighting};
-    let z = frequency_weighting(Weighting::Z, 100.0_f64)?;
-    let a = frequency_weighting(Weighting::A, 100.0_f64)?;
-    println!("{z:.1} {a:.2}");
+    let error = frequency_weighting(Weighting::A, 100.0_f64).unwrap_err();
+    println!("{error}");
     Ok(())
 }
 

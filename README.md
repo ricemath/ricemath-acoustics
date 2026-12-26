@@ -308,6 +308,8 @@ println!("{lambda:.3} m");
 
 ### `band_edges`
 
+- **Withdrawn:** this function is withdrawn. Each call returns `Error::NoValue`. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
+
 - **In plain words:** Tells you the lowest frequency, the middle frequency and the highest frequency of one band. You need it to know which sounds a band covers.
 - **Call:**
 
@@ -337,17 +339,19 @@ pub fn band_edges<T: Float>(
 
 ```rust
 use ricemath_acoustics::band_edges;
-let band = band_edges::<f64>(3, 0)?;
-println!("{:.2} {:.2} {:.2}", band.lower, band.centre, band.upper);
+let error = band_edges::<f64>(3, 0).unwrap_err();
+println!("{error}");
 ```
 
 ```text
-891.25 1000.00 1122.02
+no value: withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** It puts the edges half a band below and above the exact centre frequency.
 
 ### `band_index`
+
+- **Withdrawn:** this function is withdrawn. Each call returns `Error::NoValue`. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you which band a frequency is in. You need it to sort measured frequencies into bands.
 - **Call:**
@@ -376,17 +380,19 @@ pub fn band_index<T: Float>(
 
 ```rust
 use ricemath_acoustics::band_index;
-let index = band_index::<f64>(3, 1000.0)?;
-println!("{index}");
+let error = band_index::<f64>(3, 1000.0).unwrap_err();
+println!("{error}");
 ```
 
 ```text
-0
+no value: withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** It makes a first guess with a logarithm. Then it checks the guess against the band edges.
 
 ### `exact_centre_frequency`
+
+- **Withdrawn:** this function is withdrawn. Each call returns `Error::NoValue`. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the exact middle frequency of one band, for example one third-octave band. You need it to label the bands of a spectrum.
 - **Call:**
@@ -415,12 +421,12 @@ pub fn exact_centre_frequency<T: Float>(
 
 ```rust
 use ricemath_acoustics::exact_centre_frequency;
-let centre = exact_centre_frequency::<f64>(3, 1)?;
-println!("{centre:.2} Hz");
+let error = exact_centre_frequency::<f64>(3, 1).unwrap_err();
+println!("{error}");
 ```
 
 ```text
-1258.93 Hz
+no value: withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** It uses the base-10 octave ratio from 1000 Hz.
@@ -821,6 +827,8 @@ println!("{ratio:.3}");
 
 ### `decay_time`
 
+- **Withdrawn:** this function is withdrawn. Each call returns `Error::NoValue`. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
+
 - **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
 - **Call:**
 
@@ -854,21 +862,14 @@ pub fn decay_time<T: Float>(
 
 ```rust
 use ricemath_acoustics::{DecayRange, decay_time};
-let rate = 1000.0_f64;
-let rate_of_fall = 3.0 * core::f64::consts::LN_10 / 0.5;
-let mut impulse = [0.0_f64; 1000];
-let mut time = 0.0_f64;
-for sample in &mut impulse {
-    *sample = (-rate_of_fall * time).exp();
-    time += 1.0 / rate;
-}
-let mut scratch = [0.0_f64; 1000];
-let t30 = decay_time(&impulse, rate, DecayRange::T30, &mut scratch)?;
-println!("{t30:.3} s");
+let impulse = [1.0_f64, 0.5, 0.25];
+let mut scratch = [0.0_f64; 3];
+let error = decay_time(&impulse, 1000.0, DecayRange::T30, &mut scratch).unwrap_err();
+println!("{error}");
 ```
 
 ```text
-0.500 s
+no value: withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** It fits a straight line to the decay curve over the range and scales its slope to 60 dB.
@@ -1485,6 +1486,8 @@ println!("{t:.3} s");
 
 ### `a_weighting`
 
+- **Withdrawn:** this function is withdrawn. Each call returns `Error::NoValue`. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
+
 - **In plain words:** Tells you the correction that makes a level match how a person hears at one frequency. A is the common weighting for noise at work and in the street.
 - **Call:**
 
@@ -1508,17 +1511,19 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error>
 
 ```rust
 use ricemath_acoustics::a_weighting;
-let a = a_weighting(100.0_f64)?;
-println!("{a:.2} dB");
+let error = a_weighting(100.0_f64).unwrap_err();
+println!("{error}");
 ```
 
 ```text
--19.14 dB
+no value: withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** It uses the standard A curve with four fixed pole frequencies.
 
 ### `c_weighting`
+
+- **Withdrawn:** this function is withdrawn. Each call returns `Error::NoValue`. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
 
 - **In plain words:** Tells you the correction for the C weighting at one frequency. C changes loud, low sounds less than A does. It is used for peak and bass-heavy noise.
 - **Call:**
@@ -1543,17 +1548,19 @@ pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error>
 
 ```rust
 use ricemath_acoustics::c_weighting;
-let c = c_weighting(100.0_f64)?;
-println!("{c:.2} dB");
+let error = c_weighting(100.0_f64).unwrap_err();
+println!("{error}");
 ```
 
 ```text
--0.30 dB
+no value: withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** It uses the standard C curve with two fixed pole frequencies.
 
 ### `frequency_weighting`
+
+- **Withdrawn:** this function is withdrawn. Each call returns `Error::NoValue`. See [docs/WITHDRAWN.md](docs/WITHDRAWN.md).
 
 - **In plain words:** Gives you the A, C or Z correction, and you choose which one when you call it. Use it when the choice comes from your user or your settings.
 - **Call:**
@@ -1584,13 +1591,12 @@ pub fn frequency_weighting<T: Float>(
 
 ```rust
 use ricemath_acoustics::{Weighting, frequency_weighting};
-let z = frequency_weighting(Weighting::Z, 100.0_f64)?;
-let a = frequency_weighting(Weighting::A, 100.0_f64)?;
-println!("{z:.1} {a:.2}");
+let error = frequency_weighting(Weighting::A, 100.0_f64).unwrap_err();
+println!("{error}");
 ```
 
 ```text
-0.0 -19.14
+no value: withdrawn: no clear free source, see docs/WITHDRAWN.md
 ```
 
 - **Method:** It calls the A function, the C function or returns 0 for Z.
