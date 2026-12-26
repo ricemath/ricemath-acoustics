@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gen_kotlin import camel  # noqa: E402
+from gen_kotlin import camel
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -22,14 +22,22 @@ def main() -> int:
         print("usage: check_swift_page.py <output file>")
         return 2
     page = (ROOT / "swift/README.md").read_text(encoding="utf-8")
-    m = re.search(r"```swift\n// swift-tools-version.*?```.*?```swift\n(.*?)```\n+Output:\n+```text\n(.*?)```", page, re.S)
+    m = re.search(
+        r"```swift\n// swift-tools-version.*?```.*?```swift\n(.*?)```\n+Output:\n+```text\n(.*?)```",
+        page,
+        re.DOTALL,
+    )
     if m is None:
         print("check_swift_page: the page needs a swift block, then 'Output:' and a text block")
         return 1
-    program = (ROOT / "swift/Sources/RiceMathAcousticsExample/main.swift").read_text(encoding="utf-8")
+    program = (ROOT / "swift/Sources/RiceMathAcousticsExample/main.swift").read_text(
+        encoding="utf-8"
+    )
     bad = []
     if program != m.group(1):
-        bad.append("the program on the page is not swift/Sources/RiceMathAcousticsExample/main.swift")
+        bad.append(
+            "the program on the page is not swift/Sources/RiceMathAcousticsExample/main.swift"
+        )
     if Path(sys.argv[1]).read_text(encoding="utf-8") != m.group(2):
         bad.append("the output of the example differs from the page")
     for needle in ("## Release notes", "tree/main/swift", "not in this release", "Swift 6"):
@@ -40,7 +48,7 @@ def main() -> int:
         if word in body:
             bad.append(f"the page says: {word}")
     functions = (ROOT / "docs/pages/functions.md").read_text(encoding="utf-8")
-    names = re.findall(r"^### `?(\w+)`?\s*$", functions, re.M)
+    names = re.findall(r"^### `?(\w+)`?\s*$", functions, re.MULTILINE)
     if not names:
         bad.append("no function in functions.md")
     bad += [f"no table line for {n}" for n in names if f"`Acoustics.{camel(n)}`" not in page]

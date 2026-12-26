@@ -13,8 +13,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gen_php import STRUCTS, OUT_STRUCTS, Proto, Param, ctype, fail, read_headers  # noqa: E402
-from gen_kotlin import camel  # noqa: E402
+from gen_kotlin import camel
+from gen_php import OUT_STRUCTS, STRUCTS, Param, Proto, ctype, fail, read_headers
 
 ROOT = Path(__file__).resolve().parent.parent
 SRC = ROOT / "swift/Sources/RiceMathAcoustics"
@@ -122,7 +122,11 @@ def add_propagate_array(b: Build, c: str, v: str, base: str, n: int) -> None:
     b.sig.append(f"{v}: [{sw}]")
     if c == "values":
         b.pre.append(f"let n = {n}")
-    b.pre += [f'try Native.expect({v}.count, n, "{v}")', f"let {v}C = Native.copy({v})", f"defer {{ {v}C.deallocate() }}"]
+    b.pre += [
+        f'try Native.expect({v}.count, n, "{v}")',
+        f"let {v}C = Native.copy({v})",
+        f"defer {{ {v}C.deallocate() }}",
+    ]
     b.cargs.append(f"{v}C")
     b.smoke_args.append(f"{v}: [" + ", ".join(f"{sw}({k + 1}.0)" for k in range(n)) + "]")
 
@@ -174,7 +178,11 @@ def add_list(b: Build, c: str, v: str, base: str, *, const: bool) -> None:
     b.cargs += [f"{v}C", length(c, b.short, v)]
     getter = {"Double": "dl", "Float": "fl", "UInt32": "u32l"}[sw]
     if const:
-        b.smoke_args.append(f"{v}: [{sw}]([{SMOKE_VALUES}].map {{ {sw}($0) }})" if sw != "UInt32" else f"{v}: [UInt32(1), 2, 3]")
+        b.smoke_args.append(
+            f"{v}: [{sw}]([{SMOKE_VALUES}].map {{ {sw}($0) }})"
+            if sw != "UInt32"
+            else f"{v}: [UInt32(1), 2, 3]"
+        )
         b.replay_args.append(f'{v}: a.{getter}("{c}")')
     else:
         b.post.append(f"{v} = Native.read({v}C, {v}.count)")
@@ -319,7 +327,9 @@ def replay_case(b: Build, sw_name: str, name: str, plain: bool) -> str:
     else:
         lines.append(f"            let r = try {call}")
         if len(b.outs) > 1:
-            lines.append("            return " + " + ".join(f"Replay.nums(r.{k})" for k, _, _ in b.outs))
+            lines.append(
+                "            return " + " + ".join(f"Replay.nums(r.{k})" for k, _, _ in b.outs)
+            )
         else:
             lines.append("            return Replay.nums(r)")
     return "\n".join(lines)
@@ -369,7 +379,9 @@ def render() -> dict[Path, str]:
         + "".join(f'        "{f.c_name}",\n' for f in funcs)
         + "    ]\n\n    /// Runs the call of one function; false when there is none.\n"
         + "    static func run(_ name: String) throws -> Bool {\n        switch name {\n"
-        + "".join(f'        case "{f.c_name}":\n{f.smoke}\n            return true\n' for f in funcs)
+        + "".join(
+            f'        case "{f.c_name}":\n{f.smoke}\n            return true\n' for f in funcs
+        )
         + "        default:\n            return false\n        }\n    }\n}\n"
     )
     replay = (
@@ -430,7 +442,12 @@ def table() -> str:
         for iname, desc in inputs_of(name, body):
             first = re.split(r"(?<=[a-z)])\. ", desc, maxsplit=1)[0].rstrip(".")
             cells.append(f"`{camel(iname)}`: " + first)
-        row = [f"`Acoustics.{name}`", "<br>".join(cells), result.group(1).rstrip("."), words.group(1)]
+        row = [
+            f"`Acoustics.{name}`",
+            "<br>".join(cells),
+            result.group(1).rstrip("."),
+            words.group(1),
+        ]
         rows.append("| " + " | ".join(c.replace("|", "/") for c in row) + " |")
     return "\n".join(rows)
 
