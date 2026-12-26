@@ -6,7 +6,7 @@ use Carp    qw(croak);
 use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Test2::V0;
-use Recording ();
+use Recording                 ();
 use Math::RiceMath::Acoustics qw(
     band_bank_accumulate band_bank_design band_bank_levels calibration_factor
     calibration_level_u channel_weights highest_band_index integrated_loudness
@@ -49,8 +49,8 @@ sub list {
 
 sub weights_of {
     my ($layout) = @_;
-    my $w = [ (0) x 6 ];
-    my $n = channel_weights( $layout, $w );
+    my $w        = [ (0) x 6 ];
+    my $n        = channel_weights( $layout, $w );
     return [ @{$w}[ 0 .. $n - 1 ] ];
 }
 
@@ -62,7 +62,9 @@ sub channels {
     for my $c ( 0 .. $count - 1 ) {
         my @one;
         for my $i ( 0 .. $seg * @{$gains} - 1 ) {
-            push @one, $amps->[$c] * $gains->[ int( $i / $seg ) ] * sin( $tau * ( $freq + 137 * $c ) * $i / $fs );
+            push @one,
+                $amps->[$c] * $gains->[ int( $i / $seg ) ] *
+                sin( $tau * ( $freq + 137 * $c ) * $i / $fs );
         }
         push @all, \@one;
     }
@@ -72,12 +74,14 @@ sub channels {
 sub chain {
     my ($a) = @_;
     my ( $fs, $layout ) = ( $a->[0] + 0, int $a->[1] );
-    my $w     = weights_of($layout);
-    my $chans = channels( $fs, scalar @{$w}, $a->[2] + 0, [ list( $a->[3] ) ], [ list( $a->[4] ) ] );
+    my $w = weights_of($layout);
+    my $chans
+        = channels( $fs, scalar @{$w}, $a->[2] + 0, [ list( $a->[3] ) ], [ list( $a->[4] ) ] );
     my $frames = @{ $chans->[0] };
     my $out    = [ (0) x ( int( $frames / segment_length($fs) ) + 1 ) ];
     my $state  = [ map { [ 0, 0, 0, 0 ] } @{$w} ];
-    my $n = segment_powers( [ map { @{$_} } @{$chans} ], $frames, scalar @{$w}, $w, $fs, $state, $out );
+    my $n = segment_powers( [ map { @{$_} } @{$chans} ], $frames, scalar @{$w}, $w, $fs, $state,
+        $out );
     return ( $fs, $layout, $chans, [ @{$out}[ 0 .. $n - 1 ] ] );
 }
 
@@ -94,9 +98,14 @@ sub loudness_row {
     return ( chain($a) )[3][ int $a->[5] ] if $name eq 'segment_powers';
     if ( $name eq 'programme_loudness' ) {
         my ( $fs, $layout, $chans ) = chain($a);
-        return programme_loudness( $layout, [ map { @{$_} } @{$chans} ], scalar @{ $chans->[0] }, $fs, $out );
+        return programme_loudness(
+            $layout,
+            [ map { @{$_} } @{$chans} ],
+            scalar @{ $chans->[0] },
+            $fs, $out
+        );
     }
-    return loudness_from_power( $a->[0] + 0 ) if $name eq 'loudness_from_power';
+    return loudness_from_power( $a->[0] + 0 )                if $name eq 'loudness_from_power';
     return loudness_from_power_u( $a->[0] + 0, $a->[1] + 0 ) if $name eq 'loudness_from_power_u';
     my @v = map { $_ + 0 } @{$a};
     if ( $name eq 'windowed_loudness' ) {
@@ -126,7 +135,10 @@ sub band_row {
         band_bank_accumulate( $order, $sos, $state, \@s, $a->[4], $out );
     }
     else {
-        recording_band_levels( int $a->[0], int $a->[1], $order, \@s, $a->[3], $a->[4], $a->[5], $sos, $state, $out );
+        recording_band_levels(
+            int $a->[0], int $a->[1], $order, \@s,    $a->[3],
+            $a->[4],     $a->[5],     $sos,   $state, $out
+        );
     }
     return $out->[0];
 }
@@ -154,16 +166,18 @@ sub recording_row {
         band_bank_design( int $n[0], int $n[1], int $n[2], $n[3], $sos );
         return ( $sos->[ int $n[4] ][ int $n[5] ], 1e-12 );
     }
-    return ( band_row( $name, \@n ), 1e-9 ) if $name eq 'band_bank_accumulate' || $name eq 'recording_band_levels';
+    return ( band_row( $name, \@n ), 1e-9 )
+        if $name eq 'band_bank_accumulate' || $name eq 'recording_band_levels';
     if ( $name eq 'band_bank_levels' ) {
         my $out = [0];
         band_bank_levels( [ $n[0] ], int $n[1], $n[2], $out );
         return ( $out->[0], 1e-9 );
     }
-    return ( calibration_factor( [ @n[ 1 .. $#n ] ], $n[0] ), 1e-9 ) if $name eq 'calibration_factor';
-    return ( calibration_level_u( $n[0], $n[1] ), 1e-9 ) if $name eq 'calibration_level_u';
+    return ( calibration_factor( [ @n[ 1 .. $#n ] ], $n[0] ), 1e-9 )
+        if $name eq 'calibration_factor';
+    return ( calibration_level_u( $n[0], $n[1] ),    1e-9 ) if $name eq 'calibration_level_u';
     return ( highest_band_index( int $n[0], $n[1] ), 1e-9 ) if $name eq 'highest_band_index';
-    return ( total_row( $name, \@n ), 1e-9 );
+    return ( total_row( $name, \@n ),                1e-9 );
 }
 
 # Given the loudness rows, when replayed, then each matches the oracle to 1e-9.
@@ -201,7 +215,8 @@ for my $case (@invalid) {
 # Given the C header, when the exports are read, then each function of it is exported.
 sub missing_names {
     my ($exports) = @_;
-    open my $handle, '<', "$Bin/../../capi/include/ricemath_acoustics.h" or croak "Cannot open header: $!";
+    open my $handle, '<', "$Bin/../../capi/include/ricemath_acoustics.h"
+        or croak "Cannot open header: $!";
     my $text = do { local $/ = undef; <$handle> };
     close $handle or croak "Cannot close header: $!";
     my %have   = map { $_ => 1 } @{$exports};
@@ -212,11 +227,15 @@ sub missing_names {
     );
     my %seen;
     my @missing;
+
     for my $name ( $text =~ /\brm_acoustics_(\w+)\(/xmsg ) {
         $name =~ s/_f32\z//xms;
         next if $seen{$name}++ || $except{$name};
+
         # Forms with an uncertainty are the propagate forms of the module (t/04-uncertain.t).
-        next if $name =~ /_(?:propagate|u)\z/xms && $name !~ /\A(?:calibration_level_u|loudness_from_power_u)\z/xms;
+        next
+            if $name =~ /_(?:propagate|u)\z/xms
+            && $name !~ /\A(?:calibration_level_u|loudness_from_power_u)\z/xms;
         push @missing, grep { !$have{$_} } $name, $name . '_f32';
     }
     return \@missing;
