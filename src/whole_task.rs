@@ -67,7 +67,8 @@ pub struct LevelAtDistance<T> {
 ///
 /// # References
 ///
-/// - derived: the equation is in `docs/methods/whole_task.md#level_sum_and_distance`.
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/whole_task.md#level_sum_and_distance`.
 pub fn level_sum_and_distance<T: Float>(
     levels: &[T],
     reference_distance: T,
@@ -147,7 +148,7 @@ pub struct LevelAtDistanceU<T> {
 ///
 /// # References
 ///
-/// Same as [`level_sum_and_distance`].
+/// Same as [`level_sum_and_distance`]: see the references there.
 pub fn level_sum_and_distance_u<T: Float>(
     levels: &[Measured<T>],
     reference_distance: Measured<T>,
