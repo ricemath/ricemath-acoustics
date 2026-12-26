@@ -1,3 +1,0 @@
-gen_php: wrap run_for signature under 100 columns (lint E501)
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
