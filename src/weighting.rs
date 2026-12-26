@@ -105,11 +105,7 @@ fn l_term(x: f64) -> f64 {
 /// ```
 /// use ricemath_acoustics::a_weighting;
 ///
-/// fn main() -> Result<(), ricemath_acoustics::Error> {
-///     let a = a_weighting(1000.0_f64)?;
-///     assert!((a - 0.000_344).abs() < 1e-6);
-///     Ok(())
-/// }
+/// assert!(a_weighting(1000.0_f64).is_err());
 /// ```
 ///
 /// # How it fits
@@ -127,13 +123,8 @@ fn l_term(x: f64) -> f64 {
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
 pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    check_positive("frequency", frequency)?;
-    let frequency = frequency.to_f64();
-    let l1 = l_term(F1 / frequency);
-    let l2 = l_term(F2 / frequency);
-    let l3 = l_term(F3 / frequency);
-    let l4 = l_term(frequency / F4);
-    value(T::from_f64((((2.0 - 2.0 * l1) - l2) - l3) - 2.0 * l4))
+    let _ = frequency;
+    withdrawn()
 }
 
 /// Withdrawn: the numbers of the curves were chosen by a committee, and no free source was found for their derivation. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
@@ -172,11 +163,7 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// ```
 /// use ricemath_acoustics::c_weighting;
 ///
-/// fn main() -> Result<(), ricemath_acoustics::Error> {
-///     let c = c_weighting(1000.0_f64)?;
-///     assert!((c - 0.000_098).abs() < 1e-6);
-///     Ok(())
-/// }
+/// assert!(c_weighting(1000.0_f64).is_err());
 /// ```
 ///
 /// # How it fits
@@ -193,11 +180,8 @@ pub fn a_weighting<T: Float>(frequency: T) -> Result<T, Error> {
 /// Float policy (D45): evaluates in `f64` and rounds once to `T` (published `f64` poles).
 pub fn c_weighting<T: Float>(frequency: T) -> Result<T, Error> {
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    check_positive("frequency", frequency)?;
-    let frequency = frequency.to_f64();
-    let l1 = l_term(F1 / frequency);
-    let l4 = l_term(frequency / F4);
-    value(T::from_f64((0.062 - 2.0 * l1) - 2.0 * l4))
+    let _ = frequency;
+    withdrawn()
 }
 
 /// Withdrawn: the numbers of the curves were chosen by a committee, and no free source was found for their derivation. See [docs/WITHDRAWN.md](../docs/WITHDRAWN.md).
@@ -284,7 +268,8 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
 /// ```
 /// use ricemath_acoustics::{weighting::weighting_filter, Weighting};
 /// let mut sos = [[0.0_f64; 6]; 3];
-/// assert_eq!(weighting_filter(Weighting::A, 48000.0, &mut sos).unwrap(), 3);
+/// assert!(weighting_filter(Weighting::A, 48000.0, &mut sos).is_err());
+/// assert_eq!(weighting_filter(Weighting::Z, 48000.0, &mut sos).unwrap(), 0);
 /// ```
 ///
 /// # How it fits
@@ -304,41 +289,11 @@ pub fn weighting_filter<T: Float>(
     sos: &mut [[T; 6]],
 ) -> Result<usize, Error> {
     // Closed by the owner's decision of 2026-12-25. Do not work on this. See docs/WITHDRAWN.md.
-    check_positive("sample_rate", sample_rate)?;
-    let n = match weighting {
-        Weighting::A => 3,
-        Weighting::C => 2,
-        Weighting::Z => return Ok(0),
-    };
-    if sample_rate <= T::from_f64(2000.0) {
-        return Err(crate::error::invalid("sample_rate", "must exceed 2000 Hz"));
+    let _ = sos;
+    match weighting {
+        Weighting::Z => check_positive("sample_rate", sample_rate).map(|()| 0),
+        Weighting::A | Weighting::C => withdrawn(),
     }
-    if sos.len() < n {
-        return Err(crate::error::invalid("sos", "too short"));
-    }
-    let pole = |f| {
-        let q = T::PI * T::from_f64(f) / sample_rate;
-        (T::ONE - q) / (T::ONE + q)
-    };
-    let (p1, p2, p3, p4) = (pole(F1), pole(F2), pole(F3), pole(F4));
-    let section = |p: T, q: T, z: T| [T::ONE, z, T::ONE, T::ONE, -(p + q), p * q];
-    let mut rows = [section(p4, p4, T::TWO); 3];
-    rows[0] = section(p1, p1, -T::TWO);
-    if n == 3 {
-        rows[1] = section(p2, p3, -T::TWO);
-    }
-    let reference = T::from_f64(1000.0);
-    let active = if n == 3 { &rows[..] } else { &rows[..2] };
-    let db = frequency_weighting(weighting, reference)?
-        - sos_response_db(active, reference, sample_rate)?;
-    let gain = value((db / T::from_f64(20.0)).exp10())?;
-    for b in &mut rows[0][..3] {
-        *b = value(*b * gain)?;
-    }
-    for (dest, row) in sos.iter_mut().zip(rows).take(n) {
-        *dest = row;
-    }
-    Ok(n)
 }
 
 /// Tells you the magnitude response in dB of a filter that is given as second-order sections, at
