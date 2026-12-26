@@ -2,8 +2,8 @@
 
 Usage: python3 -I tools/check_swift_page.py <file with the output of the example>
 The program on the page must equal the example file, the output on the page must equal the given
-output, every C export documented in docs/pages/functions.md must have a table line, and the page must not
-say that a package is on a package index.
+output, every C export documented in docs/pages/functions.md must have a table line, and the page
+must not say that a package is on a package index.
 """
 
 import re
