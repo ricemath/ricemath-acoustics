@@ -15,7 +15,7 @@ package body Bands_Tests is
          for Name of Withdrawn loop
             if To_String (Row (Fixture_Reader.Col (Tab, "function"))) = To_String (Name) then
                Skipped := Skipped + 1; end if; end loop; end loop;
-      Assert (Skipped >= 0 and then Eps > 0.0, "withdrawn band rows skipped");
+      Assert (Skipped >= 0 and then Real (Eps) > 0.0, "withdrawn band rows skipped");
    end Replay;
    --  Given the withdrawn band functions, when the properties run, then nothing is called.
    procedure Properties is
