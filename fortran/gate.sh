@@ -20,6 +20,11 @@ gfortran -std=f2018 -Wall -Wextra -J "$out" -I "$out" fortran/test/check_acousti
   "$lib" -ldl -lpthread -lm -o "$out/check_acoustics"
 (cd fortran && "$out/check_acoustics")
 
+step "Fortran: loudness and recording functions, replay of the reference data"
+gfortran -std=f2018 -Wall -Wextra -J "$out" -I "$out" fortran/test/check_loudness.f90 "$out/ricemath_acoustics.o" \
+  "$lib" -ldl -lpthread -lm -o "$out/check_loudness"
+(cd fortran && "$out/check_loudness")
+
 step "Fortran: example of the level calls, output as in the document"
 awk '/^<!-- source of the level example -->$/ { marked = 1; next } marked && /^```fortran$/ { block = 1; next } block && /^```$/ { exit } block { print }' fortran/README.md > "$out/example_levels.f90"
 awk '/^<!-- expected output of the level example -->$/ { marked = 1; next } marked && /^```text$/ { block = 1; next } block && /^```$/ { exit } block { print }' fortran/README.md > "$out/example_levels.expected"

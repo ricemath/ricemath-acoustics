@@ -33,6 +33,18 @@ module ricemath_acoustics_measured
       fitzroy_reverberation_time_f32, weighting_filter, weighting_filter_f32, sos_response_db, &
       sos_response_db_f32, sos_filter, sos_filter_f32, weighted_band_levels, &
       weighted_band_levels_f32, weighted_total_level, weighted_total_level_f32, &
+      highest_band_index, highest_band_index_f32, calibration_factor, calibration_factor_f32, &
+      calibration_level_u, calibration_level_u_f32, band_bank_design, band_bank_design_f32, &
+      band_bank_accumulate, band_bank_accumulate_f32, band_bank_levels, band_bank_levels_f32, &
+      recording_band_levels, recording_band_levels_f32, weighted_energy_accumulate, &
+      weighted_energy_accumulate_f32, recording_total_level, recording_total_level_f32, &
+      recording_level_series, recording_level_series_f32, programme_loudness, &
+      programme_loudness_f32, channel_weights, channel_weights_f32, k_weighting_design, &
+      k_weighting_design_f32, segment_length, segment_length_f32, segment_powers, &
+      segment_powers_f32, loudness_from_power, loudness_from_power_f32, loudness_from_power_u, &
+      loudness_from_power_u_f32, windowed_loudness, windowed_loudness_f32, &
+      momentary_loudness_series, momentary_loudness_series_f32, short_term_loudness_series, &
+      short_term_loudness_series_f32, integrated_loudness, integrated_loudness_f32, &
       p_air_density => air_density, &
       p_characteristic_impedance_air => characteristic_impedance_air, &
       p_heat_capacity_ratio_humid_air => heat_capacity_ratio_humid_air, &
@@ -92,7 +104,19 @@ module ricemath_acoustics_measured
       modal_density_f32, mean_free_path, mean_free_path_f32, fitzroy_reverberation_time, &
       fitzroy_reverberation_time_f32, weighting_filter, weighting_filter_f32, sos_response_db, &
       sos_response_db_f32, sos_filter, sos_filter_f32, weighted_band_levels, &
-      weighted_band_levels_f32, weighted_total_level, weighted_total_level_f32
+      weighted_band_levels_f32, weighted_total_level, weighted_total_level_f32, &
+      highest_band_index, highest_band_index_f32, calibration_factor, calibration_factor_f32, &
+      calibration_level_u, calibration_level_u_f32, band_bank_design, band_bank_design_f32, &
+      band_bank_accumulate, band_bank_accumulate_f32, band_bank_levels, band_bank_levels_f32, &
+      recording_band_levels, recording_band_levels_f32, weighted_energy_accumulate, &
+      weighted_energy_accumulate_f32, recording_total_level, recording_total_level_f32, &
+      recording_level_series, recording_level_series_f32, programme_loudness, &
+      programme_loudness_f32, channel_weights, channel_weights_f32, k_weighting_design, &
+      k_weighting_design_f32, segment_length, segment_length_f32, segment_powers, &
+      segment_powers_f32, loudness_from_power, loudness_from_power_f32, loudness_from_power_u, &
+      loudness_from_power_u_f32, windowed_loudness, windowed_loudness_f32, &
+      momentary_loudness_series, momentary_loudness_series_f32, short_term_loudness_series, &
+      short_term_loudness_series_f32, integrated_loudness, integrated_loudness_f32
   public :: measured, measured_result, exact, note_kind, note_text
   integer, parameter, public :: RA_BAD_STD_DEV = 16, RA_BAD_CORRELATION = 17
   integer, parameter, public :: RA_ALL_UNAVAILABLE = 18
