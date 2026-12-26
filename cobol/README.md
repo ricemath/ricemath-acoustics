@@ -2141,7 +2141,27 @@ Note: near_limit (input temperature)
 | `out` | BY REFERENCE | COMP-2 |
 | `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
 
-Not in this language: `level_sum_and_distance`.
+
+### level_sum_and_distance
+
+**In plain words:** Tells you, in one call, the level of several sound sources together and the level of that sum at a distance, with the index of the loudest source and how far the sum is above it.
+
+**Inputs:** `levels`: the level of each source in dB (at least one). `reference_distance`: the distance of the levels, in m. `distance`: the distance that you want, in m. A measured level is a plain number here: the standard deviation of one level goes to the sum with the weight 10^(L_i/10) / sum of 10^(L_j/10).
+
+**Result:** a record of `level_sum`, `attenuation`, `level`, `loudest` (index from 0) and `above_loudest`. The record has 5 fields, 40 bytes with COMP-2 (32 bytes with COMP-1).
+
+**It fails when:** an input is invalid (invalid input), for example NaN, a distance of 0 or a null list.
+
+**Call:** `rm_acoustics_level_sum_and_distance` and `rm_acoustics_level_sum_and_distance_f32`. The `_f32` form uses COMP-1 in place of COMP-2.
+
+| C argument | Pass it | COBOL type |
+|---|---|---|
+| `levels` | BY REFERENCE | COMP-2 table |
+| `levels_len` | BY VALUE | BINARY-DOUBLE UNSIGNED |
+| `reference_distance` | BY VALUE | COMP-2 |
+| `distance` | BY VALUE | COMP-2 |
+| `out` | BY REFERENCE | the record, as a COMP-2 and size_t group |
+| `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
 
 ## Release notes
 
