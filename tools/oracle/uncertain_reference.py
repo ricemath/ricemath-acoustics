@@ -32,13 +32,6 @@ def humid_gamma(x: Num) -> Num:
 
 
 TIME_K = mp.mpf("55.262042231857095")
-F1, F2 = mp.mpf("20.598997057568145"), mp.mpf("107.65264864304628")
-F3, F4 = mp.mpf("737.8622307362899"), mp.mpf("12194.21714799801")
-
-
-def level_term(x: Num) -> Num:
-    """L(x) = 10 log10(1 + x^2), the term of one pole of a weighting curve."""
-    return 10 * mp.log10(1 + x * x)
 
 
 def diffuse_loss(m: Num, f: Num, z: Num, theta: Num) -> Num:
@@ -152,20 +145,6 @@ FUNCTIONS = {
         [(200.0, 190.0, 60.0, 250.0, 343.0), (50.0, 100.0, 40.0, 100.0, 340.0)],
     ),
     "mean_free_path": (lambda v, s: 4 * v / s, [(200.0, 190.0), (30.0, 60.0)]),
-    "a_weighting": (
-        lambda f: (
-            2
-            - 2 * level_term(F1 / f)
-            - level_term(F2 / f)
-            - level_term(F3 / f)
-            - 2 * level_term(f / F4)
-        ),
-        [(1000.0,), (50.0,), (8000.0,), (20000.0,)],
-    ),
-    "c_weighting": (
-        lambda f: mp.mpf("0.062") - 2 * level_term(F1 / f) - 2 * level_term(f / F4),
-        [(1000.0,), (50.0,), (8000.0,)],
-    ),
 }
 
 

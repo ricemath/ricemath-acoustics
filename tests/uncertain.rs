@@ -72,9 +72,6 @@ fn reference_derivatives_agree_with_mpmath() {
     let mut rows = 0;
     for line in TSV.lines().filter(|l| !l.starts_with('#') && !l.is_empty()) {
         let cols: Vec<&str> = line.split('\t').collect();
-        if matches!(cols[0], "a_weighting" | "c_weighting") {
-            continue; // withdrawn (docs/WITHDRAWN.md): the call returns an error
-        }
         let (x, want) = (parse(cols[1]), parse(cols[2]));
         let got = gradient(cols[0], &x);
         assert_eq!(got.len(), want.len(), "{}", cols[0]);
