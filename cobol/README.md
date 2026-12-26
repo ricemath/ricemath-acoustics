@@ -2141,10 +2141,9 @@ Note: near_limit (input temperature)
 | `out` | BY REFERENCE | COMP-2 |
 | `detail` | BY REFERENCE | RM-ACOUSTICS-ERROR-DETAIL |
 
-
 ### level_sum_and_distance
 
-**In plain words:** Tells you, in one call, the level of several sound sources together and the level of that sum at a distance, with the index of the loudest source and how far the sum is above it.
+**In plain words:** Tells you how loud several machines are together, at a place farther away or closer than where you measured them. One call gives the whole answer in one record.
 
 **Inputs:** `levels`: the level of each source in dB (at least one). `reference_distance`: the distance of the levels, in m. `distance`: the distance that you want, in m. A measured level is a plain number here: the standard deviation of one level goes to the sum with the weight 10^(L_i/10) / sum of 10^(L_j/10).
 
