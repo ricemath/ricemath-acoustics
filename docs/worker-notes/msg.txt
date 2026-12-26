@@ -1,3 +1,3 @@
-Resolve merge conflicts in CHANGELOG.md and README.md (keep both sides; Swift linked in Languages line)
+Worker notes and owner question about php/ scope
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
