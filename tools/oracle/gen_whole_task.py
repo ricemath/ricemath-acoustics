@@ -25,9 +25,9 @@ def reference(levels: list[float], ref: float, dist: float) -> dict[str, str]:
     att = 20 * mp.log10(mp.mpf(dist) / mp.mpf(ref))
     top = max(levels)
     return {
-        "level_sum": mp.nstr(total, 20), "attenuation": mp.nstr(att, 20),
-        "level": mp.nstr(total - att, 20), "loudest": str(levels.index(top)),
-        "above_loudest": mp.nstr(total - mp.mpf(top), 20),
+        "level_sum": str(mp.nstr(total, 20)), "attenuation": str(mp.nstr(att, 20)),
+        "level": str(mp.nstr(total - att, 20)), "loudest": str(levels.index(top)),
+        "above_loudest": str(mp.nstr(total - mp.mpf(top), 20)),
     }
 
 
