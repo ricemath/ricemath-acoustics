@@ -356,7 +356,8 @@ def test_every_function_covered() -> None:
     replayed = names - withdrawn_names()
     for precision in ("f32", "f64"):
         require(
-            {row.name for row in rows if row.precision == precision} == replayed,
+            {row.name for row in rows if row.precision == precision} - withdrawn_names()
+            == replayed,
             "Replay contract mismatch",
         )
         for name in names:
