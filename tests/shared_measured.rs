@@ -14,7 +14,10 @@ fn shared_measured_goes_into_a_u_function() {
     let shared: Measured<f64> = Measured::new(293.15, 0.5).unwrap();
     let own: OwnMeasured<f64> = shared;
     let r = speed_of_sound_air_u(shared).unwrap();
-    assert_eq!(r.value.to_bits(), speed_of_sound_air_u(own).unwrap().value.to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        speed_of_sound_air_u(own).unwrap().value.to_bits()
+    );
     assert!(r.std_dev > 0.0);
 }
 
@@ -22,7 +25,9 @@ fn shared_measured_goes_into_a_u_function() {
 fn from_fraction_gives_an_exact_input() {
     let m = Measured::<f64>::from_fraction(Fraction::new(1, 3).unwrap()).unwrap();
     assert_eq!(m.std_dev(), 0.0);
-    let r = speed_of_sound_air_u(Measured::from_fraction(Fraction::new(293, 1).unwrap()).unwrap());
+    let r = speed_of_sound_air_u(
+        Measured::<f64>::from_fraction(Fraction::new(293, 1).unwrap()).unwrap(),
+    );
     assert_eq!(r.unwrap().std_dev, 0.0);
 }
 
