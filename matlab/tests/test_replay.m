@@ -9,7 +9,8 @@ function test_replay()
     names = regexp(table{1}, 'c"([^"]+)"', 'tokens');
     names = cellfun(@(item) item{1}, names, 'UniformOutput', false);
     bound = ricemath_acoustics_call(1, 'functions');
-    % The loudness and recording functions are not in the WebAssembly list: test_loudness replays them.
+    % The loudness and recording functions are not in the WebAssembly list.
+    % test_loudness replays them.
     assert(isempty(setdiff(names(:), bound(:))));
     lines = strsplit(fileread(path), '\n');
     closed = strsplit(strtrim(fileread('docs/withdrawn.txt')), '\n');
