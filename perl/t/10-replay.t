@@ -38,7 +38,7 @@ is( \@outside, \@own,
     'Given the public exports, when compared, then only the recording functions are outside the replay catalog'
 );
 is( [ sort grep { !$catalog{$_} && !/_f32\z/xms } @Math::RiceMath::Acoustics::EXPORT_OK ],
-    [ sort Recording::names() ],
+    [ sort( Recording::names() ) ],
     'Given the catalog, when read, then it holds no name twice'
 );
 my @missing;
