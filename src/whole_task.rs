@@ -138,7 +138,7 @@ pub struct LevelAtDistanceU<T> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_acoustics::Measured;
+/// use ricemath_acoustics::uncertain::Measured;
 /// use ricemath_acoustics::whole_task::level_sum_and_distance_u;
 /// let l = [Measured::new(70.0_f64, 1.0).unwrap(), Measured::exact(70.0)];
 /// let r = level_sum_and_distance_u(&l, Measured::exact(2.0), Measured::exact(1.0)).unwrap();
