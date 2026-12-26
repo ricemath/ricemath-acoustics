@@ -7,12 +7,10 @@ Run: python3 -I tools/oracle/gen_loudness.py --date YYYY-MM-DD
 """
 
 import argparse
-import importlib
 import pathlib
 import platform
-from typing import Any
 
-mp = importlib.import_module("mpmath")
+import mpmath as mp
 
 SHELF = (
     "1.53512485958697",
@@ -26,7 +24,7 @@ HIGH_PASS = ("1", "-2", "1", "1", "-1.99004745483398", "0.99007225036621")
 WEIGHTS = {0: [1], 1: [1, 1], 2: [1, 1, 1, 0, 1.41, 1.41]}
 
 
-def psq(d: list, s: Any) -> Any:
+def psq(d: list, s: mp.mpf) -> mp.mpf:
     """Return |d0 + d1 z + d2 z^2|^2 with s = sin^2(pi f / fs)."""
     return (
         (d[0] + d[1] + d[2]) ** 2 * (1 - s)
@@ -49,10 +47,10 @@ def stage(table: tuple, fs: int, kind: str) -> list:
     theta = mp.acos(-t[4] / (2 * mp.sqrt(t[5])))
     anew = [mp.mpf(1), -2 * t[5] ** (k / 2) * mp.cos(k * theta), t[5] ** k]
 
-    def s_of(f: Any) -> Any:
+    def s_of(f: mp.mpf) -> mp.mpf:
         return mp.sin(mp.pi * f / fs) ** 2
 
-    def y_of(f: Any) -> Any:
+    def y_of(f: mp.mpf) -> mp.mpf:
         big = mp.sin(mp.pi * f / 48000) ** 2
         return psq(t[:3], big) / psq(t[3:], big) * psq(anew, s_of(f))
 
@@ -120,17 +118,17 @@ def segments(fs: int, layout: int, chans: list) -> list:
     return [a / seg for a in acc]
 
 
-def loud(p: Any) -> Any:
+def loud(p: mp.mpf) -> mp.mpf:
     """Return the loudness of a power."""
     return -mp.mpf("0.691") + 10 * mp.log10(p)
 
 
-def window(segs: list, w: int, idx: int) -> Any:
+def window(segs: list, w: int, idx: int) -> mp.mpf:
     """Return the loudness of the window of w segments that starts at idx."""
     return loud(mp.fsum(segs[idx : idx + w]) / w)
 
 
-def integrated(segs: list) -> Any:
+def integrated(segs: list) -> mp.mpf:
     """Return the gated loudness."""
     blocks = [mp.fsum(segs[j : j + 4]) / 4 for j in range(len(segs) - 3)]
     kept = [z for z in blocks if loud(z) > -70]
@@ -149,7 +147,7 @@ def lst(values: list) -> str:
     return ";".join(repr(v) for v in values)
 
 
-def num(v: Any) -> str:
+def num(v: mp.mpf) -> str:
     """Return a number with 40 digits."""
     return mp.nstr(v, 40)
 
