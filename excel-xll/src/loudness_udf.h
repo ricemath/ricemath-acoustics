@@ -1,7 +1,7 @@
 /* Hand-written adapters for the recording-level and programme-loudness functions.
  * The adapter makes the work memory (filter rows, filter state, output) itself.
  * A function with filter state returns its result followed by the new state values. */
-#define H_ROWS_MAX 16384
+#define H_ROWS_MAX 16384U
 #define H_SCRATCH_ROWS 8
 static int count_of(double x, size_t *out) {
     if (!whole(x, 0, 16777216)) { return 0; }
@@ -18,7 +18,7 @@ static int segment_capacity(double sample_rate, size_t frames, size_t *capacity)
 __declspec(dllexport) XLOPER12 *WINAPI xll_band_bank_design(double a0, double a1, double a2, double a3);
 XLOPER12 *WINAPI xll_band_bank_design(double a0, double a1, double a2, double a3) {
     if (!whole(a0, 0, UINT32_MAX) || !whole(a1, INT32_MIN, INT32_MAX) || !whole(a2, 1, 4)) { return finish(RM_ACOUSTICS_INVALID_INPUT, 0); }
-    double *sos = calloc(H_ROWS_MAX * 6, sizeof(*sos)); size_t bands = 0;
+    double *sos = calloc((size_t)H_ROWS_MAX * 6U, sizeof(*sos)); size_t bands = 0;
     if (sos == NULL) { return finish(RM_ACOUSTICS_UNKNOWN_ERROR, 0); }
     const int32_t status = rm_acoustics_band_bank_design((uint32_t)a0, (int32_t)a1, (uint32_t)a2, a3, sos, H_ROWS_MAX, &bands, NULL);
     if (status == RM_ACOUSTICS_OK) { array_result(sos, bands * (size_t)a2 * 6); }
@@ -57,10 +57,10 @@ XLOPER12 *WINAPI xll_channel_weights(double a0) {
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_k_weighting_design(double a0);
 XLOPER12 *WINAPI xll_k_weighting_design(double a0) {
-    double rows[12] = {0};
-    const int32_t status = rm_acoustics_k_weighting_design(a0, rows, 12, NULL);
+    double design[12] = {0};
+    const int32_t status = rm_acoustics_k_weighting_design(a0, design, 12, NULL);
     if (status != RM_ACOUSTICS_OK) { return finish(status, 0); }
-    array_result(rows, 12); return &result;
+    array_result(design, 12); return &result;
 }
 __declspec(dllexport) XLOPER12 *WINAPI xll_segment_length(double a0);
 XLOPER12 *WINAPI xll_segment_length(double a0) {
@@ -168,14 +168,14 @@ XLOPER12 *WINAPI xll_loudness_from_power_u(double a0, double s0) {
 /* The band count comes from the design call, so the caller gives no work memory. */
 __declspec(dllexport) XLOPER12 *WINAPI xll_recording_band_levels(double a0, double a1, double a2, XLOPER12 *a3, double a4, double a5, double a6);
 XLOPER12 *WINAPI xll_recording_band_levels(double a0, double a1, double a2, XLOPER12 *a3, double a4, double a5, double a6) {
-    int32_t status = RM_ACOUSTICS_INVALID_INPUT; double *v3 = NULL; double *sos = NULL; double *state = NULL; double *out = NULL; size_t n3 = 0; size_t bands = 0; size_t rows = 0;
+    int32_t status = RM_ACOUSTICS_INVALID_INPUT; double *v3 = NULL; double *sos = NULL; double *state = NULL; double *out = NULL; size_t n3 = 0; size_t bands = 0; size_t sections = 0;
     if (!whole(a0, 0, UINT32_MAX) || !whole(a1, INT32_MIN, INT32_MAX) || !whole(a2, 1, 4) || !slice(a3, &v3, &n3)) { goto done; }
-    sos = calloc(H_ROWS_MAX * 6, sizeof(*sos)); if (sos == NULL) { status = RM_ACOUSTICS_UNKNOWN_ERROR; goto done; }
+    sos = calloc((size_t)H_ROWS_MAX * 6U, sizeof(*sos)); if (sos == NULL) { status = RM_ACOUSTICS_UNKNOWN_ERROR; goto done; }
     status = rm_acoustics_band_bank_design((uint32_t)a0, (int32_t)a1, (uint32_t)a2, a4, sos, H_ROWS_MAX, &bands, NULL);
     if (status != RM_ACOUSTICS_OK) { goto done; }
-    rows = bands * (size_t)a2; state = calloc(rows * 2 + 2, sizeof(*state)); out = calloc(bands + 1, sizeof(*out));
+    sections = bands * (size_t)a2; state = calloc(sections * 2 + 2, sizeof(*state)); out = calloc(bands + 1, sizeof(*out));
     if (state == NULL || out == NULL) { status = RM_ACOUSTICS_UNKNOWN_ERROR; goto done; }
-    status = rm_acoustics_recording_band_levels((uint32_t)a0, (int32_t)a1, (uint32_t)a2, v3, n3, a4, a5, a6, sos, rows, state, rows, out, bands, NULL);
+    status = rm_acoustics_recording_band_levels((uint32_t)a0, (int32_t)a1, (uint32_t)a2, v3, n3, a4, a5, a6, sos, sections, state, sections, out, bands, NULL);
     if (status == RM_ACOUSTICS_OK) { array_result(out, bands); }
 done: free(v3); free(sos); free(state); free(out); return status == RM_ACOUSTICS_OK ? &result : finish(status, 0);
 }

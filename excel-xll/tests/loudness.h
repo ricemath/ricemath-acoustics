@@ -2,13 +2,14 @@
 #include <math.h>
 #define LN_FRAMES 96000U
 #define LN_SEGMENTS 64U
+#define LN_STEREO ((size_t)LN_FRAMES * 2U)
 static double ln_samples[LN_FRAMES];
-static double ln_stereo[2U * LN_FRAMES];
+static double ln_stereo[LN_STEREO];
 static double ln_segments[LN_SEGMENTS];
 static double ln_written[LN_SEGMENTS];
 static int ln_error(const XLOPER12 *r) { return r != NULL && r->xltype == xltypeErr && r->val.err == xlerrNum; }
 static int ln_ok(int32_t status) { return status == RM_ACOUSTICS_OK; }
-static int ln_same(XLOPER12 *got, const double *want, size_t n, const char *name) {
+static int ln_same(const XLOPER12 *got, const double *want, size_t n, const char *name) {
     const int good = matches(got, want, n, 0);
     if (!good) { (void)fprintf(stderr, "XLL loudness: %s differs from the C library\n", name); }
     return good ? 0 : 1;
@@ -58,7 +59,7 @@ static int ln_design(HMODULE module) {
 }
 /* Band bank in two parts: accumulate, then levels; the state goes out and comes back. */
 static int ln_bank(HMODULE module) {
-    int bad = 0; XLOPER12 a[8] = {0}; static double sos[24 * 6]; double state[24 * 2] = {0}; double energy[8] = {0}; double stateful[24 * 2] = {0};
+    int bad = 0; XLOPER12 a[8] = {0}; static double sos[24 * 6]; double state[24 * 2] = {0}; double energy[8] = {0}; const double stateful[24 * 2] = {0};
     size_t bands = 0; const size_t part = 4800;
     bad += !ln_ok(rm_acoustics_band_bank_design(1, 0, 2, 48000, sos, 24, &bands, NULL)); const size_t rows = bands * 2;
     bad += !ln_ok(rm_acoustics_band_bank_accumulate(2, sos, rows, state, rows, ln_samples, part, 1.0, energy, bands, NULL));
@@ -75,7 +76,7 @@ static int ln_bank(HMODULE module) {
     bad += !ln_ok(rm_acoustics_weighting_filter(RM_ACOUSTICS_WEIGHTING_A, 48000, filter, 8, &used, NULL));
     bad += !ln_ok(rm_acoustics_weighted_energy_accumulate(filter, used, fstate, used, ln_samples, part, 1.0, &e, NULL));
     totals[0] = e; memcpy(totals + 1, fstate, used * 2 * sizeof(double));
-    double zero[16] = {0}; XLOPER12 c[8] = {0}; range(c, 0, filter, used * 6); range(c, 1, zero, used * 2); range(c, 2, ln_samples, part); scalar(c, 3, 1.0); scalar(c, 4, 0.0);
+    const double zero[16] = {0}; XLOPER12 c[8] = {0}; range(c, 0, filter, used * 6); range(c, 1, zero, used * 2); range(c, 2, ln_samples, part); scalar(c, 3, 1.0); scalar(c, 4, 0.0);
     bad += ln_same(invoke(module, "weighted_energy_accumulate", c), totals, 1 + used * 2, "weighted_energy_accumulate");
     scalar(c, 3, -1.0); bad += ln_bad(invoke(module, "weighted_energy_accumulate", c), "weighted_energy_accumulate"); ln_free(c, 3);
     return bad;
@@ -108,13 +109,13 @@ static int ln_programme(HMODULE module) {
     const size_t capacity = LN_FRAMES / step + 2; double weights[6] = {0}; size_t channels = 0;
     bad += !ln_ok(rm_acoustics_channel_weights(RM_ACOUSTICS_LAYOUT_STEREO, weights, 6, &channels, NULL));
     double cstate[8] = {0};
-    bad += !ln_ok(rm_acoustics_segment_powers(ln_stereo, 2U * LN_FRAMES, LN_FRAMES, 2, weights, channels, 48000, cstate, 2, ln_written, capacity, &written, NULL));
+    bad += !ln_ok(rm_acoustics_segment_powers(ln_stereo, LN_STEREO, LN_FRAMES, 2, weights, channels, 48000, cstate, 2, ln_written, capacity, &written, NULL));
     static double joined[LN_SEGMENTS + 8]; memcpy(joined, ln_written, written * sizeof(double)); memcpy(joined + written, cstate, sizeof(cstate));
-    double zero[8] = {0}; range(a, 0, ln_stereo, 2U * LN_FRAMES); scalar(a, 1, LN_FRAMES); scalar(a, 2, 2); range(a, 3, weights, channels); scalar(a, 4, 48000); range(a, 5, zero, 8);
+    const double zero[8] = {0}; range(a, 0, ln_stereo, LN_STEREO); scalar(a, 1, LN_FRAMES); scalar(a, 2, 2); range(a, 3, weights, channels); scalar(a, 4, 48000); range(a, 5, zero, 8);
     bad += ln_same(invoke(module, "segment_powers", a), joined, written + 8, "segment_powers");
     scalar(a, 2, 3); bad += ln_bad(invoke(module, "segment_powers", a), "segment_powers"); ln_free(a, 6);
-    memset(a, 0, sizeof(a)); scalar(a, 0, RM_ACOUSTICS_LAYOUT_STEREO); range(a, 1, ln_stereo, 2U * LN_FRAMES); scalar(a, 2, LN_FRAMES); scalar(a, 3, 48000);
-    bad += !ln_ok(rm_acoustics_programme_loudness(RM_ACOUSTICS_LAYOUT_STEREO, ln_stereo, 2U * LN_FRAMES, LN_FRAMES, 48000, ln_segments, capacity, &want, NULL));
+    memset(a, 0, sizeof(a)); scalar(a, 0, RM_ACOUSTICS_LAYOUT_STEREO); range(a, 1, ln_stereo, LN_STEREO); scalar(a, 2, LN_FRAMES); scalar(a, 3, 48000);
+    bad += !ln_ok(rm_acoustics_programme_loudness(RM_ACOUSTICS_LAYOUT_STEREO, ln_stereo, LN_STEREO, LN_FRAMES, 48000, ln_segments, capacity, &want, NULL));
     bad += ln_same(invoke(module, "programme_loudness", a), &want, 1, "programme_loudness");
     scalar(a, 0, RM_ACOUSTICS_LAYOUT_MONO); bad += ln_bad(invoke(module, "programme_loudness", a), "programme_loudness"); ln_free(a, 2);
     /* Series over the segment powers of the first call. */
@@ -128,7 +129,7 @@ static int ln_programme(HMODULE module) {
     scalar(b, 1, 3); bad += !ln_ok(rm_acoustics_windowed_loudness(ln_written, written, 3, out, written, &n, NULL));
     bad += ln_same(invoke(module, "windowed_loudness", b), out, n, "windowed_loudness");
     scalar(b, 1, 0); bad += ln_bad(invoke(module, "windowed_loudness", b), "windowed_loudness"); ln_free(b, 1);
-    XLOPER12 c[8] = {0}; double negative[2] = {-1, 1}; range(c, 0, negative, 2);
+    XLOPER12 c[8] = {0}; const double negative[2] = {-1, 1}; range(c, 0, negative, 2);
     bad += ln_bad(invoke(module, "integrated_loudness", c), "integrated_loudness"); ln_free(c, 1);
     return bad;
 }

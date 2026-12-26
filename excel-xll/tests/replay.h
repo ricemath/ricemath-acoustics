@@ -7,6 +7,15 @@ static const char *const replay_names[] = {
 static const char *const not_offered[] = {
     "(none: every C function has an XLL export)"
 };
+static int in_list(const char *const *list, size_t count, const char *name) {
+    for (size_t i = 0; i < count; ++i) { if (strcmp(name, list[i]) == 0) { return 1; } }
+    return 0;
+}
+/* A header function is covered by a fixture name, an exception with a reason, or an XLL export. */
+static int header_covered(HMODULE module, const char *name) {
+    char export_name[160]; (void)snprintf(export_name, sizeof(export_name), "xll_%s", name);
+    return in_list(replay_names, sizeof(replay_names) / sizeof(replay_names[0]), name) || in_list(not_offered, sizeof(not_offered) / sizeof(not_offered[0]), name) || GetProcAddress(module, export_name) != NULL;
+}
 static int replay_coverage(HMODULE module) {
     int missing = 0;
     for (size_t i = 0; i < sizeof(replay_names) / sizeof(replay_names[0]); ++i) {
@@ -17,10 +26,7 @@ static int replay_coverage(HMODULE module) {
     char line[2048];
     while (fgets(line, sizeof(line), header) != NULL) {
         char name[128] = {0}; if (sscanf(line, "int32_t rm_acoustics_%127[^ (]", name) != 1 || strstr(name, "_f32") != NULL || strcmp(name, "error_kind") == 0) { continue; }
-        int found = 0; for (size_t i = 0; i < sizeof(replay_names) / sizeof(replay_names[0]); ++i) { if (strcmp(name, replay_names[i]) == 0) { found = 1; break; } }
-        for (size_t i = 0; i < sizeof(not_offered) / sizeof(not_offered[0]); ++i) { if (strcmp(name, not_offered[i]) == 0) { found = 1; break; } }
-        char export_name[160]; (void)snprintf(export_name, sizeof(export_name), "xll_%s", name);
-        if (!found && GetProcAddress(module, export_name) != NULL) { found = 1; }
+        const int found = header_covered(module, name);
         if (!found) { (void)fprintf(stderr, "missing C export row: rm_acoustics_%s\n", name); ++missing; }
     } (void)fclose(header);
     return missing;
