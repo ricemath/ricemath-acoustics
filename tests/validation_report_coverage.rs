@@ -5,7 +5,6 @@
 /// `tests/data/recording.tsv`. An open fault is listed here with the words "open fault".
 const NOT_IN_REPORT: &[(&str, &str)] = &[
     ("a_weighting", "withdrawn: see docs/WITHDRAWN.md"),
-    ("band_bank_accumulate", "withdrawn: see docs/WITHDRAWN.md"),
     ("band_bank_design", "withdrawn: see docs/WITHDRAWN.md"),
     ("highest_band_index", "withdrawn: see docs/WITHDRAWN.md"),
     ("recording_band_levels", "withdrawn: see docs/WITHDRAWN.md"),
