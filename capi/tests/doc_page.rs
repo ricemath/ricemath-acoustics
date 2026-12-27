@@ -18,6 +18,8 @@ use std::path::Path;
 use std::process::Command;
 
 #[cfg(all(unix, not(target_env = "musl")))]
+mod capi_build;
+#[cfg(all(unix, not(target_env = "musl")))]
 mod tool_present;
 
 const PAGE: &str = include_str!("../../docs/c-api.md");
@@ -123,11 +125,12 @@ fn c_examples_print_the_documented_results() {
     let program = directory.join("examples.c");
     let binary = directory.join("examples");
     std::fs::write(&program, source).expect("example source");
+    let library = capi_build::library().expect("C library");
     let compiled = Command::new("cc")
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
         .arg(root.join("capi/include"))
         .arg(&program)
-        .arg(root.join("target/release/libricemath_acoustics_capi.a"))
+        .arg(&library)
         .args(["-ldl", "-lpthread", "-lm", "-o"])
         .arg(&binary)
         .output()

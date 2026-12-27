@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- C tests: `capi/tests/doc_page.rs` and `capi/tests/uncertain_release.rs` build the C library themselves with `cargo build --offline --locked --release -p ricemath-acoustics-capi --target-dir target/capi-tests` (helper `capi/tests/capi_build/mod.rs`, `CARGO_BUILD_TARGET` removed) and no longer look for it in `target/release`, so they pass whatever `CARGO_TARGET_DIR` is set.
 - C, WebAssembly and Python: `level_sum_and_distance` (`rm_acoustics_level_sum_and_distance` and its `_f32` twin with the record `rm_acoustics_level_at_distance`, `levelSumAndDistance` and `level_sum_and_distance` with the frozen record `LevelAtDistance`): the level of several sources together and at a distance, in one call. Kotlin and PHP name the reason in `docs/language-coverage.md`.
 - CI: the job `emulated` of `.github/workflows/release-ci.yml` sets `CROSS_CONFIG` to `.github/cross.toml`, so every `cross test` step reads that file; s390x and powerpc64le run natively there (the QEMU 5.1.0 of the cross images computes these wrongly). `tools/check_cross_settings.py` runs in the gate and fails when a step has no settings or a target has no native runner. The workflow itself was not run here (no network); the next platform run is the proof.
 - Ada gate: gnatcheck runs when installed in `$HOME/.local/opt/gnatcheck/gate-bin`, prints its findings and fails on them; a missing AUnit now fails the gate; two subprograms were split to meet the complexity limit (no result changes).
