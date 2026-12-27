@@ -70,8 +70,8 @@ func loudnessPolySize(d [3]float64, s float64) float64 {
 	return p*p*(1-s) + q*q*s - 16*d[0]*d[2]*s*(1-s)
 }
 
-// loudnessStage moves one 48 kHz section to the rate fs (not 48000); the work is in float64.
-func loudnessStage(table [6]float64, theta, fs float64, shelf bool) [6]float64 {
+// loudnessSection moves one 48 kHz section to the rate fs (not 48000); the work is in float64.
+func loudnessSection(table [6]float64, theta, fs float64, shelf bool) [6]float64 {
 	k := 48000 / fs
 	aNew := [3]float64{1, -2 * math.Pow(table[5], k/2) * math.Cos(k*theta), math.Pow(table[5], k)}
 	m := math.Min(fs, 48000)
@@ -116,7 +116,7 @@ func KWeightingDesign[T Float](sampleRate T) ([2][6]T, error) {
 	thetas := [2]float64{loudnessShelfTheta, loudnessHighPassTheta}
 	for k, table := range tables {
 		if sampleRate != 48000 {
-			table = loudnessStage(table, thetas[k], float64(sampleRate), k == 0)
+			table = loudnessSection(table, thetas[k], float64(sampleRate), k == 0)
 		}
 		for j, v := range table {
 			result[k][j] = T(v)

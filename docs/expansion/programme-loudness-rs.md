@@ -43,8 +43,10 @@ three read methods. Channel order of `Surround51`: L, R, C, LFE, Ls, Rs.
   kept blocks minus 10 LU; powers are averaged. The short-term window is 30 segments. These window choices
   (segment grid, sliding by one segment) are ours.
 - Segment length is `round(0.1 fs)`; for a rate where this is not an integer the blocks are not exactly 400 ms.
-- Filter at 48 kHz: the table values. At another rate each biquad goes to the analogue form by the inverse
-  bilinear transform and to the new rate by the bilinear transform, without pre-warping. This is our choice.
+- Filter at 48 kHz: the table values. At another rate the response is the same as at 48 kHz: the poles are
+  exact and the numerator is a three-point fit. The largest error is 0.025 dB at 8000 Hz and 0.24 dB at
+  4000 Hz. Below 4000 Hz the filter is less exact; below about 100 Hz it is not usable, because the
+  high-pass is near half the rate. This is our choice.
 - `LoudnessMeter::integrated` keeps a histogram of 0.1 LU bins from -70 to +40 LKFS (exact power sums per bin);
   the relative gate uses the bin centre.
 - A silent window gives negative infinity for the momentary and short-term loudness.
