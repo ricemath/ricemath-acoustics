@@ -7,12 +7,4 @@ band_bank_design	depends on band_filter, which has no source read
 band_filter	no source read for the Butterworth band-pass by the bilinear transform
 fitzroy_reverberation_time	no source read for the Fitzroy formula
 recording_band_levels	depends on band_filter, which has no source read
-recording_level_series	no source read for the exponential time weighting
-recording_total_level	depends on weighting_filter, which has no source read
-sabine_reverberation_time	no source read for the Sabine formula
-schroeder_frequency	no source read for the Schroeder frequency
-speed_of_sound_air	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
-speed_of_sound_air_batch	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
-speed_of_sound_air_propagate	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
-speed_of_sound_air_u	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
 weighting_filter	digital A and C filter design derived in this repository (matched poles, fitted last numerator, gain match at 1000 Hz); no external algorithm source used
