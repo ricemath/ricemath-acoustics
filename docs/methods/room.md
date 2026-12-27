@@ -38,7 +38,7 @@ Steps: check volume and speed > 0, absorption_area and attenuation >= 0, all fin
 
 Range and errors: InvalidInput with the name of the argument; NoValue for no absorption or a result not finite.
 
-Source: no source read for the Sabine formula (spec/room.yaml: read none, locator missing).
+Derivation: take a diffuse field with the energy density E, the same at every point. A wall of the area element dS takes the intensity E c / 4: the intensity from the direction theta is E c cos(theta) dOmega / (4 pi), and the integral over the half space is (E c / (4 pi)) 2 pi integral_0^(pi/2) cos(theta) sin(theta) dtheta = E c / 4. The walls with the absorption area A therefore take the power (c / 4) A E, and the air takes m c V E (m the power attenuation coefficient in 1/m). The energy V E falls as V dE/dt = -(c / 4) A E - m c V E, so E = E0 exp(-c (A + 4 m V) t / (4 V)). The level falls by 60 dB when E falls by 10^6: c (A + 4 m V) T / (4 V) = 6 ln 10, so T = 24 ln(10) V / (c (A + 4 m V)) = K V / (c (A + 4 m V)), with K = 24 ln 10 = 55.26. The check of the code: no absorption (denominator <= 0) is an infinite time, NoValue.
 
 ## eyring_reverberation_time
 
@@ -50,7 +50,7 @@ Steps: check volume, surface_area, speed > 0, mean_coefficient finite in [0, 1],
 
 Range and errors: as sabine_reverberation_time.
 
-Source: no source read for the Eyring formula (spec/room.yaml: read none, locator missing).
+Derivation: as in sabine_reverberation_time, the diffuse field gives c S / (4 V) wall hits for each second (see mean_free_path), but each hit keeps the share (1 - alpha) of the energy, alpha the mean coefficient. After a time t the factor is (1 - alpha)^(c S t / (4 V)) = exp(c S t ln(1 - alpha) / (4 V)), a decay with the rate -c S ln(1 - alpha) / (4 V) in place of c A / (4 V). The air term is as before. So A of Sabine is replaced by -S ln(1 - alpha), and T = K V / (c (-S ln(1 - alpha) + 4 m V)). For small alpha, -ln(1 - alpha) is near alpha and the two forms agree. alpha = 1 gives the time 0 (the code uses ln_1p to keep digits).
 
 ## sabine_absorption_area
 
@@ -86,7 +86,7 @@ Steps: check volume, areas and coefficients as absorption_area, speed, attenuati
 
 Range and errors: as sabine_reverberation_time; a surface with S > 0 and alpha = 1 gives a time of 0; with S = 0 and alpha = 1 the term is not finite (NoValue).
 
-Source: no source read for the Millington formula (spec/room.yaml: read none, locator missing).
+Derivation: as in eyring_reverberation_time, but the surfaces are hit in proportion to their area: a hit is on the surface i with the probability S_i / S, S = sum S_i. The mean of the logarithm of the factor per hit is sum (S_i / S) ln(1 - alpha_i). With c S / (4 V) hits for each second the decay rate is -c sum S_i ln(1 - alpha_i) / (4 V), so the term -S ln(1 - alpha) of Eyring becomes sum -S_i ln(1 - alpha_i), and T = K V / (c (sum -S_i ln(1 - alpha_i) + 4 m V)). A surface with alpha_i = 1 and S_i > 0 makes the time 0; with S_i = 0 the term is not finite (NoValue).
 
 ## room_constant
 
@@ -110,7 +110,7 @@ Steps: check directivity > 0 and room_constant > 0; (sqrt(Q) / (4 sqrt(pi))) sqr
 
 Range and errors: InvalidInput with the name; NoValue when not finite.
 
-Source: no source read for the model of a direct field Q / (4 pi r^2) and a diffuse field 4 / R; the equation comes from setting them equal.
+Derivation: starting equations are the two fields of direct_reverberant_level. The direct intensity of a source with directivity Q is Q W / (4 pi r^2) and the reverberant intensity is 4 W / R. At the critical distance they are equal: Q / (4 pi r^2) = 4 / R, so r^2 = Q R / (16 pi) and r_c = sqrt(Q R / (16 pi)) = (sqrt(Q) / (4 sqrt(pi))) sqrt(R), the form of the code. W cancels; Q and R must be > 0.
 
 ## direct_reverberant_level
 
@@ -122,7 +122,7 @@ Steps: both terms in the log domain: direct = ln Q - ln 4 - ln pi - 2 ln r; diff
 
 Range and errors: power_level, directivity, distance and room_constant > 0 (check_positive for each; the code also rejects a power_level of 0 dB or less, a limit of the code that the physics does not need); NoValue when not finite.
 
-Source: no source read for the sum of the two fields; this is the model of critical_distance.
+Derivation: the direct field of a source with the power W and the directivity Q is I = Q W / (4 pi r^2) (the power W / (4 pi r^2) of a sphere, times Q). The reverberant field: after the first reflection the power W (1 - alpha) is left, and in the stationary state it equals what the walls take, E c S alpha / 4 (see sabine_reverberation_time). So E c = 4 W (1 - alpha) / (S alpha) = 4 W / R with R = S alpha / (1 - alpha), the room constant. The two parts add as energy: I_sum = W (Q / (4 pi r^2) + 4 / R). The level is L = L_W + 10 log10(Q / (4 pi r^2) + 4 / R). The reference values cancel when the characteristic impedance is 400 rayl: p^2 = rho c I, p_ref^2 = 4e-10 Pa^2 and W_ref = 1e-12 W give p^2 / p_ref^2 = 400 I / 4e-10 = I / 1e-12 for rho c = 400; for another rho c the result is off by 10 log10(rho c / 400) dB. The code sums the two terms in the log domain, the same value.
 
 ## schroeder_frequency
 
@@ -134,7 +134,7 @@ Steps: check T, V, c > 0; the product form in the caller's type; when it is not 
 
 Range and errors: InvalidInput with the name; NoValue when not finite.
 
-Source: no source read. The paper schroeder1965 in works.toml is on the decay curve and does not give this frequency.
+Derivation: the decay of the energy of one mode is exp(-2 d t) with the damping d, so 60 dB (a factor 10^6) takes T = 3 ln(10) / d. The half-power width of the resonance is d / pi, so the bandwidth of a mode is B = 3 ln(10) / (pi T), about 2.2 / T. The modal density at the frequency f is dN/df = 4 pi V f^2 / c0^3 (the leading term of modal_density). The modes overlap when three modes are in one bandwidth (the definition used here): 4 pi V f^2 B / c0^3 = 3. Put B in it: 4 pi V f^2 3 ln(10) / (pi T c0^3) = 3, so f^2 = c0^3 T / (4 V ln 10) and f = c0^(3/2) sqrt(T) / (2 sqrt(ln 10) sqrt(V)), the form of the code (about 2093 sqrt(T / V) for c0 = 343 m/s). The number three is the choice of the definition.
 
 ## rectangular_mode_frequency
 
@@ -158,7 +158,7 @@ Steps: check volume, area, edge_length, speed > 0 and frequency >= 0; q = f / c;
 
 Range and errors: InvalidInput with the name; NoValue when not finite.
 
-Source: no source read for the count (volume, surface and edge terms).
+Derivation: a rectangular room a x b x c with rigid walls has the modes k = pi (n1 / a, n2 / b, n3 / c), n_i = 0, 1, 2, ... (see rectangular_mode_frequency), not all 0. A mode is below f when |k| <= 2 pi f / c0, that is (n1 / a)^2 + (n2 / b)^2 + (n3 / c)^2 <= (2 f / c0)^2: a lattice point in the octant of an ellipsoid with the half axes 2 f a / c0, 2 f b / c0, 2 f c / c0. For a sum over n >= 0 of a smooth function g that falls to 0 at the boundary, the first Euler-Maclaurin step is sum g(n) = integral g dn + g(0) / 2. Apply it to each of the three indices. The integral is the volume of the octant: (1/8) (4 pi / 3) (2 f / c0)^3 a b c = (4 pi / 3) V (f / c0)^3. The terms with one index at 0 have the weight 1/2 and are the area of the quarter ellipse on each wall plane: (pi / 4) (2 f / c0)^2 b c / 2 = (pi / 2) (f / c0)^2 b c and the same for the other two; the sum is (pi / 2)(f / c0)^2 (ab + bc + ca) = (pi / 4) S (f / c0)^2 with S = 2 (ab + bc + ca). The terms with two indices at 0 have the weight 1/4 and the length of the axis, (1/4)(2 f / c0) a and the same for b, c; the sum is (f / c0)(a + b + c) / 2 = (L / 8)(f / c0) with L = 4 (a + b + c) the sum of the edge lengths. The corner term (weight 1/8, minus the mode with all n = 0) is a constant and is not written. The count is an asymptotic estimate; the code does not claim that it is the exact lattice count.
 
 ## modal_density
 
@@ -182,7 +182,7 @@ Steps: check volume and area > 0; (V / S) 4.
 
 Range and errors: InvalidInput with the name; NoValue when not finite.
 
-Source: no source read for the 4 V / S rule.
+Derivation: in the diffuse field the wall takes the intensity E c / 4 (see sabine_reverberation_time). Let the sound be N particles in the volume V; each particle has the speed c, and the rate of hits on the surface S is (N / V) c S / 4 (the same factor 1/4 as for the intensity). One particle hits the surface at the rate c S / (4 V). The mean time between two hits is 4 V / (c S), and the path in that time is c times it: l = 4 V / S.
 
 ## fitzroy_reverberation_time
 
