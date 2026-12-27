@@ -240,3 +240,26 @@ fn design_coefficients_match_the_listed_lines() {
         }
     }
 }
+
+/// Given rejected rates or short output, preserve both the InvalidInput field and reason.
+#[test]
+fn design_invalid_input_details_are_preserved() {
+    for weight in [Weighting::A, Weighting::C] {
+        let mut sos = [[0.0_f64; 6]; 3];
+        assert!(matches!(
+            weighting_filter(weight, 2000.0, &mut sos),
+            Err(Error::InvalidInput {
+                name: "sample_rate",
+                reason: "must exceed 2000 Hz"
+            })
+        ));
+        let capacity = if weight == Weighting::A { 2 } else { 1 };
+        assert!(matches!(
+            weighting_filter(weight, 48000.0, &mut sos[..capacity]),
+            Err(Error::InvalidInput {
+                name: "sos",
+                reason: "too short"
+            })
+        ));
+    }
+}
