@@ -18,9 +18,10 @@ func AWeighting[T Float](frequency T) (T, error) {
 	if err := checkPositive("frequency", frequency); err != nil {
 		return 0, err
 	}
-	l1, l2 := weightingTerm(T(weightingF1)/frequency), weightingTerm(T(weightingF2)/frequency)
-	l3, l4 := weightingTerm(T(weightingF3)/frequency), weightingTerm(frequency/T(weightingF4))
-	return out((((2 - T(2*l1)) - l2) - l3) - T(2*l4))
+	f := float64(frequency)
+	l1, l2 := weightingTerm(weightingF1/f), weightingTerm(weightingF2/f)
+	l3, l4 := weightingTerm(weightingF3/f), weightingTerm(f/weightingF4)
+	return out(T((((2 - 2*l1) - l2) - l3) - 2*l4))
 }
 
 // CWeighting returns (0.062-2L(f1/f))-2L(f/f4) dB for Hz, with L as in AWeighting. InvalidInputError rejects nonpositive/nonfinite frequency; NoValueError rejects overflow.
@@ -28,8 +29,9 @@ func CWeighting[T Float](frequency T) (T, error) {
 	if err := checkPositive("frequency", frequency); err != nil {
 		return 0, err
 	}
-	l1, l4 := weightingTerm(T(weightingF1)/frequency), weightingTerm(frequency/T(weightingF4))
-	return out((T(0.062) - T(2*l1)) - T(2*l4))
+	f := float64(frequency)
+	l1, l4 := weightingTerm(weightingF1/f), weightingTerm(f/weightingF4)
+	return out(T((0.062 - 2*l1) - 2*l4))
 }
 
 // FrequencyWeighting returns AWeighting, CWeighting, or exactly zero dB (Z) at frequency Hz. InvalidInputError rejects invalid frequency or weighting; NoValueError rejects A/C overflow.
@@ -46,7 +48,7 @@ func FrequencyWeighting[T Float](weighting Weighting, frequency T) (T, error) {
 	}
 }
 
-// WeightingFilter writes bilinear [b0,b1,b2,1,a1,a2] rows with p=(1-q)/(1+q), q=pi*f/sampleRate, normalized at 1000 Hz. Returns 3/2/0 rows for A/C/Z. InvalidInputError checks sample_rate (positive finite Hz, >2000 for A/C), then sos capacity. Invalid weighting returns InvalidInputError; unrepresentable coefficients return NoValueError.
+// WeightingFilter designs matched-pole [b0,b1,b2,1,a1,a2] rows with a three-point fitted last numerator, normalized at 1000 Hz in float64 and rounded once to T. Returns 3/2/0 rows for A/C/Z. InvalidInputError checks sample_rate (positive finite Hz, >2000 for A/C), then sos capacity. Invalid weighting returns InvalidInputError; unrepresentable coefficients return NoValueError.
 func WeightingFilter[T Float](weighting Weighting, sampleRate T, sos [][6]T) (int, error) {
 	if err := checkPositive("sample_rate", sampleRate); err != nil {
 		return 0, err
@@ -68,18 +70,13 @@ func WeightingFilter[T Float](weighting Weighting, sampleRate T, sos [][6]T) (in
 	if err := check(len(sos) >= n, "sos", "too short"); err != nil {
 		return 0, err
 	}
-	pole := func(f float64) T { q := T(T(math.Pi)*T(f)) / sampleRate; return (1 - q) / (1 + q) }
-	p1, p2, p3, p4 := pole(weightingF1), pole(weightingF2), pole(weightingF3), pole(weightingF4)
-	section := func(p, q, z T) [6]T { return [6]T{1, z, 1, 1, -(p + q), p * q} }
-	rows := [3][6]T{section(p1, p1, -2), section(p4, p4, 2), section(p4, p4, 2)}
-	if n == 3 {
-		rows[1] = section(p2, p3, -2)
-	}
-	reference, err := FrequencyWeighting(weighting, T(1000))
+	fs := float64(sampleRate)
+	rows := weightingDesign(weighting == WeightingA, fs)
+	reference, err := FrequencyWeighting(weighting, 1000.0)
 	if err != nil {
 		return 0, err
 	}
-	response, err := SosResponseDb(rows[:n], T(1000), sampleRate)
+	response, err := SosResponseDb(rows[:n], 1000.0, fs)
 	if err != nil {
 		return 0, err
 	}
@@ -93,8 +90,65 @@ func WeightingFilter[T Float](weighting Weighting, sampleRate T, sos [][6]T) (in
 			return 0, err
 		}
 	}
-	copy(sos, rows[:n])
+	for i := range n {
+		for j, v := range rows[i] {
+			sos[i][j] = T(v)
+		}
+	}
 	return n, nil
+}
+
+// weightingPower evaluates a quadratic's squared magnitude at s=sin²(pi*f/fs).
+func weightingPower(d [3]float64, s float64) float64 {
+	p, m := d[0]+d[1]+d[2], d[0]-d[1]+d[2]
+	return float64(p*p*(1-s)) + float64(m*m*s) - 16*d[0]*d[2]*s*(1-s)
+}
+
+// weightingDesign fits the last numerator at DC, 0.32*m and 0.45*m, m=min(fs,48000).
+func weightingDesign(a bool, fs float64) [3][6]float64 {
+	pole := func(f float64) float64 { return math.Exp(-2 * math.Pi * f / fs) }
+	p1, p2, p3, p4 := pole(weightingF1), pole(weightingF2), pole(weightingF3), pole(weightingF4)
+	low := [3]float64{1, -2, 1}
+	d1, d2, d4 := [3]float64{1, -2 * p1, p1 * p1}, [3]float64{1, -(p2 + p3), p2 * p3}, [3]float64{1, -2 * p4, p4 * p4}
+	lows := [2][3]float64{d1, d2}
+	nlow := pick(a, 2, 1)
+	sq := func(v float64) float64 { return v * v }
+	sinPower := func(f float64) float64 { return sq(math.Sin(math.Pi * f / fs)) }
+	y := func(f float64) float64 {
+		s := sinPower(f)
+		h := func(c float64) float64 { return f * f / (float64(f*f) + c*c) }
+		c := sq(h(weightingF1)) / sq(1+sq(f/weightingF4))
+		if a {
+			c *= h(weightingF2) * h(weightingF3)
+		}
+		l := 1.0
+		for _, den := range lows[:nlow] {
+			l *= weightingPower(low, s) / weightingPower(den, s)
+		}
+		return c / l * weightingPower(d4, s)
+	}
+	lim := sq(fs * fs * sq(1-p1) / (4 * sq(math.Pi) * weightingF1 * weightingF1))
+	if a {
+		lim *= sq(fs * fs * (1 - p2) * (1 - p3) / (4 * sq(math.Pi) * weightingF2 * weightingF3))
+	}
+	y0 := lim * sq(sq(1-p4))
+	m := math.Min(fs, 48000)
+	fa, fb := 0.32*m, 0.45*m
+	sa, sb := sinPower(fa), sinPower(fb)
+	ra, rb := (y(fa)-y0*(1-sa))/sa, (y(fb)-y0*(1-sb))/sb
+	b2c := (ra - rb) / (4 * (sb - sa))
+	b1c := math.Max(0, ra-4*b2c*(1-sa))
+	w := (math.Sqrt(y0) + math.Sqrt(b1c)) / 2
+	b0 := (w + math.Sqrt(math.Max(0, float64(w*w)+b2c))) / 2
+	b1, b2 := (math.Sqrt(y0)-math.Sqrt(b1c))/2, -b2c/(4*b0)
+	row := func(num, den [3]float64) [6]float64 {
+		return [6]float64{num[0], num[1], num[2], den[0], den[1], den[2]}
+	}
+	last := row([3]float64{b0, b1, b2}, d4)
+	if a {
+		return [3][6]float64{row(low, d1), row(low, d2), last}
+	}
+	return [3][6]float64{row(low, d1), last, last}
 }
 
 func checkWeightingSOS[T Float](sos [][6]T) error {
