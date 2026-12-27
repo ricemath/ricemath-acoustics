@@ -380,7 +380,7 @@ fn design_rows(a: bool, fs: f64) -> [[f64; 6]; 3] {
 /// [`sos_response_db`], [`sos_filter`].
 ///
 /// Citation: `spec/weighting_filters.yaml` (pole values of the A and C curves; Magrab 1976, NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
-/// Float policy (D45): designs and normalizes in `f64` through `libm`, then rounds each coefficient once to `T`.
+/// Float policy (D45): evaluates in `f64` and rounds once to `T` for each coefficient, after design and normalization through `libm`.
 ///
 /// # References
 ///
