@@ -467,13 +467,6 @@ No C functions are excluded. The current C header declares no callbacks.
 
 **Method:** It calls the A function, the C function or returns 0 for Z.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ### equivalentLevel
 
 `double equivalentLevel(double[] pressures, double reference)`
@@ -1124,7 +1117,7 @@ Returns the native library version string. Takes no input.
 
 `double calibrationLevelU(double calibration, double calibrationU)`
 
-**In plain words:** Calibration factor uncertainty in dB, first order.
+**In plain words:** Calibration factor error in dB, first order.
 
 **Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
 
@@ -1306,7 +1299,7 @@ Returns the native library version string. Takes no input.
 
 `double loudnessFromPowerU(double power, double powerU)`
 
-**In plain words:** Loudness uncertainty in LU from a power and its uncertainty.
+**In plain words:** Loudness in LU from a power and its error.
 
 **Inputs:** see the C header; arrays are Java arrays, lengths come from the arrays. Weighting codes A=0, C=1, Z=2; layout codes Mono=0, Stereo=1, Surround51=2.
 
