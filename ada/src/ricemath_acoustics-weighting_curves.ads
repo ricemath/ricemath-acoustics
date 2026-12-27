@@ -28,7 +28,8 @@ package Ricemath_Acoustics.Weighting_Curves with SPARK_Mode => Off is
    --  A, C or exactly 0 (Z); dB, Hz. Invalid_Input: frequency, also for Z. No_Value: A, C only.
    function Frequency_Weighting
      (Kind : Weighting; Frequency : Real) return Result;
-   --  Bilinear sections [b0,b1,b2,1,a1,a2] from the poles, rate in Hz, normalised at 1 kHz.
+   --  Sections [b0,b1,b2,1,a1,a2] with matched poles exp(-2 pi F/fs) and a last numerator fitted
+   --  at 0, 0.32 m and 0.45 m (m = min (fs, 48000)); computed in Long_Float, normalised at 1 kHz.
    --  Count = 3 (A), 2 (C), 0 (Z); only that prefix of Sos is written.
    --  Invalid_Input in order: sample_rate (above 0), sample_rate (above 2000), sos (too short).
    --  No_Value: unrepresentable design.

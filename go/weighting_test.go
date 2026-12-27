@@ -245,3 +245,37 @@ func TestWeightingFilterCurvesAndRounding(t *testing.T) {
 		}
 	}
 }
+
+// Given A and C at 48000 Hz and A at 8000 Hz, when WeightingFilter runs, then each listed coefficient matches within 1e-11.
+func TestWeightingFilterListedCoefficients(t *testing.T) {
+	cases := []struct {
+		w    Weighting
+		fs   float64
+		want [][6]float64
+	}{
+		{WeightingA, 48000, [][6]float64{
+			{1.258439289447083, -2.516878578894166, 1.258439289447083, 1.0, -1.9946144592366, 0.9946217102489288},
+			{1.0, -2.0, 1.0, 1.0, -1.893938990943602, 0.8952272888746266},
+			{0.4710470314415464, 0.1445471762658482, -0.0154522467376281, 1.0, -0.4053225490428303, 0.0410715921906444},
+		}},
+		{WeightingC, 48000, [][6]float64{
+			{1.006774661268315, -2.013549322536631, 1.006774661268315, 1.0, -1.9946144592366, 0.9946217102489288},
+			{0.4976094273622738, 0.1527528824155936, -0.01632480867176295, 1.0, -0.4053225490428303, 0.0410715921906444},
+		}},
+		{WeightingA, 8000, [][6]float64{
+			{1.253691435750224, -2.507382871500448, 1.253691435750224, 1.0, -1.967903506352626, 0.96816105257874},
+			{1.0, -2.0, 1.0, 1.0, -1.479095155166927, 0.5147541693294776},
+			{0.6951253620565521, 0.02728321161099481, -0.006409161095437427, 1.0, -0.0001385653404273959, 4.800088391940026e-9},
+		}},
+	}
+	for _, c := range cases {
+		var rows [3][6]float64
+		n := must(WeightingFilter(c.w, c.fs, rows[:]))
+		require(t, n == len(c.want), "section count")
+		for i, row := range c.want {
+			for j, v := range row {
+				require(t, math.Abs(rows[i][j]-v) <= 1e-11, "%v %g row %d col %d: %g want %g", c.w, c.fs, i, j, rows[i][j], v)
+			}
+		}
+	}
+}
