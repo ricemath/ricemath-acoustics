@@ -42,11 +42,34 @@ Source: the definition of the Z weighting (flat) is this section; A and C see ab
 
 Second-order sections of a digital filter that follows the A or C weighting at a sample rate.
 
-Steps: check sample_rate > 0, and > 2000 Hz for A and C (Z gives 0 sections); the sos slice holds at least 3 sections for A (2 for C). Each analogue pole F is mapped to p = exp(-2 pi F / fs). Section 1: both poles at p1, zeros at z = 1; A: section 2 poles p2 and p3, zeros at z = 1; the last section has both poles at p4 and a numerator fitted in three points (0, 0.32 m and 0.45 m, m = min(fs, 48000)) so that its squared response matches the curve divided by the low sections. All is computed in f64 and each coefficient is rounded once to T. The numerator of section 1 is then scaled so that the response at 1000 Hz equals the curve.
+Steps: check finite sample_rate > 0, and > 2000 Hz for A and C (Z gives 0 sections); the sos slice holds at least 3 sections for A (2 for C). Map each analogue pole F_i to p_i = exp(-2 pi F_i / fs). The first section has denominator [1, -2 p1, p1^2]. For A, section 2 has denominator [1, -(p2+p3), p2 p3]. Both low sections have numerator [1, -2, 1]; C has only the first low section. The last section has denominator [1, -2 p4, p4^2]. Fit its numerator at 0 Hz, 0.32 m and 0.45 m, where m = min(fs, 48000). Match the gain to the analogue weighting at 1000 Hz by scaling the first numerator. Design and normalize in f64 through libm, then round each coefficient once to T.
 
-Range and errors: InvalidInput for sample_rate not > 2000, a short sos slice; NoValue when the gain is not finite.
+Derivation of the last numerator: put s = sin^2(pi f / fs). For coefficients [b0,b1,b2], squared magnitude is (b0+b1+b2)^2 (1-s) + (b0-b1+b2)^2 s - 16 b0 b2 s (1-s). Divide the squared analogue magnitude by the squared response of the low sections and multiply by the squared magnitude of the last denominator. Fit this target as a quadratic in s at the three frequencies; at DC use the finite limit after cancelling the low-section zeros. Recover a real numerator from the quadratic. The final gain match supplies the rounded analogue normalization constants.
 
-Source: no source read for this digital design (matched poles, fitted last numerator, gain match at 1000 Hz). It is a design of this repository; the filter is not claimed to meet a class of IEC 61672-1. Largest difference from the curve, 10 Hz to min(20 kHz, 0.45 fs): 0.21 dB at 48000 Hz and below, 0.002 dB at 96000 Hz and above.
+Range and errors: InvalidInput for sample_rate not finite and positive, A/C sample_rate not > 2000, or a short sos slice; NoValue when the gain is not finite.
+
+Source: this digital design is derived in this repository (matched poles, fitted last numerator, gain match at 1000 Hz); no external algorithm source was used.
+
+From 10 Hz to the smaller of 20 kHz and 0.45 fs, the sampled maximum absolute
+error against the A or C curve is shown below, rounded to 0.001 dB. These are
+`f64` measurements from `tests/weighting_documentation.rs::measured_curve_error_table`
+using 20001 logarithmically spaced frequencies per rate and curve.
+
+| Sample rate (Hz) | A error (dB) | C error (dB) |
+| --- | --- | --- |
+| 8000 | 0.069 | 0.081 |
+| 16000 | 0.130 | 0.131 |
+| 22050 | 0.156 | 0.156 |
+| 32000 | 0.181 | 0.181 |
+| 44100 | 0.196 | 0.196 |
+| 48000 | 0.199 | 0.199 |
+| 96000 | <0.001 | <0.001 |
+| 192000 | <0.001 | <0.001 |
+
+Tests bound the error by 0.21 dB at the listed rates through 48000 Hz and by
+0.001 dB at 96000 and 192000 Hz. Between 0.45 fs and Nyquist, a separate sweep
+of 1000 frequencies below Nyquist stays within 0.75 dB at the listed rates
+of 32000 Hz and less. The filter is not claimed to meet a class of IEC 61672-1.
 
 ## sos_response_db
 

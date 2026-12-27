@@ -1572,7 +1572,7 @@
     {
       "id": "WEIGHTING_FILTER",
       "name": "WEIGHTING_FILTER",
-      "description": "Bilinear frequency weighting filter. Dimensionless column: b0,b1,b2,a0,a1,a2 per active section.",
+      "description": "Matched-pole frequency weighting filter. Dimensionless column: b0,b1,b2,a0,a1,a2 per active section.",
       "parameters": [
         {
           "name": "weighting",
