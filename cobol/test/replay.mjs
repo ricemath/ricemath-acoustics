@@ -24,7 +24,8 @@ for (const [, name, value] of header.matchAll(/^#define (RM_ACOUSTICS_\w+) (\d+)
 }
 
 const SIZE = { double: 8, float: 4, size_t: 8, int32_t: 4, uint32_t: 4,
-  rm_acoustics_band: 24, rm_acoustics_band_f32: 12 };
+  rm_acoustics_band: 24, rm_acoustics_band_f32: 12,
+  rm_acoustics_level_at_distance: 40, rm_acoustics_level_at_distance_f32: 32 };
 const functions = [...header.matchAll(/^int32_t (rm_acoustics_\w+)\((.*rm_acoustics_error_detail \*detail)\);$/gm)]
   .map(([, name, list]) => {
     const params = list.split(', ').slice(0, -1).map((text) => {
@@ -52,7 +53,7 @@ const DEFAULTS = {
   attenuation: 0, absorption_area: 20, directivity: 2, room_constant: 25, distance: 3,
   power_level: 90, first_index: -3, reference_duration: 8, criterion_level: 90,
   criterion_duration: 8, exchange_rate: 5, threshold: 80, level: 95, dose: 150,
-  time_constant: 0.125, reference: 0.00002,
+  time_constant: 0.125, reference: 0.00002, reference_distance: 1,
   calibration: 1, calibration_u: 0.01, known_rms: 0.1, count: 48000, frames: 48000, channel_count: 1, window: 4,
   layout: 0, power: 0.01, power_u: 0.001,
   samples: signal(4800, 4800, 0.1, 48000).map((v) => 0.1 * Math.sin(v * 300)), energy: [0.1, 0.2, 0.3],

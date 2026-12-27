@@ -13,6 +13,8 @@ typealias AcousticsException = com.ricemath.acoustics.AcousticsException
 typealias ErrorKind = com.ricemath.acoustics.AcousticsException.Kind
 typealias Band = com.ricemath.acoustics.Acoustics.Band
 typealias BandF32 = com.ricemath.acoustics.Acoustics.BandF32
+typealias LevelAtDistance = com.ricemath.acoustics.Acoustics.LevelAtDistance
+typealias LevelAtDistanceF32 = com.ricemath.acoustics.Acoustics.LevelAtDistanceF32
 
 /** A value with a standard deviation. Use a zero standard deviation for an exact value.
  * @param value the number
@@ -339,6 +341,28 @@ fun exactCentreFrequency(fraction: Int, index: Int): Double =
  */
 fun exactCentreFrequencyF32(fraction: Int, index: Int): Float =
     JavaAcoustics.exactCentreFrequencyF32(fraction, index)
+
+/**
+ * Level of several sources together and the level at a distance, in one record.
+ * @param levels levels in dB, each measured alone at the reference distance
+ * @param referenceDistance distance of the levels, in m
+ * @param distance distance of the result, in m
+ * @return the record
+ * @throws AcousticsException if the C library rejects the call
+ */
+fun levelSumAndDistance(levels: DoubleArray, referenceDistance: Double, distance: Double): LevelAtDistance =
+    JavaAcoustics.levelSumAndDistance(levels, referenceDistance, distance)
+
+/**
+ * Level of several sources together and the level at a distance, in one record.
+ * @param levels levels in dB, each measured alone at the reference distance
+ * @param referenceDistance distance of the levels, in m
+ * @param distance distance of the result, in m
+ * @return the record
+ * @throws AcousticsException if the C library rejects the call
+ */
+fun levelSumAndDistance(levels: FloatArray, referenceDistance: Float, distance: Float): LevelAtDistanceF32 =
+    JavaAcoustics.levelSumAndDistance(levels, referenceDistance, distance)
 
 /**
  * Band edges and centre in Hz.

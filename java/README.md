@@ -372,6 +372,23 @@ No C functions are excluded. The current C header declares no callbacks.
 
 **Method:** It uses the base-10 octave ratio from 1000 Hz.
 
+### levelSumAndDistance
+
+`LevelAtDistance levelSumAndDistance(double[] levels, double referenceDistance, double distance)`
+
+**In plain words:** Tells you how loud several machines are together, at a place farther away or closer than where you measured them. One call gives the whole answer in one record.
+
+**Inputs:**
+- `levels`: sound pressure levels in dB, each one measured alone at `referenceDistance`. At least one value. Each value is finite.
+- `referenceDistance`: distance of the measurement, in m. Finite and greater than 0.
+- `distance`: distance where you want the level, in m. Finite and greater than 0.
+
+**Result:** a record with `levelSum`, `attenuation`, `level`, `loudest` (index from 0) and `aboveLoudest`, all in dB except `loudest`. The float form gives `LevelAtDistanceF32`. A measured level is a plain number here: the standard deviation of one level goes to the sum with the weight 10^(L_i/10) / sum of 10^(L_j/10).
+
+**It fails when:** an input is invalid (invalid input), for example a list that is empty or a value that is not finite.
+
+**Method:** It adds the energy of the sources and takes the level of the sum, then it adds `-20 log10(distance / referenceDistance)`.
+
 ### bandEdges
 
 `Band bandEdges(int fraction, int index)`

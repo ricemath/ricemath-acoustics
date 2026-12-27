@@ -207,6 +207,9 @@ loudness_from_power_u = _recording("loudness_from_power_u")
 loudness_from_power_u_f32 = _recording("loudness_from_power_u_f32")
 momentary_loudness_series = _recording("momentary_loudness_series")
 momentary_loudness_series_f32 = _recording("momentary_loudness_series_f32")
+level_sum_and_distance = _recording("level_sum_and_distance")
+level_sum_and_distance_f32 = _recording("level_sum_and_distance_f32")
+LevelAtDistance = importlib.import_module(f"{__name__}._functions").LevelAtDistance
 programme_loudness = _recording("programme_loudness")
 programme_loudness_f32 = _recording("programme_loudness_f32")
 recording_band_levels = _recording("recording_band_levels")
@@ -231,6 +234,7 @@ __all__ = [
     "Band",
     "DecayRange",
     "InvalidInputError",
+    "LevelAtDistance",
     "LibraryNotFoundError",
     "NearLimitWarning",
     "NoValueError",
@@ -330,6 +334,8 @@ __all__ = [
     "integrated_loudness_f32",
     "k_weighting_design",
     "k_weighting_design_f32",
+    "level_sum_and_distance",
+    "level_sum_and_distance_f32",
     "loudness_from_power",
     "loudness_from_power_f32",
     "loudness_from_power_u",

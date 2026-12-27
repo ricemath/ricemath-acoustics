@@ -97,6 +97,7 @@ export const FUNCTION_MAP = {
   MOMENTARY_LOUDNESS_SERIES: functions.momentaryLoudnessSeries,
   SHORT_TERM_LOUDNESS_SERIES: functions.shortTermLoudnessSeries,
   INTEGRATED_LOUDNESS: functions.integratedLoudness,
+  LEVEL_SUM_AND_DISTANCE: functions.levelSumAndDistance,
   SPEED_OF_SOUND_AIR_U: functions.speedOfSoundAirU,
   AIR_DENSITY_U: functions.airDensityU,
   CHARACTERISTIC_IMPEDANCE_AIR_U: functions.characteristicImpedanceAirU,

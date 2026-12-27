@@ -3,9 +3,10 @@
 static const char *const replay_names[] = {
     "db_from_power_ratio", "db_from_amplitude_ratio", "power_ratio_from_db", "amplitude_ratio_from_db", "db_sum", "db_mean", "db_difference", "speed_of_sound_air", "air_density", "characteristic_impedance_air", "wavelength", "mass_law_normal", "mass_law_diffuse", "critical_frequency", "exact_centre_frequency", "band_edges", "band_index", "a_weighting", "c_weighting", "frequency_weighting", "equivalent_level", "exposure_level", "exposure_level_from_leq", "exceedance_level", "absorption_area", "mean_absorption_coefficient", "sabine_reverberation_time", "eyring_reverberation_time", "millington_reverberation_time", "schroeder_decay", "decay_time", "decay_time_between", "clarity", "definition", "centre_time", "molar_mass_humid_air", "heat_capacity_ratio_humid_air", "speed_of_sound_humid_air", "humid_air_density", "band_filter", "exponential_mean_squares", "max_time_weighted_level", "peak_level", "daily_exposure_level", "noise_dose", "allowed_duration", "dose_to_twa", "sabine_absorption_area", "eyring_mean_coefficient", "room_constant", "critical_distance", "direct_reverberant_level", "schroeder_frequency", "rectangular_mode_frequency", "mode_count", "modal_density", "mean_free_path", "fitzroy_reverberation_time", "weighting_filter", "sos_response_db", "sos_filter", "weighted_band_levels", "weighted_total_level",
  };
-/* Exceptions: a C function that has no XLL export needs a reason here. Callback functions would be listed; none is. */
+/* Exceptions: a C function that has no XLL export needs a reason here. The record function is listed with its reason. */
 static const char *const not_offered[] = {
-    "(none: every C function has an XLL export)"
+    /* level_sum_and_distance: It gives a record of several results; the single functions that it joins are in this language. */
+    "level_sum_and_distance"
 };
 static int in_list(const char *const *list, size_t count, const char *name) {
     for (size_t i = 0; i < count; ++i) { if (strcmp(name, list[i]) == 0) { return 1; } }

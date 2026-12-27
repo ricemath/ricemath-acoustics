@@ -106,6 +106,7 @@ const MEMBERS = [
   ['momentaryLoudnessSeries', 'momentary_loudness_series', 'segments[]'],
   ['shortTermLoudnessSeries', 'short_term_loudness_series', 'segments[]'],
   ['integratedLoudness', 'integrated_loudness', 'segments[]'],
+  ['levelSumAndDistance', 'level_sum_and_distance', 'reference_distance distance levels[]'],
 ];
 const ARRAYS = new Set(['schroeder_decay', 'band_filter', 'exponential_mean_squares',
   'weighting_filter', 'sos_filter', 'weighted_band_levels', 'recording_band_levels',
@@ -268,6 +269,10 @@ export async function load(source) {
         }
         const result = call(name, slots);
         if (name === 'band_edges') return Object.freeze({ lower: result[0], centre: result[1], upper: result[2] });
+        if (name === 'level_sum_and_distance') {
+          return Object.freeze({ levelSum: result[0], attenuation: result[1], level: result[2],
+            loudest: result[3], aboveLoudest: result[4] });
+        }
         return ARRAYS.has(name) ? result : result[0];
       };
     }

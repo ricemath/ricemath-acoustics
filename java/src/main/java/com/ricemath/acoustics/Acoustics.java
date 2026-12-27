@@ -25,6 +25,24 @@ public final class Acoustics {
      */
     public record BandF32(float lower, float centre, float upper) {}
 
+    /** The level of several sources together at a distance, in dB.
+     * @param levelSum level of all sources together at the reference distance
+     * @param attenuation level lost from the reference distance to the distance
+     * @param level level of the sum at the distance
+     * @param loudest index of the loudest source, from 0
+     * @param aboveLoudest how far the sum is above the loudest source
+     */
+    public record LevelAtDistance(double levelSum, double attenuation, double level, int loudest, double aboveLoudest) {}
+
+    /** A single precision level of several sources together at a distance, in dB.
+     * @param levelSum level of all sources together at the reference distance
+     * @param attenuation level lost from the reference distance to the distance
+     * @param level level of the sum at the distance
+     * @param loudest index of the loudest source, from 0
+     * @param aboveLoudest how far the sum is above the loudest source
+     */
+    public record LevelAtDistanceF32(float levelSum, float attenuation, float level, int loudest, float aboveLoudest) {}
+
     /** Library version.
      * @return native version string */
     public static String version() { return (String)Native.utility("version", true); }
@@ -339,6 +357,28 @@ public final class Acoustics {
      */
     public static float exactCentreFrequencyF32(int fraction, int index) {
         return (Float)Native.call("exact_centre_frequency_f32", "iip", 'f', fraction, index, null);
+    }
+
+    /** Level of several sources together and the level at a distance, in one record.
+     * @param levels levels in dB, each measured alone at the reference distance
+     * @param referenceDistance distance of the levels, in m
+     * @param distance distance of the result, in m
+     * @return the record
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static LevelAtDistance levelSumAndDistance(double[] levels, double referenceDistance, double distance) {
+        return (LevelAtDistance)Native.call("level_sum_and_distance", "Dlddp", 'r', levels, (long)levels.length, referenceDistance, distance, null);
+    }
+
+    /** Level of several sources together and the level at a distance, in one record.
+     * @param levels levels in dB, each measured alone at the reference distance
+     * @param referenceDistance distance of the levels, in m
+     * @param distance distance of the result, in m
+     * @return the record
+     * @throws AcousticsException if the C library rejects the call
+     */
+    public static LevelAtDistanceF32 levelSumAndDistance(float[] levels, float referenceDistance, float distance) {
+        return (LevelAtDistanceF32)Native.call("level_sum_and_distance_f32", "Flffp", 'R', levels, (long)levels.length, referenceDistance, distance, null);
     }
 
     /** Band edges and centre in Hz.
