@@ -59,12 +59,20 @@ fn exposure_rule_follows_the_definition() {
     let levels = [88.0_f64, 85.0];
     let times = [2.0_f64, 4.0];
     let dose = 100.0 * (2.0 / 4.0 + 4.0 / 8.0);
-    near(noise_dose(&levels, &times, lc, tc, q, 80.0).unwrap(), dose, 1e-12);
+    near(
+        noise_dose(&levels, &times, lc, tc, q, 80.0).unwrap(),
+        dose,
+        1e-12,
+    );
     // a constant level for the criterion time that gives the dose of 200 percent is lc + q
     near(dose_to_twa(200.0, lc, q).unwrap(), lc + q, 1e-12);
     // the level that gives the same dose in the criterion time
     let twa = dose_to_twa(dose, lc, q).unwrap();
-    near(100.0 * tc / allowed_duration(twa, lc, tc, q).unwrap(), dose, 1e-12);
+    near(
+        100.0 * tc / allowed_duration(twa, lc, tc, q).unwrap(),
+        dose,
+        1e-12,
+    );
     let sum = 2.0 * 10f64.powf(8.8) + 4.0 * 10f64.powf(8.5);
     near(
         daily_exposure_level(&levels, &times, 8.0).unwrap(),
@@ -91,12 +99,26 @@ fn exponential_weighting_is_the_exact_step() {
 /// Given ten levels, when Ln is asked, then the nearest rank of the sorted levels is returned.
 #[test]
 fn exceedance_level_is_the_nearest_rank() {
-    let mut a = [50.0_f64, 60.0, 70.0, 80.0, 90.0, 55.0, 65.0, 75.0, 85.0, 95.0];
+    let mut a = [
+        50.0_f64, 60.0, 70.0, 80.0, 90.0, 55.0, 65.0, 75.0, 85.0, 95.0,
+    ];
     // 10 samples, 10 percent: rank 1 (the largest); 11 percent: rank 2; 100 percent: the smallest
-    assert_eq!(exceedance_level(&mut a, 10.0).unwrap().to_bits(), 95.0_f64.to_bits());
-    assert_eq!(exceedance_level(&mut a, 11.0).unwrap().to_bits(), 90.0_f64.to_bits());
-    assert_eq!(exceedance_level(&mut a, 100.0).unwrap().to_bits(), 50.0_f64.to_bits());
-    assert_eq!(exceedance_level(&mut a, 0.0).unwrap().to_bits(), 95.0_f64.to_bits());
+    assert_eq!(
+        exceedance_level(&mut a, 10.0).unwrap().to_bits(),
+        95.0_f64.to_bits()
+    );
+    assert_eq!(
+        exceedance_level(&mut a, 11.0).unwrap().to_bits(),
+        90.0_f64.to_bits()
+    );
+    assert_eq!(
+        exceedance_level(&mut a, 100.0).unwrap().to_bits(),
+        50.0_f64.to_bits()
+    );
+    assert_eq!(
+        exceedance_level(&mut a, 0.0).unwrap().to_bits(),
+        95.0_f64.to_bits()
+    );
 }
 
 /// Given a room, when the reverberation times run, then they equal the decay formulas with K = 24 ln 10.
@@ -118,7 +140,11 @@ fn reverberation_formulas_follow_the_derivation() {
     );
     let areas = [100.0_f64, 120.0];
     let coef = [0.1_f64, 0.3];
-    let term: f64 = areas.iter().zip(coef).map(|(s, a)| -s * (1.0 - a).ln()).sum();
+    let term: f64 = areas
+        .iter()
+        .zip(coef)
+        .map(|(s, a)| -s * (1.0 - a).ln())
+        .sum();
     near(
         millington_reverberation_time(v, &areas, &coef, c, m).unwrap(),
         k * v / (c * (term + 4.0 * m * v)),
@@ -131,27 +157,39 @@ fn reverberation_formulas_follow_the_derivation() {
 #[test]
 fn direct_and_reverberant_fields_meet_at_the_critical_distance() {
     let (q, r_const, lw) = (2.0_f64, 80.0_f64, 90.0_f64);
-    let pi = std::f64::consts::PI;
+    let pi = core::f64::consts::PI;
     let rc = critical_distance(q, r_const).unwrap();
     near(rc, (q * r_const / (16.0 * pi)).sqrt(), 1e-12);
     near(q / (4.0 * pi * rc * rc), 4.0 / r_const, 1e-12);
     let r = 3.0_f64;
     let want = lw + 10.0 * (q / (4.0 * pi * r * r) + 4.0 / r_const).log10();
-    near(direct_reverberant_level(lw, q, r, r_const).unwrap(), want, 1e-12);
+    near(
+        direct_reverberant_level(lw, q, r, r_const).unwrap(),
+        want,
+        1e-12,
+    );
 }
 
 /// Given a room, when the Schroeder frequency and the mode count run, then they equal the printed forms.
 #[test]
 fn schroeder_and_mode_count_follow_the_derivation() {
-    let pi = std::f64::consts::PI;
+    let pi = core::f64::consts::PI;
     let (t, v, c0) = (1.5_f64, 200.0_f64, 343.0_f64);
     let f = schroeder_frequency(t, v, c0).unwrap();
-    near(f, c0.powf(1.5) * t.sqrt() / (2.0 * 10f64.ln().sqrt() * v.sqrt()), 1e-12);
+    near(
+        f,
+        c0.powf(1.5) * t.sqrt() / (2.0 * 10f64.ln().sqrt() * v.sqrt()),
+        1e-12,
+    );
     // three modes in one bandwidth: 4 pi V f^2 / c0^3 times 3 ln(10) / (pi T) is 3
     let band = 3.0 * 10f64.ln() / (pi * t);
     near(4.0 * pi * v * f * f / c0.powi(3) * band, 3.0, 1e-12);
     let (a, b, cc) = (8.0_f64, 5.0_f64, 5.0_f64);
-    let (vol, surf, edge) = (a * b * cc, 2.0 * (a * b + b * cc + cc * a), 4.0 * (a + b + cc));
+    let (vol, surf, edge) = (
+        a * b * cc,
+        2.0 * (a * b + b * cc + cc * a),
+        4.0 * (a + b + cc),
+    );
     let q = 200.0 / c0;
     let want = 4.0 * pi / 3.0 * vol * q.powi(3) + pi / 4.0 * surf * q * q + edge / 8.0 * q;
     near(mode_count(vol, surf, edge, 200.0, c0).unwrap(), want, 1e-12);
