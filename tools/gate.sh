@@ -271,6 +271,9 @@ try:
         stub = tools / name
         stub.write_text(f"#!/bin/sh\necho 'package test: {name} is not available here' >&2\nexit 127\n")
         stub.chmod(0o755)
+    # Test binaries bake in CARGO_MANIFEST_DIR; a cached build of an earlier unpacked folder
+    # would look for its fixtures in a folder that is gone. Start from an empty target folder.
+    shutil.rmtree(repo / "target/package-test", ignore_errors=True)
     env = dict(os.environ, PATH=str(tools), CARGO_TARGET_DIR=str(repo / "target/package-test"))
     test = subprocess.run([str(tools / "cargo"), "test", "--offline", "--config", PATCH],
                           cwd=root, env=env, capture_output=True, text=True, check=False)
