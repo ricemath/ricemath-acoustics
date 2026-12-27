@@ -354,6 +354,8 @@ fn design_rows(a: bool, fs: f64) -> [[f64; 6]; 3] {
 /// `m = min(fs, 48000)`. Z returns zero rows.
 /// # Accuracy
 ///
+/// The matched-pole design uses a three-point fitted last numerator and gain set at 1000 Hz.
+///
 /// From 10 Hz to the smaller of 20 kHz and 0.45 fs, the sampled maximum absolute
 /// error against the A or C curve is shown below, rounded to 0.001 dB. These are
 /// `f64` measurements from `tests/weighting_documentation.rs::measured_curve_error_table`
