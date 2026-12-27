@@ -560,3 +560,36 @@ fn the_48_khz_design_is_the_table() {
     assert_eq!(sos[1][4].to_bits(), (-1.990_047_454_833_98_f64).to_bits());
     assert_eq!(sos[1][5].to_bits(), 0.990_072_250_366_21_f64.to_bits());
 }
+
+#[test]
+fn at_96000_hz_the_sections_follow_the_two_sections_of_edition_6_within_0_002_db() {
+    let fs = 96000.0_f64;
+    let ours = k_weighting_design(fs).unwrap();
+    let reference = [
+        [
+            1.559_783_971_667_62,
+            -2.926_618_473_637_08,
+            1.378_136_383_335_08,
+            1.0,
+            -1.844_549_025_168_84,
+            0.855_850_906_534_456,
+        ],
+        [
+            1.002_492_781_227_33,
+            -2.004_985_562_454_65,
+            1.002_492_781_227_33,
+            1.0,
+            -1.995_017_529_264_50,
+            0.995_023_743_619_322,
+        ],
+    ];
+    let mut worst = 0.0_f64;
+    let mut f = 20.0_f64;
+    while f <= 23900.0 {
+        let a = sos_response_db(&ours, f, fs).unwrap();
+        let b = sos_response_db(&reference, f, fs).unwrap();
+        worst = worst.max((a - b).abs());
+        f *= 1.01;
+    }
+    assert!(worst <= 0.002, "largest difference {worst} dB");
+}

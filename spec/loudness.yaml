@@ -22,7 +22,7 @@ formula: "L = -0.691 + 10 log10(sum_c G_c mean(y_c^2)), y_c the channel through 
 method_note: "At 48000 Hz the K-weighting is the table of the standard. At another rate it gives the same response as at 48 kHz, with exact poles and a three-point fit of the numerator; largest error 0.025 dB at 8000 Hz and 0.24 dB at 4000 Hz; less exact below 4000 Hz; not usable below about 100 Hz, because the high-pass is near half the rate"
 range_note: "samples finite; sample_rate finite and from 5 Hz to 2e9 Hz; weights finite and at least 0; channels of equal length with at least one segment; out and state as long as the doc says; NoValue for silence, for fewer than 4 segments and for no block above the gate"
 citations:
-  - source: "Recommendation ITU-R BS.1770-5 (11/2023), Annex 1, tables 1 to 3 and equations 2 to 7; the facts in our words, the text is not stored or copied"
+  - source: "Recommendation ITU-R BS.1770-6 (12/2026), Annex 1, tables 1 to 3 and equations 2 to 7; the facts in our words, the text is not stored or copied"
     locator: "Annex 1, tables 1 to 3, equations 2 to 7"
     read: direct
     work: itu_bs1770

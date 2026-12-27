@@ -18,7 +18,7 @@
 //! pub fn programme_loudness<T: Float>(channels: &[&[T]], layout: Layout, sample_rate: T, segments: &mut [T]) -> Result<T, Error>
 //! ```
 //!
-//! Method (the facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; no text of it is
+//! Method (the facts of Recommendation ITU-R BS.1770-6, Annex 1, in our words; no text of it is
 //! copied). Each channel goes through two filter stages (a high-shelf and a high-pass), the
 //! K-weighting. The loudness of a block is `-0.691 + 10 log10(sum_c G_c m_c)` in LKFS, with
 //! `m_c` the mean square of the filtered channel and `G_c` its weight: 1 for left, right and
@@ -145,7 +145,7 @@ fn count_of<T: Float>(n: usize) -> T {
 ///
 /// # References
 ///
-/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (constants; read: direct).
+/// - ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (constants; read: direct).
 /// - Method: `docs/methods/loudness.md#channel_weights`.
 pub fn channel_weights<T: Float>(layout: Layout, weights: &mut [T]) -> Result<usize, Error> {
     let n = layout.channels();
@@ -243,12 +243,14 @@ fn stage<T: Float>(table: [f64; 6], theta: f64, fs: T, shelf: bool) -> [T; 6] {
 /// assert!((sos[1][4] + 1.99004745483398).abs() < 1e-14);
 /// ```
 ///
+/// Above 48 kHz: for a sample rate above 48 kHz the library uses K-weighting sections for that rate and no low-pass filter; if the recording can have content above 24 kHz, change it to 48 kHz first.
+///
 /// Citation: `spec/loudness.yaml` (filter tables; read: direct, locator: Annex 1, tables 1 and 2).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 ///
 /// # References
 ///
-/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (constants; read: direct).
+/// - ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (constants; read: direct).
 /// - Method: `docs/methods/loudness.md#k_weighting_design`.
 pub fn k_weighting_design<T: Float>(sample_rate: T) -> Result<[[T; 6]; 2], Error> {
     check_positive("sample_rate", sample_rate)?;
@@ -349,12 +351,14 @@ fn k_step<T: Float>(sos: &[[T; 6]; 2], st: &mut [[T; 2]; 2], x: T) -> T {
 /// assert_eq!(n, 2);
 /// ```
 ///
+/// Above 48 kHz: for a sample rate above 48 kHz the library uses K-weighting sections for that rate and no low-pass filter; if the recording can have content above 24 kHz, change it to 48 kHz first.
+///
 /// Citation: `spec/loudness.yaml` (equation of the block loudness; read: direct, locator: Annex 1).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 ///
 /// # References
 ///
-/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (formula; read: direct).
+/// - ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (formula; read: direct).
 /// - Method: `docs/methods/loudness.md#segment_powers`.
 pub fn segment_powers<T: Float>(
     channels: &[&[T]],
@@ -438,7 +442,7 @@ pub fn segment_powers<T: Float>(
 ///
 /// # References
 ///
-/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (formula; read: direct).
+/// - ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (formula; read: direct).
 /// - Method: `docs/methods/loudness.md#loudness_from_power`.
 pub fn loudness_from_power<T: Float>(power: T) -> Result<T, Error> {
     check_non_negative("power", power)?;
@@ -510,7 +514,7 @@ pub fn loudness_from_power_u<T: Float>(power: T, power_u: T) -> Result<T, Error>
 ///
 /// # References
 ///
-/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (algorithm; read: direct).
+/// - ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (algorithm; read: direct).
 /// - Method: `docs/methods/loudness.md#windowed_loudness`.
 pub fn windowed_loudness<T: Float>(
     segments: &[T],
@@ -566,7 +570,7 @@ pub fn windowed_loudness<T: Float>(
 ///
 /// # References
 ///
-/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (algorithm; read: direct).
+/// - ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (algorithm; read: direct).
 /// - Method: `docs/methods/loudness.md#momentary_loudness_series`.
 pub fn momentary_loudness_series<T: Float>(segments: &[T], out: &mut [T]) -> Result<usize, Error> {
     windowed_loudness(segments, BLOCK, out)
@@ -595,7 +599,7 @@ pub fn momentary_loudness_series<T: Float>(segments: &[T], out: &mut [T]) -> Res
 ///
 /// # References
 ///
-/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (algorithm; read: direct).
+/// - ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (algorithm; read: direct).
 /// - Method: `docs/methods/loudness.md#short_term_loudness_series`.
 pub fn short_term_loudness_series<T: Float>(segments: &[T], out: &mut [T]) -> Result<usize, Error> {
     windowed_loudness(segments, SHORT, out)
@@ -642,7 +646,7 @@ fn absolute_gate<T: Float>() -> T {
 ///
 /// # References
 ///
-/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (algorithm; read: direct).
+/// - ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (algorithm; read: direct).
 /// - Method: `docs/methods/loudness.md#integrated_loudness`.
 pub fn integrated_loudness<T: Float>(segments: &[T]) -> Result<T, Error> {
     for &s in segments {
@@ -708,12 +712,14 @@ pub fn integrated_loudness<T: Float>(segments: &[T]) -> Result<T, Error> {
 /// assert!((l + 3.01).abs() < 0.01);
 /// ```
 ///
+/// Above 48 kHz: for a sample rate above 48 kHz the library uses K-weighting sections for that rate and no low-pass filter; if the recording can have content above 24 kHz, change it to 48 kHz first.
+///
 /// Citation: `spec/loudness.yaml` (whole chain; read: direct, locator: Annex 1).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 ///
 /// # References
 ///
-/// - ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (algorithm; read: direct).
+/// - ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (algorithm; read: direct).
 /// - Method: `docs/methods/loudness.md#programme_loudness`.
 pub fn programme_loudness<T: Float>(
     channels: &[&[T]],
