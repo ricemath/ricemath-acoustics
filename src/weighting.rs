@@ -317,10 +317,8 @@ fn design_rows(a: bool, fs: f64) -> [[f64; 6]; 3] {
     let y0 = {
         let mut lim = sq(fs * fs * sq(1.0 - p1) / (4.0 * sq(core::f64::consts::PI) * F1 * F1));
         if a {
-            lim *= sq(
-                fs * fs * (1.0 - p2) * (1.0 - p3)
-                    / (4.0 * sq(core::f64::consts::PI) * F2 * F3),
-            );
+            lim *=
+                sq(fs * fs * (1.0 - p2) * (1.0 - p3) / (4.0 * sq(core::f64::consts::PI) * F2 * F3));
         }
         lim * sq(sq(1.0 - p4))
     };
