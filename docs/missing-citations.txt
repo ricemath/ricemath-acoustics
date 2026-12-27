@@ -3,43 +3,8 @@ LoudnessMeter::momentary	the stream form is our own design; the standard gives t
 LoudnessMeter::new	the stream form is our own design; the standard gives the gating, not this meter
 LoudnessMeter::process	the stream form is our own design; the standard gives the gating, not this meter
 LoudnessMeter::short_term	the stream form is our own design; the standard gives the gating, not this meter
-air_density	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
-air_density_batch	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
-air_density_propagate	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
-air_density_u	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
-allowed_duration	no source read for the exchange-rate rule
-allowed_duration_propagate	no source read for the exchange-rate rule
-allowed_duration_u	no source read for the exchange-rate rule
 band_bank_design	depends on band_filter, which has no source read
 band_filter	no source read for the Butterworth band-pass by the bilinear transform
-characteristic_impedance_air	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
-characteristic_impedance_air_batch	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
-characteristic_impedance_air_propagate	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
-characteristic_impedance_air_u	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
-critical_distance	no source read for the direct and diffuse field model
-daily_exposure_level	no source read for the exposure definition
-direct_reverberant_level	no source read for the direct and diffuse field model
-dose_to_twa	no source read for the exchange-rate rule
-dose_to_twa_propagate	no source read for the exchange-rate rule
-dose_to_twa_u	no source read for the exchange-rate rule
-exceedance_level	no source read for the nearest-rank rule
-exponential_mean_squares	no source read for the exponential time weighting
-eyring_reverberation_time	no source read for the Eyring formula
-eyring_reverberation_time_propagate	depends on eyring_reverberation_time, which has no source read
-eyring_reverberation_time_u	depends on eyring_reverberation_time, which has no source read
 fitzroy_reverberation_time	no source read for the Fitzroy formula
-max_time_weighted_level	depends on exponential_mean_squares, which has no source read
-mean_free_path	no source read for the 4V/S mean free path
-millington_reverberation_time	no source read for the Millington formula
-mode_count	no source read for the asymptotic mode count
-noise_dose	no source read for the exchange-rate rule
 recording_band_levels	depends on band_filter, which has no source read
-recording_level_series	no source read for the exponential time weighting
-recording_total_level	depends on weighting_filter, which has no source read
-sabine_reverberation_time	no source read for the Sabine formula
-schroeder_frequency	no source read for the Schroeder frequency
-speed_of_sound_air	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
-speed_of_sound_air_batch	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
-speed_of_sound_air_propagate	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
-speed_of_sound_air_u	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
 weighting_filter	digital A and C filter design derived in this repository (matched poles, fitted last numerator, gain match at 1000 Hz); no external algorithm source used

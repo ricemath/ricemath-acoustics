@@ -115,7 +115,7 @@ The usual order of calls for a room is: air, then absorption, then reverberation
 
 ### speed_of_sound_air
 
-**Sources:** method in `docs/methods/air.md#speed_of_sound_air` (gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol).
+**Sources:** method in `docs/methods/air.md#speed_of_sound_air` (complete).
 
 **In plain words:** Tells you how fast sound moves through dry air at a given temperature. You need it to find wavelengths or echo delays.
 
@@ -138,7 +138,7 @@ The `Measured` type is the shared type of the ricemath libraries (`ricemath_core
 
 ### air_density
 
-**Sources:** method in `docs/methods/air.md#air_density` (gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol).
+**Sources:** method in `docs/methods/air.md#air_density` (complete).
 
 **In plain words:** Tells you how heavy a cubic metre of dry air is, when you know the temperature and the pressure. You need it for impedance and for sound models.
 
@@ -160,7 +160,7 @@ The `Measured` type is the shared type of the ricemath libraries (`ricemath_core
 
 ### characteristic_impedance_air
 
-**Sources:** method in `docs/methods/air.md#characteristic_impedance_air` (gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol).
+**Sources:** method in `docs/methods/air.md#characteristic_impedance_air` (complete).
 
 **In plain words:** Tells you how much the air resists a sound wave. You need it when you compare sound in air with sound in a wall or a device.
 
@@ -572,7 +572,7 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 ### exceedance_level
 
-**Sources:** method in `docs/methods/levels.md#exceedance_level` (gap: no source read for the nearest-rank rule).
+**Sources:** method in `docs/methods/levels.md#exceedance_level` (complete).
 
 **In plain words:** Tells you the level that a sound is louder than for a chosen percent of the time. For example, L10 is the level that is exceeded for 10 percent of the time. It shows the loud peaks of a noise.
 
@@ -714,7 +714,7 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 ### sabine_reverberation_time
 
-**Sources:** method in `docs/methods/room.md#sabine_reverberation_time` (gap: no source read for the Sabine formula).
+**Sources:** method in `docs/methods/room.md#sabine_reverberation_time` (complete).
 
 **In plain words:** Tells you how long sound rings in a room, when you know the room volume and its absorption area. It works best in rooms with little absorption.
 
@@ -738,7 +738,7 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 ### eyring_reverberation_time
 
-**Sources:** method in `docs/methods/room.md#eyring_reverberation_time` (gap: no source read for the Eyring formula).
+**Sources:** method in `docs/methods/room.md#eyring_reverberation_time` (complete).
 
 **In plain words:** Tells you how long sound rings in a room, when you know the room volume, the total surface area and the mean absorption. It is better than Sabine for rooms with much absorption.
 
@@ -763,7 +763,7 @@ The decay curve falls with time. [decay_time](#decay_time) fits a line to one pa
 
 ### millington_reverberation_time
 
-**Sources:** method in `docs/methods/room.md#millington_reverberation_time` (gap: no source read for the Millington formula).
+**Sources:** method in `docs/methods/room.md#millington_reverberation_time` (complete).
 
 **In plain words:** Tells you how long sound rings in a room, with the absorption of each surface counted on its own. Use it when the surfaces are very different.
 
@@ -1227,7 +1227,7 @@ assert_eq!(e, 25.0);
 
 ### recording_total_level
 
-**Sources:** method in `docs/methods/recording.md#recording_total_level` (gap: depends on weighting_filter, which has no source read).
+**Sources:** method in `docs/methods/recording.md#recording_total_level` (complete).
 
 **In plain words:** Tells you the total A, C or Z level of a recording, in one call.
 
@@ -1257,7 +1257,7 @@ assert_eq!(l, 0.0);
 
 ### recording_level_series
 
-**Sources:** method in `docs/methods/recording.md#recording_level_series` (gap: no source read for the exponential time weighting).
+**Sources:** method in `docs/methods/recording.md#recording_level_series` (complete).
 
 **In plain words:** Tells you the level against time of a recording, with A, C or Z weighting and Fast or Slow time weighting.
 

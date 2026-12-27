@@ -104,7 +104,7 @@ Steps: check samples, reference > 0; weighting_filter at the sample rate (sets t
 
 Range and errors: InvalidInput "sos", "state", "samples", "reference"; errors of weighting_filter; NoValue for no energy.
 
-Source: depends on weighting_filter, which has no source read.
+Derivation: take the signal that the weighting filter gives (the filter is the function weighting_filter; its own source is separate) and scale it by the calibration, p_i = calibration y_i. The level of the mean square is the definition of the equivalent level (see equivalent_level): L = 10 log10((1 / n) sum p_i^2 / reference^2). The code adds p_i^2 in weighted_energy_accumulate to the energy E and divides E by n; the Z weighting has no section, so y = x. NoValue when E = 0 (the level is minus infinity).
 
 ## recording_level_series
 
@@ -116,4 +116,4 @@ Steps: check samples, calibration, time_constant, reference, out at least as lon
 
 Range and errors: InvalidInput with the name; errors of weighting_filter; NoValue on overflow.
 
-Source: no source read for the exponential time weighting.
+Derivation: p[n] = calibration y[n], with y the output of the weighting sections. The mean square follows the first-order low-pass of exponential_mean_squares (its derivation gives the exact step for a held p^2): m[n] = m[n-1] + g (p[n]^2 - m[n-1]), g = 1 - exp(-1 / (fs tau)) = -expm1(-1 / (fs tau)), m[-1] = 0. The level is the definition of a level: L[n] = 10 log10(m[n] / reference^2), minus infinity while m = 0.

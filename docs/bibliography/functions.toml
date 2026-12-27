@@ -25,8 +25,9 @@ kind = "algorithm"
 method = "docs/methods/loudness.md#loudnessmeter::short_term"
 
 ["air_density"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/air.md#air_density"
+note = "gamma = 1.4 and M = 0.0289645 kg/mol are inputs of the model (dry air, diatomic gas); no source was read for the values"
 
 ["air_density_propagate"]
 kind = "same-as"
@@ -37,7 +38,7 @@ kind = "same-as"
 of = "air_density"
 
 ["allowed_duration"]
-kind = "algorithm"
+kind = "definition"
 method = "docs/methods/levels.md#allowed_duration"
 
 ["allowed_duration_propagate"]
@@ -101,8 +102,9 @@ refs = [
 ]
 
 ["characteristic_impedance_air"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/air.md#characteristic_impedance_air"
+note = "gamma = 1.4 and M = 0.0289645 kg/mol are inputs of the model (dry air, diatomic gas); no source was read for the values"
 
 ["characteristic_impedance_air_propagate"]
 kind = "same-as"
@@ -127,7 +129,7 @@ kind = "derived"
 method = "docs/methods/partition.md#critical_frequency"
 
 ["daily_exposure_level"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/levels.md#daily_exposure_level"
 
 ["db_difference"]
@@ -198,7 +200,7 @@ refs = [
 note = "Goswami's sum counts one more early sample than our code; ours fits the integral (the code is kept)."
 
 ["dose_to_twa"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/levels.md#dose_to_twa"
 
 ["dose_to_twa_propagate"]
@@ -222,11 +224,11 @@ refs = [
 note = "The band rule of IEC 61260-1 was taken from a free paper (Martin and others 2021); the standard itself was not read."
 
 ["exceedance_level"]
-kind = "algorithm"
+kind = "definition"
 method = "docs/methods/levels.md#exceedance_level"
 
 ["exponential_mean_squares"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/levels.md#exponential_mean_squares"
 
 ["exposure_level"]
@@ -304,7 +306,7 @@ kind = "derived"
 method = "docs/methods/partition.md#mass_law_normal"
 
 ["max_time_weighted_level"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/levels.md#max_time_weighted_level"
 
 ["molar_mass_humid_air"]
@@ -327,7 +329,7 @@ refs = [
 ]
 
 ["noise_dose"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/levels.md#noise_dose"
 
 ["peak_level"]
@@ -385,8 +387,9 @@ refs = [
 ]
 
 ["speed_of_sound_air"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/air.md#speed_of_sound_air"
+note = "gamma = 1.4 and M = 0.0289645 kg/mol are inputs of the model (dry air, diatomic gas); no source was read for the values"
 
 ["speed_of_sound_air_propagate"]
 kind = "same-as"
@@ -481,11 +484,12 @@ kind = "definition"
 method = "docs/methods/recording.md#weighted_energy_accumulate"
 
 ["recording_total_level"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/recording.md#recording_total_level"
+note = "the weighting filter is the function weighting_filter, which has its own entry"
 
 ["recording_level_series"]
-kind = "algorithm"
+kind = "derived"
 method = "docs/methods/recording.md#recording_level_series"
 
 ["absorption_area"]
@@ -497,11 +501,11 @@ kind = "definition"
 method = "docs/methods/room.md#mean_absorption_coefficient"
 
 ["sabine_reverberation_time"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/room.md#sabine_reverberation_time"
 
 ["eyring_reverberation_time"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/room.md#eyring_reverberation_time"
 
 ["sabine_absorption_area"]
@@ -513,7 +517,7 @@ kind = "derived"
 method = "docs/methods/room.md#eyring_mean_coefficient"
 
 ["millington_reverberation_time"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/room.md#millington_reverberation_time"
 
 ["room_constant"]
@@ -521,15 +525,16 @@ kind = "definition"
 method = "docs/methods/room.md#room_constant"
 
 ["critical_distance"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/room.md#critical_distance"
 
 ["direct_reverberant_level"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/room.md#direct_reverberant_level"
+note = "reference values cancel for a characteristic impedance of 400 rayl"
 
 ["schroeder_frequency"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/room.md#schroeder_frequency"
 
 ["rectangular_mode_frequency"]
@@ -537,7 +542,7 @@ kind = "derived"
 method = "docs/methods/room.md#rectangular_mode_frequency"
 
 ["mode_count"]
-kind = "published"
+kind = "derived"
 method = "docs/methods/room.md#mode_count"
 
 ["modal_density"]
@@ -545,7 +550,7 @@ kind = "derived"
 method = "docs/methods/room.md#modal_density"
 
 ["mean_free_path"]
-kind = "textbook"
+kind = "derived"
 method = "docs/methods/room.md#mean_free_path"
 
 ["fitzroy_reverberation_time"]

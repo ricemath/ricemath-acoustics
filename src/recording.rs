@@ -553,9 +553,8 @@ pub fn weighted_energy_accumulate<T: Float>(
 ///
 /// # References
 ///
-/// - algorithm: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/recording.md#recording_total_level`.
-/// - Gap: depends on `weighting_filter`, which has no source read.
 pub fn recording_total_level<T: Float>(
     weighting: Weighting,
     samples: &[T],
@@ -647,9 +646,8 @@ fn design<T: Float>(
 ///
 /// # References
 ///
-/// - algorithm: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/recording.md#recording_level_series`.
-/// - Gap: no source read for the exponential time weighting.
 pub fn recording_level_series<T: Float>(
     weighting: Weighting,
     samples: &[T],
