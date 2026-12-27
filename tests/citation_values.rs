@@ -88,8 +88,8 @@ fn exponential_weighting_is_the_exact_step() {
     let samples = [p; 200];
     let mut out = [0.0_f64; 200];
     exponential_mean_squares(&samples, fs, tau, &mut out).unwrap();
-    for n in [0usize, 9, 99, 199] {
-        let t = (n as f64 + 1.0) / fs;
+    for (n, count) in [(0usize, 1.0_f64), (9, 10.0), (99, 100.0), (199, 200.0)] {
+        let t = count / fs;
         near(out[n], p * p * (1.0 - (-t / tau).exp()), 1e-10);
     }
     let l = max_time_weighted_level(&samples, fs, tau, 2e-5).unwrap();
