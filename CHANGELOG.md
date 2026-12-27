@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- Feature `simd` (AVX2): the batch kernels load the slices directly and check a group of four lanes with one mask, so each is now faster than the plain loop. Results keep the scalar bits.
 - Tests: the gate and `release-ci.yml` (native, Alpine, emulated) run the tests of the unpacked crate package, as a user gets it. `include` in `Cargo.toml` leaves out the tests that read files outside the package or start another program; the gate still runs them.
 - C library: the shared library names itself (`libricemath_acoustics_capi.so` on Linux, `@rpath/libricemath_acoustics_capi.dylib` on macOS) and not a folder of the build machine, so a program finds it where it is installed. The release archives are checked for this name and run from a folder with no build folder.
 - MATLAB and Octave: the 9 recording and loudness functions `band_bank_design`, `band_bank_accumulate`, `recording_band_levels`, `weighted_energy_accumulate`, `recording_total_level`, `recording_level_series`, `channel_weights`, `segment_powers` and `programme_loudness` are in the package, with a call for each in `docs/matlab.md`.

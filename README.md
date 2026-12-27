@@ -1652,7 +1652,7 @@ The feature `simd` is off by default. Turn it on in `Cargo.toml`:
 ```toml
 ricemath-acoustics = { version = "0.1", features = ["simd"] }
 ```
-It adds AVX2 on x86-64 with `std`, and NEON on ARM64, to `ricemath_acoustics::batch`. Each element has the same bits as the scalar function. Only the vector code uses `unsafe`. Without `simd`, the crate forbids `unsafe`. Speed varies; see [the measurements](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/benchmarks.md).
+It adds AVX2 on x86-64 with `std`, and NEON on ARM64, to `ricemath_acoustics::batch`. Each element has the same bits as the scalar function. Only the vector code uses `unsafe`. Without `simd`, the crate forbids `unsafe`. On the measured AVX2 processor each batch kernel is faster than the plain loop; speed varies by processor, see [the measurements](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/benchmarks.md).
 
 ## Numbers with an uncertainty
 
