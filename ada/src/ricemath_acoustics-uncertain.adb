@@ -34,20 +34,8 @@ is
       end if;
    end Check_Std_Dev;
 
-   procedure Check_Correlation (R : Matrix; N : Natural) is
-      L : array (1 .. N, 1 .. N) of Long_Float := [others => [others => 0.0]];
-      S : Long_Float;
+   procedure Check_Entries (R : Matrix; N : Natural) is
    begin
-      if R'Length (1) = 0 and then R'Length (2) = 0 then
-         return;
-      end if;
-      if R'Length (1) /= N
-        or else R'Length (2) /= N
-        or else R'First (1) /= 1
-        or else R'First (2) /= 1
-      then
-         raise Bad_Correlation with "correlation matrix has the wrong size";
-      end if;
       for I in 1 .. N loop
          for J in 1 .. N loop
             if not Finite (R (I, J)) then
@@ -66,6 +54,12 @@ is
             end if;
          end loop;
       end loop;
+   end Check_Entries;
+
+   procedure Check_Semidefinite (R : Matrix; N : Natural) is
+      L : array (1 .. N, 1 .. N) of Long_Float := [others => [others => 0.0]];
+      S : Long_Float;
+   begin
       for I in 1 .. N loop
          for J in 1 .. I loop
             S := Long_Float (R (I, J));
@@ -86,6 +80,22 @@ is
             end if;
          end loop;
       end loop;
+   end Check_Semidefinite;
+
+   procedure Check_Correlation (R : Matrix; N : Natural) is
+   begin
+      if R'Length (1) = 0 and then R'Length (2) = 0 then
+         return;
+      end if;
+      if R'Length (1) /= N
+        or else R'Length (2) /= N
+        or else R'First (1) /= 1
+        or else R'First (2) /= 1
+      then
+         raise Bad_Correlation with "correlation matrix has the wrong size";
+      end if;
+      Check_Entries (R, N);
+      Check_Semidefinite (R, N);
    end Check_Correlation;
 
    function Combine (G, U : Gradient; R : Matrix) return Real is
