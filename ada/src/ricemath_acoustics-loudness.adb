@@ -32,6 +32,11 @@ is
    function Poly_Size (D : Triple; S : Long_Float) return Long_Float;
    procedure Step
      (Sos : K_Sections; St : in out Channel_State; X : Real; Y : out Real);
+   procedure Check_Segment_Inputs
+     (Channels : Matrix;
+      Weights  : Vector;
+      State    : Channel_States;
+      Err      : out Error);
    function Block_Power (Segments : Vector; J : Natural) return Real;
    function Recent (M : Meter; N : Positive) return Real;
    procedure Finish_Segment (M : in out Meter; Power : Real);

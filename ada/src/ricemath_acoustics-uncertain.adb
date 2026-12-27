@@ -9,6 +9,9 @@ is
    function Finite (X : Real) return Boolean
    is (X = X and then abs X <= Real'Last);
 
+   procedure Check_Entries (R : Matrix; N : Natural);
+   procedure Check_Semidefinite (R : Matrix; N : Natural);
+
    function Measure (Value, Std_Dev : Real) return Measured is
    begin
       if not (Finite (Std_Dev) and then Std_Dev >= 0.0) then
