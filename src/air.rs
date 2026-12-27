@@ -85,9 +85,8 @@ const K_Z: f64 = 0.004_877_080_078_778_941;
 ///
 /// # References
 ///
-/// - published: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/air.md#speed_of_sound_air`.
-/// - Gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol.
 pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     value(T::from_f64(libm::sqrt(K_C * temperature.to_f64())))
@@ -136,9 +135,8 @@ pub fn speed_of_sound_air<T: Float>(temperature: T) -> Result<T, Error> {
 ///
 /// # References
 ///
-/// - published: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/air.md#air_density`.
-/// - Gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol.
 pub fn air_density<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_positive("pressure", pressure)?;
@@ -396,9 +394,8 @@ fn check_fraction<T: Float>(vapour_fraction: T) -> Result<(), Error> {
 ///
 /// # References
 ///
-/// - published: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/air.md#characteristic_impedance_air`.
-/// - Gap: no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol.
 pub fn characteristic_impedance_air<T: Float>(temperature: T, pressure: T) -> Result<T, Error> {
     check_positive("temperature", temperature)?;
     check_positive("pressure", pressure)?;

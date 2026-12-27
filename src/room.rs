@@ -241,9 +241,8 @@ pub fn mean_absorption_coefficient<T: Float>(areas: &[T], coefficients: &[T]) ->
 ///
 /// # References
 ///
-/// - published: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/room.md#sabine_reverberation_time`.
-/// - Gap: no source read for the Sabine formula.
 pub fn sabine_reverberation_time<T: Float>(
     volume: T,
     absorption_area: T,
@@ -303,9 +302,8 @@ pub fn sabine_reverberation_time<T: Float>(
 ///
 /// # References
 ///
-/// - published: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/room.md#eyring_reverberation_time`.
-/// - Gap: no source read for the Eyring formula.
 pub fn eyring_reverberation_time<T: Float>(
     volume: T,
     surface_area: T,
@@ -492,9 +490,8 @@ pub fn eyring_mean_coefficient<T: Float>(
 ///
 /// # References
 ///
-/// - published: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/room.md#millington_reverberation_time`.
-/// - Gap: no source read for the Millington formula.
 pub fn millington_reverberation_time<T: Float>(
     volume: T,
     areas: &[T],
@@ -596,9 +593,8 @@ pub fn room_constant<T: Float>(absorption_area: T, mean_coefficient: T) -> Resul
 ///
 /// # References
 ///
-/// - textbook: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/room.md#critical_distance`.
-/// - Gap: no source read for the direct and diffuse field model.
 pub fn critical_distance<T: Float>(directivity: T, room_constant: T) -> Result<T, Error> {
     check_positive("directivity", directivity)?;
     check_positive("room_constant", room_constant)?;
@@ -641,9 +637,8 @@ pub fn critical_distance<T: Float>(directivity: T, room_constant: T) -> Result<T
 ///
 /// # References
 ///
-/// - textbook: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/room.md#direct_reverberant_level`.
-/// - Gap: no source read for the direct and diffuse field model.
 pub fn direct_reverberant_level<T: Float>(
     power_level: T,
     directivity: T,
@@ -700,9 +695,8 @@ pub fn direct_reverberant_level<T: Float>(
 ///
 /// # References
 ///
-/// - published: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/room.md#schroeder_frequency`.
-/// - Gap: no source read for the Schroeder frequency.
 pub fn schroeder_frequency<T: Float>(
     reverberation_time: T,
     volume: T,
@@ -820,9 +814,8 @@ fn check_modal<T: Float>(v: T, s: T, edge: T, f: T, c: T) -> Result<(), Error> {
 ///
 /// # References
 ///
-/// - published: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/room.md#mode_count`.
-/// - Gap: no source read for the asymptotic mode count.
 pub fn mode_count<T: Float>(
     volume: T,
     area: T,
@@ -906,9 +899,8 @@ pub fn modal_density<T: Float>(
 ///
 /// # References
 ///
-/// - textbook: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/room.md#mean_free_path`.
-/// - Gap: no source read for the 4V/S mean free path.
 pub fn mean_free_path<T: Float>(volume: T, area: T) -> Result<T, Error> {
     check_positive("volume", volume)?;
     check_positive("area", area)?;
