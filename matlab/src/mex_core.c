@@ -350,12 +350,14 @@ static mxArray *run_scalar(const char *name, int nrhs, const mxArray *prhs[], mx
         if ((size_t)(nrhs - 1) != strlen(binding->args)) { invalid("wrong number of arguments"); }
         return evaluate(binding, nrhs - 1, &prhs[1], error, single);
 }
+#include "mex_recording.h"
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (nrhs < 1 || nlhs > 3 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1) {
         invalid("use the public function wrappers");
     }
     char *name = mxArrayToString(prhs[0]);
     const SliceBinding *slice = slice_lookup(name);
+    const RecBinding *recording = rec_lookup(name);
     mxArray *result = NULL;
     mxArray *outputs[3] = {NULL, NULL, NULL};
     mxArray **saved = plhs; plhs = outputs;
@@ -363,6 +365,8 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     plhs[2] = mxCreateDoubleMatrix(0, 0, mxREAL);
     if (strcmp(name, "version") == 0 || strcmp(name, "functions") == 0) {
         result = command(name, nrhs);
+    } else if (recording != NULL) {
+        result = run_recording(recording, nrhs, prhs, &plhs[1], &plhs[2]);
     } else if (slice != NULL) {
         const mxArray *options = NULL;
         if ((size_t)(nrhs - 2) == strlen(slice->args)) { options = prhs[--nrhs]; }
