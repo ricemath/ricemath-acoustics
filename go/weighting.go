@@ -76,11 +76,18 @@ func WeightingFilter[T Float](weighting Weighting, sampleRate T, sos [][6]T) (in
 	if err != nil {
 		return 0, err
 	}
-	response, err := SosResponseDb(rows[:n], 1000.0, fs)
-	if err != nil {
-		return 0, err
+	// Normalize by the magnitude ratio, avoiding subtraction of rounded logarithms.
+	w := 2 * math.Pi * (1000 / fs)
+	c, sn := math.Cos(w), math.Sin(w)
+	norm := func(v []float64) float64 {
+		re, im := float64((v[0]+v[2])*c)+v[1], (v[0]-v[2])*sn
+		return float64(re*re) + im*im
 	}
-	gain, err := out(math.Exp2(((reference - response) / 20) * math.Log2(10)))
+	power := 1.0
+	for _, row := range rows[:n] {
+		power *= norm(row[:3]) / norm(row[3:])
+	}
+	gain, err := out(math.Pow(10, reference/20) / math.Sqrt(power))
 	if err != nil {
 		return 0, err
 	}
