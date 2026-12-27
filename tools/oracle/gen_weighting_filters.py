@@ -6,6 +6,7 @@ import math
 import pathlib
 import platform
 import runpy
+from typing import Any
 
 import numpy as np
 
@@ -36,13 +37,13 @@ def response(rows: list, f: float, fs: int, t: type | None = None) -> float:
     return result
 
 
-def power(d: list, s: object) -> object:
+def power(d: list, s: Any) -> Any:
     """Return the squared size of d0 + d1 z + d2 z^2 with s = sin^2(pi f / fs)."""
     return ((d[0] + d[1] + d[2]) ** 2 * (1 - s) + (d[0] - d[1] + d[2]) ** 2 * s
             - 16 * d[0] * d[2] * s * (1 - s))
 
 
-def design(weight: str, fs: int, lib: object) -> list:
+def design(weight: str, fs: int, lib: Any) -> list:
     """Design the sections before the gain; lib is mpmath (route O) or math (f64 mirror)."""
     pi = lib.pi
     poles = FORMULAS["weighting_poles"]()
@@ -54,13 +55,13 @@ def design(weight: str, fs: int, lib: object) -> list:
     lows = [(low, d1)] + ([(low, d2)] if weight == "A" else [])
     m = min(fs_, 48000)
 
-    def s_of(f: object) -> object:
+    def s_of(f: Any) -> Any:
         return lib.sin(pi * f / fs_) ** 2
 
-    def y(f: object) -> object:
+    def y(f: Any) -> Any:
         s = s_of(f)
 
-        def h(c: object) -> object:
+        def h(c: Any) -> Any:
             return f * f / (f * f + c * c)
         c = h(f1) ** 2 / (1 + (f / f4) ** 2) ** 2
         if weight == "A":
