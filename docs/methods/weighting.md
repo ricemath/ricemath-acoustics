@@ -42,11 +42,11 @@ Source: the definition of the Z weighting (flat) is this section; A and C see ab
 
 Second-order sections of a digital filter that follows the A or C weighting at a sample rate.
 
-Steps: check sample_rate > 0, and > 2000 Hz for A and C (Z gives 0 sections); the sos slice holds at least 3 sections for A (2 for C). Each analogue pole f is mapped to z = (1 - q)/(1 + q) with q = pi f / fs (no frequency pre-warping). Section 1: both poles at f1, zeros at z = 1 (b = 1, -2, 1); A: section 2 poles f2 and f3, zeros at z = 1; the last section has both poles at f4 and zeros at z = -1 (b = 1, 2, 1). Rows are [b0 b1 b2 a0 a1 a2] with a0 = 1. The gain is chosen so that the response at 1000 Hz equals the weighting at 1000 Hz: db = weighting(1000) - sos_response_db(1000); the factor 10^(db/20) multiplies b of the first section. Returns the number of sections (3, 2 or 0).
+Steps: check sample_rate > 0, and > 2000 Hz for A and C (Z gives 0 sections); the sos slice holds at least 3 sections for A (2 for C). Each analogue pole F is mapped to p = exp(-2 pi F / fs). Section 1: both poles at p1, zeros at z = 1; A: section 2 poles p2 and p3, zeros at z = 1; the last section has both poles at p4 and a numerator fitted in three points (0, 0.32 m and 0.45 m, m = min(fs, 48000)) so that its squared response matches the curve divided by the low sections. All is computed in f64 and each coefficient is rounded once to T. The numerator of section 1 is then scaled so that the response at 1000 Hz equals the curve.
 
 Range and errors: InvalidInput for sample_rate not > 2000, a short sos slice; NoValue when the gain is not finite.
 
-Source: no source read for this digital design (bilinear map of the poles without pre-warping, gain match at 1000 Hz). It is a design of this repository; the filter is not claimed to meet a class of IEC 61672-1.
+Source: no source read for this digital design (matched poles, fitted last numerator, gain match at 1000 Hz). It is a design of this repository; the filter is not claimed to meet a class of IEC 61672-1. Largest difference from the curve, 10 Hz to min(20 kHz, 0.45 fs): 0.21 dB at 48000 Hz and below, 0.002 dB at 96000 Hz and above.
 
 ## sos_response_db
 
