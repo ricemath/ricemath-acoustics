@@ -227,6 +227,7 @@ package body Weighting_Tests is
          end loop;
       end loop;
       Filter_Properties;
+      Listed_Coefficients;
    end Properties;
 
    --  Given every row of tests/data/band_filters.tsv, when the band filter is designed and its
