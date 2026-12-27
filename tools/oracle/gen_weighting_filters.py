@@ -36,13 +36,13 @@ def response(rows: list, f: float, fs: int, t: type | None = None) -> float:
     return result
 
 
-def power(d: list, s):
+def power(d: list, s: object) -> object:
     """Return the squared size of d0 + d1 z + d2 z^2 with s = sin^2(pi f / fs)."""
     return ((d[0] + d[1] + d[2]) ** 2 * (1 - s) + (d[0] - d[1] + d[2]) ** 2 * s
             - 16 * d[0] * d[2] * s * (1 - s))
 
 
-def design(weight: str, fs: int, lib) -> list:
+def design(weight: str, fs: int, lib: object) -> list:
     """Design the sections before the gain; lib is mpmath (route O) or math (f64 mirror)."""
     pi = lib.pi
     poles = FORMULAS["weighting_poles"]()
@@ -54,13 +54,13 @@ def design(weight: str, fs: int, lib) -> list:
     lows = [(low, d1)] + ([(low, d2)] if weight == "A" else [])
     m = min(fs_, 48000)
 
-    def s_of(f):
+    def s_of(f: object) -> object:
         return lib.sin(pi * f / fs_) ** 2
 
-    def y(f):
+    def y(f: object) -> object:
         s = s_of(f)
 
-        def h(c):
+        def h(c: object) -> object:
             return f * f / (f * f + c * c)
         c = h(f1) ** 2 / (1 + (f / f4) ** 2) ** 2
         if weight == "A":
@@ -84,7 +84,7 @@ def design(weight: str, fs: int, lib) -> list:
     b0 = (w + lib.sqrt(max(0, w * w + b2c))) / 2
     b1 = (lib.sqrt(y0) - lib.sqrt(b1c)) / 2
     b2 = -b2c / (4 * b0)
-    rows = [low + d1] + ([low + d2] if weight == "A" else []) + [[b0, b1, b2] + d4]
+    rows = [low + d1] + ([low + d2] if weight == "A" else []) + [[b0, b1, b2, *d4]]
     return [[lib.mpf(v) if lib is mp else float(v) for v in r] for r in rows]
 
 

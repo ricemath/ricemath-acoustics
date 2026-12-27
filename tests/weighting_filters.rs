@@ -142,9 +142,8 @@ fn filters_follow_the_curves_up_to_0_45_fs() {
     }
 }
 
-#[test]
-fn design_coefficients_match_the_listed_lines() {
-    let a48 = [
+fn listed_a48() -> [[f64; 6]; 3] {
+    [
         [
             1.258_439_289_447_083,
             -2.516_878_578_894_166,
@@ -169,8 +168,11 @@ fn design_coefficients_match_the_listed_lines() {
             -0.405_322_549_042_830_3,
             0.041_071_592_190_644_4,
         ],
-    ];
-    let c48 = [
+    ]
+}
+
+fn listed_c48() -> [[f64; 6]; 2] {
+    [
         [
             1.006_774_661_268_315,
             -2.013_549_322_536_631,
@@ -187,8 +189,11 @@ fn design_coefficients_match_the_listed_lines() {
             -0.405_322_549_042_830_3,
             0.041_071_592_190_644_4,
         ],
-    ];
-    let a8 = [
+    ]
+}
+
+fn listed_a8() -> [[f64; 6]; 3] {
+    [
         [
             1.253_691_435_750_224,
             -2.507_382_871_500_448,
@@ -213,7 +218,12 @@ fn design_coefficients_match_the_listed_lines() {
             -0.000_138_565_340_427_395_9,
             4.800_088_391_940_026e-9,
         ],
-    ];
+    ]
+}
+
+#[test]
+fn design_coefficients_match_the_listed_lines() {
+    let (a48, c48, a8) = (listed_a48(), listed_c48(), listed_a8());
     let cases: [(Weighting, f64, &[[f64; 6]]); 3] = [
         (Weighting::A, 48000.0, &a48),
         (Weighting::C, 48000.0, &c48),
