@@ -84,9 +84,6 @@ is
 
    procedure Check_Correlation (R : Matrix; N : Natural) is
    begin
-      goto Done;
-      <<Done>>
-      null;
       if R'Length (1) = 0 and then R'Length (2) = 0 then
          return;
       end if;

@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- Ada gate: gnatcheck runs when installed in `$HOME/.local/opt/gnatcheck/gate-bin`, prints its findings and fails on them; a missing AUnit now fails the gate; two subprograms were split to meet the complexity limit (no result changes).
 - Swift: package `RiceMathAcoustics` (Swift 6, Linux) over the C library (made by `tools/gen_swift.py`), a user page `swift/README.md`, tests in the gate; Swift is no longer under construction.
 - Loudness: the K-weighting filter at a rate other than 48000 Hz follows the 48 kHz response (exact poles, three-point fit of the numerator). Results at rates other than 48000 Hz change, by at most 1.808 dB (the largest error of the old method, at 4000 Hz). Results at 48000 Hz do not change.
 - Rust library: module `whole_task` (not re-exported at the crate root) with `level_sum_and_distance`: the level of several close incoherent sources together at a distance, in one record (sum at the reference distance, attenuation, level, loudest source, excess over the loudest), and `level_sum_and_distance_u` for measured inputs. Tests replay `tests/data/whole_task.tsv`, made by `tools/oracle/gen_whole_task.py`. The other languages do not have it yet.
