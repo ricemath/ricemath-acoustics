@@ -11,8 +11,20 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 BLOCKS = re.compile(r"```vb\n(.*?)```\n+Output:\n+```text\n(.*?)```", re.DOTALL)
-NEEDLES = ("## Release notes", "tree/main/vb", "VBA in Office", "docs/excel.md", "csharp/src/RiceMath.Acoustics.csproj")
-BANNED = ("maven central", "packagist", "nuget", "under construction", "swift package index")
+NEEDLES = (
+    "## Release notes",
+    "tree/main/vb",
+    "VBA in Office",
+    "docs/excel.md",
+    "csharp/src/RiceMath.Acoustics.csproj",
+)
+BANNED = (
+    "maven central",
+    "packagist",
+    "nuget",
+    "under construction",
+    "swift package index",
+)
 
 
 def problems(page: str, output: str) -> list[str]:
