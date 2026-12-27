@@ -181,7 +181,14 @@ func SosResponseDb[T Float](sos [][6]T, frequency, sampleRate T) (T, error) {
 	}
 	w := T(2*T(math.Pi)) * (frequency / sampleRate)
 	c, s := cos(w), sin(w)
-	norm := func(b0, b1, b2 T) T { re, im := T((b0+b2)*c)+b1, (b0-b2)*s; return T(re*re) + T(im*im) }
+	norm := func(b0, b1, b2 T) T {
+		re, im := T((b0+b2)*c)+b1, (b0-b2)*s
+		if !is32[T]() {
+			halfSin := sin(w / 2)
+			re = (b0 + b1 + b2) - (2 * (b0 + b2) * halfSin * halfSin)
+		}
+		return T(re*re) + T(im*im)
+	}
 	db := T(0)
 	for _, r := range sos {
 		db += T(10 * (weightingLog10(norm(r[0], r[1], r[2])) - weightingLog10(norm(r[3], r[4], r[5]))))
