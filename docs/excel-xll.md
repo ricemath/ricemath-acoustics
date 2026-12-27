@@ -1,11 +1,5 @@
 # Excel XLL
 
-## Status
-
-The XLL supports **64-bit Excel for Windows desktop only**. It is not published
-and is not signed. Owner decision D55: the add-in is never code-signed.
-It wraps the double-precision C library; it has no web server or runtime package dependency.
-
 ## Which route
 
 Use the Office.js add-in where it is available: Excel on the web, Mac and Windows.
@@ -211,7 +205,64 @@ or an invalid numeric range. `#VALUE!` represents other C failures, such as a
 panic, null pointer or unknown error. Excel can also reject a formula before
 calling the XLL. The C status detail is not exposed as a worksheet result.
 
-## Build
+## The declarations
+
+`excel-xll/src/xll_abi.h` is our own declaration text, written from interface facts
+in the public reference for the Excel C API. As recorded in `PROVENANCE.md`, the
+Microsoft Learn documentation is CC BY 4.0; only interoperability facts were
+used. The repository code is MIT OR Apache-2.0. There is no Microsoft SDK file
+in the tree, and none is fetched for this build.
+
+Compile-time size checks pin `XCHAR` to two bytes, `XLOPER12` to 32 bytes and its
+`xltype` offset to 24 bytes. These declarations cover the needed 64-bit ABI;
+they do not provide an SDK. The harness supplies the Excel callback and checks
+registration and unregistration using the Windows loader.
+
+## Install
+
+The XLL supports **64-bit Excel for Windows desktop only**. It is not published
+and is not signed. The add-in is never code-signed.
+It wraps the double-precision C library; it has no web server or runtime package dependency.
+
+The build writes `target/xll/ricemath_acoustics.xll`. There is no signing step and
+no certificate placeholder in the build. See Technical notes for the build command.
+
+Do these steps by hand on your computer for a locally built or obtained XLL:
+
+1. Copy `ricemath_acoustics.xll` to a folder you trust and control. Keep the file
+   there after installation; use only a build you trust.
+2. For a downloaded file, right-click the XLL in File Explorer, select
+   **Properties**, tick **Unblock** if shown, then select **Apply** and **OK**.
+   Do this before adding the XLL to Excel.
+3. In 64-bit Windows Excel, choose **File > Options > Add-ins**. Select
+   **Excel Add-ins** in Manage, select **Go**, then **Browse** to the XLL.
+   Select it and leave its add-in checkbox enabled.
+4. Enter a formula such as `=ACOUSTICS.DB_FROM_POWER_RATIO(2)`.
+
+The add-in is never signed. Windows SmartScreen or Excel may warn about
+an unsigned add-in. Unblock removes the downloaded-file block; it does not sign
+the file or override an organisation's security policy. If local policy prevents
+loading it, you must resolve that policy with the administrator.
+
+
+## Example
+
+The harness prints these three exported UDF results from the decibel, air and
+frequency-weighting modules, then a `#NUM!` case. Numeric output uses 12 significant digits
+(`%.12g`), which may omit trailing zeros. The harness also prints replay and
+registration summaries outside this checked block.
+
+<!-- expected output of the XLL harness example -->
+```text
+ACOUSTICS.DB_FROM_POWER_RATIO(2) = 3.01029995664
+ACOUSTICS.SPEED_OF_SOUND_AIR(293.15) = 343.236165599
+ACOUSTICS.A_WEIGHTING(1000) = 0.000344464332758
+ACOUSTICS.DB_FROM_POWER_RATIO(-1) = #NUM!
+```
+
+## Technical notes
+
+### Build
 
 Run from the repository root on a host with the gate's required tools installed,
 including mingw-w64, the Rust `x86_64-pc-windows-gnu` target, Wine, clang-tidy and
@@ -229,39 +280,8 @@ link libraries with `cargo rustc --print native-static-libs`.
 The output is `target/xll/ricemath_acoustics.xll`. There is no signing step and
 no certificate placeholder in the build. A successful gate ends with `GATE GREEN`.
 
-## Install and unblock (owner steps)
 
-These are owner steps for a locally built or obtained XLL:
-
-1. Copy `ricemath_acoustics.xll` to a folder you trust and control. Keep the file
-   there after installation; use only a build you trust.
-2. For a downloaded file, right-click the XLL in File Explorer, select
-   **Properties**, tick **Unblock** if shown, then select **Apply** and **OK**.
-   Do this before adding the XLL to Excel.
-3. In 64-bit Windows Excel, choose **File > Options > Add-ins**. Select
-   **Excel Add-ins** in Manage, select **Go**, then **Browse** to the XLL.
-   Select it and leave its add-in checkbox enabled.
-4. Enter a formula such as `=ACOUSTICS.DB_FROM_POWER_RATIO(2)`.
-
-The add-in is never signed (D55). Windows SmartScreen or Excel may warn about
-an unsigned add-in. Unblock removes the downloaded-file block; it does not sign
-the file or override an organisation's security policy. If local policy prevents
-loading it, the owner must resolve that policy with the administrator.
-
-## The declarations
-
-`excel-xll/src/xll_abi.h` is our own declaration text, written from interface facts
-in the public reference for the Excel C API. As recorded in `PROVENANCE.md`, the
-Microsoft Learn documentation is CC BY 4.0; only interoperability facts were
-used. The repository code is MIT OR Apache-2.0. There is no Microsoft SDK file
-in the tree, and none is fetched for this build.
-
-Compile-time size checks pin `XCHAR` to two bytes, `XLOPER12` to 32 bytes and its
-`xltype` offset to 24 bytes. These declarations cover the needed 64-bit ABI;
-they do not provide an SDK. The harness supplies the Excel callback and checks
-registration and unregistration using the Windows loader.
-
-## Lint and tests
+### Lint and tests
 
 The cross compiler uses C11, `-O2`, `-Wall -Wextra -Wpedantic -Werror`,
 `-Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes`,
@@ -299,19 +319,4 @@ wine target/xll/harness.exe target/xll/ricemath_acoustics.xll \
 The gate creates these directories and makes `target/xll/runtime` private.
 The Wine prefix is `target/xll/wine`; the DLL overrides disable Mono and HTML
 components so the harness needs no downloads. Wine exercises the XLL without
-an Excel installation; loading it in Excel is the owner's installation check.
-
-## Example
-
-The harness prints these three exported UDF results from the decibel, air and
-frequency-weighting modules, then a `#NUM!` case. Numeric output uses 12 significant digits
-(`%.12g`), which may omit trailing zeros. The harness also prints replay and
-registration summaries outside this checked block.
-
-<!-- expected output of the XLL harness example -->
-```text
-ACOUSTICS.DB_FROM_POWER_RATIO(2) = 3.01029995664
-ACOUSTICS.SPEED_OF_SOUND_AIR(293.15) = 343.236165599
-ACOUSTICS.A_WEIGHTING(1000) = 0.000344464332758
-ACOUSTICS.DB_FROM_POWER_RATIO(-1) = #NUM!
-```
+an Excel installation; loading it in Excel is a check that you can run.
