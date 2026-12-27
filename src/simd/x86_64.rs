@@ -15,7 +15,9 @@ use core::arch::x86_64::{
 #[target_feature(enable = "avx2")]
 fn calculate(x: __m256d, y: __m256d, op: Operation) -> __m256d {
     match op {
-        Operation::Speed => _mm256_sqrt_pd(_mm256_mul_pd(_mm256_set1_pd(401.879_806_839_406_85), x)),
+        Operation::Speed => {
+            _mm256_sqrt_pd(_mm256_mul_pd(_mm256_set1_pd(401.879_806_839_406_85), x))
+        }
         Operation::Density => _mm256_div_pd(
             _mm256_mul_pd(y, _mm256_set1_pd(0.003_483_628_627_699_243_6)),
             x,
@@ -50,8 +52,9 @@ fn finish_group<T: Float>(
 ) {
     let mut result = [0.0_f64; 4];
     if all_valid(x) && (matches!(op, Operation::Speed) || all_valid(y)) {
+        let z = calculate(x, y, op);
         // SAFETY: result holds space for four f64 values; unaligned stores are permitted.
-        unsafe { _mm256_storeu_pd(result.as_mut_ptr(), calculate(x, y, op)) };
+        unsafe { _mm256_storeu_pd(result.as_mut_ptr(), z) };
         for (dest, r) in co.iter_mut().zip(result) {
             *dest = value(T::from_f64(r));
         }
@@ -107,11 +110,12 @@ fn wavelength32<T: Float>(a: &[T], b: &[T], out: &mut [Result<T, Error>]) {
         // SAFETY: as above, for the second input chunk.
         let y = unsafe { _mm256_loadu_ps(cb.as_ptr().cast::<f32>()) };
         let mut r = [0.0_f32; 8];
+        let z = _mm256_div_ps(x, y);
         // SAFETY: r holds space for eight f32 values.
-        unsafe { _mm256_storeu_ps(r.as_mut_ptr(), _mm256_div_ps(x, y)) };
-        for (((&p, &q), dest), z) in ca.iter().zip(cb).zip(co).zip(r) {
+        unsafe { _mm256_storeu_ps(r.as_mut_ptr(), z) };
+        for (((&p, &q), dest), lane) in ca.iter().zip(cb).zip(co).zip(r) {
             *dest = if p.is_finite() && p > T::ZERO && q.is_finite() && q > T::ZERO {
-                value(T::from_f64(f64::from(z)))
+                value(T::from_f64(f64::from(lane)))
             } else {
                 Operation::Wavelength.scalar(p, q)
             };
@@ -126,19 +130,21 @@ pub(crate) fn run<T: Float>(
     op: Operation,
 ) -> usize {
     let narrow = T::MANTISSA_DIGITS == 24;
-    let width = if narrow && matches!(op, Operation::Wavelength) { 8 } else { 4 };
+    let width = if narrow && matches!(op, Operation::Wavelength) {
+        8
+    } else {
+        4
+    };
     let done = a.len().min(b.len()).min(out.len()) / width * width;
-    let (a, b, out) = (&a[..done], &b[..done], &mut out[..done]);
-    // SAFETY: dispatch checked AVX2; T is f32 when MANTISSA_DIGITS is 24, else f64
-    // (the only Float types), and the slices hold whole groups.
-    unsafe {
-        if narrow && width == 8 {
-            wavelength32(a, b, out);
-        } else if narrow {
-            kernel32(a, b, out, op);
-        } else {
-            kernel64(a, b, out, op);
-        }
+    if narrow && width == 8 {
+        // SAFETY: dispatch checked AVX2; T is f32 and the slices hold whole groups.
+        unsafe { wavelength32(a, b, out) };
+    } else if narrow {
+        // SAFETY: dispatch checked AVX2; T is f32 and the slices hold whole groups.
+        unsafe { kernel32(a, b, out, op) };
+    } else {
+        // SAFETY: dispatch checked AVX2; T is f64 and the slices hold whole groups.
+        unsafe { kernel64(a, b, out, op) };
     }
     done
 }
