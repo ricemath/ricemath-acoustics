@@ -269,8 +269,9 @@ export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
 export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L /usr/aarch64-linux-gnu"
 cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --all-targets -- -D warnings
 cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --all-targets -- -D warnings
-cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
-cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
+# Optimize ARM64 test builds to keep QEMU runs practical while retaining debug checks.
+CARGO_PROFILE_DEV_OPT_LEVEL=2 CARGO_PROFILE_TEST_OPT_LEVEL=2 cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+CARGO_PROFILE_DEV_OPT_LEVEL=2 CARGO_PROFILE_TEST_OPT_LEVEL=2 cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
 
 step "validation report is current"
 cargo run --offline --locked $J --example validation_report | diff - docs/validation-report.json

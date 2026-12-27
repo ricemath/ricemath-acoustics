@@ -9,6 +9,9 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+const arm64TestCommands = gate
+  .split('\n')
+  .filter((line) => line.includes('cargo test') && line.includes('--target aarch64-unknown-linux-gnu'));
 const prefix = gate.slice(0, gate.indexOf('step "gate prerequisite regression tests"'));
 const targets = ['thumbv7em-none-eabihf', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
 const tools = [...gate.matchAll(/for tool in ([^;]+); do/g)]
@@ -59,4 +62,18 @@ test('Given ARM64 tools and target, when prerequisites run, then checks pass', (
   const result = run(t);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /PREREQUISITES READY/);
+});
+
+test('Given the gate, when ARM64 tests run, then optimized debug builds run the same tests', () => {
+  const originalCommands = [
+    'cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch',
+    'cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch',
+  ];
+  assert.equal(arm64TestCommands.length, originalCommands.length);
+  arm64TestCommands.forEach((command, index) => {
+    assert.match(command, /^CARGO_PROFILE_DEV_OPT_LEVEL=2 CARGO_PROFILE_TEST_OPT_LEVEL=2 cargo test /);
+    assert.equal(command.replace(/^CARGO_PROFILE_DEV_OPT_LEVEL=2 CARGO_PROFILE_TEST_OPT_LEVEL=2 /, ''), originalCommands[index]);
+    assert.doesNotMatch(command, /(?:^|\s)--release(?:\s|$)/);
+  });
+  assert.match(gate, /printf '\\nGATE GREEN\\n'\s*$/);
 });
