@@ -388,7 +388,7 @@ fn design_rows(a: bool, fs: f64) -> [[f64; 6]; 3] {
 ///
 /// - algorithm: the equation is in the method section.
 /// - Method: `docs/methods/weighting.md#weighting_filter`.
-/// - Gap: no source read for the digital A and C filter design (bilinear map of the poles, gain match at 1000 Hz).
+/// - Gap: no source read for the digital A and C filter design (matched poles, fitted last numerator, gain match at 1000 Hz).
 pub fn weighting_filter<T: Float>(
     weighting: Weighting,
     sample_rate: T,
