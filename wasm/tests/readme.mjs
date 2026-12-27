@@ -3,7 +3,7 @@
 // and the old repository name are checked.
 // The test copies acoustics.js and acoustics.wasm to a temporary folder, as the installed package has them.
 // Needs: acoustics.wasm in wasm/js/ (wasm/build-npm.sh) or at RICEMATH_ACOUSTICS_WASM
-// (default target/wasm/acoustics.wasm, made by the gate).
+// (default target/wasm/acoustics.wasm, built with wasm/build-npm.sh).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';

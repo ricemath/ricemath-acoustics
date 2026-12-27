@@ -44,7 +44,7 @@ static int docs_names(const char *document) {
     return errors;
 }
 static int docs_requirements(const char *document) {
-    static const char *const required[] = {"not signed", "Unblock", "SmartScreen", "owner steps", "public reference", "no Microsoft SDK", "CC BY 4.0", "size checks"};
+    static const char *const required[] = {"not signed", "Unblock", "SmartScreen", "Do these steps by hand", "public reference", "no Microsoft SDK", "CC BY 4.0", "size checks"};
     int errors = 0;
     for (size_t i = 0; i < sizeof(required) / sizeof(required[0]); ++i) {
         if (strstr(document, required[i]) == NULL) {
