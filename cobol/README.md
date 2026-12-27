@@ -1369,7 +1369,7 @@ Note: near_limit (input temperature)
 
 **In plain words:** Tells you the two filter sections of the K-weighting (a high shelf and a high-pass) for a sample rate.
 
-**Inputs:** `sample_rate`: samples per second. At 48000 Hz the sections are the values of the standard; at another rate they are changed with the inverse bilinear transform and then the bilinear transform (our choice).
+**Inputs:** `sample_rate`: samples per second. At 48000 Hz the sections are the values of the standard. At another rate the response is the same as at 48 kHz: the poles are exact and the numerator is a three-point fit (our choice). The largest error is 0.025 dB at 8000 Hz and 0.24 dB at 4000 Hz. Below 4000 Hz the filter is less exact. Below about 100 Hz it is not usable, because the high-pass is near half the rate.
 
 **Result:** two sections `[b0, b1, b2, 1, a1, a2]`.
 

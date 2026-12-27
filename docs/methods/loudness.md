@@ -14,7 +14,7 @@ Source: Recommendation ITU-R BS.1770-5, Annex 1, tables 1 to 3, equations 2 to 7
 
 The two K-weighting sections (shelf, high-pass) for a sample rate.
 
-Steps: at 48000 Hz the digits of the standard tables; at another rate each section goes to the analogue form by the inverse bilinear transform and to the new rate by the bilinear transform, without pre-warping.
+Steps: at 48000 Hz the digits of the standard tables; at another rate the poles keep their time response (exact poles) and the numerator is fitted at three points (shelf) or one point (high-pass), so that the response is the same as at 48 kHz. The largest error is 0.025 dB at 8000 Hz and 0.24 dB at 4000 Hz. Below 4000 Hz the filter is less exact. Below about 100 Hz it is not usable, because the high-pass is near half the rate.
 
 Range and errors: sample_rate finite and > 0.
 
