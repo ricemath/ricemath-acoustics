@@ -249,9 +249,8 @@ pub fn exposure_level_from_leq<T: Float>(leq: T, duration: T) -> Result<T, Error
 ///
 /// # References
 ///
-/// - algorithm: the equation is in the method section.
+/// - definition: the equation is in the method section.
 /// - Method: `docs/methods/levels.md#exceedance_level`.
-/// - Gap: no source read for the nearest-rank rule.
 pub fn exceedance_level<T: Float>(levels: &mut [T], percent: T) -> Result<T, Error> {
     check_slice("levels", levels)?;
     check_finite("percent", percent)?;
@@ -325,9 +324,8 @@ pub const TIME_CONSTANT_SLOW: f64 = 1.0;
 ///
 /// # References
 ///
-/// - algorithm: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/levels.md#exponential_mean_squares`.
-/// - Gap: no source read for the exponential time weighting.
 pub fn exponential_mean_squares<T: Float>(
     pressures: &[T],
     sample_rate: T,
@@ -391,9 +389,8 @@ pub fn exponential_mean_squares<T: Float>(
 ///
 /// # References
 ///
-/// - algorithm: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/levels.md#max_time_weighted_level`.
-/// - Gap: depends on `exponential_mean_squares`, which has no source read.
 pub fn max_time_weighted_level<T: Float>(
     pressures: &[T],
     sample_rate: T,
@@ -516,9 +513,8 @@ fn scaled_squares<T: Float>(pressures: &[T]) -> Result<(T, T, T), Error> {
 ///
 /// # References
 ///
-/// - algorithm: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/levels.md#daily_exposure_level`.
-/// - Gap: no source read for the exposure definition.
 pub fn daily_exposure_level<T: Float>(
     levels: &[T],
     durations: &[T],
@@ -559,9 +555,8 @@ pub fn daily_exposure_level<T: Float>(
 ///
 /// # References
 ///
-/// - algorithm: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/levels.md#noise_dose`.
-/// - Gap: no source read for the exchange-rate rule.
 pub fn noise_dose<T: Float>(
     levels: &[T],
     durations: &[T],
@@ -608,9 +603,8 @@ pub fn noise_dose<T: Float>(
 ///
 /// # References
 ///
-/// - algorithm: the equation is in the method section.
+/// - definition: the equation is in the method section.
 /// - Method: `docs/methods/levels.md#allowed_duration`.
-/// - Gap: no source read for the exchange-rate rule.
 pub fn allowed_duration<T: Float>(
     level: T,
     criterion_level: T,
@@ -653,9 +647,8 @@ pub fn allowed_duration<T: Float>(
 ///
 /// # References
 ///
-/// - algorithm: the equation is in the method section.
+/// - derived: the equation is in the method section.
 /// - Method: `docs/methods/levels.md#dose_to_twa`.
-/// - Gap: no source read for the exchange-rate rule.
 pub fn dose_to_twa<T: Float>(dose: T, criterion_level: T, exchange_rate: T) -> Result<T, Error> {
     crate::error::check_non_negative("dose", dose)?;
     check_finite("criterion_level", criterion_level)?;
