@@ -26,18 +26,22 @@ RECORDING = {
     "band_bank_design": ("fraction, first_index, order, sample_rate, band_count",
                          "% Output sos: band_count*order rows of six scalars.\n"),
     "band_bank_accumulate": ("order, sos, state, samples, calibration, energy",
-                             "% Use [energy, err, state]; state is one row of two scalars per SOS row.\n"),
-    "recording_band_levels": ("fraction, first_index, order, samples, sample_rate, calibration, reference, band_count",
+                             "% Use [energy, err, state]; state is one row of two scalars "
+                             "per SOS row.\n"),
+    "recording_band_levels": ("fraction, first_index, order, samples, sample_rate, calibration, "
+                               "reference, band_count",
                               "% Output: one level in dB per band.\n"),
     "weighted_energy_accumulate": ("sos, state, samples, calibration, energy",
                                    "% sos may be empty; use [energy, err, state] to continue.\n"),
     "recording_total_level": ("weighting, samples, sample_rate, calibration, reference",
                               "% Output: weighted total level in dB.\n"),
-    "recording_level_series": ("weighting, samples, sample_rate, calibration, reference, time_constant",
+    "recording_level_series": ("weighting, samples, sample_rate, calibration, reference, "
+                               "time_constant",
                                "% Output: one level in dB for each sample.\n"),
     "channel_weights": ("layout", "% Output: one weight for each channel of the layout.\n"),
     "segment_powers": ("samples, weights, sample_rate, state",
-                       "% samples: one column for each channel; use [powers, err, state] to continue.\n"),
+                       "% samples: one column for each channel; "
+                       "use [powers, err, state] to continue.\n"),
     "programme_loudness": ("layout, samples, sample_rate",
                            "% samples: one column for each channel of the layout.\n"),
 }
@@ -128,7 +132,8 @@ def slice_entry(name: str, help_text: str, params: list[str]) -> tuple[str, str,
                       for p, k in zip(usage, spec, strict=True))
     text = wrapper(name, help_text, ", ".join(usage),
                    (vectors, "real column vector, matrix or scalar",
-                    "% Real vectors (may be empty); optional final scalar selects buffer capacity.\n"))
+                    "% Real vectors (may be empty); "
+                    "optional final scalar selects buffer capacity.\n"))
     return adapter, entry, text
 
 
@@ -142,7 +147,9 @@ UNITS = {"temperature": "K", "pressure": "Pa", "speed": "m/s", "frequency": "Hz"
          **dict.fromkeys(("duration", "criterion_duration", "reverberation_time"), "s")}
 
 
-def scalar_adapter(name: str, inputs: list[list[str]], output: str, kind: str, single: bool) -> str:
+def scalar_adapter(
+    name: str, inputs: list[list[str]], output: str, kind: str, *, single: bool
+) -> str:
     """Return the C adapter of a scalar call in double or single form."""
     suffix = "_f32" if single else ""
     out_type = output.replace("double", "float") if single else output
@@ -170,7 +177,9 @@ def scalar_entry(name: str, help_text: str, params: list[str]) -> tuple[str, str
     kind = ("b" if output == "rm_acoustics_band"
             else "i" if output in ("int32_t", "size_t") else "d")
     kinds = "".join({"double": "d", "int32_t": "i", "uint32_t": "u"}[t] for t, _ in inputs)
-    adapters = "\n".join(scalar_adapter(name, inputs, output, kind, s) for s in (False, True))
+    adapters = "\n".join(
+        scalar_adapter(name, inputs, output, kind, single=s) for s in (False, True)
+    )
     entry = f'    {{"{name}", "{kinds}", \'{kind}\', call_{name}, call_{name}_f32}},'
     input_help = "".join(f"% Input {p}: {UNITS.get(p, 'dimensionless')}.\n" for _, p in inputs)
     output_help = "struct fields lower, centre, upper (Hz)" if kind == "b" else "numeric array"
