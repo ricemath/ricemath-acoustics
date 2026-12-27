@@ -118,7 +118,7 @@ output unchanged: -1.0
 - **Absorption area:** the surface area times its absorption coefficient, added for all surfaces.
 - **Sabine, Eyring, Millington:** three methods to find the reverberation time of a room from its absorption.
 - **Clarity (C50, C80):** how much early sound there is compared to late sound. It shows how clear speech or music is.
-- **Definition (D50):** the part of the sound energy that comes early, as a fraction from 0 to 1.
+- **Definition:** the part of the sound energy that comes early, as a fraction from 0 to 1.
 - **Centre time:** the average arrival time of the sound energy.
 - **Transmission loss:** how many dB a wall removes from the sound that goes through it.
 - **Mass law:** the rule that a heavier wall stops more sound.
@@ -1947,7 +1947,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 | `out` | `size_t *` | section count | Caller-owned result storage | Required, writable and aligned; no overlap with other arguments. |
 | `detail` | `rm_acoustics_error_detail *` | 1 | Caller-owned error detail | NULL allowed; otherwise writable, aligned and separate from other arguments. |
 
-**Result:** `int32_t` status; 0 means success. Writes filter coefficients to `sos` and their section count to `out`. The output type is `size_t *`. `out` gives the row count. Each SOS row holds `[b0, b1, b2, 1, a1, a2]`; later rows stay unchanged.
+**Result:** `int32_t` status; 0 means success. Writes filter coefficients to `sos` and their section count to `out`. The output type is `size_t *`. `out` gives the row count. Each SOS row holds `[b0, b1, b2, 1, a1, a2]`; rows after the written ones stay unchanged.
 
 **Errors:** `invalid_input`: fraction is zero, order is outside 1 to 4, sample_rate is not finite and positive or is at most twice the upper edge, or sos has fewer than order rows. Correct the band, rate or buffer. `no_value`: a band edge or coefficient cannot be represented; use a less extreme band or double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 
@@ -2780,7 +2780,7 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 | `out` | `size_t *` | section count | Caller-owned result storage | Required, writable and aligned; no overlap with other arguments. |
 | `detail` | `rm_acoustics_error_detail *` | 1 | Caller-owned error detail | NULL allowed; otherwise writable, aligned and separate from other arguments. |
 
-**Result:** `int32_t` status; 0 means success. Writes weighting coefficients to `sos` and their section count to `out`. The output type is `size_t *`. `out` gives the row count. Each SOS row holds `[b0, b1, b2, 1, a1, a2]`; later rows stay unchanged.
+**Result:** `int32_t` status; 0 means success. Writes weighting coefficients to `sos` and their section count to `out`. The output type is `size_t *`. `out` gives the row count. Each SOS row holds `[b0, b1, b2, 1, a1, a2]`; rows after the written ones stay unchanged.
 
 **Errors:** `invalid_input`: weighting is not 0, 1 or 2, sample_rate is not finite and positive, A or C has a rate at most 2000 Hz, or sos has too few rows. Supply 3 rows for A or 2 for C. Z needs no rows. `no_value`: the design cannot be represented; change the rate or use double precision. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
 

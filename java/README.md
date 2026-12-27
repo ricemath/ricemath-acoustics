@@ -1092,44 +1092,6 @@ Decodes a C error code and returns its native category name.
 
 Returns the native library version string. Takes no input.
 
-## Uncertainty
-
-Plain calls do not change. Every call shown above keeps its signature, its result and its error
-messages, and it needs no extra dependency and does no extra work. This section is for the case
-where an input is a measurement with a known standard deviation.
-
-Each method with a measured form takes `Measured` values in place of plain numbers and returns a
-`MeasuredResult` with `value()`, `stdDev()`, `gradient()` and `warnings()`. The plain call and the
-measured call side by side:
-
-```java
-double c = Acoustics.speedOfSoundAir(293.15);                      // plain call
-MeasuredResult m = Acoustics.speedOfSoundAir(new Measured(293.15, 0.5)); // measured call
-// m.value() has the same bits as c; m.stdDev() is the propagated standard deviation.
-
-double lambda = Acoustics.wavelength(343.0, 1000.0);               // plain call
-MeasuredResult l = Acoustics.wavelength(new Measured(343.0, 2.0),
-        new Measured(1000.0, 10.0));                                // measured call
-```
-
-`Measured.exact(x)` marks an input with no uncertainty. For inputs that are correlated, call
-`Acoustics.propagate(name, values, stdDevs, correlation)` with a symmetric correlation matrix, or
-pass `null` for independent inputs. A result near a corner or an input limit carries the warning
-`near_limit: <input>`. A point where the C function gives an error throws `AcousticsException`
-that names the reason and the input.
-
-## Release notes
-
-0.1.2: Java 22 bindings for the C library, with double and single precision methods,
-structured errors and caller-owned arrays.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ### highestBandIndex
 
 `int highestBandIndex(int fraction, double sampleRate)`
@@ -1423,3 +1385,41 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 **It fails when:** the C library rejects an input; the method throws `AcousticsException` with the field and reason.
 
 **Method:** Calls the C function `rm_acoustics_programme_loudness`.
+
+## Uncertainty
+
+Plain calls do not change. Every call shown above keeps its signature, its result and its error
+messages, and it needs no extra dependency and does no extra work. This section is for the case
+where an input is a measurement with a known standard deviation.
+
+Each method with a measured form takes `Measured` values in place of plain numbers and returns a
+`MeasuredResult` with `value()`, `stdDev()`, `gradient()` and `warnings()`. The plain call and the
+measured call side by side:
+
+```java
+double c = Acoustics.speedOfSoundAir(293.15);                      // plain call
+MeasuredResult m = Acoustics.speedOfSoundAir(new Measured(293.15, 0.5)); // measured call
+// m.value() has the same bits as c; m.stdDev() is the propagated standard deviation.
+
+double lambda = Acoustics.wavelength(343.0, 1000.0);               // plain call
+MeasuredResult l = Acoustics.wavelength(new Measured(343.0, 2.0),
+        new Measured(1000.0, 10.0));                                // measured call
+```
+
+`Measured.exact(x)` marks an input with no uncertainty. For inputs that are correlated, call
+`Acoustics.propagate(name, values, stdDevs, correlation)` with a symmetric correlation matrix, or
+pass `null` for independent inputs. A result near a corner or an input limit carries the warning
+`near_limit: <input>`. A point where the C function gives an error throws `AcousticsException`
+that names the reason and the input.
+
+## Release notes
+
+0.1.2: Java 22 bindings for the C library, with double and single precision methods,
+structured errors and caller-owned arrays.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
