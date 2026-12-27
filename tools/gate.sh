@@ -425,6 +425,16 @@ PY_NUGET
 dotnet build csharp/tests/RiceMath.Acoustics.Tests.csproj --nologo -v q -p:PackageFolder="$PWD/target/csharp/nupkg" -p:PackageVersion="$cargo_version" -p:BaseIntermediateOutputPath="$PWD/target/csharp/obj/pkg-tests/" -p:BaseOutputPath="$PWD/target/csharp/bin/pkg-tests/"
 env -u RICEMATH_ACOUSTICS_LIB dotnet target/csharp/bin/pkg-tests/Debug/net10.0/RiceMath.Acoustics.Tests.dll target/csharp/fixture_results.tsv
 
+step "Visual Basic: build with no package source, tests, example and page"
+command -v dotnet >/dev/null 2>&1 || { echo "ERROR: required tool dotnet is not installed"; exit 1; }
+mkdir -p target/vb/nosrc
+for vb_project in vb/example/Example.vbproj vb/tests/RiceMath.Acoustics.Vb.Tests.vbproj; do
+  dotnet build "$vb_project" -c Release -warnaserror -p:RestoreSources="$PWD/target/vb/nosrc" --nologo -v q
+done
+RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" dotnet target/vb/bin/RiceMath.Acoustics.Vb.Tests/Release/net10.0/RiceMath.Acoustics.Vb.Tests.dll target/csharp/fixture_results.tsv
+RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" dotnet target/vb/bin/Example/Release/net10.0/Example.dll > target/vb/example.out
+python3 -I tools/check_vb_page.py target/vb/example.out
+
 step "C library: no_std static library for thumbv7em-none-eabihf"
 cargo rustc --offline --locked $J --release -p ricemath-acoustics-capi --lib --crate-type staticlib --no-default-features --target thumbv7em-none-eabihf -- -D warnings
 test -s target/thumbv7em-none-eabihf/release/libricemath_acoustics_capi.a
