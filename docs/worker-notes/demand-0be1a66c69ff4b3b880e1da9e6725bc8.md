@@ -1,1 +1,0 @@
-- cargo fmt applied to src/weighting.rs and tests/weighting_filters.rs; fmt --check clean; cargo test --test weighting_filters: 4 passed.
