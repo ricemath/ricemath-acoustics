@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- C library: the shared library names itself (`libricemath_acoustics_capi.so` on Linux, `@rpath/libricemath_acoustics_capi.dylib` on macOS) and not a folder of the build machine, so a program finds it where it is installed. The release archives are checked for this name and run from a folder with no build folder.
 - MATLAB and Octave: the 9 recording and loudness functions `band_bank_design`, `band_bank_accumulate`, `recording_band_levels`, `weighted_energy_accumulate`, `recording_total_level`, `recording_level_series`, `channel_weights`, `segment_powers` and `programme_loudness` are in the package, with a call for each in `docs/matlab.md`.
 - Docs: for `band_bank_design`, `band_bank_accumulate` and `recording_band_levels`, `order` is the filter order (the number of sections for each band), not the number of bands (`docs/perl.md`, `python/README.md`).
 - Licences: `NOTICE` ends with the licence texts of the crates that the compiled packages contain (`tools/third_party_notices.py --write`; the gate runs `--check`). `libm` is listed as MIT only, as its Cargo.toml says. The wheel carries `NOTICE` with `LICENSE-MIT` and `LICENSE-APACHE` (`license-files`); the gate checks the wheel and the npm and C copies of `NOTICE`.

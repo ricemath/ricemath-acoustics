@@ -36,6 +36,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_acoustics_capi -
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library records only its short name (`libricemath_acoustics_capi.so` on Linux, `@rpath/libricemath_acoustics_capi.dylib` on macOS), so a program finds it through an rpath or a folder of the loader search path, not through the build folder.
+
 
 Use this include line:
 
