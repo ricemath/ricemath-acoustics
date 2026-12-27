@@ -13,15 +13,15 @@ pub(crate) fn library() -> Result<PathBuf, String> {
     BUILT.get_or_init(build).clone()
 }
 
-fn repository() -> PathBuf {
+fn repository() -> Result<PathBuf, String> {
     Path::new(env!("CARGO_MANIFEST_DIR"))
         .parent()
-        .expect("repository root")
-        .to_path_buf()
+        .map(Path::to_path_buf)
+        .ok_or_else(|| "the capi manifest folder has no parent (repository root)".to_string())
 }
 
 fn build() -> Result<PathBuf, String> {
-    let root = repository();
+    let root = repository()?;
     let target = root.join("target/capi-tests");
     let cargo = std::env::var_os("CARGO").unwrap_or_else(|| "cargo".into());
     let output = Command::new(cargo)
