@@ -30,6 +30,15 @@ function value = test_loudness(name, fields)
         case 'band_bank_levels'
             out = f(a(1), a(2), a(3));
             value = out(1);
+        otherwise
+            value = recording_row(name, a, fields);
+    end
+end
+
+function value = recording_row(name, a, fields)
+    % Call one recording or programme function with the arguments of a reference row.
+    f = str2func(['ricemath.acoustics.', name]);
+    switch name
         case 'band_bank_design'
             out = f(a(1), a(2), a(3), a(4), 1);
             value = out(a(5) + 1, a(6) + 1);
@@ -130,8 +139,10 @@ end
 %!test
 %! k = 'ricemath:acoustics:invalid_input';
 %! assert(fault_kind('ricemath.acoustics.band_bank_design', 1, 0, 2, -1, 1), k);
-%! assert(fault_kind('ricemath.acoustics.band_bank_accumulate', 2, ones(3, 6), [], [1; 2], 1, 0), k);
-%! assert(fault_kind('ricemath.acoustics.recording_band_levels', 1, 0, 2, [1; 2; 3], -1, 1, 1, 1), k);
+%! assert(fault_kind('ricemath.acoustics.band_bank_accumulate', 2, ones(3, 6), [], ...
+%!                    [1; 2], 1, 0), k);
+%! assert(fault_kind('ricemath.acoustics.recording_band_levels', 1, 0, 2, [1; 2; 3], ...
+%!                    -1, 1, 1, 1), k);
 %! assert(fault_kind('ricemath.acoustics.weighted_energy_accumulate', [], [], [1 2; 3 4], 1, 0), k);
 %! assert(fault_kind('ricemath.acoustics.recording_total_level', 99, [1; 2], 8000, 1, 1), k);
 %! assert(fault_kind('ricemath.acoustics.recording_level_series', 2, [1; 2], 8000, 1, 1, -1), k);
