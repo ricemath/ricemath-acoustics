@@ -17,21 +17,30 @@ DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 SCALARS = {"double": ("d", "double"), "int32_t": ("i", "int32_t"), "uint32_t": ("u", "uint32_t"),
            "size_t": ("u", "size_t")}
-# Functions that need work memory or state buffers that the gateway cannot give yet:
-# the page names them.
-NOT_YET = frozenset({
-    "band_bank_design",
-    "band_bank_accumulate",
-    "recording_band_levels",
-    "weighted_energy_accumulate",
-    "recording_total_level",
-    "recording_level_series",
-    "channel_weights",
-    "segment_powers",
-    "programme_loudness",
-    # It gives a record of several results; the single functions that it joins are in this language.
-    "level_sum_and_distance",
-})
+# Nothing is deferred: the nine recording and loudness calls have their own gateway file.
+NOT_YET: frozenset[str] = frozenset()
+# These return a record of several results; the single functions that it joins are in this language.
+RECORD_RESULT = frozenset({"level_sum_and_distance"})
+# Recording and loudness calls: MATLAB inputs, kinds and the extra help line of each.
+RECORDING = {
+    "band_bank_design": ("fraction, first_index, order, sample_rate, band_count",
+                         "% Output sos: band_count*order rows of six scalars.\n"),
+    "band_bank_accumulate": ("order, sos, state, samples, calibration, energy",
+                             "% Use [energy, err, state]; state is one row of two scalars per SOS row.\n"),
+    "recording_band_levels": ("fraction, first_index, order, samples, sample_rate, calibration, "
+                              "reference, band_count", "% Output: one level in dB per band.\n"),
+    "weighted_energy_accumulate": ("sos, state, samples, calibration, energy",
+                                   "% sos may be empty; use [energy, err, state] to continue.\n"),
+    "recording_total_level": ("weighting, samples, sample_rate, calibration, reference",
+                              "% Output: weighted total level in dB.\n"),
+    "recording_level_series": ("weighting, samples, sample_rate, calibration, reference, time_constant",
+                               "% Output: one level in dB for each sample.\n"),
+    "channel_weights": ("layout", "% Output: one weight for each channel of the layout.\n"),
+    "segment_powers": ("samples, weights, sample_rate, state",
+                       "% samples: one column for each channel; use [powers, err, state] to continue.\n"),
+    "programme_loudness": ("layout, samples, sample_rate",
+                           "% samples: one column for each channel of the layout.\n"),
+}
 def wrapper(name: str, help_text: str, usage: str, helps: tuple[str, str, str]) -> str:
     """Return the text of one wrapper file; helps is input, output and shape help."""
     input_help, output_help, shape_help = helps
@@ -107,6 +116,17 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     for help_text, name, signature in re.findall(pattern, header):
         if name in NOT_YET:
             skipped.append(name)
+            continue
+        if name in RECORD_RESULT:
+            continue
+        if name in RECORDING:
+            usage, extra = RECORDING[name]
+            names.append(name)
+            files[f"+ricemath/+acoustics/{name}.m"] = wrapper(
+                name, help_text, usage,
+                ("".join(f"% Input {p}: {'real matrix' if p in ('samples', 'state', 'sos') else 'dimensionless'}.\n"
+                         for p in usage.split(", ")) + extra,
+                 "real column vector, matrix or scalar", "% Optional final scalar is not used here.\n"))
             continue
         params = signature.split(", ")
         if any("*" in p or "size_t" in p for p in params[:-2]):
