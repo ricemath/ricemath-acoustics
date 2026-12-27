@@ -122,6 +122,28 @@ require(all(isinstance(creator, dict) and creator.get("orcid") == "" for creator
         ".zenodo.json creator orcid must be an empty string")
 PY_RELEASE
 
+step "third-party NOTICE: the licence texts of the compiled crates are current"
+python3 -I tools/third_party_notices.py --check
+
+step "NOTICE copies: npm package and C archive ship the root NOTICE"
+python3 -I - <<'PY_NOTICE_COPIES'
+import json
+import pathlib
+import sys
+
+root = pathlib.Path(".")
+notice = (root / "NOTICE").read_bytes()
+files = json.loads((root / "wasm/js/package.json").read_text(encoding="utf-8"))["files"]
+if "NOTICE" not in files:
+    sys.exit("NOTICE copies: wasm/js/package.json files lists no NOTICE")
+if "cp \"$root/$f\" \"$root/wasm/js/$f\"" not in (root / "wasm/build-npm.sh").read_text(encoding="utf-8"):
+    sys.exit("NOTICE copies: wasm/build-npm.sh does not copy NOTICE")
+if "NOTICE" not in (root / ".github/workflows/c-release.yml").read_text(encoding="utf-8"):
+    sys.exit("NOTICE copies: c-release.yml does not copy NOTICE into the C archive")
+if (root / "wasm/js/NOTICE").exists() and (root / "wasm/js/NOTICE").read_bytes() != notice:
+    sys.exit("NOTICE copies: wasm/js/NOTICE differs from NOTICE")
+PY_NOTICE_COPIES
+
 step "Python version: python/pyproject.toml equals Cargo.toml"
 python3 -I - <<'PY_VERSION'
 import pathlib
@@ -556,7 +578,7 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2
   done
   # The source package comes first: copy_capi.py puts licence copies in python/, and maturin refuses a
   # licence file that it finds both there and in the repository root.
-  find python -maxdepth 1 -name 'LICENSE-*' -delete
+  find python -maxdepth 1 \( -name 'LICENSE-*' -o -name 'NOTICE' \) -delete
   rm -rf target/sdist
   (cd python && maturin sdist --out ../target/sdist)
   python3 -I tools/check_sdist.py target/sdist
@@ -567,6 +589,20 @@ if command -v maturin >/dev/null 2>&1 && python3 -c 'import pytest' >/dev/null 2
   find python/pyrmathacoustics/_lib -depth -delete
   mapfile -t wheels < <(find target/wheels -name 'pyrmathacoustics-0.1.2-cp311-abi3-*.whl')
   [ "${#wheels[@]}" -eq 1 ] || fail "expected exactly one pyrmathacoustics-0.1.2-cp311-abi3-*.whl: ${wheels[*]}"
+  python3 -I - "${wheels[0]}" <<'PY_WHEEL_NOTICE'
+import pathlib
+import sys
+import zipfile
+
+wheel = sys.argv[1]
+with zipfile.ZipFile(wheel) as archive:
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        inside = [n for n in archive.namelist() if n.endswith(".dist-info/licenses/" + name)]
+        if len(inside) != 1:
+            sys.exit(f"wheel: expected one {name} in dist-info/licenses, found {inside}")
+        if archive.read(inside[0]) != pathlib.Path(name).read_bytes():
+            sys.exit(f"wheel: {inside[0]} differs from the root {name}")
+PY_WHEEL_NOTICE
   # No pipe into grep -q: it exits at the first match, and pipefail then reports the writer's
   # broken pipe as a missing file.
   wheel_files=$(python3 -m zipfile -l "${wheels[0]}")

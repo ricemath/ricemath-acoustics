@@ -31,8 +31,8 @@ def main() -> None:
     target = ROOT / "python" / "pyrmathacoustics" / "_lib"
     target.mkdir(parents=True, exist_ok=True)
     shutil.copy2(release / library_name(), target / library_name())
-    # The licence files live in the repository root; the metadata needs them next to pyproject.toml.
-    for licence in ("LICENSE-MIT", "LICENSE-APACHE"):
+    # The licence files and NOTICE live in the repository root; the metadata needs them next to pyproject.toml.
+    for licence in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
         shutil.copyfile(ROOT / licence, ROOT / "python" / licence)
 
 

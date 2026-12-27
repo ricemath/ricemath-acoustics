@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- Licences: `NOTICE` ends with the licence texts of the crates that the compiled packages contain (`tools/third_party_notices.py --write`; the gate runs `--check`). `libm` is listed as MIT only, as its Cargo.toml says. The wheel carries `NOTICE` with `LICENSE-MIT` and `LICENSE-APACHE` (`license-files`); the gate checks the wheel and the npm and C copies of `NOTICE`.
 - ARM64 QEMU gate tests use optimization level 2 with debug checks retained, reducing emulated test time.
 - C tests: `capi/tests/doc_page.rs` and `capi/tests/uncertain_release.rs` build the C library themselves with `cargo build --offline --locked --release -p ricemath-acoustics-capi --target-dir target/capi-tests` (helper `capi/tests/capi_build/mod.rs`, `CARGO_BUILD_TARGET` removed) and no longer look for it in `target/release`, so they pass whatever `CARGO_TARGET_DIR` is set.
 - Weighting filters: matched poles and a three-point fitted last numerator follow the A and C curves more closely. A and C levels from recordings change, most at high frequencies. No class of IEC 61672-1 is claimed.

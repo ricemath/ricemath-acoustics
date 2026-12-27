@@ -235,6 +235,7 @@ jobs:
             grep -q "include/$LIB_HEADER" listing.txt
             grep -q "include/$LIB_UNCERTAIN_HEADER" listing.txt
             grep -q "LICENSE" listing.txt
+            grep -q "NOTICE" listing.txt
             grep -q "lib/" listing.txt
             rm -f listing.txt
           done
