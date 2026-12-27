@@ -9,7 +9,9 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
-const arm64TestCommands = gate.split('\n').filter((line) => line.includes('cargo test') && line.includes('--target aarch64-unknown-linux-gnu'));
+const arm64TestCommands = gate
+  .split('\n')
+  .filter((line) => line.includes('cargo test') && line.includes('--target aarch64-unknown-linux-gnu'));
 const prefix = gate.slice(0, gate.indexOf('step "gate prerequisite regression tests"'));
 const targets = ['thumbv7em-none-eabihf', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
 const tools = [...gate.matchAll(/for tool in ([^;]+); do/g)]
