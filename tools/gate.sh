@@ -218,6 +218,77 @@ if size > LIMIT:
 print(f"crates.io package: {len(paths)} files, archive {size} bytes")
 PY_PACKAGE
 
+step "crates.io package: unpack it and run its tests as a user gets them (no python3, node or git)"
+python3 -I - <<'PY_PACKAGE_TEST'
+import glob
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+CRATE = "ricemath-acoustics"
+PATCH = 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'
+LINKS = ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar")
+STUBS = ("python3", "node", "git")
+repo = pathlib.Path.cwd()
+
+for old in glob.glob(f"target/package/{CRATE}-*.crate"):
+    os.remove(old)
+run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline", "--config", PATCH],
+                     capture_output=True, text=True, check=False)
+if run.returncode != 0:
+    sys.exit(f"package test: cargo package failed ({run.returncode}): {run.stderr.strip()}")
+crates = glob.glob(f"target/package/{CRATE}-*.crate")
+if len(crates) != 1:
+    sys.exit(f"package test: expected exactly one .crate file, found {len(crates)}")
+
+work = pathlib.Path(tempfile.mkdtemp(prefix="package-test-"))
+try:
+    unpacked = work / "unpacked"
+    unpacked.mkdir()
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(unpacked, filter="data")
+    roots = [p for p in unpacked.iterdir() if p.is_dir()]
+    if len(roots) != 1:
+        sys.exit("package test: the .crate file has not exactly one top folder")
+    root = roots[0]
+    (root / "vendor" / "generated").mkdir(parents=True)
+    shutil.copytree(repo / "vendor/generated/num-core", root / "vendor/generated/num-core")
+    tools = work / "bin"
+    tools.mkdir()
+    for name in LINKS:
+        found = shutil.which(name)
+        if found is None:
+            if name in ("cargo", "rustc", "cc"):
+                sys.exit(f"package test: required tool {name} is not installed")
+            continue
+        os.symlink(found, tools / name)
+    for name in STUBS:
+        stub = tools / name
+        stub.write_text(f"#!/bin/sh\necho 'package test: {name} is not available here' >&2\nexit 127\n")
+        stub.chmod(0o755)
+    # Test binaries bake in CARGO_MANIFEST_DIR; a cached build of an earlier unpacked folder
+    # would look for its fixtures in a folder that is gone. Start from an empty target folder.
+    shutil.rmtree(repo / "target/package-test", ignore_errors=True)
+    env = dict(os.environ, PATH=str(tools), CARGO_TARGET_DIR=str(repo / "target/package-test"))
+    test = subprocess.run([str(tools / "cargo"), "test", "--offline", "--config", PATCH],
+                          cwd=root, env=env, capture_output=True, text=True, check=False)
+    if test.returncode != 0:
+        print(test.stdout)
+        print(test.stderr, file=sys.stderr)
+        sys.exit(f"package test: cargo test in the unpacked package failed ({test.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", test.stdout))
+    print(f"package test: {total} tests passed in the unpacked package")
+    if total == 0:
+        sys.exit("package test: no test ran in the unpacked package")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY_PACKAGE_TEST
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 python3 -I tools/check_withdrawn.py --self-test

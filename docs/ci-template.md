@@ -26,6 +26,10 @@ Change its package name and URL by hand.
 - No wasm crate: remove `LIB_WASM_PACKAGE` and the replay steps that use it in `wheels.yml`.
 - No Python package: delete `wheels.yml`.
 
+## Package test
+
+In `release-ci.yml` each platform job packs the core crate (`cargo package --no-verify`), unpacks the one `.crate` file in a folder outside the repository and runs the tests there, as a user does. Tests that read files outside the package or start another program are left out by `include` in `Cargo.toml`; `tools/gate.sh` runs them in the repository. While the shared crate `ricemath-core` is not on crates.io, `--config 'patch.crates-io.ricemath-core.path="vendor/generated/num-core"'` is given to `cargo package` and to the test, and that folder is copied into the unpacked package. The other crates of the workspace run their function tests in the repository.
+
 ## Fixed rules
 
 - Pin each action to a full commit id.

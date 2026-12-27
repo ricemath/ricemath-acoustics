@@ -13,9 +13,15 @@ include = [
     "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
-    # Left out: repository checks that read files outside the package (see the release checklist).
+    # Left out: repository checks that read files outside the package or start another program
+    # (see the release checklist). The gate and the platform runs still run them in the repository.
     "!/tests/doc_examples.rs", "!/tests/sverif.rs",
     "!/tests/plain_api_unchanged.rs", "!/tests/plain_api_support/**",
+    "!/tests/benchmarks_doc.rs", "!/tests/cobol_coverage.rs", "!/tests/cobol_measured.rs",
+    "!/tests/fortran_coverage.rs", "!/tests/fortran_measured.rs", "!/tests/java_acceptance.rs",
+    "!/tests/matlab_uncertain.rs", "!/tests/swift_page.rs", "!/tests/uncertain_pages.rs",
+    "!/tests/validation_report_coverage.rs", "!/tests/weighting_documentation.rs",
+    "!/tests/tool_present/**", "!/examples/validation_report.rs",
 ]
 
 [lib]
