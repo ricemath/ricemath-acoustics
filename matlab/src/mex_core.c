@@ -251,20 +251,6 @@ static mxArray *evaluate_slice(const SliceBinding *binding, int count, const mxA
     if (single) { widen(vecs, count, narrow, out, capacity * 6 + 1); }
     return slice_output(binding, vecs, out, capacity, written, state);
 }
-static mxArray *function_list(void) {
-    const size_t plain = sizeof(bindings) / sizeof(bindings[0]);
-    const size_t count = plain + sizeof(slice_bindings) / sizeof(slice_bindings[0]);
-    mxArray *result = mxCreateCellMatrix((mwSize)count, 1);
-    for (size_t i = 0; i < count; ++i) {
-        const char *label = i < plain ? bindings[i].name : slice_bindings[i - plain].name;
-        mxSetCell(result, (mwIndex)i, mxCreateString(label));
-    }
-    return result;
-}
-static mxArray *command(const char *name, int nrhs) {
-    if (nrhs != 1) { invalid("command takes no arguments"); }
-    return strcmp(name, "version") == 0 ? mxCreateString(rm_acoustics_version()) : function_list();
-}
 static bool has_nonnumeric(int count, const mxArray **args) {
     for (int j = 0; j < count; ++j) {
         if (!mxIsDouble(args[j]) && !mxIsSingle(args[j])) { return true; }
@@ -351,6 +337,28 @@ static mxArray *run_scalar(const char *name, int nrhs, const mxArray *prhs[], mx
         return evaluate(binding, nrhs - 1, &prhs[1], error, single);
 }
 #include "mex_recording.h"
+static mxArray *function_list(void) {
+    const size_t plain = sizeof(bindings) / sizeof(bindings[0]);
+    const size_t slices = sizeof(slice_bindings) / sizeof(slice_bindings[0]);
+    const size_t count = plain + slices + sizeof(rec_bindings) / sizeof(rec_bindings[0]);
+    mxArray *result = mxCreateCellMatrix((mwSize)count, 1);
+    for (size_t i = 0; i < count; ++i) {
+        const char *label;
+        if (i < plain) {
+            label = bindings[i].name;
+        } else if (i < plain + slices) {
+            label = slice_bindings[i - plain].name;
+        } else {
+            label = rec_bindings[i - plain - slices].name;
+        }
+        mxSetCell(result, (mwIndex)i, mxCreateString(label));
+    }
+    return result;
+}
+static mxArray *command(const char *name, int nrhs) {
+    if (nrhs != 1) { invalid("command takes no arguments"); }
+    return strcmp(name, "version") == 0 ? mxCreateString(rm_acoustics_version()) : function_list();
+}
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]) {
     if (nrhs < 1 || nlhs > 3 || !mxIsChar(prhs[0]) || mxGetM(prhs[0]) != 1) {
         invalid("use the public function wrappers");

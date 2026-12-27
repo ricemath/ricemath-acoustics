@@ -85,7 +85,8 @@ static mxArray *rec_band_bank_design(const mxArray *const *in, mxArray **err, mx
     const int32_t first = rec_int(in[1], &single);
     const uint32_t order = (uint32_t)rec_uint(in[2], &single);
     const double rate = rec_num(in[3], &single);
-    const size_t rows = rec_rows(rec_uint(in[4], &single), order);
+    const size_t bands = rec_uint(in[4], &single);
+    const size_t rows = rec_rows(bands, order);
     RecBuf sos = rec_zeros(rows, 6);
     size_t written = 0;
     rm_acoustics_error_detail detail = {0};
@@ -94,7 +95,8 @@ static mxArray *rec_band_bank_design(const mxArray *const *in, mxArray **err, mx
         : rm_acoustics_band_bank_design(fraction, first, order, rate, sos.d, rows, &written, &detail);
     if (status != 0) { return rec_error(status, &detail, err); }
     rec_settle(&sos, single);
-    return matrix_out(sos.d, rec_written(written, rows), 6);
+    /* The call counts bands; each band owns order rows. */
+    return matrix_out(sos.d, rec_mul(rec_written(written, bands), order), 6);
 }
 static mxArray *rec_band_bank_accumulate(const mxArray *const *in, mxArray **err, mxArray **state) {
     bool single = false;

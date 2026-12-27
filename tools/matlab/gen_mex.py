@@ -17,21 +17,34 @@ DEST = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
 SCALARS = {"double": ("d", "double"), "int32_t": ("i", "int32_t"), "uint32_t": ("u", "uint32_t"),
            "size_t": ("u", "size_t")}
-# Functions that need work memory or state buffers that the gateway cannot give yet:
-# the page names them.
-NOT_YET = frozenset({
-    "band_bank_design",
-    "band_bank_accumulate",
-    "recording_band_levels",
-    "weighted_energy_accumulate",
-    "recording_total_level",
-    "recording_level_series",
-    "channel_weights",
-    "segment_powers",
-    "programme_loudness",
-    # It gives a record of several results; the single functions that it joins are in this language.
-    "level_sum_and_distance",
-})
+# Nothing is deferred: the nine recording and loudness calls have their own gateway file.
+NOT_YET: frozenset[str] = frozenset()
+# These return a record of several results; the single functions that it joins are in this language.
+RECORD_RESULT = frozenset({"level_sum_and_distance"})
+# Recording and loudness calls: MATLAB inputs, kinds and the extra help line of each.
+RECORDING = {
+    "band_bank_design": ("fraction, first_index, order, sample_rate, band_count",
+                         "% Output sos: band_count*order rows of six scalars.\n"),
+    "band_bank_accumulate": ("order, sos, state, samples, calibration, energy",
+                             ("% Use [energy, err, state]; state is one row of two scalars "
+                             "per SOS row.\n")),
+    "recording_band_levels": (("fraction, first_index, order, samples, sample_rate, calibration, "
+                               "reference, band_count"),
+                              "% Output: one level in dB per band.\n"),
+    "weighted_energy_accumulate": ("sos, state, samples, calibration, energy",
+                                   "% sos may be empty; use [energy, err, state] to continue.\n"),
+    "recording_total_level": ("weighting, samples, sample_rate, calibration, reference",
+                              "% Output: weighted total level in dB.\n"),
+    "recording_level_series": (("weighting, samples, sample_rate, calibration, reference, "
+                               "time_constant"),
+                               "% Output: one level in dB for each sample.\n"),
+    "channel_weights": ("layout", "% Output: one weight for each channel of the layout.\n"),
+    "segment_powers": ("samples, weights, sample_rate, state",
+                       ("% samples: one column for each channel; "
+                       "use [powers, err, state] to continue.\n")),
+    "programme_loudness": ("layout, samples, sample_rate",
+                           "% samples: one column for each channel of the layout.\n"),
+}
 def wrapper(name: str, help_text: str, usage: str, helps: tuple[str, str, str]) -> str:
     """Return the text of one wrapper file; helps is input, output and shape help."""
     input_help, output_help, shape_help = helps
@@ -98,6 +111,84 @@ def slice_binding(name: str, params: list[str], *,
     if single:
         body = body.replace("\n", " ").rstrip() + "\n"
     return body, f'    {{"{name}", "{spec}", \'{output}\', call_{name}}},', usage, spec
+def recording_file(name: str, help_text: str) -> str:
+    """Return the wrapper text of one recording or loudness call."""
+    usage, extra = RECORDING[name]
+    kinds = ("samples", "state", "sos")
+    inputs = "".join(f"% Input {p}: {'real matrix' if p in kinds else 'dimensionless'}.\n"
+                     for p in usage.split(", "))
+    return wrapper(name, help_text, usage,
+                   (inputs + extra, "real column vector, matrix or scalar",
+                    "% Optional final scalar is not used here.\n"))
+
+
+def slice_entry(name: str, help_text: str, params: list[str]) -> tuple[str, str, str]:
+    """Return adapters, table entry and wrapper text of a call with vector inputs."""
+    adapter, entry, usage, spec = slice_binding(name, params[:-1])
+    adapter += slice_binding(name, params[:-1], single=True)[0]
+    entry = entry.replace(f"call_{name}}}", f"call_{name}, call_{name}_f32}}")
+    vectors = "".join(f"% Input {p}: real {'matrix' if k in 'mt' else 'vector'}.\n"
+                      if k in "vmto" else f"% Input {p}: dimensionless scalar.\n"
+                      for p, k in zip(usage, spec, strict=True))
+    text = wrapper(name, help_text, ", ".join(usage),
+                   (vectors, "real column vector, matrix or scalar",
+                    ("% Real vectors (may be empty); "
+                    "optional final scalar selects buffer capacity.\n")))
+    return adapter, entry, text
+
+
+UNITS = {"temperature": "K", "pressure": "Pa", "speed": "m/s", "frequency": "Hz",
+         "impedance": "rayl", "surface_mass": "kg/m^2", "limit_angle": "radians",
+         "thickness": "m", "young_modulus": "Pa", "density": "kg/m^3", "volume": "m^3",
+         "absorption_area": "m^2", "surface_area": "m^2", "room_constant": "m^2",
+         "area": "m^2", "edge_length": "m", "distance": "m", "attenuation": "1/m",
+         **dict.fromkeys(("level", "total", "background", "leq", "criterion_level",
+                          "exchange_rate", "power_level"), "dB"),
+         **dict.fromkeys(("duration", "criterion_duration", "reverberation_time"), "s")}
+
+
+def scalar_adapter(
+    name: str, inputs: list[list[str]], output: str, kind: str, *, single: bool
+) -> str:
+    """Return the C adapter of a scalar call in double or single form."""
+    suffix = "_f32" if single else ""
+    out_type = output.replace("double", "float") if single else output
+    if single and kind == "b":
+        out_type += "_f32"
+    args = [f"({('float' if single and t == 'double' else t)})a[{i}]"
+            for i, (t, _) in enumerate(inputs)]
+    values = [f"result.{p}" for p in ("lower", "centre", "upper")] if kind == "b" else ["result"]
+    cast = "(double)" if single or kind == "i" else ""
+    return (f"static int32_t call_{name}{suffix}(const double *a, double *out, "
+            "rm_acoustics_error_detail *detail) {\n"
+            f"    {out_type} result = {{0}};\n"
+            f"    const int32_t status = rm_acoustics_{name}{suffix}"
+            f"({', '.join(args)}, &result, detail);\n"
+            + "".join(f"    out[{i}] = {cast}{v};\n" for i, v in enumerate(values))
+            + "    return status;\n}\n")
+
+
+def scalar_entry(name: str, help_text: str, params: list[str]) -> tuple[str, str, str]:
+    """Return adapters, table entry and wrapper text of a scalar call."""
+    if not params[-1].startswith("rm_acoustics_error_detail *"):
+        raise ValueError
+    inputs = [p.rsplit(" ", 1) for p in params[:-2]]
+    output = params[-2].split(" *")[0]
+    kind = ("b" if output == "rm_acoustics_band"
+            else "i" if output in ("int32_t", "size_t") else "d")
+    kinds = "".join({"double": "d", "int32_t": "i", "uint32_t": "u"}[t] for t, _ in inputs)
+    adapters = "\n".join(
+        scalar_adapter(name, inputs, output, kind, single=s) for s in (False, True)
+    )
+    entry = f'    {{"{name}", "{kinds}", \'{kind}\', call_{name}, call_{name}_f32}},'
+    input_help = "".join(f"% Input {p}: {UNITS.get(p, 'dimensionless')}.\n" for _, p in inputs)
+    output_help = "struct fields lower, centre, upper (Hz)" if kind == "b" else "numeric array"
+    text = wrapper(name, help_text, ", ".join(p for _, p in inputs),
+                   (input_help, output_help,
+                    "% Singleton expansion; empty single selects f32 without rounding integers.\n"))
+    return adapters, entry, text
+
+
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Return generated paths and contents, bound names and deferred signatures."""
     header = (ROOT / "capi/include/ricemath_acoustics.h").read_text()
@@ -108,66 +199,21 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         if name in NOT_YET:
             skipped.append(name)
             continue
+        if name in RECORD_RESULT:
+            continue
+        path = f"+ricemath/+acoustics/{name}.m"
+        names.append(name)
+        if name in RECORDING:
+            files[path] = recording_file(name, help_text)
+            continue
         params = signature.split(", ")
         if any("*" in p or "size_t" in p for p in params[:-2]):
-            adapter, entry, usage, spec = slice_binding(name, params[:-1])
-            narrow, _, _, _ = slice_binding(name, params[:-1], single=True)
-            adapter += narrow
-            entry = entry.replace(f"call_{name}}}", f"call_{name}, call_{name}_f32}}")
-            adapters.append(adapter)
+            adapter, entry, files[path] = slice_entry(name, help_text, params)
             slices.append(entry)
-            names.append(name)
-            vectors = "".join(f"% Input {p}: real {'matrix' if k in 'mt' else 'vector'}.\n"
-                              if k in "vmto" else f"% Input {p}: dimensionless scalar.\n"
-                              for p, k in zip(usage, spec, strict=True))
-            files[f"+ricemath/+acoustics/{name}.m"] = wrapper(
-                name, help_text, ", ".join(usage),
-                (vectors, "real column vector, matrix or scalar",
-                 "% Real vectors (may be empty); optional final scalar selects buffer capacity.\n"))
-            continue
-        if not params[-1].startswith("rm_acoustics_error_detail *"):
-            raise ValueError
-        inputs = [p.rsplit(" ", 1) for p in params[:-2]]
-        output = params[-2].split(" *")[0]
-        kind = ("b" if output == "rm_acoustics_band"
-                else "i" if output in ("int32_t", "size_t") else "d")
-        kinds = "".join({"double": "d", "int32_t": "i", "uint32_t": "u"}[t] for t, _ in inputs)
-        for single in (False, True):
-            suffix = "_f32" if single else ""
-            out_type = output.replace("double", "float") if single else output
-            if single and kind == "b":
-                out_type += "_f32"
-            args = [f"({('float' if single and t == 'double' else t)})a[{i}]"
-                    for i, (t, _) in enumerate(inputs)]
-            values = [f"result.{p}" for p in ("lower", "centre", "upper")]
-            if kind != "b":
-                values = ["result"]
-            cast = "(double)" if single or kind == "i" else ""
-            adapters.append(f"static int32_t call_{name}{suffix}(const double *a, double *out, "
-                            "rm_acoustics_error_detail *detail) {\n"
-                            f"    {out_type} result = {{0}};\n"
-                            f"    const int32_t status = rm_acoustics_{name}{suffix}"
-                            f"({', '.join(args)}, &result, detail);\n"
-                            + "".join(f"    out[{i}] = {cast}{v};\n"
-                                      for i, v in enumerate(values))
-                            + "    return status;\n}\n")
-        entries.append(f'    {{"{name}", "{kinds}", \'{kind}\', call_{name}, call_{name}_f32}},')
-        names.append(name)
-        usage = ", ".join(p for _, p in inputs)
-        units = {"temperature": "K", "pressure": "Pa", "speed": "m/s", "frequency": "Hz",
-                 "impedance": "rayl", "surface_mass": "kg/m^2", "limit_angle": "radians",
-                 "thickness": "m", "young_modulus": "Pa", "density": "kg/m^3", "volume": "m^3",
-                 "absorption_area": "m^2", "surface_area": "m^2", "room_constant": "m^2",
-                 "area": "m^2", "edge_length": "m", "distance": "m", "attenuation": "1/m"}
-        units.update(dict.fromkeys(("level", "total", "background", "leq", "criterion_level",
-                                   "exchange_rate", "power_level"), "dB"))
-        units.update(dict.fromkeys(("duration", "criterion_duration", "reverberation_time"), "s"))
-        input_help = "".join(f"% Input {p}: {units.get(p, 'dimensionless')}.\n" for _, p in inputs)
-        output_help = "struct fields lower, centre, upper (Hz)" if kind == "b" else "numeric array"
-        files[f"+ricemath/+acoustics/{name}.m"] = wrapper(
-            name, help_text, usage,
-            (input_help, output_help,
-             "% Singleton expansion; empty single selects f32 without rounding integers.\n"))
+        else:
+            adapter, entry, files[path] = scalar_entry(name, help_text, params)
+            entries.append(entry)
+        adapters.append(adapter)
     files["+ricemath/+acoustics/version.m"] = (
         "function result = version()\n% Return the C library version string.\n"
         "% Usage: result = ricemath.acoustics.version()\n% Inputs: none. Outputs: version text.\n"
