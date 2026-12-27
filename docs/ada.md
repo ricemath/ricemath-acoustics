@@ -903,12 +903,37 @@ R : constant Pkg.Result := Pkg.Frequency_Weighting (A, 1000.0);
 
 ### Weighting_Filter
 
-**What it does:** Bilinear sections [b0,b1,b2,1,a1,a2] from the poles, rate in Hz, normalised at 1 kHz. Count = 3 (A), 2 (C), 0 (Z); only that prefix of Sos is written. Invalid_Input in order: sample_rate (above 0), sample_rate (above 2000), sos (too short). No_Value: unrepresentable design.
+**What it does:** Matched-pole sections [b0,b1,b2,1,a1,a2] from the poles, rate in Hz, normalised at 1 kHz. Count = 3 (A), 2 (C), 0 (Z); only that prefix of Sos is written. Invalid_Input in order: sample_rate (above 0), sample_rate (above 2000), sos (too short). No_Value: unrepresentable design.
 
 ```ada
 procedure Weighting_Filter (Kind : Weighting; Sample_Rate : Real; Sos : in out Sections; Count : out Natural; Err : out Error);
 Pkg.Weighting_Filter (A, 48000.0, Sos, Count, Err);
 ```
+
+**Method:** The poles are p_i = exp(-2 pi F_i / fs). The low sections use numerator
+[1, -2, 1] (two for A, one for C). The last numerator is fitted at 0 Hz,
+0.32 m and 0.45 m, with m = min(fs, 48000). Gain matches the curve at 1000 Hz.
+
+From 10 Hz to the smaller of 20 kHz and 0.45 fs, the sampled maximum absolute
+error against the A or C curve is shown below, rounded to 0.001 dB. These are
+`f64` measurements from `tests/weighting_documentation.rs::measured_curve_error_table`
+using 20001 logarithmically spaced frequencies per rate and curve.
+
+| Sample rate (Hz) | A error (dB) | C error (dB) |
+| --- | --- | --- |
+| 8000 | 0.069 | 0.081 |
+| 16000 | 0.130 | 0.131 |
+| 22050 | 0.156 | 0.156 |
+| 32000 | 0.181 | 0.181 |
+| 44100 | 0.196 | 0.196 |
+| 48000 | 0.199 | 0.199 |
+| 96000 | <0.001 | <0.001 |
+| 192000 | <0.001 | <0.001 |
+
+Tests bound the error by 0.21 dB at the listed rates through 48000 Hz and by
+0.001 dB at 96000 and 192000 Hz. Between 0.45 fs and Nyquist, a separate sweep
+of 1000 frequencies below Nyquist stays within 0.75 dB at the listed rates
+of 32000 Hz and less. The filter is not claimed to meet a class of IEC 61672-1.
 
 ### Sos_Response_Db
 

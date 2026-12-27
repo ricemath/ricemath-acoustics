@@ -563,7 +563,7 @@ export const cWeighting = scalar((api) => api.cWeighting.bind(api));
  * @param frequency Frequency in Hz; finite and positive.
  * @returns Correction in dB. */
 export const frequencyWeighting = scalar((api) => api.frequencyWeighting.bind(api));
-/** Bilinear frequency weighting filter.
+/** Matched-pole frequency weighting filter.
  * @customfunction WEIGHTING_FILTER
  * @param weighting Weighting enum: 0 A, 1 C, 2 Z.
  * @param sampleRate Sample rate in Hz; finite and positive, above 2000 for A/C.

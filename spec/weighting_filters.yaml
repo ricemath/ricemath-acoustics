@@ -6,7 +6,28 @@ functions: [weighting_filter, sos_response_db, sos_filter]
 signatures: "pub fn weighting_filter<T: Float>(weighting: Weighting, sample_rate: T, sos: &mut [[T; 6]]) -> Result<usize, Error>; pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -> Result<T, Error>; pub fn sos_filter<T: Float>(sos: &[[T; 6]], state: &mut [[T; 2]], input: &[T], out: &mut [T]) -> Result<(), Error>"
 summary: "Matched-pole digital A/C weighting SOS design, magnitude response and streaming filtering; Z is the identity"
 fixture: ../data/weighting_filters.tsv sos_response_db
-formula: "p=exp(-2 pi F/fs); low sections have double zeros at +1; fit the last numerator at 0, 0.32 min(fs,48000), 0.45 min(fs,48000); normalize at 1000 Hz to the analog weighting in f64, then round coefficients once to T; transposed direct form II"
+formula: "p=exp(-2 pi F/fs); low sections use numerator [1,-2,1] (double zeros at +1); fit the last numerator at 0, 0.32 min(fs,48000), 0.45 min(fs,48000); normalize at 1000 Hz to the analog weighting in f64, then round coefficients once to T; transposed direct form II"
+accuracy: |
+  From 10 Hz to the smaller of 20 kHz and 0.45 fs, the sampled maximum absolute
+  error against the A or C curve is shown below, rounded to 0.001 dB. These are
+  `f64` measurements from `tests/weighting_documentation.rs::measured_curve_error_table`
+  using 20001 logarithmically spaced frequencies per rate and curve.
+
+  | Sample rate (Hz) | A error (dB) | C error (dB) |
+  | --- | --- | --- |
+  | 8000 | 0.069 | 0.081 |
+  | 16000 | 0.130 | 0.131 |
+  | 22050 | 0.156 | 0.156 |
+  | 32000 | 0.181 | 0.181 |
+  | 44100 | 0.196 | 0.196 |
+  | 48000 | 0.199 | 0.199 |
+  | 96000 | <0.001 | <0.001 |
+  | 192000 | <0.001 | <0.001 |
+
+  Tests bound the error by 0.21 dB at the listed rates through 48000 Hz and by
+  0.001 dB at 96000 and 192000 Hz. Between 0.45 fs and Nyquist, a separate sweep
+  of 1000 frequencies below Nyquist stays within 0.75 dB at the listed rates
+  of 32000 Hz and less. The filter is not claimed to meet a class of IEC 61672-1.
 range_note: "finite positive sample_rate; A/C design requires fs>2000 Hz; 0<frequency<fs/2; finite normalized SOS; state and out sufficiently long; NoValue for zero/nonfinite response or arithmetic overflow"
 citations:
   - source: "Pole values of the A and C curves; the pole values are in Magrab (editor) 1976, NBS Technical Note 931 and Hedegaard 1997 (see spec/weighting.yaml)"
