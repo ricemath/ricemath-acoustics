@@ -1,8 +1,9 @@
 """Check vb/README.md against the example program and its output (standard library only).
 
 Usage: python3 -I tools/check_vb_page.py <file with the output of the example>
-The program on the page must equal vb/example/Program.vb, the output on the page must equal the given
-output, the page must say that VBA is not covered, and it must not say that a package is on a package index.
+The program on the page must equal vb/example/Program.vb, the output on the page must equal
+the given output, the page must say that VBA is not covered, and it must not say that a
+package is on a package index.
 """
 
 import re
