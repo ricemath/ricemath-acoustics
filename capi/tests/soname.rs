@@ -39,7 +39,7 @@ mod linux {
 
     /// The shared library next to the static library of the C build.
     fn shared_library() -> Result<PathBuf, String> {
-        let archive = capi_build::library().map_err(|error| error.to_string())?;
+        let archive = capi_build::library()?;
         let folder = archive
             .parent()
             .ok_or_else(|| "no folder for the archive".to_string())?
@@ -87,7 +87,10 @@ mod linux {
             return Err(String::from_utf8_lossy(&out.stderr).into_owned());
         }
         let needed = tags(&readelf(&prog)?, "(NEEDED)");
-        if !needed.iter().any(|name| name == "libricemath_acoustics_capi.so") {
+        if !needed
+            .iter()
+            .any(|name| name == "libricemath_acoustics_capi.so")
+        {
             return Err(format!("NEEDED is {needed:?}"));
         }
         if needed.iter().any(|name| name.contains('/')) {

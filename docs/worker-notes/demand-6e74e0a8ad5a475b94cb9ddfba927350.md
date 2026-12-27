@@ -1,0 +1,1 @@
+- gate red: clippy pedantic errors in capi/tests/soname.rs (expect/panic/doc backticks/implicit clone). Fixed by returning Result from test helpers. fmt, clippy -D warnings, soname tests pass. Not running full gate (time limit).
