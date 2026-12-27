@@ -4,7 +4,7 @@ Row: ACOUSTICS-PROGRAMME-LOUDNESS-RS. Module: `ricemath_acoustics::loudness` (`s
 `spec/loudness.yaml`). Later tasks for other languages read the signatures below. No present function changed;
 `capi/` and the other language folders are not changed. The module is not re-exported at the crate root.
 
-Source: Recommendation ITU-R BS.1770-5 (11/2023), Annex 1, tables 1 to 3 and equations 2 to 7, `read: direct`.
+Source: Recommendation ITU-R BS.1770-6 (12/2026), Annex 1, tables 1 to 3 and equations 2 to 7, `read: direct`.
 The text is not stored or copied; the facts are in our words. The library is not certified for any standard.
 
 ## Signatures (all `T: Float`)
