@@ -912,6 +912,23 @@ export function integratedLoudness(segments: Range): number {
   return call(() => engine().f64.integratedLoudness(segments.flat()));
 }
 
+/** Gives the sum of sound sources and the level at a distance in one call.
+ * @customfunction LEVEL_SUM_AND_DISTANCE
+ * @param levels Source levels in dB; finite range, at least one value.
+ * @param referenceDistance Distance of the source levels in m; finite and above zero.
+ * @param distance Distance of the listener in m; finite and above zero.
+ * @returns Column: level sum in dB, attenuation in dB, level in dB, loudest source index from 0, excess of the sum above the loudest source in dB. */
+export function levelSumAndDistance(
+  levels: Range,
+  referenceDistance: number,
+  distance: number,
+): Range {
+  return call(() => {
+    const r = engine().f64.levelSumAndDistance(referenceDistance, distance, levels.flat());
+    return [r.levelSum, r.attenuation, r.level, r.loudest, r.aboveLoudest];
+  }).map(column);
+}
+
 // Uncertain forms: the plain inputs in order, then one standard deviation for each real input.
 // The result is one row: value, std_dev, note. An empty standard deviation cell is 0.
 /** Speed of sound in dry air at a temperature. With standard deviations.

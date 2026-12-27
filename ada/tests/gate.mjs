@@ -16,7 +16,10 @@ function run({ installed = [], failing = '', aunit = true, output = '' } = {}) {
   mkdirSync(join(dir, 'ada'));
   for (const name of installed) {
     const path = join(bin, name);
-    writeFileSync(path, `#!/bin/bash\nprintf '%s\\n' '${name} ran'\nexit ${name === failing ? 1 : 0}\n`);
+    const report = name === 'gnatcheck' && failing === name
+      ? `while [ $# -gt 0 ]; do if [ "$1" = -o ]; then printf '%s\\n' 'src/x.adb:7:3: goto statement' > "$2"; fi; shift; done\n`
+      : '';
+    writeFileSync(path, `#!/bin/bash\n${report}printf '%s\\n' '${name} ran'\nexit ${name === failing ? 1 : 0}\n`);
     chmodSync(path, 0o755);
   }
   if (installed.includes('gprbuild')) {
@@ -68,10 +71,18 @@ for (const failing of [...tools, 'aunit']) {
   });
 }
 
-test('Given AUnit absent, when the Ada gate runs, then only AUnit skips', () => {
+test('Given AUnit absent, when the Ada gate runs, then it fails and names AUnit', () => {
   const result = run({ installed: tools, aunit: false });
   assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout.match(/^SKIPPED:/gm)?.length, 1);
-  assert.match(result.stdout, /SKIPPED: .*AUnit/);
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout + result.stderr, /AUnit/);
+  assert.doesNotMatch(result.stdout, /GATE GREEN/);
+});
+
+test('Given gnatcheck exit 1 with a report, when the Ada gate runs, then it stops and prints the finding', () => {
+  const result = run({ installed: tools, failing: 'gnatcheck' });
+  assert.ifError(result.error);
+  assert.notEqual(result.status, 0, result.stdout + result.stderr);
+  assert.match(result.stdout, /src\/x\.adb:7:3: goto statement/);
+  assert.doesNotMatch(result.stdout, /gnatprove ran|GATE GREEN/);
 });

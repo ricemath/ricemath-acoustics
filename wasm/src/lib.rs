@@ -4,7 +4,7 @@ use core::ffi::CStr;
 use ricemath_acoustics::clarity::clarity as clarity_value;
 use ricemath_acoustics::{
     DecayRange, Error, Float, Weighting, air, bands, clarity, db, decay, levels, partition, room,
-    weighting,
+    weighting, whole_task,
 };
 use ricemath_acoustics::{
     loudness::{self, Layout},
@@ -328,6 +328,7 @@ fn loudness_arms<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
             let r = if id == 81 { loudness::momentary_loudness_series(&values::<T>(rest), &mut out) } else { loudness::short_term_loudness_series(&values::<T>(rest), &mut out) };
             (r.map(|n| out.iter().take(n).map(|v| v.to_f64()).collect()), &[&["segments"], &["segments_len"], &["out"], &["out_len"], &["written"]])
         }
+        (84, [reference_distance, distance, rest @ ..]) => (whole_task::level_sum_and_distance(&values::<T>(rest), f(*reference_distance), f(*distance)).map(|r| vec![r.level_sum.to_f64(), r.attenuation.to_f64(), r.level.to_f64(), f64::from(u32::try_from(r.loudest).unwrap_or(u32::MAX)), r.above_loudest.to_f64()]), &[&["levels"], &["levels_len"], &["reference_distance"], &["distance"], &["out"]]),
         (83, rest) => (one(loudness::integrated_loudness(&values::<T>(rest))), &[&["segments"], &["segments_len"], &["out"]]),
         (66, [layout, frames, rate, rest @ ..]) => {
             let layout = match integer(*layout)? { 0 => Layout::Mono, 1 => Layout::Stereo, 2 => Layout::Surround51, _ => return Err(Fault::Core(capi::fault_of(&Error::InvalidInput { name: "layout", reason: "the code is not 0, 1 or 2" }, &[&["layout"]]))) };
@@ -348,7 +349,7 @@ fn loudness_arms<T: Float>(id: u32, args: &[f64]) -> Result<Vec<f64>, Fault> {
 #[rustfmt::skip]
 pub const FUNCTION_NAMES: [&CStr; 63] = [     c"db_from_power_ratio",     c"db_from_amplitude_ratio",     c"power_ratio_from_db",     c"amplitude_ratio_from_db",     c"db_sum",     c"db_mean",     c"db_difference",     c"speed_of_sound_air",     c"air_density",     c"characteristic_impedance_air",     c"wavelength",     c"mass_law_normal",     c"mass_law_diffuse",     c"critical_frequency",     c"exact_centre_frequency",     c"band_edges",     c"band_index",     c"a_weighting",     c"c_weighting",     c"frequency_weighting",     c"equivalent_level",     c"exposure_level",     c"exposure_level_from_leq",     c"exceedance_level",     c"absorption_area",     c"mean_absorption_coefficient",     c"sabine_reverberation_time",     c"eyring_reverberation_time",     c"millington_reverberation_time",     c"schroeder_decay",     c"decay_time",     c"decay_time_between",     c"clarity",     c"definition",     c"centre_time",     c"molar_mass_humid_air",     c"heat_capacity_ratio_humid_air",     c"speed_of_sound_humid_air",     c"humid_air_density",     c"band_filter",     c"exponential_mean_squares",     c"max_time_weighted_level",     c"peak_level",     c"daily_exposure_level",     c"noise_dose",     c"allowed_duration",     c"dose_to_twa", c"sabine_absorption_area", c"eyring_mean_coefficient", c"room_constant", c"critical_distance", c"direct_reverberant_level", c"schroeder_frequency", c"rectangular_mode_frequency", c"mode_count", c"modal_density", c"mean_free_path", c"fitzroy_reverberation_time", c"weighting_filter", c"sos_response_db", c"sos_filter", c"weighted_band_levels", c"weighted_total_level",];
 /// Numbers 63 and up: recording levels and programme loudness (the fixture replays of other languages read only `FUNCTION_NAMES`).
-pub const RECORDING_NAMES: [&CStr; 21] = [
+pub const RECORDING_NAMES: [&CStr; 22] = [
     c"recording_band_levels",
     c"recording_total_level",
     c"recording_level_series",
@@ -370,6 +371,7 @@ pub const RECORDING_NAMES: [&CStr; 21] = [
     c"momentary_loudness_series",
     c"short_term_loudness_series",
     c"integrated_loudness",
+    c"level_sum_and_distance",
 ];
 /// The name of function number `i`, or none.
 #[must_use]
@@ -598,7 +600,7 @@ mod recording_calls {
             "recording_band_levels"
         );
         assert_eq!(name_of(66).unwrap().to_str().unwrap(), "programme_loudness");
-        assert!(name_of(84).is_none());
+        assert!(name_of(85).is_none());
     }
     #[test]
     fn band_levels_match_the_core() {
@@ -688,5 +690,39 @@ mod recording_calls {
             run_call::<f64>(66, &[1.0, 5.0, 48000.0, 1.0]),
             Err(Fault::BadCall(_))
         ));
+    }
+}
+
+#[cfg(test)]
+#[rustfmt::skip]
+mod whole_task_tests {
+    use super::*;
+    fn run_call<T: Float>(args: &[f64]) -> i32 {
+        STATE.with_borrow_mut(|s| { s.args = args.to_vec(); s.out = vec![99.0]; });
+        run::<T>(84)
+    }
+    #[test]
+    fn level_sum_and_distance_has_the_bits_of_the_core() {
+        let r = whole_task::level_sum_and_distance(&[85.0_f64, 88.0, 80.0], 1.0, 10.0).unwrap();
+        assert_eq!(run_call::<f64>(&[1.0, 10.0, 85.0, 88.0, 80.0]), 0);
+        STATE.with_borrow(|s| {
+            let bits: Vec<u64> = s.out.iter().map(|v| v.to_bits()).collect();
+            assert_eq!(bits, [r.level_sum.to_bits(), r.attenuation.to_bits(), r.level.to_bits(), 1.0_f64.to_bits(), r.above_loudest.to_bits()]);
+        });
+        let g = whole_task::level_sum_and_distance(&[70.0_f64, 70.0], 2.0, 1.0).unwrap();
+        assert_eq!(run_call::<f64>(&[2.0, 1.0, 70.0, 70.0]), 0);
+        STATE.with_borrow(|s| { assert_eq!(s.out[2].to_bits(), g.level.to_bits()); assert_eq!(s.out[3].to_bits(), 0.0_f64.to_bits()); });
+        assert_eq!(run_call::<f32>(&[1.0, 10.0, 85.0, 88.0, 80.0]), 0);
+        assert_eq!(name_of(84).unwrap().to_str().unwrap(), "level_sum_and_distance");
+    }
+    #[test]
+    fn level_sum_and_distance_names_the_argument() {
+        for (args, field, code) in [(vec![1.0, 10.0], "levels", 257), (vec![0.0, 10.0, 80.0], "reference_distance", 769), (vec![1.0, f64::NAN, 80.0], "distance", 1025)] {
+            assert_ne!(run_call::<f64>(&args), 0);
+            STATE.with_borrow(|s| {
+                let bytes: Vec<u8> = s.detail.field.iter().map(|c| c.to_ne_bytes()[0]).take_while(|c| *c != 0).collect();
+                assert_eq!(bytes, field.as_bytes(), "{code}");
+            });
+        }
     }
 }

@@ -29,6 +29,8 @@ NOT_YET = frozenset({
     "channel_weights",
     "segment_powers",
     "programme_loudness",
+    # It gives a record of several results; the single functions that it joins are in this language.
+    "level_sum_and_distance",
 })
 def wrapper(name: str, help_text: str, usage: str, helps: tuple[str, str, str]) -> str:
     """Return the text of one wrapper file; helps is input, output and shape help."""

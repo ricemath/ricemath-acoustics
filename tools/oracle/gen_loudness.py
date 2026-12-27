@@ -2,7 +2,7 @@
 
 Route O: the whole chain (filter change of rate, K-weighting, segment powers, windows, gating) in
 mpmath at 50 digits. It shares no code with the crate. The 48 kHz filter constants are the facts
-of Recommendation ITU-R BS.1770-5 (Annex 1, tables 1 and 2; read: direct), written as decimals.
+of Recommendation ITU-R BS.1770-6 (Annex 1, tables 1 and 2; read: direct), written as decimals.
 Run: python3 -I tools/oracle/gen_loudness.py --date YYYY-MM-DD
 """
 

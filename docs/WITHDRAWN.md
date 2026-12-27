@@ -42,4 +42,4 @@ Sources (read for the project on 2026-12-26 by a separate reader; the run itself
 - The same rules are also in IEC 61260-1 and IEC 61672-1, which were not read.
 - Loudness: Recommendation ITU-R BS.1770 is a permitted source (owner exception of 2026-12-26). It is free to
   read and ITU keeps the copyright: the formulas and numbers are used, no text, table or figure is copied. The
-  edition that was read is 5 (11/2023).
+  edition that was read is 6 (12/2026), on 2026-12-26; edition 5 (11/2023) is the earlier edition with the same method.

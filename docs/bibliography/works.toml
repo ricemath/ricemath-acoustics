@@ -47,10 +47,12 @@ checked = "Crossref register, 2026-12-25"
 [itu_bs1770]
 kind = "standard"
 authors = ["ITU-R"]
-title = "Recommendation ITU-R BS.1770-5 (11/2023), Annex 1: algorithms to measure audio programme loudness"
-year = 2023
+title = "Recommendation ITU-R BS.1770-6 (12/2026), Annex 1: algorithms to measure audio programme loudness"
+year = 2026
 publisher = "International Telecommunication Union"
+issue = "BS.1770-6"
 checked = "no"
+url = "https://www.itu.int/dms_pubrec/itu-r/rec/bs/R-REC-BS.1770-6-202612-I!!PDF-E.pdf"
 
 [iec61260_1]
 kind = "standard"

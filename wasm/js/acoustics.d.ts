@@ -15,6 +15,8 @@ export interface Measured {
   /** Outputs with no standard deviation, with their reasons (empty for one-output functions). */
   readonly unavailable: Readonly<Record<string, string>>;
 }
+/** The record of levelSumAndDistance: levels in dB, loudest is an index from 0. */
+export interface LevelAtDistance { readonly levelSum: number; readonly attenuation: number; readonly level: number; readonly loudest: number; readonly aboveLoudest: number; }
 export interface Band { readonly lower: number; readonly centre: number; readonly upper: number; }
 export const STATUS: Readonly<{ OK: 0; INVALID_INPUT: 1; NO_VALUE: 2; NULL_POINTER: 3;
   PANIC: 4; UNKNOWN_ERROR: 5; BAD_CALL: 100 }>;
@@ -145,6 +147,7 @@ export interface Functions {
   momentaryLoudnessSeries(segments: NumericArray): number[];
   shortTermLoudnessSeries(segments: NumericArray): number[];
   integratedLoudness(segments: NumericArray): number;
+  levelSumAndDistance(reference_distance: number, distance: number, levels: NumericArray): LevelAtDistance;
 }
 export interface Acoustics {
   version: string;

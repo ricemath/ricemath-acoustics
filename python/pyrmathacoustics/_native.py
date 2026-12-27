@@ -24,6 +24,30 @@ class BandF32(c.Structure):
     _fields_ = (("lower", c.c_float), ("centre", c.c_float), ("upper", c.c_float))
 
 
+class LevelAtDistance(c.Structure):
+    """Mirror of `rm_acoustics_level_at_distance`."""
+
+    _fields_ = (
+        ("level_sum", c.c_double),
+        ("attenuation", c.c_double),
+        ("level", c.c_double),
+        ("loudest", c.c_size_t),
+        ("above_loudest", c.c_double),
+    )
+
+
+class LevelAtDistanceF32(c.Structure):
+    """Mirror of `rm_acoustics_level_at_distance_f32`."""
+
+    _fields_ = (
+        ("level_sum", c.c_float),
+        ("attenuation", c.c_float),
+        ("level", c.c_float),
+        ("loudest", c.c_size_t),
+        ("above_loudest", c.c_float),
+    )
+
+
 class ErrorDetail(c.Structure):
     """Mirror of `rm_acoustics_error_detail`."""
 
@@ -95,6 +119,7 @@ def _argtypes(kinds: str, *, single: bool) -> list[type]:
         "i": c.c_int32,
         "n": c.c_size_t,
         "b": BandF32 if single else Band,
+        "l": LevelAtDistanceF32 if single else LevelAtDistance,
     }
     scalars = {"r": real, "u": c.c_uint32, "i": c.c_int32}
     types: list[type] = []

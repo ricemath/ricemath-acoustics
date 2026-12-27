@@ -149,7 +149,7 @@ final class Native {
 
     static Object call(String name, String signature, char result, Object... values) {
         try (Arena arena = Arena.ofConfined()) {
-            MemorySegment out = arena.allocate(result == 'b' ? 24 : result == 'B' ? 12 : 8, 8);
+            MemorySegment out = arena.allocate(result == 'r' ? 40 : result == 'R' ? 32 : result == 'b' ? 24 : result == 'B' ? 12 : 8, 8);
             MemorySegment detail = arena.allocate(208, 8);
             List<Object> arguments = new ArrayList<>();
             for (int i = 0; i < values.length; i++) {
@@ -187,6 +187,10 @@ final class Native {
                                                                : Integer.toUnsignedLong(out.get(JAVA_INT, 0)));
                 case 'b' -> new Acoustics.Band(out.get(JAVA_DOUBLE, 0), out.get(JAVA_DOUBLE, 8), out.get(JAVA_DOUBLE, 16));
                 case 'B' -> new Acoustics.BandF32(out.get(JAVA_FLOAT, 0), out.get(JAVA_FLOAT, 4), out.get(JAVA_FLOAT, 8));
+                case 'r' -> new Acoustics.LevelAtDistance(out.get(JAVA_DOUBLE, 0), out.get(JAVA_DOUBLE, 8), out.get(JAVA_DOUBLE, 16),
+                        Math.toIntExact(out.get(JAVA_LONG, 24)), out.get(JAVA_DOUBLE, 32));
+                case 'R' -> new Acoustics.LevelAtDistanceF32(out.get(JAVA_FLOAT, 0), out.get(JAVA_FLOAT, 4), out.get(JAVA_FLOAT, 8),
+                        Math.toIntExact(out.get(JAVA_LONG, 16)), out.get(JAVA_FLOAT, 24));
                 default -> null;
             };
         }

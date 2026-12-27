@@ -10,7 +10,7 @@ use ricemath_acoustics::{
     loudness::{self, Layout},
     partition,
     recording::{self, Setup},
-    room, weighting,
+    room, weighting, whole_task,
 };
 
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -70,6 +70,34 @@ pub struct RmAcousticsBand<T> {
     pub centre: T,
     /// Upper band edge.
     pub upper: T,
+}
+
+/// The record of `level_sum_and_distance`, in C field order.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmAcousticsLevelAtDistance<T> {
+    /// Level of all sources together at the reference distance, in dB.
+    pub level_sum: T,
+    /// Fall of the level from the reference distance to the distance, in dB.
+    pub attenuation: T,
+    /// Level of all sources together at the distance, in dB.
+    pub level: T,
+    /// Index of the largest level, from 0.
+    pub loudest: usize,
+    /// How much `level_sum` is above the largest single level, in dB.
+    pub above_loudest: T,
+}
+
+impl<T> From<whole_task::LevelAtDistance<T>> for RmAcousticsLevelAtDistance<T> {
+    fn from(r: whole_task::LevelAtDistance<T>) -> Self {
+        Self {
+            level_sum: r.level_sum,
+            attenuation: r.attenuation,
+            level: r.level,
+            loudest: r.loudest,
+            above_loudest: r.above_loudest,
+        }
+    }
 }
 
 impl<T> From<Band<T>> for RmAcousticsBand<T> {
@@ -376,6 +404,7 @@ macro_rules! abi {
     (out_int, $t:ty) => { *mut i32 };
     (out_len, $t:ty) => { *mut usize };
     (out_band, $t:ty) => { *mut RmAcousticsBand<$t> };
+    (out_level_at_distance, $t:ty) => { *mut RmAcousticsLevelAtDistance<$t> };
 }
 #[rustfmt::skip]
 macro_rules! null {
@@ -391,6 +420,7 @@ macro_rules! null {
     ($a:ident, out_int) => { $a.is_null() };
     ($a:ident, out_len) => { $a.is_null() };
     ($a:ident, out_band) => { $a.is_null() };
+    ($a:ident, out_level_at_distance) => { $a.is_null() };
 }
 #[rustfmt::skip]
 macro_rules! names {
@@ -520,6 +550,7 @@ export!("Momentary loudness series in LUFS; `written` receives the count.", rm_a
 export!("Short-term loudness series in LUFS; `written` receives the count.", rm_acoustics_short_term_loudness_series, rm_acoustics_short_term_loudness_series_f32, (segments: arr, segments_len: len, out: buf, out_len: len, written: out_len), put(written, loudness::short_term_loudness_series(slice(segments, segments_len), slice_mut(out, out_len))));
 export!("Gated integrated loudness in LUFS.", rm_acoustics_integrated_loudness, rm_acoustics_integrated_loudness_f32, (segments: arr, segments_len: len, out: out), put(out, loudness::integrated_loudness(slice(segments, segments_len))));
 export!("Programme loudness in LUFS of planar channels; `segments_len` slots of work memory.", rm_acoustics_programme_loudness, rm_acoustics_programme_loudness_f32, (layout: code, samples: arr, samples_len: len, frames: len, sample_rate: val, segments: buf, segments_len: len, out: out), put(out, with_planar(slice(samples, samples_len), frames, layout_of(layout)?.channels(), |channels| loudness::programme_loudness(channels, layout_of(layout)?, sample_rate, slice_mut(segments, segments_len)))));
+export!("Level of several sources together at a distance, in one record, in dB.", rm_acoustics_level_sum_and_distance, rm_acoustics_level_sum_and_distance_f32, (levels: arr, levels_len: len, reference_distance: val, distance: val, out: out_level_at_distance), put(out, whole_task::level_sum_and_distance(slice(levels, levels_len), reference_distance, distance)));
 
 /// Extract the kind from a full error code.
 #[must_use]

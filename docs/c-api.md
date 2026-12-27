@@ -214,6 +214,7 @@ Each name links to its call and example. The short name is the function stem.
 - [`rm_acoustics_short_term_loudness_series`](#short_term_loudness_series)
 - [`rm_acoustics_integrated_loudness`](#integrated_loudness)
 - [`rm_acoustics_programme_loudness`](#programme_loudness)
+- [`rm_acoustics_level_sum_and_distance`](#level_sum_and_distance)
 - [`rm_acoustics_error_kind`](#error_kind)
 - [`rm_acoustics_error_kind_name`](#error_kind_name)
 - [`rm_acoustics_version`](#version)
@@ -2983,7 +2984,7 @@ printf("%.6f\n", out);
 
 **Method:** It sums the weighted band energies relative to the largest level.
 
-These calls work on a recording: band levels, A, C and Z levels, Fast and Slow level against time, a calibration factor, and programme loudness in LUFS (ITU-R BS.1770-5; the library is not certified for any standard). The caller gives all work memory (`sos`, `state`, `out`, `segments`); nothing is allocated. Call `rm_acoustics_recording_band_levels`, `rm_acoustics_recording_total_level`, `rm_acoustics_recording_level_series` or `rm_acoustics_programme_loudness` first; the other calls are the step and stream forms. Layout codes: mono 0, stereo 1, 5.1 2 (`RM_ACOUSTICS_LAYOUT_*`; order L, R, C, LFE, Ls, Rs). Several channels are passed planar: channel `c` is `samples[c * frames .. (c + 1) * frames]`. The stateful `LoudnessMeter` of Rust has no C call; use `rm_acoustics_segment_powers` with caller-owned `state` for the stream form.
+These calls work on a recording: band levels, A, C and Z levels, Fast and Slow level against time, a calibration factor, and programme loudness in LUFS (ITU-R BS.1770-6; the library is not certified for any standard). The caller gives all work memory (`sos`, `state`, `out`, `segments`); nothing is allocated. Call `rm_acoustics_recording_band_levels`, `rm_acoustics_recording_total_level`, `rm_acoustics_recording_level_series` or `rm_acoustics_programme_loudness` first; the other calls are the step and stream forms. Layout codes: mono 0, stereo 1, 5.1 2 (`RM_ACOUSTICS_LAYOUT_*`; order L, R, C, LFE, Ls, Rs). Several channels are passed planar: channel `c` is `samples[c * frames .. (c + 1) * frames]`. The stateful `LoudnessMeter` of Rust has no C call; use `rm_acoustics_segment_powers` with caller-owned `state` for the stream form.
 
 ### highest_band_index
 
@@ -3914,6 +3915,50 @@ printf("%.6f\n", out);
 ```
 
 **Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
+
+### level_sum_and_distance
+
+**In plain words:** Gives the level of several sources together, and the level of all of them at another distance, in one call. You need it when you know the level of each source at one distance and want the level somewhere else.
+
+**Call:**
+
+```c-declaration
+int32_t rm_acoustics_level_sum_and_distance(const double *levels, size_t levels_len, double reference_distance, double distance, rm_acoustics_level_at_distance *out, rm_acoustics_error_detail *detail);
+int32_t rm_acoustics_level_sum_and_distance_f32(const float *levels, size_t levels_len, float reference_distance, float distance, rm_acoustics_level_at_distance_f32 *out, rm_acoustics_error_detail *detail);
+```
+
+The `_f32` call uses `float` for numeric inputs and buffers. Other types and rules stay the same.
+
+**Inputs:**
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `levels` | `const double *` | dB | the level of each source, each one measured alone at `reference_distance`. A measured level goes in as a plain number; its standard deviation goes to the sum with the weight 10^(L_i/10) / sum of 10^(L_j/10). | At least one finite value. Required, not NULL. |
+| `levels_len` | `size_t` | 1 | the number of levels | 1 or more. |
+| `reference_distance` | `double` | m | the distance of the measurement | Finite and above 0. |
+| `distance` | `double` | m | the distance where you want the level | Finite and above 0. |
+| `out` | `rm_acoustics_level_at_distance *` | see Result | Caller-owned result storage | Required, writable and aligned; no overlap with other arguments. |
+| `detail` | `rm_acoustics_error_detail *` | 1 | Caller-owned error detail | NULL allowed; otherwise writable, aligned and separate from other arguments. |
+
+**Result:** `int32_t` status; 0 means success. A record with the fields `level_sum` (all sources together at the reference distance, dB), `attenuation` (the fall of the level to `distance`, dB; below 0 when `distance` is shorter), `level` (all sources together at `distance`, dB), `loudest` (the index of the largest level, from 0; the first one when several are equal, `size_t`) and `above_loudest` (how much `level_sum` is above the largest level, dB). No field is optional.
+
+**Errors:** `levels` is empty or holds a value that is not finite, `reference_distance` or `distance` is 0, below 0 or not finite (invalid input, with the argument name in `detail`). It also fails when a result is not finite (no value). `null_pointer`: `levels` or `out` is NULL; supply valid storage. `panic` or `unknown_error`: report it as a defect.
+
+**Example:**
+
+```c
+double levels[3] = {85.0, 88.0, 80.0};
+rm_acoustics_level_at_distance out = {0};
+int32_t status = rm_acoustics_level_sum_and_distance(levels, 3, 1.0, 10.0, &out, NULL);
+if (status != RM_ACOUSTICS_OK) { printf("error %d\n", (int)status); return 1; }
+printf("%.6f %.6f %.6f %d %.6f\n", out.level_sum, out.attenuation, out.level, (int)out.loudest, out.above_loudest);
+```
+
+```text
+90.200235 20.000000 70.200235 1 2.200235
+```
+
+**Method:** The energy of incoherent sources adds, so `level_sum` is the energy sum of the levels. A point source in a free field spreads over a sphere, so the level falls by 10 log10 of the square of `distance / reference_distance`. It is not right near a large source, in a room, over a reflecting ground, or for equal tones that are coherent.
 
 ### programme_loudness
 

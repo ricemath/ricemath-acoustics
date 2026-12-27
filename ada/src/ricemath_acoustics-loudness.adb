@@ -32,6 +32,11 @@ is
    function Poly_Size (D : Triple; S : Long_Float) return Long_Float;
    procedure Step
      (Sos : K_Sections; St : in out Channel_State; X : Real; Y : out Real);
+   procedure Check_Segment_Inputs
+     (Channels : Matrix;
+      Weights  : Vector;
+      State    : Channel_States;
+      Err      : out Error);
    function Block_Power (Segments : Vector; J : Natural) return Real;
    function Recent (M : Meter; N : Positive) return Real;
    procedure Finish_Segment (M : in out Meter; Power : Real);
@@ -245,26 +250,15 @@ is
       Y := V;
    end Step;
 
-   procedure Segment_Powers
-     (Channels    : Matrix;
-      Weights     : Vector;
-      Sample_Rate : Real;
-      State       : in out Channel_States;
-      Out_Data    : in out Vector;
-      Count       : out Natural;
-      Err         : out Error)
+   procedure Check_Segment_Inputs
+     (Channels : Matrix;
+      Weights  : Vector;
+      State    : Channel_States;
+      Err      : out Error)
    is
       Rows : constant Natural := Channels'Length (1);
       Cols : constant Natural := Channels'Length (2);
-      Seg  : Natural;
-      N    : Natural;
-      Sos  : K_Sections;
-      Acc  : Real := 0.0;
-      K    : Natural := 0;
-      Y    : Real;
-      Mean : Result;
    begin
-      Count := 0;
       Err := (Kind => Ok);
       if Rows = 0 then
          Err := Invalid ("channels", "must not be empty");
@@ -303,6 +297,32 @@ is
             end loop;
          end loop;
       end loop;
+   end Check_Segment_Inputs;
+
+   procedure Segment_Powers
+     (Channels    : Matrix;
+      Weights     : Vector;
+      Sample_Rate : Real;
+      State       : in out Channel_States;
+      Out_Data    : in out Vector;
+      Count       : out Natural;
+      Err         : out Error)
+   is
+      Rows : constant Natural := Channels'Length (1);
+      Cols : constant Natural := Channels'Length (2);
+      Seg  : Natural;
+      N    : Natural;
+      Sos  : K_Sections;
+      Acc  : Real := 0.0;
+      K    : Natural := 0;
+      Y    : Real;
+      Mean : Result;
+   begin
+      Count := 0;
+      Check_Segment_Inputs (Channels, Weights, State, Err);
+      if Err.Kind /= Ok then
+         return;
+      end if;
       Segment_Length (Sample_Rate, Seg, Err);
       if Err.Kind /= Ok then
          return;

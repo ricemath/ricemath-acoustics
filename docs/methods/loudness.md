@@ -8,7 +8,7 @@ Channel weights G of a layout.
 
 Steps: mono and stereo give 1 each; 5.1 gives 1, 1, 1, 0, 1.41, 1.41 (low-frequency channel 0).
 
-Source: Recommendation ITU-R BS.1770-5, Annex 1, tables 1 to 3, equations 2 to 7 (facts in our words).
+Source: Recommendation ITU-R BS.1770-6, Annex 1, tables 1 to 3, equations 2 to 7 (facts in our words).
 
 ## k_weighting_design
 
@@ -18,7 +18,9 @@ Steps: at 48000 Hz the digits of the standard tables; at another rate the poles 
 
 Range and errors: sample_rate finite and > 0.
 
-Source: ITU-R BS.1770-5, Annex 1, tables 1 to 3, equations 2 to 7 for 48 kHz. The conversion to other rates is our choice.
+Above 48 kHz: for a sample rate above 48 kHz the library uses K-weighting sections for that rate and no low-pass filter; if the recording can have content above 24 kHz, change it to 48 kHz first.
+
+Source: ITU-R BS.1770-6, Annex 1, tables 1 to 3, equations 2 to 7 for 48 kHz. The conversion to other rates is our choice.
 
 ## segment_length
 
@@ -40,7 +42,7 @@ Equation: segment k = sum_c G_c mean(y_c^2) over its samples, y_c the K-weighted
 
 Steps: filter each channel with the two sections; add the weighted mean squares; samples after the last whole segment are not used; returns the count.
 
-Source: ITU-R BS.1770-5, Annex 1, tables 1 to 3, equations 2 to 7; the 100 ms segment is our own design.
+Source: ITU-R BS.1770-6, Annex 1, tables 1 to 3, equations 2 to 7; the 100 ms segment is our own design.
 
 ## loudness_from_power
 
@@ -50,7 +52,7 @@ Equation: L = -0.691 + 10 log10(power).
 
 Range and errors: power finite and > 0 as the code checks.
 
-Source: ITU-R BS.1770-5, Annex 1, tables 1 to 3, equations 2 to 7.
+Source: ITU-R BS.1770-6, Annex 1, tables 1 to 3, equations 2 to 7.
 
 ## windowed_loudness
 
@@ -58,7 +60,7 @@ Loudness of each window of successive segments, step one segment.
 
 Steps: the mean power of a window, then `loudness_from_power`; a window with power 0 gives negative infinity; returns segments.len() - window + 1 values.
 
-Source: ITU-R BS.1770-5, Annex 1, tables 1 to 3, equations 2 to 7 (the 400 ms and 3 s windows).
+Source: ITU-R BS.1770-6, Annex 1, tables 1 to 3, equations 2 to 7 (the 400 ms and 3 s windows).
 
 ## momentary_loudness_series
 
@@ -66,7 +68,7 @@ Momentary loudness (400 ms, 4 segments) from the fourth segment on.
 
 Steps: `windowed_loudness` with window 4.
 
-Source: ITU-R BS.1770-5, Annex 1, tables 1 to 3, equations 2 to 7.
+Source: ITU-R BS.1770-6, Annex 1, tables 1 to 3, equations 2 to 7.
 
 ## short_term_loudness_series
 
@@ -74,7 +76,7 @@ Short-term loudness (3 s, 30 segments) from the thirtieth segment on.
 
 Steps: `windowed_loudness` with window 30.
 
-Source: ITU-R BS.1770-5, Annex 1, tables 1 to 3, equations 2 to 7.
+Source: ITU-R BS.1770-6, Annex 1, tables 1 to 3, equations 2 to 7.
 
 ## integrated_loudness
 
@@ -82,7 +84,7 @@ Gated integrated loudness from segment powers.
 
 Steps: blocks of 4 segments (400 ms, 75 percent overlap); drop blocks at or below -70 LKFS; drop blocks at or below the loudness of the kept blocks minus 10 LU; average the powers of the rest; incomplete blocks are not used.
 
-Source: ITU-R BS.1770-5, Annex 1, tables 1 to 3, equations 2 to 7.
+Source: ITU-R BS.1770-6, Annex 1, tables 1 to 3, equations 2 to 7.
 
 ## programme_loudness
 
@@ -90,7 +92,7 @@ Integrated loudness of a programme in one call.
 
 Steps: `segment_powers` into the caller's segments, then `integrated_loudness`.
 
-Source: ITU-R BS.1770-5, Annex 1, tables 1 to 3, equations 2 to 7.
+Source: ITU-R BS.1770-6, Annex 1, tables 1 to 3, equations 2 to 7.
 
 ## layout::channels
 

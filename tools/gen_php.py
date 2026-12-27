@@ -341,12 +341,22 @@ def smoke(php: str, calls: list[str]) -> str:
     return f"    '{php}' => fn () => Acoustics::{php}({args}),"
 
 
+def excused(language: str = "PHP") -> set[str]:
+    """C functions that docs/language-coverage.md excuses for a language."""
+    text = (ROOT / "docs/language-coverage.md").read_text(encoding="utf-8")
+    rows = [[c.strip() for c in x.strip("| ").split("|")] for x in text.splitlines()]
+    return {r[1] for r in rows if len(r) >= 3 and r[0] == language}
+
+
 def render() -> dict[Path, str]:
     """Return file path to text."""
     types, protos = read_headers()
     parts = []
     smokes = []
+    skip = excused()
     for ret, name, params in protos:
+        if name in skip:
+            continue
         text, _, call = method(ret, name, params, protos)
         parts.append(text)
         smokes.append(call)
@@ -397,11 +407,14 @@ def build_table(tag: str, code: str, marker: str, label: str, cell: str) -> str:
     """
     text = FUNCTIONS.read_text(encoding="utf-8")
     rows = ["| Function | Inputs | Result | What it does |", "| --- | --- | --- | --- |"]
+    left_out = {camel(x.removeprefix("rm_acoustics_")) for x in excused()}
     parts = re.split(r"^### (.+)$", text, flags=re.MULTILINE)
     for i in range(1, len(parts), 2):
         name = camel(parts[i].strip("` "))
         body = parts[i + 1]
-        if "**Available in:** Rust now" in body and f"{marker}{name}(" not in code:
+        if name in left_out or (
+            "**Available in:** Rust now" in body and f"{marker}{name}(" not in code
+        ):
             continue
         words = re.search(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)", body)
         result = re.search(r"\*\*Result:\*\*[ \t]*\n*([^\n]+)", body)

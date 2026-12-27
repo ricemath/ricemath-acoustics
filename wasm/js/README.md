@@ -173,6 +173,7 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
 | [`momentaryLoudnessSeries`](#momentaryloudnessseries) | Tells you the momentary loudness (the last 400 ms) at each segment. |
 | [`shortTermLoudnessSeries`](#shorttermloudnessseries) | Tells you the short-term loudness (the last 3 s) at each segment. |
 | [`integratedLoudness`](#integratedloudness) | Tells you the gated loudness of a programme from its segment powers: blocks at or below -70 LKFS and blocks 10 LU below the rest are left out. |
+| [`levelSumAndDistance`](#levelsumanddistance) | Tells you the level of several sources together and the level of all of them at another distance, in one record. |
 
 ### `call`
 
@@ -2573,6 +2574,36 @@ Each section below shows `m.f64.<name>`. In the examples, `m` is the object from
   ```
 
 - **Method:** It applies the absolute gate (-70) and the relative gate (10 below the mean) to blocks of 400 ms. A programme with no block above the gate throws `no_value`.
+
+
+### `levelSumAndDistance`
+
+- **In plain words:** Tells you the level of several sources together, and the level of all of them at another distance, in one call. One call gives the whole answer in one record.
+- **Call:** `m.f64.levelSumAndDistance(reference_distance, distance, levels)`. The same call exists on `m.f32`.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `reference_distance` | number | m | The distance of the measurement. | Finite and above 0. |
+  | `distance` | number | m | The distance where you want the level. | Finite and above 0. |
+  | `levels` | array of numbers | dB | The level of each source, each one measured alone at `reference_distance`. These are plain numbers: the standard deviation of one level goes to the sum with the weight 10^(L_i/10) / sum of 10^(L_j/10). | At least 1 value. Each value is finite. |
+
+- **Result:** A plain object with `levelSum` (dB, all sources together at the reference distance), `attenuation` (dB; below 0 when `distance` is shorter), `level` (dB at the distance), `loudest` (the index of the largest level, from 0) and `aboveLoudest` (dB, how much `levelSum` is above the largest level). No field is absent.
+- **Errors:** The call throws `AcousticsError` with code `invalid_input` when an input is not finite or is out of its limits, or when `levels` is empty. `e.input` names the input: correct it. Code `no_value` means that the result has no value.
+- **Example:**
+
+  ```js
+  const r = m.f64.levelSumAndDistance(1, 10, [85, 88, 80]);
+  console.log(r.level.toFixed(6), r.loudest);
+  ```
+
+  Printed result:
+
+  ```text
+  70.200235 1
+  ```
+
+- **Method:** It adds the energies of the levels, then removes the spreading loss of a point source in a free field: 20 log10 of `distance / reference_distance`. It is not right near a large source, in a room, over a reflecting ground, or for equal tones that are coherent.
 
 
 ## Errors

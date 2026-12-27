@@ -932,7 +932,7 @@ The A curve removes much of the low-frequency part of a level. The C curve chang
 
 **Sources:** method in `docs/methods/whole_task.md#level_sum_and_distance` (complete).
 
-**Available in:** Rust now (module `whole_task`; not at the crate root). The other languages do not have it yet.
+**Available in:** Rust (module `whole_task`; not at the crate root), C (`rm_acoustics_level_sum_and_distance`), WebAssembly (`levelSumAndDistance`) Python (`level_sum_and_distance`) and Excel (`LEVEL_SUM_AND_DISTANCE`). The other languages do not have it yet: they give the single functions that it joins.
 
 **In plain words:** Tells you how loud several machines are together, at a place farther away or closer than where you measured them. One call gives the whole answer in one record.
 
@@ -948,6 +948,8 @@ The A curve removes much of the low-frequency part of a level. The C curve chang
 **Result:** a record with `level_sum` (dB at the reference distance), `attenuation` (dB; below 0 when `distance` is shorter than `reference_distance`), `level` (dB at the distance), `loudest` (index of the largest level, the first if equal) and `above_loudest` (dB).
 
 **It fails when:** an input is empty, not finite, or 0 or less (invalid input, with the name of the input). It also fails when a result is not a finite number (no value).
+
+**Measured input:** C, WebAssembly and Python take plain numbers here. The standard deviation of one level goes to the sum with the weight 10^(L_i/10) / sum of 10^(L_j/10).
 
 **Method:** It adds the energies, then removes the spreading loss of a point source.
 
@@ -1292,11 +1294,11 @@ These functions give the loudness of a sound programme (music, speech, a film) i
 
 ### programme_loudness
 
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#programme_loudness` (complete).
+**Sources:** ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#programme_loudness` (complete).
 
 **In plain words:** Tells you the gated integrated loudness of a programme in LKFS, from its channels and the sample rate.
 
-**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-6 in our words.
 
 **How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
 
@@ -1306,7 +1308,7 @@ These functions give the loudness of a sound programme (music, speech, a film) i
 
 **It fails when:** the number of channels differs from the layout, an input is invalid (invalid input), or the programme is silent, shorter than 400 ms or below the gate (no value).
 
-**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+**Method:** The facts of Recommendation ITU-R BS.1770-6, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
 
@@ -1322,11 +1324,11 @@ assert!((l + 3.01).abs() < 0.01);
 
 ### channel_weights
 
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#channel_weights` (complete).
+**Sources:** ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#channel_weights` (complete).
 
 **In plain words:** Tells you the weight of each channel of a layout: 1 for left, right and centre, 1.41 for the surround channels and 0 for the low-frequency channel.
 
-**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-6 in our words.
 
 **How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
 
@@ -1336,7 +1338,7 @@ assert!((l + 3.01).abs() < 0.01);
 
 **It fails when:** `weights` is too short (invalid input).
 
-**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+**Method:** The facts of Recommendation ITU-R BS.1770-6, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
 
@@ -1351,11 +1353,11 @@ assert!((w[4] - 1.41).abs() < 1e-15);
 
 ### k_weighting_design
 
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#k_weighting_design` (complete).
+**Sources:** ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#k_weighting_design` (complete).
 
 **In plain words:** Tells you the two filter sections of the K-weighting (a high shelf and a high-pass) for a sample rate.
 
-**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-6 in our words.
 
 **How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
 
@@ -1365,7 +1367,7 @@ assert!((w[4] - 1.41).abs() < 1e-15);
 
 **It fails when:** `sample_rate` is not positive and finite (invalid input).
 
-**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+**Method:** The facts of Recommendation ITU-R BS.1770-6, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
 
@@ -1383,7 +1385,7 @@ assert!((sos[1][4] + 1.99004745483398).abs() < 1e-14);
 
 **In plain words:** Tells you how many samples are in a segment of 100 ms.
 
-**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-6 in our words.
 
 **How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
 
@@ -1393,7 +1395,7 @@ assert!((sos[1][4] + 1.99004745483398).abs() < 1e-14);
 
 **It fails when:** `sample_rate` is outside the range (invalid input).
 
-**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+**Method:** The facts of Recommendation ITU-R BS.1770-6, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
 
@@ -1406,11 +1408,11 @@ assert_eq!(segment_length(48000.0_f64).unwrap(), 4800);
 
 ### segment_powers
 
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#segment_powers` (complete).
+**Sources:** ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#segment_powers` (complete).
 
 **In plain words:** Tells you the weighted mean power of each 100 ms segment of the filtered channels.
 
-**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-6 in our words.
 
 **How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
 
@@ -1420,7 +1422,7 @@ assert_eq!(segment_length(48000.0_f64).unwrap(), 4800);
 
 **It fails when:** an input is invalid (invalid input), or there is less than one segment (no value).
 
-**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+**Method:** The facts of Recommendation ITU-R BS.1770-6, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
 
@@ -1436,11 +1438,11 @@ assert_eq!(segment_powers(&[&x[..]], &[1.0], 48000.0, &mut state, &mut out).unwr
 
 ### loudness_from_power
 
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#loudness_from_power` (complete).
+**Sources:** ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#loudness_from_power` (complete).
 
 **In plain words:** Turns a mean power into a loudness in LKFS: `-0.691 + 10 log10(power)`.
 
-**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-6 in our words.
 
 **How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
 
@@ -1450,7 +1452,7 @@ assert_eq!(segment_powers(&[&x[..]], &[1.0], 48000.0, &mut state, &mut out).unwr
 
 **It fails when:** `power` is negative or not finite (invalid input), or 0 (no value).
 
-**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+**Method:** The facts of Recommendation ITU-R BS.1770-6, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
 
@@ -1467,7 +1469,7 @@ assert!((loudness_from_power(0.5_f64).unwrap() + 3.701).abs() < 1e-3);
 
 **In plain words:** Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power.
 
-**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-6 in our words.
 
 **How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
 
@@ -1477,7 +1479,7 @@ assert!((loudness_from_power(0.5_f64).unwrap() + 3.701).abs() < 1e-3);
 
 **It fails when:** `power` is not positive or `power_u` is negative (invalid input).
 
-**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+**Method:** The facts of Recommendation ITU-R BS.1770-6, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
 
@@ -1490,11 +1492,11 @@ assert!((loudness_from_power_u(1.0_f64, 0.1).unwrap() - 0.434294).abs() < 1e-6);
 
 ### windowed_loudness
 
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#windowed_loudness` (complete).
+**Sources:** ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#windowed_loudness` (complete).
 
 **In plain words:** Tells you the loudness of each window of successive segments.
 
-**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-6 in our words.
 
 **How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
 
@@ -1504,7 +1506,7 @@ assert!((loudness_from_power_u(1.0_f64, 0.1).unwrap() - 0.434294).abs() < 1e-6);
 
 **It fails when:** `window` is 0, a segment is negative, or `out` is too short (invalid input); fewer segments than the window (no value).
 
-**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+**Method:** The facts of Recommendation ITU-R BS.1770-6, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
 
@@ -1518,11 +1520,11 @@ assert_eq!(windowed_loudness(&[1.0_f64, 1.0, 1.0, 1.0], 2, &mut out).unwrap(), 3
 
 ### momentary_loudness_series
 
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#momentary_loudness_series` (complete).
+**Sources:** ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#momentary_loudness_series` (complete).
 
 **In plain words:** Tells you the momentary loudness (the last 400 ms) at each segment.
 
-**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-6 in our words.
 
 **How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
 
@@ -1532,7 +1534,7 @@ assert_eq!(windowed_loudness(&[1.0_f64, 1.0, 1.0, 1.0], 2, &mut out).unwrap(), 3
 
 **It fails when:** as `windowed_loudness`.
 
-**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+**Method:** The facts of Recommendation ITU-R BS.1770-6, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
 
@@ -1546,11 +1548,11 @@ assert_eq!(momentary_loudness_series(&[1.0_f64; 4], &mut out).unwrap(), 1);
 
 ### short_term_loudness_series
 
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#short_term_loudness_series` (complete).
+**Sources:** ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#short_term_loudness_series` (complete).
 
 **In plain words:** Tells you the short-term loudness (the last 3 s) at each segment.
 
-**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-6 in our words.
 
 **How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
 
@@ -1560,7 +1562,7 @@ assert_eq!(momentary_loudness_series(&[1.0_f64; 4], &mut out).unwrap(), 1);
 
 **It fails when:** as `windowed_loudness`.
 
-**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+**Method:** The facts of Recommendation ITU-R BS.1770-6, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
 
@@ -1574,11 +1576,11 @@ assert_eq!(short_term_loudness_series(&[1.0_f64; 30], &mut out).unwrap(), 1);
 
 ### integrated_loudness
 
-**Sources:** ITU-R 2023, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#integrated_loudness` (complete).
+**Sources:** ITU-R 2026, Annex 1, tables 1 to 3, equations 2 to 7 (direct); method in `docs/methods/loudness.md#integrated_loudness` (complete).
 
 **In plain words:** Tells you the gated loudness of a programme from its segment powers: blocks at or below -70 LKFS and blocks 10 LU below the rest are left out.
 
-**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-5 in our words.
+**More detail:** The loudness of a block is `-0.691 + 10 log10(sum of G times mean square)` of the K-weighted channels, in LKFS. Blocks have 400 ms and overlap by 75 percent; the programme is gated at -70 LKFS and then 10 LU below the kept blocks, and the powers (not the levels) are averaged. The facts are from Recommendation ITU-R BS.1770-6 in our words.
 
 **How it fits:** See the other functions of this group; the plain call `programme_loudness` comes first and the steps and the stream form come after it.
 
@@ -1588,7 +1590,7 @@ assert_eq!(short_term_loudness_series(&[1.0_f64; 30], &mut out).unwrap(), 1);
 
 **It fails when:** a segment is negative or not finite (invalid input); fewer than 4 segments or no block above the gate (no value).
 
-**Method:** The facts of Recommendation ITU-R BS.1770-5, Annex 1, in our words; the 100 ms segments are our design.
+**Method:** The facts of Recommendation ITU-R BS.1770-6, Annex 1, in our words; the 100 ms segments are our design.
 
 **Example:**
 

@@ -54,9 +54,9 @@ Publication data checked: no.
 - `a_weighting`: formula, page 16 of hedegaard1997 (design values and poles); pages 41, 45 and 46 of owusu1976; pages 102 and 105 of magrab1976 (pole values only); taken from another work that was read (via `hedegaard1997`).
 - `c_weighting`: formula, page 16 of hedegaard1997 (design values and poles); pages 41, 45 and 46 of owusu1976; pages 102 and 105 of magrab1976 (pole values only); taken from another work that was read (via `hedegaard1997`).
 
-## ITU-R 2023 (`itu_bs1770`)
+## ITU-R 2026 (`itu_bs1770`)
 
-ITU-R. 2023. Recommendation ITU-R BS.1770-5 (11/2023), Annex 1: algorithms to measure audio programme loudness. International Telecommunication Union
+ITU-R. 2026. Recommendation ITU-R BS.1770-6 (12/2026), Annex 1: algorithms to measure audio programme loudness. International Telecommunication Union. https://www.itu.int/dms_pubrec/itu-r/rec/bs/R-REC-BS.1770-6-202612-I!!PDF-E.pdf
 
 Publication data checked: no.
 

@@ -12,7 +12,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_kotlin import camel
-from gen_php import read_headers
+from gen_php import excused, read_headers
 
 ROOT = Path(__file__).resolve().parent.parent
 EXAMPLE = ROOT / "swift/Sources/RiceMathAcousticsExample/main.swift"
@@ -38,7 +38,10 @@ def table_problems(page: str) -> tuple[list[str], int]:
     if not names:
         return ["no function in functions.md"], 0
     _, prototypes = read_headers()
-    exports = {name.removeprefix("rm_acoustics_") for _, name, _ in prototypes}
+    left_out = excused("Swift")
+    exports = {
+        name.removeprefix("rm_acoustics_") for _, name, _ in prototypes if name not in left_out
+    }
     names = [name for name in names if name in exports]
     if not names:
         return ["no documented C export in functions.md"], 0

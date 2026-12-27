@@ -70,6 +70,10 @@ step "action pins: no retired publish pin, every uses sha is 40 hex"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py
 
+step "cross settings: every cross test step of the emulated job has .github/cross.toml"
+python3 -I tools/check_cross_settings.py --self-test
+python3 -I tools/check_cross_settings.py
+
 step "user text: no task names, plan rows or private file names on user pages"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
@@ -500,7 +504,7 @@ cp target/wasm32-unknown-unknown/release/ricemath_acoustics_wasm.wasm target/was
 node wasm/tests/check-types.mjs target/wasm/acoustics.wasm
 cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/acoustics.wasm target/wasm/fixture_results.tsv
-RICEMATH_ACOUSTICS_WASM="$PWD/target/wasm/acoustics.wasm" node --test wasm/tests/readme.mjs wasm/tests/uncertain.mjs wasm/tests/recording.mjs
+RICEMATH_ACOUSTICS_WASM="$PWD/target/wasm/acoustics.wasm" node --test wasm/tests/readme.mjs wasm/tests/uncertain.mjs wasm/tests/recording.mjs wasm/tests/whole_task.mjs
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/acoustics.wasm > target/wasm/example.actual

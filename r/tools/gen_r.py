@@ -50,6 +50,8 @@ NOT_YET = frozenset({
     "short_term_loudness_series",
     "integrated_loudness",
     "programme_loudness",
+    # It gives a record of several results; the single functions that it joins are in this language.
+    "level_sum_and_distance",
 })
 
 

@@ -157,3 +157,118 @@ fn programme_loudness_matches_and_bad_layout_is_invalid() {
     };
     assert_eq!(code, 1 + 256);
 }
+
+/// The record of `level_sum_and_distance` has the bits of the Rust result, in both precisions.
+#[test]
+fn level_sum_and_distance_matches_rust_bits() {
+    use ricemath_acoustics::whole_task::level_sum_and_distance;
+    let levels = [85.0_f64, 88.0, 80.0];
+    let want = level_sum_and_distance(&levels, 1.0, 10.0).unwrap();
+    let mut got = core::mem::MaybeUninit::<RmAcousticsLevelAtDistance<f64>>::zeroed();
+    // SAFETY: the levels and the output are live; detail may be null.
+    let code = unsafe {
+        rm_acoustics_level_sum_and_distance(
+            levels.as_ptr(),
+            levels.len(),
+            1.0,
+            10.0,
+            got.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    // SAFETY: the call succeeded and wrote the record.
+    let got = unsafe { got.assume_init() };
+    assert_eq!(got.level_sum.to_bits(), want.level_sum.to_bits());
+    assert_eq!(got.attenuation.to_bits(), want.attenuation.to_bits());
+    assert_eq!(got.level.to_bits(), want.level.to_bits());
+    assert_eq!(got.loudest, 1);
+    assert_eq!(got.above_loudest.to_bits(), want.above_loudest.to_bits());
+    let single = [70.0_f32, 70.0];
+    let want = level_sum_and_distance(&single, 2.0, 1.0).unwrap();
+    let mut got = core::mem::MaybeUninit::<RmAcousticsLevelAtDistance<f32>>::zeroed();
+    // SAFETY: as above, in single precision.
+    let code = unsafe {
+        rm_acoustics_level_sum_and_distance_f32(
+            single.as_ptr(),
+            2,
+            2.0,
+            1.0,
+            got.as_mut_ptr(),
+            ptr::null_mut(),
+        )
+    };
+    assert_eq!(code, 0);
+    // SAFETY: the call succeeded and wrote the record.
+    let got = unsafe { got.assume_init() };
+    assert_eq!(got.level.to_bits(), want.level.to_bits());
+    assert_eq!(got.loudest, 0);
+}
+
+/// An invalid input gives the error of the package with the argument name; a null pointer gives
+/// the null-pointer code at its position.
+#[test]
+fn level_sum_and_distance_errors_and_null_pointer() {
+    let levels = [80.0_f64];
+    let mut out = core::mem::MaybeUninit::<RmAcousticsLevelAtDistance<f64>>::zeroed();
+    // SAFETY: all pointers are live or null as the test intends.
+    // SAFETY: a zeroed plain-data error record is valid.
+    let mut d = unsafe { core::mem::zeroed::<RmAcousticsErrorDetail>() };
+    {
+        // SAFETY: the pointers are valid or null, as the test intends.
+        let code = unsafe {
+            rm_acoustics_level_sum_and_distance(
+                levels.as_ptr(),
+                1,
+                f64::NAN,
+                1.0,
+                out.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(code & 255, RM_ACOUSTICS_INVALID_INPUT);
+        let name: Vec<u8> = d
+            .field
+            .iter()
+            .map(|c| c.to_ne_bytes()[0])
+            .take_while(|c| *c != 0)
+            .collect();
+        assert_eq!(name, b"reference_distance");
+        // SAFETY: the pointers are valid or null, as the test intends.
+        let code = unsafe {
+            rm_acoustics_level_sum_and_distance(
+                levels.as_ptr(),
+                1,
+                1.0,
+                f64::INFINITY,
+                out.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
+        assert_eq!(code & 255, RM_ACOUSTICS_INVALID_INPUT);
+        // SAFETY: the pointers are valid or null, as the test intends.
+        let code = unsafe {
+            rm_acoustics_level_sum_and_distance(
+                ptr::null(),
+                1,
+                1.0,
+                1.0,
+                out.as_mut_ptr(),
+                ptr::null_mut(),
+            )
+        };
+        assert_eq!(code, RM_ACOUSTICS_NULL_POINTER + 256);
+        // SAFETY: the pointers are valid or null, as the test intends.
+        let code = unsafe {
+            rm_acoustics_level_sum_and_distance(
+                levels.as_ptr(),
+                1,
+                1.0,
+                1.0,
+                ptr::null_mut(),
+                ptr::null_mut(),
+            )
+        };
+        assert_eq!(code, RM_ACOUSTICS_NULL_POINTER + 256 * 5);
+    }
+}
