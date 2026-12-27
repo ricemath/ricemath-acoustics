@@ -16,7 +16,11 @@ mod linux {
             .arg(file)
             .output()
             .expect("readelf");
-        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
         String::from_utf8_lossy(&out.stdout).into_owned()
     }
 
@@ -36,7 +40,10 @@ mod linux {
     /// The shared library next to the static library of the C build.
     fn shared_library() -> PathBuf {
         let archive = capi_build::library().unwrap_or_else(|error| panic!("{error}"));
-        let folder = archive.parent().expect("folder of the archive").to_path_buf();
+        let folder = archive
+            .parent()
+            .expect("folder of the archive")
+            .to_path_buf();
         folder.join("libricemath_acoustics_capi.so")
     }
 
@@ -69,7 +76,11 @@ mod linux {
             .arg(&prog)
             .output()
             .expect("cc");
-        assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+        assert!(
+            out.status.success(),
+            "{}",
+            String::from_utf8_lossy(&out.stderr)
+        );
         let needed = tags(&readelf(&prog), "(NEEDED)");
         assert!(
             needed.contains(&"libricemath_acoustics_capi.so".to_string()),

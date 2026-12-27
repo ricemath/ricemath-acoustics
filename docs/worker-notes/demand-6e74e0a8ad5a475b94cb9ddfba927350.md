@@ -1,0 +1,1 @@
+- 18:11 gate red: cargo fmt on capi/tests/soname.rs. Ran rustfmt on that file, cargo fmt --check clean, soname tests 2/2 pass.
