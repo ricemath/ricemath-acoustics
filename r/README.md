@@ -897,6 +897,16 @@ The two calls below show both forms side by side. Plain calls do not change.
 ```r
 library(ricemathacoustics)
 
+# The measured number: a nominal value and its standard deviation (kelvin).
+nominal <- function(x) x$nominal
+std_dev <- function(x) x$std_dev
+Ops.uncertain <- function(e1, e2) {
+  a <- if (inherits(e1, "uncertain")) e1$nominal else e1
+  b <- if (inherits(e2, "uncertain")) e2$nominal else e2
+  get(.Generic)(a, b)
+}
+measured_temperature <- structure(list(nominal = 293.15, std_dev = 0.5), class = "uncertain")
+
 plain <- speed_of_sound_air(293.15)
 spread <- speed_of_sound_air(measured_temperature)  # class "uncertain"
 ```
