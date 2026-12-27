@@ -21,13 +21,20 @@ fi
 
 step "Ada: gnatcheck"
 if command -v gprbuild >/dev/null 2>&1 && command -v gnatcheck >/dev/null 2>&1; then
-  mkdir -p "$RICEMATH_ADA_OBJ"
   report="$RICEMATH_ADA_OBJ/gnatcheck.out"
-  rm -f "$report"
+  { : > "$report"; } 2>/dev/null || true
   rc=0
   (cd ada && gnatcheck -q -P ricemath_acoustics.gpr -o "$report" -rules -from=gnatcheck.rules) || rc=$?
   if [ "$rc" -ne 0 ]; then
-    if [ -s "$report" ] && grep -E '^[^ :]+:[0-9]+:[0-9]+: ' "$report"; then :; elif [ -s "$report" ]; then cat "$report"; fi
+    found=0
+    if [ -r "$report" ]; then
+      while IFS= read -r line || [ -n "$line" ]; do
+        if [[ "$line" =~ ^[^[:space:]:]+:[0-9]+:[0-9]+:\  ]]; then printf '%s\n' "$line"; found=1; fi
+      done < "$report"
+      if [ "$found" -eq 0 ]; then
+        while IFS= read -r line || [ -n "$line" ]; do printf '%s\n' "$line"; done < "$report"
+      fi
+    fi
     echo "ERROR: gnatcheck exit code $rc" >&2
     exit 1
   fi
