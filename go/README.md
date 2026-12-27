@@ -116,7 +116,7 @@ The examples in the function sections below are fragments. Each one runs inside 
 - **Absorption area:** the surface area times its absorption coefficient, added for all surfaces.
 - **Sabine, Eyring, Millington:** three methods to find the reverberation time of a room from its absorption.
 - **Clarity (C50, C80):** how much early sound there is compared to late sound. It shows how clear speech or music is.
-- **Definition (D50):** the part of the sound energy that comes early, as a fraction from 0 to 1.
+- **Definition:** the part of the sound energy that comes early, as a fraction from 0 to 1.
 - **Centre time:** the average arrival time of the sound energy.
 - **Transmission loss:** how many dB a wall removes from the sound that goes through it.
 - **Mass law:** the rule that a heavier wall stops more sound.

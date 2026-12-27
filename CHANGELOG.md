@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- ARM64 QEMU gate tests use optimization level 2 with debug checks retained, reducing emulated test time.
 - C tests: `capi/tests/doc_page.rs` and `capi/tests/uncertain_release.rs` build the C library themselves with `cargo build --offline --locked --release -p ricemath-acoustics-capi --target-dir target/capi-tests` (helper `capi/tests/capi_build/mod.rs`, `CARGO_BUILD_TARGET` removed) and no longer look for it in `target/release`, so they pass whatever `CARGO_TARGET_DIR` is set.
 - Weighting filters: matched poles and a three-point fitted last numerator follow the A and C curves more closely. A and C levels from recordings change, most at high frequencies. No class of IEC 61672-1 is claimed.
 - C, WebAssembly and Python: `level_sum_and_distance` (`rm_acoustics_level_sum_and_distance` and its `_f32` twin with the record `rm_acoustics_level_at_distance`, `levelSumAndDistance` and `level_sum_and_distance` with the frozen record `LevelAtDistance`): the level of several sources together and at a distance, in one call. Kotlin and PHP name the reason in `docs/language-coverage.md`.
