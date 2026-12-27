@@ -217,3 +217,31 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		require(t, rustUncertain[name] && !inGo, "pendingGo has %s, which Go has or Rust has not", name)
 	}
 }
+
+// Given each supported rate, the fitted filters follow the curves and round coefficients once.
+func TestWeightingFilterCurvesAndRounding(t *testing.T) {
+	rates := []float64{8000, 16000, 22050, 32000, 44100, 48000, 96000, 192000}
+	bounds := []float64{0.10, 0.15, 0.17, 0.20, 0.21, 0.21, 0.002, 0.002}
+	for _, weight := range []Weighting{WeightingA, WeightingC} {
+		for index, rate := range rates {
+			var rows [3][6]float64
+			var rounded [3][6]float32
+			n := must(WeightingFilter(weight, rate, rows[:]))
+			n32 := must(WeightingFilter(weight, float32(rate), rounded[:]))
+			require(t, n == n32, "section count")
+			for i := range n {
+				for j, value := range rows[i] {
+					require(t, math.Float32bits(float32(value)) == math.Float32bits(rounded[i][j]), "coefficient rounded once")
+				}
+			}
+			for i := range 200 {
+				hz := 10 * math.Pow(math.Min(20000, 0.45*rate)/10, float64(i)/199)
+				response := must(SosResponseDb(rows[:n], hz, rate))
+				curve := must(FrequencyWeighting(weight, hz))
+				require(t, math.Abs(response-curve) <= bounds[index], "%v %g Hz at %g: %g", weight, rate, hz, response-curve)
+			}
+			delta := must(SosResponseDb(rows[:n], 1000, rate)) - must(FrequencyWeighting(weight, 1000.0))
+			require(t, math.Abs(delta) <= 1e-9, "normalization %v %g: %g", weight, rate, delta)
+		}
+	}
+}

@@ -80,7 +80,7 @@ func WeightingFilter[T Float](weighting Weighting, sampleRate T, sos [][6]T) (in
 	if err != nil {
 		return 0, err
 	}
-	gain, err := out(exp10((reference - response) / 20))
+	gain, err := out(math.Exp2(((reference - response) / 20) * math.Log2(10)))
 	if err != nil {
 		return 0, err
 	}
@@ -183,11 +183,6 @@ func SosResponseDb[T Float](sos [][6]T, frequency, sampleRate T) (T, error) {
 	c, s := cos(w), sin(w)
 	norm := func(b0, b1, b2 T) T {
 		re, im := T((b0+b2)*c)+b1, (b0-b2)*s
-		// A double zero at DC has |B| = 4*b0*sin²(w/2); avoid cosine cancellation.
-		if !is32[T]() && b0 == b2 && b1 == -2*b0 {
-			halfSin := sin(w / 2)
-			re = -4 * b0 * halfSin * halfSin
-		}
 		return T(re*re) + T(im*im)
 	}
 	db := T(0)
