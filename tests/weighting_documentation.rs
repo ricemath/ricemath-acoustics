@@ -2,13 +2,15 @@
 #[cfg(test)]
 mod common;
 
-use ricemath_acoustics::weighting::{frequency_weighting, sos_response_db, weighting_filter};
 use ricemath_acoustics::Weighting;
+use ricemath_acoustics::weighting::{frequency_weighting, sos_response_db, weighting_filter};
 
 /// Given the documented rates, when swept, then both filters meet the published bounds.
 #[test]
 fn measured_curve_error_table() {
-    for fs in [8000.0_f64, 16000.0, 22050.0, 32000.0, 44100.0, 48000.0, 96000.0, 192_000.0] {
+    for fs in [
+        8000.0_f64, 16000.0, 22050.0, 32000.0, 44100.0, 48000.0, 96000.0, 192_000.0,
+    ] {
         let top = 20000.0_f64.min(0.45 * fs);
         let mut maxima = [0.0_f64; 2];
         for (weight, worst) in [Weighting::A, Weighting::C].into_iter().zip(&mut maxima) {
@@ -46,16 +48,27 @@ fn design_docs_preserve_method_bounds_and_disclaimer() {
         include_str!("../docs/methods/weighting.md"),
         include_str!("../spec/weighting_filters.yaml"),
     ] {
-        for required in ["0.32", "0.45", "1000", "8000", "16000", "22050", "32000", "44100", "48000", "96000", "192000", "0.069", "0.081", "0.130", "0.131", "0.156", "0.181", "0.196", "0.199"] {
+        for required in [
+            "0.32", "0.45", "1000", "8000", "16000", "22050", "32000", "44100", "48000", "96000",
+            "192000", "0.069", "0.081", "0.130", "0.131", "0.156", "0.181", "0.196", "0.199",
+        ] {
             assert!(text.contains(required), "missing {required}");
         }
         assert!(!text.contains("1.2 dB"));
         assert!(!text.contains("6.2 dB"));
     }
-    for text in [include_str!("../src/weighting.rs"), include_str!("../docs/methods/weighting.md")] {
+    for text in [
+        include_str!("../src/weighting.rs"),
+        include_str!("../docs/methods/weighting.md"),
+    ] {
         assert!(text.contains("not claimed to meet a class of IEC 61672-1"));
     }
-    for text in [include_str!("../docs/ada.md"), include_str!("../docs/c-api.md"), include_str!("../docs/excel.md"), include_str!("../python/README.md")] {
+    for text in [
+        include_str!("../docs/ada.md"),
+        include_str!("../docs/c-api.md"),
+        include_str!("../docs/excel.md"),
+        include_str!("../python/README.md"),
+    ] {
         assert!(text.contains("0.199"));
         assert!(!text.contains("Bilinear frequency weighting filter"));
         assert!(!text.contains("1.2 dB"));

@@ -354,9 +354,26 @@ fn design_rows(a: bool, fs: f64) -> [[f64; 6]; 3] {
 /// `m = min(fs, 48000)`. Z returns zero rows.
 /// # Accuracy
 ///
-/// From 10 Hz to the smaller of 20 kHz and 0.45 fs the response differs from [`a_weighting`]
-/// or [`c_weighting`] by at most 0.21 dB for rates up to 48000 Hz and 0.002 dB at 96000 Hz and
-/// above. Tests check these bounds.
+/// From 10 Hz to the smaller of 20 kHz and 0.45 fs, the sampled maximum absolute
+/// error against the A or C curve is shown below, rounded to 0.001 dB. These are
+/// `f64` measurements from `tests/weighting_documentation.rs::measured_curve_error_table`
+/// using 20001 logarithmically spaced frequencies per rate and curve.
+///
+/// | Sample rate (Hz) | A error (dB) | C error (dB) |
+/// | --- | --- | --- |
+/// | 8000 | 0.069 | 0.081 |
+/// | 16000 | 0.130 | 0.131 |
+/// | 22050 | 0.156 | 0.156 |
+/// | 32000 | 0.181 | 0.181 |
+/// | 44100 | 0.196 | 0.196 |
+/// | 48000 | 0.199 | 0.199 |
+/// | 96000 | <0.001 | <0.001 |
+/// | 192000 | <0.001 | <0.001 |
+///
+/// Tests bound the error by 0.21 dB at the listed rates through 48000 Hz and by
+/// 0.001 dB at 96000 and 192000 Hz. Between 0.45 fs and Nyquist, a separate sweep
+/// of 1000 frequencies below Nyquist stays within 0.75 dB at the listed rates
+/// of 32000 Hz and less. The filter is not claimed to meet a class of IEC 61672-1.
 ///
 /// # Usage
 /// Supply three rows (A) or two (C), rate >2000 Hz. Only returned prefix is written.

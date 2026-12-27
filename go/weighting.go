@@ -49,6 +49,14 @@ func FrequencyWeighting[T Float](weighting Weighting, frequency T) (T, error) {
 }
 
 // WeightingFilter designs matched-pole [b0,b1,b2,1,a1,a2] rows with a three-point fitted last numerator, normalized at 1000 Hz in float64 and rounded once to T. Returns 3/2/0 rows for A/C/Z. InvalidInputError checks sample_rate (positive finite Hz, >2000 for A/C), then sos capacity. Invalid weighting returns InvalidInputError; unrepresentable coefficients return NoValueError.
+// Poles are exp(-2 pi F / fs); the low numerators are [1,-2,1]. The last
+// numerator is fitted at 0, 0.32 m and 0.45 m, m = min(fs,48000).
+// Measured f64 maxima in dB from 10 Hz to min(20000,0.45 fs), rounded to 0.001:
+// rate Hz:  8000         16000        22050        32000        44100        48000        96000     192000
+// A / C:    0.069/0.081  0.130/0.131  0.156/0.156  0.181/0.181  0.196/0.196  0.199/0.199  <0.001    <0.001
+// See tests/weighting_documentation.rs::measured_curve_error_table for the sweep.
+// Between 0.45 fs and Nyquist, measured error is at most 0.75 dB at the listed
+// rates through 32000 Hz. No class of IEC 61672-1 is claimed.
 func WeightingFilter[T Float](weighting Weighting, sampleRate T, sos [][6]T) (int, error) {
 	if err := checkPositive("sample_rate", sampleRate); err != nil {
 		return 0, err
