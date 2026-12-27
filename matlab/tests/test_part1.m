@@ -15,7 +15,7 @@ end
 %! assert(sort(strsplit(strtrim(listing), '\n')), sort(names'));
 %! [status, skipped] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
-%! assert(~any(ismember(strsplit(strtrim(skipped), '\n'), names)));
+%! assert(isempty(strtrim(skipped)));
 %! for index = 1:numel(names)
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+acoustics', ...
 %!                           [names{index}, '.m']), 'file'), 2);

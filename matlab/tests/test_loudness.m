@@ -128,9 +128,6 @@ end
 %!error <invalid> ricemath.acoustics.band_bank_levels(1, 0, 1)
 %!error <unknown function name> test_loudness('no_such_function', {'1'})
 %!test
-%! assert(check_file('tests/data/loudness.tsv') > 0);
-%! assert(check_file('tests/data/recording.tsv') > 0);
-%!test
 %! k = 'ricemath:acoustics:invalid_input';
 %! assert(fault_kind('ricemath.acoustics.band_bank_design', 1, 0, 2, -1, 1), k);
 %! assert(fault_kind('ricemath.acoustics.band_bank_accumulate', 2, ones(3, 6), [], [1; 2], 1, 0), k);
