@@ -343,8 +343,14 @@ static mxArray *function_list(void) {
     const size_t count = plain + slices + sizeof(rec_bindings) / sizeof(rec_bindings[0]);
     mxArray *result = mxCreateCellMatrix((mwSize)count, 1);
     for (size_t i = 0; i < count; ++i) {
-        const char *label = i < plain ? bindings[i].name
-                      : i < plain + slices ? slice_bindings[i - plain].name : rec_bindings[i - plain - slices].name;
+        const char *label;
+        if (i < plain) {
+            label = bindings[i].name;
+        } else if (i < plain + slices) {
+            label = slice_bindings[i - plain].name;
+        } else {
+            label = rec_bindings[i - plain - slices].name;
+        }
         mxSetCell(result, (mwIndex)i, mxCreateString(label));
     }
     return result;
