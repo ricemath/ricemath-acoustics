@@ -1967,21 +1967,21 @@ The output is a column of six coefficients per active section. A uses three sect
 ```
 
 ```text
-0.197893
--0.395786
-0.197893
+1.006775
+-2.013549
+1.006775
 1.000000
 -1.994614
 0.994622
+0.497609
+0.152753
+-0.016325
 1.000000
-2.000000
-1.000000
-1.000000
--0.224558
-0.012607
+-0.405323
+0.041072
 ```
 
-**Method:** It applies a bilinear transform to the weighting poles and normalizes at 1000 Hz.
+**Method:** It maps the weighting poles by matched poles, fits the last numerator at three frequencies and normalizes at 1000 Hz.
 
 ### `SOS_RESPONSE_DB`
 

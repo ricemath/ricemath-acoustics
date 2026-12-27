@@ -42,4 +42,4 @@ speed_of_sound_air	no source read for the constants gamma = 1.4 and M = 0.028964
 speed_of_sound_air_batch	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
 speed_of_sound_air_propagate	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
 speed_of_sound_air_u	no source read for the constants gamma = 1.4 and M = 0.0289645 kg/mol
-weighting_filter	no source read for the digital A and C filter design (bilinear map of the poles, gain match at 1000 Hz)
+weighting_filter	no source read for the digital A and C filter design (matched poles, fitted last numerator, gain match at 1000 Hz)

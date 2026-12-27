@@ -912,7 +912,7 @@ const EXTENSION_SPECS: [(&str, &[&str]); 9] = [
 
 /// The functions whose formula has published f64 constants: they evaluate in f64 and round once.
 const F64_ROUND_ONCE: &str = "speed_of_sound_air air_density characteristic_impedance_air \
-    a_weighting c_weighting frequency_weighting";
+    a_weighting c_weighting frequency_weighting weighting_filter";
 
 /// Each public function of the function modules: (name, its `///` doc text).
 fn public_functions() -> Vec<(String, String)> {

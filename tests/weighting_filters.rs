@@ -110,18 +110,156 @@ fn oracle_normalization_sine_streaming_and_z() {
     properties::<f32>();
 }
 
-/// The A filter at 48000 Hz is about 1.2 dB low at 10000 Hz and about 6.2 dB low at 15800 Hz
-/// (the bilinear transform without prewarping); `a_weighting` is exact there.
+type Curve = fn(f64) -> Result<f64, Error>;
+
+/// The filter follows the curve from 10 Hz to min(20000, 0.45 fs) within the stated bounds.
 #[test]
-fn a_filter_at_48000_hz_is_low_at_high_frequencies_as_documented() {
-    let mut sos = [[0.0_f64; 6]; 3];
-    let n = weighting_filter(Weighting::A, 48000.0, &mut sos).unwrap();
-    for (frequency, low) in [(10000.0, 1.2), (15800.0, 6.2)] {
-        let filter = sos_response_db(&sos[..n], frequency, 48000.0).unwrap();
-        let exact = ricemath_acoustics::weighting::a_weighting(frequency).unwrap();
-        assert!(
-            (exact - filter - low).abs() <= 0.1,
-            "{frequency}: {exact} {filter}"
-        );
+fn filters_follow_the_curves_up_to_0_45_fs() {
+    use ricemath_acoustics::weighting::{a_weighting, c_weighting};
+    let rates = [
+        8000.0, 16000.0, 22050.0, 32000.0, 44100.0, 48000.0, 96000.0, 192_000.0,
+    ];
+    let bounds = [0.10, 0.15, 0.17, 0.20, 0.21, 0.21, 0.002, 0.002];
+    let curves: [(Weighting, Curve); 2] = [
+        (Weighting::A, a_weighting::<f64>),
+        (Weighting::C, c_weighting::<f64>),
+    ];
+    for (weight, curve) in curves {
+        for (fs, bound) in rates.into_iter().zip(bounds) {
+            let mut sos = [[0.0_f64; 6]; 3];
+            let n = weighting_filter(weight, fs, &mut sos).unwrap();
+            let top = 20000.0_f64.min(0.45 * fs);
+            let mut worst = 0.0_f64;
+            for i in 0..200 {
+                let f = 10.0 * (top / 10.0).powf(f64::from(i) / 199.0);
+                let d = sos_response_db(&sos[..n], f, fs).unwrap() - curve(f).unwrap();
+                worst = worst.max(d.abs());
+            }
+            assert!(worst <= bound, "{weight:?} {fs}: {worst} > {bound}");
+            let d = sos_response_db(&sos[..n], 1000.0, fs).unwrap() - curve(1000.0).unwrap();
+            assert!(d.abs() <= 1e-9, "{weight:?} {fs} at 1000 Hz: {d}");
+        }
+    }
+}
+
+fn listed_a48() -> [[f64; 6]; 3] {
+    [
+        [
+            1.258_439_289_447_083,
+            -2.516_878_578_894_166,
+            1.258_439_289_447_083,
+            1.0,
+            -1.994_614_459_236_6,
+            0.994_621_710_248_928_8,
+        ],
+        [
+            1.0,
+            -2.0,
+            1.0,
+            1.0,
+            -1.893_938_990_943_602,
+            0.895_227_288_874_626_6,
+        ],
+        [
+            0.471_047_031_441_546_4,
+            0.144_547_176_265_848_2,
+            -0.015_452_246_737_628_1,
+            1.0,
+            -0.405_322_549_042_830_3,
+            0.041_071_592_190_644_4,
+        ],
+    ]
+}
+
+fn listed_c48() -> [[f64; 6]; 2] {
+    [
+        [
+            1.006_774_661_268_315,
+            -2.013_549_322_536_631,
+            1.006_774_661_268_315,
+            1.0,
+            -1.994_614_459_236_6,
+            0.994_621_710_248_928_8,
+        ],
+        [
+            0.497_609_427_362_273_8,
+            0.152_752_882_415_593_6,
+            -0.016_324_808_671_762_95,
+            1.0,
+            -0.405_322_549_042_830_3,
+            0.041_071_592_190_644_4,
+        ],
+    ]
+}
+
+fn listed_a8() -> [[f64; 6]; 3] {
+    [
+        [
+            1.253_691_435_750_224,
+            -2.507_382_871_500_448,
+            1.253_691_435_750_224,
+            1.0,
+            -1.967_903_506_352_626,
+            0.968_161_052_578_74,
+        ],
+        [
+            1.0,
+            -2.0,
+            1.0,
+            1.0,
+            -1.479_095_155_166_927,
+            0.514_754_169_329_477_6,
+        ],
+        [
+            0.695_125_362_056_552_1,
+            0.027_283_211_610_994_81,
+            -0.006_409_161_095_437_427,
+            1.0,
+            -0.000_138_565_340_427_395_9,
+            4.800_088_391_940_026e-9,
+        ],
+    ]
+}
+
+#[test]
+fn design_coefficients_match_the_listed_lines() {
+    let (a48, c48, a8) = (listed_a48(), listed_c48(), listed_a8());
+    let cases: [(Weighting, f64, &[[f64; 6]]); 3] = [
+        (Weighting::A, 48000.0, &a48),
+        (Weighting::C, 48000.0, &c48),
+        (Weighting::A, 8000.0, &a8),
+    ];
+    for (weight, fs, want) in cases {
+        let mut sos = [[0.0_f64; 6]; 3];
+        let n = weighting_filter(weight, fs, &mut sos).unwrap();
+        assert_eq!(n, want.len());
+        for (row, w) in sos.iter().zip(want) {
+            for (g, e) in row.iter().zip(w) {
+                assert!((g - e).abs() <= 1e-11, "{weight:?} {fs}: {g} vs {e}");
+            }
+        }
+    }
+}
+
+/// Given rejected rates or short output, preserve both the `InvalidInput` field and reason.
+#[test]
+fn design_invalid_input_details_are_preserved() {
+    for weight in [Weighting::A, Weighting::C] {
+        let mut sos = [[0.0_f64; 6]; 3];
+        assert!(matches!(
+            weighting_filter(weight, 2000.0, &mut sos),
+            Err(Error::InvalidInput {
+                name: "sample_rate",
+                reason: "must exceed 2000 Hz"
+            })
+        ));
+        let capacity = if weight == Weighting::A { 2 } else { 1 };
+        assert!(matches!(
+            weighting_filter(weight, 48000.0, &mut sos[..capacity]),
+            Err(Error::InvalidInput {
+                name: "sos",
+                reason: "too short"
+            })
+        ));
     }
 }
