@@ -37,6 +37,25 @@ fn measured_curve_error_table() {
             }
         }
         println!("| {fs:.0} | {:.6} | {:.6} |", maxima[0], maxima[1]);
+        let shown = maxima.map(|error| {
+            if error < 0.001 {
+                "<0.001".to_owned()
+            } else {
+                format!("{error:.3}")
+            }
+        });
+        let row = format!("| {fs:.0} | {} | {} |", shown[0], shown[1]);
+        for document in [
+            include_str!("../src/weighting.rs"),
+            include_str!("../docs/methods/weighting.md"),
+            include_str!("../spec/weighting_filters.yaml"),
+            include_str!("../docs/ada.md"),
+            include_str!("../docs/c-api.md"),
+            include_str!("../docs/excel.md"),
+            include_str!("../python/README.md"),
+        ] {
+            assert!(document.contains(&row), "missing measured row: {row}");
+        }
     }
 }
 

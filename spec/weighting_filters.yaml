@@ -6,7 +6,7 @@ functions: [weighting_filter, sos_response_db, sos_filter]
 signatures: "pub fn weighting_filter<T: Float>(weighting: Weighting, sample_rate: T, sos: &mut [[T; 6]]) -> Result<usize, Error>; pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -> Result<T, Error>; pub fn sos_filter<T: Float>(sos: &[[T; 6]], state: &mut [[T; 2]], input: &[T], out: &mut [T]) -> Result<(), Error>"
 summary: "Matched-pole digital A/C weighting SOS design, magnitude response and streaming filtering; Z is the identity"
 fixture: ../data/weighting_filters.tsv sos_response_db
-formula: "p=exp(-2 pi F/fs); low sections have double zeros at +1; fit the last numerator at 0, 0.32 min(fs,48000), 0.45 min(fs,48000); normalize at 1000 Hz to the analog weighting in f64, then round coefficients once to T; transposed direct form II"
+formula: "p=exp(-2 pi F/fs); low sections use numerator [1,-2,1] (double zeros at +1); fit the last numerator at 0, 0.32 min(fs,48000), 0.45 min(fs,48000); normalize at 1000 Hz to the analog weighting in f64, then round coefficients once to T; transposed direct form II"
 accuracy: |
   From 10 Hz to the smaller of 20 kHz and 0.45 fs, the sampled maximum absolute
   error against the A or C curve is shown below, rounded to 0.001 dB. These are
