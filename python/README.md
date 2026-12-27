@@ -996,7 +996,7 @@ print(ra.weighting_filter(0, 48000.0, sos))
 3
 ```
 
-- **Method:** It maps the analogue weighting to a digital filter with the bilinear transform. Z gives no filtering.
+- **Method:** It maps the analogue weighting poles to a digital filter by matched poles and fits the last numerator at three frequencies. Z gives no filtering.
 
 
 ### `weighted_band_levels`
