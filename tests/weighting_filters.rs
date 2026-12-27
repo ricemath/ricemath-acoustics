@@ -241,7 +241,7 @@ fn design_coefficients_match_the_listed_lines() {
     }
 }
 
-/// Given rejected rates or short output, preserve both the InvalidInput field and reason.
+/// Given rejected rates or short output, preserve both the `InvalidInput` field and reason.
 #[test]
 fn design_invalid_input_details_are_preserved() {
     for weight in [Weighting::A, Weighting::C] {
