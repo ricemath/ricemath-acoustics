@@ -1433,7 +1433,7 @@ printf "%.4f dB\n", calibration_level_u( 1, 0.01 );
 |---|---|---|---|---|
 | `fraction` | integer | none | the band size as a part of an octave. | A whole number of 1 or more. |
 | `first_index` | integer | none | the band number of the first filter. | Any whole number. |
-| `order` | integer | none | the filter order, which is the number of bands in the bank. | A whole number of 1 or more. |
+| `order` | integer | none | the filter order, the number of sections for each band. | A whole number of 1 or more. |
 | `sample_rate` | number | Hz | the sample rate. | Finite and above 0. |
 | `sos` | array reference of numbers | none | the buffer for the sections, six values for each section. | At least `6 * order` values. |
 
@@ -1464,7 +1464,7 @@ print band_bank_design( 1, 0, 2, 48000, $sos ), "\n";
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `order` | integer | none | the number of bands. | A whole number of 1 or more. |
+| `order` | integer | none | the filter order, the number of sections for each band. | A whole number of 1 or more. |
 | `sos` | array reference of numbers | none | the section values from `band_bank_design`. | Six values for each section. |
 | `state` | array reference of numbers | none | the filter state, two values for each section. | Zero at the start. The call changes it. |
 | `samples` | array reference of numbers | sample units | the part of the recording. | Finite values. |
@@ -1537,7 +1537,7 @@ printf "%.1f\n", $out->[0];
 |---|---|---|---|---|
 | `fraction` | integer | none | the band size as a part of an octave. | A whole number of 1 or more. |
 | `first_index` | integer | none | the band number of the first band. | Any whole number. |
-| `order` | integer | none | the number of bands. | A whole number of 1 or more. |
+| `order` | integer | none | the filter order, the number of sections for each band. | A whole number of 1 or more. |
 | `samples` | array reference of numbers | sample units | the recording. | At least one finite value. |
 | `sample_rate` | number | Hz | the sample rate. | Finite and above 0. |
 | `calibration` | number | Pa per unit | the calibration factor. | Finite and above 0. |

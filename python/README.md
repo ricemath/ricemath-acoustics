@@ -2449,7 +2449,7 @@ print(f"{ra.calibration_level_u(1.0, 0.01):.4f} dB")
 | --- | --- | --- | --- | --- |
 | `fraction` | `int` | none | the band size as a part of an octave | A whole number of 1 or more. |
 | `first_index` | `int` | none | the band number of the first filter | Any whole number. |
-| `order` | `int` | none | the filter order, which is the number of bands in the bank | A whole number of 1 or more. |
+| `order` | `int` | none | the filter order, the number of sections for each band | A whole number of 1 or more. |
 | `sample_rate` | `float` | Hz | the sample rate | Finite and above 0. |
 | `sos` | `array[float]` | none | the buffer for the sections, six values for each section | At least `6 * order` values. |
 
@@ -2485,7 +2485,7 @@ print(ra.band_bank_design(1, 0, 2, 48000.0, sos))
 
 | Name | Type | Unit | Meaning | Limits |
 | --- | --- | --- | --- | --- |
-| `order` | `int` | none | the number of bands | A whole number of 1 or more. |
+| `order` | `int` | none | the filter order, the number of sections for each band | A whole number of 1 or more. |
 | `sos` | `Sequence[float]` | none | the section values from `band_bank_design` | Six values for each section. |
 | `state` | `array[float]` | none | the filter state, two values for each section | Zero at the start. The call changes it. |
 | `samples` | `Sequence[float]` | sample units | the part of the recording | Finite values. |
@@ -2567,7 +2567,7 @@ print(out[0])
 | --- | --- | --- | --- | --- |
 | `fraction` | `int` | none | the band size as a part of an octave | A whole number of 1 or more. |
 | `first_index` | `int` | none | the band number of the first band | Any whole number. |
-| `order` | `int` | none | the number of bands | A whole number of 1 or more. |
+| `order` | `int` | none | the filter order, the number of sections for each band | A whole number of 1 or more. |
 | `samples` | `Sequence[float]` | sample units | the recording | At least one finite value. |
 | `sample_rate` | `float` | Hz | the sample rate | Finite and above 0. |
 | `calibration` | `float` | Pa per unit | the calibration factor | Finite and above 0. |
