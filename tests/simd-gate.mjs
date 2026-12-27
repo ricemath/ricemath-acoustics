@@ -64,10 +64,16 @@ test('Given ARM64 tools and target, when prerequisites run, then checks pass', (
   assert.match(result.stdout, /PREREQUISITES READY/);
 });
 
-test('Given the gate, when ARM64 tests run, then they use optimized debug builds', () => {
-  assert.equal(arm64TestCommands.length, 2);
-  for (const command of arm64TestCommands) {
+test('Given the gate, when ARM64 tests run, then optimized debug builds run the same tests', () => {
+  const originalCommands = [
+    'cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch',
+    'cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch',
+  ];
+  assert.equal(arm64TestCommands.length, originalCommands.length);
+  arm64TestCommands.forEach((command, index) => {
     assert.match(command, /^CARGO_PROFILE_DEV_OPT_LEVEL=2 CARGO_PROFILE_TEST_OPT_LEVEL=2 cargo test /);
+    assert.equal(command.replace(/^CARGO_PROFILE_DEV_OPT_LEVEL=2 CARGO_PROFILE_TEST_OPT_LEVEL=2 /, ''), originalCommands[index]);
     assert.doesNotMatch(command, /(?:^|\s)--release(?:\s|$)/);
-  }
+  });
+  assert.match(gate, /printf '\\nGATE GREEN\\n'\s*$/);
 });
