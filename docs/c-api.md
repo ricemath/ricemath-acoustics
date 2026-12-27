@@ -2794,7 +2794,7 @@ printf("%zu sections; first b0 %.6f\n", out, sos[0]);
 ```
 
 ```text
-3 sections; first b0 0.234192
+3 sections; first b0 1.258439
 ```
 
 **Method:** It maps the A or C analogue filter to digital second-order sections by a bilinear transform.
@@ -3360,7 +3360,7 @@ printf("%.6f\n", energy);
 ```
 
 ```text
-58.283730
+58.328246
 ```
 
 **Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
@@ -3413,7 +3413,7 @@ printf("%.6f\n", out);
 ```
 
 ```text
-84.822461
+84.825777
 ```
 
 **Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
@@ -3468,7 +3468,7 @@ printf("%.6f\n", out[479]);
 ```
 
 ```text
-73.683226
+73.686263
 ```
 
 **Method:** It calls the Rust function of the same name; the Rust notes in `docs/expansion/` give the method.
