@@ -6,6 +6,8 @@ use std::process::Command;
 
 #[cfg(all(unix, not(target_env = "musl")))]
 mod tool_present;
+#[cfg(all(unix, not(target_env = "musl")))]
+mod capi_build;
 
 const PAGE: &str = include_str!("../../docs/c-api.md");
 const WORKFLOW: &str = include_str!("../../.github/workflows/c-release.yml");
@@ -68,7 +70,7 @@ fn optional_header_in_release_archive() {
         .expect("copy header");
         assert!(include.join(header).is_file());
     }
-    let library = root().join("target/release/libricemath_acoustics_capi.a");
+    let library = capi_build::library().expect("C library");
     compile_and_run("capi/tests/smoke.c", &include, &library, "plain").expect("plain smoke");
     let out = compile_and_run(
         "capi/examples/uncertain_example.c",
