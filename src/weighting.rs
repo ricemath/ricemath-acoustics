@@ -379,8 +379,8 @@ fn design_rows(a: bool, fs: f64) -> [[f64; 6]; 3] {
 /// # See also
 /// [`sos_response_db`], [`sos_filter`].
 ///
-/// Citation: `spec/weighting_filters.yaml` (bilinear poles of the A and C curves; Magrab 1976, NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
-/// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
+/// Citation: `spec/weighting_filters.yaml` (pole values of the A and C curves; Magrab 1976, NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
+/// Float policy (D45): designs and normalizes in `f64` through `libm`, then rounds each coefficient once to `T`.
 ///
 /// # References
 ///
@@ -447,7 +447,7 @@ pub fn weighting_filter<T: Float>(
 /// # See also
 /// [`weighting_filter`], [`sos_filter`].
 ///
-/// Citation: `spec/weighting_filters.yaml` (bilinear poles of the A and C curves; Magrab 1976, NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
+/// Citation: `spec/weighting_filters.yaml` (pole values of the A and C curves; Magrab 1976, NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 ///
 /// # References
@@ -505,7 +505,7 @@ pub fn sos_response_db<T: Float>(sos: &[[T; 6]], frequency: T, sample_rate: T) -
 /// # See also
 /// [`weighting_filter`], [`sos_response_db`].
 ///
-/// Citation: `spec/weighting_filters.yaml` (bilinear poles of the A and C curves; Magrab 1976, NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
+/// Citation: `spec/weighting_filters.yaml` (pole values of the A and C curves; Magrab 1976, NBS Technical Note 931, pages 102 and 105; read for the project on 2026-12-26).
 /// Float policy (D45): evaluates in the caller's type `T` through `Float` and `libm`.
 ///
 /// # References

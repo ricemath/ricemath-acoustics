@@ -165,19 +165,6 @@ func checkWeightingSOS[T Float](sos [][6]T) error {
 	return nil
 }
 
-// weightingCos rounds a small-angle Taylor series with one final fused operation.
-func weightingCos[T Float](x T) T {
-	if is32[T]() || abs(x) >= 0.5 {
-		return cos(x)
-	}
-	y := float64(x) * float64(x)
-	p := 1.0 / 20922789888000.0
-	for _, denominator := range [...]float64{87178291200, 479001600, 3628800, 40320, 720, 24} {
-		p = math.FMA(-y, p, 1/denominator)
-	}
-	return T(math.FMA(-y, math.FMA(-y, p, 0.5), 1))
-}
-
 // SosResponseDb returns 10 sum log10(|B|²/|A|²) dB. InvalidInputError checks finite sos with a0=1, positive finite frequency and sample_rate (Hz), then Nyquist. NoValueError rejects zero/nonfinite response.
 func SosResponseDb[T Float](sos [][6]T, frequency, sampleRate T) (T, error) {
 	if err := checkWeightingSOS(sos); err != nil {
@@ -193,9 +180,14 @@ func SosResponseDb[T Float](sos [][6]T, frequency, sampleRate T) (T, error) {
 		return 0, err
 	}
 	w := T(2*T(math.Pi)) * (frequency / sampleRate)
-	c, s := weightingCos(w), sin(w)
+	c, s := cos(w), sin(w)
 	norm := func(b0, b1, b2 T) T {
 		re, im := T((b0+b2)*c)+b1, (b0-b2)*s
+		// A double zero at DC has |B| = 4*b0*sin²(w/2); avoid cosine cancellation.
+		if !is32[T]() && b0 == b2 && b1 == -2*b0 {
+			halfSin := sin(w / 2)
+			re = -4 * b0 * halfSin * halfSin
+		}
 		return T(re*re) + T(im*im)
 	}
 	db := T(0)
