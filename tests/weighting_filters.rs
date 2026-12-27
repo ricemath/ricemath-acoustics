@@ -110,18 +110,58 @@ fn oracle_normalization_sine_streaming_and_z() {
     properties::<f32>();
 }
 
-/// The A filter at 48000 Hz is about 1.2 dB low at 10000 Hz and about 6.2 dB low at 15800 Hz
-/// (the bilinear transform without prewarping); `a_weighting` is exact there.
+/// The filter follows the curve from 10 Hz to min(20000, 0.45 fs) within the stated bounds.
 #[test]
-fn a_filter_at_48000_hz_is_low_at_high_frequencies_as_documented() {
-    let mut sos = [[0.0_f64; 6]; 3];
-    let n = weighting_filter(Weighting::A, 48000.0, &mut sos).unwrap();
-    for (frequency, low) in [(10000.0, 1.2), (15800.0, 6.2)] {
-        let filter = sos_response_db(&sos[..n], frequency, 48000.0).unwrap();
-        let exact = ricemath_acoustics::weighting::a_weighting(frequency).unwrap();
-        assert!(
-            (exact - filter - low).abs() <= 0.1,
-            "{frequency}: {exact} {filter}"
-        );
+fn filters_follow_the_curves_up_to_0_45_fs() {
+    use ricemath_acoustics::weighting::{a_weighting, c_weighting};
+    let rates = [8000.0, 16000.0, 22050.0, 32000.0, 44100.0, 48000.0, 96000.0, 192000.0];
+    let bounds = [0.10, 0.15, 0.17, 0.20, 0.21, 0.21, 0.002, 0.002];
+    let curves: [(Weighting, fn(f64) -> Result<f64, Error>); 2] =
+        [(Weighting::A, a_weighting::<f64>), (Weighting::C, c_weighting::<f64>)];
+    for (weight, curve) in curves {
+        for (fs, bound) in rates.into_iter().zip(bounds) {
+            let mut sos = [[0.0_f64; 6]; 3];
+            let n = weighting_filter(weight, fs, &mut sos).unwrap();
+            let top = 20000.0_f64.min(0.45 * fs);
+            let mut worst = 0.0_f64;
+            for i in 0..200 {
+                let f = 10.0 * (top / 10.0).powf(i as f64 / 199.0);
+                let d = sos_response_db(&sos[..n], f, fs).unwrap() - curve(f).unwrap();
+                worst = worst.max(d.abs());
+            }
+            assert!(worst <= bound, "{weight:?} {fs}: {worst} > {bound}");
+            let d = sos_response_db(&sos[..n], 1000.0, fs).unwrap() - curve(1000.0).unwrap();
+            assert!(d.abs() <= 1e-9, "{weight:?} {fs} at 1000 Hz: {d}");
+        }
+    }
+}
+
+#[test]
+fn design_coefficients_match_the_listed_lines() {
+    let a48 = [
+        [1.258439289447083, -2.516878578894166, 1.258439289447083, 1.0, -1.9946144592366, 0.9946217102489288],
+        [1.0, -2.0, 1.0, 1.0, -1.893938990943602, 0.8952272888746266],
+        [0.4710470314415464, 0.1445471762658482, -0.0154522467376281, 1.0, -0.4053225490428303, 0.0410715921906444],
+    ];
+    let c48 = [
+        [1.006774661268315, -2.013549322536631, 1.006774661268315, 1.0, -1.9946144592366, 0.9946217102489288],
+        [0.4976094273622738, 0.1527528824155936, -0.01632480867176295, 1.0, -0.4053225490428303, 0.0410715921906444],
+    ];
+    let a8 = [
+        [1.253691435750224, -2.507382871500448, 1.253691435750224, 1.0, -1.967903506352626, 0.96816105257874],
+        [1.0, -2.0, 1.0, 1.0, -1.479095155166927, 0.5147541693294776],
+        [0.6951253620565521, 0.02728321161099481, -0.006409161095437427, 1.0, -0.0001385653404273959, 4.800088391940026e-9],
+    ];
+    let cases: [(Weighting, f64, &[[f64; 6]]); 3] =
+        [(Weighting::A, 48000.0, &a48), (Weighting::C, 48000.0, &c48), (Weighting::A, 8000.0, &a8)];
+    for (weight, fs, want) in cases {
+        let mut sos = [[0.0_f64; 6]; 3];
+        let n = weighting_filter(weight, fs, &mut sos).unwrap();
+        assert_eq!(n, want.len());
+        for (row, w) in sos.iter().zip(want) {
+            for (g, e) in row.iter().zip(w) {
+                assert!((g - e).abs() <= 1e-11, "{weight:?} {fs}: {g} vs {e}");
+            }
+        }
     }
 }

@@ -279,6 +279,71 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
     }
 }
 
+/// Squared size of `d0 + d1 z + d2 z^2` on the unit circle, with `s = sin^2(pi f / fs)`.
+fn quad_power(d: [f64; 3], s: f64) -> f64 {
+    let (p, m) = (d[0] + d[1] + d[2], d[0] - d[1] + d[2]);
+    p * p * (1.0 - s) + m * m * s - 16.0 * d[0] * d[2] * s * (1.0 - s)
+}
+
+/// Designs the sections in `f64`: poles `exp(-2 pi F / fs)`, zeros at `z = 1` for the low
+/// sections and a three-point fitted numerator for the last section.
+fn design_rows(a: bool, fs: f64) -> [[f64; 6]; 3] {
+    let pole = |f: f64| libm::exp(-2.0 * core::f64::consts::PI * f / fs);
+    let (p1, p2, p3, p4) = (pole(F1), pole(F2), pole(F3), pole(F4));
+    let low = [1.0, -2.0, 1.0];
+    let d1 = [1.0, -2.0 * p1, p1 * p1];
+    let d2 = [1.0, -(p2 + p3), p2 * p3];
+    let d4 = [1.0, -2.0 * p4, p4 * p4];
+    let mut lows: [([f64; 3], [f64; 3]); 2] = [(low, d1), (low, d2)];
+    let nlow = if a { 2 } else { 1 };
+    if !a {
+        lows[1] = (low, d1);
+    }
+    let m = fs.min(48000.0);
+    let sq = |x: f64| x * x;
+    let y = |f: f64| -> f64 {
+        let s = sq(libm::sin(core::f64::consts::PI * f / fs));
+        let h = |c: f64| f * f / (f * f + c * c);
+        let mut c = sq(h(F1)) / sq(1.0 + sq(f / F4));
+        if a {
+            c *= h(F2) * h(F3);
+        }
+        let mut l = 1.0;
+        for (num, den) in lows.iter().take(nlow) {
+            l *= quad_power(*num, s) / quad_power(*den, s);
+        }
+        c / l * quad_power(d4, s)
+    };
+    let y0 = {
+        let mut lim = sq(fs * fs * sq(1.0 - p1) / (4.0 * sq(core::f64::consts::PI) * F1 * F1));
+        if a {
+            lim *= sq(
+                fs * fs * (1.0 - p2) * (1.0 - p3)
+                    / (4.0 * sq(core::f64::consts::PI) * F2 * F3),
+            );
+        }
+        lim * sq(sq(1.0 - p4))
+    };
+    let (fa, fb) = (0.32 * m, 0.45 * m);
+    let sn = |f: f64| sq(libm::sin(core::f64::consts::PI * f / fs));
+    let (sa, sb) = (sn(fa), sn(fb));
+    let ra = (y(fa) - y0 * (1.0 - sa)) / sa;
+    let rb = (y(fb) - y0 * (1.0 - sb)) / sb;
+    let b2c = (ra - rb) / (4.0 * (sb - sa));
+    let b1c = (ra - 4.0 * b2c * (1.0 - sa)).max(0.0);
+    let w = (libm::sqrt(y0) + libm::sqrt(b1c)) / 2.0;
+    let b0 = (w + libm::sqrt((w * w + b2c).max(0.0))) / 2.0;
+    let b1 = (libm::sqrt(y0) - libm::sqrt(b1c)) / 2.0;
+    let b2 = -b2c / (4.0 * b0);
+    let row = |n: [f64; 3], d: [f64; 3]| [n[0], n[1], n[2], d[0], d[1], d[2]];
+    let last = row([b0, b1, b2], d4);
+    if a {
+        [row(low, d1), row(low, d2), last]
+    } else {
+        [row(low, d1), last, last]
+    }
+}
+
 /// Designs a digital A or C weighting filter as second-order sections. Use it to weight a sampled
 /// signal in the time domain.
 ///
@@ -286,11 +351,14 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
 ///
 /// The spectrum functions are `weighted_band_levels` and `weighted_total_level`.
 ///
-/// Bilinear A/C sections `[b0,b1,b2,1,a1,a2]` without prewarping; Z returns zero rows.
+/// Sections `[b0,b1,b2,1,a1,a2]` with matched poles `exp(-2 pi F / fs)`, double zeros at DC in
+/// the low sections and a numerator of the last section fitted at 0, 0.32 m and 0.45 m, with
+/// `m = min(fs, 48000)`. Z returns zero rows.
 /// # Accuracy
 ///
-/// The digital filter for A at a sample rate of 48000 Hz is about 1.2 dB low at 10000 Hz and about
-/// 6.2 dB low at 15800 Hz; [`a_weighting`] is exact there. A test checks both numbers.
+/// From 10 Hz to the smaller of 20 kHz and 0.45 fs the response differs from [`a_weighting`]
+/// or [`c_weighting`] by at most 0.21 dB for rates up to 48000 Hz and 0.002 dB at 96000 Hz and
+/// above. Tests check these bounds.
 ///
 /// # Usage
 /// Supply three rows (A) or two (C), rate >2000 Hz. Only returned prefix is written.
@@ -320,7 +388,7 @@ pub fn frequency_weighting<T: Float>(weighting: Weighting, frequency: T) -> Resu
 ///
 /// - algorithm: the equation is in the method section.
 /// - Method: `docs/methods/weighting.md#weighting_filter`.
-/// - Gap: no source read for the digital A and C filter design (bilinear map of the poles, gain match at 1000 Hz).
+/// - Gap: no source read for the digital A and C filter design (matched poles, fitted last numerator, gain match at 1000 Hz).
 pub fn weighting_filter<T: Float>(
     weighting: Weighting,
     sample_rate: T,
@@ -338,16 +406,12 @@ pub fn weighting_filter<T: Float>(
     if sos.len() < n {
         return Err(crate::error::invalid("sos", "too short"));
     }
-    let pole = |f| {
-        let q = T::PI * T::from_f64(f) / sample_rate;
-        (T::ONE - q) / (T::ONE + q)
-    };
-    let (p1, p2, p3, p4) = (pole(F1), pole(F2), pole(F3), pole(F4));
-    let section = |p: T, q: T, z: T| [T::ONE, z, T::ONE, T::ONE, -(p + q), p * q];
-    let mut rows = [section(p4, p4, T::TWO); 3];
-    rows[0] = section(p1, p1, -T::TWO);
-    if n == 3 {
-        rows[1] = section(p2, p3, -T::TWO);
+    let rows64 = design_rows(weighting == Weighting::A, sample_rate.to_f64());
+    let mut rows = [[T::ZERO; 6]; 3];
+    for (dest, src) in rows.iter_mut().zip(rows64.iter()).take(n) {
+        for (d, s) in dest.iter_mut().zip(src) {
+            *d = T::from_f64(*s);
+        }
     }
     let reference = T::from_f64(1000.0);
     let active = if n == 3 { &rows[..] } else { &rows[..2] };
