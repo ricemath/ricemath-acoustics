@@ -82,6 +82,45 @@ package body Weighting_Tests is
    function Freq (I : Natural) return Real is
      (10.0 * Fn."**" (2000.0, Real (I) / 39.0));
 
+   --  Given A and C at 48000 Hz and A at 8000 Hz, when Weighting_Filter runs (Long_Float),
+   --  then each listed coefficient matches within 1e-11.
+   procedure Listed_Coefficients is
+      type Table is array (Positive range <>, Positive range <>) of Long_Float;
+      A48 : constant Table :=
+        [[1.258439289447083, -2.516878578894166, 1.258439289447083, 1.0, -1.9946144592366, 0.9946217102489288],
+         [1.0, -2.0, 1.0, 1.0, -1.893938990943602, 0.8952272888746266],
+         [0.4710470314415464, 0.1445471762658482, -0.0154522467376281, 1.0, -0.4053225490428303, 0.0410715921906444]];
+      C48 : constant Table :=
+        [[1.006774661268315, -2.013549322536631, 1.006774661268315, 1.0, -1.9946144592366, 0.9946217102489288],
+         [0.4976094273622738, 0.1527528824155936, -0.01632480867176295, 1.0, -0.4053225490428303, 0.0410715921906444]];
+      A8 : constant Table :=
+        [[1.253691435750224, -2.507382871500448, 1.253691435750224, 1.0, -1.967903506352626, 0.96816105257874],
+         [1.0, -2.0, 1.0, 1.0, -1.479095155166927, 0.5147541693294776],
+         [0.6951253620565521, 0.02728321161099481, -0.006409161095437427, 1.0, -0.0001385653404273959, 4.800088391940026e-9]];
+      Sos : W.Sections (1 .. 3) := [others => [others => 0.0]];
+      Cnt : Natural;
+      E   : Error;
+
+      procedure Run (Kind : Weighting; Rate : Real; Want : Table) is
+      begin
+         W.Weighting_Filter (Kind, Rate, Sos, Cnt, E);
+         Assert (E.Kind = Ok and then Cnt = Want'Length (1), "listed design count");
+         for I in Want'Range (1) loop
+            for J in 1 .. 6 loop
+               Assert (abs (Long_Float (Sos (I) (J)) - Want (I, J)) <= 1.0e-11,
+                       "listed coefficient" & I'Image & J'Image);
+            end loop;
+         end loop;
+      end Run;
+   begin
+      if Real'Digits < 15 then
+         return;
+      end if;
+      Run (A, 48_000.0, A48);
+      Run (C, 48_000.0, C48);
+      Run (A, 8_000.0, A8);
+   end Listed_Coefficients;
+
    --  Given the filter and spectrum functions, when evaluated, then designs, errors and
    --  values match the Rust behaviour.
    procedure Filter_Properties is

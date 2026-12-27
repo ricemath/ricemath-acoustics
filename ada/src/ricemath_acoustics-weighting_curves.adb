@@ -192,11 +192,113 @@ is
            when Z => 0);
       E : Error;
 
-      function Pole (F : Long_Float) return Real
-      is (declare
-            Q : constant Real := Pi * Real (F) / Sample_Rate;
-          begin
-            (1.0 - Q) / (1.0 + Q));
+      type Quad is array (1 .. 3) of Long_Float;
+      type Row64 is array (1 .. 6) of Long_Float;
+      type Rows64 is array (1 .. 3) of Row64;
+
+      Fs : constant Long_Float := Long_Float (Sample_Rate);
+      Pi : constant Long_Float := Math64.C64_Pi;
+
+      function Sq (V : Long_Float) return Long_Float
+      is (V * V);
+
+      function Pole (F : Long_Float) return Long_Float
+      is (LF.Exp (-2.0 * Pi * F / Fs));
+
+      --  Squared size of d0 + d1 z + d2 z^2 at s = sin^2 (pi f / fs).
+      function Power (D : Quad; S : Long_Float) return Long_Float;
+      function Power (D : Quad; S : Long_Float) return Long_Float is
+         P : constant Long_Float := D (1) + D (2) + D (3);
+         M : constant Long_Float := D (1) - D (2) + D (3);
+      begin
+         return
+           P
+           * P
+           * (1.0 - S)
+           + M * M * S
+           - 16.0 * D (1) * D (3) * S * (1.0 - S);
+      end Power;
+
+      function Sin_Power (F : Long_Float) return Long_Float
+      is (Sq (LF.Sin (Pi * F / Fs)));
+
+      Low  : constant Quad := [1.0, -2.0, 1.0];
+      Is_A : constant Boolean := Kind = A;
+
+      --  Design of the three rows (rows 2 and 3 as for C when Kind = C).
+      function Design return Rows64;
+      function Design return Rows64 is
+         P1 : constant Long_Float := Pole (C64_F1);
+         P2 : constant Long_Float := Pole (C64_F2);
+         P3 : constant Long_Float := Pole (C64_F3);
+         P4 : constant Long_Float := Pole (C64_F4);
+         D1 : constant Quad := [1.0, -2.0 * P1, P1 * P1];
+         D2 : constant Quad := [1.0, -(P2 + P3), P2 * P3];
+         D4 : constant Quad := [1.0, -2.0 * P4, P4 * P4];
+
+         function H (F, C : Long_Float) return Long_Float
+         is (F * F / (F * F + C * C));
+
+         function Y (F : Long_Float) return Long_Float;
+         function Y (F : Long_Float) return Long_Float is
+            S : constant Long_Float := Sin_Power (F);
+            C : Long_Float := Sq (H (F, C64_F1)) / Sq (1.0 + Sq (F / C64_F4));
+            L : Long_Float := Power (Low, S) / Power (D1, S);
+         begin
+            if Is_A then
+               C := C * H (F, C64_F2) * H (F, C64_F3);
+               L := L * (Power (Low, S) / Power (D2, S));
+            end if;
+            return C / L * Power (D4, S);
+         end Y;
+
+         Lim : Long_Float :=
+           Sq (Fs * Fs * Sq (1.0 - P1) / (4.0 * Sq (Pi) * C64_F1 * C64_F1));
+         M   : constant Long_Float := Long_Float'Min (Fs, 48_000.0);
+         Fa  : constant Long_Float := 0.32 * M;
+         Fb  : constant Long_Float := 0.45 * M;
+         Sa  : constant Long_Float := Sin_Power (Fa);
+         Sb  : constant Long_Float := Sin_Power (Fb);
+         Y0  : Long_Float;
+         Ra  : Long_Float;
+         Rb  : Long_Float;
+         B2c : Long_Float;
+         B1c : Long_Float;
+         W   : Long_Float;
+         B0  : Long_Float;
+         B1  : Long_Float;
+         B2  : Long_Float;
+         Res : Rows64;
+      begin
+         if Is_A then
+            Lim :=
+              Lim
+              * Sq
+                  (Fs
+                   * Fs
+                   * (1.0 - P2)
+                   * (1.0 - P3)
+                   / (4.0 * Sq (Pi) * C64_F2 * C64_F3));
+         end if;
+         Y0 := Lim * Sq (Sq (1.0 - P4));
+         Ra := (Y (Fa) - Y0 * (1.0 - Sa)) / Sa;
+         Rb := (Y (Fb) - Y0 * (1.0 - Sb)) / Sb;
+         B2c := (Ra - Rb) / (4.0 * (Sb - Sa));
+         B1c := Long_Float'Max (0.0, Ra - 4.0 * B2c * (1.0 - Sa));
+         W := (LF.Sqrt (Y0) + LF.Sqrt (B1c)) / 2.0;
+         B0 := (W + LF.Sqrt (Long_Float'Max (0.0, W * W + B2c))) / 2.0;
+         B1 := (LF.Sqrt (Y0) - LF.Sqrt (B1c)) / 2.0;
+         B2 := -B2c / (4.0 * B0);
+         Res (1) := [Low (1), Low (2), Low (3), D1 (1), D1 (2), D1 (3)];
+         if Is_A then
+            Res (2) := [Low (1), Low (2), Low (3), D2 (1), D2 (2), D2 (3)];
+            Res (3) := [B0, B1, B2, D4 (1), D4 (2), D4 (3)];
+         else
+            Res (2) := [B0, B1, B2, D4 (1), D4 (2), D4 (3)];
+            Res (3) := Res (2);
+         end if;
+         return Res;
+      end Design;
    begin
       Count := 0;
       Check ("sample_rate", Sample_Rate, E);
@@ -212,61 +314,54 @@ is
          return;
       end if;
       declare
-         P1   : constant Real := Pole (C64_F1);
-         P2   : constant Real := Pole (C64_F2);
-         P3   : constant Real := Pole (C64_F3);
-         P4   : constant Real := Pole (C64_F4);
-         Rows : Sections (1 .. 3) := [others => Section_Of (P4, P4, 2.0)];
-      begin
-         Rows (1) := Section_Of (P1, P1, -2.0);
-         if N = 3 then
-            Rows (2) := Section_Of (P2, P3, -2.0);
-         end if;
-         declare
-            Reference : constant Real := 1000.0;
-            Fw        : constant Result :=
-              Frequency_Weighting (Kind, Reference);
-            Srd       : Result;
+         Rows      : Rows64 := Design;
+         Reference : constant Real := 1000.0;
+         Fw        : constant Result := Frequency_Weighting (Kind, Reference);
+         W         : constant Long_Float := 2.0 * Pi * (1000.0 / Fs);
+         Cw        : constant Long_Float := LF.Cos (W);
+         Sw        : constant Long_Float := LF.Sin (W);
+         Pw        : Long_Float := 1.0;
+         G         : Result;
+
+         function Norm (B0, B1, B2 : Long_Float) return Long_Float;
+         function Norm (B0, B1, B2 : Long_Float) return Long_Float is
+            Re : constant Long_Float := (B0 + B2) * Cw + B1;
+            Im : constant Long_Float := (B0 - B2) * Sw;
          begin
-            if Fw.Kind /= Ok then
-               Err := Fw.Err;
-               return;
-            end if;
-            Srd := Sos_Response_Db (Rows (1 .. N), Reference, Sample_Rate);
-            if Srd.Kind /= Ok then
-               Err := Srd.Err;
-               return;
-            end if;
-            declare
-               Db : constant Real := Fw.Value - Srd.Value;
-               X  : constant Real := Db / 20.0;
-               G  : Result;
-            begin
-               if abs X > Real (LF.Log (Long_Float (Real'Last), 10.0)) / 2.0
-               then
-                  G := Missing;
-               else
-                  G := Make (Fn."**" (10.0, X));
-               end if;
-               if G.Kind /= Ok then
-                  Err := G.Err;
-                  return;
-               end if;
-               for J in 1 .. 3 loop
-                  declare
-                     B : constant Result := Make (Rows (1) (J) * G.Value);
-                  begin
-                     if B.Kind /= Ok then
-                        Err := B.Err;
-                        return;
-                     end if;
-                     Rows (1) (J) := B.Value;
-                  end;
-               end loop;
-            end;
-         end;
+            return Re * Re + Im * Im;
+         end Norm;
+      begin
+         if Fw.Kind /= Ok then
+            Err := Fw.Err;
+            return;
+         end if;
          for J in 1 .. N loop
-            Sos (Sos'First + J - 1) := Rows (J);
+            Pw :=
+              Pw
+              * (Norm (Rows (J) (1), Rows (J) (2), Rows (J) (3))
+                 / Norm (Rows (J) (4), Rows (J) (5), Rows (J) (6)));
+         end loop;
+         G :=
+           Round (LF."**" (10.0, Long_Float (Fw.Value) / 20.0) / LF.Sqrt (Pw));
+         if G.Kind /= Ok then
+            Err := G.Err;
+            return;
+         end if;
+         for J in 1 .. 3 loop
+            Rows (1) (J) := Rows (1) (J) * Long_Float (G.Value);
+         end loop;
+         for J in 1 .. N loop
+            for K in 1 .. 6 loop
+               declare
+                  V : constant Result := Round (Rows (J) (K));
+               begin
+                  if V.Kind /= Ok then
+                     Err := V.Err;
+                     return;
+                  end if;
+                  Sos (Sos'First + J - 1) (K) := V.Value;
+               end;
+            end loop;
          end loop;
          Count := N;
       end;
