@@ -5,9 +5,9 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 #[cfg(all(unix, not(target_env = "musl")))]
-mod tool_present;
-#[cfg(all(unix, not(target_env = "musl")))]
 mod capi_build;
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
 
 const PAGE: &str = include_str!("../../docs/c-api.md");
 const WORKFLOW: &str = include_str!("../../.github/workflows/c-release.yml");

@@ -18,9 +18,9 @@ use std::path::Path;
 use std::process::Command;
 
 #[cfg(all(unix, not(target_env = "musl")))]
-mod tool_present;
-#[cfg(all(unix, not(target_env = "musl")))]
 mod capi_build;
+#[cfg(all(unix, not(target_env = "musl")))]
+mod tool_present;
 
 const PAGE: &str = include_str!("../../docs/c-api.md");
 const HEADER: &str = include_str!("../include/ricemath_acoustics.h");
