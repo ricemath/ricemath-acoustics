@@ -406,23 +406,19 @@ pub fn weighting_filter<T: Float>(
     if sos.len() < n {
         return Err(crate::error::invalid("sos", "too short"));
     }
-    let rows64 = design_rows(weighting == Weighting::A, sample_rate.to_f64());
-    let mut rows = [[T::ZERO; 6]; 3];
-    for (dest, src) in rows.iter_mut().zip(rows64.iter()).take(n) {
+    let fs = sample_rate.to_f64();
+    let mut rows64 = design_rows(weighting == Weighting::A, fs);
+    let reference = 1000.0_f64;
+    let db = frequency_weighting(weighting, reference)?
+        - sos_response_db(&rows64[..n], reference, fs)?;
+    let gain = value((db / 20.0).exp10())?;
+    for b in &mut rows64[0][..3] {
+        *b = value(*b * gain)?;
+    }
+    for (dest, src) in sos.iter_mut().zip(rows64.iter()).take(n) {
         for (d, s) in dest.iter_mut().zip(src) {
             *d = T::from_f64(*s);
         }
-    }
-    let reference = T::from_f64(1000.0);
-    let active = if n == 3 { &rows[..] } else { &rows[..2] };
-    let db = frequency_weighting(weighting, reference)?
-        - sos_response_db(active, reference, sample_rate)?;
-    let gain = value((db / T::from_f64(20.0)).exp10())?;
-    for b in &mut rows[0][..3] {
-        *b = value(*b * gain)?;
-    }
-    for (dest, row) in sos.iter_mut().zip(rows).take(n) {
-        *dest = row;
     }
     Ok(n)
 }

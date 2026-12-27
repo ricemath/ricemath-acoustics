@@ -36,51 +36,114 @@ def response(rows: list, f: float, fs: int, t: type | None = None) -> float:
     return result
 
 
+def power(d: list, s):
+    """Return the squared size of d0 + d1 z + d2 z^2 with s = sin^2(pi f / fs)."""
+    return ((d[0] + d[1] + d[2]) ** 2 * (1 - s) + (d[0] - d[1] + d[2]) ** 2 * s
+            - 16 * d[0] * d[2] * s * (1 - s))
+
+
+def design(weight: str, fs: int, lib) -> list:
+    """Design the sections before the gain; lib is mpmath (route O) or math (f64 mirror)."""
+    pi = lib.pi
+    poles = FORMULAS["weighting_poles"]()
+    f1, f2, f3, f4 = [mp.mpf(x) if lib is mp else float(x) for x in poles]
+    fs_ = lib.mpf(fs) if lib is mp else float(fs)
+    p1, p2, p3, p4 = [lib.exp(-2 * pi * f / fs_) for f in (f1, f2, f3, f4)]
+    low, d1 = [1, -2, 1], [1, -2 * p1, p1 * p1]
+    d2, d4 = [1, -(p2 + p3), p2 * p3], [1, -2 * p4, p4 * p4]
+    lows = [(low, d1)] + ([(low, d2)] if weight == "A" else [])
+    m = min(fs_, 48000)
+
+    def s_of(f):
+        return lib.sin(pi * f / fs_) ** 2
+
+    def y(f):
+        s = s_of(f)
+
+        def h(c):
+            return f * f / (f * f + c * c)
+        c = h(f1) ** 2 / (1 + (f / f4) ** 2) ** 2
+        if weight == "A":
+            c *= h(f2) * h(f3)
+        lo = 1
+        for num, den in lows:
+            lo *= power(num, s) / power(den, s)
+        return c / lo * power(d4, s)
+
+    lim = (fs_ ** 2 * (1 - p1) ** 2 / (4 * pi ** 2 * f1 ** 2)) ** 2
+    if weight == "A":
+        lim *= (fs_ ** 2 * (1 - p2) * (1 - p3) / (4 * pi ** 2 * f2 * f3)) ** 2
+    y0 = lim * (1 - p4) ** 4
+    fa, fb = 0.32 * m, 0.45 * m
+    sa, sb = s_of(fa), s_of(fb)
+    ra = (y(fa) - y0 * (1 - sa)) / sa
+    rb = (y(fb) - y0 * (1 - sb)) / sb
+    b2c = (ra - rb) / (4 * (sb - sa))
+    b1c = max(0, ra - 4 * b2c * (1 - sa))
+    w = (lib.sqrt(y0) + lib.sqrt(b1c)) / 2
+    b0 = (w + lib.sqrt(max(0, w * w + b2c))) / 2
+    b1 = (lib.sqrt(y0) - lib.sqrt(b1c)) / 2
+    b2 = -b2c / (4 * b0)
+    rows = [low + d1] + ([low + d2] if weight == "A" else []) + [[b0, b1, b2] + d4]
+    return [[lib.mpf(v) if lib is mp else float(v) for v in r] for r in rows]
+
+
+# Largest allowed difference from the curve (dB) from 10 Hz to min(20000, 0.45 fs).
+LIMITS = {8000: 0.10, 16000: 0.15, 22050: 0.17, 32000: 0.20, 44100: 0.21, 48000: 0.21,
+          96000: 0.002, 192000: 0.002}
+
+
+def check_limits() -> None:
+    """Assert that route O stays within the limits of the table against weighting_o."""
+    for weight in ("A", "C"):
+        for rate, limit in LIMITS.items():
+            rows = design(weight, rate, mp)
+            gain = 10 ** ((FORMULAS["weighting_o"](weight, mp.mpf(1000))
+                           - response(rows, 1000, rate)) / 20)
+            rows[0][:3] = [b * gain for b in rows[0][:3]]
+            top = min(20000, 0.45 * rate)
+            worst = max(abs(response(rows, float(f), rate)
+                            - FORMULAS["weighting_o"](weight, mp.mpf(float(f))))
+                        for f in np.geomspace(10, top, 200))
+            assert worst <= limit, (weight, rate, float(worst), limit)
+
+
 def write(t: type, date: str) -> None:
     """Write one type-specific table, with measured power-of-two bounds."""
     lines = [
-        "# generator: tools/oracle/gen_weighting_filters.py version 1",
+        "# generator: tools/oracle/gen_weighting_filters.py version 2",
         (f"# python {platform.python_version()}, mpmath {mp.__version__},"
          f" numpy {np.__version__}, scipy {scipy.__version__}; date {date}"),
-        "# O: mpmath 50 digits; X: scipy.signal.bilinear_zpk and freqz_zpk, normalized at 1000 Hz",
+        "# O: mpmath 50 digits; X: scipy.signal.sosfreqz of the exact sections",
         "# bound: |y-o|<=k eps scale; scale=max(1,|o|); k=2^j>=4x mirror error in eps scale, >=16",
         "# args: fs;frequency or section;coefficient;capacity; variant: weighting/error case",
         "function\tvariant\targs\terror\to\tscale\tk\tx",
     ]
     records = []
-    poles = FORMULAS["weighting_poles"]()
+    check_limits()
     for weight in ("A", "C"):
         for rate in (8000, 44100, 48000, 96000):
             designs = []
             for kind in (mp.mpf, t):
-                one, two, ten = kind(1), kind(2), kind(10)
-                pi = mp.pi if kind is mp.mpf else kind(np.pi)
-                rounded = poles if kind is mp.mpf else map(float, poles)
-                p1, p2, p3, p4 = [(one - q) / (one + q)
-                                  for q in (pi * kind(f) / kind(rate) for f in rounded)]
-                pairs = [(p1, p1, -two), (p4, p4, two)]
-                if weight == "A":
-                    pairs.insert(1, (p2, p3, -two))
-                rows = [[one, z, one, one, -(p + q), p * q] for p, q, z in pairs]
                 backend = None if kind is mp.mpf else kind
+                rows = design(weight, rate, mp if backend is None else math)
                 analog = (FORMULAS["weighting_o"](weight, mp.mpf(1000)) if backend is None
-                          else MIRROR["weighting"](kind, weight, kind(1000)))
-                gain = ten ** ((analog - response(rows, 1000, rate, backend)) / kind(20))
+                          else MIRROR["weighting"](np.float64, weight, np.float64(1000)))
+                one_k = response(rows, 1000, rate, None if backend is None else np.float64)
+                gain = 10 ** ((analog - one_k) / 20)
                 rows[0][:3] = [b * gain for b in rows[0][:3]]
+                if backend is not None:
+                    rows = [[t(v) for v in r] for r in rows]
                 designs.append(rows)
             exact, mirror = designs
             records.extend(("weighting_filter", weight, [rate, i, j, 3], "-", o, mirror[i][j], "-")
                            for i, row in enumerate(exact) for j, o in enumerate(row))
             indices = [0, 0, 1, 2, 3, 3] if weight == "A" else [0, 0, 3, 3]
-            frequencies = [float(poles[i]) for i in indices]
-            z, p, gain = signal.bilinear_zpk(
-                np.zeros(4 if weight == "A" else 2), -2 * np.pi * np.array(frequencies), 1, fs=rate)
-            _, at_ref = signal.freqz_zpk(z, p, gain, worN=[1000], fs=rate)
-            gain *= np.float64(10 ** (response(exact, 1000, rate) / 20)) / abs(at_ref[0])
+            sos_x = np.array([[float(v) for v in r] for r in exact])
             for frequency in np.geomspace(10, 0.45 * rate, 30):
                 f = t(frequency)
                 o = response(exact, float(f), rate)
-                _, x = signal.freqz_zpk(z, p, gain, worN=[float(f)], fs=rate)
+                _, x = signal.sosfreqz(sos_x, worN=[float(f)], fs=rate)
                 records.append(("sos_response_db", weight, [rate, float(f), 0, 3], "-", o,
                                 response(mirror, float(f), rate, t), 20 * np.log10(abs(x[0]))))
     # Error cases use the same table format as numerical rows.
