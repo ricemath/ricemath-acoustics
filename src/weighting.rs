@@ -331,8 +331,8 @@ fn design_rows(a: bool, fs: f64) -> [[f64; 6]; 3] {
     let rb = (y(fb) - y0 * (1.0 - sb)) / sb;
     let b2c = (ra - rb) / (4.0 * (sb - sa));
     let b1c = (ra - 4.0 * b2c * (1.0 - sa)).max(0.0);
-    let w = (libm::sqrt(y0) + libm::sqrt(b1c)) / 2.0;
-    let b0 = (w + libm::sqrt((w * w + b2c).max(0.0))) / 2.0;
+    let w = f64::midpoint(libm::sqrt(y0), libm::sqrt(b1c));
+    let b0 = f64::midpoint(w, libm::sqrt((w * w + b2c).max(0.0)));
     let b1 = (libm::sqrt(y0) - libm::sqrt(b1c)) / 2.0;
     let b2 = -b2c / (4.0 * b0);
     let row = |n: [f64; 3], d: [f64; 3]| [n[0], n[1], n[2], d[0], d[1], d[2]];
@@ -409,8 +409,10 @@ pub fn weighting_filter<T: Float>(
     let fs = sample_rate.to_f64();
     let mut rows64 = design_rows(weighting == Weighting::A, fs);
     let reference = 1000.0_f64;
-    let db = frequency_weighting(weighting, reference)?
-        - sos_response_db(&rows64[..n], reference, fs)?;
+    let head = rows64
+        .get(..n)
+        .ok_or_else(|| crate::error::invalid("sos", "too short"))?;
+    let db = frequency_weighting(weighting, reference)? - sos_response_db(head, reference, fs)?;
     let gain = value((db / 20.0).exp10())?;
     for b in &mut rows64[0][..3] {
         *b = value(*b * gain)?;

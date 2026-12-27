@@ -138,7 +138,6 @@ def write(t: type, date: str) -> None:
             exact, mirror = designs
             records.extend(("weighting_filter", weight, [rate, i, j, 3], "-", o, mirror[i][j], "-")
                            for i, row in enumerate(exact) for j, o in enumerate(row))
-            indices = [0, 0, 1, 2, 3, 3] if weight == "A" else [0, 0, 3, 3]
             sos_x = np.array([[float(v) for v in r] for r in exact])
             for frequency in np.geomspace(10, 0.45 * rate, 30):
                 f = t(frequency)
