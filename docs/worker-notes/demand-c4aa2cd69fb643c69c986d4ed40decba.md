@@ -3,3 +3,4 @@ Inspect the retained Go fixture and C documentation failures and preserve all ei
 Change only the implementation or dependent checks needed for the new filter response.
 Run focused gate steps; the session explicitly excludes the full gate.
 Rust weighting-filter tests pass; Go still has the old bilinear implementation and caller-type curve evaluation. Reproduce the exact replay failure, then update the port without changing fixtures or bounds.
+A fresh release C library makes all three C page tests pass, so no C output change is needed. Go now builds the fitted design; three strict f64 response rows expose its old cosine approximation, which will be checked with the standard cosine.
