@@ -118,7 +118,6 @@ func weightingDesign(a bool, fs float64) [3][6]float64 {
 	low := [3]float64{1, -2, 1}
 	d1, d2, d4 := [3]float64{1, -2 * p1, p1 * p1}, [3]float64{1, -(p2 + p3), p2 * p3}, [3]float64{1, -2 * p4, p4 * p4}
 	lows := [2][3]float64{d1, d2}
-	nlow := pick(a, 2, 1)
 	sq := func(v float64) float64 { return v * v }
 	sinPower := func(f float64) float64 { return sq(math.Sin(math.Pi * f / fs)) }
 	y := func(f float64) float64 {
@@ -129,7 +128,7 @@ func weightingDesign(a bool, fs float64) [3][6]float64 {
 			c *= h(weightingF2) * h(weightingF3)
 		}
 		l := 1.0
-		for _, den := range lows[:nlow] {
+		for _, den := range lows[:pick(a, 2, 1)] {
 			l *= weightingPower(low, s) / weightingPower(den, s)
 		}
 		return c / l * weightingPower(d4, s)
