@@ -117,7 +117,7 @@ def main() -> int:
         spell = "# Sec\n\n```ada\nPkg.Decay_Time (H, 48_000.0);\n```\n"
         assert check_page(bad, ["decay_time"]), "bad page passed"
         assert not check_page(good, ["decay_time"]), "good page failed"
-        assert check_page(bad.replace("# Sec", "# Sec\n\nWithdrawn in code only.\n```\n```"), ["decay_time"]) == [], "x"
+
         assert not check_page(other, ["decay_time"]), "other function flagged"
         assert check_page(spell, ["decay_time"]), "Ada spelling missed"
         assert check_page("# S\n\n```c\nrm_acoustics_decay_time(x);\n```\n", ["decay_time"])

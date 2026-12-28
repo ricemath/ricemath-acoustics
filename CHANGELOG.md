@@ -1,6 +1,7 @@
 # Release notes
 
 ## Unreleased
+- Docs: the reference parts of `decay_time` in `README.md`, `docs/ada.md`, `docs/c-api.md` and `docs/excel.md` no longer show an example call or its result; each says it is withdrawn (`docs/WITHDRAWN.md`). The guide `docs/guide/schroeder-decay-and-reverberation-time.md` calls only `decay_time_between`. `tools/check_withdrawn_examples.py` (in the gate, with a self-test) finds a code block that calls a function of `docs/withdrawn.txt` unless its part says it is withdrawn. `decay_time_between` and the other functions are unchanged.
 - Feature `simd` (AVX2): the batch kernels load the slices directly and check a group of four lanes with one mask, so each is now faster than the plain loop. Results keep the scalar bits.
 - Tests: the gate and `release-ci.yml` (native, Alpine, emulated) run the tests of the unpacked crate package, as a user gets it. `include` in `Cargo.toml` leaves out the tests that read files outside the package or start another program; the gate still runs them.
 - C library: the shared library names itself (`libricemath_acoustics_capi.so` on Linux, `@rpath/libricemath_acoustics_capi.dylib` on macOS) and not a folder of the build machine, so a program finds it where it is installed. The release archives are checked for this name and run from a folder with no build folder.

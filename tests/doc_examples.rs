@@ -269,7 +269,7 @@ fn room_reverberation_from_absorption_block_1() -> Result<(), ricemath_acoustics
 
 #[test]
 fn schroeder_decay_and_reverberation_time_block_1() -> Result<(), ricemath_acoustics::Error> {
-    use ricemath_acoustics::{DecayRange, Error, decay_time, decay_time_between, schroeder_decay};
+    use ricemath_acoustics::{Error, decay_time_between, schroeder_decay};
     let mut impulse = [0.0_f64; 128]; // synthetic response, starting at direct sound
     impulse[0] = 1.0;
     for index in 1..impulse.len() {
@@ -279,9 +279,7 @@ fn schroeder_decay_and_reverberation_time_block_1() -> Result<(), ricemath_acous
     let mut scratch = [0.0; 128]; // caller-owned storage
     schroeder_decay(&impulse, &mut scratch)?;
     assert!(scratch.windows(2).all(|pair| pair[1] <= pair[0]));
-    // `decay_time` is withdrawn and returns an error; give the range to `decay_time_between`.
-    let withdrawn = decay_time(&impulse, sample_rate, DecayRange::T20, &mut scratch);
-    assert!(withdrawn.is_err());
+    // `decay_time_between` takes the range in dB: start -5 and end -25 dB give T20.
     assert!(decay_time_between(&impulse, sample_rate, -5.0, -25.0, &mut scratch)? > 0.0);
     assert!(schroeder_decay(&impulse, &mut []).is_err());
     Ok::<(), Error>(())
@@ -512,24 +510,6 @@ fn example_power_ratio_from_db() -> Result<(), ricemath_acoustics::Error> {
     Ok(())
 }
 
-fn example_decay_time() -> Result<(), ricemath_acoustics::Error> {
-    use ricemath_acoustics::{DecayRange, decay_time};
-    let rate = 1000.0_f64;
-    let rate_of_fall = 3.0 * core::f64::consts::LN_10 / 0.5;
-    let mut impulse = [0.0_f64; 1000];
-    let mut time = 0.0_f64;
-    for sample in &mut impulse {
-        *sample = (-rate_of_fall * time).exp();
-        time += 1.0 / rate;
-    }
-    let mut scratch = [0.0_f64; 1000];
-    // `decay_time` is withdrawn: it returns an error; use `decay_time_between`.
-    let result = decay_time(&impulse, rate, DecayRange::T30, &mut scratch);
-    assert!(result.is_err());
-    println!("withdrawn");
-    result.map(|_| ()).or(Ok(()))
-}
-
 fn example_decay_time_between() -> Result<(), ricemath_acoustics::Error> {
     use ricemath_acoustics::decay_time_between;
     let rate = 1000.0_f64;
@@ -701,7 +681,6 @@ fn example_cases() -> [(&'static str, Run); 37] {
         ("db_mean", example_db_mean),
         ("db_sum", example_db_sum),
         ("power_ratio_from_db", example_power_ratio_from_db),
-        ("decay_time", example_decay_time),
         ("decay_time_between", example_decay_time_between),
         ("schroeder_decay", example_schroeder_decay),
         ("equivalent_level", example_equivalent_level),
