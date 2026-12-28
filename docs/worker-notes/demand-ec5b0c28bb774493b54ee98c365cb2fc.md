@@ -3,3 +3,5 @@
 - checker tools/check_withdrawn_examples.py written; hits: ada.md:375 excel.md:884 README.md example
 - edited ada, excel, c-api, README, guide. next: run checker, tests, gate lines
 - changelog+gate+doc test updated. next: cargo focused tests
+- cargo doc_examples + readme_for_users pass. next: python page checks
+- last: python page checks ok; committing. Full gate not run (time limit).

@@ -657,7 +657,7 @@ fn example_frequency_weighting() -> Result<(), ricemath_acoustics::Error> {
 
 type Run = fn() -> Result<(), ricemath_acoustics::Error>;
 
-fn example_cases() -> [(&'static str, Run); 37] {
+fn example_cases() -> [(&'static str, Run); 36] {
     [
         ("quick1", example_quick1),
         ("quick2", example_quick2),
