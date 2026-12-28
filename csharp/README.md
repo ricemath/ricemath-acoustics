@@ -37,7 +37,7 @@ The package has the C library for these platforms, in `runtimes/<rid>/native/`:
 | macOS arm64 | `osx-arm64` | `libricemath_acoustics_capi.dylib` |
 | Windows x64 | `win-x64` | `ricemath_acoustics_capi.dll` |
 
-Windows arm64 (`win-arm64`) is not built: the release workflows have no runner for it. On that platform, build the C library yourself and set `RICEMATH_ACOUSTICS_LIB`.
+`bash csharp/pack.sh` builds the package into `target/csharp/pkg` and replays the reference data checks against it. Windows arm64 (`win-arm64`) is not built: the release workflows have no runner for it. On that platform, build the C library yourself and set `RICEMATH_ACOUSTICS_LIB`.
 
 The assembly looks for the C library in this order:
 

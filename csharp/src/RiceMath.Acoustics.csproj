@@ -7,7 +7,7 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <PackageId>RiceMath.Acoustics</PackageId>
     <Description>Acoustics for .NET: decibel sums, speed of sound, band filters, room echo times and wall insulation, over the ricemath-acoustics C library. The package holds the C library for each platform.</Description>
-    <Authors>RiceMath</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <PackageReadmeFile>README.md</PackageReadmeFile>
@@ -19,6 +19,10 @@
   <!-- NativeStage: a folder that holds runtimes/<rid>/native/<file>. The gate and nuget.yml set it. -->
   <ItemGroup Condition="'$(NativeStage)' != ''">
     <None Include="$(NativeStage)/runtimes/**/*" Pack="true" PackagePath="runtimes/" />
+  </ItemGroup>
+  <!-- NativeDir: a folder that holds <rid>/native/<file>. csharp/pack.sh and nuget.yml set it. -->
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)/**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
