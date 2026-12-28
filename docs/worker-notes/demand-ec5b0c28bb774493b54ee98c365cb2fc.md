@@ -1,3 +1,4 @@
 - Plan: fix docs/ada.md and docs/excel.md withdrawn examples; add page check in tools/ or tests/ with self-test.
 - Why: withdrawn functions give error, no value; pages show them.
 - checker tools/check_withdrawn_examples.py written; hits: ada.md:375 excel.md:884 README.md example
+- edited ada, excel, c-api, README, guide. next: run checker, tests, gate lines

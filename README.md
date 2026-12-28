@@ -825,6 +825,8 @@ println!("{ratio:.3}");
 ### `decay_time`
 
 - **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
+
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
 - **Call:**
 
 ```rust
@@ -852,29 +854,6 @@ pub fn decay_time<T: Float>(
 
 - `Error::InvalidInput`: `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, or `scratch` is too short. Correct the input that the error names.
 - `Error::NoValue`: the function also fails when all samples are 0, the curve does not reach the end of the range, fewer than two samples are in the range, or the slope does not fall. Check that the inputs can give a result.
-
-- **Example:**
-
-```rust
-use ricemath_acoustics::{DecayRange, decay_time};
-let rate = 1000.0_f64;
-let rate_of_fall = 3.0 * core::f64::consts::LN_10 / 0.5;
-let mut impulse = [0.0_f64; 1000];
-let mut time = 0.0_f64;
-for sample in &mut impulse {
-    *sample = (-rate_of_fall * time).exp();
-    time += 1.0 / rate;
-}
-let mut scratch = [0.0_f64; 1000];
-// `decay_time` is withdrawn: it returns an error; use `decay_time_between`.
-let result = decay_time(&impulse, rate, DecayRange::T30, &mut scratch);
-assert!(result.is_err());
-println!("withdrawn");
-```
-
-```text
-withdrawn
-```
 
 - **Method:** It fits a straight line to the decay curve over the range and scales its slope to 60 dB.
 

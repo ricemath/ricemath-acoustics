@@ -6,7 +6,7 @@ The fit ranges are those cited for ISO 3382-1 in the crate specification.
 ## Fit decay times and inspect the energy decay curve
 
 ```rust
-use ricemath_acoustics::{DecayRange, Error, decay_time, decay_time_between, schroeder_decay};
+use ricemath_acoustics::{Error, decay_time_between, schroeder_decay};
 let mut impulse = [0.0_f64; 128]; // synthetic response, starting at direct sound
 impulse[0] = 1.0;
 for index in 1..impulse.len() {
@@ -16,9 +16,7 @@ let sample_rate = 1000.0; // Hz
 let mut scratch = [0.0; 128]; // caller-owned storage
 schroeder_decay(&impulse, &mut scratch)?;
 assert!(scratch.windows(2).all(|pair| pair[1] <= pair[0]));
-// `decay_time` is withdrawn and returns an error; give the range to `decay_time_between`.
-let withdrawn = decay_time(&impulse, sample_rate, DecayRange::T20, &mut scratch);
-assert!(withdrawn.is_err());
+// `decay_time_between` takes the range in dB: start -5 and end -25 dB give T20.
 assert!(decay_time_between(&impulse, sample_rate, -5.0, -25.0, &mut scratch)? > 0.0);
 assert!(schroeder_decay(&impulse, &mut []).is_err());
 Ok::<(), Error>(())
