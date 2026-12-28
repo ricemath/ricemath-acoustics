@@ -42,7 +42,7 @@ ricemath-acoustics = "0.1"
 - Platforms: the crate is plain Rust with no system calls. It builds on each platform that Rust 1.85 supports.
 - Releases on crates.io: 0.1.0 (2026-12-07), 0.1.1 (2026-12-08) and 0.1.2 (2026-12-14).
 - For `no_std`, set `default-features = false` on the dependency.
-- The only dependency is `libm`.
+- The crate has two dependencies: `libm` for elementary functions and `ricemath-core` for shared float, measurement and uncertainty types.
 - Perl users: run `cpanm Math::RiceMath::Acoustics`. See [docs/perl.md](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/perl.md).
 - MATLAB and Octave functions: [docs/matlab.md](docs/matlab.md).
 
@@ -1705,7 +1705,7 @@ First release on crates.io as `ricemath-acoustics`.
 - Clarity: `clarity`, `definition`, `centre_time`.
 - Walls: `mass_law_normal`, `mass_law_diffuse`, `critical_frequency`.
 - Every function works with `f32` and `f64` and returns a `Result`.
-- The library does not allocate memory and has no unsafe code. It works without the standard library (`no_std`). Its only dependency is `libm`.
+- The library does not allocate memory and has no unsafe code. It works without the standard library (`no_std`). It has two dependencies: `libm` for elementary functions and `ricemath-core` for shared float, measurement and uncertainty types.
 
 ## Help
 
