@@ -1,0 +1,2 @@
+- Plan: fix docs/ada.md and docs/excel.md withdrawn examples; add page check in tools/ or tests/ with self-test.
+- Why: withdrawn functions give error, no value; pages show them.
