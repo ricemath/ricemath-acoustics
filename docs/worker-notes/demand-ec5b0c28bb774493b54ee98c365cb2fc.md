@@ -5,3 +5,4 @@
 - Only run focused checks; not full gate.
 - fixed ruff issues in check_withdrawn_examples.py (6 lint hits)
 - ran ruff baseline on tools/tests py, doc_examples cargo test; committing
+- last: done; lint fix committed cf98a689; no more changes.
