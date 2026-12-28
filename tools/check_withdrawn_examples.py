@@ -30,7 +30,7 @@ def calls(code: str, names: list[str]) -> list[str]:
     for word in IDENT.findall(code):
         toks = tokens(word)
         for name, nt in wanted.items():
-            if toks[-len(nt):] == nt and name not in found:
+            if toks[-len(nt) :] == nt and name not in found:
                 found.append(name)
     return found
 
@@ -38,7 +38,7 @@ def calls(code: str, names: list[str]) -> list[str]:
 def parts(text: str) -> list[tuple[str, str]]:
     """Split a page into (heading, body) parts; fenced blocks are skipped for headings."""
     out = []
-    head, body, level = "", [], 0
+    head, body = "", []
     fence = False
     for line in text.split("\n"):
         if line.lstrip().startswith("```"):
@@ -98,13 +98,16 @@ def check_page(text: str, names: list[str]) -> list[str]:
                 break
             acc += len(sec) + 1
         if "withdrawn" not in prose(body).lower():
-            errors.append(f"line {lineno}: calls withdrawn {', '.join(hit)} without 'withdrawn' in its part")
+            names_hit = ", ".join(hit)
+            errors.append(
+                f"line {lineno}: calls withdrawn {names_hit} without 'withdrawn' in its part"
+            )
     return errors
 
 
 def pages() -> list[Path]:
     """Return the Markdown pages that the check reads."""
-    return sorted(set([ROOT / "README.md"] + list((ROOT / "docs").rglob("*.md"))))
+    return sorted({ROOT / "README.md", *(ROOT / "docs").rglob("*.md")})
 
 
 def main() -> int:
@@ -112,8 +115,14 @@ def main() -> int:
     names = [x.split("\t")[0] for x in (ROOT / "docs/withdrawn.txt").read_text().splitlines() if x]
     if "--self-test" in sys.argv:
         bad = "# Sec\n\n```rust\nlet v = decay_time(&h, r);\n```\n"
-        good = "# Sec\n\nWithdrawn: this function gives an error and no value.\n\n```rust\nlet v = decay_time(&h, r);\n```\n"
-        other = "# Sec\n\n```rust\nlet v = decay_time_between(&h, r);\nlet w = Pkg.DecayTimeBetween(x);\n```\n"
+        good = (
+            "# Sec\n\nWithdrawn: this function gives an error and no value.\n\n"
+            "```rust\nlet v = decay_time(&h, r);\n```\n"
+        )
+        other = (
+            "# Sec\n\n```rust\nlet v = decay_time_between(&h, r);\n"
+            "let w = Pkg.DecayTimeBetween(x);\n```\n"
+        )
         spell = "# Sec\n\n```ada\nPkg.Decay_Time (H, 48_000.0);\n```\n"
         assert check_page(bad, ["decay_time"]), "bad page passed"
         assert not check_page(good, ["decay_time"]), "good page failed"
@@ -126,8 +135,7 @@ def main() -> int:
     errors = []
     for page in pages():
         text = page.read_text(encoding="utf-8")
-        for e in check_page(text, names):
-            errors.append(f"{page.relative_to(ROOT)}: {e}")
+        errors.extend(f"{page.relative_to(ROOT)}: {e}" for e in check_page(text, names))
     for e in errors:
         print(e)
     return 1 if errors else 0
