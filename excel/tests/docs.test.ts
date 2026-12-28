@@ -70,7 +70,8 @@ await test("Given every public function, each has seven fields and an input tabl
     assert.ok(doc.includes(`](#${id.toLowerCase()})`), `missing index link ${id}`);
     // A withdrawn function gives an error and no value, so its section states that
     // instead of showing an example (docs/WITHDRAWN.md).
-    const withdrawnNote = "Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.";
+    const withdrawnNote =
+      "Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.";
     const withdrawn = section.includes(withdrawnNote);
     for (const field of [
       "In plain words",
