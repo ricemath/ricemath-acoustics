@@ -1,23 +1,23 @@
 # Benchmarks of the batch functions
 
-Times are ns per element for valid `f64` inputs. Lower is better. Each cell is the best of five runs of at least 2,000,000 elements. Input creation and output allocation are outside the timed loop; inputs and outputs use `black_box`. Processor family: x86-64 Broadwell server processor, with AVX2. Compiler: rustc 1.100.1 (20ddd0171 2026-11-25), release profile. Repeat with `cargo bench --features simd --bench batch`. The columns measure a scalar function loop, the scalar batch kernel, and the AVX2 batch kernel.
+Times are ns per element for valid `f64` inputs. Lower is better. Each cell is the median of six runs; each run is the best of five loops of at least 2,000,000 elements. Input creation and output allocation are outside the timed loop; inputs and outputs use `black_box`. Processor family: x86-64 Broadwell server processor, with AVX2, on a shared machine. Compiler: rustc 1.100.1, release profile. Repeat with `cargo bench --features simd --bench batch`. The columns measure a scalar function loop, the scalar batch kernel, and the AVX2 batch kernel.
 
 | function | elements | scalar loop | batch scalar | batch simd |
 | --- | --- | --- | --- | --- |
-| speed_of_sound_air | 64 | 4.53 | 4.80 | 10.68 |
-| air_density | 64 | 5.97 | 7.79 | 10.29 |
-| characteristic_impedance_air | 64 | 9.98 | 10.87 | 15.26 |
-| wavelength | 64 | 8.11 | 7.79 | 8.73 |
-| speed_of_sound_air | 1000 | 5.93 | 4.38 | 12.14 |
-| air_density | 1000 | 6.48 | 11.05 | 11.22 |
-| characteristic_impedance_air | 1000 | 9.17 | 8.46 | 14.41 |
-| wavelength | 1000 | 6.28 | 7.73 | 10.91 |
-| speed_of_sound_air | 100000 | 6.56 | 4.52 | 12.34 |
-| air_density | 100000 | 6.83 | 7.82 | 11.72 |
-| characteristic_impedance_air | 100000 | 8.38 | 9.00 | 14.77 |
-| wavelength | 100000 | 6.83 | 7.61 | 10.41 |
+| speed_of_sound_air | 64 | 10.78 | 8.54 | 6.62 |
+| air_density | 64 | 13.30 | 11.50 | 6.67 |
+| characteristic_impedance_air | 64 | 16.18 | 11.71 | 9.23 |
+| wavelength | 64 | 13.34 | 10.64 | 5.62 |
+| speed_of_sound_air | 1000 | 10.77 | 8.02 | 6.27 |
+| air_density | 1000 | 13.88 | 11.33 | 6.09 |
+| characteristic_impedance_air | 1000 | 16.86 | 13.46 | 8.81 |
+| wavelength | 1000 | 13.06 | 10.19 | 5.04 |
+| speed_of_sound_air | 100000 | 10.56 | 8.04 | 6.64 |
+| air_density | 100000 | 14.11 | 10.68 | 5.95 |
+| characteristic_impedance_air | 100000 | 17.67 | 13.41 | 8.86 |
+| wavelength | 100000 | 13.41 | 10.81 | 5.52 |
 
-The SIMD kernel is slower than the scalar batch kernel in all rows on this processor. The gain is smaller than expected. Times vary by a few ns between runs. Each lane writes a `Result` and keeps the scalar bits, with no fused multiply-add or reordered sum. Results have the same bits with and without `simd`.
+Before the repair, the SIMD kernel took 8.7 to 15.3 ns per element and was slower than the scalar batch kernel in all 12 rows (for example `speed_of_sound_air` at 1000 elements: 12.14 against 4.38 ns, and `air_density` 11.22 against 11.05). The cause was per-element overhead around the vector arithmetic: each element went through `to_f64`, a temporary array and a check, and each lane went through a separate `finish` call. The fix loads the slices directly in one `#[target_feature(enable = "avx2")]` kernel for `f64` and one for `f32`. One vector compare and a mask check a whole group of four lanes; only a group with an invalid lane uses the scalar function. All four kernels (`speed_of_sound_air`, `air_density`, `characteristic_impedance_air`, `wavelength`) keep their AVX2 path, and each is faster than the scalar loop and the scalar batch at 1000 elements. Results keep the scalar bits, with no fused multiply-add or reordered sum.
 
 ## Plain scalar calls before uncertainty support
 
