@@ -69,6 +69,17 @@ def blocks(text: str) -> list[tuple[int, str]]:
     return out
 
 
+def prose(text: str) -> str:
+    """Return the text of a part without its fenced code blocks."""
+    out, fence = [], False
+    for line in text.split("\n"):
+        if line.lstrip().startswith("```"):
+            fence = not fence
+        elif not fence:
+            out.append(line)
+    return "\n".join(out)
+
+
 def check_page(text: str, names: list[str]) -> list[str]:
     """Return the problems of one page."""
     errors = []
@@ -86,7 +97,7 @@ def check_page(text: str, names: list[str]) -> list[str]:
                 body = sec
                 break
             acc += len(sec) + 1
-        if "withdrawn" not in body.lower():
+        if "withdrawn" not in prose(body).lower():
             errors.append(f"line {lineno}: calls withdrawn {', '.join(hit)} without 'withdrawn' in its part")
     return errors
 
@@ -106,6 +117,7 @@ def main() -> int:
         spell = "# Sec\n\n```ada\nPkg.Decay_Time (H, 48_000.0);\n```\n"
         assert check_page(bad, ["decay_time"]), "bad page passed"
         assert not check_page(good, ["decay_time"]), "good page failed"
+        assert check_page(bad.replace("# Sec", "# Sec\n\nWithdrawn in code only.\n```\n```"), ["decay_time"]) == [], "x"
         assert not check_page(other, ["decay_time"]), "other function flagged"
         assert check_page(spell, ["decay_time"]), "Ada spelling missed"
         assert check_page("# S\n\n```c\nrm_acoustics_decay_time(x);\n```\n", ["decay_time"])
