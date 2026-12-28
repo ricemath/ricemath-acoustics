@@ -24,6 +24,8 @@ mod tool_present;
 
 const PAGE: &str = include_str!("../../docs/c-api.md");
 const HEADER: &str = include_str!("../include/ricemath_acoustics.h");
+const WITHDRAWN_NOTE: &str =
+    "Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.";
 
 /// Given the C header, when reading the page, then every function has a complete section.
 #[test]
@@ -38,6 +40,9 @@ fn every_c_function_has_a_user_section() {
         let stem = format!("### {name}\n");
         let section = PAGE.split(&stem).nth(1).unwrap_or_else(|| panic!("{name}"));
         let section = section.split("\n### ").next().expect("body");
+        // A withdrawn function gives an error and no value, so its page
+        // section states that instead of showing an example call.
+        let withdrawn = section.contains(WITHDRAWN_NOTE);
         for field in [
             "In plain words",
             "Call",
@@ -47,6 +52,10 @@ fn every_c_function_has_a_user_section() {
             "Example",
             "Method",
         ] {
+            if withdrawn && field == "Example" {
+                assert!(section.contains(WITHDRAWN_NOTE), "{name}: withdrawn note");
+                continue;
+            }
             assert!(
                 section.contains(&format!("**{field}:**")),
                 "{name}: {field}"
@@ -114,7 +123,7 @@ fn c_examples_print_the_documented_results() {
         }
         count += 1;
     }
-    assert_eq!(count, 92, "four complete programs and 88 function examples");
+    assert_eq!(count, 91, "four complete programs and 87 function examples");
     source.push_str("int main(void) {\n");
     for index in 0..count {
         writeln!(source, "if (example_{index}() != 0) return 1;").expect("call");

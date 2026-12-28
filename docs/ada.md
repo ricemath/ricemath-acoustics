@@ -372,9 +372,10 @@ Pkg.Decay_Time_Between ([4.0, 2.0, 1.0], 48_000.0, 0.0, -10.0, Scratch, Value, S
 
 **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
 
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
+
 ```ada
 procedure Decay_Time (Impulse : Vector; Sample_Rate : Real; Kind : Decay_Range; Scratch : in out Vector; Value : out Real; Status : out Error);
-Pkg.Decay_Time (H, 48_000.0, Pkg.T20, Scratch, Value, Status);
 ```
 
 **Inputs:**

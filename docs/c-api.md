@@ -1533,6 +1533,8 @@ printf("%.6f %.6f %.6f\n", out[0], out[1], out[2]);
 
 **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
 
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
+
 **Call:**
 
 ```c-declaration
@@ -1558,22 +1560,6 @@ The `_f32` call uses `float` for numeric inputs and buffers. Other types and rul
 **Result:** `int32_t` status; 0 means success. the reverberation time in seconds. The output type is `double *`.
 
 **Errors:** `impulse` is empty or not finite, `sample_rate` is not finite or is 0 or less, or `scratch` is too short (invalid input). It also fails when all samples are 0, the curve does not reach the end of the range, fewer than two samples are in the range, or the slope does not fall (no value). Correct the named input or use inputs with a representable result. `null_pointer`: a required pointer is NULL; supply valid storage. `panic` or `unknown_error`: an internal failure; report it with the version. See [Errors](#errors) for status codes and detail fields.
-
-**Example:**
-
-```c
-double impulse[256];
-for (size_t i = 0; i < 256; ++i) impulse[i] = exp(-0.03 * (double)i);
-double scratch[256];
-double out = {0};
-int32_t status = rm_acoustics_decay_time(impulse, 256, 1000.0, RM_ACOUSTICS_DECAY_RANGE_T20, scratch, 256, &out, NULL);
-/* decay_time is withdrawn: it always fails. Use decay_time_between. */
-printf("%s\n", status == RM_ACOUSTICS_OK ? "value" : "withdrawn");
-```
-
-```text
-withdrawn
-```
 
 **Method:** It fits a straight line to the decay curve over the range and scales its slope to 60 dB.
 

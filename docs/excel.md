@@ -863,6 +863,8 @@ Use numeric cells or array constants for each range.
 
 **In plain words:** Tells you the reverberation time of a room from its measured impulse response. You choose a standard part of the decay curve: EDT, T20 or T30.
 
+Withdrawn: this function gives an error and no value. See docs/WITHDRAWN.md.
+
 **Call:** `=ACOUSTICS.DECAY_TIME(impulse, sampleRate, range)`.
 Use numeric cells or array constants for each range.
 Choose 0 for EDT (0 to -10 dB), 1 for T20 (-5 to -25 dB) or 2 for T30 (-5 to -35 dB). Each result is scaled to a 60 dB fall.
@@ -878,16 +880,6 @@ Choose 0 for EDT (0 to -10 dB), 1 for T20 (-5 to -25 dB) or 2 for T30 (-5 to -35
 **Result:** Number. Reverberation time in s.
 
 **Errors:** `#NUM!` if an input violates a limit above. The response must contain the chosen decay interval and at least two fit points with a falling slope. Use a longer response or another interval. If the result exceeds the number range, use less extreme values. Text or other nonnumeric cell values can produce `#VALUE!`; use numeric cells.
-
-**Example:** Enter this formula in an empty cell.
-
-```excel
-=ACOUSTICS.DECAY_TIME({1;0.5;0.25;0.125;0.0625;0.03125;0.015625;0.0078125},1000,2)
-```
-
-```text
-0.009941
-```
 
 **Method:** It fits a straight line to the decay curve over the range and scales its slope to 60 dB.
 
