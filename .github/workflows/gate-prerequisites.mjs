@@ -286,7 +286,7 @@ test('Given the CI workflow, when inspected, then the gate job runs with pinned 
 const ciWorkflow = () => readFileSync(join(root, '.github/workflows/ci.yml'), 'utf8');
 
 test('Given the gate job, when inspected, then it runs in the shared image by its sha256 digest', () => {
-  assert.match(ciWorkflow(), /^  gate:\n    runs-on: ubuntu-24\.04\n    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:a4e8213b5523a5cd964912e30b0a91e267bc463c813272a43bc2542c72945046\n    steps:$/m);
+  assert.match(ciWorkflow(), /^  gate:\n    runs-on: ubuntu-24\.04\n    container:\n      image: ghcr\.io\/ricemath\/ricemath-gate@sha256:ad930e5e98f76171649eafdd00cad7a1fdb547d96f7a3e5f65a85d20c2404bc9\n    steps:$/m);
 });
 
 test('Given the gate checkout, when inspected, then it fetches the full history with fetch-depth 0', () => {
