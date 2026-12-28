@@ -26,7 +26,8 @@
 //! `locator` values) and its float evaluation policy (owner decision D45) in its own doc.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
-//! transcendental math goes through `libm`, so results are the same bits on every platform.
+//! transcendental math goes through `libm`, so results are the same bits on every platform. The
+//! crate also depends on `ricemath-core` for shared float, measurement and uncertainty types.
 //!
 //! ```
 //! use ricemath_acoustics::{db_difference, db_sum};
