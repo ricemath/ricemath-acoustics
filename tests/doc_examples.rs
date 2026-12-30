@@ -226,7 +226,30 @@ fn readme_and_guide_links_resolve() {
             } else {
                 path.parent().unwrap().join(target)
             };
-            let resolved = resolved.canonicalize().unwrap();
+            // A joined file NAME.EXT is not in git: its frame NAME.d/_frame.EXT stands for it.
+            let resolved = if resolved.exists() {
+                resolved
+            } else {
+                let name = resolved.file_name().and_then(|n| n.to_str()).unwrap_or("");
+                let (stem, ext) = name.rsplit_once('.').unwrap_or((name, ""));
+                let frame = resolved
+                    .parent()
+                    .unwrap()
+                    .join(format!("{stem}.d"))
+                    .join(format!("_frame.{ext}"));
+                // `docs/pages/bibliography.md` is made by `tools/bibliography.py` from these parts.
+                let made = root.join("docs/bibliography/works.d/_frame.toml");
+                if frame.exists() {
+                    frame
+                } else if resolved.ends_with("docs/pages/bibliography.md") && made.exists() {
+                    made
+                } else {
+                    resolved
+                }
+            };
+            let resolved = resolved
+                .canonicalize()
+                .unwrap_or_else(|_| panic!("missing link target: {target}"));
             assert!(resolved.starts_with(root), "outside repository: {target}");
         }
     }
