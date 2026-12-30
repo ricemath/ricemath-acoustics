@@ -7,8 +7,8 @@ use ricemath_acoustics::loudness::Layout;
 use ricemath_acoustics::recording::Setup;
 use ricemath_acoustics::*;
 use ricemath_acoustics::{
-    air::*, bands::*, db::*, decay::*, levels::*, loudness::*, partition::*, recording::*, room::*,
-    weighting::*, whole_task::*,
+    air::*, bands::band_filter, levels::*, loudness::*, recording::*, room::*, weighting::*,
+    whole_task::*,
 };
 use std::panic::catch_unwind;
 
@@ -163,6 +163,17 @@ fn db_functions() {
     }
 }
 
+/// An exponential decay of 32 samples; the first two come from the arguments.
+fn response(a: f64, b: f64) -> [f64; 32] {
+    let mut x = [0.0; 32];
+    for (k, v) in x.iter_mut().enumerate() {
+        *v = 0.5_f64.powi(i32::try_from(k).unwrap());
+    }
+    x[0] = a;
+    x[1] = b;
+    x
+}
+
 #[test]
 fn decay_functions() {
     sweeps! {
@@ -171,12 +182,12 @@ fn decay_functions() {
             schroeder_decay(&[a, b, c, 0.1], &mut out).map(|()| out)
         };
         decay_time(a = 1.0, b = 0.5, r = 100.0) => {
-            let mut scratch = [0.0; 4];
-            decay_time(&[a, b, 0.25, 0.1], r, DecayRange::T20, &mut scratch)
+            let mut scratch = [0.0; 32];
+            decay_time(&response(a, b), r, DecayRange::T20, &mut scratch)
         };
         decay_time_between(a = 1.0, r = 100.0, s = -1.0, e = -5.0) => {
-            let mut scratch = [0.0; 4];
-            decay_time_between(&[a, 0.5, 0.25, 0.1], r, s, e, &mut scratch)
+            let mut scratch = [0.0; 32];
+            decay_time_between(&response(a, 0.5), r, s, e, &mut scratch)
         };
     }
 }
@@ -206,6 +217,14 @@ fn level_functions() {
     }
 }
 
+/// Forty segment powers; the first two come from the arguments.
+fn powers(a: f64, b: f64) -> [f64; 40] {
+    let mut x = [0.01; 40];
+    x[0] = a;
+    x[1] = b;
+    x
+}
+
 #[test]
 fn loudness_functions() {
     let tone = [0.1, -0.1, 0.2, -0.2, 0.1, -0.1, 0.2, -0.2];
@@ -214,22 +233,18 @@ fn loudness_functions() {
         segment_length(s = 48_000.0) => segment_length(s);
         loudness_from_power(p = 0.01) => loudness_from_power(p);
         windowed_loudness(a = 0.01, b = 0.02) => {
-            let mut out = [0.0; 4];
-            windowed_loudness(&[a, b, 0.01, 0.02], 2, &mut out).map(|n| (n, out))
+            let mut out = [0.0; 40];
+            windowed_loudness(&powers(a, b), 2, &mut out).map(|n| (n, out))
         };
         momentary_loudness_series(a = 0.01, b = 0.02) => {
-            let mut out = [0.0; 8];
-            momentary_loudness_series(&[a, b, 0.01, 0.02], &mut out).map(|n| (n, out))
+            let mut out = [0.0; 40];
+            momentary_loudness_series(&powers(a, b), &mut out).map(|n| (n, out))
         };
         short_term_loudness_series(a = 0.01, b = 0.02) => {
-            let mut out = [0.0; 8];
-            short_term_loudness_series(&[a, b, 0.01, 0.02], &mut out).map(|n| (n, out))
+            let mut out = [0.0; 40];
+            short_term_loudness_series(&powers(a, b), &mut out).map(|n| (n, out))
         };
-        integrated_loudness(a = 0.01, b = 0.02) => integrated_loudness(&[a, b, 0.01, 0.02]);
-        channel_weights(w = 1.0) => {
-            let mut weights = [w; 6];
-            channel_weights(Layout::Surround51, &mut weights).map(|n| (n, weights))
-        };
+        integrated_loudness(a = 0.01, b = 0.02) => integrated_loudness(&powers(a, b));
         segment_powers(a = 0.1, w = 1.0, s = 48_000.0) => {
             let mut state = [[[0.0; 2]; 2]; 1];
             let mut out = [0.0; 8];
@@ -243,6 +258,18 @@ fn loudness_functions() {
             channel[0] = a;
             programme_loudness(&[&channel], Layout::Mono, s, &mut segments)
         };
+    }
+}
+
+#[test]
+fn channel_layouts() {
+    for layout in [Layout::Mono, Layout::Stereo, Layout::Surround51] {
+        for len in 0..8 {
+            let mut weights = [0.0_f64; 8];
+            run("channel_weights", &[], || {
+                channel_weights(layout, &mut weights[..len])
+            });
+        }
     }
 }
 
@@ -273,9 +300,9 @@ fn recording_functions() {
             band_bank_design(3, 0, 2, s, &mut sos)
         };
         band_bank_accumulate(a = 0.1, c = 1.0) => {
-            let mut sos = [[0.0; 6]; 1];
+            let mut sos = [[0.0; 6]; 2];
             band_bank_design(3, 10, 2, 48_000.0, &mut sos).unwrap();
-            let mut state = [[0.0; 2]; 1];
+            let mut state = [[0.0; 2]; 2];
             let mut energy = [0.0; 1];
             band_bank_accumulate(2, &sos, &mut state, &[a, 0.2, -0.1], c, &mut energy)
                 .map(|()| energy)
