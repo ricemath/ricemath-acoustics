@@ -237,9 +237,19 @@ fn readme_and_guide_links_resolve() {
                     .unwrap()
                     .join(format!("{stem}.d"))
                     .join(format!("_frame.{ext}"));
-                if frame.exists() { frame } else { resolved }
+                // `docs/pages/bibliography.md` is made by `tools/bibliography.py` from these parts.
+                let made = root.join("docs/bibliography/works.d/_frame.toml");
+                if frame.exists() {
+                    frame
+                } else if resolved.ends_with("docs/pages/bibliography.md") && made.exists() {
+                    made
+                } else {
+                    resolved
+                }
             };
-            let resolved = resolved.canonicalize().unwrap_or_else(|_| panic!("missing link target: {target}"));
+            let resolved = resolved
+                .canonicalize()
+                .unwrap_or_else(|_| panic!("missing link target: {target}"));
             assert!(resolved.starts_with(root), "outside repository: {target}");
         }
     }
