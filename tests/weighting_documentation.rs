@@ -93,6 +93,12 @@ fn design_docs_preserve_method_bounds_and_disclaimer() {
         assert!(!text.contains("1.2 dB"));
         assert!(!text.contains("6.2 dB"));
     }
-    let changelog = include_str!("../CHANGELOG.md");
+    let shown = std::process::Command::new("python3")
+        .args(["-I", "tools/parts.py", "--show", "CHANGELOG.md"])
+        .current_dir(env!("CARGO_MANIFEST_DIR"))
+        .output()
+        .unwrap();
+    assert!(shown.status.success());
+    let changelog = String::from_utf8(shown.stdout).unwrap();
     assert!(changelog.contains("A and C levels from recordings change, most at high frequencies"));
 }
