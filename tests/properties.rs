@@ -108,7 +108,10 @@ fn air_wavelength_and_impedance_laws() {
 #[test]
 fn band_edges_surround_the_centre_and_the_index_is_found_again() {
     law(29, [(-20.0, 20.0)], |[x]| {
-        let index = x.floor() as i32;
+        let index = (-20..20_i32)
+            .take_while(|k| f64::from(*k) <= x)
+            .last()
+            .unwrap_or(-20);
         for fraction in [1_u32, 3] {
             let band = band_edges::<f64>(fraction, index).unwrap();
             let centre = exact_centre_frequency::<f64>(fraction, index).unwrap();

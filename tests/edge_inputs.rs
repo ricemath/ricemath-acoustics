@@ -493,6 +493,11 @@ fn empty_lists_and_wrong_lengths_of_rooms_and_loudness() {
     run("level_sum_and_distance", &[], || {
         level_sum_and_distance(&nothing, 1.0, 2.0)
     });
+}
+
+#[test]
+fn empty_lists_and_wrong_lengths_of_filters_and_loudness() {
+    let nothing: [f64; 0] = [];
     run("integrated_loudness", &[], || integrated_loudness(&nothing));
     run("windowed_loudness", &[], || {
         windowed_loudness(&nothing, 0, &mut [])
