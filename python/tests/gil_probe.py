@@ -27,7 +27,7 @@ def main() -> None:
     """Read the state, import the package, read the state again, print both as JSON."""
     before = gil_enabled()
     importlib.import_module("pyrmathacoustics")
-    print(json.dumps({"before": before, "after": gil_enabled()}))
+    sys.stdout.write(json.dumps({"before": before, "after": gil_enabled()}) + "\n")
 
 
 if __name__ == "__main__":

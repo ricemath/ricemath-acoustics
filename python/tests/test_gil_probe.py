@@ -11,6 +11,8 @@ import sys
 import sysconfig
 from pathlib import Path
 
+import pytest
+
 from . import gil_probe
 
 PROBE = Path(__file__).with_name("gil_probe.py")
@@ -29,19 +31,26 @@ def test_import_keeps_the_gil_state_in_a_fresh_process() -> None:
         env=env,
         check=False,
     )
-    assert done.returncode == 0, f"probe failed: {done.stderr}"
+    if done.returncode != 0:
+        pytest.fail(f"probe failed: {done.stderr}")
     state = json.loads(done.stdout.strip().splitlines()[-1])
     free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
-    assert (
-        gil_probe.compare(before=state["before"], after=state["after"], free_threaded=free) is None
-    )
-    if free:
-        assert state == {"before": False, "after": False}
+    fault = gil_probe.compare(before=state["before"], after=state["after"], free_threaded=free)
+    if fault is not None:
+        pytest.fail(fault)
+    if free and state != {"before": False, "after": False}:
+        pytest.fail(f"free-threaded Python has the GIL on: {state}")
 
 
 def test_compare_finds_a_wrong_pair() -> None:
     """Given a wrong pair, when compare runs, then it names the fault."""
-    assert gil_probe.compare(before=False, after=True, free_threaded=False) is not None
-    assert gil_probe.compare(before=True, after=True, free_threaded=True) is not None
-    assert gil_probe.compare(before=True, after=True, free_threaded=False) is None
-    assert gil_probe.compare(before=False, after=False, free_threaded=True) is None
+    wrong = (
+        gil_probe.compare(before=False, after=True, free_threaded=False),
+        gil_probe.compare(before=True, after=True, free_threaded=True),
+    )
+    right = (
+        gil_probe.compare(before=True, after=True, free_threaded=False),
+        gil_probe.compare(before=False, after=False, free_threaded=True),
+    )
+    if None in wrong or any(right):
+        pytest.fail(f"compare is wrong: {wrong} {right}")
