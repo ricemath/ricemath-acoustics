@@ -121,7 +121,7 @@ fn band_functions() {
     });
     whole_sweep("band_edges", [3, 0], |f, n| band_edges::<f64>(u(f), i(n)));
     whole_sweep("highest_band_index", [3, 48_000], |f, s| {
-        highest_band_index(u(f), s as f64)
+        highest_band_index(u(f), f64::from(i(s)))
     });
     sweeps! {
         band_index(f = 1000.0) => band_index(3, f);
@@ -133,7 +133,7 @@ fn band_functions() {
     }
     for order in WHOLE {
         let mut sos = [[0.0; 6]; 4];
-        run("band_filter", &[order as f64], || {
+        run("band_filter", &[f64::from(i(order))], || {
             band_filter(3, 0, u(order), 48_000.0, &mut sos)
         });
     }
@@ -458,6 +458,11 @@ fn empty_lists_and_wrong_lengths() {
     run("decay_time_between", &[], || {
         decay_time_between(&nothing, 100.0, -5.0, -25.0, &mut [])
     });
+}
+
+#[test]
+fn empty_lists_and_wrong_lengths_of_rooms_and_loudness() {
+    let nothing: [f64; 0] = [];
     run("absorption_area", &[], || {
         absorption_area(&nothing, &nothing)
     });
