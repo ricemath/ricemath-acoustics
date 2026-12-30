@@ -153,3 +153,32 @@ fn differences(expected: &str, actual: &str) -> Vec<String> {
         })
         .collect()
 }
+
+// The functions below have no pin in `tests/data/plain_api.txt`. Each one has stored result rows of its own.
+// not here: channel_weights: rows in tests/data/loudness.tsv
+// not here: k_weighting_design: rows in tests/data/loudness.tsv
+// not here: segment_length: rows in tests/data/loudness.tsv
+// not here: segment_powers: rows in tests/data/loudness.tsv
+// not here: loudness_from_power: rows in tests/data/loudness.tsv
+// not here: windowed_loudness: rows in tests/data/loudness.tsv
+// not here: momentary_loudness_series: rows in tests/data/loudness.tsv
+// not here: short_term_loudness_series: rows in tests/data/loudness.tsv
+// not here: integrated_loudness: rows in tests/data/loudness.tsv
+// not here: programme_loudness: rows in tests/data/loudness.tsv
+// not here: highest_band_index: rows in tests/data/recording.tsv
+// not here: calibration_factor: rows in tests/data/recording.tsv
+// not here: calibration_level_u: rows in tests/data/recording.tsv
+// not here: band_bank_design: rows in tests/data/recording.tsv
+// not here: band_bank_accumulate: rows in tests/data/recording.tsv
+// not here: band_bank_levels: rows in tests/data/recording.tsv
+// not here: recording_band_levels: rows in tests/data/recording.tsv
+// not here: weighted_energy_accumulate: rows in tests/data/recording.tsv
+// not here: recording_total_level: rows in tests/data/recording.tsv
+// not here: recording_level_series: rows in tests/data/recording.tsv
+// not here: level_sum_and_distance: rows in tests/data/whole_task.tsv
+// not here: channels: a method of Layout, gives a count
+// not here: integrated: a method of LoudnessMeter, a method with state
+// not here: momentary: a method of LoudnessMeter, a method with state
+// not here: short_term: a method of LoudnessMeter, a method with state
+// not here: process: a method of LoudnessMeter, a method with state
+// not here: note_text: a C function that gives a text
