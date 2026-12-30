@@ -18,6 +18,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: C library
         run: cargo build --locked --release -p ricemath-acoustics-capi
+      - name: Install cpanm
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Perl modules for the build and the tests
         run: cpanm --notest FFI::Platypus Test2::V0
       - name: Build the tarball
@@ -68,11 +73,14 @@ jobs:
           file=$(basename "${files[0]}")
           tarver="${file#Math-RiceMath-Acoustics-}"
           tarver="${tarver%.tar.gz}"
+          fullver="$tarver"
+          ver="${ver#v}"
+          tarver="${tarver#v}"
           if [ "$ver" != "$tarver" ]; then
             echo "tag version '$ver' differs from tarball version '$tarver'" >&2
             exit 1
           fi
-          echo "VERSION=$ver" >> "$GITHUB_ENV"
+          echo "VERSION=$fullver" >> "$GITHUB_ENV"
       - name: Check MetaCPAN for this release
         id: check
         run: |
@@ -83,6 +91,12 @@ jobs:
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Install cpanm
+        if: steps.check.outputs.exists != 'true'
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN::Uploader
         if: steps.check.outputs.exists != 'true'
         run: cpanm --notest CPAN::Uploader
