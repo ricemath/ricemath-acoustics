@@ -39,6 +39,9 @@ for target in aarch64-unknown-linux-gnu; do
   require_target "$target"
 done
 
+python3 -I tools/parts.py --write
+python3 -I tools/parts.py --check
+python3 -I tools/bibliography.py --write
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs tests/simd-gate.mjs
 
@@ -302,10 +305,6 @@ python3 -I tools/check_specs.py
 step "sources and methods of the public functions (standard-library check)"
 python3 -I tools/bibliography.py --check
 python3 -I tests/bibliography/test_bibliography.py
-
-step "user pages: function sections, plain words, footer (standard-library check)"
-python3 -I tools/check_pages.py --self-test
-python3 -I tools/check_pages.py
 
 step "cargo fmt --check"
 cargo fmt --all --check
@@ -884,4 +883,12 @@ python3 -I r/tools/gen_r.py --check
 step "R: build the package (r/) and run its tests"
 bash r/tools/run.sh
 
+# A step of a task is a file of its own: tools/gate.d/NN-WRITER.sh, in the order of the numbers. It runs in a shell of its own.
+for part in tools/gate.d/[0-9][0-9]-*.sh; do
+    [ -f "$part" ] || continue
+    (. "./$part")
+done
+step "user pages: function sections, plain words, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 printf '\nGATE GREEN\n'

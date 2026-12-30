@@ -140,3 +140,28 @@ of `ada/ricemath_acoustics.gpr` to pass a check.
 11. The PHP package `php/` (`RiceMath\Acoustics`, `ext-ffi`, no other package) binds the C library: `tools/gen_php.py` writes `php/src/declarations.h`, `php/src/Acoustics.php` and `php/tests/calls_list.php` (do not edit; the gate runs it with `--check`) and the table of `php/README.md`. `php/src/` holds the hand-written classes, `php/tests/` the plain test programs (exit code 1 on a failure), `php/examples/example.php` the program of the page, and `php/lib/` the optional place of the C library. The gate step "PHP" needs `php` 8.2 or later with `ffi` and fails without them.
 12. The Swift package `swift/` (`RiceMathAcoustics`, tools version 6.0, no dependency, no `unsafeFlags`, no `XCTSkip`) binds the C library: `tools/gen_swift.py` writes `swift/Sources/RiceMathAcoustics/Acoustics.swift`, `swift/tests/RiceMathAcousticsTests/CallsList.swift` and `ReplayDispatch.swift` (do not edit; the gate runs it with `--check`) and the function table of `swift/README.md`. The build folder `swift/.build/` is never committed; the gate builds in `target/swift`. `tools/check_swift_page.py` compares the page with the example program and its output.
 13. The Visual Basic folder `vb/` (`vb/example`, `vb/tests`, `vb/Directory.Build.props`, page `vb/README.md`) has no wrapper: Visual Basic calls the C# assembly `RiceMath.Acoustics`. Build output goes to `target/vb/`; `tools/check_vb_page.py` compares the page with the example and its output; the gate step "Visual Basic" fails when `dotnet` is missing.
+
+## One file for each writer
+
+Many tasks run side by side, and two tasks never write the same file. The folder NAME.d/ makes the file NAME.EXT:
+`python3 -I tools/parts.py --write` joins `_frame.EXT` and the parts. Run it before you read a joined file or run a tool alone.
+Never commit a joined file and never change a `_frame` file: write your own part. WRITER is the name of your module or language;
+a later task for the same module uses the last part of its own task name. A part that says the same key as the frame replaces it.
+
+| For | Your file |
+|---|---|
+| a source that was read | `PROVENANCE.d/WRITER.KEY.md` (one table row) and `docs/bibliography/works.d/WRITER.KEY.toml` |
+| a remark on the sources | `PROVENANCE.d/WRITER.md` |
+| the change log | `CHANGELOG.d/WRITER.md` (lines that start with `- `) |
+| the register of the functions | `docs/bibliography/functions.d/WRITER.toml` |
+| a function with no source | `docs/missing-citations.d/WRITER.txt` (`name<TAB>reason`; `-name` removes a line of another file) |
+| lint exceptions | `tools/lint/baseline.d/WRITER.txt` (`PATH COUNT`; `-PATH` removes a line) |
+| a gate step | `tools/gate.d/NN-WRITER.sh` |
+| the rules of a language folder | `AGENTS.md` in that folder |
+
+A function cites only works of its own WRITER, of `seed` or of the frame. When another module has the source already, write your
+own file with the same KEY; the join keeps one. src/lib.rs, Cargo.toml, Cargo.lock, README.md, the pages in docs/ and this file have no part: only a
+task whose text names the file changes it, and two such tasks never run at the same time. A task for a new module needs a task
+before it that adds the empty module to src/lib.rs.
+After a merge of the base that stops in a joined file or in a `_frame` file: take the side of the base (a joined file is not in
+git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.
