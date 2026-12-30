@@ -20,7 +20,10 @@ fn read_all(dir: &Path) -> Vec<(String, String)> {
         let path = entry.expect("entry").path();
         if path.extension().is_some_and(|e| e == "yml") {
             let text = std::fs::read_to_string(&path).expect("read workflow");
-            out.push((path.file_name().unwrap().to_string_lossy().into_owned(), text));
+            out.push((
+                path.file_name().unwrap().to_string_lossy().into_owned(),
+                text,
+            ));
         }
     }
     out.sort();
@@ -58,9 +61,13 @@ fn lib_names(text: &str) -> Vec<String> {
     let b = text.as_bytes();
     let mut i = 0;
     while i + 4 <= b.len() {
-        if &b[i..i + 4] == b"LIB_" && (i == 0 || !(b[i - 1].is_ascii_alphanumeric() || b[i - 1] == b'_')) {
+        if &b[i..i + 4] == b"LIB_"
+            && (i == 0 || !(b[i - 1].is_ascii_alphanumeric() || b[i - 1] == b'_'))
+        {
             let mut j = i;
-            while j < b.len() && (b[j].is_ascii_uppercase() || b[j].is_ascii_digit() || b[j] == b'_') {
+            while j < b.len()
+                && (b[j].is_ascii_uppercase() || b[j].is_ascii_digit() || b[j] == b'_')
+            {
                 j += 1;
             }
             names.push(text[i..j].to_string());
@@ -79,11 +86,16 @@ fn undefined_lib(text: &str) -> Vec<String> {
         .filter_map(|l| {
             let t = l.trim_start();
             let (k, _) = t.split_once(':')?;
-            (k.starts_with("LIB_") && k.chars().all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_'))
-                .then(|| k.to_string())
+            (k.starts_with("LIB_")
+                && k.chars()
+                    .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_'))
+            .then(|| k.to_string())
         })
         .collect();
-    let mut bad: Vec<String> = lib_names(text).into_iter().filter(|n| !defined.contains(n)).collect();
+    let mut bad: Vec<String> = lib_names(text)
+        .into_iter()
+        .filter(|n| !defined.contains(n))
+        .collect();
     bad.sort();
     bad.dedup();
     bad
@@ -118,13 +130,19 @@ fn cpanm_and_pytest_are_installed_in_the_job() {
             if let Some(p) = body.find("run: cpanm ").or_else(|| body.find("  cpanm ")) {
                 let head = &body[..p];
                 assert!(
-                    head.contains("install -y cpanminus") && head.contains("PERL5LIB=") && head.contains("GITHUB_ENV"),
+                    head.contains("install -y cpanminus")
+                        && head.contains("PERL5LIB=")
+                        && head.contains("GITHUB_ENV"),
                     "{name}/{job}: cpanm is used with no earlier install step with PERL5LIB"
                 );
             }
             if body.contains("pytest -q") {
                 assert!(
-                    installs_before(&body, "pytest -q", &["install pytest", "pytest\"", "pytest\n", " pytest "]) ,
+                    installs_before(
+                        &body,
+                        "pytest -q",
+                        &["install pytest", "pytest\"", "pytest\n", " pytest "]
+                    ),
                     "{name}/{job}: pytest is not installed before use"
                 );
             }
@@ -145,19 +163,30 @@ fn java_jobs_have_setup_java() {
                     || t.contains("run: mvn ")
             });
             if uses_java {
-                let setup = body.find("actions/setup-java@").unwrap_or_else(|| panic!("{name}/{job}: no setup-java step"));
+                let setup = body
+                    .find("actions/setup-java@")
+                    .unwrap_or_else(|| panic!("{name}/{job}: no setup-java step"));
                 let first = body
                     .lines()
                     .position(|l| {
                         let t = l.trim_start();
-                        t.starts_with("javac ") || t.starts_with("java ") || t.starts_with("mvn ") || t.contains("run: mvn ")
+                        t.starts_with("javac ")
+                            || t.starts_with("java ")
+                            || t.starts_with("mvn ")
+                            || t.contains("run: mvn ")
                     })
                     .unwrap();
                 let setup_line = body[..setup].lines().count();
-                assert!(setup_line < first, "{name}/{job}: setup-java comes after the first use");
+                assert!(
+                    setup_line < first,
+                    "{name}/{job}: setup-java comes after the first use"
+                );
             }
         }
-        assert!(!text.contains("JAVA_HOME_"), "{name}: names a JAVA_HOME with an architecture");
+        assert!(
+            !text.contains("JAVA_HOME_"),
+            "{name}: names a JAVA_HOME with an architecture"
+        );
     }
 }
 
@@ -201,7 +230,10 @@ fn run_tag_check(tag: &str, tarball: &str) -> bool {
     };
     if ok {
         let written = std::fs::read_to_string(&env_file).unwrap_or_default();
-        assert!(written.contains("VERSION=v0.2.0"), "VERSION line: {written}");
+        assert!(
+            written.contains("VERSION=v0.2.0"),
+            "VERSION line: {written}"
+        );
     }
     std::fs::remove_dir_all(&work).ok();
     ok
