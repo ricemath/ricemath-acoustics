@@ -58,6 +58,10 @@ python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/bibliography.py --write
 
+step "repository basics (files, versions, workflows, links, words, package)"
+python3 -I tools/check_basics.py --self-test
+python3 -I tools/check_basics.py
+
 step "workflow actions are pinned by full commit hash"
 uses_line='^[[:space:]]*(-[[:space:]]+)?uses:'
 pinned_line='^[[:space:]]*(-[[:space:]]+)?uses: [A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(/[A-Za-z0-9_.-]+)*@[[:xdigit:]]{40} # [^[:space:]]+([[:space:]].*)?$'
@@ -415,6 +419,18 @@ echo '#include "ricemath_acoustics_uncertain.h"' | c++ -std=c++11 -Wall -Wextra 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_acoustics_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
+step "C library: parts list and pkg-config file"
+sbom_dir=$(mktemp -d)
+python3 -I tools/make_sbom.py ricemath-acoustics-capi "$sbom_dir/capi.cdx.json"
+test -s "$sbom_dir/capi.cdx.json"
+pc_dir=$(mktemp -d)
+mkdir -p "$pc_dir/include" "$pc_dir/lib"
+cp capi/include/*.h "$pc_dir/include/"
+cp target/release/libricemath_acoustics_capi.so "$pc_dir/lib/"
+python3 -I tools/c_pkg_config.py "$pc_dir" ricemath_acoustics_capi
+PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --exists ricemath_acoustics_capi
+cc -std=c99 capi/tests/smoke.c $(PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --cflags --libs ricemath_acoustics_capi) -o "$pc_dir/smoke"
+LD_LIBRARY_PATH="$pc_dir/lib" "$pc_dir/smoke"
 step "Java: required JDK, Java 22 compile, replay, contracts and documentation"
 mkdir -p target/java
 javac --release 22 -parameters -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/acoustics/*.java java/src/test/java/com/ricemath/acoustics/*.java
