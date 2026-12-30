@@ -19,8 +19,8 @@ PROBE = Path(__file__).with_name("gil_probe.py")
 def test_import_keeps_the_gil_state_in_a_fresh_process() -> None:
     """Given a fresh process, when it imports the package, then the GIL state is the same."""
     module = importlib.import_module("pyrmathacoustics")
-    folder = str(Path(module.__file__).resolve().parent.parent)
-    env = dict(os.environ, PYTHONPATH=folder)
+    folder = str(Path(str(module.__file__)).resolve().parent.parent)
+    env = os.environ | {"PYTHONPATH": folder}
     done = subprocess.run(
         [sys.executable, "gil_probe.py"],
         cwd=PROBE.parent,
