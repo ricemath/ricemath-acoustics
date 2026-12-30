@@ -506,6 +506,25 @@ def outputs(root: Path, d: dict, funcs: dict) -> dict[Path, str]:
     return out
 
 
+MADE = ("docs/bibliography/works.bib", "docs/pages/bibliography.md")
+
+
+def write_all(root: Path, d: dict, funcs: dict, *, compare: bool) -> list[str]:
+    """Write the generated files; with compare, name the ones that differ (made files excepted)."""
+    bad = []
+    for p, t in outputs(root, d, funcs).items():
+        if p.exists() and p.read_text() == t:
+            continue
+        if compare and p.relative_to(root).as_posix() not in MADE:
+            bad.append(
+                f"{p.relative_to(root)}: differs from what --write gives; "
+                "run `python3 -I tools/bibliography.py --write`",
+            )
+        if not compare or p.relative_to(root).as_posix() in MADE:
+            p.write_text(t)
+    return bad
+
+
 def main(argv: list[str], root: Path = ROOT) -> int:
     """Run `--write` or `--check`."""
     if len(argv) != 1 or argv[0] not in ("--write", "--check"):
@@ -513,22 +532,12 @@ def main(argv: list[str], root: Path = ROOT) -> int:
         return 2
     d = load(root)
     funcs = public_functions(root)
-    made = {root / "docs" / "bibliography" / "works.bib", root / "docs" / "pages" / "bibliography.md"}
     if argv[0] == "--write":
-        for p, t in outputs(root, d, funcs).items():
-            if not p.exists() or p.read_text() != t:
-                p.write_text(t)
+        write_all(root, d, funcs, compare=False)
         return 0
     bad = check_data(root, d, funcs)
     if not bad:
-        for p, t in outputs(root, d, funcs).items():
-            if p in made:
-                p.write_text(t)  # not in git: written, not compared
-            elif not p.exists() or p.read_text() != t:
-                bad.append(
-                    f"{p.relative_to(root)}: differs from what --write gives; "
-                    "run `python3 -I tools/bibliography.py --write`",
-                )
+        bad = write_all(root, d, funcs, compare=True)
     for b in bad:
         print("bibliography: " + b)
     if bad:
