@@ -953,7 +953,7 @@ The A curve removes much of the low-frequency part of a level. The C curve chang
 
 **Method:** It adds the energies, then removes the spreading loss of a point source.
 
-**Uncertain form:** `level_sum_and_distance` takes plain numbers only. It has no uncertain form and no warning.
+**Uncertain form:** `level_sum_and_distance_u` takes one measured number (value, std_dev) for each input and gives each part with its std_dev. All inputs are independent.
 
 ## Uncertainty
 
