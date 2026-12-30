@@ -429,7 +429,7 @@ cp capi/include/*.h "$pc_dir/include/"
 cp target/release/libricemath_acoustics_capi.so "$pc_dir/lib/"
 python3 -I tools/c_pkg_config.py "$pc_dir" ricemath_acoustics_capi
 PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --exists ricemath_acoustics_capi
-cc -std=c99 capi/tests/smoke.c $(PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --cflags --libs ricemath_acoustics_capi) -o "$pc_dir/smoke"
+cc -std=c99 capi/tests/smoke.c $(PKG_CONFIG_PATH="$pc_dir/lib/pkgconfig" pkg-config --cflags --libs ricemath_acoustics_capi) -lm -o "$pc_dir/smoke"
 LD_LIBRARY_PATH="$pc_dir/lib" "$pc_dir/smoke"
 step "Java: required JDK, Java 22 compile, replay, contracts and documentation"
 mkdir -p target/java

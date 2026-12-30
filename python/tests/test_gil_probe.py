@@ -32,7 +32,9 @@ def test_import_keeps_the_gil_state_in_a_fresh_process() -> None:
     assert done.returncode == 0, f"probe failed: {done.stderr}"
     state = json.loads(done.stdout.strip().splitlines()[-1])
     free = bool(sysconfig.get_config_var("Py_GIL_DISABLED"))
-    assert gil_probe.compare(before=state["before"], after=state["after"], free_threaded=free) is None
+    assert (
+        gil_probe.compare(before=state["before"], after=state["after"], free_threaded=free) is None
+    )
     if free:
         assert state == {"before": False, "after": False}
 
