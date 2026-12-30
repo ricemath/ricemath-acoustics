@@ -167,7 +167,7 @@ fn db_functions() {
 fn response(a: f64, b: f64) -> [f64; 32] {
     let mut x = [0.0; 32];
     for (k, v) in x.iter_mut().enumerate() {
-        *v = 0.5_f64.powi(i32::try_from(k).unwrap());
+        *v = 0.8_f64.powi(i32::try_from(k).unwrap());
     }
     x[0] = a;
     x[1] = b;
@@ -181,14 +181,23 @@ fn decay_functions() {
             let mut out = [0.0; 4];
             schroeder_decay(&[a, b, c, 0.1], &mut out).map(|()| out)
         };
-        decay_time(a = 1.0, b = 0.5, r = 100.0) => {
+        decay_time_between(a = 1.0, r = 100.0, s = -5.0, e = -25.0) => {
             let mut scratch = [0.0; 32];
-            decay_time(&response(a, b), r, DecayRange::T20, &mut scratch)
+            decay_time_between(&response(a, 0.8), r, s, e, &mut scratch)
         };
-        decay_time_between(a = 1.0, r = 100.0, s = -1.0, e = -5.0) => {
+    }
+}
+
+/// `decay_time` is withdrawn and always gives an error; it must still never panic or give NaN.
+#[test]
+fn withdrawn_decay_time() {
+    for x in SPECIAL {
+        for y in SPECIAL {
             let mut scratch = [0.0; 32];
-            decay_time_between(&response(a, 0.5), r, s, e, &mut scratch)
-        };
+            run("decay_time", &[x, y], || {
+                decay_time(&response(x, y), y, DecayRange::T20, &mut scratch)
+            });
+        }
     }
 }
 
@@ -217,6 +226,11 @@ fn level_functions() {
     }
 }
 
+/// A square wave of `n` samples.
+fn tone(n: usize) -> Vec<f64> {
+    (0..n).map(|k| if k % 8 < 4 { 0.1 } else { -0.1 }).collect()
+}
+
 /// Forty segment powers; the first two come from the arguments.
 fn powers(a: f64, b: f64) -> [f64; 40] {
     let mut x = [0.01; 40];
@@ -227,7 +241,6 @@ fn powers(a: f64, b: f64) -> [f64; 40] {
 
 #[test]
 fn loudness_functions() {
-    let tone = [0.1, -0.1, 0.2, -0.2, 0.1, -0.1, 0.2, -0.2];
     sweeps! {
         k_weighting_design(s = 48_000.0) => k_weighting_design(s);
         segment_length(s = 48_000.0) => segment_length(s);
@@ -248,13 +261,13 @@ fn loudness_functions() {
         segment_powers(a = 0.1, w = 1.0, s = 48_000.0) => {
             let mut state = [[[0.0; 2]; 2]; 1];
             let mut out = [0.0; 8];
-            let channel = [a, -a, 0.2, -0.2, 0.1, -0.1, 0.2, -0.2];
+            let mut channel = tone(24_000);
+            channel[0] = a;
             segment_powers(&[&channel], &[w], s, &mut state, &mut out).map(|n| (n, out))
         };
         programme_loudness(a = 0.1, s = 48_000.0) => {
             let mut segments = [0.0; 64];
-            let mut channel = [0.0; 8];
-            channel.copy_from_slice(&tone);
+            let mut channel = tone(24_000);
             channel[0] = a;
             programme_loudness(&[&channel], Layout::Mono, s, &mut segments)
         };
@@ -312,8 +325,8 @@ fn recording_functions() {
             band_bank_levels(&[e, 2.0], 100, r, &mut out).map(|()| out)
         };
         recording_band_levels(a = 0.1, s = 48_000.0, c = 1.0, r = 20.0e-6) => {
-            let mut sos = [[0.0; 6]; 2];
-            let mut state = [[0.0; 2]; 2];
+            let mut sos = [[0.0; 6]; 4];
+            let mut state = [[0.0; 2]; 4];
             let mut out = [0.0; 2];
             let mut samples = wave;
             samples[0] = a;
