@@ -103,3 +103,5 @@ First release on crates.io as `ricemath-acoustics`.
 - Walls: `mass_law_normal`, `mass_law_diffuse`, `critical_frequency`.
 - Every function works with `f32` and `f64` and returns a `Result`.
 - The library does not allocate memory and has no unsafe code. It works without the standard library (`no_std`). Its only dependency is `libm`.
+
+- Scoped review gate: `tools/gate.sh` runs only the steps of the languages that a review changed (`SKYBUILD_REVIEW_BASE`), see `tools/gate_scope.py`. The whole gate still runs on merge and when a shorter step fails.
