@@ -1,5 +1,5 @@
 name = "ricemath-acoustics"
-version = "0.1.1"
+version = "0.1.2"
 license = "MIT OR Apache-2.0"
 description = "Fortran binding (iso_c_binding) of the ricemath acoustics C library."
 homepage = "https://github.com/ricemath/ricemath-acoustics/tree/main/fortran"
