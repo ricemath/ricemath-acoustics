@@ -14,7 +14,7 @@ def gil_enabled() -> bool:
     return True if check is None else bool(check())
 
 
-def compare(before: bool, after: bool, free_threaded: bool) -> str | None:
+def compare(*, before: bool, after: bool, free_threaded: bool) -> str | None:
     """Return the fault of a pair of states, or None when the pair is right."""
     if before != after:
         return f"the import changed the GIL state: {before} then {after}"
