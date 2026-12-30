@@ -492,26 +492,6 @@ def pages_text(d: dict, root: Path) -> str | None:
     return text
 
 
-def readme_text(root: Path, d: dict, funcs: dict) -> str | None:
-    """README.md with the one Sources line."""
-    p = root / "README.md"
-    if not p.exists():
-        return None
-    done = sum(1 for n in funcs if complete(n, d, root))
-    line = (
-        f"Sources: {done} of {len(funcs)} public functions have a read source or a full "
-        "derivation; see the [bibliography](docs/pages/bibliography.md)."
-    )
-    out = strip_marked(p.read_text(), "Sources: ")
-    for i, ln in enumerate(out):
-        if ln.startswith("## In plain words"):
-            out[i + 2:i + 2] = [line, ""]
-            break
-    else:
-        out[2:2] = [line, ""]
-    return "\n".join(out)
-
-
 def outputs(root: Path, d: dict, funcs: dict) -> dict[Path, str]:
     """Every generated file and its text."""
     out = {
@@ -521,7 +501,6 @@ def outputs(root: Path, d: dict, funcs: dict) -> dict[Path, str]:
     out.update(rustdoc_files(d, funcs))
     extra = {
         root / "docs" / "pages" / "functions.md": pages_text(d, root),
-        root / "README.md": readme_text(root, d, funcs),
     }
     out.update({p: t for p, t in extra.items() if t is not None})
     return out
@@ -534,6 +513,7 @@ def main(argv: list[str], root: Path = ROOT) -> int:
         return 2
     d = load(root)
     funcs = public_functions(root)
+    made = {root / "docs" / "bibliography" / "works.bib", root / "docs" / "pages" / "bibliography.md"}
     if argv[0] == "--write":
         for p, t in outputs(root, d, funcs).items():
             if not p.exists() or p.read_text() != t:
@@ -542,7 +522,9 @@ def main(argv: list[str], root: Path = ROOT) -> int:
     bad = check_data(root, d, funcs)
     if not bad:
         for p, t in outputs(root, d, funcs).items():
-            if not p.exists() or p.read_text() != t:
+            if p in made:
+                p.write_text(t)  # not in git: written, not compared
+            elif not p.exists() or p.read_text() != t:
                 bad.append(
                     f"{p.relative_to(root)}: differs from what --write gives; "
                     "run `python3 -I tools/bibliography.py --write`",

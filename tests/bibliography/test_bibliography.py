@@ -134,14 +134,25 @@ def test_direct_ref_without_locator_fails() -> None:
 
 
 def test_generated_file_that_differs_fails() -> None:
-    """Given a generated file that was changed by hand, the check fails."""
+    """Given a doc comment that was changed by hand, the check fails."""
+
+    def edit(root: Path) -> None:
+        path = root / "src" / "m.rs"
+        path.write_text(path.read_text().replace("/// ", "/// x ", 1))
+
+    code, text = run(edit=edit)
+    assert code == 1
+    assert "m.rs: differs from what --write gives" in text
+
+
+def test_made_files_are_written_not_compared() -> None:
+    """Given a changed works.bib, the check passes and writes the file again."""
 
     def edit(root: Path) -> None:
         (root / "docs" / "bibliography" / "works.bib").write_text("changed")
 
-    code, text = run(edit=edit)
-    assert code == 1
-    assert "works.bib: differs from what --write gives" in text
+    code, _ = run(edit=edit)
+    assert code == 0
 
 
 def test_spec_read_may_not_say_more_than_register() -> None:
