@@ -14,6 +14,32 @@ fn plain_signatures_and_result_bits_are_unchanged() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+// Given each Cargo.toml that names libm, when it is read, then the version is exactly `=0.2.16`.
+#[test]
+fn libm_version_is_exact() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    for file in [
+        "Cargo.toml",
+        "capi/Cargo.toml",
+        "wasm/Cargo.toml",
+        "python/pyo3/Cargo.toml",
+    ] {
+        let text = std::fs::read_to_string(format!("{root}/{file}")).unwrap_or_default();
+        for line in text.lines().filter(|l| l.trim_start().starts_with("libm")) {
+            assert!(
+                line.contains("version = \"=0.2.16\"") || line.contains("= \"=0.2.16\""),
+                "{file}: libm must be `=0.2.16`: {line}"
+            );
+        }
+    }
+    let manifest = std::fs::read_to_string(format!("{root}/Cargo.toml")).unwrap();
+    assert!(
+        manifest.contains("libm = \"=0.2.16\""),
+        "Cargo.toml lacks the exact libm"
+    );
+    assert!(!manifest.contains("force-soft-floats"));
+}
+
 // Given changed or missing entries, when compared, then each rejection names its function.
 #[test]
 fn changed_and_missing_pins_fail_but_additions_are_allowed() {
