@@ -1,0 +1,44 @@
+# function	reason (the report has no rows for these functions)
+allowed_duration	reference rows in tests/data/noise_dose.tsv; compared in the test of that module
+band_filter	reference rows in tests/data/band_filters.tsv; compared in the test of that module
+critical_distance	reference rows in tests/data/room_field.tsv; compared in the test of that module
+daily_exposure_level	reference rows in tests/data/noise_dose.tsv; compared in the test of that module
+direct_reverberant_level	reference rows in tests/data/room_field.tsv; compared in the test of that module
+dose_to_twa	reference rows in tests/data/noise_dose.tsv; compared in the test of that module
+exponential_mean_squares	reference rows in tests/data/time_weighting.tsv; compared in the test of that module
+eyring_mean_coefficient	reference rows in tests/data/room_inverse.tsv; compared in the test of that module
+fitzroy_reverberation_time	reference rows in tests/data/room_modes.tsv; compared in the test of that module
+heat_capacity_ratio_humid_air	reference rows in tests/data/humid_air.tsv; compared in the test of that module
+humid_air_density	reference rows in tests/data/humid_air.tsv; compared in the test of that module
+level_sum_and_distance	reference rows in tests/data/whole_task.tsv; compared in the test of that module
+max_time_weighted_level	reference rows in tests/data/time_weighting.tsv; compared in the test of that module
+mean_free_path	reference rows in tests/data/room_modes.tsv; compared in the test of that module
+modal_density	reference rows in tests/data/room_modes.tsv; compared in the test of that module
+mode_count	reference rows in tests/data/room_modes.tsv; compared in the test of that module
+molar_mass_humid_air	reference rows in tests/data/humid_air.tsv; compared in the test of that module
+noise_dose	reference rows in tests/data/noise_dose.tsv; compared in the test of that module
+peak_level	reference rows in tests/data/time_weighting.tsv; compared in the test of that module
+rectangular_mode_frequency	reference rows in tests/data/room_modes.tsv; compared in the test of that module
+room_constant	reference rows in tests/data/room_field.tsv; compared in the test of that module
+sabine_absorption_area	reference rows in tests/data/room_inverse.tsv; compared in the test of that module
+schroeder_frequency	reference rows in tests/data/room_field.tsv; compared in the test of that module
+sos_filter	reference rows in tests/data/weighting_filters.tsv; compared in the test of that module
+sos_response_db	reference rows in tests/data/weighting_filters.tsv; compared in the test of that module
+speed_of_sound_humid_air	reference rows in tests/data/humid_air.tsv; compared in the test of that module
+weighted_band_levels	reference rows in tests/data/weighted_bands.tsv; compared in the test of that module
+weighted_total_level	reference rows in tests/data/weighted_bands.tsv; compared in the test of that module
+weighting_filter	reference rows in tests/data/weighting_filters.tsv; compared in the test of that module
+decay_time	withdrawn: always gives an error, see docs/WITHDRAWN.md
+batch_kernel	a helper of the batch module: no number goes in, no result comes out
+force_scalar_for_current_thread	switches a kernel for a thread: takes no number
+channels	a method of Layout: gives a count of 1, 2 or 6
+integrated	a method of LoudnessMeter: a method with state, the rows are in tests/data/loudness.tsv
+momentary	a method of LoudnessMeter: a method with state, the rows are in tests/data/loudness.tsv
+short_term	a method of LoudnessMeter: a method with state, the rows are in tests/data/loudness.tsv
+process	a method of LoudnessMeter: a method with state, the rows are in tests/data/loudness.tsv
+new	a constructor of LoudnessMeter: a method with state
+levels_db	a method of DecayRange: gives a table of two numbers
+error_kind	a C function of an error code: gives a code
+error_kind_name	a C function of an error code: gives a text
+note_text	a C function: gives a text
+version	a C function: gives a text

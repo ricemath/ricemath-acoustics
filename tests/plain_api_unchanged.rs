@@ -14,6 +14,32 @@ fn plain_signatures_and_result_bits_are_unchanged() {
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
+// Given each Cargo.toml that names libm, when it is read, then the version is exactly `=0.2.16`.
+#[test]
+fn libm_version_is_exact() {
+    let root = env!("CARGO_MANIFEST_DIR");
+    for file in [
+        "Cargo.toml",
+        "capi/Cargo.toml",
+        "wasm/Cargo.toml",
+        "python/pyo3/Cargo.toml",
+    ] {
+        let text = std::fs::read_to_string(format!("{root}/{file}")).unwrap_or_default();
+        for line in text.lines().filter(|l| l.trim_start().starts_with("libm")) {
+            assert!(
+                line.contains("version = \"=0.2.16\"") || line.contains("= \"=0.2.16\""),
+                "{file}: libm must be `=0.2.16`: {line}"
+            );
+        }
+    }
+    let manifest = std::fs::read_to_string(format!("{root}/Cargo.toml")).unwrap();
+    assert!(
+        manifest.contains("libm = \"=0.2.16\""),
+        "Cargo.toml lacks the exact libm"
+    );
+    assert!(!manifest.contains("force-soft-floats"));
+}
+
 // Given changed or missing entries, when compared, then each rejection names its function.
 #[test]
 fn changed_and_missing_pins_fail_but_additions_are_allowed() {
@@ -153,3 +179,32 @@ fn differences(expected: &str, actual: &str) -> Vec<String> {
         })
         .collect()
 }
+
+// The functions below have no pin in `tests/data/plain_api.txt`. Each one has stored result rows of its own.
+// not here: channel_weights: rows in tests/data/loudness.tsv
+// not here: k_weighting_design: rows in tests/data/loudness.tsv
+// not here: segment_length: rows in tests/data/loudness.tsv
+// not here: segment_powers: rows in tests/data/loudness.tsv
+// not here: loudness_from_power: rows in tests/data/loudness.tsv
+// not here: windowed_loudness: rows in tests/data/loudness.tsv
+// not here: momentary_loudness_series: rows in tests/data/loudness.tsv
+// not here: short_term_loudness_series: rows in tests/data/loudness.tsv
+// not here: integrated_loudness: rows in tests/data/loudness.tsv
+// not here: programme_loudness: rows in tests/data/loudness.tsv
+// not here: highest_band_index: rows in tests/data/recording.tsv
+// not here: calibration_factor: rows in tests/data/recording.tsv
+// not here: calibration_level_u: rows in tests/data/recording.tsv
+// not here: band_bank_design: rows in tests/data/recording.tsv
+// not here: band_bank_accumulate: rows in tests/data/recording.tsv
+// not here: band_bank_levels: rows in tests/data/recording.tsv
+// not here: recording_band_levels: rows in tests/data/recording.tsv
+// not here: weighted_energy_accumulate: rows in tests/data/recording.tsv
+// not here: recording_total_level: rows in tests/data/recording.tsv
+// not here: recording_level_series: rows in tests/data/recording.tsv
+// not here: level_sum_and_distance: rows in tests/data/whole_task.tsv
+// not here: channels: a method of Layout, gives a count
+// not here: integrated: a method of LoudnessMeter, a method with state
+// not here: momentary: a method of LoudnessMeter, a method with state
+// not here: short_term: a method of LoudnessMeter, a method with state
+// not here: process: a method of LoudnessMeter, a method with state
+// not here: note_text: a C function that gives a text
