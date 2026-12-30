@@ -1,0 +1,107 @@
+# Register of works. Made by hand; checked by tools/bibliography.py --check.
+# `checked` = where the publication data were checked and the date, or "no".
+
+[hak2012]
+kind = "paper"
+authors = ["Hak, C. C. J. M.", "Wenmaekers, R. H. C.", "van Luxemburg, L. C. J."]
+title = "title not recorded; see the DOI"
+year = 2012
+container = "Acta Acustica united with Acustica"
+volume = "98"
+issue = "6"
+pages = "907-915"
+doi = "10.3813/AAA.918574"
+checked = "no"
+
+[goswami2026]
+kind = "paper"
+authors = ["Goswami"]
+title = "AcoustiVision Pro"
+year = 2026
+container = "arXiv:2602.12299 (CC BY 4.0)"
+url = "https://arxiv.org/abs/2602.12299"
+checked = "no"
+
+[masovic2021]
+kind = "report"
+authors = ["Masovic"]
+title = "Room Acoustics"
+year = 2021
+publisher = "TU Berlin"
+container = "arXiv:2111.01900"
+url = "https://arxiv.org/abs/2111.01900"
+checked = "no"
+
+[schroeder1965]
+kind = "paper"
+authors = ["Schroeder, M. R."]
+title = "New Method of Measuring Reverberation Time"
+year = 1965
+container = "The Journal of the Acoustical Society of America"
+volume = "37"
+issue = "3"
+pages = "409-412"
+doi = "10.1121/1.1909343"
+checked = "Crossref register, 2026-12-25"
+
+[itu_bs1770]
+kind = "standard"
+authors = ["ITU-R"]
+title = "Recommendation ITU-R BS.1770-6 (12/2026), Annex 1: algorithms to measure audio programme loudness"
+year = 2026
+publisher = "International Telecommunication Union"
+issue = "BS.1770-6"
+checked = "no"
+url = "https://www.itu.int/dms_pubrec/itu-r/rec/bs/R-REC-BS.1770-6-202612-I!!PDF-E.pdf"
+
+[iec61260_1]
+kind = "standard"
+authors = ["IEC"]
+title = "IEC 61260-1, Electroacoustics - Octave-band and fractional-octave-band filters - Part 1: Specifications"
+year = 2014
+publisher = "International Electrotechnical Commission"
+checked = "no"
+
+[martin2021]
+kind = "paper"
+authors = ["Martin"]
+title = "erratum; title not recorded"
+year = 2021
+container = "JASA Express Letters"
+volume = "1"
+pages = "081201"
+doi = "10.1121/10.0005818"
+checked = "no"
+
+[iec61672_1]
+kind = "standard"
+authors = ["IEC"]
+title = "IEC 61672-1, Electroacoustics - Sound level meters - Part 1: Specifications"
+publisher = "International Electrotechnical Commission"
+checked = "no"
+
+[hedegaard1997]
+kind = "paper"
+authors = ["Hedegaard"]
+title = "title not recorded; see spec/weighting.yaml"
+year = 1997
+container = "Proceedings of the Institute of Acoustics"
+volume = "19"
+issue = "4"
+checked = "no"
+
+[owusu1976]
+kind = "report"
+authors = ["Owusu-Ansah"]
+title = "title not recorded; PhD thesis, Georgia Institute of Technology"
+year = 1976
+url = "http://hdl.handle.net/1853/27560"
+checked = "no"
+
+[magrab1976]
+kind = "report"
+authors = ["Magrab"]
+title = "NBS Technical Note 931 (Magrab, editor); title not recorded"
+year = 1976
+publisher = "National Bureau of Standards"
+checked = "no"
