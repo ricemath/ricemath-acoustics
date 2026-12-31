@@ -4,8 +4,11 @@
 from importlib.resources import files
 from pathlib import Path
 
+import pytest
+
 
 def test_assistant_resource_matches_documentation() -> None:
     """Given the package, when its resource is opened, then it equals the documentation."""
     source = Path(__file__).resolve().parents[2] / "docs/assistant/functions.json"
-    assert files("pyrmathacoustics").joinpath("assistant.json").read_bytes() == source.read_bytes()
+    if files("pyrmathacoustics").joinpath("assistant.json").read_bytes() != source.read_bytes():
+        pytest.fail("The packaged assistant.json differs from docs/assistant/functions.json")
