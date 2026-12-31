@@ -88,8 +88,11 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/build/resources/native
-      - name: Install JDK 22
-        run: bash java/ci/install-jdk.sh
+      - name: Set up Java 25
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Check that the jar holds the five platforms and the version is right
         run: |
           for p in linux-x86_64 linux-aarch64 macos-x86_64 macos-aarch64 windows-x86_64; do
@@ -140,8 +143,11 @@ jobs:
         with:
           name: maven-jars
           path: jars
-      - name: Install JDK 22
-        run: bash java/ci/install-jdk.sh
+      - name: Set up Java 25
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Make the replay input
         run: |
           cargo fetch --locked --target "$TARGET"
@@ -199,9 +205,12 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: java/build/resources/native
-      - name: Install JDK 22
+      - name: Set up Java 25
         if: steps.exists.outputs.published == 'false'
-        run: bash java/ci/install-jdk.sh
+        uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Import the signing key and write the Maven settings
         if: steps.exists.outputs.published == 'false'
         run: |
