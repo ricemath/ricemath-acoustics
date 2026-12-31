@@ -156,9 +156,9 @@ Formula: x = reference_note + steps*log2(frequency/reference); result = (x-floor
 Errors: common errors above; none beyond the common errors.
 Derivation: One grid step is 1200/steps cents; multiply the residual from the nearest integer by this amount. Exact ties select the upper note and return negative detuning.
 
-- Worked: frequency=440, reference_note=69, reference=440, steps=12 -> 0; check: 100*(x-floor(x+1/2)), x=69+12*(ln(440)-ln(440))/ln(2) = 0.0.
-- Worked: frequency=445, reference_note=69, reference=440, steps=12 -> 19.5621747949; check: 100*(x-floor(x+1/2)), x=69+12*(ln(445)-ln(440))/ln(2) = 19.5621747949.
-- Worked: frequency=435, reference_note=69, reference=440, steps=12 -> -19.7857473463; check: 100*(x-floor(x+1/2)), x=69+12*(ln(435)-ln(440))/ln(2) = -19.7857473463.
+- Worked: frequency=440, reference_note=69, reference=440, steps=12 -> 0; check: 100*((69+12*(ln(440)-ln(440))/ln(2))-floor((69+12*(ln(440)-ln(440))/ln(2))+1/2)) = 0.0.
+- Worked: frequency=445, reference_note=69, reference=440, steps=12 -> 19.5621747949; check: 100*((69+12*(ln(445)-ln(440))/ln(2))-floor((69+12*(ln(445)-ln(440))/ln(2))+1/2)) = 19.5621747949.
+- Worked: frequency=435, reference_note=69, reference=440, steps=12 -> -19.7857473463; check: 100*((69+12*(ln(435)-ln(440))/ln(2))-floor((69+12*(ln(435)-ln(440))/ln(2))+1/2)) = -19.7857473463.
 
 ### pitch_class
 

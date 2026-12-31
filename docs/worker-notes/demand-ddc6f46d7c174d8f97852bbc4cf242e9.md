@@ -10,3 +10,4 @@ Validated repository layout; empty CodeGraph index requires direct reads. Wrote 
 Malformed-block test passes after correcting shell quoting in the initial test file. Building five catalogue parts with independent numerical checks; no library implementation changes.
 All five focused Rust tests pass (0.01 s). Catalogue contains 60 unique proposed functions and 180 independently calculated examples; improving comma parameters and detuning examples before lint validation.
 Focused Clippy passes without exceptions. Added empty-field, invalid-name, valid 14-function part and package-absence coverage; next run focused tests and relevant documentation gates.
+All seven Rust tests pass in 0.01 s. Lint and user-text gates pass; basics reported a missing generated bibliography page, so next generate bibliography outputs and rerun. Re-evaluated all 180 printed checks with exact-decimal mpmath inputs.
