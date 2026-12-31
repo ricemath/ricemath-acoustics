@@ -117,6 +117,50 @@ def _scalar_output(fn: dict, n: str, t: str, name: str, *, single: bool) -> tupl
     return None
 
 
+def _c_argument(fn: dict, a: dict, given: list[str], lengths: dict[str, str],
+                *, single: bool) -> tuple[list[str], str, str | None]:
+    """Render one C argument and track its array length and optional result."""
+    n: str = a["name"]
+    t: str = a["type"]
+    if single:
+        renames = {
+            "double": "float",
+            "rm_acoustics_band": "rm_acoustics_band_f32",
+            "rm_acoustics_level_at_distance": "rm_acoustics_level_at_distance_f32",
+        }
+        t = renames.get(t, t)
+    if n == "written":
+        return ["    size_t written = 0;"], "&written", None
+    base = n[:-4] if n.endswith("_len") else None
+    if base and any(x["name"] == base for x in fn["args"]):
+        return [], lengths[base], None
+    if n in given and not a["ptr"]:
+        return [f"    {t} {n} = ({t})Rf_asReal(r_{n});"], n, None
+    row = 4 if n == "state" and fn["name"] == "segment_powers" else ROW.get(n, 1)
+    if n in given:
+        body = [
+            f"    size_t {n}_n = (size_t)XLENGTH(r_{n});",
+            f"    {t} *{n} = ({t} *)R_alloc({n}_n + 1, sizeof({t}));",
+            f"    for (size_t i = 0; i < {n}_n; i++) {n}[i] = ({t})REAL(r_{n})[i];",
+        ]
+        lengths[n] = f"{n}_n / {row}" if row > 1 else f"{n}_n"
+        return body, n, None
+    name = fn["name"] + ("_f32" if single else "")
+    scalar = _scalar_output(fn, n, t, name, single=single)
+    if scalar:
+        return [scalar[0]], "&out", scalar[1]
+    length = BUFFERS.get(fn["name"], {}).get(n, OUT_LEN.get(fn["name"], "1"))
+    length = length.replace("_len", "_n")
+    body = [
+        f"    size_t {n}_n = (size_t)({length});",
+        f"    {t} *{n} = ({t} *)R_alloc({n}_n * {row} + 1, sizeof({t}));",
+    ]
+    lengths[n] = f"{n}_n"
+    suffix = "f32" if single else "f64"
+    result = f"rm_vector_{suffix}(out, out_n)" if n == "out" else None
+    return body, n, result
+
+
 def c_wrapper(fn: dict, *, single: bool) -> str:
     """Return the .Call wrapper of one C function."""
     name = fn["name"] + ("_f32" if single else "")
@@ -126,53 +170,11 @@ def c_wrapper(fn: dict, *, single: bool) -> str:
     if "band_count" in given:
         body.append("    size_t band_count = (size_t)Rf_asReal(r_band_count);")
     for a in fn["args"]:
-        n: str = a["name"]
-        t: str = a["type"]
-        if single:
-            renames: dict[str, str] = {
-                "double": "float",
-                "rm_acoustics_band": "rm_acoustics_band_f32",
-                "rm_acoustics_level_at_distance": "rm_acoustics_level_at_distance_f32",
-            }
-            t = renames.get(t) or t
-        if n == "written":
-            body.append("    size_t written = 0;")
-            call.append("&written")
-            continue
-        base = n[:-4] if n.endswith("_len") else None
-        if base and any(x["name"] == base for x in fn["args"]):
-            call.append(lengths[base])
-        elif n in given and not a["ptr"]:
-            body.append(f"    {t} {n} = ({t})Rf_asReal(r_{n});")
-            call.append(n)
-        elif n in given:
-            row = 4 if n == "state" and fn["name"] == "segment_powers" else ROW.get(n, 1)
-            body.extend((
-                f"    size_t {n}_n = (size_t)XLENGTH(r_{n});",
-                f"    {t} *{n} = ({t} *)R_alloc({n}_n + 1, sizeof({t}));",
-            ))
-            body.append(f"    for (size_t i = 0; i < {n}_n; i++) {n}[i] = ({t})REAL(r_{n})[i];")
-            lengths[n] = f"{n}_n / {row}" if row > 1 else f"{n}_n"
-            call.append(n)
-        else:
-            row = 4 if n == "state" and fn["name"] == "segment_powers" else ROW.get(n, 1)
-            length = BUFFERS.get(fn["name"], {}).get(n, OUT_LEN.get(fn["name"], "1"))
-            length = length.replace("_len", "_n")
-            scalar = _scalar_output(fn, n, t, name, single=single)
-            if scalar:
-                body.append(scalar[0])
-                call.append("&out")
-                result = scalar[1]
-                continue
-            body.extend((
-                f"    size_t {n}_n = (size_t)({length});",
-                f"    {t} *{n} = ({t} *)R_alloc({n}_n * {row} + 1, sizeof({t}));",
-            ))
-            lengths[n] = f"{n}_n"
-            call.append(n)
-            if n == "out":
-                suffix = "f32" if single else "f64"
-                result = f"rm_vector_{suffix}(out, out_n)"
+        declarations, argument, output = _c_argument(fn, a, given, lengths, single=single)
+        body.extend(declarations)
+        call.append(argument)
+        if output is not None:
+            result = output
     returns = c_return(fn, result, single=single)
     params = ", ".join(f"SEXP r_{n}" for n in given)
     head = f"static SEXP w_{name}({params}) {{"
@@ -183,7 +185,7 @@ def c_wrapper(fn: dict, *, single: bool) -> str:
     return "\n".join(lines) + "\n"
 
 
-def c_return(fn: dict, result: str, *, single: bool) -> list[str]:
+def c_return(fn: dict, result: str | None, *, single: bool) -> list[str]:
     """Build the return value and protect both arrays of a streaming result."""
     suffix = "f32" if single else "f64"
     if any(a["name"] == "written" for a in fn["args"]):
@@ -197,6 +199,8 @@ def c_return(fn: dict, result: str, *, single: bool) -> list[str]:
                    f"    SEXP updated = PROTECT(rm_vector_{suffix}(state, state_n));",
                    "    SEXP answer = rm_success(rm_filtered(value, updated));",
                    "    UNPROTECT(2);", "    return answer;"]
+    if result is None:
+        raise ValueError(f"No return value for {fn['name']}")
     return [f"    return rm_success({result});"]
 
 
