@@ -37,7 +37,12 @@ fn tool(root: &Path, args: &[&str]) -> (bool, String) {
 #[test]
 fn the_check_finds_a_new_function_and_an_open_cell() {
     let here = Path::new(env!("CARGO_MANIFEST_DIR"));
-    if !here.join("tools").is_dir() || !tool_present::tool_present("python3", "--version") {
+    if !here.join("tools").is_dir() {
+        use std::io::Write as _;
+        let _ = writeln!(std::io::stderr(), "SKIP: tools folder is not packaged");
+        return;
+    }
+    if !tool_present::tool_present("python3", "--version") {
         return;
     }
     let root = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join("number-forms");

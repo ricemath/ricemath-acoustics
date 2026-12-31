@@ -22,6 +22,7 @@ include = [
     "!/tests/matlab_uncertain.rs", "!/tests/swift_page.rs", "!/tests/uncertain_pages.rs",
     "!/tests/validation_report_coverage.rs", "!/tests/weighting_documentation.rs",
     "!/tests/tool_present/**", "!/examples/validation_report.rs",
+    "/tests/tool_present/mod.rs",
 ]
 
 [lib]
