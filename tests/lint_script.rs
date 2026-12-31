@@ -2,11 +2,13 @@
 //! The unpacked crate file has no tools/ folder: then the test prints a message and passes.
 
 use std::fs;
+use std::os::unix::fs::PermissionsExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const UTILITIES: &[&str] = &[
-    "git", "sh", "mktemp", "grep", "sort", "cut", "dirname", "cat", "touch", "rm", "tee", "sed", "printf",
+    "git", "sh", "mktemp", "grep", "sort", "cut", "dirname", "cat", "touch", "rm", "tee", "sed",
+    "printf",
 ];
 
 fn find_tool(name: &str) -> Option<PathBuf> {
@@ -75,7 +77,6 @@ fn fixture(script: &Path) -> Option<Fixture> {
     for name in ["gfortran", "cobc"] {
         let path = bin.join(name);
         fs::write(&path, false_linter).ok()?;
-        use std::os::unix::fs::PermissionsExt;
         fs::set_permissions(&path, fs::Permissions::from_mode(0o755)).ok()?;
     }
     let fixture = Fixture { root, bin };
@@ -125,7 +126,10 @@ fn lint_script_selects_languages_and_reports_findings() {
     fx.write("cobol/b.cob", "ok\n");
     let (code, text) = fx.run(&["cobol"]);
     assert_eq!(code, 1, "{text}");
-    assert!(text.contains("required tool cobc is not installed"), "{text}");
+    assert!(
+        text.contains("required tool cobc is not installed"),
+        "{text}"
+    );
 
     let _ = fs::remove_dir_all(&fx.root);
 }
