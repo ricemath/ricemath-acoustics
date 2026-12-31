@@ -6,3 +6,4 @@ Added package-aware gate regression tests: absent scripts return only outside RI
 Expanded startup checks to language compilers, lint tools, Rust components, R modules, PHP FFI and AUnit; reproduced Ada skip failures before correcting the called Ada and Fortran scripts.
 Focused checks pass: 146 Node scenarios and 4 Rust tests, including Ada failure behavior and missing-tool aggregation. Rust clippy passes. Next I will verify the packaged-test context and module-specific failure cases.
 The focused package gate step passes: 4 tests in the unpacked crate. mw-test selected the Rust file but collected zero tests; explicit cargo --test runs and clippy pass. Module failure coverage and final formatting checks are in progress.
+Repository-mode Rust tests pass (5 tests), as do clippy and lint standard v1. Added direct Fortran missing-compiler and missing-fpm cases; the final Node rerun and scope self-test are running.
