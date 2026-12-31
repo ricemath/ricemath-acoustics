@@ -2,7 +2,7 @@
 \name{short_term_loudness_series}
 \alias{short_term_loudness_series}
 \title{Short-term loudness series in LUFS; `written` receives the count}
-\description{Tells you the short-term loudness (the last 3 s) at each segment.}
+\description{Returns short-term loudness in LUFS from complete windows of thirty 100 ms segment powers.}
 \usage{
 short_term_loudness_series(segments, single = FALSE)
 }

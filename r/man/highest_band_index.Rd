@@ -2,7 +2,7 @@
 \name{highest_band_index}
 \alias{highest_band_index}
 \title{Highest octave-fraction band index that the sample rate can give}
-\description{Tells you the highest band that a sample rate can give, so you know which bands a recording cannot give.}
+\description{Returns the highest band index whose upper edge is below half the sample rate. Give a positive octave fraction and sample rate in Hz.}
 \usage{
 highest_band_index(fraction, sample_rate, single = FALSE)
 }

@@ -2,7 +2,7 @@
 \name{integrated_loudness}
 \alias{integrated_loudness}
 \title{Gated integrated loudness in LUFS}
-\description{Tells you the gated loudness of a programme from its segment powers: blocks at or below -70 LKFS and blocks 10 LU below the rest are left out.}
+\description{Returns gated integrated loudness in LUFS from finite nonnegative 100 ms segment powers. It raises an error if no window survives the gate.}
 \usage{
 integrated_loudness(segments, single = FALSE)
 }

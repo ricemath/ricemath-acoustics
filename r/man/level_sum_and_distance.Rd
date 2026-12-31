@@ -2,7 +2,7 @@
 \name{level_sum_and_distance}
 \alias{level_sum_and_distance}
 \title{Level of several sources together at a distance, in one record, in dB}
-\description{Tells you how loud several machines are together, at a place farther away or closer than where you measured them. One call gives the whole answer in one record.}
+\description{Returns a named vector with `level_sum`, `attenuation`, `level`, `loudest` and `above_loudest`. Give finite source levels in dB and positive reference and target distances in the same unit. `loudest` is the zero-based index of the first loudest source.}
 \usage{
 level_sum_and_distance(levels, reference_distance, distance, single = FALSE)
 }

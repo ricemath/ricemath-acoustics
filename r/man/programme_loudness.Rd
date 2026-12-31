@@ -2,7 +2,7 @@
 \name{programme_loudness}
 \alias{programme_loudness}
 \title{Programme loudness in LUFS of planar channels; `segments_len` slots of work memory}
-\description{Tells you the gated integrated loudness of a programme in LKFS, from its channels and the sample rate.}
+\description{Returns programme loudness in LUFS. Give layout 0 (mono), 1 (stereo) or 2 (5.1 surround), a planar sample vector, frames per channel and sample rate in Hz. Each channel occupies `frames` consecutive samples. Work buffers are made by the call.}
 \usage{
 programme_loudness(layout, samples, frames, sample_rate, single = FALSE)
 }

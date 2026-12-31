@@ -2,7 +2,7 @@
 \name{calibration_factor}
 \alias{calibration_factor}
 \title{Calibration factor from samples to pascal, from the known RMS in pascal}
-\description{Tells you the factor that turns your samples into pascal, from a recording of a calibrator.}
+\description{Returns the factor from recorded samples to pascals. Give a nonempty finite sample vector and the known positive RMS pressure in pascals.}
 \usage{
 calibration_factor(samples, known_rms, single = FALSE)
 }

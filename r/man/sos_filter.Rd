@@ -2,7 +2,7 @@
 \name{sos_filter}
 \alias{sos_filter}
 \title{SOS filter; `sos_len` and `state_len` count rows of six and two scalars; writes `input_len` output slots and updates state}
-\description{SOS filter; `sos_len` and `state_len` count rows of six and two scalars; writes `input_len` output slots and updates state.}
+\description{Filters a signal. The result is a list: `out` is the filtered signal and `state` is the new filter state.}
 \usage{
 sos_filter(sos, state, input, single = FALSE)
 }

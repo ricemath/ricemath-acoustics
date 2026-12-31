@@ -2,7 +2,7 @@
 \name{loudness_from_power_u}
 \alias{loudness_from_power_u}
 \title{Loudness uncertainty in LU from a power and its uncertainty}
-\description{Tells you the standard uncertainty in LKFS of a loudness, from the uncertainty of its power.}
+\description{Returns the first-order standard uncertainty in LU from a positive weighted power and its nonnegative standard uncertainty `power_u`. Both inputs are plain numbers.}
 \usage{
 loudness_from_power_u(power, power_u, single = FALSE)
 }

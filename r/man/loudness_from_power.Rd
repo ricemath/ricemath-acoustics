@@ -2,7 +2,7 @@
 \name{loudness_from_power}
 \alias{loudness_from_power}
 \title{Loudness in LUFS from a weighted power}
-\description{Turns a mean power into a loudness in LKFS: `-0.691 + 10 log10(power)`.}
+\description{Returns loudness in LUFS from a finite nonnegative weighted power. Zero power raises a `no_value` error.}
 \usage{
 loudness_from_power(power, single = FALSE)
 }

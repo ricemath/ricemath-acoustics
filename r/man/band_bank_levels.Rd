@@ -2,7 +2,7 @@
 \name{band_bank_levels}
 \alias{band_bank_levels}
 \title{Band levels in dB from summed energies; `count` is the sample count; writes the bands of `out_len`}
-\description{Turns the band energies of a recording into levels in decibels.}
+\description{Returns band levels in dB from the energy vector, positive sample count and positive reference pressure. Count all samples processed by the accumulator.}
 \usage{
 band_bank_levels(energy, count, reference, single = FALSE)
 }

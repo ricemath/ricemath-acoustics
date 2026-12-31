@@ -2,7 +2,7 @@
 \name{windowed_loudness}
 \alias{windowed_loudness}
 \title{Loudness of sliding windows of segments in LUFS; `written` receives the count}
-\description{Tells you the loudness of each window of successive segments.}
+\description{Returns loudness in LUFS for sliding windows of 100 ms segment powers. Give finite nonnegative powers and a positive integer window length. Only complete windows are returned.}
 \usage{
 windowed_loudness(segments, window, single = FALSE)
 }

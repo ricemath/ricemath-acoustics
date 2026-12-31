@@ -2,7 +2,7 @@
 \name{recording_level_series}
 \alias{recording_level_series}
 \title{Time-weighted level series of a recording in dB; writes `out_len` slots}
-\description{Tells you the level against time of a recording, with A, C or Z weighting and Fast or Slow time weighting.}
+\description{Returns a time-weighted level for every sample in dB. Give weighting, samples, positive sample rate, calibration factor, reference pressure and time constant in seconds. Work buffers are made by the call.}
 \usage{
 recording_level_series(weighting, samples, sample_rate, calibration, reference, time_constant, single = FALSE)
 }

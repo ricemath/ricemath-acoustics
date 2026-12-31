@@ -2,7 +2,7 @@
 \name{band_bank_accumulate}
 \alias{band_bank_accumulate}
 \title{Add the band energies of a part of a recording; `sos_len` and `state_len` count rows of six and two scalars; `energy_len` counts bands}
-\description{Adds the energy of a part of a recording to each band. Call it for each part of a recording that comes in parts.}
+\description{Adds a sample block to the band energies. Give the order, six-column filter matrix, two-column state matrix, finite samples, positive calibration factor and one energy per band. Returns a list with `energy` and `state`. Start both at zero; pass both returned values into the next call.}
 \usage{
 band_bank_accumulate(order, sos, state, samples, calibration, energy, single = FALSE)
 }

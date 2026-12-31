@@ -109,8 +109,8 @@ def _scalar_output(fn: dict, n: str, t: str, name: str, *, single: bool) -> tupl
         return ("    size_t out = 0;", result)
     if n == "out" and fn["name"] == "level_sum_and_distance":
         return (f"    {t} out = {{0}};",
-                "rm_distance(out.level_sum, out.attenuation, out.level, "
-                "out.loudest, out.above_loudest)")
+                ("rm_distance(out.level_sum, out.attenuation, out.level, "
+                 "out.loudest, out.above_loudest)"))
     array = fn["name"] in OUT_LEN or n in BUFFERS.get(fn["name"], {})
     if n == "out" and (not array or "decay_time" in name):
         return (f"    {t} out = 0;", "Rf_ScalarReal((double)out)")
@@ -462,6 +462,15 @@ def files() -> dict[str, str]:
         m = re.search(r"\*\*In plain words:\*\* *([^\n]+)", parts[i + 1])
         if m:
             plain[parts[i].strip("` ")] = m[1]
+    # R-specific buffer shapes and returned fields live on the R page.
+    sections = re.split(r"^### (.+)$", (ROOT / "r/README.md").read_text(), flags=re.MULTILINE)
+    for i in range(1, len(sections), 2):
+        description = re.search(r"```r\n.*?```\n\n([^\n]+)", sections[i + 1], re.DOTALL)
+        if description and sections[i] in BUFFERS.keys() | STREAMING.keys() | {
+            "level_sum_and_distance", "loudness_from_power", "loudness_from_power_u",
+            "highest_band_index", "calibration_factor", "segment_length", "integrated_loudness",
+        }:
+            plain[sections[i]] = description[1]
     exports = [f["name"] for f in fns] + ["version"]
     out = {
         "src/wrappers.c": c_source(fns),

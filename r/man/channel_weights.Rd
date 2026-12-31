@@ -2,7 +2,7 @@
 \name{channel_weights}
 \alias{channel_weights}
 \title{Channel weights of a layout; out receives the written count}
-\description{Tells you the weight of each channel of a layout: 1 for left, right and centre, 1.41 for the surround channels and 0 for the low-frequency channel.}
+\description{Returns the channel weights for layout 0 (mono), 1 (stereo) or 2 (5.1 surround). The surround order is left, right, centre, low frequency, left surround, right surround.}
 \usage{
 channel_weights(layout, single = FALSE)
 }

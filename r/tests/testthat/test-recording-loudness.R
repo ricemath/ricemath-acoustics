@@ -104,3 +104,73 @@ for (single in c(FALSE, TRUE)) {
     }
   })
 }
+
+for (single in c(FALSE, TRUE)) {
+  test_that(paste("streamed state and energy survive block boundaries; single =", single), {
+    fs <- 8000
+    samples <- sin(2 * pi * 300 * (0:1599) / fs)
+    sos <- band_bank_design(1, -1, 2, fs, 2, single)
+    state <- matrix(0, nrow(sos), 2)
+    energy <- c(0, 0)
+    whole <- band_bank_accumulate(2, sos, state, samples, 1, energy, single)
+    first <- band_bank_accumulate(2, sos, state, samples[1:731], 1, energy, single)
+    parts <- band_bank_accumulate(2, sos, first$state, samples[-(1:731)], 1,
+                                  first$energy, single)
+    expect_identical(parts, whole)
+    expect_identical(state, matrix(0, nrow(sos), 2))
+    expect_identical(energy, c(0, 0))
+    expect_identical(band_bank_levels(whole$energy, length(samples), 1, single),
+                     recording_band_levels(1, -1, 2, samples, fs, 1, 1, 2, single))
+    weights <- weighting_filter("A", fs, single)
+    st <- matrix(0, nrow(weights), 2)
+    whole <- weighted_energy_accumulate(weights, st, samples, 1, 0, single)
+    first <- weighted_energy_accumulate(weights, st, samples[1:731], 1, 0, single)
+    parts <- weighted_energy_accumulate(weights, first$state, samples[-(1:731)], 1,
+                                        first$energy, single)
+    expect_identical(parts, whole)
+    st <- matrix(0, 1, 4)
+    whole <- segment_powers(samples, 1600, 1, 1, fs, st, single)
+    first <- segment_powers(samples[1:800], 800, 1, 1, fs, st, single)
+    second <- segment_powers(samples[801:1600], 800, 1, 1, fs, first$state, single)
+    expect_identical(c(first$out, second$out), whole$out)
+    expect_identical(second$state, whole$state)
+    expect_identical(st, matrix(0, 1, 4))
+    expect_length(windowed_loudness(rep(1, 7), 4, single), 4L)
+    expect_length(momentary_loudness_series(rep(1, 7), single), 4L)
+    expect_length(short_term_loudness_series(rep(1, 32), single), 3L)
+  })
+
+  test_that(paste("recording and loudness reject invalid inputs; single =", single), {
+    bad <- list(
+      quote(highest_band_index(0, 48000, single)),
+      quote(calibration_factor(numeric(), 1, single)),
+      quote(calibration_factor(c(0, 0), 1, single)),
+      quote(band_bank_design(1, 0, 0, 48000, 1, single)),
+      quote(band_bank_design(1, 0, 2, 48000, NA_real_, single)),
+      quote(band_bank_design(1, 0, 2, 48000, 0, single)),
+      quote(band_bank_accumulate(2, matrix(0, 2, 6), matrix(0, 1, 2), 1, 1, 0, single)),
+      quote(band_bank_levels(1, -1, 1, single)),
+      quote(band_bank_levels(1, 0.5, 1, single)),
+      quote(band_bank_levels(1, Inf, 1, single)),
+      quote(recording_band_levels(1, 0, 2, numeric(), 48000, 1, 1, 1, single)),
+      quote(weighted_energy_accumulate(matrix(0, 0, 6), matrix(0, 0, 2), 1, 1,
+                                       numeric(), single)),
+      quote(recording_total_level("Q", 1, 48000, 1, 1, single)),
+      quote(recording_level_series("Z", 1, 48000, 1, 1, 0, single)),
+      quote(channel_weights(3, single)),
+      quote(k_weighting_design(0, single)),
+      quote(segment_length(4, single)),
+      quote(segment_powers(1, 1, 1, 1, 48000, matrix(0, 1, 4), single)),
+      quote(segment_powers(1:10, 10, 2, c(1, 1), 10, matrix(0, 2, 4), single)),
+      quote(segment_powers(1, 1, 1, 1, 48000, matrix(0, 1, 2), single)),
+      quote(loudness_from_power(0, single)),
+      quote(loudness_from_power_u(1, -1, single)),
+      quote(windowed_loudness(c(1, 1), 0, single)),
+      quote(momentary_loudness_series(c(1, NA_real_, 1, 1), single)),
+      quote(short_term_loudness_series(rep(-1, 30), single)),
+      quote(integrated_loudness(rep(0, 10), single)),
+      quote(programme_loudness(1, 1:10, 10, 48000, single)),
+      quote(level_sum_and_distance(numeric(), 1, 2, single)))
+    for (call in bad) expect_error(eval(call), class = "ricemath_acoustics_error")
+  })
+}

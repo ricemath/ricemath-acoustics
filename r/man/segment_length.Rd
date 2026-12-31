@@ -2,7 +2,7 @@
 \name{segment_length}
 \alias{segment_length}
 \title{Samples in one 100 ms segment}
-\description{Tells you how many samples are in a segment of 100 ms.}
+\description{Returns the number of samples in a 100 ms segment for a positive sample rate in Hz. The rounded length must be at least one.}
 \usage{
 segment_length(sample_rate, single = FALSE)
 }

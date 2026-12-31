@@ -2,7 +2,7 @@
 \name{recording_band_levels}
 \alias{recording_band_levels}
 \title{Octave-band levels of a recording in dB; `sos_len` and `state_len` count rows; `out_len` counts bands}
-\description{Tells you the level of each octave or fractional-octave band of a recording, in one call.}
+\description{Returns one level in dB per band. Give the octave fraction, first band index, order (1 to 4), sample vector, sample rate in Hz, calibration factor, reference pressure and positive band count. Work buffers are made by the call.}
 \usage{
 recording_band_levels(fraction, first_index, order, samples, sample_rate, calibration, reference, band_count, single = FALSE)
 }

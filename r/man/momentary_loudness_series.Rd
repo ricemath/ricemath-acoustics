@@ -2,7 +2,7 @@
 \name{momentary_loudness_series}
 \alias{momentary_loudness_series}
 \title{Momentary loudness series in LUFS; `written` receives the count}
-\description{Tells you the momentary loudness (the last 400 ms) at each segment.}
+\description{Returns momentary loudness in LUFS from complete windows of four 100 ms segment powers.}
 \usage{
 momentary_loudness_series(segments, single = FALSE)
 }

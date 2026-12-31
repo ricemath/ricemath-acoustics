@@ -2,7 +2,7 @@
 \name{band_bank_design}
 \alias{band_bank_design}
 \title{Band-bank filter design; `sos_len` counts six-scalar rows; out receives the written row count}
-\description{Designs the band filters of consecutive bands for a sample rate.}
+\description{Returns a matrix with six columns and `band_count * order` rows. Give the octave fraction, first band index, filter order (1 to 4), sample rate in Hz and positive band count. Bands above the sample rate limit raise an error.}
 \usage{
 band_bank_design(fraction, first_index, order, sample_rate, band_count, single = FALSE)
 }

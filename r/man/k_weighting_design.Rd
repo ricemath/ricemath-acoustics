@@ -2,7 +2,7 @@
 \name{k_weighting_design}
 \alias{k_weighting_design}
 \title{K-weighting filter rows, twelve scalars: two rows of six; `out_len` must be at least twelve}
-\description{Tells you the two filter sections of the K-weighting (a high shelf and a high-pass) for a sample rate.}
+\description{Returns the K-weighting filter as a two-row, six-column matrix. Give a positive sample rate in Hz suitable for the filter.}
 \usage{
 k_weighting_design(sample_rate, single = FALSE)
 }

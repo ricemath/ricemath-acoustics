@@ -2,7 +2,7 @@
 \name{recording_total_level}
 \alias{recording_total_level}
 \title{Weighted total level of a recording in dB}
-\description{Tells you the total A, C or Z level of a recording, in one call.}
+\description{Returns the weighted level of a recording in dB. Give weighting `"A"`, `"C"` or `"Z"`, samples, positive sample rate, calibration factor and reference pressure. Work buffers are made by the call.}
 \usage{
 recording_total_level(weighting, samples, sample_rate, calibration, reference, single = FALSE)
 }

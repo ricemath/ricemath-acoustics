@@ -2,7 +2,7 @@
 \name{weighted_energy_accumulate}
 \alias{weighted_energy_accumulate}
 \title{Add the weighted energy of a part of a recording; rows as in the SOS filter}
-\description{Adds the energy of a part of a recording after one filter (a weighting, or none). It is the stream form of the total level.}
+\description{Adds a sample block to a weighted energy sum. Give a six-column filter matrix, two-column state matrix, samples, positive calibration factor and one initial energy. Returns `energy` and `state`; pass these into the next call. Empty filter and state matrices give Z weighting.}
 \usage{
 weighted_energy_accumulate(sos, state, samples, calibration, energy, single = FALSE)
 }

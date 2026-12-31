@@ -2,7 +2,7 @@
 \name{segment_powers}
 \alias{segment_powers}
 \title{Segment powers of planar channels (channel c at samples[c * frames..]); `state_len` counts channels of four scalars; `written` receives the segment count}
-\description{Tells you the weighted mean power of each 100 ms segment of the filtered channels.}
+\description{Returns a list with `out` (the completed segment powers) and `state` (four columns, one row per channel). Give a planar sample vector, frames per channel, channel count, channel weights, sample rate and initial state. Each channel occupies `frames` consecutive samples. Start state at zero. Blocks must contain complete segments; a trailing partial segment is discarded.}
 \usage{
 segment_powers(samples, frames, channel_count, weights, sample_rate, state, single = FALSE)
 }
