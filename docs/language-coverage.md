@@ -10,6 +10,8 @@ Never join both sides: this brings back lines of finished functions.
 
 | Language | Function | Reason |
 | --- | --- | --- |
+| csharp | level_sum_and_distance | It gives a record of several results; the single functions that it joins are in this language (csharp/README.md). |
+| excel-xll | level_sum_and_distance | It gives a record of several results; the worksheet calls expose the single functions that it joins (excel-xll/tests/replay.h). |
 | Kotlin | rm_acoustics_note_text | The Java layer turns a note into the text of a warning in the result; Kotlin has no call of its own. |
 | PHP | rm_acoustics_level_sum_and_distance | It gives a record of several results; the single functions that it joins are in this language. |
 | PHP | rm_acoustics_level_sum_and_distance_f32 | It gives a record of several results; the single functions that it joins are in this language. |

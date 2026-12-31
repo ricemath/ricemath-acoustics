@@ -1209,3 +1209,13 @@ Licensed under the MIT licence or the Apache Licence 2.0, at your option.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Db.Level_Sum_And_Distance
+
+`Db.Level_Sum_And_Distance (Levels, Reference_Distance, Distance)` returns
+a `Distance_Result`. On success its `Value` holds `Level_Sum`, `Attenuation`,
+`Level`, `Above_Loudest` (in dB), and `Loudest` (the zero-based offset of the
+first largest source, regardless of the input array lower bound). Distances
+are in metres, finite and positive. The source levels must be finite and
+nonempty. Invalid inputs are checked in argument order; nonfinite results
+give `No_Value`. `Db_Decay_Tests` replays `tests/data/whole_task.tsv`.
