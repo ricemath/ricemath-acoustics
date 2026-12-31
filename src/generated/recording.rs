@@ -54,61 +54,6 @@ pub fn band_bank_design_ratio(
     super::band_bank_design(fraction, first_index, order, number::real(sample_rate, "sample_rate")?, sos)
 }
 
-/// [`band_bank_accumulate`](super::band_bank_accumulate) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn band_bank_accumulate_ratio(
-    order: u32,
-    sos: &[[f64; 6]],
-    state: &mut [[f64; 2]],
-    samples: &[impl ExactNumber],
-    calibration: impl ExactNumber,
-    energy: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (samples_f64, _work) = number::fill(samples, work, "samples")?;
-    super::band_bank_accumulate(order, sos, state, samples_f64, number::real(calibration, "calibration")?, energy)
-}
-
-/// [`band_bank_levels`](super::band_bank_levels) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn band_bank_levels_ratio(
-    energy: &[impl ExactNumber],
-    count: usize,
-    reference: impl ExactNumber,
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (energy_f64, _work) = number::fill(energy, work, "energy")?;
-    super::band_bank_levels(energy_f64, count, number::real(reference, "reference")?, out)
-}
-
-/// [`recording_band_levels`](super::recording_band_levels) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-#[expect(clippy::too_many_arguments, reason = "the plain form has the same inputs")]
-pub fn recording_band_levels_ratio(
-    fraction: u32,
-    first_index: i32,
-    order: u32,
-    samples: &[impl ExactNumber],
-    setup: Setup<f64>,
-    sos: &mut [[f64; 6]],
-    state: &mut [[f64; 2]],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (samples_f64, _work) = number::fill(samples, work, "samples")?;
-    super::recording_band_levels(fraction, first_index, order, samples_f64, setup, sos, state, out)
-}
-
 /// [`weighted_energy_accumulate`](super::weighted_energy_accumulate) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 /// `work` has a place for each number of the lists.
 ///
@@ -143,25 +88,6 @@ pub fn recording_total_level_ratio(
     super::recording_total_level(weighting, samples_f64, setup, sos, state)
 }
 
-/// [`recording_level_series`](super::recording_level_series) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn recording_level_series_ratio(
-    weighting: Weighting,
-    samples: &[impl ExactNumber],
-    setup: Setup<f64>,
-    time_constant: impl ExactNumber,
-    sos: &mut [[f64; 6]],
-    state: &mut [[f64; 2]],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (samples_f64, _work) = number::fill(samples, work, "samples")?;
-    super::recording_level_series(weighting, samples_f64, setup, number::real(time_constant, "time_constant")?, sos, state, out)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -193,26 +119,6 @@ mod tests {
     }
 
     #[test]
-    fn band_bank_accumulate_forms() {
-        let (mut energy_f64, mut energy_f32) = ([0.0; 1], [0.0; 1]);
-        assert_eq!(band_bank_accumulate_ratio(1, &[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[(1, 1), (1, 2)], 1_i64, &mut energy_f64, &mut [0.0; 64]), super::super::band_bank_accumulate(1, &[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[1.0, 0.5], 1.0, &mut energy_f64));
-    }
-
-    #[test]
-    fn band_bank_levels_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
-        assert_eq!(band_bank_levels_ratio(&[1_i64], 2, 1_i64, &mut out_f64, &mut [0.0; 64]), super::super::band_bank_levels(&[1.0], 2, 1.0, &mut out_f64));
-        let big = band_bank_levels_ratio(&[9_007_199_254_740_993_i64], 2, 1_i64, &mut out_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("energy")));
-    }
-
-    #[test]
-    fn recording_band_levels_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
-        assert_eq!(recording_band_levels_ratio(1, 0, 1, &[(1, 1), (1, 2)], Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 }, &mut [[0.0; 6]; 1], &mut [[0.0; 2]; 1], &mut out_f64, &mut [0.0; 64]), super::super::recording_band_levels(1, 0, 1, &[1.0, 0.5], Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 }, &mut [[0.0; 6]; 1], &mut [[0.0; 2]; 1], &mut out_f64));
-    }
-
-    #[test]
     fn weighted_energy_accumulate_forms() {
         assert_eq!(weighted_energy_accumulate_ratio(&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[(1, 1), (1, 2)], 1_i64, &mut 0.0, &mut [0.0; 64]), super::super::weighted_energy_accumulate(&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[1.0, 0.5], 1.0, &mut 0.0));
     }
@@ -220,11 +126,5 @@ mod tests {
     #[test]
     fn recording_total_level_forms() {
         assert_eq!(recording_total_level_ratio(Weighting::Z, &[(1, 1), (1, 2)], Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 }, &mut [[0.0; 6]; 3], &mut [[0.0; 2]; 3], &mut [0.0; 64]), super::super::recording_total_level(Weighting::Z, &[1.0, 0.5], Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 }, &mut [[0.0; 6]; 3], &mut [[0.0; 2]; 3]));
-    }
-
-    #[test]
-    fn recording_level_series_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(recording_level_series_ratio(Weighting::Z, &[(1, 1), (1, 2)], Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 }, (1, 8), &mut [[0.0; 6]; 3], &mut [[0.0; 2]; 3], &mut out_f64, &mut [0.0; 64]), super::super::recording_level_series(Weighting::Z, &[1.0, 0.5], Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 }, 0.125, &mut [[0.0; 6]; 3], &mut [[0.0; 2]; 3], &mut out_f64));
     }
 }

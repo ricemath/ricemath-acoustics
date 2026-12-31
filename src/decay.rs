@@ -342,11 +342,6 @@ fn reverberation_time<T: Float>(
     value(-T::from_f64(60.0) / (slope * sample_rate))
 }
 
-#[rustfmt::skip]
-#[path = "generated/decay.rs"]
-mod forms;
-pub use forms::*;
-
 #[cfg(test)]
 mod tests {
     use super::reverberation_time;

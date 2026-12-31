@@ -1,9 +1,9 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 equivalent_level	yes	native	-	rounded	yes		&[0.02_f64; 8], 0.000_02	uncertain: to do
-exposure_level	yes	native	-	rounded	yes		&[0.02_f64; 48_000], 48_000.0, 0.000_02	uncertain: to do
+exposure_level	yes	native	-	rounded	yes		&[0.02; 8], 48000.0, 0.000_02	uncertain: to do
 exposure_level_from_leq	yes	native	yes	rounded	yes		60.0_f64, 10.0	
-exceedance_level	yes	native	-	-	yes		&mut [0.0; 4], 50.0	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
-exponential_mean_squares	yes	native	-	-	yes		&[1.0, 0.5], 1000.0, 0.125, &mut [0.0; 2]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+exceedance_level	yes	native	-	-	-		&mut [0.0; 4], 50.0	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+exponential_mean_squares	yes	native	-	-	-		&[1.0, 0.5], 1000.0, 0.125, &mut [0.0; 2]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
 max_time_weighted_level	yes	native	-	rounded	yes		&[1.0, 0.5], 1000.0, 0.125, 1.0	uncertain: to do
 peak_level	yes	native	-	rounded	yes		&[0.5_f64, -10.0], 1.0	uncertain: to do
 daily_exposure_level	yes	native	-	rounded	yes		&[85.0_f64], &[8.0], 8.0	uncertain: to do

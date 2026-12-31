@@ -55,39 +55,6 @@ pub fn sos_response_db_ratio(
     super::sos_response_db(sos, number::real(frequency, "frequency")?, number::real(sample_rate, "sample_rate")?)
 }
 
-/// [`sos_filter`](super::sos_filter) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn sos_filter_ratio(
-    sos: &[[f64; 6]],
-    state: &mut [[f64; 2]],
-    input: &[impl ExactNumber],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (input_f64, _work) = number::fill(input, work, "input")?;
-    super::sos_filter(sos, state, input_f64, out)
-}
-
-/// [`weighted_band_levels`](super::weighted_band_levels) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn weighted_band_levels_ratio(
-    weighting: Weighting,
-    fraction: u32,
-    first_index: i32,
-    band_levels: &[impl ExactNumber],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (band_levels_f64, _work) = number::fill(band_levels, work, "band_levels")?;
-    super::weighted_band_levels(weighting, fraction, first_index, band_levels_f64, out)
-}
-
 /// [`weighted_total_level`](super::weighted_total_level) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 /// `work` has a place for each number of the lists.
 ///
@@ -141,20 +108,6 @@ mod tests {
         assert_eq!(sos_response_db_ratio(&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], 1_000_i64, 48_000_i64), super::super::sos_response_db(&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], 1_000.0, 48_000.0));
         let big = sos_response_db_ratio(&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], 9_007_199_254_740_993_i64, 48_000_i64);
         assert_eq!(big.err(), Some(number::refused("frequency")));
-    }
-
-    #[test]
-    fn sos_filter_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(sos_filter_ratio(&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[(1, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::sos_filter(&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[1.0, 0.5], &mut out_f64));
-    }
-
-    #[test]
-    fn weighted_band_levels_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
-        assert_eq!(weighted_band_levels_ratio(Weighting::Z, 1, 0, &[42_i64], &mut out_f64, &mut [0.0; 64]), super::super::weighted_band_levels(Weighting::Z, 1, 0, &[42.0], &mut out_f64));
-        let big = weighted_band_levels_ratio(Weighting::Z, 1, 0, &[9_007_199_254_740_993_i64], &mut out_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("band_levels")));
     }
 
     #[test]
