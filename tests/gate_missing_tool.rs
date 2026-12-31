@@ -9,7 +9,10 @@ fn run_check(path: &str, items: &str) -> (i32, String) {
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("bash runs");
-    (out.status.code().unwrap_or(-1), String::from_utf8_lossy(&out.stderr).into_owned())
+    (
+        out.status.code().unwrap_or(-1),
+        String::from_utf8_lossy(&out.stderr).into_owned(),
+    )
 }
 
 #[test]
@@ -28,6 +31,7 @@ fn present_tool_passes() {
 
 #[test]
 fn gate_has_no_skipped_line_for_a_tool() {
-    let gate = std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tools/gate.sh")).unwrap();
+    let gate =
+        std::fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/tools/gate.sh")).unwrap();
     assert!(!gate.lines().any(|l| l.contains("SKIPPED")));
 }
