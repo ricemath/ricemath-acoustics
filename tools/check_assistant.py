@@ -110,7 +110,14 @@ def run(function: Function, entry: Entry) -> object:
     """Call the function with the arguments of the example."""
     kinds = typing.get_type_hints(function) if not inspect.isbuiltin(function) else {}
     arguments = entry["example"]["arguments"]
-    return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
+    try:
+        result = function(**{k: build(kinds.get(k), v) for k, v in arguments.items()})
+    except ArithmeticError as error:
+        # A withdrawn API stays discoverable, but can only demonstrate its documented error.
+        if entry["function"] != "decay_time" or type(error).__name__ != "NoValueError":
+            raise
+        return {"error": "NoValueError"}
+    return simple(result)
 
 
 def search(entries: list[Entry], question: str) -> list[str]:

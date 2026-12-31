@@ -4,3 +4,4 @@ Verify examples, package resources and focused gate steps; the full gate is rese
 Read the repository plan and Python packaging/gate conventions; building only the C library for example execution.
 - 2026-12-31T12:12:19Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-37f5145c2c4e4fceb2070dbb4627acca.md.
 The new resource test fails as expected before the catalog exists. mw-test selected Rust and collected no tests, so focused Python verification uses the gate's pytest command directly.
+Enumerated 84 plain public APIs. decay_time is withdrawn: its catalog notice and example will report its documented error only, without testing a numerical value.
