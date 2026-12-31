@@ -174,7 +174,8 @@ def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
     if path.exists():
         now &= before
     path.mkdir(parents=True, exist_ok=True)
-    for language in sorted({x for x, _ in before | now}):
+    languages = {x for x, _ in before | now} | {file.stem for file in path.iterdir()}
+    for language in sorted(languages):
         old = {n for x, n in before if x == language}
         new = {n for x, n in now if x == language}
         file = path / f"{language}.txt"
@@ -228,15 +229,29 @@ def gap_self_test() -> None:
         assert not list(path.iterdir())
         write_gaps(path, pairs, [])
         assert not list(path.iterdir())
+        (path / "go.txt").write_text(GAP_HEADER, encoding="utf-8")
+        write_gaps(path, set(), [])
+        assert not list(path.iterdir())
+        assert "go: new is absent" in check({("go", "new")}, [], read_gaps(path))
         invalid_gap_self_test(path)
+        path.rmdir()
+        write_gaps(path, pairs, [("go", "*", "provided by the caller")])
+        assert read_gaps(path) == {("java", "alpha")}
         gap_merge_self_test(root)
 
 
 def invalid_gap_self_test(path: Path) -> None:
     """Given an unknown file or the old list, both reading and writing must fail."""
-    for name in ("unknown.txt", "go.csv", "go.txt"):
+    for name, contents in (
+        ("unknown.txt", GAP_HEADER + "alpha\n"),
+        ("go.csv", GAP_HEADER + "alpha\n"),
+        ("go.txt", "alpha\n"),
+        ("go.txt", GAP_HEADER + "alpha\nalpha\n"),
+        ("go.txt", GAP_HEADER + "beta\nalpha\n"),
+        ("go.txt", GAP_HEADER + "alpha: java\n"),
+    ):
         bad = path / name
-        bad.write_text("alpha\nalpha\n", encoding="utf-8")
+        bad.write_text(contents, encoding="utf-8")
         for action in (lambda: read_gaps(path), lambda: write_gaps(path, set(), [])):
             try:
                 action()

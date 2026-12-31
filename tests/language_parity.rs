@@ -2,7 +2,6 @@
 
 #[cfg(test)]
 mod common;
-mod tool_present;
 
 use std::path::Path;
 use std::process::Command;
@@ -15,7 +14,11 @@ fn gap_files_shrink_independently_and_merge() {
         assert!(!root.join(".git").exists(), "language checker is missing");
         return;
     }
-    if !tool_present::tool_present("python3", "--version") {
+    if Command::new("python3").arg("--version").output().is_err() {
+        assert!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1"),
+            "the gate needs python3"
+        );
         return;
     }
     let output = Command::new("python3")
