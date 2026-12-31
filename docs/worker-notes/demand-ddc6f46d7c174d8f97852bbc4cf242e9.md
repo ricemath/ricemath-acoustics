@@ -12,3 +12,4 @@ All five focused Rust tests pass (0.01 s). Catalogue contains 60 unique proposed
 Focused Clippy passes without exceptions. Added empty-field, invalid-name, valid 14-function part and package-absence coverage; next run focused tests and relevant documentation gates.
 All seven Rust tests pass in 0.01 s. Lint and user-text gates pass; basics reported a missing generated bibliography page, so next generate bibliography outputs and rerun. Re-evaluated all 180 printed checks with exact-decimal mpmath inputs.
 Generated the missing bibliography outputs through their generator; basics, pages, bibliography and rustfmt checks pass. Completed concrete binding inventory paths; no library code changed.
+Default and no_std focused tests each pass seven tests in 0.01 s; relevant documentation checks pass. The mw-test filename form collected zero tests, so retrying with the Rust --test target selector.
