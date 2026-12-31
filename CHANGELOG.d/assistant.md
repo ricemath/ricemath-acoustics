@@ -1,0 +1,1 @@
+- Add assistant descriptions, units, examples and search questions for the Python API; ship the catalog as a package resource and check it in the gate.

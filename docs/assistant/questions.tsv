@@ -1,0 +1,44 @@
+How fast does sound travel in dry air at this temperature?	speed_of_sound_air
+How heavy is one cubic metre of moist air?	humid_air_density
+How much does air resist a travelling sound wave?	characteristic_impedance_air
+How long is one sound wave at this pitch?	wavelength
+What are the lowest and highest frequencies in a third octave band?	band_edges
+Which octave band contains a measured frequency?	band_index
+What is the exact middle frequency of a third octave band?	exact_centre_frequency
+What is the combined noise from two machines?	db_sum
+What is the average sound level by energy?	db_mean
+How loud is the source after removing background noise?	db_difference
+What pressure ratio corresponds to a decibel level?	amplitude_ratio_from_db
+How loud will several machines be at ten metres?	level_sum_and_distance
+What steady level has the same energy as these pressure samples?	equivalent_level
+What level is exceeded ten percent of the time?	exceedance_level
+What is the loudest instantaneous sound pressure level?	peak_level
+What was the highest level with Fast time averaging?	max_time_weighted_level
+What is the sound exposure of this event from its average level and duration?	exposure_level_from_leq
+What percentage noise dose did this work shift cause?	noise_dose
+How long is a worker allowed at this noise level?	allowed_duration
+What is the daily noise exposure from several periods?	daily_exposure_level
+What echo time will a room have from its volume and absorbing area?	sabine_reverberation_time
+How much absorbing area is needed for a target echo time?	sabine_absorption_area
+What is the average wall absorption weighted by area?	mean_absorption_coefficient
+At what distance are direct and reverberant sound equally strong?	critical_distance
+What resonance frequency does a rectangular room have for these mode orders?	rectangular_mode_frequency
+How many room resonances are below this frequency?	mode_count
+What is the remaining sound energy after a room impulse?	schroeder_decay
+What echo duration follows from a chosen falling range of a measured response?	decay_time_between
+How much early sound is there compared with late sound in a speech room?	clarity
+What fraction of sound energy arrives early?	definition
+What is the average arrival time of sound energy?	centre_time
+How much sound does a wall block when hit straight on?	mass_law_normal
+At what pitch do bending waves weaken a plate's insulation?	critical_frequency
+What hearing correction should I add using the A curve?	a_weighting
+What is the overall A weighted level from an octave spectrum?	weighted_total_level
+What is the gain of this digital filter at a frequency?	sos_response_db
+What multiplier converts microphone samples into pascals?	calibration_factor
+What is the highest octave band supported by this sample rate?	highest_band_index
+What are the octave sound levels of an entire recording?	recording_band_levels
+What is the overall C weighted sound level of an entire recording?	recording_total_level
+How does the sound level change against time with Slow averaging?	recording_level_series
+How loud is an entire programme in LUFS?	programme_loudness
+What is the programme loudness over moving three second windows?	short_term_loudness_series
+How many audio samples fit in one hundred milliseconds?	segment_length

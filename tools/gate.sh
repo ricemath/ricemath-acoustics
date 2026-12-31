@@ -687,7 +687,8 @@ PY_WHEEL_NOTICE
       || fail "the installed wheel does not use the compiled module pyrmathacoustics._native_pyo3"
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_ACOUSTICS_WHEEL=1 RICEMATH_ACOUSTICS_RESULTS="$root/target/python/fixture_results.tsv" \
       "$root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib \
-      "$root/python/tests/test_replay.py" "$root/python/tests/test_pyo3_wheel.py"
+      "$root/python/tests/test_replay.py" "$root/python/tests/test_pyo3_wheel.py" \
+      "$root/python/tests/test_assistant.py"
   )
   step "Python: source package installs and replays without a built C library (no _lib/, no RICEMATH_ACOUSTICS_LIB)"
   bash tools/python/sdist_install_check.sh target/sdist target/python/fixture_results.tsv
