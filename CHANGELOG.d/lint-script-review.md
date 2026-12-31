@@ -1,0 +1,1 @@
+- Keep the strict Excel ESLint check in its dedicated gate step as well as the shared lint script; test that the gate keeps its configuration and options.

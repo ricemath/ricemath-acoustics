@@ -839,3 +839,74 @@ fn numbers_with_an_uncertainty_output_equals_the_page() {
         assert!(page.contains(&format!("```text\n{shown}\n```")), "{shown}");
     }
 }
+
+#[test]
+fn worked_examples_have_runnable_rust_and_matching_results() {
+    let page = include_str!("../docs/pages/examples.md");
+    let source = include_str!("doc_examples.rs");
+    let cases: [(&str, &str, Run); 3] = [
+        ("Combine two sound levels", "levels", example_worked_levels),
+        ("Check a room echo", "room", example_worked_room),
+        ("Find a band for a tone", "band", example_worked_band),
+    ];
+    for (heading, suffix, run) in cases {
+        let section = page.split(&format!("## {heading}\n")).nth(1).unwrap();
+        let rust = section
+            .split("```rust\n")
+            .nth(1)
+            .unwrap()
+            .split("```")
+            .next()
+            .unwrap();
+        let python = section
+            .split("```python\n")
+            .nth(1)
+            .unwrap()
+            .split("```")
+            .next()
+            .unwrap();
+        assert!(python.contains("print("), "{heading}: Python prints result");
+        let signature = format!("fn example_worked_{suffix}()");
+        let test = source
+            .split(&signature)
+            .nth(1)
+            .unwrap()
+            .split("\n}")
+            .next()
+            .unwrap();
+        assert!(test.contains("println!"));
+        assert!(rust.contains("println!"));
+        let output = section
+            .split("```text\n")
+            .nth(1)
+            .unwrap()
+            .split("```")
+            .next()
+            .unwrap();
+        assert_eq!(captured(run), output, "{heading}: printed result");
+    }
+    assert!(page.starts_with("# Worked examples\n"));
+    let readme = include_str!("../README.md");
+    assert!(readme.contains("[Worked examples](docs/pages/examples.md)"));
+}
+
+fn example_worked_levels() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::db_sum;
+    let total = db_sum(&[90.0_f64, 84.0])?;
+    println!("{total:.2} dB");
+    Ok(())
+}
+
+fn example_worked_room() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::sabine_reverberation_time;
+    let time = sabine_reverberation_time(100.0_f64, 20.0, 343.0, 0.0)?;
+    println!("{time:.2} s");
+    Ok(())
+}
+
+fn example_worked_band() -> Result<(), ricemath_acoustics::Error> {
+    use ricemath_acoustics::band_index;
+    let index = band_index::<f64>(3, 500.0)?;
+    println!("third-octave band {index}");
+    Ok(())
+}

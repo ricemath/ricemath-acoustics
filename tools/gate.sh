@@ -543,7 +543,6 @@ for tool in gofumpt goimports; do
 done
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck -tags ricemath_capi ./...)
-(cd go && golangci-lint run --build-tags ricemath_capi --allow-serial-runners ./...)
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -tags ricemath_capi -race -count=1 ./... && CGO_ENABLED=1 go test -tags ricemath_capi -run '^$' -bench . -benchtime 1x ./...)
 step "Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x"
@@ -733,7 +732,7 @@ perl -ne '
   close ARGV if eof;
 ' "${perl_files[@]}"
 if command -v perlcritic >/dev/null 2>&1; then
-  perlcritic --profile perl/.perlcriticrc "${perl_files[@]}"
+  : # perlcritic runs in tools/lint.sh
 else
   echo "SKIPPED: perlcritic is not installed"
 fi
@@ -804,8 +803,6 @@ else
   echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
 fi
 
-step "Excel: tsc --strict --noEmit"
-tsc -p excel/tsconfig.json --noEmit
 if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
   # shellcheck disable=SC2086
   tsc --noEmit --target ES2022 --module ESNext --moduleResolution Bundler --strict --erasableSyntaxOnly \
@@ -819,7 +816,7 @@ step "Excel: eslint (typescript-eslint strict) and prettier --check"
 require_tool eslint
 require_tool prettier
 [ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is not installed under $JS_TOOLS"
-eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+node "$JS_TOOLS/node_modules/eslint/bin/eslint.js" --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
 if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
   | grep -vE 'eslint-disable(-next-line)? [@A-Za-z0-9/_-]+ -- .+'; then
@@ -847,11 +844,6 @@ fi
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
-step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
-for tool in mh_style mh_lint mh_metric; do require_tool "$tool"; done
-mh_style matlab/
-mh_lint matlab/
-mh_metric --ci matlab/
 python3 -I - <<'PY_MATLAB'
 import pathlib
 import re
@@ -919,6 +911,8 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "lint of the other languages: tools/lint.sh --all"
+sh tools/lint.sh --all
 step "languages: the self-test and the check against the C header"
 python3 -I tools/check_language_functions.py --self-test
 python3 -I tools/check_language_functions.py

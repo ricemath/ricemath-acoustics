@@ -116,6 +116,7 @@ Guides with worked examples:
 
 To choose a function, use the [guide index and question map](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/guide/index.md).
 
+- [Worked examples](docs/pages/examples.md)
 - [Excel add-in](docs/excel.md)
 
 The index below lists every public function. Use the module path for a function that the crate root does not re-export.
