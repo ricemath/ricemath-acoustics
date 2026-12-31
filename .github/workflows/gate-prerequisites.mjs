@@ -287,12 +287,16 @@ for (const missing of [undefined, 'FFI::Platypus=2.00', 'Test2::V0', 'perlcritic
   test(`Given Perl dependency ${missing ?? 'none'} missing, when Perl steps run, then available checks pass`, (t) => {
     const result = runPerl(t, { missing });
     assert.ifError(result.error);
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.match(result.stdout, /GATE GREEN\n$/);
-    if (missing) assert.ok(result.stdout.includes(`SKIPPED: ${missing}`), result.stdout);
-    else assert.doesNotMatch(result.stdout, /SKIPPED/);
-    if (missing?.includes('::')) assert.doesNotMatch(result.stdout, /cargo ran|prove ran/);
-    else assert.match(result.stdout, /cargo ran[\s\S]*prove ran/);
+    assert.doesNotMatch(result.stdout, /SKIPPED/);
+    if (missing) {
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.ok(result.stderr.includes(`MISSING TOOL: ${missing}`), result.stderr);
+      assert.doesNotMatch(result.stdout, /GATE GREEN/);
+    } else {
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      assert.match(result.stdout, /GATE GREEN\n$/);
+      assert.match(result.stdout, /cargo ran[\s\S]*prove ran/);
+    }
   });
 }
 
@@ -311,10 +315,10 @@ for (const exception of ['## no critic', '## no critic (Policy::Name)',
   test(`Given ${exception} without perlcritic, when Perl checks run, then exception format is enforced`, (t) => {
     const result = runPerl(t, { missing: 'perlcritic', exception });
     assert.ifError(result.error);
+    assert.notEqual(result.status, 0, result.stdout + result.stderr);
     if (exception.endsWith('-- reason') && exception.includes('Policy::Name')) {
-      assert.equal(result.status, 0, result.stdout + result.stderr);
+      assert.match(result.stderr, /MISSING TOOL: perlcritic/);
     } else {
-      assert.notEqual(result.status, 0, result.stdout + result.stderr);
       assert.match(result.stderr, /lint exception needs named policies and a -- reason/);
     }
   });

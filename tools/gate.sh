@@ -28,9 +28,12 @@ check_tools c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golang
 step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || { printf 'MISSING TOOL: %s\n' "$1" >&2; exit 1; }
+}
 
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+cargo fmt --version >/dev/null 2>&1 || { echo "MISSING TOOL: rustfmt" >&2; exit 1; }
+cargo clippy --version >/dev/null 2>&1 || { echo "MISSING TOOL: clippy" >&2; exit 1; }
 
 
 step "gate prerequisite regression tests"

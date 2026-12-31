@@ -2,7 +2,7 @@
 # A plain word is a program on PATH. "perl:Module" is a Perl module, "py:module" a Python module,
 # "target:triple" an installed Rust target.
 check_tools() {
-  local missing=() item name
+  local missing=() item name installed
   for item in "$@"; do
     case "$item" in
       perl:*) name=${item#perl:}; name=${name%%=*}
@@ -10,7 +10,8 @@ check_tools() {
       py:*) name=${item#py:}
         command -v python3 >/dev/null 2>&1 && python3 -c "import $name" >/dev/null 2>&1 || missing+=("$name") ;;
       target:*) name=${item#target:}
-        { command -v rustup >/dev/null 2>&1 && rustup target list --installed 2>/dev/null | grep -qx "$name"; } || missing+=("$name") ;;
+        installed=$(rustup target list --installed 2>/dev/null) || installed=""
+        case $'\n'"$installed"$'\n' in *$'\n'"$name"$'\n'*) ;; *) missing+=("$name") ;; esac ;;
       *) command -v "$item" >/dev/null 2>&1 || missing+=("$item") ;;
     esac
   done
