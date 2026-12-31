@@ -190,6 +190,17 @@ mod tests {
     }
 
     #[test]
+    fn a_pair_and_a_fraction_are_the_same_number() {
+        let third = Fraction::new(1, 3);
+        assert_eq!((1, 3).to_fraction(), third);
+        assert_eq!(ratio((1_i64, 3_i64), "x"), Ok(Fraction::new(1, 3).unwrap()));
+        assert_eq!(
+            ratio(Fraction::new(1, 3).unwrap(), "x"),
+            ratio((1_i64, 3_i64), "x")
+        );
+    }
+
+    #[test]
     fn a_ratio_is_rounded_one_time() {
         // Both integers are exact in f64, so the hardware division is the nearest number.
         for n in -40_i32..40 {
