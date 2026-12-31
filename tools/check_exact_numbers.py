@@ -5,10 +5,12 @@ from __future__ import annotations
 
 import re
 import sys
-from collections.abc import Iterator
 from fractions import Fraction
 from pathlib import Path
-from typing import NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
 
 ROOT = Path(__file__).resolve().parent.parent
 SCOPE = Path("tools/exact_scope.txt")
@@ -96,9 +98,13 @@ def decimal_tokens(items: list[Token]) -> Iterator[Token]:
     for item in items:
         if item.kind == "comment":
             continue
-        if item.kind == "number" and previous != "." and not item.text.startswith(("0x", "0o", "0b")):
-            if "." in item.text or "e" in item.text.lower() or item.text.endswith(("f32", "f64")):
-                yield item
+        if (
+            item.kind == "number"
+            and previous != "."
+            and not item.text.startswith(("0x", "0o", "0b"))
+            and re.search(r"\.|[eE][+-]?[0-9]|f(?:32|64)$", item.text)
+        ):
+            yield item
         previous = item.text
 
 
@@ -149,7 +155,7 @@ def passing_cases() -> tuple[str, ...]:
         "// cited-begin: Smith 1990\n0.1\n0.2\n// cited-end",
         "1e-18; // exact-ok: stop limit",
         "// exact-ok-begin: formula 4/405\n0.3\n// exact-ok-end",
-        "7; 0xFF; 0b1; 0o7; 1_000",
+        "7; 0xFF; 0b1; 0o7; 1_000; 0usize; 1_isize; 2u128",
         "pair.0 + pair.1.0; 1..2; 1.max(2); 3u8",
         '"0.1"; // 0.1',
         "/* 0.1 /* nested 0.1 */ 0.1 */",
@@ -161,8 +167,10 @@ def passing_cases() -> tuple[str, ...]:
         'br##"0.3 " 0.1"##; cr#"0.2"#;',
         '"escaped \\" 0.1"; "multiline\n0.3";',
         "0x1e3_u64 + 0o7_u8 + 0b1_usize; 1. + 2.f();",
-        '// cited-begin: source\n0.1\n// exact-ok-begin: table\n0.2\n'
-        '// exact-ok-end\n0.3\n// cited-end',
+        (
+            "// cited-begin: source\n0.1\n// exact-ok-begin: table\n0.2\n"
+            "// exact-ok-end\n0.3\n// cited-end"
+        ),
     )
 
 

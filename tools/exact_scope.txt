@@ -1,0 +1,15 @@
+src/bands.rs
+src/batch.rs
+src/batch/kernel.rs
+src/clarity.rs
+src/db.rs
+src/decay.rs
+src/error.rs
+src/float.rs
+src/levels.rs
+src/lib.rs
+src/number.rs
+src/recording.rs
+src/simd/mod.rs
+src/types.rs
+src/whole_task.rs
