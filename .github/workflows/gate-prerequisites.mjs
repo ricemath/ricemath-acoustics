@@ -21,7 +21,7 @@ function sandbox(t) {
   return dir;
 }
 
-function runPrerequisites(t, { missing, targets = `${target}\nx86_64-pc-windows-gnu`, rustupFails = false } = {}) {
+function runPrerequisites(t, { missing, targets = `${target}\nx86_64-pc-windows-gnu\naarch64-unknown-linux-gnu`, rustupFails = false } = {}) {
   const dir = sandbox(t);
   const bin = join(dir, 'bin');
   mkdirSync(bin);
@@ -539,5 +539,5 @@ test('Given the pyo3 build, when the wheel is built, then it reuses the target d
 
 test('Given the Windows target is absent, when the gate runs, then it fails before cargo', (t) => {
   assertFailure(runPrerequisites(t, { targets: target }),
-    'required Rust target x86_64-pc-windows-gnu is not installed (rustup target add x86_64-pc-windows-gnu)');
+    'MISSING TOOL: x86_64-pc-windows-gnu');
 });
