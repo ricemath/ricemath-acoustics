@@ -6,7 +6,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 LISTS = ROOT / "docs/number-forms"
-JOINED = ROOT / "docs/number-forms.tsv"
 
 
 def main() -> None:
