@@ -7,3 +7,4 @@ I will run focused checks only because this launcher forbids the full gate.
 Tried: restored the generator; scratch --write air produced both expected files.
 Failed: initial Ruff lint caught style issues; fixed them.
 Next: confirm diff and report focused checks; full gate is launcher-blocked.
+Final: focused Python/Rust lint and formatting checks pass; full gate was not run because the launcher forbids it.
