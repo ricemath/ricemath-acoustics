@@ -81,8 +81,9 @@ def simple(value: object) -> object:
         return simple(dataclasses.asdict(value))
     if isinstance(value, dict):
         return {k: simple(v) for k, v in value.items()}
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    asdict = getattr(value, "_asdict", None)
+    if callable(asdict):
+        return {k: simple(v) for k, v in asdict().items()}
     if isinstance(value, list | tuple | array):
         return [simple(x) for x in value]
     # The compiled Python records expose fields rather than dataclass metadata.
