@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+highest_band_index	yes	native	-	rounded	yes		1, 48000.0_f64	uncertain: the result is not a real number
+calibration_factor	yes	native	-	rounded	yes		&[0.5_f64, -0.5, 0.5, -0.5], 1.0	?
+calibration_level_u	yes	native	-	rounded	yes		1.0_f64, 0.01	?
+band_bank_design	yes	native	-	rounded	yes		1, 0, 3, 48000.0, &mut sos	uncertain: the result is not a real number
+band_bank_accumulate	yes	native	-	rounded	yes		?	?
+band_bank_levels	yes	native	-	rounded	yes		?	?
+recording_band_levels	yes	native	-	rounded	yes		?	?
+weighted_energy_accumulate	yes	native	-	rounded	yes		&[], &mut [], &[3.0, 4.0], 1.0, &mut e	?
+recording_total_level	yes	native	-	rounded	yes		?	?
+recording_level_series	yes	native	-	rounded	yes		?	?

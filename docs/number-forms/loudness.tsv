@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+channel_weights	-	native	-	-	-			no real number
+k_weighting_design	yes	native	-	rounded	yes		48000.0_f64	?
+segment_length	yes	native	-	rounded	yes		48000.0_f64	uncertain: the result is not a real number
+segment_powers	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+loudness_from_power	yes	native	yes	rounded	yes		0.5_f64	
+windowed_loudness	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+momentary_loudness_series	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+short_term_loudness_series	yes	native	-	rounded	yes		?	uncertain: the result is not a real number
+integrated_loudness	yes	native	-	rounded	yes		&[0.01_f64; 6]	?
+programme_loudness	yes	native	-	rounded	yes		?	?

@@ -529,6 +529,11 @@ pub fn band_filter<T: Float>(
     Ok(n)
 }
 
+#[rustfmt::skip]
+#[path = "generated/bands.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{

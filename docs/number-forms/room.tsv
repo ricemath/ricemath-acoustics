@@ -1,0 +1,17 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+absorption_area	yes	native	-	rounded	yes		&[8.0_f64, 4.0], &[0.5, 0.25]	?
+mean_absorption_coefficient	yes	native	-	rounded	yes		&[8.0_f64, 8.0], &[0.5, 0.25]	?
+sabine_reverberation_time	yes	native	yes	rounded	yes		100.0_f64, 20.0, 343.0, 0.0	
+eyring_reverberation_time	yes	native	yes	rounded	yes		100.0_f64, 100.0, 0.2, 343.0, 0.0	
+sabine_absorption_area	yes	native	yes	rounded	yes		100.0_f64, 1.0, 343.0, 0.0	
+eyring_mean_coefficient	yes	native	yes	rounded	yes		100.0_f64, 300.0, 1.0, 343.0, 0.0	
+millington_reverberation_time	yes	native	-	rounded	yes		100.0_f64, &[100.0], &[0.2], 343.0, 0.0	?
+room_constant	yes	native	yes	rounded	yes		40.0_f64, 0.5	
+critical_distance	yes	native	yes	rounded	yes		2.0_f64, 80.0	
+direct_reverberant_level	yes	native	yes	rounded	yes		90.0_f64, 2.0, 2.0, 80.0	
+schroeder_frequency	yes	native	yes	rounded	yes		1.0_f64, 100.0, 343.0	
+rectangular_mode_frequency	yes	native	-	rounded	yes		[5.0_f64; 3], [1,0,0], 340.0	?
+mode_count	yes	native	yes	rounded	yes		105.0_f64, 142.0, 60.0, 500.0, 343.0	
+modal_density	yes	native	yes	rounded	yes		105.0_f64, 142.0, 60.0, 500.0, 343.0	
+mean_free_path	yes	native	yes	rounded	yes		100.0_f64, 80.0	
+fitzroy_reverberation_time	yes	native	-	rounded	yes		100.0_f64, [40.0;3], [0.2;3], 343.0	?

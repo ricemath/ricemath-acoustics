@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+schroeder_decay	yes	native	-	rounded	yes		?	?
+decay_time	yes	native	-	rounded	yes		?	?
+decay_time_between	yes	native	-	rounded	yes		?	?

@@ -686,3 +686,8 @@ pub fn recording_level_series<T: Float>(
     }
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/recording.rs"]
+mod forms;
+pub use forms::*;

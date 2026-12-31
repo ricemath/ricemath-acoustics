@@ -881,6 +881,11 @@ pub fn db_difference_propagate<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/db.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{

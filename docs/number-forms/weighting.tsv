@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+a_weighting	yes	native	yes	rounded	yes		1000.0_f64	
+c_weighting	yes	native	yes	rounded	yes		1000.0_f64	
+frequency_weighting	yes	native	yes	rounded	yes		Weighting::Z, 1000.0_f64	
+weighting_filter	yes	native	-	rounded	yes		Weighting::A, 48000.0, &mut sos	uncertain: the result is not a real number
+sos_response_db	yes	native	-	rounded	yes		?	?
+sos_filter	yes	native	-	rounded	yes		?	?
+weighted_band_levels	yes	native	-	rounded	yes		?	?
+weighted_total_level	yes	native	-	rounded	yes		Weighting::Z, 1, 0, &[42.0_f64]	?

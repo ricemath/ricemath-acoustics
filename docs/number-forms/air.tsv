@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+speed_of_sound_air	yes	native	yes	rounded	yes		293.15_f64	
+air_density	yes	native	yes	rounded	yes		293.15_f64, 101_325.0	
+molar_mass_humid_air	yes	native	yes	rounded	yes		0.0_f64	
+heat_capacity_ratio_humid_air	yes	native	yes	rounded	yes		0.0_f64	
+speed_of_sound_humid_air	yes	native	yes	rounded	yes		293.15_f64, 0.01	
+humid_air_density	yes	native	yes	rounded	yes		293.15_f64, 101_325.0, 0.01	
+characteristic_impedance_air	yes	native	yes	rounded	yes		293.15_f64, 101_325.0	
+wavelength	yes	native	yes	rounded	yes		340.0_f64, 1000.0	
