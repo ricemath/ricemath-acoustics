@@ -50,7 +50,7 @@ fn check_catalogue(text: &str, public: &BTreeSet<String>) -> Result<usize, Strin
             if !names.insert(name.to_owned()) {
                 return Err(format!("{name}: duplicate name"));
             }
-            if name.is_empty() || !name.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b_) || !name.starts_with(|c: char| c.is_ascii_lowercase()) {
+            if name.is_empty() || !name.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'_') || !name.starts_with(|c: char| c.is_ascii_lowercase()) {
                 return Err(format!("{name}: invalid snake_case name"));
             }
             if !in_part {
@@ -103,7 +103,7 @@ fn public_names(directory: &Path) -> Result<BTreeSet<String>, Box<dyn Error>> {
                 let mut words = declaration.split_whitespace();
                 if words.any(|word| word == "fn") {
                     if let Some(signature) = words.next() {
-                        let name: String = signature.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == _).collect();
+                        let name: String = signature.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
                         names.insert(name);
                     }
                 }
