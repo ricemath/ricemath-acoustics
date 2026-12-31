@@ -2,7 +2,11 @@
 
 This table names each C function that a language does not call, with the reason. A language page and its
 test read this table. A function that is not in the table must have a call in the language.
-A function that a language does not have yet is in `tools/language_gaps.txt`; that list only becomes shorter.
+A function that a language does not have yet is in `tools/language_gaps/LANGUAGE.txt`; each list only becomes shorter.
+Change only the file of your language, with `python3 -I tools/check_language_functions.py --write`.
+After a merge conflict in `tools/language_gaps.txt` or in this folder: take the version of the base
+(when the base does not have the file, `git rm` it), then run the same command.
+Never join both sides: this brings back lines of finished functions.
 
 | Language | Function | Reason |
 | --- | --- | --- |
