@@ -976,7 +976,9 @@ through Float, existing Error rules, lint standard v1 and the exact scope of the
    companion with `tools/gen_capi.py`; never edit a generated header. Preserve the
    null-check, conversion, core-call, output, detail ordering and error-field names.
 5. Port/bind every admitted function and its applicable numeric forms in the folders
-   below. Each language row carries an explicit list of the functions it provides,
+   below. The function inventory for each folder starts from all 60 headings above;
+   a later language row records its implemented subset explicitly. Each row carries
+   an explicit list of the functions it provides,
    tests and examples. `tools/check_language_functions.py --write` updates only the
    row's `tools/language_gaps/<language>.txt`; `docs/language-coverage.md` holds
    justified exclusions. Do not mark a language complete by copying this proposal.
@@ -985,21 +987,21 @@ through Float, existing Error rules, lint standard v1 and the exact scope of the
 |---|---|
 | Rust (`src/`) | Public signatures, specs, numeric-form lists and core tests. |
 | C (`capi/`) | Exports, generated headers, measured exports and boundary tests. |
-| WebAssembly/JavaScript (`wasm/`) | Rust exports, JavaScript API and tests. |
-| Python (`python/`) | ctypes package, type stubs and pyo3 module, tests and README table. |
-| Go (`go/`) | Standard-library API, tests and README function list. |
-| Ada (`ada/`) | Specs/bodies, coverage and examples; build only in target/ada. |
-| R (`r/`) | Wrappers and registration; r/tools/gen_r.py generates its bindings. |
-| Java (`java/`) | Java 22 FFM classes and tests; tools/gen_java_propagate.py for propagated forms. |
+| WebAssembly/JavaScript (`wasm/`) | `wasm/src/lib.rs` exports, JavaScript API and tests. |
+| Python (`python/`) | `python/pyrmathacoustics/_functions.py`, `__init__.py`, `__init__.pyi`, pyo3 `src/functions.rs`, tests and README table. |
+| Go (`go/`) | `go/acoustics.go`, tests and `go/README.md` function list; standard library only. |
+| Ada (`ada/`) | `ada/src/ricemath_acoustics.ads` and bodies, coverage and examples; build only in target/ada. |
+| R (`r/`) | `r/R/functions.R`, wrappers and registration; `r/tools/gen_r.py` generates bindings. |
+| Java (`java/`) | `java/src/main/java/com/ricemath/acoustics/Acoustics.java`, FFM classes and tests; `tools/gen_java_propagate.py` for propagated forms. |
 | Kotlin (`kotlin/`) | tools/gen_kotlin.py generates main sources and README table from Java; hand-write tests only. |
-| C# (`csharp/`) | C bindings, tests and tools/gen_csharp_propagate.py for propagated forms. |
+| C# (`csharp/`) | Generated `csharp/src/Native.g.cs`, `Acoustics.g.cs` and measured bindings, tests; `tools/gen_csharp_propagate.py` for propagated forms. |
 | Visual Basic (`vb/`) | Tests and example call the C# assembly directly; no wrapper. |
-| Fortran (`fortran/`) | C interfaces, wrappers, tests; tools/gen_fortran_measured.py for measured forms. |
-| COBOL (`cobol/`) | Copybooks, calls and tests; tools/gen_cobol_measured.py for measured forms. |
-| Perl (`perl/`) | FFI::Platypus bindings, tests and function list. |
-| MATLAB/Octave (`matlab/`) | Functions and MEX gateway; tools/matlab/gen_mex.py writes matlab/generated/. |
-| Excel (`excel/`) | Office.js custom functions over wasm, registration and tests. |
-| Excel XLL (`excel-xll/`) | C exports over capi and tests, retaining the existing local ABI declarations. |
+| Fortran (`fortran/`) | `fortran/src/ricemath_acoustics.f90`, C interfaces and tests; `tools/gen_fortran_measured.py` for measured forms. |
+| COBOL (`cobol/`) | `cobol/copy/` copybooks, calls and tests; `tools/gen_cobol_measured.py` for measured forms. |
+| Perl (`perl/`) | `perl/lib/Math/RiceMath/Acoustics.pm`, FFI::Platypus bindings, tests and function list. |
+| MATLAB/Octave (`matlab/`) | `matlab/src/mex_core.c`, functions and gateway; `tools/matlab/gen_mex.py` writes `matlab/generated/`. |
+| Excel (`excel/`) | `excel/src/functions.ts`, Office.js registration and tests over wasm. |
+| Excel XLL (`excel-xll/`) | `excel-xll/src/udf_list.h` and C exports over capi, tests and existing local ABI declarations. |
 | PHP (`php/`) | tools/gen_php.py writes declarations, Acoustics.php, test calls list and README table. |
 | Swift (`swift/`) | tools/gen_swift.py writes Acoustics.swift, CallsList.swift, ReplayDispatch.swift and README table. |
 
