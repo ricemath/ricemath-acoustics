@@ -53,6 +53,22 @@ FULL_PAGES = ("cobol/README.md", "csharp/README.md", "fortran/README.md")
 PAGES += ["docs/*.md", "docs/pages/*.md", "docs/guide/numbers-with-an-uncertainty.md"]
 NO_NOTES = ("functions.md", "under-construction.md")
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*\n*([^\n]+)")
+REGISTRY_ABSENCE = re.compile(
+    r"\b(?:not|isn't|is not)\s+(?:yet\s+)?(?:on|in)\s+"
+    r"(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b",
+    re.IGNORECASE,
+)
+
+
+def registry_absence_errors(name: str, text: str) -> list[str]:
+    """Reject user-facing prose that says a package is absent from a registry."""
+    errors = []
+    for number, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("```") or line.lstrip().startswith("|"):
+            continue
+        if REGISTRY_ABSENCE.search(line):
+            errors.append(f"{name}:{number}: package registry absence claim")
+    return errors
 
 
 def norm(name: str) -> str:
@@ -87,6 +103,7 @@ def check_page(name: str, text: str, ref: dict[str, str], names: list[str]) -> l
     """Check one page with the user-page line; ref maps a function to its plain words."""
     body = text.partition("\n## Technical notes")[0]
     errors = [f"{name}: banned text '{b}'" for b in BANNED if b in body]
+    errors += registry_absence_errors(name, text)
     if LANGUAGES not in text and not (name == "README.md" and OLD_LANGUAGES in text):
         errors += [f"{name}: Languages line is missing or changed"]
     if FOOTER not in text:
@@ -169,6 +186,10 @@ def self_test_page() -> None:
     assert "Languages" in faults(page.replace("**Languages:**", "L"))
     assert "Release notes" in faults(page.replace("## Release", "## R"))
     assert "banned" in faults(page + "see PLAN.md\n")
+    assert "package registry absence claim" in " ".join(
+        registry_absence_errors("example.md", "The package is not on NuGet yet.")
+    )
+    assert not registry_absence_errors("example.md", "Install with `dotnet add package X`.\n")
     assert "no section for baz" in faults(page.replace("### baz", "### z") + "\n", NAMES)
     page = "## Release notes\n\n" + LANGUAGES + "\n\n" + FOOTER
     assert "no section for baz" in faults(page, NAMES)
