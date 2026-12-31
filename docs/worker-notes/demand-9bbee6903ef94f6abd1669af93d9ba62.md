@@ -4,3 +4,4 @@ Add the gate part, the two repository-rule lines, documentation and change-log p
 Run focused self-tests, scope validation and Python lint; leave the whole gate to factory validation.
 The initial rounded-fraction test failed against the stub; the scanner now passes the required in-memory cases. First lint run found import/style issues, now corrected; next derive and audit the source scope.
 Scope audit exposed an integer-suffix classification error (`usize` contains e); fixed it and added a regression case. The corrected audit matches the packet exactly: 15 passing files and 47 refused literals in eight excluded files. Gate part, repository rule and documents are written.
+Focused self-test, the 15-file scope check, ruff and the exact gate part pass. Added cases proving both mark regions end and whitespace-only mark text fails; next validate CLI failure output and the unchanged-source boundary in memory.
