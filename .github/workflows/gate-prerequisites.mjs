@@ -9,10 +9,8 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
-const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc',
-  'go', 'gofumpt', 'goimports', 'golangci-lint', 'nm', 'node', 'ruff',
-  'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc', 'maturin',
-  'perlcritic', 'perltidy', 'podchecker'];
+const tools = gate.match(/^check_tools ([\s\S]*?) \|\| exit 1$/m)[1]
+  .replace(/\\\n/g, ' ').split(/\s+/).filter((item) => item && !item.includes(':'));
 const target = 'thumbv7em-none-eabihf';
 
 function sandbox(t) {
@@ -33,7 +31,7 @@ function runPrerequisites(t, { missing, targets = `${target}\nx86_64-pc-windows-
   for (const name of [...tools, 'python3', 'perl']) {
     if (name === missing || (Array.isArray(missing) && missing.includes(name))) continue;
     let body = 'exit 0';
-    if (name === 'cargo') body = 'echo "unexpected cargo invocation" >&2\nexit 73';
+    if (name === 'cargo') body = 'if [ "${2-}" = --version ]; then exit 0; fi\necho "unexpected cargo invocation" >&2\nexit 73';
     if (name === 'rustup') {
       body = rustupFails ? 'exit 9' : `printf '%s\\n' '${targets}'`;
     }
@@ -121,7 +119,9 @@ for (const uses of [
 }
 
 test('Given the gate, when searched, then no line says SKIPPED', () => {
-  assert.doesNotMatch(gate, /SKIPPED/);
+  for (const file of ['tools/gate.sh', 'tools/gate_tools.sh', 'ada/gate.sh', 'fortran/gate.sh']) {
+    assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /SKIPPED/, file);
+  }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|CGO_ENABLED=0 go test/);
 });
 
