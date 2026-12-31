@@ -133,3 +133,25 @@ fn lint_script_selects_languages_and_reports_findings() {
 
     let _ = fs::remove_dir_all(&fx.root);
 }
+
+#[test]
+fn gate_keeps_the_excel_eslint_check() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools").is_dir() {
+        println!("no tools/ folder here (unpacked crate file): test skipped");
+        return;
+    }
+    let gate = fs::read_to_string(root.join("tools/gate.sh")).expect("read gate script");
+    let excel_step = gate
+        .split("step \"Excel: eslint (typescript-eslint strict) and prettier --check\"")
+        .nth(1)
+        .expect("Excel lint step")
+        .split("\nstep ")
+        .next()
+        .expect("Excel lint step body");
+    assert!(
+        excel_step.lines().any(|line| line
+            == "node \"$JS_TOOLS/node_modules/eslint/bin/eslint.js\" --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"),
+        "Excel gate step must run ESLint with the existing configuration and strict options"
+    );
+}
