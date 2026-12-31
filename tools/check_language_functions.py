@@ -14,6 +14,8 @@ import sys
 from collections import Counter
 from fnmatch import fnmatch
 from pathlib import Path
+from shutil import which
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = "docs/language-coverage.md"
@@ -165,7 +167,104 @@ def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
         lost = absent(all_names, {language: there - spellings(name)})
         if f"{language}: {name} is absent" not in check(lost, [], set()):
             out.append(f"self-test: {language}: the absent function {name} was not found")
+    gap_self_test()
     return out
+
+
+def gap_self_test() -> None:
+    """Given two languages, check isolated, shrinking gap files and strict validation."""
+    with TemporaryDirectory() as folder:
+        root = Path(folder)
+        path = root / GAPS
+        pairs = {("go", "alpha"), ("java", "alpha"), ("go", "beta")}
+        write_gaps(path, pairs, [])
+        assert read_gaps(path) == pairs
+        assert sorted(p.name for p in path.iterdir()) == ["go.txt", "java.txt"]
+        assert (path / "go.txt").read_text().splitlines()[1:] == ["alpha", "beta"]
+        java = path / "java.txt"
+        before = java.read_bytes(), java.stat().st_mtime_ns
+        remaining = pairs - {("go", "alpha")}
+        assert "go: alpha is there: run --write" in check(remaining, [], pairs)
+        write_gaps(path, remaining | {("go", "new"), ("ada", "new")}, [])
+        assert read_gaps(path) == remaining
+        assert (java.read_bytes(), java.stat().st_mtime_ns) == before
+        go = path / "go.txt"
+        before_go = go.read_bytes(), go.stat().st_mtime_ns
+        write_gaps(path, remaining, [])
+        assert (go.read_bytes(), go.stat().st_mtime_ns) == before_go
+        write_gaps(path, {("go", "beta")}, [])
+        assert not java.exists()
+        write_gaps(path, remaining, [])
+        assert not java.exists()  # An absent file must not reintroduce a removed gap.
+        write_gaps(path, set(), [])
+        assert not list(path.iterdir())
+        write_gaps(path, pairs, [])
+        assert not list(path.iterdir())
+        invalid_gap_self_test(path)
+        gap_merge_self_test(root)
+
+
+def invalid_gap_self_test(path: Path) -> None:
+    """Given an unknown file or the old list, both reading and writing must fail."""
+    for name in ("unknown.txt", "go.csv", "go.txt"):
+        bad = path / name
+        bad.write_text("alpha\nalpha\n", encoding="utf-8")
+        for action in (lambda: read_gaps(path), lambda: write_gaps(path, set(), [])):
+            try:
+                action()
+            except ValueError:
+                pass
+            else:
+                raise AssertionError(f"accepted invalid gap file: {name}")
+        bad.unlink()
+    legacy = path.with_suffix(".txt")
+    legacy.write_text("alpha: go\n", encoding="utf-8")
+    for action in (lambda: read_gaps(path), lambda: write_gaps(path, set(), [])):
+        try:
+            action()
+        except ValueError as error:
+            assert "git rm tools/language_gaps.txt" in str(error)
+            assert "python3 -I tools/check_language_functions.py --write" in str(error)
+        else:
+            raise AssertionError("accepted the old gap list")
+    legacy.unlink()
+
+
+def gap_merge_self_test(root: Path) -> None:
+    """Given independent language completions, Git merges both gap removals cleanly."""
+    if which("git") is None:
+        print("self-test: skipped gap merge: git is absent")
+        return
+    repo = root / "merge"
+    repo.mkdir()
+
+    def git(*args: str) -> str:
+        """Run Git only inside the disposable self-test repository."""
+        command = [
+            "git", "-c", "user.name=Gap test", "-c", "user.email=gap@example.invalid",
+            "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args,
+        ]
+        return vars(subprocess)["run"](
+            command, cwd=repo, capture_output=True, text=True, check=True, timeout=10,
+        ).stdout.strip()
+
+    git("init", "-q")
+    path = repo / GAPS
+    pairs = {("go", "alpha"), ("java", "alpha"), ("go", "beta"), ("java", "beta")}
+    write_gaps(path, pairs, [])
+    git("add", ".")
+    git("commit", "-qm", "Initial gaps")
+    base = git("rev-parse", "HEAD")
+    git("checkout", "-qb", "first", base)
+    write_gaps(path, pairs - {("go", "alpha")}, [])
+    git("add", ".")
+    git("commit", "-qm", "Complete Go alpha")
+    git("checkout", "-qb", "second", base)
+    write_gaps(path, pairs - {("java", "alpha")}, [])
+    git("add", ".")
+    git("commit", "-qm", "Complete Java alpha")
+    git("merge", "--no-edit", "first")
+    assert read_gaps(path) == {("go", "beta"), ("java", "beta")}
 
 
 def exports(root: Path, library: str) -> list[str]:
