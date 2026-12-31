@@ -13,3 +13,5 @@ Focused Clippy passes without exceptions. Added empty-field, invalid-name, valid
 All seven Rust tests pass in 0.01 s. Lint and user-text gates pass; basics reported a missing generated bibliography page, so next generate bibliography outputs and rerun. Re-evaluated all 180 printed checks with exact-decimal mpmath inputs.
 Generated the missing bibliography outputs through their generator; basics, pages, bibliography and rustfmt checks pass. Completed concrete binding inventory paths; no library code changed.
 Default and no_std focused tests each pass seven tests in 0.01 s; relevant documentation checks pass. The mw-test filename form collected zero tests, so retrying with the Rust --test target selector.
+mw-test could not select the new Rust target: filename form collected zero tests and --test form rejected the target. Direct cargo runs already proved seven passing tests in both feature modes.
+Complete: 60 catalogue entries, 180 independently recomputed examples, structural and edge-case Rust tests, and changelog part. Focused Clippy, rustfmt, bibliography, pages, basics, user-text and lint checks pass; full gate remains with factory as instructed.
