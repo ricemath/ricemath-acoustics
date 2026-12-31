@@ -43,7 +43,8 @@ static SEXP rm_band(double lower, double centre, double upper) {
     return v;
 }
 
-static SEXP rm_distance(double sum, double attenuation, double level, size_t loudest, double above) {
+static SEXP rm_distance(double sum, double attenuation, double level,
+                        size_t loudest, double above) {
     const char *names[] = {"level_sum", "attenuation", "level", "loudest", "above_loudest", ""};
     SEXP v = PROTECT(Rf_mkNamed(REALSXP, names));
     REAL(v)[0] = sum;

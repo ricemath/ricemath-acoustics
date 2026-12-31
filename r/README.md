@@ -1036,7 +1036,7 @@ Returns a list with `out` (the completed segment powers) and `state` (four colum
 loudness_from_power(power)
 ```
 
-Returns loudness in LUFS from a finite nonnegative weighted power. Zero power gives negative infinity.
+Returns loudness in LUFS from a finite nonnegative weighted power. Zero power raises a `no_value` error.
 
 ### loudness_from_power_u
 

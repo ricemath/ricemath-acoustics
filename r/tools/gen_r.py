@@ -100,13 +100,19 @@ def _scalar_output(fn: dict, n: str, t: str, name: str, *, single: bool) -> tupl
     """Return the declaration and result of a by-reference output, or None for a vector."""
     if t.startswith("rm_acoustics_band"):
         return (f"    {t} out = {{0, 0, 0}};", "rm_band(out.lower, out.centre, out.upper)")
-    if n == "out" and fn["name"] in ("weighting_filter", "band_filter", "band_bank_design", "channel_weights"):
+    designs = ("weighting_filter", "band_filter", "band_bank_design", "channel_weights")
+    if n == "out" and fn["name"] in designs:
         suffix = "f32" if single else "f64"
         result = (f"rm_vector_{suffix}(weights, out)" if fn["name"] == "channel_weights"
                   else f"rm_rows_{suffix}(sos, sos_n)" if fn["name"] == "band_bank_design"
                   else f"rm_rows_{suffix}(sos, out)")
         return ("    size_t out = 0;", result)
-    if (n == "out" and fn["name"] not in OUT_LEN and n not in BUFFERS.get(fn["name"], {})) or (n == "out" and "decay_time" in name):
+    if n == "out" and fn["name"] == "level_sum_and_distance":
+        return (f"    {t} out = {{0}};",
+                "rm_distance(out.level_sum, out.attenuation, out.level, "
+                "out.loudest, out.above_loudest)")
+    array = fn["name"] in OUT_LEN or n in BUFFERS.get(fn["name"], {})
+    if n == "out" and (not array or "decay_time" in name):
         return (f"    {t} out = 0;", "Rf_ScalarReal((double)out)")
     return None
 
@@ -150,13 +156,9 @@ def c_wrapper(fn: dict, *, single: bool) -> str:
             call.append(n)
         else:
             row = 4 if n == "state" and fn["name"] == "segment_powers" else ROW.get(n, 1)
-            length = BUFFERS.get(fn["name"], {}).get(n, OUT_LEN.get(fn["name"], "1")).replace("_len", "_n")
+            length = BUFFERS.get(fn["name"], {}).get(n, OUT_LEN.get(fn["name"], "1"))
+            length = length.replace("_len", "_n")
             scalar = _scalar_output(fn, n, t, name, single=single)
-            if fn["name"] == "level_sum_and_distance":
-                body.append(f"    {t} out = {{0}};")
-                call.append("&out")
-                result = "rm_distance(out.level_sum, out.attenuation, out.level, out.loudest, out.above_loudest)"
-                continue
             if scalar:
                 body.append(scalar[0])
                 call.append("&out")
@@ -171,26 +173,31 @@ def c_wrapper(fn: dict, *, single: bool) -> str:
             if n == "out":
                 suffix = "f32" if single else "f64"
                 result = f"rm_vector_{suffix}(out, out_n)"
-    suffix = "f32" if single else "f64"
-    if any(a["name"] == "written" for a in fn["args"]):
-        result = f"rm_vector_{suffix}(out, written)"
-    if fn["name"] == "k_weighting_design":
-        result = f"rm_rows_{suffix}(out, 2)"
-    returns = []
-    if fn["name"] in STREAMING:
-        output = STREAMING[fn["name"]]
-        length = "written" if fn["name"] == "segment_powers" else f"{output}_n"
-        returns = [f"    SEXP value = PROTECT(rm_vector_{suffix}({output}, {length}));",
-                   f"    SEXP updated = PROTECT(rm_vector_{suffix}(state, state_n));",
-                   "    SEXP answer = rm_success(rm_filtered(value, updated));",
-                   "    UNPROTECT(2);", "    return answer;"]
+    returns = c_return(fn, result, single=single)
     params = ", ".join(f"SEXP r_{n}" for n in given)
     head = f"static SEXP w_{name}({params}) {{"
     lines = [head, *body, "    rm_acoustics_error_detail detail;",
              f"    int32_t code = rm_acoustics_{name}({', '.join(call)}, &detail);",
              "    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);",
-             *(returns or [f"    return rm_success({result});"]), "}"]
+             *returns, "}"]
     return "\n".join(lines) + "\n"
+
+
+def c_return(fn: dict, result: str, *, single: bool) -> list[str]:
+    """Build the return value and protect both arrays of a streaming result."""
+    suffix = "f32" if single else "f64"
+    if any(a["name"] == "written" for a in fn["args"]):
+        result = f"rm_vector_{suffix}(out, written)"
+    if fn["name"] == "k_weighting_design":
+        result = f"rm_rows_{suffix}(out, 2)"
+    if fn["name"] in STREAMING:
+        output = STREAMING[fn["name"]]
+        length = "written" if fn["name"] == "segment_powers" else f"{output}_n"
+        return [f"    SEXP value = PROTECT(rm_vector_{suffix}({output}, {length}));",
+                   f"    SEXP updated = PROTECT(rm_vector_{suffix}(state, state_n));",
+                   "    SEXP answer = rm_success(rm_filtered(value, updated));",
+                   "    UNPROTECT(2);", "    return answer;"]
+    return [f"    return rm_success({result});"]
 
 
 def c_propagate(fn: dict, ints: list[dict], *, single: bool) -> str:
@@ -276,7 +283,8 @@ static SEXP rm_band(double lower, double centre, double upper) {
     return v;
 }
 
-static SEXP rm_distance(double sum, double attenuation, double level, size_t loudest, double above) {
+static SEXP rm_distance(double sum, double attenuation, double level,
+                        size_t loudest, double above) {
     const char *names[] = {"level_sum", "attenuation", "level", "loudest", "above_loudest", ""};
     SEXP v = PROTECT(Rf_mkNamed(REALSXP, names));
     REAL(v)[0] = sum;
@@ -355,14 +363,17 @@ void R_init_ricemathacoustics(DllInfo *dll) {
 def convert(a: dict, fn: str = "") -> str:
     """Return the R expression that checks and converts one input."""
     n = a["name"]
-    if n == "energy" and fn == "weighted_energy_accumulate":
-        return '.rm_number(energy, "energy")'
-    if n == "state" and fn == "segment_powers":
-        return '.rm_rows(state, 4L, "state")'
-    if a["type"] == "size_t":
-        return f'.rm_size({n}, "{n}")'
+    checks = {
+        ("weighted_energy_accumulate", "energy"): '.rm_number(energy, "energy")',
+        ("segment_powers", "state"): '.rm_rows(state, 4L, "state")',
+    }
+    special = checks.get((fn, n))
     if n == "band_count":
-        return '.rm_count(band_count, order)'
+        special = ".rm_count(band_count, order)"
+    if a["type"] == "size_t":
+        special = f'.rm_size({n}, "{n}")'
+    if special:
+        return special
     if n in ENUMS:
         return f'.rm_code({n}, c({ENUMS[n]}), "{n}")'
     if a["type"] in ("uint32_t", "int32_t"):
@@ -401,7 +412,8 @@ def r_source(fns: list[dict]) -> str:
             target = "res <- "
             width = 4 if name == "segment_powers" else 2
             rename = '  names(res)[1L] <- "energy"\n' if STREAMING[name] == "energy" else ""
-            after = f"  res$state <- matrix(res$state, ncol = {width}L, byrow = TRUE)\n{rename}  res\n"
+            after = (f"  res$state <- matrix(res$state, ncol = {width}L, byrow = TRUE)\n"
+                     f"{rename}  res\n")
         out.append(
             f"\n{name} <- function({sig}) {{\n{guard}"
             f"  args <- list({args})\n"
