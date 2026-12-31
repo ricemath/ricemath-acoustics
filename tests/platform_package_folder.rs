@@ -70,6 +70,11 @@ fn workflow_package_folder_lines_work_in_bash_and_sh() -> Result<(), String> {
         return Ok(());
     }
     let workflow = fs::read_to_string(workflow_path).map_err(|error| error.to_string())?;
+    if workflow.matches(BASH_GLOB).count() != 2 || workflow.matches(SH_GLOB).count() != 1 {
+        return Err(
+            "expected package folder discovery in the native, musl, and emulated jobs".to_owned(),
+        );
+    }
     for required in [
         BASH_GLOB, BASH_CHECK, BASH_MKDIR, BASH_COPY, SH_GLOB, SH_CHECK, SH_MKDIR, SH_COPY,
     ] {
