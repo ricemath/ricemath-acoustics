@@ -1,0 +1,1 @@
+- Fix package folder discovery in the native, musl, and emulated release tests, with a regression test for bash and sh.

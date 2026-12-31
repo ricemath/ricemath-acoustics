@@ -13,8 +13,23 @@ Use named arguments, for example `wavelength(speed = 343.0, frequency = 1000.0)`
 
 ## Install
 
-Build from the source folder. You need Java 22 or later (`javac`), `kotlinc`, and the C library
-for your system (`libricemath_acoustics_capi.so` on Linux). From the root of the repository:
+Gradle (Kotlin DSL):
+
+```kotlin
+implementation("com.ricemath:ricemath-acoustics:0.1.2")
+```
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-acoustics</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+If the registry does not have this version, build it from the source folder. You need Java 22 or later (`javac`), `kotlinc`, and the C library for your system. From the root of the repository:
 
 ```sh
 cargo build --release -p ricemath-acoustics-capi
@@ -22,8 +37,6 @@ javac --release 22 -d target/kotlin/java java/src/main/java/com/ricemath/acousti
 kotlinc -jvm-target 22 -cp target/kotlin/java -d target/kotlin/classes \
   kotlin/src/main/kotlin Example.kt
 ```
-
-The package is not on Maven Central or on any other package index. Build it from the source folder.
 
 ## Example
 
