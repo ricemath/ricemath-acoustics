@@ -38,8 +38,8 @@ mod tests {
 
     #[test]
     fn band_filter_forms() {
-        assert_eq!(band_filter_ratio(3, 0, 2, 48_000_i64, &mut sos), super::super::band_filter(3, 0, 2, 48_000.0, &mut sos));
-        let big = band_filter_ratio(3, 0, 2, 9_007_199_254_740_993_i64, &mut sos);
+        assert_eq!(band_filter_ratio(3, 0, 2, 48_000_i64, &mut [[0.0; 6]; 2]), super::super::band_filter(3, 0, 2, 48_000.0, &mut [[0.0; 6]; 2]));
+        let big = band_filter_ratio(3, 0, 2, 9_007_199_254_740_993_i64, &mut [[0.0; 6]; 2]);
         assert_eq!(big.err(), Some(number::refused("sample_rate")));
     }
 }

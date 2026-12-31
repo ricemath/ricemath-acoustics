@@ -51,4 +51,18 @@ pub fn centre_time_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn clarity_forms() {
+        assert_eq!(clarity_ratio(&[(1, 1), (1, 2), (1, 4), (1, 8)], 1_000_i64, (1, 500), &mut [0.0; 64]), super::super::clarity(&[1.0, 0.5, 0.25, 0.125], 1_000.0, 0.002));
+    }
+
+    #[test]
+    fn definition_forms() {
+        assert_eq!(definition_ratio(&[(1, 1), (1, 2), (1, 4), (1, 8)], 1_000_i64, (1, 500), &mut [0.0; 64]), super::super::definition(&[1.0, 0.5, 0.25, 0.125], 1_000.0, 0.002));
+    }
+
+    #[test]
+    fn centre_time_forms() {
+        assert_eq!(centre_time_ratio(&[(1, 1), (1, 2), (1, 4), (1, 8)], 1_000_i64, &mut [0.0; 64]), super::super::centre_time(&[1.0, 0.5, 0.25, 0.125], 1_000.0));
+    }
 }
