@@ -411,6 +411,8 @@ nm -D --defined-only target/release/libricemath_acoustics_capi.so | awk '$3 ~ /^
 sed -n -E '/^(int32_t |const char \*)/s/^[^(]*(rm_acoustics_[^(]+)\(.*/\1/p' capi/include/ricemath_acoustics.h capi/include/ricemath_acoustics_uncertain.h | sort > target/capi/declared
 test -s target/capi/exported && test -s target/capi/declared
 diff -u target/capi/exported target/capi/declared
+step "languages: each language has each function of the C header"
+python3 -I tools/check_language_functions.py --exports target/release/libricemath_acoustics_capi.so
 step "C library: header is valid C99 and C++11"
 echo '#include "ricemath_acoustics.h"' | cc -std=c99 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c -
 echo '#include "ricemath_acoustics.h"' | c++ -std=c++11 -Wall -Wextra -Werror -pedantic -fsyntax-only -I capi/include -x c++ -
@@ -917,6 +919,9 @@ for part in tools/gate.d/[0-9][0-9]-*.sh; do
     [ -f "$part" ] || continue
     (. "./$part")
 done
+step "languages: the self-test and the check against the C header"
+python3 -I tools/check_language_functions.py --self-test
+python3 -I tools/check_language_functions.py
 step "user pages: function sections, plain words, footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py

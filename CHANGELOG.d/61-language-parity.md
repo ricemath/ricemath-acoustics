@@ -1,0 +1,1 @@
+- Tool: `tools/check_language_functions.py` compares the C header with each language folder; `tools/language_gaps.txt` lists the functions that a language does not have yet. `--self-test`, the plain run and `--exports` are steps of the gate. No stored result changes.

@@ -1,0 +1,241 @@
+# Functions of the C header that a language does not have yet. Write them; add no line.
+a_weighting_f32: ada excel excel-xll matlab wasm
+a_weighting_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+a_weighting_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+a_weighting_propagate: ada excel excel-xll java matlab perl
+a_weighting_u: ada cobol csharp fortran java matlab perl r wasm
+absorption_area_f32: ada excel excel-xll matlab wasm
+air_density_f32: ada excel excel-xll matlab wasm
+air_density_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+air_density_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+air_density_propagate: ada excel excel-xll java matlab perl
+air_density_u: ada cobol csharp fortran java matlab perl r wasm
+allowed_duration_f32: ada excel excel-xll go matlab wasm
+allowed_duration_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+allowed_duration_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+allowed_duration_propagate: ada excel excel-xll java matlab perl
+allowed_duration_u: ada cobol csharp fortran java matlab perl r wasm
+amplitude_ratio_from_db_f32: ada excel excel-xll matlab wasm
+amplitude_ratio_from_db_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+amplitude_ratio_from_db_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+amplitude_ratio_from_db_propagate: ada excel excel-xll java matlab perl
+amplitude_ratio_from_db_u: ada cobol csharp fortran java matlab perl r wasm
+band_bank_accumulate: r
+band_bank_accumulate_f32: ada excel excel-xll go matlab r wasm
+band_bank_design: r
+band_bank_design_f32: ada excel excel-xll go matlab r wasm
+band_bank_levels: r
+band_bank_levels_f32: ada excel excel-xll go matlab r wasm
+band_edges_f32: ada excel excel-xll matlab wasm
+band_filter_f32: ada excel excel-xll go matlab wasm
+band_index_f32: ada excel excel-xll matlab wasm
+c_weighting_f32: ada excel excel-xll matlab wasm
+c_weighting_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+c_weighting_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+c_weighting_propagate: ada excel excel-xll java matlab perl
+c_weighting_u: ada cobol csharp fortran java matlab perl r wasm
+calibration_factor: r
+calibration_factor_f32: ada excel excel-xll go matlab r wasm
+calibration_level_u: r
+calibration_level_u_f32: ada excel excel-xll go matlab r wasm
+centre_time_f32: ada excel excel-xll matlab wasm
+channel_weights: r
+channel_weights_f32: ada excel excel-xll go matlab r wasm
+characteristic_impedance_air_f32: ada excel excel-xll matlab wasm
+characteristic_impedance_air_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+characteristic_impedance_air_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+characteristic_impedance_air_propagate: ada excel excel-xll java matlab perl
+characteristic_impedance_air_u: ada cobol csharp fortran java matlab perl r wasm
+clarity_f32: ada excel excel-xll matlab wasm
+critical_distance_f32: ada excel excel-xll go matlab wasm
+critical_distance_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+critical_distance_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+critical_distance_propagate: ada excel excel-xll java matlab perl
+critical_distance_u: ada cobol csharp fortran java matlab perl r wasm
+critical_frequency_f32: ada excel excel-xll matlab wasm
+critical_frequency_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+critical_frequency_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+critical_frequency_propagate: ada excel excel-xll java matlab perl
+critical_frequency_u: ada cobol csharp fortran java matlab perl r wasm
+daily_exposure_level_f32: ada excel excel-xll go matlab wasm
+db_difference_f32: ada excel excel-xll matlab wasm
+db_difference_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+db_difference_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+db_difference_propagate: ada excel excel-xll java matlab perl
+db_difference_u: ada cobol csharp fortran java matlab perl r wasm
+db_from_amplitude_ratio_f32: ada excel excel-xll matlab wasm
+db_from_amplitude_ratio_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+db_from_amplitude_ratio_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+db_from_amplitude_ratio_propagate: ada excel excel-xll java matlab perl
+db_from_amplitude_ratio_u: ada cobol csharp fortran java matlab perl r wasm
+db_from_power_ratio_f32: ada excel excel-xll matlab wasm
+db_from_power_ratio_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+db_from_power_ratio_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+db_from_power_ratio_propagate: ada excel excel-xll java matlab perl
+db_from_power_ratio_u: ada cobol csharp fortran java matlab perl r wasm
+db_mean_f32: ada excel excel-xll matlab wasm
+db_sum_f32: ada excel excel-xll matlab wasm
+decay_time_between_f32: ada excel excel-xll matlab wasm
+decay_time_f32: ada excel excel-xll matlab wasm
+definition_f32: ada excel excel-xll matlab wasm
+direct_reverberant_level_f32: ada excel excel-xll go matlab wasm
+direct_reverberant_level_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+direct_reverberant_level_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+direct_reverberant_level_propagate: ada excel excel-xll java matlab perl
+direct_reverberant_level_u: ada cobol csharp fortran java matlab perl r wasm
+dose_to_twa_f32: ada excel excel-xll go matlab wasm
+dose_to_twa_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+dose_to_twa_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+dose_to_twa_propagate: ada excel excel-xll java matlab perl
+dose_to_twa_u: ada cobol csharp fortran java matlab perl r wasm
+equivalent_level_f32: ada excel excel-xll matlab wasm
+exact_centre_frequency_f32: ada excel excel-xll matlab wasm
+exceedance_level_f32: ada excel excel-xll matlab wasm
+exponential_mean_squares_f32: ada excel excel-xll go matlab wasm
+exposure_level_f32: ada excel excel-xll matlab wasm
+exposure_level_from_leq_f32: ada excel excel-xll matlab wasm
+exposure_level_from_leq_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+exposure_level_from_leq_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+exposure_level_from_leq_propagate: ada excel excel-xll java matlab perl
+exposure_level_from_leq_u: ada cobol csharp fortran java matlab perl r wasm
+eyring_mean_coefficient_f32: ada excel excel-xll go matlab wasm
+eyring_mean_coefficient_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+eyring_mean_coefficient_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+eyring_mean_coefficient_propagate: ada excel excel-xll java matlab perl
+eyring_mean_coefficient_u: ada cobol csharp fortran java matlab perl r wasm
+eyring_reverberation_time_f32: ada excel excel-xll matlab wasm
+eyring_reverberation_time_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+eyring_reverberation_time_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+eyring_reverberation_time_propagate: ada excel excel-xll java matlab perl
+eyring_reverberation_time_u: ada cobol csharp fortran java matlab perl r wasm
+fitzroy_reverberation_time_f32: ada excel excel-xll go matlab wasm
+frequency_weighting_f32: ada excel excel-xll matlab wasm
+frequency_weighting_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+frequency_weighting_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+frequency_weighting_propagate: ada excel excel-xll java matlab perl
+frequency_weighting_u: ada cobol csharp fortran java matlab perl r wasm
+heat_capacity_ratio_humid_air_f32: ada excel excel-xll go matlab wasm
+heat_capacity_ratio_humid_air_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+heat_capacity_ratio_humid_air_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+heat_capacity_ratio_humid_air_propagate: ada excel excel-xll java matlab perl
+heat_capacity_ratio_humid_air_u: ada cobol csharp fortran java matlab perl r wasm
+highest_band_index: r
+highest_band_index_f32: ada excel excel-xll go matlab r wasm
+humid_air_density_f32: ada excel excel-xll go matlab wasm
+humid_air_density_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+humid_air_density_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+humid_air_density_propagate: ada excel excel-xll java matlab perl
+humid_air_density_u: ada cobol csharp fortran java matlab perl r wasm
+integrated_loudness: r
+integrated_loudness_f32: ada excel excel-xll go matlab r wasm
+k_weighting_design: r
+k_weighting_design_f32: ada excel excel-xll go matlab r wasm
+level_sum_and_distance: ada csharp excel-xll fortran go matlab perl r
+level_sum_and_distance_f32: ada csharp excel excel-xll fortran go matlab perl r wasm
+loudness_from_power: r
+loudness_from_power_f32: ada excel excel-xll go matlab r wasm
+loudness_from_power_u: r
+loudness_from_power_u_f32: ada excel excel-xll go matlab r wasm
+mass_law_diffuse_f32: ada excel excel-xll matlab wasm
+mass_law_diffuse_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+mass_law_diffuse_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+mass_law_diffuse_propagate: ada excel excel-xll java matlab perl
+mass_law_diffuse_u: ada cobol csharp fortran java matlab perl r wasm
+mass_law_normal_f32: ada excel excel-xll matlab wasm
+mass_law_normal_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+mass_law_normal_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+mass_law_normal_propagate: ada excel excel-xll java matlab perl
+mass_law_normal_u: ada cobol csharp fortran java matlab perl r wasm
+max_time_weighted_level_f32: ada excel excel-xll go matlab wasm
+mean_absorption_coefficient_f32: ada excel excel-xll matlab wasm
+mean_free_path_f32: ada excel excel-xll go matlab wasm
+mean_free_path_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+mean_free_path_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+mean_free_path_propagate: ada excel excel-xll java matlab perl
+mean_free_path_u: ada cobol csharp fortran java matlab perl r wasm
+millington_reverberation_time_f32: ada excel excel-xll matlab wasm
+modal_density_f32: ada excel excel-xll go matlab wasm
+modal_density_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+modal_density_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+modal_density_propagate: ada excel excel-xll java matlab perl
+modal_density_u: ada cobol csharp fortran java matlab perl r wasm
+mode_count_f32: ada excel excel-xll go matlab wasm
+mode_count_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+mode_count_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+mode_count_propagate: ada excel excel-xll java matlab perl
+mode_count_u: ada cobol csharp fortran java matlab perl r wasm
+molar_mass_humid_air_f32: ada excel excel-xll go matlab wasm
+molar_mass_humid_air_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+molar_mass_humid_air_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+molar_mass_humid_air_propagate: ada excel excel-xll java matlab perl
+molar_mass_humid_air_u: ada cobol csharp fortran java matlab perl r wasm
+momentary_loudness_series: r
+momentary_loudness_series_f32: ada excel excel-xll go matlab r wasm
+noise_dose_f32: ada excel excel-xll go matlab wasm
+peak_level_f32: ada excel excel-xll go matlab wasm
+power_ratio_from_db_f32: ada excel excel-xll matlab wasm
+power_ratio_from_db_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+power_ratio_from_db_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+power_ratio_from_db_propagate: ada excel excel-xll java matlab perl
+power_ratio_from_db_u: ada cobol csharp fortran java matlab perl r wasm
+programme_loudness: r
+programme_loudness_f32: ada excel excel-xll go matlab r wasm
+recording_band_levels: r
+recording_band_levels_f32: ada excel excel-xll go matlab r wasm
+recording_level_series: r
+recording_level_series_f32: ada excel excel-xll go matlab r wasm
+recording_total_level: r
+recording_total_level_f32: ada excel excel-xll go matlab r wasm
+rectangular_mode_frequency_f32: ada excel excel-xll go matlab wasm
+room_constant_f32: ada excel excel-xll go matlab wasm
+room_constant_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+room_constant_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+room_constant_propagate: ada excel excel-xll java matlab perl
+room_constant_u: ada cobol csharp fortran java matlab perl r wasm
+sabine_absorption_area_f32: ada excel excel-xll go matlab wasm
+sabine_absorption_area_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+sabine_absorption_area_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sabine_absorption_area_propagate: ada excel excel-xll java matlab perl
+sabine_absorption_area_u: ada cobol csharp fortran java matlab perl r wasm
+sabine_reverberation_time_f32: ada excel excel-xll matlab wasm
+sabine_reverberation_time_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+sabine_reverberation_time_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+sabine_reverberation_time_propagate: ada excel excel-xll java matlab perl
+sabine_reverberation_time_u: ada cobol csharp fortran java matlab perl r wasm
+schroeder_decay_f32: ada excel excel-xll matlab wasm
+schroeder_frequency_f32: ada excel excel-xll go matlab wasm
+schroeder_frequency_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+schroeder_frequency_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+schroeder_frequency_propagate: ada excel excel-xll java matlab perl
+schroeder_frequency_u: ada cobol csharp fortran java matlab perl r wasm
+segment_length: r
+segment_length_f32: ada excel excel-xll go matlab r wasm
+segment_powers: r
+segment_powers_f32: ada excel excel-xll go matlab r wasm
+short_term_loudness_series: r
+short_term_loudness_series_f32: ada excel excel-xll go matlab r wasm
+sos_filter_f32: ada excel excel-xll go matlab wasm
+sos_response_db_f32: ada excel excel-xll go matlab wasm
+speed_of_sound_air_f32: ada excel excel-xll matlab wasm
+speed_of_sound_air_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+speed_of_sound_air_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+speed_of_sound_air_propagate: ada excel excel-xll java matlab perl
+speed_of_sound_air_u: ada cobol csharp fortran java matlab perl r wasm
+speed_of_sound_humid_air_f32: ada excel excel-xll go matlab wasm
+speed_of_sound_humid_air_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+speed_of_sound_humid_air_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+speed_of_sound_humid_air_propagate: ada excel excel-xll java matlab perl
+speed_of_sound_humid_air_u: ada cobol csharp fortran java matlab perl r wasm
+version: excel-xll
+wavelength_f32: ada excel excel-xll matlab wasm
+wavelength_f32_propagate: ada cobol csharp excel excel-xll fortran go java matlab perl wasm
+wavelength_f32_u: ada cobol csharp excel excel-xll fortran go java matlab perl r wasm
+wavelength_propagate: ada excel excel-xll java matlab perl
+wavelength_u: ada cobol csharp fortran java matlab perl r wasm
+weighted_band_levels_f32: ada excel excel-xll go matlab wasm
+weighted_energy_accumulate: r
+weighted_energy_accumulate_f32: ada excel excel-xll go matlab r wasm
+weighted_total_level_f32: ada excel excel-xll go matlab wasm
+weighting_filter_f32: ada excel excel-xll go matlab wasm
+windowed_loudness: r
+windowed_loudness_f32: ada excel excel-xll go matlab r wasm
