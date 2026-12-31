@@ -5,3 +5,4 @@ Inspection found repository-only gate tests included in the package; they source
 Added package-aware gate regression tests: absent scripts return only outside RICEMATH_REPO_TESTS=1; the positive tool test now uses a shell builtin rather than a host path.
 Expanded startup checks to language compilers, lint tools, Rust components, R modules, PHP FFI and AUnit; reproduced Ada skip failures before correcting the called Ada and Fortran scripts.
 Focused checks pass: 146 Node scenarios and 4 Rust tests, including Ada failure behavior and missing-tool aggregation. Rust clippy passes. Next I will verify the packaged-test context and module-specific failure cases.
+The focused package gate step passes: 4 tests in the unpacked crate. mw-test selected the Rust file but collected zero tests; explicit cargo --test runs and clippy pass. Module failure coverage and final formatting checks are in progress.
