@@ -22,35 +22,16 @@ J="-j 2"
 . tools/gate_tools.sh
 check_tools c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node ruff rustup \
   staticcheck tsc wine x86_64-w64-mingw32-gcc maturin perlcritic perltidy podchecker \
-  py:pytest perl:Test2::V0 perl:FFI::Platypus=2.00 target:thumbv7em-none-eabihf || exit 1
+  py:pytest perl:Test2::V0 perl:FFI::Platypus=2.00 aarch64-linux-gnu-gcc qemu-aarch64 \
+  target:thumbv7em-none-eabihf target:x86_64-pc-windows-gnu target:aarch64-unknown-linux-gnu || exit 1
 
 step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() {
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
-}
-require_target() {
-  local installed target
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  while IFS= read -r target; do
-    if [ "$target" = "$1" ]; then return; fi
-  done <<< "$installed"
-  fail "required Rust target $1 is not installed (rustup target add $1)"
-}
 
-
-require_target x86_64-pc-windows-gnu
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
-
-for tool in aarch64-linux-gnu-gcc qemu-aarch64; do
-  require_tool "$tool"
-done
-for target in aarch64-unknown-linux-gnu; do
-  require_target "$target"
-done
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs tests/simd-gate.mjs
