@@ -5,3 +5,4 @@ Read the repository plan and Python packaging/gate conventions; building only th
 - 2026-12-31T12:12:19Z launcher: no commit for 60 s; 121 s elapsed. Files changed so far: docs/worker-notes/demand-37f5145c2c4e4fceb2070dbb4627acca.md.
 The new resource test fails as expected before the catalog exists. mw-test selected Rust and collected no tests, so focused Python verification uses the gate's pytest command directly.
 Enumerated 84 plain public APIs. decay_time is withdrawn: its catalog notice and example will report its documented error only, without testing a numerical value.
+- 2026-12-31T12:14:50Z launcher: no commit for 60 s; 273 s elapsed. Files changed so far: CHANGELOG.d/assistant.md, docs/worker-notes/demand-37f5145c2c4e4fceb2070dbb4627acca.md, python/pyproject.toml, python/tests/test_assistant.py, tools/check_assistant.py, tools/gate.d/80-assistant.sh, tools/gate.sh.
