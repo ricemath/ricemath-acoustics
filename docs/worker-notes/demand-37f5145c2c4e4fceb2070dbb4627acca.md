@@ -9,3 +9,4 @@ Enumerated 84 plain public APIs. decay_time is withdrawn: its catalog notice and
 Draft catalog examples all execute; added 44 questions spanning all 12 groups and the package/gate wiring. Checking rankings before final metadata and wheel validation.
 Catalog and checker now pass: 84 functions, 44 questions; the resource test passes. Building an offline maturin wheel to verify installed package data and the compiled backend.
 The offline wheel builds successfully and includes assistant.json. Added documentation of units, source labels and mutable buffer examples; checking the installed wheel next.
+Installed-wheel resource comparison passed without checkout imports or library environment overrides; the installed compiled backend also passes all 84 examples and 44 searches. Finishing focused lint, syntax and metadata checks.
