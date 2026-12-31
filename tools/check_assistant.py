@@ -83,7 +83,8 @@ def simple(value: object) -> object:
         return {k: simple(v) for k, v in value.items()}
     asdict = getattr(value, "_asdict", None)
     if callable(asdict):
-        return {k: simple(v) for k, v in asdict().items()}
+        record = typing.cast("dict[str, object]", asdict())
+        return {k: simple(v) for k, v in record.items()}
     if isinstance(value, list | tuple | array):
         return [simple(x) for x in value]
     # The compiled Python records expose fields rather than dataclass metadata.
