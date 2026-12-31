@@ -585,7 +585,7 @@ recording_band_levels <- function(fraction, first_index, order, samples, sample_
 }
 
 weighted_energy_accumulate <- function(sos, state, samples, calibration, energy, single = FALSE) {
-  args <- list(.rm_rows(sos, 6L, "sos"), .rm_rows(state, 2L, "state"), .rm_vector(samples, "samples"), .rm_number(calibration, "calibration"), .rm_vector(energy, "energy"))
+  args <- list(.rm_rows(sos, 6L, "sos"), .rm_rows(state, 2L, "state"), .rm_vector(samples, "samples"), .rm_number(calibration, "calibration"), .rm_number(energy, "energy"))
   res <- .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_weighted_energy_accumulate_f32), args))
             else do.call(.Call, c(list(C_weighted_energy_accumulate), args)))
   res$state <- matrix(res$state, ncol = 2L, byrow = TRUE)

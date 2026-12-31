@@ -103,6 +103,7 @@ def _scalar_output(fn: dict, n: str, t: str, name: str, *, single: bool) -> tupl
     if n == "out" and fn["name"] in ("weighting_filter", "band_filter", "band_bank_design", "channel_weights"):
         suffix = "f32" if single else "f64"
         result = (f"rm_vector_{suffix}(weights, out)" if fn["name"] == "channel_weights"
+                  else f"rm_rows_{suffix}(sos, sos_n)" if fn["name"] == "band_bank_design"
                   else f"rm_rows_{suffix}(sos, out)")
         return ("    size_t out = 0;", result)
     if (n == "out" and fn["name"] not in OUT_LEN and n not in BUFFERS.get(fn["name"], {})) or (n == "out" and "decay_time" in name):
@@ -175,16 +176,20 @@ def c_wrapper(fn: dict, *, single: bool) -> str:
         result = f"rm_vector_{suffix}(out, written)"
     if fn["name"] == "k_weighting_design":
         result = f"rm_rows_{suffix}(out, 2)"
+    returns = []
     if fn["name"] in STREAMING:
         output = STREAMING[fn["name"]]
         length = "written" if fn["name"] == "segment_powers" else f"{output}_n"
-        result = f"rm_filtered(rm_vector_{suffix}({output}, {length}), rm_vector_{suffix}(state, state_n))"
+        returns = [f"    SEXP value = PROTECT(rm_vector_{suffix}({output}, {length}));",
+                   f"    SEXP updated = PROTECT(rm_vector_{suffix}(state, state_n));",
+                   "    SEXP answer = rm_success(rm_filtered(value, updated));",
+                   "    UNPROTECT(2);", "    return answer;"]
     params = ", ".join(f"SEXP r_{n}" for n in given)
     head = f"static SEXP w_{name}({params}) {{"
     lines = [head, *body, "    rm_acoustics_error_detail detail;",
              f"    int32_t code = rm_acoustics_{name}({', '.join(call)}, &detail);",
              "    if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);",
-             f"    return rm_success({result});", "}"]
+             *(returns or [f"    return rm_success({result});"]), "}"]
     return "\n".join(lines) + "\n"
 
 
@@ -350,6 +355,8 @@ void R_init_ricemathacoustics(DllInfo *dll) {
 def convert(a: dict, fn: str = "") -> str:
     """Return the R expression that checks and converts one input."""
     n = a["name"]
+    if n == "energy" and fn == "weighted_energy_accumulate":
+        return '.rm_number(energy, "energy")'
     if n == "state" and fn == "segment_powers":
         return '.rm_rows(state, 4L, "state")'
     if a["type"] == "size_t":

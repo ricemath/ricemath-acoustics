@@ -3047,7 +3047,11 @@ static SEXP w_sos_filter(SEXP r_sos, SEXP r_state, SEXP r_input) {
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_sos_filter(sos, sos_n / 6, state, state_n / 2, input, input_n, out, out_n, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
-    return rm_success(rm_filtered(rm_vector_f64(out, out_n), rm_vector_f64(state, state_n)));
+    SEXP value = PROTECT(rm_vector_f64(out, out_n));
+    SEXP updated = PROTECT(rm_vector_f64(state, state_n));
+    SEXP answer = rm_success(rm_filtered(value, updated));
+    UNPROTECT(2);
+    return answer;
 }
 
 static SEXP w_sos_filter_f32(SEXP r_sos, SEXP r_state, SEXP r_input) {
@@ -3065,7 +3069,11 @@ static SEXP w_sos_filter_f32(SEXP r_sos, SEXP r_state, SEXP r_input) {
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_sos_filter_f32(sos, sos_n / 6, state, state_n / 2, input, input_n, out, out_n, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
-    return rm_success(rm_filtered(rm_vector_f32(out, out_n), rm_vector_f32(state, state_n)));
+    SEXP value = PROTECT(rm_vector_f32(out, out_n));
+    SEXP updated = PROTECT(rm_vector_f32(state, state_n));
+    SEXP answer = rm_success(rm_filtered(value, updated));
+    UNPROTECT(2);
+    return answer;
 }
 
 static SEXP w_weighted_band_levels(SEXP r_weighting, SEXP r_fraction, SEXP r_first_index, SEXP r_band_levels) {
@@ -3182,7 +3190,7 @@ static SEXP w_band_bank_design(SEXP r_fraction, SEXP r_first_index, SEXP r_order
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_band_bank_design(fraction, first_index, order, sample_rate, sos, sos_n, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
-    return rm_success(rm_rows_f64(sos, out));
+    return rm_success(rm_rows_f64(sos, sos_n));
 }
 
 static SEXP w_band_bank_design_f32(SEXP r_fraction, SEXP r_first_index, SEXP r_order, SEXP r_sample_rate, SEXP r_band_count) {
@@ -3197,7 +3205,7 @@ static SEXP w_band_bank_design_f32(SEXP r_fraction, SEXP r_first_index, SEXP r_o
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_band_bank_design_f32(fraction, first_index, order, sample_rate, sos, sos_n, &out, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
-    return rm_success(rm_rows_f32(sos, out));
+    return rm_success(rm_rows_f32(sos, sos_n));
 }
 
 static SEXP w_band_bank_accumulate(SEXP r_order, SEXP r_sos, SEXP r_state, SEXP r_samples, SEXP r_calibration, SEXP r_energy) {
@@ -3218,7 +3226,11 @@ static SEXP w_band_bank_accumulate(SEXP r_order, SEXP r_sos, SEXP r_state, SEXP 
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_band_bank_accumulate(order, sos, sos_n / 6, state, state_n / 2, samples, samples_n, calibration, energy, energy_n, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
-    return rm_success(rm_filtered(rm_vector_f64(energy, energy_n), rm_vector_f64(state, state_n)));
+    SEXP value = PROTECT(rm_vector_f64(energy, energy_n));
+    SEXP updated = PROTECT(rm_vector_f64(state, state_n));
+    SEXP answer = rm_success(rm_filtered(value, updated));
+    UNPROTECT(2);
+    return answer;
 }
 
 static SEXP w_band_bank_accumulate_f32(SEXP r_order, SEXP r_sos, SEXP r_state, SEXP r_samples, SEXP r_calibration, SEXP r_energy) {
@@ -3239,7 +3251,11 @@ static SEXP w_band_bank_accumulate_f32(SEXP r_order, SEXP r_sos, SEXP r_state, S
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_band_bank_accumulate_f32(order, sos, sos_n / 6, state, state_n / 2, samples, samples_n, calibration, energy, energy_n, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
-    return rm_success(rm_filtered(rm_vector_f32(energy, energy_n), rm_vector_f32(state, state_n)));
+    SEXP value = PROTECT(rm_vector_f32(energy, energy_n));
+    SEXP updated = PROTECT(rm_vector_f32(state, state_n));
+    SEXP answer = rm_success(rm_filtered(value, updated));
+    UNPROTECT(2);
+    return answer;
 }
 
 static SEXP w_band_bank_levels(SEXP r_energy, SEXP r_count, SEXP r_reference) {
@@ -3333,7 +3349,11 @@ static SEXP w_weighted_energy_accumulate(SEXP r_sos, SEXP r_state, SEXP r_sample
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_weighted_energy_accumulate(sos, sos_n / 6, state, state_n / 2, samples, samples_n, calibration, energy, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
-    return rm_success(rm_filtered(rm_vector_f64(energy, energy_n), rm_vector_f64(state, state_n)));
+    SEXP value = PROTECT(rm_vector_f64(energy, energy_n));
+    SEXP updated = PROTECT(rm_vector_f64(state, state_n));
+    SEXP answer = rm_success(rm_filtered(value, updated));
+    UNPROTECT(2);
+    return answer;
 }
 
 static SEXP w_weighted_energy_accumulate_f32(SEXP r_sos, SEXP r_state, SEXP r_samples, SEXP r_calibration, SEXP r_energy) {
@@ -3353,7 +3373,11 @@ static SEXP w_weighted_energy_accumulate_f32(SEXP r_sos, SEXP r_state, SEXP r_sa
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_weighted_energy_accumulate_f32(sos, sos_n / 6, state, state_n / 2, samples, samples_n, calibration, energy, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
-    return rm_success(rm_filtered(rm_vector_f32(energy, energy_n), rm_vector_f32(state, state_n)));
+    SEXP value = PROTECT(rm_vector_f32(energy, energy_n));
+    SEXP updated = PROTECT(rm_vector_f32(state, state_n));
+    SEXP answer = rm_success(rm_filtered(value, updated));
+    UNPROTECT(2);
+    return answer;
 }
 
 static SEXP w_recording_total_level(SEXP r_weighting, SEXP r_samples, SEXP r_sample_rate, SEXP r_calibration, SEXP r_reference) {
@@ -3515,7 +3539,11 @@ static SEXP w_segment_powers(SEXP r_samples, SEXP r_frames, SEXP r_channel_count
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_segment_powers(samples, samples_n, frames, channel_count, weights, weights_n, sample_rate, state, state_n / 4, out, out_n, &written, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
-    return rm_success(rm_filtered(rm_vector_f64(out, written), rm_vector_f64(state, state_n)));
+    SEXP value = PROTECT(rm_vector_f64(out, written));
+    SEXP updated = PROTECT(rm_vector_f64(state, state_n));
+    SEXP answer = rm_success(rm_filtered(value, updated));
+    UNPROTECT(2);
+    return answer;
 }
 
 static SEXP w_segment_powers_f32(SEXP r_samples, SEXP r_frames, SEXP r_channel_count, SEXP r_weights, SEXP r_sample_rate, SEXP r_state) {
@@ -3537,7 +3565,11 @@ static SEXP w_segment_powers_f32(SEXP r_samples, SEXP r_frames, SEXP r_channel_c
     rm_acoustics_error_detail detail;
     int32_t code = rm_acoustics_segment_powers_f32(samples, samples_n, frames, channel_count, weights, weights_n, sample_rate, state, state_n / 4, out, out_n, &written, &detail);
     if (code != RM_ACOUSTICS_OK) return rm_failure(code, &detail);
-    return rm_success(rm_filtered(rm_vector_f32(out, written), rm_vector_f32(state, state_n)));
+    SEXP value = PROTECT(rm_vector_f32(out, written));
+    SEXP updated = PROTECT(rm_vector_f32(state, state_n));
+    SEXP answer = rm_success(rm_filtered(value, updated));
+    UNPROTECT(2);
+    return answer;
 }
 
 static SEXP w_loudness_from_power(SEXP r_power) {
