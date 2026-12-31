@@ -69,7 +69,7 @@ def main() -> int:
     bad = 0
     for path in sorted((ROOT / "src").rglob("*.rs")):
         # The generator writes form docs from the plain function.
-        if "generated" in path.relative_to(ROOT / "src").parts:
+        if path.is_relative_to(ROOT / "src" / "generated"):
             continue
         for lineno, name, missing in check_file(path):
             rel = path.relative_to(ROOT)

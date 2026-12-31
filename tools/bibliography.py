@@ -49,7 +49,7 @@ def public_functions(root: Path) -> dict[str, list[tuple[Path, int]]]:
     out: dict[str, list[tuple[Path, int]]] = {}
     for p in sorted((root / "src").rglob("*.rs")):
         # Generated forms inherit the citation of their plain function.
-        if "generated" in p.relative_to(root / "src").parts:
+        if p.is_relative_to(root / "src" / "generated"):
             continue
         cur = None
         for i, ln in enumerate(p.read_text().splitlines()):
