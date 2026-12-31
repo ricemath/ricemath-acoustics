@@ -1,0 +1,1 @@
+- Document 60 proposed music arithmetic functions with domains, derivations and independently checked examples; add catalogue structure and public-name checks.

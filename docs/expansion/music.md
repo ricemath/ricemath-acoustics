@@ -156,9 +156,9 @@ Formula: x = reference_note + steps*log2(frequency/reference); result = (x-floor
 Errors: common errors above; none beyond the common errors.
 Derivation: One grid step is 1200/steps cents; multiply the residual from the nearest integer by this amount. Exact ties select the upper note and return negative detuning.
 
-- Worked: frequency=440, reference_note=69, reference=440, steps=12 -> 0; check: (reference_note+steps*ln(frequency/reference)/ln(2)-floor(reference_note+steps*ln(frequency/reference)/ln(2)+1/2))*(1200/steps) = 0.0.
-- Worked: frequency=880, reference_note=69, reference=440, steps=12 -> 0; check: (reference_note+steps*ln(frequency/reference)/ln(2)-floor(reference_note+steps*ln(frequency/reference)/ln(2)+1/2))*(1200/steps) = 0.0.
-- Worked: frequency=220, reference_note=69, reference=440, steps=12 -> 0; check: (reference_note+steps*ln(frequency/reference)/ln(2)-floor(reference_note+steps*ln(frequency/reference)/ln(2)+1/2))*(1200/steps) = 0.0.
+- Worked: frequency=440, reference_note=69, reference=440, steps=12 -> 0; check: 100*(x-floor(x+1/2)), x=69+12*(ln(440)-ln(440))/ln(2) = 0.0.
+- Worked: frequency=445, reference_note=69, reference=440, steps=12 -> 19.5621747949; check: 100*(x-floor(x+1/2)), x=69+12*(ln(445)-ln(440))/ln(2) = 19.5621747949.
+- Worked: frequency=435, reference_note=69, reference=440, steps=12 -> -19.7857473463; check: 100*(x-floor(x+1/2)), x=69+12*(ln(435)-ln(440))/ln(2) = -19.7857473463.
 
 ### pitch_class
 
@@ -325,29 +325,29 @@ Derivation: Apply the defined pure-fifth stack to the caller reference; octave p
 
 ### pythagorean_comma_ratio
 
-- Input: none; unit: none; range: no arguments.
+- Input: commas; unit: signed comma count; range: any finite real.
 
-Result: positive comma ratio.
-Formula: ratio = (3/2)^12 / 2^7 = 531441/524288.
+Result: positive interval ratio.
+Formula: ratio = (531441/524288)^commas.
 Errors: common errors above; none beyond the common errors.
-Derivation: Twelve harmonic-ratio fifths compared with seven exact octaves leave 3^12/2^19. This explicit construction defines the comma here.
+Derivation: Twelve pure fifths relative to seven octaves leave (3/2)^12/2^7 = 3^12/2^19 = 531441/524288. Repeating this closure multiplies its ratio; a signed fractional number of closures is defined by interpolation in logarithmic pitch.
 
-- Worked: none=0 -> 1.01364326477; check: exp(12*ln(3)-19*ln(2)) = 1.01364326477.
-- Worked: none=0 -> 1.01364326477; check: exp(12*ln(3)-19*ln(2)) = 1.01364326477.
-- Worked: none=0 -> 1.01364326477; check: exp(12*ln(3)-19*ln(2)) = 1.01364326477.
+- Worked: commas=-1 -> 0.986540368545; check: exp(commas*ln(531441/524288)) = 0.986540368545.
+- Worked: commas=0 -> 1; check: exp(commas*ln(531441/524288)) = 1.0.
+- Worked: commas=1 -> 1.01364326477; check: exp(commas*ln(531441/524288)) = 1.01364326477.
 
 ### syntonic_comma_ratio
 
-- Input: none; unit: none; range: no arguments.
+- Input: commas; unit: signed comma count; range: any finite real.
 
-Result: positive comma ratio.
-Formula: ratio = ((3/2)^4 / 2^2) / (5/4) = 81/80.
+Result: positive interval ratio.
+Formula: ratio = (81/80)^commas.
 Errors: common errors above; none beyond the common errors.
-Derivation: Four pure fifths lowered two octaves give 81/64; compare that with the just major-third ratio 5/4 to obtain 81/80. This construction defines the comma here.
+Derivation: Four pure fifths lowered two octaves give 81/64. Dividing this by the just third 5/4 gives 81/80. Stacking commas multiplies this ratio; fractional commas are defined by interpolation in logarithmic pitch.
 
-- Worked: none=0 -> 1.0125; check: ((3/2)**4/4)/(5/4) = 1.0125.
-- Worked: none=0 -> 1.0125; check: ((3/2)**4/4)/(5/4) = 1.0125.
-- Worked: none=0 -> 1.0125; check: ((3/2)**4/4)/(5/4) = 1.0125.
+- Worked: commas=-1 -> 0.987654320988; check: exp(commas*ln(81/80)) = 0.987654320988.
+- Worked: commas=0 -> 1; check: exp(commas*ln(81/80)) = 1.0.
+- Worked: commas=1 -> 1.0125; check: exp(commas*ln(81/80)) = 1.0125.
 
 ### meantone_fifth_ratio
 
