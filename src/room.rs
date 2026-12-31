@@ -1583,3 +1583,8 @@ u_forms!(
     "[200.0_f64, 190.0]",
     "[2.0, 2.0]"
 );
+
+#[rustfmt::skip]
+#[path = "generated/room.rs"]
+mod forms;
+pub use forms::*;

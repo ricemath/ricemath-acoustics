@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+clarity	yes	native	-	rounded	yes		&[1.0, 0.5, 0.25, 0.125], 1000.0, 0.002	uncertain: to do
+definition	yes	native	-	rounded	yes		&[1.0, 0.5, 0.25, 0.125], 1000.0, 0.002	uncertain: to do
+centre_time	yes	native	-	rounded	yes		&[1.0, 0.5, 0.25, 0.125], 1000.0	uncertain: to do

@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+schroeder_decay	yes	native	-	-	-		&[1.0, 0.5, 0.25, 0.125], &mut [0.0; 4]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+decay_time	yes	native	-	-	-			ratio: withdrawn; no clear free source; uncertain: withdrawn
+decay_time_between	yes	native	-	-	-		&[1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125], 1000.0, -5.0, -25.0, &mut [0.0; 8]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation

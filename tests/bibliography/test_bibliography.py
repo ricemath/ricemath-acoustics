@@ -77,6 +77,31 @@ def test_new_function_without_entry_fails_and_is_named() -> None:
     assert "gamma: public function with no entry" in text
 
 
+def test_generated_forms_inherit_the_plain_citation() -> None:
+    """Given generated forms, when checking citations, then only plain functions need entries."""
+
+    def edit(root: Path) -> None:
+        folder = root / "src" / "generated"
+        folder.mkdir()
+        (folder / "m.rs").write_text(
+            "pub fn alpha_f32(x: f32) -> f32 { x }\n"
+            "pub fn alpha_ratio(x: i32) -> f64 { f64::from(x) }\n"
+        )
+
+    assert run(edit=edit)[0] == 0
+
+
+def test_handwritten_form_still_needs_its_own_citation() -> None:
+    """Given a handwritten form, when it has no entry, then the check still rejects it."""
+
+    def edit(root: Path) -> None:
+        (root / "src" / "m.rs").write_text(SRC + "pub fn alpha_ratio(x: f64) -> f64 { x }\n")
+
+    code, text = run(edit=edit)
+    assert code == 1
+    assert "alpha_ratio: public function with no entry" in text
+
+
 def test_read_none_function_must_be_in_gap_list() -> None:
     """Given a read-none function that is not in the gap list, the check fails."""
     code, text = run(alpha("missing", "none") + BETA)

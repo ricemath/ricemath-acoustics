@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+mass_law_normal	yes	native	yes	rounded	yes		10.0_f64, 1000.0, 413.0	
+mass_law_diffuse	yes	native	yes	rounded	yes		10.0, 1000.0, 413.0, 1.0	
+critical_frequency	yes	native	yes	rounded	yes		343.0_f64, 0.01, 2.0e11, 7800.0, 0.3	

@@ -277,3 +277,8 @@ pub fn centre_time<T: Float>(impulse: &[T], sample_rate: T) -> Result<T, Error> 
     let sums = energies(impulse, sample_rate)?;
     value(sums.moment / (sums.energy * sample_rate))
 }
+
+#[rustfmt::skip]
+#[path = "generated/clarity.rs"]
+mod forms;
+pub use forms::*;

@@ -1302,6 +1302,11 @@ pub fn wavelength_propagate<T: Float>(
     )
 }
 
+#[rustfmt::skip]
+#[path = "generated/air.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{

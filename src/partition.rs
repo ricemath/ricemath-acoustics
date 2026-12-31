@@ -474,3 +474,8 @@ u_forms!(
     "[343.0_f64, 0.012, 7.0e10, 2500.0, 0.22]",
     "[1.0, 0.0005, 1.0e9, 50.0, 0.01]"
 );
+
+#[rustfmt::skip]
+#[path = "generated/partition.rs"]
+mod forms;
+pub use forms::*;

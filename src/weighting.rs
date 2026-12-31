@@ -905,3 +905,8 @@ pub fn frequency_weighting_propagate<T: Float>(
         }
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/weighting.rs"]
+mod forms;
+pub use forms::*;

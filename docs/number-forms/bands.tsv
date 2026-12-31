@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+exact_centre_frequency	yes	native	-	-	-			no real parameter
+band_edges	yes	native	-	-	-			no real parameter
+band_index	yes	native	-	rounded	yes		3, 1000.0_f64	uncertain: the result is not a real number
+band_filter	yes	native	-	rounded	yes		3, 0, 2, 48000.0, &mut [[0.0; 6]; 2]	uncertain: to do
