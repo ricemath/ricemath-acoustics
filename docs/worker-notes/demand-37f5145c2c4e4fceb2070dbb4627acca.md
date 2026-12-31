@@ -10,3 +10,4 @@ Draft catalog examples all execute; added 44 questions spanning all 12 groups an
 Catalog and checker now pass: 84 functions, 44 questions; the resource test passes. Building an offline maturin wheel to verify installed package data and the compiled backend.
 The offline wheel builds successfully and includes assistant.json. Added documentation of units, source labels and mutable buffer examples; checking the installed wheel next.
 Installed-wheel resource comparison passed without checkout imports or library environment overrides; the installed compiled backend also passes all 84 examples and 44 searches. Finishing focused lint, syntax and metadata checks.
+Added only documented ACOUSTICS worksheet aliases and clarified count outputs. Focused source resource/build-settings tests, both assistant gate checks, ruff and shell syntax pass; refreshing the wheel for the final catalog bytes.
