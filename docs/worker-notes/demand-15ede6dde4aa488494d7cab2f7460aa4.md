@@ -3,3 +3,4 @@ Complete missing list entries and repair readers only where generated forms requ
 Run focused Rust tests, generation checks, bibliography and lint steps; the factory runs the full gate.
 Preserve existing function behavior and fixtures, and record findings here.
 Generated the twelve lists; the initial Rust test fails on unresolved example variables in bands, recording and weighting. Replace examples with complete expressions and exclude withdrawn decay_time forms.
+Completed examples and exact formulas for wavelength, room_constant and mean_free_path. Added bibliography regression tests (generated forms inherit citations; handwritten forms still require entries), confirmed the generated-form test fails before the reader fix, and updated documentation readers.

@@ -111,6 +111,17 @@ pub use room::{
 };
 pub use weighting::{a_weighting, c_weighting, frequency_weighting};
 
+// Generated forms follow the root paths of the plain release functions.
+pub use air::{air_density_ratio, characteristic_impedance_air_ratio, speed_of_sound_air_ratio, wavelength_ratio};
+pub use bands::{band_index_ratio};
+pub use clarity::{centre_time_ratio, clarity_ratio, definition_ratio};
+pub use db::{amplitude_ratio_from_db_ratio, db_difference_ratio, db_from_amplitude_ratio_ratio, db_from_power_ratio_ratio, db_mean_ratio, db_sum_ratio, power_ratio_from_db_ratio};
+pub use decay::{decay_time_between_ratio, schroeder_decay_ratio};
+pub use levels::{equivalent_level_ratio, exceedance_level_ratio, exposure_level_ratio, exposure_level_from_leq_ratio};
+pub use partition::{critical_frequency_ratio, mass_law_diffuse_ratio, mass_law_normal_ratio};
+pub use room::{absorption_area_ratio, eyring_reverberation_time_ratio, mean_absorption_coefficient_ratio, millington_reverberation_time_ratio, sabine_reverberation_time_ratio};
+pub use weighting::{a_weighting_ratio, c_weighting_ratio, frequency_weighting_ratio};
+
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 

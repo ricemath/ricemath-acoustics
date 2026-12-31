@@ -86,7 +86,10 @@ def root_functions(lib: str) -> list[str]:
     names = []
     for block in re.findall(r"^pub use [\w:]+::\{?([^;]*?)\};", lib, re.MULTILINE | re.DOTALL):
         names += [n.strip() for n in block.split(",") if n.strip()]
-    return [n for n in names if n[:1].islower()]
+    # Generated forms follow the documentation of their plain function.
+    generated = "\n".join(p.read_text() for p in (Path(__file__).resolve().parents[1] / "src/generated").glob("*.rs"))
+    forms = set(re.findall(r"^pub fn (\w+)", generated, re.MULTILINE))
+    return [n for n in names if n[:1].islower() and n not in forms]
 
 
 def sections(text: str) -> dict[str, str]:

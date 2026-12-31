@@ -8,6 +8,8 @@ mod common;
 fn readme_indexes_every_root_function() {
     let readme = include_str!("../README.md");
     let root = include_str!("../src/lib.rs");
+    // Generated forms use the README entry of their plain function.
+    let generated = generated_forms();
     let index = readme.split("\n### `").next().unwrap();
     for export in root.split("pub use ").skip(1) {
         let Some((module, names)) = export.split_once("::{") else {
@@ -20,6 +22,9 @@ fn readme_indexes_every_root_function() {
             continue;
         };
         for name in names.split(',').map(str::trim).filter(|n| !n.is_empty()) {
+            if generated.contains(name) {
+                continue;
+            }
             let row = format!("- [`{name}`](#{name}):");
             assert_eq!(index.matches(&row).count(), 1, "index entry for {name}");
         }
@@ -909,4 +914,21 @@ fn example_worked_band() -> Result<(), ricemath_acoustics::Error> {
     let index = band_index::<f64>(3, 500.0)?;
     println!("third-octave band {index}");
     Ok(())
+}
+
+/// The generator owns these names; handwritten forms still need documentation.
+fn generated_forms() -> std::collections::BTreeSet<String> {
+    let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated");
+    std::fs::read_dir(dir)
+        .into_iter()
+        .flatten()
+        .filter_map(|entry| std::fs::read_to_string(entry.ok()?.path()).ok())
+        .flat_map(|text| {
+            text.lines()
+                .filter_map(|line| line.strip_prefix("pub fn "))
+                .filter_map(|rest| rest.split(['(', '<']).next())
+                .map(str::to_owned)
+                .collect::<Vec<_>>()
+        })
+        .collect()
 }

@@ -4,6 +4,6 @@ c_weighting	yes	native	yes	rounded	yes		1000.0_f64
 frequency_weighting	yes	native	yes	rounded	yes		Weighting::Z, 1000.0_f64	
 weighting_filter	yes	native	-	rounded	yes		Weighting::A, 48000.0, &mut [[0.0; 6]; 3]	uncertain: the result is not a real number
 sos_response_db	yes	native	-	rounded	yes		&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], 1000.0, 48000.0	uncertain: to do
-sos_filter	yes	native	-	rounded	yes		&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[1.0, 0.5], &mut [0.0; 2]	uncertain: to do
-weighted_band_levels	yes	native	-	rounded	yes		Weighting::Z, 1, 0, &[42.0], &mut [0.0; 1]	uncertain: to do
+sos_filter	yes	native	-	-	yes		&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[1.0, 0.5], &mut [0.0; 2]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+weighted_band_levels	yes	native	-	-	yes		Weighting::Z, 1, 0, &[42.0], &mut [0.0; 1]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
 weighted_total_level	yes	native	-	rounded	yes		Weighting::Z, 1, 0, &[42.0_f64]	uncertain: to do
