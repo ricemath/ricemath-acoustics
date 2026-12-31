@@ -54,6 +54,13 @@ mod tests {
     }
 
     #[test]
+    fn mass_law_diffuse_forms() {
+        assert_eq!(mass_law_diffuse_ratio(10_i64, 1_000_i64, 413_i64, 1_i64), super::super::mass_law_diffuse(10.0, 1_000.0, 413.0, 1.0));
+        let big = mass_law_diffuse_ratio(9_007_199_254_740_993_i64, 1_000_i64, 413_i64, 1_i64);
+        assert_eq!(big.err(), Some(number::refused("surface_mass")));
+    }
+
+    #[test]
     fn critical_frequency_forms() {
         assert_eq!(critical_frequency_ratio(343_i64, (1, 100), 200_000_000_000_i64, 7_800_i64, (3, 10)), super::super::critical_frequency(343.0, 0.01, 200_000_000_000.0, 7_800.0, 0.3));
         let big = critical_frequency_ratio(9_007_199_254_740_993_i64, (1, 100), 200_000_000_000_i64, 7_800_i64, (3, 10));

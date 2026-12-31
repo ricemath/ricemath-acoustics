@@ -187,15 +187,44 @@ mod tests {
 
     #[test]
     fn band_bank_design_forms() {
-        assert_eq!(band_bank_design_ratio(1, 0, 3, 48_000_i64, &mut sos), super::super::band_bank_design(1, 0, 3, 48_000.0, &mut sos));
-        let big = band_bank_design_ratio(1, 0, 3, 9_007_199_254_740_993_i64, &mut sos);
+        assert_eq!(band_bank_design_ratio(1, 0, 3, 48_000_i64, &mut [[0.0; 6]; 3]), super::super::band_bank_design(1, 0, 3, 48_000.0, &mut [[0.0; 6]; 3]));
+        let big = band_bank_design_ratio(1, 0, 3, 9_007_199_254_740_993_i64, &mut [[0.0; 6]; 3]);
         assert_eq!(big.err(), Some(number::refused("sample_rate")));
     }
 
     #[test]
+    fn band_bank_accumulate_forms() {
+        let (mut energy_f64, mut energy_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(band_bank_accumulate_ratio(1, &[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[(1, 1), (1, 2)], 1_i64, &mut energy_f64, &mut [0.0; 64]), super::super::band_bank_accumulate(1, &[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[1.0, 0.5], 1.0, &mut energy_f64));
+    }
+
+    #[test]
+    fn band_bank_levels_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(band_bank_levels_ratio(&[1_i64], 2, 1_i64, &mut out_f64, &mut [0.0; 64]), super::super::band_bank_levels(&[1.0], 2, 1.0, &mut out_f64));
+        let big = band_bank_levels_ratio(&[9_007_199_254_740_993_i64], 2, 1_i64, &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("energy")));
+    }
+
+    #[test]
+    fn recording_band_levels_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(recording_band_levels_ratio(1, 0, 1, &[(1, 1), (1, 2)], Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 }, &mut [[0.0; 6]; 1], &mut [[0.0; 2]; 1], &mut out_f64, &mut [0.0; 64]), super::super::recording_band_levels(1, 0, 1, &[1.0, 0.5], Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 }, &mut [[0.0; 6]; 1], &mut [[0.0; 2]; 1], &mut out_f64));
+    }
+
+    #[test]
     fn weighted_energy_accumulate_forms() {
-        assert_eq!(weighted_energy_accumulate_ratio(&[], &mut [], &[3_i64, 4_i64], 1_i64, &mut e, &mut [0.0; 64]), super::super::weighted_energy_accumulate(&[], &mut [], &[3.0, 4.0], 1.0, &mut e));
-        let big = weighted_energy_accumulate_ratio(&[], &mut [], &[9_007_199_254_740_993_i64, 4_i64], 1_i64, &mut e, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("samples")));
+        assert_eq!(weighted_energy_accumulate_ratio(&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[(1, 1), (1, 2)], 1_i64, &mut 0.0, &mut [0.0; 64]), super::super::weighted_energy_accumulate(&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[1.0, 0.5], 1.0, &mut 0.0));
+    }
+
+    #[test]
+    fn recording_total_level_forms() {
+        assert_eq!(recording_total_level_ratio(Weighting::Z, &[(1, 1), (1, 2)], Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 }, &mut [[0.0; 6]; 3], &mut [[0.0; 2]; 3], &mut [0.0; 64]), super::super::recording_total_level(Weighting::Z, &[1.0, 0.5], Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 }, &mut [[0.0; 6]; 3], &mut [[0.0; 2]; 3]));
+    }
+
+    #[test]
+    fn recording_level_series_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(recording_level_series_ratio(Weighting::Z, &[(1, 1), (1, 2)], Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 }, (1, 8), &mut [[0.0; 6]; 3], &mut [[0.0; 2]; 3], &mut out_f64, &mut [0.0; 64]), super::super::recording_level_series(Weighting::Z, &[1.0, 0.5], Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 }, 0.125, &mut [[0.0; 6]; 3], &mut [[0.0; 2]; 3], &mut out_f64));
     }
 }

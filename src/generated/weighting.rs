@@ -131,9 +131,30 @@ mod tests {
 
     #[test]
     fn weighting_filter_forms() {
-        assert_eq!(weighting_filter_ratio(Weighting::A, 48_000_i64, &mut sos), super::super::weighting_filter(Weighting::A, 48_000.0, &mut sos));
-        let big = weighting_filter_ratio(Weighting::A, 9_007_199_254_740_993_i64, &mut sos);
+        assert_eq!(weighting_filter_ratio(Weighting::A, 48_000_i64, &mut [[0.0; 6]; 3]), super::super::weighting_filter(Weighting::A, 48_000.0, &mut [[0.0; 6]; 3]));
+        let big = weighting_filter_ratio(Weighting::A, 9_007_199_254_740_993_i64, &mut [[0.0; 6]; 3]);
         assert_eq!(big.err(), Some(number::refused("sample_rate")));
+    }
+
+    #[test]
+    fn sos_response_db_forms() {
+        assert_eq!(sos_response_db_ratio(&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], 1_000_i64, 48_000_i64), super::super::sos_response_db(&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], 1_000.0, 48_000.0));
+        let big = sos_response_db_ratio(&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], 9_007_199_254_740_993_i64, 48_000_i64);
+        assert_eq!(big.err(), Some(number::refused("frequency")));
+    }
+
+    #[test]
+    fn sos_filter_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(sos_filter_ratio(&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[(1, 1), (1, 2)], &mut out_f64, &mut [0.0; 64]), super::super::sos_filter(&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[1.0, 0.5], &mut out_f64));
+    }
+
+    #[test]
+    fn weighted_band_levels_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(weighted_band_levels_ratio(Weighting::Z, 1, 0, &[42_i64], &mut out_f64, &mut [0.0; 64]), super::super::weighted_band_levels(Weighting::Z, 1, 0, &[42.0], &mut out_f64));
+        let big = weighted_band_levels_ratio(Weighting::Z, 1, 0, &[9_007_199_254_740_993_i64], &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("band_levels")));
     }
 
     #[test]

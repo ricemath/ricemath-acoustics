@@ -133,6 +133,14 @@ mod tests {
     }
 
     #[test]
+    fn segment_powers_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(segment_powers_ratio(&[&[1.0; 40]], &[1_i64], 100_i64, &mut [[[0.0; 2]; 2]; 1], &mut out_f64, &mut [0.0; 64]), super::super::segment_powers(&[&[1.0; 40]], &[1.0], 100.0, &mut [[[0.0; 2]; 2]; 1], &mut out_f64));
+        let big = segment_powers_ratio(&[&[1.0; 40]], &[9_007_199_254_740_993_i64], 100_i64, &mut [[[0.0; 2]; 2]; 1], &mut out_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("weights")));
+    }
+
+    #[test]
     fn loudness_from_power_forms() {
         assert_eq!(loudness_from_power_ratio((1, 2)), super::super::loudness_from_power(0.5));
         let big = loudness_from_power_ratio(9_007_199_254_740_993_i64);
@@ -140,7 +148,33 @@ mod tests {
     }
 
     #[test]
+    fn windowed_loudness_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(windowed_loudness_ratio(&[(1, 100), (1, 100), (1, 100), (1, 100)], 4, &mut out_f64, &mut [0.0; 64]), super::super::windowed_loudness(&[0.01, 0.01, 0.01, 0.01], 4, &mut out_f64));
+    }
+
+    #[test]
+    fn momentary_loudness_series_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(momentary_loudness_series_ratio(&[(1, 100), (1, 100), (1, 100), (1, 100)], &mut out_f64, &mut [0.0; 64]), super::super::momentary_loudness_series(&[0.01, 0.01, 0.01, 0.01], &mut out_f64));
+    }
+
+    #[test]
+    fn short_term_loudness_series_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 1], [0.0; 1]);
+        assert_eq!(short_term_loudness_series_ratio(&[(1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100)], &mut out_f64, &mut [0.0; 64]), super::super::short_term_loudness_series(&[0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01, 0.01], &mut out_f64));
+    }
+
+    #[test]
     fn integrated_loudness_forms() {
         assert_eq!(integrated_loudness_ratio(&[(1, 100), (1, 100), (1, 100), (1, 100), (1, 100), (1, 100)], &mut [0.0; 64]), super::super::integrated_loudness(&[0.01, 0.01, 0.01, 0.01, 0.01, 0.01]));
+    }
+
+    #[test]
+    fn programme_loudness_forms() {
+        let (mut segments_f64, mut segments_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(programme_loudness_ratio(&[&[1.0; 40]], Layout::Mono, 100_i64, &mut segments_f64), super::super::programme_loudness(&[&[1.0; 40]], Layout::Mono, 100.0, &mut segments_f64));
+        let big = programme_loudness_ratio(&[&[1.0; 40]], Layout::Mono, 9_007_199_254_740_993_i64, &mut segments_f64);
+        assert_eq!(big.err(), Some(number::refused("sample_rate")));
     }
 }

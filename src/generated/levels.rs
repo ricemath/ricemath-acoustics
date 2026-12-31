@@ -179,6 +179,25 @@ mod tests {
     }
 
     #[test]
+    fn exceedance_level_forms() {
+        let (mut levels_f64, mut levels_f32) = ([0.0; 4], [0.0; 4]);
+        assert_eq!(exceedance_level_ratio(&mut levels_f64, 50_i64), super::super::exceedance_level(&mut levels_f64, 50.0));
+        let big = exceedance_level_ratio(&mut levels_f64, 9_007_199_254_740_993_i64);
+        assert_eq!(big.err(), Some(number::refused("percent")));
+    }
+
+    #[test]
+    fn exponential_mean_squares_forms() {
+        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
+        assert_eq!(exponential_mean_squares_ratio(&[(1, 1), (1, 2)], 1_000_i64, (1, 8), &mut out_f64, &mut [0.0; 64]), super::super::exponential_mean_squares(&[1.0, 0.5], 1_000.0, 0.125, &mut out_f64));
+    }
+
+    #[test]
+    fn max_time_weighted_level_forms() {
+        assert_eq!(max_time_weighted_level_ratio(&[(1, 1), (1, 2)], 1_000_i64, (1, 8), 1_i64, &mut [0.0; 64]), super::super::max_time_weighted_level(&[1.0, 0.5], 1_000.0, 0.125, 1.0));
+    }
+
+    #[test]
     fn peak_level_forms() {
         assert_eq!(peak_level_ratio(&[(1, 2), (-10, 1)], 1_i64, &mut [0.0; 64]), super::super::peak_level(&[0.5, -10.0], 1.0));
     }
