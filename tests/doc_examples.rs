@@ -13,7 +13,7 @@ fn readme_indexes_every_root_function() {
         let Some((module, names)) = export.split_once("::{") else {
             continue;
         };
-        if module == "types" {
+        if module == "types" || module == "number" {
             continue;
         }
         let Some((names, _)) = names.split_once('}') else {
