@@ -63,8 +63,12 @@ REGISTRY_ABSENCE = re.compile(
 def registry_absence_errors(name: str, text: str) -> list[str]:
     """Reject user-facing prose that says a package is absent from a registry."""
     errors = []
+    fenced = False
     for number, line in enumerate(text.splitlines(), 1):
-        if line.lstrip().startswith("```") or line.lstrip().startswith("|"):
+        if line.lstrip().startswith("```"):
+            fenced = not fenced
+            continue
+        if fenced or line.lstrip().startswith("|"):
             continue
         if REGISTRY_ABSENCE.search(line):
             errors.append(f"{name}:{number}: package registry absence claim")
@@ -186,9 +190,9 @@ def self_test_page() -> None:
     assert "Languages" in faults(page.replace("**Languages:**", "L"))
     assert "Release notes" in faults(page.replace("## Release", "## R"))
     assert "banned" in faults(page + "see PLAN.md\n")
-    assert "package registry absence claim" in " ".join(
-        registry_absence_errors("example.md", "The package is not on NuGet yet.")
-    )
+    assert registry_absence_errors("example.md", "The package is not on NuGet yet.") == [
+        "example.md:1: package registry absence claim"
+    ]
     assert not registry_absence_errors("example.md", "Install with `dotnet add package X`.\n")
     assert "no section for baz" in faults(page.replace("### baz", "### z") + "\n", NAMES)
     page = "## Release notes\n\n" + LANGUAGES + "\n\n" + FOOTER
