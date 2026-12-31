@@ -26,7 +26,7 @@ What resonance frequency does a rectangular room have for these mode orders?	rec
 How many room resonances are below this frequency?	mode_count
 What is the remaining sound energy after a room impulse?	schroeder_decay
 What echo duration follows from a chosen falling range of a measured response?	decay_time_between
-How much early sound is there compared with late sound for speech clarity?	clarity
+How much early sound is there compared with late sound in a speech room?	clarity
 What fraction of sound energy arrives early?	definition
 What is the average arrival time of sound energy?	centre_time
 How much sound does a wall block when hit straight on?	mass_law_normal
