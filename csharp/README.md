@@ -8,7 +8,11 @@ RiceMath.Acoustics gives C#, F# and Visual Basic programs the sound functions of
 
 ## Install
 
-The package is not on NuGet yet. Until then, build it from the source. Run these commands in a copy of this repository, on Linux:
+```sh
+dotnet add package RiceMath.Acoustics --version 0.1.2
+```
+
+If the registry does not have this version, build it from the source. Run these commands in a copy of this repository, on Linux:
 
 ```sh
 cargo build --release -p ricemath-acoustics-capi
@@ -17,13 +21,7 @@ dotnet add reference csharp/src/RiceMath.Acoustics.csproj
 export RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so"
 ```
 
-Run `dotnet add reference` in the folder of your own project, and write the path of `csharp/src/RiceMath.Acoustics.csproj` in full. The environment variable `RICEMATH_ACOUSTICS_LIB` names the C library file. On macOS the file is `libricemath_acoustics_capi.dylib`. On Windows it is `ricemath_acoustics_capi.dll`.
-
-When the package is on NuGet, this command installs it:
-
-```sh
-dotnet add package RiceMath.Acoustics
-```
+Run `dotnet add reference` in the folder of your own project, and write the path of `csharp/src/RiceMath.Acoustics.csproj` in full. The environment variable `RICEMATH_ACOUSTICS_LIB` names the C library file. On macOS the file is `libricemath_acoustics_capi.dylib`; on Windows it is `ricemath_acoustics_capi.dll`.
 
 The package holds the C library. You install no other library. It has no package dependency and targets `net10.0`.
 
