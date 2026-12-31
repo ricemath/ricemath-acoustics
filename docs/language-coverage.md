@@ -2,6 +2,7 @@
 
 This table names each C function that a language does not call, with the reason. A language page and its
 test read this table. A function that is not in the table must have a call in the language.
+A function that a language does not have yet is in `tools/language_gaps.txt`; that list only becomes shorter.
 
 | Language | Function | Reason |
 | --- | --- | --- |
