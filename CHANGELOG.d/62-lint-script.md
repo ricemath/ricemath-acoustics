@@ -1,0 +1,1 @@
+- Tool: `tools/lint.sh` lints the languages other than Rust and Python. With no argument it takes only the languages that the branch changed; `--all` is a step of the gate. A missing tool is an error. `tests/lint_script.rs` tests it with false linters. No stored result changes.
