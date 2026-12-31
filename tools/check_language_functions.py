@@ -272,11 +272,24 @@ def gap_merge_self_test(root: Path) -> None:
     def git(*args: str) -> str:
         """Run Git only inside the disposable self-test repository."""
         command = [
-            "git", "-c", "user.name=Gap test", "-c", "user.email=gap@example.invalid",
-            "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args,
+            "git",
+            "-c",
+            "user.name=Gap test",
+            "-c",
+            "user.email=gap@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=/dev/null",
+            *args,
         ]
         return vars(subprocess)["run"](
-            command, cwd=repo, capture_output=True, text=True, check=True, timeout=10,
+            command,
+            cwd=repo,
+            capture_output=True,
+            text=True,
+            check=True,
+            timeout=10,
         ).stdout.strip()
 
     git("init", "-q")
