@@ -243,7 +243,8 @@ def invalid_gap_self_test(path: Path) -> None:
             except ValueError:
                 pass
             else:
-                raise AssertionError(f"accepted invalid gap file: {name}")
+                message = f"accepted invalid gap file: {name}"
+                raise AssertionError(message)
         bad.unlink()
     legacy = path.with_suffix(".txt")
     legacy.write_text("alpha: go\n", encoding="utf-8")
@@ -251,10 +252,12 @@ def invalid_gap_self_test(path: Path) -> None:
         try:
             action()
         except ValueError as error:
-            assert "git rm tools/language_gaps.txt" in str(error)
-            assert "python3 -I tools/check_language_functions.py --write" in str(error)
+            message = str(error)
         else:
-            raise AssertionError("accepted the old gap list")
+            message = "accepted the old gap list"
+            raise AssertionError(message)
+        assert "git rm tools/language_gaps.txt" in message
+        assert "python3 -I tools/check_language_functions.py --write" in message
     legacy.unlink()
 
 
