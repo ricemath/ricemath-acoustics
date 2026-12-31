@@ -1,0 +1,3 @@
+- Add a standard-library exact-number checker with Rust token handling, in-memory self-tests and a gate step.
+- Check 15 existing hand-written Rust files without changing library numbers; document marks and the 47 refused literals in eight deferred files.
+- Require new source files with new functions to join the exact-number scope.
