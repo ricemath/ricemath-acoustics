@@ -197,7 +197,9 @@ def example_of(f: Function, text: str) -> list[str] | None:
         items = items_of(arg) if p.kind == "list" else [arg]
         if p.kind in ("real", "list") and any(number(x) is None for x in items):
             return None
-        if p.kind == "out" and not re.fullmatch(r"&mut \[0\.0; \d+\]", arg):
+        if p.kind == "out" and not re.fullmatch(
+            r"&mut \[0\.0; \d+\]|&mut [a-z]\w*", arg
+        ):
             return None
         if (
             p.kind in ("same", "whole", "other")
@@ -594,13 +596,20 @@ def tests_of(f: Function, row: dict[str, str]) -> str:
     lines = []
     for p, arg in zip(f.params, args, strict=True):
         if p.kind == "out":
-            size = arg.rsplit(";", 1)[-1].strip(" ]")
-            lines += [
-                (
+            size_match = re.search(r"; (\d+)\]", arg)
+            size = size_match[1] if size_match else str(len(items_of(next(
+                value for param, value in zip(f.params, args, strict=True)
+                if param.kind == "list"
+            ))))
+            item_f64 = "Ok(0.0)" if "Result<" in p.type else "0.0"
+            if row["f32"] == "rounded":
+                item_f32 = "Ok(0.0_f32)" if "Result<" in p.type else "0.0_f32"
+                lines.append(
                     f"        let (mut {p.name}_f64, mut {p.name}_f32) = "
-                    f"([0.0; {size}], [0.0; {size}]);"
+                    f"([{item_f64}; {size}], [{item_f32}; {size}]);"
                 )
-            ]
+            else:
+                lines.append(f"        let mut {p.name}_f64 = [{item_f64}; {size}];")
     if row["f32"] == "rounded":
         lines += f32_test(f, args)
     if row["ratio"] != "-":

@@ -12,10 +12,10 @@ bands	band_edges	yes	native	-	-	-			no real parameter
 bands	band_index	yes	native	-	rounded	yes		3, 1000.0_f64	uncertain: the result is not a real number
 bands	band_filter	yes	native	-	rounded	yes		3, 0, 2, 48000.0, &mut [[0.0; 6]; 2]	uncertain: to do
 batch/kernel	batch_kernel	-	-	-	-	-			no real number
-batch	speed_of_sound_air_batch	yes	native	-	-	-		&[293.15, -1.0], &mut out	uncertain: each lane writes one independent result; ratio: generated form cannot model the output buffer
-batch	air_density_batch	yes	native	-	-	-		&[293.15], &[101_325.0], &mut out	uncertain: each lane writes one independent result; ratio: generated form cannot model the output buffer
-batch	characteristic_impedance_air_batch	yes	native	-	-	-		&[293.15], &[101_325.0], &mut out	uncertain: each lane writes one independent result; ratio: generated form cannot model the output buffer
-batch	wavelength_batch	yes	native	-	-	-		&[340.0], &[1000.0], &mut out	uncertain: each lane writes one independent result; ratio: generated form cannot model the output buffer
+batch	speed_of_sound_air_batch	yes	native	-	rounded	yes		&[293.15, -1.0], &mut out	uncertain: each lane writes one independent result
+batch	air_density_batch	yes	native	-	rounded	yes		&[293.15], &[101_325.0], &mut out	uncertain: each lane writes one independent result
+batch	characteristic_impedance_air_batch	yes	native	-	rounded	yes		&[293.15], &[101_325.0], &mut out	uncertain: each lane writes one independent result
+batch	wavelength_batch	yes	native	-	rounded	yes		&[340.0], &[1000.0], &mut out	uncertain: each lane writes one independent result
 clarity	clarity	yes	native	-	rounded	yes		&[1.0, 0.5, 0.25, 0.125], 1000.0, 0.002	uncertain: to do
 clarity	definition	yes	native	-	rounded	yes		&[1.0, 0.5, 0.25, 0.125], 1000.0, 0.002	uncertain: to do
 clarity	centre_time	yes	native	-	rounded	yes		&[1.0, 0.5, 0.25, 0.125], 1000.0	uncertain: to do
