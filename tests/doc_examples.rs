@@ -843,10 +843,10 @@ fn numbers_with_an_uncertainty_output_equals_the_page() {
 #[test]
 fn worked_examples_have_runnable_rust_and_matching_results() {
     let page = include_str!("../docs/pages/examples.md");
-    let cases = [
-        ("combine two sound levels", example_worked_levels as Run),
-        ("check a room echo", example_worked_room as Run),
-        ("find a band for a tone", example_worked_band as Run),
+    let cases: [(&str, Run); 3] = [
+        ("combine two sound levels", example_worked_levels),
+        ("check a room echo", example_worked_room),
+        ("find a band for a tone", example_worked_band),
     ];
     for (name, run) in cases {
         let section = page.split(&format!("## {name}\n")).nth(1).unwrap();
