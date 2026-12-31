@@ -19,7 +19,10 @@ fn temporary_root() -> PathBuf {
     let nanos = SystemTime::now()
         .duration_since(UNIX_EPOCH)
         .map_or(0, |duration| duration.as_nanos());
-    std::env::temp_dir().join(format!("acoustics-package-folder-{}-{nanos}", std::process::id()))
+    std::env::temp_dir().join(format!(
+        "acoustics-package-folder-{}-{nanos}",
+        std::process::id()
+    ))
 }
 
 fn run_shell(shell: &str, script: &str, root: &Path) -> Result<(), String> {
@@ -43,9 +46,18 @@ fn run_shell(shell: &str, script: &str, root: &Path) -> Result<(), String> {
 
 fn exactly_one_package(root: &Path) -> Result<(), String> {
     let entries = fs::read_dir(root).map_err(|error| error.to_string())?;
-    let paths: Vec<_> = entries.filter_map(Result::ok).map(|entry| entry.path()).collect();
-    if paths.len() != 1 || !paths[0].join("Cargo.toml").is_file() {
-        return Err(format!("expected one package folder with Cargo.toml, found {paths:?}"));
+    let paths: Vec<_> = entries
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .collect();
+    if paths.len() != 1
+        || !paths
+            .first()
+            .is_some_and(|path| path.join("Cargo.toml").is_file())
+    {
+        return Err(format!(
+            "expected one package folder with Cargo.toml, found {paths:?}"
+        ));
     }
     Ok(())
 }
@@ -58,9 +70,13 @@ fn workflow_package_folder_lines_work_in_bash_and_sh() -> Result<(), String> {
         return Ok(());
     }
     let workflow = fs::read_to_string(workflow_path).map_err(|error| error.to_string())?;
-    for required in [BASH_GLOB, BASH_CHECK, BASH_MKDIR, BASH_COPY, SH_GLOB, SH_CHECK, SH_MKDIR, SH_COPY] {
+    for required in [
+        BASH_GLOB, BASH_CHECK, BASH_MKDIR, BASH_COPY, SH_GLOB, SH_CHECK, SH_MKDIR, SH_COPY,
+    ] {
         if !workflow.contains(required) {
-            return Err(format!("workflow is missing package folder line: {required}"));
+            return Err(format!(
+                "workflow is missing package folder line: {required}"
+            ));
         }
     }
     for line in workflow.lines() {
@@ -82,6 +98,13 @@ fn workflow_package_folder_lines_work_in_bash_and_sh() -> Result<(), String> {
         "[package]\nname = \"probe-core\"\n",
     )
     .map_err(|error| error.to_string())?;
+    fs::create_dir_all(root.join("vendor/generated/num-core"))
+        .map_err(|error| error.to_string())?;
+    fs::write(
+        root.join("vendor/generated/num-core/Cargo.toml"),
+        "[package]\nname = \"probe-core\"\n",
+    )
+    .map_err(|error| error.to_string())?;
     let archive = root.join("package.tar.gz");
     let tar = Command::new("tar")
         .args(["-czf"])
@@ -96,7 +119,7 @@ fn workflow_package_folder_lines_work_in_bash_and_sh() -> Result<(), String> {
     }
 
     let bash_script = format!(
-        "mkdir -p \"$TEST_ROOT/bash-unpacked\"\ntar -xzf \"$TEST_ROOT/package.tar.gz\" -C \"$TEST_ROOT/bash-unpacked\"\npkg_dir=\"$TEST_ROOT/bash-unpacked\"\nLIB_CRATE=ricemath-acoustics\n{BASH_GLOB}\n{BASH_CHECK}\n{BASH_MKDIR}\n{BASH_COPY}\n(cd \"${{dirs[0]}}\" && pwd -P > \"$TEST_ROOT/bash-cd\")\n"
+        "cd \"$TEST_ROOT\"\nmkdir -p \"$TEST_ROOT/bash-unpacked\"\ntar -xzf \"$TEST_ROOT/package.tar.gz\" -C \"$TEST_ROOT/bash-unpacked\"\npkg_dir=\"$TEST_ROOT/bash-unpacked\"\nLIB_CRATE=ricemath-acoustics\n{BASH_GLOB}\n{BASH_CHECK}\n{BASH_MKDIR}\n{BASH_COPY}\n(cd \"${{dirs[0]}}\" && pwd -P > \"$TEST_ROOT/bash-cd\")\n"
     );
     run_shell("bash", &bash_script, &root)?;
     exactly_one_package(&root.join("bash-unpacked"))?;
@@ -108,8 +131,9 @@ fn workflow_package_folder_lines_work_in_bash_and_sh() -> Result<(), String> {
         return Err("bash cd did not enter the unpacked package".to_owned());
     }
 
+    let sh_glob = SH_GLOB.replace("/tmp/unpacked", "$TEST_ROOT/sh-unpacked");
     let sh_script = format!(
-        "mkdir -p \"$TEST_ROOT/sh-unpacked\"\ntar -xzf \"$TEST_ROOT/package.tar.gz\" -C \"$TEST_ROOT/sh-unpacked\"\nset -- \"$TEST_ROOT/sh-unpacked/$LIB_CRATE\"-*/\nif [ \"$#\" -ne 1 ] || [ ! -f \"$1/Cargo.toml\" ]; then exit 1; fi\nmkdir -p \"$1/vendor/generated\"\ncp -R \"$TEST_ROOT/source/vendor/generated/num-core\" \"$1/vendor/generated/\" 2>/dev/null || true\ncd \"$1\"\npwd -P > \"$TEST_ROOT/sh-cd\"\n"
+        "cd \"$TEST_ROOT\"\nmkdir -p \"$TEST_ROOT/sh-unpacked\"\ntar -xzf \"$TEST_ROOT/package.tar.gz\" -C \"$TEST_ROOT/sh-unpacked\"\n{sh_glob}\n{SH_CHECK}\n{SH_MKDIR}\n{SH_COPY}\ncd \"$1\"\npwd -P > \"$TEST_ROOT/sh-cd\"\n"
     );
     run_shell("sh", &sh_script, &root)?;
     exactly_one_package(&root.join("sh-unpacked"))?;
