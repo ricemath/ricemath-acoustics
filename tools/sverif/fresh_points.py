@@ -399,7 +399,7 @@ def main() -> None:
         mp, np, oracle = [importlib.import_module(name)
                           for name in ("mpmath", "numpy", "gen_fixtures")]
     except ModuleNotFoundError as error:
-        message = f"SKIPPED: fresh O/X generation needs {error.name}"
+        message = f"MISSING TOOL: {error.name}"
         raise SystemExit(message) from error
     try:
         version = oracle.F.package("acoustics").__version__

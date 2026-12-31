@@ -18,6 +18,11 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
 fi
 export CARGO_NET_OFFLINE=true
 J="-j 2"
+# shellcheck source=tools/gate_tools.sh
+. tools/gate_tools.sh
+check_tools c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node ruff rustup \
+  staticcheck tsc wine x86_64-w64-mingw32-gcc maturin perlcritic perltidy podchecker \
+  py:pytest perl:Test2::V0 perl:FFI::Platypus=2.00 target:thumbv7em-none-eabihf || exit 1
 
 step() { printf '\n== %s\n' "$*"; }
 
@@ -34,10 +39,7 @@ require_target() {
   fail "required Rust target $1 is not installed (rustup target add $1)"
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-  require_tool "$tool"
-done
-require_target thumbv7em-none-eabihf
+
 require_target x86_64-pc-windows-gnu
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
@@ -336,7 +338,7 @@ step "every public function keeps its rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files in this repository"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -348,7 +350,7 @@ else
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
+if [ -z "$JS_FILES" ]; then echo "no JavaScript files in this repository"
 else
   for f in $JS_FILES; do node --check "$f"; done
 fi
@@ -619,12 +621,8 @@ test -s target/pyo3/release/lib_native_pyo3.so
 cargo check --offline --locked $J --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
 
 step "Python: ruff check and ruff format --check (python/)"
-if command -v ruff >/dev/null 2>&1; then
-  ruff check --config tools/lint/ruff.toml --select ALL python
-  ruff format --config tools/lint/ruff.toml --check python
-else
-  echo "SKIPPED: ruff is not installed; Python lint"
-fi
+ruff check --config tools/lint/ruff.toml --select ALL python
+ruff format --config tools/lint/ruff.toml --check python
 
 step "Python: package tests under pytest (ctypes over the C library, and the pyo3 module)"
 if python3 -c 'import pytest' >/dev/null 2>&1; then
@@ -632,7 +630,7 @@ if python3 -c 'import pytest' >/dev/null 2>&1; then
   cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/python/fixture_results.tsv
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" RICEMATH_ACOUSTICS_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 else
-  echo "SKIPPED: pytest is not installed"
+  echo "MISSING TOOL: pytest" >&2; exit 1
 fi
 
 step "Python: wheel build with maturin (pyo3 module and ctypes layer), install in a fresh venv, replay through pyo3"
@@ -692,7 +690,7 @@ PY_WHEEL_NOTICE
   step "Python: source package installs and replays without a built C library (no _lib/, no RICEMATH_ACOUSTICS_LIB)"
   bash tools/python/sdist_install_check.sh target/sdist target/python/fixture_results.tsv
 else
-  echo "SKIPPED: maturin or pytest is not installed"
+  echo "MISSING TOOL: maturin or pytest" >&2; exit 1
 fi
 
 PATH="$PATH:$HOME/perl5/bin"
@@ -704,8 +702,7 @@ shopt -u globstar nullglob
 step "Perl: perl -c and podchecker (perl/)"
 perl_test_syntax=true
 if ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
-  echo "SKIPPED: Test2::V0 is not installed; Perl test syntax"
-  perl_test_syntax=false
+  echo "MISSING TOOL: Test2::V0" >&2; exit 1
 fi
 for f in "${perl_files[@]}"; do
   if [[ "$f" != *.t ]] || "$perl_test_syntax"; then
@@ -734,7 +731,7 @@ perl -ne '
 if command -v perlcritic >/dev/null 2>&1; then
   : # perlcritic runs in tools/lint.sh
 else
-  echo "SKIPPED: perlcritic is not installed"
+  echo "MISSING TOOL: perlcritic" >&2; exit 1
 fi
 
 step "Perl: perltidy -st shows no change"
@@ -743,15 +740,14 @@ if command -v perltidy >/dev/null 2>&1; then
     perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
   done
 else
-  echo "SKIPPED: perltidy is not installed"
+  echo "MISSING TOOL: perltidy" >&2; exit 1
 fi
 
 step "Perl: tests under prove"
 perl_tests_ready=true
 for module in FFI::Platypus=2.00 Test2::V0; do
   if ! perl -M"$module" -e1 >/dev/null 2>&1; then
-    echo "SKIPPED: $module is not installed; Perl tests"
-    perl_tests_ready=false
+    echo "MISSING TOOL: $module" >&2; exit 1
   fi
 done
 if "$perl_tests_ready"; then
@@ -797,11 +793,7 @@ fi
 excel_files=$(find excel/src excel/tests -name '*.ts' | sort)
 
 step "Excel: functions.json matches the JSDoc"
-if [ -f excel/tools/addin.mjs ]; then
-  node excel/tools/addin.mjs functions-json --check
-else
-  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
-fi
+node excel/tools/addin.mjs functions-json --check
 
 if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
   # shellcheck disable=SC2086
@@ -824,11 +816,7 @@ if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
 fi
 
 step "Excel: manifest check"
-if [ -f excel/manifest.xml ]; then
-  node excel/tools/addin.mjs check-manifest
-else
-  echo "SKIPPED: excel/manifest.xml does not exist yet"
-fi
+node excel/tools/addin.mjs check-manifest
 
 step "Excel: custom functions under Node over the wasm module"
 [ -f target/wasm/acoustics.wasm ] || fail "required target target/wasm/acoustics.wasm is not built"
@@ -836,11 +824,7 @@ step "Excel: custom functions under Node over the wasm module"
 RICEMATH_ACOUSTICS_WASM="$PWD/target/wasm/acoustics.wasm" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
-if [ -f excel/tools/addin.mjs ]; then
-  node excel/tools/addin.mjs build target/excel/dist
-else
-  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
-fi
+node excel/tools/addin.mjs build target/excel/dist
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
