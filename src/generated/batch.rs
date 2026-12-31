@@ -73,25 +73,25 @@ mod tests {
     #[test]
     fn speed_of_sound_air_batch_forms() {
         let mut out_f64 = [Ok(0.0); 2];
-        assert_eq!(speed_of_sound_air_batch_ratio(&[(5_863, 20), (-1, 1)], &mut out_f64, &mut [0.0; 64]), super::super::speed_of_sound_air_batch(&[293.15, -1.0], &mut out_f64));
+        assert_eq!(speed_of_sound_air_batch_ratio(&[(5_863, 20), (-1, 1)], &mut out_f64, &mut [0.0; 64]), Ok(super::super::speed_of_sound_air_batch(&[293.15, -1.0], &mut out_f64)));
     }
 
     #[test]
     fn air_density_batch_forms() {
         let mut out_f64 = [Ok(0.0); 1];
-        assert_eq!(air_density_batch_ratio(&[(5_863, 20)], &[101_325_i64], &mut out_f64, &mut [0.0; 64]), super::super::air_density_batch(&[293.15], &[101_325.0], &mut out_f64));
+        assert_eq!(air_density_batch_ratio(&[(5_863, 20)], &[101_325_i64], &mut out_f64, &mut [0.0; 64]), Ok(super::super::air_density_batch(&[293.15], &[101_325.0], &mut out_f64)));
     }
 
     #[test]
     fn characteristic_impedance_air_batch_forms() {
         let mut out_f64 = [Ok(0.0); 1];
-        assert_eq!(characteristic_impedance_air_batch_ratio(&[(5_863, 20)], &[101_325_i64], &mut out_f64, &mut [0.0; 64]), super::super::characteristic_impedance_air_batch(&[293.15], &[101_325.0], &mut out_f64));
+        assert_eq!(characteristic_impedance_air_batch_ratio(&[(5_863, 20)], &[101_325_i64], &mut out_f64, &mut [0.0; 64]), Ok(super::super::characteristic_impedance_air_batch(&[293.15], &[101_325.0], &mut out_f64)));
     }
 
     #[test]
     fn wavelength_batch_forms() {
         let mut out_f64 = [Ok(0.0); 1];
-        assert_eq!(wavelength_batch_ratio(&[340_i64], &[1_000_i64], &mut out_f64, &mut [0.0; 64]), super::super::wavelength_batch(&[340.0], &[1_000.0], &mut out_f64));
+        assert_eq!(wavelength_batch_ratio(&[340_i64], &[1_000_i64], &mut out_f64, &mut [0.0; 64]), Ok(super::super::wavelength_batch(&[340.0], &[1_000.0], &mut out_f64)));
         let big = wavelength_batch_ratio(&[9_007_199_254_740_993_i64], &[1_000_i64], &mut out_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("speed")));
     }
