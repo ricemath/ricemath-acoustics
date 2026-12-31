@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-speed_of_sound_air_batch	yes	native	-	rounded	yes		&[293.15, -1.0], &mut out	?
-air_density_batch	yes	native	-	rounded	yes		&[293.15], &[101_325.0], &mut out	?
-characteristic_impedance_air_batch	yes	native	-	rounded	yes		&[293.15], &[101_325.0], &mut out	?
-wavelength_batch	yes	native	-	rounded	yes		&[340.0], &[1000.0], &mut out	?
+speed_of_sound_air_batch	yes	native	-	rounded	yes		&[293.15, -1.0], &mut out	uncertain: each lane writes one independent result
+air_density_batch	yes	native	-	rounded	yes		&[293.15], &[101_325.0], &mut out	uncertain: each lane writes one independent result
+characteristic_impedance_air_batch	yes	native	-	rounded	yes		&[293.15], &[101_325.0], &mut out	uncertain: each lane writes one independent result
+wavelength_batch	yes	native	-	rounded	yes		&[340.0], &[1000.0], &mut out	uncertain: each lane writes one independent result
