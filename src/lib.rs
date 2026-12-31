@@ -11,6 +11,8 @@
 //! Every function returns a value or an [`Error`]. The functions are generic over the sealed
 //! trait [`Float`].
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! Units: levels are in decibels; the decibel functions take ratios to a reference that the
 //! caller chooses. The air functions use SI units (kelvin, pascal). The other functions accept
 //! any consistent set of units, as each module doc says.
@@ -69,6 +71,7 @@ mod simd;
 
 mod error;
 mod float;
+mod number;
 mod types;
 
 pub mod air;
@@ -88,6 +91,7 @@ pub mod whole_task;
 
 pub use error::Error;
 pub use float::Float;
+pub use number::{ExactNumber, Fraction};
 pub use types::{Band, DecayRange, Weighting};
 
 // Root-level re-exports of the 35 release functions; the extensions use module paths.
