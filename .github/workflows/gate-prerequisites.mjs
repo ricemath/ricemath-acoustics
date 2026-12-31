@@ -19,7 +19,7 @@ function sandbox(t) {
   return dir;
 }
 
-function runPrerequisites(t, { missing, targets = `${target}\nx86_64-pc-windows-gnu\naarch64-unknown-linux-gnu`, rustupFails = false } = {}) {
+function runPrerequisites(t, { missing, targets = `${target}\nx86_64-pc-windows-gnu\naarch64-unknown-linux-gnu`, rustupFails = false, missingModule = '' } = {}) {
   const dir = sandbox(t);
   const bin = join(dir, 'bin');
   mkdirSync(bin);
@@ -32,6 +32,11 @@ function runPrerequisites(t, { missing, targets = `${target}\nx86_64-pc-windows-
     if (name === missing || (Array.isArray(missing) && missing.includes(name))) continue;
     let body = 'exit 0';
     if (name === 'cargo') body = 'if [ "${2-}" = --version ]; then exit 0; fi\necho "unexpected cargo invocation" >&2\nexit 73';
+    const moduleHosts = { pytest: 'python3', 'Test2::V0': 'perl', 'FFI::Platypus': 'perl',
+      testthat: 'Rscript', codetools: 'Rscript', ffi: 'php', aunit: 'gprls' };
+    if (moduleHosts[missingModule] === name) {
+      body = `case "$*" in *${missingModule}*) exit 1;; esac\nexit 0`;
+    }
     if (name === 'rustup') {
       body = rustupFails ? 'exit 9' : `printf '%s\\n' '${targets}'`;
     }
@@ -70,6 +75,12 @@ test('Given several missing tools, when the gate runs, then it names all of them
   assertFailure(result, 'MISSING TOOL: go');
   assert.ok(result.stderr.includes('MISSING TOOL: tsc'), result.stderr);
 });
+
+for (const name of ['pytest', 'Test2::V0', 'FFI::Platypus', 'testthat', 'codetools', 'ffi', 'aunit']) {
+  test(`Given missing module ${name}, when prerequisites run, then the gate stops and names it`, (t) => {
+    assertFailure(runPrerequisites(t, { missingModule: name }), `MISSING TOOL: ${name === 'ffi' ? 'php ffi' : name}`);
+  });
+}
 
 function runPins(t, workflow) {
   const dir = sandbox(t);

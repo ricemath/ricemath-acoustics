@@ -4,3 +4,4 @@ I will run focused Rust and script checks; the full gate is reserved for the fac
 Inspection found repository-only gate tests included in the package; they source files that the package intentionally omits. I will add explicit package-aware guards that still fail when repository checks are required.
 Added package-aware gate regression tests: absent scripts return only outside RICEMATH_REPO_TESTS=1; the positive tool test now uses a shell builtin rather than a host path.
 Expanded startup checks to language compilers, lint tools, Rust components, R modules, PHP FFI and AUnit; reproduced Ada skip failures before correcting the called Ada and Fortran scripts.
+Focused checks pass: 146 Node scenarios and 4 Rust tests, including Ada failure behavior and missing-tool aggregation. Rust clippy passes. Next I will verify the packaged-test context and module-specific failure cases.
