@@ -39,7 +39,7 @@ print(f"{time:.2f} s")
 ```
 
 ```text
-0.29 s
+0.81 s
 ```
 The estimate helps decide whether a room needs more sound absorption.
 
