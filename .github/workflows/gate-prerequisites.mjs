@@ -82,6 +82,22 @@ for (const name of ['pytest', 'Test2::V0', 'FFI::Platypus', 'testthat', 'codetoo
   });
 }
 
+for (const missing of ['gfortran', 'fpm']) {
+  test(`Given missing ${missing}, when the Fortran gate runs, then it stops and names it`, (t) => {
+    const dir = sandbox(t);
+    const bin = join(dir, 'bin');
+    mkdirSync(bin);
+    for (const tool of ['gfortran', 'fpm'].filter((name) => name !== missing)) {
+      writeFileSync(join(bin, tool), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
+    }
+    const script = readFileSync(join(root, 'fortran/gate.sh'), 'utf8');
+    const result = spawnSync('/bin/bash', ['-c', script], {
+      cwd: dir, env: { PATH: bin }, encoding: 'utf8', timeout: 1000,
+    });
+    assertFailure(result, `MISSING TOOL: ${missing}`);
+  });
+}
+
 function runPins(t, workflow) {
   const dir = sandbox(t);
   if (workflow !== undefined) {

@@ -8,7 +8,10 @@ fn gate_scope_self_test_passes() {
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/gate_scope.py");
     let required = std::env::var("RICEMATH_REPO_TESTS").as_deref() == Ok("1");
     if !script.is_file() {
-        assert!(!required, "required repository file is missing: tools/gate_scope.py");
+        assert!(
+            !required,
+            "required repository file is missing: tools/gate_scope.py"
+        );
         eprintln!("skipped: tools/gate_scope.py is not in this package");
         return;
     }
