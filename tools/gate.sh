@@ -5,6 +5,20 @@
 set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
 cd "$(dirname "$0")/.."
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH:$HOME/.local/opt/gnatcheck/gate-bin:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+# shellcheck source=tools/gate_tools.sh
+. tools/gate_tools.sh
+check_tools python3 perl bash git rustc ar as ld make pkg-config javac java javadoc jar dotnet kotlinc php swift \
+  gprbuild gprls gnatformat gnatcheck gnatprove gfortran fpm cobc mkoctfile octave \
+  R Rscript mh_lint mh_style mh_metric eslint prettier gofmt prove readlink \
+  cargo:fmt cargo:clippy r:testthat r:codetools php:ffi ada:aunit c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node ruff rustup \
+  staticcheck tsc wine x86_64-w64-mingw32-gcc maturin perlcritic perltidy podchecker \
+  py:pytest perl:Test2::V0 perl:FFI::Platypus=2.00 aarch64-linux-gnu-gcc qemu-aarch64 \
+  target:thumbv7em-none-eabihf target:x86_64-pc-windows-gnu target:aarch64-unknown-linux-gnu || exit 1
+
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -18,12 +32,6 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
 fi
 export CARGO_NET_OFFLINE=true
 J="-j 2"
-# shellcheck source=tools/gate_tools.sh
-. tools/gate_tools.sh
-check_tools c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node ruff rustup \
-  staticcheck tsc wine x86_64-w64-mingw32-gcc maturin perlcritic perltidy podchecker \
-  py:pytest perl:Test2::V0 perl:FFI::Platypus=2.00 aarch64-linux-gnu-gcc qemu-aarch64 \
-  target:thumbv7em-none-eabihf target:x86_64-pc-windows-gnu target:aarch64-unknown-linux-gnu || exit 1
 
 step() { printf '\n== %s\n' "$*"; }
 
@@ -31,10 +39,6 @@ fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
   command -v "$1" >/dev/null 2>&1 || { printf 'MISSING TOOL: %s\n' "$1" >&2; exit 1; }
 }
-
-cargo fmt --version >/dev/null 2>&1 || { echo "MISSING TOOL: rustfmt" >&2; exit 1; }
-cargo clippy --version >/dev/null 2>&1 || { echo "MISSING TOOL: clippy" >&2; exit 1; }
-
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs tests/simd-gate.mjs
@@ -451,7 +455,7 @@ env -u RICEMATH_ACOUSTICS_LIB java --enable-native-access=ALL-UNNAMED -cp target
 env -u RICEMATH_ACOUSTICS_LIB java --enable-native-access=ALL-UNNAMED -cp target/ricemath-acoustics.jar:target/java-jar-tests com.ricemath.acoustics.ReplayTest target/java/fixture_results.tsv
 
 step "Kotlin: generated files are current, compile, coverage, replay, errors and page"
-command -v kotlinc >/dev/null 2>&1 || { echo "ERROR: required tool kotlinc is not installed"; exit 1; }
+require_tool kotlinc
 python3 -I tools/gen_kotlin.py --check
 KOTLIN_LIB="$(dirname "$(readlink -f "$(command -v kotlinc)")")/../lib"
 [ -f "$KOTLIN_LIB/kotlin-stdlib.jar" ] || { echo "ERROR: kotlin-stdlib.jar is not in $KOTLIN_LIB"; exit 1; }
@@ -463,7 +467,7 @@ for kotlin_test in coverage replay errors page; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp "target/kotlin/classes:target/kotlin/java:$KOTLIN_LIB/kotlin-stdlib.jar" TestMainKt "$kotlin_test" target/java/fixture_results.tsv tests/data/uncertain_reference.tsv
 done
 step "PHP: generated files are current, syntax, coverage, replay, errors, loader and page"
-command -v php >/dev/null 2>&1 || { echo "ERROR: required tool php is not installed"; exit 1; }
+require_tool php
 php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || { echo "ERROR: PHP 8.2 or later is required"; exit 1; }
 php -r 'exit(extension_loaded("ffi") ? 0 : 1);' || { echo "ERROR: the PHP extension ffi is not loaded"; exit 1; }
 python3 -I tools/gen_php.py --check
@@ -474,7 +478,7 @@ for php_test in coverage replay errors loader page; do
 done
 
 step "Swift: generated files are current, no skip and no unsafe flag, tests, example and page"
-command -v swift >/dev/null 2>&1 || { echo "ERROR: required tool swift is not installed"; exit 1; }
+require_tool swift
 python3 -I tools/gen_swift.py --check
 if grep -rIE 'XCTSkip|unsafeFlags' swift --include='*.swift' --exclude-dir=.build; then fail "Swift: XCTSkip and unsafeFlags are not allowed in swift/"; fi
 swift_flags=(--package-path swift --scratch-path "$PWD/target/swift" -Xswiftc -warnings-as-errors -Xlinker -L -Xlinker "$PWD/target/release" -Xlinker -rpath -Xlinker "$PWD/target/release")
@@ -499,7 +503,7 @@ rm -rf target/csharp/native
 bash csharp/pack.sh
 
 step "Visual Basic: build with no package source, tests, example and page"
-command -v dotnet >/dev/null 2>&1 || { echo "ERROR: required tool dotnet is not installed"; exit 1; }
+require_tool dotnet
 mkdir -p target/vb/nosrc
 for vb_project in vb/example/Example.vbproj vb/tests/RiceMath.Acoustics.Vb.Tests.vbproj; do
   dotnet build "$vb_project" -c Release -warnaserror -p:RestoreSources="$PWD/target/vb/nosrc" --nologo -v q
@@ -786,13 +790,13 @@ if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
     --allowImportingTsExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck \
     --types node --typeRoots "$JS_TOOLS/node_modules/@types" $excel_files wasm/js/acoustics.d.ts
 else
-  fail "required tool @types/node is not installed under $JS_TOOLS"
+  { echo "MISSING TOOL: @types/node" >&2; exit 1; }
 fi
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 require_tool eslint
 require_tool prettier
-[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is not installed under $JS_TOOLS"
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || { echo "MISSING TOOL: typescript-eslint" >&2; exit 1; }
 node "$JS_TOOLS/node_modules/eslint/bin/eslint.js" --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
 if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
@@ -869,7 +873,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 step "R: required tools"
 require_tool R
 require_tool Rscript
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is not installed"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || { echo "MISSING TOOL: testthat" >&2; exit 1; }
 step "R: generated files are current"
 python3 -I r/tools/gen_r.py --check
 step "R: build the package (r/) and run its tests"
