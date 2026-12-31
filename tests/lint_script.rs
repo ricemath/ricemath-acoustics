@@ -2,15 +2,21 @@
 //! The unpacked crate file has no tools/ folder: then the test prints a message and passes.
 
 use std::fs;
+#[cfg(unix)]
 use std::os::unix::fs::PermissionsExt;
-use std::path::{Path, PathBuf};
+use std::path::Path;
+#[cfg(unix)]
+use std::path::PathBuf;
+#[cfg(unix)]
 use std::process::Command;
 
+#[cfg(unix)]
 const UTILITIES: &[&str] = &[
     "git", "sh", "mktemp", "grep", "sort", "cut", "dirname", "cat", "touch", "rm", "tee", "sed",
     "printf",
 ];
 
+#[cfg(unix)]
 fn find_tool(name: &str) -> Option<PathBuf> {
     let path = std::env::var_os("PATH")?;
     std::env::split_paths(&path)
@@ -18,11 +24,13 @@ fn find_tool(name: &str) -> Option<PathBuf> {
         .find(|candidate| candidate.is_file())
 }
 
+#[cfg(unix)]
 struct Fixture {
     root: PathBuf,
     bin: PathBuf,
 }
 
+#[cfg(unix)]
 impl Fixture {
     fn run(&self, args: &[&str]) -> (i32, String) {
         let output = Command::new(self.bin.join("sh"))
@@ -63,6 +71,7 @@ impl Fixture {
     }
 }
 
+#[cfg(unix)]
 fn fixture(script: &Path) -> Option<Fixture> {
     let root = std::env::temp_dir().join(format!("lint-script-test-{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
@@ -90,6 +99,7 @@ fn fixture(script: &Path) -> Option<Fixture> {
     Some(fixture)
 }
 
+#[cfg(unix)]
 #[test]
 fn lint_script_selects_languages_and_reports_findings() {
     let script = Path::new(env!("CARGO_MANIFEST_DIR")).join("tools/lint.sh");
