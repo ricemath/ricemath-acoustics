@@ -52,6 +52,7 @@ python-source = "."
 python-packages = ["pyrmathacoustics"]
 features = ["pyo3/extension-module"]
 include = [
+    { path = "pyrmathacoustics/assistant.json", format = "wheel" },
     { path = "pyrmathacoustics/_lib/*", format = "wheel" },
 ]
 exclude = ["pyrmathacoustics/__pycache__/**"]
