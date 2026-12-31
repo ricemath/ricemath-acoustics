@@ -4,27 +4,59 @@
 #[cfg(test)]
 mod common;
 
+use core::error::Error;
 use std::collections::BTreeSet;
-use std::error::Error;
 use std::fs;
 use std::path::Path;
 
 fn check_block(name: &str, lines: &[&str]) -> Result<(), String> {
-    let inputs: Vec<_> = lines.iter().filter(|line| line.starts_with("- Input:")).collect();
+    let inputs: Vec<_> = lines
+        .iter()
+        .filter(|line| line.starts_with("- Input:"))
+        .collect();
     if inputs.is_empty()
-        || inputs.iter().any(|line| !line.contains("; unit:") || !line.contains("; range:"))
+        || inputs.iter().any(|line| {
+            ["- Input:", "; unit:", "; range:"].iter().any(|marker| {
+                !line.split_once(marker).is_some_and(|(_, value)| {
+                    !value
+                        .split(';')
+                        .next()
+                        .unwrap_or_default()
+                        .trim()
+                        .trim_end_matches('.')
+                        .is_empty()
+                })
+            })
+        })
     {
         return Err(format!("{name}: missing input range or unit"));
     }
     for field in ["Formula:", "Result:", "Errors:"] {
-        if !lines.iter().any(|line| line.strip_prefix(field).is_some_and(|s| !s.trim().is_empty())) {
+        if !lines.iter().any(|line| {
+            line.strip_prefix(field)
+                .is_some_and(|s| !s.trim().is_empty())
+        }) {
             return Err(format!("{name}: missing {field}"));
         }
     }
-    if lines.iter().filter(|line| line.starts_with("- Worked:") && line.contains(" -> ") && line.contains("; check:")).count() < 3 {
+    if lines
+        .iter()
+        .filter(|line| {
+            line.starts_with("- Worked:") && line.contains(" -> ") && line.contains("; check:")
+        })
+        .count()
+        < 3
+    {
         return Err(format!("{name}: fewer than three checked worked values"));
     }
-    if !lines.iter().any(|line| ["Source:", "Derivation:", "Definition:"].iter().any(|prefix| line.strip_prefix(prefix).is_some_and(|s| !s.trim().is_empty()))) {
+    if !lines.iter().any(|line| {
+        ["Source:", "Derivation:", "Definition:"]
+            .iter()
+            .any(|prefix| {
+                line.strip_prefix(prefix)
+                    .is_some_and(|s| !s.trim().is_empty())
+            })
+    }) {
         return Err(format!("{name}: missing source, derivation or definition"));
     }
     Ok(())
@@ -50,7 +82,12 @@ fn check_catalogue(text: &str, public: &BTreeSet<String>) -> Result<usize, Strin
             if !names.insert(name.to_owned()) {
                 return Err(format!("{name}: duplicate name"));
             }
-            if name.is_empty() || !name.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'_') || !name.starts_with(|c: char| c.is_ascii_lowercase()) {
+            if name.is_empty()
+                || !name
+                    .bytes()
+                    .all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'_')
+                || !name.starts_with(|c: char| c.is_ascii_lowercase())
+            {
                 return Err(format!("{name}: invalid snake_case name"));
             }
             if !in_part {
@@ -72,7 +109,10 @@ fn check_catalogue(text: &str, public: &BTreeSet<String>) -> Result<usize, Strin
     }
     for (index, count) in part_counts.iter().enumerate() {
         if *count > 14 || (*count < 10 && index + 1 < part_counts.len()) || *count == 0 {
-            return Err(format!("part {}: invalid function count {count}", index + 1));
+            return Err(format!(
+                "part {}: invalid function count {count}",
+                index + 1
+            ));
         }
     }
     Ok(names.len())
@@ -83,7 +123,10 @@ fn read_catalogue(root: &Path) -> Result<Option<String>, Box<dyn Error>> {
     match fs::read_to_string(&path) {
         Ok(text) => Ok(Some(text)),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            println!("catalogue absent from unpacked package: {}; skipping repository check", path.display());
+            println!(
+                "catalogue absent from unpacked package: {}; skipping repository check",
+                path.display()
+            );
             Ok(None)
         }
         Err(error) => Err(error.into()),
@@ -99,11 +142,16 @@ fn public_names(directory: &Path) -> Result<BTreeSet<String>, Box<dyn Error>> {
         } else if path.extension().is_some_and(|ext| ext == "rs") {
             let text = fs::read_to_string(path)?;
             for line in text.lines() {
-                let Some(declaration) = line.trim().strip_prefix("pub ") else { continue };
+                let Some(declaration) = line.trim().strip_prefix("pub ") else {
+                    continue;
+                };
                 let mut words = declaration.split_whitespace();
                 if words.any(|word| word == "fn") {
                     if let Some(signature) = words.next() {
-                        let name: String = signature.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '_').collect();
+                        let name: String = signature
+                            .chars()
+                            .take_while(|c| c.is_ascii_alphanumeric() || *c == '_')
+                            .collect();
                         names.insert(name);
                     }
                 }
@@ -117,7 +165,11 @@ fn public_names(directory: &Path) -> Result<BTreeSet<String>, Box<dyn Error>> {
 fn catalogue_blocks_have_ranges_formulas_examples_and_derivations() -> Result<(), Box<dyn Error>> {
     let root = std::env::var("CARGO_MANIFEST_DIR")?;
     if let Some(text) = read_catalogue(Path::new(&root))? {
-        assert!(check_catalogue(&text, &BTreeSet::new()).is_ok(), "{:?}", check_catalogue(&text, &BTreeSet::new()));
+        assert!(
+            check_catalogue(&text, &BTreeSet::new()).is_ok(),
+            "{:?}",
+            check_catalogue(&text, &BTreeSet::new())
+        );
     }
     Ok(())
 }
@@ -127,7 +179,10 @@ const SAMPLE: &str = "## Part 1: Intervals\n### example_interval\n- Input: ratio
 #[test]
 fn missing_worked_value_names_the_function() {
     let bad = SAMPLE.replace("- Worked: 4 -> 2400; check: two octaves\n", "");
-    assert_eq!(check_catalogue(&bad, &BTreeSet::new()), Err("example_interval: fewer than three checked worked values".to_owned()));
+    assert_eq!(
+        check_catalogue(&bad, &BTreeSet::new()),
+        Err("example_interval: fewer than three checked worked values".to_owned())
+    );
 }
 
 #[test]
@@ -136,7 +191,10 @@ fn proposed_names_are_not_existing_public_functions() -> Result<(), Box<dyn Erro
     let root = Path::new(&root);
     if let Some(text) = read_catalogue(root)? {
         let names = public_names(&root.join("src"))?;
-        assert!(names.contains("wavelength"), "source scanner must recognize existing functions");
+        assert!(
+            names.contains("wavelength"),
+            "source scanner must recognize existing functions"
+        );
         let result = check_catalogue(&text, &names);
         assert!(result.is_ok(), "{result:?}");
     }
@@ -146,18 +204,73 @@ fn proposed_names_are_not_existing_public_functions() -> Result<(), Box<dyn Erro
 #[test]
 fn malformed_catalogues_are_rejected() {
     assert_eq!(check_catalogue(SAMPLE, &BTreeSet::new()), Ok(1));
-    for marker in ["Formula:", "Definition:", "; range:", "; unit:", "Result:", "Errors:"] {
+    for marker in [
+        "Formula:",
+        "Definition:",
+        "; range:",
+        "; unit:",
+        "Result:",
+        "Errors:",
+    ] {
         let bad = SAMPLE.replace(marker, "omitted:");
-        assert!(check_catalogue(&bad, &BTreeSet::new()).is_err(), "missing {marker}");
+        assert!(
+            check_catalogue(&bad, &BTreeSet::new()).is_err(),
+            "missing {marker}"
+        );
     }
     let duplicate = format!("{SAMPLE}\n{}", SAMPLE.replace("## Part 1: Intervals\n", ""));
     assert!(check_catalogue(&duplicate, &BTreeSet::new()).is_err());
     let mut crowded = String::from("## Part 1: Intervals\n");
     for index in 0..15 {
-        crowded.push_str(&SAMPLE.replace("## Part 1: Intervals\n", "").replace("example_interval", &format!("interval_{index}")));
+        crowded.push_str(
+            &SAMPLE
+                .replace("## Part 1: Intervals\n", "")
+                .replace("example_interval", &format!("interval_{index}")),
+        );
     }
     assert!(check_catalogue(&crowded, &BTreeSet::new()).is_err());
     let public = BTreeSet::from(["example_interval".to_owned()]);
     assert!(check_catalogue(SAMPLE, &public).is_err());
     assert!(check_catalogue("", &BTreeSet::new()).is_err());
+}
+
+#[test]
+fn empty_fields_invalid_names_and_part_boundaries_are_rejected() {
+    for (old, new) in [
+        ("range: finite > 0", "range:"),
+        ("unit: dimensionless", "unit:"),
+        ("Input: ratio", "Input:"),
+        ("Formula: 1200 log2(ratio)", "Formula:"),
+        ("Definition: 1200 cents per octave.", "Definition:"),
+        ("example_interval", "BadName"),
+        ("## Part 1: Intervals", "## Already here"),
+    ] {
+        assert!(
+            check_catalogue(&SAMPLE.replace(old, new), &BTreeSet::new()).is_err(),
+            "accepted {new}"
+        );
+    }
+    let mut full = String::from("## Part 1: Intervals\n");
+    for index in 0..14 {
+        full.push_str(
+            &SAMPLE
+                .replace("## Part 1: Intervals\n", "")
+                .replace("example_interval", &format!("interval_{index}")),
+        );
+    }
+    assert_eq!(check_catalogue(&full, &BTreeSet::new()), Ok(14));
+    full.push_str(&SAMPLE.replace("## Part 1: Intervals", "## Part 2: Final"));
+    assert_eq!(check_catalogue(&full, &BTreeSet::new()), Ok(15));
+    let short_first = format!(
+        "{SAMPLE}\n{}",
+        SAMPLE.replace("example_interval", "another_interval")
+    );
+    assert!(check_catalogue(&short_first, &BTreeSet::new()).is_err());
+}
+
+#[test]
+fn package_without_catalogue_skips_with_a_message() -> Result<(), Box<dyn Error>> {
+    let root = std::env::var("CARGO_MANIFEST_DIR")?;
+    assert!(read_catalogue(&Path::new(&root).join("tests/fixtures"))?.is_none());
+    Ok(())
 }
