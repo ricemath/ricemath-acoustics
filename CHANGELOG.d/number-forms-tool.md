@@ -1,0 +1,1 @@
+- Add a number-forms generator check to the gate and document the generated number-form workflow.
