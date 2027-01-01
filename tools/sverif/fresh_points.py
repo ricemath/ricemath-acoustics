@@ -38,6 +38,12 @@ def _candidates(function: str, candidates: list) -> list:
     return result
 
 
+def specs_poles(mp: ModuleType) -> list:
+    """Read the existing oracle's derived analog pole frequencies."""
+    formulas = importlib.import_module("formulas")
+    return [mp.mpf(p) for p in formulas.weighting_poles()]
+
+
 def _switch_points(function: str, specs: dict, mp: ModuleType, np: ModuleType,
                    dtype: type) -> list:
     """Return points at a pole or a regime switch and 1 ulp on each side of it."""
@@ -58,7 +64,8 @@ def _switch_points(function: str, specs: dict, mp: ModuleType, np: ModuleType,
     elif function == "db_difference":  # pole at total = background
         centres = [("-", 0, [90.0, 90.0]), ("-", 0, [3.0, 3.0])]
     elif function in {"a_weighting", "c_weighting"}:
-        centres = [("-", 0, [1000.0])]
+        centres = [("-", 0, [float(p)]) for p in
+                   (mp.mpf(1), mp.mpf(1000), *specs_poles(mp))]
     out = []
     for variant, index, args in centres:
         for value in around(args[index]):
@@ -135,10 +142,13 @@ def _rows(libs: tuple[ModuleType, ModuleType, ModuleType], dtype: type, filename
                 for r in rows if r[col["args"]] != "-"}
     gen = oracle.Gen(oracle.Typ(dtype))
     for function, candidates in oracle.value_rows().items():
+        if function == "decay_time":
+            continue  # withdrawn: do not evaluate or regenerate reference values
         count = 0
         bound = max(int(r[col["k"]]) for r in rows
                     if r[col["function"]] == function and r[col["k"]] != "-")
         target = COUNTS.get(function, 20)
+        target = max(20, target)
         switches = _switch_points(function, specs, mp, np, dtype)
         for variant, values in switches + _candidates(function, candidates):
             args = tuple(float(dtype(value)) for value in values)
@@ -289,7 +299,7 @@ EXTENSIONS = {
 }
 
 
-def _ext_bound(name: str, function: str, dtype: type) -> int:
+def ext_bound(name: str, function: str, dtype: type) -> int:
     """Largest k of the function in its canonical fixture table of the same type."""
     path = ROOT / "tests/data" / f"{name}{'_f32' if dtype.__name__ == 'float32' else ''}.tsv"
     ks = [16]
@@ -304,7 +314,7 @@ def _ext_bound(name: str, function: str, dtype: type) -> int:
     return max(ks)
 
 
-def _ext_centre(mp: ModuleType, base: list, centre: object) -> float:
+def _ext_centre(mp: ModuleType, base: list, centre: str | float) -> float:
     """Resolve a named regime switch to its point for the base arguments."""
     a = [mp.mpf(v) for v in base]
     if centre == "critical":  # direct field equals reverberant field
@@ -327,7 +337,8 @@ def _ext_points(mp: ModuleType, np: ModuleType, dtype: type, spec: tuple) -> lis
             point[index] = float(value)
             points.append(point)
     free = [i for i in range(len(base)) if i not in fixed]
-    for step, factor in enumerate(FACTORS):
+    for step, original in enumerate(FACTORS * 2):
+        factor = original + step / 10000
         point = list(base)
         point[free[step % len(free)]] *= factor
         points.append(point)
@@ -362,7 +373,7 @@ def _ext_row(mp: ModuleType, np: ModuleType, dtype: type, function: str,
     scale = _ext_scale(mp, function, formula, exact, free)
     if abs(value) > np.finfo(dtype).max or 0 < abs(value) < np.finfo(dtype).tiny:
         return None
-    bound = _ext_bound(name, function, dtype)
+    bound = ext_bound(name, function, dtype)
     return "\t".join([dtype.__name__, function, "-",
                       ";".join(format(v, ".17g") for v in args),
                       mp.nstr(value, 17), mp.nstr(scale, 17), str(bound), "-"])
@@ -395,6 +406,7 @@ def main() -> None:
     if options.upstream_src:
         sys.path.insert(0, str(options.upstream_src))
     sys.path.insert(0, str(ROOT / "tools/oracle"))
+    sys.path.insert(0, str(ROOT / "tools/sverif"))
     try:
         mp, np, oracle = [importlib.import_module(name)
                           for name in ("mpmath", "numpy", "gen_fixtures")]
@@ -412,7 +424,9 @@ def main() -> None:
                  "type\tfunction\tvariant\targs\to\tscale\tk\tx"]
         for dtype, filename in ((np.float64, "values.tsv"), (np.float32, "values_f32.tsv")):
             lines.extend(_rows((oracle, mp, np), dtype, filename, route_x=version != "none"))
-            lines.extend(_ext_rows(mp, np, dtype, 5))  # D2.28: 5 fresh points each
+            lines.extend(_ext_rows(mp, np, dtype, 20))
+            extra = importlib.import_module("filter_points")
+            lines.extend(extra.rows(mp, np, dtype, oracle))  # D5.16: at least 20 points each
     output = ROOT / "tests/sverif/generated/fresh_points.tsv"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(lines) + "\n")
