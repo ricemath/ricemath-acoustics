@@ -83,7 +83,7 @@ def rows(mp: ModuleType, _np: ModuleType, dtype: type, oracle: ModuleType) -> li
             emit(name, variant, args, (value, abs(value)), k=16)
     for step in range(20):
         rate = float(dtype(1000 + 137 * step))
-        # The sole sample is centred at half a sample period, independently of amplitude.
-        value = 1 / (2 * mp.mpf(rate))
-        emit("prop_centre_single", "-", [1 + step / 10, rate], (value, abs(value)), k=16)
+        # The centre-time sum uses i/fs, so a sole sample at index zero has zero moment.
+        value = mp.mpf(0)
+        emit("prop_centre_single", "-", [1 + step / 10, rate], (value, mp.mpf(1)), k=16)
     return output

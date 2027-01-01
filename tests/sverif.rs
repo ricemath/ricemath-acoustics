@@ -2054,7 +2054,7 @@ fn fresh_filter_call<T: Float>(function: &str, a: &[T]) -> Option<Result<T, Erro
     })
 }
 
-// Given one-sample impulses, when replayed, then their centre is half a sample period.
+// Given one-sample impulses at index zero, when replayed, then their centre is zero.
 #[test]
 fn fresh_single_sample_centres() {
     for r in prop_rows::<f64>("prop_centre_single") {
