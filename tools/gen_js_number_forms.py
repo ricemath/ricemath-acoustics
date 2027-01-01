@@ -135,7 +135,8 @@ def examples() -> str:
             values["bands"] = len(sos)
         if name in {"programme_loudness", "segment_powers"}:
             samples = values.pop("channels")
-            assert isinstance(samples, list) and isinstance(samples[0], list)
+            assert isinstance(samples, list)
+            assert isinstance(samples[0], list)
             values["samples"] = samples
             values["frames"] = len(samples[0])
         args = []
