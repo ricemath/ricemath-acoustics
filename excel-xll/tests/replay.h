@@ -222,6 +222,35 @@ static int replay_row(HMODULE module, char **fields, size_t nf, unsigned long id
         for (size_t i = 0; i < 8; ++i) { if (a[i].xltype == xltypeMulti) { free(a[i].val.array.lparray); } }
     return different;
 }
+/* Given SOS sections and optional capacities, When replayed, Then output and state match C. */
+static int sos_capacity_contract(HMODULE module) {
+    int failures = 0;
+    for (size_t trial = 0; trial < 6; ++trial) {
+        const size_t sections = trial < 3 ? trial + 1 : 1;
+        const size_t state_rows = trial == 3 ? 0 : (trial == 4 ? 4 : sections);
+        const size_t output_count = trial == 5 ? 1 : 2;
+        double sos[18] = {0}; double state[8] = {0}; double out[2] = {0};
+        const double input[] = {1, 2}; double x[27] = {0}; double want[10] = {0};
+        for (size_t i = 0; i < sections; ++i) { sos[6 * i] = 1; sos[6 * i + 3] = 1; state[2 * i] = (double)(i + 1); }
+        x[0] = (double)sections;
+        memcpy(x + 1, sos, 6 * sections * sizeof(double));
+        memcpy(x + 1 + 6 * sections, state, 2 * sections * sizeof(double));
+        memcpy(x + 1 + 8 * sections, input, sizeof(input));
+        const int status = rm_acoustics_sos_filter(sos, sections, state, state_rows, input, 2, out, output_count, NULL);
+        memcpy(want, out, sizeof(out)); memcpy(want + 2, state, 2 * state_rows * sizeof(double));
+        char encoded_x[27 * 17 + 1] = {0}; char encoded_want[10 * 17 + 1] = {0};
+        const size_t count = 3 + 8 * sections;
+        for (size_t i = 0; i < count; ++i) { (void)snprintf(encoded_x + 17 * i, 18, "%016llx,", (unsigned long long)replay_bits(x[i])); }
+        for (size_t i = 0; i < 2 + 2 * state_rows; ++i) { (void)snprintf(encoded_want + 17 * i, 18, "%016llx,", (unsigned long long)replay_bits(want[i])); }
+        char encoded_status[16]; char capacities[32];
+        (void)snprintf(encoded_status, sizeof(encoded_status), "%d", status);
+        (void)snprintf(capacities, sizeof(capacities), "%llu,%llu", (unsigned long long)output_count, (unsigned long long)state_rows);
+        char *fields[] = {"R", "f64", "60", "sos_capacity_contract", encoded_x, encoded_want, encoded_status, "-", capacities};
+        unsigned int valid[63] = {0};
+        failures += replay_row(module, fields, trial < 3 ? 8 : 9, 60, x, want, valid, failures);
+    }
+    return failures;
+}
 static size_t fields_of(char *line, char **fields) {
     size_t nf = 1; fields[0] = line;
     for (char *cursor = line; *cursor != '\0' && nf < 9; ++cursor) { if (*cursor == '\t') { *cursor = '\0'; fields[nf++] = cursor + 1; } } return nf;
