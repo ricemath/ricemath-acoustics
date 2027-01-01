@@ -69,8 +69,10 @@ def render() -> dict[Path, str]:
         "\n\ndef install(namespace: dict) -> None:\n",
         '    """Install the forms under the existing public names."""\n',
         "    for name, (parameters, mode, output, _aliases) in FORMS.items():\n",
-        '        namespace[name] = _wrap(namespace[name], namespace[name + "_f32"], '
-        "parameters, mode, output)\n",
+        (
+            '        namespace[name] = _wrap(namespace[name], namespace[name + "_f32"], '
+            "parameters, mode, output)\n"
+        ),
     ]
     section = "\n".join(
         [

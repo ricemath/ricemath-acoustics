@@ -76,10 +76,8 @@ def _real_inputs(bound: dict[str, Any], parameters: list[tuple[str, str]]) -> li
         value = bound[name]
         if kind == "r":
             reals.append(value)
-        elif kind in ("a", "c"):
+        elif kind in ("a", "c") or kind == "S":
             reals.extend(value)
-        elif kind == "S":
-            reals.extend(item for row in value for item in row)
     return reals
 
 
@@ -90,7 +88,7 @@ def _convert_exact(bound: dict[str, Any], parameters: list[tuple[str, str]]) -> 
         if kind == "r" and isinstance(value, (int, Fraction)):
             bound[name] = _checked_float(value)
         elif kind in ("a", "c", "S"):
-            items = (x for row in value for x in row) if kind == "S" else value
+            items = value
             for item in items:
                 if isinstance(item, (int, Fraction)):
                     _checked_float(item)

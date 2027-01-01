@@ -3,6 +3,10 @@
 
 from __future__ import annotations
 
+import ast
+import csv
+import operator
+import re
 import runpy
 import struct
 import subprocess
@@ -13,6 +17,7 @@ from pathlib import Path
 import numpy as np
 import pyrmathacoustics as ra
 import pytest
+from pyrmathacoustics._number_forms import FORMS
 
 
 def test_exact_ratio_and_integer_inputs() -> None:
@@ -67,3 +72,84 @@ def test_generated_number_forms_are_current() -> None:
     files = namespace["render"]()
     for path, text in files.items():
         assert path.read_text() == text, str(path)
+
+
+def test_coverage_of_every_shared_form() -> None:
+    """Every available form is registered or has a technical reason on the page."""
+    root = Path(__file__).resolve().parents[2]
+    page = (root / "python/README.md").read_text()
+
+    with (root / "docs/number-forms.tsv").open() as stream:
+        rows = list(csv.DictReader(stream, delimiter="\t"))
+    for row in rows:
+        name = row["function"]
+        if name not in FORMS:
+            if any(row[k] != "-" for k in ("f64", "f32", "ratio", "integer")):
+                assert f"| `{name}` | All |" in page
+            continue
+        assert callable(getattr(ra, name))
+        assert row["f32"] == "-" or callable(getattr(ra, name + "_f32"))
+        _, mode, _, aliases = FORMS[name]
+        if row["ratio"] != "-":
+            assert mode != "-" or f"| `{name}` | Ratio and integer |" in page
+        if mode != "-":
+            assert aliases == [name + "_ratio", name + "_i64"]
+
+
+def test_all_scalar_examples_use_their_ratio_forms() -> None:
+    """Every scalar ratio example exercises both its plain and exact input paths."""
+    root = Path(__file__).resolve().parents[2]
+    with (root / "docs/number-forms.tsv").open() as stream:
+        rows = {row["function"]: row for row in csv.DictReader(stream, delimiter="\t")}
+    for name, (parameters, mode, _, _) in FORMS.items():
+        if mode == "-":
+            continue
+        example = rows[name]["example"].replace("Weighting::Z", "2")
+        example = re.sub(r"_(?:f64|f32)\b", "", example)
+        values = list(ast.literal_eval("[" + example + "]"))
+        plain = getattr(ra, name)(*values)
+        exact = [
+            Fraction(str(value)) if kind == "r" else value
+            for value, (_, kind) in zip(values, parameters, strict=True)
+        ]
+        answer = getattr(ra, name)(*exact)
+        if mode == "exact":
+            assert isinstance(answer, Fraction)
+            formula = rows[name]["formula"]
+            expected = _formula(
+                ast.parse(formula, mode="eval").body,
+                dict(zip((p[0] for p in parameters), exact, strict=True)),
+            )
+            assert answer == expected
+        else:
+            assert float(answer) == pytest.approx(float(plain), rel=1e-14, abs=1e-14)
+        # Integer instances use the same ratio path when an example is integral.
+        integers = [
+            int(value) if isinstance(value, Fraction) and value.denominator == 1 else value
+            for value in exact
+        ]
+        assert getattr(ra, name)(*integers) == answer
+        single_values = [
+            np.float32(value) if kind == "r" else value
+            for value, (_, kind) in zip(values, parameters, strict=True)
+        ]
+        dispatched = getattr(ra, name)(*single_values)
+        direct = getattr(ra, name + "_f32")(*single_values)
+        assert struct.pack("d", dispatched) == struct.pack("d", direct)
+
+
+def _formula(node: ast.AST, values: dict[str, object]) -> object:
+    """Evaluate only the arithmetic operators used in the shared exact formulas."""
+    if isinstance(node, ast.Name):
+        return values[node.id]
+    if isinstance(node, ast.Constant):
+        return Fraction(node.value)
+    if isinstance(node, ast.BinOp):
+        left, right = _formula(node.left, values), _formula(node.right, values)
+        return {
+            ast.Add: operator.add,
+            ast.Sub: operator.sub,
+            ast.Mult: operator.mul,
+            ast.Div: operator.truediv,
+        }[type(node.op)](left, right)
+    raise AssertionError(ast.dump(node))
