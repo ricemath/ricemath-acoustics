@@ -2275,3 +2275,58 @@ fn fresh_edge_grid_coverage() {
         }
     }
 }
+
+// Given the latest finding statuses, when the report is read, then its heading
+// and final stamp use the lowest open grade, or A when every finding is closed.
+#[test]
+fn recheck_report_grade_matches_open_findings() {
+    let report = std::fs::read_to_string("docs/sverif/report.md").unwrap();
+    assert!(report_grade_matches_findings(&report));
+    let last = report.lines().last().unwrap();
+    let wrong_grade = if last.starts_with("SVERIF: A ") {
+        "C"
+    } else {
+        "A"
+    };
+    let mut fields: Vec<_> = last.split_whitespace().collect();
+    fields[1] = wrong_grade;
+    let corrupted = report.replace(last, &fields.join(" "));
+    assert!(!report_grade_matches_findings(&corrupted));
+}
+
+fn report_grade_matches_findings(report: &str) -> bool {
+    let Some((_, latest)) = report.rsplit_once("\n## Recheck ") else {
+        return false;
+    };
+    let mut grade = "A";
+    let mut findings = 0;
+    for line in latest.lines().filter(|line| line.starts_with("- **F")) {
+        let Some((_, status)) = line.split_once(" (") else {
+            return false;
+        };
+        let Some((finding_grade, state)) = status.split_once("), ") else {
+            return false;
+        };
+        if !matches!(finding_grade, "A" | "B" | "C") {
+            return false;
+        }
+        if state.starts_with("OPEN") {
+            grade = grade.max(finding_grade);
+        } else if !state.starts_with("CLOSED") {
+            return false;
+        }
+        findings += 1;
+    }
+    let Some(stamp) = report.lines().last() else {
+        return false;
+    };
+    let fields: Vec<_> = stamp.split_whitespace().collect();
+    findings > 0
+        && report.lines().next() == Some(format!("# SVERIF report: grade {grade}").as_str())
+        && fields.len() == 4
+        && fields.first() == Some(&"SVERIF:")
+        && fields.get(1) == Some(&grade)
+        && fields.get(3).is_some_and(|commit| {
+            commit.len() == 40 && commit.bytes().all(|byte| byte.is_ascii_hexdigit())
+        })
+}

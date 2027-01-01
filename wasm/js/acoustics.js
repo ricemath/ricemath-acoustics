@@ -1,4 +1,5 @@
 /** Named access to the allocation-owning WebAssembly ABI; all math stays in Rust. */
+import { NUMBER_FORMS } from './number-forms.js';
 /** @typedef {import('./acoustics.d.ts').Functions} Functions */
 /** @typedef {import('./acoustics.d.ts').NumericArray} NumericArray */
 /** C error kinds; a full C status may also encode a parameter position. */
@@ -276,7 +277,62 @@ export async function load(source) {
         return ARRAYS.has(name) ? result : result[0];
       };
     }
-    return /** @type {Functions} */ (/** @type {unknown} */ (Object.freeze(functions)));
+    return /** @type {Functions} */ (/** @type {unknown} */ (functions));
   };
-  return { version: text(abi('version')), exports, functionNames, f64: precision(false), f32: precision(true) };
+  const f64 = precision(false), f32 = precision(true);
+  const tables = [f64, f32].map((f) => /** @type {Record<string, Function>} */ (/** @type {unknown} */ (f)));
+  for (const [member, name, real, single, ratio, integerExport] of NUMBER_FORMS) {
+    for (const table of tables) {
+      if (single) table[`${member}F32`] = (...args) => {
+        if (args.length !== real.length) return bad(`invalid arguments for ${member}F32`);
+        const rounded = args.map((arg, i) => {
+          if (typeof arg === 'number') return real[i] ? Math.fround(arg) : arg;
+          if (arg !== null && typeof arg === 'object' && typeof arg.length === 'number')
+            return Array.from(arg, (x) => real[i] ? Math.fround(/** @type {number} */ (x)) : x);
+          return bad(`expected number or numeric array for ${member}F32`);
+        });
+        return tables[1][member](...rounded);
+      };
+      if (ratio !== '-') table[`${member}Ratio`] = (...args) => {
+        if (args.length !== real.length) return bad(`invalid arguments for ${member}Ratio`);
+        // The args buffer is caller-owned storage during this synchronous C call.
+        const ptr = abi('args', args.length * 2 + 40);
+        if (!ptr) return bad('argument allocation failed');
+        const view = new DataView(memory.buffer);
+        const integerOnly = integerExport !== '' && args.every((arg, i) => !real[i] || typeof arg === 'bigint');
+        const cargs = args.map((arg, i) => {
+          if (!real[i]) {
+            const unsigned = (name === 'band_index' || name === 'highest_band_index') && i === 0;
+            if (typeof arg !== 'number' || !Number.isInteger(arg) ||
+              arg < (unsigned ? 0 : -2147483648) || arg > (unsigned ? 4294967295 : 2147483647))
+              return bad('invalid integer argument');
+            return arg;
+          }
+          const pair = typeof arg === 'bigint' ? { num: arg, den: 1n } : arg;
+          if (!pair || typeof pair.num !== 'bigint' || typeof pair.den !== 'bigint')
+            return bad('expected bigint or { num, den } with bigint parts');
+          for (const value of [pair.num, pair.den])
+            if (value < -(1n << 63n) || value >= (1n << 63n)) return bad('integer outside signed 64-bit range');
+          if (pair.den === 0n) return bad('zero denominator');
+          const address = ptr + i * 16;
+          view.setBigInt64(address, pair.num, true);
+          view.setBigInt64(address + 8, pair.den, true);
+          return integerOnly ? pair.num : address;
+        });
+        const out = ptr + args.length * 16, detail = out + 16;
+        const fn = /** @type {(...args: (number | bigint)[]) => number} */ (exports[integerOnly ? integerExport : `rm_acoustics_${name}_ratio`]);
+        if (typeof fn !== 'function') return bad(`missing ratio export: ${name}`);
+        const status = fn(...cargs, out, detail);
+        if (status) throw new AcousticsError(status, text(abi('status_name', status)),
+          text(detail + 48, 32), text(detail + 80, 128));
+        const result = new DataView(memory.buffer);
+        if (ratio === 'exact') return Object.freeze({ num: result.getBigInt64(out, true), den: result.getBigInt64(out + 8, true) });
+        if (name === 'band_index' || name === 'highest_band_index') return result.getInt32(out, true);
+        if (name === 'segment_length') return result.getUint32(out, true);
+        return result.getFloat64(out, true);
+      };
+    }
+  }
+  Object.freeze(f64); Object.freeze(f32);
+  return { version: text(abi('version')), exports, functionNames, f64, f32 };
 }

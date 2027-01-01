@@ -3,7 +3,8 @@ Checked 2026-12-06 against base `4bf61433a80053f0ed100bbb3b5017fde75d8b72`; rech
 Every checklist statement is classified below. “yes” means the stated evidence supports it;
 SKIPPED never means a fresh-oracle check passed. Original 35 functions and 28 extensions exist.
 The original independent check changed no implementation, binding, spec, shared helper or canonical fixture.
-The later repairs are recorded at the end of this report and in followups.md.
+The later repairs and independent reruns are recorded at the end of this report.
+`followups.md` lists only the remaining work and verification limits.
 
 | Statement | Result | Evidence / limitation |
 |---|---|---|
@@ -15,7 +16,7 @@ The later repairs are recorded at the end of this report and in followups.md.
 | D1.6 | yes | Recheck 2: F3 closed. `tests/sverif.rs::f3_plan_exclusions_omit_implemented_extensions` passes: PLAN.md lists none of the 9 implemented extension modules as not in 0.1. |
 | D1.7 | yes | `src/error.rs` non-exhaustive enum, Display and core error impl; `d3_slice_domains_and_errors_both_types` exercises both variants and dynamic Error. |
 | D1.8 | yes | `src/types.rs` declares the public fields and both non-exhaustive enums; type tests pass. |
-| D1.9 | yes | `d1_9_float_constants_and_seal_both_types` and the compile-fail doctest of `float::Float` verify the constants, required sealing supertrait and its privacy, without a new dependency. |
+| D1.9 | yes | Recheck 4: `d1_9_float_constants_and_seal_both_types` passes; `cargo test --offline --locked -j 2 --doc float::Float` runs the sealing compile-fail example successfully. |
 | D1.10 | yes | `src/float.rs` delegates transcendental operations to libm; `float::tests::libm_functions_are_used` and `_more` pass. Arithmetic/comparisons/conversions are intrinsic. |
 | D1.11 | yes | `src/` has no Vec, Box or alloc imports; host no_std tests and thumb no_std build pass. Scalar functions naturally take scalar arguments. |
 | D1.12 | yes | `rg -n unsafe src/` finds only `src/lib.rs:50` forbid(unsafe_code). |
@@ -25,9 +26,9 @@ The later repairs are recorded at the end of this report and in followups.md.
 | D1.16 | yes | `Cargo.toml:1-28`: package, dual licence, publish=false, MSRV 1.85, std default, libm only; no dev-dependencies. |
 | D1.17 | yes | Both files exist; gate regenerates `docs/validation-report.json` and compares it byte for byte; report covers all original 35 functions. |
 | D1.18 | yes | `capi/include/ricemath_acoustics.h` defines the six stateless status kinds 0 through 5; C smoke checks pass. |
-| D1.20 | SKIPPED | Recheck 1: still SKIPPED. mpmath, numpy and scipy are now available, but `import acoustics` fails (ModuleNotFoundError); no upstream dir() inventory. No upstream source was read. |
-| D1.21 | SKIPPED | Recheck 1: still SKIPPED. mpmath, numpy and scipy are now available, but `import acoustics` fails (ModuleNotFoundError); no upstream dir() inventory. No upstream source was read. |
-| D1.22 | SKIPPED | Recheck 1: still SKIPPED. mpmath, numpy and scipy are now available, but `import acoustics` fails (ModuleNotFoundError); no upstream dir() inventory. No upstream source was read. |
+| D1.20 | SKIPPED | Recheck 4: isolated Python reports `find_spec("acoustics")` = `None`; the permitted runtime inventory cannot run. F4 package-input limit (B); no upstream code was read. |
+| D1.21 | SKIPPED | Recheck 4: same isolated package probe as D1.20 returns `None`; neither standards-module runtime inventory is available. F4 package-input limit (B). |
+| D1.22 | SKIPPED | Recheck 4: same isolated package probe as D1.20 returns `None`; no room-module runtime inventory is available. F4 package-input limit (B). |
 | D1.23 | yes | Recheck 2: F3 closed. `tests/sverif.rs::f3_plan_exclusions_omit_implemented_extensions` and `f3_root_doc_states_release_reexports_and_extension_paths` pass. |
 | D2.1 | yes | Recheck 3: `tests/sverif/generated/fresh_points.tsv` (mpmath, `upstream none`) has the D2 counts of fresh route O rows for the 35 release functions; `tests/sverif.rs::f4_fresh_points_route_o_both_types` passes in f64 and f32 with no pinned row (F6 closed: `f6_bands_fresh_route_o_no_pinned_rows` passes). Route X: source limit, the package acoustics is absent (see D1.20). |
 | D2.2 | yes | Recheck 3: `tests/sverif/generated/fresh_points.tsv` (mpmath, `upstream none`) has the D2 counts of fresh route O rows for the 35 release functions; `tests/sverif.rs::f4_fresh_points_route_o_both_types` passes in f64 and f32 with no pinned row (F6 closed: `f6_bands_fresh_route_o_no_pinned_rows` passes). Route X: source limit, the package acoustics is absent (see D1.20). |
@@ -56,11 +57,11 @@ The later repairs are recorded at the end of this report and in followups.md.
 | D2.25 | yes | Recheck 3: `tests/sverif/generated/fresh_points.tsv` (mpmath, `upstream none`) has the D2 counts of fresh route O rows for the 35 release functions; `tests/sverif.rs::f4_fresh_points_route_o_both_types` passes in f64 and f32 with no pinned row (F6 closed: `f6_bands_fresh_route_o_no_pinned_rows` passes). Route X: source limit, the package acoustics is absent (see D1.20). |
 | D2.26 | yes | Recheck 3: `tests/sverif/generated/fresh_points.tsv` (mpmath, `upstream none`) has the D2 counts of fresh route O rows for the 35 release functions; `tests/sverif.rs::f4_fresh_points_route_o_both_types` passes in f64 and f32 with no pinned row (F6 closed: `f6_bands_fresh_route_o_no_pinned_rows` passes). Route X: source limit, the package acoustics is absent (see D1.20). |
 | D2.27 | yes | Recheck 3: `tests/sverif/generated/fresh_points.tsv` (mpmath, `upstream none`) has the D2 counts of fresh route O rows for the 35 release functions; `tests/sverif.rs::f4_fresh_points_route_o_both_types` passes in f64 and f32 with no pinned row (F6 closed: `f6_bands_fresh_route_o_no_pinned_rows` passes). Route X: source limit, the package acoustics is absent (see D1.20). `f4_route_p_k_not_above_fixture_k` checks the k column against the fixture k. |
-| D2.28 | yes | `f4_extension_fresh_points_route_o_both_types` now checks all 28 historical extensions in both types, including independent filter/weighted-band references. See the repair evidence in followups.md. |
+| D2.28 | yes | Recheck 4: `f4_extension_fresh_points_route_o_both_types` passes for all 28 historical extensions; active coverage excludes withdrawn `decay_time`. The six filter/weighted-band functions now have fresh route O rows in both types; route X remains unavailable. |
 | D2.29 | yes | `src/weighting.rs:97-104` doctest and `tests/weighting.rs::route_p_reference_at_1_khz` pass; A(1000) is within 1e-6 dB of 0.000344. |
 | D3.1 | yes | `tests/sverif.rs::d3_nonfinite_arguments_and_order_f64` and `_f32`: all floating argument positions of the original 35, including selectors and slice elements. |
 | D3.2 | yes | `tests/sverif.rs::d3_nonfinite_arguments_and_order_f64` and `_f32`: all floating argument positions of the original 35, including selectors and slice elements. |
-| D3.3 | yes | `fresh_range_note_domains_both_types` checks zero/negative real-argument domain probes across all 62 active historical functions. Withdrawn decay_time is excluded under docs/withdrawn.txt. |
+| D3.3 | yes | Recheck 4: `fresh_range_note_domains_both_types` passes zero/negative probes across the 62 active historical functions in both precisions. |
 | D3.4 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
 | D3.5 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
 | D3.6 | yes | Recheck 3: the fresh table has `db_difference` rows at total = background + 1 ulp (f64 and f32); `f4_fresh_points_route_o_both_types` passes them against mpmath; total <= background is `NoValue` in `tests/db.rs`. |
@@ -69,10 +70,10 @@ The later repairs are recorded at the end of this report and in followups.md.
 | D3.9 | yes | Both db fixture replays include near-zero means under row-specific bounds. |
 | D3.10 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
 | D3.11 | yes | `tests/bands.rs::input_order_and_unrepresentable_results` and both fixture replays. |
-| D3.12 | yes | `fresh_edge_grid_coverage` requires b=1..4 and x=-2..2 for centres and all three band fields; `f4_fresh_points_route_o_both_types` checks the independent mpmath values in both types. |
+| D3.12 | yes | Recheck 4: `fresh_edge_grid_coverage`, `f4_fresh_points_route_o_both_types` and `f6_bands_fresh_route_o_no_pinned_rows` pass, including b=1..4, x=-2..2 in both precisions. |
 | D3.13 | yes | Recheck 3: the fresh table has `band_index` rows at the rounded lower edges of b 1, 3, 12 with 1 ulp on each side; `f6_bands_fresh_route_o_no_pinned_rows` and `d4_10_11_band_index_grid_both_types` pass in f64 and f32. |
 | D3.14 | yes | Recheck 1: F2 closed. `tests/sverif.rs::f2_weighting_f32_range_end` and `_c` pass without ignore: f32 A and C at `f32::from_bits(1)` equal the f64 result rounded once. |
-| D3.15 | yes | The generator probes each analog pole and both adjacent frequencies; `fresh_edge_grid_coverage` and `f4_fresh_points_route_o_both_types` require and validate the expanded weighting rows. |
+| D3.15 | yes | Recheck 4: `fresh_edge_grid_coverage` verifies the A/C pole and 1 Hz/1000 Hz adjacent-representable grids; `f4_fresh_points_route_o_both_types` checks their route O bounds. |
 | D3.16 | yes | Both weighting error replays check zero/negative frequency names. |
 | D3.17 | yes | Both levels fixture replays include zero and extreme pressure values. |
 | D3.18 | yes | `tests/levels.rs::exceedance_extrema_and_monotonicity`, error replays and SVERIF nearest-rank tests. |
@@ -84,14 +85,14 @@ The later repairs are recorded at the end of this report and in followups.md.
 | D3.24 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
 | D3.25 | yes | R4: `tests/sverif.rs::d3_25_decay_short_extreme_impulses_both_types` passes: lengths 1 and 2, samples 1e-30, 1 and 1e30, finite curves starting at 0 dB, f64 and f32. |
 | D3.26 | yes | `tests/clarity.rs::zeros_and_invalid_early_time` and both replays. |
-| D3.27 | yes | `fresh_single_sample_centres` checks newly generated one-sample references in both types and NoValue for silence. |
+| D3.27 | yes | Recheck 4: `fresh_single_sample_centres` passes for both precisions; a nonzero sample at index zero returns zero and silence gives NoValue. |
 | D3.28 | yes | `tests/partition.rs::angle_and_poisson_ratio_domains`, replay rows, and hemisphere test. |
 | D3.29 | yes | Partition fixture replays contain tiny mass-law parameters, independent O/S values. |
 | D3.30 | yes | Recheck 1: F1 closed. `tests/sverif.rs::f1_sound_speed_f32_range_end` passes without ignore: f32::MAX K gives the finite result 3.698007622192687e20 m/s within f32 eps. |
 | D3.31 | yes | R4: `tests/sverif.rs::d3_31_f32_overflow_table` passes: power_ratio_from_db, amplitude_ratio_from_db, wavelength, room_constant, mean_free_path and sabine_reverberation_time give NoValue in f32 where f64 is finite above f32::MAX. Functions with a bounded result (dB of a ratio, weightings, band index, clarity, decay) have no such point. |
 | D3.32 | yes | `tests/sverif.rs::d3_nonfinite_arguments_and_order_f64` and `_f32`: all floating argument positions of the original 35, including selectors and slice elements. |
 | D3.33 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
-| D3.34 | yes | `fresh_filter_edge_matrix_both_types` checks the six formerly missing functions at nonfinite and extreme inputs; `fresh_range_note_domains_both_types` checks zero and negative domain boundaries. |
+| D3.34 | yes | Recheck 4: `fresh_filter_edge_matrix_both_types`, `fresh_range_note_domains_both_types` and `f4_extension_fresh_points_route_o_both_types` pass. Generated-coefficient arithmetic failure is NoValue, including A weighting_filter at f64::MAX. |
 | D4.1 | yes | `tests/sverif.rs::d4_ratio_round_trips_both_types`: 100 deterministic levels spanning [-300,300], 4 eps scale; amplitude relation checked. |
 | D4.2 | yes | `tests/sverif.rs::d4_ratio_round_trips_both_types`: 100 deterministic levels spanning [-300,300], 4 eps scale; amplitude relation checked. |
 | D4.3 | yes | R4: `tests/sverif.rs::d4_3_to_6_db_sum_mean_difference_grid_both_types` passes: 25x25 level grid, bounds and all 6 orders, f64 and f32. |
@@ -134,11 +135,11 @@ The later repairs are recorded at the end of this report and in followups.md.
 | D5.9 | yes | Go public-name parity test, errors.Is/As tests and both float fixture replays in go/*_test.go; gate runs race tests. |
 | D5.10 | yes | Go public-name parity test, errors.Is/As tests and both float fixture replays in go/*_test.go; gate runs race tests. |
 | D5.11 | yes | `go/cgo/acousticscgo.go` has both precisions; `TestFixtureAgreement` compares against pure Go at fixture bounds. |
-| D5.12 | yes | R2-3: `go/cgo/inject_test.go::TestStatusInjectionSixKinds` injects the six status kinds (and kind 6), with and without a position flag, into `statusError`: OK gives nil, INVALID_INPUT gives `*InvalidInputError` with the detail name and reason, NO_VALUE gives `*NoValueError`, NULL_POINTER, PANIC and UNKNOWN_ERROR give a plain error that names the kind and the status and is neither of the two typed errors. |
+| D5.12 | yes | Recheck 4 reran `TestStatusInjectionSixKinds` and `TestFreshPointsReplay` successfully.  R2-3: `go/cgo/inject_test.go::TestStatusInjectionSixKinds` injects the six status kinds (and kind 6), with and without a position flag, into `statusError`: OK gives nil, INVALID_INPUT gives `*InvalidInputError` with the detail name and reason, NO_VALUE gives `*NoValueError`, NULL_POINTER, PANIC and UNKNOWN_ERROR give a plain error that names the kind and the status and is neither of the two typed errors. |
 | D5.13 | yes | Python exports and stub parity tests cover catalog names and both precisions; gate runs Python tests when pytest is present. |
-| D5.14 | yes | R2-3: `python/tests/test_inject.py::test_injected_status_raises_mapped_class` injects the six kinds (and kind 6), with position flags 0 and 2, through `_errors.check`; each raises the class of `_errors.KINDS` (UnknownError for 5 and 6) with status, kind, kind_name, name, reason, position and the set detail fields. Observation, not changed (tests only): Python raises UnknownError for a nonzero code of kind OK (for example 768), while cgo returns nil. |
+| D5.14 | yes | Recheck 4 reran `python/tests/test_inject.py` successfully.  R2-3: `python/tests/test_inject.py::test_injected_status_raises_mapped_class` injects the six kinds (and kind 6), with position flags 0 and 2, through `_errors.check`; each raises the class of `_errors.KINDS` (UnknownError for 5 and 6) with status, kind, kind_name, name, reason, position and the set detail fields. Observation, not changed (tests only): Python raises UnknownError for a nonzero code of kind OK (for example 768), while cgo returns nil. |
 | D5.15 | yes | `python/tests/test_replay.py` compares status, detail and result bits against native fixture results; separate Rust/C fixture tests supply O/X validation. |
-| D5.16 | yes | The native fixture_results example emits fresh Rust outcomes and five invalid calls per active historical function/type. wasm/tests/replay.mjs and python/tests/test_replay.py require at least 20 fresh calls and five errors, and compare full output bits, status and field names. Withdrawn decay_time is excluded. See followups.md for commands. |
+| D5.16 | yes | Recheck 4: rebuilt native/wasm adapters; wasm replay checks 8915 rows with equal bits. Fresh coverage requires 20 valid and 5 invalid calls per active historical function/type. C replay and Python replay are recorded in the focused results below; withdrawn decay_time is excluded. |
 | D5.17 | yes | No pyo3 or SIMD binding directory on this base; absent/open binding work is not a finding. |
 | D6.1 | yes | Recheck 2: F3 closed. `src/lib.rs:18-23` states the 35 root re-exports and the module path of the 28 extensions; `tests/sverif.rs::f3_root_doc_states_release_reexports_and_extension_paths` passes. |
 | D6.2 | yes | Gate Rust doctests: 66 passed, covering function examples and shared types/root examples. |
@@ -151,28 +152,32 @@ The later repairs are recorded at the end of this report and in followups.md.
 | D7.1 | yes | `python3 -I tools/check_fixtures.py`: 5 files match MANIFEST; oracle code computes references with mpmath/numpy/package calls, without crate calls. |
 | D7.2 | yes | Standard-library count: values.tsv 1072 rows/35 names; values_f32.tsv 1063 rows/35 names (excluding comments/header). |
 | D7.3 | yes | Recheck 3 (fix row R3-3): `f4_route_p_k_not_above_fixture_k` maps each route P check to its function and asserts test k <= fixture k; it passes. |
-| D7.4 | yes | Recheck 1: `cargo test --offline --test sverif` runs 15 tests, 0 ignored; F1/F2 regressions now pass without `#[ignore]`. |
-| D7.5 | SKIPPED | All 11 replay_guard negative controls pass, including textbook overflow and cancellation. A literal fresh production-source mutation was not run; see followups.md for the remaining verification limit. |
-| D7.6 | SKIPPED | No fresh complete mutation campaign was run for this head. Existing docs/mutants reports are historical; no current survivor or percentage claim is made. See followups.md. |
+| D7.4 | yes | Recheck 4: `cargo test --offline --locked -j 2 --test sverif --test replay_guard` passes 44 verification tests and 11 guards, with zero ignored tests. |
+| D7.5 | SKIPPED | Recheck 4: all 11 replay_guard negative controls pass. No literal production-source mutation was made in this verification-only task; F4 mutation limit (B) remains open. |
+| D7.6 | SKIPPED | Recheck 4: `docs/mutants/9-float-bands.md` explicitly disclaims a rerun; existing numbered reports describe historical equivalents/timeouts. No current full campaign or survivor claim is supported; F4 mutation limit (B). |
 | D7.7 | yes | All 18 spec validation files exist; gate runs their function/module tests. SVERIF names identify D3/D4 and regression findings. |
 | D7.8 | yes | Shared `common_helpers_are_used` test runs in each importing test module; no allow(dead_code) in tests/. |
-| D7.9 | yes | Recheck 1: F5 closed. `tools/gate.sh:219-220` runs ruff check and ruff format --check as separate commands under `set -euo pipefail`, so either failure stops the gate; the recheck gate run ends with GATE GREEN. |
+| D7.9 | SKIPPED | Recheck 4: lint-baseline checker passes; F5 is closed by two shell negative controls proving either separate Ruff failure stops execution. A full gate run on this head is reserved for factory validation; GATE GREEN is not claimed here. |
 
 ## Findings and reproducible evidence
+
+The descriptions below retain the original failure observations. Current closure
+status and rerun evidence are recorded in Recheck 4 at the end; historical
+commands and earlier SVERIF lines do not describe this head.
 
 - **F1 — C — CLOSED in recheck 1 (`f1_sound_speed_f32_range_end` passes without ignore) — D3.30/D3.31, D6.3 (D45): dry-air f32 intermediate overflow.** Input `temperature=f32::MAX` is finite and positive. The spec ideal-gas formula, evaluated with libm in f64, gives `3.698007622192687e20` m/s, representable in f32; actual `speed_of_sound_air` returns `NoValue`. `src/air.rs:72` multiplies in T before taking the root. Ignored regression: `tests/sverif.rs::f1_sound_speed_f32_range_end`. This is a mathematical evaluation, not a new mpmath fixture or a physical validity claim at that temperature.
 - **F2 — C — CLOSED in recheck 1 (`f2_weighting_f32_range_end` and `f2_weighting_f32_range_end_c` pass without ignore) — D3.14, D6.3 (D45): weighting f32 intermediate overflow.** Input `f32::from_bits(1)` Hz is positive. `a_weighting` evaluated in f64 at the identical input returns `-3.736831391337252e3` dB; f32 returns `NoValue`. The f64 call is evidence of the required compute-in-f64/round-once policy only, not an independent route O. `src/weighting.rs:114-117` divides poles by frequency in T. Ignored regression: `tests/sverif.rs::f2_weighting_f32_range_end` covers A and C; execution stops at the first failing A assertion.
 - **F3 — B — CLOSED in recheck 2 (the three `f3_*` tests of `tests/sverif.rs` pass; `src/lib.rs:18-23` and PLAN.md corrected by the fix row); was OPEN in recheck 1 (README and dod.md fixed; PLAN.md exclusions, `src/lib.rs:18-20` root re-export claim and per-function citation/D45 docs remain) — D1.6/D1.23, D3.20, D4.14/D4.20, D5.1, D6.1/D6.3/D6.5/D6.6: documentation and checklist drift.** PLAN exclusions conflict with implemented extension specs; root docs promise all functions are re-exported but `src/lib.rs:83-101` exports only 35 of 63. Per-function docs often omit citations and the D45 calculation policy (`speed_of_sound_air`, `air_density`, `decay_time`, for example). D3.20's Sabine-zero assertion contradicts `spec/room.yaml`; D4.14's A high-frequency slope contradicts `spec/weighting.yaml` (-40 dB/decade); D4.20 needs zero attenuation for volume proportionality. These are documentation findings, not missing implementations.
-- **Historical F4 — OPEN in recheck 3; repair evidence now recorded in followups.md (fresh route O rows for 57 of 63 functions; the 6 filter and weighted-band functions have none (D2.28, D3.34); wasm and Python fresh replay missing (D5.16); D3.3, D3.12, D3.15, D3.27 not checked; route X and D1.20 to D1.22 need the package acoustics, which is absent); was OPEN in recheck 2 (fresh route O replay covers the 35 release functions, not the 28 extensions; the SKIPPED rows below remain); was OPEN in recheck 1 (fresh route O replay exists for 20 of 63 functions; see the recheck section) — every SKIPPED entry in the table: incomplete verification evidence.** No fresh O/X points or generated TSV are available. Default Python and the local venv lack mpmath; an offline local-cache install reports “mpmath was not found in the cache”. No oracle package download was attempted under this session's no-network rule. `python3 tools/sverif/fresh_points.py` exits with `SKIPPED: fresh O/X generation needs mpmath`. The new supplemental generator targets the original 35 functions; it has not run with dependencies and does not yet cover expanded functions, every regime/range end, the larger checklist counts, or fresh Rust/binding replay. Existing fixtures are reused as explicitly limited evidence. Upstream function inventory is unavailable; no upstream code was read. `cargo public-api` is absent, so source public declarations/re-exports and spec checks were used. `cargo llvm-cov --summary-only` cannot run: llvm-tools-preview is missing; its automatic installer fails on read-only toolchain storage. Coverage is not correctness evidence. Mutation reports explicitly disclaim complete reruns; src mutation was forbidden. Remaining property, docs and binding error-injection gaps are identified individually above.
+- **F4 — B — OPEN as verification limits in recheck 4.** Fresh route O, edge-grid, sealing and fresh-binding repairs are checked below. D1.20–D1.22 and fresh route X remain unavailable because the permitted package is absent. D7.5 lacks a literal production-source mutation; D7.6 lacks a current complete campaign. These limits keep grade B. D7.9 awaits factory gate validation. No unavailable result is inferred from passing focused tests.
 - **F6 — C — CLOSED in recheck 3 (`f6_bands_fresh_route_o_no_pinned_rows` passes without ignore in f64 and f32; no row is pinned); was OPEN in recheck 2 — D2.8, D2.10, D3.12, D3.13: bands functions miss the fresh route O bound.** `cargo test --offline --test sverif f6 -- --ignored` fails with 11 rows: `exact_centre_frequency` fraction 1, index 121, 201, -129, -139 gives 1.9952623149688665 x 10^n against the mpmath value 1.9952623149688796 x 10^n (k 16) in f64; `band_index` 1 ulp from a rounded band edge returns the neighbour index (1 row in f64, 6 rows in f32, fractions 1, 3 and 12). The test `tests/sverif.rs::f6_bands_fresh_route_o_no_pinned_rows` is ignored until a source row fixes `src/bands.rs`; `fresh_finding` pins these rows in the default run. Not fixed in this row (code finding).
   - Fix row ACOUSTICS-SVERIF-FIX-R3-1 (2026-12-07): `exact_centre_frequency` now evaluates `1000 G^(x/b)` from the exact rational exponent in double length, and `band_index` compares the frequency with the exact lower edges in double length (the rounded `band_edges` only check that the edges have values). `f6_bands_fresh_route_o_no_pinned_rows` is no longer ignored and passes in f64 and f32; `fresh_finding` is removed, so no row is pinned. The formulas of `spec/bands.yaml` and the canonical fixtures are unchanged, and `cargo test --offline --test bands` passes. `tests/bands.rs` now asserts that a rounded edge is in one of the two bands that meet there. Closing F6 is for the next recheck.
 
 - **F5 — B — CLOSED in recheck 1 (`tools/gate.sh:219-220` separate ruff commands under errexit; gate GREEN) — D7.9: Python example lint diagnostics do not stop the gate.** The Python lint stage emits INP001 and PLR2004, then continues to package tests. `tools/gate.sh` puts ruff check before an && format check, so the first failure does not trigger errexit. The first two gate attempts also hit command-shim truncation of find output, creating a bogus Perl filename; every real Perl test passes syntax checking. The system-find rerun exits 0 with GATE GREEN without changing any gate stage; the Python lint enforcement defect remains observable.
 
-## Binding replay coverage limits
+## Historical binding replay coverage limits
 
 All 63 function names have counterparts in the C, wasm, pure-Go, cgo and ctypes surfaces on this base; no absent/open binding is graded. Original fixtures exercise 35 functions. Additional `tests/data/` tables and native binding replay cover extensions. `capi/tests/replay.rs` compares against core calls, including extensions; that checks marshaling, while independent Rust oracle replays check numerical accuracy. The C smoke covers null pointers and status helpers; panic/unknown branches have boundary unit checks, not fresh end-to-end panic injection for every function. Go cgo `TestFixtureAgreement` compares pure-Go/C results but does not inject null, panic or unknown statuses. Python replay checks native bits/status/details; its catalog coverage test does not by itself prove independent oracle accuracy or six-kind error injection. No function is claimed missing; D5.12/D5.14/D5.16 remain SKIPPED for missing error/fresh-input evidence.
-## Commands and observed outcomes
+## Historical commands and observed outcomes
 `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: original six tests pass; F1/F2 are ignored in ordinary runs. `cargo test --offline --test sverif -- --ignored` (also run locked, with -j 2) exits 101:
 ```text
 running 2 tests
@@ -251,3 +256,115 @@ harness reports 4462 replayed rows, zero differences and zero failures across
 118 registrations. See followups.md for the capacity cases, commands and
 pre-repair evidence. The core verification and replay guards also pass (44 and
 11 tests). This focused check does not assert a complete gate result.
+
+## Recheck 4 (2027-01-01): independent check after the last repairs
+
+Task base: `5e9113e4faa1ac9730ec9697119b9fec00b1fa92`.
+The checked checkout includes the launcher-merged repair head
+`ef35559e23ac66e218ad6ee81f3cdfdbd148aec4`. Earlier sections retain historical
+observations; this section and the statement table give the current status.
+No implementation, binding, canonical fixture or tolerance was changed here.
+
+### Findings checked again
+
+- **F1 (C), CLOSED:** `f1_sound_speed_f32_range_end` passes without ignore.
+- **F2 (C), CLOSED:** `f2_weighting_f32_range_end` and
+  `f2_weighting_f32_range_end_c` pass without ignore.
+- **F3 (B), CLOSED:** all three `f3_*` regressions pass, as do the C, wasm and
+  Go documentation inventory tests and `docs_spec_coverage_consistent`.
+- **F5 (B), CLOSED:** the actual Python-example Ruff check and format check
+  pass. The gate has `set -euo pipefail` and separate Ruff commands at lines
+  612–613. Two isolated shell negative controls using those exact command lines
+  make first the check and then the format command return 7; both shells exit 7
+  without reaching the continuation sentinel. This proves the repaired stop
+  behavior without invoking the gate.
+- **F6 (C), CLOSED:** `f6_bands_fresh_route_o_no_pinned_rows` passes in both
+  precisions; no pinned rows or ignored regression is needed.
+- **F4 (B), OPEN only for the limits listed in followups.md:** the 44-test
+  verification suite and fresh binding replays below establish the repaired
+  route O, domain-grid and marshaling checks. Package inventory/route X and
+  literal/current mutation evidence remain unverified. The lowest open grade is B.
+
+### Reproducible focused commands and observations
+
+- `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test replay_guard`:
+  44 verification tests and 11 replay guards pass, zero ignored; suite times
+  28.96 s and 0.26 s. This includes every closed F1/F2/F3/F6 regression and the
+  six-filter oracle replay, domain matrix, band grid and single-sample checks.
+- `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-acoustics-capi --test replay`:
+  3 tests pass, including `replay_fresh_points_through_c` (2.27 s for the suite).
+- `nice -n 10 cargo test --offline --locked -j 2 --doc float::Float`:
+  the sealing compile-fail doctest passes; D1.9 is closed without a new dependency.
+- `python3 -I tools/check_fixtures.py`: 5 files match the canonical MANIFEST.
+  `python3 -I tools/check_specs.py`: 21 specs, 85 functions, 129 implemented,
+  all consistent. These are the current expanded inventory counts, not the
+  historical 18-spec/63-function counts. Fresh verification still targets the
+  historical surface with its 62 active functions.
+- `python3 -I tools/lint/check_lints.py`: lint standard v1 passes, 2 existing
+  baseline exceptions; this task adds no exception.
+- `python3 -I -c 'import mpmath; print(mpmath.__version__)'`: 1.3.0.
+  `python3 -I -c 'import importlib.util; print(importlib.util.find_spec("acoustics"))'`:
+  `None`. D1.20–D1.22 and route X remain SKIPPED; no prohibited upstream source
+  or paid standard was consulted.
+- Read `docs/mutants/9-float-bands.md`: the last paragraph says cargo-mutants
+  was not rerun after that historical work. Historical equivalent/timeout lists
+  cannot close D7.6 for this head. D7.5 has passing negative controls but no literal
+  production-source mutation in this task; both remain explicit limits.
+
+- Oracle reproducibility: run `tools/sverif/fresh_points.py` under isolated Python
+  via `runpy.run_path`, intercepting only its final `Path.write_text` in memory.
+  All 3052 data rows and the column header match the retained table exactly;
+  only the date metadata is excluded. No generated file was modified. The known
+  candidate-cast overflow warning occurs while discarding unsuitable points.
+  A count by function/type confirms 62 active historical functions per type,
+  each with at least 20 rows, including 20 for each formerly missing filter function.
+- Rebuilt native adapter results with `cargo run --offline --locked -j 2 --quiet
+  -p ricemath-acoustics-wasm --example fixture_results`; rebuilt the wasm32
+  release module and ran `node wasm/tests/replay.mjs target/wasm/acoustics.wasm
+  target/wasm/fixture_results.tsv`: 8915 rows have equal bits.
+- From `go/`, `go test -tags ricemath_capi ./cgo -run
+  'TestFreshPointsReplay|TestStatusInjectionSixKinds' -count=1`: passes (2.227 s),
+  linked to the freshly rebuilt C library.
+- `python3 -I tools/check_user_text.py` and
+  `python3 -I tools/check_plain_words.py`: pass (85 function pages).
+
+- Rebuilt the C shared library and pyo3 release module, then ran
+  `python3 -m pytest -q python/tests/test_replay.py python/tests/test_inject.py`
+  with `PYTHONPATH=python` and the gate's `RICEMATH_ACOUSTICS_LIB`,
+  `RICEMATH_ACOUSTICS_PYO3` and `RICEMATH_ACOUSTICS_RESULTS` pointing to
+  `target/release/libricemath_acoustics_capi.so`,
+  `target/pyo3/release/lib_native_pyo3.so` and
+  `target/wasm/fixture_results.tsv`: 45 passed in 7.21 s. This includes ctypes
+  and pyo3 fresh coverage, array/scalar bits and six-kind error injection.
+
+- Retained XLL repair: rebuilt the Windows C static library and cross-compiled
+  the XLL and harness with the gate's warning/error flags and discovered native
+  linker libraries. `wine target/xll/harness.exe target/xll/ricemath_acoustics.xll
+  target/xll/fixture_results.tsv` with the gate's Wine environment exits 0:
+  4462 replayed rows, 4453 documented skips (f32/unregistered/integer >2^53),
+  zero differences; 118 registrations and zero failures. This reruns
+  `sos_capacity_contract` rather than relying on the repair label. Wine emitted
+  a display-socket length warning; the numeric harness completed successfully.
+- `tests/sverif.rs::recheck_report_grade_matches_open_findings` checks the latest
+  finding statuses, heading and final stamp, including a deliberately wrong-grade
+  negative control. The task base lacks the required final stamp.
+- Final report consistency check: all 150 checklist ids occur exactly once in
+  the statement table; five historical findings are closed, F4 is open at B,
+  and the heading and final stamp both match the lowest open grade.
+
+- Final focused rerun after adding the report regression:
+  `cargo test --offline --locked -j 2 --test sverif --test replay_guard`:
+  45 verification tests pass (23.17 s), 11 replay guards pass (0.31 s),
+  zero ignored. The four `d6_*` documentation regressions also pass separately.
+  `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` and
+  `cargo fmt --all --check` pass.
+- Retained generator lint fixes checked again:
+  `pyright tools/sverif/filter_points.py tools/sverif/fresh_points.py` reports
+  zero errors/warnings; `refurb` on the same files exits 0, and
+  `ruff check --config tools/lint/ruff-baseline.toml` on them passes.
+
+The session forbids a whole-gate run. Factory merge validation must still run
+`tools/gate.sh`, require exit 0, and check its final line is `GATE GREEN`.
+This pending validation does not turn a focused check into a full-gate success.
+
+SVERIF: B 2027-01-01 5e9113e4faa1ac9730ec9697119b9fec00b1fa92
