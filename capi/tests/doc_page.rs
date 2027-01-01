@@ -33,7 +33,9 @@ fn every_c_function_has_a_user_section() {
     let mut count = 0;
     for declaration in HEADER.lines().filter(|line| {
         (line.starts_with("int32_t ") || line.starts_with("const char *"))
-            && !line.contains("_f32(")
+            && !["_f32(", "_ratio(", "_i64("]
+                .iter()
+                .any(|ending| line.contains(ending))
     }) {
         let name = declaration.split("rm_acoustics_").nth(1).expect("name");
         let name = name.split('(').next().expect("function");

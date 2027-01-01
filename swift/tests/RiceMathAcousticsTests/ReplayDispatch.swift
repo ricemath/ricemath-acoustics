@@ -7,14 +7,8 @@ import RiceMathAcoustics
 enum ReplayDispatch {
     static func run(_ name: String, _ a: ReplayArgs) throws -> [Double]? {
         switch name {
-        case "db_from_power_ratio":
-            let r = try Acoustics.dbFromPowerRatio(ratio: a.d("ratio"))
-            return Replay.nums(r)
         case "db_from_power_ratio_f32":
             let r = try Acoustics.dbFromPowerRatio(ratio: a.f("ratio"))
-            return Replay.nums(r)
-        case "db_from_amplitude_ratio":
-            let r = try Acoustics.dbFromAmplitudeRatio(ratio: a.d("ratio"))
             return Replay.nums(r)
         case "db_from_amplitude_ratio_f32":
             let r = try Acoustics.dbFromAmplitudeRatio(ratio: a.f("ratio"))

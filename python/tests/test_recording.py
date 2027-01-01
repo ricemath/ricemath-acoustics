@@ -270,7 +270,9 @@ def header_names() -> set[str]:
     """Return the C names of the header without the prefix and without `_f32`."""
     text = HEADER.read_text()
     found = re.findall(r"\brm_acoustics_(\w+)\(", text)
-    return {n.removesuffix("_f32") for n in found}
+    # The forms of this language come with its own task. Only exclude a form with a plain sibling.
+    return {n.removesuffix("_f32") for n in found
+            if not any(n.endswith(s) and n.removesuffix(s) in found for s in ("_ratio", "_i64"))}
 
 
 def missing_names(namespace: object) -> list[str]:

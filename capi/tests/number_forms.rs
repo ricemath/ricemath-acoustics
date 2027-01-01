@@ -3,7 +3,10 @@
 #[cfg(test)]
 mod common {
     pub(super) fn root() -> std::path::PathBuf {
-        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf()
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .unwrap()
+            .to_path_buf()
     }
 }
 
@@ -14,5 +17,118 @@ fn each_index_form_has_a_binding_or_a_documented_reason() {
         .current_dir(common::root())
         .output()
         .unwrap();
-    assert!(output.status.success(), "{}{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}{}",
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+}
+
+#[test]
+fn rounded_forms_refuse_large_integers_and_zero_denominators() {
+    use ricemath_acoustics_capi::{number_forms::*, *};
+    let mut out = -7.0;
+    let mut detail = core::mem::MaybeUninit::<RmAcousticsErrorDetail>::uninit();
+    // SAFETY: Both output objects are aligned, live, writable and disjoint.
+    unsafe {
+        let status = rm_acoustics_db_from_power_ratio_i64(
+            9_007_199_254_740_993,
+            &mut out,
+            detail.as_mut_ptr(),
+        );
+        assert_eq!(rm_acoustics_error_kind(status), RM_ACOUSTICS_INVALID_INPUT);
+        assert_eq!(out.to_bits(), (-7.0_f64).to_bits());
+        assert_eq!(detail.assume_init().code, status);
+        let status = rm_acoustics_db_from_power_ratio_ratio(
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1,
+            },
+            &mut out,
+            core::ptr::null_mut(),
+        );
+        assert_eq!(rm_acoustics_error_kind(status), RM_ACOUSTICS_INVALID_INPUT);
+        let status = rm_acoustics_db_from_power_ratio_ratio(
+            RmRatio { num: 1, den: 0 },
+            &mut out,
+            core::ptr::null_mut(),
+        );
+        assert_eq!(rm_acoustics_error_kind(status), RM_ACOUSTICS_INVALID_INPUT);
+        let status = rm_acoustics_db_from_power_ratio_ratio(
+            RmRatio { num: 1, den: 0 },
+            core::ptr::null_mut(),
+            core::ptr::null_mut(),
+        );
+        assert_eq!(rm_acoustics_error_kind(status), RM_ACOUSTICS_NULL_POINTER);
+    }
+}
+
+#[test]
+fn exact_forms_preserve_large_integers_and_reject_output_overflow() {
+    use ricemath_acoustics_capi::{number_forms::*, *};
+    let mut out = RmRatio { num: -7, den: 1 };
+    // SAFETY: The output is aligned, writable and live; detail is optional.
+    unsafe {
+        assert_eq!(
+            rm_acoustics_wavelength_i64(9_007_199_254_740_993, 1, &mut out, core::ptr::null_mut()),
+            0
+        );
+        assert_eq!(
+            out,
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1
+            }
+        );
+        assert_eq!(
+            rm_acoustics_wavelength_ratio(
+                RmRatio { num: 2, den: -4 },
+                RmRatio { num: -1, den: 1 },
+                &mut out,
+                core::ptr::null_mut()
+            ),
+            257
+        );
+        let status = rm_acoustics_mean_free_path_i64(i64::MAX, 1, &mut out, core::ptr::null_mut());
+        assert_eq!(rm_acoustics_error_kind(status), RM_ACOUSTICS_NO_VALUE);
+        assert_eq!(
+            out,
+            RmRatio {
+                num: 9_007_199_254_740_993,
+                den: 1
+            }
+        );
+        let status = rm_acoustics_wavelength_ratio(
+            RmRatio { num: 1, den: 0 },
+            RmRatio { num: 1, den: 1 },
+            &mut out,
+            core::ptr::null_mut(),
+        );
+        assert_eq!(rm_acoustics_error_kind(status), RM_ACOUSTICS_INVALID_INPUT);
+        assert_eq!(
+            rm_acoustics_wavelength_ratio(
+                RmRatio { num: 340, den: -1 },
+                RmRatio { num: 1000, den: -1 },
+                &mut out,
+                core::ptr::null_mut()
+            ),
+            257
+        );
+    }
+}
+
+#[test]
+fn f32_overflow_returns_an_error_without_writing_output() {
+    use ricemath_acoustics_capi::*;
+    let mut out = -7.0_f32;
+    // SAFETY: The output is aligned, writable and live; detail is optional.
+    unsafe {
+        let status = rm_acoustics_power_ratio_from_db_f32(400.0, &mut out, core::ptr::null_mut());
+        assert_eq!(rm_acoustics_error_kind(status), RM_ACOUSTICS_NO_VALUE);
+        assert_eq!(out.to_bits(), (-7.0_f32).to_bits());
+        let status =
+            rm_acoustics_db_from_power_ratio_f32(f32::INFINITY, &mut out, core::ptr::null_mut());
+        assert_eq!(rm_acoustics_error_kind(status), RM_ACOUSTICS_INVALID_INPUT);
+    }
 }
