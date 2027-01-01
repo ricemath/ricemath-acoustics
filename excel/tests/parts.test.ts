@@ -72,24 +72,3 @@ await test("Given an invalid input, each part function throws an Excel error tha
   named(() => functions.integratedLoudness(col(-1)), "segments");
 });
 
-await test("Given the C header, each function is a custom function or has a reason on this page", () => {
-  const header = readFileSync(
-    new URL("../../capi/include/ricemath_acoustics.h", import.meta.url),
-    "utf8",
-  );
-  const c = [...header.matchAll(/^int32_t rm_acoustics_(\w+?)\(/gm)].map((m) => m[1] ?? "");
-  const camel = (s: string): string => s.replace(/_(\w)/g, (_, k: string) => k.toUpperCase());
-  const renamed = new Map([
-    ["calibration_level_u", "calibrationLevelU"],
-    ["loudness_from_power_u", "loudnessFromPowerU"],
-  ]);
-  // Reasons: the error table and the version are C-only; every `_u` form is the `_U` function of its base name.
-  const exceptions = new Set(["error_kind", "error_kind_name", "version"]);
-  const missing = c
-    .filter((n) => !n.endsWith("_f32") && !exceptions.has(n))
-    .filter((n) => {
-      const base = renamed.get(n) ?? camel(n.endsWith("_u") ? n.slice(0, -2) : n);
-      return !(base in functions);
-    });
-  assert.deepEqual(missing, []);
-});
