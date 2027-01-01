@@ -402,6 +402,7 @@ def main() -> None:
     if options.upstream_src:
         sys.path.insert(0, str(options.upstream_src))
     sys.path.insert(0, str(ROOT / "tools/oracle"))
+    sys.path.insert(0, str(ROOT / "tools/sverif"))
     try:
         mp, np, oracle = [importlib.import_module(name)
                           for name in ("mpmath", "numpy", "gen_fixtures")]

@@ -26,11 +26,15 @@ const closed = new Set(readFileSync(join(here, '../../docs/withdrawn.txt'), 'utf
 const diffs = [];
 let count = 0, end = -1;
 const seen = new Set();
+const fresh = new Map(), bad = new Map();
 for (const line of readFileSync(tsvPath, 'utf8').split('\n')) {
   if (line.startsWith('END ')) { end = Number(line.slice(4)); continue; }
   if (!line.startsWith('R\t')) continue;
   const [, type, id, kase, args, results, status, detail, capacities] = line.split('\t');
   count++;
+  const key = `${type}:${id}`;
+  if (kase.startsWith('fresh:')) fresh.set(key, (fresh.get(key) ?? 0) + 1);
+  if (kase.startsWith('fresh-bad:')) bad.set(key, (bad.get(key) ?? 0) + 1);
   seen.add(Number(id));
   let got, gotStatus = 0, gotDetail = '-';
   try {
@@ -52,6 +56,12 @@ for (const line of readFileSync(tsvPath, 'utf8').split('\n')) {
 const missing = m.functionNames.map((_, i) => i).filter((i) => i < 63 && !seen.has(i) && !closed.has(m.functionNames[i]));
 if (end !== count) diffs.push(`count ${count} differs from END ${end}`);
 if (missing.length) diffs.push(`no line for function numbers ${missing.join(',')}`);
+for (const type of ['f64', 'f32']) for (let id = 0; id < 63; id++) {
+  if (closed.has(m.functionNames[id])) continue;
+  const key = `${type}:${id}`;
+  if ((fresh.get(key) ?? 0) < 5 || (bad.get(key) ?? 0) !== 5)
+    diffs.push(`fresh coverage ${key}: ${fresh.get(key) ?? 0} values, ${bad.get(key) ?? 0} bad inputs`);
+}
 // Two named members against `call`.
 const same = (a, b) => a.length === b.length && a.every((x, i) => bits(x) === bits(b[i]));
 const checks = [

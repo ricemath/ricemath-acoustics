@@ -365,3 +365,25 @@ def test_every_function_covered() -> None:
                 callable(getattr(ra, name + ("_f32" if precision == "f32" else ""))),
                 "Replay contract mismatch",
             )
+
+
+def test_fresh_binding_coverage() -> None:
+    """Given fresh native calls, when inventoried, then every open function has values and errors."""
+    rows, _ = fixture_rows()
+    names = set(function_names()[:63]) - withdrawn_names()
+    for precision in ("f32", "f64"):
+        for name in names:
+            values = [
+                row
+                for row in rows
+                if row.precision == precision and row.name == name and row.case.startswith("fresh:")
+            ]
+            errors = [
+                row
+                for row in rows
+                if row.precision == precision
+                and row.name == name
+                and row.case.startswith("fresh-bad:")
+            ]
+            require(len(values) >= 5, f"{precision} {name}: missing fresh values")
+            require(len(errors) == 5, f"{precision} {name}: missing fresh errors")

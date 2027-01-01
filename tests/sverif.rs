@@ -2011,8 +2011,17 @@ fn fresh_filter_call<T: Float>(function: &str, a: &[T]) -> Option<Result<T, Erro
     };
     let mut sos = [[T::ZERO; 6]; 4];
     Some(match function {
-        "band_filter" => ac::bands::band_filter(common::uint(a[0]), common::int(a[1]), common::uint(a[2]), a[3], &mut sos).map(|_| sos[0][0]),
-        "weighting_filter" => ac::weighting::weighting_filter(weight(a[0]), a[1], &mut sos).map(|_| sos[0][0]),
+        "band_filter" => ac::bands::band_filter(
+            common::uint(a[0]),
+            common::int(a[1]),
+            common::uint(a[2]),
+            a[3],
+            &mut sos,
+        )
+        .map(|_| sos[0][0]),
+        "weighting_filter" => {
+            ac::weighting::weighting_filter(weight(a[0]), a[1], &mut sos).map(|_| sos[0][0])
+        }
         "sos_response_db" => {
             sos[0].copy_from_slice(&a[2..8]);
             ac::weighting::sos_response_db(&sos[..1], a[0], a[1])
@@ -2021,13 +2030,26 @@ fn fresh_filter_call<T: Float>(function: &str, a: &[T]) -> Option<Result<T, Erro
             sos[0].copy_from_slice(&a[..6]);
             let mut state = [[T::ZERO; 2]; 1];
             let mut out = vec![T::ZERO; a.len() - 6];
-            ac::weighting::sos_filter(&sos[..1], &mut state, &a[6..], &mut out).map(|()| out[out.len() - 1])
+            ac::weighting::sos_filter(&sos[..1], &mut state, &a[6..], &mut out)
+                .map(|()| out[out.len() - 1])
         }
         "weighted_band_levels" => {
             let mut out = vec![T::ZERO; a.len() - 3];
-            ac::weighting::weighted_band_levels(weight(a[0]), common::uint(a[1]), common::int(a[2]), &a[3..], &mut out).map(|()| out[out.len() - 1])
+            ac::weighting::weighted_band_levels(
+                weight(a[0]),
+                common::uint(a[1]),
+                common::int(a[2]),
+                &a[3..],
+                &mut out,
+            )
+            .map(|()| out[out.len() - 1])
         }
-        "weighted_total_level" => ac::weighting::weighted_total_level(weight(a[0]), common::uint(a[1]), common::int(a[2]), &a[3..]),
+        "weighted_total_level" => ac::weighting::weighted_total_level(
+            weight(a[0]),
+            common::uint(a[1]),
+            common::int(a[2]),
+            &a[3..],
+        ),
         _ => return None,
     })
 }

@@ -64,7 +64,14 @@ def rows(mp: ModuleType, np: ModuleType, dtype: type, oracle: ModuleType) -> lis
             args = [float(dtype(v)) for v in args]
             value = filters(mp, name, [mp.mpf(v) for v in args])
             # Canonical filter tables use max(1, |o|), including coefficient outputs.
-            k = fresh._ext_bound(table, name, dtype)
+            if name == "band_filter":
+                # This table stores both precisions in k64/k32 columns.
+                source = (fresh.ROOT / "tests/data/band_filters.tsv").read_text()
+                column = 7 if dtype.__name__ == "float32" else 6
+                k = max(int(c[column]) for line in source.splitlines()
+                        if not line.startswith("#") and (c := line.split("\t"))[column].isdigit())
+            else:
+                k = fresh._ext_bound(table, name, dtype)
             emit(name, "-", args, value, max(1, abs(value)), k)
     specs = oracle.build_specs()
     for name, variant in [("exact_centre_frequency", "-"), ("band_edges", "lower"),
