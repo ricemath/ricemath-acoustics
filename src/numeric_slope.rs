@@ -2,6 +2,7 @@
 //!
 //! Left and right slopes and two step widths must agree. A domain edge uses one side.
 
+#[cfg(not(feature = "std"))]
 use crate::float::Float;
 use crate::uncertain::{Unavailable, UncertainError, Warning, WarningKind};
 
@@ -95,6 +96,7 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
 #[cfg(test)]
 mod tests {
     use super::slope;
+    #[cfg(not(feature = "std"))]
     use crate::float::Float;
 
     #[test]

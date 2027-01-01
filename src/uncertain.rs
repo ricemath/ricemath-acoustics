@@ -364,8 +364,8 @@ pub(crate) use u_forms;
 
 /// Checks a measured input's standard deviation, returning it in f64.
 pub(crate) fn checked_sd<T: Float>(input: Measured<T>, name: &'static str) -> Result<f64, UncertainError> {
-    if input.std_dev.is_finite() && input.std_dev >= T::ZERO {
-        Ok(input.std_dev.to_f64())
+    if input.std_dev().is_finite() && input.std_dev() >= T::ZERO {
+        Ok(input.std_dev().to_f64())
     } else {
         Err(UncertainError::BadStdDev { input: name })
     }
@@ -376,7 +376,7 @@ pub(crate) fn copy_values<'a, T: Float>(inputs: &[Measured<T>], work: &'a mut [T
     let out = work.get_mut(..inputs.len()).ok_or_else(|| crate::error::invalid(name, "work slice is too short"))?;
     for (input, value) in inputs.iter().zip(out.iter_mut()) {
         checked_sd(*input, name)?;
-        *value = input.value;
+        *value = input.value();
     }
     Ok(out)
 }

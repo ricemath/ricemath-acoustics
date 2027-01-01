@@ -5,7 +5,7 @@ mod common;
 use ricemath_acoustics::{clarity, levels, recording, room};
 use ricemath_acoustics::uncertain::Measured;
 
-fn m(value: f64, std_dev: f64) -> Measured<f64> { Measured { value, std_dev } }
+fn m(value: f64, std_dev: f64) -> Measured<f64> { Measured::new(value, std_dev).unwrap() }
 
 #[test]
 fn fixed_arrays_match_analytic_scaling() {

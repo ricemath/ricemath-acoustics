@@ -709,21 +709,21 @@ use crate::uncertain::{Measured, Uncertain, UncertainError, add_independent, cop
 /// # Examples
 /// ```
 /// use ricemath_acoustics::uncertain::Measured;
-/// let r = ricemath_acoustics::recording::calibration_factor_u(&[Measured { value: 0.5_f64, std_dev: 0.01 }; 2], Measured { value: 1.0, std_dev: 0.0 }, &mut [0.0; 2]).unwrap();
-/// assert!(r.std_dev > 0.0);
+/// let r = ricemath_acoustics::recording::calibration_factor_u(&[Measured::new(0.5_f64, 0.01).unwrap(); 2], Measured::new(1.0, 0.0).unwrap(), &mut [0.0; 2]).unwrap();
+/// assert!(r.std_dev() > 0.0);
 /// ```
 ///
 /// # See also
 /// [`calibration_factor`] supplies the value and its units.
 pub fn calibration_factor_u<T: Float>(samples: &[Measured<T>], known_rms: Measured<T>, work: &mut [T]) -> Result<Uncertain<T>, UncertainError> {
     let values = copy_values(samples, work, "samples")?;
-    let value = calibration_factor(values, known_rms.value)?;
+    let value = calibration_factor(values, known_rms.value())?;
     let scale = values.iter().fold(0.0_f64, |a, v| a.max(v.to_f64().abs()));
     let sum = values.iter().map(|v| { let q = v.to_f64() / scale; q * q }).sum::<f64>();
     let mut sd = 0.0;
     for input in samples {
-        add_independent(&mut sd, *input, "samples", -value.to_f64() * (input.value.to_f64() / scale) / sum / scale)?;
+        add_independent(&mut sd, *input, "samples", -value.to_f64() * (input.value().to_f64() / scale) / sum / scale)?;
     }
-    add_independent(&mut sd, known_rms, "known_rms", value.to_f64() / known_rms.value.to_f64())?;
+    add_independent(&mut sd, known_rms, "known_rms", value.to_f64() / known_rms.value().to_f64())?;
     independent_result(value, sd)
 }
