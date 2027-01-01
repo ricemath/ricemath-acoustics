@@ -125,6 +125,18 @@ package body Db_Decay_Tests is
       end loop;
       Check (D.Level_Sum_And_Distance (Levels => [], Reference_Distance => 0.0,
         Distance => 0.0).Err, "InvalidInput:levels");
+      Check (D.Level_Sum_And_Distance ([60.0], 0.0, 0.0).Err,
+             "InvalidInput:reference_distance");
+      Check (D.Level_Sum_And_Distance ([60.0], 1.0, 0.0).Err,
+             "InvalidInput:distance");
+      declare
+         Shifted : constant D.Vector (5 .. 6) := [60.0, 60.0];
+         Got : constant D.Distance_Result :=
+           D.Level_Sum_And_Distance (Shifted, 1.0, 1.0);
+      begin
+         Assert (Got.Kind = Ok and then Got.Value.Loudest = 0,
+                 "first tie uses zero-based offset");
+      end;
    end Whole_Task;
    --  Given Rust property inputs, when converted and integrated, then their invariants hold.
    procedure Properties is

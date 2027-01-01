@@ -77,15 +77,15 @@ contains
     close(u)
     if (rows == 0) call fail('no whole task rows')
     call level_sum_and_distance(levels(1:0), 1.0_c_double, 1.0_c_double, got, st)
-    if (st /= RA_INVALID_INPUT) call fail('empty whole task levels')
+    if (error_kind(st) /= RA_INVALID_INPUT) call fail('empty whole task levels')
     levels(1) = ieee_value(0.0_c_double, ieee_quiet_nan)
     call level_sum_and_distance(levels(1:1), 1.0_c_double, 1.0_c_double, got, st)
-    if (st /= RA_INVALID_INPUT) call fail('nonfinite whole task levels')
+    if (error_kind(st) /= RA_INVALID_INPUT) call fail('nonfinite whole task levels')
     levels(1) = 60.0_c_double
     call level_sum_and_distance(levels(1:1), 0.0_c_double, 1.0_c_double, got, st)
-    if (st /= RA_INVALID_INPUT) call fail('zero reference distance')
+    if (error_kind(st) /= RA_INVALID_INPUT) call fail('zero reference distance')
     call level_sum_and_distance(levels(1:1), 1.0_c_double, -1.0_c_double, got, st)
-    if (st /= RA_INVALID_INPUT) call fail('negative distance')
+    if (error_kind(st) /= RA_INVALID_INPUT) call fail('negative distance')
   end subroutine
 
   subroutine fail(msg)
