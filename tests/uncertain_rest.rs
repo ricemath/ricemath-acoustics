@@ -93,7 +93,7 @@ fn list_forms_match_independent_derivatives() {
 fn fixed_array_full_gradients_match_analytic_derivatives() {
     let lengths = [4.0, 5.0, 6.0];
     let orders = [1, 2, 3];
-    let speed = 343.0;
+    let speed = 343.0_f64;
     let f = room::rectangular_mode_frequency(lengths, orders, speed).unwrap();
     let mut expected = (f / speed * 0.5).powi(2);
     for (l, n) in lengths.into_iter().zip(orders) {

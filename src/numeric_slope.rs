@@ -2,8 +2,6 @@
 //!
 //! Left and right slopes and two step widths must agree. A domain edge uses one side.
 
-#[cfg(not(feature = "std"))]
-use crate::float::Float;
 use crate::uncertain::{Unavailable, UncertainError, Warning, WarningKind};
 
 /// Largest relative step.
@@ -118,25 +116,26 @@ pub(crate) fn std_devs<const N: usize, const M: usize>(
 #[cfg(test)]
 mod tests {
     use super::slope;
-    #[cfg(not(feature = "std"))]
-    use crate::float::Float;
 
     #[test]
     fn analytic_slopes_and_domain_edges() {
         let near = |a: Option<f64>, b: f64| {
-            assert!((a.unwrap() - b).abs() <= (1.0 / 100_000_000.0) * b.abs().max(1.0));
+            assert!(
+                libm::fabs(a.unwrap() - b)
+                    <= (1.0 / 100_000_000.0) * libm::fmax(libm::fabs(b), 1.0)
+            );
         };
         near(slope(&|x| Some(libm::sin(x)), 1.2, 0.01), libm::cos(1.2));
         near(slope(&|x| Some(x * x), 0.0, 0.5), 0.0);
         near(slope(&|x| Some(libm::exp(x)), 5.0, 1e-9), libm::exp(5.0));
         near(slope(&|x| (x >= 0.0).then(|| libm::sin(x)), 0.0, 0.1), 1.0);
         near(slope(&|x| (x <= 2.0).then_some(x * x), 2.0, 0.1), 4.0);
-        near(slope(&|x: f64| Some((x - 1.0).abs()), 1.0001, 0.1), 1.0);
+        near(slope(&|x: f64| Some(libm::fabs(x - 1.0)), 1.0001, 0.1), 1.0);
     }
 
     #[test]
     fn corners_steps_and_infinite_slopes_are_unavailable() {
-        assert!(slope(&|x: f64| Some(x.abs()), 0.0, 0.1).is_none());
+        assert!(slope(&|x: f64| Some(libm::fabs(x)), 0.0, 0.1).is_none());
         assert!(
             slope(
                 &|x: f64| Some(if x < 1.0 { x } else { 1.01 * x - 0.01 }),
