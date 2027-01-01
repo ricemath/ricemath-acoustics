@@ -17,13 +17,23 @@ const typed = declared(/^export (?:declare )?(?:const|function|class) (\w+)/gm, 
 for (const n of actual) if (!typed.includes(n)) fail(`${n} has no declaration`);
 for (const n of typed) if (!actual.includes(n)) fail(`${n} is declared but not exported`);
 const api = await import(join(js, 'acoustics.js'));
-const members = /interface Functions\s*\{([\s\S]*?)\n\}/.exec(dts);
+const members = /interface Functions(?: extends NumberForms)?\s*\{([\s\S]*?)\n\}/.exec(dts);
 if (!members) fail('no interface Functions in acoustics.d.ts');
-const names = [...new Set([...members[1].matchAll(/^\s*(?:readonly )?(\w+)\s*[(:]/gm)].map((x) => x[1]))].sort();
+const forms = /interface NumberForms\s*\{([\s\S]*?)\n\}/.exec(read('number-forms.d.ts'));
+if (!forms) fail('no interface NumberForms');
+const names = [...new Set([...(members[1] + forms[1]).matchAll(/^\s*(?:readonly )?(\w+)\s*[(:]/gm)].map((x) => x[1]))].sort();
 const wasm = process.argv[2];
 let keys;
 if (wasm) keys = Object.keys((await api.load(readFileSync(wasm))).f64).sort();
-else keys = [...source.matchAll(/^\s*\['(\w+)', '\w+', '/gm)].map((x) => x[1]).concat('call').sort();
+else {
+  const { NUMBER_FORMS } = await import('../js/number-forms.js');
+  keys = [...source.matchAll(/^\s*\['(\w+)', '\w+', '/gm)].map((x) => x[1]).concat('call');
+  for (const [member, , , single, ratio] of NUMBER_FORMS) {
+    if (single) keys.push(`${member}F32`);
+    if (ratio !== '-') keys.push(`${member}Ratio`);
+  }
+  keys.sort();
+}
 if (names.join() !== keys.join()) fail(`Functions ${names.filter((n) => !keys.includes(n))} / ${keys.filter((n) => !names.includes(n))} differ from f64`);
 const pkg = JSON.parse(read('package.json'));
 if ('private' in pkg) fail('package.json has a "private" key; the package is published');
