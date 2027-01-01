@@ -1037,6 +1037,8 @@ The call `frequency_weighting_f32` has the same arguments with `real(c_float)`.
 
 ### level_sum_and_distance
 
+**In plain words:** Tells you how loud several machines are together, at a place farther away or closer than where you measured them. One call gives the whole answer in one record.
+
 `call level_sum_and_distance(levels, reference_distance, distance, out, status)`
 
 `levels` is a nonempty finite `real(c_double)` array of source levels in dB.
