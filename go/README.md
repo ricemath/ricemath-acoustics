@@ -1485,3 +1485,14 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+### LevelSumAndDistance
+
+`func LevelSumAndDistance[T Float](levels []T, referenceDistance, distance T) (LevelAtDistance[T], error)`
+
+Adds incoherent source levels in dB and applies free-field spreading between positive finite
+distances in metres. The result holds `LevelSum`, `Attenuation`, `Level`, `Loudest`
+(the zero-based first largest source index), and `AboveLoudest`, all levels in dB.
+Empty or nonfinite levels and nonpositive or nonfinite distances give `ErrInvalidInput`;
+a nonfinite result gives `ErrNoValue`. Inputs are checked in argument order and preserved.
+The replay test reads `tests/data/whole_task.tsv` in a repository checkout.

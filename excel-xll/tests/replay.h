@@ -128,6 +128,13 @@ static XLOPER12 *call_HJ(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(
 static XLOPER12 *call_HK(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(XLOPER12 *,XLOPER12 *,XLOPER12 *,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn(&(a)[0],&(a)[1],&(a)[2],(a)[3].val.num,(a)[4].val.num); }
 #define HM_TYPES "QBBBQBBB$"
 static XLOPER12 *call_HM(FARPROC address, XLOPER12 *a) { XLOPER12 *(WINAPI *fn)(double,double,double,XLOPER12 *,double,double,double) = NULL; memcpy((void *)&fn, (const void *)&address, sizeof(fn)); return fn((a)[0].val.num,(a)[1].val.num,(a)[2].val.num,&(a)[3],(a)[4].val.num,(a)[5].val.num,(a)[6].val.num); }
+#define VT_TYPES "Q$"
+static XLOPER12 *call_VT(FARPROC address, XLOPER12 *a) {
+    XLOPER12 *(WINAPI *fn)(void) = NULL;
+    (void)a;
+    memcpy((void *)&fn, (const void *)&address, sizeof(fn));
+    return fn();
+}
 static const struct { const char *name; XLOPER12 *(*call)(FARPROC, XLOPER12 *); } replay_calls[] = {
 #define UDF(function, id, shape, help) {#function, call_##shape},
 #include "udf_list.h"

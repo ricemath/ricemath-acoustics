@@ -7,11 +7,11 @@ module ricemath_acoustics_measured
   use ricemath_acoustics, only: ra_band, ra_band_f32, error_kind, error_kind_name, version, &
       RA_OK, RA_INVALID_INPUT, RA_NO_VALUE, RA_NULL_POINTER, RA_PANIC, RA_UNKNOWN_ERROR, &
       RA_WEIGHTING_A, RA_WEIGHTING_C, RA_WEIGHTING_Z, RA_DECAY_RANGE_EARLY_DECAY, &
-      RA_DECAY_RANGE_T20, RA_DECAY_RANGE_T30, db_from_power_ratio_f32, &
-      db_from_amplitude_ratio_f32, power_ratio_from_db_f32, amplitude_ratio_from_db_f32, db_sum, &
-      db_sum_f32, db_mean, db_mean_f32, db_difference_f32, speed_of_sound_air_f32, &
-      air_density_f32, characteristic_impedance_air_f32, wavelength_f32, mass_law_normal_f32, &
-      mass_law_diffuse_f32, critical_frequency_f32, exact_centre_frequency, &
+      RA_DECAY_RANGE_T20, RA_DECAY_RANGE_T30, ra_level_at_distance, level_sum_and_distance, &
+      db_from_power_ratio_f32, db_from_amplitude_ratio_f32, power_ratio_from_db_f32, &
+      amplitude_ratio_from_db_f32, db_sum, db_sum_f32, db_mean, db_mean_f32, db_difference_f32, &
+      speed_of_sound_air_f32, air_density_f32, characteristic_impedance_air_f32, wavelength_f32, &
+      mass_law_normal_f32, mass_law_diffuse_f32, critical_frequency_f32, exact_centre_frequency, &
       exact_centre_frequency_f32, band_edges, band_edges_f32, band_index, band_index_f32, &
       a_weighting_f32, c_weighting_f32, frequency_weighting_f32, equivalent_level, &
       equivalent_level_f32, exposure_level, exposure_level_f32, exposure_level_from_leq_f32, &
@@ -72,11 +72,11 @@ module ricemath_acoustics_measured
   public :: ra_band, ra_band_f32, error_kind, error_kind_name, version, RA_OK, RA_INVALID_INPUT, &
       RA_NO_VALUE, RA_NULL_POINTER, RA_PANIC, RA_UNKNOWN_ERROR, RA_WEIGHTING_A, RA_WEIGHTING_C, &
       RA_WEIGHTING_Z, RA_DECAY_RANGE_EARLY_DECAY, RA_DECAY_RANGE_T20, RA_DECAY_RANGE_T30, &
-      db_from_power_ratio, db_from_power_ratio_f32, db_from_amplitude_ratio, &
-      db_from_amplitude_ratio_f32, power_ratio_from_db, power_ratio_from_db_f32, &
-      amplitude_ratio_from_db, amplitude_ratio_from_db_f32, db_sum, db_sum_f32, db_mean, &
-      db_mean_f32, db_difference, db_difference_f32, speed_of_sound_air, speed_of_sound_air_f32, &
-      air_density, air_density_f32, characteristic_impedance_air, &
+      ra_level_at_distance, level_sum_and_distance, db_from_power_ratio, db_from_power_ratio_f32, &
+      db_from_amplitude_ratio, db_from_amplitude_ratio_f32, power_ratio_from_db, &
+      power_ratio_from_db_f32, amplitude_ratio_from_db, amplitude_ratio_from_db_f32, db_sum, &
+      db_sum_f32, db_mean, db_mean_f32, db_difference, db_difference_f32, speed_of_sound_air, &
+      speed_of_sound_air_f32, air_density, air_density_f32, characteristic_impedance_air, &
       characteristic_impedance_air_f32, wavelength, wavelength_f32, mass_law_normal, &
       mass_law_normal_f32, mass_law_diffuse, mass_law_diffuse_f32, critical_frequency, &
       critical_frequency_f32, exact_centre_frequency, exact_centre_frequency_f32, band_edges, &

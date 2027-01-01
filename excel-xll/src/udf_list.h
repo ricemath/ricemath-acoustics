@@ -116,3 +116,5 @@ UDF(weighted_energy_accumulate, WEIGHTED_ENERGY_ACCUMULATE, HK, "Weighted energy
 UDF(windowed_loudness, WINDOWED_LOUDNESS, HF, "Windowed loudness series in LUFS. Inputs: segments,window.")
 UDF(calibration_level_u, CALIBRATION_LEVEL_U, S2, "Std_dev in dB of the calibration level. Inputs: calibration,calibration_u.")
 UDF(loudness_from_power_u, LOUDNESS_FROM_POWER_U, HL, "loudness_from_power with std_dev: row value, std_dev, note. Inputs: power,power_u.")
+
+UDF(version, VERSION, VT, "Version text of the linked acoustics C library. No inputs.")

@@ -51,6 +51,7 @@ Decay times extrapolate the fitted slope to a 60 dB drop. Other enum numbers are
 
 | Excel name | Arguments (units) | C function |
 |---|---|---|
+| `ACOUSTICS.VERSION` | no arguments; returns version text | `rm_acoustics_version` |
 | `ACOUSTICS.DB_FROM_POWER_RATIO` | ratio (dimensionless) | `rm_acoustics_db_from_power_ratio` |
 | `ACOUSTICS.DB_FROM_AMPLITUDE_RATIO` | ratio (dimensionless) | `rm_acoustics_db_from_amplitude_ratio` |
 | `ACOUSTICS.POWER_RATIO_FROM_DB` | level (dB) | `rm_acoustics_power_ratio_from_db` |
@@ -320,3 +321,6 @@ The gate creates these directories and makes `target/xll/runtime` private.
 The Wine prefix is `target/xll/wine`; the DLL overrides disable Mono and HTML
 components so the harness needs no downloads. Wine exercises the XLL without
 an Excel installation; loading it in Excel is a check that you can run.
+
+The combined `level_sum_and_distance` record has no worksheet function of its own;
+use the individual level and distance calls. This is also recorded in the language coverage table.

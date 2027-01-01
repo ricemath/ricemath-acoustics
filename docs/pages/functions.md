@@ -934,7 +934,7 @@ The A curve removes much of the low-frequency part of a level. The C curve chang
 
 **Sources:** method in `docs/methods/whole_task.md#level_sum_and_distance` (complete).
 
-**Available in:** Rust (module `whole_task`; not at the crate root), C (`rm_acoustics_level_sum_and_distance`), WebAssembly (`levelSumAndDistance`) Python (`level_sum_and_distance`) and Excel (`LEVEL_SUM_AND_DISTANCE`). The other languages do not have it yet: they give the single functions that it joins.
+**Available in:** Rust (module `whole_task`; not at the crate root), C (`rm_acoustics_level_sum_and_distance`), WebAssembly (`levelSumAndDistance`), Python (`level_sum_and_distance`), Excel (`LEVEL_SUM_AND_DISTANCE`), Ada (`Db.Level_Sum_And_Distance`), Fortran (`level_sum_and_distance`) and Go (`LevelSumAndDistance`).
 
 **In plain words:** Tells you how loud several machines are together, at a place farther away or closer than where you measured them. One call gives the whole answer in one record.
 

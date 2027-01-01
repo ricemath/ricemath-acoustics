@@ -393,3 +393,7 @@ and are specific to these inputs; they are not performance guarantees.
 Choose pure Go by default for portability, the full API, and lower overhead for small scalar calls.
 Choose cgo when the exact Rust computation is required. Agreement tests replay both fixture precisions, check each
 package against the oracle and each other, and log equal-bit counts. An eight-goroutine test checks independent values and errors.
+
+`LevelSumAndDistance` returns `LevelAtDistance[T]` with the combined reference level,
+free-field attenuation, distance level, first loudest zero-based index and excess
+over that source. See the function signature and input rules in `go/README.md`.

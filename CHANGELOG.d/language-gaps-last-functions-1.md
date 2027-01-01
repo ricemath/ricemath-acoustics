@@ -1,0 +1,1 @@
+- Add combined source-level and distance results to Ada, Fortran and Go, replayed from the shared reference data. Expose C version text in the Excel XLL and record the existing C# and XLL combined-record exclusions.

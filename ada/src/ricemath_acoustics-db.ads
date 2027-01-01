@@ -32,6 +32,25 @@ package Ricemath_Acoustics.Db with SPARK_Mode => Off is
    --  Invalid_Input for nonfinite levels; No_Value for total <= background or nonfinite output.
    function Db_Difference (Total, Background : Real) return Result;
 
+   type Level_At_Distance is record
+      Level_Sum, Attenuation, Level, Above_Loudest : Real := 0.0;
+      Loudest                                      : Natural := 0;
+   end record;
+   type Distance_Result (Kind : Status_Kind := Ok) is record
+      case Kind is
+         when Ok =>
+            Value : Level_At_Distance;
+
+         when others =>
+            Err : Error;
+      end case;
+   end record;
+   --  Free-field level at Distance metres; Loudest is a zero-based offset.
+   --  Checks levels, reference distance, then distance; no input is changed.
+   function Level_Sum_And_Distance
+     (Levels : Vector; Reference_Distance, Distance : Real)
+      return Distance_Result;
+
    --  Measured overloads: same names, one Measured per real input in plain argument order.
    --  The value has the same bits as the plain result. R is the correlation matrix
    --  (identity when omitted). Plain calls do not change.

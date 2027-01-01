@@ -1,8 +1,61 @@
 with Ada.Numerics.Generic_Elementary_Functions;
+with Ricemath_Acoustics.Numeric;
 
 package body Ricemath_Acoustics.Db
   with SPARK_Mode => Off
 is
+   package N is new Ricemath_Acoustics.Numeric (Real);
+   function Distance_Failure (E : Error) return Distance_Result
+   is (if E.Kind = Invalid_Input
+       then (Kind => Invalid_Input, Err => E)
+       else (Kind => No_Value, Err => E));
+   function Level_Sum_And_Distance
+     (Levels : Vector; Reference_Distance, Distance : Real)
+      return Distance_Result
+   is
+      E        : Error := N.Slice_Error ("levels", N.Vector (Levels));
+      Sum, Att : Result;
+      R        : Level_At_Distance;
+      Top      : Positive := Levels'First;
+      Ratio    : Real;
+   begin
+      N.Check ("reference_distance", Reference_Distance, E);
+      N.Check ("distance", Distance, E);
+      if E.Kind /= Ok then
+         return Distance_Failure (E);
+      end if;
+      Sum := Db_Sum (Levels);
+      if Sum.Kind /= Ok then
+         return Distance_Failure (Sum.Err);
+      end if;
+      Ratio := Distance / Reference_Distance;
+      if not N.Finite (Ratio) then
+         return (Kind => No_Value, Err => N.Missing.Err);
+      end if;
+      Att := Db_From_Amplitude_Ratio (Ratio);
+      if Att.Kind /= Ok then
+         return Distance_Failure (Att.Err);
+      end if;
+      for I in Levels'Range loop
+         if Levels (I) > Levels (Top) then
+            Top := I;
+         end if;
+      end loop;
+      R :=
+        (Level_Sum     => Sum.Value,
+         Attenuation   => Att.Value,
+         Level         => Sum.Value - Att.Value,
+         Above_Loudest => Sum.Value - Levels (Top),
+         Loudest       => Top - Levels'First);
+      if not N.Finite (R.Level) or else not N.Finite (R.Above_Loudest) then
+         return (Kind => No_Value, Err => N.Missing.Err);
+      end if;
+      return (Kind => Ok, Value => R);
+   exception
+      when Constraint_Error =>
+         return (Kind => No_Value, Err => N.Missing.Err);
+   end Level_Sum_And_Distance;
+
    --  SPARK_Mode is Off: float arithmetic uses elementary functions.
    package Fn is new Ada.Numerics.Generic_Elementary_Functions (Real);
    C64_Ln10 : constant Long_Float := 2.302_585_092_994_046;

@@ -76,6 +76,68 @@ package body Db_Decay_Tests is
       Assert (Bad = (if Real'Machine_Mantissa = 24 then [5, 5, 7, 5, 3, 3, 6, 1]
                     else [4, 4, 4, 3, 3, 3, 5, 1]), "error counts");
    end Replay;
+   --  Given generated whole-task rows, all fields meet the oracle bound.
+   procedure Whole_Task is
+      T : constant Fixture_Reader.Table :=
+        Fixture_Reader.Read ("tests/data/whole_task.tsv");
+      function Field (R : Fixture_Reader.Fields_Vectors.Vector; N : String)
+        return String is (To_String (R (Fixture_Reader.Col (T, N))));
+      procedure Row (R : Fixture_Reader.Fields_Vectors.Vector) is
+         Raw : constant String := Field (R, "levels");
+         A : D.Vector (1 .. 32) := [others => 0.0];
+         N : Natural := 0;
+         Start : Positive := Raw'First;
+         X, Ref, Dist : Long_Float;
+         Present : Boolean;
+         Got : D.Distance_Result;
+         procedure Near (Name : String; Value : Real) is
+         begin
+            Fixture_Reader.Parse (Field (R, Name), X, Present);
+            Assert (Fixture_Reader.Matches
+              (Long_Float (Value), X,
+               Long_Float'Max (1.0e-9, 64.0 * Eps)
+                 * Long_Float'Max (1.0, abs X)), Name);
+         end Near;
+      begin
+         for I in Raw'First .. Raw'Last + 1 loop
+            if I = Raw'Last + 1 or else Raw (I) = ';' then
+               Fixture_Reader.Parse (Raw (Start .. I - 1), X, Present);
+               N := N + 1;
+               A (N) := Real (X);
+               Start := I + 1;
+            end if;
+         end loop;
+         Fixture_Reader.Parse (Field (R, "reference_distance"), Ref, Present);
+         Fixture_Reader.Parse (Field (R, "distance"), Dist, Present);
+         Got := D.Level_Sum_And_Distance (A (1 .. N), Real (Ref), Real (Dist));
+         Assert (Got.Kind = Ok, "whole task success");
+         Near ("level_sum", Got.Value.Level_Sum);
+         Near ("attenuation", Got.Value.Attenuation);
+         Near ("level", Got.Value.Level);
+         Near ("above_loudest", Got.Value.Above_Loudest);
+         Fixture_Reader.Parse (Field (R, "loudest"), X, Present);
+         Assert (Got.Value.Loudest = Natural (X), "first loudest index");
+      end Row;
+   begin
+      Assert (not T.Rows.Is_Empty, "whole task rows exist");
+      for R of T.Rows loop
+         Row (R);
+      end loop;
+      Check (D.Level_Sum_And_Distance (Levels => [], Reference_Distance => 0.0,
+        Distance => 0.0).Err, "InvalidInput:levels");
+      Check (D.Level_Sum_And_Distance ([60.0], 0.0, 0.0).Err,
+             "InvalidInput:reference_distance");
+      Check (D.Level_Sum_And_Distance ([60.0], 1.0, 0.0).Err,
+             "InvalidInput:distance");
+      declare
+         Shifted : constant D.Vector (5 .. 6) := [60.0, 60.0];
+         Got : constant D.Distance_Result :=
+           D.Level_Sum_And_Distance (Shifted, 1.0, 1.0);
+      begin
+         Assert (Got.Kind = Ok and then Got.Value.Loudest = 0,
+                 "first tie uses zero-based offset");
+      end;
+   end Whole_Task;
    --  Given Rust property inputs, when converted and integrated, then their invariants hold.
    procedure Properties is
       procedure Near (A, B : Real; Bound : Real := Real'Max (1.0e-12, 64.0 * Real (Eps))) is
@@ -84,6 +146,7 @@ package body Db_Decay_Tests is
       H : constant C.Vector := Signal ([1000.0, 1000.0, 0.0, 2500.0]); S : C.Vector (0 .. H'Last + 1) := [others => 7.5];
       E : Error; X : Long_Float; Present : Boolean;
    begin
+      Whole_Task;
       Near (D.Db_From_Power_Ratio (1.0).Value, 0.0, 0.0);
       Near (D.Db_From_Power_Ratio (100.0).Value, 20.0, 0.0);
       Near (D.Db_From_Amplitude_Ratio (10.0).Value, 20.0, 0.0);
