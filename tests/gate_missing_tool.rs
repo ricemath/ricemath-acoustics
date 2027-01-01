@@ -16,6 +16,7 @@ fn repository_file(relative: &str) -> Option<std::path::PathBuf> {
         Ok("1"),
         "required repository file is missing: {relative}"
     );
+    println!("no {relative} here (unpacked crate file): repository check omitted");
     None
 }
 

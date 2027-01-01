@@ -1,2 +1,3 @@
 - Fail gate prerequisites together before checks start, including language tools, Rust components and Perl, Python and R modules; Ada and Fortran checks now fail when tools are absent.
 - Keep gate prerequisite tests usable in the unpacked Rust package while requiring repository scripts during repository checks.
+- Update the lint regression test to require the missing-tool diagnostic and print when package tests omit repository-only checks.

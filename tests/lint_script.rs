@@ -136,10 +136,7 @@ fn lint_script_selects_languages_and_reports_findings() {
     fx.write("cobol/b.cob", "ok\n");
     let (code, text) = fx.run(&["cobol"]);
     assert_eq!(code, 1, "{text}");
-    assert!(
-        text.contains("required tool cobc is not installed"),
-        "{text}"
-    );
+    assert!(text.contains("MISSING TOOL: cobc"), "{text}");
 
     let _ = fs::remove_dir_all(&fx.root);
 }
