@@ -124,3 +124,23 @@ as `spec/weighting_filters.yaml` requires. The change is recorded in
 their existing oracle bounds. C fresh replay now understands the six new
 argument layouts and compares complete coefficient buffers, sample output,
 state, statuses and parameter details with Rust.
+
+### Focused validation results
+
+- Rust: `--test sverif` 44 passed, zero ignored; `--test replay_guard` 11 passed.
+- Weighting dependencies: band_filters 5, weighting 10, weighting_filters 5,
+  weighted_bands 4, recording 11 and loudness 17 tests passed.
+- C: `-p ricemath-acoustics-capi --test replay` 3 passed, including all active
+  fresh functions in both precisions and their invalid inputs.
+- wasm: `node wasm/tests/replay.mjs target/wasm/acoustics.wasm target/sverif-native.tsv`
+  reports 8915 fixture rows with equal bits.
+- Python: `python3 -m pytest -q python/tests/test_replay.py` with the gate's native
+  results, C library and pyo3 paths reports 6 passed, including both pyo3 precisions.
+- Go: `go test -tags ricemath_capi ./cgo -run 'TestFreshPointsReplay|TestStatusInjectionSixKinds' -count=1`
+  passes against the rebuilt C static library.
+- no_std weighting unit tests: 7 passed. The sealing compile-fail doctest passed.
+- Targeted Clippy checks for the core verification tests, C replay and native wasm
+  runner passed. Rustfmt, Python lint/format, specs, exact numbers, bibliography,
+  fixture MANIFEST and lint-baseline checks passed without new exceptions.
+- The complete project gate was not invoked: the session explicitly reserves it
+  for factory validation. Criterion 3 requires that subsequent factory result.
