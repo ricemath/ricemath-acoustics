@@ -352,6 +352,17 @@ No implementation, binding, canonical fixture or tolerance was changed here.
   the statement table; five historical findings are closed, F4 is open at B,
   and the heading and final stamp both match the lowest open grade.
 
+- Final focused rerun after adding the report regression:
+  `cargo test --offline --locked -j 2 --test sverif --test replay_guard`:
+  45 verification tests pass (23.17 s), 11 replay guards pass (0.31 s),
+  zero ignored. The four `d6_*` documentation regressions also pass separately.
+  `cargo clippy --offline --locked -j 2 --test sverif -- -D warnings` and
+  `cargo fmt --all --check` pass.
+- Retained generator lint fixes checked again:
+  `pyright tools/sverif/filter_points.py tools/sverif/fresh_points.py` reports
+  zero errors/warnings; `refurb` on the same files exits 0, and
+  `ruff check --config tools/lint/ruff-baseline.toml` on them passes.
+
 The session forbids a whole-gate run. Factory merge validation must still run
 `tools/gate.sh`, require exit 0, and check its final line is `GATE GREEN`.
 This pending validation does not turn a focused check into a full-gate success.
