@@ -385,5 +385,5 @@ def test_fresh_binding_coverage() -> None:
                 and row.name == name
                 and row.case.startswith("fresh-bad:")
             ]
-            require(len(values) >= 5, f"{precision} {name}: missing fresh values")
+            require(len(values) >= 20, f"{precision} {name}: missing fresh values")
             require(len(errors) == 5, f"{precision} {name}: missing fresh errors")

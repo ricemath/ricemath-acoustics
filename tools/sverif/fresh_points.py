@@ -145,7 +145,7 @@ def _rows(libs: tuple[ModuleType, ModuleType, ModuleType], dtype: type, filename
         count = 0
         bound = max(int(r[col["k"]]) for r in rows
                     if r[col["function"]] == function and r[col["k"]] != "-")
-        target = COUNTS.get(function, 20)
+        target = COUNTS.get(function, 20) if function == "decay_time" else max(20, COUNTS.get(function, 20))
         switches = _switch_points(function, specs, mp, np, dtype)
         for variant, values in switches + _candidates(function, candidates):
             args = tuple(float(dtype(value)) for value in values)
@@ -334,7 +334,8 @@ def _ext_points(mp: ModuleType, np: ModuleType, dtype: type, spec: tuple) -> lis
             point[index] = float(value)
             points.append(point)
     free = [i for i in range(len(base)) if i not in fixed]
-    for step, factor in enumerate(FACTORS):
+    for step, original in enumerate(FACTORS * 2):
+        factor = original + step / 10000
         point = list(base)
         point[free[step % len(free)]] *= factor
         points.append(point)
@@ -420,9 +421,9 @@ def main() -> None:
                  "type\tfunction\tvariant\targs\to\tscale\tk\tx"]
         for dtype, filename in ((np.float64, "values.tsv"), (np.float32, "values_f32.tsv")):
             lines.extend(_rows((oracle, mp, np), dtype, filename, route_x=version != "none"))
-            lines.extend(_ext_rows(mp, np, dtype, 5))
+            lines.extend(_ext_rows(mp, np, dtype, 20))
             extra = importlib.import_module("filter_points")
-            lines.extend(extra.rows(mp, np, dtype, oracle))  # D2.28: 5 fresh points each
+            lines.extend(extra.rows(mp, np, dtype, oracle))  # D2.28/D5.16: at least 20 fresh points each
     output = ROOT / "tests/sverif/generated/fresh_points.tsv"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(lines) + "\n")

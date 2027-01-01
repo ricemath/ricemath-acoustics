@@ -2115,7 +2115,8 @@ fn range_probes(name: &str, n: usize) -> Vec<(usize, bool, bool)> {
             (n - 1, true, false),
         ],
         "schroeder_decay" => Vec::new(),
-        "decay_time_between" | "clarity" | "definition" | "centre_time" => positive(&[4]),
+        "decay_time_between" | "centre_time" => positive(&[4]),
+        "clarity" | "definition" => positive(&[4, 5]),
         "critical_frequency" => vec![
             (0, false, false),
             (1, false, false),
@@ -2223,6 +2224,42 @@ fn filter_edges<T: Float>() {
             } else if let Ok(y) = result {
                 assert!(y.is_finite());
             }
+        }
+    }
+}
+
+// Given generated band grids and weighting poles, when inventoried, then no requested edge is absent.
+#[test]
+fn fresh_edge_grid_coverage() {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let rows: Vec<Vec<&str>> = text
+        .lines()
+        .skip(2)
+        .map(|l| l.split('\t').collect())
+        .collect();
+    for typ in ["float64", "float32"] {
+        for b in 1..=4 {
+            for x in -2..=2 {
+                let args = format!("{b};{x}");
+                for (function, variant) in [
+                    ("exact_centre_frequency", "-"),
+                    ("band_edges", "lower"),
+                    ("band_edges", "centre"),
+                    ("band_edges", "upper"),
+                ] {
+                    assert!(
+                        rows.iter().any(|r| r[0] == typ
+                            && r[1] == function
+                            && r[2] == variant
+                            && r[3] == args),
+                        "{typ} {function} {variant} {args}"
+                    );
+                }
+            }
+        }
+        // Each branch is probed at its pole and both adjacent representable frequencies.
+        for name in ["a_weighting", "c_weighting"] {
+            assert!(rows.iter().filter(|r| r[0] == typ && r[1] == name).count() >= 38);
         }
     }
 }

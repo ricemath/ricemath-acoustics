@@ -59,7 +59,7 @@ if (missing.length) diffs.push(`no line for function numbers ${missing.join(',')
 for (const type of ['f64', 'f32']) for (let id = 0; id < 63; id++) {
   if (closed.has(m.functionNames[id])) continue;
   const key = `${type}:${id}`;
-  if ((fresh.get(key) ?? 0) < 5 || (bad.get(key) ?? 0) !== 5)
+  if ((fresh.get(key) ?? 0) < 20 || (bad.get(key) ?? 0) !== 5)
     diffs.push(`fresh coverage ${key}: ${fresh.get(key) ?? 0} values, ${bad.get(key) ?? 0} bad inputs`);
 }
 // Two named members against `call`.
