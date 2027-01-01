@@ -1,0 +1,1 @@
+- Add generated JavaScript F32 and Ratio forms, with typed BigInt inputs, exact fraction results, and number-form coverage tests.
