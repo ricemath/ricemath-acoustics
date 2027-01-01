@@ -32,9 +32,9 @@ def test_rounded_integer_is_checked() -> None:
 def test_float32_dispatch_and_overflow() -> None:
     """Float32 inputs call the existing single precision backend."""
     value = ra.speed_of_sound_air(np.float32(293.15))
-    assert struct.pack('d', value) == struct.pack('d', ra.speed_of_sound_air_f32(293.15))
+    assert struct.pack("d", value) == struct.pack("d", ra.speed_of_sound_air_f32(293.15))
     with pytest.raises((ValueError, OverflowError)):
-        ra.speed_of_sound_air(np.float32(float('inf')))
+        ra.speed_of_sound_air(np.float32(float("inf")))
 
 
 def test_bool_and_zero_denominator() -> None:
@@ -50,8 +50,11 @@ def test_bool_and_zero_denominator() -> None:
 def test_import_does_not_import_numpy() -> None:
     """Loading the package alone leaves numpy unloaded."""
     result = subprocess.run(
-        [sys.executable, '-c', "import sys, pyrmathacoustics; assert 'numpy' not in sys.modules"],
-        check=False, capture_output=True, text=True, timeout=10,
+        [sys.executable, "-c", "import sys, pyrmathacoustics; assert 'numpy' not in sys.modules"],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
     )
     assert result.returncode == 0, result.stderr
 
@@ -60,7 +63,10 @@ def test_generated_number_forms_are_current() -> None:
     """The generator checks every shared row without loading a native library."""
     root = Path(__file__).resolve().parents[2]
     result = subprocess.run(
-        [sys.executable, '-I', str(root / 'tools/gen_python_number_forms.py'), '--check'],
-        check=False, capture_output=True, text=True, timeout=10,
+        [sys.executable, "-I", str(root / "tools/gen_python_number_forms.py"), "--check"],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
     )
     assert result.returncode == 0, result.stderr + result.stdout

@@ -413,3 +413,8 @@ __all__ = [
     "windowed_loudness",
     "windowed_loudness_f32",
 ]
+
+# Generated registration keeps the existing names and backend signatures.
+from ._number_forms import install as _install_number_forms
+
+_install_number_forms(globals())
