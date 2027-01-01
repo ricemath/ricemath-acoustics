@@ -270,12 +270,23 @@ table! {
         go(result, None, |d| { let mut out = vec![[F::ZERO; 6]; n]; let mut written = usize::MAX; let rc = c!(cf, code, *fs, out.as_mut_ptr().cast(), n, &raw mut written, d); let mut bits: Vec<_> = out.into_iter().flatten().map(fb).collect(); bits.push(u64::try_from(written).expect("count")); (rc, bits) })
     };
     "sos_response_db", rm_acoustics_sos_response_db, rm_acoustics_sos_response_db_f32, |F, cf, a, v| {
+        if v == "fresh" {
+            let [frequency, fs, coefficients @ ..] = a else { panic!("fresh response arguments") };
+            let sos: [F; 6] = coefficients.try_into().expect("one section");
+            return Some(sc(weighting::sos_response_db(&[sos], *frequency, *fs), |o, d| c!(cf, sos.as_ptr(), 1, *frequency, *fs, o, d)));
+        }
         let [fs, frequency, _, _] = a else { panic!("response arguments") }; let (w, _) = weighting_of(if v == "zero" { "A" } else { v });
         let mut sos = [[F::ZERO; 6]; 3]; let n = weighting::weighting_filter(w, *fs, &mut sos).unwrap();
         if v == "zero" { sos.first_mut().unwrap().get_mut(..3).unwrap().fill(F::ZERO); }
         sc(weighting::sos_response_db(sos.get(..n).unwrap(), *frequency, *fs), |o, d| c!(cf, sos.as_ptr().cast(), n, *frequency, *fs, o, d))
     };
     "sos_filter", rm_acoustics_sos_filter, rm_acoustics_sos_filter_f32, |F, cf, a, v| {
+        if v == "fresh" {
+            let (coefficients, input) = a.split_at(6); let sos: [F; 6] = coefficients.try_into().expect("one section");
+            let mut state = [[F::ZERO; 2]; 1]; let mut out = vec![F::ZERO; input.len()];
+            let result = weighting::sos_filter(&[sos], &mut state, input, &mut out).map(|()| out.into_iter().chain(state.into_iter().flatten()).map(fb).collect());
+            return Some(go(result, None, |d| { let mut state = [[F::ZERO; 2]; 1]; let mut out = vec![F::ZERO; input.len()]; let rc = c!(cf, sos.as_ptr(), 1, state.as_mut_ptr().cast(), 1, input.as_ptr(), input.len(), out.as_mut_ptr(), input.len(), d); (rc, out.into_iter().chain(state.into_iter().flatten()).map(fb).collect()) }));
+        }
         let [fs, _, _, _] = a else { panic!("filter arguments") }; let v = v.strip_prefix("short:").unwrap_or(v);
         let mut sos = [[F::ZERO; 6]; 3]; weighting::weighting_filter(Weighting::A, *fs, &mut sos).unwrap();
         let mut input = [F::ONE; 2]; let first = sos.first_mut().unwrap();
@@ -545,7 +556,9 @@ const FRESH: &str = include_str!("../../tests/sverif/generated/fresh_points.tsv"
 fn real_positions(name: &str, n: usize) -> Vec<usize> {
     match name {
         "exact_centre_frequency" | "band_edges" => Vec::new(),
-        "band_index" => vec![1],
+        "band_index" | "weighting_filter" => vec![1],
+        "band_filter" => vec![3],
+        "weighted_band_levels" | "weighted_total_level" => (3..n).collect(),
         "rectangular_mode_frequency" => vec![0, 1, 2, 6],
         "schroeder_decay" | "decay_time" | "decay_time_between" | "clarity" | "definition"
         | "centre_time" => (4..n).collect(),
@@ -608,7 +621,7 @@ fn args_text(a: &[f64]) -> String {
 
 /// The extension functions of the fresh table (tests/sverif.rs `EXTENSION_FRESH`). Their rows
 /// use the argument order of the crate call, not the fixture order of `run`.
-const EXTENSION: [&str; 22] = [
+const EXTENSION: [&str; 28] = [
     "molar_mass_humid_air",
     "heat_capacity_ratio_humid_air",
     "speed_of_sound_humid_air",
@@ -631,6 +644,12 @@ const EXTENSION: [&str; 22] = [
     "modal_density",
     "mean_free_path",
     "fitzroy_reverberation_time",
+    "band_filter",
+    "weighting_filter",
+    "sos_response_db",
+    "sos_filter",
+    "weighted_band_levels",
+    "weighted_total_level",
 ];
 
 /// The argument text of `run` for the fresh arguments `a`: the interval functions write
@@ -656,6 +675,13 @@ fn c_text(name: &str, a: &[f64]) -> String {
         args_text(&v)
     };
     match name {
+        "band_filter" => args_text(&[a[0], a[1], a[2], a[3], 0.0, a[2]]),
+        "weighting_filter" => args_text(&[a[1], 0.0, 0.0, 3.0]),
+        "weighted_band_levels" | "weighted_total_level" => {
+            let mut values = vec![a[1], a[2], f64::from(u32::try_from(n - 3).unwrap())];
+            values.extend_from_slice(&a[3..]);
+            args_text(&values)
+        }
         "daily_exposure_level" => interval(1),
         "noise_dose" => interval(4),
         "peak_level" => signal(&a[..n - 1], 0.0, 0.0, a[n - 1]),
@@ -692,6 +718,15 @@ fn replay_fresh_points_through_c() {
             .split(';')
             .map(|v| v.parse().unwrap_or_else(|e| panic!("{name} {v}: {e}")))
             .collect();
+        let variant = match name {
+            "weighting_filter" | "weighted_band_levels" | "weighted_total_level" => match base[0] {
+                v if v.abs() <= 0.0 => "A",
+                v if (v - 1.0).abs() <= 0.0 => "C",
+                _ => "Z",
+            },
+            "sos_response_db" | "sos_filter" => "fresh",
+            _ => variant,
+        };
         let entry = counts.entry((is32, name)).or_default();
         let set = [
             base.clone(),
@@ -727,10 +762,10 @@ fn replay_fresh_points_through_c() {
     }
     let ext = counts.keys().filter(|(_, n)| EXTENSION.contains(n)).count();
     assert_eq!(counts.len() - ext, 68, "34 functions in two types");
-    assert_eq!(ext, 44, "22 extension functions in two types");
+    assert_eq!(ext, 56, "28 extension functions in two types");
     for ((is32, name), (p, b)) in &counts {
         // The extension rows have at least 5 points per type (tests/sverif.rs D2.28).
-        let want = if EXTENSION.contains(name) { 5 } else { 20 };
+        let want = 20;
         if *p < want || *b < 5 {
             failures.push(format!(
                 "{name} f32 {is32}: {p} fresh points and {b} bad inputs, want at least {want} and 5"
