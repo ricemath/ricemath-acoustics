@@ -3,7 +3,8 @@ Checked 2026-12-06 against base `4bf61433a80053f0ed100bbb3b5017fde75d8b72`; rech
 Every checklist statement is classified below. “yes” means the stated evidence supports it;
 SKIPPED never means a fresh-oracle check passed. Original 35 functions and 28 extensions exist.
 The original independent check changed no implementation, binding, spec, shared helper or canonical fixture.
-The later repairs are recorded at the end of this report and in followups.md.
+The later repairs and independent reruns are recorded at the end of this report.
+`followups.md` lists only the remaining work and verification limits.
 
 | Statement | Result | Evidence / limitation |
 |---|---|---|
@@ -159,6 +160,10 @@ The later repairs are recorded at the end of this report and in followups.md.
 | D7.9 | yes | Recheck 1: F5 closed. `tools/gate.sh:219-220` runs ruff check and ruff format --check as separate commands under `set -euo pipefail`, so either failure stops the gate; the recheck gate run ends with GATE GREEN. |
 
 ## Findings and reproducible evidence
+
+The descriptions below retain the original failure observations. Current closure
+status and rerun evidence are recorded in Recheck 4 at the end; historical
+commands and earlier SVERIF lines do not describe this head.
 
 - **F1 — C — CLOSED in recheck 1 (`f1_sound_speed_f32_range_end` passes without ignore) — D3.30/D3.31, D6.3 (D45): dry-air f32 intermediate overflow.** Input `temperature=f32::MAX` is finite and positive. The spec ideal-gas formula, evaluated with libm in f64, gives `3.698007622192687e20` m/s, representable in f32; actual `speed_of_sound_air` returns `NoValue`. `src/air.rs:72` multiplies in T before taking the root. Ignored regression: `tests/sverif.rs::f1_sound_speed_f32_range_end`. This is a mathematical evaluation, not a new mpmath fixture or a physical validity claim at that temperature.
 - **F2 — C — CLOSED in recheck 1 (`f2_weighting_f32_range_end` and `f2_weighting_f32_range_end_c` pass without ignore) — D3.14, D6.3 (D45): weighting f32 intermediate overflow.** Input `f32::from_bits(1)` Hz is positive. `a_weighting` evaluated in f64 at the identical input returns `-3.736831391337252e3` dB; f32 returns `NoValue`. The f64 call is evidence of the required compute-in-f64/round-once policy only, not an independent route O. `src/weighting.rs:114-117` divides poles by frequency in T. Ignored regression: `tests/sverif.rs::f2_weighting_f32_range_end` covers A and C; execution stops at the first failing A assertion.
