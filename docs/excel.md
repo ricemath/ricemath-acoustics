@@ -2873,6 +2873,8 @@ Use `IFERROR` as shown in Quick start to show a message instead of a cell error.
 
 All worksheet inputs and results use double precision, the 64-bit floating-point number type.
 There is no single-precision mode in this add-in.
+The C `_ratio` and `_i64` forms have no worksheet functions yet.
+The forms of this language come with its own task.
 Integers, such as band indices and mode orders, must be whole numbers within the stated bounds.
 A numeric range is a rectangular block of cells. Its values are read from left to right, then top to bottom.
 For a filter, SOS means second-order sections: groups of six coefficients.

@@ -1784,6 +1784,12 @@ fn d6_7_c_document_names_exist_and_name_every_export() {
     let functions: std::collections::BTreeSet<&str> = doc_decls(&header, "rm_acoustics_")
         .into_iter()
         .filter(|n| header.contains(&format!("rm_acoustics_{n}(")))
+        .filter(|n| {
+            !["_ratio", "_i64"].iter().any(|ending| {
+                n.strip_suffix(ending)
+                    .is_some_and(|base| header.contains(&format!("rm_acoustics_{base}(")))
+            })
+        })
         .collect();
     // The page also documents the optional uncertainty header, so its names count as declared.
     let optional = doc_file("capi/include/ricemath_acoustics_uncertain.h");

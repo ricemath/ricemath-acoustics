@@ -104,7 +104,7 @@ test('single precision members agree with the plain call', () => {
 test('coverage: each C function of the header is a member of the module', () => {
   const header = readFileSync(join(root, 'capi', 'include', 'ricemath_acoustics.h'), 'utf8');
   const camel = (s) => s.replace(/_(\w)/g, (_, c) => c.toUpperCase());
-  const functions = [...header.matchAll(/^(?:int32_t|const char \*) ?rm_acoustics_(\w+?)\(/gm)].map((x) => x[1]).filter((s) => !s.endsWith('_f32'));
+  const functions = [...header.matchAll(/^(?:int32_t|const char \*) ?rm_acoustics_(\w+?)\(/gm)].map((x) => x[1]).filter((s, _, names) => !s.endsWith('_f32') && !['_ratio', '_i64'].some((ending) => s.endsWith(ending) && names.includes(s.slice(0, -ending.length))));
   assert.ok(functions.length > 80);
   // Reasons: the C library has a form with an uncertainty as a name of its own; the module has it as an uncertain call.
   const exceptions = new Map([['error_kind', 'C error table; the module reports `AcousticsError`'],

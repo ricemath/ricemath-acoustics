@@ -1,0 +1,1 @@
+- Generate C ratio and i64 scalar forms from the number-form index, with checked integer conversion, exact ratio outputs and caller-owned errors. Document storage exclusions and account for the new names in language coverage.
