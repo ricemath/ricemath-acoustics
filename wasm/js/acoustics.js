@@ -302,7 +302,9 @@ export async function load(source) {
         const integerOnly = integerExport !== '' && args.every((arg, i) => !real[i] || typeof arg === 'bigint');
         const cargs = args.map((arg, i) => {
           if (!real[i]) {
-            if (typeof arg !== 'number' || !Number.isInteger(arg) || arg < -2147483648 || arg > 4294967295)
+            const unsigned = (name === 'band_index' || name === 'highest_band_index') && i === 0;
+            if (typeof arg !== 'number' || !Number.isInteger(arg) ||
+              arg < (unsigned ? 0 : -2147483648) || arg > (unsigned ? 4294967295 : 2147483647))
               return bad('invalid integer argument');
             return arg;
           }

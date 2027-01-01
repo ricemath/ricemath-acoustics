@@ -44,7 +44,9 @@ def render() -> tuple[str, str, str]:
         }
         real = [re.sub(r"\[.*|/.*", "", p.lstrip("^")) not in integers | {"orders"} for p in params]
         integer_export = f"rm_acoustics_{name}_i64" if ratio and row["integer"] != "-" else ""
-        metadata.append([member, name, real, single, row["ratio"] if ratio else "-", integer_export])
+        metadata.append(
+            [member, name, real, single, row["ratio"] if ratio else "-", integer_export]
+        )
         if single:
             types.append(f"  {member}F32({plain[1]}): {plain[2]};")
         if ratio:

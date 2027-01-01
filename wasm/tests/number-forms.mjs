@@ -81,6 +81,10 @@ test('Given invalid ratio input, zero denominators and out-of-range parts fail',
   assert.deepEqual(m.f64.wavelengthRatio({ num: -340n, den: -1n }, 1000n), { num: 17n, den: 50n });
   assert.deepEqual(m.f64.wavelengthRatio((1n << 63n) - 1n, 1n), { num: (1n << 63n) - 1n, den: 1n });
   assert.throws(() => m.f64.wavelengthRatio(1n), AcousticsError);
+  assert.throws(() => m.f64.bandIndexRatio(-1, 1000n), AcousticsError);
+  assert.throws(() => m.f64.bandIndexRatio(2 ** 32, 1000n), AcousticsError);
+  assert.deepEqual(m.f64.roomConstantRatio(40n, { num: 1n, den: 2n }), { num: 80n, den: 1n });
+  assert.deepEqual(m.f64.meanFreePathRatio(100n, 80n), { num: 5n, den: 1n });
 });
 
 test('Given a value above f32 range, the F32 form reports the rounded input error', () => {
