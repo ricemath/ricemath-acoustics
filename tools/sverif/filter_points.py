@@ -41,7 +41,8 @@ def rows(mp: ModuleType, _np: ModuleType, dtype: type, oracle: ModuleType) -> li
     fresh = importlib.import_module("fresh_points")
     output = []
 
-    def emit(name: str, variant: str, args: list, value: object, scale: object, *, k: int) -> None:
+    def emit(name: str, variant: str, args: list, reference: tuple, *, k: int) -> None:
+        value, scale = reference
         output.append("\t".join([dtype.__name__, name, variant,
                                  ";".join(format(v, ".17g") for v in args),
                                  mp.nstr(value, 17), mp.nstr(scale, 17), str(k), "-"]))
@@ -72,17 +73,17 @@ def rows(mp: ModuleType, _np: ModuleType, dtype: type, oracle: ModuleType) -> li
                         if not line.startswith("#") and (c := line.split("\t"))[column].isdigit())
             else:
                 k = fresh.ext_bound(table, name, dtype)
-            emit(name, "-", args, value, max(1, abs(value)), k=k)
+            emit(name, "-", args, (value, max(1, abs(value))), k=k)
     specs = oracle.build_specs()
     for name, variant in [("exact_centre_frequency", "-"), ("band_edges", "lower"),
                           ("band_edges", "centre"), ("band_edges", "upper")]:
         for b, x in itertools.product(range(1, 5), range(-2, 3)):
             args = [float(b), float(x)]
             value = specs[name].o(variant, [mp.mpf(v) for v in args])
-            emit(name, variant, args, value, abs(value), k=16)
+            emit(name, variant, args, (value, abs(value)), k=16)
     for step in range(20):
         rate = float(dtype(1000 + 137 * step))
         # The sole sample is centred at half a sample period, independently of amplitude.
         value = 1 / (2 * mp.mpf(rate))
-        emit("prop_centre_single", "-", [1 + step / 10, rate], value, abs(value), k=16)
+        emit("prop_centre_single", "-", [1 + step / 10, rate], (value, abs(value)), k=16)
     return output
