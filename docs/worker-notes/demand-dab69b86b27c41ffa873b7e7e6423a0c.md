@@ -1,0 +1,1 @@
+- cut owner() returns to 6 (PLR0911); ruff, check_lints, self-test green.

@@ -80,9 +80,7 @@ def owner(name: str) -> str | None:
         return part_language(name)
     if name.startswith("tests/"):
         return "core"
-    if TEXT.fullmatch(name):
-        return "text"
-    return None
+    return "text" if TEXT.fullmatch(name) else None
 
 
 def part_language(name: str) -> str | None:
