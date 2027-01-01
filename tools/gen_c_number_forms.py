@@ -41,8 +41,11 @@ fn input(x: RmRatio, name: &'static str) -> Result<(i64, i64), Error> {
     };
     let value = Fraction::new(i128::from(x.num), i128::from(x.den)).ok_or_else(invalid)?;
     if value.is_integer() {
-        let integer = i64::try_from(value.numer()).map_err(|_| invalid())?;
-        integer.to_f64().ok_or_else(invalid)?;
+        let magnitude = value.numer().unsigned_abs();
+        let bits = u128::BITS - magnitude.leading_zeros();
+        if bits > 53 + magnitude.trailing_zeros() {
+            return Err(invalid());
+        }
     }
     Ok((x.num, x.den))
 }
@@ -224,7 +227,7 @@ def bindings() -> tuple[str, str, str]:
         "//! Scalar C number forms; outputs are written only on success.",
         "use super::{Error, RmAcousticsErrorDetail, finish, run, put, air, bands, db, levels,",
         "loudness, partition, recording, room, weighting, weighting_of};",
-        "use ricemath_acoustics::{ExactNumber, Fraction};",
+        "use ricemath_acoustics::Fraction;",
         RUST_HELPERS,
     ]
     imports = ["RmRatio"]
