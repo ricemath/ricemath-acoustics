@@ -263,3 +263,8 @@ fn db_sum_measured<T: Float>(levels: &[Measured<T>], m: T) -> Result<T, Error> {
         .fold(T::ZERO, |s, l| s + ((l.value() - m) / T::TEN).exp10());
     value(m + T::TEN * s.log10())
 }
+
+#[rustfmt::skip]
+#[path = "generated/whole_task.rs"]
+mod forms;
+pub use forms::*;

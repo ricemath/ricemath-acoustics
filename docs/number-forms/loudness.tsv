@@ -1,0 +1,11 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+channel_weights	-	native	-	-	-			no real number
+k_weighting_design	yes	native	-	rounded	yes		48000.0_f64	uncertain: to do
+segment_length	yes	native	-	rounded	yes		48000.0_f64	uncertain: the result is not a real number
+segment_powers	yes	native	-	-	-		&[&[1.0; 40]], &[1.0], 100.0, &mut [[[0.0; 2]; 2]; 1], &mut [0.0; 4]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+loudness_from_power	yes	native	yes	rounded	yes		0.5_f64	
+windowed_loudness	yes	native	-	-	-		&[0.01; 4], 4, &mut [0.0; 1]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+momentary_loudness_series	yes	native	-	-	-		&[0.01; 4], &mut [0.0; 1]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+short_term_loudness_series	yes	native	-	-	-		&[0.01; 30], &mut [0.0; 1]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+integrated_loudness	yes	native	-	rounded	yes		&[0.01_f64; 6]	uncertain: to do
+programme_loudness	yes	native	-	-	-		&[&[1.0; 40]], Layout::Mono, 100.0, &mut [0.0; 4]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation

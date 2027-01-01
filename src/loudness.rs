@@ -1033,3 +1033,8 @@ fn count_from_u64<T: Float>(n: u64) -> T {
     let lo = u32::try_from(n & 0xffff_ffff).unwrap_or(u32::MAX);
     T::from_u32(hi) * T::from_f64(4_294_967_296.0) + T::from_u32(lo)
 }
+
+#[rustfmt::skip]
+#[path = "generated/loudness.rs"]
+mod forms;
+pub use forms::*;

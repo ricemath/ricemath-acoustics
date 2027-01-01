@@ -1,0 +1,8 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+db_from_power_ratio	yes	native	yes	rounded	yes		1000.0_f64	
+db_from_amplitude_ratio	yes	native	yes	rounded	yes		10.0_f64	
+power_ratio_from_db	yes	native	yes	rounded	yes		20.0_f64	
+amplitude_ratio_from_db	yes	native	yes	rounded	yes		40.0_f64	
+db_sum	yes	native	-	rounded	yes		&[90.0_f64, 90.0]	uncertain: to do
+db_mean	yes	native	-	rounded	yes		&[80.0_f64, 80.0, 80.0]	uncertain: to do
+db_difference	yes	native	yes	rounded	yes		93.010_299_956_639_81_f64, 90.0	

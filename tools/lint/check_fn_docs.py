@@ -68,6 +68,9 @@ def main() -> int:
     """Run the check over src and return the exit code."""
     bad = 0
     for path in sorted((ROOT / "src").rglob("*.rs")):
+        # The generator writes form docs from the plain function.
+        if path.is_relative_to(ROOT / "src" / "generated"):
+            continue
         for lineno, name, missing in check_file(path):
             rel = path.relative_to(ROOT)
             print(f"{rel}:{lineno}: pub fn {name} lacks rustdoc section(s): {', '.join(missing)}")

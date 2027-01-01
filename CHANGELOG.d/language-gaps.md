@@ -1,0 +1,1 @@
+- Store unfinished C functions in separate language gap files so independent language completions merge without a conflict; keep strict checks and remove-only updates.
