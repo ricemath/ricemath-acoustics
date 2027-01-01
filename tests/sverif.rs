@@ -2005,9 +2005,9 @@ fn d6_7_go_document_names_exist_and_name_every_function() {
 // A scalar component of each filter output; full buffers are also checked by binding replay.
 fn fresh_filter_call<T: Float>(function: &str, a: &[T]) -> Option<Result<T, Error>> {
     let weight = |v: T| match common::uint(v) {
-        0 => ac::Weighting::A,
-        1 => ac::Weighting::C,
-        _ => ac::Weighting::Z,
+        0 => Weighting::A,
+        1 => Weighting::C,
+        _ => Weighting::Z,
     };
     let mut sos = [[T::ZERO; 6]; 4];
     Some(match function {
@@ -2035,8 +2035,14 @@ fn fresh_filter_call<T: Float>(function: &str, a: &[T]) -> Option<Result<T, Erro
 // Given one-sample impulses, when replayed, then their centre is half a sample period.
 #[test]
 fn fresh_single_sample_centres() {
-    for (a, o, scale, k) in property_rows("prop_centre_single", "float64") {
-        common::close(ac::clarity::centre_time(&a[..1], a[1]).unwrap(), o, scale, k);
+    for r in prop_rows::<f64>("prop_centre_single") {
+        let got = ac::clarity::centre_time(&r.args[..1], r.args[1]).unwrap();
+        assert!(common::within((got - r.o).abs(), r.bound));
+    }
+    for r in prop_rows::<f32>("prop_centre_single") {
+        let a: Vec<f32> = r.args.iter().map(|&v| Float::from_f64(v)).collect();
+        let got = ac::clarity::centre_time(&a[..1], a[1]).unwrap();
+        assert!(common::within((f64::from(got) - r.o).abs(), r.bound));
     }
     assert!(ac::clarity::centre_time(&[0.0_f64], 1000.0).is_err());
 }
