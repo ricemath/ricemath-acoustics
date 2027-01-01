@@ -86,6 +86,7 @@ pub mod partition;
 pub mod recording;
 pub mod room;
 pub mod uncertain;
+mod numeric_slope;
 pub mod weighting;
 pub mod whole_task;
 
