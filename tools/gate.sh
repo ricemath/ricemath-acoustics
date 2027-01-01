@@ -669,7 +669,7 @@ PY_WHEEL_NOTICE
     unset RICEMATH_ACOUSTICS_LIB RICEMATH_ACOUSTICS_PYO3 PYTHONPATH
     "$root/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmathacoustics; sys.exit(pathlib.Path(sys.prefix) not in pathlib.Path(pyrmathacoustics.__file__).parents)' \
       || fail "pyrmathacoustics was not imported from the installed wheel"
-    "$root/target/wheel-venv/bin/python" -c 'import sys, pyrmathacoustics as p; sys.exit(p._BACKEND != "pyo3" or p.db_sum is not sys.modules["pyrmathacoustics._native_pyo3"].db_sum)' \
+    "$root/target/wheel-venv/bin/python" -c 'import pathlib, struct, sys, pyrmathacoustics as p; n = sys.modules["pyrmathacoustics._native_pyo3"]; sys.exit(p._BACKEND != "pyo3" or pathlib.Path(sys.prefix) not in pathlib.Path(n.__file__).parents or struct.pack("d", p.db_sum([60.0, 60.0])) != struct.pack("d", n.db_sum([60.0, 60.0])))' \
       || fail "the installed wheel does not use the compiled module pyrmathacoustics._native_pyo3"
     PYTHONDONTWRITEBYTECODE=1 RICEMATH_ACOUSTICS_WHEEL=1 RICEMATH_ACOUSTICS_RESULTS="$root/target/python/fixture_results.tsv" \
       "$root/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --import-mode=importlib \

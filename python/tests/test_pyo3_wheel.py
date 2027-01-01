@@ -45,7 +45,7 @@ def probe(mode: str) -> dict[str, object]:
             "-c",
             # Print the switch outcome and the public names of a fresh import.
             """
-import importlib.util, json, os, sys
+import importlib.util, inspect, json, os, sys
 mode = os.environ["RICEMATH_ACOUSTICS_PROBE"]
 if mode == "blocked":
     sys.modules["pyrmathacoustics._native_pyo3"] = None
@@ -57,7 +57,7 @@ elif mode == "pyo3" and "RICEMATH_ACOUSTICS_PYO3" in os.environ:
     spec.loader.exec_module(module)
 import pyrmathacoustics as p
 names = sorted(p.__all__)
-same = all(getattr(p, n) is getattr(sys.modules.get(name or "x", None), n, None)
+same = all(inspect.unwrap(getattr(p, n)) is getattr(sys.modules.get(name or "x", None), n, None)
            for name in ["pyrmathacoustics._native_pyo3"] for n in names
            if n[0].islower() and hasattr(sys.modules.get(name), n))
 print(json.dumps({"backend": p._BACKEND, "names": names, "pyo3_functions": same}))
@@ -92,7 +92,7 @@ def test_installed_wheel_uses_the_compiled_module() -> None:
         # The recording and loudness functions come from the ctypes layer.
         if name[0].islower() and hasattr(native, name):
             require(
-                getattr(ra, name) is getattr(native, name),
+                inspect.unwrap(getattr(ra, name)) is getattr(native, name),
                 f"{name} is not the pyo3 function",
             )
     require(
