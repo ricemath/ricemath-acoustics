@@ -104,7 +104,7 @@ No `#[ignore]` exists in src/ or tests/ on this base, so none was removed. No co
 - **Other historical limits:** the paid standards remain unread under the source rules;
   no standards-conformance claim is added. `decay_time` is withdrawn by
   `docs/withdrawn.txt`: it is excluded from new binding/domain coverage and its
-  generated historical rows are not extended. Its active replacement is
+  generated rows are omitted. Its active replacement is
   `decay_time_between`. Historical F1/F2/F3/F5/F6 remain covered by their existing
   regression tests. No ignored test remains in src/ or tests/ to remove.
 

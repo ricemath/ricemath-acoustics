@@ -142,12 +142,13 @@ def _rows(libs: tuple[ModuleType, ModuleType, ModuleType], dtype: type, filename
                 for r in rows if r[col["args"]] != "-"}
     gen = oracle.Gen(oracle.Typ(dtype))
     for function, candidates in oracle.value_rows().items():
+        if function == "decay_time":
+            continue  # withdrawn: do not evaluate or regenerate reference values
         count = 0
         bound = max(int(r[col["k"]]) for r in rows
                     if r[col["function"]] == function and r[col["k"]] != "-")
         target = COUNTS.get(function, 20)
-        if function != "decay_time":
-            target = max(20, target)
+        target = max(20, target)
         switches = _switch_points(function, specs, mp, np, dtype)
         for variant, values in switches + _candidates(function, candidates):
             args = tuple(float(dtype(value)) for value in values)
