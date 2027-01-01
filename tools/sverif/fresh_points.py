@@ -38,6 +38,12 @@ def _candidates(function: str, candidates: list) -> list:
     return result
 
 
+def specs_poles(mp: ModuleType) -> list:
+    """Read the existing oracle's derived analog pole frequencies."""
+    formulas = importlib.import_module("formulas")
+    return [mp.mpf(p) for p in formulas.weighting_poles()]
+
+
 def _switch_points(function: str, specs: dict, mp: ModuleType, np: ModuleType,
                    dtype: type) -> list:
     """Return points at a pole or a regime switch and 1 ulp on each side of it."""
@@ -58,7 +64,8 @@ def _switch_points(function: str, specs: dict, mp: ModuleType, np: ModuleType,
     elif function == "db_difference":  # pole at total = background
         centres = [("-", 0, [90.0, 90.0]), ("-", 0, [3.0, 3.0])]
     elif function in {"a_weighting", "c_weighting"}:
-        centres = [("-", 0, [1000.0])]
+        centres = [("-", 0, [float(p)]) for p in
+                   [mp.mpf(1), mp.mpf(1000), *specs_poles(mp)]]
     out = []
     for variant, index, args in centres:
         for value in around(args[index]):
@@ -412,7 +419,9 @@ def main() -> None:
                  "type\tfunction\tvariant\targs\to\tscale\tk\tx"]
         for dtype, filename in ((np.float64, "values.tsv"), (np.float32, "values_f32.tsv")):
             lines.extend(_rows((oracle, mp, np), dtype, filename, route_x=version != "none"))
-            lines.extend(_ext_rows(mp, np, dtype, 5))  # D2.28: 5 fresh points each
+            lines.extend(_ext_rows(mp, np, dtype, 5))
+            extra = importlib.import_module("filter_points")
+            lines.extend(extra.rows(mp, np, dtype, oracle))  # D2.28: 5 fresh points each
     output = ROOT / "tests/sverif/generated/fresh_points.tsv"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(lines) + "\n")

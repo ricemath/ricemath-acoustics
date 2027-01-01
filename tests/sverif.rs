@@ -611,6 +611,9 @@ fn fresh_call_signal<T: Float>(function: &str, variant: &str, a: &[T]) -> Option
 // those that tools/sverif/fresh_points.py writes in EXTENSIONS.
 fn fresh_call_ext<T: Float>(function: &str, a: &[T]) -> Option<Result<T, Error>> {
     use ac::{air, levels, room};
+    if let Some(result) = fresh_filter_call(function, a) {
+        return Some(result);
+    }
     let n = a.len();
     Some(match function {
         "molar_mass_humid_air" => air::molar_mass_humid_air(a[0]),
@@ -1997,4 +2000,43 @@ fn d6_7_go_document_names_exist_and_name_every_function() {
             "docs/go.md names {name}, which pure Go lacks"
         );
     }
+}
+
+// A scalar component of each filter output; full buffers are also checked by binding replay.
+fn fresh_filter_call<T: Float>(function: &str, a: &[T]) -> Option<Result<T, Error>> {
+    let weight = |v: T| match common::uint(v) {
+        0 => ac::Weighting::A,
+        1 => ac::Weighting::C,
+        _ => ac::Weighting::Z,
+    };
+    let mut sos = [[T::ZERO; 6]; 4];
+    Some(match function {
+        "band_filter" => ac::bands::band_filter(common::uint(a[0]), common::int(a[1]), common::uint(a[2]), a[3], &mut sos).map(|_| sos[0][0]),
+        "weighting_filter" => ac::weighting::weighting_filter(weight(a[0]), a[1], &mut sos).map(|_| sos[0][0]),
+        "sos_response_db" => {
+            sos[0].copy_from_slice(&a[2..8]);
+            ac::weighting::sos_response_db(&sos[..1], a[0], a[1])
+        }
+        "sos_filter" => {
+            sos[0].copy_from_slice(&a[..6]);
+            let mut state = [[T::ZERO; 2]; 1];
+            let mut out = vec![T::ZERO; a.len() - 6];
+            ac::weighting::sos_filter(&sos[..1], &mut state, &a[6..], &mut out).map(|()| out[out.len() - 1])
+        }
+        "weighted_band_levels" => {
+            let mut out = vec![T::ZERO; a.len() - 3];
+            ac::weighting::weighted_band_levels(weight(a[0]), common::uint(a[1]), common::int(a[2]), &a[3..], &mut out).map(|()| out[out.len() - 1])
+        }
+        "weighted_total_level" => ac::weighting::weighted_total_level(weight(a[0]), common::uint(a[1]), common::int(a[2]), &a[3..]),
+        _ => return None,
+    })
+}
+
+// Given one-sample impulses, when replayed, then their centre is half a sample period.
+#[test]
+fn fresh_single_sample_centres() {
+    for (a, o, scale, k) in property_rows("prop_centre_single", "float64") {
+        common::close(ac::clarity::centre_time(&a[..1], a[1]).unwrap(), o, scale, k);
+    }
+    assert!(ac::clarity::centre_time(&[0.0_f64], 1000.0).is_err());
 }
