@@ -174,10 +174,10 @@ commands and earlier SVERIF lines do not describe this head.
 
 - **F5 — B — CLOSED in recheck 1 (`tools/gate.sh:219-220` separate ruff commands under errexit; gate GREEN) — D7.9: Python example lint diagnostics do not stop the gate.** The Python lint stage emits INP001 and PLR2004, then continues to package tests. `tools/gate.sh` puts ruff check before an && format check, so the first failure does not trigger errexit. The first two gate attempts also hit command-shim truncation of find output, creating a bogus Perl filename; every real Perl test passes syntax checking. The system-find rerun exits 0 with GATE GREEN without changing any gate stage; the Python lint enforcement defect remains observable.
 
-## Binding replay coverage limits
+## Historical binding replay coverage limits
 
 All 63 function names have counterparts in the C, wasm, pure-Go, cgo and ctypes surfaces on this base; no absent/open binding is graded. Original fixtures exercise 35 functions. Additional `tests/data/` tables and native binding replay cover extensions. `capi/tests/replay.rs` compares against core calls, including extensions; that checks marshaling, while independent Rust oracle replays check numerical accuracy. The C smoke covers null pointers and status helpers; panic/unknown branches have boundary unit checks, not fresh end-to-end panic injection for every function. Go cgo `TestFixtureAgreement` compares pure-Go/C results but does not inject null, panic or unknown statuses. Python replay checks native bits/status/details; its catalog coverage test does not by itself prove independent oracle accuracy or six-kind error injection. No function is claimed missing; D5.12/D5.14/D5.16 remain SKIPPED for missing error/fresh-input evidence.
-## Commands and observed outcomes
+## Historical commands and observed outcomes
 `nice -n 10 cargo test --offline --locked -j 2 --test sverif`: original six tests pass; F1/F2 are ignored in ordinary runs. `cargo test --offline --test sverif -- --ignored` (also run locked, with -j 2) exits 101:
 ```text
 running 2 tests
@@ -336,6 +336,18 @@ No implementation, binding, canonical fixture or tolerance was changed here.
   `target/pyo3/release/lib_native_pyo3.so` and
   `target/wasm/fixture_results.tsv`: 45 passed in 7.21 s. This includes ctypes
   and pyo3 fresh coverage, array/scalar bits and six-kind error injection.
+
+- Retained XLL repair: rebuilt the Windows C static library and cross-compiled
+  the XLL and harness with the gate's warning/error flags and discovered native
+  linker libraries. `wine target/xll/harness.exe target/xll/ricemath_acoustics.xll
+  target/xll/fixture_results.tsv` with the gate's Wine environment exits 0:
+  4462 replayed rows, 4453 documented skips (f32/unregistered/integer >2^53),
+  zero differences; 118 registrations and zero failures. This reruns
+  `sos_capacity_contract` rather than relying on the repair label. Wine emitted
+  a display-socket length warning; the numeric harness completed successfully.
+- Final report consistency check: all 150 checklist ids occur exactly once in
+  the statement table; five historical findings are closed, F4 is open at B,
+  and the heading and final stamp both match the lowest open grade.
 
 The session forbids a whole-gate run. Factory merge validation must still run
 `tools/gate.sh`, require exit 0, and check its final line is `GATE GREEN`.
