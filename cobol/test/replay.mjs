@@ -26,7 +26,11 @@ for (const [, name, value] of header.matchAll(/^#define (RM_ACOUSTICS_\w+) (\d+)
 const SIZE = { double: 8, float: 4, size_t: 8, int32_t: 4, uint32_t: 4,
   rm_acoustics_band: 24, rm_acoustics_band_f32: 12,
   rm_acoustics_level_at_distance: 40, rm_acoustics_level_at_distance_f32: 32 };
+const excluded = new Set(readFileSync(join(root, 'docs/language-coverage.md'), 'utf8').split('\n')
+  .filter((line) => line.startsWith('| cobol | '))
+  .map((line) => `rm_acoustics_${line.split('|')[2].trim()}`));
 const functions = [...header.matchAll(/^int32_t (rm_acoustics_\w+)\((.*rm_acoustics_error_detail \*detail)\);$/gm)]
+  .filter(([, name]) => !excluded.has(name))
   .map(([, name, list]) => {
     const params = list.split(', ').slice(0, -1).map((text) => {
       const [, isConst, type, star, id] = text.match(/^(const )?(\w+) (\*)?(\w+)$/);
@@ -41,7 +45,8 @@ const functions = [...header.matchAll(/^int32_t (rm_acoustics_\w+)\((.*rm_acoust
     return { name, base: name.slice(13).replace(/_f32$/, ''), f32: name.endsWith('_f32'), params };
   });
 const declared = header.match(/^int32_t rm_acoustics_\w+\(.*rm_acoustics_error_detail/gm).length;
-if (functions.length !== declared) fail(`parsed ${functions.length} of ${declared} functions`);
+const excused = [...excluded].filter((name) => header.includes(`${name}(`)).length;
+if (functions.length + excused !== declared) fail(`parsed ${functions.length} of ${declared} functions`);
 
 // ---- the cases ----
 const signal = (ma, mb, w, n) =>

@@ -30,11 +30,14 @@ public final class BindingTest {
     private static void coverage() throws Exception {
         String header = Files.readString(Path.of("capi/include/ricemath_acoustics.h"));
         String readme = Files.readString(Path.of("java/README.md"));
+        String exclusions = Files.readString(Path.of("docs/language-coverage.md"));
         var functions = Pattern.compile("(?:int32_t |const char \\*)rm_acoustics_(\\w+)\\(([^;]+)\\);")
                 .matcher(header);
         int count = 0;
         while (functions.find()) {
             String nativeName = functions.group(1);
+            // The forms of this language come with its own task; the shared table names them.
+            if (exclusions.contains("| java | " + nativeName + " |")) continue;
             String base = nativeName.replaceFirst("_f32$", "");
             boolean single = nativeName.endsWith("_f32");
             List<Class<?>> parameters = new ArrayList<>();

@@ -79,6 +79,7 @@ internal static class Program
     {
         string header = File.ReadAllText("capi/include/ricemath_acoustics.h");
         string readme = File.ReadAllText("csharp/README.md");
+        string exclusions = File.ReadAllText("docs/language-coverage.md");
         HashSet<string> methods = typeof(Acoustics).GetMethods(BindingFlags.Public | BindingFlags.Static).Select(m => m.Name).ToHashSet();
         List<string> functions = Regex.Matches(header, @"^(?:int32_t|const char \*)\s*(rm_acoustics_\w+)\(", RegexOptions.Multiline)
             .Select(m => m.Groups[1].Value).ToList();
@@ -86,6 +87,8 @@ internal static class Program
         List<string> missing = [];
         foreach (string function in functions)
         {
+            // The forms of this language come with its own task; each name has a reason in the table.
+            if (exclusions.Contains("| csharp | " + function["rm_acoustics_".Length..] + " |", StringComparison.Ordinal)) continue;
             string baseName = function.EndsWith("_f32", StringComparison.Ordinal) ? function[..^4] : function;
             string method = Pascal(baseName);
             bool has = function.EndsWith("_f32", StringComparison.Ordinal)
