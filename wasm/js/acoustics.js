@@ -281,14 +281,14 @@ export async function load(source) {
   };
   const f64 = precision(false), f32 = precision(true);
   const tables = [f64, f32].map((f) => /** @type {Record<string, Function>} */ (/** @type {unknown} */ (f)));
-  for (const [member, name, real, single, ratio] of NUMBER_FORMS) {
+  for (const [member, name, real, single, ratio, integerExport] of NUMBER_FORMS) {
     for (const table of tables) {
       if (single) table[`${member}F32`] = (...args) => {
         if (args.length !== real.length) return bad(`invalid arguments for ${member}F32`);
         const rounded = args.map((arg, i) => {
           if (typeof arg === 'number') return real[i] ? Math.fround(arg) : arg;
           if (arg !== null && typeof arg === 'object' && typeof arg.length === 'number')
-            return Array.from(arg, (x) => Math.fround(/** @type {number} */ (x)));
+            return Array.from(arg, (x) => real[i] ? Math.fround(/** @type {number} */ (x)) : x);
           return bad(`expected number or numeric array for ${member}F32`);
         });
         return tables[1][member](...rounded);
@@ -299,6 +299,7 @@ export async function load(source) {
         const ptr = abi('args', args.length * 2 + 40);
         if (!ptr) return bad('argument allocation failed');
         const view = new DataView(memory.buffer);
+        const integerOnly = integerExport !== '' && args.every((arg, i) => !real[i] || typeof arg === 'bigint');
         const cargs = args.map((arg, i) => {
           if (!real[i]) {
             if (typeof arg !== 'number' || !Number.isInteger(arg) || arg < -2147483648 || arg > 4294967295)
@@ -314,10 +315,10 @@ export async function load(source) {
           const address = ptr + i * 16;
           view.setBigInt64(address, pair.num, true);
           view.setBigInt64(address + 8, pair.den, true);
-          return address;
+          return integerOnly ? pair.num : address;
         });
         const out = ptr + args.length * 16, detail = out + 16;
-        const fn = /** @type {(...args: number[]) => number} */ (exports[`rm_acoustics_${name}_ratio`]);
+        const fn = /** @type {(...args: (number | bigint)[]) => number} */ (exports[integerOnly ? integerExport : `rm_acoustics_${name}_ratio`]);
         if (typeof fn !== 'function') return bad(`missing ratio export: ${name}`);
         const status = fn(...cargs, out, detail);
         if (status) throw new AcousticsError(status, text(abi('status_name', status)),

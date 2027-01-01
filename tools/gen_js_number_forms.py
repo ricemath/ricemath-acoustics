@@ -42,8 +42,9 @@ def render() -> tuple[str, str, str]:
             "fraction", "index", "order", "weighting", "range", "layout", "frames",
             "bands", "count", "window", "first_index",
         }
-        real = [p not in integers for p in params]
-        metadata.append([member, name, real, single, row["ratio"] if ratio else "-"])
+        real = [re.sub(r"\[.*|/.*", "", p.lstrip("^")) not in integers | {"orders"} for p in params]
+        integer_export = f"rm_acoustics_{name}_i64" if ratio and row["integer"] != "-" else ""
+        metadata.append([member, name, real, single, row["ratio"] if ratio else "-", integer_export])
         if single:
             types.append(f"  {member}F32({plain[1]}): {plain[2]};")
         if ratio:
@@ -58,7 +59,7 @@ def render() -> tuple[str, str, str]:
                 f"- `{member}Ratio`: the present C binding has no ratio scratch storage "
                 "for lists, arrays or records."
             )
-    js = BANNER + "/** @type {readonly [string, string, boolean[], boolean, string][]} */\n"
+    js = BANNER + "/** @type {readonly [string, string, boolean[], boolean, string, string][]} */\n"
     js += "export const NUMBER_FORMS = " + json.dumps(metadata, indent=2) + ";\n"
     dts = BANNER + "import type { NumericArray, Band, LevelAtDistance } from './acoustics.js';\n"
     dts += "/** An exact fraction with signed 64-bit parts and a nonzero denominator. */\n"
