@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import inspect
 import struct
 from array import array
 
@@ -111,7 +112,7 @@ def test_public_exports_match_factory() -> None:
     """Given the factory table, when imported, then export every generated function."""
     require(set(PUBLIC).issubset(vars(ra)["__all__"]))
     for name, func in PUBLIC.items():
-        require(getattr(ra, name) is func)
+        require(inspect.unwrap(getattr(ra, name)) is func)
 
 
 def test_decay_time_stays_withdrawn() -> None:

@@ -3250,47 +3250,50 @@ True levels
 
 ## Number types
 
-- A function without a suffix calculates in 64-bit floats (`float`).
-- A function with the `_f32` suffix calculates in 32-bit floats. It has the same name and arguments.
-- Scalars accept Python numbers. Whole-number inputs, such as `fraction` and `index`, are `int`.
-- Input lists accept sequences of numbers, for example a `list` or an `array.array`.
-- Output and working buffers (`out`, `scratch`, `state`, `sos`) must be writable. Use `array.array("d")` for 64-bit functions and `array.array("f")` for `_f32` functions.
+The main name chooses a form from its real inputs. All Python `float` inputs keep the
+64-bit calculation and its results. All `numpy.float32` inputs use the 32-bit calculation.
+The package does not import numpy for you. The existing `_f32` names also remain available.
 
-## Accuracy
+An `int` or `fractions.Fraction` selects the ratio calculation when all real inputs are
+exact numbers. An exact result is a `Fraction`; a rounded result is a `float`. With a
+`float` beside an exact number, the function uses the plain calculation. Every integer
+must fit exactly in that float, so `2**53 + 1` raises an error in a rounded calculation.
+Booleans are refused as real inputs. Ratios use signed 64-bit numerator and denominator
+storage; a result or input beyond that storage raises an error. A zero denominator is
+an error, including when Python constructs the `Fraction` before the call.
 
-The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) covers each function that has reference rows. The 35 release functions have rows in 64-bit and in 32-bit floats. The loudness and recording functions have rows in 64-bit floats only.
-Tests compare the results with a second calculation at 60 digits of precision (mpmath).
-A row passes when |result − reference| ≤ k × eps × scale. Here `eps` is the smallest step of the float type and `k` is a small number for each function.
-The largest error that the report allows is the bound of the row, as `k` steps of the float type.
-These checks describe the test data.
-They do not guarantee the accuracy for every input.
+```python
+import pyrmathacoustics as ra
+from fractions import Fraction
 
-## Release notes
+print(ra.wavelength(340.0, 1000.0))
+print(ra.wavelength(340, 1000))
+print(ra.wavelength(Fraction(340), Fraction(1000)))
+```
 
-The newest release is first. Read the [full CHANGELOG.md](https://github.com/ricemath/ricemath-acoustics/blob/main/CHANGELOG.md).
+```text
+0.34
+17/50
+17/50
+```
 
-**Python 0.1.2 (2026-12-14)**
+```python
+import numpy as np
+import pyrmathacoustics as ra
 
-- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
-- No change to the functions or their results.
+print(round(ra.wavelength(np.float32(340), np.float32(1000)), 8))
+```
 
-**Python 0.1.1 (2026-12-10)**
+```text
+0.34
+```
 
-First release on PyPI as `pyrmathacoustics`.
-
-- All 35 functions, for Python numbers and lists.
-- Errors come back as Python exceptions.
-
-## Help
-
-To ask a question or to report a fault, open an issue on the [issues page](https://github.com/ricemath/ricemath-acoustics/issues).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
+Whole-number controls such as band `fraction` and `index` keep their integer types.
+Lists accept sequences of numbers. Output and working buffers remain caller-owned:
+use `array.array("d")` for plain calls and `array.array("f")` for single precision calls.
+List and record bindings use the forms their existing C storage can hold. Their integer
+inputs are checked before conversion; they do not return exact ratio arrays.
+The table names only forms that the present binding cannot carry.
 
 <!-- BEGIN NUMBER FORM EXCEPTIONS -->
 | Function | Forms unavailable | Reason |
@@ -3327,3 +3330,39 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 | `weighted_total_level` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
 | `level_sum_and_distance` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
 <!-- END NUMBER FORM EXCEPTIONS -->
+
+## Accuracy
+
+The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) covers each function that has reference rows. The 35 release functions have rows in 64-bit and in 32-bit floats. The loudness and recording functions have rows in 64-bit floats only.
+Tests compare the results with a second calculation at 60 digits of precision (mpmath).
+A row passes when |result − reference| ≤ k × eps × scale. Here `eps` is the smallest step of the float type and `k` is a small number for each function.
+The largest error that the report allows is the bound of the row, as `k` steps of the float type.
+These checks describe the test data.
+They do not guarantee the accuracy for every input.
+
+## Release notes
+
+The newest release is first. Read the [full CHANGELOG.md](https://github.com/ricemath/ricemath-acoustics/blob/main/CHANGELOG.md).
+
+**Python 0.1.2 (2026-12-14)**
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
+**Python 0.1.1 (2026-12-10)**
+
+First release on PyPI as `pyrmathacoustics`.
+
+- All 35 functions, for Python numbers and lists.
+- Errors come back as Python exceptions.
+
+## Help
+
+To ask a question or to report a fault, open an issue on the [issues page](https://github.com/ricemath/ricemath-acoustics/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

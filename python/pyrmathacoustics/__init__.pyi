@@ -3,8 +3,13 @@ import enum
 from array import array
 from collections.abc import Sequence
 from dataclasses import dataclass
+from fractions import Fraction
 from typing import Any, Protocol, TypeAlias, overload
 
+class Float32Like(Protocol):
+    def __float__(self) -> float: ...
+
+NumberInput: TypeAlias = float | int | Fraction | Float32Like
 UncertainResult: TypeAlias = Any
 
 class UncertainLike(Protocol):
@@ -243,33 +248,33 @@ class DecayRange(enum.IntEnum):
     T30 = 2
 
 @overload
-def db_from_power_ratio(ratio: float) -> float: ...
+def db_from_power_ratio(ratio: NumberInput) -> float: ...
 @overload
-def db_from_power_ratio(ratio: float | UncertainLike) -> UncertainResult: ...
+def db_from_power_ratio(ratio: NumberInput | UncertainLike) -> UncertainResult: ...
 @overload
 def db_from_power_ratio_f32(ratio: float) -> float: ...
 @overload
 def db_from_power_ratio_f32(ratio: float | UncertainLike) -> UncertainResult: ...
 @overload
-def db_from_amplitude_ratio(ratio: float) -> float: ...
+def db_from_amplitude_ratio(ratio: NumberInput) -> float: ...
 @overload
-def db_from_amplitude_ratio(ratio: float | UncertainLike) -> UncertainResult: ...
+def db_from_amplitude_ratio(ratio: NumberInput | UncertainLike) -> UncertainResult: ...
 @overload
 def db_from_amplitude_ratio_f32(ratio: float) -> float: ...
 @overload
 def db_from_amplitude_ratio_f32(ratio: float | UncertainLike) -> UncertainResult: ...
 @overload
-def power_ratio_from_db(level: float) -> float: ...
+def power_ratio_from_db(level: NumberInput) -> float: ...
 @overload
-def power_ratio_from_db(level: float | UncertainLike) -> UncertainResult: ...
+def power_ratio_from_db(level: NumberInput | UncertainLike) -> UncertainResult: ...
 @overload
 def power_ratio_from_db_f32(level: float) -> float: ...
 @overload
 def power_ratio_from_db_f32(level: float | UncertainLike) -> UncertainResult: ...
 @overload
-def amplitude_ratio_from_db(level: float) -> float: ...
+def amplitude_ratio_from_db(level: NumberInput) -> float: ...
 @overload
-def amplitude_ratio_from_db(level: float | UncertainLike) -> UncertainResult: ...
+def amplitude_ratio_from_db(level: NumberInput | UncertainLike) -> UncertainResult: ...
 @overload
 def amplitude_ratio_from_db_f32(level: float) -> float: ...
 @overload
@@ -279,11 +284,11 @@ def db_sum_f32(levels: Sequence[float]) -> float: ...
 def db_mean(levels: Sequence[float]) -> float: ...
 def db_mean_f32(levels: Sequence[float]) -> float: ...
 @overload
-def db_difference(total: float, background: float) -> float: ...
+def db_difference(total: NumberInput, background: NumberInput) -> float: ...
 @overload
 def db_difference(
-    total: float | UncertainLike,
-    background: float | UncertainLike,
+    total: NumberInput | UncertainLike,
+    background: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def db_difference_f32(total: float, background: float) -> float: ...
@@ -293,19 +298,19 @@ def db_difference_f32(
     background: float | UncertainLike,
 ) -> UncertainResult: ...
 @overload
-def speed_of_sound_air(temperature: float) -> float: ...
+def speed_of_sound_air(temperature: NumberInput) -> float: ...
 @overload
-def speed_of_sound_air(temperature: float | UncertainLike) -> UncertainResult: ...
+def speed_of_sound_air(temperature: NumberInput | UncertainLike) -> UncertainResult: ...
 @overload
 def speed_of_sound_air_f32(temperature: float) -> float: ...
 @overload
 def speed_of_sound_air_f32(temperature: float | UncertainLike) -> UncertainResult: ...
 @overload
-def air_density(temperature: float, pressure: float) -> float: ...
+def air_density(temperature: NumberInput, pressure: NumberInput) -> float: ...
 @overload
 def air_density(
-    temperature: float | UncertainLike,
-    pressure: float | UncertainLike,
+    temperature: NumberInput | UncertainLike,
+    pressure: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def air_density_f32(temperature: float, pressure: float) -> float: ...
@@ -315,11 +320,11 @@ def air_density_f32(
     pressure: float | UncertainLike,
 ) -> UncertainResult: ...
 @overload
-def characteristic_impedance_air(temperature: float, pressure: float) -> float: ...
+def characteristic_impedance_air(temperature: NumberInput, pressure: NumberInput) -> float: ...
 @overload
 def characteristic_impedance_air(
-    temperature: float | UncertainLike,
-    pressure: float | UncertainLike,
+    temperature: NumberInput | UncertainLike,
+    pressure: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def characteristic_impedance_air_f32(temperature: float, pressure: float) -> float: ...
@@ -329,11 +334,11 @@ def characteristic_impedance_air_f32(
     pressure: float | UncertainLike,
 ) -> UncertainResult: ...
 @overload
-def wavelength(speed: float, frequency: float) -> float: ...
+def wavelength(speed: NumberInput, frequency: NumberInput) -> float | Fraction: ...
 @overload
 def wavelength(
-    speed: float | UncertainLike,
-    frequency: float | UncertainLike,
+    speed: NumberInput | UncertainLike,
+    frequency: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def wavelength_f32(speed: float, frequency: float) -> float: ...
@@ -346,14 +351,14 @@ def exact_centre_frequency(fraction: int, index: int) -> float: ...
 def exact_centre_frequency_f32(fraction: int, index: int) -> float: ...
 def band_edges(fraction: int, index: int) -> Band: ...
 def band_edges_f32(fraction: int, index: int) -> Band: ...
-def band_index(fraction: int, frequency: float) -> int: ...
+def band_index(fraction: int, frequency: NumberInput) -> int: ...
 def band_index_f32(fraction: int, frequency: float) -> int: ...
-def equivalent_level(pressures: Sequence[float], reference: float) -> float: ...
+def equivalent_level(pressures: Sequence[float], reference: NumberInput) -> float: ...
 def equivalent_level_f32(pressures: Sequence[float], reference: float) -> float: ...
 def exposure_level(
     pressures: Sequence[float],
-    sample_rate: float,
-    reference: float,
+    sample_rate: NumberInput,
+    reference: NumberInput,
 ) -> float: ...
 def exposure_level_f32(
     pressures: Sequence[float],
@@ -361,11 +366,11 @@ def exposure_level_f32(
     reference: float,
 ) -> float: ...
 @overload
-def exposure_level_from_leq(leq: float, duration: float) -> float: ...
+def exposure_level_from_leq(leq: NumberInput, duration: NumberInput) -> float: ...
 @overload
 def exposure_level_from_leq(
-    leq: float | UncertainLike,
-    duration: float | UncertainLike,
+    leq: NumberInput | UncertainLike,
+    duration: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def exposure_level_from_leq_f32(leq: float, duration: float) -> float: ...
@@ -374,7 +379,7 @@ def exposure_level_from_leq_f32(
     leq: float | UncertainLike,
     duration: float | UncertainLike,
 ) -> UncertainResult: ...
-def exceedance_level(levels: Sequence[float], percent: float) -> float: ...
+def exceedance_level(levels: Sequence[float], percent: NumberInput) -> float: ...
 def exceedance_level_f32(levels: Sequence[float], percent: float) -> float: ...
 def schroeder_decay(impulse: Sequence[float], out: array[float]) -> array[float]: ...
 def schroeder_decay_f32(
@@ -383,7 +388,7 @@ def schroeder_decay_f32(
 ) -> array[float]: ...
 def decay_time(
     impulse: Sequence[float],
-    sample_rate: float,
+    sample_rate: NumberInput,
     range: int,
     scratch: array[float],
 ) -> float: ...
@@ -395,9 +400,9 @@ def decay_time_f32(
 ) -> float: ...
 def decay_time_between(
     impulse: Sequence[float],
-    sample_rate: float,
-    start_db: float,
-    end_db: float,
+    sample_rate: NumberInput,
+    start_db: NumberInput,
+    end_db: NumberInput,
     scratch: array[float],
 ) -> float: ...
 def decay_time_between_f32(
@@ -409,8 +414,8 @@ def decay_time_between_f32(
 ) -> float: ...
 def clarity(
     impulse: Sequence[float],
-    sample_rate: float,
-    early_time: float,
+    sample_rate: NumberInput,
+    early_time: NumberInput,
 ) -> float: ...
 def clarity_f32(
     impulse: Sequence[float],
@@ -419,20 +424,20 @@ def clarity_f32(
 ) -> float: ...
 def definition(
     impulse: Sequence[float],
-    sample_rate: float,
-    early_time: float,
+    sample_rate: NumberInput,
+    early_time: NumberInput,
 ) -> float: ...
 def definition_f32(
     impulse: Sequence[float],
     sample_rate: float,
     early_time: float,
 ) -> float: ...
-def centre_time(impulse: Sequence[float], sample_rate: float) -> float: ...
+def centre_time(impulse: Sequence[float], sample_rate: NumberInput) -> float: ...
 def centre_time_f32(impulse: Sequence[float], sample_rate: float) -> float: ...
 @overload
-def molar_mass_humid_air(vapour_fraction: float) -> float: ...
+def molar_mass_humid_air(vapour_fraction: NumberInput) -> float: ...
 @overload
-def molar_mass_humid_air(vapour_fraction: float | UncertainLike) -> UncertainResult: ...
+def molar_mass_humid_air(vapour_fraction: NumberInput | UncertainLike) -> UncertainResult: ...
 @overload
 def molar_mass_humid_air_f32(vapour_fraction: float) -> float: ...
 @overload
@@ -440,10 +445,10 @@ def molar_mass_humid_air_f32(
     vapour_fraction: float | UncertainLike,
 ) -> UncertainResult: ...
 @overload
-def heat_capacity_ratio_humid_air(vapour_fraction: float) -> float: ...
+def heat_capacity_ratio_humid_air(vapour_fraction: NumberInput) -> float: ...
 @overload
 def heat_capacity_ratio_humid_air(
-    vapour_fraction: float | UncertainLike,
+    vapour_fraction: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def heat_capacity_ratio_humid_air_f32(vapour_fraction: float) -> float: ...
@@ -452,11 +457,11 @@ def heat_capacity_ratio_humid_air_f32(
     vapour_fraction: float | UncertainLike,
 ) -> UncertainResult: ...
 @overload
-def speed_of_sound_humid_air(temperature: float, vapour_fraction: float) -> float: ...
+def speed_of_sound_humid_air(temperature: NumberInput, vapour_fraction: NumberInput) -> float: ...
 @overload
 def speed_of_sound_humid_air(
-    temperature: float | UncertainLike,
-    vapour_fraction: float | UncertainLike,
+    temperature: NumberInput | UncertainLike,
+    vapour_fraction: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def speed_of_sound_humid_air_f32(
@@ -470,15 +475,15 @@ def speed_of_sound_humid_air_f32(
 ) -> UncertainResult: ...
 @overload
 def humid_air_density(
-    temperature: float,
-    pressure: float,
-    vapour_fraction: float,
+    temperature: NumberInput,
+    pressure: NumberInput,
+    vapour_fraction: NumberInput,
 ) -> float: ...
 @overload
 def humid_air_density(
-    temperature: float | UncertainLike,
-    pressure: float | UncertainLike,
-    vapour_fraction: float | UncertainLike,
+    temperature: NumberInput | UncertainLike,
+    pressure: NumberInput | UncertainLike,
+    vapour_fraction: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def humid_air_density_f32(
@@ -496,7 +501,7 @@ def band_filter(
     fraction: int,
     index: int,
     order: int,
-    sample_rate: float,
+    sample_rate: NumberInput,
     sos: array[float],
 ) -> int: ...
 def band_filter_f32(
@@ -508,8 +513,8 @@ def band_filter_f32(
 ) -> int: ...
 def exponential_mean_squares(
     pressures: Sequence[float],
-    sample_rate: float,
-    time_constant: float,
+    sample_rate: NumberInput,
+    time_constant: NumberInput,
     out: array[float],
 ) -> array[float]: ...
 def exponential_mean_squares_f32(
@@ -520,9 +525,9 @@ def exponential_mean_squares_f32(
 ) -> array[float]: ...
 def max_time_weighted_level(
     pressures: Sequence[float],
-    sample_rate: float,
-    time_constant: float,
-    reference: float,
+    sample_rate: NumberInput,
+    time_constant: NumberInput,
+    reference: NumberInput,
 ) -> float: ...
 def max_time_weighted_level_f32(
     pressures: Sequence[float],
@@ -530,12 +535,12 @@ def max_time_weighted_level_f32(
     time_constant: float,
     reference: float,
 ) -> float: ...
-def peak_level(pressures: Sequence[float], reference: float) -> float: ...
+def peak_level(pressures: Sequence[float], reference: NumberInput) -> float: ...
 def peak_level_f32(pressures: Sequence[float], reference: float) -> float: ...
 def daily_exposure_level(
     levels: Sequence[float],
     durations: Sequence[float],
-    reference_duration: float,
+    reference_duration: NumberInput,
 ) -> float: ...
 def daily_exposure_level_f32(
     levels: Sequence[float],
@@ -545,10 +550,10 @@ def daily_exposure_level_f32(
 def noise_dose(
     levels: Sequence[float],
     durations: Sequence[float],
-    criterion_level: float,
-    criterion_duration: float,
-    exchange_rate: float,
-    threshold: float,
+    criterion_level: NumberInput,
+    criterion_duration: NumberInput,
+    exchange_rate: NumberInput,
+    threshold: NumberInput,
 ) -> float: ...
 def noise_dose_f32(
     levels: Sequence[float],
@@ -559,10 +564,10 @@ def noise_dose_f32(
     threshold: float,
 ) -> float: ...
 def allowed_duration(
-    level: float,
-    criterion_level: float,
-    criterion_duration: float,
-    exchange_rate: float,
+    level: NumberInput,
+    criterion_level: NumberInput,
+    criterion_duration: NumberInput,
+    exchange_rate: NumberInput,
 ) -> float: ...
 def allowed_duration_f32(
     level: float,
@@ -571,12 +576,14 @@ def allowed_duration_f32(
     exchange_rate: float,
 ) -> float: ...
 @overload
-def dose_to_twa(dose: float, criterion_level: float, exchange_rate: float) -> float: ...
+def dose_to_twa(
+    dose: NumberInput, criterion_level: NumberInput, exchange_rate: NumberInput
+) -> float: ...
 @overload
 def dose_to_twa(
-    dose: float | UncertainLike,
-    criterion_level: float | UncertainLike,
-    exchange_rate: float | UncertainLike,
+    dose: NumberInput | UncertainLike,
+    criterion_level: NumberInput | UncertainLike,
+    exchange_rate: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def dose_to_twa_f32(
@@ -596,12 +603,14 @@ V: TypeAlias = Sequence[F]
 B: TypeAlias = array[F]
 
 @overload
-def mass_law_normal(surface_mass: F, frequency: F, impedance: F) -> F: ...
+def mass_law_normal(
+    surface_mass: NumberInput, frequency: NumberInput, impedance: NumberInput
+) -> F: ...
 @overload
 def mass_law_normal(
-    surface_mass: float | UncertainLike,
-    frequency: float | UncertainLike,
-    impedance: float | UncertainLike,
+    surface_mass: NumberInput | UncertainLike,
+    frequency: NumberInput | UncertainLike,
+    impedance: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def mass_law_normal_f32(surface_mass: F, frequency: F, impedance: F) -> F: ...
@@ -613,17 +622,17 @@ def mass_law_normal_f32(
 ) -> UncertainResult: ...
 @overload
 def mass_law_diffuse(
-    surface_mass: F,
-    frequency: F,
-    impedance: F,
-    limit_angle: F,
+    surface_mass: NumberInput,
+    frequency: NumberInput,
+    impedance: NumberInput,
+    limit_angle: NumberInput,
 ) -> F: ...
 @overload
 def mass_law_diffuse(
-    surface_mass: float | UncertainLike,
-    frequency: float | UncertainLike,
-    impedance: float | UncertainLike,
-    limit_angle: float | UncertainLike,
+    surface_mass: NumberInput | UncertainLike,
+    frequency: NumberInput | UncertainLike,
+    impedance: NumberInput | UncertainLike,
+    limit_angle: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def mass_law_diffuse_f32(
@@ -640,11 +649,11 @@ def mass_law_diffuse_f32(
     limit_angle: float | UncertainLike,
 ) -> UncertainResult: ...
 def critical_frequency(
-    speed: F,
-    thickness: F,
-    young_modulus: F,
-    density: F,
-    poisson_ratio: F,
+    speed: NumberInput,
+    thickness: NumberInput,
+    young_modulus: NumberInput,
+    density: NumberInput,
+    poisson_ratio: NumberInput,
 ) -> F: ...
 def critical_frequency_f32(
     speed: F,
@@ -659,17 +668,17 @@ def mean_absorption_coefficient(areas: V, coefficients: V) -> F: ...
 def mean_absorption_coefficient_f32(areas: V, coefficients: V) -> F: ...
 @overload
 def sabine_reverberation_time(
-    volume: F,
-    absorption_area: F,
-    speed: F,
-    attenuation: F,
+    volume: NumberInput,
+    absorption_area: NumberInput,
+    speed: NumberInput,
+    attenuation: NumberInput,
 ) -> F: ...
 @overload
 def sabine_reverberation_time(
-    volume: float | UncertainLike,
-    absorption_area: float | UncertainLike,
-    speed: float | UncertainLike,
-    attenuation: float | UncertainLike,
+    volume: NumberInput | UncertainLike,
+    absorption_area: NumberInput | UncertainLike,
+    speed: NumberInput | UncertainLike,
+    attenuation: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def sabine_reverberation_time_f32(
@@ -686,11 +695,11 @@ def sabine_reverberation_time_f32(
     attenuation: float | UncertainLike,
 ) -> UncertainResult: ...
 def eyring_reverberation_time(
-    volume: F,
-    surface_area: F,
-    mean_coefficient: F,
-    speed: F,
-    attenuation: F,
+    volume: NumberInput,
+    surface_area: NumberInput,
+    mean_coefficient: NumberInput,
+    speed: NumberInput,
+    attenuation: NumberInput,
 ) -> F: ...
 def eyring_reverberation_time_f32(
     volume: F,
@@ -701,17 +710,17 @@ def eyring_reverberation_time_f32(
 ) -> F: ...
 @overload
 def sabine_absorption_area(
-    volume: F,
-    reverberation_time: F,
-    speed: F,
-    attenuation: F,
+    volume: NumberInput,
+    reverberation_time: NumberInput,
+    speed: NumberInput,
+    attenuation: NumberInput,
 ) -> F: ...
 @overload
 def sabine_absorption_area(
-    volume: float | UncertainLike,
-    reverberation_time: float | UncertainLike,
-    speed: float | UncertainLike,
-    attenuation: float | UncertainLike,
+    volume: NumberInput | UncertainLike,
+    reverberation_time: NumberInput | UncertainLike,
+    speed: NumberInput | UncertainLike,
+    attenuation: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def sabine_absorption_area_f32(
@@ -728,11 +737,11 @@ def sabine_absorption_area_f32(
     attenuation: float | UncertainLike,
 ) -> UncertainResult: ...
 def eyring_mean_coefficient(
-    volume: F,
-    surface_area: F,
-    reverberation_time: F,
-    speed: F,
-    attenuation: F,
+    volume: NumberInput,
+    surface_area: NumberInput,
+    reverberation_time: NumberInput,
+    speed: NumberInput,
+    attenuation: NumberInput,
 ) -> F: ...
 def eyring_mean_coefficient_f32(
     volume: F,
@@ -742,11 +751,11 @@ def eyring_mean_coefficient_f32(
     attenuation: F,
 ) -> F: ...
 def millington_reverberation_time(
-    volume: F,
+    volume: NumberInput,
     areas: V,
     coefficients: V,
-    speed: F,
-    attenuation: F,
+    speed: NumberInput,
+    attenuation: NumberInput,
 ) -> F: ...
 def millington_reverberation_time_f32(
     volume: F,
@@ -756,11 +765,13 @@ def millington_reverberation_time_f32(
     attenuation: F,
 ) -> F: ...
 @overload
-def room_constant(absorption_area: F, mean_coefficient: F) -> F: ...
+def room_constant(
+    absorption_area: NumberInput, mean_coefficient: NumberInput
+) -> float | Fraction: ...
 @overload
 def room_constant(
-    absorption_area: float | UncertainLike,
-    mean_coefficient: float | UncertainLike,
+    absorption_area: NumberInput | UncertainLike,
+    mean_coefficient: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def room_constant_f32(absorption_area: F, mean_coefficient: F) -> F: ...
@@ -770,11 +781,11 @@ def room_constant_f32(
     mean_coefficient: float | UncertainLike,
 ) -> UncertainResult: ...
 @overload
-def critical_distance(directivity: F, room_constant: F) -> F: ...
+def critical_distance(directivity: NumberInput, room_constant: NumberInput) -> F: ...
 @overload
 def critical_distance(
-    directivity: float | UncertainLike,
-    room_constant: float | UncertainLike,
+    directivity: NumberInput | UncertainLike,
+    room_constant: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def critical_distance_f32(directivity: F, room_constant: F) -> F: ...
@@ -784,10 +795,10 @@ def critical_distance_f32(
     room_constant: float | UncertainLike,
 ) -> UncertainResult: ...
 def direct_reverberant_level(
-    power_level: F,
-    directivity: F,
-    distance: F,
-    room_constant: F,
+    power_level: NumberInput,
+    directivity: NumberInput,
+    distance: NumberInput,
+    room_constant: NumberInput,
 ) -> F: ...
 def direct_reverberant_level_f32(
     power_level: F,
@@ -796,12 +807,14 @@ def direct_reverberant_level_f32(
     room_constant: F,
 ) -> F: ...
 @overload
-def schroeder_frequency(reverberation_time: F, volume: F, speed: F) -> F: ...
+def schroeder_frequency(
+    reverberation_time: NumberInput, volume: NumberInput, speed: NumberInput
+) -> F: ...
 @overload
 def schroeder_frequency(
-    reverberation_time: float | UncertainLike,
-    volume: float | UncertainLike,
-    speed: float | UncertainLike,
+    reverberation_time: NumberInput | UncertainLike,
+    volume: NumberInput | UncertainLike,
+    speed: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def schroeder_frequency_f32(reverberation_time: F, volume: F, speed: F) -> F: ...
@@ -811,21 +824,27 @@ def schroeder_frequency_f32(
     volume: float | UncertainLike,
     speed: float | UncertainLike,
 ) -> UncertainResult: ...
-def rectangular_mode_frequency(lengths: V, orders: Sequence[int], speed: F) -> F: ...
+def rectangular_mode_frequency(lengths: V, orders: Sequence[int], speed: NumberInput) -> F: ...
 def rectangular_mode_frequency_f32(
     lengths: V,
     orders: Sequence[int],
     speed: F,
 ) -> F: ...
 @overload
-def mode_count(volume: F, area: F, edge_length: F, frequency: F, speed: F) -> F: ...
+def mode_count(
+    volume: NumberInput,
+    area: NumberInput,
+    edge_length: NumberInput,
+    frequency: NumberInput,
+    speed: NumberInput,
+) -> F: ...
 @overload
 def mode_count(
-    volume: float | UncertainLike,
-    area: float | UncertainLike,
-    edge_length: float | UncertainLike,
-    frequency: float | UncertainLike,
-    speed: float | UncertainLike,
+    volume: NumberInput | UncertainLike,
+    area: NumberInput | UncertainLike,
+    edge_length: NumberInput | UncertainLike,
+    frequency: NumberInput | UncertainLike,
+    speed: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def mode_count_f32(volume: F, area: F, edge_length: F, frequency: F, speed: F) -> F: ...
@@ -838,14 +857,20 @@ def mode_count_f32(
     speed: float | UncertainLike,
 ) -> UncertainResult: ...
 @overload
-def modal_density(volume: F, area: F, edge_length: F, frequency: F, speed: F) -> F: ...
+def modal_density(
+    volume: NumberInput,
+    area: NumberInput,
+    edge_length: NumberInput,
+    frequency: NumberInput,
+    speed: NumberInput,
+) -> F: ...
 @overload
 def modal_density(
-    volume: float | UncertainLike,
-    area: float | UncertainLike,
-    edge_length: float | UncertainLike,
-    frequency: float | UncertainLike,
-    speed: float | UncertainLike,
+    volume: NumberInput | UncertainLike,
+    area: NumberInput | UncertainLike,
+    edge_length: NumberInput | UncertainLike,
+    frequency: NumberInput | UncertainLike,
+    speed: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def modal_density_f32(
@@ -864,11 +889,11 @@ def modal_density_f32(
     speed: float | UncertainLike,
 ) -> UncertainResult: ...
 @overload
-def mean_free_path(volume: F, area: F) -> F: ...
+def mean_free_path(volume: NumberInput, area: NumberInput) -> float | Fraction: ...
 @overload
 def mean_free_path(
-    volume: float | UncertainLike,
-    area: float | UncertainLike,
+    volume: NumberInput | UncertainLike,
+    area: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def mean_free_path_f32(volume: F, area: F) -> F: ...
@@ -877,7 +902,9 @@ def mean_free_path_f32(
     volume: float | UncertainLike,
     area: float | UncertainLike,
 ) -> UncertainResult: ...
-def fitzroy_reverberation_time(volume: F, areas: V, coefficients: V, speed: F) -> F: ...
+def fitzroy_reverberation_time(
+    volume: NumberInput, areas: V, coefficients: V, speed: NumberInput
+) -> F: ...
 def fitzroy_reverberation_time_f32(
     volume: F,
     areas: V,
@@ -885,27 +912,27 @@ def fitzroy_reverberation_time_f32(
     speed: F,
 ) -> F: ...
 @overload
-def a_weighting(frequency: F) -> F: ...
+def a_weighting(frequency: NumberInput) -> F: ...
 @overload
-def a_weighting(frequency: float | UncertainLike) -> UncertainResult: ...
+def a_weighting(frequency: NumberInput | UncertainLike) -> UncertainResult: ...
 @overload
 def a_weighting_f32(frequency: F) -> F: ...
 @overload
 def a_weighting_f32(frequency: float | UncertainLike) -> UncertainResult: ...
 @overload
-def c_weighting(frequency: F) -> F: ...
+def c_weighting(frequency: NumberInput) -> F: ...
 @overload
-def c_weighting(frequency: float | UncertainLike) -> UncertainResult: ...
+def c_weighting(frequency: NumberInput | UncertainLike) -> UncertainResult: ...
 @overload
 def c_weighting_f32(frequency: F) -> F: ...
 @overload
 def c_weighting_f32(frequency: float | UncertainLike) -> UncertainResult: ...
 @overload
-def frequency_weighting(weighting: int, frequency: F) -> F: ...
+def frequency_weighting(weighting: int, frequency: NumberInput) -> F: ...
 @overload
 def frequency_weighting(
     weighting: int,
-    frequency: float | UncertainLike,
+    frequency: NumberInput | UncertainLike,
 ) -> UncertainResult: ...
 @overload
 def frequency_weighting_f32(weighting: int, frequency: F) -> F: ...
@@ -914,9 +941,9 @@ def frequency_weighting_f32(
     weighting: int,
     frequency: float | UncertainLike,
 ) -> UncertainResult: ...
-def weighting_filter(weighting: int, sample_rate: F, sos: B) -> int: ...
+def weighting_filter(weighting: int, sample_rate: NumberInput, sos: B) -> int: ...
 def weighting_filter_f32(weighting: int, sample_rate: F, sos: B) -> int: ...
-def sos_response_db(sos: V, frequency: F, sample_rate: F) -> F: ...
+def sos_response_db(sos: V, frequency: NumberInput, sample_rate: NumberInput) -> F: ...
 def sos_response_db_f32(sos: V, frequency: F, sample_rate: F) -> F: ...
 def sos_filter(sos: V, state: B, input: V, out: B) -> B: ...
 def sos_filter_f32(sos: V, state: B, input: V, out: B) -> B: ...
@@ -946,17 +973,17 @@ def weighted_total_level_f32(
     first_index: int,
     band_levels: V,
 ) -> F: ...
-def highest_band_index(fraction: int, sample_rate: float) -> int: ...
+def highest_band_index(fraction: int, sample_rate: NumberInput) -> int: ...
 def highest_band_index_f32(fraction: int, sample_rate: float) -> int: ...
-def calibration_factor(samples: V, known_rms: float) -> F: ...
+def calibration_factor(samples: V, known_rms: NumberInput) -> F: ...
 def calibration_factor_f32(samples: V, known_rms: float) -> F: ...
-def calibration_level_u(calibration: float, calibration_u: float) -> F: ...
+def calibration_level_u(calibration: NumberInput, calibration_u: NumberInput) -> F: ...
 def calibration_level_u_f32(calibration: float, calibration_u: float) -> F: ...
 def band_bank_design(
     fraction: int,
     first_index: int,
     order: int,
-    sample_rate: float,
+    sample_rate: NumberInput,
     sos: B,
 ) -> int: ...
 def band_bank_design_f32(
@@ -971,7 +998,7 @@ def band_bank_accumulate(
     sos: V,
     state: B,
     samples: V,
-    calibration: float,
+    calibration: NumberInput,
     energy: B,
 ) -> B: ...
 def band_bank_accumulate_f32(
@@ -982,16 +1009,16 @@ def band_bank_accumulate_f32(
     calibration: float,
     energy: B,
 ) -> B: ...
-def band_bank_levels(energy: V, count: int, reference: float, out: B) -> B: ...
+def band_bank_levels(energy: V, count: int, reference: NumberInput, out: B) -> B: ...
 def band_bank_levels_f32(energy: V, count: int, reference: float, out: B) -> B: ...
 def recording_band_levels(
     fraction: int,
     first_index: int,
     order: int,
     samples: V,
-    sample_rate: float,
-    calibration: float,
-    reference: float,
+    sample_rate: NumberInput,
+    calibration: NumberInput,
+    reference: NumberInput,
     sos: B,
     state: B,
     out: B,
@@ -1012,7 +1039,7 @@ def weighted_energy_accumulate(
     sos: V,
     state: B,
     samples: V,
-    calibration: float,
+    calibration: NumberInput,
     energy: B,
 ) -> B: ...
 def weighted_energy_accumulate_f32(
@@ -1025,9 +1052,9 @@ def weighted_energy_accumulate_f32(
 def recording_total_level(
     weighting: int,
     samples: V,
-    sample_rate: float,
-    calibration: float,
-    reference: float,
+    sample_rate: NumberInput,
+    calibration: NumberInput,
+    reference: NumberInput,
     sos: B,
     state: B,
 ) -> F: ...
@@ -1043,10 +1070,10 @@ def recording_total_level_f32(
 def recording_level_series(
     weighting: int,
     samples: V,
-    sample_rate: float,
-    calibration: float,
-    reference: float,
-    time_constant: float,
+    sample_rate: NumberInput,
+    calibration: NumberInput,
+    reference: NumberInput,
+    time_constant: NumberInput,
     sos: B,
     state: B,
     out: B,
@@ -1064,16 +1091,16 @@ def recording_level_series_f32(
 ) -> B: ...
 def channel_weights(layout: int, weights: B) -> int: ...
 def channel_weights_f32(layout: int, weights: B) -> int: ...
-def k_weighting_design(sample_rate: float, out: B) -> B: ...
+def k_weighting_design(sample_rate: NumberInput, out: B) -> B: ...
 def k_weighting_design_f32(sample_rate: float, out: B) -> B: ...
-def segment_length(sample_rate: float) -> int: ...
+def segment_length(sample_rate: NumberInput) -> int: ...
 def segment_length_f32(sample_rate: float) -> int: ...
 def segment_powers(
     samples: V,
     frames: int,
     channel_count: int,
     weights: V,
-    sample_rate: float,
+    sample_rate: NumberInput,
     state: B,
     out: B,
 ) -> int: ...
@@ -1086,7 +1113,7 @@ def segment_powers_f32(
     state: B,
     out: B,
 ) -> int: ...
-def loudness_from_power(power: float) -> F: ...
+def loudness_from_power(power: NumberInput) -> F: ...
 def loudness_from_power_f32(power: float) -> F: ...
 def loudness_from_power_u(power: float, power_u: float) -> F: ...
 def loudness_from_power_u_f32(power: float, power_u: float) -> F: ...
@@ -1100,8 +1127,8 @@ def integrated_loudness(segments: V) -> F: ...
 def integrated_loudness_f32(segments: V) -> F: ...
 def level_sum_and_distance(
     levels: V,
-    reference_distance: float,
-    distance: float,
+    reference_distance: NumberInput,
+    distance: NumberInput,
 ) -> LevelAtDistance: ...
 def level_sum_and_distance_f32(
     levels: V,
@@ -1112,7 +1139,7 @@ def programme_loudness(
     layout: int,
     samples: V,
     frames: int,
-    sample_rate: float,
+    sample_rate: NumberInput,
     segments: B,
 ) -> F: ...
 def programme_loudness_f32(
