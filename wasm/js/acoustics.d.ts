@@ -1,3 +1,5 @@
+import type { NumberForms } from './number-forms.js';
+export type { Ratio, RatioInput } from './number-forms.js';
 /** Numeric arrays are copied; callers retain ownership. */
 export type NumericArray = ArrayLike<number>;
 /** A measured number: a value and its standard deviation in the unit of the value. Records are independent. */
@@ -28,7 +30,7 @@ export class AcousticsError extends Error {
   constructor(status: number, code: string, input: string, reason: string);
 }
 /** Named arguments follow the wrapper table in docs/wasm.md. SOS arrays are flat. */
-export interface Functions {
+export interface Functions extends NumberForms {
   call(name: string, args: NumericArray): number[];
   dbFromPowerRatio(ratio: number): number;
   dbFromPowerRatio(ratio: Input): Measured;

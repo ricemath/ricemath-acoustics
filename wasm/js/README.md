@@ -2628,7 +2628,68 @@ A panic in the module traps as a `WebAssembly.RuntimeError`, not as `AcousticsEr
 
 ## Number types
 
-- All arguments and results are JavaScript numbers or arrays of numbers. The function `bandEdges` returns a frozen `Band` object.
+Use `m.f64.nameF32` to round real inputs with `Math.fround` and compute with the single precision binding.
+The same suffix forms exist on `m.f32`. Integer selectors keep their integer values.
+Use `nameRatio` with a `bigint` or `{ num, den }` with `bigint` parts for each real input.
+You can mix those two input forms. Integer selectors remain numbers.
+Each part must fit a signed 64-bit integer. A zero denominator throws `AcousticsError`.
+Rounded ratio functions reject integers that double precision cannot hold exactly, including `2^53 + 1`.
+Exact ratio functions return a reduced `{ num, den }`; other ratio functions return a number.
+
+```js
+import { load } from '@ricemath/acoustics';
+const m = await load();
+console.log(m.f64.wavelengthF32(340, 1000));
+console.log(m.f64.wavelengthRatio(340n, 1000n));
+console.log(m.f64.wavelengthRatio({ num: 340n, den: 1n }, 1000n));
+```
+
+Printed result:
+
+```text
+0.3400000035762787
+{ num: 17n, den: 50n }
+{ num: 17n, den: 50n }
+```
+
+The shared number-form index controls availability. A dash in that index disables that form.
+The following forms cannot use the present binding:
+
+<!-- number-form-exceptions -->
+- `bandFilterRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `speed_of_sound_air_batch`: the present module has no plain binding.
+- `air_density_batch`: the present module has no plain binding.
+- `characteristic_impedance_air_batch`: the present module has no plain binding.
+- `wavelength_batch`: the present module has no plain binding.
+- `clarityRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `definitionRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `centreTimeRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `dbSumRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `dbMeanRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `equivalentLevelRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `exposureLevelRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `maxTimeWeightedLevelRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `peakLevelRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `dailyExposureLevelRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `noiseDoseRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `kWeightingDesignRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `integratedLoudnessRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `calibrationFactorRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `bandBankDesignRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `weightedEnergyAccumulateRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `recordingTotalLevelRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `absorptionAreaRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `meanAbsorptionCoefficientRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `millingtonReverberationTimeRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `rectangularModeFrequencyRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `fitzroyReverberationTimeRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `weightingFilterRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `sosResponseDbRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `weightedTotalLevelRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+- `levelSumAndDistanceRatio`: the present C binding has no ratio scratch storage for lists, arrays or records.
+<!-- /number-form-exceptions -->
+
+- Plain arguments and results are JavaScript numbers or arrays of numbers. The function `bandEdges` returns a frozen `Band` object.
 - The file `acoustics.d.ts` has the TypeScript type of each function. The main types are `NumericArray` (any array-like of numbers), `Band` (`lower`, `centre`, `upper`), `Functions`, `Acoustics` and `AcousticsError`.
 - Integer arguments, such as `fraction` or `index`, must be whole numbers.
 - Weighting codes are numbers: A is 0, C is 1, Z is 2. Decay range codes are EDT 0, T20 1, T30 2.

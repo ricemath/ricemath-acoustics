@@ -80,6 +80,7 @@ test(`Node example ${n + 1} runs on the built package and prints the block after
   const tmp = mkdtempSync(join(tmpdir(), 'ricemath-readme-'));
   try {
     copyFileSync(join(pkgDir, 'acoustics.js'), join(tmp, 'acoustics.js'));
+    copyFileSync(join(pkgDir, 'number-forms.js'), join(tmp, 'number-forms.js'));
     copyFileSync(wasm, join(tmp, 'acoustics.wasm'));
     writeFileSync(join(tmp, 'package.json'), '{"type":"module"}\n');
     writeFileSync(join(tmp, 'example.mjs'), code.replaceAll("'@ricemath/acoustics'", "'./acoustics.js'"));

@@ -59,7 +59,8 @@ test('npm pack tarball installs offline; load() and load(bytes) give the recorde
     const allowed = new Set(['package.json', ...manifest.files]);
     assert.deepEqual(listed.filter((f) => !allowed.has(f)), [], 'no file outside the "files" list');
     for (const f of listed) {
-      const text = execFileSync('tar', ['-xzOf', join(tmp, packed.filename), `package/${f}`], { encoding: 'latin1' });
+      const text = execFileSync('tar', ['-xzOf', join(tmp, packed.filename), `package/${f}`],
+        { encoding: 'latin1', maxBuffer: packed.unpackedSize + 1 });
       assert.equal(text.includes('ricemath-acoustics-rust'), false, `tarball file ${f} does not contain ricemath-acoustics-rust`);
     }
     console.log(`npm pack file list: ${listed.join(' ')}`);
@@ -75,14 +76,18 @@ test('npm pack tarball installs offline; load() and load(bytes) give the recorde
     assert.ok(line, `an f64 result line with status 0 in ${results}`);
     writeFileSync(join(app, 'probe.mjs'), `
 import { readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
 import { load } from '@ricemath/acoustics';
 const hex = (f) => f === '-' ? [] : f.split(',').map((h) => new Float64Array(new BigUint64Array([BigInt('0x' + h)]).buffer)[0]);
 const bits = (x) => new BigUint64Array(new Float64Array([x]).buffer)[0].toString(16).padStart(16, '0');
 const [id, args] = JSON.parse(process.argv[2]);
 const wasm = new URL('./node_modules/@ricemath/acoustics/acoustics.wasm', import.meta.url);
 const out = [];
-for (const m of [await load(), await load(await readFile(wasm))])
+for (const m of [await load(), await load(await readFile(wasm))]) {
+  assert.equal(m.f64.wavelengthF32(340, 1000), Math.fround(0.34));
+  assert.deepEqual(m.f64.wavelengthRatio(340n, 1000n), { num: 17n, den: 50n });
   out.push(m.f64.call(m.functionNames[id], hex(args)).map(bits).join(','));
+}
 console.log(JSON.stringify(out));
 `);
     const got = JSON.parse(execFileSync(process.execPath, ['probe.mjs', JSON.stringify([Number(line[2]), line[4]])],
