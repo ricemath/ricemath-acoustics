@@ -51,7 +51,7 @@ Decay times extrapolate the fitted slope to a 60 dB drop. Other enum numbers are
 
 | Excel name | Arguments (units) | C function |
 |---|---|---|
-| `ACOUSTICS.VERSION` | Version text of the linked C library; no arguments. |
+| `ACOUSTICS.VERSION` | no arguments; returns version text | `rm_acoustics_version` |
 | `ACOUSTICS.DB_FROM_POWER_RATIO` | ratio (dimensionless) | `rm_acoustics_db_from_power_ratio` |
 | `ACOUSTICS.DB_FROM_AMPLITUDE_RATIO` | ratio (dimensionless) | `rm_acoustics_db_from_amplitude_ratio` |
 | `ACOUSTICS.POWER_RATIO_FROM_DB` | level (dB) | `rm_acoustics_power_ratio_from_db` |

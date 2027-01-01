@@ -20,12 +20,12 @@ module ricemath_acoustics
     real(c_float) :: lower, centre, upper
   end type
   ! Matches the C record field order; loudest is a zero-based size_t index.
-  type, bind(C), public :: ra_level_at_distance
+  type, bind(C) :: ra_level_at_distance
     real(c_double) :: level_sum, attenuation, level
     integer(c_size_t) :: loudest
     real(c_double) :: above_loudest
   end type
-  public :: level_sum_and_distance
+  public :: ra_level_at_distance, level_sum_and_distance
   public :: db_from_power_ratio
   public :: db_from_power_ratio_f32
   public :: db_from_amplitude_ratio
