@@ -300,6 +300,12 @@ def main() -> int:
             fail("not current: docs/c-number-forms.tsv")
     else:
         REPORT.write_text(report)
+    page = (ROOT / "docs/c-api.md").read_text()
+    for row in csv.DictReader(report.splitlines(), delimiter="\t"):
+        if row["ratio"] == "-" and (
+            f"`{row['function']}`" not in page or row["reason"] not in page
+        ):
+            fail(f"C page lacks exclusion: {row['function']}")
     print("C number forms: bindings, examples and coverage current")
     return 0
 
