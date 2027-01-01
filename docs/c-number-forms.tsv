@@ -28,11 +28,11 @@ db_mean	native	-	-	the present C binding has no ratio scratch storage for lists,
 db_difference	native	rounded	yes	-
 schroeder_decay	native	-	-	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
 decay_time	native	-	-	ratio: withdrawn; no clear free source; uncertain: withdrawn
-decay_time_between	native	-	-	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+decay_time_between	native	-	-	uncertain: list input, use Monte Carlo of the caller; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
 equivalent_level	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
 exposure_level	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
 exposure_level_from_leq	native	rounded	yes	-
-exceedance_level	native	-	-	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+exceedance_level	native	-	-	uncertain: list input, use Monte Carlo of the caller; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
 exponential_mean_squares	native	-	-	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
 max_time_weighted_level	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
 peak_level	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
@@ -49,7 +49,7 @@ windowed_loudness	native	-	-	uncertain: to do; ratio: generated test has unused 
 momentary_loudness_series	native	-	-	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
 short_term_loudness_series	native	-	-	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
 integrated_loudness	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
-programme_loudness	native	-	-	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+programme_loudness	native	-	-	uncertain: list input, use Monte Carlo of the caller; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
 mass_law_normal	native	rounded	yes	-
 mass_law_diffuse	native	rounded	yes	-
 critical_frequency	native	rounded	yes	-
