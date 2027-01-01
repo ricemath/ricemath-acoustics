@@ -118,8 +118,12 @@ func TestRecordingToneAndSplitsAndErrors(t *testing.T) {
 	if err := BandBankAccumulate(4, sos, st1, x, 1, whole); err != nil {
 		t.Fatal(err)
 	}
-	_ = BandBankAccumulate(4, sos, st2, x[:77], 1, e2)
-	_ = BandBankAccumulate(4, sos, st2, x[77:], 1, e2)
+	if err := BandBankAccumulate(4, sos, st2, x[:77], 1, e2); err != nil {
+		t.Fatal(err)
+	}
+	if err := BandBankAccumulate(4, sos, st2, x[77:], 1, e2); err != nil {
+		t.Fatal(err)
+	}
 	if math.Float64bits(whole[0]) != math.Float64bits(e2[0]) || math.Float64bits(whole[1]) != math.Float64bits(e2[1]) {
 		t.Errorf("split differs: %v %v", whole, e2)
 	}
