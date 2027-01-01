@@ -76,6 +76,15 @@ static void unary(HMODULE module, const char *name, double valid, int32_t (*core
     check(result->xltype == xltypeNum && bits(expected) == bits(result->val.num));
     result = function(-1); check(result->xltype == xltypeErr && result->val.err == xlerrNum);
 }
+/* Given the loaded XLL, its version text equals the linked C library version. */
+static void version_text(HMODULE module) {
+    XLOPER12 *(WINAPI *function)(void) = NULL;
+    FARPROC address = symbol(module, "xll_version");
+    memcpy((void *)&function, (const void *)&address, sizeof(function));
+    if (function == NULL) { return; }
+    check(text_is(function(), rm_acoustics_version()));
+    check(text_is(function(), rm_acoustics_version()));
+}
 static void density(HMODULE module) {
     XLOPER12 *(WINAPI *function)(double, double) = NULL;
     FARPROC address = symbol(module, "xll_air_density"); memcpy((void *)&function, (const void *)&address, sizeof(function));
@@ -163,6 +172,7 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < ROW_COUNT; ++i) { check(registrations[i] == 1); }
     unary(module, "xll_speed_of_sound_air", 293.15, rm_acoustics_speed_of_sound_air);
     density(module);
+    version_text(module);
     unary(module, "xll_molar_mass_humid_air", 0.01, rm_acoustics_molar_mass_humid_air);
     unary(module, "xll_heat_capacity_ratio_humid_air", 0.01, rm_acoustics_heat_capacity_ratio_humid_air);
     error_mapping(); integer_limits(module); checked_integers(module); range_contracts(module); failures += replay(module, argv[2]);

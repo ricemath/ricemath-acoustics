@@ -5,6 +5,10 @@ package body Ricemath_Acoustics.Db
   with SPARK_Mode => Off
 is
    package N is new Ricemath_Acoustics.Numeric (Real);
+   function Distance_Failure (E : Error) return Distance_Result
+   is (if E.Kind = Invalid_Input
+       then (Kind => Invalid_Input, Err => E)
+       else (Kind => No_Value, Err => E));
    function Level_Sum_And_Distance
      (Levels : Vector; Reference_Distance, Distance : Real)
       return Distance_Result
@@ -18,11 +22,11 @@ is
       N.Check ("reference_distance", Reference_Distance, E);
       N.Check ("distance", Distance, E);
       if E.Kind /= Ok then
-         return (Kind => E.Kind, Err => E);
+         return Distance_Failure (E);
       end if;
       Sum := Db_Sum (Levels);
       if Sum.Kind /= Ok then
-         return (Kind => Sum.Kind, Err => Sum.Err);
+         return Distance_Failure (Sum.Err);
       end if;
       Ratio := Distance / Reference_Distance;
       if not N.Finite (Ratio) then
@@ -30,7 +34,7 @@ is
       end if;
       Att := Db_From_Amplitude_Ratio (Ratio);
       if Att.Kind /= Ok then
-         return (Kind => Att.Kind, Err => Att.Err);
+         return Distance_Failure (Att.Err);
       end if;
       for I in Levels'Range loop
          if Levels (I) > Levels (Top) then

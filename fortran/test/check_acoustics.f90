@@ -10,6 +10,7 @@ program check_acoustics
   real(c_double), parameter :: eps = 2.0_c_double**(-52)
 
   call replay_fixtures('../tests/fixtures/values.tsv')
+  call replay_whole_task()
   call check_arrays()
   call check_errors()
   print '(a,i0,a,i0,a)', 'replayed ', replayed, ' fixture rows, ', failures, ' failures'
@@ -17,6 +18,75 @@ program check_acoustics
   print '(a)', 'FORTRAN TESTS OK'
 
 contains
+
+  ! Given generated whole-task rows, when bound through C, all record fields match.
+  subroutine replay_whole_task()
+    use, intrinsic :: ieee_arithmetic, only: ieee_value, ieee_quiet_nan
+    character(len=2048) :: line
+    character(len=256) :: fields(10)
+    real(c_double) :: levels(32), ref, dist, want
+    type(ra_level_at_distance) :: got
+    integer(c_int32_t) :: st
+    integer :: u, ios, start, i, column, n, rows
+    integer(c_size_t) :: loudest
+    open(newunit=u, file='../tests/data/whole_task.tsv', status='old', action='read')
+    rows = 0
+    do
+      read(u, '(a)', iostat=ios) line
+      if (ios /= 0) exit
+      if (line(1:1) == '#' .or. index(line, 'function') == 1) cycle
+      column = 1
+      start = 1
+      fields = ''
+      do i = 1, len_trim(line) + 1
+        if (i <= len_trim(line)) then
+          if (line(i:i) /= achar(9)) cycle
+        end if
+        fields(column) = line(start:i-1)
+        column = column + 1
+        start = i + 1
+      end do
+      line = fields(2)
+      n = 1
+      do i = 1, len_trim(line)
+        if (line(i:i) == ';') then
+          line(i:i) = ' '
+          n = n + 1
+        end if
+      end do
+      read(line, *) levels(1:n)
+      read(fields(3), *) ref
+      read(fields(4), *) dist
+      call level_sum_and_distance(levels(1:n), ref, dist, got, st)
+      if (st /= RA_OK) then
+        call fail('whole task status')
+        cycle
+      end if
+      read(fields(5), *) want
+      call check_close('level_sum', got%level_sum, want, 1e-9_c_double * max(1.0_c_double, abs(want)))
+      read(fields(6), *) want
+      call check_close('attenuation', got%attenuation, want, 1e-9_c_double * max(1.0_c_double, abs(want)))
+      read(fields(7), *) want
+      call check_close('level', got%level, want, 1e-9_c_double * max(1.0_c_double, abs(want)))
+      read(fields(8), *) loudest
+      if (got%loudest /= loudest) call fail('first loudest index')
+      read(fields(9), *) want
+      call check_close('above_loudest', got%above_loudest, want, 1e-9_c_double * max(1.0_c_double, abs(want)))
+      rows = rows + 1
+    end do
+    close(u)
+    if (rows == 0) call fail('no whole task rows')
+    call level_sum_and_distance(levels(1:0), 1.0_c_double, 1.0_c_double, got, st)
+    if (st /= RA_INVALID_INPUT) call fail('empty whole task levels')
+    levels(1) = ieee_value(0.0_c_double, ieee_quiet_nan)
+    call level_sum_and_distance(levels(1:1), 1.0_c_double, 1.0_c_double, got, st)
+    if (st /= RA_INVALID_INPUT) call fail('nonfinite whole task levels')
+    levels(1) = 60.0_c_double
+    call level_sum_and_distance(levels(1:1), 0.0_c_double, 1.0_c_double, got, st)
+    if (st /= RA_INVALID_INPUT) call fail('zero reference distance')
+    call level_sum_and_distance(levels(1:1), 1.0_c_double, -1.0_c_double, got, st)
+    if (st /= RA_INVALID_INPUT) call fail('negative distance')
+  end subroutine
 
   subroutine fail(msg)
     character(len=*), intent(in) :: msg
