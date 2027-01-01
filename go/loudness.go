@@ -14,7 +14,7 @@ var (
 	loudnessHighPass = [6]float64{1.0, -2.0, 1.0, 1.0, -1.99004745483398, 0.99007225036621}
 )
 
-// Layout selects the channels of a programme.
+// Layout selects the channels of a program.
 type Layout int
 
 const (
@@ -199,7 +199,7 @@ func SegmentPowers[T Float](channels [][]T, weights []T, sampleRate T, state [][
 	if n == 0 {
 		return 0, &NoValueError{Reason: "fewer samples than one segment of 100 ms"}
 	}
-	if err := check(len(output) >= n, "out", "too short"); err != nil {
+	if err = check(len(output) >= n, "out", "too short"); err != nil {
 		return 0, err
 	}
 	sos, err := KWeightingDesign(sampleRate)
@@ -369,7 +369,7 @@ func ProgrammeLoudness[T Float](channels [][]T, layout Layout, sampleRate T, seg
 	return IntegratedLoudness(segments[:n])
 }
 
-// LoudnessMeter measures a programme that arrives in pieces. Any split gives the same bits.
+// LoudnessMeter measures a program that arrives in pieces. Any split gives the same bits.
 type LoudnessMeter[T Float] struct {
 	sos       [2][6]T
 	weights   [loudnessChannels]T
@@ -483,11 +483,11 @@ func (m *LoudnessMeter[T]) Momentary() (T, error) { return m.windowLoudness(loud
 // ShortTerm returns the loudness of the last 3 s in LKFS; NoValueError before 30 segments.
 func (m *LoudnessMeter[T]) ShortTerm() (T, error) { return m.windowLoudness(loudnessShort) }
 
-func (m *LoudnessMeter[T]) totals(floor T, useFloor bool) (T, uint64) {
-	sum, count := T(0), uint64(0)
+func (m *LoudnessMeter[T]) totals(floor T, useFloor bool) (sum T, count uint64) {
+	sum, count = T(0), uint64(0)
 	for k := range loudnessBins {
-		centre := T(-70) + T(0.1)*(T(k)+0.5)
-		if !useFloor || centre > floor {
+		center := T(-70) + T(0.1)*(T(k)+0.5)
+		if !useFloor || center > floor {
 			sum += m.binPower[k]
 			count += m.binCount[k]
 		}
