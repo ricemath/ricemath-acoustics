@@ -28,7 +28,7 @@ accuracy: |
   0.001 dB at 96000 and 192000 Hz. Between 0.45 fs and Nyquist, a separate sweep
   of 1000 frequencies below Nyquist stays within 0.75 dB at the listed rates
   of 32000 Hz and less. The filter is not claimed to meet a class of IEC 61672-1.
-range_note: "finite positive sample_rate; A/C design requires fs>2000 Hz; 0<frequency<fs/2; finite normalized SOS; state and out sufficiently long; NoValue for zero/nonfinite response or arithmetic overflow"
+range_note: "finite positive sample_rate; A/C design requires fs>2000 Hz; 0<frequency<fs/2; finite normalized SOS; state and out sufficiently long; NoValue for zero/nonfinite response, nonfinite generated coefficients (including conversion to f32), or arithmetic overflow"
 citations:
   - source: "Pole values of the A and C curves; the pole values are in Magrab (editor) 1976, NBS Technical Note 931 and Hedegaard 1997 (see spec/weighting.yaml)"
     locator: "pages 102 and 105"

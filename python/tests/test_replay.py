@@ -20,6 +20,8 @@ if TYPE_CHECKING:
     from types import ModuleType
 
 MAX_DIFFERENCES = 10
+FRESH_VALUES = 20
+FRESH_ERRORS = 5
 ROOT = Path(__file__).resolve().parents[2]
 # Entries describe the native flat order and integer positions, independently of the binding.
 # [] consumes the tail; ^ introduces a count for two arrays; :3 consumes a fixed triple.
@@ -365,3 +367,25 @@ def test_every_function_covered() -> None:
                 callable(getattr(ra, name + ("_f32" if precision == "f32" else ""))),
                 "Replay contract mismatch",
             )
+
+
+def test_fresh_binding_coverage() -> None:
+    """Require fresh values and errors for every open function in both precisions."""
+    rows, _ = fixture_rows()
+    names = set(function_names()[:63]) - withdrawn_names()
+    for precision in ("f32", "f64"):
+        for name in names:
+            values = [
+                row
+                for row in rows
+                if row.precision == precision and row.name == name and row.case.startswith("fresh:")
+            ]
+            errors = [
+                row
+                for row in rows
+                if row.precision == precision
+                and row.name == name
+                and row.case.startswith("fresh-bad:")
+            ]
+            require(len(values) >= FRESH_VALUES, f"{precision} {name}: missing fresh values")
+            require(len(errors) == FRESH_ERRORS, f"{precision} {name}: missing fresh errors")

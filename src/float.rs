@@ -15,7 +15,12 @@ mod private {
 
 /// A binary floating-point type that the functions accept: `f32` or `f64`.
 ///
-/// The trait is sealed: other crates cannot implement it.
+/// The trait is sealed: other crates cannot implement its private supertrait.
+///
+/// ```compile_fail,E0603
+/// struct Other;
+/// impl ricemath_acoustics::float::private::Sealed for Other {}
+/// ```
 pub trait Float:
     num_core::measured::MeasuredFloat
     + Copy
