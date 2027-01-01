@@ -63,7 +63,7 @@ def rows(mp: ModuleType, _np: ModuleType, dtype: type, oracle: ModuleType) -> li
         }
         for name, (table, inputs) in cases.items():
             args = [float(dtype(v)) for v in inputs]
-            value = filters(mp, name, [mp.mpf(v) for v in args])
+            value = mp.mpf(filters(mp, name, [mp.mpf(v) for v in args]))
             # Canonical filter tables use max(1, |o|), including coefficient outputs.
             if name == "band_filter":
                 # This table stores both precisions in k64/k32 columns.
@@ -75,8 +75,8 @@ def rows(mp: ModuleType, _np: ModuleType, dtype: type, oracle: ModuleType) -> li
                 k = fresh.ext_bound(table, name, dtype)
             emit(name, "-", args, (value, max(1, abs(value))), k=k)
     specs = oracle.build_specs()
-    for name, variant in [("exact_centre_frequency", "-"), ("band_edges", "lower"),
-                          ("band_edges", "centre"), ("band_edges", "upper")]:
+    for name, variant in (("exact_centre_frequency", "-"), ("band_edges", "lower"),
+                          ("band_edges", "centre"), ("band_edges", "upper")):
         for b, x in itertools.product(range(1, 5), range(-2, 3)):
             args = [float(b), float(x)]
             value = specs[name].o(variant, [mp.mpf(v) for v in args])

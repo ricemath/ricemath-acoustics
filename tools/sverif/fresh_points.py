@@ -65,7 +65,7 @@ def _switch_points(function: str, specs: dict, mp: ModuleType, np: ModuleType,
         centres = [("-", 0, [90.0, 90.0]), ("-", 0, [3.0, 3.0])]
     elif function in {"a_weighting", "c_weighting"}:
         centres = [("-", 0, [float(p)]) for p in
-                   [mp.mpf(1), mp.mpf(1000), *specs_poles(mp)]]
+                   (mp.mpf(1), mp.mpf(1000), *specs_poles(mp))]
     out = []
     for variant, index, args in centres:
         for value in around(args[index]):
