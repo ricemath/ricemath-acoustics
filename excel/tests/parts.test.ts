@@ -71,4 +71,3 @@ await test("Given an invalid input, each part function throws an Excel error tha
   named(() => functions.windowedLoudness(0, col(1)), "window");
   named(() => functions.integratedLoudness(col(-1)), "segments");
 });
-
