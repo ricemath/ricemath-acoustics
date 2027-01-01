@@ -147,3 +147,20 @@ state, statuses and parameter details with Rust.
 - Negative control: removing the fresh R rows from the native results makes the
   wasm replay fail with `fresh coverage` diagnostics; the new check rejects the
   pre-repair absence of fresh binding evidence.
+
+### Retained generator post-check findings
+
+- **Pyright `reportArgumentType`: repaired.** The supplemental filter oracle
+  result is converted to an mpmath real before `abs`; `_ext_centre` declares its
+  actual numeric-or-named input domain as `str | float`.
+- **Refurb FURB109 in both generators: repaired.** Fixed iteration sequences use
+  tuples. `pyright tools/sverif/filter_points.py tools/sverif/fresh_points.py`
+  reports zero errors; `refurb` on those files exits zero, as does
+  `ruff check --config tools/lint/ruff-baseline.toml` on those files.
+- A 60-digit in-memory comparison with the pre-edit generator forms produced
+  identical text for all 440 supplemental rows in both precisions, identical
+  A/C switch grids, and identical numeric and named extension centres.
+  `cargo test --offline --locked -j 2 --test sverif --test replay_guard`
+  passes 44 verification tests and 11 replay guards, with zero ignored tests.
+  The Python findings were reproduced before repair; no numerical bounds,
+  generated references or lint exceptions changed.
