@@ -183,7 +183,7 @@ static void arguments(unsigned int id, XLOPER12 *a, const double *x, size_t n, s
     case 57: range(a, 1, x + 2, 3); range(a, 2, x + 5, 3); scalar(a, 3, x[1]); break;
     case 58: range(a, 2, NULL, 6 * (cap == SIZE_MAX ? 3 : cap)); break;
     case 59: range(a, 0, x + 2, n - 2); scalar(a, 1, x[0]); scalar(a, 2, x[1]); break;
-    case 60: range(a, 0, x + 1, 6 * (size_t)x[0]); range(a, 1, x + 1 + 6 * (size_t)x[0], 2 * state); range(a, 2, x + 1 + 8 * (size_t)x[0], n - 1 - 8 * (size_t)x[0]); range(a, 3, NULL, cap == SIZE_MAX ? n - 1 - 8 * (size_t)x[0] : cap); break;
+    case 60: range(a, 0, x + 1, 6 * (size_t)x[0]); range(a, 1, NULL, 2 * state); for (size_t i = 0; i < 2 * state && i < 2 * (size_t)x[0]; ++i) { scalar(a[1].val.array.lparray, i, x[1 + 6 * (size_t)x[0] + i]); } range(a, 2, x + 1 + 8 * (size_t)x[0], n - 1 - 8 * (size_t)x[0]); range(a, 3, NULL, cap == SIZE_MAX ? n - 1 - 8 * (size_t)x[0] : cap); break;
     case 61: case 62: range(a, 3, x + 3, n - 3); if (id == 61) { range(a, 4, NULL, n - 3); } break;
     default: break;
     }
@@ -214,7 +214,7 @@ static int replay_row(HMODULE module, char **fields, size_t nf, unsigned long id
     int different = 0; char *cursor = NULL;
         size_t n = numbers(fields[4], x); size_t nw = numbers(fields[5], want); int status = (int)strtol(fields[6], NULL, 10);
         if (oversized_integer(id, x, n)) { return -1; }
-        size_t cap = SIZE_MAX; size_t state = 3; if (nf == 9 && fields[8][0] != '\n' && fields[8][0] != '\0') { cap = (size_t)strtoull(fields[8], &cursor, 10); if (*cursor == ',') { state = (size_t)strtoull(cursor + 1, NULL, 10); } }
+        size_t cap = SIZE_MAX; size_t state = id == 60 ? (size_t)x[0] : 3; if (nf == 9 && fields[8][0] != '\n' && fields[8][0] != '\0') { cap = (size_t)strtoull(fields[8], &cursor, 10); if (*cursor == ',') { state = (size_t)strtoull(cursor + 1, NULL, 10); } }
         XLOPER12 a[8] = {0}; arguments((unsigned int)id, a, x, n, cap, state);
         const XLOPER12 *got = invoke(module, replay_names[id], a);
         if (!matches(got, want, nw, status)) { if (previous < 10) { (void)fprintf(stderr, "%s %s: status %d, result type %u\n", fields[3], replay_names[id], status, got == NULL ? 0U : got->xltype); } different = 1; }
