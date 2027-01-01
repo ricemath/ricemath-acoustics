@@ -111,6 +111,8 @@ The library works with plain numbers. It does not read audio files or draw graph
 
 The usual order of calls for a room is: air, then absorption, then reverberation time. The usual order for a recording is: impulse response, then decay curve, then reverberation time or clarity.
 
+A function named `name` takes `f64`; `name_f32` takes `f32` and rounds its result one time; `name_u` takes measured numbers; `name_ratio` takes integers and exact ratios. An exact rational formula gives an exact ratio result. Otherwise, each input ratio rounds once before the plain calculation. A 64-bit integer that `f64` cannot hold gives an error. The full list is in `docs/number-forms.tsv`. For example, `speed_of_sound_air(293.15_f64)` returns `343.236` m/s, and `speed_of_sound_air_f32(293.15_f32)` returns `343.236` m/s.
+
 ## Air
 
 ### speed_of_sound_air

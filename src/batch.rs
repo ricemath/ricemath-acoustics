@@ -239,3 +239,8 @@ pub fn wavelength_batch<T: Float>(
     kernel::lanes2(speed, frequency, out, kernel::Operation::Wavelength);
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;

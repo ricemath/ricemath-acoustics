@@ -1616,6 +1616,10 @@ The [specifications](https://github.com/ricemath/ricemath-acoustics/blob/main/sp
 
 ## Number types
 
+Each function `name` takes `f64`. Its `name_f32` form takes `f32` and rounds the result one time. Its `name_u` form takes measured numbers. Its `name_ratio` form takes integers and exact ratios. When a function has an exact rational formula, `name_ratio` returns that exact ratio; otherwise it rounds each input ratio once and gives the plain function result. A 64-bit integer that `f64` cannot hold is an error. The list of forms is in `docs/number-forms.tsv`.
+
+Examples: `db_sum(&[90.0_f64, 90.0])` returns `93.0103` dB; `db_sum_f32(&[90.0_f32, 90.0])` returns `93.0103` dB; `speed_of_sound_air_u(Measured::new(293.15, 0.5)?)` returns `343.236 ± 0.293` m/s; `speed_of_sound_air_ratio((29315, 100))` returns `343.236` m/s.
+
 The sealed `Float` trait supports `f32` and `f64`.
 Select the type with an input suffix such as `90.0_f32`, or with a generic argument such as `band_edges::<f64>`.
 The library allocates nothing. The caller supplies the decay buffers.

@@ -1,0 +1,91 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+air	speed_of_sound_air	yes	native	yes	rounded	yes		293.15_f64	
+air	air_density	yes	native	yes	rounded	yes		293.15_f64, 101_325.0	
+air	molar_mass_humid_air	yes	native	yes	rounded	yes		0.0_f64	
+air	heat_capacity_ratio_humid_air	yes	native	yes	rounded	yes		0.0_f64	
+air	speed_of_sound_humid_air	yes	native	yes	rounded	yes		293.15_f64, 0.01	
+air	humid_air_density	yes	native	yes	rounded	yes		293.15_f64, 101_325.0, 0.01	
+air	characteristic_impedance_air	yes	native	yes	rounded	yes		293.15_f64, 101_325.0	
+air	wavelength	yes	native	yes	exact	yes	speed / frequency	340.0_f64, 1000.0	
+bands	exact_centre_frequency	yes	native	-	-	-			no real parameter
+bands	band_edges	yes	native	-	-	-			no real parameter
+bands	band_index	yes	native	-	rounded	yes		3, 1000.0_f64	uncertain: the result is not a real number
+bands	band_filter	yes	native	-	rounded	yes		3, 0, 2, 48000.0, &mut [[0.0; 6]; 2]	uncertain: to do
+batch/kernel	batch_kernel	-	-	-	-	-			no real number
+batch	speed_of_sound_air_batch	yes	native	-	rounded	yes		&[293.15, -1.0], &mut out	uncertain: output slots are per-lane result values
+batch	air_density_batch	yes	native	-	rounded	yes		&[293.15], &[101_325.0], &mut out	uncertain: output slots are per-lane result values
+batch	characteristic_impedance_air_batch	yes	native	-	rounded	yes		&[293.15], &[101_325.0], &mut out	uncertain: output slots are per-lane result values
+batch	wavelength_batch	yes	native	-	rounded	yes		&[340.0], &[1000.0], &mut out	uncertain: output slots are per-lane result values
+clarity	clarity	yes	native	-	rounded	yes		&[1.0, 0.5, 0.25, 0.125], 1000.0, 0.002	uncertain: to do
+clarity	definition	yes	native	-	rounded	yes		&[1.0, 0.5, 0.25, 0.125], 1000.0, 0.002	uncertain: to do
+clarity	centre_time	yes	native	-	rounded	yes		&[1.0, 0.5, 0.25, 0.125], 1000.0	uncertain: to do
+db	db_from_power_ratio	yes	native	yes	rounded	yes		1000.0_f64	
+db	db_from_amplitude_ratio	yes	native	yes	rounded	yes		10.0_f64	
+db	power_ratio_from_db	yes	native	yes	rounded	yes		20.0_f64	
+db	amplitude_ratio_from_db	yes	native	yes	rounded	yes		40.0_f64	
+db	db_sum	yes	native	-	rounded	yes		&[90.0_f64, 90.0]	uncertain: to do
+db	db_mean	yes	native	-	rounded	yes		&[80.0_f64, 80.0, 80.0]	uncertain: to do
+db	db_difference	yes	native	yes	rounded	yes		93.010_299_956_639_81_f64, 90.0	
+decay	schroeder_decay	yes	native	-	-	-		&[1.0, 0.5, 0.25, 0.125], &mut [0.0; 4]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+decay	decay_time	yes	native	-	-	-			ratio: withdrawn; no clear free source; uncertain: withdrawn
+decay	decay_time_between	yes	native	-	-	-		&[1.0, 0.5, 0.25, 0.125, 0.0625, 0.03125, 0.015625, 0.0078125], 1000.0, -5.0, -25.0, &mut [0.0; 8]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+levels	equivalent_level	yes	native	-	rounded	yes		&[0.02_f64; 8], 0.000_02	uncertain: to do
+levels	exposure_level	yes	native	-	rounded	yes		&[0.02; 8], 48000.0, 0.000_02	uncertain: to do
+levels	exposure_level_from_leq	yes	native	yes	rounded	yes		60.0_f64, 10.0	
+levels	exceedance_level	yes	native	-	-	-		&mut [0.0; 4], 50.0	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+levels	exponential_mean_squares	yes	native	-	-	-		&[1.0, 0.5], 1000.0, 0.125, &mut [0.0; 2]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+levels	max_time_weighted_level	yes	native	-	rounded	yes		&[1.0, 0.5], 1000.0, 0.125, 1.0	uncertain: to do
+levels	peak_level	yes	native	-	rounded	yes		&[0.5_f64, -10.0], 1.0	uncertain: to do
+levels	daily_exposure_level	yes	native	-	rounded	yes		&[85.0_f64], &[8.0], 8.0	uncertain: to do
+levels	noise_dose	yes	native	-	rounded	yes		&[85.0_f64], &[8.0], 85.0, 8.0, 3.0, 80.0	uncertain: to do
+levels	allowed_duration	yes	native	yes	rounded	yes		88.0_f64, 85.0, 8.0, 3.0	
+levels	dose_to_twa	yes	native	yes	rounded	yes		100.0_f64, 85.0, 3.0	
+loudness	channel_weights	-	native	-	-	-			no real number
+loudness	k_weighting_design	yes	native	-	rounded	yes		48000.0_f64	uncertain: to do
+loudness	segment_length	yes	native	-	rounded	yes		48000.0_f64	uncertain: the result is not a real number
+loudness	segment_powers	yes	native	-	-	-		&[&[1.0; 40]], &[1.0], 100.0, &mut [[[0.0; 2]; 2]; 1], &mut [0.0; 4]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+loudness	loudness_from_power	yes	native	yes	rounded	yes		0.5_f64	
+loudness	windowed_loudness	yes	native	-	-	-		&[0.01; 4], 4, &mut [0.0; 1]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+loudness	momentary_loudness_series	yes	native	-	-	-		&[0.01; 4], &mut [0.0; 1]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+loudness	short_term_loudness_series	yes	native	-	-	-		&[0.01; 30], &mut [0.0; 1]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+loudness	integrated_loudness	yes	native	-	rounded	yes		&[0.01_f64; 6]	uncertain: to do
+loudness	programme_loudness	yes	native	-	-	-		&[&[1.0; 40]], Layout::Mono, 100.0, &mut [0.0; 4]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+partition	mass_law_normal	yes	native	yes	rounded	yes		10.0_f64, 1000.0, 413.0	
+partition	mass_law_diffuse	yes	native	yes	rounded	yes		10.0, 1000.0, 413.0, 1.0	
+partition	critical_frequency	yes	native	yes	rounded	yes		343.0_f64, 0.01, 2.0e11, 7800.0, 0.3	
+recording	highest_band_index	yes	native	-	rounded	yes		1, 48000.0_f64	uncertain: the result is not a real number
+recording	calibration_factor	yes	native	-	rounded	yes		&[0.5_f64, -0.5, 0.5, -0.5], 1.0	uncertain: to do
+recording	calibration_level_u	yes	native	-	rounded	yes		1.0_f64, 0.01	uncertain: to do
+recording	band_bank_design	yes	native	-	rounded	yes		1, 0, 3, 48000.0, &mut [[0.0; 6]; 3]	uncertain: to do
+recording	band_bank_accumulate	yes	native	-	-	-		1, &[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[1.0, 0.5], 1.0, &mut [0.0; 1]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+recording	band_bank_levels	yes	native	-	-	-		&[1.0], 2, 1.0, &mut [0.0; 1]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+recording	recording_band_levels	yes	native	-	-	-		1, 0, 1, &[1.0, 0.5], Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 }, &mut [[0.0; 6]; 1], &mut [[0.0; 2]; 1], &mut [0.0; 1]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+recording	weighted_energy_accumulate	yes	native	-	rounded	yes		&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[1.0, 0.5], 1.0, &mut 0.0	uncertain: to do
+recording	recording_total_level	yes	native	-	rounded	yes		Weighting::Z, &[1.0, 0.5], Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 }, &mut [[0.0; 6]; 3], &mut [[0.0; 2]; 3]	uncertain: to do
+recording	recording_level_series	yes	native	-	-	-		Weighting::Z, &[1.0, 0.5], Setup { sample_rate: 48000.0, calibration: 1.0, reference: 1.0 }, 0.125, &mut [[0.0; 6]; 3], &mut [[0.0; 2]; 3], &mut [0.0; 2]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+room	absorption_area	yes	native	-	rounded	yes		&[8.0_f64, 4.0], &[0.5, 0.25]	uncertain: to do
+room	mean_absorption_coefficient	yes	native	-	rounded	yes		&[8.0_f64, 8.0], &[0.5, 0.25]	uncertain: to do
+room	sabine_reverberation_time	yes	native	yes	rounded	yes		100.0_f64, 20.0, 343.0, 0.0	
+room	eyring_reverberation_time	yes	native	yes	rounded	yes		100.0_f64, 100.0, 0.2, 343.0, 0.0	
+room	sabine_absorption_area	yes	native	yes	rounded	yes		100.0_f64, 1.0, 343.0, 0.0	
+room	eyring_mean_coefficient	yes	native	yes	rounded	yes		100.0_f64, 300.0, 1.0, 343.0, 0.0	
+room	millington_reverberation_time	yes	native	-	rounded	yes		100.0_f64, &[100.0], &[0.2], 343.0, 0.0	uncertain: to do
+room	room_constant	yes	native	yes	exact	yes	absorption_area / (1 - mean_coefficient)	40.0_f64, 0.5	
+room	critical_distance	yes	native	yes	rounded	yes		2.0_f64, 80.0	
+room	direct_reverberant_level	yes	native	yes	rounded	yes		90.0_f64, 2.0, 2.0, 80.0	
+room	schroeder_frequency	yes	native	yes	rounded	yes		1.0_f64, 100.0, 343.0	
+room	rectangular_mode_frequency	yes	native	-	rounded	yes		[5.0_f64; 3], [1,0,0], 340.0	uncertain: to do
+room	mode_count	yes	native	yes	rounded	yes		105.0_f64, 142.0, 60.0, 500.0, 343.0	
+room	modal_density	yes	native	yes	rounded	yes		105.0_f64, 142.0, 60.0, 500.0, 343.0	
+room	mean_free_path	yes	native	yes	exact	yes	4 * volume / area	100.0_f64, 80.0	
+room	fitzroy_reverberation_time	yes	native	-	rounded	yes		100.0_f64, [40.0;3], [0.2;3], 343.0	uncertain: to do
+simd/mod	force_scalar_for_current_thread	-	-	-	-	-			no real number
+weighting	a_weighting	yes	native	yes	rounded	yes		1000.0_f64	
+weighting	c_weighting	yes	native	yes	rounded	yes		1000.0_f64	
+weighting	frequency_weighting	yes	native	yes	rounded	yes		Weighting::Z, 1000.0_f64	
+weighting	weighting_filter	yes	native	-	rounded	yes		Weighting::A, 48000.0, &mut [[0.0; 6]; 3]	uncertain: to do
+weighting	sos_response_db	yes	native	-	rounded	yes		&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], 1000.0, 48000.0	uncertain: to do
+weighting	sos_filter	yes	native	-	-	-		&[[1.0, 0.0, 0.0, 1.0, 0.0, 0.0]], &mut [[0.0; 2]; 1], &[1.0, 0.5], &mut [0.0; 2]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+weighting	weighted_band_levels	yes	native	-	-	-		Weighting::Z, 1, 0, &[42.0], &mut [0.0; 1]	uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation
+weighting	weighted_total_level	yes	native	-	rounded	yes		Weighting::Z, 1, 0, &[42.0_f64]	uncertain: to do
+whole_task	level_sum_and_distance	yes	native	yes	rounded	yes		&[85.0_f64, 88.0, 80.0], 1.0, 10.0	
