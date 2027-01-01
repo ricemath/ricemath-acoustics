@@ -2,8 +2,8 @@
 
 import ast
 import csv
+import json
 import re
-import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -36,10 +36,11 @@ def render() -> dict[Path, str]:
         rows = list(csv.DictReader(stream, delimiter="\t"))
     header = (ROOT / "capi/include/ricemath_acoustics.h").read_text()
     ratios = dict(re.findall(r"int32_t rm_acoustics_(\w+)_ratio\(([^;]+)\);", header))
+    forms = {}
     lines = [
         BANNER,
         '"""Shared number-form metadata and generated dispatch installation."""\n',
-        "\nfrom ._number_dispatch import _wrap\n\nFORMS = {\n",
+        "\nimport json\n\nfrom ._number_dispatch import _wrap\n\n",
     ]
     missing = []
     for row in rows:
@@ -57,17 +58,20 @@ def render() -> dict[Path, str]:
         output = kinds[-1].removeprefix(">") if kinds[-1].startswith(">") else ""
         # Keep literal ABI names in the source so language parity checks can see each form.
         aliases = (f"{name}_ratio", f"{name}_i64") if mode != "-" else ()
-        lines.append(f"    {name!r}: ({pairs!r}, {mode!r}, {output!r}, {aliases!r}),\n")
+        forms[name] = (pairs, mode, output, aliases)
         if mode == "-" and row["ratio"] != "-":
             missing.append(
-                f"| `{name}` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |"
+                f"| `{name}` | Ratio and integer | The C binding has no ratio storage "
+                "for its lists, arrays or records. |"
             )
     lines += [
-        "}\n\n\ndef install(namespace: dict) -> None:\n",
+        'FORMS = json.loads("""\n' + json.dumps(forms, indent=2) + '\n""")\n',
+        "\n\ndef install(namespace: dict) -> None:\n",
         '    """Install the forms under the existing public names."""\n',
-        "    for name, (parameters, mode, output, aliases) in FORMS.items():\n",
-        '        namespace[name] = _wrap(namespace[name], namespace[name + "_f32"],\n',
-        "                                parameters, mode, output)\n",
+        "    for name, (parameters, mode, output, _aliases) in FORMS.items():\n",
+        "        namespace[name] = _wrap(\n",
+        '            namespace[name], namespace[name + "_f32"], parameters, mode, output\n',
+        "        )\n",
     ]
     section = "\n".join(
         [
@@ -89,30 +93,12 @@ def render() -> dict[Path, str]:
         )
     else:
         text += "\n" + section + "\n"
-    # Use the repository formatter for stable generated source, with no native imports.
     return {ROOT / "python/pyrmathacoustics/_number_forms.py": "".join(lines), page: text}
 
 
 def main() -> None:
     """Write or verify generated files."""
     files = render()
-    source = ROOT / "python/pyrmathacoustics/_number_forms.py"
-    formatted = subprocess.run(
-        [
-            "ruff",
-            "format",
-            "--config",
-            "tools/lint/ruff.toml",
-            "--stdin-filename",
-            str(source),
-            "-",
-        ],
-        input=files[source],
-        text=True,
-        capture_output=True,
-        check=True,
-    )
-    files[source] = formatted.stdout
     bad = []
     for path, text in files.items():
         if "--check" in sys.argv:

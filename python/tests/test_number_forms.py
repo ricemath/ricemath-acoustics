@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import runpy
 import struct
 import subprocess
 import sys
@@ -62,12 +63,7 @@ def test_import_does_not_import_numpy() -> None:
 def test_generated_number_forms_are_current() -> None:
     """The generator checks every shared row without loading a native library."""
     root = Path(__file__).resolve().parents[2]
-    command = [sys.executable, "-I", str(root / "tools/gen_python_number_forms.py"), "--check"]
-    result = subprocess.run(
-        command,
-        check=False,
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
-    assert result.returncode == 0, result.stderr + result.stdout
+    namespace = runpy.run_path(str(root / "tools/gen_python_number_forms.py"))
+    files = namespace["render"]()
+    for path, text in files.items():
+        assert path.read_text() == text, str(path)
