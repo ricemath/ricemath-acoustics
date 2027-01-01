@@ -2072,25 +2072,27 @@ fn fresh_single_sample_centres() {
 fn range_probes(name: &str, n: usize) -> Vec<(usize, bool, bool)> {
     let positive = |positions: &[usize]| positions.iter().map(|&i| (i, false, false)).collect();
     match name {
-        "db_from_power_ratio" | "db_from_amplitude_ratio" | "dose_to_twa" => vec![(0, true, false)],
+        "db_from_power_ratio"
+        | "db_from_amplitude_ratio"
+        | "dose_to_twa"
+        | "molar_mass_humid_air"
+        | "heat_capacity_ratio_humid_air" => vec![(0, true, false)],
         "power_ratio_from_db"
         | "amplitude_ratio_from_db"
         | "db_sum"
         | "db_mean"
         | "db_difference" => vec![(0, true, true)],
-        "exact_centre_frequency" | "band_edges" => Vec::new(),
-        "band_index" | "weighting_filter" => positive(&[1]),
+        "exact_centre_frequency" | "band_edges" | "schroeder_decay" => Vec::new(),
+        "band_index" | "weighting_filter" | "exposure_level_from_leq" => positive(&[1]),
         "weighted_band_levels" | "weighted_total_level" => vec![(3, true, true)],
         "sos_filter" => vec![(6, true, true)],
         "sos_response_db" => positive(&[0, 1]),
         "band_filter" => positive(&[3]),
-        "molar_mass_humid_air" | "heat_capacity_ratio_humid_air" => vec![(0, true, false)],
-        "speed_of_sound_humid_air" => vec![(0, false, false), (1, true, false)],
+        "speed_of_sound_humid_air" | "room_constant" => vec![(0, false, false), (1, true, false)],
         "humid_air_density" => vec![(0, false, false), (1, false, false), (2, true, false)],
         "equivalent_level" | "peak_level" => positive(&[n - 1]),
         "exposure_level" | "exponential_mean_squares" => positive(&[n - 2, n - 1]),
         "max_time_weighted_level" => positive(&[n - 3, n - 2, n - 1]),
-        "exposure_level_from_leq" => positive(&[1]),
         "exceedance_level" => vec![(n - 1, true, false)],
         "absorption_area" | "mean_absorption_coefficient" => {
             vec![(0, true, false), (n / 2, true, false)]
@@ -2114,7 +2116,6 @@ fn range_probes(name: &str, n: usize) -> Vec<(usize, bool, bool)> {
             (n - 2, false, false),
             (n - 1, true, false),
         ],
-        "schroeder_decay" => Vec::new(),
         "decay_time_between" | "centre_time" => positive(&[4]),
         "clarity" | "definition" => positive(&[4, 5]),
         "critical_frequency" => vec![
@@ -2136,7 +2137,6 @@ fn range_probes(name: &str, n: usize) -> Vec<(usize, bool, bool)> {
             probes.push((n - 1, true, false));
             probes
         }
-        "room_constant" => vec![(0, false, false), (1, true, false)],
         "direct_reverberant_level" => positive(&[1, 2, 3]),
         "rectangular_mode_frequency" => positive(&[0, 1, 2, 6]),
         "mode_count" | "modal_density" => vec![
@@ -2146,7 +2146,6 @@ fn range_probes(name: &str, n: usize) -> Vec<(usize, bool, bool)> {
             (3, true, false),
             (4, false, false),
         ],
-        "fitzroy_reverberation_time" => positive(&(0..n).collect::<Vec<_>>()),
         _ => positive(&(0..n).collect::<Vec<_>>()),
     }
 }

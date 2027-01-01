@@ -145,7 +145,9 @@ def _rows(libs: tuple[ModuleType, ModuleType, ModuleType], dtype: type, filename
         count = 0
         bound = max(int(r[col["k"]]) for r in rows
                     if r[col["function"]] == function and r[col["k"]] != "-")
-        target = COUNTS.get(function, 20) if function == "decay_time" else max(20, COUNTS.get(function, 20))
+        target = COUNTS.get(function, 20)
+        if function != "decay_time":
+            target = max(20, target)
         switches = _switch_points(function, specs, mp, np, dtype)
         for variant, values in switches + _candidates(function, candidates):
             args = tuple(float(dtype(value)) for value in values)
@@ -423,7 +425,7 @@ def main() -> None:
             lines.extend(_rows((oracle, mp, np), dtype, filename, route_x=version != "none"))
             lines.extend(_ext_rows(mp, np, dtype, 20))
             extra = importlib.import_module("filter_points")
-            lines.extend(extra.rows(mp, np, dtype, oracle))  # D2.28/D5.16: at least 20 fresh points each
+            lines.extend(extra.rows(mp, np, dtype, oracle))  # D5.16: at least 20 points each
     output = ROOT / "tests/sverif/generated/fresh_points.tsv"
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text("\n".join(lines) + "\n")
