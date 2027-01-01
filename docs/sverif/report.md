@@ -14,7 +14,7 @@ No implementation, binding, spec, shared helper or canonical fixture was changed
 | D1.6 | yes | Recheck 2: F3 closed. `tests/sverif.rs::f3_plan_exclusions_omit_implemented_extensions` passes: PLAN.md lists none of the 9 implemented extension modules as not in 0.1. |
 | D1.7 | yes | `src/error.rs` non-exhaustive enum, Display and core error impl; `d3_slice_domains_and_errors_both_types` exercises both variants and dynamic Error. |
 | D1.8 | yes | `src/types.rs` declares the public fields and both non-exhaustive enums; type tests pass. |
-| D1.9 | SKIPPED | R4: `tests/sverif.rs::d1_9_float_constants_and_seal_both_types` passes (14 constants in both types; trait carries `private::Sealed`). Compile-fail part: tool limit, no trybuild or other dev-dependency is allowed (AGENTS.md 1.4) and a `compile_fail` doctest needs a `src/` edit that this tests-only row may not make. |
+| D1.9 | yes | `d1_9_float_constants_and_seal_both_types` and the compile-fail doctest of `float::Float` verify the constants, required sealing supertrait and its privacy, without a new dependency. |
 | D1.10 | yes | `src/float.rs` delegates transcendental operations to libm; `float::tests::libm_functions_are_used` and `_more` pass. Arithmetic/comparisons/conversions are intrinsic. |
 | D1.11 | yes | `src/` has no Vec, Box or alloc imports; host no_std tests and thumb no_std build pass. Scalar functions naturally take scalar arguments. |
 | D1.12 | yes | `rg -n unsafe src/` finds only `src/lib.rs:50` forbid(unsafe_code). |
@@ -55,11 +55,11 @@ No implementation, binding, spec, shared helper or canonical fixture was changed
 | D2.25 | yes | Recheck 3: `tests/sverif/generated/fresh_points.tsv` (mpmath, `upstream none`) has the D2 counts of fresh route O rows for the 35 release functions; `tests/sverif.rs::f4_fresh_points_route_o_both_types` passes in f64 and f32 with no pinned row (F6 closed: `f6_bands_fresh_route_o_no_pinned_rows` passes). Route X: source limit, the package acoustics is absent (see D1.20). |
 | D2.26 | yes | Recheck 3: `tests/sverif/generated/fresh_points.tsv` (mpmath, `upstream none`) has the D2 counts of fresh route O rows for the 35 release functions; `tests/sverif.rs::f4_fresh_points_route_o_both_types` passes in f64 and f32 with no pinned row (F6 closed: `f6_bands_fresh_route_o_no_pinned_rows` passes). Route X: source limit, the package acoustics is absent (see D1.20). |
 | D2.27 | yes | Recheck 3: `tests/sverif/generated/fresh_points.tsv` (mpmath, `upstream none`) has the D2 counts of fresh route O rows for the 35 release functions; `tests/sverif.rs::f4_fresh_points_route_o_both_types` passes in f64 and f32 with no pinned row (F6 closed: `f6_bands_fresh_route_o_no_pinned_rows` passes). Route X: source limit, the package acoustics is absent (see D1.20). `f4_route_p_k_not_above_fixture_k` checks the k column against the fixture k. |
-| D2.28 | SKIPPED | Recheck 3: partial. `f4_extension_fresh_points_route_o_both_types` and `f4_extension_switch_points_with_ulp_neighbours` pass in f64 and f32 for 22 of the 28 extensions. The generator draws no rows for `band_filter`, `weighting_filter`, `sos_response_db`, `sos_filter`, `weighted_band_levels` and `weighted_total_level`. F4 open. |
+| D2.28 | yes | `f4_extension_fresh_points_route_o_both_types` now checks all 28 historical extensions in both types, including independent filter/weighted-band references. See the repair evidence in followups.md. |
 | D2.29 | yes | `src/weighting.rs:97-104` doctest and `tests/weighting.rs::route_p_reference_at_1_khz` pass; A(1000) is within 1e-6 dB of 0.000344. |
 | D3.1 | yes | `tests/sverif.rs::d3_nonfinite_arguments_and_order_f64` and `_f32`: all floating argument positions of the original 35, including selectors and slice elements. |
 | D3.2 | yes | `tests/sverif.rs::d3_nonfinite_arguments_and_order_f64` and `_f32`: all floating argument positions of the original 35, including selectors and slice elements. |
-| D3.3 | SKIPPED | F4: fixture domain rows pass, but no exhaustive independent range_note table for all 63 functions was completed. |
+| D3.3 | yes | `fresh_range_note_domains_both_types` checks zero/negative real-argument domain probes across all 62 active historical functions. Withdrawn decay_time is excluded under docs/withdrawn.txt. |
 | D3.4 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
 | D3.5 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
 | D3.6 | yes | Recheck 3: the fresh table has `db_difference` rows at total = background + 1 ulp (f64 and f32); `f4_fresh_points_route_o_both_types` passes them against mpmath; total <= background is `NoValue` in `tests/db.rs`. |
@@ -68,10 +68,10 @@ No implementation, binding, spec, shared helper or canonical fixture was changed
 | D3.9 | yes | Both db fixture replays include near-zero means under row-specific bounds. |
 | D3.10 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
 | D3.11 | yes | `tests/bands.rs::input_order_and_unrepresentable_results` and both fixture replays. |
-| D3.12 | SKIPPED | F4: Both band fixture replays check odd/even formulas; requested complete fresh x grid unavailable. |
+| D3.12 | yes | `fresh_edge_grid_coverage` requires b=1..4 and x=-2..2 for centres and all three band fields; `f4_fresh_points_route_o_both_types` checks the independent mpmath values in both types. |
 | D3.13 | yes | Recheck 3: the fresh table has `band_index` rows at the rounded lower edges of b 1, 3, 12 with 1 ulp on each side; `f6_bands_fresh_route_o_no_pinned_rows` and `d4_10_11_band_index_grid_both_types` pass in f64 and f32. |
 | D3.14 | yes | Recheck 1: F2 closed. `tests/sverif.rs::f2_weighting_f32_range_end` and `_c` pass without ignore: f32 A and C at `f32::from_bits(1)` equal the f64 result rounded once. |
-| D3.15 | SKIPPED | F4: No fresh oracle evaluation at every pole +/-1 ulp. |
+| D3.15 | yes | The generator probes each analog pole and both adjacent frequencies; `fresh_edge_grid_coverage` and `f4_fresh_points_route_o_both_types` require and validate the expanded weighting rows. |
 | D3.16 | yes | Both weighting error replays check zero/negative frequency names. |
 | D3.17 | yes | Both levels fixture replays include zero and extreme pressure values. |
 | D3.18 | yes | `tests/levels.rs::exceedance_extrema_and_monotonicity`, error replays and SVERIF nearest-rank tests. |
@@ -83,14 +83,14 @@ No implementation, binding, spec, shared helper or canonical fixture was changed
 | D3.24 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
 | D3.25 | yes | R4: `tests/sverif.rs::d3_25_decay_short_extreme_impulses_both_types` passes: lengths 1 and 2, samples 1e-30, 1 and 1e30, finite curves starting at 0 dB, f64 and f32. |
 | D3.26 | yes | `tests/clarity.rs::zeros_and_invalid_early_time` and both replays. |
-| D3.27 | SKIPPED | F4: `tests/clarity.rs` fixtures include one-sample responses; fresh one-sample oracle unavailable. |
+| D3.27 | yes | `fresh_single_sample_centres` checks newly generated one-sample references in both types and NoValue for silence. |
 | D3.28 | yes | `tests/partition.rs::angle_and_poisson_ratio_domains`, replay rows, and hemisphere test. |
 | D3.29 | yes | Partition fixture replays contain tiny mass-law parameters, independent O/S values. |
 | D3.30 | yes | Recheck 1: F1 closed. `tests/sverif.rs::f1_sound_speed_f32_range_end` passes without ignore: f32::MAX K gives the finite result 3.698007622192687e20 m/s within f32 eps. |
 | D3.31 | yes | R4: `tests/sverif.rs::d3_31_f32_overflow_table` passes: power_ratio_from_db, amplitude_ratio_from_db, wavelength, room_constant, mean_free_path and sabine_reverberation_time give NoValue in f32 where f64 is finite above f32::MAX. Functions with a bounded result (dB of a ratio, weightings, band index, clarity, decay) have no such point. |
 | D3.32 | yes | `tests/sverif.rs::d3_nonfinite_arguments_and_order_f64` and `_f32`: all floating argument positions of the original 35, including selectors and slice elements. |
 | D3.33 | yes | `d3_slice_domains_and_errors_both_types`, nonfinite SVERIF tests and module error replays pass; names and both variants checked. |
-| D3.34 | SKIPPED | Recheck 3: partial. `f4_extension_switch_points_with_ulp_neighbours` passes for the range ends and regime switches of 22 extensions; no edge matrix (NaN, infinity, 0, negative, subnormal, largest finite) for the 6 filter and weighted-band functions. F4 open. |
+| D3.34 | yes | `fresh_filter_edge_matrix_both_types` checks the six formerly missing functions at nonfinite and extreme inputs; `fresh_range_note_domains_both_types` checks zero and negative domain boundaries. |
 | D4.1 | yes | `tests/sverif.rs::d4_ratio_round_trips_both_types`: 100 deterministic levels spanning [-300,300], 4 eps scale; amplitude relation checked. |
 | D4.2 | yes | `tests/sverif.rs::d4_ratio_round_trips_both_types`: 100 deterministic levels spanning [-300,300], 4 eps scale; amplitude relation checked. |
 | D4.3 | yes | R4: `tests/sverif.rs::d4_3_to_6_db_sum_mean_difference_grid_both_types` passes: 25x25 level grid, bounds and all 6 orders, f64 and f32. |
@@ -137,7 +137,7 @@ No implementation, binding, spec, shared helper or canonical fixture was changed
 | D5.13 | yes | Python exports and stub parity tests cover catalog names and both precisions; gate runs Python tests when pytest is present. |
 | D5.14 | yes | R2-3: `python/tests/test_inject.py::test_injected_status_raises_mapped_class` injects the six kinds (and kind 6), with position flags 0 and 2, through `_errors.check`; each raises the class of `_errors.KINDS` (UnknownError for 5 and 6) with status, kind, kind_name, name, reason, position and the set detail fields. Observation, not changed (tests only): Python raises UnknownError for a nonzero code of kind OK (for example 768), while cgo returns nil. |
 | D5.15 | yes | `python/tests/test_replay.py` compares status, detail and result bits against native fixture results; separate Rust/C fixture tests supply O/X validation. |
-| D5.16 | SKIPPED | R3-4: partial; C now replays (see "F4 binding replay and document audit, fix round 3"). R2-3: partial. `go/cgo/inject_test.go::TestFreshPointsReplay` replays `tests/sverif/generated/fresh_points.tsv` for the 35 original functions, f64 and f32: 6 rows, each with its 1 and 2 ulp neighbours (30 points per function and type) and 5 bad inputs (NaN in a real argument, empty impulse for schroeder_decay, fraction 0 or extreme index for exact_centre_frequency), through cgo (the Rust crate) and pure Go; error kinds, argument names and results agree. `python/tests/test_inject.py::test_fresh_points_replay` replays the 17 scalar functions (12 rows within the row bound of the oracle, 10 NaN inputs with the argument name). Open: C and wasm fresh replay, Python for the 18 array functions, the 28 extensions (no fresh rows), and 20 table points per function (the table has 6). |
+| D5.16 | yes | The native fixture_results example emits fresh Rust outcomes and five invalid calls per active historical function/type. wasm/tests/replay.mjs and python/tests/test_replay.py require at least 20 fresh calls and five errors, and compare full output bits, status and field names. Withdrawn decay_time is excluded. See followups.md for commands. |
 | D5.17 | yes | No pyo3 or SIMD binding directory on this base; absent/open binding work is not a finding. |
 | D6.1 | yes | Recheck 2: F3 closed. `src/lib.rs:18-23` states the 35 root re-exports and the module path of the 28 extensions; `tests/sverif.rs::f3_root_doc_states_release_reexports_and_extension_paths` passes. |
 | D6.2 | yes | Gate Rust doctests: 66 passed, covering function examples and shared types/root examples. |
@@ -151,8 +151,8 @@ No implementation, binding, spec, shared helper or canonical fixture was changed
 | D7.2 | yes | Standard-library count: values.tsv 1072 rows/35 names; values_f32.tsv 1063 rows/35 names (excluding comments/header). |
 | D7.3 | yes | Recheck 3 (fix row R3-3): `f4_route_p_k_not_above_fixture_k` maps each route P check to its function and asserts test k <= fixture k; it passes. |
 | D7.4 | yes | Recheck 1: `cargo test --offline --test sverif` runs 15 tests, 0 ignored; F1/F2 regressions now pass without `#[ignore]`. |
-| D7.5 | SKIPPED | R4: tool limit: the check replaces a method in `src/`, which this tests-only row may not change; `tests/replay_guard.rs` passes. |
-| D7.6 | SKIPPED | R4: tool limit: no fresh mutation run (a cargo-mutants run is outside this tests-only row); docs/mutants/ disclaim complete reruns. |
+| D7.5 | SKIPPED | All 11 replay_guard negative controls pass, including textbook overflow and cancellation. A literal fresh production-source mutation was not run; see followups.md for the remaining verification limit. |
+| D7.6 | SKIPPED | No fresh complete mutation campaign was run for this head. Existing docs/mutants reports are historical; no current survivor or percentage claim is made. See followups.md. |
 | D7.7 | yes | All 18 spec validation files exist; gate runs their function/module tests. SVERIF names identify D3/D4 and regression findings. |
 | D7.8 | yes | Shared `common_helpers_are_used` test runs in each importing test module; no allow(dead_code) in tests/. |
 | D7.9 | yes | Recheck 1: F5 closed. `tools/gate.sh:219-220` runs ruff check and ruff format --check as separate commands under `set -euo pipefail`, so either failure stops the gate; the recheck gate run ends with GATE GREEN. |
@@ -234,3 +234,12 @@ Base `ae2d5938a15657b6ed258cb1665ba1c57841dec8`, after the fix rows R3-1 to R3-4
 Now yes: D2.1 to D2.27, D3.6, D3.13, D4.12, D4.23, D4.28, D4.31, D7.3. Still SKIPPED: D1.9, D7.5, D7.6 (tool limits: no trybuild, no `src/` change, no cargo-mutants run); D1.20 to D1.22 (package acoustics absent); D2.28, D3.34 (6 functions without fresh rows); D3.3, D3.12, D3.15, D3.27 (no range-note table, no b 1 to 4 grid at x -2 to 2, no rows at the weighting branch x = 1 +/- 1 ulp, no one-sample impulse rows); D5.16 (no wasm and Python fresh replay).
 Closed: F1, F2, F3, F5, F6. Open: F4 (B). The grade is the lowest open grade, B.
 SVERIF: B 2026-12-07 ae2d5938a15657b6ed258cb1665ba1c57841dec8
+
+## Repairs after the retained review
+
+The repair evidence in `docs/sverif/followups.md` supersedes the historical missing-row,
+missing-grid and missing-binding statements above. Fresh references now cover the six
+filter/weighted-band functions, and native-to-wasm/Python replay checks fresh results
+and invalid inputs. D1.9 no longer requires an unavailable test dependency.
+The missing upstream package and unexecuted fresh mutation campaign remain explicit
+limits. This repair records proof and limits only; the next independent check assesses them.

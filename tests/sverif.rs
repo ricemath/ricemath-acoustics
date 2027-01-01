@@ -2064,7 +2064,10 @@ fn fresh_single_sample_centres() {
         let got = ac::clarity::centre_time(&a[..1], a[1]).unwrap();
         assert!(common::within((f64::from(got) - r.o).abs(), r.bound));
     }
-    assert!(ac::clarity::centre_time(&[0.0_f64], 1000.0).is_err());
+    assert!(matches!(
+        ac::clarity::centre_time(&[0.0_f64], 1000.0),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 // Range-note probes: (argument position, zero accepted, negative accepted).
@@ -2214,13 +2217,17 @@ fn filter_edges<T: Float>() {
         for v in [T::ZERO, -T::ONE, T::MIN_POSITIVE * T::EPSILON, T::MAX] {
             a[position] = v;
             let result = fresh_filter_call(function, &a).unwrap();
-            if matches!(
-                function,
-                "band_filter" | "weighting_filter" | "sos_response_db"
-            ) && v <= T::ZERO
-            {
-                assert!(matches!(result, Err(Error::InvalidInput { .. })));
-            } else if let Ok(y) = result {
+            let invalid = match function {
+                "band_filter" | "weighting_filter" => v <= T::from_f64(2000.0),
+                "sos_response_db" => v <= T::ZERO || v >= T::from_f64(24000.0),
+                _ => false,
+            };
+            assert_eq!(
+                matches!(result, Err(Error::InvalidInput { .. })),
+                invalid,
+                "{function} {v}: {result:?}"
+            );
+            if let Ok(y) = result {
                 assert!(y.is_finite());
             }
         }

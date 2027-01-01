@@ -44,8 +44,69 @@ CRITERIA:
 4. Given the range notes of spec/*.yaml, when a test reads them, then 0 and a negative value give `InvalidInput` for "> 0" and a valid result for ">= 0" for every function.
 5. Given docs/sverif/report.md, when D3.3, D3.12, D3.15 and D3.27 are read, then each is yes with a test name.
 
-STATUS OF EACH FINDING (this task, no new fresh points drawn)
+PREVIOUS STATUS (before this repair; retained task definitions above are unchanged)
 - SVERIF-FIX-R4-1-FILTER-EXTENSION-FRESH-POINTS (D2.28, D3.34): not repaired. It needs new mpmath formulas in tools/sverif/fresh_points.py for 6 functions, a regenerated tests/sverif/generated/fresh_points.tsv and f64/f32 replay in tests/sverif.rs. This row stays as its own task with its 4 criteria.
 - SVERIF-FIX-R4-2-WASM-PYTHON-FRESH-REPLAY (D5.16): not repaired. It needs wasm and Python replay tests that are run with the wasm and Python tool chains. Own task.
 - SVERIF-FIX-R4-3-EDGE-GRIDS-BANDS-WEIGHTING-CLARITY (D3.3, D3.12, D3.15, D3.27): not repaired. It needs new generated grids. Own task.
 No `#[ignore]` exists in src/ or tests/ on this base, so none was removed. No code is wrong in the findings above, so no change log entry is needed.
+
+
+## Repair evidence for this head
+
+- **F4 / SVERIF-FIX-R4-1-FILTER-EXTENSION-FRESH-POINTS: repaired.**
+  `python3 -I tools/sverif/fresh_points.py` now computes at least 20 fresh points
+  per active function and precision, including all six missing functions. The supplemental
+  `tools/sverif/filter_points.py` uses the existing independent mpmath oracle definitions;
+  neither generator calls Rust. `tests/sverif.rs::f4_extension_fresh_points_route_o_both_types`
+  and `fresh_filter_edge_matrix_both_types` prove the numerical and edge checks.
+  The extension regression failed before regeneration with `float64 band_filter: 0 rows`.
+  The coefficient/response bounds retain the canonical table k; band_filters stores
+  separate k64/k32 columns. No canonical fixture or tolerance was changed.
+- **F4 / SVERIF-FIX-R4-2-WASM-PYTHON-FRESH-REPLAY: repaired.**
+  `wasm/examples/fixture_results.rs` now emits native Rust adapter outcomes for the
+  fresh table and five bad calls per function/type. `wasm/tests/replay.mjs` requires
+  at least 20 fresh calls and five errors for every active function in both types,
+  and compares all output bits, status and field names. Python's
+  `test_fixture_rows_replay` uses those same independent native outcomes for scalars
+  and arrays, and `test_fresh_binding_coverage` requires the counts.
+  Commands: `cargo run --offline --locked -j 2 -p ricemath-acoustics-wasm --example fixture_results`,
+  `node wasm/tests/replay.mjs target/wasm/acoustics.wasm target/sverif-native.tsv`,
+  and `python3 -m pytest -q python/tests/test_replay.py` with the gate's native-library
+  and results environment variables. Removing fresh output makes the new coverage checks fail.
+- **F4 / SVERIF-FIX-R4-3-EDGE-GRIDS-BANDS-WEIGHTING-CLARITY: repaired.**
+  `fresh_edge_grid_coverage` requires the complete b=1..4, x=-2..2 centre/edge grid;
+  `f4_fresh_points_route_o_both_types` checks its independent values. The generator
+  now probes each analog pole, 1 Hz and 1000 Hz with both adjacent representable
+  frequencies. `fresh_single_sample_centres` checks fresh single-sample values in
+  both precisions and rejects silence. The spec's centre-time formula uses i/fs,
+  so the single sample at index zero has centre time zero. `fresh_range_note_domains_both_types`
+  checks zero/negative domain probes for the 62 active historical functions.
+  `fresh_filter_edge_matrix_both_types` adds NaN, infinity, zero, negative,
+  smallest subnormal and largest finite inputs for the six missing functions.
+- **D1.9: repaired.** The existing constant/supertrait check and
+  `cargo test --offline --locked -j 2 --doc float::Float` now combine with a
+  compile-fail example proving the required sealing trait is private. No test dependency is needed.
+- **D1.20, D1.21, D1.22 and upstream route X: cannot be closed with this checkout's inputs.**
+  `python3 -I -c 'import importlib.util; print(importlib.util.find_spec("acoustics"))'`
+  returns `None`. No installed package is available for the permitted runtime
+  inventory or value calls. The run is offline; no upstream source or missing value was invented.
+  The generated header explicitly says `upstream none`; route O success is not route X proof.
+- **D7.5: partial proof retained; literal production-source mutation not performed.**
+  `cargo test --offline --locked -j 2 --test replay_guard` passes all 11 tests,
+  including textbook overflow/cancellation, wrong error names and missing validation.
+  These deliberately wrong implementations are rejected by the actual fixture helper.
+  A fresh production-source mutation campaign remains a separate verification run;
+  no claim about unexecuted mutations is made here.
+- **D7.6: cannot certify a fresh complete mutation campaign in this session.**
+  The existing reports in `docs/mutants/` remain historical and do not prove the
+  current head has no survivor. The session requires focused checks and reserves
+  broad validation for the factory; no mutation percentage or survivor count is invented.
+- **Other historical limits:** the paid standards remain unread under the source rules;
+  no standards-conformance claim is added. `decay_time` is withdrawn by
+  `docs/withdrawn.txt`: it is excluded from new binding/domain coverage and its
+  generated historical rows are not extended. Its active replacement is
+  `decay_time_between`. Historical F1/F2/F3/F5/F6 remain covered by their existing
+  regression tests. No ignored test remains in src/ or tests/ to remove.
+
+No new grade is assigned. Full-gate execution belongs to factory validation under
+this session's explicit instructions; focused evidence is recorded above.
