@@ -11,6 +11,7 @@ import importlib
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
+from ._number_forms import install as _install_number_forms
 from ._types import DecayRange, LibraryNotFoundError
 from ._uncertain import NearLimitWarning, UncertainBindingError
 
@@ -415,6 +416,5 @@ __all__ = [
 ]
 
 # Generated registration keeps the existing names and backend signatures.
-from ._number_forms import install as _install_number_forms
 
 _install_number_forms(globals())
