@@ -345,6 +345,9 @@ No implementation, binding, canonical fixture or tolerance was changed here.
   zero differences; 118 registrations and zero failures. This reruns
   `sos_capacity_contract` rather than relying on the repair label. Wine emitted
   a display-socket length warning; the numeric harness completed successfully.
+- `tests/sverif.rs::recheck_report_grade_matches_open_findings` checks the latest
+  finding statuses, heading and final stamp, including a deliberately wrong-grade
+  negative control. The task base lacks the required final stamp.
 - Final report consistency check: all 150 checklist ids occur exactly once in
   the statement table; five historical findings are closed, F4 is open at B,
   and the heading and final stamp both match the lowest open grade.
