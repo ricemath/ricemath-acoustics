@@ -135,11 +135,11 @@ The later repairs and independent reruns are recorded at the end of this report.
 | D5.9 | yes | Go public-name parity test, errors.Is/As tests and both float fixture replays in go/*_test.go; gate runs race tests. |
 | D5.10 | yes | Go public-name parity test, errors.Is/As tests and both float fixture replays in go/*_test.go; gate runs race tests. |
 | D5.11 | yes | `go/cgo/acousticscgo.go` has both precisions; `TestFixtureAgreement` compares against pure Go at fixture bounds. |
-| D5.12 | yes | R2-3: `go/cgo/inject_test.go::TestStatusInjectionSixKinds` injects the six status kinds (and kind 6), with and without a position flag, into `statusError`: OK gives nil, INVALID_INPUT gives `*InvalidInputError` with the detail name and reason, NO_VALUE gives `*NoValueError`, NULL_POINTER, PANIC and UNKNOWN_ERROR give a plain error that names the kind and the status and is neither of the two typed errors. |
+| D5.12 | yes | Recheck 4 reran `TestStatusInjectionSixKinds` and `TestFreshPointsReplay` successfully.  R2-3: `go/cgo/inject_test.go::TestStatusInjectionSixKinds` injects the six status kinds (and kind 6), with and without a position flag, into `statusError`: OK gives nil, INVALID_INPUT gives `*InvalidInputError` with the detail name and reason, NO_VALUE gives `*NoValueError`, NULL_POINTER, PANIC and UNKNOWN_ERROR give a plain error that names the kind and the status and is neither of the two typed errors. |
 | D5.13 | yes | Python exports and stub parity tests cover catalog names and both precisions; gate runs Python tests when pytest is present. |
 | D5.14 | yes | R2-3: `python/tests/test_inject.py::test_injected_status_raises_mapped_class` injects the six kinds (and kind 6), with position flags 0 and 2, through `_errors.check`; each raises the class of `_errors.KINDS` (UnknownError for 5 and 6) with status, kind, kind_name, name, reason, position and the set detail fields. Observation, not changed (tests only): Python raises UnknownError for a nonzero code of kind OK (for example 768), while cgo returns nil. |
 | D5.15 | yes | `python/tests/test_replay.py` compares status, detail and result bits against native fixture results; separate Rust/C fixture tests supply O/X validation. |
-| D5.16 | yes | The native fixture_results example emits fresh Rust outcomes and five invalid calls per active historical function/type. wasm/tests/replay.mjs and python/tests/test_replay.py require at least 20 fresh calls and five errors, and compare full output bits, status and field names. Withdrawn decay_time is excluded. See followups.md for commands. |
+| D5.16 | yes | Recheck 4: rebuilt native/wasm adapters; wasm replay checks 8915 rows with equal bits. Fresh coverage requires 20 valid and 5 invalid calls per active historical function/type. C replay and Python replay are recorded in the focused results below; withdrawn decay_time is excluded. |
 | D5.17 | yes | No pyo3 or SIMD binding directory on this base; absent/open binding work is not a finding. |
 | D6.1 | yes | Recheck 2: F3 closed. `src/lib.rs:18-23` states the 35 root re-exports and the module path of the 28 extensions; `tests/sverif.rs::f3_root_doc_states_release_reexports_and_extension_paths` passes. |
 | D6.2 | yes | Gate Rust doctests: 66 passed, covering function examples and shared types/root examples. |
@@ -310,6 +310,23 @@ No implementation, binding, canonical fixture or tolerance was changed here.
   was not rerun after that historical work. Historical equivalent/timeout lists
   cannot close D7.6 for this head. D7.5 has passing negative controls but no literal
   production-source mutation in this task; both remain explicit limits.
+
+- Oracle reproducibility: run `tools/sverif/fresh_points.py` under isolated Python
+  via `runpy.run_path`, intercepting only its final `Path.write_text` in memory.
+  All 3052 data rows and the column header match the retained table exactly;
+  only the date metadata is excluded. No generated file was modified. The known
+  candidate-cast overflow warning occurs while discarding unsuitable points.
+  A count by function/type confirms 62 active historical functions per type,
+  each with at least 20 rows, including 20 for each formerly missing filter function.
+- Rebuilt native adapter results with `cargo run --offline --locked -j 2 --quiet
+  -p ricemath-acoustics-wasm --example fixture_results`; rebuilt the wasm32
+  release module and ran `node wasm/tests/replay.mjs target/wasm/acoustics.wasm
+  target/wasm/fixture_results.tsv`: 8915 rows have equal bits.
+- From `go/`, `go test -tags ricemath_capi ./cgo -run
+  'TestFreshPointsReplay|TestStatusInjectionSixKinds' -count=1`: passes (2.227 s),
+  linked to the freshly rebuilt C library.
+- `python3 -I tools/check_user_text.py` and
+  `python3 -I tools/check_plain_words.py`: pass (85 function pages).
 
 The session forbids a whole-gate run. Factory merge validation must still run
 `tools/gate.sh`, require exit 0, and check its final line is `GATE GREEN`.
