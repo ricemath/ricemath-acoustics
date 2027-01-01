@@ -164,3 +164,36 @@ state, statuses and parameter details with Rust.
   passes 44 verification tests and 11 replay guards, with zero ignored tests.
   The Python findings were reproduced before repair; no numerical bounds,
   generated references or lint exceptions changed.
+
+### Retained XLL fresh SOS replay findings
+
+- **Fresh SOS replay size and state differences: repaired.** All 20 retained
+  failures came from `excel-xll/tests/replay.h`, whose omitted-capacity default
+  supplied three state rows even for one-section fresh cases. The adapter now
+  defaults to the serialized SOS section count. An explicitly larger state
+  capacity is zero-filled beyond the serialized state instead of copying input
+  samples into those slots. The XLL and core numerical implementations required
+  no changes, and no rows, bounds or skips were added or weakened.
+- **Regression proof:** `sos_capacity_contract` in the existing XLL harness
+  compares complete output/state bits and error mapping with direct C calls for
+  one, two and three implicit state rows, explicitly short and surplus state,
+  and short output. Before repair it failed three cases; the existing fresh
+  replay independently reported 20 differences. The gate's focused XLL cross
+  build and Wine harness now exit zero with `XLL replay: 4462 rows, 4453 skipped
+  (f32/unregistered/integer >2^53), 0 differences` and `XLL: 118 registrations,
+  numeric bits, invalid inputs, registration failure: 0 failures`.
+- **Commands:** run the declared gate's XLL cross-build commands (including
+  `cargo rustc --offline --locked -j 2 --release --target
+  x86_64-pc-windows-gnu -p ricemath-acoustics-capi --lib --crate-type staticlib
+  -- --print native-static-libs` for linker inputs), then
+  `wine target/xll/harness.exe target/xll/ricemath_acoustics.xll
+  target/xll/fixture_results.tsv` with the gate's Wine environment. Generate the
+  results with `cargo run --offline --locked -j 2 --quiet
+  -p ricemath-acoustics-wasm --example fixture_results`.
+- **Acceptance evidence:** criterion 1 is mapped by the repair entries and
+  explicit source/mutation limits above. Criterion 2 is proved by the failing
+  then passing `sos_capacity_contract` and complete fresh XLL replay. Re-running
+  `cargo test --offline --locked -j 2 --test sverif --test replay_guard` passes
+  44 and 11 tests, respectively, with none ignored and each test under a minute.
+  Criterion 3 remains the factory's full-gate check; no full-gate result is
+  claimed from this focused session.

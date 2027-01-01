@@ -244,3 +244,10 @@ filter/weighted-band functions, and native-to-wasm/Python replay checks fresh re
 and invalid inputs. D1.9 no longer requires an unavailable test dependency.
 The missing upstream package and unexecuted fresh mutation campaign remain explicit
 limits. This repair records proof and limits only; the next independent check assesses them.
+
+The retained XLL post-check failure is repaired in the replay adapter. Its
+`sos_capacity_contract` regression failed before repair; the repaired Windows
+harness reports 4462 replayed rows, zero differences and zero failures across
+118 registrations. See followups.md for the capacity cases, commands and
+pre-repair evidence. The core verification and replay guards also pass (44 and
+11 tests). This focused check does not assert a complete gate result.

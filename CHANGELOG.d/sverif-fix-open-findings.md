@@ -1,2 +1,3 @@
 - Add independent fresh filter and edge references, real-input domain regressions, a sealing compile-fail example, and native bit/status/detail replay through wasm and Python; record remaining upstream-source and mutation-verification limits without assigning a grade.
 - Fix weighting_filter at extreme finite sample rates: internally generated nonfinite SOS coefficients now return NoValue instead of InvalidInput(sos), and nonfinite coefficients after f32 conversion are rejected before success.
+- Correct the XLL verification adapter to infer omitted SOS state capacity from the section count and zero-fill surplus state capacity; the fresh replay changes from 20 differences to zero, with a failing-then-passing capacity regression.
