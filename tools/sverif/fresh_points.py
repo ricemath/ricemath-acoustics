@@ -314,7 +314,7 @@ def ext_bound(name: str, function: str, dtype: type) -> int:
     return max(ks)
 
 
-def _ext_centre(mp: ModuleType, base: list, centre: object) -> float:
+def _ext_centre(mp: ModuleType, base: list, centre: str | float) -> float:
     """Resolve a named regime switch to its point for the base arguments."""
     a = [mp.mpf(v) for v in base]
     if centre == "critical":  # direct field equals reverberant field
