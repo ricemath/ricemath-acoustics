@@ -197,7 +197,7 @@ def availability(
     reason = "" if present else row["reason"] or "the index has no ratio form"
     if not entry:
         reason = "the present C binding has no plain function"
-    elif not eligible:
+    elif not eligible and row["ratio"] != "-":
         reason = "the present C binding has no ratio scratch storage for lists, arrays or records"
     report = "\t".join(
         [
@@ -222,6 +222,10 @@ def bindings() -> tuple[str, str, str]:
         exports[name] = [
             (n.strip(), k.strip()) for n, k in (p.split(":") for p in params.split(","))
         ]
+    for name in re.findall(
+        r'pub (?:unsafe )?extern "C" fn rm_acoustics_(\w+)\(', source
+    ):
+        exports.setdefault(name, [("_manual", "record")])
     code = [
         BANNER,
         "//! Scalar C number forms; outputs are written only on success.",

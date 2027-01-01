@@ -13,3 +13,4 @@ src/recording.rs
 src/simd/mod.rs
 src/types.rs
 src/whole_task.rs
+capi/src/number_forms.rs
