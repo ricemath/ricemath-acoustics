@@ -92,11 +92,19 @@ def example_value(text: str) -> object:
     return float(value)
 
 
+def flatten(value: object) -> object:
+    """Flatten nested numeric storage to the existing JavaScript ABI shape."""
+    while isinstance(value, list) and value and isinstance(value[0], list):
+        value = [x for row in value for x in row]
+    return value
+
+
 def examples() -> str:
     """Reorder shared examples to match the existing JavaScript call shapes."""
     source = (ROOT / "wasm/js/acoustics.js").read_text()
     members = re.findall(r"\['(\w+)', '(\w+)', '([^']+)'\]", source)
-    rows = list(csv.DictReader((ROOT / "docs/number-forms.tsv").read_text().splitlines(), delimiter="\t"))
+    lines = (ROOT / "docs/number-forms.tsv").read_text().splitlines()
+    rows = list(csv.DictReader(lines, delimiter="\t"))
     functions = {f.name: f for m in {r["module"] for r in rows} for f in read_module(m)}
     result = {}
     for member, name, signature in members:
@@ -107,7 +115,7 @@ def examples() -> str:
         if name in {"exact_centre_frequency", "band_edges"}:
             example = "3, 0"
         if name == "channel_weights":
-            example = "Layout::Mono"
+            example = "Layout::Mono, &mut [0.0; 1]"
         values = dict(zip(
             [p.name for p in functions[name].params],
             [example_value(x) for x in split_top(example)], strict=True,
@@ -124,11 +132,8 @@ def examples() -> str:
             values["frames"] = len(values["samples"][0])
         args = []
         for param in signature.split():
-            param = re.sub(r"\[.*|/.*", "", param.lstrip("^"))
-            value = values[param]
-            while isinstance(value, list) and value and isinstance(value[0], list):
-                value = [x for row_ in value for x in row_]
-            args.append(value)
+            key = re.sub(r"\[.*|/.*", "", param.lstrip("^"))
+            args.append(flatten(values[key]))
         result[member] = args
     return BANNER + "export const EXAMPLES = " + json.dumps(result, indent=2) + ";\n"
 

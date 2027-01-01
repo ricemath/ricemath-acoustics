@@ -78,7 +78,7 @@ test('Given invalid ratio input, zero denominators and out-of-range parts fail',
   for (const value of [2n ** 63n, -(2n ** 63n) - 1n, { num: 1n, den: 0n },
     { num: 1n, den: 2n ** 63n }, { num: 1, den: 2n }, 1, null])
     assert.throws(() => m.f64.wavelengthRatio(value, 1n), AcousticsError);
-  assert.deepEqual(m.f64.wavelengthRatio({ num: 340n, den: -1n }, -1000n), { num: 17n, den: 50n });
+  assert.deepEqual(m.f64.wavelengthRatio({ num: -340n, den: -1n }, 1000n), { num: 17n, den: 50n });
   assert.deepEqual(m.f64.wavelengthRatio((1n << 63n) - 1n, 1n), { num: (1n << 63n) - 1n, den: 1n });
   assert.throws(() => m.f64.wavelengthRatio(1n), AcousticsError);
 });
