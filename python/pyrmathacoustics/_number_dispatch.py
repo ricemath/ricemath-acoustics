@@ -129,5 +129,4 @@ def _wrap(
             _convert_exact(bound.arguments, parameters)
         return plain(*bound.args, **bound.kwargs)
 
-    call.__signature__ = signature  # type: ignore[attr-defined]
     return call

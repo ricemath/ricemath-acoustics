@@ -162,7 +162,7 @@ def _formula(node: ast.AST, values: dict[str, object]) -> object:
     """Evaluate only the arithmetic operators used in the shared exact formulas."""
     if isinstance(node, ast.Name):
         return values[node.id]
-    if isinstance(node, ast.Constant):
+    if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
         return Fraction(node.value)
     if isinstance(node, ast.BinOp):
         left, right = _formula(node.left, values), _formula(node.right, values)
