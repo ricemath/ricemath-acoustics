@@ -120,12 +120,13 @@ def examples() -> str:
         if name in {"band_bank_design", "recording_band_levels"}:
             values["bands"] = len(values["sos"])
         if name in {"programme_loudness", "segment_powers"}:
+            values["samples"] = values.pop("channels")
             values["frames"] = len(values["samples"][0])
         args = []
         for param in signature.split():
             param = re.sub(r"\[.*|/.*", "", param.lstrip("^"))
             value = values[param]
-            if isinstance(value, list) and value and isinstance(value[0], list):
+            while isinstance(value, list) and value and isinstance(value[0], list):
                 value = [x for row_ in value for x in row_]
             args.append(value)
         result[member] = args
