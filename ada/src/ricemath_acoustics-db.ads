@@ -34,12 +34,13 @@ package Ricemath_Acoustics.Db with SPARK_Mode => Off is
 
    type Level_At_Distance is record
       Level_Sum, Attenuation, Level, Above_Loudest : Real := 0.0;
-      Loudest : Natural := 0;
+      Loudest                                      : Natural := 0;
    end record;
    type Distance_Result (Kind : Status_Kind := Ok) is record
       case Kind is
          when Ok =>
             Value : Level_At_Distance;
+
          when others =>
             Err : Error;
       end case;

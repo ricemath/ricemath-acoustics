@@ -1210,7 +1210,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-## Db.Level_Sum_And_Distance
+### Level_Sum_And_Distance
 
 `Db.Level_Sum_And_Distance (Levels, Reference_Distance, Distance)` returns
 a `Distance_Result`. On success its `Value` holds `Level_Sum`, `Attenuation`,

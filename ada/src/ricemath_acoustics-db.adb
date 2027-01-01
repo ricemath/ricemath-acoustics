@@ -13,11 +13,11 @@ is
      (Levels : Vector; Reference_Distance, Distance : Real)
       return Distance_Result
    is
-      E : Error := N.Slice_Error ("levels", N.Vector (Levels));
+      E        : Error := N.Slice_Error ("levels", N.Vector (Levels));
       Sum, Att : Result;
-      R : Level_At_Distance;
-      Top : Positive := Levels'First;
-      Ratio : Real;
+      R        : Level_At_Distance;
+      Top      : Positive := Levels'First;
+      Ratio    : Real;
    begin
       N.Check ("reference_distance", Reference_Distance, E);
       N.Check ("distance", Distance, E);
@@ -41,10 +41,12 @@ is
             Top := I;
          end if;
       end loop;
-      R := (Level_Sum => Sum.Value, Attenuation => Att.Value,
-            Level => Sum.Value - Att.Value,
-            Above_Loudest => Sum.Value - Levels (Top),
-            Loudest => Top - Levels'First);
+      R :=
+        (Level_Sum     => Sum.Value,
+         Attenuation   => Att.Value,
+         Level         => Sum.Value - Att.Value,
+         Above_Loudest => Sum.Value - Levels (Top),
+         Loudest       => Top - Levels'First);
       if not N.Finite (R.Level) or else not N.Finite (R.Above_Loudest) then
          return (Kind => No_Value, Err => N.Missing.Err);
       end if;

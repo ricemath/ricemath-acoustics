@@ -56,7 +56,6 @@ heat_capacity_ratio_humid_air_u
 humid_air_density_f32_propagate
 humid_air_density_f32_u
 humid_air_density_u
-level_sum_and_distance
 level_sum_and_distance_f32
 mass_law_diffuse_f32_propagate
 mass_law_diffuse_f32_u

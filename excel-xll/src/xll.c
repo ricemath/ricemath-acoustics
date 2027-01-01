@@ -54,6 +54,17 @@ static void append_result(const double *values, size_t length) {
     for (size_t i = 0; i < old; ++i) { joined[i] = cells[i].val.num; }
     memcpy(joined + old, values, length * sizeof(*values)); array_result(joined, old + length); free(joined);
 }
+/* Version text uses the same thread-local lifetime as numeric results. */
+#define VT_TYPES "Q$"
+#define VT(name, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(void); \
+XLOPER12 *WINAPI xll_##name(void) { \
+    static _Thread_local XCHAR text[128]; \
+    const char *value = rm_acoustics_##name(); \
+    const size_t length = strlen(value); \
+    if (length >= sizeof(text) / sizeof(text[0])) { return finish(RM_ACOUSTICS_UNKNOWN_ERROR, 0); } \
+    text[0] = (XCHAR)length; \
+    for (size_t i = 0; i < length; ++i) { text[i + 1] = (XCHAR)(unsigned char)value[i]; } \
+    result.xltype = xltypeStr; result.val.str = text; return &result; }
 #define S0(name, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(double a0); XLOPER12 *WINAPI xll_##name(double a0) { double value = 0; int32_t status = RM_ACOUSTICS_OK;  status = rm_acoustics_##name(a0, &value, NULL);  if (status == 0) { (void)finish(0, (double)value); }  if (status != 0) { return finish(status, 0); } return &result; }
 #define S0_TYPES "QB$"
 #define S1(name, help) __declspec(dllexport) XLOPER12 *WINAPI xll_##name(XLOPER12 *a0); XLOPER12 *WINAPI xll_##name(XLOPER12 *a0) { double value = 0; int32_t status = RM_ACOUSTICS_OK; double *v0 = NULL; size_t n0 = 0; if (!slice(a0, &v0, &n0)) { status = RM_ACOUSTICS_INVALID_INPUT; goto done; } status = rm_acoustics_##name(v0, n0, &value, NULL);  if (status == 0) { (void)finish(0, (double)value); } done: free(v0); if (status != 0) { return finish(status, 0); } return &result; }

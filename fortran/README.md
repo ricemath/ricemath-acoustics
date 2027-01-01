@@ -1035,7 +1035,17 @@ The call `frequency_weighting_f32` has the same arguments with `real(c_float)`.
 
 **Status:** 0 means success. Any other value is an error code: `error_kind_name(status)` gives its name.
 
-Not in this language: `level_sum_and_distance`.
+### level_sum_and_distance
+
+`call level_sum_and_distance(levels, reference_distance, distance, out, status)`
+
+`levels` is a nonempty finite `real(c_double)` array of source levels in dB.
+Both distances are positive finite `real(c_double)` values in metres. `out` is
+`type(ra_level_at_distance)`: `level_sum`, `attenuation`, `level`, `above_loudest`
+are in dB; `loudest` is the zero-based index of the first largest source. Inputs
+are checked in argument order. Status is `RA_INVALID_INPUT` for invalid inputs,
+`RA_NO_VALUE` for a nonfinite result, and `RA_OK` on success. The input array is
+preserved. `test/check_acoustics.f90` replays `tests/data/whole_task.tsv`.
 The loudness and recording functions follow. Their reference data are in `tests/data/loudness.tsv` and `tests/data/recording.tsv`; the test `fortran/test/check_loudness.f90` replays them.
 
 ### highest_band_index

@@ -102,7 +102,6 @@ humid_air_density_f32_u
 humid_air_density_propagate
 integrated_loudness_f32
 k_weighting_design_f32
-level_sum_and_distance
 level_sum_and_distance_f32
 loudness_from_power_f32
 loudness_from_power_u_f32
@@ -175,7 +174,6 @@ speed_of_sound_humid_air_f32
 speed_of_sound_humid_air_f32_propagate
 speed_of_sound_humid_air_f32_u
 speed_of_sound_humid_air_propagate
-version
 wavelength_f32
 wavelength_f32_propagate
 wavelength_f32_u

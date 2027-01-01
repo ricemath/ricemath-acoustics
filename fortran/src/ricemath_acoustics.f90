@@ -19,6 +19,13 @@ module ricemath_acoustics
   type, bind(C) :: ra_band_f32
     real(c_float) :: lower, centre, upper
   end type
+  ! Matches the C record field order; loudest is a zero-based size_t index.
+  type, bind(C), public :: ra_level_at_distance
+    real(c_double) :: level_sum, attenuation, level
+    integer(c_size_t) :: loudest
+    real(c_double) :: above_loudest
+  end type
+  public :: level_sum_and_distance
   public :: db_from_power_ratio
   public :: db_from_power_ratio_f32
   public :: db_from_amplitude_ratio
@@ -200,6 +207,17 @@ module ricemath_acoustics
       implicit none
       integer(c_int32_t), value :: code
       type(c_ptr) :: p
+    end function
+    function c_level_sum_and_distance(levels, levels_len, reference_distance, distance, out, detail) &
+        bind(C, name="rm_acoustics_level_sum_and_distance") result(status)
+      import
+      implicit none
+      real(c_double), intent(in) :: levels(*)
+      integer(c_size_t), value :: levels_len
+      real(c_double), value :: reference_distance, distance
+      type(ra_level_at_distance), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
     end function
     function c_version() bind(C, name="rm_acoustics_version") result(p)
       import
@@ -3201,6 +3219,13 @@ module ricemath_acoustics
   end interface
 
 contains
+  subroutine level_sum_and_distance(levels, reference_distance, distance, out, status)
+    real(c_double), intent(in) :: levels(:), reference_distance, distance
+    type(ra_level_at_distance), intent(out) :: out
+    integer(c_int32_t), intent(out) :: status
+    status = c_level_sum_and_distance(levels, int(size(levels), c_size_t), reference_distance, distance, out, c_null_ptr)
+  end subroutine
+
 
   function error_kind(code) result(kind)
     integer(c_int32_t), intent(in) :: code
