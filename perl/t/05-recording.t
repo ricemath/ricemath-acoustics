@@ -185,7 +185,7 @@ my @loudness = rows('loudness.tsv');
 ok( @loudness > 90, 'loudness rows were read' );
 for my $row (@loudness) {
     my ( $name, $a, $want ) = @{$row};
-    ok( near( loudness_row( $name, $a ), $want, 1e-9 ), "$name @{$a}[0..1]" );
+    ok( near( loudness_row( $name, $a ), $want, 1e-9 ), join q{ }, $name, @{$a} );
 }
 
 # Given the recording rows, when replayed, then each matches the oracle.
@@ -195,7 +195,7 @@ for my $row (@recording) {
     my ( $name, $a, $want ) = @{$row};
     my @n = map { $_ + 0 } @{$a};
     my ( $got, $bound ) = recording_row( $name, \@n );
-    ok( near( $got, $want, $bound ), "$name @{$a}[0..2]" );
+    ok( near( $got, $want, $bound ), join q{ }, $name, @{$a} );
 }
 
 # Given an invalid input, when a new function is called, then the caller gets the error.
@@ -214,13 +214,17 @@ for my $case (@invalid) {
 
 # Given the C header, when the exports are read, then each function of it is exported.
 sub missing_names {
-    my ($exports) = @_;
-    open my $handle, '<', "$Bin/../../capi/include/ricemath_acoustics.h"
-        or croak "Cannot open header: $!";
-    my $text = do { local $/ = undef; <$handle> };
-    close $handle or croak "Cannot close header: $!";
-    my %have   = map { $_ => 1 } @{$exports};
-    my %except = (
+    my ( $exports, $text ) = @_;
+    if ( !defined $text ) {
+        open my $handle, '<', "$Bin/../../capi/include/ricemath_acoustics.h"
+            or croak "Cannot open header: $!";
+        $text = do { local $/ = undef; <$handle> };
+        close $handle or croak "Cannot close header: $!";
+    }
+    my @names    = $text =~ /\brm_acoustics_(\w+)\(/xmsg;
+    my %declared = map { $_ => 1 } @names;
+    my %have     = map { $_ => 1 } @{$exports};
+    my %except   = (
         error_kind             => 'the error classes of the module give the kind',
         error_kind_name        => 'the error classes of the module give the kind name',
         version                => 'the module variable $VERSION gives the version',
@@ -230,7 +234,10 @@ sub missing_names {
     my %seen;
     my @missing;
 
-    for my $name ( $text =~ /\brm_acoustics_(\w+)\(/xmsg ) {
+    for my $name (@names) {
+
+        # The forms of this language come with its own task; require a declared plain function.
+        next if $name =~ /\A(.+)_(?:ratio|i64)\z/xms && $declared{$1};
         $name =~ s/_f32\z//xms;
         next if $seen{$name}++ || $except{$name};
 
@@ -245,5 +252,22 @@ sub missing_names {
 is( missing_names( \@Math::RiceMath::Acoustics::EXPORT_OK ), [], 'no header function is missing' );
 my @without = grep { $_ ne 'segment_powers' } @Math::RiceMath::Acoustics::EXPORT_OK;
 is( missing_names( \@without ), ['segment_powers'], 'a missing function is named' );
+
+# Given C number forms, when coverage runs, then only forms with a plain function are exempt.
+my $form_header = join "\n",
+    map {"int32_t rm_acoustics_$_(void);"}
+    qw(segment_length segment_length_f32 segment_length_ratio segment_length_i64);
+is( missing_names( [qw(segment_length segment_length_f32)], $form_header ),
+    [], 'ratio and integer forms have a deferred language binding' );
+is( missing_names( ['segment_length_f32'], $form_header ),
+    ['segment_length'], 'number forms do not exempt a missing plain function' );
+is( missing_names( ['segment_length'], $form_header ),
+    ['segment_length_f32'], 'number forms do not exempt a missing float function' );
+for my $suffix (qw(ratio i64)) {
+    is( missing_names( [], "int32_t rm_acoustics_unknown_$suffix(void);" ),
+        [ "unknown_$suffix", "unknown_${suffix}_f32" ],
+        "a $suffix ending without a plain function is not exempt"
+    );
+}
 done_testing;
 1;
