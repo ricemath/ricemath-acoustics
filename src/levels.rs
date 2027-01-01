@@ -1077,7 +1077,7 @@ fn pressure_sd<T: Float>(pressures: &[Measured<T>], values: &[T]) -> Result<f64,
 /// ```
 /// use ricemath_acoustics::uncertain::Measured;
 /// let r = ricemath_acoustics::levels::equivalent_level_u(&[Measured::new(1.0_f64, 0.01).unwrap(); 2], Measured::new(1.0, 0.0).unwrap(), &mut [0.0; 2]).unwrap();
-/// assert!(r.std_dev() > 0.0);
+/// assert!(r.std_dev > 0.0);
 /// ```
 ///
 /// # See also
@@ -1120,7 +1120,7 @@ pub fn equivalent_level_u<T: Float>(
 /// ```
 /// use ricemath_acoustics::uncertain::Measured;
 /// let r = ricemath_acoustics::levels::exposure_level_u(&[Measured::new(1.0_f64, 0.01).unwrap(); 2], Measured::new(1000.0, 0.0).unwrap(), Measured::new(1.0, 0.0).unwrap(), &mut [0.0; 2]).unwrap();
-/// assert!(r.std_dev() > 0.0);
+/// assert!(r.std_dev > 0.0);
 /// ```
 ///
 /// # See also
@@ -1170,7 +1170,7 @@ pub fn exposure_level_u<T: Float>(
 /// ```
 /// use ricemath_acoustics::uncertain::Measured;
 /// let r = ricemath_acoustics::levels::daily_exposure_level_u(&[Measured::new(85.0_f64, 1.0).unwrap()], &[Measured::new(8.0, 0.0).unwrap()], Measured::new(8.0, 0.0).unwrap(), &mut [0.0; 1], &mut [0.0; 1]).unwrap();
-/// assert!(r.std_dev() > 0.0);
+/// assert!(r.std_dev > 0.0);
 /// ```
 ///
 /// # See also

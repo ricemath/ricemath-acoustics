@@ -208,3 +208,37 @@ fn differences(expected: &str, actual: &str) -> Vec<String> {
 // not here: short_term: a method of LoudnessMeter, a method with state
 // not here: process: a method of LoudnessMeter, a method with state
 // not here: note_text: a C function that gives a text
+
+#[test]
+fn requested_functions_have_forms_or_specific_reasons() {
+    for (module, names) in [
+        ("recording", "calibration_factor calibration_level_u"),
+        ("clarity", "clarity definition centre_time"),
+        ("decay", "decay_time decay_time_between"),
+        (
+            "levels",
+            "equivalent_level exposure_level exceedance_level max_time_weighted_level peak_level daily_exposure_level noise_dose",
+        ),
+        ("loudness", "k_weighting_design programme_loudness"),
+        (
+            "room",
+            "millington_reverberation_time rectangular_mode_frequency fitzroy_reverberation_time",
+        ),
+        ("weighting", "sos_response_db"),
+    ] {
+        let table = std::fs::read_to_string(format!("docs/number-forms/{module}.tsv")).unwrap();
+        for name in names.split_whitespace() {
+            let row = table
+                .lines()
+                .find(|row| row.split('\t').next() == Some(name))
+                .unwrap();
+            let fields: Vec<_> = row.split('\t').collect();
+            let has_form = fields.get(3) == Some(&"yes");
+            let reason = fields.last().unwrap();
+            assert!(
+                has_form || (reason.contains("uncertain:") && !reason.contains("to do")),
+                "{module}::{name}: {row}"
+            );
+        }
+    }
+}

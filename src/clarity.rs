@@ -303,7 +303,7 @@ use crate::uncertain::{
 /// ```
 /// use ricemath_acoustics::uncertain::Measured;
 /// let r = ricemath_acoustics::clarity::centre_time_u(&[Measured::new(1.0_f64, 0.01).unwrap(); 2], Measured::new(1000.0, 1.0).unwrap(), &mut [0.0; 2]).unwrap();
-/// assert!(r.std_dev() > 0.0);
+/// assert!(r.std_dev > 0.0);
 /// ```
 ///
 /// # See also

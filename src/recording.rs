@@ -712,7 +712,7 @@ use crate::uncertain::{
 /// ```
 /// use ricemath_acoustics::uncertain::Measured;
 /// let r = ricemath_acoustics::recording::calibration_factor_u(&[Measured::new(0.5_f64, 0.01).unwrap(); 2], Measured::new(1.0, 0.0).unwrap(), &mut [0.0; 2]).unwrap();
-/// assert!(r.std_dev() > 0.0);
+/// assert!(r.std_dev > 0.0);
 /// ```
 ///
 /// # See also

@@ -1593,20 +1593,20 @@ pub use forms::*;
 ///
 /// # Usage
 /// Lengths are in metres and speed in metres per second; integer mode orders are exact.
-/// Caller work slices must have at least the input length. No allocation occurs.
+/// Inputs have fixed size. No allocation occurs.
 /// The returned value is the plain call, bit for bit.
 ///
 /// Precision: derivatives are evaluated in f64 and rounded once to the caller's type.
 ///
 /// # Errors
-/// Returns the plain error for invalid values or short work storage, `BadStdDev` for invalid
+/// Returns the plain error for invalid values, `BadStdDev` for invalid
 /// standard deviations, and `Unavailable` for a nonfinite derivative or propagated deviation.
 ///
 /// # Examples
 /// ```
 /// use ricemath_acoustics::uncertain::Measured;
 /// let r = ricemath_acoustics::room::rectangular_mode_frequency_u([Measured::new(5.0_f64, 0.01).unwrap(); 3], [1, 0, 0], Measured::new(340.0, 1.0).unwrap()).unwrap();
-/// assert!(r.std_dev() > 0.0);
+/// assert!(r.std_dev > 0.0);
 /// ```
 ///
 /// # See also
@@ -1645,20 +1645,20 @@ pub fn rectangular_mode_frequency_u<T: Float>(
 ///
 /// # Usage
 /// Volume is in cubic metres, paired wall areas in square metres, coefficients dimensionless and speed in metres per second. Slopes must agree at two step widths.
-/// Caller work slices must have at least the input length. No allocation occurs.
+/// Inputs have fixed size. No allocation occurs.
 /// The returned value is the plain call, bit for bit.
 ///
 /// Precision: derivatives are evaluated in f64 and rounded once to the caller's type.
 ///
 /// # Errors
-/// Returns the plain error for invalid values or short work storage, `BadStdDev` for invalid
+/// Returns the plain error for invalid values, `BadStdDev` for invalid
 /// standard deviations, and `Unavailable` for a nonfinite derivative or propagated deviation.
 ///
 /// # Examples
 /// ```
 /// use ricemath_acoustics::uncertain::Measured;
 /// let r = ricemath_acoustics::room::fitzroy_reverberation_time_u(Measured::new(100.0_f64, 1.0).unwrap(), [Measured::new(40.0, 0.0).unwrap(); 3], [Measured::new(0.2, 0.0).unwrap(); 3], Measured::new(343.0, 0.0).unwrap()).unwrap();
-/// assert!(r.std_dev() > 0.0);
+/// assert!(r.std_dev > 0.0);
 /// ```
 ///
 /// # See also

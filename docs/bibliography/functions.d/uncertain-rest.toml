@@ -26,4 +26,3 @@ of = "rectangular_mode_frequency"
 kind = "derived"
 method = "docs/methods/room.md#fitzroy_reverberation_time_u"
 note = "Derivation of first-order propagation of the plain relation; the source gap of the plain Fitzroy relation remains open."
-
