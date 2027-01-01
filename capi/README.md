@@ -41,4 +41,3 @@ functions with no present C binding. The excluded functions are:
 - `schroeder_decay`, `decay_time_between`, `exceedance_level`, `exponential_mean_squares`, `segment_powers`, `windowed_loudness`, `momentary_loudness_series`, `short_term_loudness_series`, `programme_loudness`, `band_bank_accumulate`, `band_bank_levels`, `recording_band_levels`, `recording_level_series`, `sos_filter`, `weighted_band_levels`: uncertain: to do; ratio: generated test has unused mutable f32 output storage and fails warning-as-error compilation.
 - `decay_time`: ratio: withdrawn; no clear free source; uncertain: withdrawn.
 - `channel_weights`: no real number.
-
