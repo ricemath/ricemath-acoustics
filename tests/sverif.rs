@@ -611,6 +611,9 @@ fn fresh_call_signal<T: Float>(function: &str, variant: &str, a: &[T]) -> Option
 // those that tools/sverif/fresh_points.py writes in EXTENSIONS.
 fn fresh_call_ext<T: Float>(function: &str, a: &[T]) -> Option<Result<T, Error>> {
     use ac::{air, levels, room};
+    if let Some(result) = fresh_filter_call(function, a) {
+        return Some(result);
+    }
     let n = a.len();
     Some(match function {
         "molar_mass_humid_air" => air::molar_mass_humid_air(a[0]),
@@ -657,9 +660,8 @@ fn fresh_call_ext<T: Float>(function: &str, a: &[T]) -> Option<Result<T, Error>>
     })
 }
 
-// The extension functions with fresh rows in the generated table (D2.28); the filter and
-// weighted band functions are not drawn yet (docs/sverif/report.md D2.28 names the limit).
-const EXTENSION_FRESH: [&str; 22] = [
+// The extension functions with fresh rows in the generated table (D2.28).
+const EXTENSION_FRESH: [&str; 28] = [
     "molar_mass_humid_air",
     "heat_capacity_ratio_humid_air",
     "speed_of_sound_humid_air",
@@ -682,6 +684,12 @@ const EXTENSION_FRESH: [&str; 22] = [
     "modal_density",
     "mean_free_path",
     "fitzroy_reverberation_time",
+    "band_filter",
+    "weighting_filter",
+    "sos_response_db",
+    "sos_filter",
+    "weighted_band_levels",
+    "weighted_total_level",
 ];
 
 // Given the generated table, when the extension rows replay in f64 and f32, then every row
@@ -1990,5 +1998,274 @@ fn d6_7_go_document_names_exist_and_name_every_function() {
             pure.contains(name),
             "docs/go.md names {name}, which pure Go lacks"
         );
+    }
+}
+
+// A scalar component of each filter output; full buffers are also checked by binding replay.
+fn fresh_filter_call<T: Float>(function: &str, a: &[T]) -> Option<Result<T, Error>> {
+    let weight = |v: T| match common::uint(v) {
+        0 => Weighting::A,
+        1 => Weighting::C,
+        _ => Weighting::Z,
+    };
+    let mut sos = [[T::ZERO; 6]; 4];
+    Some(match function {
+        "band_filter" => ac::bands::band_filter(
+            common::uint(a[0]),
+            common::int(a[1]),
+            common::uint(a[2]),
+            a[3],
+            &mut sos,
+        )
+        .map(|_| sos[0][0]),
+        "weighting_filter" => ac::weighting::weighting_filter(weight(a[0]), a[1], &mut sos)
+            .map(|n| if n == 0 { T::ONE } else { sos[0][0] }),
+        "sos_response_db" => {
+            sos[0].copy_from_slice(&a[2..8]);
+            ac::weighting::sos_response_db(&sos[..1], a[0], a[1])
+        }
+        "sos_filter" => {
+            sos[0].copy_from_slice(&a[..6]);
+            let mut state = [[T::ZERO; 2]; 1];
+            let mut out = vec![T::ZERO; a.len() - 6];
+            ac::weighting::sos_filter(&sos[..1], &mut state, &a[6..], &mut out)
+                .map(|()| out[out.len() - 1])
+        }
+        "weighted_band_levels" => {
+            let mut out = vec![T::ZERO; a.len() - 3];
+            ac::weighting::weighted_band_levels(
+                weight(a[0]),
+                common::uint(a[1]),
+                common::int(a[2]),
+                &a[3..],
+                &mut out,
+            )
+            .map(|()| out[out.len() - 1])
+        }
+        "weighted_total_level" => ac::weighting::weighted_total_level(
+            weight(a[0]),
+            common::uint(a[1]),
+            common::int(a[2]),
+            &a[3..],
+        ),
+        _ => return None,
+    })
+}
+
+// Given one-sample impulses at index zero, when replayed, then their centre is zero.
+#[test]
+fn fresh_single_sample_centres() {
+    for r in prop_rows::<f64>("prop_centre_single") {
+        let got = ac::clarity::centre_time(&r.args[..1], r.args[1]).unwrap();
+        assert!(common::within((got - r.o).abs(), r.bound));
+    }
+    for r in prop_rows::<f32>("prop_centre_single") {
+        let a: Vec<f32> = r.args.iter().map(|&v| Float::from_f64(v)).collect();
+        let got = ac::clarity::centre_time(&a[..1], a[1]).unwrap();
+        assert!(common::within((f64::from(got) - r.o).abs(), r.bound));
+    }
+    assert!(matches!(
+        ac::clarity::centre_time(&[0.0_f64], 1000.0),
+        Err(Error::NoValue { .. })
+    ));
+}
+
+// Range-note probes: (argument position, zero accepted, negative accepted).
+// Only real arguments are varied; integer selectors have their own boundary tests.
+fn range_probes(name: &str, n: usize) -> Vec<(usize, bool, bool)> {
+    let positive = |positions: &[usize]| positions.iter().map(|&i| (i, false, false)).collect();
+    match name {
+        "db_from_power_ratio"
+        | "db_from_amplitude_ratio"
+        | "dose_to_twa"
+        | "molar_mass_humid_air"
+        | "heat_capacity_ratio_humid_air" => vec![(0, true, false)],
+        "power_ratio_from_db"
+        | "amplitude_ratio_from_db"
+        | "db_sum"
+        | "db_mean"
+        | "db_difference" => vec![(0, true, true)],
+        "exact_centre_frequency" | "band_edges" | "schroeder_decay" => Vec::new(),
+        "band_index" | "weighting_filter" | "exposure_level_from_leq" => positive(&[1]),
+        "weighted_band_levels" | "weighted_total_level" => vec![(3, true, true)],
+        "sos_filter" => vec![(6, true, true)],
+        "sos_response_db" => positive(&[0, 1]),
+        "band_filter" => positive(&[3]),
+        "speed_of_sound_humid_air" | "room_constant" => vec![(0, false, false), (1, true, false)],
+        "humid_air_density" => vec![(0, false, false), (1, false, false), (2, true, false)],
+        "equivalent_level" | "peak_level" => positive(&[n - 1]),
+        "exposure_level" | "exponential_mean_squares" => positive(&[n - 2, n - 1]),
+        "max_time_weighted_level" => positive(&[n - 3, n - 2, n - 1]),
+        "exceedance_level" => vec![(n - 1, true, false)],
+        "absorption_area" | "mean_absorption_coefficient" => {
+            vec![(0, true, false), (n / 2, true, false)]
+        }
+        "sabine_reverberation_time" => vec![
+            (0, false, false),
+            (1, true, false),
+            (2, false, false),
+            (3, true, false),
+        ],
+        "eyring_reverberation_time" => vec![
+            (0, false, false),
+            (1, false, false),
+            (2, true, false),
+            (3, false, false),
+            (4, true, false),
+        ],
+        "millington_reverberation_time" => vec![
+            (0, false, false),
+            (1, true, false),
+            (n - 2, false, false),
+            (n - 1, true, false),
+        ],
+        "decay_time_between" | "centre_time" => positive(&[4]),
+        "clarity" | "definition" => positive(&[4, 5]),
+        "critical_frequency" => vec![
+            (0, false, false),
+            (1, false, false),
+            (2, false, false),
+            (3, false, false),
+            (4, true, false),
+        ],
+        "daily_exposure_level" => vec![(n - 1, false, false), ((n - 1) / 2, true, false)],
+        "noise_dose" => vec![
+            (n - 3, false, false),
+            (n - 2, false, false),
+            ((n - 4) / 2, true, false),
+        ],
+        "allowed_duration" => positive(&[2, 3]),
+        "sabine_absorption_area" | "eyring_mean_coefficient" => {
+            let mut probes = positive(&(0..n - 1).collect::<Vec<_>>());
+            probes.push((n - 1, true, false));
+            probes
+        }
+        "direct_reverberant_level" => positive(&[1, 2, 3]),
+        "rectangular_mode_frequency" => positive(&[0, 1, 2, 6]),
+        "mode_count" | "modal_density" => vec![
+            (0, false, false),
+            (1, false, false),
+            (2, false, false),
+            (3, true, false),
+            (4, false, false),
+        ],
+        _ => positive(&(0..n).collect::<Vec<_>>()),
+    }
+}
+
+fn range_notes<T: Float>(type_name: &str) {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let mut seen = std::collections::BTreeSet::new();
+    for line in text.lines().skip(2) {
+        let f: Vec<_> = line.split('\t').collect();
+        if f[0] != type_name
+            || f[1].starts_with("prop_")
+            || f[1] == "decay_time"
+            || !seen.insert(f[1])
+        {
+            continue;
+        }
+        let a = common::args::<T>(f[3]);
+        for (i, zero, negative) in range_probes(f[1], a.len()) {
+            for (v, valid) in [(T::ZERO, zero), (-T::ONE, negative)] {
+                let mut changed = a.clone();
+                changed[i] = v;
+                let result = fresh_call(f[1], f[2], &changed).unwrap();
+                let invalid = matches!(result, Err(Error::InvalidInput { .. }));
+                assert_eq!(!invalid, valid, "{} argument {i} = {v}: {result:?}", f[1]);
+            }
+        }
+    }
+    assert_eq!(seen.len(), 62);
+}
+
+// Given spec range notes, when zero and negative real inputs are replayed, then their domains hold.
+#[test]
+fn fresh_range_note_domains_both_types() {
+    range_notes::<f64>("float64");
+    range_notes::<f32>("float32");
+}
+
+// Given the six filter functions, when nonfinite and extreme inputs are replayed, then the spec applies.
+#[test]
+fn fresh_filter_edge_matrix_both_types() {
+    filter_edges::<f64>();
+    filter_edges::<f32>();
+}
+
+fn filter_edges<T: Float>() {
+    for (function, base, position) in [
+        ("band_filter", vec![3.0, 0.0, 2.0, 48000.0], 3),
+        ("weighting_filter", vec![0.0, 48000.0], 1),
+        (
+            "sos_response_db",
+            vec![1000.0, 48000.0, 0.4, 0.2, 0.1, 1.0, -0.3, 0.15],
+            0,
+        ),
+        ("sos_filter", vec![0.4, 0.2, 0.1, 1.0, -0.3, 0.15, 1.0], 6),
+        ("weighted_band_levels", vec![0.0, 3.0, 0.0, 60.0], 3),
+        ("weighted_total_level", vec![0.0, 3.0, 0.0, 60.0], 3),
+    ] {
+        let mut a: Vec<T> = base.into_iter().map(T::from_f64).collect();
+        for v in [T::NAN, T::INFINITY] {
+            a[position] = v;
+            assert!(matches!(
+                fresh_filter_call(function, &a),
+                Some(Err(Error::InvalidInput { .. }))
+            ));
+        }
+        for v in [T::ZERO, -T::ONE, T::MIN_POSITIVE * T::EPSILON, T::MAX] {
+            a[position] = v;
+            let result = fresh_filter_call(function, &a).unwrap();
+            let invalid = match function {
+                "band_filter" | "weighting_filter" => v <= T::from_f64(2000.0),
+                "sos_response_db" => v <= T::ZERO || v >= T::from_f64(24000.0),
+                _ => false,
+            };
+            assert_eq!(
+                matches!(result, Err(Error::InvalidInput { .. })),
+                invalid,
+                "{function} {v}: {result:?}"
+            );
+            if let Ok(y) = result {
+                assert!(y.is_finite());
+            }
+        }
+    }
+}
+
+// Given generated band grids and weighting poles, when inventoried, then no requested edge is absent.
+#[test]
+fn fresh_edge_grid_coverage() {
+    let text = include_str!("sverif/generated/fresh_points.tsv");
+    let rows: Vec<Vec<&str>> = text
+        .lines()
+        .skip(2)
+        .map(|l| l.split('\t').collect())
+        .collect();
+    for typ in ["float64", "float32"] {
+        for b in 1..=4 {
+            for x in -2..=2 {
+                let args = format!("{b};{x}");
+                for (function, variant) in [
+                    ("exact_centre_frequency", "-"),
+                    ("band_edges", "lower"),
+                    ("band_edges", "centre"),
+                    ("band_edges", "upper"),
+                ] {
+                    assert!(
+                        rows.iter().any(|r| r[0] == typ
+                            && r[1] == function
+                            && r[2] == variant
+                            && r[3] == args),
+                        "{typ} {function} {variant} {args}"
+                    );
+                }
+            }
+        }
+        // Each branch is probed at its pole and both adjacent representable frequencies.
+        for name in ["a_weighting", "c_weighting"] {
+            assert!(rows.iter().filter(|r| r[0] == typ && r[1] == name).count() >= 38);
+        }
     }
 }

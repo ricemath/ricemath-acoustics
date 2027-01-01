@@ -183,7 +183,7 @@ static void arguments(unsigned int id, XLOPER12 *a, const double *x, size_t n, s
     case 57: range(a, 1, x + 2, 3); range(a, 2, x + 5, 3); scalar(a, 3, x[1]); break;
     case 58: range(a, 2, NULL, 6 * (cap == SIZE_MAX ? 3 : cap)); break;
     case 59: range(a, 0, x + 2, n - 2); scalar(a, 1, x[0]); scalar(a, 2, x[1]); break;
-    case 60: range(a, 0, x + 1, 6 * (size_t)x[0]); range(a, 1, x + 1 + 6 * (size_t)x[0], 2 * state); range(a, 2, x + 1 + 8 * (size_t)x[0], n - 1 - 8 * (size_t)x[0]); range(a, 3, NULL, cap == SIZE_MAX ? n - 1 - 8 * (size_t)x[0] : cap); break;
+    case 60: range(a, 0, x + 1, 6 * (size_t)x[0]); range(a, 1, NULL, 2 * state); for (size_t i = 0; i < 2 * state && i < 2 * (size_t)x[0]; ++i) { scalar(a[1].val.array.lparray, i, x[1 + 6 * (size_t)x[0] + i]); } range(a, 2, x + 1 + 8 * (size_t)x[0], n - 1 - 8 * (size_t)x[0]); range(a, 3, NULL, cap == SIZE_MAX ? n - 1 - 8 * (size_t)x[0] : cap); break;
     case 61: case 62: range(a, 3, x + 3, n - 3); if (id == 61) { range(a, 4, NULL, n - 3); } break;
     default: break;
     }
@@ -214,13 +214,44 @@ static int replay_row(HMODULE module, char **fields, size_t nf, unsigned long id
     int different = 0; char *cursor = NULL;
         size_t n = numbers(fields[4], x); size_t nw = numbers(fields[5], want); int status = (int)strtol(fields[6], NULL, 10);
         if (oversized_integer(id, x, n)) { return -1; }
-        size_t cap = SIZE_MAX; size_t state = 3; if (nf == 9 && fields[8][0] != '\n' && fields[8][0] != '\0') { cap = (size_t)strtoull(fields[8], &cursor, 10); if (*cursor == ',') { state = (size_t)strtoull(cursor + 1, NULL, 10); } }
+        size_t cap = SIZE_MAX; size_t state = id == 60 ? (size_t)x[0] : 3; if (nf == 9 && fields[8][0] != '\n' && fields[8][0] != '\0') { cap = (size_t)strtoull(fields[8], &cursor, 10); if (*cursor == ',') { state = (size_t)strtoull(cursor + 1, NULL, 10); } }
         XLOPER12 a[8] = {0}; arguments((unsigned int)id, a, x, n, cap, state);
         const XLOPER12 *got = invoke(module, replay_names[id], a);
         if (!matches(got, want, nw, status)) { if (previous < 10) { (void)fprintf(stderr, "%s %s: status %d, result type %u\n", fields[3], replay_names[id], status, got == NULL ? 0U : got->xltype); } different = 1; }
         else if (status == 0) { valid[id] += 1; }
         for (size_t i = 0; i < 8; ++i) { if (a[i].xltype == xltypeMulti) { free(a[i].val.array.lparray); } }
     return different;
+}
+/* Given SOS sections and optional capacities, When replayed, Then output and state match C. */
+static int sos_capacity_contract(HMODULE module) {
+    int differences = 0;
+    for (size_t trial = 0; trial < 6; ++trial) {
+        const size_t sections = trial < 3 ? trial + 1 : 1;
+        size_t state_rows = sections;
+        if (trial == 3) { state_rows = 0; }
+        if (trial == 4) { state_rows = 4; }
+        const size_t output_count = trial == 5 ? 1 : 2;
+        double sos[18] = {0}; double state[8] = {0}; double out[2] = {0};
+        const double input[] = {1, 2}; double x[27] = {0}; double want[10] = {0};
+        for (size_t i = 0; i < sections; ++i) { sos[6 * i] = 1; sos[6 * i + 3] = 1; state[2 * i] = (double)(i + 1); }
+        x[0] = (double)sections;
+        memcpy(x + 1, sos, 6 * sections * sizeof(double));
+        memcpy(x + 1 + 6 * sections, state, 2 * sections * sizeof(double));
+        memcpy(x + 1 + 8 * sections, input, sizeof(input));
+        const int status = rm_acoustics_sos_filter(sos, sections, state, state_rows, input, 2, out, output_count, NULL);
+        memcpy(want, out, sizeof(out)); memcpy(want + 2, state, 2 * state_rows * sizeof(double));
+        char encoded_x[27 * 17 + 1] = {0}; char encoded_want[10 * 17 + 1] = {0};
+        const size_t count = 3 + 8 * sections;
+        for (size_t i = 0; i < count; ++i) { (void)snprintf(encoded_x + 17 * i, 18, "%016llx,", (unsigned long long)replay_bits(x[i])); }
+        for (size_t i = 0; i < 2 + 2 * state_rows; ++i) { (void)snprintf(encoded_want + 17 * i, 18, "%016llx,", (unsigned long long)replay_bits(want[i])); }
+        char encoded_status[16]; char capacities[32];
+        (void)snprintf(encoded_status, sizeof(encoded_status), "%d", status);
+        (void)snprintf(capacities, sizeof(capacities), "%llu,%llu", (unsigned long long)output_count, (unsigned long long)state_rows);
+        char *fields[] = {"R", "f64", "60", "sos_capacity_contract", encoded_x, encoded_want, encoded_status, "-", capacities};
+        unsigned int valid[63] = {0};
+        differences += replay_row(module, fields, trial < 3 ? 8 : 9, 60, x, want, valid, differences);
+    }
+    return differences;
 }
 static size_t fields_of(char *line, char **fields) {
     size_t nf = 1; fields[0] = line;

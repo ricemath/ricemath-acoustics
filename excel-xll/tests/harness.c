@@ -175,6 +175,7 @@ int main(int argc, char **argv) {
     version_text(module);
     unary(module, "xll_molar_mass_humid_air", 0.01, rm_acoustics_molar_mass_humid_air);
     unary(module, "xll_heat_capacity_ratio_humid_air", 0.01, rm_acoustics_heat_capacity_ratio_humid_air);
+    failures += sos_capacity_contract(module);
     error_mapping(); integer_limits(module); checked_integers(module); range_contracts(module); failures += replay(module, argv[2]);
     check(close_addin() == 1); reject_registration = 1; check(open_addin() == 0);
      check(unregistrations == (int)ROW_COUNT + 1); check(close_addin() == 1); check(FreeLibrary(module) != 0);

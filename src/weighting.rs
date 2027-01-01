@@ -429,6 +429,10 @@ pub fn weighting_filter<T: Float>(
     let head = rows64
         .get(..n)
         .ok_or_else(|| crate::error::invalid("sos", "too short"))?;
+    // Generated nonfinite coefficients are arithmetic failure, not invalid caller SOS.
+    for coefficient in head.iter().flatten() {
+        value(*coefficient)?;
+    }
     let db = frequency_weighting(weighting, reference)? - sos_response_db(head, reference, fs)?;
     let gain = value((db / 20.0).exp10())?;
     for b in &mut rows64[0][..3] {
@@ -436,7 +440,7 @@ pub fn weighting_filter<T: Float>(
     }
     for (dest, src) in sos.iter_mut().zip(rows64.iter()).take(n) {
         for (d, s) in dest.iter_mut().zip(src) {
-            *d = T::from_f64(*s);
+            *d = value(T::from_f64(*s))?;
         }
     }
     Ok(n)
