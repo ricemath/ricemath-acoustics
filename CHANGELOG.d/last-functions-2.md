@@ -1,0 +1,1 @@
+- Record the existing MATLAB and Perl exclusions for `level_sum_and_distance` in the shared language coverage table and remove those names from their generated gap lists.

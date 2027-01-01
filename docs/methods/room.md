@@ -195,3 +195,25 @@ Steps: check volume, speed > 0, each of the three areas > 0 and each coefficient
 Range and errors: InvalidInput with the name; NoValue when not finite.
 
 Source: no source read. The code does not use air attenuation. When all coefficients are 1 the sum is 0 and the time is 0.
+
+## fitzroy_reverberation_time_u
+
+The value is obtained by calling `fitzroy_reverberation_time` in the caller's float type,
+with no change to its operations or its source gap. This section derives the uncertainty
+of that given relation, not the room model itself. Its inputs are volume in m³, three
+paired-wall areas in m², three dimensionless absorption coefficients, and speed in m/s.
+
+Write each independent input as x_i + e_i with E[e_i] = 0 and E[e_i²] = u_i².
+The first-order Taylor expansion gives f(x+e) - f(x) = sum_i g_i e_i.
+Squaring and taking expectations eliminates cross terms because independent zero-mean
+errors have E[e_i e_j] = 0. Thus u_f² = sum_i (g_i u_i)², in seconds squared.
+The algorithm accumulates these contributions with hypot, without storing covariance.
+
+The gradient is estimated in f64: central differences at h and h/2 give a Richardson
+estimate (4 D(h/2) - D(h))/3. Left and right second-order estimates must agree, and
+so must the two widths, with a rounding-noise allowance. Up to eight quarter-width
+steps are tried. At a domain boundary only, consistent one-sided estimates are tried.
+A corner, jump, infinite slope or nonfinite propagated result is unavailable. Exact
+inputs are not varied. A two-standard-deviation domain crossing reports NearLimit.
+Inputs retain the plain function's domain; invalid standard deviations are rejected.
+The result value remains the plain result, and the deviation is rounded once to T.
