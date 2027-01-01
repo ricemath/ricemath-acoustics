@@ -199,6 +199,7 @@ fn replay_row(
     let kind = status & 0xff;
     let ok = match row.error.as_str() {
         "-" => status == 0,
+        "fresh_error" => kind == 1 || kind == 2,
         "NoValue" => kind == 2,
         e => kind == 1 && e.strip_prefix("InvalidInput:") == Some(detail.as_str()),
     };
@@ -242,8 +243,67 @@ fn main() {
             count += 1;
         }
     }
+    count += fresh_results(&mut failures);
     writeln!(std::io::stdout(), "END {count}").unwrap_or_else(|e| die(e.to_string()));
     if failures > 0 {
         die(format!("{failures} failing rows"));
     }
+}
+
+/// Transform supplemental oracle arguments into the public adapter's flat ABI.
+fn fresh_flat(row: &Row, single: bool) -> (String, Vec<f64>, Vec<usize>) {
+    let a: Vec<f64> = row.args.split(';').map(num).collect();
+    let n = a.len();
+    let args = match row.function.as_str() {
+        "band_filter" | "weighting_filter" | "weighted_band_levels" | "weighted_total_level" | "sos_response_db" => a,
+        "sos_filter" => [vec![1.0], part(&a, ..6).to_vec(), vec![0.0; 2], part(&a, 6..).to_vec()].concat(),
+        "exponential_mean_squares" | "max_time_weighted_level" | "peak_level" => {
+            let k = match row.function.as_str() { "peak_level" => 1, "max_time_weighted_level" => 3, _ => 2 };
+            [part(&a, n-k..).to_vec(), part(&a, ..n-k).to_vec()].concat()
+        }
+        "daily_exposure_level" => [vec![at(&a, n-1), number((n-1)/2)], part(&a, ..n-1).to_vec()].concat(),
+        "noise_dose" => [part(&a, n-4..).to_vec(), vec![number((n-4)/2)], part(&a, ..n-4).to_vec()].concat(),
+        _ => return transform(row, single, &a),
+    };
+    (row.function.clone(), args, Vec::new())
+}
+
+/// Fresh supplemental calls, including five independently marshalled bad calls per function/type.
+fn fresh_results(failures: &mut usize) -> usize {
+    let text = include_str!("../../tests/sverif/generated/fresh_points.tsv");
+    let mut counts = std::collections::BTreeMap::<(bool, String), usize>::new();
+    let mut count = 0;
+    for (i, line) in text.lines().skip(2).enumerate() {
+        let f: Vec<&str> = line.split('\t').collect();
+        if at(&f, 1).starts_with("prop_") || closed(at(&f, 1)) { continue; }
+        let single = at(&f, 0) == "float32";
+        let row = Row { function: at(&f, 1).into(), variant: at(&f, 2).into(), args: at(&f, 3).into(), error: "-".into(), case: format!("fresh:{i}") };
+        let call = fresh_flat(&row, single);
+        let result = replay_row(&row, single, (&call.0, call.1.clone(), call.2.clone()), failures);
+        writeln!(std::io::stdout(), "{result}").unwrap_or_else(|e| die(e.to_string()));
+        count += 1;
+        let used = counts.entry((single, row.function.clone())).or_default();
+        if *used < 5 {
+            let mut args = call.1;
+            // Integer selectors stay valid; NaN reaches a core real argument.
+            let position = match row.function.as_str() {
+                "exact_centre_frequency" | "band_edges" => 0,
+                "band_filter" => 3,
+                "band_index" | "frequency_weighting" | "weighting_filter" | "absorption_area" | "mean_absorption_coefficient" => 1,
+                "weighted_band_levels" | "weighted_total_level" => 3,
+                "sos_filter" => 1,
+                _ => 0,
+            };
+            let mut bad = row;
+            bad.error = "fresh_error".into();
+            bad.case = format!("fresh-bad:{i}");
+            if matches!(bad.function.as_str(), "exact_centre_frequency" | "band_edges") { *slot(&mut args, position) = 0.0; }
+            else { *slot(&mut args, position) = f64::NAN; }
+            let result = replay_row(&bad, single, (&call.0, args, call.2), failures);
+            writeln!(std::io::stdout(), "{result}").unwrap_or_else(|e| die(e.to_string()));
+            count += 1;
+        }
+        *used += 1;
+    }
+    count
 }
