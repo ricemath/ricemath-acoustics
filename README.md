@@ -1682,6 +1682,18 @@ The test values come from the Python libraries mpmath, numpy and `acoustics` (al
 
 Licence of this crate: MIT OR Apache-2.0, as declared in [Cargo.toml](https://github.com/ricemath/ricemath-acoustics/blob/main/Cargo.toml).
 
+### Additional measured forms
+
+| Function | Result unit | Use |
+|---|---|---|
+| `centre_time_u` | s | Independent measured form; caller work slices for list inputs. |
+| `equivalent_level_u` | dB | Independent measured form; caller work slices for list inputs. |
+| `exposure_level_u` | dB | Independent measured form; caller work slices for list inputs. |
+| `daily_exposure_level_u` | dB | Independent measured form; caller work slices for list inputs. |
+| `calibration_factor_u` | Pa per sample unit | Independent measured form; caller work slices for list inputs. |
+| `rectangular_mode_frequency_u` | Hz | Independent measured form; caller work slices for list inputs. |
+| `fitzroy_reverberation_time_u` | s | Independent measured form; caller work slices for list inputs. |
+
 ## Release notes
 
 Newest first. This list shows what a Rust user can see. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-acoustics/blob/main/CHANGELOG.md) has the notes for all languages.

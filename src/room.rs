@@ -1666,7 +1666,8 @@ pub fn rectangular_mode_frequency_u<T: Float>(
 ///
 /// # References
 ///
-/// Same as [`fitzroy_reverberation_time`]: see the references there.
+/// - derived: the equation is in the method section.
+/// - Method: `docs/methods/room.md#fitzroy_reverberation_time_u`.
 pub fn fitzroy_reverberation_time_u<T: Float>(
     volume: Measured<T>,
     areas: [Measured<T>; 3],

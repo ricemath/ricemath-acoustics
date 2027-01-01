@@ -96,6 +96,12 @@ var pendingGo = map[string]bool{}
 
 func init() {
 	for _, name := range []string{
+		"centre_time_u",
+		"equivalent_level_u",
+		"exposure_level_u",
+		"daily_exposure_level_u",
+		"rectangular_mode_frequency_u",
+		"fitzroy_reverberation_time_u",
 		"a_weighting_propagate", "a_weighting_u",
 		"c_weighting_propagate", "c_weighting_u",
 		"direct_reverberant_level_propagate",
