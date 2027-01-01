@@ -82,6 +82,7 @@ pub mod db;
 pub mod decay;
 pub mod levels;
 pub mod loudness;
+mod numeric_slope;
 pub mod partition;
 pub mod recording;
 pub mod room;
