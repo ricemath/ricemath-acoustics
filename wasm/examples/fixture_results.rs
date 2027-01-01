@@ -323,15 +323,13 @@ fn fresh_results(failures: &mut usize) -> usize {
             let mut args = call.1;
             // Integer selectors stay valid; NaN reaches a core real argument.
             let position = match row.function.as_str() {
-                "exact_centre_frequency" | "band_edges" => 0,
-                "band_filter" => 3,
+                "band_filter" | "weighted_band_levels" | "weighted_total_level" => 3,
                 "band_index"
                 | "frequency_weighting"
                 | "weighting_filter"
                 | "absorption_area"
-                | "mean_absorption_coefficient" => 1,
-                "weighted_band_levels" | "weighted_total_level" => 3,
-                "sos_filter" => 1,
+                | "mean_absorption_coefficient"
+                | "sos_filter" => 1,
                 _ => 0,
             };
             let mut bad = row;
