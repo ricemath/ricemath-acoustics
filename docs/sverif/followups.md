@@ -43,3 +43,9 @@ CRITERIA:
 3. Given one-sample impulses and an all-zero impulse, when `centre_time` runs, then it returns the route O value or `NoValue` for all zeros.
 4. Given the range notes of spec/*.yaml, when a test reads them, then 0 and a negative value give `InvalidInput` for "> 0" and a valid result for ">= 0" for every function.
 5. Given docs/sverif/report.md, when D3.3, D3.12, D3.15 and D3.27 are read, then each is yes with a test name.
+
+STATUS OF EACH FINDING (this task, no new fresh points drawn)
+- SVERIF-FIX-R4-1-FILTER-EXTENSION-FRESH-POINTS (D2.28, D3.34): not repaired. It needs new mpmath formulas in tools/sverif/fresh_points.py for 6 functions, a regenerated tests/sverif/generated/fresh_points.tsv and f64/f32 replay in tests/sverif.rs. This row stays as its own task with its 4 criteria.
+- SVERIF-FIX-R4-2-WASM-PYTHON-FRESH-REPLAY (D5.16): not repaired. It needs wasm and Python replay tests that are run with the wasm and Python tool chains. Own task.
+- SVERIF-FIX-R4-3-EDGE-GRIDS-BANDS-WEIGHTING-CLARITY (D3.3, D3.12, D3.15, D3.27): not repaired. It needs new generated grids. Own task.
+No `#[ignore]` exists in src/ or tests/ on this base, so none was removed. No code is wrong in the findings above, so no change log entry is needed.
