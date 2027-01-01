@@ -659,7 +659,7 @@ fn fresh_call_ext<T: Float>(function: &str, a: &[T]) -> Option<Result<T, Error>>
 
 // The extension functions with fresh rows in the generated table (D2.28); the filter and
 // weighted band functions are not drawn yet (docs/sverif/report.md D2.28 names the limit).
-const EXTENSION_FRESH: [&str; 22] = [
+const EXTENSION_FRESH: [&str; 28] = [
     "molar_mass_humid_air",
     "heat_capacity_ratio_humid_air",
     "speed_of_sound_humid_air",
@@ -682,6 +682,12 @@ const EXTENSION_FRESH: [&str; 22] = [
     "modal_density",
     "mean_free_path",
     "fitzroy_reverberation_time",
+    "band_filter",
+    "weighting_filter",
+    "sos_response_db",
+    "sos_filter",
+    "weighted_band_levels",
+    "weighted_total_level",
 ];
 
 // Given the generated table, when the extension rows replay in f64 and f32, then every row

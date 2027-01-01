@@ -3,3 +3,4 @@ I will repair remaining findings with focused regression tests and update their 
 I will preserve generated-file provenance and run the relevant focused gate checks.
 The full gate is reserved for factory validation under the session instructions.
 - 2027-01-01T06:05:06Z launcher: no commit for 61 s; 122 s elapsed. Files changed so far: docs/worker-notes/demand-5be2041ae85b41ada5fcbcb9559c158b.md.
+The current report leaves F4 open: six extension oracles, edge grids and binding fresh replay; historical F1/F2/F3/F5/F6 are closed. Existing independent oracle helpers can supply the missing filter values without new sources.
