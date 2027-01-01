@@ -224,10 +224,12 @@ static int replay_row(HMODULE module, char **fields, size_t nf, unsigned long id
 }
 /* Given SOS sections and optional capacities, When replayed, Then output and state match C. */
 static int sos_capacity_contract(HMODULE module) {
-    int failures = 0;
+    int differences = 0;
     for (size_t trial = 0; trial < 6; ++trial) {
         const size_t sections = trial < 3 ? trial + 1 : 1;
-        const size_t state_rows = trial == 3 ? 0 : (trial == 4 ? 4 : sections);
+        size_t state_rows = sections;
+        if (trial == 3) { state_rows = 0; }
+        if (trial == 4) { state_rows = 4; }
         const size_t output_count = trial == 5 ? 1 : 2;
         double sos[18] = {0}; double state[8] = {0}; double out[2] = {0};
         const double input[] = {1, 2}; double x[27] = {0}; double want[10] = {0};
@@ -247,9 +249,9 @@ static int sos_capacity_contract(HMODULE module) {
         (void)snprintf(capacities, sizeof(capacities), "%llu,%llu", (unsigned long long)output_count, (unsigned long long)state_rows);
         char *fields[] = {"R", "f64", "60", "sos_capacity_contract", encoded_x, encoded_want, encoded_status, "-", capacities};
         unsigned int valid[63] = {0};
-        failures += replay_row(module, fields, trial < 3 ? 8 : 9, 60, x, want, valid, failures);
+        differences += replay_row(module, fields, trial < 3 ? 8 : 9, 60, x, want, valid, differences);
     }
-    return failures;
+    return differences;
 }
 static size_t fields_of(char *line, char **fields) {
     size_t nf = 1; fields[0] = line;
