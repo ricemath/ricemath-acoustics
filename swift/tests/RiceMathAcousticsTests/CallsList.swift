@@ -6,7 +6,9 @@ import RiceMathAcoustics
 /// One call of each function. The coverage test reads this file and runs the calls.
 enum Calls {
     static let names: [String] = [
+        "rm_acoustics_db_from_power_ratio",
         "rm_acoustics_db_from_power_ratio_f32",
+        "rm_acoustics_db_from_amplitude_ratio",
         "rm_acoustics_db_from_amplitude_ratio_f32",
         "rm_acoustics_power_ratio_from_db",
         "rm_acoustics_power_ratio_from_db_f32",
@@ -313,8 +315,14 @@ enum Calls {
     /// Runs the call of one function; false when there is none.
     static func run(_ name: String) throws -> Bool {
         switch name {
+        case "rm_acoustics_db_from_power_ratio":
+            _ = try Acoustics.dbFromPowerRatio(ratio: Double(1.0))
+            return true
         case "rm_acoustics_db_from_power_ratio_f32":
             _ = try Acoustics.dbFromPowerRatio(ratio: Float(1.0))
+            return true
+        case "rm_acoustics_db_from_amplitude_ratio":
+            _ = try Acoustics.dbFromAmplitudeRatio(ratio: Double(1.0))
             return true
         case "rm_acoustics_db_from_amplitude_ratio_f32":
             _ = try Acoustics.dbFromAmplitudeRatio(ratio: Float(1.0))

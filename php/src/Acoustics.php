@@ -15,6 +15,17 @@ final class Acoustics
     {
     }
 
+    /** Calls the C function `rm_acoustics_db_from_power_ratio`. @throws AcousticsException when the library rejects an input */
+    public static function dbFromPowerRatio(float $ratio): float
+    {
+        $ffi = Native::ffi();
+        $out = $ffi->new('double');
+        $detail = $ffi->new('rm_acoustics_error_detail');
+        $status = $ffi->rm_acoustics_db_from_power_ratio($ratio, FFI::addr($out), FFI::addr($detail));
+        Native::check($status, $detail);
+        return $out->cdata;
+    }
+
     /** Calls the C function `rm_acoustics_db_from_power_ratio_f32`. @throws AcousticsException when the library rejects an input */
     public static function dbFromPowerRatioF32(float $ratio): float
     {
@@ -22,6 +33,17 @@ final class Acoustics
         $out = $ffi->new('float');
         $detail = $ffi->new('rm_acoustics_error_detail');
         $status = $ffi->rm_acoustics_db_from_power_ratio_f32($ratio, FFI::addr($out), FFI::addr($detail));
+        Native::check($status, $detail);
+        return $out->cdata;
+    }
+
+    /** Calls the C function `rm_acoustics_db_from_amplitude_ratio`. @throws AcousticsException when the library rejects an input */
+    public static function dbFromAmplitudeRatio(float $ratio): float
+    {
+        $ffi = Native::ffi();
+        $out = $ffi->new('double');
+        $detail = $ffi->new('rm_acoustics_error_detail');
+        $status = $ffi->rm_acoustics_db_from_amplitude_ratio($ratio, FFI::addr($out), FFI::addr($detail));
         Native::check($status, $detail);
         return $out->cdata;
     }

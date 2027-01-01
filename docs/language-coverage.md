@@ -17,8 +17,6 @@ Never join both sides: this brings back lines of finished functions.
 | PHP | rm_acoustics_level_sum_and_distance_f32 | It gives a record of several results; the single functions that it joins are in this language. |
 | Swift | rm_acoustics_level_sum_and_distance | It gives a record of several results; the single functions that it joins are in this language. |
 | Swift | rm_acoustics_level_sum_and_distance_f32 | It gives a record of several results; the single functions that it joins are in this language. |
-| Kotlin | rm_acoustics_db_from_power_ratio | the forms of this language come with its own task |
-| Kotlin | rm_acoustics_db_from_amplitude_ratio | the forms of this language come with its own task |
 | Kotlin | rm_acoustics_speed_of_sound_air_ratio | the forms of this language come with its own task |
 | Kotlin | rm_acoustics_speed_of_sound_air_i64 | the forms of this language come with its own task |
 | Kotlin | rm_acoustics_air_density_ratio | the forms of this language come with its own task |
@@ -95,8 +93,6 @@ Never join both sides: this brings back lines of finished functions.
 | Kotlin | rm_acoustics_c_weighting_i64 | the forms of this language come with its own task |
 | Kotlin | rm_acoustics_frequency_weighting_ratio | the forms of this language come with its own task |
 | Kotlin | rm_acoustics_frequency_weighting_i64 | the forms of this language come with its own task |
-| PHP | rm_acoustics_db_from_power_ratio | the forms of this language come with its own task |
-| PHP | rm_acoustics_db_from_amplitude_ratio | the forms of this language come with its own task |
 | PHP | rm_acoustics_speed_of_sound_air_ratio | the forms of this language come with its own task |
 | PHP | rm_acoustics_speed_of_sound_air_i64 | the forms of this language come with its own task |
 | PHP | rm_acoustics_air_density_ratio | the forms of this language come with its own task |
@@ -173,8 +169,6 @@ Never join both sides: this brings back lines of finished functions.
 | PHP | rm_acoustics_c_weighting_i64 | the forms of this language come with its own task |
 | PHP | rm_acoustics_frequency_weighting_ratio | the forms of this language come with its own task |
 | PHP | rm_acoustics_frequency_weighting_i64 | the forms of this language come with its own task |
-| Swift | rm_acoustics_db_from_power_ratio | the forms of this language come with its own task |
-| Swift | rm_acoustics_db_from_amplitude_ratio | the forms of this language come with its own task |
 | Swift | rm_acoustics_speed_of_sound_air_ratio | the forms of this language come with its own task |
 | Swift | rm_acoustics_speed_of_sound_air_i64 | the forms of this language come with its own task |
 | Swift | rm_acoustics_air_density_ratio | the forms of this language come with its own task |
@@ -251,8 +245,6 @@ Never join both sides: this brings back lines of finished functions.
 | Swift | rm_acoustics_c_weighting_i64 | the forms of this language come with its own task |
 | Swift | rm_acoustics_frequency_weighting_ratio | the forms of this language come with its own task |
 | Swift | rm_acoustics_frequency_weighting_i64 | the forms of this language come with its own task |
-| wasm | db_from_power_ratio | the forms of this language come with its own task |
-| wasm | db_from_amplitude_ratio | the forms of this language come with its own task |
 | wasm | speed_of_sound_air_ratio | the forms of this language come with its own task |
 | wasm | speed_of_sound_air_i64 | the forms of this language come with its own task |
 | wasm | air_density_ratio | the forms of this language come with its own task |
@@ -329,8 +321,6 @@ Never join both sides: this brings back lines of finished functions.
 | wasm | c_weighting_i64 | the forms of this language come with its own task |
 | wasm | frequency_weighting_ratio | the forms of this language come with its own task |
 | wasm | frequency_weighting_i64 | the forms of this language come with its own task |
-| python | db_from_power_ratio | the forms of this language come with its own task |
-| python | db_from_amplitude_ratio | the forms of this language come with its own task |
 | python | speed_of_sound_air_ratio | the forms of this language come with its own task |
 | python | speed_of_sound_air_i64 | the forms of this language come with its own task |
 | python | air_density_ratio | the forms of this language come with its own task |
@@ -407,8 +397,6 @@ Never join both sides: this brings back lines of finished functions.
 | python | c_weighting_i64 | the forms of this language come with its own task |
 | python | frequency_weighting_ratio | the forms of this language come with its own task |
 | python | frequency_weighting_i64 | the forms of this language come with its own task |
-| go | db_from_power_ratio | the forms of this language come with its own task |
-| go | db_from_amplitude_ratio | the forms of this language come with its own task |
 | go | speed_of_sound_air_ratio | the forms of this language come with its own task |
 | go | speed_of_sound_air_i64 | the forms of this language come with its own task |
 | go | air_density_ratio | the forms of this language come with its own task |
@@ -485,8 +473,6 @@ Never join both sides: this brings back lines of finished functions.
 | go | c_weighting_i64 | the forms of this language come with its own task |
 | go | frequency_weighting_ratio | the forms of this language come with its own task |
 | go | frequency_weighting_i64 | the forms of this language come with its own task |
-| ada | db_from_power_ratio | the forms of this language come with its own task |
-| ada | db_from_amplitude_ratio | the forms of this language come with its own task |
 | ada | speed_of_sound_air_ratio | the forms of this language come with its own task |
 | ada | speed_of_sound_air_i64 | the forms of this language come with its own task |
 | ada | air_density_ratio | the forms of this language come with its own task |
@@ -563,8 +549,6 @@ Never join both sides: this brings back lines of finished functions.
 | ada | c_weighting_i64 | the forms of this language come with its own task |
 | ada | frequency_weighting_ratio | the forms of this language come with its own task |
 | ada | frequency_weighting_i64 | the forms of this language come with its own task |
-| r | db_from_power_ratio | the forms of this language come with its own task |
-| r | db_from_amplitude_ratio | the forms of this language come with its own task |
 | r | speed_of_sound_air_ratio | the forms of this language come with its own task |
 | r | speed_of_sound_air_i64 | the forms of this language come with its own task |
 | r | air_density_ratio | the forms of this language come with its own task |
@@ -641,8 +625,6 @@ Never join both sides: this brings back lines of finished functions.
 | r | c_weighting_i64 | the forms of this language come with its own task |
 | r | frequency_weighting_ratio | the forms of this language come with its own task |
 | r | frequency_weighting_i64 | the forms of this language come with its own task |
-| java | db_from_power_ratio | the forms of this language come with its own task |
-| java | db_from_amplitude_ratio | the forms of this language come with its own task |
 | java | speed_of_sound_air_ratio | the forms of this language come with its own task |
 | java | speed_of_sound_air_i64 | the forms of this language come with its own task |
 | java | air_density_ratio | the forms of this language come with its own task |
@@ -719,8 +701,6 @@ Never join both sides: this brings back lines of finished functions.
 | java | c_weighting_i64 | the forms of this language come with its own task |
 | java | frequency_weighting_ratio | the forms of this language come with its own task |
 | java | frequency_weighting_i64 | the forms of this language come with its own task |
-| csharp | db_from_power_ratio | the forms of this language come with its own task |
-| csharp | db_from_amplitude_ratio | the forms of this language come with its own task |
 | csharp | speed_of_sound_air_ratio | the forms of this language come with its own task |
 | csharp | speed_of_sound_air_i64 | the forms of this language come with its own task |
 | csharp | air_density_ratio | the forms of this language come with its own task |
@@ -797,8 +777,6 @@ Never join both sides: this brings back lines of finished functions.
 | csharp | c_weighting_i64 | the forms of this language come with its own task |
 | csharp | frequency_weighting_ratio | the forms of this language come with its own task |
 | csharp | frequency_weighting_i64 | the forms of this language come with its own task |
-| fortran | db_from_power_ratio | the forms of this language come with its own task |
-| fortran | db_from_amplitude_ratio | the forms of this language come with its own task |
 | fortran | speed_of_sound_air_ratio | the forms of this language come with its own task |
 | fortran | speed_of_sound_air_i64 | the forms of this language come with its own task |
 | fortran | air_density_ratio | the forms of this language come with its own task |
@@ -875,8 +853,6 @@ Never join both sides: this brings back lines of finished functions.
 | fortran | c_weighting_i64 | the forms of this language come with its own task |
 | fortran | frequency_weighting_ratio | the forms of this language come with its own task |
 | fortran | frequency_weighting_i64 | the forms of this language come with its own task |
-| cobol | db_from_power_ratio | the forms of this language come with its own task |
-| cobol | db_from_amplitude_ratio | the forms of this language come with its own task |
 | cobol | speed_of_sound_air_ratio | the forms of this language come with its own task |
 | cobol | speed_of_sound_air_i64 | the forms of this language come with its own task |
 | cobol | air_density_ratio | the forms of this language come with its own task |
@@ -953,8 +929,6 @@ Never join both sides: this brings back lines of finished functions.
 | cobol | c_weighting_i64 | the forms of this language come with its own task |
 | cobol | frequency_weighting_ratio | the forms of this language come with its own task |
 | cobol | frequency_weighting_i64 | the forms of this language come with its own task |
-| perl | db_from_power_ratio | the forms of this language come with its own task |
-| perl | db_from_amplitude_ratio | the forms of this language come with its own task |
 | perl | speed_of_sound_air_ratio | the forms of this language come with its own task |
 | perl | speed_of_sound_air_i64 | the forms of this language come with its own task |
 | perl | air_density_ratio | the forms of this language come with its own task |
@@ -1031,8 +1005,6 @@ Never join both sides: this brings back lines of finished functions.
 | perl | c_weighting_i64 | the forms of this language come with its own task |
 | perl | frequency_weighting_ratio | the forms of this language come with its own task |
 | perl | frequency_weighting_i64 | the forms of this language come with its own task |
-| matlab | db_from_power_ratio | the forms of this language come with its own task |
-| matlab | db_from_amplitude_ratio | the forms of this language come with its own task |
 | matlab | speed_of_sound_air_ratio | the forms of this language come with its own task |
 | matlab | speed_of_sound_air_i64 | the forms of this language come with its own task |
 | matlab | air_density_ratio | the forms of this language come with its own task |
@@ -1109,8 +1081,6 @@ Never join both sides: this brings back lines of finished functions.
 | matlab | c_weighting_i64 | the forms of this language come with its own task |
 | matlab | frequency_weighting_ratio | the forms of this language come with its own task |
 | matlab | frequency_weighting_i64 | the forms of this language come with its own task |
-| excel | db_from_power_ratio | the forms of this language come with its own task |
-| excel | db_from_amplitude_ratio | the forms of this language come with its own task |
 | excel | speed_of_sound_air_ratio | the forms of this language come with its own task |
 | excel | speed_of_sound_air_i64 | the forms of this language come with its own task |
 | excel | air_density_ratio | the forms of this language come with its own task |
@@ -1187,8 +1157,6 @@ Never join both sides: this brings back lines of finished functions.
 | excel | c_weighting_i64 | the forms of this language come with its own task |
 | excel | frequency_weighting_ratio | the forms of this language come with its own task |
 | excel | frequency_weighting_i64 | the forms of this language come with its own task |
-| excel-xll | db_from_power_ratio | the forms of this language come with its own task |
-| excel-xll | db_from_amplitude_ratio | the forms of this language come with its own task |
 | excel-xll | speed_of_sound_air_ratio | the forms of this language come with its own task |
 | excel-xll | speed_of_sound_air_i64 | the forms of this language come with its own task |
 | excel-xll | air_density_ratio | the forms of this language come with its own task |

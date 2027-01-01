@@ -5,11 +5,29 @@ import CRiceMathAcoustics
 
 /// The sound functions of the C library. Each function calls one C function.
 public enum Acoustics {
+    /// Calls the C function `rm_acoustics_db_from_power_ratio`. Throws `AcousticsError` on a rejected input.
+    public static func dbFromPowerRatio(ratio: Double) throws -> Double {
+        var out = Double()
+        var detail = rm_acoustics_error_detail()
+        let status = rm_acoustics_db_from_power_ratio(ratio, &out, &detail)
+        try Native.check(status, detail)
+        return out
+    }
+
     /// Calls the C function `rm_acoustics_db_from_power_ratio_f32`. Throws `AcousticsError` on a rejected input.
     public static func dbFromPowerRatio(ratio: Float) throws -> Float {
         var out = Float()
         var detail = rm_acoustics_error_detail()
         let status = rm_acoustics_db_from_power_ratio_f32(ratio, &out, &detail)
+        try Native.check(status, detail)
+        return out
+    }
+
+    /// Calls the C function `rm_acoustics_db_from_amplitude_ratio`. Throws `AcousticsError` on a rejected input.
+    public static func dbFromAmplitudeRatio(ratio: Double) throws -> Double {
+        var out = Double()
+        var detail = rm_acoustics_error_detail()
+        let status = rm_acoustics_db_from_amplitude_ratio(ratio, &out, &detail)
         try Native.check(status, detail)
         return out
     }

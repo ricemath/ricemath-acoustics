@@ -9,7 +9,9 @@ use RiceMath\Acoustics\Measured;
 
 /** One call of each method. The coverage test reads this list and runs it. */
 return [
+    'dbFromPowerRatio' => fn () => Acoustics::dbFromPowerRatio(1.0),
     'dbFromPowerRatioF32' => fn () => Acoustics::dbFromPowerRatioF32(1.0),
+    'dbFromAmplitudeRatio' => fn () => Acoustics::dbFromAmplitudeRatio(1.0),
     'dbFromAmplitudeRatioF32' => fn () => Acoustics::dbFromAmplitudeRatioF32(1.0),
     'powerRatioFromDb' => fn () => Acoustics::powerRatioFromDb(1.0),
     'powerRatioFromDbF32' => fn () => Acoustics::powerRatioFromDbF32(1.0),
