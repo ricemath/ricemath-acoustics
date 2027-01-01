@@ -577,7 +577,9 @@ def allowed_duration_f32(
 ) -> float: ...
 @overload
 def dose_to_twa(
-    dose: NumberInput, criterion_level: NumberInput, exchange_rate: NumberInput
+    dose: NumberInput,
+    criterion_level: NumberInput,
+    exchange_rate: NumberInput,
 ) -> float: ...
 @overload
 def dose_to_twa(
@@ -604,7 +606,9 @@ B: TypeAlias = array[F]
 
 @overload
 def mass_law_normal(
-    surface_mass: NumberInput, frequency: NumberInput, impedance: NumberInput
+    surface_mass: NumberInput,
+    frequency: NumberInput,
+    impedance: NumberInput,
 ) -> F: ...
 @overload
 def mass_law_normal(
@@ -766,7 +770,8 @@ def millington_reverberation_time_f32(
 ) -> F: ...
 @overload
 def room_constant(
-    absorption_area: NumberInput, mean_coefficient: NumberInput
+    absorption_area: NumberInput,
+    mean_coefficient: NumberInput,
 ) -> float | Fraction: ...
 @overload
 def room_constant(
@@ -808,7 +813,9 @@ def direct_reverberant_level_f32(
 ) -> F: ...
 @overload
 def schroeder_frequency(
-    reverberation_time: NumberInput, volume: NumberInput, speed: NumberInput
+    reverberation_time: NumberInput,
+    volume: NumberInput,
+    speed: NumberInput,
 ) -> F: ...
 @overload
 def schroeder_frequency(
@@ -903,7 +910,10 @@ def mean_free_path_f32(
     area: float | UncertainLike,
 ) -> UncertainResult: ...
 def fitzroy_reverberation_time(
-    volume: NumberInput, areas: V, coefficients: V, speed: NumberInput
+    volume: NumberInput,
+    areas: V,
+    coefficients: V,
+    speed: NumberInput,
 ) -> F: ...
 def fitzroy_reverberation_time_f32(
     volume: F,

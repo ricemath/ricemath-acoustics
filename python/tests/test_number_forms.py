@@ -19,12 +19,17 @@ import pyrmathacoustics as ra
 import pytest
 from pyrmathacoustics._number_forms import FORMS
 
+from .test_replay import require
+
 
 def test_exact_ratio_and_integer_inputs() -> None:
     """Exact scalar forms return a Fraction without rounding large integers."""
-    assert ra.wavelength(1, 3) == Fraction(1, 3)
-    assert ra.wavelength(2**53 + 1, 3) == Fraction(2**53 + 1, 3)
-    assert ra.room_constant(Fraction(1, 3), Fraction(1, 2)) == Fraction(2, 3)
+    require(ra.wavelength(1, 3) == Fraction(1, 3), "number-form contract differs")
+    require(ra.wavelength(2**53 + 1, 3) == Fraction(2**53 + 1, 3), "number-form contract differs")
+    require(
+        ra.room_constant(Fraction(1, 3), Fraction(1, 2)) == Fraction(2, 3),
+        "number-form contract differs",
+    )
 
 
 def test_rounded_integer_is_checked() -> None:
@@ -38,7 +43,10 @@ def test_rounded_integer_is_checked() -> None:
 def test_float32_dispatch_and_overflow() -> None:
     """Float32 inputs call the existing single precision backend."""
     value = ra.speed_of_sound_air(np.float32(293.15))
-    assert struct.pack("d", value) == struct.pack("d", ra.speed_of_sound_air_f32(293.15))
+    require(
+        struct.pack("d", value) == struct.pack("d", ra.speed_of_sound_air_f32(293.15)),
+        "number-form contract differs",
+    )
     with pytest.raises((ValueError, OverflowError)):
         ra.speed_of_sound_air(np.float32(float("inf")))
 
@@ -62,7 +70,7 @@ def test_import_does_not_import_numpy() -> None:
         text=True,
         timeout=10,
     )
-    assert result.returncode == 0, result.stderr
+    require(result.returncode == 0, result.stderr)
 
 
 def test_generated_number_forms_are_current() -> None:
@@ -71,7 +79,7 @@ def test_generated_number_forms_are_current() -> None:
     namespace = runpy.run_path(str(root / "tools/gen_python_number_forms.py"))
     files = namespace["render"]()
     for path, text in files.items():
-        assert path.read_text() == text, str(path)
+        require(path.read_text() == text, str(path))
 
 
 def test_coverage_of_every_shared_form() -> None:
@@ -85,15 +93,21 @@ def test_coverage_of_every_shared_form() -> None:
         name = row["function"]
         if name not in FORMS:
             if any(row[k] != "-" for k in ("f64", "f32", "ratio", "integer")):
-                assert f"| `{name}` | All |" in page
+                require(f"| `{name}` | All |" in page, "number-form contract differs")
             continue
-        assert callable(getattr(ra, name))
-        assert row["f32"] == "-" or callable(getattr(ra, name + "_f32"))
+        require(callable(getattr(ra, name)), "number-form contract differs")
+        require(
+            row["f32"] == "-" or callable(getattr(ra, name + "_f32")),
+            "number-form contract differs",
+        )
         _, mode, _, aliases = FORMS[name]
         if row["ratio"] != "-":
-            assert mode != "-" or f"| `{name}` | Ratio and integer |" in page
+            require(
+                mode != "-" or f"| `{name}` | Ratio and integer |" in page,
+                "number-form contract differs",
+            )
         if mode != "-":
-            assert aliases == [name + "_ratio", name + "_i64"]
+            require(aliases == [name + "_ratio", name + "_i64"], "number-form contract differs")
 
 
 def test_all_scalar_examples_use_their_ratio_forms() -> None:
@@ -114,28 +128,34 @@ def test_all_scalar_examples_use_their_ratio_forms() -> None:
         ]
         answer = getattr(ra, name)(*exact)
         if mode == "exact":
-            assert isinstance(answer, Fraction)
+            require(isinstance(answer, Fraction), "number-form contract differs")
             formula = rows[name]["formula"]
             expected = _formula(
                 ast.parse(formula, mode="eval").body,
                 dict(zip((p[0] for p in parameters), exact, strict=True)),
             )
-            assert answer == expected
+            require(answer == expected, "number-form contract differs")
         else:
-            assert float(answer) == pytest.approx(float(plain), rel=1e-14, abs=1e-14)
+            require(
+                float(answer) == pytest.approx(float(plain), rel=1e-14, abs=1e-14),
+                "number-form contract differs",
+            )
         # Integer instances use the same ratio path when an example is integral.
         integers = [
             int(value) if isinstance(value, Fraction) and value.denominator == 1 else value
             for value in exact
         ]
-        assert getattr(ra, name)(*integers) == answer
+        require(getattr(ra, name)(*integers) == answer, "number-form contract differs")
         single_values = [
             np.float32(value) if kind == "r" else value
             for value, (_, kind) in zip(values, parameters, strict=True)
         ]
         dispatched = getattr(ra, name)(*single_values)
         direct = getattr(ra, name + "_f32")(*single_values)
-        assert struct.pack("d", dispatched) == struct.pack("d", direct)
+        require(
+            struct.pack("d", dispatched) == struct.pack("d", direct),
+            "number-form contract differs",
+        )
 
 
 def _formula(node: ast.AST, values: dict[str, object]) -> object:
