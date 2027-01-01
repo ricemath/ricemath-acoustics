@@ -61,7 +61,7 @@ use ricemath_acoustics_capi::{
     rm_acoustics_speed_of_sound_humid_air_f32, rm_acoustics_wavelength_f32,
 };
 #[test]
-fn speed_of_sound_air_examples() {
+fn speed_of_sound_air_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -82,6 +82,9 @@ fn speed_of_sound_air_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn speed_of_sound_air_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -95,6 +98,9 @@ fn speed_of_sound_air_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn speed_of_sound_air_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -116,7 +122,7 @@ fn speed_of_sound_air_examples() {
     }
 }
 #[test]
-fn air_density_examples() {
+fn air_density_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -142,6 +148,9 @@ fn air_density_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn air_density_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -155,6 +164,9 @@ fn air_density_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn air_density_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -178,7 +190,7 @@ fn air_density_examples() {
     }
 }
 #[test]
-fn molar_mass_humid_air_examples() {
+fn molar_mass_humid_air_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -196,6 +208,9 @@ fn molar_mass_humid_air_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn molar_mass_humid_air_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -209,6 +224,9 @@ fn molar_mass_humid_air_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn molar_mass_humid_air_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -230,7 +248,7 @@ fn molar_mass_humid_air_examples() {
     }
 }
 #[test]
-fn heat_capacity_ratio_humid_air_examples() {
+fn heat_capacity_ratio_humid_air_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -248,6 +266,9 @@ fn heat_capacity_ratio_humid_air_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn heat_capacity_ratio_humid_air_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -261,6 +282,9 @@ fn heat_capacity_ratio_humid_air_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn heat_capacity_ratio_humid_air_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -282,7 +306,7 @@ fn heat_capacity_ratio_humid_air_examples() {
     }
 }
 #[test]
-fn speed_of_sound_humid_air_examples() {
+fn speed_of_sound_humid_air_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -307,6 +331,9 @@ fn speed_of_sound_humid_air_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn speed_of_sound_humid_air_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -325,6 +352,9 @@ fn speed_of_sound_humid_air_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn speed_of_sound_humid_air_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -348,7 +378,7 @@ fn speed_of_sound_humid_air_examples() {
     }
 }
 #[test]
-fn humid_air_density_examples() {
+fn humid_air_density_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -378,6 +408,9 @@ fn humid_air_density_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn humid_air_density_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -397,6 +430,9 @@ fn humid_air_density_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn humid_air_density_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -422,7 +458,7 @@ fn humid_air_density_examples() {
     }
 }
 #[test]
-fn characteristic_impedance_air_examples() {
+fn characteristic_impedance_air_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -450,6 +486,9 @@ fn characteristic_impedance_air_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn characteristic_impedance_air_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -469,6 +508,9 @@ fn characteristic_impedance_air_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn characteristic_impedance_air_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -492,7 +534,7 @@ fn characteristic_impedance_air_examples() {
     }
 }
 #[test]
-fn wavelength_examples() {
+fn wavelength_ratio_example() {
     let mut out = RmRatio { num: 0, den: 1 };
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -512,6 +554,9 @@ fn wavelength_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn wavelength_i64_example() {
     let mut out = RmRatio { num: 0, den: 1 };
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -526,6 +571,9 @@ fn wavelength_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn wavelength_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -549,7 +597,7 @@ fn wavelength_examples() {
     }
 }
 #[test]
-fn band_index_examples() {
+fn band_index_ratio_example() {
     let mut out = 0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -568,6 +616,9 @@ fn band_index_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn band_index_i64_example() {
     let mut out = 0;
     // SAFETY: Output is live, aligned and disjoint.
     let status =
@@ -580,6 +631,9 @@ fn band_index_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn band_index_f32_example() {
     let mut out = 0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -603,7 +657,7 @@ fn band_index_examples() {
     }
 }
 #[test]
-fn db_from_power_ratio_examples() {
+fn db_from_power_ratio_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -621,6 +675,9 @@ fn db_from_power_ratio_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn db_from_power_ratio_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -634,6 +691,9 @@ fn db_from_power_ratio_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn db_from_power_ratio_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -655,7 +715,7 @@ fn db_from_power_ratio_examples() {
     }
 }
 #[test]
-fn db_from_amplitude_ratio_examples() {
+fn db_from_amplitude_ratio_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -673,6 +733,9 @@ fn db_from_amplitude_ratio_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn db_from_amplitude_ratio_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -686,6 +749,9 @@ fn db_from_amplitude_ratio_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn db_from_amplitude_ratio_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -707,7 +773,7 @@ fn db_from_amplitude_ratio_examples() {
     }
 }
 #[test]
-fn power_ratio_from_db_examples() {
+fn power_ratio_from_db_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -725,6 +791,9 @@ fn power_ratio_from_db_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn power_ratio_from_db_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -738,6 +807,9 @@ fn power_ratio_from_db_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn power_ratio_from_db_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -759,7 +831,7 @@ fn power_ratio_from_db_examples() {
     }
 }
 #[test]
-fn amplitude_ratio_from_db_examples() {
+fn amplitude_ratio_from_db_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -777,6 +849,9 @@ fn amplitude_ratio_from_db_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn amplitude_ratio_from_db_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -790,6 +865,9 @@ fn amplitude_ratio_from_db_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn amplitude_ratio_from_db_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -811,7 +889,7 @@ fn amplitude_ratio_from_db_examples() {
     }
 }
 #[test]
-fn db_difference_examples() {
+fn db_difference_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -836,6 +914,9 @@ fn db_difference_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn db_difference_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -854,6 +935,9 @@ fn db_difference_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn db_difference_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -877,7 +961,7 @@ fn db_difference_examples() {
     }
 }
 #[test]
-fn exposure_level_from_leq_examples() {
+fn exposure_level_from_leq_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -897,6 +981,9 @@ fn exposure_level_from_leq_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn exposure_level_from_leq_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -915,6 +1002,9 @@ fn exposure_level_from_leq_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn exposure_level_from_leq_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -938,7 +1028,7 @@ fn exposure_level_from_leq_examples() {
     }
 }
 #[test]
-fn allowed_duration_examples() {
+fn allowed_duration_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -964,6 +1054,9 @@ fn allowed_duration_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn allowed_duration_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -984,6 +1077,9 @@ fn allowed_duration_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn allowed_duration_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1011,7 +1107,7 @@ fn allowed_duration_examples() {
     }
 }
 #[test]
-fn dose_to_twa_examples() {
+fn dose_to_twa_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1035,6 +1131,9 @@ fn dose_to_twa_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn dose_to_twa_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1048,6 +1147,9 @@ fn dose_to_twa_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn dose_to_twa_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1073,7 +1175,7 @@ fn dose_to_twa_examples() {
     }
 }
 #[test]
-fn segment_length_examples() {
+fn segment_length_ratio_example() {
     let mut out = 0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1094,6 +1196,9 @@ fn segment_length_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn segment_length_i64_example() {
     let mut out = 0;
     // SAFETY: Output is live, aligned and disjoint.
     let status =
@@ -1106,6 +1211,9 @@ fn segment_length_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn segment_length_f32_example() {
     let mut out = 0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1127,7 +1235,7 @@ fn segment_length_examples() {
     }
 }
 #[test]
-fn loudness_from_power_examples() {
+fn loudness_from_power_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1145,6 +1253,9 @@ fn loudness_from_power_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn loudness_from_power_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status =
@@ -1157,6 +1268,9 @@ fn loudness_from_power_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn loudness_from_power_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1178,7 +1292,7 @@ fn loudness_from_power_examples() {
     }
 }
 #[test]
-fn mass_law_normal_examples() {
+fn mass_law_normal_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1202,6 +1316,9 @@ fn mass_law_normal_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn mass_law_normal_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1221,6 +1338,9 @@ fn mass_law_normal_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn mass_law_normal_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1246,7 +1366,7 @@ fn mass_law_normal_examples() {
     }
 }
 #[test]
-fn mass_law_diffuse_examples() {
+fn mass_law_diffuse_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1272,6 +1392,9 @@ fn mass_law_diffuse_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn mass_law_diffuse_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1293,6 +1416,9 @@ fn mass_law_diffuse_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn mass_law_diffuse_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1320,7 +1446,7 @@ fn mass_law_diffuse_examples() {
     }
 }
 #[test]
-fn critical_frequency_examples() {
+fn critical_frequency_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1351,6 +1477,9 @@ fn critical_frequency_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn critical_frequency_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1378,6 +1507,9 @@ fn critical_frequency_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn critical_frequency_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1407,7 +1539,7 @@ fn critical_frequency_examples() {
     }
 }
 #[test]
-fn highest_band_index_examples() {
+fn highest_band_index_ratio_example() {
     let mut out = 0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1429,6 +1561,9 @@ fn highest_band_index_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn highest_band_index_i64_example() {
     let mut out = 0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1442,6 +1577,9 @@ fn highest_band_index_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn highest_band_index_f32_example() {
     let mut out = 0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1465,7 +1603,7 @@ fn highest_band_index_examples() {
     }
 }
 #[test]
-fn calibration_level_u_examples() {
+fn calibration_level_u_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1485,6 +1623,9 @@ fn calibration_level_u_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn calibration_level_u_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1498,6 +1639,9 @@ fn calibration_level_u_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn calibration_level_u_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1521,7 +1665,7 @@ fn calibration_level_u_examples() {
     }
 }
 #[test]
-fn sabine_reverberation_time_examples() {
+fn sabine_reverberation_time_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1547,6 +1691,9 @@ fn sabine_reverberation_time_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn sabine_reverberation_time_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1568,6 +1715,9 @@ fn sabine_reverberation_time_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn sabine_reverberation_time_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1595,7 +1745,7 @@ fn sabine_reverberation_time_examples() {
     }
 }
 #[test]
-fn eyring_reverberation_time_examples() {
+fn eyring_reverberation_time_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1623,6 +1773,9 @@ fn eyring_reverberation_time_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn eyring_reverberation_time_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1646,6 +1799,9 @@ fn eyring_reverberation_time_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn eyring_reverberation_time_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1675,7 +1831,7 @@ fn eyring_reverberation_time_examples() {
     }
 }
 #[test]
-fn sabine_absorption_area_examples() {
+fn sabine_absorption_area_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1701,6 +1857,9 @@ fn sabine_absorption_area_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn sabine_absorption_area_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1722,6 +1881,9 @@ fn sabine_absorption_area_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn sabine_absorption_area_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1749,7 +1911,7 @@ fn sabine_absorption_area_examples() {
     }
 }
 #[test]
-fn eyring_mean_coefficient_examples() {
+fn eyring_mean_coefficient_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1777,6 +1939,9 @@ fn eyring_mean_coefficient_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn eyring_mean_coefficient_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1800,6 +1965,9 @@ fn eyring_mean_coefficient_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn eyring_mean_coefficient_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1829,7 +1997,7 @@ fn eyring_mean_coefficient_examples() {
     }
 }
 #[test]
-fn room_constant_examples() {
+fn room_constant_ratio_example() {
     let mut out = RmRatio { num: 0, den: 1 };
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1849,6 +2017,9 @@ fn room_constant_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn room_constant_i64_example() {
     let mut out = RmRatio { num: 0, den: 1 };
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1863,6 +2034,9 @@ fn room_constant_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn room_constant_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1886,7 +2060,7 @@ fn room_constant_examples() {
     }
 }
 #[test]
-fn critical_distance_examples() {
+fn critical_distance_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1906,6 +2080,9 @@ fn critical_distance_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn critical_distance_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1919,6 +2096,9 @@ fn critical_distance_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn critical_distance_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1942,7 +2122,7 @@ fn critical_distance_examples() {
     }
 }
 #[test]
-fn direct_reverberant_level_examples() {
+fn direct_reverberant_level_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1968,6 +2148,9 @@ fn direct_reverberant_level_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn direct_reverberant_level_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -1989,6 +2172,9 @@ fn direct_reverberant_level_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn direct_reverberant_level_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2016,7 +2202,7 @@ fn direct_reverberant_level_examples() {
     }
 }
 #[test]
-fn schroeder_frequency_examples() {
+fn schroeder_frequency_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2040,6 +2226,9 @@ fn schroeder_frequency_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn schroeder_frequency_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2059,6 +2248,9 @@ fn schroeder_frequency_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn schroeder_frequency_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2084,7 +2276,7 @@ fn schroeder_frequency_examples() {
     }
 }
 #[test]
-fn mode_count_examples() {
+fn mode_count_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2112,6 +2304,9 @@ fn mode_count_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn mode_count_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2134,6 +2329,9 @@ fn mode_count_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn mode_count_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2163,7 +2361,7 @@ fn mode_count_examples() {
     }
 }
 #[test]
-fn modal_density_examples() {
+fn modal_density_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2191,6 +2389,9 @@ fn modal_density_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn modal_density_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2213,6 +2414,9 @@ fn modal_density_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn modal_density_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2242,7 +2446,7 @@ fn modal_density_examples() {
     }
 }
 #[test]
-fn mean_free_path_examples() {
+fn mean_free_path_ratio_example() {
     let mut out = RmRatio { num: 0, den: 1 };
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2263,6 +2467,9 @@ fn mean_free_path_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn mean_free_path_i64_example() {
     let mut out = RmRatio { num: 0, den: 1 };
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2277,6 +2484,9 @@ fn mean_free_path_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn mean_free_path_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2300,7 +2510,7 @@ fn mean_free_path_examples() {
     }
 }
 #[test]
-fn a_weighting_examples() {
+fn a_weighting_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2318,6 +2528,9 @@ fn a_weighting_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn a_weighting_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status =
@@ -2330,6 +2543,9 @@ fn a_weighting_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn a_weighting_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2351,7 +2567,7 @@ fn a_weighting_examples() {
     }
 }
 #[test]
-fn c_weighting_examples() {
+fn c_weighting_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2369,6 +2585,9 @@ fn c_weighting_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn c_weighting_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status =
@@ -2381,6 +2600,9 @@ fn c_weighting_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn c_weighting_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2402,7 +2624,7 @@ fn c_weighting_examples() {
     }
 }
 #[test]
-fn frequency_weighting_examples() {
+fn frequency_weighting_ratio_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2424,6 +2646,9 @@ fn frequency_weighting_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn frequency_weighting_i64_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
@@ -2440,6 +2665,9 @@ fn frequency_weighting_examples() {
         }
         Err(_) => assert_ne!(status, 0),
     }
+}
+#[test]
+fn frequency_weighting_f32_example() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {

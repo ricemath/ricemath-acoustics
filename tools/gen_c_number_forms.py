@@ -148,10 +148,9 @@ def render_example(row: dict[str, str], params: list[tuple[str, str]]) -> list[s
     example = split_top(row["example"])
     if len(example) != len(params) - 1:
         fail(f"{name}: example does not match scalar C signature")
-    tests = [
-        f"#[test]\nfn {name}_examples() {{",
-    ]
+    tests = []
     for form in ("ratio", "i64", "f32"):
+        tests.append(f"#[test]\nfn {name}_{form}_example() {{")
         cargs, rargs = example_args(name, params, example, form)
         outkind = next(k for _, k in params if k.startswith("out"))
         init = (
@@ -182,8 +181,7 @@ def render_example(row: dict[str, str], params: list[tuple[str, str]]) -> list[s
             tests.append("assert_eq!(out.to_bits(), value.to_bits());")
         else:
             tests.append("assert_eq!(out, value);")
-        tests += ["}", "Err(_) => assert_ne!(status, 0),", "}"]
-    tests += ["}"]
+        tests += ["}", "Err(_) => assert_ne!(status, 0),", "}", "}"]
     return tests
 
 
