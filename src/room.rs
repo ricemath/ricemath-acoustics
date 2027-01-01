@@ -1588,3 +1588,80 @@ u_forms!(
 #[path = "generated/room.rs"]
 mod forms;
 pub use forms::*;
+
+/// [`rectangular_mode_frequency`] for independent measured inputs.
+///
+/// # Usage
+/// Lengths are in metres and speed in metres per second; integer mode orders are exact.
+/// Caller work slices must have at least the input length. No allocation occurs.
+/// The returned value is the plain call, bit for bit.
+///
+/// Precision: derivatives are evaluated in f64 and rounded once to the caller's type.
+///
+/// # Errors
+/// Returns the plain error for invalid values or short work storage, `BadStdDev` for invalid
+/// standard deviations, and `Unavailable` for a nonfinite derivative or propagated deviation.
+///
+/// # Examples
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// let r = ricemath_acoustics::room::rectangular_mode_frequency_u([Measured { value: 5.0_f64, std_dev: 0.01 }; 3], [1, 0, 0], Measured { value: 340.0, std_dev: 1.0 }).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// [`rectangular_mode_frequency`] supplies the value and its units.
+pub fn rectangular_mode_frequency_u<T: Float>(lengths: [Measured<T>; 3], orders: [u32; 3], speed: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let value = rectangular_mode_frequency(lengths.map(|v| v.value), orders, speed.value)?;
+    let mut sd = 0.0;
+    for (length, order) in lengths.into_iter().zip(orders) {
+        let component = (speed.value.to_f64() / length.value.to_f64()) * (f64::from(order) / 2.0);
+        let slope = if order == 0 { 0.0 } else { -(component / value.to_f64()) * (component / length.value.to_f64()) };
+        crate::uncertain::add_independent(&mut sd, length, "lengths", slope)?;
+    }
+    crate::uncertain::add_independent(&mut sd, speed, "speed", value.to_f64() / speed.value.to_f64())?;
+    crate::uncertain::independent_result(value, sd)
+}
+
+/// [`fitzroy_reverberation_time`] for independent measured inputs.
+///
+/// # Usage
+/// Volume is in cubic metres, paired wall areas in square metres, coefficients dimensionless and speed in metres per second. Slopes must agree at two step widths.
+/// Caller work slices must have at least the input length. No allocation occurs.
+/// The returned value is the plain call, bit for bit.
+///
+/// Precision: derivatives are evaluated in f64 and rounded once to the caller's type.
+///
+/// # Errors
+/// Returns the plain error for invalid values or short work storage, `BadStdDev` for invalid
+/// standard deviations, and `Unavailable` for a nonfinite derivative or propagated deviation.
+///
+/// # Examples
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// let r = ricemath_acoustics::room::fitzroy_reverberation_time_u(Measured { value: 100.0_f64, std_dev: 1.0 }, [Measured { value: 40.0, std_dev: 0.0 }; 3], [Measured { value: 0.2, std_dev: 0.0 }; 3], Measured { value: 343.0, std_dev: 0.0 }).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// [`fitzroy_reverberation_time`] supplies the value and its units.
+pub fn fitzroy_reverberation_time_u<T: Float>(volume: Measured<T>, areas: [Measured<T>; 3], coefficients: [Measured<T>; 3], speed: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    let value = fitzroy_reverberation_time(volume.value, areas.map(|v| v.value), coefficients.map(|v| v.value), speed.value)?;
+    let [a, b, c] = areas;
+    let [d, e, f] = coefficients;
+    let inputs = [volume, a, b, c, d, e, f, speed];
+    let names = ["volume", "areas", "areas", "areas", "coefficients", "coefficients", "coefficients", "speed"];
+    let mut u = [0.0; 8];
+    for ((out, input), name) in u.iter_mut().zip(inputs).zip(names) {
+        *out = crate::uncertain::checked_sd(input, name)?;
+    }
+    let x = inputs.map(|v| v.value.to_f64());
+    let (sd, warning) = crate::numeric_slope::std_devs(|x| {
+        let [v, a, b, c, d, e, f, s] = *x;
+        fitzroy_reverberation_time(v, [a, b, c], [d, e, f], s).ok().map(|v| [v])
+    }, &names, &x, &u)?;
+    let [sd] = sd;
+    let mut result = crate::uncertain::independent_result(value, sd)?;
+    result.warning = warning;
+    Ok(result)
+}

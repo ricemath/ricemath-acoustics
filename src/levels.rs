@@ -1039,3 +1039,115 @@ pub fn dose_to_twa_propagate<T: Float>(
 #[path = "generated/levels.rs"]
 mod forms;
 pub use forms::*;
+
+use crate::uncertain::{add_independent, copy_values, independent_result};
+/// Pressure contributions for Leq and SEL, scaled to avoid squaring large amplitudes.
+fn pressure_sd<T: Float>(pressures: &[Measured<T>], values: &[T]) -> Result<f64, UncertainError> {
+    let scale = values.iter().fold(0.0_f64, |a, v| a.max(v.to_f64().abs()));
+    let sum = values.iter().map(|v| { let q = v.to_f64() / scale; q * q }).sum::<f64>();
+    let mut sd = 0.0;
+    for input in pressures {
+        let slope = (20.0 / core::f64::consts::LN_10) * (input.value.to_f64() / scale) / sum / scale;
+        add_independent(&mut sd, *input, "pressures", slope)?;
+    }
+    Ok(sd)
+}
+
+/// [`equivalent_level`] for independent measured inputs.
+///
+/// # Usage
+/// Pressures and reference use the same unit; sample rate, when supplied, is in Hz.
+/// Caller work slices must have at least the input length. No allocation occurs.
+/// The returned value is the plain call, bit for bit.
+///
+/// Precision: derivatives are evaluated in f64 and rounded once to the caller's type.
+///
+/// # Errors
+/// Returns the plain error for invalid values or short work storage, `BadStdDev` for invalid
+/// standard deviations, and `Unavailable` for a nonfinite derivative or propagated deviation.
+///
+/// # Examples
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// let r = ricemath_acoustics::levels::equivalent_level_u(&[Measured { value: 1.0_f64, std_dev: 0.01 }; 2], Measured { value: 1.0, std_dev: 0.0 }, &mut [0.0; 2]).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// [`equivalent_level`] supplies the value and its units.
+pub fn equivalent_level_u<T: Float>(pressures: &[Measured<T>], reference: Measured<T>, work: &mut [T]) -> Result<Uncertain<T>, UncertainError> {
+    let values = copy_values(pressures, work, "pressures")?;
+    let value = equivalent_level(values, reference.value)?;
+    let mut sd = pressure_sd(pressures, values)?;
+    add_independent(&mut sd, reference, "reference", -20.0 / core::f64::consts::LN_10 / reference.value.to_f64())?;
+    independent_result(value, sd)
+}
+
+/// [`exposure_level`] for independent measured inputs.
+///
+/// # Usage
+/// Pressures and reference use the same unit; sample rate, when supplied, is in Hz.
+/// Caller work slices must have at least the input length. No allocation occurs.
+/// The returned value is the plain call, bit for bit.
+///
+/// Precision: derivatives are evaluated in f64 and rounded once to the caller's type.
+///
+/// # Errors
+/// Returns the plain error for invalid values or short work storage, `BadStdDev` for invalid
+/// standard deviations, and `Unavailable` for a nonfinite derivative or propagated deviation.
+///
+/// # Examples
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// let r = ricemath_acoustics::levels::exposure_level_u(&[Measured { value: 1.0_f64, std_dev: 0.01 }; 2], Measured { value: 1000.0, std_dev: 0.0 }, Measured { value: 1.0, std_dev: 0.0 }, &mut [0.0; 2]).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// [`exposure_level`] supplies the value and its units.
+pub fn exposure_level_u<T: Float>(pressures: &[Measured<T>], sample_rate: Measured<T>, reference: Measured<T>, work: &mut [T]) -> Result<Uncertain<T>, UncertainError> {
+    let values = copy_values(pressures, work, "pressures")?;
+    let value = exposure_level(values, sample_rate.value, reference.value)?;
+    let mut sd = pressure_sd(pressures, values)?;
+    add_independent(&mut sd, reference, "reference", -20.0 / core::f64::consts::LN_10 / reference.value.to_f64())?;
+    add_independent(&mut sd, sample_rate, "sample_rate", -10.0 / core::f64::consts::LN_10 / sample_rate.value.to_f64())?;
+    independent_result(value, sd)
+}
+
+/// [`daily_exposure_level`] for independent measured inputs.
+///
+/// # Usage
+/// Levels are in dB; durations and reference duration use the same time unit. Work slices correspond to the two lists.
+/// Caller work slices must have at least the input length. No allocation occurs.
+/// The returned value is the plain call, bit for bit.
+///
+/// Precision: derivatives are evaluated in f64 and rounded once to the caller's type.
+///
+/// # Errors
+/// Returns the plain error for invalid values or short work storage, `BadStdDev` for invalid
+/// standard deviations, and `Unavailable` for a nonfinite derivative or propagated deviation.
+///
+/// # Examples
+/// ```
+/// use ricemath_acoustics::uncertain::Measured;
+/// let r = ricemath_acoustics::levels::daily_exposure_level_u(&[Measured { value: 85.0_f64, std_dev: 1.0 }], &[Measured { value: 8.0, std_dev: 0.0 }], Measured { value: 8.0, std_dev: 0.0 }, &mut [0.0; 1], &mut [0.0; 1]).unwrap();
+/// assert!(r.std_dev > 0.0);
+/// ```
+///
+/// # See also
+/// [`daily_exposure_level`] supplies the value and its units.
+pub fn daily_exposure_level_u<T: Float>(levels: &[Measured<T>], durations: &[Measured<T>], reference_duration: Measured<T>, level_work: &mut [T], duration_work: &mut [T]) -> Result<Uncertain<T>, UncertainError> {
+    let lv = copy_values(levels, level_work, "levels")?;
+    let dv = copy_values(durations, duration_work, "durations")?;
+    let value = daily_exposure_level(lv, dv, reference_duration.value)?;
+    let log = log_sum(lv, dv, T::ZERO, T::TEN, T::NEG_INFINITY).to_f64();
+    let mut sd = 0.0;
+    for (level, duration) in levels.iter().zip(durations) {
+        let dt = (10.0 / core::f64::consts::LN_10) * libm::pow(10.0, level.value.to_f64() / 10.0 - log);
+        let dl = if duration.value > T::ZERO { libm::pow(10.0, level.value.to_f64() / 10.0 + libm::log10(duration.value.to_f64()) - log) } else { 0.0 };
+        add_independent(&mut sd, *level, "levels", dl)?;
+        add_independent(&mut sd, *duration, "durations", dt)?;
+    }
+    add_independent(&mut sd, reference_duration, "reference_duration", -10.0 / core::f64::consts::LN_10 / reference_duration.value.to_f64())?;
+    independent_result(value, sd)
+}
