@@ -33,6 +33,7 @@ fn rounded_forms_refuse_large_integers_and_zero_denominators() {
     // SAFETY: Both output objects are aligned, live, writable and disjoint.
     {
         // SAFETY: Each pointer is live, aligned and disjoint.
+        // SAFETY: Output pointers are live, aligned and disjoint; detail was initialized by the call.
         let status = unsafe {
             rm_acoustics_db_from_power_ratio_i64(
                 9_007_199_254_740_993,
@@ -43,8 +44,10 @@ fn rounded_forms_refuse_large_integers_and_zero_denominators() {
         assert_eq!(rm_acoustics_error_kind(status), RM_ACOUSTICS_INVALID_INPUT);
         assert_eq!(out.to_bits(), (-7.0_f64).to_bits());
         // SAFETY: Each pointer is live, aligned and disjoint.
+        // SAFETY: Output pointers are live, aligned and disjoint; detail was initialized by the call.
         assert_eq!(unsafe { detail.assume_init() }.code, status);
         // SAFETY: Each pointer is live, aligned and disjoint.
+        // SAFETY: Output pointers are live, aligned and disjoint; detail was initialized by the call.
         let status = unsafe {
             rm_acoustics_db_from_power_ratio_ratio(
                 RmRatio {
@@ -57,6 +60,7 @@ fn rounded_forms_refuse_large_integers_and_zero_denominators() {
         };
         assert_eq!(rm_acoustics_error_kind(status), RM_ACOUSTICS_INVALID_INPUT);
         // SAFETY: Each pointer is live, aligned and disjoint.
+        // SAFETY: Output pointers are live, aligned and disjoint; detail was initialized by the call.
         let status = unsafe {
             rm_acoustics_db_from_power_ratio_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -66,6 +70,7 @@ fn rounded_forms_refuse_large_integers_and_zero_denominators() {
         };
         assert_eq!(rm_acoustics_error_kind(status), RM_ACOUSTICS_INVALID_INPUT);
         // SAFETY: Each pointer is live, aligned and disjoint.
+        // SAFETY: Output pointers are live, aligned and disjoint; detail was initialized by the call.
         let status = unsafe {
             rm_acoustics_db_from_power_ratio_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -85,6 +90,7 @@ fn exact_forms_preserve_large_integers_and_reject_output_overflow() {
     {
         // SAFETY: Each pointer is live, aligned and disjoint.
         assert_eq!(
+            // SAFETY: Output pointers are live, aligned and disjoint; detail was initialized by the call.
             unsafe {
                 rm_acoustics_wavelength_i64(
                     9_007_199_254_740_993,
@@ -104,6 +110,7 @@ fn exact_forms_preserve_large_integers_and_reject_output_overflow() {
         );
         // SAFETY: Each pointer is live, aligned and disjoint.
         assert_eq!(
+            // SAFETY: Output pointers are live, aligned and disjoint; detail was initialized by the call.
             unsafe {
                 rm_acoustics_wavelength_ratio(
                     RmRatio { num: 2, den: -4 },
@@ -115,6 +122,7 @@ fn exact_forms_preserve_large_integers_and_reject_output_overflow() {
             257
         );
         // SAFETY: Each pointer is live, aligned and disjoint.
+        // SAFETY: Output pointers are live, aligned and disjoint; detail was initialized by the call.
         let status = unsafe {
             rm_acoustics_mean_free_path_i64(i64::MAX, 1, &raw mut out, core::ptr::null_mut())
         };
@@ -127,6 +135,7 @@ fn exact_forms_preserve_large_integers_and_reject_output_overflow() {
             }
         );
         // SAFETY: Each pointer is live, aligned and disjoint.
+        // SAFETY: Output pointers are live, aligned and disjoint; detail was initialized by the call.
         let status = unsafe {
             rm_acoustics_wavelength_ratio(
                 RmRatio { num: 1, den: 0 },
@@ -138,6 +147,7 @@ fn exact_forms_preserve_large_integers_and_reject_output_overflow() {
         assert_eq!(rm_acoustics_error_kind(status), RM_ACOUSTICS_INVALID_INPUT);
         // SAFETY: Each pointer is live, aligned and disjoint.
         assert_eq!(
+            // SAFETY: Output pointers are live, aligned and disjoint; detail was initialized by the call.
             unsafe {
                 rm_acoustics_wavelength_ratio(
                     RmRatio { num: 340, den: -1 },
@@ -158,12 +168,14 @@ fn f32_overflow_returns_an_error_without_writing_output() {
     // SAFETY: The output is aligned, writable and live; detail is optional.
     {
         // SAFETY: Each pointer is live, aligned and disjoint.
+        // SAFETY: Output pointers are live, aligned and disjoint; detail was initialized by the call.
         let status = unsafe {
             rm_acoustics_power_ratio_from_db_f32(400.0, &raw mut out, core::ptr::null_mut())
         };
         assert_eq!(rm_acoustics_error_kind(status), RM_ACOUSTICS_NO_VALUE);
         assert_eq!(out.to_bits(), (-7.0_f32).to_bits());
         // SAFETY: Each pointer is live, aligned and disjoint.
+        // SAFETY: Output pointers are live, aligned and disjoint; detail was initialized by the call.
         let status = unsafe {
             rm_acoustics_db_from_power_ratio_f32(f32::INFINITY, &raw mut out, core::ptr::null_mut())
         };

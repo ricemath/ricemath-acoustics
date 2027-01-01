@@ -35,7 +35,8 @@ fn every_c_function_has_a_user_section() {
         (line.starts_with("int32_t ") || line.starts_with("const char *"))
             && !line.contains("_f32(")
             && !["_ratio", "_i64"].iter().any(|ending| {
-                line.split("rm_acoustics_").nth(1)
+                line.split("rm_acoustics_")
+                    .nth(1)
                     .and_then(|rest| rest.split('(').next())
                     .and_then(|name| name.strip_suffix(ending))
                     .is_some_and(|base| HEADER.contains(&format!("rm_acoustics_{base}(")))

@@ -133,12 +133,8 @@ def example_args(
                 cargs.append(f"{num}_i64")
                 rargs.append(f"{num}_i64")
             else:
-                cargs.append(
-                    ex.replace("_f64", "_f32") + ("_f32" if "_f64" not in ex else "")
-                )
-                rargs.append(
-                    ex.replace("_f64", "_f32") + ("_f32" if "_f64" not in ex else "")
-                )
+                cargs.append(f"<f32 as ricemath_acoustics::Float>::from_f64({ex})")
+                rargs.append(f"<f32 as ricemath_acoustics::Float>::from_f64({ex})")
         else:
             cargs.append("2" if ex == "Weighting::Z" else ex)
             rargs.append(ex if kind != "code" else "ricemath_acoustics::" + ex)

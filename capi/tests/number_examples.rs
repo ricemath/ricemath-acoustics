@@ -98,9 +98,15 @@ fn speed_of_sound_air_examples() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
-        rm_acoustics_speed_of_sound_air_f32(293.15_f32, &raw mut out, core::ptr::null_mut())
+        rm_acoustics_speed_of_sound_air_f32(
+            <f32 as ricemath_acoustics::Float>::from_f64(293.15_f64),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
-    let expected = ricemath_acoustics::air::speed_of_sound_air(293.15_f32);
+    let expected = ricemath_acoustics::air::speed_of_sound_air(
+        <f32 as ricemath_acoustics::Float>::from_f64(293.15_f64),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -153,13 +159,16 @@ fn air_density_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_air_density_f32(
-            293.15_f32,
-            101_325.0_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(293.15_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(101_325.0),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
-    let expected = ricemath_acoustics::air::air_density(293.15_f32, 101_325.0_f32);
+    let expected = ricemath_acoustics::air::air_density(
+        <f32 as ricemath_acoustics::Float>::from_f64(293.15_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(101_325.0),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -203,9 +212,15 @@ fn molar_mass_humid_air_examples() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
-        rm_acoustics_molar_mass_humid_air_f32(0.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_acoustics_molar_mass_humid_air_f32(
+            <f32 as ricemath_acoustics::Float>::from_f64(0.0_f64),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
-    let expected = ricemath_acoustics::air::molar_mass_humid_air(0.0_f32);
+    let expected = ricemath_acoustics::air::molar_mass_humid_air(
+        <f32 as ricemath_acoustics::Float>::from_f64(0.0_f64),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -249,9 +264,15 @@ fn heat_capacity_ratio_humid_air_examples() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
-        rm_acoustics_heat_capacity_ratio_humid_air_f32(0.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_acoustics_heat_capacity_ratio_humid_air_f32(
+            <f32 as ricemath_acoustics::Float>::from_f64(0.0_f64),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
-    let expected = ricemath_acoustics::air::heat_capacity_ratio_humid_air(0.0_f32);
+    let expected = ricemath_acoustics::air::heat_capacity_ratio_humid_air(
+        <f32 as ricemath_acoustics::Float>::from_f64(0.0_f64),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -308,13 +329,16 @@ fn speed_of_sound_humid_air_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_speed_of_sound_humid_air_f32(
-            293.15_f32,
-            0.01_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(293.15_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(0.01),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
-    let expected = ricemath_acoustics::air::speed_of_sound_humid_air(293.15_f32, 0.01_f32);
+    let expected = ricemath_acoustics::air::speed_of_sound_humid_air(
+        <f32 as ricemath_acoustics::Float>::from_f64(293.15_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(0.01),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -377,14 +401,18 @@ fn humid_air_density_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_humid_air_density_f32(
-            293.15_f32,
-            101_325.0_f32,
-            0.01_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(293.15_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(101_325.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(0.01),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
-    let expected = ricemath_acoustics::air::humid_air_density(293.15_f32, 101_325.0_f32, 0.01_f32);
+    let expected = ricemath_acoustics::air::humid_air_density(
+        <f32 as ricemath_acoustics::Float>::from_f64(293.15_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(101_325.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(0.01),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -445,13 +473,16 @@ fn characteristic_impedance_air_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_characteristic_impedance_air_f32(
-            293.15_f32,
-            101_325.0_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(293.15_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(101_325.0),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
-    let expected = ricemath_acoustics::air::characteristic_impedance_air(293.15_f32, 101_325.0_f32);
+    let expected = ricemath_acoustics::air::characteristic_impedance_air(
+        <f32 as ricemath_acoustics::Float>::from_f64(293.15_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(101_325.0),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -498,9 +529,17 @@ fn wavelength_examples() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
-        rm_acoustics_wavelength_f32(340.0_f32, 1000.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_acoustics_wavelength_f32(
+            <f32 as ricemath_acoustics::Float>::from_f64(340.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(1000.0),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
-    let expected = ricemath_acoustics::air::wavelength(340.0_f32, 1000.0_f32);
+    let expected = ricemath_acoustics::air::wavelength(
+        <f32 as ricemath_acoustics::Float>::from_f64(340.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(1000.0),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -543,9 +582,18 @@ fn band_index_examples() {
     }
     let mut out = 0;
     // SAFETY: Output is live, aligned and disjoint.
-    let status =
-        unsafe { rm_acoustics_band_index_f32(3, 1000.0_f32, &raw mut out, core::ptr::null_mut()) };
-    let expected = ricemath_acoustics::bands::band_index(3, 1000.0_f32);
+    let status = unsafe {
+        rm_acoustics_band_index_f32(
+            3,
+            <f32 as ricemath_acoustics::Float>::from_f64(1000.0_f64),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
+    let expected = ricemath_acoustics::bands::band_index(
+        3,
+        <f32 as ricemath_acoustics::Float>::from_f64(1000.0_f64),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -589,9 +637,15 @@ fn db_from_power_ratio_examples() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
-        rm_acoustics_db_from_power_ratio_f32(1000.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_acoustics_db_from_power_ratio_f32(
+            <f32 as ricemath_acoustics::Float>::from_f64(1000.0_f64),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
-    let expected = ricemath_acoustics::db::db_from_power_ratio(1000.0_f32);
+    let expected = ricemath_acoustics::db::db_from_power_ratio(
+        <f32 as ricemath_acoustics::Float>::from_f64(1000.0_f64),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -635,9 +689,15 @@ fn db_from_amplitude_ratio_examples() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
-        rm_acoustics_db_from_amplitude_ratio_f32(10.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_acoustics_db_from_amplitude_ratio_f32(
+            <f32 as ricemath_acoustics::Float>::from_f64(10.0_f64),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
-    let expected = ricemath_acoustics::db::db_from_amplitude_ratio(10.0_f32);
+    let expected = ricemath_acoustics::db::db_from_amplitude_ratio(
+        <f32 as ricemath_acoustics::Float>::from_f64(10.0_f64),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -681,9 +741,15 @@ fn power_ratio_from_db_examples() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
-        rm_acoustics_power_ratio_from_db_f32(20.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_acoustics_power_ratio_from_db_f32(
+            <f32 as ricemath_acoustics::Float>::from_f64(20.0_f64),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
-    let expected = ricemath_acoustics::db::power_ratio_from_db(20.0_f32);
+    let expected = ricemath_acoustics::db::power_ratio_from_db(
+        <f32 as ricemath_acoustics::Float>::from_f64(20.0_f64),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -727,9 +793,15 @@ fn amplitude_ratio_from_db_examples() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
-        rm_acoustics_amplitude_ratio_from_db_f32(40.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_acoustics_amplitude_ratio_from_db_f32(
+            <f32 as ricemath_acoustics::Float>::from_f64(40.0_f64),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
-    let expected = ricemath_acoustics::db::amplitude_ratio_from_db(40.0_f32);
+    let expected = ricemath_acoustics::db::amplitude_ratio_from_db(
+        <f32 as ricemath_acoustics::Float>::from_f64(40.0_f64),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -786,13 +858,16 @@ fn db_difference_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_db_difference_f32(
-            93.010_299_956_639_81_f32,
-            90.0_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(93.010_299_956_639_81_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(90.0),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
-    let expected = ricemath_acoustics::db::db_difference(93.010_299_956_639_81_f32, 90.0_f32);
+    let expected = ricemath_acoustics::db::db_difference(
+        <f32 as ricemath_acoustics::Float>::from_f64(93.010_299_956_639_81_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(90.0),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -844,13 +919,16 @@ fn exposure_level_from_leq_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_exposure_level_from_leq_f32(
-            60.0_f32,
-            10.0_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(60.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(10.0),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
-    let expected = ricemath_acoustics::levels::exposure_level_from_leq(60.0_f32, 10.0_f32);
+    let expected = ricemath_acoustics::levels::exposure_level_from_leq(
+        <f32 as ricemath_acoustics::Float>::from_f64(60.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(10.0),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -910,16 +988,20 @@ fn allowed_duration_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_allowed_duration_f32(
-            88.0_f32,
-            85.0_f32,
-            8.0_f32,
-            3.0_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(88.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(85.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(8.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(3.0),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
-    let expected =
-        ricemath_acoustics::levels::allowed_duration(88.0_f32, 85.0_f32, 8.0_f32, 3.0_f32);
+    let expected = ricemath_acoustics::levels::allowed_duration(
+        <f32 as ricemath_acoustics::Float>::from_f64(88.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(85.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(8.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(3.0),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -970,14 +1052,18 @@ fn dose_to_twa_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_dose_to_twa_f32(
-            100.0_f32,
-            85.0_f32,
-            3.0_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(100.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(85.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(3.0),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
-    let expected = ricemath_acoustics::levels::dose_to_twa(100.0_f32, 85.0_f32, 3.0_f32);
+    let expected = ricemath_acoustics::levels::dose_to_twa(
+        <f32 as ricemath_acoustics::Float>::from_f64(100.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(85.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(3.0),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -1023,9 +1109,15 @@ fn segment_length_examples() {
     let mut out = 0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
-        rm_acoustics_segment_length_f32(48000.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_acoustics_segment_length_f32(
+            <f32 as ricemath_acoustics::Float>::from_f64(48000.0_f64),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
-    let expected = ricemath_acoustics::loudness::segment_length(48000.0_f32);
+    let expected = ricemath_acoustics::loudness::segment_length(
+        <f32 as ricemath_acoustics::Float>::from_f64(48000.0_f64),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -1068,9 +1160,15 @@ fn loudness_from_power_examples() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
-        rm_acoustics_loudness_from_power_f32(0.5_f32, &raw mut out, core::ptr::null_mut())
+        rm_acoustics_loudness_from_power_f32(
+            <f32 as ricemath_acoustics::Float>::from_f64(0.5_f64),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
-    let expected = ricemath_acoustics::loudness::loudness_from_power(0.5_f32);
+    let expected = ricemath_acoustics::loudness::loudness_from_power(
+        <f32 as ricemath_acoustics::Float>::from_f64(0.5_f64),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -1127,14 +1225,18 @@ fn mass_law_normal_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_mass_law_normal_f32(
-            10.0_f32,
-            1000.0_f32,
-            413.0_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(10.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(1000.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(413.0),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
-    let expected = ricemath_acoustics::partition::mass_law_normal(10.0_f32, 1000.0_f32, 413.0_f32);
+    let expected = ricemath_acoustics::partition::mass_law_normal(
+        <f32 as ricemath_acoustics::Float>::from_f64(10.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(1000.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(413.0),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -1195,16 +1297,20 @@ fn mass_law_diffuse_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_mass_law_diffuse_f32(
-            10.0_f32,
-            1000.0_f32,
-            413.0_f32,
-            1.0_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(10.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(1000.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(413.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(1.0),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
-    let expected =
-        ricemath_acoustics::partition::mass_law_diffuse(10.0_f32, 1000.0_f32, 413.0_f32, 1.0_f32);
+    let expected = ricemath_acoustics::partition::mass_law_diffuse(
+        <f32 as ricemath_acoustics::Float>::from_f64(10.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(1000.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(413.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(1.0),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -1276,17 +1382,21 @@ fn critical_frequency_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_critical_frequency_f32(
-            343.0_f32,
-            0.01_f32,
-            2.0e11_f32,
-            7800.0_f32,
-            0.3_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(343.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(0.01),
+            <f32 as ricemath_acoustics::Float>::from_f64(2.0e11),
+            <f32 as ricemath_acoustics::Float>::from_f64(7800.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(0.3),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
     let expected = ricemath_acoustics::partition::critical_frequency(
-        343.0_f32, 0.01_f32, 2.0e11_f32, 7800.0_f32, 0.3_f32,
+        <f32 as ricemath_acoustics::Float>::from_f64(343.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(0.01),
+        <f32 as ricemath_acoustics::Float>::from_f64(2.0e11),
+        <f32 as ricemath_acoustics::Float>::from_f64(7800.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(0.3),
     );
     match expected {
         Ok(value) => {
@@ -1335,9 +1445,17 @@ fn highest_band_index_examples() {
     let mut out = 0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
-        rm_acoustics_highest_band_index_f32(1, 48000.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_acoustics_highest_band_index_f32(
+            1,
+            <f32 as ricemath_acoustics::Float>::from_f64(48000.0_f64),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
-    let expected = ricemath_acoustics::recording::highest_band_index(1, 48000.0_f32);
+    let expected = ricemath_acoustics::recording::highest_band_index(
+        1,
+        <f32 as ricemath_acoustics::Float>::from_f64(48000.0_f64),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -1383,9 +1501,17 @@ fn calibration_level_u_examples() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
-        rm_acoustics_calibration_level_u_f32(1.0_f32, 0.01_f32, &raw mut out, core::ptr::null_mut())
+        rm_acoustics_calibration_level_u_f32(
+            <f32 as ricemath_acoustics::Float>::from_f64(1.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(0.01),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
-    let expected = ricemath_acoustics::recording::calibration_level_u(1.0_f32, 0.01_f32);
+    let expected = ricemath_acoustics::recording::calibration_level_u(
+        <f32 as ricemath_acoustics::Float>::from_f64(1.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(0.01),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -1446,16 +1572,19 @@ fn sabine_reverberation_time_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_sabine_reverberation_time_f32(
-            100.0_f32,
-            20.0_f32,
-            343.0_f32,
-            0.0_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(100.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(20.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(343.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(0.0),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
     let expected = ricemath_acoustics::room::sabine_reverberation_time(
-        100.0_f32, 20.0_f32, 343.0_f32, 0.0_f32,
+        <f32 as ricemath_acoustics::Float>::from_f64(100.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(20.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(343.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(0.0),
     );
     match expected {
         Ok(value) => {
@@ -1521,17 +1650,21 @@ fn eyring_reverberation_time_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_eyring_reverberation_time_f32(
-            100.0_f32,
-            100.0_f32,
-            0.2_f32,
-            343.0_f32,
-            0.0_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(100.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(100.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(0.2),
+            <f32 as ricemath_acoustics::Float>::from_f64(343.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(0.0),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
     let expected = ricemath_acoustics::room::eyring_reverberation_time(
-        100.0_f32, 100.0_f32, 0.2_f32, 343.0_f32, 0.0_f32,
+        <f32 as ricemath_acoustics::Float>::from_f64(100.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(100.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(0.2),
+        <f32 as ricemath_acoustics::Float>::from_f64(343.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(0.0),
     );
     match expected {
         Ok(value) => {
@@ -1593,16 +1726,20 @@ fn sabine_absorption_area_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_sabine_absorption_area_f32(
-            100.0_f32,
-            1.0_f32,
-            343.0_f32,
-            0.0_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(100.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(1.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(343.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(0.0),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
-    let expected =
-        ricemath_acoustics::room::sabine_absorption_area(100.0_f32, 1.0_f32, 343.0_f32, 0.0_f32);
+    let expected = ricemath_acoustics::room::sabine_absorption_area(
+        <f32 as ricemath_acoustics::Float>::from_f64(100.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(1.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(343.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(0.0),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -1667,17 +1804,21 @@ fn eyring_mean_coefficient_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_eyring_mean_coefficient_f32(
-            100.0_f32,
-            300.0_f32,
-            1.0_f32,
-            343.0_f32,
-            0.0_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(100.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(300.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(1.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(343.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(0.0),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
     let expected = ricemath_acoustics::room::eyring_mean_coefficient(
-        100.0_f32, 300.0_f32, 1.0_f32, 343.0_f32, 0.0_f32,
+        <f32 as ricemath_acoustics::Float>::from_f64(100.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(300.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(1.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(343.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(0.0),
     );
     match expected {
         Ok(value) => {
@@ -1725,9 +1866,17 @@ fn room_constant_examples() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
-        rm_acoustics_room_constant_f32(40.0_f32, 0.5_f32, &raw mut out, core::ptr::null_mut())
+        rm_acoustics_room_constant_f32(
+            <f32 as ricemath_acoustics::Float>::from_f64(40.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(0.5),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
-    let expected = ricemath_acoustics::room::room_constant(40.0_f32, 0.5_f32);
+    let expected = ricemath_acoustics::room::room_constant(
+        <f32 as ricemath_acoustics::Float>::from_f64(40.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(0.5),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -1773,9 +1922,17 @@ fn critical_distance_examples() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
-        rm_acoustics_critical_distance_f32(2.0_f32, 80.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_acoustics_critical_distance_f32(
+            <f32 as ricemath_acoustics::Float>::from_f64(2.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(80.0),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
-    let expected = ricemath_acoustics::room::critical_distance(2.0_f32, 80.0_f32);
+    let expected = ricemath_acoustics::room::critical_distance(
+        <f32 as ricemath_acoustics::Float>::from_f64(2.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(80.0),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -1836,16 +1993,20 @@ fn direct_reverberant_level_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_direct_reverberant_level_f32(
-            90.0_f32,
-            2.0_f32,
-            2.0_f32,
-            80.0_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(90.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(2.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(2.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(80.0),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
-    let expected =
-        ricemath_acoustics::room::direct_reverberant_level(90.0_f32, 2.0_f32, 2.0_f32, 80.0_f32);
+    let expected = ricemath_acoustics::room::direct_reverberant_level(
+        <f32 as ricemath_acoustics::Float>::from_f64(90.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(2.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(2.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(80.0),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -1902,14 +2063,18 @@ fn schroeder_frequency_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_schroeder_frequency_f32(
-            1.0_f32,
-            100.0_f32,
-            343.0_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(1.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(100.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(343.0),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
-    let expected = ricemath_acoustics::room::schroeder_frequency(1.0_f32, 100.0_f32, 343.0_f32);
+    let expected = ricemath_acoustics::room::schroeder_frequency(
+        <f32 as ricemath_acoustics::Float>::from_f64(1.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(100.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(343.0),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -1973,17 +2138,22 @@ fn mode_count_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_mode_count_f32(
-            105.0_f32,
-            142.0_f32,
-            60.0_f32,
-            500.0_f32,
-            343.0_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(105.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(142.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(60.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(500.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(343.0),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
-    let expected =
-        ricemath_acoustics::room::mode_count(105.0_f32, 142.0_f32, 60.0_f32, 500.0_f32, 343.0_f32);
+    let expected = ricemath_acoustics::room::mode_count(
+        <f32 as ricemath_acoustics::Float>::from_f64(105.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(142.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(60.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(500.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(343.0),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -2047,17 +2217,21 @@ fn modal_density_examples() {
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
         rm_acoustics_modal_density_f32(
-            105.0_f32,
-            142.0_f32,
-            60.0_f32,
-            500.0_f32,
-            343.0_f32,
+            <f32 as ricemath_acoustics::Float>::from_f64(105.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(142.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(60.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(500.0),
+            <f32 as ricemath_acoustics::Float>::from_f64(343.0),
             &raw mut out,
             core::ptr::null_mut(),
         )
     };
     let expected = ricemath_acoustics::room::modal_density(
-        105.0_f32, 142.0_f32, 60.0_f32, 500.0_f32, 343.0_f32,
+        <f32 as ricemath_acoustics::Float>::from_f64(105.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(142.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(60.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(500.0),
+        <f32 as ricemath_acoustics::Float>::from_f64(343.0),
     );
     match expected {
         Ok(value) => {
@@ -2106,9 +2280,17 @@ fn mean_free_path_examples() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
-        rm_acoustics_mean_free_path_f32(100.0_f32, 80.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_acoustics_mean_free_path_f32(
+            <f32 as ricemath_acoustics::Float>::from_f64(100.0_f64),
+            <f32 as ricemath_acoustics::Float>::from_f64(80.0),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
-    let expected = ricemath_acoustics::room::mean_free_path(100.0_f32, 80.0_f32);
+    let expected = ricemath_acoustics::room::mean_free_path(
+        <f32 as ricemath_acoustics::Float>::from_f64(100.0_f64),
+        <f32 as ricemath_acoustics::Float>::from_f64(80.0),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -2150,9 +2332,16 @@ fn a_weighting_examples() {
     }
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
-    let status =
-        unsafe { rm_acoustics_a_weighting_f32(1000.0_f32, &raw mut out, core::ptr::null_mut()) };
-    let expected = ricemath_acoustics::weighting::a_weighting(1000.0_f32);
+    let status = unsafe {
+        rm_acoustics_a_weighting_f32(
+            <f32 as ricemath_acoustics::Float>::from_f64(1000.0_f64),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
+    let expected = ricemath_acoustics::weighting::a_weighting(
+        <f32 as ricemath_acoustics::Float>::from_f64(1000.0_f64),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -2194,9 +2383,16 @@ fn c_weighting_examples() {
     }
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
-    let status =
-        unsafe { rm_acoustics_c_weighting_f32(1000.0_f32, &raw mut out, core::ptr::null_mut()) };
-    let expected = ricemath_acoustics::weighting::c_weighting(1000.0_f32);
+    let status = unsafe {
+        rm_acoustics_c_weighting_f32(
+            <f32 as ricemath_acoustics::Float>::from_f64(1000.0_f64),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
+    let expected = ricemath_acoustics::weighting::c_weighting(
+        <f32 as ricemath_acoustics::Float>::from_f64(1000.0_f64),
+    );
     match expected {
         Ok(value) => {
             assert_eq!(status, 0);
@@ -2247,11 +2443,16 @@ fn frequency_weighting_examples() {
     let mut out = 0.0;
     // SAFETY: Output is live, aligned and disjoint.
     let status = unsafe {
-        rm_acoustics_frequency_weighting_f32(2, 1000.0_f32, &raw mut out, core::ptr::null_mut())
+        rm_acoustics_frequency_weighting_f32(
+            2,
+            <f32 as ricemath_acoustics::Float>::from_f64(1000.0_f64),
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
     };
     let expected = ricemath_acoustics::weighting::frequency_weighting(
         ricemath_acoustics::Weighting::Z,
-        1000.0_f32,
+        <f32 as ricemath_acoustics::Float>::from_f64(1000.0_f64),
     );
     match expected {
         Ok(value) => {
