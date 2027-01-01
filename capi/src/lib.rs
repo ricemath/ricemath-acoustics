@@ -1,6 +1,7 @@
 //! Stateless C bindings for acoustics with caller-owned outputs and error details.
 #![cfg_attr(not(feature = "std"), no_std)]
 
+pub mod number_forms;
 pub mod uncertain;
 pub mod uncertain_calls;
 
