@@ -296,7 +296,7 @@ EXTENSIONS = {
 }
 
 
-def _ext_bound(name: str, function: str, dtype: type) -> int:
+def ext_bound(name: str, function: str, dtype: type) -> int:
     """Largest k of the function in its canonical fixture table of the same type."""
     path = ROOT / "tests/data" / f"{name}{'_f32' if dtype.__name__ == 'float32' else ''}.tsv"
     ks = [16]
@@ -369,7 +369,7 @@ def _ext_row(mp: ModuleType, np: ModuleType, dtype: type, function: str,
     scale = _ext_scale(mp, function, formula, exact, free)
     if abs(value) > np.finfo(dtype).max or 0 < abs(value) < np.finfo(dtype).tiny:
         return None
-    bound = _ext_bound(name, function, dtype)
+    bound = ext_bound(name, function, dtype)
     return "\t".join([dtype.__name__, function, "-",
                       ";".join(format(v, ".17g") for v in args),
                       mp.nstr(value, 17), mp.nstr(scale, 17), str(bound), "-"])

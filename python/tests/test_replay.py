@@ -368,7 +368,7 @@ def test_every_function_covered() -> None:
 
 
 def test_fresh_binding_coverage() -> None:
-    """Given fresh native calls, when inventoried, then every open function has values and errors."""
+    """Require fresh values and errors for every open function in both precisions."""
     rows, _ = fixture_rows()
     names = set(function_names()[:63]) - withdrawn_names()
     for precision in ("f32", "f64"):

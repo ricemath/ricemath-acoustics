@@ -36,12 +36,12 @@ def filters(mp: ModuleType, name: str, a: list) -> object:
         10 * mp.log10(sum(mp.power(10, v / 10) for v in values)))
 
 
-def rows(mp: ModuleType, np: ModuleType, dtype: type, oracle: ModuleType) -> list[str]:
+def rows(mp: ModuleType, _np: ModuleType, dtype: type, oracle: ModuleType) -> list[str]:
     """Emit fresh computed references; retain the canonical coefficient/response bounds."""
     fresh = importlib.import_module("fresh_points")
     output = []
 
-    def emit(name: str, variant: str, args: list, value: object, scale: object, k: int) -> None:
+    def emit(name: str, variant: str, args: list, value: object, scale: object, *, k: int) -> None:
         output.append("\t".join([dtype.__name__, name, variant,
                                  ";".join(format(v, ".17g") for v in args),
                                  mp.nstr(value, 17), mp.nstr(scale, 17), str(k), "-"]))
@@ -60,8 +60,8 @@ def rows(mp: ModuleType, np: ModuleType, dtype: type, oracle: ModuleType) -> lis
             "weighted_total_level": ("weighted_bands", [step % 3, 3, step % 9 - 4,
                                                        51 + step / 7, 63, 48]),
         }
-        for name, (table, args) in cases.items():
-            args = [float(dtype(v)) for v in args]
+        for name, (table, inputs) in cases.items():
+            args = [float(dtype(v)) for v in inputs]
             value = filters(mp, name, [mp.mpf(v) for v in args])
             # Canonical filter tables use max(1, |o|), including coefficient outputs.
             if name == "band_filter":
@@ -71,18 +71,18 @@ def rows(mp: ModuleType, np: ModuleType, dtype: type, oracle: ModuleType) -> lis
                 k = max(int(c[column]) for line in source.splitlines()
                         if not line.startswith("#") and (c := line.split("\t"))[column].isdigit())
             else:
-                k = fresh._ext_bound(table, name, dtype)
-            emit(name, "-", args, value, max(1, abs(value)), k)
+                k = fresh.ext_bound(table, name, dtype)
+            emit(name, "-", args, value, max(1, abs(value)), k=k)
     specs = oracle.build_specs()
     for name, variant in [("exact_centre_frequency", "-"), ("band_edges", "lower"),
                           ("band_edges", "centre"), ("band_edges", "upper")]:
         for b, x in itertools.product(range(1, 5), range(-2, 3)):
             args = [float(b), float(x)]
             value = specs[name].o(variant, [mp.mpf(v) for v in args])
-            emit(name, variant, args, value, abs(value), 16)
+            emit(name, variant, args, value, abs(value), k=16)
     for step in range(20):
         rate = float(dtype(1000 + 137 * step))
         # The sole sample is centred at half a sample period, independently of amplitude.
         value = 1 / (2 * mp.mpf(rate))
-        emit("prop_centre_single", "-", [1 + step / 10, rate], value, abs(value), 16)
+        emit("prop_centre_single", "-", [1 + step / 10, rate], value, abs(value), k=16)
     return output
