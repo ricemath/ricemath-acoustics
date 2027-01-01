@@ -1,0 +1,91 @@
+function	f32	ratio	i64	reason
+speed_of_sound_air	native	rounded	yes	
+air_density	native	rounded	yes	
+molar_mass_humid_air	native	rounded	yes	
+heat_capacity_ratio_humid_air	native	rounded	yes	
+speed_of_sound_humid_air	native	rounded	yes	
+humid_air_density	native	rounded	yes	
+characteristic_impedance_air	native	rounded	yes	
+wavelength	native	exact	yes	
+exact_centre_frequency	native	-	-	no real parameter
+band_edges	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+band_index	native	rounded	yes	
+band_filter	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+batch_kernel	-	-	-	the present C binding has no plain function
+speed_of_sound_air_batch	-	-	-	the present C binding has no plain function
+air_density_batch	-	-	-	the present C binding has no plain function
+characteristic_impedance_air_batch	-	-	-	the present C binding has no plain function
+wavelength_batch	-	-	-	the present C binding has no plain function
+clarity	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+definition	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+centre_time	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+db_from_power_ratio	native	rounded	yes	
+db_from_amplitude_ratio	native	rounded	yes	
+power_ratio_from_db	native	rounded	yes	
+amplitude_ratio_from_db	native	rounded	yes	
+db_sum	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+db_mean	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+db_difference	native	rounded	yes	
+schroeder_decay	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+decay_time	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+decay_time_between	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+equivalent_level	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+exposure_level	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+exposure_level_from_leq	native	rounded	yes	
+exceedance_level	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+exponential_mean_squares	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+max_time_weighted_level	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+peak_level	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+daily_exposure_level	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+noise_dose	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+allowed_duration	native	rounded	yes	
+dose_to_twa	native	rounded	yes	
+channel_weights	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+k_weighting_design	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+segment_length	native	rounded	yes	
+segment_powers	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+loudness_from_power	native	rounded	yes	
+windowed_loudness	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+momentary_loudness_series	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+short_term_loudness_series	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+integrated_loudness	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+programme_loudness	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+mass_law_normal	native	rounded	yes	
+mass_law_diffuse	native	rounded	yes	
+critical_frequency	native	rounded	yes	
+highest_band_index	native	rounded	yes	
+calibration_factor	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+calibration_level_u	native	rounded	yes	
+band_bank_design	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+band_bank_accumulate	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+band_bank_levels	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+recording_band_levels	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+weighted_energy_accumulate	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+recording_total_level	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+recording_level_series	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+absorption_area	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+mean_absorption_coefficient	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+sabine_reverberation_time	native	rounded	yes	
+eyring_reverberation_time	native	rounded	yes	
+sabine_absorption_area	native	rounded	yes	
+eyring_mean_coefficient	native	rounded	yes	
+millington_reverberation_time	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+room_constant	native	exact	yes	
+critical_distance	native	rounded	yes	
+direct_reverberant_level	native	rounded	yes	
+schroeder_frequency	native	rounded	yes	
+rectangular_mode_frequency	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+mode_count	native	rounded	yes	
+modal_density	native	rounded	yes	
+mean_free_path	native	exact	yes	
+fitzroy_reverberation_time	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+force_scalar_for_current_thread	-	-	-	the present C binding has no plain function
+a_weighting	native	rounded	yes	
+c_weighting	native	rounded	yes	
+frequency_weighting	native	rounded	yes	
+weighting_filter	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+sos_response_db	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+sos_filter	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+weighted_band_levels	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+weighted_total_level	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
+level_sum_and_distance	native	-	-	the present C binding has no ratio scratch storage for lists, arrays or records
