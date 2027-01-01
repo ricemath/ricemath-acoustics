@@ -110,3 +110,17 @@ No `#[ignore]` exists in src/ or tests/ on this base, so none was removed. No co
 
 No new grade is assigned. Full-gate execution belongs to factory validation under
 this session's explicit instructions; focused evidence is recorded above.
+
+
+### Arithmetic repair found by the edge matrix
+
+`fresh_filter_edge_matrix_both_types` failed before the code repair at
+`weighting_filter(A, f64::MAX)`: the core returned `InvalidInput { name: "sos" }`
+for its own generated coefficients. `src/weighting.rs` now checks generated
+coefficients with the result validator before normalization, and checks their
+conversion into the caller's precision. Arithmetic failure now gives `NoValue`,
+as `spec/weighting_filters.yaml` requires. The change is recorded in
+`CHANGELOG.d/sverif-fix-open-findings.md`. Ordinary valid filter outputs keep
+their existing oracle bounds. C fresh replay now understands the six new
+argument layouts and compares complete coefficient buffers, sample output,
+state, statuses and parameter details with Rust.
