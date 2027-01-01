@@ -1653,6 +1653,18 @@ let u = speed_of_sound_air_u(t).unwrap(); // 343.236 m/s +/- 0.293 m/s
 
 The `Measured` type is the shared type of the ricemath libraries (`ricemath_core::measured`, alias `num_core`); this library exports it again at `ricemath_acoustics::uncertain`. `Measured::from_fraction` gives an input with no uncertainty. The value is the same as in the plain call. See the [guide](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/guide/numbers-with-an-uncertainty.md).
 
+### Additional measured forms
+
+| Function | Result unit | Use |
+|---|---|---|
+| `centre_time_u` | s | Independent measured form; caller work slices for list inputs. |
+| `equivalent_level_u` | dB | Independent measured form; caller work slices for list inputs. |
+| `exposure_level_u` | dB | Independent measured form; caller work slices for list inputs. |
+| `daily_exposure_level_u` | dB | Independent measured form; caller work slices for list inputs. |
+| `calibration_factor_u` | Pa per sample unit | Independent measured form; caller work slices for list inputs. |
+| `rectangular_mode_frequency_u` | Hz | Independent measured form; caller work slices for list inputs. |
+| `fitzroy_reverberation_time_u` | s | Independent measured form; caller work slices for list inputs. |
+
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-acoustics/blob/main/docs/validation-report.json) covers the functions that have reference rows. Each entry gives the row count and the largest error.

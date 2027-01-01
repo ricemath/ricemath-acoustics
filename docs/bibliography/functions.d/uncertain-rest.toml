@@ -1,0 +1,28 @@
+["centre_time_u"]
+kind = "same-as"
+of = "centre_time"
+
+["calibration_factor_u"]
+kind = "same-as"
+of = "calibration_factor"
+
+["equivalent_level_u"]
+kind = "same-as"
+of = "equivalent_level"
+
+["exposure_level_u"]
+kind = "same-as"
+of = "exposure_level"
+
+["daily_exposure_level_u"]
+kind = "same-as"
+of = "daily_exposure_level"
+
+["rectangular_mode_frequency_u"]
+kind = "same-as"
+of = "rectangular_mode_frequency"
+
+["fitzroy_reverberation_time_u"]
+kind = "derived"
+method = "docs/methods/room.md#fitzroy_reverberation_time_u"
+note = "Derivation of first-order propagation of the plain relation; the source gap of the plain Fitzroy relation remains open."

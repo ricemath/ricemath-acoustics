@@ -1461,6 +1461,18 @@ The tests compare each function with reference results from a high-precision cal
 
 A result passes when `|result - reference| <= k * eps * scale`. Here `eps` is 2^-23 for float32 and 2^-52 for float64. The value of `k` and the scale come with each tested row, so the largest allowed error is a few `eps` times the size of the value. Every tested row stays inside this bound. These bounds describe the tested rows, not all inputs. The `math` functions of Go differ from the algorithms that Rust uses, so results can differ in the last bits. Products that feed a sum are rounded before the add, so the result does not change with the computer type.
 
+## Forms with uncertainty that are not in this language yet
+
+| Rust name | Reason |
+|---|---|
+| `centre_time_u` | Not exported: the Go measured form requires its own binding task. |
+| `equivalent_level_u` | Not exported: the Go measured form requires its own binding task. |
+| `exposure_level_u` | Not exported: the Go measured form requires its own binding task. |
+| `daily_exposure_level_u` | Not exported: the Go measured form requires its own binding task. |
+| `calibration_factor_u` | Not exported: the Go measured form requires its own binding task. |
+| `rectangular_mode_frequency_u` | Not exported: the Go measured form requires its own binding task. |
+| `fitzroy_reverberation_time_u` | Not exported: the Go measured form requires its own binding task. |
+
 ## Release notes
 
 - **0.1.2:** the first Go release. It has the 63 functions of the library in these groups: Air, Bands, Db, Levels, Room, Decay, Clarity, Partition and Weighting. It has the types `Float`, `Band`, `Weighting` and `DecayRange`, and the errors `ErrInvalidInput` and `ErrNoValue`. The Go module is not on a module proxy today, and the tag form is `go/v0.1.2`.

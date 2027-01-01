@@ -4452,6 +4452,16 @@ See the [full release notes](https://github.com/ricemath/ricemath-acoustics/blob
 Report a problem on the [issues page](https://github.com/ricemath/ricemath-acoustics/issues).
 Include the library version, your input values and the error detail.
 
+### Core measured forms outside the C ABI
+
+- `centre_time_u`: not exported, the C form comes with its own task.
+- `equivalent_level_u`: not exported, the C form comes with its own task.
+- `exposure_level_u`: not exported, the C form comes with its own task.
+- `daily_exposure_level_u`: not exported, the C form comes with its own task.
+- `calibration_factor_u`: not exported, the C form comes with its own task.
+- `rectangular_mode_frequency_u`: not exported, the C form comes with its own task.
+- `fitzroy_reverberation_time_u`: not exported, the C form comes with its own task.
+
 ## Technical notes
 
 `python3 -I tools/gen_capi.py` generates the header
