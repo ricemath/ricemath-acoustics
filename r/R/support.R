@@ -62,3 +62,13 @@
 }
 
 version <- function() .Call(C_version)
+
+# Keep size arguments exactly representable and safe for R's matrix dimensions.
+.rm_size <- function(x, name) .rm_whole(.rm_number(x, name), name, 0, 2147483647)
+
+.rm_count <- function(band_count, order) {
+  order <- .rm_uint(order, "order")
+  if (order < 1 || order > 4) .rm_stop("invalid_input", "order", "must be 1 to 4")
+  .rm_whole(.rm_number(band_count, "band_count"), "band_count", 1,
+            floor(2147483647 / (6 * order)))
+}

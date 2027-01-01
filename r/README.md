@@ -920,6 +920,180 @@ A call with plain numbers does not use the uncertainty code.
 If a number is close to a limit, the call gives a warning that names the input.
 If the answer jumps at that point, the call gives an error of class `ricemath_acoustics_error`.
 
+## Recording and programme loudness
+
+Each call also accepts `single = TRUE` for single precision. Errors use the same
+condition class described above. Vectors and matrices passed as state remain unchanged;
+use the returned state for the next block.
+
+### highest_band_index
+
+```r
+highest_band_index(fraction, sample_rate)
+```
+
+Returns the highest band index whose upper edge is below half the sample rate. Give a positive octave fraction and sample rate in Hz.
+
+### calibration_factor
+
+```r
+calibration_factor(samples, known_rms)
+```
+
+Returns the factor from recorded samples to pascals. Give a nonempty finite sample vector and the known positive RMS pressure in pascals.
+
+### band_bank_design
+
+```r
+band_bank_design(fraction, first_index, order, sample_rate, band_count)
+```
+
+Returns a matrix with six columns and `band_count * order` rows. Give the octave fraction, first band index, filter order (1 to 4), sample rate in Hz and positive band count. Bands above the sample rate limit raise an error.
+
+### band_bank_accumulate
+
+```r
+band_bank_accumulate(order, sos, state, samples, calibration, energy)
+```
+
+Adds a sample block to the band energies. Give the order, six-column filter matrix, two-column state matrix, finite samples, positive calibration factor and one energy per band. Returns a list with `energy` and `state`. Start both at zero; pass both returned values into the next call.
+
+### band_bank_levels
+
+```r
+band_bank_levels(energy, count, reference)
+```
+
+Returns band levels in dB from the energy vector, positive sample count and positive reference pressure. Count all samples processed by the accumulator.
+
+### recording_band_levels
+
+```r
+recording_band_levels(fraction, first_index, order, samples, sample_rate, calibration, reference, band_count)
+```
+
+Returns one level in dB per band. Give the octave fraction, first band index, order (1 to 4), sample vector, sample rate in Hz, calibration factor, reference pressure and positive band count. Work buffers are made by the call.
+
+### weighted_energy_accumulate
+
+```r
+weighted_energy_accumulate(sos, state, samples, calibration, energy)
+```
+
+Adds a sample block to a weighted energy sum. Give a six-column filter matrix, two-column state matrix, samples, positive calibration factor and one initial energy. Returns `energy` and `state`; pass these into the next call. Empty filter and state matrices give Z weighting.
+
+### recording_total_level
+
+```r
+recording_total_level(weighting, samples, sample_rate, calibration, reference)
+```
+
+Returns the weighted level of a recording in dB. Give weighting `"A"`, `"C"` or `"Z"`, samples, positive sample rate, calibration factor and reference pressure. Work buffers are made by the call.
+
+### recording_level_series
+
+```r
+recording_level_series(weighting, samples, sample_rate, calibration, reference, time_constant)
+```
+
+Returns a time-weighted level for every sample in dB. Give weighting, samples, positive sample rate, calibration factor, reference pressure and time constant in seconds. Work buffers are made by the call.
+
+### channel_weights
+
+```r
+channel_weights(layout)
+```
+
+Returns the channel weights for layout 0 (mono), 1 (stereo) or 2 (5.1 surround). The surround order is left, right, centre, low frequency, left surround, right surround.
+
+### k_weighting_design
+
+```r
+k_weighting_design(sample_rate)
+```
+
+Returns the K-weighting filter as a two-row, six-column matrix. Give a positive sample rate in Hz suitable for the filter.
+
+### segment_length
+
+```r
+segment_length(sample_rate)
+```
+
+Returns the number of samples in a 100 ms segment for a positive sample rate in Hz. The rounded length must be at least one.
+
+### segment_powers
+
+```r
+segment_powers(samples, frames, channel_count, weights, sample_rate, state)
+```
+
+Returns a list with `out` (the completed segment powers) and `state` (four columns, one row per channel). Give a planar sample vector, frames per channel, channel count, channel weights, sample rate and initial state. Each channel occupies `frames` consecutive samples. Start state at zero. Blocks must contain complete segments; a trailing partial segment is discarded.
+
+### loudness_from_power
+
+```r
+loudness_from_power(power)
+```
+
+Returns loudness in LUFS from a finite nonnegative weighted power. Zero power raises a `no_value` error.
+
+### loudness_from_power_u
+
+```r
+loudness_from_power_u(power, power_u)
+```
+
+Returns the first-order standard uncertainty in LU from a positive weighted power and its nonnegative standard uncertainty `power_u`. Both inputs are plain numbers.
+
+### windowed_loudness
+
+```r
+windowed_loudness(segments, window)
+```
+
+Returns loudness in LUFS for sliding windows of 100 ms segment powers. Give finite nonnegative powers and a positive integer window length. Only complete windows are returned.
+
+### momentary_loudness_series
+
+```r
+momentary_loudness_series(segments)
+```
+
+Returns momentary loudness in LUFS from complete windows of four 100 ms segment powers.
+
+### short_term_loudness_series
+
+```r
+short_term_loudness_series(segments)
+```
+
+Returns short-term loudness in LUFS from complete windows of thirty 100 ms segment powers.
+
+### integrated_loudness
+
+```r
+integrated_loudness(segments)
+```
+
+Returns gated integrated loudness in LUFS from finite nonnegative 100 ms segment powers. It raises an error if no window survives the gate.
+
+### programme_loudness
+
+```r
+programme_loudness(layout, samples, frames, sample_rate)
+```
+
+Returns programme loudness in LUFS. Give layout 0 (mono), 1 (stereo) or 2 (5.1 surround), a planar sample vector, frames per channel and sample rate in Hz. Each channel occupies `frames` consecutive samples. Work buffers are made by the call.
+
+### level_sum_and_distance
+
+```r
+level_sum_and_distance(levels, reference_distance, distance)
+```
+
+Returns a named vector with `level_sum`, `attenuation`, `level`, `loudest` and `above_loudest`. Give finite source levels in dB and positive reference and target distances in the same unit. `loudest` is the zero-based index of the first loudest source.
+
 ## Release notes
 
 - 0.1.1: the first version of the R package.

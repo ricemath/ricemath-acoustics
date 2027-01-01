@@ -544,3 +544,137 @@ weighted_total_level <- function(weighting, fraction, first_index, band_levels, 
   .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_weighted_total_level_f32), args))
             else do.call(.Call, c(list(C_weighted_total_level), args)))
 }
+
+highest_band_index <- function(fraction, sample_rate, single = FALSE) {
+  args <- list(.rm_uint(fraction, "fraction"), .rm_number(sample_rate, "sample_rate"))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_highest_band_index_f32), args))
+            else do.call(.Call, c(list(C_highest_band_index), args)))
+}
+
+calibration_factor <- function(samples, known_rms, single = FALSE) {
+  args <- list(.rm_vector(samples, "samples"), .rm_number(known_rms, "known_rms"))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_calibration_factor_f32), args))
+            else do.call(.Call, c(list(C_calibration_factor), args)))
+}
+
+band_bank_design <- function(fraction, first_index, order, sample_rate, band_count, single = FALSE) {
+  args <- list(.rm_uint(fraction, "fraction"), .rm_int(first_index, "first_index"), .rm_uint(order, "order"), .rm_number(sample_rate, "sample_rate"), .rm_count(band_count, order))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_band_bank_design_f32), args))
+            else do.call(.Call, c(list(C_band_bank_design), args)))
+}
+
+band_bank_accumulate <- function(order, sos, state, samples, calibration, energy, single = FALSE) {
+  args <- list(.rm_uint(order, "order"), .rm_rows(sos, 6L, "sos"), .rm_rows(state, 2L, "state"), .rm_vector(samples, "samples"), .rm_number(calibration, "calibration"), .rm_vector(energy, "energy"))
+  res <- .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_band_bank_accumulate_f32), args))
+            else do.call(.Call, c(list(C_band_bank_accumulate), args)))
+  res$state <- matrix(res$state, ncol = 2L, byrow = TRUE)
+  names(res)[1L] <- "energy"
+  res
+}
+
+band_bank_levels <- function(energy, count, reference, single = FALSE) {
+  args <- list(.rm_vector(energy, "energy"), .rm_size(count, "count"), .rm_number(reference, "reference"))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_band_bank_levels_f32), args))
+            else do.call(.Call, c(list(C_band_bank_levels), args)))
+}
+
+recording_band_levels <- function(fraction, first_index, order, samples, sample_rate, calibration, reference, band_count, single = FALSE) {
+  args <- list(.rm_uint(fraction, "fraction"), .rm_int(first_index, "first_index"), .rm_uint(order, "order"), .rm_vector(samples, "samples"), .rm_number(sample_rate, "sample_rate"), .rm_number(calibration, "calibration"), .rm_number(reference, "reference"), .rm_count(band_count, order))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_recording_band_levels_f32), args))
+            else do.call(.Call, c(list(C_recording_band_levels), args)))
+}
+
+weighted_energy_accumulate <- function(sos, state, samples, calibration, energy, single = FALSE) {
+  args <- list(.rm_rows(sos, 6L, "sos"), .rm_rows(state, 2L, "state"), .rm_vector(samples, "samples"), .rm_number(calibration, "calibration"), .rm_number(energy, "energy"))
+  res <- .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_weighted_energy_accumulate_f32), args))
+            else do.call(.Call, c(list(C_weighted_energy_accumulate), args)))
+  res$state <- matrix(res$state, ncol = 2L, byrow = TRUE)
+  names(res)[1L] <- "energy"
+  res
+}
+
+recording_total_level <- function(weighting, samples, sample_rate, calibration, reference, single = FALSE) {
+  args <- list(.rm_code(weighting, c("A", "C", "Z"), "weighting"), .rm_vector(samples, "samples"), .rm_number(sample_rate, "sample_rate"), .rm_number(calibration, "calibration"), .rm_number(reference, "reference"))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_recording_total_level_f32), args))
+            else do.call(.Call, c(list(C_recording_total_level), args)))
+}
+
+recording_level_series <- function(weighting, samples, sample_rate, calibration, reference, time_constant, single = FALSE) {
+  args <- list(.rm_code(weighting, c("A", "C", "Z"), "weighting"), .rm_vector(samples, "samples"), .rm_number(sample_rate, "sample_rate"), .rm_number(calibration, "calibration"), .rm_number(reference, "reference"), .rm_number(time_constant, "time_constant"))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_recording_level_series_f32), args))
+            else do.call(.Call, c(list(C_recording_level_series), args)))
+}
+
+channel_weights <- function(layout, single = FALSE) {
+  args <- list(.rm_int(layout, "layout"))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_channel_weights_f32), args))
+            else do.call(.Call, c(list(C_channel_weights), args)))
+}
+
+k_weighting_design <- function(sample_rate, single = FALSE) {
+  args <- list(.rm_number(sample_rate, "sample_rate"))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_k_weighting_design_f32), args))
+            else do.call(.Call, c(list(C_k_weighting_design), args)))
+}
+
+segment_length <- function(sample_rate, single = FALSE) {
+  args <- list(.rm_number(sample_rate, "sample_rate"))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_segment_length_f32), args))
+            else do.call(.Call, c(list(C_segment_length), args)))
+}
+
+segment_powers <- function(samples, frames, channel_count, weights, sample_rate, state, single = FALSE) {
+  args <- list(.rm_vector(samples, "samples"), .rm_size(frames, "frames"), .rm_size(channel_count, "channel_count"), .rm_vector(weights, "weights"), .rm_number(sample_rate, "sample_rate"), .rm_rows(state, 4L, "state"))
+  res <- .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_segment_powers_f32), args))
+            else do.call(.Call, c(list(C_segment_powers), args)))
+  res$state <- matrix(res$state, ncol = 4L, byrow = TRUE)
+  res
+}
+
+loudness_from_power <- function(power, single = FALSE) {
+  args <- list(.rm_number(power, "power"))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_loudness_from_power_f32), args))
+            else do.call(.Call, c(list(C_loudness_from_power), args)))
+}
+
+loudness_from_power_u <- function(power, power_u, single = FALSE) {
+  args <- list(.rm_number(power, "power"), .rm_number(power_u, "power_u"))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_loudness_from_power_u_f32), args))
+            else do.call(.Call, c(list(C_loudness_from_power_u), args)))
+}
+
+windowed_loudness <- function(segments, window, single = FALSE) {
+  args <- list(.rm_vector(segments, "segments"), .rm_size(window, "window"))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_windowed_loudness_f32), args))
+            else do.call(.Call, c(list(C_windowed_loudness), args)))
+}
+
+momentary_loudness_series <- function(segments, single = FALSE) {
+  args <- list(.rm_vector(segments, "segments"))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_momentary_loudness_series_f32), args))
+            else do.call(.Call, c(list(C_momentary_loudness_series), args)))
+}
+
+short_term_loudness_series <- function(segments, single = FALSE) {
+  args <- list(.rm_vector(segments, "segments"))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_short_term_loudness_series_f32), args))
+            else do.call(.Call, c(list(C_short_term_loudness_series), args)))
+}
+
+integrated_loudness <- function(segments, single = FALSE) {
+  args <- list(.rm_vector(segments, "segments"))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_integrated_loudness_f32), args))
+            else do.call(.Call, c(list(C_integrated_loudness), args)))
+}
+
+programme_loudness <- function(layout, samples, frames, sample_rate, single = FALSE) {
+  args <- list(.rm_int(layout, "layout"), .rm_vector(samples, "samples"), .rm_size(frames, "frames"), .rm_number(sample_rate, "sample_rate"))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_programme_loudness_f32), args))
+            else do.call(.Call, c(list(C_programme_loudness), args)))
+}
+
+level_sum_and_distance <- function(levels, reference_distance, distance, single = FALSE) {
+  args <- list(.rm_vector(levels, "levels"), .rm_number(reference_distance, "reference_distance"), .rm_number(distance, "distance"))
+  .rm_check(if (isTRUE(single)) do.call(.Call, c(list(C_level_sum_and_distance_f32), args))
+            else do.call(.Call, c(list(C_level_sum_and_distance), args)))
+}
