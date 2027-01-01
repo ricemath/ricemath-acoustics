@@ -3250,11 +3250,86 @@ True levels
 
 ## Number types
 
-- A function without a suffix calculates in 64-bit floats (`float`).
-- A function with the `_f32` suffix calculates in 32-bit floats. It has the same name and arguments.
-- Scalars accept Python numbers. Whole-number inputs, such as `fraction` and `index`, are `int`.
-- Input lists accept sequences of numbers, for example a `list` or an `array.array`.
-- Output and working buffers (`out`, `scratch`, `state`, `sos`) must be writable. Use `array.array("d")` for 64-bit functions and `array.array("f")` for `_f32` functions.
+The main name chooses a form from its real inputs. All Python `float` inputs keep the
+64-bit calculation and its results. All `numpy.float32` inputs use the 32-bit calculation.
+The package does not import numpy for you. The existing `_f32` names also remain available.
+
+An `int` or `fractions.Fraction` selects the ratio calculation when all real inputs are
+exact numbers. An exact result is a `Fraction`; a rounded result is a `float`. With a
+`float` beside an exact number, the function uses the plain calculation. Every integer
+must fit exactly in that float, so `2**53 + 1` raises an error in a rounded calculation.
+Booleans are refused as real inputs. Ratios use signed 64-bit numerator and denominator
+storage; a result or input beyond that storage raises an error. A zero denominator is
+an error, including when Python constructs the `Fraction` before the call.
+
+```python
+import pyrmathacoustics as ra
+from fractions import Fraction
+
+print(ra.wavelength(340.0, 1000.0))
+print(ra.wavelength(340, 1000))
+print(ra.wavelength(Fraction(340), Fraction(1000)))
+```
+
+```text
+0.34
+17/50
+17/50
+```
+
+```python
+import numpy as np
+import pyrmathacoustics as ra
+
+print(round(ra.wavelength(np.float32(340), np.float32(1000)), 8))
+```
+
+```text
+0.34
+```
+
+Whole-number controls such as band `fraction` and `index` keep their integer types.
+Lists accept sequences of numbers. Output and working buffers remain caller-owned:
+use `array.array("d")` for plain calls and `array.array("f")` for single precision calls.
+List and record bindings use the forms their existing C storage can hold. Their integer
+inputs are checked before conversion; they do not return exact ratio arrays.
+The table names only forms that the present binding cannot carry.
+
+<!-- BEGIN NUMBER FORM EXCEPTIONS -->
+| Function | Forms unavailable | Reason |
+|---|---|---|
+| `band_filter` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `speed_of_sound_air_batch` | All | The present Python binding has no plain entry point. |
+| `air_density_batch` | All | The present Python binding has no plain entry point. |
+| `characteristic_impedance_air_batch` | All | The present Python binding has no plain entry point. |
+| `wavelength_batch` | All | The present Python binding has no plain entry point. |
+| `clarity` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `definition` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `centre_time` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `db_sum` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `db_mean` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `equivalent_level` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `exposure_level` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `max_time_weighted_level` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `peak_level` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `daily_exposure_level` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `noise_dose` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `k_weighting_design` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `integrated_loudness` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `calibration_factor` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `band_bank_design` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `weighted_energy_accumulate` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `recording_total_level` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `absorption_area` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `mean_absorption_coefficient` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `millington_reverberation_time` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `rectangular_mode_frequency` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `fitzroy_reverberation_time` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `weighting_filter` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `sos_response_db` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `weighted_total_level` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `level_sum_and_distance` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+<!-- END NUMBER FORM EXCEPTIONS -->
 
 ## Accuracy
 

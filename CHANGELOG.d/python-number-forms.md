@@ -1,0 +1,1 @@
+- Python's existing function names now choose the generated single precision or ratio form from their inputs, preserve plain float calls, return exact fractions, and reject booleans and integers that a rounded input cannot hold.
