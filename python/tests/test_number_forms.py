@@ -40,10 +40,10 @@ def test_float32_dispatch_and_overflow() -> None:
 def test_bool_and_zero_denominator() -> None:
     """Boolean real inputs and zero denominators are refused."""
     with pytest.raises(TypeError):
-        ra.wavelength(True, 3)
+        ra.wavelength(speed=True, frequency=3)
     with pytest.raises(ZeroDivisionError):
         ra.wavelength(Fraction(1, 0), 3)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="frequency"):
         ra.wavelength(Fraction(1), Fraction(0))
 
 
@@ -62,8 +62,9 @@ def test_import_does_not_import_numpy() -> None:
 def test_generated_number_forms_are_current() -> None:
     """The generator checks every shared row without loading a native library."""
     root = Path(__file__).resolve().parents[2]
+    command = [sys.executable, "-I", str(root / "tools/gen_python_number_forms.py"), "--check"]
     result = subprocess.run(
-        [sys.executable, "-I", str(root / "tools/gen_python_number_forms.py"), "--check"],
+        command,
         check=False,
         capture_output=True,
         text=True,

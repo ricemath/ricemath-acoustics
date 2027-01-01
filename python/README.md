@@ -3291,3 +3291,39 @@ To ask a question or to report a fault, open an issue on the [issues page](https
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-acoustics/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+<!-- BEGIN NUMBER FORM EXCEPTIONS -->
+| Function | Forms unavailable | Reason |
+|---|---|---|
+| `band_filter` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `speed_of_sound_air_batch` | All | The present Python binding has no plain entry point. |
+| `air_density_batch` | All | The present Python binding has no plain entry point. |
+| `characteristic_impedance_air_batch` | All | The present Python binding has no plain entry point. |
+| `wavelength_batch` | All | The present Python binding has no plain entry point. |
+| `clarity` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `definition` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `centre_time` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `db_sum` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `db_mean` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `equivalent_level` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `exposure_level` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `max_time_weighted_level` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `peak_level` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `daily_exposure_level` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `noise_dose` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `k_weighting_design` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `integrated_loudness` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `calibration_factor` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `band_bank_design` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `weighted_energy_accumulate` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `recording_total_level` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `absorption_area` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `mean_absorption_coefficient` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `millington_reverberation_time` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `rectangular_mode_frequency` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `fitzroy_reverberation_time` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `weighting_filter` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `sos_response_db` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `weighted_total_level` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+| `level_sum_and_distance` | Ratio and integer | The C binding has no ratio storage for its lists, arrays or records. |
+<!-- END NUMBER FORM EXCEPTIONS -->
