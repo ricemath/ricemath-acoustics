@@ -10,8 +10,8 @@ R3 no allow lint attribute (also in cfg_attr) in .rs files; each expect attribut
    no noqa comment in .py files.
 R4 per file, the lint names in expect attributes plus the C and Go exception markers, counted,
    equal tools/lint/baseline.txt.
-R5 tools/lint/ruff-baseline.toml holds only the extend line and the per-file table; when ruff
-   is on PATH, the (file, code) pairs that ruff finds equal the pairs of that table.
+R5 tools/lint/ruff-baseline.toml holds only the extend line and the per-file table; ruff
+   is required, and its (file, code) pairs equal the pairs of that table.
 R6 --self-test: a copy of the repository passes, and fails after each of three changes.
 
 Prints one line `check_lints: <path>: <fault>` per fault and exits 1, else prints
@@ -262,9 +262,10 @@ def run_to_text(cmd: list[str]) -> str:
 
 
 def ruff_pairs(root: pathlib.Path, faults: list[str]) -> set[tuple[str, str]] | None:
-    """Return the (file, code) pairs of ruff over tools/ and tests/, or None without ruff."""
+    """Return ruff findings over tools/ and tests/; report a fault when ruff is missing."""
     ruff = shutil.which("ruff")
     if ruff is None:
+        faults.append("MISSING TOOL: ruff")
         return None
     targets = [str(p) for p in files(root, {".py"})
                if p.relative_to(root).parts[0] in {"tools", "tests"}]

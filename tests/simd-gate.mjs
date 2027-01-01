@@ -14,8 +14,8 @@ const arm64TestCommands = gate
   .filter((line) => line.includes('cargo test') && line.includes('--target aarch64-unknown-linux-gnu'));
 const prefix = gate.slice(0, gate.indexOf('step "gate prerequisite regression tests"'));
 const targets = ['thumbv7em-none-eabihf', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
-const tools = [...gate.matchAll(/for tool in ([^;]+); do/g)]
-  .flatMap((match) => match[1].split(' '));
+const checkList = gate.match(/^check_tools ([\s\S]*?) \|\| exit 1$/m)[1].replace(/\\\n/g, ' ').split(/\s+/).filter(Boolean);
+const tools = [...checkList.filter((item) => !item.includes(':')), 'python3', 'perl'];
 
 function run(t, { missing, armTarget = true } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'acoustics-neon-gate-'));
@@ -23,6 +23,7 @@ function run(t, { missing, armTarget = true } = {}) {
   const bin = join(dir, 'bin');
   mkdirSync(bin);
   mkdirSync(join(dir, 'tools'));
+  writeFileSync(join(dir, 'tools/gate_tools.sh'), readFileSync(join(root, 'tools/gate_tools.sh')));
   symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
   for (const tool of new Set(tools)) {
     if (tool === missing) continue;
@@ -46,7 +47,7 @@ for (const tool of ['qemu-aarch64', 'aarch64-linux-gnu-gcc']) {
   test(`Given missing ${tool}, when prerequisites run, then the gate fails with its name`, (t) => {
     const result = run(t, { missing: tool });
     assert.equal(result.status, 1);
-    assert.match(result.stderr, new RegExp(`required tool ${tool} is not installed`));
+    assert.match(result.stderr, new RegExp(`MISSING TOOL: ${tool}`));
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|PREREQUISITES READY|GATE GREEN/);
   });
 }
@@ -54,7 +55,7 @@ for (const tool of ['qemu-aarch64', 'aarch64-linux-gnu-gcc']) {
 test('Given a missing ARM64 target, when prerequisites run, then the gate fails with its name', (t) => {
   const result = run(t, { armTarget: false });
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /required Rust target aarch64-unknown-linux-gnu is not installed/);
+  assert.match(result.stderr, /MISSING TOOL: aarch64-unknown-linux-gnu/);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|PREREQUISITES READY|GATE GREEN/);
 });
 

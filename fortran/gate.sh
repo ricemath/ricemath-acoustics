@@ -1,14 +1,13 @@
 #!/usr/bin/env bash
 # Run from the repository root, after the C library is built (target/release).
-# With fpm: fpm test. Without fpm: gfortran builds the same module and test by hand.
+# Requires both gfortran and fpm to check both build paths.
 # All output belongs under target/fortran.
 set -euo pipefail
 step() { printf '\n== %s\n' "$*"; }
 
-if ! command -v gfortran >/dev/null 2>&1; then
-  echo "SKIPPED: gfortran is not installed; Fortran build and tests"
-  exit 0
-fi
+for tool in gfortran fpm; do
+  command -v "$tool" >/dev/null 2>&1 || { printf 'MISSING TOOL: %s\n' "$tool" >&2; exit 1; }
+done
 out="$PWD/target/fortran"
 mkdir -p "$out"
 lib="$PWD/target/release/libricemath_acoustics_capi.a"
@@ -46,5 +45,5 @@ step "Fortran: fpm test"
 if command -v fpm >/dev/null 2>&1; then
   (cd fortran && fpm test --flag "-std=f2018" --link-flag "-L$PWD/../target/release -lricemath_acoustics_capi -ldl -lpthread -lm" --build-dir "$out/fpm")
 else
-  echo "SKIPPED: fpm is not installed; fpm test"
+  echo "MISSING TOOL: fpm" >&2; exit 1
 fi

@@ -5,6 +5,20 @@
 set -euo pipefail
 export PATH="$HOME/.local/bin:$HOME/.cargo/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/.local/rlang/bin"
 cd "$(dirname "$0")/.."
+JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
+export PATH="$JS_TOOLS/node_modules/.bin:$PATH:$HOME/.local/opt/gnatcheck/gate-bin:$HOME/perl5/bin"
+export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+export GPR_PROJECT_PATH="/usr/share/gpr${GPR_PROJECT_PATH:+:$GPR_PROJECT_PATH}"
+# shellcheck source=tools/gate_tools.sh
+. tools/gate_tools.sh
+check_tools python3 perl bash git rustc ar as ld make pkg-config javac java javadoc jar dotnet kotlinc php swift \
+  gprbuild gprls gnatformat gnatcheck gnatprove gfortran fpm cobc mkoctfile octave \
+  R Rscript mh_lint mh_style mh_metric eslint prettier gofmt prove readlink \
+  cargo:fmt cargo:clippy r:testthat r:codetools php:ffi ada:aunit c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node ruff rustup \
+  staticcheck tsc wine x86_64-w64-mingw32-gcc maturin perlcritic perltidy podchecker \
+  py:pytest perl:Test2::V0 perl:FFI::Platypus=2.00 aarch64-linux-gnu-gcc qemu-aarch64 \
+  target:thumbv7em-none-eabihf target:x86_64-pc-windows-gnu target:aarch64-unknown-linux-gnu || exit 1
+
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -23,32 +37,8 @@ step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
 require_tool() {
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
+  command -v "$1" >/dev/null 2>&1 || { printf 'MISSING TOOL: %s\n' "$1" >&2; exit 1; }
 }
-require_target() {
-  local installed target
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  while IFS= read -r target; do
-    if [ "$target" = "$1" ]; then return; fi
-  done <<< "$installed"
-  fail "required Rust target $1 is not installed (rustup target add $1)"
-}
-
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint nm node ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-  require_tool "$tool"
-done
-require_target thumbv7em-none-eabihf
-require_target x86_64-pc-windows-gnu
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
-
-
-for tool in aarch64-linux-gnu-gcc qemu-aarch64; do
-  require_tool "$tool"
-done
-for target in aarch64-unknown-linux-gnu; do
-  require_target "$target"
-done
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs tests/simd-gate.mjs
@@ -336,7 +326,7 @@ step "every public function keeps its rustdoc sections (standard-library check)"
 python3 -I tools/lint/check_fn_docs.py
 step "C lint v1"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files in this repository"
 else
   W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
@@ -348,7 +338,7 @@ else
 fi
 step "JavaScript lint v1"
 JS_FILES=$(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true)
-if [ -z "$JS_FILES" ]; then echo "SKIPPED: no JavaScript files"
+if [ -z "$JS_FILES" ]; then echo "no JavaScript files in this repository"
 else
   for f in $JS_FILES; do node --check "$f"; done
 fi
@@ -465,7 +455,7 @@ env -u RICEMATH_ACOUSTICS_LIB java --enable-native-access=ALL-UNNAMED -cp target
 env -u RICEMATH_ACOUSTICS_LIB java --enable-native-access=ALL-UNNAMED -cp target/ricemath-acoustics.jar:target/java-jar-tests com.ricemath.acoustics.ReplayTest target/java/fixture_results.tsv
 
 step "Kotlin: generated files are current, compile, coverage, replay, errors and page"
-command -v kotlinc >/dev/null 2>&1 || { echo "ERROR: required tool kotlinc is not installed"; exit 1; }
+require_tool kotlinc
 python3 -I tools/gen_kotlin.py --check
 KOTLIN_LIB="$(dirname "$(readlink -f "$(command -v kotlinc)")")/../lib"
 [ -f "$KOTLIN_LIB/kotlin-stdlib.jar" ] || { echo "ERROR: kotlin-stdlib.jar is not in $KOTLIN_LIB"; exit 1; }
@@ -477,7 +467,7 @@ for kotlin_test in coverage replay errors page; do
   java --enable-native-access=ALL-UNNAMED -Dricemath.acoustics.lib="$PWD/target/release/libricemath_acoustics_capi.so" -cp "target/kotlin/classes:target/kotlin/java:$KOTLIN_LIB/kotlin-stdlib.jar" TestMainKt "$kotlin_test" target/java/fixture_results.tsv tests/data/uncertain_reference.tsv
 done
 step "PHP: generated files are current, syntax, coverage, replay, errors, loader and page"
-command -v php >/dev/null 2>&1 || { echo "ERROR: required tool php is not installed"; exit 1; }
+require_tool php
 php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || { echo "ERROR: PHP 8.2 or later is required"; exit 1; }
 php -r 'exit(extension_loaded("ffi") ? 0 : 1);' || { echo "ERROR: the PHP extension ffi is not loaded"; exit 1; }
 python3 -I tools/gen_php.py --check
@@ -488,7 +478,7 @@ for php_test in coverage replay errors loader page; do
 done
 
 step "Swift: generated files are current, no skip and no unsafe flag, tests, example and page"
-command -v swift >/dev/null 2>&1 || { echo "ERROR: required tool swift is not installed"; exit 1; }
+require_tool swift
 python3 -I tools/gen_swift.py --check
 if grep -rIE 'XCTSkip|unsafeFlags' swift --include='*.swift' --exclude-dir=.build; then fail "Swift: XCTSkip and unsafeFlags are not allowed in swift/"; fi
 swift_flags=(--package-path swift --scratch-path "$PWD/target/swift" -Xswiftc -warnings-as-errors -Xlinker -L -Xlinker "$PWD/target/release" -Xlinker -rpath -Xlinker "$PWD/target/release")
@@ -513,7 +503,7 @@ rm -rf target/csharp/native
 bash csharp/pack.sh
 
 step "Visual Basic: build with no package source, tests, example and page"
-command -v dotnet >/dev/null 2>&1 || { echo "ERROR: required tool dotnet is not installed"; exit 1; }
+require_tool dotnet
 mkdir -p target/vb/nosrc
 for vb_project in vb/example/Example.vbproj vb/tests/RiceMath.Acoustics.Vb.Tests.vbproj; do
   dotnet build "$vb_project" -c Release -warnaserror -p:RestoreSources="$PWD/target/vb/nosrc" --nologo -v q
@@ -619,12 +609,8 @@ test -s target/pyo3/release/lib_native_pyo3.so
 cargo check --offline --locked $J --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3
 
 step "Python: ruff check and ruff format --check (python/)"
-if command -v ruff >/dev/null 2>&1; then
-  ruff check --config tools/lint/ruff.toml --select ALL python
-  ruff format --config tools/lint/ruff.toml --check python
-else
-  echo "SKIPPED: ruff is not installed; Python lint"
-fi
+ruff check --config tools/lint/ruff.toml --select ALL python
+ruff format --config tools/lint/ruff.toml --check python
 
 step "Python: package tests under pytest (ctypes over the C library, and the pyo3 module)"
 if python3 -c 'import pytest' >/dev/null 2>&1; then
@@ -632,7 +618,7 @@ if python3 -c 'import pytest' >/dev/null 2>&1; then
   cargo run --offline --locked $J --quiet -p ricemath-acoustics-wasm --example fixture_results > target/python/fixture_results.tsv
   PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ACOUSTICS_LIB="$PWD/target/release/libricemath_acoustics_capi.so" RICEMATH_ACOUSTICS_PYO3="$PWD/target/pyo3/release/lib_native_pyo3.so" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 else
-  echo "SKIPPED: pytest is not installed"
+  echo "MISSING TOOL: pytest" >&2; exit 1
 fi
 
 step "Python: wheel build with maturin (pyo3 module and ctypes layer), install in a fresh venv, replay through pyo3"
@@ -693,7 +679,7 @@ PY_WHEEL_NOTICE
   step "Python: source package installs and replays without a built C library (no _lib/, no RICEMATH_ACOUSTICS_LIB)"
   bash tools/python/sdist_install_check.sh target/sdist target/python/fixture_results.tsv
 else
-  echo "SKIPPED: maturin or pytest is not installed"
+  echo "MISSING TOOL: maturin or pytest" >&2; exit 1
 fi
 
 PATH="$PATH:$HOME/perl5/bin"
@@ -705,8 +691,7 @@ shopt -u globstar nullglob
 step "Perl: perl -c and podchecker (perl/)"
 perl_test_syntax=true
 if ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
-  echo "SKIPPED: Test2::V0 is not installed; Perl test syntax"
-  perl_test_syntax=false
+  echo "MISSING TOOL: Test2::V0" >&2; exit 1
 fi
 for f in "${perl_files[@]}"; do
   if [[ "$f" != *.t ]] || "$perl_test_syntax"; then
@@ -735,7 +720,7 @@ perl -ne '
 if command -v perlcritic >/dev/null 2>&1; then
   : # perlcritic runs in tools/lint.sh
 else
-  echo "SKIPPED: perlcritic is not installed"
+  echo "MISSING TOOL: perlcritic" >&2; exit 1
 fi
 
 step "Perl: perltidy -st shows no change"
@@ -744,15 +729,14 @@ if command -v perltidy >/dev/null 2>&1; then
     perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
   done
 else
-  echo "SKIPPED: perltidy is not installed"
+  echo "MISSING TOOL: perltidy" >&2; exit 1
 fi
 
 step "Perl: tests under prove"
 perl_tests_ready=true
 for module in FFI::Platypus=2.00 Test2::V0; do
   if ! perl -M"$module" -e1 >/dev/null 2>&1; then
-    echo "SKIPPED: $module is not installed; Perl tests"
-    perl_tests_ready=false
+    echo "MISSING TOOL: $module" >&2; exit 1
   fi
 done
 if "$perl_tests_ready"; then
@@ -798,11 +782,7 @@ fi
 excel_files=$(find excel/src excel/tests -name '*.ts' | sort)
 
 step "Excel: functions.json matches the JSDoc"
-if [ -f excel/tools/addin.mjs ]; then
-  node excel/tools/addin.mjs functions-json --check
-else
-  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
-fi
+node excel/tools/addin.mjs functions-json --check
 
 if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
   # shellcheck disable=SC2086
@@ -810,13 +790,13 @@ if [ -d "$JS_TOOLS/node_modules/@types/node" ]; then
     --allowImportingTsExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --skipLibCheck \
     --types node --typeRoots "$JS_TOOLS/node_modules/@types" $excel_files wasm/js/acoustics.d.ts
 else
-  fail "required tool @types/node is not installed under $JS_TOOLS"
+  { echo "MISSING TOOL: @types/node" >&2; exit 1; }
 fi
 
 step "Excel: eslint (typescript-eslint strict) and prettier --check"
 require_tool eslint
 require_tool prettier
-[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || fail "required tool typescript-eslint is not installed under $JS_TOOLS"
+[ -d "$JS_TOOLS/node_modules/typescript-eslint" ] || { echo "MISSING TOOL: typescript-eslint" >&2; exit 1; }
 node "$JS_TOOLS/node_modules/eslint/bin/eslint.js" --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 prettier --config excel/package.json --check excel
 if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
@@ -825,11 +805,7 @@ if grep -rnE 'eslint-disable' excel --include='*.ts' --include='*.mjs' \
 fi
 
 step "Excel: manifest check"
-if [ -f excel/manifest.xml ]; then
-  node excel/tools/addin.mjs check-manifest
-else
-  echo "SKIPPED: excel/manifest.xml does not exist yet"
-fi
+node excel/tools/addin.mjs check-manifest
 
 step "Excel: custom functions under Node over the wasm module"
 [ -f target/wasm/acoustics.wasm ] || fail "required target target/wasm/acoustics.wasm is not built"
@@ -837,11 +813,7 @@ step "Excel: custom functions under Node over the wasm module"
 RICEMATH_ACOUSTICS_WASM="$PWD/target/wasm/acoustics.wasm" RICEMATH_ACOUSTICS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
-if [ -f excel/tools/addin.mjs ]; then
-  node excel/tools/addin.mjs build target/excel/dist
-else
-  echo "SKIPPED: excel/tools/addin.mjs does not exist yet"
-fi
+node excel/tools/addin.mjs build target/excel/dist
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
@@ -901,7 +873,7 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 step "R: required tools"
 require_tool R
 require_tool Rscript
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is not installed"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || { echo "MISSING TOOL: testthat" >&2; exit 1; }
 step "R: generated files are current"
 python3 -I r/tools/gen_r.py --check
 step "R: build the package (r/) and run its tests"

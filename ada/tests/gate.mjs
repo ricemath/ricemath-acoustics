@@ -1,4 +1,4 @@
-// Given/When/Then checks of optional Ada gate tools, without a compiler dependency.
+// Given/When/Then checks of required Ada gate tools, without a compiler dependency.
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
@@ -36,22 +36,15 @@ function run({ installed = [], failing = '', aunit = true, output = '' } = {}) {
   });
 }
 
-test('Given no Ada tools, when the Ada gate runs, then every step skips and ends green', () => {
-  const result = run();
-  assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout.match(/^SKIPPED:/gm)?.length, 5);
-  assert.match(result.stdout, /GATE GREEN\n$/);
-});
-
-test('Given no gprbuild but other Ada tools, when the Ada gate runs, then every step skips', () => {
-  const result = run({ installed: tools.filter((name) => name !== 'gprbuild') });
-  assert.ifError(result.error);
-  assert.equal(result.status, 0, result.stderr);
-  assert.equal(result.stdout.match(/^SKIPPED:/gm)?.length, 5);
-  assert.doesNotMatch(result.stdout, / ran/);
-  assert.match(result.stdout, /GATE GREEN\n$/);
-});
+for (const missing of tools) {
+  test(`Given missing ${missing}, when the Ada gate runs, then it stops and names it`, () => {
+    const result = run({ installed: tools.filter((name) => name !== missing) });
+    assert.ifError(result.error);
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, new RegExp(`MISSING TOOL: ${missing}`));
+    assert.doesNotMatch(result.stdout, /SKIPPED|GATE GREEN/);
+  });
+}
 
 test('Given all Ada tools, when the Ada gate runs, then every tool and AUnit run', () => {
   const result = run({ installed: tools, output: 'AUnit passed' });

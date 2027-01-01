@@ -9,9 +9,8 @@ import test from 'node:test';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
-const tools = ['c++', 'cargo', 'cc', 'clang-tidy', 'cppcheck', 'g++', 'gcc',
-  'go', 'gofumpt', 'goimports', 'golangci-lint', 'nm', 'node', 'ruff',
-  'rustup', 'staticcheck', 'tsc', 'wine', 'x86_64-w64-mingw32-gcc'];
+const tools = gate.match(/^check_tools ([\s\S]*?) \|\| exit 1$/m)[1]
+  .replace(/\\\n/g, ' ').split(/\s+/).filter((item) => item && !item.includes(':'));
 const target = 'thumbv7em-none-eabihf';
 
 function sandbox(t) {
@@ -20,18 +19,24 @@ function sandbox(t) {
   return dir;
 }
 
-function runPrerequisites(t, { missing, targets = `${target}\nx86_64-pc-windows-gnu`, rustupFails = false } = {}) {
+function runPrerequisites(t, { missing, targets = `${target}\nx86_64-pc-windows-gnu\naarch64-unknown-linux-gnu`, rustupFails = false, missingModule = '' } = {}) {
   const dir = sandbox(t);
   const bin = join(dir, 'bin');
   mkdirSync(bin);
   mkdirSync(join(dir, 'tools'));
   copyFileSync(join(root, 'tools/gate.sh'), join(dir, 'tools/gate.sh'));
+  copyFileSync(join(root, 'tools/gate_tools.sh'), join(dir, 'tools/gate_tools.sh'));
   // dirname is shell infrastructure, outside the tested prerequisite list.
   symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
-  for (const name of tools) {
-    if (name === missing) continue;
+  for (const name of [...tools, 'python3', 'perl']) {
+    if (name === missing || (Array.isArray(missing) && missing.includes(name))) continue;
     let body = 'exit 0';
-    if (name === 'cargo') body = 'echo "unexpected cargo invocation" >&2\nexit 73';
+    if (name === 'cargo') body = 'if [ "${2-}" = --version ]; then exit 0; fi\necho "unexpected cargo invocation" >&2\nexit 73';
+    const moduleHosts = { pytest: 'python3', 'Test2::V0': 'perl', 'FFI::Platypus': 'perl',
+      testthat: 'Rscript', codetools: 'Rscript', ffi: 'php', aunit: 'gprls' };
+    if (moduleHosts[missingModule] === name) {
+      body = `case "$*" in *${missingModule}*) exit 1;; esac\nexit 0`;
+    }
     if (name === 'rustup') {
       body = rustupFails ? 'exit 9' : `printf '%s\\n' '${targets}'`;
     }
@@ -47,31 +52,51 @@ function runPrerequisites(t, { missing, targets = `${target}\nx86_64-pc-windows-
 function assertFailure(result, message) {
   assert.ifError(result.error);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(message), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
 for (const tool of tools) {
-  test(`Given missing ${tool}, when the gate runs, then it fails before cargo`, (t) => {
-    assertFailure(runPrerequisites(t, { missing: tool }), `required tool ${tool} is not installed`);
+  test(`Given missing ${tool}, when the gate runs, then it fails before cargo and names it`, (t) => {
+    assertFailure(runPrerequisites(t, { missing: tool }), `MISSING TOOL: ${tool}`);
   });
 }
 
-test('Given a missing target, when the gate runs, then it explains how to install it', (t) => {
-  assertFailure(runPrerequisites(t, { targets: `${target}-extra` }),
-    `required Rust target ${target} is not installed (rustup target add ${target})`);
+test('Given a missing target, when the gate runs, then it names the target', (t) => {
+  assertFailure(runPrerequisites(t, { targets: `${target}-extra` }), `MISSING TOOL: ${target}`);
 });
 
-test('Given failing rustup, when the gate runs, then target discovery fails explicitly', (t) => {
-  assertFailure(runPrerequisites(t, { rustupFails: true }), 'cannot list installed Rust targets');
+test('Given failing rustup, when the gate runs, then the target is named missing', (t) => {
+  assertFailure(runPrerequisites(t, { rustupFails: true }), `MISSING TOOL: ${target}`);
 });
 
-test('Given all prerequisites, when the gate runs, then it reaches cargo component checks', (t) => {
-  const result = runPrerequisites(t);
-  assert.ifError(result.error);
-  assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.match(result.stderr, /required Rust component rustfmt is not installed/);
+test('Given several missing tools, when the gate runs, then it names all of them at once', (t) => {
+  const result = runPrerequisites(t, { missing: ['go', 'tsc'] });
+  assertFailure(result, 'MISSING TOOL: go');
+  assert.ok(result.stderr.includes('MISSING TOOL: tsc'), result.stderr);
 });
+
+for (const name of ['pytest', 'Test2::V0', 'FFI::Platypus', 'testthat', 'codetools', 'ffi', 'aunit']) {
+  test(`Given missing module ${name}, when prerequisites run, then the gate stops and names it`, (t) => {
+    assertFailure(runPrerequisites(t, { missingModule: name }), `MISSING TOOL: ${name === 'ffi' ? 'php ffi' : name}`);
+  });
+}
+
+for (const missing of ['gfortran', 'fpm']) {
+  test(`Given missing ${missing}, when the Fortran gate runs, then it stops and names it`, (t) => {
+    const dir = sandbox(t);
+    const bin = join(dir, 'bin');
+    mkdirSync(bin);
+    for (const tool of ['gfortran', 'fpm'].filter((name) => name !== missing)) {
+      writeFileSync(join(bin, tool), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
+    }
+    const script = readFileSync(join(root, 'fortran/gate.sh'), 'utf8');
+    const result = spawnSync('/bin/bash', ['-c', script], {
+      cwd: dir, env: { PATH: bin }, encoding: 'utf8', timeout: 1000,
+    });
+    assertFailure(result, `MISSING TOOL: ${missing}`);
+  });
+}
 
 function runPins(t, workflow) {
   const dir = sandbox(t);
@@ -120,66 +145,12 @@ for (const uses of [
   });
 }
 
-test('Given mandatory gate steps, when inspected, then only declared optional steps can skip', () => {
-  const pythonStart = gate.indexOf('step "Python: ruff check');
-  assert.ok(pythonStart >= 0);
-  assert.deepEqual(gate.slice(pythonStart).split('\n')
-    .filter((line) => line.includes('SKIPPED:')).map((line) => line.trim()), [
-    'echo "SKIPPED: ruff is not installed; Python lint"',
-    'echo "SKIPPED: pytest is not installed"',
-    'echo "SKIPPED: maturin or pytest is not installed"',
-    'echo "SKIPPED: Test2::V0 is not installed; Perl test syntax"',
-    'echo "SKIPPED: perlcritic is not installed"',
-    'echo "SKIPPED: perltidy is not installed"',
-    'echo "SKIPPED: $module is not installed; Perl tests"',
-    'echo "SKIPPED: excel/tools/addin.mjs does not exist yet"',
-    'echo "SKIPPED: excel/manifest.xml does not exist yet"',
-    'echo "SKIPPED: excel/tools/addin.mjs does not exist yet"',
-  ]);
-  const mandatory = gate.slice(0, pythonStart);
-  for (const line of mandatory.split('\n').filter((line) => line.includes('SKIPPED:'))) {
-    assert.match(line, /SKIPPED: no (C|JavaScript) files/);
+test('Given the gate, when searched, then no line says SKIPPED', () => {
+  for (const file of ['tools/gate.sh', 'tools/gate_tools.sh', 'ada/gate.sh', 'fortran/gate.sh']) {
+    assert.doesNotMatch(readFileSync(join(root, file), 'utf8'), /SKIPPED/, file);
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|CGO_ENABLED=0 go test/);
 });
-
-
-for (const installed of [false, true]) {
-  test(`Given Python tools ${installed ? 'installed' : 'absent'}, when optional steps run, then they report their outcome`, (t) => {
-    const dir = sandbox(t);
-    const bin = join(dir, 'bin');
-    mkdirSync(bin);
-    symlinkSync('/usr/bin/mkdir', join(bin, 'mkdir'));
-    const commands = {
-      cargo: 'printf "Rust reference bits\\n"',
-      python3: installed ? 'echo "pytest ran"' : 'exit 1',
-    };
-    if (installed) commands.ruff = 'echo "ruff ran"';
-    for (const [name, body] of Object.entries(commands)) {
-      const path = join(bin, name);
-      writeFileSync(path, `#!/bin/bash\n${body}\n`);
-      chmodSync(path, 0o755);
-    }
-    const start = gate.indexOf('step "Python: ruff check');
-    assert.ok(start >= 0);
-    const result = spawnSync('/bin/bash', ['-c',
-      'set -euo pipefail\nstep() { :; }\nJ="-j 2"\n' +
-      gate.slice(start, gate.indexOf('\nstep "Python: wheel build', start)) +
-      '\nprintf \"\\nGATE GREEN\\n\"\n'], {
-      cwd: dir, env: { PATH: bin }, encoding: 'utf8', timeout: 3000,
-    });
-    assert.ifError(result.error);
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    if (installed) {
-      assert.match(result.stdout, /ruff ran[\s\S]*ruff ran[\s\S]*pytest ran/);
-      assert.doesNotMatch(result.stdout, /SKIPPED/);
-    } else {
-      assert.match(result.stdout, /SKIPPED: ruff is not installed; Python lint/);
-      assert.match(result.stdout, /SKIPPED: pytest is not installed/);
-    }
-    assert.match(result.stdout, /GATE GREEN\n$/);
-  });
-}
 
 for (const failing of ['check', 'format']) {
   test(`Given failing ruff ${failing}, when the Python gate stage runs, then the gate stops`, (t) => {
@@ -322,7 +293,7 @@ function runPerl(t, { missing, pod = 'ok', exception = '' } = {}) {
     perltidy: 'for arg in "$@"; do f="$arg"; done; /usr/bin/cat "$f"',
   };
   for (const [name, body] of Object.entries(commands)) {
-    if (name === missing) continue;
+    if (name === missing || (Array.isArray(missing) && missing.includes(name))) continue;
     const path = join(bin, name);
     writeFileSync(path, `#!/bin/bash\n${body}\n`);
     chmodSync(path, 0o755);
@@ -343,12 +314,16 @@ for (const missing of [undefined, 'FFI::Platypus=2.00', 'Test2::V0', 'perlcritic
   test(`Given Perl dependency ${missing ?? 'none'} missing, when Perl steps run, then available checks pass`, (t) => {
     const result = runPerl(t, { missing });
     assert.ifError(result.error);
-    assert.equal(result.status, 0, result.stdout + result.stderr);
-    assert.match(result.stdout, /GATE GREEN\n$/);
-    if (missing) assert.ok(result.stdout.includes(`SKIPPED: ${missing}`), result.stdout);
-    else assert.doesNotMatch(result.stdout, /SKIPPED/);
-    if (missing?.includes('::')) assert.doesNotMatch(result.stdout, /cargo ran|prove ran/);
-    else assert.match(result.stdout, /cargo ran[\s\S]*prove ran/);
+    assert.doesNotMatch(result.stdout, /SKIPPED/);
+    if (missing) {
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.ok(result.stderr.includes(`MISSING TOOL: ${missing}`), result.stderr);
+      assert.doesNotMatch(result.stdout, /GATE GREEN/);
+    } else {
+      assert.equal(result.status, 0, result.stdout + result.stderr);
+      assert.match(result.stdout, /GATE GREEN\n$/);
+      assert.match(result.stdout, /cargo ran[\s\S]*prove ran/);
+    }
   });
 }
 
@@ -367,10 +342,10 @@ for (const exception of ['## no critic', '## no critic (Policy::Name)',
   test(`Given ${exception} without perlcritic, when Perl checks run, then exception format is enforced`, (t) => {
     const result = runPerl(t, { missing: 'perlcritic', exception });
     assert.ifError(result.error);
+    assert.notEqual(result.status, 0, result.stdout + result.stderr);
     if (exception.endsWith('-- reason') && exception.includes('Policy::Name')) {
-      assert.equal(result.status, 0, result.stdout + result.stderr);
+      assert.match(result.stderr, /MISSING TOOL: perlcritic/);
     } else {
-      assert.notEqual(result.status, 0, result.stdout + result.stderr);
       assert.match(result.stderr, /lint exception needs named policies and a -- reason/);
     }
   });
@@ -591,5 +566,5 @@ test('Given the pyo3 build, when the wheel is built, then it reuses the target d
 
 test('Given the Windows target is absent, when the gate runs, then it fails before cargo', (t) => {
   assertFailure(runPrerequisites(t, { targets: target }),
-    'required Rust target x86_64-pc-windows-gnu is not installed (rustup target add x86_64-pc-windows-gnu)');
+    'MISSING TOOL: x86_64-pc-windows-gnu');
 });
