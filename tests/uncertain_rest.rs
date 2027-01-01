@@ -167,3 +167,37 @@ fn errors_exact_inputs_and_single_precision() {
     );
     assert!(r.std_dev > 0.0);
 }
+
+#[test]
+fn scalar_and_duration_contributions_match_analytic_derivatives() {
+    let mut work = [0.0; 1];
+    let p = [m(2.0, 0.1)];
+    let k = 10.0 / core::f64::consts::LN_10;
+    let leq = levels::equivalent_level_u(&p, m(1.0, 0.1), &mut work).unwrap();
+    let leq_sd = (k * 0.1).hypot(2.0 * k * 0.1);
+    assert!((leq.std_dev / leq_sd - 1.0).abs() < 1e-6);
+    let sel = levels::exposure_level_u(&p, m(10.0, 0.5), m(1.0, 0.1), &mut work).unwrap();
+    assert!((sel.std_dev / leq_sd.hypot(k * 0.05) - 1.0).abs() < 1e-6);
+    let calibration = recording::calibration_factor_u(&p, m(1.0, 0.1), &mut work).unwrap();
+    assert!((calibration.std_dev / 0.025_f64.hypot(0.05) - 1.0).abs() < 1e-6);
+    let centre = clarity::centre_time_u(&[m(2.0, 0.0); 2], m(10.0, 1.0), &mut [0.0; 2]).unwrap();
+    assert!((centre.std_dev - 0.005).abs() < 1e-10);
+    let day = levels::daily_exposure_level_u(
+        &[m(85.0, 1.0)],
+        &[m(4.0, 0.2)],
+        m(8.0, 0.4),
+        &mut work,
+        &mut [0.0],
+    )
+    .unwrap();
+    let expected = 1.0_f64.hypot(k * 0.05).hypot(k * 0.05);
+    assert!((day.std_dev / expected - 1.0).abs() < 1e-6);
+    let boundary = room::fitzroy_reverberation_time_u(
+        m(100.0, 0.0),
+        [m(40.0, 0.0); 3],
+        [m(0.99, 0.01); 3],
+        m(343.0, 0.0),
+    )
+    .unwrap();
+    assert!(boundary.warning.is_some());
+}
