@@ -4,6 +4,7 @@ import csv
 import json
 import re
 import sys
+from itertools import chain
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -98,7 +99,7 @@ def example_value(text: str) -> object:
 def flatten(value: object) -> object:
     """Flatten nested numeric storage to the existing JavaScript ABI shape."""
     while isinstance(value, list) and value and isinstance(value[0], list):
-        value = [x for row in value for x in row]
+        value = list(chain.from_iterable(value))
     return value
 
 
@@ -129,10 +130,14 @@ def examples() -> str:
         if name == "band_filter":
             values["bands"] = 2
         if name in {"band_bank_design", "recording_band_levels"}:
-            values["bands"] = len(values["sos"])
+            sos = values["sos"]
+            assert isinstance(sos, list)
+            values["bands"] = len(sos)
         if name in {"programme_loudness", "segment_powers"}:
-            values["samples"] = values.pop("channels")
-            values["frames"] = len(values["samples"][0])
+            samples = values.pop("channels")
+            assert isinstance(samples, list) and isinstance(samples[0], list)
+            values["samples"] = samples
+            values["frames"] = len(samples[0])
         args = []
         for param in signature.split():
             key = re.sub(r"\[.*|/.*", "", param.lstrip("^"))
