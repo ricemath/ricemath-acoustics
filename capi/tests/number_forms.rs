@@ -12,17 +12,19 @@ mod common {
 
 #[test]
 fn each_index_form_has_a_binding_or_a_documented_reason() {
-    let output = std::process::Command::new("python3")
-        .args(["-I", "tools/gen_c_number_forms.py", "--check"])
-        .current_dir(common::root())
-        .output()
-        .unwrap();
-    assert!(
-        output.status.success(),
-        "{}{}",
-        String::from_utf8_lossy(&output.stdout),
-        String::from_utf8_lossy(&output.stderr)
-    );
+    for script in ["tools/gen_c_number_forms.py", "tools/gen_capi.py"] {
+        let output = std::process::Command::new("python3")
+            .args(["-I", script, "--check"])
+            .current_dir(common::root())
+            .output()
+            .unwrap();
+        assert!(
+            output.status.success(),
+            "{}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
 }
 
 #[test]
@@ -181,4 +183,24 @@ fn f32_overflow_returns_an_error_without_writing_output() {
         };
         assert_eq!(rm_acoustics_error_kind(status), RM_ACOUSTICS_INVALID_INPUT);
     }
+}
+
+#[test]
+fn exact_ratios_normalize_negative_denominators() {
+    use ricemath_acoustics_capi::number_forms::{RmRatio, rm_acoustics_wavelength_ratio};
+    let mut out = RmRatio { num: 0, den: 1 };
+    // SAFETY: out is live, aligned, writable and disjoint from the by-value inputs.
+    let status = unsafe {
+        rm_acoustics_wavelength_ratio(
+            RmRatio { num: -340, den: -1 },
+            RmRatio {
+                num: -1000,
+                den: -1,
+            },
+            &raw mut out,
+            core::ptr::null_mut(),
+        )
+    };
+    assert_eq!(status, 0);
+    assert_eq!(out, RmRatio { num: 17, den: 50 });
 }
