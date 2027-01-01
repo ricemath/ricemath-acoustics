@@ -137,7 +137,7 @@ The later repairs and independent reruns are recorded at the end of this report.
 | D5.11 | yes | `go/cgo/acousticscgo.go` has both precisions; `TestFixtureAgreement` compares against pure Go at fixture bounds. |
 | D5.12 | yes | Recheck 4 reran `TestStatusInjectionSixKinds` and `TestFreshPointsReplay` successfully.  R2-3: `go/cgo/inject_test.go::TestStatusInjectionSixKinds` injects the six status kinds (and kind 6), with and without a position flag, into `statusError`: OK gives nil, INVALID_INPUT gives `*InvalidInputError` with the detail name and reason, NO_VALUE gives `*NoValueError`, NULL_POINTER, PANIC and UNKNOWN_ERROR give a plain error that names the kind and the status and is neither of the two typed errors. |
 | D5.13 | yes | Python exports and stub parity tests cover catalog names and both precisions; gate runs Python tests when pytest is present. |
-| D5.14 | yes | R2-3: `python/tests/test_inject.py::test_injected_status_raises_mapped_class` injects the six kinds (and kind 6), with position flags 0 and 2, through `_errors.check`; each raises the class of `_errors.KINDS` (UnknownError for 5 and 6) with status, kind, kind_name, name, reason, position and the set detail fields. Observation, not changed (tests only): Python raises UnknownError for a nonzero code of kind OK (for example 768), while cgo returns nil. |
+| D5.14 | yes | Recheck 4 reran `python/tests/test_inject.py` successfully.  R2-3: `python/tests/test_inject.py::test_injected_status_raises_mapped_class` injects the six kinds (and kind 6), with position flags 0 and 2, through `_errors.check`; each raises the class of `_errors.KINDS` (UnknownError for 5 and 6) with status, kind, kind_name, name, reason, position and the set detail fields. Observation, not changed (tests only): Python raises UnknownError for a nonzero code of kind OK (for example 768), while cgo returns nil. |
 | D5.15 | yes | `python/tests/test_replay.py` compares status, detail and result bits against native fixture results; separate Rust/C fixture tests supply O/X validation. |
 | D5.16 | yes | Recheck 4: rebuilt native/wasm adapters; wasm replay checks 8915 rows with equal bits. Fresh coverage requires 20 valid and 5 invalid calls per active historical function/type. C replay and Python replay are recorded in the focused results below; withdrawn decay_time is excluded. |
 | D5.17 | yes | No pyo3 or SIMD binding directory on this base; absent/open binding work is not a finding. |
@@ -327,6 +327,15 @@ No implementation, binding, canonical fixture or tolerance was changed here.
   linked to the freshly rebuilt C library.
 - `python3 -I tools/check_user_text.py` and
   `python3 -I tools/check_plain_words.py`: pass (85 function pages).
+
+- Rebuilt the C shared library and pyo3 release module, then ran
+  `python3 -m pytest -q python/tests/test_replay.py python/tests/test_inject.py`
+  with `PYTHONPATH=python` and the gate's `RICEMATH_ACOUSTICS_LIB`,
+  `RICEMATH_ACOUSTICS_PYO3` and `RICEMATH_ACOUSTICS_RESULTS` pointing to
+  `target/release/libricemath_acoustics_capi.so`,
+  `target/pyo3/release/lib_native_pyo3.so` and
+  `target/wasm/fixture_results.tsv`: 45 passed in 7.21 s. This includes ctypes
+  and pyo3 fresh coverage, array/scalar bits and six-kind error injection.
 
 The session forbids a whole-gate run. Factory merge validation must still run
 `tools/gate.sh`, require exit 0, and check its final line is `GATE GREEN`.
