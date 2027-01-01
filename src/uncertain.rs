@@ -363,7 +363,10 @@ macro_rules! u_forms {
 pub(crate) use u_forms;
 
 /// Checks a measured input's standard deviation, returning it in f64.
-pub(crate) fn checked_sd<T: Float>(input: Measured<T>, name: &'static str) -> Result<f64, UncertainError> {
+pub(crate) fn checked_sd<T: Float>(
+    input: Measured<T>,
+    name: &'static str,
+) -> Result<f64, UncertainError> {
     if input.std_dev().is_finite() && input.std_dev() >= T::ZERO {
         Ok(input.std_dev().to_f64())
     } else {
@@ -372,8 +375,14 @@ pub(crate) fn checked_sd<T: Float>(input: Measured<T>, name: &'static str) -> Re
 }
 
 /// Copies measured values to caller storage without allocating.
-pub(crate) fn copy_values<'a, T: Float>(inputs: &[Measured<T>], work: &'a mut [T], name: &'static str) -> Result<&'a [T], UncertainError> {
-    let out = work.get_mut(..inputs.len()).ok_or_else(|| crate::error::invalid(name, "work slice is too short"))?;
+pub(crate) fn copy_values<'a, T: Float>(
+    inputs: &[Measured<T>],
+    work: &'a mut [T],
+    name: &'static str,
+) -> Result<&'a [T], UncertainError> {
+    let out = work
+        .get_mut(..inputs.len())
+        .ok_or_else(|| crate::error::invalid(name, "work slice is too short"))?;
     for (input, value) in inputs.iter().zip(out.iter_mut()) {
         checked_sd(*input, name)?;
         *value = input.value();
@@ -382,7 +391,12 @@ pub(crate) fn copy_values<'a, T: Float>(inputs: &[Measured<T>], work: &'a mut [T
 }
 
 /// Adds one independent contribution, checking the standard deviation even for a zero slope.
-pub(crate) fn add_independent<T: Float>(sd: &mut f64, input: Measured<T>, name: &'static str, slope: f64) -> Result<(), UncertainError> {
+pub(crate) fn add_independent<T: Float>(
+    sd: &mut f64,
+    input: Measured<T>,
+    name: &'static str,
+    slope: f64,
+) -> Result<(), UncertainError> {
     let u = checked_sd(input, name)?;
     if u > 0.0 {
         *sd = libm::hypot(*sd, slope * u);
@@ -391,10 +405,19 @@ pub(crate) fn add_independent<T: Float>(sd: &mut f64, input: Measured<T>, name: 
 }
 
 /// Builds a scalar result from independent contributions and checks representability.
-pub(crate) fn independent_result<T: Float>(value: T, sd: f64) -> Result<Uncertain<T>, UncertainError> {
+pub(crate) fn independent_result<T: Float>(
+    value: T,
+    sd: f64,
+) -> Result<Uncertain<T>, UncertainError> {
     let std_dev = T::from_f64(sd);
     if !std_dev.is_finite() {
-        return Err(UncertainError::Unavailable(Unavailable { reason: "the standard deviation is not finite" }));
+        return Err(UncertainError::Unavailable(Unavailable {
+            reason: "the standard deviation is not finite",
+        }));
     }
-    Ok(Uncertain { value, std_dev, warning: None })
+    Ok(Uncertain {
+        value,
+        std_dev,
+        warning: None,
+    })
 }

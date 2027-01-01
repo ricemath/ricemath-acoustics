@@ -1044,10 +1044,17 @@ use crate::uncertain::{add_independent, copy_values, independent_result};
 /// Pressure contributions for Leq and SEL, scaled to avoid squaring large amplitudes.
 fn pressure_sd<T: Float>(pressures: &[Measured<T>], values: &[T]) -> Result<f64, UncertainError> {
     let scale = values.iter().fold(0.0_f64, |a, v| a.max(v.to_f64().abs()));
-    let sum = values.iter().map(|v| { let q = v.to_f64() / scale; q * q }).sum::<f64>();
+    let sum = values
+        .iter()
+        .map(|v| {
+            let q = v.to_f64() / scale;
+            q * q
+        })
+        .sum::<f64>();
     let mut sd = 0.0;
     for input in pressures {
-        let slope = (20.0 / core::f64::consts::LN_10) * (input.value().to_f64() / scale) / sum / scale;
+        let slope =
+            (20.0 / core::f64::consts::LN_10) * (input.value().to_f64() / scale) / sum / scale;
         add_independent(&mut sd, *input, "pressures", slope)?;
     }
     Ok(sd)
@@ -1075,11 +1082,24 @@ fn pressure_sd<T: Float>(pressures: &[Measured<T>], values: &[T]) -> Result<f64,
 ///
 /// # See also
 /// [`equivalent_level`] supplies the value and its units.
-pub fn equivalent_level_u<T: Float>(pressures: &[Measured<T>], reference: Measured<T>, work: &mut [T]) -> Result<Uncertain<T>, UncertainError> {
+///
+/// # References
+///
+/// Same as [`equivalent_level`]: see the references there.
+pub fn equivalent_level_u<T: Float>(
+    pressures: &[Measured<T>],
+    reference: Measured<T>,
+    work: &mut [T],
+) -> Result<Uncertain<T>, UncertainError> {
     let values = copy_values(pressures, work, "pressures")?;
     let value = equivalent_level(values, reference.value())?;
     let mut sd = pressure_sd(pressures, values)?;
-    add_independent(&mut sd, reference, "reference", -20.0 / core::f64::consts::LN_10 / reference.value().to_f64())?;
+    add_independent(
+        &mut sd,
+        reference,
+        "reference",
+        -20.0 / core::f64::consts::LN_10 / reference.value().to_f64(),
+    )?;
     independent_result(value, sd)
 }
 
@@ -1105,12 +1125,31 @@ pub fn equivalent_level_u<T: Float>(pressures: &[Measured<T>], reference: Measur
 ///
 /// # See also
 /// [`exposure_level`] supplies the value and its units.
-pub fn exposure_level_u<T: Float>(pressures: &[Measured<T>], sample_rate: Measured<T>, reference: Measured<T>, work: &mut [T]) -> Result<Uncertain<T>, UncertainError> {
+///
+/// # References
+///
+/// Same as [`exposure_level`]: see the references there.
+pub fn exposure_level_u<T: Float>(
+    pressures: &[Measured<T>],
+    sample_rate: Measured<T>,
+    reference: Measured<T>,
+    work: &mut [T],
+) -> Result<Uncertain<T>, UncertainError> {
     let values = copy_values(pressures, work, "pressures")?;
     let value = exposure_level(values, sample_rate.value(), reference.value())?;
     let mut sd = pressure_sd(pressures, values)?;
-    add_independent(&mut sd, reference, "reference", -20.0 / core::f64::consts::LN_10 / reference.value().to_f64())?;
-    add_independent(&mut sd, sample_rate, "sample_rate", -10.0 / core::f64::consts::LN_10 / sample_rate.value().to_f64())?;
+    add_independent(
+        &mut sd,
+        reference,
+        "reference",
+        -20.0 / core::f64::consts::LN_10 / reference.value().to_f64(),
+    )?;
+    add_independent(
+        &mut sd,
+        sample_rate,
+        "sample_rate",
+        -10.0 / core::f64::consts::LN_10 / sample_rate.value().to_f64(),
+    )?;
     independent_result(value, sd)
 }
 
@@ -1136,18 +1175,41 @@ pub fn exposure_level_u<T: Float>(pressures: &[Measured<T>], sample_rate: Measur
 ///
 /// # See also
 /// [`daily_exposure_level`] supplies the value and its units.
-pub fn daily_exposure_level_u<T: Float>(levels: &[Measured<T>], durations: &[Measured<T>], reference_duration: Measured<T>, level_work: &mut [T], duration_work: &mut [T]) -> Result<Uncertain<T>, UncertainError> {
+///
+/// # References
+///
+/// Same as [`daily_exposure_level`]: see the references there.
+pub fn daily_exposure_level_u<T: Float>(
+    levels: &[Measured<T>],
+    durations: &[Measured<T>],
+    reference_duration: Measured<T>,
+    level_work: &mut [T],
+    duration_work: &mut [T],
+) -> Result<Uncertain<T>, UncertainError> {
     let lv = copy_values(levels, level_work, "levels")?;
     let dv = copy_values(durations, duration_work, "durations")?;
     let value = daily_exposure_level(lv, dv, reference_duration.value())?;
     let log = log_sum(lv, dv, T::ZERO, T::TEN, T::NEG_INFINITY).to_f64();
     let mut sd = 0.0;
     for (level, duration) in levels.iter().zip(durations) {
-        let dt = (10.0 / core::f64::consts::LN_10) * libm::pow(10.0, level.value().to_f64() / 10.0 - log);
-        let dl = if duration.value() > T::ZERO { libm::pow(10.0, level.value().to_f64() / 10.0 + libm::log10(duration.value().to_f64()) - log) } else { 0.0 };
+        let dt = (10.0 / core::f64::consts::LN_10)
+            * libm::pow(10.0, level.value().to_f64() / 10.0 - log);
+        let dl = if duration.value() > T::ZERO {
+            libm::pow(
+                10.0,
+                level.value().to_f64() / 10.0 + libm::log10(duration.value().to_f64()) - log,
+            )
+        } else {
+            0.0
+        };
         add_independent(&mut sd, *level, "levels", dl)?;
         add_independent(&mut sd, *duration, "durations", dt)?;
     }
-    add_independent(&mut sd, reference_duration, "reference_duration", -10.0 / core::f64::consts::LN_10 / reference_duration.value().to_f64())?;
+    add_independent(
+        &mut sd,
+        reference_duration,
+        "reference_duration",
+        -10.0 / core::f64::consts::LN_10 / reference_duration.value().to_f64(),
+    )?;
     independent_result(value, sd)
 }

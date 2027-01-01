@@ -1611,15 +1611,33 @@ pub use forms::*;
 ///
 /// # See also
 /// [`rectangular_mode_frequency`] supplies the value and its units.
-pub fn rectangular_mode_frequency_u<T: Float>(lengths: [Measured<T>; 3], orders: [u32; 3], speed: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+///
+/// # References
+///
+/// Same as [`rectangular_mode_frequency`]: see the references there.
+pub fn rectangular_mode_frequency_u<T: Float>(
+    lengths: [Measured<T>; 3],
+    orders: [u32; 3],
+    speed: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
     let value = rectangular_mode_frequency(lengths.map(|v| v.value()), orders, speed.value())?;
     let mut sd = 0.0;
     for (length, order) in lengths.into_iter().zip(orders) {
-        let component = (speed.value().to_f64() / length.value().to_f64()) * (f64::from(order) / 2.0);
-        let slope = if order == 0 { 0.0 } else { -(component / value.to_f64()) * (component / length.value().to_f64()) };
+        let component =
+            (speed.value().to_f64() / length.value().to_f64()) * (f64::from(order) / 2.0);
+        let slope = if order == 0 {
+            0.0
+        } else {
+            -(component / value.to_f64()) * (component / length.value().to_f64())
+        };
         crate::uncertain::add_independent(&mut sd, length, "lengths", slope)?;
     }
-    crate::uncertain::add_independent(&mut sd, speed, "speed", value.to_f64() / speed.value().to_f64())?;
+    crate::uncertain::add_independent(
+        &mut sd,
+        speed,
+        "speed",
+        value.to_f64() / speed.value().to_f64(),
+    )?;
     crate::uncertain::independent_result(value, sd)
 }
 
@@ -1645,21 +1663,51 @@ pub fn rectangular_mode_frequency_u<T: Float>(lengths: [Measured<T>; 3], orders:
 ///
 /// # See also
 /// [`fitzroy_reverberation_time`] supplies the value and its units.
-pub fn fitzroy_reverberation_time_u<T: Float>(volume: Measured<T>, areas: [Measured<T>; 3], coefficients: [Measured<T>; 3], speed: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    let value = fitzroy_reverberation_time(volume.value(), areas.map(|v| v.value()), coefficients.map(|v| v.value()), speed.value())?;
+///
+/// # References
+///
+/// Same as [`fitzroy_reverberation_time`]: see the references there.
+pub fn fitzroy_reverberation_time_u<T: Float>(
+    volume: Measured<T>,
+    areas: [Measured<T>; 3],
+    coefficients: [Measured<T>; 3],
+    speed: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    let value = fitzroy_reverberation_time(
+        volume.value(),
+        areas.map(|v| v.value()),
+        coefficients.map(|v| v.value()),
+        speed.value(),
+    )?;
     let [a, b, c] = areas;
     let [d, e, f] = coefficients;
     let inputs = [volume, a, b, c, d, e, f, speed];
-    let names = ["volume", "areas", "areas", "areas", "coefficients", "coefficients", "coefficients", "speed"];
+    let names = [
+        "volume",
+        "areas",
+        "areas",
+        "areas",
+        "coefficients",
+        "coefficients",
+        "coefficients",
+        "speed",
+    ];
     let mut u = [0.0; 8];
     for ((out, input), name) in u.iter_mut().zip(inputs).zip(names) {
         *out = crate::uncertain::checked_sd(input, name)?;
     }
     let x = inputs.map(|v| v.value().to_f64());
-    let (sd, warning) = crate::numeric_slope::std_devs(|x| {
-        let [v, a, b, c, d, e, f, s] = *x;
-        fitzroy_reverberation_time(v, [a, b, c], [d, e, f], s).ok().map(|v| [v])
-    }, &names, &x, &u)?;
+    let (sd, warning) = crate::numeric_slope::std_devs(
+        |x| {
+            let [v, a, b, c, d, e, f, s] = *x;
+            fitzroy_reverberation_time(v, [a, b, c], [d, e, f], s)
+                .ok()
+                .map(|v| [v])
+        },
+        &names,
+        &x,
+        &u,
+    )?;
     let [sd] = sd;
     let mut result = crate::uncertain::independent_result(value, sd)?;
     result.warning = warning;

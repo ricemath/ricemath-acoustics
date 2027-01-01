@@ -692,7 +692,9 @@ pub fn recording_level_series<T: Float>(
 mod forms;
 pub use forms::*;
 
-use crate::uncertain::{Measured, Uncertain, UncertainError, add_independent, copy_values, independent_result};
+use crate::uncertain::{
+    Measured, Uncertain, UncertainError, add_independent, copy_values, independent_result,
+};
 /// [`calibration_factor`] for independent measured inputs.
 ///
 /// # Usage
@@ -715,15 +717,39 @@ use crate::uncertain::{Measured, Uncertain, UncertainError, add_independent, cop
 ///
 /// # See also
 /// [`calibration_factor`] supplies the value and its units.
-pub fn calibration_factor_u<T: Float>(samples: &[Measured<T>], known_rms: Measured<T>, work: &mut [T]) -> Result<Uncertain<T>, UncertainError> {
+///
+/// # References
+///
+/// Same as [`calibration_factor`]: see the references there.
+pub fn calibration_factor_u<T: Float>(
+    samples: &[Measured<T>],
+    known_rms: Measured<T>,
+    work: &mut [T],
+) -> Result<Uncertain<T>, UncertainError> {
     let values = copy_values(samples, work, "samples")?;
     let value = calibration_factor(values, known_rms.value())?;
     let scale = values.iter().fold(0.0_f64, |a, v| a.max(v.to_f64().abs()));
-    let sum = values.iter().map(|v| { let q = v.to_f64() / scale; q * q }).sum::<f64>();
+    let sum = values
+        .iter()
+        .map(|v| {
+            let q = v.to_f64() / scale;
+            q * q
+        })
+        .sum::<f64>();
     let mut sd = 0.0;
     for input in samples {
-        add_independent(&mut sd, *input, "samples", -value.to_f64() * (input.value().to_f64() / scale) / sum / scale)?;
+        add_independent(
+            &mut sd,
+            *input,
+            "samples",
+            -value.to_f64() * (input.value().to_f64() / scale) / sum / scale,
+        )?;
     }
-    add_independent(&mut sd, known_rms, "known_rms", value.to_f64() / known_rms.value().to_f64())?;
+    add_independent(
+        &mut sd,
+        known_rms,
+        "known_rms",
+        value.to_f64() / known_rms.value().to_f64(),
+    )?;
     independent_result(value, sd)
 }

@@ -283,7 +283,9 @@ pub fn centre_time<T: Float>(impulse: &[T], sample_rate: T) -> Result<T, Error> 
 mod forms;
 pub use forms::*;
 
-use crate::uncertain::{Measured, Uncertain, UncertainError, add_independent, copy_values, independent_result};
+use crate::uncertain::{
+    Measured, Uncertain, UncertainError, add_independent, copy_values, independent_result,
+};
 /// [`centre_time`] for independent measured inputs.
 ///
 /// # Usage
@@ -306,18 +308,38 @@ use crate::uncertain::{Measured, Uncertain, UncertainError, add_independent, cop
 ///
 /// # See also
 /// [`centre_time`] supplies the value and its units.
-pub fn centre_time_u<T: Float>(impulse: &[Measured<T>], sample_rate: Measured<T>, work: &mut [T]) -> Result<Uncertain<T>, UncertainError> {
+///
+/// # References
+///
+/// Same as [`centre_time`]: see the references there.
+pub fn centre_time_u<T: Float>(
+    impulse: &[Measured<T>],
+    sample_rate: Measured<T>,
+    work: &mut [T],
+) -> Result<Uncertain<T>, UncertainError> {
     let values = copy_values(impulse, work, "impulse")?;
     let value = centre_time(values, sample_rate.value())?;
     let scale = values.iter().fold(0.0_f64, |a, v| a.max(v.to_f64().abs()));
-    let sum = values.iter().map(|v| { let q = v.to_f64() / scale; q * q }).sum::<f64>();
+    let sum = values
+        .iter()
+        .map(|v| {
+            let q = v.to_f64() / scale;
+            q * q
+        })
+        .sum::<f64>();
     let mut sd = 0.0;
     let mut index = 0.0;
     for input in impulse {
-        let slope = (2.0 * (input.value().to_f64() / scale) / sum / scale) * (index / sample_rate.value().to_f64() - value.to_f64());
+        let slope = (2.0 * (input.value().to_f64() / scale) / sum / scale)
+            * (index / sample_rate.value().to_f64() - value.to_f64());
         add_independent(&mut sd, *input, "impulse", slope)?;
         index += 1.0;
     }
-    add_independent(&mut sd, sample_rate, "sample_rate", -value.to_f64() / sample_rate.value().to_f64())?;
+    add_independent(
+        &mut sd,
+        sample_rate,
+        "sample_rate",
+        -value.to_f64() / sample_rate.value().to_f64(),
+    )?;
     independent_result(value, sd)
 }

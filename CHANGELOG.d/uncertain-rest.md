@@ -1,0 +1,1 @@
+- Add independent measured forms for equivalent and exposure levels, daily exposure, calibration factor, centre time, rectangular modes and Fitzroy time; document uncertainty exclusions for the remaining requested list and matrix functions.

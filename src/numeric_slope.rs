@@ -30,14 +30,19 @@ fn both_sides(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64) -> Optio
     let narrow = (right2 - left2) / h;
     let slope = (4.0 * narrow - wide) / 3.0;
     let bend = (right1 - 2.0 * f0 + left1).abs() / h;
-    let limit = (right.abs() + left.abs()) / 10000.0 + bend / 1000.0 + noise(h, [f0, right1, left1]);
+    let limit =
+        (right.abs() + left.abs()) / 10000.0 + bend / 1000.0 + noise(h, [f0, right1, left1]);
     let agree = (right - left).abs() <= limit && (slope - narrow).abs() <= limit;
     (agree && slope.is_finite()).then_some(slope)
 }
 
 /// Slope from one side of a domain edge.
 fn one_side(g: &impl Fn(f64) -> Option<f64>, x: f64, f0: f64, h: f64, side: f64) -> Option<f64> {
-    let (a, b, c) = (g(x + side * h)?, g(x + side * 0.5 * h)?, g(x + side * 0.25 * h)?);
+    let (a, b, c) = (
+        g(x + side * h)?,
+        g(x + side * 0.5 * h)?,
+        g(x + side * 0.25 * h)?,
+    );
     let wide = (4.0 * b - 3.0 * f0 - a) / h;
     let narrow = (4.0 * c - 3.0 * f0 - b) / (0.5 * h);
     let slope = side * (4.0 * narrow - wide) / 3.0;
@@ -64,7 +69,9 @@ fn slope(g: &impl Fn(f64) -> Option<f64>, x: f64, u: f64) -> Option<f64> {
 /// Copy with one changed input.
 fn with_input<const N: usize>(x: &[f64; N], i: usize, v: f64) -> [f64; N] {
     let mut y = *x;
-    if let Some(c) = y.get_mut(i) { *c = v; }
+    if let Some(c) = y.get_mut(i) {
+        *c = v;
+    }
     y
 }
 
@@ -74,23 +81,38 @@ fn with_input<const N: usize>(x: &[f64; N], i: usize, v: f64) -> [f64; N] {
 /// Returns unavailable when a slope or standard deviation is not finite or unique.
 pub(crate) fn std_devs<const N: usize, const M: usize>(
     f: impl Fn(&[f64; N]) -> Option<[f64; M]>,
-    names: &[&'static str; N], x: &[f64; N], u: &[f64; N],
+    names: &[&'static str; N],
+    x: &[f64; N],
+    u: &[f64; N],
 ) -> Result<([f64; M], Option<Warning>), UncertainError> {
     let mut out = [0.0_f64; M];
     let mut warning = None;
     for (i, ((xi, ui), name)) in x.iter().zip(u).zip(names).enumerate() {
-        if *ui <= 0.0 { continue; }
+        if *ui <= 0.0 {
+            continue;
+        }
         for (j, o) in out.iter_mut().enumerate() {
-            let g = |v: f64| f(&with_input(x, i, v)).and_then(|r| r.get(j).copied()).filter(|r| r.is_finite());
+            let g = |v: f64| {
+                f(&with_input(x, i, v))
+                    .and_then(|r| r.get(j).copied())
+                    .filter(|r| r.is_finite())
+            };
             let part = slope(&g, *xi, *ui).ok_or(NO_SLOPE)? * ui;
             *o = libm::hypot(*o, part);
         }
         let outside = |v: f64| f(&with_input(x, i, v)).is_none();
         if warning.is_none() && (outside(xi - 2.0 * ui) || outside(xi + 2.0 * ui)) {
-            warning = Some(Warning { kind: WarningKind::NearLimit, input: name });
+            warning = Some(Warning {
+                kind: WarningKind::NearLimit,
+                input: name,
+            });
         }
     }
-    if out.iter().all(|s| s.is_finite()) { Ok((out, warning)) } else { Err(NO_SLOPE) }
+    if out.iter().all(|s| s.is_finite()) {
+        Ok((out, warning))
+    } else {
+        Err(NO_SLOPE)
+    }
 }
 
 #[cfg(test)]
@@ -115,7 +137,14 @@ mod tests {
     #[test]
     fn corners_steps_and_infinite_slopes_are_unavailable() {
         assert!(slope(&|x: f64| Some(x.abs()), 0.0, 0.1).is_none());
-        assert!(slope(&|x: f64| Some(if x < 1.0 { x } else { 1.01 * x - 0.01 }), 1.0, 0.1).is_none());
+        assert!(
+            slope(
+                &|x: f64| Some(if x < 1.0 { x } else { 1.01 * x - 0.01 }),
+                1.0,
+                0.1
+            )
+            .is_none()
+        );
         assert!(slope(&|x| Some(if x < 3.0 { 0.0 } else { 1.0 }), 3.0, 0.1).is_none());
         assert!(slope(&|x| (x >= 0.0).then(|| libm::sqrt(x)), 0.0, 0.1).is_none());
     }
