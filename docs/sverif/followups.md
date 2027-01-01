@@ -144,3 +144,6 @@ state, statuses and parameter details with Rust.
   fixture MANIFEST and lint-baseline checks passed without new exceptions.
 - The complete project gate was not invoked: the session explicitly reserves it
   for factory validation. Criterion 3 requires that subsequent factory result.
+- Negative control: removing the fresh R rows from the native results makes the
+  wasm replay fail with `fresh coverage` diagnostics; the new check rejects the
+  pre-repair absence of fresh binding evidence.
