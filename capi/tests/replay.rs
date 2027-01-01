@@ -691,6 +691,19 @@ fn c_text(name: &str, a: &[f64]) -> String {
     }
 }
 
+/// The variant encodes selector arguments for the canonical C replay layouts.
+fn fresh_variant<'a>(name: &str, variant: &'a str, base: &[f64]) -> &'a str {
+    match name {
+        "weighting_filter" | "weighted_band_levels" | "weighted_total_level" => match base[0] {
+            v if v.abs() <= 0.0 => "A",
+            v if (v - 1.0).abs() <= 0.0 => "C",
+            _ => "Z",
+        },
+        "sos_response_db" | "sos_filter" => "fresh",
+        _ => variant,
+    }
+}
+
 /// Given the fresh points table, when each point, its neighbours and five bad inputs per
 /// function go through the exported C functions, then the results have the bits of the Rust
 /// crate and each error has the status and the argument position of the Rust error name.
@@ -718,15 +731,7 @@ fn replay_fresh_points_through_c() {
             .split(';')
             .map(|v| v.parse().unwrap_or_else(|e| panic!("{name} {v}: {e}")))
             .collect();
-        let variant = match name {
-            "weighting_filter" | "weighted_band_levels" | "weighted_total_level" => match base[0] {
-                v if v.abs() <= 0.0 => "A",
-                v if (v - 1.0).abs() <= 0.0 => "C",
-                _ => "Z",
-            },
-            "sos_response_db" | "sos_filter" => "fresh",
-            _ => variant,
-        };
+        let variant = fresh_variant(name, variant, &base);
         let entry = counts.entry((is32, name)).or_default();
         let set = [
             base.clone(),
@@ -764,7 +769,7 @@ fn replay_fresh_points_through_c() {
     assert_eq!(counts.len() - ext, 68, "34 functions in two types");
     assert_eq!(ext, 56, "28 extension functions in two types");
     for ((is32, name), (p, b)) in &counts {
-        // The extension rows have at least 5 points per type (tests/sverif.rs D2.28).
+        // All active functions have at least 20 source rows per type (D5.16).
         let want = 20;
         if *p < want || *b < 5 {
             failures.push(format!(
