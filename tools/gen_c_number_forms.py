@@ -5,6 +5,7 @@ import re
 import subprocess
 import sys
 from pathlib import Path
+from typing import NoReturn
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_number_forms import number, split_top
@@ -163,18 +164,24 @@ def render_example(row: dict[str, str], params: list[tuple[str, str]]) -> list[s
             if outkind == "out"
             else "0"
         )
-        tests.append(f"let mut out = {init};")
-        tests.append(
-            "// SAFETY: Output is live, aligned and disjoint.\n"
-            f"let status = unsafe {{ rm_acoustics_{name}_{form}({', '.join(cargs)}, "
-            "&raw mut out, core::ptr::null_mut()) };"
+        tests.extend(
+            (
+                f"let mut out = {init};",
+                (
+                    "// SAFETY: Output is live, aligned and disjoint.\n"
+                    f"let status = unsafe {{ rm_acoustics_{name}_{form}({', '.join(cargs)}, "
+                    "&raw mut out, core::ptr::null_mut()) };"
+                ),
+            )
         )
         suffix = "" if form == "f32" else "_ratio"
-        tests.append(
-            f"let expected = ricemath_acoustics::{module}::{name}{suffix}({', '.join(rargs)});"
+        tests.extend(
+            (
+                f"let expected = ricemath_acoustics::{module}::{name}{suffix}({', '.join(rargs)});",
+                "match expected {",
+                "Ok(value) => { common::success(status);",
+            )
         )
-        tests.append("match expected {")
-        tests.append("Ok(value) => { common::success(status);")
         if exact and form != "f32":
             tests.append(
                 "assert_eq!(i128::from(out.num), value.numer());\n"
@@ -273,7 +280,7 @@ def bindings() -> tuple[str, str, str]:
     return "\n".join(code) + "\n", "\n".join(tests) + "\n", "\n".join(report) + "\n"
 
 
-def fail(message: str) -> None:
+def fail(message: str) -> NoReturn:
     """Stop with a generator diagnostic."""
     raise SystemExit(message)
 
