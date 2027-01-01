@@ -54,6 +54,11 @@ CORE = re.compile(
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b")
+# Folders of gate parts, language gaps and lint files: a file of them counts for the language
+# that its name holds; a name with no language (or with two) sends the change to the whole gate.
+PARTS = ("tools/gate.d/", "tools/language_gaps/", "tools/lint/")
+# Pages and text files that no language step reads; each check that reads them still runs.
+TEXT = re.compile(r"(AGENTS\.md|README\.md|docs/.+\.(md|txt))")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
 STEP = re.compile(r'^step "([^"]*)"')
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -71,7 +76,30 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
-    return None
+    if name.startswith(PARTS):
+        return part_language(name)
+    if name.startswith("tests/"):
+        return "core"
+    return "text" if TEXT.fullmatch(name) else None
+
+
+def part_language(name: str) -> str | None:
+    """Return the one language that the name of a gate part, gap or lint file holds, else None."""
+    base = name.rsplit("/", 1)[-1].replace("_", "-")
+    base = re.sub(r"\.\w+$", "", base)
+    hits = {
+        lang: max(len(stem) for stem in stems if re.search(pattern(stem), base))
+        for lang, (_, _, stems) in LANGUAGES.items()
+        if any(re.search(pattern(stem), base) for stem in stems)
+    }
+    # The longest stem wins: excel-xll is the XLL, not Excel.
+    best = [lang for lang, size in hits.items() if size == max(hits.values(), default=0)]
+    return best[0] if len(best) == 1 else None
+
+
+def pattern(stem: str) -> str:
+    """Return the regular expression that finds a language stem as a whole word of a name."""
+    return rf"(?<![a-z0-9]){re.escape(stem.replace('_', '-'))}(?![a-z0-9])"
 
 
 def kept(changed: list[str]) -> set[str] | None:
@@ -160,7 +188,11 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or (CORE.match(title) and "core" not in langs)
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -211,6 +243,23 @@ def self_test() -> int:
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tests/a.rs"], {"core"}),
+            (["tests/a.rs", "perl/a.pm"], {"core", "perl"}),
+            (["src/a.rs"], None),
+            (["capi/a.rs"], None),
+            (["tests/a.rs", "capi/a.rs"], None),
+            (["php/a.php"], {"php"}),
+            (["kotlin/a.kt"], {"kotlin", "java"}),
+            (["tools/gate.d/12-php-forms.sh"], {"php"}),
+            (["tools/gate.d/12-number-forms.sh"], None),
+            (["tools/language_gaps/perl.txt"], {"perl"}),
+            (["tools/language_gaps/excel-xll.txt"], {"xll", "excel", "wasm"}),
+            (["tools/lint/baseline.d/_frame.txt"], None),
+            (["AGENTS.md"], {"text"}),
+            (["README.md", "docs/guide.md"], {"text"}),
+            (["docs/php.md"], {"php"}),
+            (["unknown.bin"], None),
+            (["perl/a.pm", "unknown.bin"], None),
         )
         if kept(files) != want
     ]
@@ -222,6 +271,10 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    core, _ = shorten(text, {"core"})
+    plain, _ = shorten(text, {"text"})
+    if len(core) <= len(plain):
+        errors.append("tests/: the Rust steps are left out")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
