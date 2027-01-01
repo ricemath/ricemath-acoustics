@@ -30,6 +30,10 @@ fn missing(header: &str, page: &str) -> Vec<String> {
     c_names(header)
         .into_iter()
         .filter(|n| EXCEPTIONS.iter().all(|(e, _)| e != n))
+        // The forms of this language come with its own task; the table gives each reason.
+        .filter(|n| {
+            !include_str!("../docs/language-coverage.md").contains(&format!("| cobol | {n} |"))
+        })
         .filter(|n| {
             !page.lines().any(|l| l == format!("### {n}"))
                 || !page.contains(&format!(
