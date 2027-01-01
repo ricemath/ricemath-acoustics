@@ -5,7 +5,6 @@ import re
 import subprocess
 import sys
 from pathlib import Path
-from shutil import which
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_number_forms import number, split_top
@@ -37,7 +36,8 @@ pub struct RmRatio {
 }
 
 fn input(x: RmRatio, name: &'static str) -> Result<(i64, i64), Error> {
-    let invalid = || Error::InvalidInput { name, reason: "zero denominator or integer not held by f64"
+    let invalid = || Error::InvalidInput {
+        name, reason: "zero denominator or integer not held by f64"
     };
     let value = Fraction::new(i128::from(x.num), i128::from(x.den)).ok_or_else(invalid)?;
     if value.is_integer() {
@@ -125,7 +125,7 @@ def example_args(
         if kind == "val":
             if value is None:
                 fail(f"{name}: nonnumeric example")
-            num, den = value.numerator, value.denominator
+            num, den = f"{value.numerator:_}", f"{value.denominator:_}"
             if form == "ratio":
                 cargs.append(f"RmRatio {{ num: {num}, den: {den} }}")
                 rargs.append(f"({num}_i64, {den}_i64)")
@@ -133,8 +133,12 @@ def example_args(
                 cargs.append(f"{num}_i64")
                 rargs.append(f"{num}_i64")
             else:
-                cargs.append(f"{float(value)!r}_f32")
-                rargs.append(f"{float(value)!r}_f32")
+                cargs.append(
+                    ex.replace("_f64", "_f32") + ("_f32" if "_f64" not in ex else "")
+                )
+                rargs.append(
+                    ex.replace("_f64", "_f32") + ("_f32" if "_f64" not in ex else "")
+                )
         else:
             cargs.append("2" if ex == "Weighting::Z" else ex)
             rargs.append(ex if kind != "code" else "ricemath_acoustics::" + ex)
@@ -150,8 +154,6 @@ def render_example(row: dict[str, str], params: list[tuple[str, str]]) -> list[s
         fail(f"{name}: example does not match scalar C signature")
     tests = [
         f"#[test]\nfn {name}_examples() {{",
-        "    // SAFETY: Each output is live, aligned and disjoint from the inputs and detail.",
-        "    unsafe {",
     ]
     for form in ("ratio", "i64", "f32"):
         cargs, rargs = example_args(name, params, example, form)
@@ -165,7 +167,9 @@ def render_example(row: dict[str, str], params: list[tuple[str, str]]) -> list[s
         )
         tests.append(f"let mut out = {init};")
         tests.append(
-            f"let status = rm_acoustics_{name}_{form}({', '.join(cargs)}, &mut out, core::ptr::null_mut());"
+            "// SAFETY: Output is live, aligned and disjoint.\n"
+            f"let status = unsafe {{ rm_acoustics_{name}_{form}({', '.join(cargs)}, "
+            "&raw mut out, core::ptr::null_mut()) };"
         )
         suffix = "" if form == "f32" else "_ratio"
         tests.append(
@@ -175,14 +179,15 @@ def render_example(row: dict[str, str], params: list[tuple[str, str]]) -> list[s
         tests.append("Ok(value) => { assert_eq!(status, 0);")
         if exact and form != "f32":
             tests.append(
-                "assert_eq!(i128::from(out.num), value.numer());\nassert_eq!(i128::from(out.den), value.denom());"
+                "assert_eq!(i128::from(out.num), value.numer());\n"
+                "assert_eq!(i128::from(out.den), value.denom());"
             )
         elif outkind == "out":
             tests.append("assert_eq!(out.to_bits(), value.to_bits());")
         else:
             tests.append("assert_eq!(out, value);")
         tests += ["}", "Err(_) => assert_ne!(status, 0),", "}"]
-    tests += ["}", "}"]
+    tests += ["}"]
     return tests
 
 
@@ -276,7 +281,8 @@ def main() -> int:
     for path, text in ((SOURCE, code), (TEST, tests)):
         result = subprocess.run(
             [
-                which("rustfmt") or "/usr/bin/rustfmt",
+                "/usr/bin/env",
+                "rustfmt",
                 "--edition",
                 "2024",
                 "--emit",
